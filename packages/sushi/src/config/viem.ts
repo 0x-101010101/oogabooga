@@ -490,9 +490,7 @@ export const publicClientConfig: Record<
   },
   [ChainId.ETHEREUM]: {
     chain: mainnet,
-    transport: http(
-      `https://lb.drpc.org/ogrpc?network=ethereum&dkey=${drpcId}`,
-    ),
+    transport: http(),
   },
   [ChainId.FANTOM]: {
     chain: fantom,

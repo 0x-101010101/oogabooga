@@ -1,6 +1,5 @@
 import 'dotenv/config'
 
-import * as Sentry from '@sentry/node'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
 import { ChainId } from 'sushi/chain'
@@ -11,8 +10,6 @@ import {
   POOL_UPDATE_INTERVAL,
   PORT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
 } from './config'
 import { CPUUsageStatistics } from './cpu-usage-statistics'
 import { priceByAddressHandler, pricesHandler } from './handlers/price'
@@ -37,30 +34,10 @@ async function start() {
   //   updatePrices(client)
   // })
   client.start()
-  Sentry.init({
-    dsn: SENTRY_DSN,
-    environment: SENTRY_ENVIRONMENT,
-    integrations: [
-      // enable HTTP calls tracing
-      new Sentry.Integrations.Http({
-        tracing: true,
-      }),
-      // enable Express.js middleware tracing
-      new Sentry.Integrations.Express({
-        app,
-      }),
-    ],
-    // Performance Monitoring
-    tracesSampleRate: 0.1, // Capture 10% of the transactions, reduce in production!,
-  })
-
   requestStatistics.start()
 
   // RequestHandler creates a separate execution context, so that all
   // transactions/spans/breadcrumbs are isolated across requests
-  app.use(Sentry.Handlers.requestHandler())
-  // TracingHandler creates a trace for every incoming request
-  app.use(Sentry.Handlers.tracingHandler())
 
   app.use(cors())
 
@@ -76,6 +53,7 @@ async function start() {
   })
 
   app.get(`/swap/v3.2/${CHAIN_ID}`, (req, res) => {
+    console.log('swap/v3.2', req.query)
     return swapV3_2(client)(req, res)
   })
   app.get(`/swap/v4/${CHAIN_ID}`, (req, res) => {
@@ -88,7 +66,6 @@ async function start() {
   app.get(`/price/v1/${CHAIN_ID}/:address`, priceByAddressHandler)
 
   // The error handler must be registered before any other error middleware and after all controllers
-  app.use(Sentry.Handlers.errorHandler())
 
   app.listen(PORT, () => {
     console.log(`Router ${CHAIN_ID} app listening on port ${PORT}`)

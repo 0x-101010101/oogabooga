@@ -10,8 +10,8 @@ enum TestMode {
 const TEST_MODE = TestMode.KNOWN_TOKENS
 const SWAP_AMOUNT = 10
 
-const extractorServer = 'http://localhost:1337'
-const routerServer = 'http://localhost:1338'
+const extractorServer = 'http://localhost:8081'
+const routerServer = 'http://localhost:8080'
 const chainId = 1
 const tokensFile = './tokens-1'
 

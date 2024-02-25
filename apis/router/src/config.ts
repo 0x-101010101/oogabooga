@@ -16,15 +16,6 @@ export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 // What port to listen
 export const PORT = process.env['PORT'] || 80
 
-export const SENTRY_DSN = process.env['SENTRY_DSN'] as string
-if (!SENTRY_DSN) {
-  throw new Error('SENTRY_DSN is not set')
-}
-export const SENTRY_ENVIRONMENT = process.env['SENTRY_ENVIRONMENT'] as string
-if (!SENTRY_ENVIRONMENT) {
-  throw new Error('SENTRY_ENVIRONMENT is not set')
-}
-
 export const CHAIN_ID = Number(
   process.env['CHAIN_ID'],
 ) as ExtractorSupportedChainId
