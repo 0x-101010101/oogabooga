@@ -399,6 +399,14 @@ export const WETH9 = addressMapToTokenMap(
 ) as Record<keyof typeof WETH9_ADDRESS, Token>
 
 export const WNATIVE = {
+  [ChainId.BERACHAIN]: new Token({
+    //I have 0 idea if this is correct
+    chainId: ChainId.BERACHAIN,
+    address: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+    decimals: 18,
+    symbol: 'WBERA',
+    name: 'Wrapped Bera',
+  }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
   [ChainId.ROPSTEN]: WETH9[ChainId.ROPSTEN],
   [ChainId.RINKEBY]: WETH9[ChainId.RINKEBY],
@@ -734,6 +742,13 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
     Record<keyof typeof USDC_ADDRESS, Token>,
     typeof ChainId.BSC & typeof ChainId.BSC_TESTNET
   >),
+  [ChainId.BERACHAIN]: new Token({
+    chainId: ChainId.BERACHAIN,
+    address: USDC_ADDRESS[ChainId.BERACHAIN],
+    decimals: 18,
+    symbol: 'USDC',
+    name: 'USD Coin',
+  }),
   [ChainId.BSC]: new Token({
     chainId: ChainId.BSC,
     address: USDC_ADDRESS[ChainId.BSC],

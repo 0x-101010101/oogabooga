@@ -1,4 +1,4 @@
-import { http, type Address, type PublicClientConfig } from 'viem'
+import { defineChain, http, type Address, type PublicClientConfig } from 'viem'
 import {
   arbitrum,
   // arbitrumGoerli,
@@ -442,6 +442,38 @@ export const zetachain = {
 //   process.env['ALCHEMY_ID'] || process.env['NEXT_PUBLIC_ALCHEMY_ID']
 const drpcId = process.env['DRPC_ID'] || process.env['NEXT_PUBLIC_DRPC_ID']
 
+const berachainConfig = defineChain({
+  id: 80085,
+  name: `berachainTestnet`,
+  network: `berachainTestnet`,
+  nativeCurrency: {
+    decimals: 18,
+    name: `BERA Token`,
+    symbol: `BERA`,
+  },
+  rpcUrls: {
+    default: {
+      http: [`https://artio.rpc.berachain.com/`],
+    },
+    public: {
+      http: [`https://artio.rpc.berachain.com/`],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: `Beratrail`,
+      url: `https://artio.beratrail.io/`,
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125',
+      blockCreated: 0,
+    },
+  },
+});
+
+
 export const publicClientConfig: Record<
   Exclude<ChainId, TestnetChainId>,
   PublicClientConfig
@@ -609,6 +641,10 @@ export const publicClientConfig: Record<
     chain: cronos,
     transport: http(`https://lb.drpc.org/ogrpc?network=cronos&dkey=${drpcId}`),
   },
+  [ChainId.BERACHAIN]: {
+    chain: berachainConfig,
+    transport: http('https://artio.rpc.berachain.com/')
+  }
   // [ChainId.HEDERA]: {
   //   chain: hedera,
   //   transport: http('')

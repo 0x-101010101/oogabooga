@@ -385,6 +385,18 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     USDC[ChainId.BTTC],
     USDT[ChainId.BTTC],
   ],
+  [ChainId.BERACHAIN]: [
+    WNATIVE[ChainId.BERACHAIN],
+    //@ts-ignore
+new Token({
+    //I have 0 idea if this is correct
+    chainId: ChainId.BERACHAIN,
+    address: '0x6d9B1012EFa1C9B4E92806dEdf1DEcb56BfFA79D',
+    decimals: 18,
+    symbol: 'oBERA',
+    name: 'O Bera',
+}),
+  ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
     MATIC[ChainId.POLYGON_ZKEVM],

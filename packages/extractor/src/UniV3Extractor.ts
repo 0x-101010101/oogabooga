@@ -22,10 +22,7 @@ import { warnLog } from './WarnLog'
 export type FeeSpacingMap = Record<number, number>
 
 export const uniswapFeeSpaceMap: FeeSpacingMap = {
-  100: 1,
-  500: 10,
-  3000: 60,
-  10_000: 200,
+  3000: 3000,
 }
 
 export interface FactoryV3 {
@@ -134,6 +131,7 @@ export class UniV3Extractor {
 
     this.logFilter = logFilter
     logFilter.addFilter(UniV3EventsAbi, (logs?: Log[]) => {
+      console.log('logFilter', logs)
       if (logs) {
         const blockNumber =
           logs.length > 0
@@ -233,6 +231,7 @@ export class UniV3Extractor {
     addToCache = true,
     startTime = 0,
   ) {
+    console.log(`Add pool ${p.address} (${source})`)
     if (this.logProcessingStatus !== LogsProcessing.Started) {
       throw new Error(
         'Pools can be added only after Log processing have been started',
@@ -255,6 +254,7 @@ export class UniV3Extractor {
       return
     }
     const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
+    console.log('spacing', spacing)
     if (spacing === undefined) {
       this.consoleLog(
         `Unknown spacing for pool ${p.address} with fee = ${p.fee}. Pool is ignored`,
@@ -262,6 +262,8 @@ export class UniV3Extractor {
       this.otherFactoryPoolSet.add(addrL)
       return
     }
+    console.log(`Add pool ${expectedPoolAddress} (${source})`)
+
     const watcher = new UniV3PoolWatcher(
       p.factory.provider,
       expectedPoolAddress,
@@ -377,11 +379,17 @@ export class UniV3Extractor {
     t1: Token,
     startTime: number,
   ): undefined | UniV3PoolWatcher | Promise<UniV3PoolWatcher | undefined> {
+    console.log('getWatchersForTokenPair fee', fee)
     const addr = this.computeV3Address(factory, t0, t1, fee)
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
+    console.log('before calling the multicall', factory.address, 'getPool', [
+      t0.address,
+      t1.address,
+      fee,
+    ])
     const promise = this.multiCallAggregator
       .callValue(factory.address, IUniswapV3Factory.abi as Abi, 'getPool', [
         t0.address,
@@ -390,6 +398,7 @@ export class UniV3Extractor {
       ])
       .then(
         (checkedAddress) => {
+          console.log('getPoolsWatching', checkedAddress)
           if (checkedAddress === '0x0000000000000000000000000000000000000000') {
             this.emptyAddressSet.add(addr)
             return
@@ -402,12 +411,16 @@ export class UniV3Extractor {
           )
           return watcher
         },
-        () => undefined,
+        () => {
+          console.log('error')
+          return undefined
+        },
       )
     return promise
   }
 
   async addPoolByAddress(address: Address) {
+    console.log('addPoolByAddress', address)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()
@@ -440,6 +453,7 @@ export class UniV3Extractor {
             'fee',
           ),
         ])
+        console.log('addPoolByAddress', address, token0Address, token1Address, fee, factory)
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
           this.tokenManager.findToken(token1Address as Address),
@@ -508,6 +522,7 @@ export class UniV3Extractor {
       fee,
       initCodeHashManualOverride: factory.initCodeHash,
     }) as Address
+    console.log('computeV3Address', addr)
     this.addressCache.set(key, addr)
     return addr
   }

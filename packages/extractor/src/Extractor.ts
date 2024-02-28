@@ -287,9 +287,11 @@ export class Extractor {
         )
       }
       if (this.extractorV3) {
+        console.log('before getting watchers for tokens')
         fetching = fetching.concat(
           this.extractorV3.getWatchersForTokens(baseUnique).fetching,
         )
+        console.log('before getting watchers between token sets')
         fetching = fetching.concat(
           this.extractorV3.getWatchersBetweenTokenSets(baseUnique, addUnique)
             .fetching,
