@@ -22,7 +22,10 @@ import { warnLog } from './WarnLog'
 export type FeeSpacingMap = Record<number, number>
 
 export const uniswapFeeSpaceMap: FeeSpacingMap = {
-  3000: 3000,
+  100: 1,
+  500: 10,
+  3000: 60,
+  10_000: 200,
 }
 
 export interface FactoryV3 {
@@ -453,7 +456,14 @@ export class UniV3Extractor {
             'fee',
           ),
         ])
-        console.log('addPoolByAddress', address, token0Address, token1Address, fee, factory)
+        console.log(
+          'addPoolByAddress',
+          address,
+          token0Address,
+          token1Address,
+          fee,
+          factory,
+        )
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
           this.tokenManager.findToken(token1Address as Address),
