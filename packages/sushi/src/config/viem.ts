@@ -453,10 +453,10 @@ const berachainConfig = defineChain({
   },
   rpcUrls: {
     default: {
-      http: [`https://artio.rpc.berachain.com/`],
+      http: [`https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`],
     },
     public: {
-      http: [`https://artio.rpc.berachain.com/`],
+      http: [`https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`],
     },
   },
   blockExplorers: {
@@ -643,7 +643,7 @@ export const publicClientConfig: Record<
   },
   [ChainId.BERACHAIN]: {
     chain: berachainConfig,
-    transport: http('https://artio.rpc.berachain.com/')
+    transport: http('https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/')
   }
   // [ChainId.HEDERA]: {
   //   chain: hedera,
