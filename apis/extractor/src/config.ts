@@ -155,8 +155,16 @@ export const EXTRACTOR_CONFIG: Record<
   },
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
-    factoriesV2: [],
-    factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesV2: [
+      { 
+        address: UNISWAP_V2_FACTORY_ADDRESS,
+        provider: LiquidityProviders.UniswapV2,
+        fee: 0.003,
+        initCodeHash: UNISWAP_V2_INIT_CODE_HASH
+      
+      },
+    ],
+    factoriesV3:[] ,//[uniswapV3Factory(ChainId.BERACHAIN)],
     //@ts-ignore
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
     tickHelperContractAlgebra:
