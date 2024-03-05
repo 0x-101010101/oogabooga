@@ -415,6 +415,28 @@ new Token({
       symbol: 'Honey',
       name: 'Honey',
     }),
+new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xc15bc381511E9B7991F2E64566039956D0cF7928',
+      decimals: 18,
+      symbol: 'HPOT',
+      name: 'Honeypot Finance',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x265277a6c3C8e15DdC3Ee837fc88aeD8092E3de1',
+      decimals: 18,
+      symbol: 'YEET',
+      name: 'YEET IT',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x388e116A5FE443dfc1A7338AED7D22be925E31f2',
+      decimals: 18,
+      symbol: 'AORI',
+      name: 'Aori',
+    }),
+
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
