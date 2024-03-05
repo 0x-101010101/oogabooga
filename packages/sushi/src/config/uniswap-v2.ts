@@ -1,5 +1,5 @@
 export const UNISWAP_V2_FACTORY_ADDRESS =
-  '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f' as `0x${string}`
+  '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0' as `0x${string}`
 
 export const UNISWAP_V2_INIT_CODE_HASH =
-  '0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f' as `0x${string}`
+  '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc' as `0x${string}`
