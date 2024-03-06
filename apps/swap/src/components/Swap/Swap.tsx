@@ -10,10 +10,29 @@ import Image from 'next/image'
 import { useState } from 'react'
 import styles from './Swap.module.scss'
 
-// import { useTrade  } from '@sushiswap/react-query'
-
+import { useTrade as  useApiTrade } from '@sushiswap/react-query'
+import { ChainId, Token } from "sushi";
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
+
+  const fromToken = new Token({chainId: ChainId.BERACHAIN, address: "0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E", decimals: 10})
+  const toToken = new Token({chainId: ChainId.BERACHAIN, address: "0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B", decimals: 10})
+
+  const apiTrade = useApiTrade({
+    chainId: ChainId.BERACHAIN,
+    fromToken: fromToken,
+    toToken: toToken,
+    amount: undefined,
+    recipient: undefined,
+    slippagePercentage: '10',
+    enabled: true,
+    carbonOffset: false,
+    onError: () => {
+      console.error('xswap src swap api error')
+    },
+  })
+
+  console.log('apiTrade:', apiTrade)
 
   const [swapperData, setSwapperData] = useState({
     transfer: {
