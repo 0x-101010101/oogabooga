@@ -61,6 +61,23 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
   } as const
 }
 
+function xdexV2Factory() {
+  return {
+    address: UNISWAP_V2_FACTORY_ADDRESS,
+    provider: LiquidityProviders.UniswapV2,
+    fee: 0.003,
+    initCodeHash: UNISWAP_V2_INIT_CODE_HASH
+  }
+}
+function kodiakV2Factory(){
+  return {
+    address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
+    provider: LiquidityProviders.UniswapV2,
+    fee: 0.003,
+    initCodeHash: '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29'
+  }
+}
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -156,15 +173,10 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
     factoriesV2: [
-      { 
-        address: UNISWAP_V2_FACTORY_ADDRESS,
-        provider: LiquidityProviders.UniswapV2,
-        fee: 0.003,
-        initCodeHash: UNISWAP_V2_INIT_CODE_HASH
-      
-      },
+      xdexV2Factory(),
+      kodiakV2Factory()
     ],
-    factoriesV3:[] ,//[uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesV3:[uniswapV3Factory(ChainId.BERACHAIN)],
     //@ts-ignore
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
     tickHelperContractAlgebra:
