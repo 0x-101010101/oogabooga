@@ -1,0 +1,209 @@
+
+.root {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/*.header:before {*/
+/*  content: "";*/
+/*  position: absolute;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 100%;*/
+/*  height: 100%;*/
+/*}*/
+
+.header {
+  z-index: 50;
+  width: 95%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px;
+}
+
+.headerLogo {
+  cursor: pointer;
+}
+
+.headerMenu {
+  width: 100%;
+  padding: 0 128px;
+  display: flex;
+  align-items: baseline;
+  flex-direction: row;
+  justify-content: space-between;
+  font-weight: 500;
+  font-size: 20px;
+  font-family: SpaceGrotesk;
+}
+
+.menuComingSoon {
+  text-align: center;
+  font-weight: 500;
+  color: #858585;
+  font-family: SpaceGrotesk;
+
+  font-size: 14px;
+}
+
+.connectButton {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  background: black;
+  gap: 8px;
+  max-height: 64px;
+  width: 220px;
+  border-radius: 8px;
+  padding: 20px 32px;
+}
+
+.connectWallet {
+  color: white;
+}
+
+.menuOption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.menuComingSoon {
+
+}
+
+.bears {
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  margin-top: 170px;
+  position: absolute;
+}
+
+
+.whiteBear {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+.blackBear {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+.honeyLava {
+  position: absolute;
+  bottom: -10%;
+  left: -1%;
+}
+
+.splashScreen {
+  position: absolute;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: black;
+  animation: fadeOut 7s forwards;
+}
+
+.swapContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 128px;
+  width: 100%;
+  z-index: 1000;
+}
+
+.logoContainer {
+  opacity: 1;
+  transition: opacity 7s ease-in-out;
+}
+
+.logo {
+  width: 512px;
+  height: 512px;
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.comingSoon {
+  color: white;
+  font-weight: 600;
+  font-size: 32px;
+  padding-bottom: 32px;
+}
+
+/*.swapContainer::before {*/
+/*  content: "";*/
+/*  position: absolute;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 100%;*/
+/*  height: 100%;*/
+/*}*/
+
+
+@media screen and (max-width: 1700px) {
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.8);
+  }
+  .honeyLava {
+    left: -10%;
+    bottom: -20%;
+  }
+}
+
+@media screen and (max-width: 1500px) {
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.6);
+  }
+
+  .whiteBear {
+    left: -15%;
+  }
+
+  .blackBear {
+    right: -5%;
+  }
+
+  .honeyLava {
+    left: -15%;
+  }
+
+}
+
+
+@media screen and (max-width: 1200px) {
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.4);
+  }
+
+}
