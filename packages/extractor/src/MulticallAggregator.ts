@@ -200,11 +200,10 @@ export class MultiCallAggregator {
         this.currentBatchInProgress -= 1
         this.totalCallsFailed += pendingCalls.length - 1
         this.totalMCallsFailed += 1
-        // warnLog(
-        //   this.client.chain?.id,
-        //   `Multicall error ${pendingCalls.map((c) => `${c.address}:${c.functionName}(${c.args})`)}\n` + e
-        // )
-        warnLog(this.client.chain?.id, 'Multicall error')
+        warnLog(
+              this.client.chain?.id,
+              `Multicall error ${pendingCalls.map((c) => `${c.address}:${c.functionName}(${c.args})`)}\n` + _e
+          )
         continue
       }
       this.totalCallsProcessed += pendingCalls.length - 1
@@ -229,11 +228,6 @@ export class MultiCallAggregator {
   }
 
   getBlockNumberContractAddress(): Address {
-    if (this.client.chain?.id === ChainId.ARBITRUM) {
-      // multicall3.getBlockNumber returns address for L1 Ethereum, not local L2
-      // this is Arbitrum-adapted multicall2 contract
-      return '0x842eC2c7D803033Edf55E478F461FC547Bc54EB2'
-    }
-    return this.client.chain?.contracts?.multicall3?.address as Address
+    return '0x9d1dB8253105b007DDDE65Ce262f701814B91125'
   }
 }

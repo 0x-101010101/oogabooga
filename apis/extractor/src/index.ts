@@ -12,6 +12,7 @@ import token from './handlers/token/index.js'
 import requestStatistics from './request-statistics.js'
 
 const app: Express = express()
+console.log('CHAIN_ID', CHAIN_ID)
 
 const cpuUsageStatistics = new CPUUsageStatistics(60_000)
 cpuUsageStatistics.start()

@@ -1,4 +1,4 @@
-import { mkdir, open } from 'node:fs/promises'
+import { mkdir, open } from'node:fs/promises'
 import path from 'node:path'
 import { Token } from 'sushi/currency'
 import { PoolCode } from 'sushi/router'
@@ -268,6 +268,7 @@ export class Extractor {
       const baseMap = new Map<string, Token>()
       tokensBaseSet.forEach((t) => baseMap.set(t.address, t))
       const baseUnique = Array.from(baseMap.values())
+      console.log(baseUnique, 'ya pidoras')
 
       const addMap = new Map<string, Token>()
       tokensAdditionalSet.forEach((t) => {
@@ -287,9 +288,11 @@ export class Extractor {
         )
       }
       if (this.extractorV3) {
+        console.log('before getting watchers for tokens HUI HUI HUI')
         fetching = fetching.concat(
           this.extractorV3.getWatchersForTokens(baseUnique).fetching,
         )
+        console.log('before getting watchers between token sets YA PIDORA')
         fetching = fetching.concat(
           this.extractorV3.getWatchersBetweenTokenSets(baseUnique, addUnique)
             .fetching,

@@ -67,6 +67,8 @@ export const SUSHISWAP_V3_INIT_CODE_HASH: Record<
   SushiSwapV3ChainId,
   `0x${string}`
 > = {
+  //@ts-ignore
+  [ChainId.BERACHAIN]: '0xf07b1c907a2c0ef72bd6d57c6479dae19af7bb51cb52d1a2217b5e630c265dab',
   [ChainId.ARBITRUM_NOVA]: POOL_INIT_CODE_HASH,
   [ChainId.ARBITRUM]: POOL_INIT_CODE_HASH,
   [ChainId.AVALANCHE]: POOL_INIT_CODE_HASH,
@@ -130,8 +132,11 @@ export const SUSHISWAP_V3_POSTIION_MANAGER: Record<
   [ChainId.BLAST]: '0x51edb3e5bcE8618B77b60215F84aD3DB14709051',
 } as const
 
+// @ts-ignore
 export const SUSHISWAP_V3_TICK_LENS: Record<SushiSwapV3ChainId, `0x${string}`> =
   {
+    // @ts-ignore
+    [ChainId.BERACHAIN]: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     [ChainId.ARBITRUM_NOVA]: '0xF60e5f4A44a510742457D8064ffd360B12d8D9AF',
     [ChainId.ARBITRUM]: '0x8516944E89f296eb6473d79aED1Ba12088016c9e',
     [ChainId.AVALANCHE]: '0xDdC1b5920723F774d2Ec2C3c9355251A20819776',

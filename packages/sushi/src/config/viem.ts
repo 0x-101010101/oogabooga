@@ -1,4 +1,4 @@
-import { http, type Address, type PublicClientConfig } from 'viem'
+import { defineChain, http, type Address, type PublicClientConfig } from 'viem'
 import {
   arbitrum,
   // arbitrumGoerli,
@@ -482,6 +482,41 @@ export const blast = {
 //   process.env['ALCHEMY_ID'] || process.env['NEXT_PUBLIC_ALCHEMY_ID']
 const drpcId = process.env['DRPC_ID'] || process.env['NEXT_PUBLIC_DRPC_ID']
 
+const berachainConfig = defineChain({
+  id: 80085,
+  name: `berachainTestnet`,
+  network: `berachainTestnet`,
+  nativeCurrency: {
+    decimals: 18,
+    name: `BERA Token`,
+    symbol: `BERA`,
+  },
+  rpcUrls: {
+    default: {
+      http: [
+        `https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`,
+      ],
+    },
+    public: {
+      http: [
+        `https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`,
+      ],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: `Beratrail`,
+      url: `https://artio.beratrail.io/`,
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125',
+      blockCreated: 0,
+    },
+  },
+})
+
 export const publicClientConfig: Record<
   Exclude<ChainId, TestnetChainId>,
   PublicClientConfig
@@ -650,6 +685,10 @@ export const publicClientConfig: Record<
   [ChainId.CRONOS]: {
     chain: cronos,
     transport: http(`https://lb.drpc.org/ogrpc?network=cronos&dkey=${drpcId}`),
+  },
+  [ChainId.BERACHAIN]: {
+    chain: berachainConfig,
+    transport: http(process.env['RPC_URL']),
   },
   [ChainId.BLAST]: {
     chain: blast,

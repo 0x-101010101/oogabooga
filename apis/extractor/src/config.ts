@@ -153,6 +153,18 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     logging: true,
   },
+  [ChainId.BERACHAIN]: {
+    client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
+    factoriesV2: [],
+    factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
+    //@ts-ignore
+    tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
+    tickHelperContractAlgebra:
+      '0x0000000000000000000000000000000000000000' as Address,
+    cacheDir: './cache',
+    logDepth: 50,
+    logging: true,
+  },
   [ChainId.BOBA]: {
     client: createPublicClient(publicClientConfig[ChainId.BOBA]),
     factoriesV2: [sushiswapV2Factory(ChainId.BOBA)],

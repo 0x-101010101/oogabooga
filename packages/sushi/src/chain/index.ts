@@ -1,7 +1,25 @@
 import { ChainId } from './constants.js'
 import raw from './generated.js'
 
-const additional = [] as const
+const additional = [
+  {
+    chainId: 80085,
+    explorers: [
+      {
+        name: 'Beratrail',
+        url: 'https://artio.rpc.berachain.com/',
+        standard: 'EIP3091',
+      },
+    ],
+    nativeCurrency: {
+      decimals: 18,
+      name: `BERA Token`,
+      symbol: `BERA`,
+    },
+    name: 'Berachain',
+    shortName: 'bera',
+  },
+] as const
 
 const RAW = [...raw, ...additional] as const
 

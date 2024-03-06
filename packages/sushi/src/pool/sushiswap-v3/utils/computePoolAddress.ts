@@ -30,6 +30,13 @@ export function computeSushiSwapV3PoolAddress({
   fee: SushiSwapV3FeeAmount
   initCodeHashManualOverride?: string | undefined
 }): string {
+  console.log('computeSushiSwapV3PoolAddress', {
+    factoryAddress,
+    tokenA,
+    tokenB,
+    fee,
+    initCodeHashManualOverride,
+  })
   if (typeof tokenA !== 'string' && typeof tokenB !== 'string') {
     const [token0, token1] = tokenA.sortsBefore(tokenB)
       ? [tokenA, tokenB]
