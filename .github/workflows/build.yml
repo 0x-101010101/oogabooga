@@ -2,6 +2,7 @@ name: Ooga Booga Build
 
 on:
   pull_request:
+    types: [opened, synchronize]
 
 env:
 jobs:
