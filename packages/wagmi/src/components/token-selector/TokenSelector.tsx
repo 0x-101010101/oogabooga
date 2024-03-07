@@ -3,7 +3,6 @@
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/solid'
 import {
-  DEFAULT_BASES,
   useCustomTokens,
   useDebounce,
   usePinnedTokens,
