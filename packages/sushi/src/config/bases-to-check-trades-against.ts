@@ -392,23 +392,23 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       address: '0xdb381a9a2D7823F49714f47819bdB4E1bCf5CeaF',
       decimals: 18,
       symbol: 'stgUSDC',
-      name: 'Stargate USDC'
+      name: 'Stargate USDC',
     }),
-new Token({
-    chainId: ChainId.BERACHAIN,
-    address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
-    decimals: 18,
-    symbol: 'KDK',
-    name: 'Kodiak token',
-}),
-new Token({
-    chainId: ChainId.BERACHAIN,
-    address: '0x6d9B1012EFa1C9B4E92806dEdf1DEcb56BfFA79D',
-    decimals: 18,
-    symbol: 'oBERA',
-    name: 'O Bera',
-}),
-new Token({
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
+      decimals: 18,
+      symbol: 'KDK',
+      name: 'Kodiak token',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x6d9B1012EFa1C9B4E92806dEdf1DEcb56BfFA79D',
+      decimals: 18,
+      symbol: 'oBERA',
+      name: 'O Bera',
+    }),
+    new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
       decimals: 18,

@@ -33,9 +33,7 @@ import {
 import { STARGATE_USDC, STARGATE_USDT } from './stargate.js'
 
 export const STABLES = {
-  [ChainId.BERACHAIN]: [
-    USDC[ChainId.BERACHAIN],
-  ],
+  [ChainId.BERACHAIN]: [USDC[ChainId.BERACHAIN]],
   [ChainId.ARBITRUM]: [
     USDC[ChainId.ARBITRUM],
     USDT[ChainId.ARBITRUM],
