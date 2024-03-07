@@ -44,7 +44,11 @@ export function Swap() {
         </span>
         <div className={styles.inputsContainer}>
           <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
-          <div className={styles.swapContainer} onClick={handleSwapClick}>
+          <div
+            className={styles.swapContainer}
+            onClick={() => {}}
+            onKeyUp={handleSwapClick}
+          >
             <Image
               src={SwapIcon}
               height={24}
