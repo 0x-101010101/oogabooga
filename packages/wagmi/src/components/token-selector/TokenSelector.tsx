@@ -3,7 +3,6 @@
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/solid'
 import {
-  DEFAULT_BASES,
   useCustomTokens,
   useDebounce,
   usePinnedTokens,
@@ -143,12 +142,12 @@ export const TokenSelector: FC<TokenSelectorProps> = ({
         isDefault: false,
       }))
 
-    const defaults = (DEFAULT_BASES[chainId] ?? []).map((token) => ({
-      token: token,
-      isDefault: true,
-    }))
+    // const defaults = (DEFAULT_BASES[chainId] ?? []).map((token) => ({
+    //   token: token,
+    //   isDefault: true,
+    // }))
 
-    return [...defaults, ...pinned]
+    return [...pinned]
   }, [pinnedTokenMap, tokenMap, chainId, customTokenMap])
 
   const _onSelect = useCallback(

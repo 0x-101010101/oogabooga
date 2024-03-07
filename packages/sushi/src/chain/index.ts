@@ -13,8 +13,8 @@ const additional = [
     ],
     nativeCurrency: {
       decimals: 18,
-      name: `BERA Token`,
-      symbol: `BERA`,
+      name: 'BERA Token',
+      symbol: 'BERA',
     },
     name: 'Berachain',
     shortName: 'bera',

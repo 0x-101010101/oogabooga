@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack: (config, { isServer }) => {
+  webpack: (config) => {
     config.module.rules.push({
       test: /\.(mp3)$/,
       use: [
@@ -13,9 +13,9 @@ const nextConfig = {
           },
         },
       ],
-    });
-    return config;
+    })
+    return config
   },
-};
+}
 
 export default nextConfig

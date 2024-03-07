@@ -1,4 +1,4 @@
-import { defineChain, http, type Address, type PublicClientConfig } from 'viem'
+import { http, type Address, type PublicClientConfig, defineChain } from 'viem'
 import {
   arbitrum,
   // arbitrumGoerli,
@@ -484,29 +484,29 @@ const drpcId = process.env['DRPC_ID'] || process.env['NEXT_PUBLIC_DRPC_ID']
 
 const berachainConfig = defineChain({
   id: 80085,
-  name: `berachainTestnet`,
-  network: `berachainTestnet`,
+  name: 'berachainTestnet',
+  network: 'berachainTestnet',
   nativeCurrency: {
     decimals: 18,
-    name: `BERA Token`,
-    symbol: `BERA`,
+    name: 'BERA Token',
+    symbol: 'BERA',
   },
   rpcUrls: {
     default: {
       http: [
-        `https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`,
+        'https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/',
       ],
     },
     public: {
       http: [
-        `https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/`,
+        'https://billowing-few-grass.bera-artio.quiknode.pro/0d8407769c7726de7833addc1ee7cea05435afe6/',
       ],
     },
   },
   blockExplorers: {
     default: {
-      name: `Beratrail`,
-      url: `https://artio.beratrail.io/`,
+      name: 'Beratrail',
+      url: 'https://artio.beratrail.io/',
     },
   },
   contracts: {

@@ -25,7 +25,8 @@
       "tsconfig.json",
       "tsconfig.*.json",
       "packages/graph-client",
-      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json"
+      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
+      "apps/swap"
     ]
   },
   "formatter": {
