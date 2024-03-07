@@ -20,6 +20,8 @@ import {
   SUSHISWAP_V3_TICK_LENS,
   type SushiSwapV2ChainId,
   type SushiSwapV3ChainId,
+  UNISWAP_V2_FACTORY_ADDRESS,
+  UNISWAP_V2_INIT_CODE_HASH,
   UNISWAP_V3_FACTORY_ADDRESS,
   UNISWAP_V3_INIT_CODE_HASH,
   type UniswapV3ChainId,
@@ -304,10 +306,10 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.ETHEREUM]),
     factoriesV2: [
       {
-        address: XDEX_V2_FACTORY_ADDRESS,
+        address: UNISWAP_V2_FACTORY_ADDRESS,
         provider: LiquidityProviders.UniswapV2,
         fee: 0.003,
-        initCodeHash: XDEX_INIT_CODE_HASH,
+        initCodeHash: UNISWAP_V2_INIT_CODE_HASH,
       },
       sushiswapV2Factory(ChainId.ETHEREUM),
       {
