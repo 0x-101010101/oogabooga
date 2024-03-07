@@ -268,7 +268,7 @@ export class Extractor {
       const baseMap = new Map<string, Token>()
       tokensBaseSet.forEach((t) => baseMap.set(t.address, t))
       const baseUnique = Array.from(baseMap.values())
-      console.log(baseUnique, 'ya pidoras')
+      console.log(baseUnique)
 
       const addMap = new Map<string, Token>()
       tokensAdditionalSet.forEach((t) => {
@@ -288,11 +288,9 @@ export class Extractor {
         )
       }
       if (this.extractorV3) {
-        console.log('before getting watchers for tokens HUI HUI HUI')
         fetching = fetching.concat(
           this.extractorV3.getWatchersForTokens(baseUnique).fetching,
         )
-        console.log('before getting watchers between token sets YA PIDORA')
         fetching = fetching.concat(
           this.extractorV3.getWatchersBetweenTokenSets(baseUnique, addUnique)
             .fetching,

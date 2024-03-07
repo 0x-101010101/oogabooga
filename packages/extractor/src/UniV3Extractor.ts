@@ -385,17 +385,11 @@ export class UniV3Extractor {
     t1: Token,
     startTime: number,
   ): undefined | UniV3PoolWatcher | Promise<UniV3PoolWatcher | undefined> {
-    console.log('getWatchersForTokenPair fee', fee)
     const addr = this.computeV3Address(factory, t0, t1, fee)
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
-    console.log('before calling the multicall', factory.address, 'getPool', [
-      t0.address,
-      t1.address,
-      fee,
-    ])
     const promise = this.multiCallAggregator
       .callValue(factory.address, IUniswapV3Factory.abi as Abi, 'getPool', [
         t0.address,
@@ -404,7 +398,6 @@ export class UniV3Extractor {
       ])
       .then(
         (checkedAddress) => {
-          console.log('getPoolsWatching', checkedAddress)
           if (checkedAddress === '0x0000000000000000000000000000000000000000') {
             this.emptyAddressSet.add(addr)
             return

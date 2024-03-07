@@ -1,4 +1,10 @@
-import { ExtractorConfig, LogFilterType } from '@sushiswap/extractor'
+import {
+  ExtractorConfig,
+  FactoryAlgebra,
+  FactoryV2,
+  FactoryV3,
+  LogFilterType,
+} from '@sushiswap/extractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
@@ -43,7 +49,7 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
-function uniswapV3Factory(chainId: UniswapV3ChainId) {
+function uniswapV3Factory(chainId: UniswapV3ChainId): FactoryV3 {
   return {
     address: UNISWAP_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.UniswapV3,
@@ -61,20 +67,28 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
   } as const
 }
 
-function xdexV2Factory() {
+function xdexV2Factory(): FactoryV2 {
   return {
     address: UNISWAP_V2_FACTORY_ADDRESS,
     provider: LiquidityProviders.UniswapV2,
     fee: 0.003,
-    initCodeHash: UNISWAP_V2_INIT_CODE_HASH
+    initCodeHash: UNISWAP_V2_INIT_CODE_HASH,
   }
 }
-function kodiakV2Factory(){
+function kodiakV2Factory(): FactoryV2 {
   return {
     address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
     provider: LiquidityProviders.UniswapV2,
     fee: 0.003,
-    initCodeHash: '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29'
+    initCodeHash:
+      '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29',
+  }
+}
+
+function algebraFactory(): FactoryAlgebra {
+  return {
+    address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
+    provider: LiquidityProviders.AlgebraIntegral,
   }
 }
 
@@ -172,11 +186,9 @@ export const EXTRACTOR_CONFIG: Record<
   },
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
-    factoriesV2: [
-      xdexV2Factory(),
-      kodiakV2Factory()
-    ],
-    factoriesV3:[uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
+    factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesAlgebra: [algebraFactory()],
     //@ts-ignore
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
     tickHelperContractAlgebra:
