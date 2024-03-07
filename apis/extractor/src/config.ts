@@ -1,4 +1,10 @@
-import { ExtractorConfig, LogFilterType } from '@sushiswap/extractor'
+import {
+  ExtractorConfig,
+  FactoryAlgebra,
+  FactoryV2,
+  FactoryV3,
+  LogFilterType,
+} from '@sushiswap/extractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
@@ -43,7 +49,7 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
-function uniswapV3Factory(chainId: UniswapV3ChainId) {
+function uniswapV3Factory(chainId: UniswapV3ChainId): FactoryV3 {
   return {
     address: UNISWAP_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.UniswapV3,
@@ -59,6 +65,34 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
     deployer: PANCAKESWAP_V3_DEPLOYER_ADDRESS[chainId],
     feeSpacingMap: PANCAKESWAP_V3_FEE_SPACING_MAP,
   } as const
+}
+
+// Honeypot
+function xdexV2Factory(): FactoryV2 {
+  return {
+    address: '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0',
+    provider: LiquidityProviders.UniswapV2,
+    fee: 0.003,
+    initCodeHash:
+      '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc',
+  }
+}
+// Kodiak V2
+function kodiakV2Factory(): FactoryV2 {
+  return {
+    address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
+    provider: LiquidityProviders.UniswapV2,
+    fee: 0.003,
+    initCodeHash:
+      '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29',
+  }
+}
+// Algebra
+function algebraFactory(): FactoryAlgebra {
+  return {
+    address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
+    provider: LiquidityProviders.AlgebraIntegral,
+  }
 }
 
 export const EXTRACTOR_CONFIG: Record<
@@ -155,12 +189,11 @@ export const EXTRACTOR_CONFIG: Record<
   },
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
-    factoriesV2: [],
+    factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
-    //@ts-ignore
-    tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
-    tickHelperContractAlgebra:
-      '0x0000000000000000000000000000000000000000' as Address,
+    factoriesAlgebra: [algebraFactory()],
+    tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
+    tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',
     logDepth: 50,
     logging: true,
