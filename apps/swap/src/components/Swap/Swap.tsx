@@ -10,7 +10,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
-import { ChainId, Token } from 'sushi'
+import { Amount, ChainId, Token } from 'sushi'
 import styles from './Swap.module.scss'
 
 export function Swap() {
@@ -19,20 +19,27 @@ export function Swap() {
   const fromToken = new Token({
     chainId: ChainId.BERACHAIN,
     address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
-    decimals: 10
+    decimals: 18
   })
+
   const toToken = new Token({
     chainId: ChainId.BERACHAIN,
     address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-    decimals: 10
+    decimals: 18
   })
 
-  const apiTrade = useApiTrade({
+  const amountToken = new Token({
+    chainId: ChainId.BERACHAIN,
+    address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    decimals: 18
+  })
+
+  const { data } = useApiTrade({
     chainId: ChainId.BERACHAIN,
     fromToken,
     toToken,
-    amount: undefined,
-    recipient: undefined,
+    amount: Amount.fromRawAmount<Token>(amountToken, '1000000000000000000000'),
+    recipient: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
     slippagePercentage: '10',
     enabled: true,
     carbonOffset: false,
@@ -41,7 +48,7 @@ export function Swap() {
     }
   })
 
-  console.log('apiTrade:', apiTrade)
+  console.log('data:', data)
 
   const [swapperData, setSwapperData] = useState({
     transfer: {
@@ -74,8 +81,7 @@ export function Swap() {
           <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
           <div
             className={styles.swapContainer}
-            onClick={() => {}}
-            onKeyUp={handleSwapClick}
+            onClick={handleSwapClick}
           >
             <Image
               src={SwapIcon}
