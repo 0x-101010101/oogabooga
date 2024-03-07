@@ -29,9 +29,8 @@ export const Input: FC<InputProps> = (props) => {
 
     const normalizedValue = cleanedValue.replace(/,/g, '.')
 
-    const isValidInput =
-      /^-?\d*\.?\d*$/.test(normalizedValue) &&
-      /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue)
+      && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
 
     if (isValidInput) {
       setValue(normalizedValue)

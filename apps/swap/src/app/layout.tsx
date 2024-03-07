@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   icons: {
     icon: ['/images/favicon.ico?v=4'],
     apple: ['/images/apple-touch-icon.png?v=4'],
-    shortcut: ['/images/apple-touch-icon.png'],
-  },
+    shortcut: ['/images/apple-touch-icon.png']
+  }
 }
 
 export default function RootLayout({
-  children,
+  children
 }: Readonly<{
   children: React.ReactNode
 }>) {

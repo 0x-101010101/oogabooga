@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets,
+  connectorsForWallets
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
@@ -14,7 +14,7 @@ import {
   omniWallet,
   rainbowWallet,
   trustWallet,
-  walletConnectWallet,
+  walletConnectWallet
 } from '@rainbow-me/rainbowkit/wallets'
 import { useMemo } from 'react'
 
@@ -39,17 +39,17 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
   nativeCurrency: {
     decimals: 18,
     name: 'BERA',
-    symbol: 'BERA',
+    symbol: 'BERA'
   },
   rpcUrls: {
     default: { http: ['https://artio.rpc.berachain.com'] },
-    public: { http: ['https://artio.rpc.berachain.com'] },
+    public: { http: ['https://artio.rpc.berachain.com'] }
   },
   blockExplorers: {
     default: {
       name: 'Berachain',
-      url: 'https://artio.beratrail.io',
-    },
+      url: 'https://artio.beratrail.io'
+    }
   },
   contracts: {
     // TODO: replace with beranames
@@ -62,11 +62,11 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
     //   blockCreated: 16773775
     // },
     multicall3: {
-      address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125',
-    },
+      address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125'
+    }
   },
   testnet: true,
-  network: 'Berachain',
+  network: 'Berachain'
 })
 
 export default function Providers({ children }: Props) {
@@ -77,19 +77,19 @@ export default function Providers({ children }: Props) {
         clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
         appId: process.env.NEXT_PUBLIC_APP_ID as string,
         chainId: 80085,
-        wallet: { displayWalletEntry: true },
+        wallet: { displayWalletEntry: true }
       }),
-    [],
+    []
   )
 
   const { chains, publicClient, webSocketPublicClient } = configureChains(
     [berachainTestnet],
-    [publicProvider()],
+    [publicProvider()]
   )
 
   const commonOptions = {
     chains,
-    projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string,
+    projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -105,11 +105,11 @@ export default function Providers({ children }: Props) {
         rainbowWallet(commonOptions),
         coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
         metaMaskWallet(commonOptions),
-        walletConnectWallet(commonOptions),
-      ],
+        walletConnectWallet(commonOptions)
+      ]
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [particle],
+    [particle]
   )
 
   const connectors = connectorsForWallets([
@@ -121,16 +121,16 @@ export default function Providers({ children }: Props) {
         trustWallet(commonOptions),
         omniWallet(commonOptions),
         imTokenWallet(commonOptions),
-        ledgerWallet(commonOptions),
-      ],
-    },
+        ledgerWallet(commonOptions)
+      ]
+    }
   ])
 
   const wagmiClient = createConfig({
     autoConnect: false,
     connectors,
     publicClient,
-    webSocketPublicClient,
+    webSocketPublicClient
   })
 
   return (
