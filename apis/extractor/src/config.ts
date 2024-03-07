@@ -20,8 +20,6 @@ import {
   SUSHISWAP_V3_TICK_LENS,
   type SushiSwapV2ChainId,
   type SushiSwapV3ChainId,
-  UNISWAP_V2_FACTORY_ADDRESS,
-  UNISWAP_V2_INIT_CODE_HASH,
   UNISWAP_V3_FACTORY_ADDRESS,
   UNISWAP_V3_INIT_CODE_HASH,
   type UniswapV3ChainId,
@@ -67,14 +65,17 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
   } as const
 }
 
+// Honeypot
 function xdexV2Factory(): FactoryV2 {
   return {
-    address: UNISWAP_V2_FACTORY_ADDRESS,
+    address: '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0',
     provider: LiquidityProviders.UniswapV2,
     fee: 0.003,
-    initCodeHash: UNISWAP_V2_INIT_CODE_HASH,
+    initCodeHash:
+      '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc',
   }
 }
+// Kodiak V2
 function kodiakV2Factory(): FactoryV2 {
   return {
     address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
@@ -84,7 +85,7 @@ function kodiakV2Factory(): FactoryV2 {
       '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29',
   }
 }
-
+// Algebra
 function algebraFactory(): FactoryAlgebra {
   return {
     address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
@@ -189,10 +190,8 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
     factoriesAlgebra: [algebraFactory()],
-    //@ts-ignore
-    tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
-    tickHelperContractAlgebra:
-      '0x0000000000000000000000000000000000000000' as Address,
+    tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
+    tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',
     logDepth: 50,
     logging: true,
@@ -305,10 +304,10 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.ETHEREUM]),
     factoriesV2: [
       {
-        address: UNISWAP_V2_FACTORY_ADDRESS,
+        address: XDEX_V2_FACTORY_ADDRESS,
         provider: LiquidityProviders.UniswapV2,
         fee: 0.003,
-        initCodeHash: UNISWAP_V2_INIT_CODE_HASH,
+        initCodeHash: XDEX_INIT_CODE_HASH,
       },
       sushiswapV2Factory(ChainId.ETHEREUM),
       {
