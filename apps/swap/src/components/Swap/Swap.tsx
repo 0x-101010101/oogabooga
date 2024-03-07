@@ -8,20 +8,29 @@ import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useState } from 'react'
+
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import { ChainId, Token } from 'sushi'
 import styles from './Swap.module.scss'
 
-import { useTrade as  useApiTrade } from '@sushiswap/react-query'
-import { ChainId, Token } from "sushi";
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
 
-  const fromToken = new Token({chainId: ChainId.BERACHAIN, address: "0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E", decimals: 10})
-  const toToken = new Token({chainId: ChainId.BERACHAIN, address: "0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B", decimals: 10})
+  const fromToken = new Token({
+    chainId: ChainId.BERACHAIN,
+    address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
+    decimals: 10
+  })
+  const toToken = new Token({
+    chainId: ChainId.BERACHAIN,
+    address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    decimals: 10
+  })
 
   const apiTrade = useApiTrade({
     chainId: ChainId.BERACHAIN,
-    fromToken: fromToken,
-    toToken: toToken,
+    fromToken,
+    toToken,
     amount: undefined,
     recipient: undefined,
     slippagePercentage: '10',
@@ -29,7 +38,7 @@ export function Swap() {
     carbonOffset: false,
     onError: () => {
       console.error('xswap src swap api error')
-    },
+    }
   })
 
   console.log('apiTrade:', apiTrade)
@@ -99,7 +108,8 @@ export function Swap() {
             <Router />
             <div className={styles.routeInfo}>
               Best price route costs - $0.69 in gas. This route optimizes your
-              total output by considering split routes, multiple hops, and the
+              total output by considering
+              split routes, multiple hops, and the
               gas cost of each step.
             </div>
           </div>
