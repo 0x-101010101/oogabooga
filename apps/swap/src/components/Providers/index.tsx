@@ -24,42 +24,14 @@ import { particleWallet } from '@particle-network/rainbowkit-ext'
 import '@rainbow-me/rainbowkit/styles.css'
 // import './App.css'
 
-import { type Chain, defineChain } from 'viem'
+import { defineChain } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 // eslint-disable-next-line object-curly-newline
-import { mainnet } from 'wagmi/chains'
 import { publicProvider } from 'wagmi/providers/public'
 
 type Props = {
   children: React.ReactNode
 }
-
-// export const berachain = {
-//   id: 80085,
-//   name: 'Berachain Artio',
-//   nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
-//   rpcUrls: {
-//     default: { http: ['https://artio.rpc.berachain.com/'] },
-//     public: { http: ['https://artio.rpc.berachain.com/'] }
-//   },
-//   blockExplorers: {
-//     default: { name: 'Beratrail', url: 'https://artio.beratrail.io/' }
-//   },
-//   contracts: {
-//     // TODO: replace with beranames
-//     ensRegistry: {
-//       address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e'
-//     },
-//     // TODO: replace with beranames
-//     ensUniversalResolver: {
-//       address: '0xE4Acdd618deED4e6d2f03b9bf62dc6118FC9A4da',
-//       blockCreated: 16773775
-//     },
-//     multicall3: {
-//       address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125'
-//     }
-//   }
-// } as const satisfies Chain
 
 export const berachainTestnet = /* #__PURE__ */ defineChain({
   id: 80085,
@@ -77,6 +49,20 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
     default: {
       name: 'Berachain',
       url: 'https://artio.beratrail.io'
+    }
+  },
+  contracts: {
+    // TODO: replace with beranames
+    // ensRegistry: {
+    //   address: ''
+    // },
+    // TODO: replace with beranames
+    // ensUniversalResolver: {
+    //   address: '',
+    //   blockCreated: 16773775
+    // },
+    multicall3: {
+      address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125'
     }
   },
   testnet: true,
