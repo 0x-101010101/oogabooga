@@ -5,34 +5,33 @@ import {
   connectorsForWallets
 } from '@rainbow-me/rainbowkit'
 import {
-    argentWallet,
-    coinbaseWallet,
-    imTokenWallet,
-    injectedWallet,
-    ledgerWallet,
-    metaMaskWallet,
-    omniWallet,
-    rainbowWallet,
-    trustWallet,
-    walletConnectWallet
+  argentWallet,
+  coinbaseWallet,
+  imTokenWallet,
+  injectedWallet,
+  ledgerWallet,
+  metaMaskWallet,
+  omniWallet,
+  rainbowWallet,
+  trustWallet,
+  walletConnectWallet
 } from '@rainbow-me/rainbowkit/wallets'
 import { useMemo } from 'react'
 
-import {ParticleNetwork} from '@particle-network/auth'
-import {particleWallet} from '@particle-network/rainbowkit-ext'
+import { ParticleNetwork } from '@particle-network/auth'
+import { particleWallet } from '@particle-network/rainbowkit-ext'
 
 import '@rainbow-me/rainbowkit/styles.css'
 // import './App.css'
 
-import {defineChain} from 'viem'
-import {
-    WagmiConfig, configureChains, createConfig } from 'wagmi'
+import { defineChain } from 'viem'
+import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 // eslint-disable-next-line object-curly-newline
-import {publicProvider} from 'wagmi/providers/public'
-import {QueryClientProvider} from "@/components/Providers/query-client-provider";
+import { publicProvider } from 'wagmi/providers/public'
+import { QueryClientProvider } from '@/components/Providers/query-client-provider'
 
 type Props = {
-    children: React.ReactNode
+  children: React.ReactNode
 }
 
 export const berachainTestnet = /* #__PURE__ */ defineChain({
@@ -69,71 +68,72 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
   },
   testnet: true,
   network: 'Berachain'
-})export default function Providers({children}: Props) {
+})
 
+export default function Providers({ children }: Props) {
+  const particle = useMemo(() => new ParticleNetwork({
+    projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
+    clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
+    appId: process.env.NEXT_PUBLIC_APP_ID as string,
 
-    const particle = useMemo(() => new ParticleNetwork({
-        projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
-        clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
-        appId: process.env.NEXT_PUBLIC_APP_ID as string,
+    chainId: 80085,
+    wallet: { displayWalletEntry: true }
+  }), [])
 
-        chainId: 80085,
-        wallet: {displayWalletEntry: true}
-    }), [])
+  const { chains, publicClient, webSocketPublicClient } = configureChains(
+    [berachainTestnet],
+    [publicProvider()]
+  )
 
-    const {chains, publicClient, webSocketPublicClient} = configureChains(
-        [berachainTestnet],
-        [publicProvider()]
-    )
+  const commonOptions = { chains, projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string }
 
-    const commonOptions = {chains, projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string}
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const popularWallets = useMemo(
-        () => ({groupName: 'Popular',
-        wallets: [
-            particleWallet({chains, authType: 'google'}),
-            particleWallet({chains, authType: 'facebook'}),
-            particleWallet({chains, authType: 'apple'}),
-            particleWallet({chains}),
-            injectedWallet(commonOptions),
-            rainbowWallet(commonOptions),
-            coinbaseWallet({appName: 'RainbowKit demo', ...commonOptions}),
-            metaMaskWallet(commonOptions),
-            walletConnectWallet(commonOptions)
-        ]
-    }),// eslint-disable-next-line react-hooks/exhaustive-deps
+    () => ({
+      groupName: 'Popular',
+      wallets: [
+        particleWallet({ chains, authType: 'google' }),
+        particleWallet({ chains, authType: 'facebook' }),
+        particleWallet({ chains, authType: 'apple' }),
+        particleWallet({ chains }),
+        injectedWallet(commonOptions),
+        rainbowWallet(commonOptions),
+        coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
+        metaMaskWallet(commonOptions),
+        walletConnectWallet(commonOptions)
+      ]
+    }), // eslint-disable-next-line react-hooks/exhaustive-deps
     [particle]
   )
 
-    const connectors = connectorsForWallets([
-        popularWallets,
-        {
-            groupName: 'Other',
-            wallets: [
-                argentWallet(commonOptions),
-                trustWallet(commonOptions),
-                omniWallet(commonOptions),
-                imTokenWallet(commonOptions),
-                ledgerWallet(commonOptions)
-            ]
-        }
-    ])
+  const connectors = connectorsForWallets([
+    popularWallets,
+    {
+      groupName: 'Other',
+      wallets: [
+        argentWallet(commonOptions),
+        trustWallet(commonOptions),
+        omniWallet(commonOptions),
+        imTokenWallet(commonOptions),
+        ledgerWallet(commonOptions)
+      ]
+    }
+  ])
 
-    const wagmiClient = createConfig({
-        autoConnect: false,
-        connectors,
-        publicClient,
-        webSocketPublicClient
-    })
+  const wagmiClient = createConfig({
+    autoConnect: false,
+    connectors,
+    publicClient,
+    webSocketPublicClient
+  })
 
-    return (
-        <QueryClientProvider>
-            <WagmiConfig config={wagmiClient}>
-                <RainbowKitProvider chains={chains}>
-                    {children}
-                </RainbowKitProvider>
-            </WagmiConfig>
-        </QueryClientProvider>
-    )
+  return (
+    <QueryClientProvider>
+      <WagmiConfig config={wagmiClient}>
+        <RainbowKitProvider chains={chains}>
+          {children}
+        </RainbowKitProvider>
+      </WagmiConfig>
+    </QueryClientProvider>
+  )
 }
