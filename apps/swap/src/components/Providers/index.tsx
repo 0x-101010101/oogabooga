@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets
+  connectorsForWallets, darkTheme, lightTheme
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
@@ -130,7 +130,9 @@ export default function Providers({ children }: Props) {
   return (
     <QueryClientProvider>
       <WagmiConfig config={wagmiClient}>
-        <RainbowKitProvider chains={chains}>
+        <RainbowKitProvider
+          chains={chains}
+        >
           {children}
         </RainbowKitProvider>
       </WagmiConfig>
