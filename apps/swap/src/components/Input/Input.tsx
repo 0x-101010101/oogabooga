@@ -49,6 +49,7 @@ export const Input: FC<InputProps> = (props) => {
       <div className={styles.main}>
         <div className={styles.left}>
           <input
+            disabled={type === 'receive'}
             value={value}
             type="text"
             pattern="\d+(\.\d{0,2})?"

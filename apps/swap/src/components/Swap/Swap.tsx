@@ -8,38 +8,39 @@ import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useState } from 'react'
-
+import { useContractWrite } from 'wagmi'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
-import { Amount, ChainId, Token } from 'sushi'
+import {
+  Amount, ChainId, Native, Token
+} from 'sushi'
+import { abi } from '@/utils/routerAbi'
 import styles from './Swap.module.scss'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
 
-  const fromToken = new Token({
+  const {
+    data: contractData, isLoading, isSuccess, write
+  } = useContractWrite({
+    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+    abi,
+    functionName: 'processRoute'
+  })
+
+  const fromToken = Native.onChain(80085)
+
+  const toToken = new Token({
     chainId: ChainId.BERACHAIN,
     address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
     decimals: 18
   })
 
-  const toToken = new Token({
-    chainId: ChainId.BERACHAIN,
-    address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-    decimals: 18
-  })
-
-  const amountToken = new Token({
-    chainId: ChainId.BERACHAIN,
-    address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-    decimals: 18
-  })
-
-  const { data } = useApiTrade({
+  const { data: apiTradeData } = useApiTrade({
     chainId: ChainId.BERACHAIN,
     fromToken,
     toToken,
-    amount: Amount.fromRawAmount<Token>(amountToken, '1000000000000000000000'),
-    recipient: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    amount: Amount.fromRawAmount<Native>(fromToken, '1000000000000000'),
+    recipient: '0x8675a1C67BD6e644155fC88a8E83Ee84A4a8a8f2', // berachain address
     slippagePercentage: '10',
     enabled: true,
     carbonOffset: false,
@@ -48,7 +49,7 @@ export function Swap() {
     }
   })
 
-  console.log('data:', data)
+  console.log('apiTradeData:', apiTradeData)
 
   const [swapperData, setSwapperData] = useState({
     transfer: {
@@ -69,9 +70,29 @@ export function Swap() {
     }))
     setTimeout(() => setIsRotating(false), 400)
   }
+  let args:any
+  if (apiTradeData !== undefined && apiTradeData.writeArgs !== undefined) {
+    args = [...apiTradeData.writeArgs.map((e) => e)]
+  }
 
   return (
     <div className={styles.root}>
+      <div>
+        <button onClick={() => write({
+          args,
+          value: apiTradeData?.value
+        })}
+        >
+          Swap
+        </button>
+        {isLoading && <div>Loading...</div>}
+        {isSuccess && (
+          <div>
+            Transaction:
+            {JSON.stringify(contractData)}
+          </div>
+        )}
+      </div>
       <div className={styles.titleContainer}>
         <span className={styles.title}>Swap</span>
         <span className={styles.underTitle}>
@@ -89,10 +110,10 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                isRotating
-                  ? `${styles.swapIcon} ${styles.rotating}`
-                  : styles.swapIcon
-              }
+                    isRotating
+                      ? `${styles.swapIcon} ${styles.rotating}`
+                      : styles.swapIcon
+                  }
             />
           </div>
           <Input type={SwapperTypes.Receive} {...swapperData.receive} />
@@ -109,7 +130,10 @@ export function Swap() {
               </div>
             </div>
             <div className={styles.swapButton}>
-              <span className={styles.swapButtonText}>Swap HONEY</span>
+              <span className={styles.swapButtonText}>
+                Swap&nbsp;
+                {swapperData.transfer.currency}
+              </span>
             </div>
             <Router />
             <div className={styles.routeInfo}>
