@@ -201,9 +201,11 @@ export class MultiCallAggregator {
         this.totalCallsFailed += pendingCalls.length - 1
         this.totalMCallsFailed += 1
         warnLog(
-              this.client.chain?.id,
-              `Multicall error ${pendingCalls.map((c) => `${c.address}:${c.functionName}(${c.args})`)}\n` + _e
-          )
+          this.client.chain?.id,
+          `Multicall error ${pendingCalls.map(
+            (c) => `${c.address}:${c.functionName}(${c.args})`,
+          )}\n${_e}`,
+        )
         continue
       }
       this.totalCallsProcessed += pendingCalls.length - 1

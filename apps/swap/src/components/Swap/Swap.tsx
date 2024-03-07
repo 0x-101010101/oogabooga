@@ -18,19 +18,19 @@ export function Swap() {
   const [swapperData, setSwapperData] = useState({
     transfer: {
       currency: 'HONEY',
-      icon: HoneyIcon
+      icon: HoneyIcon,
     },
     receive: {
       currency: 'WBERA',
-      icon: WberaIcon
-    }
+      icon: WberaIcon,
+    },
   })
 
   const handleSwapClick = () => {
     setIsRotating(true)
     setSwapperData((prevState) => ({
       transfer: prevState.receive,
-      receive: prevState.transfer
+      receive: prevState.transfer,
     }))
     setTimeout(() => setIsRotating(false), 400)
   }

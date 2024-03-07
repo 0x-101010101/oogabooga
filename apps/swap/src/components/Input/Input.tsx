@@ -1,19 +1,16 @@
 'use client'
 
 import DropdownIcon from '@/assets/icons/dropdown.svg'
-import Image from 'next/image'
-import {
-  ChangeEvent,
-  FC, useState
-} from 'react'
 import { Icon } from '@/types/icon'
 import { SwapperTypes } from '@/types/swapper'
+import Image from 'next/image'
+import { ChangeEvent, FC, useState } from 'react'
 import styles from './Input.module.scss'
 
 type InputProps = {
-  type: SwapperTypes;
-  icon: Icon;
-  currency: string;
+  type: SwapperTypes
+  icon: Icon
+  currency: string
 }
 // eslint-disable-next-line react/function-component-definition
 export const Input: FC<InputProps> = (props) => {
@@ -32,7 +29,9 @@ export const Input: FC<InputProps> = (props) => {
 
     const normalizedValue = cleanedValue.replace(/,/g, '.')
 
-    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+    const isValidInput =
+      /^-?\d*\.?\d*$/.test(normalizedValue) &&
+      /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
 
     if (isValidInput) {
       setValue(normalizedValue)
@@ -59,10 +58,11 @@ export const Input: FC<InputProps> = (props) => {
             maxLength={20}
             onChange={onInputChange}
           />
-          <span className={styles.dollarsContainer}><span className={styles.dollars}>($500.04)</span></span>
+          <span className={styles.dollarsContainer}>
+            <span className={styles.dollars}>($500.04)</span>
+          </span>
         </div>
         <div className={styles.right}>
-
           <Image
             src={icon.src}
             height={icon.height ?? 32}
@@ -87,9 +87,7 @@ export const Input: FC<InputProps> = (props) => {
             </ul>
           </div>
         </div>
-
       </div>
-
     </div>
   )
 }
