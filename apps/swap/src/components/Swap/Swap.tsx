@@ -1,36 +1,36 @@
 'use client'
 
-import { Input } from '@/components/Input/Input'
+import HoneyIcon from '@/assets/icons/honey.svg'
 import SwapIcon from '@/assets/icons/swap.svg'
 import WberaIcon from '@/assets/icons/wbera.svg'
-import HoneyIcon from '@/assets/icons/honey.svg'
+import { Input } from '@/components/Input/Input'
+import { Router } from '@/components/Router/Router'
+import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useState } from 'react'
-import { SwapperTypes } from '@/types/swapper'
-import { Router } from '@/components/Router/Router'
 import styles from './Swap.module.scss'
 
 // import { useTrade  } from '@sushiswap/react-query'
 
-
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
 
-
   const [swapperData, setSwapperData] = useState({
     transfer: {
-      currency: 'HONEY', icon: HoneyIcon
+      currency: 'HONEY',
+      icon: HoneyIcon,
     },
     receive: {
-      currency: 'WBERA', icon: WberaIcon
-    }
+      currency: 'WBERA',
+      icon: WberaIcon,
+    },
   })
 
   const handleSwapClick = () => {
     setIsRotating(true)
     setSwapperData((prevState) => ({
       transfer: prevState.receive,
-      receive: prevState.transfer
+      receive: prevState.transfer,
     }))
     setTimeout(() => setIsRotating(false), 400)
   }
@@ -39,7 +39,9 @@ export function Swap() {
     <div className={styles.root}>
       <div className={styles.titleContainer}>
         <span className={styles.title}>Swap</span>
-        <span className={styles.underTitle}>Ooga Booga Crypto Index Exchange</span>
+        <span className={styles.underTitle}>
+          Ooga Booga Crypto Index Exchange
+        </span>
         <div className={styles.inputsContainer}>
           <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
           <div className={styles.swapContainer} onClick={handleSwapClick}>
@@ -48,13 +50,16 @@ export function Swap() {
               height={24}
               width={24}
               alt="swap"
-              className={isRotating ? `${styles.swapIcon} ${styles.rotating}` : styles.swapIcon}
+              className={
+                isRotating
+                  ? `${styles.swapIcon} ${styles.rotating}`
+                  : styles.swapIcon
+              }
             />
           </div>
           <Input type={SwapperTypes.Receive} {...swapperData.receive} />
 
           <div className={styles.bottom}>
-
             <div className={styles.details}>
               <div className={styles.detail}>
                 <span className={styles.key}>Spillage tolerance</span>
@@ -70,7 +75,9 @@ export function Swap() {
             </div>
             <Router />
             <div className={styles.routeInfo}>
-              Best price route costs - $0.69 in gas. This route optimizes your total output by considering split routes, multiple hops, and the gas cost of each step.
+              Best price route costs - $0.69 in gas. This route optimizes your
+              total output by considering split routes, multiple hops, and the
+              gas cost of each step.
             </div>
           </div>
         </div>

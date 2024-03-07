@@ -79,7 +79,7 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "single",
-      "trailingComma": "all",
+      "trailingComma": "none",
       "semicolons": "asNeeded"
     }
   },
