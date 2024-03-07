@@ -10,13 +10,13 @@ jobs:
         node-version: [20]
         pnpm-version: [8.15.3]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
         with:
           version: ${{ matrix.pnpm-version }}
       - name: Setup Node.js
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           cache: 'pnpm'
           node-version: ${{ matrix.node-version }}
@@ -36,13 +36,13 @@ jobs:
         node-version: [20]
         pnpm-version: [8.15.3]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
         with:
           version: ${{ matrix.pnpm-version }}
       - name: Setup Node.js
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           cache: 'pnpm'
           node-version: ${{ matrix.node-version }}
@@ -57,13 +57,13 @@ jobs:
         node-version: [20]
         pnpm-version: [8.15.3]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
         with:
           version: ${{ matrix.pnpm-version }}
       - name: Setup Node.js
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           cache: 'pnpm'
           node-version: ${{ matrix.node-version }}
