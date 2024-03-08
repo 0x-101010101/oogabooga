@@ -28,6 +28,8 @@ export const Input: FC<InputProps> = (props) => {
   } = props
   const [value, setValue] = useState('500.00')
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState('')
+  const [activeToken, setActiveToken] = useState<number>(0)
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const inputValue = event.target.value
@@ -38,11 +40,9 @@ export const Input: FC<InputProps> = (props) => {
     }
 
     const cleanedValue = inputValue.replace(/[^0-9.,]/g, '')
+    const normalizedValue = cleanedValue.replace(/,/g, '')
 
-    const normalizedValue = cleanedValue.replace(/,/g, '.')
-
-    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue)
-            && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
 
     if (isValidInput) {
       setValue(normalizedValue)
@@ -53,10 +53,7 @@ export const Input: FC<InputProps> = (props) => {
     setDialogOpen(!dialogOpen)
   }
 
-  const [activeToken, setActiveToken] = useState<number>(0)
-
   return (
-
     <div className={styles.root}>
       <div className={styles.top}>
         <span className={styles.youTransfer}>
@@ -125,59 +122,58 @@ export const Input: FC<InputProps> = (props) => {
                   type="text"
                   placeholder="Search for token or address"
                   className={styles.search}
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
                 />
               </div>
 
               <ScrollArea.Root className={styles.tokenList}>
                 <ScrollArea.Viewport className={styles.tokenListViewport}>
-                  {
-                                        mockTokens.map((token, index) => (
-                                          <div
-                                            className={styles.tokenListItem}
-                                            onClick={() => {
-                                              setActiveToken(index)
-                                              setDialogOpen(false)
-                                            }}
-                                          >
-                                            <Image
-                                              loader={({ src, width, quality }) => {
-                                                const url = new URL(token.logoURI)
-                                                url.searchParams.append('src', src)
-                                                url.searchParams.append('w', `${width}`)
-                                                url.searchParams.append('q', `${quality}`)
-                                                return url.toString()
-                                              }}
-                                              className={styles.tokenListItemLogo}
-                                              src={token.logoURI}
-                                              width={40}
-                                              height={40}
-                                              alt="honey"
-                                            />
-                                            <div className={styles.tokenListItemRight}>
-                                              <div className={styles.tokenListItemRightCurrencySymbol}>{token.symbol}</div>
-                                              <div className={styles.tokenListItemRightCurrencyName}>{token.name}</div>
-                                            </div>
-                                            {activeToken === index && (
-                                              <div className={styles.activeCheck}>
-                                                <Image src={CheckIcon} alt="check" width={20} height={20} />
-                                              </div>
-                                            )}
-                                          </div>
-                                        ))
-}
-
+                  {mockTokens
+                    .filter((token) => token.name.toLowerCase().includes(searchValue.toLowerCase()) || token.symbol.toLowerCase().includes(searchValue.toLowerCase()))
+                    .map((token, index) => (
+                      <div
+                          key={index}
+                          className={styles.tokenListItem}
+                          onClick={() => {
+                            setActiveToken(index)
+                            setDialogOpen(false)
+                          }}
+                        >
+                          <Image
+                            loader={({ src, width, quality }) => {
+                              const url = new URL(token.logoURI)
+                              url.searchParams.append('src', src)
+                              url.searchParams.append('w', `${width}`)
+                              url.searchParams.append('q', `${quality}`)
+                              return url.toString()
+                            }}
+                            className={styles.tokenListItemLogo}
+                            src={token.logoURI}
+                            width={40}
+                            height={40}
+                            alt="honey"
+                          />
+                          <div className={styles.tokenListItemRight}>
+                            <div className={styles.tokenListItemRightCurrencySymbol}>{token.symbol}</div>
+                            <div className={styles.tokenListItemRightCurrencyName}>{token.name}</div>
+                          </div>
+                          {activeToken === index && (
+                          <div className={styles.activeCheck}>
+                            <Image src={CheckIcon} alt="check" width={20} height={20} />
+                          </div>
+                          )}
+                        </div>
+                    ))}
                 </ScrollArea.Viewport>
-                <ScrollArea.Scrollbar className="ScrollAreaScrollbar" orientation="vertical">
-                  <ScrollArea.Thumb className="ScrollAreaThumb" />
+                <ScrollArea.Scrollbar className={styles.scrollAreaScrollbar} orientation="vertical">
+                  <ScrollArea.Thumb className={styles.scrollAreaThumb} />
                 </ScrollArea.Scrollbar>
               </ScrollArea.Root>
-
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
-
       </div>
     </div>
-
   )
 }
