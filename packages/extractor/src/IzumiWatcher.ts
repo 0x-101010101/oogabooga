@@ -22,11 +22,15 @@ interface UniV3PoolSelfState {
 const slot0Abi: Abi = [
   {
     inputs: [],
-    name: 'State',
+    name: 'state',
     outputs: [
       { internalType: 'uint160', name: 'sqrtPrice_96', type: 'uint160' },
       { internalType: 'int24', name: 'currentPoint', type: 'int24' },
-      { internalType: 'uint16', name: 'observationCurrentIndex', type: 'uint16' },
+      {
+        internalType: 'uint16',
+        name: 'observationCurrentIndex',
+        type: 'uint16',
+      },
       {
         internalType: 'uint16',
         name: 'observationQueueLen',
@@ -40,18 +44,7 @@ const slot0Abi: Abi = [
       { internalType: 'bool', name: 'locked', type: 'bool' },
       { internalType: 'uint128', name: 'liquidity', type: 'uint128' },
       { internalType: 'uint128', name: 'liquidityX', type: 'uint128' },
-
     ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
-
-const liquidityAbi: Abi = [
-  {
-    inputs: [],
-    name: 'liquidity',
-    outputs: [{ internalType: 'uint128', name: '', type: 'uint128' }],
     stateMutability: 'view',
     type: 'function',
   },
@@ -159,18 +152,13 @@ export class IzumiWatcher extends EventEmitter {
         for (;;) {
           const {
             blockNumber,
-            returnValues: [State, tickSpacing, liquidity, balance0, balance1],
+            returnValues: [State, tickSpacing, balance0, balance1],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
             {
               address: this.address,
               abi: tickSpacingAbi,
               functionName: 'pointDelta',
-            },
-            {
-              address: this.address,
-              abi: liquidityAbi,
-              functionName: 'liquidity',
             },
             {
               address: this.token0.address as Address,
@@ -192,7 +180,15 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
             )
 
-          const [sqrtPriceX96, tick] = State as [bigint, number]
+          const [sqrtPriceX96, tick, , , , , liquidity] = State as [
+            bigint,
+            number,
+            unknown,
+            unknown,
+            unknown,
+            unknown,
+            bigint,
+          ]
           this.state = {
             blockNumber,
             reserve0: balance0 as bigint,
@@ -208,7 +204,7 @@ export class IzumiWatcher extends EventEmitter {
           break
         }
       } catch (_e) {
-        warnLog(this.client.chainId, `Pool ${this.address} update failed`)
+        warnLog(this.client.chainId, `Pool ${this.address} update failed ${_e}`)
       }
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false

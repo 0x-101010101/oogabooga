@@ -1,34 +1,28 @@
-import IiZumiFactory from './IiZiSwapFactory.json' assert {
-  type: 'json',
-}
-import IiZumiPool from './IiZiSwapPool.json' assert {
-  type: 'json',
-}
 import { Abi } from 'abitype'
 import { computeSushiSwapV3PoolAddress } from 'sushi'
 import { Token } from 'sushi/currency'
 import { LiquidityProviders, PoolCode } from 'sushi/router'
 import { Address, Log, PublicClient } from 'viem'
 import { Counter } from './Counter.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PermanentCache } from './PermanentCache.js'
-import { FeeSpacingMap } from './UniV3Extractor'
+import IiZumiFactory from './IiZiSwapFactory.json' assert { type: 'json' }
+import IiZumiPool from './IiZiSwapPool.json' assert { type: 'json' }
 import {
   PoolSyncState,
   QualityChecker,
   QualityCheckerCallBackArg,
 } from './IzumiQualityChecker.js'
-import { TokenManager } from './TokenManager.js'
 import { IzumiEventsAbi, IzumiWatcher } from './IzumiWatcher.js'
+import { LogFilter2 } from './LogFilter2.js'
+import { MultiCallAggregator } from './MulticallAggregator.js'
+import { PermanentCache } from './PermanentCache.js'
+import { TokenManager } from './TokenManager.js'
+import { FeeSpacingMap } from './UniV3Extractor'
 import { warnLog } from './WarnLog.js'
-
-
 
 const izumiFeeSpaceMap: FeeSpacingMap = {
   100: 1,
-  500: 10,
-  3000: 60,
+  400: 8,
+  2000: 40,
   10_000: 200,
 }
 
@@ -386,17 +380,11 @@ export class IzumiExtractor {
     t1: Token,
     startTime: number,
   ): undefined | IzumiWatcher | Promise<IzumiWatcher | undefined> {
-    console.log('getWatchersForTokenPair fee', fee)
     const addr = this.computeV3Address(factory, t0, t1, fee)
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
-    console.log('before calling the multicall', factory.address, 'pool', [
-      t0.address,
-      t1.address,
-      fee,
-    ])
     const promise = this.multiCallAggregator
       .callValue(factory.address, IiZumiFactory.abi as Abi, 'pool', [
         t0.address,
@@ -405,11 +393,11 @@ export class IzumiExtractor {
       ])
       .then(
         (checkedAddress) => {
-          console.log('getPoolsWatching', checkedAddress)
           if (checkedAddress === '0x0000000000000000000000000000000000000000') {
             this.emptyAddressSet.add(addr)
             return
           }
+          console.log('Pool found', checkedAddress)
           const watcher = this.addPoolWatching(
             { address: addr, token0: t0, token1: t1, fee, factory },
             'request',
@@ -536,7 +524,6 @@ export class IzumiExtractor {
       fee,
       initCodeHashManualOverride: factory.initCodeHash,
     }) as Address
-    console.log('computeV3Address', addr)
     this.addressCache.set(key, addr)
     return addr
   }
@@ -550,4 +537,3 @@ export class IzumiExtractor {
     return this.started
   }
 }
-
