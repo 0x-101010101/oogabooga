@@ -2,7 +2,7 @@
 @use 'src/styles/variables' as vars;
 
 .root {
-  border-radius: 4px;
+  border-radius: vars.$border-radius-default;
   border: 1px solid vars.$field-border;
   padding: 12px;
   display: flex;
@@ -40,6 +40,15 @@
   flex-direction: column;
 }
 
+.title {
+  @include utils.Header3;
+}
+
+.description {
+  @include utils.Paragraph;
+
+}
+
 .currencyIcon {
   :before {
     margin: 0;
@@ -56,6 +65,15 @@
   align-items: center;
   gap: 4px;
   cursor: pointer;
+  padding: 8px;
+  border-radius: 16px;
+
+  background-color: vars.$bg-white;
+  transition: 0.3s;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
 }
 
 .select {
@@ -73,6 +91,7 @@
   font-size: 24px;
   max-width: 360px;
 }
+
 
 .dollarsContainer {
   //position: relative;
@@ -99,4 +118,167 @@
   border-radius: 4px;
   border: 1px solid black;
   background-color: vars.$card-background;
+}
+
+.dialogOverlay {
+  z-index: 9999;
+  background-color: #000000;
+  opacity: 0.2;
+  position: fixed;
+  inset: 0;
+  animation: overlayShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialogContent {
+  z-index: 9999;
+  background-color: white;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  max-width: 40vw;
+  height: 60vh;
+  animation: contentShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: vars.$border-radius-default;
+  padding: 24px 48px 48px;
+}
+
+.dialogContent:focus {
+  outline: none;
+}
+
+@keyframes overlayShow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+
+@keyframes contentShow {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.dialogTop {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.closeButtonContainer {
+  position: absolute;
+  right: 24px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border-radius: 50%;
+
+  background-color: vars.$bg-white;
+  transition: 0.3s;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+
+  }
+}
+
+.closeButton {
+  width: 24px;
+  height: 24px;
+  fill: black;
+}
+
+.searchContainer {
+  position: relative;
+  border-radius: vars.$border-radius-default;
+  border: 1px solid #000000;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-left: 8px;
+  background-color: vars.$bg-white;
+}
+
+.searchIcon {
+  width: 24px;
+  heigt: 24px;
+}
+
+.search {
+  @include utils.Paragraph;
+
+  width: 100%;
+}
+
+.tokenList {
+  margin-top: 16px;
+  border: 1px solid #000000;
+  padding: 4px;
+  border-radius: vars.$border-radius-default;
+  background-color: vars.$bg-white;
+  width: 100%;
+}
+
+.tokenListViewport {
+  height: 40vh;
+
+}
+
+.tokenListItem {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  border-radius: vars.$border-radius-default;
+  padding: 4px;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
+}
+
+.activeCheck {
+  position: absolute;
+  right: 12px;
+  align-self: center;
+}
+
+
+.tokenListItemRight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+}
+
+.tokenListItemRightCurrencySymbol {
+  @include utils.Header3;
+
+  font-size: 16px;
+}
+
+.tokenListItemRightCurrencyName {
+  @include utils.Paragraph;
+
+  font-size: 14px;
+
 }

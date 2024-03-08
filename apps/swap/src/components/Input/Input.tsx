@@ -1,10 +1,17 @@
 'use client'
 
 import DropdownIcon from '@/assets/icons/dropdown.svg'
+import CrossIcon from '@/assets/icons/cross.svg'
+import SearchIcon from '@/assets/icons/search.svg'
+import CheckIcon from '@/assets/icons/check.svg'
 import { Icon } from '@/types/icon'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { ChangeEvent, FC, useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
+import * as ScrollArea from '@radix-ui/react-scroll-area'
+import { mockTokens } from '@/mock/defaultTokenList'
+import { clsx } from 'clsx'
 import styles from './Input.module.scss'
 
 type InputProps = {
@@ -14,8 +21,13 @@ type InputProps = {
 }
 // eslint-disable-next-line react/function-component-definition
 export const Input: FC<InputProps> = (props) => {
-  const { icon, currency, type } = props
+  const {
+    icon,
+    currency,
+    type
+  } = props
   const [value, setValue] = useState('500.00')
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const inputValue = event.target.value
@@ -30,14 +42,21 @@ export const Input: FC<InputProps> = (props) => {
     const normalizedValue = cleanedValue.replace(/,/g, '.')
 
     const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue)
-      && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+            && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
 
     if (isValidInput) {
       setValue(normalizedValue)
     }
   }
 
+  const toggleDialog = () => {
+    setDialogOpen(!dialogOpen)
+  }
+
+  const [activeToken, setActiveToken] = useState<number>(0)
+
   return (
+
     <div className={styles.root}>
       <div className={styles.top}>
         <span className={styles.youTransfer}>
@@ -62,32 +81,103 @@ export const Input: FC<InputProps> = (props) => {
             <span className={styles.dollars}>($500.04)</span>
           </span>
         </div>
-        <div className={styles.right}>
-          <Image
-            src={icon.src}
-            height={icon.height ?? 32}
-            width={icon.width ?? 32}
-            alt={currency}
-            className={styles.currencyIcon}
-          />
-          <div className={styles.select}>
-            <span className={styles.currency}>{currency}</span>
-            <Image
-              className={styles.dropdownIcon}
-              src={DropdownIcon}
-              height={16}
-              width={16}
-              alt="dropdown"
-            />
-          </div>
-          <div className={styles.dropdownMenu}>
-            <ul>
-              <li>ETH</li>
-              <li>USDT</li>
-            </ul>
-          </div>
-        </div>
+
+        <Dialog.Root open={dialogOpen}>
+          <Dialog.Trigger asChild>
+            <div className={styles.right} onClick={toggleDialog}>
+              <Image
+                src={icon.src}
+                height={icon.height ?? 32}
+                width={icon.width ?? 32}
+                alt={currency}
+                className={styles.currencyIcon}
+              />
+              <div className={styles.select}>
+                <span className={styles.currency}>{currency}</span>
+                <Image
+                  className={styles.dropdownIcon}
+                  src={DropdownIcon}
+                  height={16}
+                  width={16}
+                  alt="dropdown"
+                />
+              </div>
+            </div>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className={styles.dialogOverlay} />
+            <Dialog.Content className={styles.dialogContent}>
+              <Dialog.Close asChild>
+                <div className={styles.closeButtonContainer}>
+                  <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
+                </div>
+              </Dialog.Close>
+              <Dialog.Title>
+                <div className={styles.dialogTop}>
+                  <span className={styles.title}>Select a token</span>
+                  <span className={styles.description}>Select a token from our default list or search for a token by symbol or address.</span>
+                </div>
+              </Dialog.Title>
+
+              <div className={styles.searchContainer}>
+                <Image src={SearchIcon} alt="search" className={styles.searchIcon} />
+                <input
+                  type="text"
+                  placeholder="Search for token or address"
+                  className={styles.search}
+                />
+              </div>
+
+              <ScrollArea.Root className={styles.tokenList}>
+                <ScrollArea.Viewport className={styles.tokenListViewport}>
+                  {
+                                        mockTokens.map((token, index) => (
+                                          <div
+                                            className={styles.tokenListItem}
+                                            onClick={() => {
+                                              setActiveToken(index)
+                                              setDialogOpen(false)
+                                            }}
+                                          >
+                                            <Image
+                                              loader={({ src, width, quality }) => {
+                                                const url = new URL(token.logoURI)
+                                                url.searchParams.append('src', src)
+                                                url.searchParams.append('w', `${width}`)
+                                                url.searchParams.append('q', `${quality}`)
+                                                return url.toString()
+                                              }}
+                                              className={styles.tokenListItemLogo}
+                                              src={token.logoURI}
+                                              width={40}
+                                              height={40}
+                                              alt="honey"
+                                            />
+                                            <div className={styles.tokenListItemRight}>
+                                              <div className={styles.tokenListItemRightCurrencySymbol}>{token.symbol}</div>
+                                              <div className={styles.tokenListItemRightCurrencyName}>{token.name}</div>
+                                            </div>
+                                            {activeToken === index && (
+                                              <div className={styles.activeCheck}>
+                                                <Image src={CheckIcon} alt="check" width={20} height={20} />
+                                              </div>
+                                            )}
+                                          </div>
+                                        ))
+}
+
+                </ScrollArea.Viewport>
+                <ScrollArea.Scrollbar className="ScrollAreaScrollbar" orientation="vertical">
+                  <ScrollArea.Thumb className="ScrollAreaThumb" />
+                </ScrollArea.Scrollbar>
+              </ScrollArea.Root>
+
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+
       </div>
     </div>
+
   )
 }
