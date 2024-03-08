@@ -32,6 +32,7 @@ export const Input: FC<InputProps> = (props) => {
   const [value, setValue] = useState<string>(amount.toString())
   const [searchValue, setSearchValue] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
+
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (onChange !== undefined) onChange(event)
 
@@ -39,25 +40,29 @@ export const Input: FC<InputProps> = (props) => {
 
     inputValue = inputValue.replace(/,/g, '.')
 
+    if (inputValue === '0') {
+      setValue('0')
+      return
+    }
+
     if (inputValue === '') {
       setValue('')
       return
     }
 
-    const cleanedValue = inputValue.replace(/[^0-9.,]/g, '')
+    const cleanedValue = inputValue.replace(/[^0-9.]/g, '')
     const normalizedValue = cleanedValue.replace(/,/g, '')
 
-    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
 
     if (isValidInput) {
-      const newValue = normalizedValue.startsWith('0') ? normalizedValue.slice(1) : normalizedValue
-      setValue(newValue)
+      setValue(normalizedValue)
     }
   }
-  //
-  // useEffect(() => {
-  //   console.log(props)
-  // }, [props])
+
+  useEffect(() => {
+    setValue(amount.toString())
+  }, [amount])
 
   return (
     <div className={styles.root}>
@@ -78,7 +83,7 @@ export const Input: FC<InputProps> = (props) => {
             step="any"
             placeholder="0"
             className={styles.quantity}
-            maxLength={22}
+            maxLength={20}
             onChange={onInputChange}
           />
           <span className={styles.dollarsContainer}>

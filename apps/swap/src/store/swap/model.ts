@@ -33,8 +33,12 @@ sample({
 // Handle top (from) input changing
 sample({
   clock: fromInputChanged,
-  source: fromInputChanged,
-  fn: (value) => console.log(value)
+  source: $swapperValue,
+  fn: (swapperValue, inputChangeValue) => ({
+    from: { ...swapperValue.from, amount: isNaN(inputChangeValue) ? 0 : inputChangeValue },
+    to: { ...swapperValue.to, amount: isNaN(inputChangeValue) ? 0 : inputChangeValue * 1.25 }
+  }),
+  target: $swapperValue
 })
 
 // Handle token changed in token list modal
