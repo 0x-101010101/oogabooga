@@ -387,10 +387,60 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
   ],
   [ChainId.BERACHAIN]: [
     WNATIVE[ChainId.BERACHAIN],
+//     new Token({
+//       chainId: ChainId.BERACHAIN,
+//       address: '0xdb381a9a2D7823F49714f47819bdB4E1bCf5CeaF',
+//       decimals: 18,
+//       symbol: 'stgUSDC',
+//       name: 'Stargate USDC'
+//     }),
+// new Token({
+//     chainId: ChainId.BERACHAIN,
+//     address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
+//     decimals: 18,
+//     symbol: 'KDK',
+//     name: 'Kodiak token',
+// }),
+// new Token({
+//     chainId: ChainId.BERACHAIN,
+//     address: '0x6d9B1012EFa1C9B4E92806dEdf1DEcb56BfFA79D',
+//     decimals: 18,
+//     symbol: 'oBERA',
+//     name: 'O Bera',
+// }),
+// new Token({
+//       chainId: ChainId.BERACHAIN,
+//       address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+//       decimals: 18,
+//       symbol: 'Honey',
+//       name: 'Honey',
+//     }),
+// new Token({
+//       chainId: ChainId.BERACHAIN,
+//       address: '0xc15bc381511E9B7991F2E64566039956D0cF7928',
+//       decimals: 18,
+//       symbol: 'HPOT',
+//       name: 'Honeypot Finance',
+//     }),
+//     new Token({
+//       chainId: ChainId.BERACHAIN,
+//       address: '0x265277a6c3C8e15DdC3Ee837fc88aeD8092E3de1',
+//       decimals: 18,
+//       symbol: 'YEET',
+//       name: 'YEET IT',
+//     }),
+//     new Token({
+//       chainId: ChainId.BERACHAIN,
+//       address: '0x388e116A5FE443dfc1A7338AED7D22be925E31f2',
+//       decimals: 18,
+//       symbol: 'AORI',
+//       name: 'Aori',
+//     }),
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0xdb381a9a2D7823F49714f47819bdB4E1bCf5CeaF',
+      address: '0x876508837C162aCedcc5dd7721015E83cbb4e339',
       decimals: 18,
+<<<<<<< Updated upstream
       symbol: 'stgUSDC',
       name: 'Stargate USDC',
     }),
@@ -435,6 +485,10 @@ new Token({
       decimals: 18,
       symbol: 'AORI',
       name: 'Aori',
+=======
+      symbol: 'USDT',
+      name: 'USD Tethor',
+>>>>>>> Stashed changes
     }),
 
   ],

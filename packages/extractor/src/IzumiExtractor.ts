@@ -427,7 +427,7 @@ export class IzumiExtractor {
   }
 
   async addPoolByAddress(address: Address) {
-    console.log('addPoolByAddress Izumi', address)
+    console.log('addPoolByAddress', address)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()

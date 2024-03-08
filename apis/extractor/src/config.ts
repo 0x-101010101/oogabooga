@@ -49,7 +49,19 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
+<<<<<<< Updated upstream
 function uniswapV3Factory(chainId: UniswapV3ChainId): FactoryV3 {
+=======
+function izumiFactory() {
+  return {
+    address: "0x64c2F1306b4ED3183E7B345158fd01c19C0d8c5E" as Address,
+    provider: LiquidityProviders.UniswapV3,
+    initCodeHash: "0x0106954a1d335f9b490125eea505bf211636b71fed29113e4d5208da51516663",
+  } as const
+}
+
+function uniswapV3Factory(chainId: UniswapV3ChainId) {
+>>>>>>> Stashed changes
   return {
     address: UNISWAP_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.UniswapV3,
@@ -189,11 +201,25 @@ export const EXTRACTOR_CONFIG: Record<
   },
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
+<<<<<<< Updated upstream
     factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
     factoriesAlgebra: [algebraFactory()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
+=======
+    factoriesV2: [
+      // xdexV2Factory(),
+      // kodiakV2Factory()
+    ],
+     factoriesV3: [],   //[uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesIzumi:[
+      izumiFactory()],
+    //@ts-ignore
+    tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BERACHAIN],
+    tickHelperContractAlgebra:
+      '0x0000000000000000000000000000000000000000' as Address,
+>>>>>>> Stashed changes
     cacheDir: './cache',
     logDepth: 50,
     logging: true,
@@ -224,40 +250,39 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BSC]: {
     client: createPublicClient(publicClientConfig[ChainId.BSC]),
     factoriesV2: [
-      sushiswapV2Factory(ChainId.BSC),
-      {
-        address: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73' as Address,
-        provider: LiquidityProviders.PancakeSwap,
-        fee: 0.0025,
-        initCodeHash:
-          '0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5',
-      },
-      {
-        address: '0x858E3312ed3A876947EA49d572A7C42DE08af7EE' as Address,
-        provider: LiquidityProviders.Biswap,
-        fee: 0.002,
-        initCodeHash:
-          '0xfea293c909d87cd4153593f077b76bb7e94340200f4ee84211ae8e4f9bd7ffdf',
-      },
-      {
-        address: '0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6' as Address,
-        provider: LiquidityProviders.ApeSwap,
-        fee: 0.003,
-        initCodeHash:
-          '0xf4ccce374816856d11f00e4069e7cada164065686fbef53c6167a63ec2fd8c5b',
-      },
-      {
-        address: '0x0eb58E5c8aA63314ff5547289185cC4583DfCBD5' as Address,
-        provider: LiquidityProviders.JetSwap,
-        fee: 0.003,
-        initCodeHash:
-          '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
-      },
+      // sushiswapV2Factory(ChainId.BSC),
+      // {
+      //   address: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73' as Address,
+      //   provider: LiquidityProviders.PancakeSwap,
+      //   fee: 0.0025,
+      //   initCodeHash:
+      //     '0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5',
+      // },
+      // {
+      //   address: '0x858E3312ed3A876947EA49d572A7C42DE08af7EE' as Address,
+      //   provider: LiquidityProviders.Biswap,
+      //   fee: 0.002,
+      //   initCodeHash:
+      //     '0xfea293c909d87cd4153593f077b76bb7e94340200f4ee84211ae8e4f9bd7ffdf',
+      // },
+      // {
+      //   address: '0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6' as Address,
+      //   provider: LiquidityProviders.ApeSwap,
+      //   fee: 0.003,
+      //   initCodeHash:
+      //     '0xf4ccce374816856d11f00e4069e7cada164065686fbef53c6167a63ec2fd8c5b',
+      // },
+      // {
+      //   address: '0x0eb58E5c8aA63314ff5547289185cC4583DfCBD5' as Address,
+      //   provider: LiquidityProviders.JetSwap,
+      //   fee: 0.003,
+      //   initCodeHash:
+      //     '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
+      // },
     ],
     factoriesV3: [
-      uniswapV3Factory(ChainId.BSC),
-      sushiswapV3Factory(ChainId.BSC),
-      pancakeswapV3Factory(ChainId.BSC),
+    
+      izumiFactory()
     ],
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BSC],
     tickHelperContractAlgebra:
