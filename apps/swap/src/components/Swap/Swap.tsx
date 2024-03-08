@@ -7,20 +7,32 @@ import { Input } from '@/components/Input/Input'
 import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useContractWrite } from 'wagmi'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
 import { abi } from '@/utils/routerAbi'
+import { useUnit } from 'effector-react'
+
+import { $swapperValue, fromInputChanged, swap } from '@/store/swap/model'
 import styles from './Swap.module.scss'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
 
+  const swapperValue = useUnit($swapperValue)
+
+  useEffect(() => {
+    console.log(swapperValue)
+  }, [swapperValue])
+
   const {
-    data: contractData, isLoading, isSuccess, write
+    data: contractData,
+    isLoading,
+    isSuccess,
+    write
   } = useContractWrite({
     address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
     abi,
@@ -49,8 +61,6 @@ export function Swap() {
     }
   })
 
-  console.log('apiTradeData:', apiTradeData)
-
   const [swapperData, setSwapperData] = useState({
     transfer: {
       currency: 'HONEY',
@@ -68,9 +78,10 @@ export function Swap() {
       transfer: prevState.receive,
       receive: prevState.transfer
     }))
+    swap()
     setTimeout(() => setIsRotating(false), 400)
   }
-  let args:any
+  let args: any
   if (apiTradeData !== undefined && apiTradeData.writeArgs !== undefined) {
     args = [...apiTradeData.writeArgs.map((e) => e)]
   }
@@ -87,10 +98,10 @@ export function Swap() {
         </button>
         {isLoading && <div>Loading...</div>}
         {isSuccess && (
-          <div>
-            Transaction:
-            {JSON.stringify(contractData)}
-          </div>
+        <div>
+          Transaction:
+          {JSON.stringify(contractData)}
+        </div>
         )}
       </div>
       <div className={styles.titleContainer}>
@@ -99,7 +110,13 @@ export function Swap() {
           Ooga Booga Crypto Index Exchange
         </span>
         <div className={styles.inputsContainer}>
-          <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
+          <Input
+            type={SwapperTypes.Transfer}
+            token={swapperValue.from.token}
+            amount={swapperValue.from.amount}
+            amountInDollars={swapperValue.from.amountInDollars}
+            onChange={(e) => fromInputChanged(parseInt(e.target.value, 10))}
+          />
           <div
             className={styles.swapContainer}
             onClick={handleSwapClick}
@@ -110,13 +127,19 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                    isRotating
-                      ? `${styles.swapIcon} ${styles.rotating}`
-                      : styles.swapIcon
-                  }
+                                isRotating
+                                  ? `${styles.swapIcon} ${styles.rotating}`
+                                  : styles.swapIcon
+                            }
             />
           </div>
-          <Input type={SwapperTypes.Receive} {...swapperData.receive} />
+          <Input
+            type={SwapperTypes.Receive}
+            token={swapperValue.to.token}
+            amount={swapperValue.to.amount}
+            amountInDollars={swapperValue.to.amountInDollars}
+            onChange={(e) => fromInputChanged(parseInt(e.target.value, 10))}
+          />
 
           <div className={styles.bottom}>
             <div className={styles.details}>

@@ -19,15 +19,6 @@ export const mockTokens = [
   },
   {
     chainId: 2061,
-    address: '0xAcD97aDBa1207dCf27d5C188455BEa8a32E80B8b',
-    symbol: 'BGT',
-    name: 'Bera Governance Token',
-    decimals: 18,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bgt.png',
-    tags: ['featured']
-  },
-  {
-    chainId: 2061,
     address: '0x6581e59A1C8dA66eD0D313a0d4029DcE2F746Cc5',
     symbol: 'STGUSDC',
     name: 'Stable Collateral USD Coin',
