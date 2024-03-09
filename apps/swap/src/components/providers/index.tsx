@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets, darkTheme, lightTheme
+  connectorsForWallets, lightTheme, Theme
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
@@ -28,7 +28,8 @@ import { defineChain } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 // eslint-disable-next-line object-curly-newline
 import { publicProvider } from 'wagmi/providers/public'
-import { QueryClientProvider } from '@/components/Providers/query-client-provider'
+import { QueryClientProvider } from '@/components/providers/query-client-provider'
+import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
 
 type Props = {
   children: React.ReactNode
@@ -132,8 +133,15 @@ export default function Providers({ children }: Props) {
       <WagmiConfig config={wagmiClient}>
         <RainbowKitProvider
           chains={chains}
+          theme={lightTheme({
+            borderRadius: 'small',
+            accentColor: '#6E4A1B',
+            overlayBlur: 'small'
+          })}
         >
           {children}
+          {/* Modals */}
+          <SelectTokenModal />
         </RainbowKitProvider>
       </WagmiConfig>
     </QueryClientProvider>

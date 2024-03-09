@@ -1,13 +1,11 @@
 'use client'
 
-import HoneyIcon from '@/assets/icons/honey.svg'
 import SwapIcon from '@/assets/icons/swap.svg'
-import WberaIcon from '@/assets/icons/wbera.svg'
 import { Input } from '@/components/Input/Input'
 import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useContractWrite } from 'wagmi'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
@@ -16,17 +14,15 @@ import {
 import { abi } from '@/utils/routerAbi'
 import { useUnit } from 'effector-react'
 
-import { $swapperValue, fromInputChanged, swap } from '@/store/swap/model'
+import {
+  $swapperValue, fromInputChanged, setOpenedInputType, swap
+} from '@/store/swap/model'
 import styles from './Swap.module.scss'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
 
   const swapperValue = useUnit($swapperValue)
-
-  useEffect(() => {
-    console.log(swapperValue)
-  }, [swapperValue])
 
   const {
     data: contractData,
@@ -61,54 +57,42 @@ export function Swap() {
     }
   })
 
-  const [swapperData, setSwapperData] = useState({
-    transfer: {
-      currency: 'HONEY',
-      icon: HoneyIcon
-    },
-    receive: {
-      currency: 'WBERA',
-      icon: WberaIcon
-    }
-  })
-
   const handleSwapClick = () => {
     setIsRotating(true)
-    setSwapperData((prevState) => ({
-      transfer: prevState.receive,
-      receive: prevState.transfer
-    }))
     swap()
     setTimeout(() => setIsRotating(false), 400)
   }
-  let args: any
-  if (apiTradeData !== undefined && apiTradeData.writeArgs !== undefined) {
-    args = [...apiTradeData.writeArgs.map((e) => e)]
-  }
+  // let args: any
+  // if (apiTradeData !== undefined && apiTradeData.writeArgs !== undefined) {
+  //   args = [...apiTradeData.writeArgs.map((e) => e)]
+  // }
 
   return (
     <div className={styles.root}>
-      <div>
-        <button onClick={() => write({
-          args,
-          value: apiTradeData?.value
-        })}
-        >
-          Swap
-        </button>
-        {isLoading && <div>Loading...</div>}
-        {isSuccess && (
-        <div>
-          Transaction:
-          {JSON.stringify(contractData)}
-        </div>
-        )}
-      </div>
       <div className={styles.titleContainer}>
         <span className={styles.title}>Swap</span>
-        <span className={styles.underTitle}>
-          Ooga Booga Crypto Index Exchange
-        </span>
+        {/* <span className={styles.underTitle}> */}
+        {/*   Ooga Booga Crypto Index Exchange */}
+        {/* </span> */}
+      </div>
+      <div className={styles.swapper}>
+        {/* <div> */}
+        {/*   <button onClick={() => write({ */}
+        {/*     args, */}
+        {/*     value: apiTradeData?.value */}
+        {/*   })} */}
+        {/*   > */}
+        {/*     Swap */}
+        {/*   </button> */}
+        {/*   {isLoading && <div>Loading...</div>} */}
+        {/*   {isSuccess && ( */}
+        {/*   <div> */}
+        {/*     Transaction: */}
+        {/*     {JSON.stringify(contractData)} */}
+        {/*   </div> */}
+        {/*   )} */}
+        {/* </div> */}
+
         <div className={styles.inputsContainer}>
           <Input
             type={SwapperTypes.Transfer}
@@ -127,10 +111,10 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                                isRotating
-                                  ? `${styles.swapIcon} ${styles.rotating}`
-                                  : styles.swapIcon
-                            }
+                    isRotating
+                      ? `${styles.swapIcon} ${styles.rotating}`
+                      : styles.swapIcon
+                  }
             />
           </div>
           <Input
@@ -155,7 +139,7 @@ export function Swap() {
             <div className={styles.swapButton}>
               <span className={styles.swapButtonText}>
                 Swap&nbsp;
-                {swapperData.transfer.currency}
+                {swapperValue.from.token.name}
               </span>
             </div>
             <Router />

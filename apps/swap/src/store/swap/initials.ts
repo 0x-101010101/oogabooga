@@ -10,8 +10,8 @@ const tokenFromInitial: InputValue = {
     logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
     tags: ['stablecoin', 'featured']
   },
-  amount: 500,
-  amountInDollars: 500.04
+  amount: 0,
+  amountInDollars: 0
 }
 
 const tokenToInitial: InputValue = {
@@ -24,8 +24,8 @@ const tokenToInitial: InputValue = {
     logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
     tags: ['featured']
   },
-  amount: 500,
-  amountInDollars: 500.04
+  amount: 0,
+  amountInDollars: 0
 }
 
 export const swapperValueInitial:SwapperValue = {

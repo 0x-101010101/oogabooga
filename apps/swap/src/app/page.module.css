@@ -23,6 +23,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 32px;
+  gap: 16px;
 }
 
 .headerLogo {
@@ -55,12 +56,13 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  background: black;
+  background: #6E4A1B;
   gap: 8px;
   max-height: 64px;
   width: 220px;
   border-radius: 8px;
   padding: 20px 32px;
+  color: white;
 }
 
 .connectWallet {
@@ -82,14 +84,13 @@
   width: 100%;
   height: 100%;
   z-index: -1;
-  margin-top: 170px;
   position: absolute;
 }
 
 
 .whiteBear {
   position: absolute;
-  top: 0;
+  top: 6%;
   left: 0;
   z-index: 0;
 }
@@ -124,7 +125,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-top: 128px;
+  padding-top: 96px;
   width: 100%;
   z-index: 1000;
 }
@@ -166,34 +167,62 @@
 
 
 @media screen and (max-width: 1700px) {
+
+  .headerMenu {
+    padding: 0 32px;
+    gap: 16px;
+
+  }
+
+  .headerLogo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .swapContainer {
+    padding-top: 48px;
+  }
+  .bears {
+    /*background: red;*/
+
+  }
   .whiteBear,
   .blackBear,
   .honeyLava {
     transform: scale(0.8);
   }
-  .honeyLava {
-    left: -10%;
-    bottom: -20%;
+
+  .whiteBear {
+    top: 3%;
+    left: -5%;
+  }
+
+  .blackBear {
+    bottom: -5%;
   }
 }
 
 @media screen and (max-width: 1500px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+  .bears {
+    /*background: yellow;*/
+  }
   .whiteBear,
   .blackBear,
   .honeyLava {
-    transform: scale(0.6);
+    transform: scale(0.7);
   }
 
   .whiteBear {
-    left: -15%;
+    top: 0;
+    left: -10%;
   }
 
   .blackBear {
-    right: -5%;
-  }
-
-  .honeyLava {
-    left: -15%;
+    bottom: -10%;
+    right: -2%;
   }
 
 }

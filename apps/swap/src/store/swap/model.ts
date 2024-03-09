@@ -8,13 +8,18 @@ import { Token } from '@/types/shared'
 
 export const $swapperValue = createStore<SwapperValue>(swapperValueInitial)
 
+export const setOpenedInputType = createEvent<SwapperTypes | null>()
+
+export const $openedInputType = createStore<SwapperTypes | null>(null)
+  .on(setOpenedInputType, (_, type) => type)
+
 export const swap = createEvent()
 
 export const fromInputChanged = createEvent<number>()
 
 type TokenChange = {
   token: Token,
-  inputType: SwapperTypes
+  inputType: SwapperTypes | null;
 }
 
 export const tokenChanged = createEvent<TokenChange>()
@@ -30,13 +35,13 @@ sample({
   target: $swapperValue
 })
 
-// Handle top (from) input changing
+// Handle top/from input changing
 sample({
   clock: fromInputChanged,
   source: $swapperValue,
   fn: (swapperValue, inputChangeValue) => ({
-    from: { ...swapperValue.from, amount: isNaN(inputChangeValue) ? 0 : inputChangeValue },
-    to: { ...swapperValue.to, amount: isNaN(inputChangeValue) ? 0 : inputChangeValue * 1.25 }
+    from: { ...swapperValue.from, amount: Number.isNaN(inputChangeValue) ? 0 : inputChangeValue, amountInDollars: Number.isNaN(inputChangeValue * 0.12) ? 0 : inputChangeValue * 0.12 },
+    to: { ...swapperValue.to, amount: Number.isNaN(inputChangeValue) ? 0 : inputChangeValue * 1.25, amountInDollars: Number.isNaN(inputChangeValue * 0.12) ? 0 : inputChangeValue * 12 }
   }),
   target: $swapperValue
 })
@@ -45,16 +50,22 @@ sample({
 sample({
   clock: tokenChanged,
   source: $swapperValue,
-  fn: (swapperValue, tokenChangeValue) => {
-    if (tokenChangeValue.inputType === SwapperTypes.Transfer) {
-      return {
-        from: { amount: swapperValue.from.amount, amountInDollars: swapperValue.from.amountInDollars, token: tokenChangeValue.token },
-        to: { ...swapperValue.to }
-      }
-    }
-    return {
-      from: { ...swapperValue.from },
-      to: { amount: swapperValue.to.amount, amountInDollars: swapperValue.to.amountInDollars, token: tokenChangeValue.token }
+  fn: (swapperValue, { token, inputType }) => {
+    const zeroingAmounts = { token, amount: 0, amountInDollars: 0 }
+
+    switch (inputType) {
+      case SwapperTypes.Transfer:
+        return {
+          from: { ...swapperValue.from, ...zeroingAmounts },
+          to: swapperValue.to
+        }
+      case SwapperTypes.Receive:
+        return {
+          from: swapperValue.from,
+          to: { ...swapperValue.to, ...zeroingAmounts }
+        }
+      default:
+        return swapperValue
     }
   },
   target: $swapperValue

@@ -2,17 +2,30 @@
 @use 'src/styles/variables' as vars;
 
 .root {
+  display: flex;
+  flex-direction: column;
+}
+
+.swapper {
   width: 484px;
-  background-color: #FFFFFF;
-  border-radius: vars.$border-radius-default;
-  padding: 24px 48px 48px;
+  border-radius: 0 0 vars.$border-radius-default vars.$border-radius-default;
+  padding: 0 48px 48px;
+  background-color: white;
 }
 
 .titleContainer {
+  padding-top: 32px;
+  padding-bottom: 24px;
+  padding-left: 48px;
+  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0%, white 100px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
+
 
 .title {
   @include utils.Header2;
@@ -114,4 +127,9 @@
 
 .swapButtonText {
   @include utils.Button;
+}
+
+
+@media screen and (max-width: 1500px) {
+
 }
