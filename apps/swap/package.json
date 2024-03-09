@@ -58,5 +58,6 @@
     "pino-pretty": "^10.3.1",
     "typescript": "^5",
     "clsx": "^2.1.0"
-  }
+  },
+  "packageManager": "pnpm@8.15.3"
 }
