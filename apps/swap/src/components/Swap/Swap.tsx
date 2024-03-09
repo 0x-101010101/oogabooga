@@ -6,16 +6,16 @@ import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useState } from 'react'
-import { useContractWrite } from 'wagmi'
-import { useTrade as useApiTrade } from '@sushiswap/react-query'
-import {
-  Amount, ChainId, Native, Token
-} from 'sushi'
-import { abi } from '@/utils/routerAbi'
+// import { useContractWrite } from 'wagmi'
+// import { useTrade as useApiTrade } from '@sushiswap/react-query'
+// import {
+//   Amount, ChainId, Native, Token
+// } from 'sushi'
+// import { abi } from '@/utils/routerAbi'
 import { useUnit } from 'effector-react'
 
 import {
-  $swapperValue, fromInputChanged, setOpenedInputType, swap
+  $swapperValue, fromInputChanged, swap
 } from '@/store/swap/model'
 import styles from './Swap.module.scss'
 
@@ -24,38 +24,38 @@ export function Swap() {
 
   const swapperValue = useUnit($swapperValue)
 
-  const {
-    data: contractData,
-    isLoading,
-    isSuccess,
-    write
-  } = useContractWrite({
-    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
-    abi,
-    functionName: 'processRoute'
-  })
+  // const {
+  //   data: contractData,
+  //   isLoading,
+  //   isSuccess,
+  //   write
+  // } = useContractWrite({
+  //   address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+  //   abi,
+  //   functionName: 'processRoute'
+  // })
 
-  const fromToken = Native.onChain(80085)
+  // const fromToken = Native.onChain(80085)
+  //
+  // const toToken = new Token({
+  //   chainId: ChainId.BERACHAIN,
+  //   address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
+  //   decimals: 18
+  // })
 
-  const toToken = new Token({
-    chainId: ChainId.BERACHAIN,
-    address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
-    decimals: 18
-  })
-
-  const { data: apiTradeData } = useApiTrade({
-    chainId: ChainId.BERACHAIN,
-    fromToken,
-    toToken,
-    amount: Amount.fromRawAmount<Native>(fromToken, '1000000000000000'),
-    recipient: '0x8675a1C67BD6e644155fC88a8E83Ee84A4a8a8f2', // berachain address
-    slippagePercentage: '10',
-    enabled: true,
-    carbonOffset: false,
-    onError: () => {
-      console.error('xswap src swap api error')
-    }
-  })
+  // const { data: apiTradeData } = useApiTrade({
+  //   chainId: ChainId.BERACHAIN,
+  //   fromToken,
+  //   toToken,
+  //   amount: Amount.fromRawAmount<Native>(fromToken, '1000000000000000'),
+  //   recipient: '0x8675a1C67BD6e644155fC88a8E83Ee84A4a8a8f2', // berachain address
+  //   slippagePercentage: '10',
+  //   enabled: true,
+  //   carbonOffset: false,
+  //   onError: () => {
+  //     console.error('xswap src swap api error')
+  //   }
+  // })
 
   const handleSwapClick = () => {
     setIsRotating(true)

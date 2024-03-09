@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets, lightTheme, Theme
+  connectorsForWallets, lightTheme
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
