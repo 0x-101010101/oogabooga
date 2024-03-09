@@ -39,7 +39,8 @@
     "viem": "^1.5.4",
     "wagmi": "^1.3.10",
     "@radix-ui/react-dialog": "^1.0.5",
-    "@radix-ui/react-scroll-area": "^1.0.5"
+    "@radix-ui/react-scroll-area": "^1.0.5",
+    "@tanstack/react-query": "^5.25.0"
   },
   "devDependencies": {
     "@sushiswap/jest-config": "workspace:*",
