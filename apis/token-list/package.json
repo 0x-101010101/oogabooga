@@ -11,11 +11,10 @@
   },
   "type": "module",
   "dependencies": {
-    "@sushiswap/chainlink-token-list": "^0.1.0",
-    "@sushiswap/default-token-list": "^43.1.0",
     "cors": "2.8.5",
     "dotenv": "16.3.1",
-    "express": "4.18.2"
+    "express": "4.18.2",
+    "sushi": "workspace:*"
   },
   "devDependencies": {
     "@sushiswap/jest-config": "workspace:*",
