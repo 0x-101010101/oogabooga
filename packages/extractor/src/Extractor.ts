@@ -26,6 +26,7 @@ export type ExtractorConfig = {
   factoriesV3?: FactoryV3[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoriesIzumi?: FactoryIzumi[]
+  tickHelperContractIzumi: Address
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   cacheDir: string
@@ -131,7 +132,7 @@ export class Extractor {
       if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
       this.extractorIz = new IzumiExtractor(
         this.client,
-        args.tickHelperContractV3,
+        args.tickHelperContractIzumi,
         args.factoriesIzumi,
         args.cacheDir,
         this.logFilter,
