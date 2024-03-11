@@ -7,6 +7,35 @@
   position: relative;
 }
 
+.blurred {
+  z-index: 8000;
+  position: absolute;
+  height: 100vh;
+  width: 100%;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background-color: rgba(0, 0, 0, 0.5);
+
+}
+
+.connectButtonWrapper {
+  z-index: 9999;
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  top: 0;
+  left: 0;
+}
+
+.black {
+  background-color: black
+;
+}
+
 /*.header:before {*/
 /*  content: "";*/
 /*  position: absolute;*/
@@ -51,19 +80,7 @@
   font-size: 14px;
 }
 
-.connectButton {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  background: #6E4A1B;
-  gap: 8px;
-  max-height: 64px;
-  width: 220px;
-  border-radius: 8px;
-  padding: 20px 32px;
-  color: white;
-}
+
 
 .connectWallet {
   color: white;
