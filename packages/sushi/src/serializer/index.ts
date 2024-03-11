@@ -12,6 +12,7 @@ import {
   NativeWrapBridgePoolCode,
   PoolCode,
   UniV3PoolCode,
+  IzumiPoolCode,
 } from '../router/index.js'
 import {
   BridgeBento,
@@ -37,6 +38,7 @@ serializer.declarePersistable(RebaseInternal)
 serializer.declarePersistable(BentoBridgePoolCode)
 serializer.declarePersistable(BridgeBento)
 serializer.declarePersistable(UniV3PoolCode)
+serializer.declarePersistable(IzumiPoolCode)
 serializer.declarePersistable(UniV3Pool)
 serializer.declarePersistable(CurvePoolCode)
 serializer.declarePersistable(CurvePool)

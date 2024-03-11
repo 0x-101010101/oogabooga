@@ -29,6 +29,7 @@ export class IzumiPoolCode extends PoolCode {
     const code = new HEXer()
       .uint8(6) // 
       .address(this.pool.address)
+      //bool value is X2Y (True) ---- Y2X(False)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
       .address(to)
       .toString()
