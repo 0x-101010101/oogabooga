@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
 import { erc20Abi } from 'sushi/abi'
 import { Token } from 'sushi/currency'
-import { LiquidityProviders, PoolCode, UniV3PoolCode } from 'sushi/router'
+import { LiquidityProviders, PoolCode, IzumiPoolCode } from 'sushi/router'
 import { CLTick, RToken, UniV3Pool } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
@@ -62,27 +62,23 @@ const tickSpacingAbi: Abi = [
 
 export const IzumiEventsAbi = [
   parseAbiItem(
-    'event Mint(address sender, address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)',
+    'event Mint(address sender, address indexed owner, int24 indexed leftPoint, int24 indexed rightPoint, uint128 liquidity, uint256 amountX, uint256 amountY)',
   ),
   parseAbiItem(
-    'event Collect(address indexed owner, address recipient, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount0, uint128 amount1)',
+    'event CollectLiquidity(address indexed owner, address recipient, int24 indexed leftPoint, int24 indexed rightPoint, uint256 amountX, uint256 amountY)',
   ),
   parseAbiItem(
-    'event Burn(address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)',
+    'event Burn(address indexed owner, int24 indexed leftPoint, int24 indexed rightPoint, uint128 liquidity, uint256 amountX, uint256 amountY)',
   ),
   parseAbiItem(
-    'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)',
+    'event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY, int24 currentPoint)',
   ),
   parseAbiItem(
-    // For Pancake
-    'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint128 protocolFeesToken0, uint128 protocolFeesToken1)',
+    'event Flash(address indexed sender, address indexed recipient, uint256 amountX, uint256 amountY, uint256 paidX, uint256 paidY)',
   ),
-  parseAbiItem(
-    'event Flash(address indexed sender, address indexed recipient, uint256 amount0, uint256 amount1, uint256 paid0, uint256 paid1)',
-  ),
-  parseAbiItem(
-    'event CollectProtocol(address indexed sender, address indexed recipient, uint128 amount0, uint128 amount1)',
-  ),
+  // parseAbiItem(
+  //   'event CollectProtocol(address indexed sender, address indexed recipient, uint128 amount0, uint128 amount1)',
+  // ),
 ]
 
 export enum IzumiPoolWatcherStatus {
@@ -229,59 +225,59 @@ export class IzumiWatcher extends EventEmitter {
     })
     switch (data.eventName) {
       case 'Mint': {
-        const { amount, amount0, amount1 } = data.args
-        const { tickLower, tickUpper } = data.args
+        const { liquidity, amountX, amountY } = data.args
+        const { leftPoint, rightPoint } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          if (tickLower !== undefined && tickUpper !== undefined && amount) {
+          if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
             const tick = this.state.tick
-            if (tickLower <= tick && tick < tickUpper)
-              this.state.liquidity += amount
+            if (leftPoint <= tick && tick < rightPoint)
+              this.state.liquidity += liquidity
           }
-          if (amount1 !== undefined && amount0 !== undefined) {
-            this.state.reserve0 += amount0
-            this.state.reserve1 += amount1
+          if (amountX !== undefined && amountY !== undefined) {
+            this.state.reserve0 += amountX
+            this.state.reserve1 += amountY
           }
         }
-        if (tickLower !== undefined && tickUpper !== undefined && amount) {
-          this.wordLoadManager.addTick(l.blockNumber, tickLower, amount)
-          this.wordLoadManager.addTick(l.blockNumber, tickUpper, -amount)
+        if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
+          this.wordLoadManager.addTick(l.blockNumber, leftPoint, liquidity)
+          this.wordLoadManager.addTick(l.blockNumber, rightPoint, -liquidity)
         }
         this.lastPoolCode = undefined
         break
       }
       case 'Burn': {
-        const { amount } = data.args
-        const { tickLower, tickUpper } = data.args
+        const { liquidity } = data.args
+        const { leftPoint, rightPoint } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          if (tickLower !== undefined && tickUpper !== undefined && amount) {
+          if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
             const tick = this.state.tick
-            if (tickLower <= tick && tick < tickUpper)
-              this.state.liquidity -= amount
+            if (leftPoint <= tick && tick < rightPoint)
+              this.state.liquidity -= liquidity
           }
         }
-        if (tickLower !== undefined && tickUpper !== undefined && amount) {
-          this.wordLoadManager.addTick(l.blockNumber, tickLower, -amount)
-          this.wordLoadManager.addTick(l.blockNumber, tickUpper, amount)
+        if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
+          this.wordLoadManager.addTick(l.blockNumber, leftPoint, -liquidity)
+          this.wordLoadManager.addTick(l.blockNumber, rightPoint, liquidity)
         }
         this.lastPoolCode = undefined
         break
       }
-      case 'Collect':
-      case 'CollectProtocol': {
+      // case 'Collect':
+      case 'CollectLiquidity': {
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amount0, amount1 } = data.args
-          if (amount0 !== undefined && amount1 !== undefined) {
-            this.state.reserve0 -= amount0
-            this.state.reserve1 -= amount1
+          const { amountX, amountY } = data.args
+          if (amountX !== undefined && amountY !== undefined) {
+            this.state.reserve0 -= amountX
+            this.state.reserve1 -= amountY
           }
         }
         this.lastPoolCode = undefined
@@ -292,10 +288,10 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { paid0, paid1 } = data.args
-          if (paid0 !== undefined && paid1 !== undefined) {
-            this.state.reserve0 += paid0
-            this.state.reserve1 += paid1
+          const { paidX, paidY } = data.args
+          if (paidX !== undefined && paidY !== undefined) {
+            this.state.reserve0 += paidX
+            this.state.reserve1 += paidY
           }
         }
         this.lastPoolCode = undefined
@@ -306,15 +302,15 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amount0, amount1, sqrtPriceX96, liquidity, tick } = data.args
-          if (amount0 !== undefined && amount1 !== undefined) {
-            this.state.reserve0 += amount0
-            this.state.reserve1 += amount1
+          const { amountX, amountY, currentPoint } = data.args
+          if (amountX !== undefined && amountY !== undefined) {
+            this.state.reserve0 += amountX
+            this.state.reserve1 += amountY
           }
-          if (sqrtPriceX96 !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
-          if (liquidity !== undefined) this.state.liquidity = liquidity
-          if (tick !== undefined) {
-            this.state.tick = Math.floor(tick / this.spacing) * this.spacing
+          // if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
+          // if (liquidity !== undefined) this.state.liquidity = liquidity
+          if (currentPoint !== undefined) {
+            this.state.tick = Math.floor(currentPoint / this.spacing) * this.spacing
             this.wordLoadManager.onPoolTickChange(this.state.tick, false)
           }
         }
@@ -345,7 +341,7 @@ export class IzumiWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       ticks,
     )
-    const pc = new UniV3PoolCode(v3Pool, this.provider, this.provider)
+    const pc = new IzumiPoolCode(v3Pool, this.provider, this.provider)
     this.lastPoolCode = pc
     return pc
   }
