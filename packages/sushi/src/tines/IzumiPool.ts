@@ -14,6 +14,20 @@ const CL_MIN_TICK = -800000
 const BASE_GAS_CONSUMPTION = 70_000
 const STEP_GAS_CONSUMPTION = 40_000
 
+export interface LimitOrderStruct{
+  sellingX: bigint
+  earnY: bigint
+  accEarnY: bigint
+  sellingY: bigint
+  earnX: bigint
+  accEarnX: bigint
+}
+//we can keep track through the index(point) 
+export interface LimitOrder{
+  index: number
+  LimitOrders: LimitOrderStruct
+}
+
 const ZERO = 0n
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
 const c02 = BigInt('0x100000000000000000000000000000000')
@@ -73,19 +87,7 @@ function getSqrtRatioAtTick(tick: number): bigint {
 const two96 = 2 ** 96
 
 //LiquiditySnapshot function return values
-export interface LimitOrderStruct{
-  sellingX: bigint
-  earnY: bigint
-  accEarnY: bigint
-  sellingY: bigint
-  earnX: bigint
-  accEarnX: bigint
-}
-//we can keep track through the index(point) 
-export interface LimitOrder{
-  index: number
-  LimitOrders: LimitOrderStruct
-}
+
 
 
 
@@ -132,7 +134,20 @@ export class IzumiPool extends RPool {
       TYPICAL_MINIMAL_LIQUIDITY,
       TYPICAL_SWAP_GAS_COST,
     )
+    this.limitOrders = limitOrders
     this.ticks = ticks
+    if( address !== undefined){
+      if (this.ticks.length === 0) {
+        this.limitOrders.push({ index: CL_MIN_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
+        this.limitOrders.push({ index: CL_MAX_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
+      }
+      if ((this.limitOrders[0] as LimitOrder).index > CL_MIN_TICK)
+        this.limitOrders.unshift({ index: CL_MIN_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
+      if ((this.limitOrders[this.limitOrders.length - 1] as LimitOrder).index < CL_MAX_TICK)
+        this.limitOrders.push({ index: CL_MAX_TICK,LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  }})
+
+    }
+    
     if (address !== undefined) {
       if (this.ticks.length === 0) {
         this.ticks.push({ index: CL_MIN_TICK, DLiquidity: ZERO })
@@ -143,6 +158,7 @@ export class IzumiPool extends RPool {
       if ((this.ticks[this.ticks.length - 1] as CLTick).index < CL_MAX_TICK)
         this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
 
+      
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
       this.nearestTick = this._findTickForPrice(tick)
@@ -175,11 +191,13 @@ export class IzumiPool extends RPool {
     tick: number,
     liquidity: bigint,
     sqrtPriceX96: bigint,
+    //LimitOrder: LimitOrderStruct
   ) {
     this.updateReserves(reserve0, reserve1)
     this.liquidity = liquidity
     this.sqrtPriceX96 = sqrtPriceX96
     this.nearestTick = this._findTickForPrice(tick)
+    
   }
 
   override poolType(): PoolType {

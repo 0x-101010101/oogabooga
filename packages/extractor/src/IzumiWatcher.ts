@@ -3,7 +3,7 @@ import { Abi, Address, parseAbiItem } from 'abitype'
 import { erc20Abi } from 'sushi/abi'
 import { Token } from 'sushi/currency'
 import { LiquidityProviders, PoolCode, IzumiPoolCode } from 'sushi/router'
-import { CLTick, RToken, UniV3Pool } from 'sushi/tines'
+import { CLTick, LimitOrder, RToken, IzumiPool } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
@@ -405,7 +405,7 @@ export class IzumiWatcher extends EventEmitter {
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
 
-    const v3Pool = new UniV3Pool(
+    const v3Pool = new IzumiPool(
       this.address,
       this.token0 as RToken,
       this.token1 as RToken,
