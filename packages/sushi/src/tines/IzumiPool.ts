@@ -87,7 +87,19 @@ function getSqrtRatioAtTick(tick: number): bigint {
 const two96 = 2 ** 96
 
 //LiquiditySnapshot function return values
+export interface LimitOrderStruct{
+  sellingX: bigint
+  earnY: bigint
+  accEarnY: bigint
+  sellingY: bigint
+  earnX: bigint
+  accEarnX: bigint
+}
 
+//we can keep track through the index(point) 
+export interface IzumiPoint extends CLTick {
+  LimitOrders: LimitOrderStruct
+}
 
 
 
@@ -95,9 +107,11 @@ export class IzumiPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
   nearestTick: number
+
+  // should i UNify them? 
   ticks: CLTick[]
   //We will add the limit Order ticks
-  limitOrders: LimitOrder[]
+  limitOrders: Limi[]
 
 
 

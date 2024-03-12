@@ -1,15 +1,16 @@
 import { EventEmitter } from 'node:events'
 import { Address } from 'abitype'
-import { pointLensAbi } from 'sushi/abi'
+//import { pointLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import { CLTick } from 'sushi/tines'
+import { IzumiPoint } from 'sushi/tines'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 
 interface WordState {
   blockNumber: number
-  ticks: CLTick[]
+  points: IzumiPoint[] 
 }
 
 // if positiveFirst == true returns 0, 1, -1, 2, -2, 3, -3, ...
@@ -24,7 +25,7 @@ function getJump(index: number, positiveFirst: boolean): number {
 export class WordLoadManager extends EventEmitter {
   poolAddress: Address
   poolSpacing: number
-  tickHelperContract: Address
+  //tickHelperContract: Address
   client: MultiCallAggregator
   busyCounter?: Counter
 
@@ -43,7 +44,7 @@ export class WordLoadManager extends EventEmitter {
     super()
     this.poolAddress = poolAddress
     this.poolSpacing = poolSpacing
-    this.tickHelperContract = tickHelperContract
+    //this.tickHelperContract = tickHelperContract
     this.client = client
     this.busyCounter = counter
   }
@@ -60,12 +61,12 @@ export class WordLoadManager extends EventEmitter {
       try {
         while (this.downloadQueue.length > 0) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
-          const { blockNumber, returnValue: ticks } = await this.client.call<
-            { tick: bigint; liquidityNet: bigint }[]
-          >(this.tickHelperContract, pointLensAbi, 'getPopulatedPointsInWord', [
-            this.poolAddress,
-            wordIndex,
-          ])
+          // const { blockNumber, returnValue: ticks } = await this.client.call<
+          //   { tick: bigint; liquidityNet: bigint }[]
+          // >(this.tickHelperContract, pointLensAbi, 'getPopulatedPointsInWord', [
+          //   this.poolAddress,
+          //   wordIndex,
+          // ])
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
           if (wordIndexNew === wordIndex) {
             // Queue still has the same index at the end
