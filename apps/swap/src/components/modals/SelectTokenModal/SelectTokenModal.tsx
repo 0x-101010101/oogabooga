@@ -19,9 +19,9 @@ export function SelectTokenModal() {
 
   const { isSelectTokenModalOpen } = useModals()
 
-  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue])
+  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
 
-  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue.from.token : swapperValue.to.token
+  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue.fromToken : swapperValue.toToken
 
   return (
     <Dialog.Root
@@ -67,7 +67,7 @@ export function SelectTokenModal() {
                     key={tokenItem.symbol}
                     className={styles.tokenListItem}
                     onClick={() => {
-                      tokenChanged({ inputType: openedInputType, token: tokenItem })
+                      tokenChangedFx({ inputType: openedInputType, token: tokenItem })
                       setIsSelectTokenModalOpenFx(false)
                       setOpenedInputTypeFx(null)
                     }}

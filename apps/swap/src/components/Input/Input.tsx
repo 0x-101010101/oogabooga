@@ -1,7 +1,7 @@
 'use client'
 
 import DropdownIcon from '@/assets/icons/dropdown.svg'
-import { InputValue, SwapperTypes } from '@/types/swapper'
+import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import {
   ChangeEvent, FC, useEffect, useState
@@ -10,9 +10,13 @@ import { useUnit } from 'effector-react'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
 import { clsx } from 'clsx'
+import { Token } from '@/types/shared'
 import styles from './Input.module.scss'
 
-type InputProps = InputValue & {
+type InputProps = {
+  token: Token
+  amount: number;
+  amountInDollars: number;
   type: SwapperTypes
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
@@ -59,7 +63,7 @@ export const Input: FC<InputProps> = (props) => {
   }
 
   useEffect(() => {
-    setValue(amount.toString())
+    setValue(Number.isNaN(amount) ? '' : amount.toString())
   }, [amount])
 
   return (
@@ -96,6 +100,7 @@ export const Input: FC<InputProps> = (props) => {
         <div
           className={styles.right}
           onClick={() => {
+            console.log('type: ', type)
             setIsSelectTokenModalOpenFx(true)
             setOpenedInputTypeFx(type)
           }}

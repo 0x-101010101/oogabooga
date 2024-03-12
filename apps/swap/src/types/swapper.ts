@@ -5,13 +5,7 @@ export enum SwapperTypes {
   Receive = 'receive'
 }
 
-export type InputValue = {
-  token: Token;
-  amount: number;
-  amountInDollars: number;
-}
-
 export type SwapperValue = {
-  from: InputValue,
-  to: InputValue,
+  fromToken: Token,
+  toToken: Token,
 }
