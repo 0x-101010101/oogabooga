@@ -1,7 +1,7 @@
 'use client'
 
 import DropdownIcon from '@/assets/icons/dropdown.svg'
-import { InputValue, SwapperTypes } from '@/types/swapper'
+import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import {
   ChangeEvent, FC, useEffect, useState
@@ -10,21 +10,26 @@ import { useUnit } from 'effector-react'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
 import { clsx } from 'clsx'
+import { Token } from '@/types/shared'
 import styles from './Input.module.scss'
 
-type InputProps = InputValue & {
+type InputProps = {
+  token: Token
+  amount: number;
+  amountInDollars: string;
   type: SwapperTypes
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  balance?: string;
 }
 // eslint-disable-next-line react/function-component-definition
-export const Input: FC<InputProps> = (props) => {
-  const {
+export const Input: FC<InputProps> = ({
     token,
     amount,
     amountInDollars,
     type,
-    onChange
-  } = props
+  balance,
+  onChange
+  }) => {
 
   const [value, setValue] = useState<string>(amount.toString())
 
@@ -59,7 +64,7 @@ export const Input: FC<InputProps> = (props) => {
   }
 
   useEffect(() => {
-    setValue(amount.toString())
+    setValue(Number.isNaN(amount) ? '' : amount.toString())
   }, [amount])
 
   return (
@@ -69,7 +74,7 @@ export const Input: FC<InputProps> = (props) => {
           You&nbsp;
           {type === 'transfer' ? 'transfer' : 'receive'}
         </span>
-        <span className={styles.balance}>Balance: $1204.40</span>
+        <span className={styles.balance}>Balance: {balance}</span>
       </div>
       <div className={styles.main}>
         <div className={styles.left}>
@@ -96,6 +101,7 @@ export const Input: FC<InputProps> = (props) => {
         <div
           className={styles.right}
           onClick={() => {
+            console.log('type: ', type)
             setIsSelectTokenModalOpenFx(true)
             setOpenedInputTypeFx(type)
           }}

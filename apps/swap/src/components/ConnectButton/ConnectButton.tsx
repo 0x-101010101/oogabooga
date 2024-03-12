@@ -5,12 +5,7 @@ import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
 import { clsx } from 'clsx'
 import styles from './ConnectButton.module.scss'
 
-type ConnectButtonProps = {
-  classes: string;
-}
-
-export function ConnectButton(props: ConnectButtonProps) {
-  const { classes } = props
+export function ConnectButton() {
   return (
     <RKConnectButton.Custom>
       {({
@@ -48,7 +43,7 @@ export function ConnectButton(props: ConnectButtonProps) {
                   <button
                     onClick={openConnectModal}
                     type="button"
-                    className={clsx(styles.connectButton, classes)}
+                    className={styles.connectButton}
                   >
                     <Image src={WalletIcon} alt="wallet" width={24} height={24} />
                     <span>Connect wallet</span>
@@ -61,7 +56,7 @@ export function ConnectButton(props: ConnectButtonProps) {
                   <button
                     onClick={openChainModal}
                     type="button"
-                    className={clsx(styles.connectButton, classes)}
+                    className={styles.connectButton}
                   >
                     <Image src={WalletIcon} alt="wallet" width={24} height={24} />
                     <span>Wrong network</span>
@@ -71,7 +66,7 @@ export function ConnectButton(props: ConnectButtonProps) {
 
               return (
                 <div
-                  className={clsx(styles.connectButton, classes)}
+                  className={styles.connectButton}
                   style={{
                     paddingTop: 12,
                     paddingBottom: 12,

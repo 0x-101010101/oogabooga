@@ -5,23 +5,32 @@ import Image from 'next/image'
 import CrossIcon from '@/assets/icons/cross.svg'
 import SearchIcon from '@/assets/icons/search.svg'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
-import { mockTokens } from '@/mock/defaultTokenList'
 import {
   $openedInputType, $swapperValue, setOpenedInputType, tokenChanged
 } from '@/store/swap/model'
 import CheckIcon from '@/assets/icons/check.svg'
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { SwapperTypes } from '@/types/swapper'
 import styles from './SelectTokenModal.module.scss'
 
 export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
-
+  const [tokenList, setTokenList] = useState([])
   const { isSelectTokenModalOpen } = useModals()
 
-  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue])
+  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
 
-  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue.from.token : swapperValue.to.token
+  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue.fromToken : swapperValue.toToken
+
+  async function getTokenList() {
+    const response = await fetch('https://token-list-production.up.railway.app/')
+    const json = await response.json()
+    setTokenList(json)
+  }
+
+  useEffect(() => {
+    getTokenList()
+  }, [])
 
   return (
     <Dialog.Root
@@ -58,7 +67,7 @@ export function SelectTokenModal() {
 
           <ScrollArea.Root className={styles.tokenList}>
             <ScrollArea.Viewport className={styles.tokenListViewport}>
-              {mockTokens
+              {tokenList
                 .filter((tokenItem) => tokenItem.name.toLowerCase()
                   .includes(searchValue.toLowerCase()) || tokenItem.symbol.toLowerCase()
                   .includes(searchValue.toLowerCase()))
@@ -67,7 +76,7 @@ export function SelectTokenModal() {
                     key={tokenItem.symbol}
                     className={styles.tokenListItem}
                     onClick={() => {
-                      tokenChanged({ inputType: openedInputType, token: tokenItem })
+                      tokenChangedFx({ inputType: openedInputType, token: tokenItem })
                       setIsSelectTokenModalOpenFx(false)
                       setOpenedInputTypeFx(null)
                     }}

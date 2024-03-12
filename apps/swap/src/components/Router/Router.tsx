@@ -8,8 +8,6 @@ import Image from 'next/image'
 import styles from './Router.module.scss'
 
 export function Router() {
-  // const url = 'https://router-dev.up.railway.app/swap/v4/80085?tokenIn=0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E&tokenOut=0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B&amount=1000000000000000000000&preferSushi=false'
-  // const {} = props
   return (
     <div className={styles.root}>
       <div className={styles.route}>
@@ -23,16 +21,6 @@ export function Router() {
         <div className={styles.imageContainer}>
           <Image src={HoneyIcon} alt="honey" width={24} height={24} />
         </div>
-
-        {/* <div className={styles.left}> */}
-
-        {/*  <div className={styles.imageContainer}> */}
-        {/*    <Image src={HoneyIcon} alt="honey" width={24} height={24} /> */}
-        {/*  </div> */}
-        {/*  <div className={styles.link}> */}
-        {/*    <div className={styles.name}>Kodiak&nbsp;(100%)</div> */}
-        {/*  </div> */}
-        {/* </div> */}
 
         <div className={styles.link}>
           <div className={styles.image}>

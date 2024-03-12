@@ -1,7 +1,7 @@
-import { InputValue, SwapperValue } from '@/types/swapper'
+import { SwapperValue } from '@/types/swapper'
 
-const tokenFromInitial: InputValue = {
-  token: {
+export const swapperValueInitial:SwapperValue = {
+  fromToken: {
     chainId: 2061,
     address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
     symbol: 'HONEY',
@@ -10,12 +10,7 @@ const tokenFromInitial: InputValue = {
     logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
     tags: ['stablecoin', 'featured']
   },
-  amount: 0,
-  amountInDollars: 0
-}
-
-const tokenToInitial: InputValue = {
-  token: {
+  toToken: {
     chainId: 2061,
     address: '0x5806E416dA447b267cEA759358cF22Cc41FAE80F',
     symbol: 'WBERA',
@@ -23,12 +18,5 @@ const tokenToInitial: InputValue = {
     decimals: 18,
     logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
     tags: ['featured']
-  },
-  amount: 0,
-  amountInDollars: 0
-}
-
-export const swapperValueInitial:SwapperValue = {
-  from: tokenFromInitial,
-  to: tokenToInitial
+  }
 }

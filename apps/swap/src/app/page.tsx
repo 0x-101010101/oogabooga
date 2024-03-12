@@ -54,14 +54,7 @@ export default function Home() {
 
   return (
     <>
-      {isBlurred && <div className={styles.blurred} /> }
-
-      {isBlurred && (
-      <div className={styles.connectButtonWrapper}>
-        <Image src={Logo} alt="logo" width={384} height={384} onClick={playRandomSound} />
-        <ConnectButton classes={styles.black} />
-      </div>
-      )}
+      {/* <div className={styles.blurred} /> */}
 
       <div className={styles.bears}>
         <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
@@ -99,7 +92,9 @@ export default function Home() {
             </div>
           </div>
 
-          <ConnectButton />
+          <div className={styles.connectButtonWrapper}>
+            <ConnectButton />
+          </div>
 
         </div>
         <div className={styles.swapContainer}>

@@ -6,70 +6,77 @@ import { Input } from '@/components/Input/Input'
 import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useState } from 'react'
-import { useContractWrite } from 'wagmi'
-import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { useAccount, useContractWrite } from 'wagmi'
+import { useTrade as useApiTrade, usePrice } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
 import { abi } from '@/utils/abi/routerAbi'
 import { useUnit } from 'effector-react'
-
 import {
-  $swapperValue, fromInputChanged, swap
+  $swapperValue, swap
 } from '@/store/swap/model'
 import styles from './Swap.module.scss'
+import useTokenPrices from '@/hooks/useTokenPrices';
+import useTokenBalances from '@/hooks/useBalance';
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
-
+  const { address } = useAccount()
+  const [amountIn, setAmountIn] = useState(0)
   const swapperValue = useUnit($swapperValue)
 
-   const {
-     data: contractData,
-     isLoading,
-     isSuccess,
-     write
-   } = useContractWrite({
-     address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
-     abi,
-     functionName: 'processRoute'
-   })
+  const {
+    data: contractData,
+    isLoading,
+    isSuccess,
+    write
+  } = useContractWrite({
+    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+    abi,
+    functionName: 'processRoute'
+  })
 
-   const fromToken = Native.onChain(80085)
-  
-   const toToken = new Token({
-     chainId: ChainId.BERACHAIN,
-     address: '0x1E7a2161fBFcBb4d8ed9CF9B2Aef8873fB83Dd4E',
-     decimals: 18
-   })
+  const fromToken = useMemo(() => new Token({
+    chainId: ChainId.BERACHAIN,
+    address: swapperValue.fromToken.address,
+    decimals: 18
+  }))
 
-   const { data: apiTradeData } = useApiTrade({
-     chainId: ChainId.BERACHAIN,
-     fromToken,
-     toToken,
-     amount: Amount.fromRawAmount<Native>(fromToken, '1000000000000000000'),
-     recipient: '0x8675a1C67BD6e644155fC88a8E83Ee84A4a8a8f2', // berachain address
-     slippagePercentage: '10',
-     enabled: true,
-     carbonOffset: false,
-     onError: () => {
-       console.error('xswap src swap api error')
-     }
-   })
+  const toToken = useMemo(() => new Token({
+    chainId: ChainId.BERACHAIN,
+    address: swapperValue.toToken.address,
+    decimals: 18
+  }), [swapperValue.toToken.address])
+
+  const { data: apiTradeData } = useApiTrade({
+    chainId: ChainId.BERACHAIN,
+    fromToken,
+    toToken,
+    amount: Amount.fromRawAmount<Token>(fromToken, !Number.isNaN(amountIn * 10 ** 18) ? BigInt(amountIn * 10 ** 18) : 0),
+    recipient: address, // berachain address
+    slippagePercentage: '10',
+    enabled: true,
+    carbonOffset: false,
+    onError: () => {
+      console.error('xswap src swap api error')
+    }
+  })
   console.log(apiTradeData)
+
+  const amountOut = useMemo(() => (Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+  const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
+  const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
 
   const handleSwapClick = () => {
     setIsRotating(true)
     swap()
+    setAmountIn(amountOut)
     setTimeout(() => setIsRotating(false), 400)
   }
-  // let args: any
-  // if (apiTradeData !== undefined && apiTradeData.writeArgs !== undefined) {
-  //   args = [...apiTradeData.writeArgs.map((e) => e)]
-  // }
 
-  //Map<token, share>
+  //TODO: Export to a component this and the JSX
   const tokens = new Map<string, number>()
   const legs = apiTradeData?.route?.legs
   const sankeyData = [
@@ -80,12 +87,11 @@ export function Swap() {
     tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
     return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
   }) || [])]
-  console.log(sankeyData)
 
 
   return (
     <div className={styles.root}>
-      {sankeyData && <Chart
+          {/* {sankeyData && <Chart
         chartType="Sankey"
         width="100%"
         height="400px"
@@ -98,7 +104,7 @@ export function Swap() {
                          }
         }}
       />}
-
+ */}
       <div className={styles.titleContainer}>
         <span className={styles.title}>Swap</span>
         {/* <span className={styles.underTitle}> */}
@@ -106,30 +112,17 @@ export function Swap() {
         {/* </span> */}
       </div>
       <div className={styles.swapper}>
-        {/* <div> */}
-        {/*   <button onClick={() => write({ */}
-        {/*     args, */}
-        {/*     value: apiTradeData?.value */}
-        {/*   })} */}
-        {/*   > */}
-        {/*     Swap */}
-        {/*   </button> */}
-        {/*   {isLoading && <div>Loading...</div>} */}
-        {/*   {isSuccess && ( */}
-        {/*   <div> */}
-        {/*     Transaction: */}
-        {/*     {JSON.stringify(contractData)} */}
-        {/*   </div> */}
-        {/*   )} */}
-        {/* </div> */}
 
         <div className={styles.inputsContainer}>
           <Input
             type={SwapperTypes.Transfer}
-            token={swapperValue.from.token}
-            amount={swapperValue.from.amount}
-            amountInDollars={swapperValue.from.amountInDollars}
-            onChange={(e) => fromInputChanged(parseInt(e.target.value, 10))}
+            token={swapperValue.fromToken}
+            amount={amountIn || 0}
+            balance={balanceIn?.formatted}
+            amountInDollars={priceIn}
+            onChange={(e) => {
+              setAmountIn(parseInt(e.target.value, 10))
+            }}
           />
           <div
             className={styles.swapContainer}
@@ -149,29 +142,42 @@ export function Swap() {
           </div>
           <Input
             type={SwapperTypes.Receive}
-            token={swapperValue.to.token}
-            amount={swapperValue.to.amount}
-            amountInDollars={swapperValue.to.amountInDollars}
-            onChange={(e) => fromInputChanged(parseInt(e.target.value, 10))}
+            token={swapperValue.toToken}
+            balance={balanceOut?.formatted}
+            amount={amountOut}
+            amountInDollars={priceOut}
           />
 
           <div className={styles.bottom}>
             <div className={styles.details}>
               <div className={styles.detail}>
-                <span className={styles.key}>Spillage tolerance</span>
+                <span className={styles.key}>Slippage tolerance</span>
                 <span className={styles.value}>1.00%</span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
-                <span className={styles.value}>$43.67</span>
+                <span className={styles.value}>{apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}</span>
               </div>
+              <div className={styles.detail}>
+                <span className={styles.key}>Min amount out</span>
+                <span className={styles.value}>
+                  {apiTradeData?.minAmountOut !== undefined ? `$ ${Number(apiTradeData?.minAmountOut?.numerator / apiTradeData?.minAmountOut?.scale)}` : '-'}
+                </span>
+              </div>
+
             </div>
-            <div className={styles.swapButton}>
+            <button
+              className={styles.swapButton}
+              onClick={() => write({
+                args: [...apiTradeData?.writeArgs?.map((e) => e) || []], 
+                value: apiTradeData?.value
+              })}
+            >
               <span className={styles.swapButtonText}>
                 Swap&nbsp;
-                {swapperValue.from.token.name}
+                {swapperValue.fromToken.name}
               </span>
-            </div>
+            </button>
             <Router />
             <div className={styles.routeInfo}>
               Best price route costs - $0.69 in gas. This route optimizes your
