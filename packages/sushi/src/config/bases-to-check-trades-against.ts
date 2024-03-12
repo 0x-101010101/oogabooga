@@ -415,7 +415,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'Honey',
       name: 'Honey',
     }),
-new Token({
+    new Token({
       chainId: ChainId.BERACHAIN,
       address: '0xc15bc381511E9B7991F2E64566039956D0cF7928',
       decimals: 18,
@@ -436,7 +436,6 @@ new Token({
       symbol: 'AORI',
       name: 'Aori',
     }),
-
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],

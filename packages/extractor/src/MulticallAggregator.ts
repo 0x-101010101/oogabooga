@@ -148,7 +148,7 @@ export class MultiCallAggregator {
       this.timer = setTimeout(async () => {
         this.timer = undefined
         await this.makeMulticallNow()
-      }, 0)
+      }, 0) as NodeJS.Timeout
     }
   }
 
