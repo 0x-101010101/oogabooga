@@ -81,9 +81,9 @@ export interface LimitOrderStruct{
   earnX: bigint
   accEarnX: bigint
 }
+
 //we can keep track through the index(point) 
-export interface LimitOrder{
-  index: number
+export interface IzumiPoint extends CLTick {
   LimitOrders: LimitOrderStruct
 }
 
@@ -93,9 +93,11 @@ export class IzumiPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
   nearestTick: number
+
+  // should i UNify them? 
   ticks: CLTick[]
   //We will add the limit Order ticks
-  limitOrders: LimitOrder[]
+  limitOrders: Limi[]
 
 
 
