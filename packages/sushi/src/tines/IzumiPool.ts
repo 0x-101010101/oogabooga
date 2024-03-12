@@ -83,7 +83,8 @@ export interface LimitOrderStruct{
 }
 
 //we can keep track through the index(point) 
-export interface IzumiPoint extends CLTick {
+export interface LimitOrder {
+  index: number
   LimitOrders: LimitOrderStruct
 }
 
@@ -97,7 +98,7 @@ export class IzumiPool extends RPool {
   // should i UNify them? 
   ticks: CLTick[]
   //We will add the limit Order ticks
-  limitOrders: Limi[]
+  limitOrders: LimitOrder[]
 
 
 
