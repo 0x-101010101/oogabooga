@@ -12,14 +12,24 @@ import sound2 from '@/assets/sounds/sound2.mp3'
 import sound3 from '@/assets/sounds/sound3.mp3'
 import sound4 from '@/assets/sounds/sound4.mp3'
 import sound5 from '@/assets/sounds/sound5.mp3'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ConnectButton } from '@/components/ConnectButton/ConnectButton'
 import styles from './page.module.css'
+import { useAccount, useContractRead } from 'wagmi'
+import { registryAbi } from '@/utils/abi/registryAbi'
 
 export default function Home() {
   const sounds = [sound1, sound2, sound3, sound4, sound5]
   const [isPlaying, setIsPlaying] = useState(false)
   const [isBlurred, setIsBlurred] = useState(true)
+  const { address } = useAccount()
+  const { data, error, isLoading } = useContractRead({
+    address: '0x7e470DfaA130Ba6597C63f2Bf3d880C7364bFc3a',
+    abi: registryAbi,
+    functionName: 'approved',
+    args: [address]
+  })
+  console.log(address)
 
   const playRandomSound = () => {
     if (!isPlaying) {
@@ -33,6 +43,14 @@ export default function Home() {
       })
     }
   }
+
+  useEffect(() => {
+    console.log(data)
+    //if(!!data) {
+    if(true) {
+      setIsBlurred(false)
+    }
+  }, [])
 
   return (
     <>
