@@ -8,15 +8,18 @@ import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
-import { WordLoadManager } from './WordLoadManager.js'
+import { WordLoadManager } from './IzumiWordLoadManager.js'
 
-interface UniV3PoolSelfState {
+interface IzumiPoolSelfState {
   blockNumber: number
   reserve0: bigint
   reserve1: bigint
   tick: number
   liquidity: bigint
   sqrtPriceX96: bigint
+  orderX: bigint
+  orderY: bigint
+
 }
 
 const slot0Abi: Abi = [
@@ -76,6 +79,18 @@ export const IzumiEventsAbi = [
   parseAbiItem(
     'event Flash(address indexed sender, address indexed recipient, uint256 amountX, uint256 amountY, uint256 paidX, uint256 paidY)',
   ),
+   //Add Limit Order Events
+  parseAbiItem(
+    'event AddLimitOrder(address indexed owner, uint128 addAmount, uint128 acquireAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)',
+  ),
+  parseAbiItem(
+    'event DecLimitOrder(address indexed owner, uint128 decreaseAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)',
+  ),
+  parseAbiItem(
+    'event CollectLimitOrder(address indexed owner,address recipient, int24 indexed point,uint128 collectDec, uint128 collectEarn, bool sellXEarnY)',
+  ),
+ 
+
   // parseAbiItem(
   //   'event CollectProtocol(address indexed sender, address indexed recipient, uint128 amount0, uint128 amount1)',
   // ),
@@ -101,7 +116,7 @@ export class IzumiWatcher extends EventEmitter {
   provider: LiquidityProviders
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
-  state?: UniV3PoolSelfState
+  state?: IzumiPoolSelfState
   updatePoolStateGuard = false
   busyCounter?: Counter
   private lastPoolCode?: PoolCode
@@ -176,13 +191,15 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
             )
 
-          const [sqrtPriceX96, tick, , , , , liquidity] = State as [
+          const [sqrtPriceX96, tick, , , , , liquidity, orderX, orderY] = State as [
             bigint,
             number,
             unknown,
             unknown,
             unknown,
             unknown,
+            bigint,
+            bigint,
             bigint,
           ]
           this.state = {
@@ -192,6 +209,8 @@ export class IzumiWatcher extends EventEmitter {
             tick: Math.floor(tick / this.spacing) * this.spacing,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
+            orderX: orderX as bigint,
+            orderY: orderY as bigint,
           }
           this.lastPoolCode = undefined
 
@@ -317,10 +336,67 @@ export class IzumiWatcher extends EventEmitter {
         this.lastPoolCode = undefined
         break
       }
+      //Cases for the Limit Orders
+      case 'AddLimitOrder': {
+        const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
+        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+          if (sellXEarnY) {
+            this.state.orderX += addAmount;
+          } else {
+            this.state.orderY += addAmount;
+          }
+          // Update the pool state based on the tick
+          this.updatePoolStateBasedOnTick(point);
+        }
+        break
+      }
+      case 'DecLimitOrder': {
+        const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
+        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+          if (sellXEarnY) {
+            this.state.orderX -= decreaseAmount;
+          } else {
+            this.state.orderY -= decreaseAmount;
+          }
+          // Update the pool state based on the tick
+          this.updatePoolStateBasedOnTick(point);
+        }
+        break;
+      }
+      case 'CollectLimitOrder': {
+        const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
+        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+          // Update the pool reserves based on the tick and order fulfillment
+          if (sellXEarnY) {
+            this.state.reserve0 += collectEarn;
+            this.state.reserve1 -= collectDec;
+          } else {
+            this.state.reserve0 -= collectDec;
+            this.state.reserve1 += collectEarn;
+          }
+          console.log("collectEarn: ", collectEarn)
+          console.log("collectDec: ", collectDec)
+
+          // Update the pool state based on the tick
+          this.updatePoolStateBasedOnTick(point);
+        }
+        break;
+      }
+      
+      // Add a new method to update the pool state based on the tick
+   
       default:
     }
 
     return data.eventName
+  }
+  //To ensure the pool changes are recorded for the specific point
+  private updatePoolStateBasedOnTick(point: number): void {
+    if (this.state !== undefined) {
+      const tick = Math.floor(point / this.spacing) * this.spacing;
+      this.state.tick = tick;
+      this.wordLoadManager.onPoolTickChange(tick, true);
+    }
   }
 
   getPoolCode(): PoolCode | undefined {
@@ -341,7 +417,7 @@ export class IzumiWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       ticks,
     )
-    const pc = new IzumiPoolCode(v3Pool, this.provider, this.provider)
+    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.UniswapV3, this.provider)
     this.lastPoolCode = pc
     return pc
   }
