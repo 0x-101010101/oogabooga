@@ -37,12 +37,14 @@ export function Swap() {
   const fromToken = useMemo(() => new Token({
     chainId: ChainId.BERACHAIN,
     address: swapperValue.fromToken.address,
+    symbol: swapperValue.fromToken.symbol,
     decimals: 18
   }), [swapperValue.fromToken.address])
 
   const toToken = useMemo(() => new Token({
     chainId: ChainId.BERACHAIN,
     address: swapperValue.toToken.address,
+    symbol: swapperValue.toToken.symbol,
     decimals: 18
   }), [swapperValue.toToken.address])
 
@@ -155,7 +157,7 @@ export function Swap() {
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
                 <span className={styles.value}>
-                  {apiTradeData?.minAmountOut !== undefined ? `$ ${Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale)}` : '-'}
+                  {apiTradeData?.minAmountOut !== undefined ? `${(Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale)).toFixed(2)} ${toToken.symbol}` : '-'}
                 </span>
               </div>
 
