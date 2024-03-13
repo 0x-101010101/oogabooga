@@ -38,7 +38,7 @@ export const Input: FC<InputProps> = ({
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (onChange !== undefined) onChange(event)
 
-    let inputValue = event.target.value
+    const inputValue = event.target.value
 
     if (inputValue === '') {
       setValue('')
