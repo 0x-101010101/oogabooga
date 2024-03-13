@@ -16,6 +16,7 @@ export class WrappedTokenInfo implements Token {
   public readonly isNative = false as const
   public readonly isToken = true as const
   public readonly list?: TokenList | undefined
+  public readonly tokenURI: string | undefined;
 
   public readonly tokenInfo: TokenInfo
 

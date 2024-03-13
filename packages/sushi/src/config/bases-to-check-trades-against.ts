@@ -1,4 +1,4 @@
-import { ChainId } from '../chain/index.js'
+import { ChainId, } from '../chain/index.js'
 import { MUSD, Token, USDB } from '../currency/index.js'
 import {
   AAVE,
@@ -393,6 +393,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'stgUSDC',
       name: 'Stargate USDC',
+      tokenURI: "https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389"
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -414,6 +415,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'Honey',
       name: 'Honey',
+      tokenURI: "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png"
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -435,6 +437,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'AORI',
       name: 'Aori',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x9DAD8A1F64692adeB74ACa26129e0F16897fF4BB',
+      decimals: 18,
+      symbol: 'WBTC',
+      name: 'WBTC',
+      tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png'
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x8239FBb3e3D0C2cDFd7888D8aF7701240Ac4DcA4',
+      decimals: 18,
+      symbol: 'WETH',
+      name: 'WETH',
+      tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png'
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [

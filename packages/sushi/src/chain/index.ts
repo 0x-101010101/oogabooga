@@ -15,6 +15,7 @@ const additional = [
       decimals: 18,
       name: 'BERA Token',
       symbol: 'BERA',
+      tokenURI: "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png"
     },
     name: 'Berachain',
     shortName: 'bera',
@@ -58,7 +59,8 @@ type Standard = (typeof Standard)[keyof typeof Standard]
 interface NativeCurrency {
   name: string
   symbol: string
-  decimals: number
+  decimals: number,
+  tokenURI?: string
 }
 
 interface Parent {

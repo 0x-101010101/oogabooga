@@ -12,16 +12,19 @@ export class Native extends Currency {
   public readonly isToken = false as const
   public override readonly symbol: string
   public override readonly name: string
+  public readonly tokenURI: string | undefined
   protected constructor(native: {
     chainId: number
     decimals: number
     symbol: string
     name: string
+    tokenURI?: string | undefined
   }) {
     super(native)
     this.id = `${native.chainId}:NATIVE`
     this.symbol = native.symbol
     this.name = native.name
+    this.tokenURI = native.tokenURI
   }
   public get wrapped(): Token {
     const wnative = WNATIVE[this.chainId]
@@ -47,13 +50,14 @@ export class Native extends Currency {
 
     invariant(!!nativeCurrency, 'NATIVE_CURRENCY')
 
-    const { decimals, name, symbol } = nativeCurrency
+    const { decimals, name, symbol, tokenURI } = nativeCurrency
 
     const native = new Native({
       chainId,
       decimals,
       name,
       symbol,
+      tokenURI
     })
 
     this.cache[chainId] = new Native({
@@ -61,6 +65,7 @@ export class Native extends Currency {
       decimals,
       name,
       symbol,
+      tokenURI
     })
 
     return native
@@ -77,6 +82,7 @@ export class Native extends Currency {
       symbol: this.symbol,
       decimals: this.decimals,
       chainId: this.chainId,
+      tokenURI: this.tokenURI,
     })
   }
 
