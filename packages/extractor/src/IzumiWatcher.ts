@@ -17,8 +17,7 @@ interface IzumiPoolSelfState {
   tick: number
   liquidity: bigint
   sqrtPriceX96: bigint
-  orderX: bigint
-  orderY: bigint
+  ordersLiquidity: bigint
 
 }
 
@@ -145,7 +144,6 @@ export class IzumiWatcher extends EventEmitter {
     this.wordLoadManager = new WordLoadManager(
       address,
       this.spacing,
-      tickHelperContract,
       client,
       busyCounter,
     )
@@ -191,14 +189,13 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
             )
 
-          const [sqrtPriceX96, tick, , , , , liquidity, orderX, orderY] = State as [
+          const [sqrtPriceX96, tick, , , , , liquidity,  ordersLiquidity] = State as [
             bigint,
             number,
             unknown,
             unknown,
             unknown,
             unknown,
-            bigint,
             bigint,
             bigint,
           ]
@@ -209,8 +206,7 @@ export class IzumiWatcher extends EventEmitter {
             tick: Math.floor(tick / this.spacing) * this.spacing,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
-            orderX: orderX as bigint,
-            orderY: orderY as bigint,
+            ordersLiquidity: ordersLiquidity as bigint
           }
           this.lastPoolCode = undefined
 
@@ -326,7 +322,7 @@ export class IzumiWatcher extends EventEmitter {
             this.state.reserve0 += amountX
             this.state.reserve1 += amountY
           }
-          // if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
+          //  if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
           // if (liquidity !== undefined) this.state.liquidity = liquidity
           if (currentPoint !== undefined) {
             this.state.tick = Math.floor(currentPoint / this.spacing) * this.spacing
@@ -338,50 +334,67 @@ export class IzumiWatcher extends EventEmitter {
       }
       //Cases for the Limit Orders
       case 'AddLimitOrder': {
+        //when add limit order is emitted, it means that at the specified point, 
+        //the amountAdded(X if X2Y) and acquireAmount(Y) will be tied to order from the liquidity
+        //we need to update the liquidity accordingly based on this
         const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          if (sellXEarnY) {
-            this.state.orderX += addAmount;
-          } else {
-            this.state.orderY += addAmount;
+          if(sellXEarnY){
+          this.state.reserve0 -=addAmount
+          this.state.reserve1 -= acquireAmount
+          }else {
+          this.state.reserve0 -=acquireAmount
+          this.state.reserve1 -= addAmount
           }
-          // Update the pool state based on the tick
           this.updatePoolStateBasedOnTick(point);
+
         }
         break
       }
       case 'DecLimitOrder': {
+        //when dec limit order is emitted, it means that at the specified point, 
+        //the decreaseAmount(X if X2Y) will be freed from the liquidity
+        //we need to update the liquidity accordingly based on this
         const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
           if (sellXEarnY) {
-            this.state.orderX -= decreaseAmount;
+            this.state.reserve0 += decreaseAmount;
+            this.state.reserve1 = this.state.liquidity - this.state.reserve0
           } else {
-            this.state.orderY -= decreaseAmount;
+            this.state.reserve1 += decreaseAmount;
+            this.state.reserve0 = this.state.liquidity - this.state.reserve1
           }
           // Update the pool state based on the tick
           this.updatePoolStateBasedOnTick(point);
         }
         break;
       }
-      case 'CollectLimitOrder': {
-        const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
-        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          // Update the pool reserves based on the tick and order fulfillment
-          if (sellXEarnY) {
-            this.state.reserve0 += collectEarn;
-            this.state.reserve1 -= collectDec;
-          } else {
-            this.state.reserve0 -= collectDec;
-            this.state.reserve1 += collectEarn;
-          }
-          console.log("collectEarn: ", collectEarn)
-          console.log("collectDec: ", collectDec)
 
-          // Update the pool state based on the tick
-          this.updatePoolStateBasedOnTick(point);
-        }
-        break;
-      }
+//check contract
+
+      // case 'CollectLimitOrder': {
+      //   const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
+      //   if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+      //     // Update the pool reserves based on the tick and order fulfillment
+      //     //limitOrderLiquidity
+      //     if (sellXEarnY) {
+      //       this.state.ordersLiquidity-=collectDec
+      //       this.state.ordersLiquidity-=collectDec
+            
+      //       this.state.reserve0 += collectEarn;
+      //       this.state.reserve1 -= collectDec;
+      //     } else {
+      //       this.state.reserve0 -= collectDec;
+      //       this.state.reserve1 += collectEarn;
+      //     }
+      //     console.log("collectEarn: ", collectEarn)
+      //     console.log("collectDec: ", collectDec)
+
+      //     // Update the pool state based on the tick
+      //     this.updatePoolStateBasedOnTick(point);
+      //   }
+      //   break;
+      // }
       
       // Add a new method to update the pool state based on the tick
    
@@ -405,6 +418,8 @@ export class IzumiWatcher extends EventEmitter {
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
 
+  //const limitOrders = this.wordLoadManager.getMax
+
     const v3Pool = new IzumiPool(
       this.address,
       this.token0 as RToken,
@@ -415,7 +430,9 @@ export class IzumiWatcher extends EventEmitter {
       this.state.tick,
       this.state.liquidity,
       this.state.sqrtPriceX96,
+      this.state.ordersLiquidity,
       ticks,
+      limitOrder
     )
     const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.UniswapV3, this.provider)
     this.lastPoolCode = pc
