@@ -18,7 +18,10 @@ export const Input: FC<InputProps> = (props) => {
   const [value, setValue] = useState('500.00')
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (onChange !== undefined) onChange(event)
+
     const inputValue = event.target.value
+
     if (inputValue === '') {
       setValue('')
       return

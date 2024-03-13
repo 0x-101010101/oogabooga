@@ -2,7 +2,7 @@ import {
   createEvent, createStore, sample
 } from 'effector'
 
-import { SwapperTypes, SwapperValue} from '@/types/swapper'
+import { SwapperTypes, SwapperValue } from '@/types/swapper'
 import { Token } from '@/types/shared'
 import { swapperValueInitial } from './initials'
 

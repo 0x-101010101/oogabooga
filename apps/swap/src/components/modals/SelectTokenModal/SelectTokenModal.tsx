@@ -30,7 +30,7 @@ export function SelectTokenModal() {
     const json = await response.json()
     console.log(json)
     setTokenList(json)
-    tokenChangedFx({ inputType: openedInputType, token: json.filter(a => a.symbol === 'BERA') })
+    tokenChangedFx({ inputType: openedInputType, token: json.filter((a: Token) => a.symbol === 'BERA') })
   }
 
   useEffect(() => {
