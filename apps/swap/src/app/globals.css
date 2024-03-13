@@ -1,7 +1,8 @@
 html {
     font-family: 'SpaceGrotesk', sans-serif;
     -webkit-appearance: none;
-    overflow-y: hidden;
+    overflow-y: auto;
+    height: 100vh;
 }
 
 button, input[type="submit"], input[type="reset"] {

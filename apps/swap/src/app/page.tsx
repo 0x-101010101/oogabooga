@@ -4,7 +4,7 @@ import BlackBear from '@/assets/images/black-bear.png'
 import HeaderLogo from '@/assets/images/headerLogo.png'
 import WhiteBear from '@/assets/images/white-bear.png'
 import { Swap } from '@/components/Swap/Swap'
-// import Logo from '@/assets/images/logo.png'
+import Menu from '@/assets/icons/menu.svg'
 import Image from 'next/image'
 
 import sound1 from '@/assets/sounds/sound1.mp3'
@@ -53,16 +53,21 @@ export default function Home() {
   return (
     <>
 
-      <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} />
+      {/* Blurred screen */}
 
-      <div className={styles.bears}>
-        <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
-        <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} />
-        {/* <Image src={HoneyLava} alt="HoneyLava" className={styles.honeyLava} /> */}
-      </div>
+      {/* <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} /> */}
+
+      {/* Bears */}
+
+      {/* <div className={styles.bears}> */}
+      {/*  <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} /> */}
+      {/*  <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} /> */}
+      {/*  /!* <Image src={HoneyLava} alt="HoneyLava" className={styles.honeyLava} /> *!/ */}
+      {/* </div> */}
 
       <div className={styles.root}>
         <div className={styles.header}>
+
           <Image
             src={HeaderLogo}
             onClick={playRandomSound}
@@ -72,6 +77,7 @@ export default function Home() {
             className={styles.headerLogo}
           />
           <div className={styles.headerMenu}>
+
             <div className={styles.menuOption}>Simple Swap</div>
             <div className={styles.menuOption}>
               <span>Multi Asset Swap</span>
@@ -90,9 +96,37 @@ export default function Home() {
               <span className={styles.menuComingSoon}> (Coming soon)</span>
             </div>
           </div>
+          <div className={styles.rightButtons}>
+            <div className={styles.connectButtonWrapper}>
+              <ConnectButton />
+            </div>
 
-          <div className={styles.connectButtonWrapper}>
-            <ConnectButton />
+            <div className={styles.mobileMenuButtonWrapper}>
+              <Image style={{ color: 'white' }} src={Menu} alt="menu" width={24} height={24} />
+            </div>
+
+            {/* <div className={styles.mobileMenu}> */}
+
+            {/*  <div className={styles.mobileMenuOption}>Simple Swap</div> */}
+            {/*  <div className={styles.mobileMenuOption}> */}
+            {/*    <span>Multi Asset Swap</span> */}
+            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
+            {/*  </div> */}
+            {/*  <div className={styles.mobileMenuOption}> */}
+            {/*    <span>Gasless Swap</span> */}
+            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
+            {/*  </div> */}
+            {/*  <div className={styles.menuOption}> */}
+            {/*    <span>Limit Order</span> */}
+            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
+            {/*  </div> */}
+            {/*  <div className={styles.menuOption}> */}
+            {/*    <span>DCA</span> */}
+            {/*    <span className={styles.mobileMenuComingSoon}> (Coming soon)</span> */}
+            {/*  </div> */}
+            {/*  */}
+            {/* </div> */}
+
           </div>
 
         </div>

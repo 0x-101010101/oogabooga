@@ -45,7 +45,7 @@ export function ConnectButton() {
                     className={styles.connectButton}
                   >
                     <Image src={WalletIcon} alt="wallet" width={24} height={24} />
-                    <span>Connect wallet</span>
+                    <span className={styles.buttonTitle}>Connect wallet</span>
                   </button>
                 )
               }

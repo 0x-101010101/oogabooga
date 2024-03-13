@@ -74,8 +74,8 @@ export const Input: FC<InputProps> = ({
           {type === 'transfer' ? 'transfer' : 'receive'}
         </span>
         <span className={styles.balance}>
-          Balance:
-          {balance}
+          Balance:&nbsp;
+          {Number(balance).toFixed(2)}
         </span>
       </div>
       <div className={styles.main}>
@@ -88,7 +88,7 @@ export const Input: FC<InputProps> = ({
             step="any"
             placeholder="0"
             className={styles.quantity}
-            maxLength={20}
+            maxLength={22}
             onChange={onInputChange}
           />
           <span className={clsx(styles.dollarsContainer, amountInDollars === '0' && styles.dontShow)}>
