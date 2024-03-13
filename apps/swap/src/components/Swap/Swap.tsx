@@ -59,7 +59,6 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
-  console.log(apiTradeData)
 
   const amountOut = useMemo(() => parseFloat((Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)

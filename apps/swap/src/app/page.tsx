@@ -16,12 +16,13 @@ import { useEffect, useState } from 'react'
 import { ConnectButton } from '@/components/ConnectButton/ConnectButton'
 import { useAccount, useContractRead } from 'wagmi'
 import { registryAbi } from '@/utils/abi/registryAbi'
+import { clsx } from 'clsx'
 import styles from './page.module.css'
 
 export default function Home() {
   const sounds = [sound1, sound2, sound3, sound4, sound5]
   const [isPlaying, setIsPlaying] = useState(false)
-  const [_isBlurred, setIsBlurred] = useState(true)
+  const [isBlurred, setIsBlurred] = useState(true)
   const { address } = useAccount()
   const { data } = useContractRead({
     address: '0x7e470DfaA130Ba6597C63f2Bf3d880C7364bFc3a',
@@ -29,7 +30,6 @@ export default function Home() {
     functionName: 'approved',
     args: [address]
   })
-  console.log(address)
 
   const playRandomSound = () => {
     if (!isPlaying) {
@@ -45,23 +45,16 @@ export default function Home() {
   }
 
   useEffect(() => {
-    console.log(data)
     if (data) {
       setIsBlurred(false)
     }
-  }, [])
+  }, [data])
 
   return (
     <>
-      {/* TODO: FIX THIS MAXIM PLS {isBlurred && <div className={styles.blurred} /> }
 
-      {isBlurred && (
-      <div className={styles.connectButtonWrapper}>
-        <Image src={Logo} alt="logo" width={384} height={384} onClick={playRandomSound} />
-        <ConnectButton classes={styles.black} />
-      </div>
-      )}
- */}
+      <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} />
+
       <div className={styles.bears}>
         <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
         <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} />

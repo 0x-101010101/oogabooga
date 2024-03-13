@@ -8,35 +8,30 @@
 }
 
 .blurred {
-  z-index: 9000;
+  z-index: 100;
   position: absolute;
   height: 100vh;
   width: 100%;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  opacity: 1;
+  transition: opacity 3s ease;
+
+  &.notBlurred {
+  opacity: 0;
+  }
 }
 
 .connectButtonWrapper {
-  z-index: 9999;
-
+  position: relative;
+  z-index: 200;
 }
 
 .black {
-  background-color: black
-;
+  background-color: black;
 }
 
-/*.header:before {*/
-/*  content: "";*/
-/*  position: absolute;*/
-/*  top: 0;*/
-/*  left: 0;*/
-/*  width: 100%;*/
-/*  height: 100%;*/
-/*}*/
-
 .header {
-  z-index: 50;
   width: 95%;
   display: flex;
   justify-content: space-between;
@@ -69,8 +64,6 @@
 
   font-size: 14px;
 }
-
-
 
 .connectWallet {
   color: white;
@@ -134,7 +127,7 @@
   align-items: center;
   padding-top: 96px;
   width: 100%;
-  z-index: 1000;
+  z-index: 10;
 }
 
 .logoContainer {
