@@ -18,7 +18,7 @@ import { useAccount, useContractRead } from 'wagmi'
 import { registryAbi } from '@/utils/abi/registryAbi'
 import { clsx } from 'clsx'
 import { useUnit } from 'effector-react'
-import { setIsHomeMobileMenuModalOpen, setIsSelectTokenModalOpen } from '@/store/modals/model'
+import { setIsHomeMobileMenuModalOpen } from '@/store/modals/model'
 import styles from './page.module.css'
 
 export default function Home() {

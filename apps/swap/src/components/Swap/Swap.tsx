@@ -2,7 +2,6 @@
 
 import SwapIcon from '@/assets/icons/swap.svg'
 import { Input } from '@/components/Input/Input'
-import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
