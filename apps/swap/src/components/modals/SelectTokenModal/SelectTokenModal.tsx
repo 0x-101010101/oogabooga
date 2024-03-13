@@ -9,13 +9,16 @@ import {
   $openedInputType, $swapperValue, setOpenedInputType, tokenChanged
 } from '@/store/swap/model'
 import CheckIcon from '@/assets/icons/check.svg'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useEffect, useState
+} from 'react'
 import { SwapperTypes } from '@/types/swapper'
 import styles from './SelectTokenModal.module.scss'
 
 export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
-  const [tokenList, setTokenList] = useState([])
+  // TODO: Correct typings
+  const [tokenList, setTokenList] = useState<[any]>([null])
   const { isSelectTokenModalOpen } = useModals()
 
   const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
@@ -68,12 +71,12 @@ export function SelectTokenModal() {
           <ScrollArea.Root className={styles.tokenList}>
             <ScrollArea.Viewport className={styles.tokenListViewport}>
               {tokenList
-                .filter((tokenItem) => tokenItem.name.toLowerCase()
-                  .includes(searchValue.toLowerCase()) || tokenItem.symbol.toLowerCase()
+                .filter((tokenItem) => tokenItem?.name.toLowerCase()
+                  .includes(searchValue.toLowerCase()) || tokenItem?.symbol.toLowerCase()
                   .includes(searchValue.toLowerCase()))
                 .map((tokenItem) => (
                   <div
-                    key={tokenItem.symbol}
+                    key={tokenItem?.symbol}
                     className={styles.tokenListItem}
                     onClick={() => {
                       tokenChangedFx({ inputType: openedInputType, token: tokenItem })
@@ -87,14 +90,14 @@ export function SelectTokenModal() {
                         width,
                         quality
                       }) => {
-                        const url = new URL(tokenItem.logoURI)
+                        const url = new URL(tokenItem?.logoURI)
                         url.searchParams.append('src', src)
                         url.searchParams.append('w', `${width}`)
                         url.searchParams.append('q', `${quality}`)
                         return url.toString()
                       }}
                       className={styles.tokenListItemLogo}
-                      src={tokenItem.logoURI}
+                      src={tokenItem?.logoURI}
                       width={40}
                       height={40}
                       alt="honey"
@@ -103,12 +106,12 @@ export function SelectTokenModal() {
                       <div
                         className={styles.tokenListItemRightCurrencySymbol}
                       >
-                        {tokenItem.symbol}
+                        {tokenItem?.symbol}
                       </div>
                       <div
                         className={styles.tokenListItemRightCurrencyName}
                       >
-                        {tokenItem.name}
+                        {tokenItem?.name}
                       </div>
                     </div>
                     {currentToken === tokenItem && (

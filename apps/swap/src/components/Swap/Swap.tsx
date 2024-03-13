@@ -1,25 +1,24 @@
 'use client'
 
 import SwapIcon from '@/assets/icons/swap.svg'
-import { Chart } from "react-google-charts";
 import { Input } from '@/components/Input/Input'
 import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAccount, useContractWrite } from 'wagmi'
-import { useTrade as useApiTrade, usePrice } from '@sushiswap/react-query'
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
-  Amount, ChainId, Native, Token
+  Amount, ChainId, Token
 } from 'sushi'
 import { abi } from '@/utils/abi/routerAbi'
 import { useUnit } from 'effector-react'
 import {
   $swapperValue, swap
 } from '@/store/swap/model'
+import useTokenPrices from '@/hooks/useTokenPrices'
+import useTokenBalances from '@/hooks/useBalance'
 import styles from './Swap.module.scss'
-import useTokenPrices from '@/hooks/useTokenPrices';
-import useTokenBalances from '@/hooks/useBalance';
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
@@ -28,9 +27,6 @@ export function Swap() {
   const swapperValue = useUnit($swapperValue)
 
   const {
-    data: contractData,
-    isLoading,
-    isSuccess,
     write
   } = useContractWrite({
     address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
@@ -42,7 +38,7 @@ export function Swap() {
     chainId: ChainId.BERACHAIN,
     address: swapperValue.fromToken.address,
     decimals: 18
-  }))
+  }), [swapperValue.fromToken.address])
 
   const toToken = useMemo(() => new Token({
     chainId: ChainId.BERACHAIN,
@@ -65,7 +61,7 @@ export function Swap() {
   })
   console.log(apiTradeData)
 
-  const amountOut = useMemo(() => (Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+  const amountOut = useMemo(() => parseFloat((Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
 
@@ -76,22 +72,21 @@ export function Swap() {
     setTimeout(() => setIsRotating(false), 400)
   }
 
-  //TODO: Export to a component this and the JSX
-  const tokens = new Map<string, number>()
-  const legs = apiTradeData?.route?.legs
-  const sankeyData = [
-    ["From", "To", "Weight"],
-    ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
-    const fromShare = tokens.get(tokenFrom.symbol) || 1;
-    const normalizedShare = fromShare * absolutePortion
-    tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
-    return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
-  }) || [])]
-
-
+  // TODO: Export to a component this and the JSX
+  /* const tokens = new Map<string, number>()
+  * const legs = apiTradeData?.route?.legs
+  * const sankeyData = [
+  *   ['From', 'To', 'Weight'],
+  *   ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
+  *     const fromShare = tokens.get(tokenFrom.symbol) || 1
+  *     const normalizedShare = fromShare * absolutePortion
+  *     tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
+  *     return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
+  *   }) || [])]
+   */
   return (
     <div className={styles.root}>
-          {/* {sankeyData && <Chart
+      {/* {sankeyData && <Chart
         chartType="Sankey"
         width="100%"
         height="400px"
@@ -161,7 +156,7 @@ export function Swap() {
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
                 <span className={styles.value}>
-                  {apiTradeData?.minAmountOut !== undefined ? `$ ${Number(apiTradeData?.minAmountOut?.numerator / apiTradeData?.minAmountOut?.scale)}` : '-'}
+                  {apiTradeData?.minAmountOut !== undefined ? `$ ${Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale)}` : '-'}
                 </span>
               </div>
 
@@ -169,7 +164,7 @@ export function Swap() {
             <button
               className={styles.swapButton}
               onClick={() => write({
-                args: [...apiTradeData?.writeArgs?.map((e) => e) || []], 
+                args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
                 value: apiTradeData?.value
               })}
             >

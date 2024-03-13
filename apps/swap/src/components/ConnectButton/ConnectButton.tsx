@@ -2,7 +2,6 @@ import Image from 'next/image'
 import WalletIcon from '@/assets/icons/wallet.svg'
 import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
 
-import { clsx } from 'clsx'
 import styles from './ConnectButton.module.scss'
 
 export function ConnectButton() {

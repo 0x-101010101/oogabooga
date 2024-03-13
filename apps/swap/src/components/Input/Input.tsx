@@ -23,14 +23,13 @@ type InputProps = {
 }
 // eslint-disable-next-line react/function-component-definition
 export const Input: FC<InputProps> = ({
-    token,
-    amount,
-    amountInDollars,
-    type,
+  token,
+  amount,
+  amountInDollars,
+  type,
   balance,
   onChange
-  }) => {
-
+}) => {
   const [value, setValue] = useState<string>(amount.toString())
 
   const setOpenedInputTypeFx = useUnit(setOpenedInputType)
@@ -74,7 +73,10 @@ export const Input: FC<InputProps> = ({
           You&nbsp;
           {type === 'transfer' ? 'transfer' : 'receive'}
         </span>
-        <span className={styles.balance}>Balance: {balance}</span>
+        <span className={styles.balance}>
+          Balance:
+          {balance}
+        </span>
       </div>
       <div className={styles.main}>
         <div className={styles.left}>
@@ -89,7 +91,7 @@ export const Input: FC<InputProps> = ({
             maxLength={20}
             onChange={onInputChange}
           />
-          <span className={clsx(styles.dollarsContainer, amountInDollars === 0 && styles.dontShow)}>
+          <span className={clsx(styles.dollarsContainer, amountInDollars === '0' && styles.dontShow)}>
             <span className={styles.dollars}>
               ($
               {amountInDollars}
