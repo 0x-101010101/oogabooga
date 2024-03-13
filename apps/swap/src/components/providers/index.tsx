@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets
+  connectorsForWallets, lightTheme
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
@@ -28,6 +28,9 @@ import { defineChain } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 // eslint-disable-next-line object-curly-newline
 import { publicProvider } from 'wagmi/providers/public'
+import { QueryClientProvider } from '@/components/providers/query-client-provider'
+import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
+import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
 
 type Props = {
   children: React.ReactNode
@@ -70,27 +73,21 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
 })
 
 export default function Providers({ children }: Props) {
-  const particle = useMemo(
-    () =>
-      new ParticleNetwork({
-        projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
-        clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
-        appId: process.env.NEXT_PUBLIC_APP_ID as string,
-        chainId: 80085,
-        wallet: { displayWalletEntry: true }
-      }),
-    []
-  )
+  const particle = useMemo(() => new ParticleNetwork({
+    projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
+    clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
+    appId: process.env.NEXT_PUBLIC_APP_ID as string,
+
+    chainId: 80085,
+    wallet: { displayWalletEntry: true }
+  }), [])
 
   const { chains, publicClient, webSocketPublicClient } = configureChains(
     [berachainTestnet],
     [publicProvider()]
   )
 
-  const commonOptions = {
-    chains,
-    projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string
-  }
+  const commonOptions = { chains, projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const popularWallets = useMemo(
@@ -107,8 +104,7 @@ export default function Providers({ children }: Props) {
         metaMaskWallet(commonOptions),
         walletConnectWallet(commonOptions)
       ]
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), // eslint-disable-next-line react-hooks/exhaustive-deps
     [particle]
   )
 
@@ -134,8 +130,22 @@ export default function Providers({ children }: Props) {
   })
 
   return (
-    <WagmiConfig config={wagmiClient}>
-      <RainbowKitProvider chains={chains}>{children}</RainbowKitProvider>
-    </WagmiConfig>
+    <QueryClientProvider>
+      <WagmiConfig config={wagmiClient}>
+        <RainbowKitProvider
+          chains={chains}
+          theme={lightTheme({
+            borderRadius: 'small',
+            accentColor: '#6E4A1B',
+            overlayBlur: 'small'
+          })}
+        >
+          {children}
+          {/* Modals */}
+          <SelectTokenModal />
+          <HomeMobileMenuModal />
+        </RainbowKitProvider>
+      </WagmiConfig>
+    </QueryClientProvider>
   )
 }

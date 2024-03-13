@@ -1,4 +1,4 @@
-import Providers from '@/components/Providers'
+import Providers from 'src/components/providers'
 import '@/utils/fonts'
 import type { Metadata } from 'next'
 import './globals.css'
@@ -21,7 +21,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+        </Providers>
+
       </body>
     </html>
   )

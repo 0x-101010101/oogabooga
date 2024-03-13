@@ -1,53 +1,127 @@
 'use client'
 
-import HoneyIcon from '@/assets/icons/honey.svg'
 import SwapIcon from '@/assets/icons/swap.svg'
-import WberaIcon from '@/assets/icons/wbera.svg'
 import { Input } from '@/components/Input/Input'
-import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useAccount, useContractWrite } from 'wagmi'
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import {
+  Amount, ChainId, Token
+} from 'sushi'
+import { abi } from '@/utils/abi/routerAbi'
+import { useUnit } from 'effector-react'
+import {
+  $swapperValue, swap
+} from '@/store/swap/model'
+import useTokenPrices from '@/hooks/useTokenPrices'
+import useTokenBalances from '@/hooks/useBalance'
 import styles from './Swap.module.scss'
-
-// import { useTrade  } from '@sushiswap/react-query'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
+  const { address } = useAccount()
+  const [amountIn, setAmountIn] = useState(0)
+  const swapperValue = useUnit($swapperValue)
 
-  const [swapperData, setSwapperData] = useState({
-    transfer: {
-      currency: 'HONEY',
-      icon: HoneyIcon
-    },
-    receive: {
-      currency: 'WBERA',
-      icon: WberaIcon
+  const {
+    write
+  } = useContractWrite({
+    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+    abi,
+    functionName: 'processRoute'
+  })
+
+  const fromToken = useMemo(() => new Token({
+    chainId: ChainId.BERACHAIN,
+    address: swapperValue.fromToken.address,
+    symbol: swapperValue.fromToken.symbol,
+    decimals: 18
+  }), [swapperValue.fromToken.address])
+
+  const toToken = useMemo(() => new Token({
+    chainId: ChainId.BERACHAIN,
+    address: swapperValue.toToken.address,
+    symbol: swapperValue.toToken.symbol,
+    decimals: 18
+  }), [swapperValue.toToken.address])
+
+  const { data: apiTradeData } = useApiTrade({
+    chainId: ChainId.BERACHAIN,
+    fromToken,
+    toToken,
+    amount: Amount.fromRawAmount<Token>(fromToken, !Number.isNaN(amountIn * 10 ** 18) ? BigInt(amountIn * 10 ** 18) : 0),
+    recipient: address, // berachain address
+    slippagePercentage: '10',
+    enabled: true,
+    carbonOffset: false,
+    onError: () => {
+      console.error('xswap src swap api error')
     }
   })
 
+  const amountOut = useMemo(() => parseFloat((Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+  const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
+  const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
+
   const handleSwapClick = () => {
     setIsRotating(true)
-    setSwapperData((prevState) => ({
-      transfer: prevState.receive,
-      receive: prevState.transfer
-    }))
+    swap()
+    setAmountIn(amountOut)
     setTimeout(() => setIsRotating(false), 400)
   }
 
+  // TODO: Export to a component this and the JSX
+  /* const tokens = new Map<string, number>()
+  * const legs = apiTradeData?.route?.legs
+  * const sankeyData = [
+  *   ['From', 'To', 'Weight'],
+  *   ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
+  *     const fromShare = tokens.get(tokenFrom.symbol) || 1
+  *     const normalizedShare = fromShare * absolutePortion
+  *     tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
+  *     return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
+  *   }) || [])]
+   */
   return (
     <div className={styles.root}>
-      <div className={styles.titleContainer}>
+      {/* {sankeyData && <Chart
+        chartType="Sankey"
+        width="100%"
+        height="400px"
+        data={sankeyData}
+                       options={{
+                         sankey: {
+                           node: {
+                             nodePadding: 10,
+                           }
+                         }
+        }}
+      />}
+ */}
+      {/* <div className={styles.titleContainer}> */}
+
+      {/* <span className={styles.underTitle}> */}
+      {/*   Ooga Booga Crypto Index Exchange */}
+      {/* </span> */}
+      {/* </div> */}
+      <div className={styles.swapper}>
         <span className={styles.title}>Swap</span>
-        <span className={styles.underTitle}>
-          Ooga Booga Crypto Index Exchange
-        </span>
         <div className={styles.inputsContainer}>
-          <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
+          <Input
+            type={SwapperTypes.Transfer}
+            token={swapperValue.fromToken}
+            amount={amountIn || 0}
+            balance={balanceIn?.formatted}
+            amountInDollars={priceIn}
+            onChange={(e) => {
+              setAmountIn(parseInt(e.target.value, 10))
+            }}
+          />
           <div
             className={styles.swapContainer}
-            onClick={() => {}}
-            onKeyUp={handleSwapClick}
+            onClick={handleSwapClick}
           >
             <Image
               src={SwapIcon}
@@ -55,32 +129,60 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                isRotating
-                  ? `${styles.swapIcon} ${styles.rotating}`
-                  : styles.swapIcon
-              }
+                  isRotating
+                    ? `${styles.swapIcon} ${styles.rotating}`
+                    : styles.swapIcon
+                }
             />
           </div>
-          <Input type={SwapperTypes.Receive} {...swapperData.receive} />
+          <Input
+            type={SwapperTypes.Receive}
+            token={swapperValue.toToken}
+            balance={balanceOut?.formatted}
+            amount={amountOut}
+            amountInDollars={priceOut}
+          />
 
           <div className={styles.bottom}>
             <div className={styles.details}>
               <div className={styles.detail}>
-                <span className={styles.key}>Spillage tolerance</span>
+                <span className={styles.key}>Slippage tolerance</span>
                 <span className={styles.value}>1.00%</span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
-                <span className={styles.value}>$43.67</span>
+                <span
+                  className={styles.value}
+                >
+                  {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
+                </span>
               </div>
+              <div className={styles.detail}>
+                <span className={styles.key}>Min amount out</span>
+                <span className={styles.value}>
+                  {apiTradeData?.minAmountOut !== undefined ? `${(Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale)).toFixed(2)} ${toToken.symbol}` : '-'}
+                </span>
+              </div>
+
             </div>
-            <div className={styles.swapButton}>
-              <span className={styles.swapButtonText}>Swap HONEY</span>
-            </div>
-            <Router />
+            <button
+              className={styles.swapButton}
+              onClick={() => write({
+                args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+                value: apiTradeData?.value
+              })}
+            >
+              <span className={styles.swapButtonText}>
+                Swap&nbsp;
+                {swapperValue.fromToken.name}
+              </span>
+            </button>
+            {/* <Router /> */}
             <div className={styles.routeInfo}>
+              {/* TODO: change hardcoded proce */}
               Best price route costs - $0.69 in gas. This route optimizes your
-              total output by considering split routes, multiple hops, and the
+              total output by considering
+              split routes, multiple hops, and the
               gas cost of each step.
             </div>
           </div>

@@ -7,23 +7,79 @@
   position: relative;
 }
 
-/*.header:before {*/
-/*  content: "";*/
-/*  position: absolute;*/
-/*  top: 0;*/
-/*  left: 0;*/
-/*  width: 100%;*/
-/*  height: 100%;*/
-/*}*/
+.blurred {
+  z-index: 100;
+  position: absolute;
+  height: 100vh;
+  width: 100%;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 1;
+  transition: opacity 3s ease, z-index 100ms ease;
+
+  &.notBlurred {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.connectButtonWrapper {
+  position: relative;
+  z-index: 200;
+}
+
+.mobileMenuButtonWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #6E4A1B;
+  max-height: 64px;
+  width: 50px;
+  border-radius: 8px;
+  padding: 10px 0;
+  color: white;
+}
+
+.rightButtons {
+  display: flex;
+  gap: 12px;
+  position: relative;
+}
+
+@media screen and (min-width: 900px) {
+  .mobileMenuButtonWrapper {
+    display: none;
+  }
+}
+
+
+.black {
+  background-color: black;
+}
 
 .header {
-  z-index: 50;
+  position: relative;
   width: 95%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 32px;
+  gap: 16px;
+
 }
+
+@media screen and (max-width: 1000px) {
+  .header {
+    padding: 32px 0;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .header {
+    gap: 8px;
+  }
+}
+
 
 .headerLogo {
   cursor: pointer;
@@ -41,6 +97,29 @@
   font-family: SpaceGrotesk;
 }
 
+@media screen and (max-width: 1200px) {
+  .headerMenu {
+    font-size: 16px;
+  }
+}
+
+@media screen and (max-width: 1150px) {
+  .headerMenu {
+    font-size: 14px;
+    gap: 12px;
+  }
+}
+
+
+@media screen and (max-width: 900px) {
+  .headerMenu {
+    display: none;
+  }
+}
+
+
+
+
 .menuComingSoon {
   text-align: center;
   font-weight: 500;
@@ -50,22 +129,11 @@
   font-size: 14px;
 }
 
-.connectButton {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  background: black;
-  gap: 8px;
-  max-height: 64px;
-  width: 220px;
-  border-radius: 8px;
-  padding: 20px 32px;
-}
-
 .connectWallet {
   color: white;
 }
+
+
 
 .menuOption {
   display: flex;
@@ -74,22 +142,22 @@
   align-items: center;
 }
 
+
 .menuComingSoon {
 
 }
 
 .bears {
   width: 100%;
-  height: 100%;
+  height: 100vh;
   z-index: -1;
-  margin-top: 170px;
   position: absolute;
 }
 
 
 .whiteBear {
   position: absolute;
-  top: 0;
+  top: 6%;
   left: 0;
   z-index: 0;
 }
@@ -124,9 +192,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-top: 128px;
+  padding-top: 96px;
   width: 100%;
-  z-index: 1000;
+  z-index: 10;
 }
 
 .logoContainer {
@@ -166,34 +234,61 @@
 
 
 @media screen and (max-width: 1700px) {
+
+  .headerMenu {
+    padding: 0 32px;
+    gap: 16px;
+
+  }
+
+  .headerLogo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .swapContainer {
+    padding-top: 48px;
+  }
+  .bears {
+
+  }
   .whiteBear,
   .blackBear,
   .honeyLava {
     transform: scale(0.8);
   }
-  .honeyLava {
+
+  .whiteBear {
+    transform: scale(0.6);
     left: -10%;
-    bottom: -20%;
+    top: -4%;
+  }
+
+  .blackBear {
+    bottom: -5%;
   }
 }
 
 @media screen and (max-width: 1500px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+  .bears {
+  }
   .whiteBear,
   .blackBear,
   .honeyLava {
-    transform: scale(0.6);
+    transform: scale(0.7);
   }
 
   .whiteBear {
+    transform: scale(0.5);
     left: -15%;
+    top: -7%;
   }
-
   .blackBear {
-    right: -5%;
-  }
-
-  .honeyLava {
-    left: -15%;
+    bottom: -10%;
+    right: -2%;
   }
 
 }
@@ -203,7 +298,6 @@
   .whiteBear,
   .blackBear,
   .honeyLava {
-    transform: scale(0.4);
+    display: none;
   }
-
 }

@@ -1,7 +1,22 @@
 html {
     font-family: 'SpaceGrotesk', sans-serif;
     -webkit-appearance: none;
-    overflow-y: hidden;
+    overflow-y: auto;
+    height: 100vh;
+}
+
+button, input[type="submit"], input[type="reset"] {
+    background: none;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    outline: inherit;
+}
+
+body {
+    height: 100vh;
 }
 
 input, textarea {
