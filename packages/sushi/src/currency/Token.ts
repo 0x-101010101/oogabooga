@@ -14,6 +14,7 @@ export class Token extends Currency {
    * The contract address on the chain on which this token lives
    */
   public readonly address: Address
+  public readonly tokenURI: string | undefined
 
   public constructor({
     // TODO:
@@ -23,12 +24,14 @@ export class Token extends Currency {
     decimals,
     symbol,
     name,
+    tokenURI,
   }: {
     chainId: number | string
     address: string
     decimals: number | string
     symbol?: string | undefined
     name?: string | undefined
+    tokenURI?: string | undefined
   }) {
     super({
       chainId,
@@ -39,6 +42,7 @@ export class Token extends Currency {
     try {
       this.address = getAddress(address)
       this.id = `${chainId}:${address}`
+      this.tokenURI = tokenURI
       // this.tokenId = `${t.address || ''}_${t.chainId}`
     } catch {
       throw `${address} is not a valid address`
@@ -91,6 +95,7 @@ export class Token extends Currency {
       decimals: this.decimals,
       chainId: this.chainId,
       address: this.address,
+      tokenURI: this.tokenURI,
     })
   }
 
