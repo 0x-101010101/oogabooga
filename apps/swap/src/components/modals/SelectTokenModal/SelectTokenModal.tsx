@@ -126,6 +126,7 @@ export function SelectTokenModal() {
               <ScrollArea.Thumb className={styles.scrollAreaThumb} />
             </ScrollArea.Scrollbar>
           </ScrollArea.Root>
+          <div className={styles.bottom} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -142,27 +142,6 @@
   align-items: center;
 }
 
-.mobileMenu {
-  display: flex;
-  flex-direction: column;
-  padding: 8px;
-  align-items: center;
-  position: absolute;
-  background: white;
-  right: 0;
-  border-radius: 16px;
-  top: 56px;
-  z-index: 20;
-  width: 220px;
-  height: 300px;
-}
-
-.mobileMenuOption {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
 
 .menuComingSoon {
 

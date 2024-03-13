@@ -17,12 +17,16 @@ import { ConnectButton } from '@/components/ConnectButton/ConnectButton'
 import { useAccount, useContractRead } from 'wagmi'
 import { registryAbi } from '@/utils/abi/registryAbi'
 import { clsx } from 'clsx'
+import { useUnit } from 'effector-react'
+import { setIsHomeMobileMenuModalOpen, setIsSelectTokenModalOpen } from '@/store/modals/model'
 import styles from './page.module.css'
 
 export default function Home() {
   const sounds = [sound1, sound2, sound3, sound4, sound5]
   const [isPlaying, setIsPlaying] = useState(false)
   const [isBlurred, setIsBlurred] = useState(true)
+  const setIsHomeMobileMenuModalOpenEvt = useUnit(setIsHomeMobileMenuModalOpen)
+
   const { address } = useAccount()
   const { data } = useContractRead({
     address: '0x7e470DfaA130Ba6597C63f2Bf3d880C7364bFc3a',
@@ -55,7 +59,7 @@ export default function Home() {
 
       {/* Blurred screen */}
 
-      {/* <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} /> */}
+      <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} />
 
       {/* Bears */}
 
@@ -101,31 +105,9 @@ export default function Home() {
               <ConnectButton />
             </div>
 
-            <div className={styles.mobileMenuButtonWrapper}>
+            <div className={styles.mobileMenuButtonWrapper} onClick={() => setIsHomeMobileMenuModalOpenEvt(true)}>
               <Image style={{ color: 'white' }} src={Menu} alt="menu" width={24} height={24} />
             </div>
-
-            {/* <div className={styles.mobileMenu}> */}
-
-            {/*  <div className={styles.mobileMenuOption}>Simple Swap</div> */}
-            {/*  <div className={styles.mobileMenuOption}> */}
-            {/*    <span>Multi Asset Swap</span> */}
-            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
-            {/*  </div> */}
-            {/*  <div className={styles.mobileMenuOption}> */}
-            {/*    <span>Gasless Swap</span> */}
-            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
-            {/*  </div> */}
-            {/*  <div className={styles.menuOption}> */}
-            {/*    <span>Limit Order</span> */}
-            {/*    <span className={styles.mobileMenuComingSoon}>(Coming soon)</span> */}
-            {/*  </div> */}
-            {/*  <div className={styles.menuOption}> */}
-            {/*    <span>DCA</span> */}
-            {/*    <span className={styles.mobileMenuComingSoon}> (Coming soon)</span> */}
-            {/*  </div> */}
-            {/*  */}
-            {/* </div> */}
 
           </div>
 
