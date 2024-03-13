@@ -1,16 +1,28 @@
+import {BaseChain, ChainId, initialChainTable} from 'iziswap-sdk/lib/base/types'
+import Web3 from 'web3';
+import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs';
+import { getPoolAddress, getLiquidityManagerContract } from 'iziswap-sdk/lib/liquidityManager/view';
+import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders'
+import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath'
+import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool'
+import { decimal2Amount, fetchToken } from 'iziswap-sdk/lib/base/token/token';
+import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State';
+import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule'
+import JSBI from 'jsbi';
 import { EventEmitter } from 'node:events'
 import { Address } from 'abitype'
 //import { pointLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import { CLTick } from 'sushi/tines'
-import { IzumiPoint } from 'sushi/tines'
+import { LimitOrder } from 'sushi/tines'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 
 interface WordState {
   blockNumber: number
-  points: IzumiPoint[] 
+  orders: LimitOrder[] 
+  points: CLTick[] // ticks
 }
 
 // if positiveFirst == true returns 0, 1, -1, 2, -2, 3, -3, ...
@@ -37,7 +49,7 @@ export class WordLoadManager extends EventEmitter {
   constructor(
     poolAddress: Address,
     poolSpacing: number,
-    tickHelperContract: Address,
+    //tickHelperContract: Address,
     client: MultiCallAggregator,
     counter?: Counter,
   ) {
@@ -61,18 +73,36 @@ export class WordLoadManager extends EventEmitter {
       try {
         while (this.downloadQueue.length > 0) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
-          // const { blockNumber, returnValue: ticks } = await this.client.call<
-          //   { tick: bigint; liquidityNet: bigint }[]
-          // >(this.tickHelperContract, pointLensAbi, 'getPopulatedPointsInWord', [
-          //   this.poolAddress,
-          //   wordIndex,
-          // ])
+
+
+
+          // online query draft
+          if( this.poolAddress !== undefined){
+            const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
+            const poolContract = getPoolContract(this.poolAddress, web3)
+            let state
+            let pointDelta
+            getPoolState(poolContract).then(result => {state = result})
+            getPointDelta(poolContract).then(result => { pointDelta = result})
+            const leftPoint = state!.currentPoint - 5000
+            const rightPoint = state!.currentPoint + 5000
+            const batchsize = 2000
+            const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  // need only one word 
+          }
+
+          const { blockNumber, returnValue: points } = await this.client.call<
+            { tick: bigint; liquidityNet: bigint }[]
+          >(this.tickHelperContract, pointLensAbi, 'getPopulatedPointsInWord', [
+            this.poolAddress,
+            wordIndex,
+          ])
+        
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
           if (wordIndexNew === wordIndex) {
             // Queue still has the same index at the end
             this.words.set(wordIndex, {
               blockNumber,
-              ticks: ticks
+              points: points
                 .map(({ tick, liquidityNet }) => ({
                   index: Number(tick),
                   DLiquidity: liquidityNet,
@@ -87,7 +117,7 @@ export class WordLoadManager extends EventEmitter {
       } catch (_e) {
         warnLog(
           this.client.chainId,
-          `Pool ${this.poolAddress} ticks downloading failed`,
+          `Pool ${this.poolAddress} points downloading failed`,
         )
       }
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.dec()
@@ -134,31 +164,31 @@ export class WordLoadManager extends EventEmitter {
     for (maxIndex = currentTickIndex + 1; this.words.has(maxIndex); ++maxIndex);
     if (maxIndex - minIndex <= 1) return []
 
-    let ticks: CLTick[] = []
+    let points: CLTick[] = []
     for (let i = minIndex + 1; i < maxIndex; ++i)
-      ticks = ticks.concat((this.words.get(i) as WordState).ticks)
+      points = points.concat((this.words.get(i) as WordState).points)
 
     const lowerUnknownTick =
       (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
     console.assert(
-      ticks.length === 0 || lowerUnknownTick < ticks[0].index,
+      points.length === 0 || lowerUnknownTick < points[0].index,
       'Error 85: unexpected min tick index',
     )
-    ticks.unshift({
+    points.unshift({
       index: lowerUnknownTick,
       DLiquidity: 0n,
     })
     const upperUnknownTick = maxIndex * this.poolSpacing * 256
     console.assert(
-      ticks[ticks.length - 1].index < upperUnknownTick,
+      points[points.length - 1].index < upperUnknownTick,
       'Error 91: unexpected max tick index',
     )
-    ticks.push({
+    points.push({
       index: upperUnknownTick,
       DLiquidity: 0n,
     })
 
-    return ticks
+    return points
   }
 
   hasSomeTicksAround(tick: number): boolean {
@@ -174,33 +204,33 @@ export class WordLoadManager extends EventEmitter {
     const tickWord = this.wordIndex(tick)
     const state = this.words.get(tickWord)
     if (state !== undefined) {
-      const { blockNumber, ticks } = state
+      const { blockNumber, points } = state
 
       if (eventBlockNumber <= blockNumber) return
-      if (ticks.length === 0 || tick < ticks[0].index) {
-        ticks.unshift({ index: tick, DLiquidity: amount })
+      if (points.length === 0 || tick < points[0].index) {
+        points.unshift({ index: tick, DLiquidity: amount })
         return
       }
-      if (tick === ticks[0].index) {
-        ticks[0].DLiquidity = ticks[0].DLiquidity + amount
-        if (ticks[0].DLiquidity === 0n) ticks.splice(0, 1)
+      if (tick === points[0].index) {
+        points[0].DLiquidity = points[0].DLiquidity + amount
+        if (points[0].DLiquidity === 0n) points.splice(0, 1)
         return
       }
 
       let start = 0
-      let end = ticks.length
+      let end = points.length
       while (end - start > 1) {
         const middle = Math.floor((start + end) / 2)
-        const index = ticks[middle].index
+        const index = points[middle].index
         if (index < tick) start = middle
         else if (index > tick) end = middle
         else {
-          ticks[middle].DLiquidity = ticks[middle].DLiquidity + amount
-          if (ticks[middle].DLiquidity === 0n) ticks.splice(middle, 1)
+          points[middle].DLiquidity = points[middle].DLiquidity + amount
+          if (points[middle].DLiquidity === 0n) points.splice(middle, 1)
           return
         }
       }
-      ticks.splice(start + 1, 0, { index: tick, DLiquidity: amount })
+      points.splice(start + 1, 0, { index: tick, DLiquidity: amount })
     }
   }
 }
