@@ -39,10 +39,7 @@ export interface LimitOrderStruct{
   accEarnX: bigint
 }
 //we can keep track through the index(point) 
-export interface LimitOrder{
-  index: number
-  LimitOrders: LimitOrderStruct
-}
+
 
 const ZERO = 0n
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
@@ -163,19 +160,9 @@ export class IzumiPool extends RPool {
       TYPICAL_MINIMAL_LIQUIDITY,
       TYPICAL_SWAP_GAS_COST,
     )
-    this.limitOrders = limitOrders
-    this.ticks = ticks
-    if( address !== undefined){
-      if (this.ticks.length === 0) {
-        this.limitOrders.push({ index: CL_MIN_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
-        this.limitOrders.push({ index: CL_MAX_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
-      }
-      if ((this.limitOrders[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrders.unshift({ index: CL_MIN_TICK, LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
-      if ((this.limitOrders[this.limitOrders.length - 1] as LimitOrder).index < CL_MAX_TICK)
-        this.limitOrders.push({ index: CL_MAX_TICK,LimitOrders:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  }})
 
-    }
+    this.ticks = ticks
+
     
     if (address !== undefined) {
       if (this.ticks.length === 0) {
@@ -368,91 +355,7 @@ export class IzumiPool extends RPool {
       return {inp: Number(result.amountX.toString()), gasSpent: this.swapGasCost}
     }
 
-    let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
-    const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = parseInt(currentPriceBI.toString()) / two96
-    let currentLiquidityBI = this.liquidity
-    let input = 0
-    let outBeforeFee = amountOut
-
-    let stepCounter = 0
-    let startFlag = true
-    while (outBeforeFee > 0) {
-      if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length)
-        return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
-
-      ++stepCounter
-      let nextTickPrice
-      let priceDiff
-      if (startFlag) {
-        // Increasing precision at first step only - otherwise its too slow
-        const nextTickPriceBI = getSqrtRatioAtTick(
-          (this.ticks[nextTickToCross] as CLTick).index,
-        )
-        nextTickPrice = parseInt(nextTickPriceBI.toString()) / two96
-        priceDiff =
-          parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
-        startFlag = false
-      } else {
-        nextTickPrice = Math.sqrt(
-          1.0001 ** (this.ticks[nextTickToCross] as CLTick).index,
-        )
-        priceDiff = currentPrice - nextTickPrice
-      }
-
-      // console.log('L, P, tick, nextP', currentLiquidity,
-      //     currentPrice, this.ticks[nextTickToCross].index, nextTickPrice);
-      const currentLiquidity = parseInt(currentLiquidityBI.toString())
-
-      if (direction) {
-        const maxDy = currentLiquidity * priceDiff
-        //console.log('input, maxDy', input, maxDy);
-        if (outBeforeFee <= maxDy) {
-          input +=
-            outBeforeFee /
-            currentPrice /
-            (currentPrice - outBeforeFee / currentLiquidity)
-          outBeforeFee = 0
-        } else {
-          input += (currentLiquidity * priceDiff) / currentPrice / nextTickPrice
-          //currentPriceBI = nextTickPriceBI
-          currentPrice = nextTickPrice
-          outBeforeFee -= maxDy
-          currentLiquidityBI =
-            currentLiquidityBI -
-            (this.ticks[nextTickToCross] as CLTick).DLiquidity
-          nextTickToCross--
-          if (nextTickToCross === 0) currentLiquidityBI = ZERO // Protection if we know not all ticks
-        }
-      } else {
-        const maxDx =
-          (currentLiquidity * -priceDiff) / currentPrice / nextTickPrice
-        //console.log('outBeforeFee, maxDx', outBeforeFee, maxDx);
-
-        if (outBeforeFee <= maxDx) {
-          input +=
-            (currentLiquidity * currentPrice * outBeforeFee) /
-            (currentLiquidity / currentPrice - outBeforeFee)
-          outBeforeFee = 0
-        } else {
-          input += currentLiquidity * -priceDiff
-          //currentPriceBI = nextTickPriceBI
-          currentPrice = nextTickPrice
-          outBeforeFee -= maxDx
-          currentLiquidityBI =
-            currentLiquidityBI +
-            (this.ticks[nextTickToCross] as CLTick).DLiquidity
-          nextTickToCross++
-          if (nextTickToCross === this.ticks.length - 1)
-            currentLiquidityBI = ZERO // Protection if we know not all ticks
-        }
-      }
-    }
-
-    return {
-      inp: input / (1 - this.fee),
-      gasSpent: BASE_GAS_CONSUMPTION + STEP_GAS_CONSUMPTION * stepCounter,
-    }
+   
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
