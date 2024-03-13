@@ -4,7 +4,6 @@
     "project": "./tsconfig.json"
   },
   "rules": {
-    "no-mixed-operators": 0,
     "import/no-extraneous-dependencies": 0,
     "@typescript-eslint/semi": ["warn", "never"],
     "import/prefer-default-export": 0,

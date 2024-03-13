@@ -51,9 +51,5 @@
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
     }
-  },
-  "dependencies": {
-    "effector": "^23.2.0",
-    "effector-react": "^23.2.0"
   }
 }
