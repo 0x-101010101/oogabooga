@@ -2,40 +2,17 @@
 @use 'src/styles/variables' as vars;
 
 .root {
-  display: flex;
-  flex-direction: column;
-}
-
-.swapper {
-  max-width: 484px;
-  border-radius: vars.$border-radius-default;
-  padding: 24px 48px;
-  background-color: white;
-}
-
-@media screen and (max-width: 600px) {
-  .swapper {
-    padding: 12px 24px;
-  }
-}
-
-@media screen and (max-width: 450px) {
-  .swapper {
-    max-width: 400px;
-  }
+  width: 484px;
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  padding: 24px 48px 48px;
 }
 
 .titleContainer {
-  padding-top: 32px;
-  padding-bottom: 24px;
-  padding-left: 48px;
-  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: white;
 }
-
 
 .title {
   @include utils.Header2;
@@ -55,19 +32,14 @@
 
 .swapContainer {
   align-self: center;
-  transition: 0.3s;
+  transition: all 0.4s ease;
   width: 48px;
   height: 48px;
   display: flex;
-  border-radius: vars.$border-radius-default;
+  border-radius: 16px;
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  background-color: vars.$bg-white;
-
-  &:hover {
-    background-color: vars.$bg-white-hover;
-  }
 }
 
 
@@ -117,7 +89,6 @@
 }
 
 .swapButton {
-  cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -125,9 +96,8 @@
   color: vars.$button-text;
   width: 100%;
   height: 58px;
+
 }
-
-
 
 .routeInfo {
   font-weight: vars.$font-weight-medium;
@@ -138,4 +108,3 @@
 .swapButtonText {
   @include utils.Button;
 }
-
