@@ -23,12 +23,14 @@ export function SelectTokenModal() {
 
   const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
 
-  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue.fromToken : swapperValue.toToken
+  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue?.fromToken : swapperValue?.toToken
 
   async function getTokenList() {
     const response = await fetch('https://token-list-production.up.railway.app/')
     const json = await response.json()
+    console.log(json)
     setTokenList(json)
+    tokenChangedFx({ inputType: openedInputType, token: json.filter(a => a.symbol === 'BERA') })
   }
 
   useEffect(() => {
@@ -90,14 +92,14 @@ export function SelectTokenModal() {
                         width,
                         quality
                       }) => {
-                        const url = new URL(tokenItem?.logoURI)
+                        const url = new URL(tokenItem?.tokenURI)
                         url.searchParams.append('src', src)
                         url.searchParams.append('w', `${width}`)
                         url.searchParams.append('q', `${quality}`)
                         return url.toString()
                       }}
                       className={styles.tokenListItemLogo}
-                      src={tokenItem?.logoURI}
+                      src={tokenItem?.tokenURI}
                       width={40}
                       height={40}
                       alt="honey"

@@ -40,13 +40,6 @@ export const Input: FC<InputProps> = ({
 
     let inputValue = event.target.value
 
-    inputValue = inputValue.replace(/,/g, '.')
-
-    if (inputValue === '0') {
-      setValue('0')
-      return
-    }
-
     if (inputValue === '') {
       setValue('')
       return
@@ -55,9 +48,10 @@ export const Input: FC<InputProps> = ({
     const cleanedValue = inputValue.replace(/[^0-9.]/g, '')
     const normalizedValue = cleanedValue.replace(/,/g, '')
 
-    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.])\1)[0-9]+(?:\.[0-9]{0,10})?$/.test(normalizedValue)
 
     if (isValidInput) {
+      console.log(normalizedValue)
       setValue(normalizedValue)
     }
   }
@@ -114,13 +108,13 @@ export const Input: FC<InputProps> = ({
               width,
               quality
             }) => {
-              const url = new URL(token.logoURI)
+              const url = new URL(token.tokenURI)
               url.searchParams.append('src', src)
               url.searchParams.append('w', `${width}`)
               url.searchParams.append('q', `${quality}`)
               return url.toString()
             }}
-            src={token.logoURI}
+            src={token.tokenURI}
             height={32}
             width={32}
             alt={token.symbol}

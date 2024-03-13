@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react'
 import { useAccount, useContractWrite } from 'wagmi'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
-  Amount, ChainId, Token
+  Amount, ChainId, Native, Token
 } from 'sushi'
 import { abi } from '@/utils/abi/routerAbi'
 import { useUnit } from 'effector-react'
@@ -18,11 +18,12 @@ import {
 import useTokenPrices from '@/hooks/useTokenPrices'
 import useTokenBalances from '@/hooks/useBalance'
 import styles from './Swap.module.scss'
+import { convertToDisplayFormat } from '@/utils/number'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
   const { address } = useAccount()
-  const [amountIn, setAmountIn] = useState(0)
+  const [amountIn, setAmountIn] = useState('0')
   const swapperValue = useUnit($swapperValue)
 
   const {
@@ -33,25 +34,36 @@ export function Swap() {
     functionName: 'processRoute'
   })
 
-  const fromToken = useMemo(() => new Token({
+  const fromToken = useMemo(() => {
+    if(swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address) return new Native({
     chainId: ChainId.BERACHAIN,
-    address: swapperValue.fromToken.address,
-    symbol: swapperValue.fromToken.symbol,
+    address: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    symbol: 'BERA',
     decimals: 18
-  }), [swapperValue.fromToken.address])
+    })
 
-  const toToken = useMemo(() => new Token({
+   return new Token({
     chainId: ChainId.BERACHAIN,
-    address: swapperValue.toToken.address,
-    symbol: swapperValue.toToken.symbol,
+    address: swapperValue?.fromToken.address as string,
+    symbol: swapperValue?.fromToken.symbol,
     decimals: 18
-  }), [swapperValue.toToken.address])
+   })
+  }, [swapperValue?.fromToken.address])
+
+  const toToken = useMemo(() => {
+    return new Token({
+    chainId: ChainId.BERACHAIN,
+    address: swapperValue?.toToken.address || '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    symbol: swapperValue?.toToken.symbol || 'HONEY',
+    decimals: 18
+    })
+  }, [swapperValue?.toToken.address])
 
   const { data: apiTradeData } = useApiTrade({
     chainId: ChainId.BERACHAIN,
     fromToken,
     toToken,
-    amount: Amount.fromRawAmount<Token>(fromToken, !Number.isNaN(amountIn * 10 ** 18) ? BigInt(amountIn * 10 ** 18) : 0),
+    amount: Amount.fromRawAmount<Token>(fromToken, Number(amountIn) * 10**18 || 0),
     recipient: address, // berachain address
     slippagePercentage: '10',
     enabled: true,
@@ -60,10 +72,12 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
+  console.log(apiTradeData)
 
-  const amountOut = useMemo(() => parseFloat((Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale)).toFixed(2)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+    const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale))), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
+  console.log(balanceIn, balanceOut)
 
   const handleSwapClick = () => {
     setIsRotating(true)
@@ -113,10 +127,10 @@ export function Swap() {
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
             amount={amountIn || 0}
-            balance={balanceIn?.formatted}
+            balance={balanceIn}
             amountInDollars={priceIn}
             onChange={(e) => {
-              setAmountIn(parseInt(e.target.value, 10))
+              setAmountIn(e.target.value)
             }}
           />
           <div
@@ -138,7 +152,7 @@ export function Swap() {
           <Input
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-            balance={balanceOut?.formatted}
+            balance={balanceOut}
             amount={amountOut}
             amountInDollars={priceOut}
           />
@@ -160,7 +174,7 @@ export function Swap() {
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
                 <span className={styles.value}>
-                  {apiTradeData?.minAmountOut !== undefined ? `${(Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale)).toFixed(2)} ${toToken.symbol}` : '-'}
+                  {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale))} ${toToken.symbol}` : '-'}
                 </span>
               </div>
 

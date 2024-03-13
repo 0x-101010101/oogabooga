@@ -2,9 +2,9 @@ import {
   createEvent, createStore, sample
 } from 'effector'
 
-import { SwapperTypes, SwapperValue } from '@/types/swapper'
-import { swapperValueInitial } from '@/store/swap/initials'
+import { SwapperTypes, SwapperValue} from '@/types/swapper'
 import { Token } from '@/types/shared'
+import { swapperValueInitial } from './initials'
 
 export const $swapperValue = createStore<SwapperValue>(swapperValueInitial)
 $swapperValue.watch((value) => console.log('value: ', value))
