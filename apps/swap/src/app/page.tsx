@@ -4,7 +4,7 @@ import BlackBear from '@/assets/images/black-bear.png'
 import HeaderLogo from '@/assets/images/headerLogo.png'
 import WhiteBear from '@/assets/images/white-bear.png'
 import { Swap } from '@/components/Swap/Swap'
-// import Logo from '@/assets/images/logo.png'
+import Menu from '@/assets/icons/menu.svg'
 import Image from 'next/image'
 
 import sound1 from '@/assets/sounds/sound1.mp3'
@@ -17,12 +17,16 @@ import { ConnectButton } from '@/components/ConnectButton/ConnectButton'
 import { useAccount, useContractRead } from 'wagmi'
 import { registryAbi } from '@/utils/abi/registryAbi'
 import { clsx } from 'clsx'
+import { useUnit } from 'effector-react'
+import { setIsHomeMobileMenuModalOpen } from '@/store/modals/model'
 import styles from './page.module.css'
 
 export default function Home() {
   const sounds = [sound1, sound2, sound3, sound4, sound5]
   const [isPlaying, setIsPlaying] = useState(false)
   const [isBlurred, setIsBlurred] = useState(true)
+  const setIsHomeMobileMenuModalOpenEvt = useUnit(setIsHomeMobileMenuModalOpen)
+
   const { address } = useAccount()
   const { data } = useContractRead({
     address: '0x7e470DfaA130Ba6597C63f2Bf3d880C7364bFc3a',
@@ -53,7 +57,11 @@ export default function Home() {
   return (
     <>
 
+      {/* Blurred screen */}
+
       <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} />
+
+      {/* Bears */}
 
       <div className={styles.bears}>
         <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
@@ -63,6 +71,7 @@ export default function Home() {
 
       <div className={styles.root}>
         <div className={styles.header}>
+
           <Image
             src={HeaderLogo}
             onClick={playRandomSound}
@@ -72,6 +81,7 @@ export default function Home() {
             className={styles.headerLogo}
           />
           <div className={styles.headerMenu}>
+
             <div className={styles.menuOption}>Simple Swap</div>
             <div className={styles.menuOption}>
               <span>Multi Asset Swap</span>
@@ -90,9 +100,15 @@ export default function Home() {
               <span className={styles.menuComingSoon}> (Coming soon)</span>
             </div>
           </div>
+          <div className={styles.rightButtons}>
+            <div className={styles.connectButtonWrapper}>
+              <ConnectButton />
+            </div>
 
-          <div className={styles.connectButtonWrapper}>
-            <ConnectButton />
+            <div className={styles.mobileMenuButtonWrapper} onClick={() => setIsHomeMobileMenuModalOpenEvt(true)}>
+              <Image style={{ color: 'white' }} src={Menu} alt="menu" width={24} height={24} />
+            </div>
+
           </div>
 
         </div>

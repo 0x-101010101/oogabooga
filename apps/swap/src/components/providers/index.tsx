@@ -30,6 +30,7 @@ import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 import { publicProvider } from 'wagmi/providers/public'
 import { QueryClientProvider } from '@/components/providers/query-client-provider'
 import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
+import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
 
 type Props = {
   children: React.ReactNode
@@ -142,6 +143,7 @@ export default function Providers({ children }: Props) {
           {children}
           {/* Modals */}
           <SelectTokenModal />
+          <HomeMobileMenuModal />
         </RainbowKitProvider>
       </WagmiConfig>
     </QueryClientProvider>

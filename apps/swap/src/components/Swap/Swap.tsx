@@ -2,7 +2,6 @@
 
 import SwapIcon from '@/assets/icons/swap.svg'
 import { Input } from '@/components/Input/Input'
-import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
@@ -101,14 +100,14 @@ export function Swap() {
         }}
       />}
  */}
-      <div className={styles.titleContainer}>
-        <span className={styles.title}>Swap</span>
-        {/* <span className={styles.underTitle}> */}
-        {/*   Ooga Booga Crypto Index Exchange */}
-        {/* </span> */}
-      </div>
-      <div className={styles.swapper}>
+      {/* <div className={styles.titleContainer}> */}
 
+      {/* <span className={styles.underTitle}> */}
+      {/*   Ooga Booga Crypto Index Exchange */}
+      {/* </span> */}
+      {/* </div> */}
+      <div className={styles.swapper}>
+        <span className={styles.title}>Swap</span>
         <div className={styles.inputsContainer}>
           <Input
             type={SwapperTypes.Transfer}
@@ -130,10 +129,10 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                    isRotating
-                      ? `${styles.swapIcon} ${styles.rotating}`
-                      : styles.swapIcon
-                  }
+                  isRotating
+                    ? `${styles.swapIcon} ${styles.rotating}`
+                    : styles.swapIcon
+                }
             />
           </div>
           <Input
@@ -152,7 +151,11 @@ export function Swap() {
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
-                <span className={styles.value}>{apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}</span>
+                <span
+                  className={styles.value}
+                >
+                  {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
+                </span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
@@ -174,8 +177,9 @@ export function Swap() {
                 {swapperValue.fromToken.name}
               </span>
             </button>
-            <Router />
+            {/* <Router /> */}
             <div className={styles.routeInfo}>
+              {/* TODO: change hardcoded proce */}
               Best price route costs - $0.69 in gas. This route optimizes your
               total output by considering
               split routes, multiple hops, and the

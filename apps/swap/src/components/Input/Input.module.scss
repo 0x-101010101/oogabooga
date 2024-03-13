@@ -14,6 +14,7 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .youTransfer, .balance {
@@ -54,6 +55,12 @@
   font-size: 20px;
 }
 
+@media screen and (max-width: 600px) {
+  .currency {
+    display: none;
+  }
+}
+
 .right {
   display: flex;
   align-items: center;
@@ -85,6 +92,19 @@
   font-size: 24px;
   max-width: 360px;
 }
+
+@media screen and (max-width: 450px) {
+  .quantity {
+    max-width: 200px;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .quantity {
+    max-width: 150px;
+  }
+}
+
 
 
 .dollarsContainer {
