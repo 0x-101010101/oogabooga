@@ -13,12 +13,12 @@ import {
   useEffect, useState
 } from 'react'
 import { SwapperTypes } from '@/types/swapper'
+import { Token } from '@/types/shared'
 import styles from './SelectTokenModal.module.scss'
 
 export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
-  // TODO: Correct typings
-  const [tokenList, setTokenList] = useState<[any]>([null])
+  const [tokenList, setTokenList] = useState<Token[]>([])
   const { isSelectTokenModalOpen } = useModals()
 
   const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
