@@ -1327,12 +1327,18 @@ importers:
       iziswap-sdk:
         specifier: ^1.4.9
         version: 1.4.9
+      jsbi:
+        specifier: ^4.3.0
+        version: 4.3.0
       sushi:
         specifier: workspace:*
         version: link:../sushi
       viem:
         specifier: 1.21.4
         version: 1.21.4(typescript@5.2.2)(zod@3.21.4)
+      web3:
+        specifier: 1.10.3
+        version: 1.10.3
     devDependencies:
       '@sushiswap/jest-config':
         specifier: workspace:*
