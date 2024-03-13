@@ -15,10 +15,11 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   opacity: 1;
-  transition: opacity 3s ease;
+  transition: opacity 3s ease, z-index 100ms ease;
 
   &.notBlurred {
-  opacity: 0;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
