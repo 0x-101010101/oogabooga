@@ -118,31 +118,6 @@ export interface LimitOrder {
   order: LimitOrderStruct
 }
 
-// export const berachain: any = defineChain({
-//   id: 80085,
-//   name: 'BerachainArtio',
-//   nativeCurrency: {
-//     decimals: 18,
-//     name: 'bera',
-//     symbol: 'BERA',
-//   },
-//   rpcUrls: {
-//     default: {
-//       http: ['https://artio.rpc.berachain.com/'],
-//       webSocket: ['https://artio.rpc.berachain.com/'],
-//     },
-//     public: {
-//       http: ['https://artio.rpc.berachain.com/'],
-//       webSocket: ['https://artio.rpc.berachain.com/']
-//     }
-//   },
-//   blockExplorers: {
-//     default: { name: 'BeraTrail', url: 'https://artio.beratrail.io/' },
-//   },
-//   network: ''
-// })
-
-
 export class IzumiPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
@@ -239,7 +214,6 @@ export class IzumiPool extends RPool {
     }
     }
 
-
   updateState(
     reserve0: bigint,
     reserve1: bigint,
@@ -276,20 +250,9 @@ export class IzumiPool extends RPool {
     amountIn: number, // undecimal amount
     direction: boolean,  // true if X2Y
     throwIfOutOfLiquidity = true,
-    poolAddress?: string
   ): { out: number; gasSpent: number } {
 
-    // online query
-    if( poolAddress !== undefined){
-      const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) as unknown as Web3 
-      const poolContract = getPoolContract(poolAddress!, web3)
-      let state
-      let pointDelta
-      getPoolState(poolContract).then(result => {state = result})
-      //state!.
-      getPointDelta(poolContract).then(result => { pointDelta = result})
-
-    }
+    
 
     // offline query
 
@@ -341,106 +304,6 @@ export class IzumiPool extends RPool {
       result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountIn), lowPt);
       return {out: Number(result.amountX.toString()), gasSpent: this.swapGasCost}
     }
-
-    // inital code
-    let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
-    const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = parseInt(currentPriceBI.toString()) / two96
-    let currentLiquidityBI = this.liquidity
-    let outAmount = 0
-    let input = amountIn * (1 - this.fee)
-
-    let stepCounter = 0
-    let startFlag = true
-    while (input > 0) {
-      if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length) {
-        if (throwIfOutOfLiquidity)
-          throw new Error(`Izumi OutOfLiquidity ${this.address}`)
-        else return { out: outAmount, gasSpent: this.swapGasCost }
-      }
-
-      let nextTickPrice
-      let priceDiff
-      if (startFlag) {
-        // Increasing precision at first step only - otherwise its too slow
-        const nextTickPriceBI = getSqrtRatioAtTick(
-          (this.ticks[nextTickToCross] as CLTick).index,
-        )
-        nextTickPrice = parseInt(nextTickPriceBI.toString()) / two96
-        priceDiff =
-          parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
-        startFlag = false
-      } else {
-        nextTickPrice = Math.sqrt(
-          1.0001 ** (this.ticks[nextTickToCross] as CLTick).index,
-        )
-        priceDiff = currentPrice - nextTickPrice
-      }
-
-      let output = 0
-      const currentLiquidity = parseInt(currentLiquidityBI.toString())
-
-      if (direction) {
-        const maxDx =
-          (currentLiquidity * priceDiff) / currentPrice / nextTickPrice
-        // console.log(
-        //   't',
-        //   maxDx,
-        //   this.nearestTick,
-        //   nextTickToCross,
-        //   currentLiquidity,
-        //   priceDiff,
-        //   currentPrice,
-        //   nextTickPrice
-        // )
-
-        if (input <= maxDx) {
-          output =
-            (currentLiquidity * currentPrice * input) /
-            (input + currentLiquidity / currentPrice)
-          input = 0
-        } else {
-          output = currentLiquidity * priceDiff
-          //currentPriceBI = nextTickPriceBI
-          currentPrice = nextTickPrice
-          input -= maxDx
-          currentLiquidityBI =
-            currentLiquidityBI -
-            (this.ticks[nextTickToCross] as CLTick).DLiquidity
-          nextTickToCross--
-          if (nextTickToCross === 0) currentLiquidityBI = ZERO // Protection if we know not all ticks
-        }
-      } else {
-        const maxDy = currentLiquidity * -priceDiff
-        //console.log('input, maxDy', input, maxDy)
-        if (input <= maxDy) {
-          output =
-            input / currentPrice / (currentPrice + input / currentLiquidity)
-          input = 0
-        } else {
-          output =
-            (currentLiquidity * -priceDiff) / currentPrice / nextTickPrice
-          //currentPriceBI = nextTickPriceBI
-          currentPrice = nextTickPrice
-          input -= maxDy
-          currentLiquidityBI =
-            currentLiquidityBI +
-            (this.ticks[nextTickToCross] as CLTick).DLiquidity
-          nextTickToCross++
-          if (nextTickToCross === this.ticks.length - 1)
-            currentLiquidityBI = ZERO // Protection if we know not all ticks
-        }
-      }
-
-      outAmount += output
-      ++stepCounter
-      //console.log('out', outAmount)
-    }
-
-    return {
-      out: outAmount,
-      gasSpent: BASE_GAS_CONSUMPTION + STEP_GAS_CONSUMPTION * stepCounter,
-    } // TODO: more accurate gas prediction
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
