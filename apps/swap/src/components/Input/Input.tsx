@@ -19,7 +19,6 @@ export const Input: FC<InputProps> = (props) => {
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const inputValue = event.target.value
-
     if (inputValue === '') {
       setValue('')
       return
@@ -30,9 +29,10 @@ export const Input: FC<InputProps> = (props) => {
     const normalizedValue = cleanedValue.replace(/,/g, '.')
 
     const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue)
-      && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,2})?$/.test(normalizedValue)
+      && /^(?!.*([.,])\1)[0-9]+(?:\.[0-9]{0,10})?$/.test(normalizedValue)
 
     if (isValidInput) {
+      console.log(normalizedValue)
       setValue(normalizedValue)
     }
   }
@@ -63,10 +63,21 @@ export const Input: FC<InputProps> = (props) => {
         </div>
         <div className={styles.right}>
           <Image
-            src={icon.src}
-            height={icon.height ?? 32}
-            width={icon.width ?? 32}
-            alt={currency}
+            loader={({
+              src,
+              width,
+              quality
+            }) => {
+              const url = new URL(token.tokenURI)
+              url.searchParams.append('src', src)
+              url.searchParams.append('w', `${width}`)
+              url.searchParams.append('q', `${quality}`)
+              return url.toString()
+            }}
+            src={token.tokenURI}
+            height={32}
+            width={32}
+            alt={token.symbol}
             className={styles.currencyIcon}
           />
           <div className={styles.select}>
