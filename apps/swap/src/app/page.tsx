@@ -59,11 +59,11 @@ export default function Home() {
 
       {/* Bears */}
 
-      {/* <div className={styles.bears}> */}
-      {/*  <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} /> */}
-      {/*  <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} /> */}
-      {/*  /!* <Image src={HoneyLava} alt="HoneyLava" className={styles.honeyLava} /> *!/ */}
-      {/* </div> */}
+      <div className={styles.bears}>
+        <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
+        <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} />
+        {/* <Image src={HoneyLava} alt="HoneyLava" className={styles.honeyLava} /> */}
+      </div>
 
       <div className={styles.root}>
         <div className={styles.header}>
