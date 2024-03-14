@@ -2,20 +2,51 @@
 @use 'src/styles/variables' as vars;
 
 .root {
-  width: 484px;
-  background-color: #FFFFFF;
-  border-radius: 16px;
-  padding: 24px 48px 48px;
+  display: flex;
+  flex-direction: column;
 }
 
+.swapper {
+  max-width: 484px;
+  border-radius: vars.$border-radius-default;
+  padding: 24px 48px;
+  background-color: white;
+}
+
+@media screen and (max-width: 600px) {
+  .swapper {
+    padding: 12px 24px;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .swapper {
+    max-width: 400px;
+  }
+}
+
+
+
 .titleContainer {
+  padding-top: 32px;
+  padding-bottom: 24px;
+  padding-left: 48px;
+  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: white;
 }
+
 
 .title {
   @include utils.Header2;
+}
+
+@media screen and (max-width: 450px) {
+  .title {
+    font-size: 24px;
+  }
 }
 
 .underTitle {
@@ -30,16 +61,46 @@
   justify-content: center;
 }
 
+@media screen and (max-height: 800px) {
+  .inputsContainer {
+    gap: 6px;
+    padding-top: 8px;
+  }
+}
+
+
+
+
 .swapContainer {
   align-self: center;
-  transition: all 0.4s ease;
+  transition: 0.3s;
   width: 48px;
   height: 48px;
   display: flex;
-  border-radius: 16px;
+  border-radius: vars.$border-radius-default;
   justify-content: center;
   align-items: center;
   cursor: pointer;
+  background-color: vars.$bg-white;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
+}
+
+
+@media screen and (max-width: 450px) {
+  .swapContainer {
+
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
 }
 
 
@@ -89,6 +150,7 @@
 }
 
 .swapButton {
+  cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -96,8 +158,15 @@
   color: vars.$button-text;
   width: 100%;
   height: 58px;
-
 }
+
+
+@media screen and (max-width: 450px) {
+  .swapButton {
+    height: 32px;
+  }
+}
+
 
 .routeInfo {
   font-weight: vars.$font-weight-medium;
@@ -108,3 +177,10 @@
 .swapButtonText {
   @include utils.Button;
 }
+
+@media screen and (max-width: 450px) {
+  .swapButtonText {
+    font-size: 14px;
+  }
+}
+

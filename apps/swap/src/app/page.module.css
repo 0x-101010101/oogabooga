@@ -129,6 +129,7 @@
   z-index: 1000;
 }
 
+
 .logoContainer {
   opacity: 1;
   transition: opacity 7s ease-in-out;
@@ -206,4 +207,24 @@
     transform: scale(0.4);
   }
 
+}
+
+
+
+@media screen and (max-height: 950px) {
+  .swapContainer {
+    padding-top: 48px;
+  }
+}
+
+@media screen and (max-height: 950px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+}
+
+@media screen and (max-height: 800px) {
+  .swapContainer {
+    padding-top: 0;
+  }
 }
