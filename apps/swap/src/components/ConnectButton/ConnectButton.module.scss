@@ -5,10 +5,10 @@
   align-items: center;
   background: #6E4A1B;
   gap: 8px;
-  max-height: 64px;
-  width: 220px;
+  max-height: 51px;
+  width: max-content;
   border-radius: 8px;
-  padding: 20px 32px;
+  padding: 16px 24px;
   color: white;
 }
 
@@ -21,7 +21,6 @@
 
 @media screen and (max-width: 1200px) {
   .connectButton {
-    width: 180px;
     padding: 10px 16px;
   }
 
@@ -31,13 +30,26 @@
 }
 
 @media screen and (max-width: 1000px) {
-  .connectButton {
-    width: 50px;
-    justify-content: center;
-  }
 
   .buttonTitle {
     display: none;
   }
 
+}
+
+.popoverContent {
+  z-index: 30;
+  background-color: white;
+  justify-content: space-between;
+  padding:12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 8px;
+  height: 100%;
+  border: 1px solid black;
+}
+
+.popoverArrow polygon {
+    fill: white;
 }

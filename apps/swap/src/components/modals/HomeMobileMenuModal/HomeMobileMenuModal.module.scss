@@ -18,10 +18,29 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 60vw;
+  width: 90vw;
+  height: 95vh;
   animation: contentShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
   border-radius: vars.$border-radius-default;
   padding: 24px 48px 48px;
+}
+
+.dialogTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media screen and (max-width: 600px) {
+  .dialogContent {
+    width: 85vw;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .dialogContent {
+    width: 80vw;
+  }
 }
 
 
@@ -49,8 +68,6 @@
   }
 }
 .closeButtonContainer {
-  position: absolute;
-  right: 24px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
@@ -94,6 +111,31 @@
   flex-direction: column;
   align-items: center;
   gap: 48px;
+}
+
+@media screen and (max-height: 700px) {
+  .mobileMenu {
+    padding-top: 32px;
+
+    gap: 32px;
+  }
+}
+
+@media screen and (max-height: 650px) {
+  .mobileMenu {
+    padding-top: 24px;
+
+    gap: 24px;
+  }
+}
+
+
+@media screen and (max-height: 600px) {
+  .mobileMenu {
+    padding-top: 16px;
+
+    gap: 12px;
+  }
 }
 
 .mobileMenuOption {

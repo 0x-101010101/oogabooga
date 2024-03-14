@@ -4,6 +4,7 @@ import { useUnit } from 'effector-react'
 import Image from 'next/image'
 import CrossIcon from '@/assets/icons/cross.svg'
 import { clsx } from 'clsx'
+import HeaderLogo from '@/assets/images/headerLogo.png'
 import styles from './HomeMobileMenuModal.module.scss'
 
 export function HomeMobileMenuModal() {
@@ -21,11 +22,20 @@ export function HomeMobileMenuModal() {
       <Dialog.Portal>
         <Dialog.Overlay className={styles.dialogOverlay} />
         <Dialog.Content className={styles.dialogContent}>
-          <Dialog.Close asChild>
-            <div className={styles.closeButtonContainer}>
-              <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
-            </div>
-          </Dialog.Close>
+          <Dialog.Title className={styles.dialogTop}>
+            <Image
+              src={HeaderLogo}
+              alt="logo"
+              width={48}
+              height={48}
+              className={styles.headerLogo}
+            />
+            <Dialog.Close asChild>
+              <div className={styles.closeButtonContainer}>
+                <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
+              </div>
+            </Dialog.Close>
+          </Dialog.Title>
 
           <div className={styles.mobileMenu}>
 

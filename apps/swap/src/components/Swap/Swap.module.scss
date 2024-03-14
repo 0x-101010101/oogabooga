@@ -15,13 +15,9 @@
 
 @media screen and (max-width: 600px) {
   .swapper {
+    max-width: 80%;
+    margin: auto;
     padding: 12px 24px;
-  }
-}
-
-@media screen and (max-width: 450px) {
-  .swapper {
-    max-width: 400px;
   }
 }
 
@@ -125,6 +121,12 @@
   align-items: center;
 }
 
+@media screen and (max-width: 450px) {
+  .bottom {
+    gap: 8px;
+  }
+}
+
 .details {
   padding-top: 16px;
   width: 100%;
@@ -134,12 +136,32 @@
   justify-content: space-between;
 }
 
+@media screen and (max-width: 450px) {
+  .details {
+    gap: 8px;
+  }
+}
+
+
 .detail {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
+
+.diagramButtonWrapper {
+  width: 50%;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.diagramButton {
+  text-align: center;
+}
+
+
 
 .key {
   @include utils.Paragraph;
