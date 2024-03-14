@@ -25,6 +25,8 @@
   }
 }
 
+
+
 .titleContainer {
   padding-top: 32px;
   padding-bottom: 24px;
@@ -41,6 +43,12 @@
   @include utils.Header2;
 }
 
+@media screen and (max-width: 450px) {
+  .title {
+    font-size: 24px;
+  }
+}
+
 .underTitle {
   @include utils.Paragraph;
 }
@@ -52,6 +60,16 @@
   gap: 12px;
   justify-content: center;
 }
+
+@media screen and (max-height: 800px) {
+  .inputsContainer {
+    gap: 6px;
+    padding-top: 8px;
+  }
+}
+
+
+
 
 .swapContainer {
   align-self: center;
@@ -67,6 +85,21 @@
 
   &:hover {
     background-color: vars.$bg-white-hover;
+  }
+}
+
+
+@media screen and (max-width: 450px) {
+  .swapContainer {
+
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
@@ -128,6 +161,12 @@
 }
 
 
+@media screen and (max-width: 450px) {
+  .swapButton {
+    height: 32px;
+  }
+}
+
 
 .routeInfo {
   font-weight: vars.$font-weight-medium;
@@ -137,5 +176,11 @@
 
 .swapButtonText {
   @include utils.Button;
+}
+
+@media screen and (max-width: 450px) {
+  .swapButtonText {
+    font-size: 14px;
+  }
 }
 

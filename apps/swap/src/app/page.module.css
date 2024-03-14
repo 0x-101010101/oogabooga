@@ -197,6 +197,7 @@
   z-index: 10;
 }
 
+
 .logoContainer {
   opacity: 1;
   transition: opacity 7s ease-in-out;
@@ -299,5 +300,25 @@
   .blackBear,
   .honeyLava {
     display: none;
+  }
+}
+
+
+
+@media screen and (max-height: 950px) {
+  .swapContainer {
+    padding-top: 48px;
+  }
+}
+
+@media screen and (max-height: 950px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+}
+
+@media screen and (max-height: 800px) {
+  .swapContainer {
+    padding-top: 0;
   }
 }

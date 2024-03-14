@@ -1,9 +1,9 @@
 html {
     font-family: 'SpaceGrotesk', sans-serif;
     -webkit-appearance: none;
-    overflow-y: auto;
-    height: 100vh;
 }
+
+html, body {margin: 0; height: 100vh; overflow: hidden}
 
 button, input[type="submit"], input[type="reset"] {
     background: none;
@@ -13,10 +13,6 @@ button, input[type="submit"], input[type="reset"] {
     font: inherit;
     cursor: pointer;
     outline: inherit;
-}
-
-body {
-    height: 100vh;
 }
 
 input, textarea {
