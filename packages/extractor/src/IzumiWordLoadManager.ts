@@ -13,7 +13,7 @@ import { EventEmitter } from 'node:events'
 import { Address } from 'abitype'
 //import { pointLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
-import { CLTick } from 'sushi/tines'
+import { CLTick, LimitOrderStruct } from 'sushi/tines'
 import { LimitOrder } from 'sushi/tines'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
@@ -21,7 +21,8 @@ import { warnLog } from './WarnLog.js'
 
 interface WordState {
   blockNumber: number
-  orders: LimitOrder[] 
+  ordersX: LimitOrder[] 
+  ordersY: LimitOrder[] 
   points: CLTick[] // ticks
 }
 
@@ -71,13 +72,10 @@ export class WordLoadManager extends EventEmitter {
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
       try {
-        while (this.downloadQueue.length > 0) {
+        while (this.downloadQueue.length > 0 && this.poolAddress !== undefined) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
 
-
-
           // online query draft
-          if( this.poolAddress !== undefined){
             const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
             const poolContract = getPoolContract(this.poolAddress, web3)
             let state
@@ -87,27 +85,33 @@ export class WordLoadManager extends EventEmitter {
             const leftPoint = state!.currentPoint - 5000
             const rightPoint = state!.currentPoint + 5000
             const batchsize = 2000
-            const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  // need only one word 
-          }
+            const blockNumber = await web3.eth.getBlockNumber()
+            const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  
+            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) ;
+         
+          const lPoints: CLTick[] = liquidityData.point.map((p, index) => ({
+            index: p, 
+            DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index
+          }));
+          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p, index) => ({
+            index: p, 
+            sellingToken: BigInt(orderData.sellingX[index].toString()), 
+          }));
 
-          const { blockNumber, returnValue: points } = await this.client.call<
-            { tick: bigint; liquidityNet: bigint }[]
-          >(this.tickHelperContract, pointLensAbi, 'getPopulatedPointsInWord', [
-            this.poolAddress,
-            wordIndex,
-          ])
-        
+          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map((p, index) => ({
+            index: p, 
+            sellingToken: BigInt(orderData.sellingY[index].toString()), 
+          }));
+      
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
           if (wordIndexNew === wordIndex) {
+            const wordBefore = this.words.get(wordIndex);
             // Queue still has the same index at the end
             this.words.set(wordIndex, {
               blockNumber,
-              points: points
-                .map(({ tick, liquidityNet }) => ({
-                  index: Number(tick),
-                  DLiquidity: liquidityNet,
-                }))
-                .sort((a: CLTick, b: CLTick) => a.index - b.index),
+              ordersX: limitOrdersX,
+              ordersY: limitOrdersY,
+              points: lPoints.sort((a: CLTick, b: CLTick) => a.index - b.index),
             })
             this.emit('ticksChanged')
             if (blockNumber >= this.latestEventBlockNumber)
