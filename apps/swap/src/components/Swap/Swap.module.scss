@@ -150,6 +150,16 @@
   align-items: center;
 }
 
+@media screen and (max-width: 1200px) {
+  .detail {
+
+    &.routeDetail {
+      display: none;
+    }
+  }
+}
+
+
 .diagramButtonWrapper {
   width: 50%;
   margin: auto;
@@ -169,6 +179,11 @@
 
 .value {
   @include utils.ParagraphDigits;
+
+  &.button {
+    cursor: pointer;
+    color: vars.$text-secondary;
+  }
 }
 
 .swapButton {

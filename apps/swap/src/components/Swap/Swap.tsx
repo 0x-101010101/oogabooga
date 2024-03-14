@@ -4,7 +4,7 @@ import SwapIcon from '@/assets/icons/swap.svg'
 import { Input } from '@/components/Input/Input'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAccount, useContractWrite } from 'wagmi'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
@@ -18,6 +18,9 @@ import {
 import useTokenPrices from '@/hooks/useTokenPrices'
 import useTokenBalances from '@/hooks/useBalance'
 import { convertToDisplayFormat } from '@/utils/number'
+import { clsx } from 'clsx'
+import { setIsRoutesChartModalOpen } from '@/store/modals/model'
+import { setRoutesChartValue } from '@/store/routes-chart/model'
 import styles from './Swap.module.scss'
 
 export function Swap() {
@@ -65,7 +68,12 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
-  console.log(apiTradeData)
+
+  useEffect(() => {
+    setRoutesChartValue(apiTradeData)
+  }, [apiTradeData])
+
+  const setIsRoutesChartModalOpenEvt = useUnit(setIsRoutesChartModalOpen)
 
   const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.currency?.decimals)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
@@ -166,8 +174,9 @@ export function Swap() {
                   {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
                 </span>
               </div>
-              <div className={styles.diagramButtonWrapper}>
-                <button className={styles.diagramButton}>Open diagram</button>
+              <div className={clsx(styles.detail, styles.routeDetail)}>
+                <span className={styles.key}>Route</span>
+                <span onClick={() => setIsRoutesChartModalOpenEvt(true)} className={clsx(styles.value, styles.button)}>View</span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
