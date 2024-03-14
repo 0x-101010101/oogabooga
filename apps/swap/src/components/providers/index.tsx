@@ -31,6 +31,7 @@ import { publicProvider } from 'wagmi/providers/public'
 import { QueryClientProvider } from '@/components/providers/query-client-provider'
 import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
 import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
+import { isMobile } from '@/utils/isMobile'
 
 type Props = {
   children: React.ReactNode
@@ -91,9 +92,8 @@ export default function Providers({ children }: Props) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const popularWallets = useMemo(
-    () => ({
-      groupName: 'Popular',
-      wallets: [
+    () => {
+      const wallets = [
         particleWallet({ chains, authType: 'google' }),
         particleWallet({ chains, authType: 'facebook' }),
         particleWallet({ chains, authType: 'apple' }),
@@ -101,10 +101,16 @@ export default function Providers({ children }: Props) {
         injectedWallet(commonOptions),
         rainbowWallet(commonOptions),
         coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
-        metaMaskWallet(commonOptions),
         walletConnectWallet(commonOptions)
       ]
-    }), // eslint-disable-next-line react-hooks/exhaustive-deps
+
+      if (!isMobile()) wallets.push(metaMaskWallet(commonOptions))
+
+      return {
+        groupName: 'Popular',
+        wallets
+      }
+    }, // eslint-disable-next-line react-hooks/exhaustive-deps
     [particle]
   )
 
@@ -123,7 +129,7 @@ export default function Providers({ children }: Props) {
   ])
 
   const wagmiClient = createConfig({
-    autoConnect: false,
+    autoConnect: true,
     connectors,
     publicClient,
     webSocketPublicClient

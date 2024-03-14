@@ -18,6 +18,7 @@ import {
 import useTokenPrices from '@/hooks/useTokenPrices'
 import useTokenBalances from '@/hooks/useBalance'
 import { convertToDisplayFormat } from '@/utils/number'
+import { clsx } from 'clsx'
 import styles from './Swap.module.scss'
 
 export function Swap() {
@@ -166,8 +167,9 @@ export function Swap() {
                   {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
                 </span>
               </div>
-              <div className={styles.diagramButtonWrapper}>
-                <button className={styles.diagramButton}>Open diagram</button>
+              <div className={clsx(styles.detail, styles.routeDetail)}>
+                <span className={styles.key}>Route</span>
+                <span className={clsx(styles.value, styles.button)}>View</span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
