@@ -20,8 +20,10 @@
     "sort": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json'",
     "sort-check": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json' --check",
     "test": "dotenv -- turbo run test --parallel",
-    "test-evm-app": "dotenv -- turbo run test --filter=evm"
-  },
+    "test-evm-app": "dotenv -- turbo run test --filter=evm",
+    "router:dev": "turbo run build --filter=@sushiswap/router-api && turbo run start --filter=@sushiswap/router-api",
+    "extractor:dev": "turbo run build --filter=@sushiswap/extractor-api && turbo run start --filter=@sushiswap/extractor-api"
+   },
   "devDependencies": {
     "@biomejs/biome": "1.5.2",
     "@changesets/changelog-github": "0.4.8",
