@@ -18,14 +18,13 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 90vw;
-  height: 95vh;
+  width: 100vw;
+  height: 100vh;
   animation: contentShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: vars.$border-radius-default;
-  padding: 24px 48px 48px;
 }
 
 .dialogTop {
+  padding: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,13 +32,11 @@
 
 @media screen and (max-width: 600px) {
   .dialogContent {
-    width: 85vw;
   }
 }
 
 @media screen and (max-width: 450px) {
   .dialogContent {
-    width: 80vw;
   }
 }
 
@@ -111,6 +108,8 @@
   flex-direction: column;
   align-items: center;
   gap: 48px;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
 @media screen and (max-height: 700px) {
