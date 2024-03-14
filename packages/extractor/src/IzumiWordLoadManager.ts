@@ -195,6 +195,59 @@ export class WordLoadManager extends EventEmitter {
     return points
   }
 
+  getMaxOrderDiapason(tick: number):  [LimitOrder[], LimitOrder[]] {
+    const currentTickIndex = this.wordIndex(tick)
+    if (!this.words.has(currentTickIndex)) return [[],[]]
+    let minIndex
+    let maxIndex
+    for (minIndex = currentTickIndex; this.words.has(minIndex); --minIndex);
+    for (maxIndex = currentTickIndex + 1; this.words.has(maxIndex); ++maxIndex);
+    if (maxIndex - minIndex <= 1) return [[],[]]
+
+    let ordersX: LimitOrder[] = []
+    let ordersY: LimitOrder[] = []
+    for (let i = minIndex + 1; i < maxIndex; ++i)
+      ordersX = ordersX.concat((this.words.get(i) as WordState).ordersX)
+    for (let i = minIndex + 1; i < maxIndex; ++i)
+      ordersY = ordersY.concat((this.words.get(i) as WordState).ordersY)
+    const lowerUnknownTick =
+      (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
+    console.assert(
+      ordersX.length === 0 || lowerUnknownTick < ordersX[0].index,
+      'Error 86: unexpected min orderX index',
+    )
+    console.assert(
+      ordersY.length === 0 || lowerUnknownTick < ordersY[0].index,
+      'Error 87: unexpected min orderY index',
+    )
+    ordersX.unshift({
+      index: lowerUnknownTick,
+      sellingToken: 0n,
+    })
+    ordersY.unshift({
+      index: lowerUnknownTick,
+      sellingToken: 0n,
+    })
+    const upperUnknownTick = maxIndex * this.poolSpacing * 256
+    console.assert(
+      ordersX[ordersX.length - 1].index < upperUnknownTick,
+      'Error 92: unexpected max orderX index',
+    )
+    console.assert(
+      ordersY[ordersY.length - 1].index < upperUnknownTick,
+      'Error 93: unexpected max orderY index',
+    )
+    ordersX.push({
+      index: upperUnknownTick,
+      sellingToken: 0n,
+    })
+    ordersY.push({
+      index: upperUnknownTick,
+      sellingToken: 0n,
+    })
+    return [ordersX, ordersY]
+  }
+
   hasSomeTicksAround(tick: number): boolean {
     return this.words.has(this.wordIndex(tick))
   }
