@@ -1,0 +1,84 @@
+@use 'src/styles/utils' as utils;
+@use 'src/styles/variables' as vars;
+
+.dialogOverlay {
+  z-index: 9999;
+  background-color: #000000;
+  opacity: 0.2;
+  position: fixed;
+  inset: 0;
+  animation: overlayShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialogContent {
+  overflow: hidden;
+  z-index: 9999;
+  background-color: white;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60vw;
+  height: 60vh;
+  border-radius: 16px;
+  animation: contentShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialogTop {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media screen and (max-width: 600px) {
+  .dialogContent {
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .dialogContent {
+  }
+}
+
+
+.dialogContent:focus {
+  outline: none;
+}
+
+@keyframes overlayShow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+
+@keyframes contentShow {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.closeButtonContainer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border-radius: 50%;
+
+  background-color: vars.$bg-white;
+  transition: 0.3s;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
+}
