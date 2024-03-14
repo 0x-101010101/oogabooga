@@ -28,6 +28,13 @@ import { defineChain } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 // eslint-disable-next-line object-curly-newline
 import { publicProvider } from 'wagmi/providers/public'
+<<<<<<< HEAD:apps/swap/src/components/Providers/index.tsx
+=======
+import { QueryClientProvider } from '@/components/providers/query-client-provider'
+import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
+import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
+import { isMobile } from '@/utils/isMobile'
+>>>>>>> 42660e3e2 (remove metamask on mobile):apps/swap/src/components/providers/index.tsx
 
 type Props = {
   children: React.ReactNode
@@ -94,9 +101,8 @@ export default function Providers({ children }: Props) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const popularWallets = useMemo(
-    () => ({
-      groupName: 'Popular',
-      wallets: [
+    () => {
+      const wallets = [
         particleWallet({ chains, authType: 'google' }),
         particleWallet({ chains, authType: 'facebook' }),
         particleWallet({ chains, authType: 'apple' }),
@@ -104,11 +110,21 @@ export default function Providers({ children }: Props) {
         injectedWallet(commonOptions),
         rainbowWallet(commonOptions),
         coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
-        metaMaskWallet(commonOptions),
         walletConnectWallet(commonOptions)
       ]
+<<<<<<< HEAD:apps/swap/src/components/Providers/index.tsx
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
+=======
+
+      if (!isMobile()) wallets.push(metaMaskWallet(commonOptions))
+
+      return {
+        groupName: 'Popular',
+        wallets
+      }
+    }, // eslint-disable-next-line react-hooks/exhaustive-deps
+>>>>>>> 42660e3e2 (remove metamask on mobile):apps/swap/src/components/providers/index.tsx
     [particle]
   )
 
