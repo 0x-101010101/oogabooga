@@ -123,7 +123,7 @@ export default function Providers({ children }: Props) {
   ])
 
   const wagmiClient = createConfig({
-    autoConnect: false,
+    autoConnect: true,
     connectors,
     publicClient,
     webSocketPublicClient

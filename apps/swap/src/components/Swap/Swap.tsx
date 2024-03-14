@@ -67,7 +67,7 @@ export function Swap() {
   })
   console.log(apiTradeData)
 
-  const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(Number(apiTradeData?.amountOut?.numerator) / Number(apiTradeData?.amountOut?.scale))), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+  const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.currency?.decimals)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
   console.log(balanceIn, balanceOut)
@@ -172,7 +172,7 @@ export function Swap() {
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
                 <span className={styles.value}>
-                  {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(Number(apiTradeData?.minAmountOut?.numerator) / Number(apiTradeData?.minAmountOut?.scale))} ${toToken.symbol}` : '-'}
+                  {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(apiTradeData?.minAmountOut?.numerator, apiTradeData?.minAmountOut?.currency?.decimals)} ${toToken.symbol}` : '-'}
                 </span>
               </div>
 
