@@ -119,8 +119,9 @@ export function Swap() {
           <Input
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
-            amount={amountIn || 0}
-            balance={balanceIn}
+            amount={parseFloat(amountIn) || 0}
+              // FIXME
+            balance={typeof balanceIn === 'string' ? balanceIn : undefined}
             amountInDollars={priceIn}
             onChange={(e) => {
               setAmountIn(e.target.value)
@@ -145,7 +146,8 @@ export function Swap() {
           <Input
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-            balance={balanceOut}
+            // FIXME
+            balance={typeof balanceIn === 'string' ? balanceIn : undefined}
             amount={amountOut}
             amountInDollars={priceOut}
           />
