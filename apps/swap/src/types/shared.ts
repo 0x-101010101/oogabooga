@@ -1,4 +1,4 @@
-export type Token = {
+export type Token = Partial<{ // FIXME: remove partial
   chainId: number;
   address: string;
   symbol: string;
@@ -8,4 +8,5 @@ export type Token = {
   decimals: number;
   tokenURI: string;
   tags: string[];
-}
+  isToken: boolean;
+}>

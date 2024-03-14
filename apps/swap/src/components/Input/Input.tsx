@@ -71,16 +71,16 @@ export const Input: FC<InputProps> = (props) => {
               width,
               quality
             }) => {
-              const url = new URL(token.tokenURI)
+              const url = new URL(token.tokenURI ?? '')
               url.searchParams.append('src', src)
               url.searchParams.append('w', `${width}`)
               url.searchParams.append('q', `${quality}`)
               return url.toString()
             }}
-            src={token.tokenURI}
+            src={token.tokenURI ?? ''}
             height={32}
             width={32}
-            alt={token.symbol}
+            alt={token.symbol ?? ''}
             className={styles.currencyIcon}
           />
           <div className={styles.select}>
