@@ -121,7 +121,7 @@ export function Swap() {
             token={swapperValue.fromToken}
             amount={parseFloat(amountIn) || 0}
               // FIXME
-            balance={typeof balanceIn === 'string' ? balanceIn : undefined}
+            balance={balanceIn as string}
             amountInDollars={priceIn}
             onChange={(e) => {
               setAmountIn(e.target.value)
@@ -147,7 +147,7 @@ export function Swap() {
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
             // FIXME
-            balance={typeof balanceIn === 'string' ? balanceIn : undefined}
+            balance={balanceOut as string}
             amount={amountOut}
             amountInDollars={priceOut}
           />

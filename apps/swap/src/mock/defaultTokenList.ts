@@ -7,7 +7,7 @@ export const mockTokens:Token[] = [
     symbol: 'WBERA',
     name: 'Wrapped Berachain Token',
     decimals: 18,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
+    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
     tags: ['featured']
   },
   {
@@ -16,7 +16,7 @@ export const mockTokens:Token[] = [
     symbol: 'BERA',
     name: 'Berachain Token',
     decimals: 18,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
+    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
     tags: ['featured']
   },
   {
@@ -25,7 +25,7 @@ export const mockTokens:Token[] = [
     symbol: 'STGUSDC',
     name: 'Stable Collateral USD Coin',
     decimals: 18,
-    logoURI: 'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
+    tokenURI: 'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
     tags: ['stablecoin', 'collateral', 'featured', 'defaultCollateral']
   },
   {
@@ -34,7 +34,7 @@ export const mockTokens:Token[] = [
     symbol: 'HONEY',
     name: 'Honey',
     decimals: 18,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
     tags: ['stablecoin', 'featured']
   },
   {
@@ -43,7 +43,7 @@ export const mockTokens:Token[] = [
     symbol: 'WBTC',
     name: 'WBTC',
     decimals: 8,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
+    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
     tags: ['featured']
   },
   {
@@ -52,7 +52,7 @@ export const mockTokens:Token[] = [
     symbol: 'WETH',
     name: 'WETH',
     decimals: 18,
-    logoURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
+    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
     tags: ['featured']
   }
 ]

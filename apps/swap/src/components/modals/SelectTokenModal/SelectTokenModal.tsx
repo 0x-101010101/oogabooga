@@ -73,8 +73,9 @@ export function SelectTokenModal() {
           <ScrollArea.Root className={styles.tokenList}>
             <ScrollArea.Viewport className={styles.tokenListViewport}>
               {tokenList
-                .filter((tokenItem) => tokenItem?.name.toLowerCase()
-                  .includes(searchValue.toLowerCase()) || tokenItem?.symbol.toLowerCase()
+              // FIXME
+                .filter((tokenItem) => tokenItem?.name?.toLowerCase()
+                  .includes(searchValue.toLowerCase()) || tokenItem?.symbol?.toLowerCase()
                   .includes(searchValue.toLowerCase()))
                 .map((tokenItem) => (
                   <div
@@ -92,14 +93,16 @@ export function SelectTokenModal() {
                         width,
                         quality
                       }) => {
-                        const url = new URL(tokenItem?.tokenURI)
+                        // FIXME
+                        const url = new URL(tokenItem?.tokenURI ?? '')
                         url.searchParams.append('src', src)
                         url.searchParams.append('w', `${width}`)
                         url.searchParams.append('q', `${quality}`)
                         return url.toString()
                       }}
                       className={styles.tokenListItemLogo}
-                      src={tokenItem?.tokenURI}
+                      // FIXME
+                      src={tokenItem?.tokenURI ?? ''}
                       width={40}
                       height={40}
                       alt="honey"
