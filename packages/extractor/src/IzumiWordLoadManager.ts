@@ -1,6 +1,6 @@
 import {BaseChain, ChainId, initialChainTable} from 'iziswap-sdk/lib/base/types'
 import Web3 from 'web3';
-import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs';
+import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
 import { getPoolAddress, getLiquidityManagerContract } from 'iziswap-sdk/lib/liquidityManager/view';
 import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders'
 import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath'
@@ -87,8 +87,7 @@ export class WordLoadManager extends EventEmitter {
             const batchsize = 2000
             const blockNumber = await web3.eth.getBlockNumber()
             const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  
-            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) ;
-         
+            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) 
           const lPoints: CLTick[] = liquidityData.point.map((p, index) => ({
             index: p, 
             DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index

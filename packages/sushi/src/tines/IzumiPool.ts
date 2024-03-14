@@ -1,10 +1,10 @@
 import { Address } from 'viem'
-import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule'
-import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule'
-import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders'
-import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath'
-import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool'
-import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State';
+import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule.js'
+import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule.js'
+import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders.js'
+import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath.js'
+import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool.js'
+import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State.js';
 import JSBI from 'jsbi';
 import { State } from 'iziswap-sdk/lib/pool/types';
 
