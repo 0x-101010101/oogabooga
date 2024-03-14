@@ -3,11 +3,11 @@ import Web3 from 'web3';
 import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState} from 'iziswap-sdk/lib/pool/funcs';
 import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule'
 import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule'
-import { TokenInfoFormatted } from 'iziswap-sdk/lib/base/types'
+//import { TokenInfoFormatted } from 'iziswap-sdk/lib/base/types'
 import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders'
 import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath'
 import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool'
-import { decimal2Amount } from 'iziswap-sdk/lib/base/token/token';
+//import { decimal2Amount } from 'iziswap-sdk/lib/base/token/token';
 import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State';
 import JSBI from 'jsbi';
 import { State } from 'iziswap-sdk/lib/pool/types';
@@ -30,14 +30,16 @@ const CL_MIN_TICK = -800000
 const BASE_GAS_CONSUMPTION = 70_000
 const STEP_GAS_CONSUMPTION = 40_000
 
-export interface LimitOrderStruct{
-  sellingX: bigint
-  earnY: bigint
-  accEarnY: bigint
-  sellingY: bigint
-  earnX: bigint
-  accEarnX: bigint
-}
+
+// deprecated
+// export interface LimitOrderStruct{
+//   sellingX: bigint
+//   earnY: bigint
+//   accEarnY: bigint
+//   sellingY: bigint
+//   earnX: bigint
+//   accEarnX: bigint
+// }
 //we can keep track through the index(point) 
 
 
@@ -101,7 +103,7 @@ const two96 = 2 ** 96
 
 //LiquiditySnapshot function return values
 export interface LimitOrderStruct{
-  sellingX: bigint
+  sellingToken: bigint
   earnY: bigint
   accEarnY: bigint
   sellingY: bigint
@@ -112,7 +114,8 @@ export interface LimitOrderStruct{
 //we can keep track through the index(point) 
 export interface LimitOrder {
   index: number
-  order: LimitOrderStruct
+  //order: LimitOrderStruct
+  sellingToken: bigint
 }
 
 export class IzumiPool extends RPool {
@@ -122,9 +125,8 @@ export class IzumiPool extends RPool {
   ordersLiquidity: bigint
   ticks: CLTick[]
   // limit Order ticks
-  limitOrders: LimitOrder[]
-
-
+  limitOrdersX: LimitOrder[]
+  limitOrdersY: LimitOrder[]
 
   /// @param address The address of the pool
   /// @param token0 The first token of the pool
@@ -148,7 +150,8 @@ export class IzumiPool extends RPool {
     sqrtPriceX96: bigint,
     ordersLiquidity: bigint,
     ticks: CLTick[],
-    limitOrders: LimitOrder[],
+    limitOrdersX: LimitOrder[],
+    limitOrdersY: LimitOrder[],
   ) {
     super(
       address,
@@ -187,17 +190,24 @@ export class IzumiPool extends RPool {
       this.ordersLiquidity = undefined as unknown as bigint
     }
 
-    this.limitOrders = limitOrders
+    this.limitOrdersX = limitOrdersX
+    this.limitOrdersY = limitOrdersY
     if( address !== undefined){
       if (this.ticks.length === 0) {
-        this.limitOrders.push({ index: CL_MIN_TICK, order:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
-        this.limitOrders.push({ index: CL_MAX_TICK, order:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
+        this.limitOrdersX.push({ index: CL_MIN_TICK, sellingToken:ZERO })
+        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
+        this.limitOrdersY.push({ index: CL_MIN_TICK, sellingToken:ZERO })
+        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
       }
-      if ((this.limitOrders[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrders.unshift({ index: CL_MIN_TICK, order:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  } })
-      if ((this.limitOrders[this.limitOrders.length - 1] as LimitOrder).index < CL_MAX_TICK)
-        this.limitOrders.push({ index: CL_MAX_TICK, order:{sellingX: ZERO, earnY: ZERO, accEarnY: ZERO, sellingY: ZERO, earnX:ZERO, accEarnX: ZERO  }})
-
+      if ((this.limitOrdersX[0] as LimitOrder).index > CL_MIN_TICK)
+        this.limitOrdersX.unshift({ index: CL_MIN_TICK,  sellingToken:ZERO })
+      if ((this.limitOrdersX[this.limitOrdersX.length - 1] as LimitOrder).index < CL_MAX_TICK)
+        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
+      // same for Y 
+      if ((this.limitOrdersY[0] as LimitOrder).index > CL_MIN_TICK)
+        this.limitOrdersY.unshift({ index: CL_MIN_TICK,  sellingToken:ZERO })
+      if ((this.limitOrdersY[this.limitOrdersX.length - 1] as LimitOrder).index < CL_MAX_TICK)
+        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
     }
     }
 
@@ -266,10 +276,10 @@ export class IzumiPool extends RPool {
     let liquidity = this.ticks.map((e)=>JSBI.BigInt(e.DLiquidity.toString()))
     let liquidityDeltaPoint = this.ticks.map((e)=>e.index)
 
-    let sellingX = this.limitOrders.map((e)=>JSBI.BigInt(e.order.sellingX.toString()))
-    let sellingXPoint = this.limitOrders.map((e)=>e.index)
-    let sellingY = this.limitOrders.map((e)=>JSBI.BigInt(e.order.sellingY.toString()))
-    let sellingYPoint = this.limitOrders.map((e)=>e.index)
+    let sellingX = this.limitOrdersX.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
+    let sellingXPoint = this.limitOrdersX.map((e)=>e.index)
+    let sellingY = this.limitOrdersY.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
+    let sellingYPoint = this.limitOrdersY.map((e)=>e.index)
     const orders: Orders.Orders = {
       liquidity,
       liquidityDeltaPoint,
@@ -329,10 +339,10 @@ export class IzumiPool extends RPool {
     let liquidity = this.ticks.map((e)=>JSBI.BigInt(e.DLiquidity.toString()))
     let liquidityDeltaPoint = this.ticks.map((e)=>e.index)
 
-    let sellingX = this.limitOrders.map((e)=>JSBI.BigInt(e.order.sellingX.toString()))
-    let sellingXPoint = this.limitOrders.map((e)=>e.index)
-    let sellingY = this.limitOrders.map((e)=>JSBI.BigInt(e.order.sellingY.toString()))
-    let sellingYPoint = this.limitOrders.map((e)=>e.index)
+    let sellingX = this.limitOrdersX.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
+    let sellingXPoint = this.limitOrdersX.map((e)=>e.index)
+    let sellingY = this.limitOrdersY.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
+    let sellingYPoint = this.limitOrdersY.map((e)=>e.index)
     const orders: Orders.Orders = {
       liquidity,
       liquidityDeltaPoint,
