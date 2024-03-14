@@ -417,6 +417,8 @@ export class IzumiWatcher extends EventEmitter {
     if (this.state === undefined) return
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
+    const Orders = this.wordLoadManager.getMaxOrderDiapason(this.state.tick)
+    
 
   //const limitOrders = this.wordLoadManager.getMax
 
@@ -432,7 +434,8 @@ export class IzumiWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       this.state.ordersLiquidity,
       ticks,
-      limitOrder
+      Orders[0],
+      Orders[1]
     )
     const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.UniswapV3, this.provider)
     this.lastPoolCode = pc
