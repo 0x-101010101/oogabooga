@@ -164,6 +164,9 @@ export function Swap() {
                   {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
                 </span>
               </div>
+              <div className={styles.diagramButtonWrapper}>
+                <button className={styles.diagramButton}>Open diagram</button>
+              </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>
                 <span className={styles.value}>

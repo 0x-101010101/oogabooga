@@ -53,5 +53,11 @@
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
     }
+  },
+  "dependencies": {
+    "@radix-ui/react-popover": "^1.0.7",
+    "effector": "^23.2.0",
+    "effector-react": "^23.2.0",
+    "swap": "workspace:^"
   }
 }
