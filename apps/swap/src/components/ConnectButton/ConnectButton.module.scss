@@ -29,6 +29,12 @@
   }
 }
 
+@media screen and (max-width: 500px) {
+  .connectButton {
+    padding: 5px 8px;
+  }
+}
+
 .popoverContent {
   z-index: 100;
   background-color: white;

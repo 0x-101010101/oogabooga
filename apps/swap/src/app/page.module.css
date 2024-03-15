@@ -51,6 +51,13 @@
   }
 }
 
+@media screen and (max-width: 500px) {
+  .mobileMenuButtonWrapper {
+    width: 42px;
+    padding: 5px 0;
+  }
+}
+
 
 .black {
   background-color: black;
