@@ -54,7 +54,10 @@ export default function Home() {
     if (data === true) {
       setIsBlurred(false)
       // TODO: Add error style to this toast
-    } else toast('You are not whitelisted')
+    } else if (data === false) {
+      setIsBlurred(true)
+      toast('You are not whitelisted')
+    }
   }, [data])
 
   return (

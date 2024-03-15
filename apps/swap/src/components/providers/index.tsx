@@ -35,6 +35,8 @@ import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTok
 import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
 import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesChartModal'
 
+import styles from '@/styles/toast.module.scss'
+
 type Props = {
   children: React.ReactNode
 }
@@ -97,15 +99,15 @@ export default function Providers({ children }: Props) {
     () => ({
       groupName: 'Popular',
       wallets: [
-        particleWallet({ chains, authType: 'google' }),
-        particleWallet({ chains, authType: 'facebook' }),
-        particleWallet({ chains, authType: 'apple' }),
+        metaMaskWallet(commonOptions),
+        walletConnectWallet(commonOptions),
+        rainbowWallet(commonOptions),
+        coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
         particleWallet({ chains }),
         injectedWallet(commonOptions),
-        rainbowWallet(commonOptions),
-        metaMaskWallet(commonOptions),
-        coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
-        walletConnectWallet(commonOptions)
+        particleWallet({ chains, authType: 'google' }),
+        particleWallet({ chains, authType: 'facebook' }),
+        particleWallet({ chains, authType: 'apple' })
       ]
     }), // eslint-disable-next-line react-hooks/exhaustive-deps
     [particle]
@@ -146,7 +148,11 @@ export default function Providers({ children }: Props) {
           {children}
           {/* Modals */}
           <SelectTokenModal />
-          <ToastContainer />
+          <ToastContainer
+            autoClose={20000}
+            progressClassName={styles.progress}
+            toastClassName={styles.toast}
+          />
           <HomeMobileMenuModal />
           <RoutesChartModal />
 
