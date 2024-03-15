@@ -48,6 +48,13 @@
   align-items: center;
 }
 
+@media screen and (max-height: 450px) {
+  .main {
+    height: 32px;
+  }
+}
+
+
 .left {
   display: flex;
   gap: 0;

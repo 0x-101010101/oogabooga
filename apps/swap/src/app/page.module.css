@@ -79,6 +79,13 @@
 }
 
 
+@media screen and (max-width: 450px) {
+  .header {
+    padding: 16px;
+  }
+}
+
+
 .headerLogo {
   cursor: pointer;
 }
@@ -320,3 +327,4 @@
     padding-top: 0;
   }
 }
+
