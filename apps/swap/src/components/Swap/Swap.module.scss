@@ -14,7 +14,7 @@
   padding: 24px 48px;
   background-color: white;
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
    padding: 12px 24px;
   }
 }
@@ -44,7 +44,7 @@
 .title {
   @include utils.Header2;
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     font-size: 24px;
   }
 }
@@ -94,7 +94,7 @@
   }
 
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     width: 36px;
     height: 36px;
     border-radius: 12px;
@@ -142,7 +142,7 @@
   justify-content: center;
   align-items: center;
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     gap: 8px;
   }
 }
@@ -162,10 +162,11 @@
   justify-content: space-between;
 
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     gap: 4px;
     padding-top: 8px;
   }
+
 }
 
 @media screen and (max-width: 450px) {
@@ -236,7 +237,7 @@
   width: 100%;
   height: 58px;
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     height: 42px;
   }
 }
@@ -265,7 +266,7 @@
 .swapButtonText {
   @include utils.Button;
 
-  @include media(">xs", "<md") {
+  @include media(">xs", "<md-lg") {
     font-size: 16px;
   }
 }
