@@ -1,6 +1,6 @@
 import {BaseChain, ChainId, initialChainTable} from 'iziswap-sdk/lib/base/types'
 import Web3 from 'web3';
-import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs';
+import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
 import { getPoolAddress, getLiquidityManagerContract } from 'iziswap-sdk/lib/liquidityManager/view';
 import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders'
 import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath'
