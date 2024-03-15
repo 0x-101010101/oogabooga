@@ -1,4 +1,4 @@
-import { formatUnits } from "viem";
+import { formatUnits } from 'viem'
 
 /*
    This is how sushiswap does it - they have 2 fixed decimals for balance and dollar value, and 6 significant figures for amountOut

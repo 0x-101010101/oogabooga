@@ -2,9 +2,9 @@ import Image from 'next/image'
 import WalletIcon from '@/assets/icons/wallet.svg'
 import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
 
+import { formatAddress } from '@/utils/address'
 import * as Popover from '@radix-ui/react-popover'
 import styles from './ConnectButton.module.scss'
-import { formatAddress } from '@/utils/address'
 
 export function ConnectButton() {
   return (
@@ -69,12 +69,15 @@ export function ConnectButton() {
                 <Popover.Root>
                   <Popover.Trigger asChild>
                     <button
-                      // onClick={openConnectModal}
                       type="button"
                       className={styles.connectButton}
                     >
                       <Image src={WalletIcon} alt="wallet" width={24} height={24} />
-                      <span className={styles.buttonTitle}>{formatAddress(account?.address)}</span>
+                      <span
+                        className={styles.buttonTitle}
+                      >
+                        {formatAddress(account?.address)}
+                      </span>
                     </button>
                   </Popover.Trigger>
                   <Popover.Anchor />

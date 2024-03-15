@@ -70,7 +70,7 @@ export function Swap() {
   })
 
   useEffect(() => {
-    setRoutesChartValue(apiTradeData)
+    if (apiTradeData !== undefined) setRoutesChartValue(apiTradeData)
   }, [apiTradeData])
 
   const setIsRoutesChartModalOpenEvt = useUnit(setIsRoutesChartModalOpen)
@@ -88,11 +88,11 @@ export function Swap() {
   }
 
   function handleSwap() {
-    //TODO: Toast and toast on completion
+    // TODO: Toast and toast on completion
     write({
       args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
       value: apiTradeData?.value
-    })   
+    })
   }
 
   return (
