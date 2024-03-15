@@ -3,7 +3,7 @@
 
 .dialogOverlay {
   z-index: 9999;
-  background-color: #000000;
+  background-color: #f6e091;
   opacity: 0.2;
   position: fixed;
   inset: 0;
@@ -13,7 +13,7 @@
 .dialogContent {
   overflow: hidden;
   z-index: 9999;
-  background-color: white;
+  background-color: #f6e091;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -74,11 +74,12 @@
   cursor: pointer;
   border-radius: 50%;
 
-  background-color: vars.$bg-white;
+  background-color: #d8c688;
+
   transition: 0.3s;
 
   &:hover {
-    background-color: vars.$bg-white-hover;
+    background-color: #e7cf77;
   }
 }
 
@@ -150,8 +151,14 @@
   margin: auto;
 
   &.chosen {
-    background-color: #ededed;
+    background-color: #d8c688;
+
+    &:hover {
+      background-color: #e7cf77;
+    }
   }
+
+
 }
 
 
