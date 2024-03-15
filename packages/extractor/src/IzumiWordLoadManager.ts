@@ -71,24 +71,53 @@ export class WordLoadManager extends EventEmitter {
       this.downloadCycleIsStared = true
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
-      try {
+      const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
+            const poolContract =getPoolContract(this.poolAddress, web3) 
+         
+            try {
         while (this.downloadQueue.length > 0 && this.poolAddress !== undefined) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
 
-          // online query draft
-            const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
-            const poolContract = getPoolContract(this.poolAddress, web3)
-            let state
-            let pointDelta
-            getPoolState(poolContract).then(result => {state = result})
-            getPointDelta(poolContract).then(result => { pointDelta = result})
-            const leftPoint = state!.currentPoint - 5000
-            const rightPoint = state!.currentPoint + 5000
-            const batchsize = 2000
-            const blockNumber = await web3.eth.getBlockNumber()
-            const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  
-            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) 
-          const lPoints: CLTick[] = liquidityData.point.map((p, index) => ({
+          // online query draf
+          let state
+          let pointDelta
+          let liquidityData: { point: any; liquidities: any; }
+          state = await getPoolState(poolContract)
+        
+          pointDelta = await getPointDelta(poolContract)
+          const boundaryLeft = -799999;
+          const boundaryRight = 799999;
+          let leftPoint;
+          let rightPoint;
+          if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
+            // Adjust leftPoint based on the current point
+            leftPoint = state.currentPoint-5000// Ensure leftPoint doesn't go below boundaryLeft
+            
+            // Adjust rightPoint based on the current point
+            rightPoint = state.currentPoint + 5000// Ensure rightPoint doesn't exceed boundaryRight
+        } else if (state.currentPoint <= boundaryLeft) {
+            // If the current point is less than or equal to boundaryLeft, set leftPoint to boundaryLeft
+            leftPoint = boundaryLeft;
+        
+            // Adjust rightPoint based on the current point
+            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight); // Ensure rightPoint doesn't exceed boundaryRight
+        } else {
+            // If the current point is greater than or equal to boundaryRight, set rightPoint to boundaryRight
+            rightPoint = boundaryRight;
+        
+            // Adjust leftPoint based on the current point
+            leftPoint = Math.max(state.currentPoint - 5000, boundaryLeft); // Ensure leftPoint doesn't go below boundaryLeft
+        }
+          
+
+          const batchsize = 2000
+          const blockNumber = await web3.eth.getBlockNumber()
+           liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)  
+     
+          const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta, batchsize)
+      
+          
+            const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
             index: p, 
             DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index
           }));
@@ -117,10 +146,13 @@ export class WordLoadManager extends EventEmitter {
               this.downloadQueue.pop()
           }
         }
-      } catch (_e) {
+      }
+     
+       catch (_e) {
+        console.error("Error: ",_e)
         warnLog(
           this.client.chainId,
-          `Pool ${this.poolAddress} points downloading failed`,
+          `Pool ${this.poolAddress} points downloading failed`, 
         )
       }
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.dec()
