@@ -340,38 +340,35 @@ export class IzumiWatcher extends EventEmitter {
         this.lastPoolCode = undefined
         break
       }
+
       //Cases for the Limit Orders
+
       case 'AddLimitOrder': {
-          //orderX, acquireY,point,
         const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          const newLimitOrder = { index: point, sellingToken: BigInt(addAmount) }; // Convert addAmount to BigInt
-    if (sellXEarnY) {
-      if (this.state.limitOrdersX && this.state.limitOrdersX[point]) {
-        // If limitOrdersX at the specified index exists, update the sellingToken
-        this.state.limitOrdersX[point].sellingToken += BigInt(addAmount);
-    } else {
-        // If limitOrdersX at the specified index doesn't exist, create a new one
-        this.state.limitOrdersX[point] = newLimitOrder;
-    
-    } 
-  }
-  else {
-    if (this.state.limitOrdersY && this.state.limitOrdersY[point]) {
-      // If limitOrdersY at the specified index exists, update the sellingToken
-      this.state.limitOrdersY[point].sellingToken += BigInt(addAmount);
-  } else {
-      // If limitOrdersY at the specified index doesn't exist, create a new one
-      this.state.limitOrdersY[point] = newLimitOrder;
-  }
-    }
-
-
-
-
+              const newLimitOrder = { index: point, sellingToken: BigInt(addAmount) }; // Convert addAmount to BigInt
+          if (sellXEarnY) {
+            if (this.state.limitOrdersX && this.state.limitOrdersX[point]) {
+              // If limitOrdersX at the specified index exists, update the sellingToken
+              this.state.limitOrdersX[point].sellingToken += BigInt(addAmount);
+            } else {
+              // If limitOrdersX at the specified index doesn't exist, create a new one
+              this.state.limitOrdersX[point] = newLimitOrder;
+            } 
+          }
+          else {
+            if (this.state.limitOrdersY && this.state.limitOrdersY[point]) {
+              // If limitOrdersY at the specified index exists, update the sellingToken
+              this.state.limitOrdersY[point].sellingToken += BigInt(addAmount);
+            } else {
+              // If limitOrdersY at the specified index doesn't exist, create a new one
+              this.state.limitOrdersY[point] = newLimitOrder;
+            }
+          }
         }
         break
       }
+
       case 'DecLimitOrder': {
         const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
@@ -390,31 +387,29 @@ export class IzumiWatcher extends EventEmitter {
         break;
       }
 
-//check contract
-
        case 'CollectLimitOrder': {
-         const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
+        const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
 
-        //   if (x > 0) {
-        //     TokenTransfer.transferToken(tokenX, recipient, x);
-        // }
-        // if (y > 0) {
-        //     TokenTransfer.transferToken(tokenY, recipient, y);
-        // }
-        //transfers tokens to recepient, so we take away from reserves
-        if(sellXEarnY){
-        this.state.reserve0-= collectDec
-        this.state.reserve1-= collectEarn
-         }
-         else {
-          this.state.reserve0-= collectEarn
-          this.state.reserve1-= collectDec
-         }
+          //   if (x > 0) {
+          //     TokenTransfer.transferToken(tokenX, recipient, x);
+          // }
+          // if (y > 0) {
+          //     TokenTransfer.transferToken(tokenY, recipient, y);
+          // }
+          //transfers tokens to recepient, so we take away from reserves
+          if(sellXEarnY){
+            this.state.reserve0-= collectDec
+            this.state.reserve1-= collectEarn
+          }
+          else {
+            this.state.reserve0-= collectEarn
+            this.state.reserve1-= collectDec
+          }
 
-         this.updatePoolStateBasedOnTick(point);
-         break;
-       }
+          this.updatePoolStateBasedOnTick(point);
+          break;
+        }
        }
       // Add a new method to update the pool state based on the tick
    
