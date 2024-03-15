@@ -80,47 +80,23 @@ export function Swap() {
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
   console.log(balanceIn, balanceOut)
 
-  const handleSwapClick = () => {
+  const handleSwitch = () => {
     setIsRotating(true)
     swap()
     setAmountIn(`${amountOut}`)
     setTimeout(() => setIsRotating(false), 400)
   }
 
-  // TODO: Export to a component this and the JSX
-  /* const tokens = new Map<string, number>()
-  * const legs = apiTradeData?.route?.legs
-  * const sankeyData = [
-  *   ['From', 'To', 'Weight'],
-  *   ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
-  *     const fromShare = tokens.get(tokenFrom.symbol) || 1
-  *     const normalizedShare = fromShare * absolutePortion
-  *     tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
-  *     return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
-  *   }) || [])]
-   */
+  function handleSwap() {
+    //TODO: Toast and toast on completion
+    write({
+      args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+      value: apiTradeData?.value
+    })   
+  }
+
   return (
     <div className={styles.root}>
-      {/* {sankeyData && <Chart
-        chartType="Sankey"
-        width="100%"
-        height="400px"
-        data={sankeyData}
-                       options={{
-                         sankey: {
-                           node: {
-                             nodePadding: 10,
-                           }
-                         }
-        }}
-      />}
- */}
-      {/* <div className={styles.titleContainer}> */}
-
-      {/* <span className={styles.underTitle}> */}
-      {/*   Ooga Booga Crypto Index Exchange */}
-      {/* </span> */}
-      {/* </div> */}
       <div className={styles.swapper}>
         <span className={styles.title}>Swap</span>
         <div className={styles.inputsContainer}>
@@ -137,7 +113,7 @@ export function Swap() {
           />
           <div
             className={styles.swapContainer}
-            onClick={handleSwapClick}
+            onClick={handleSwitch}
           >
             <Image
               src={SwapIcon}
@@ -188,10 +164,7 @@ export function Swap() {
             </div>
             <button
               className={styles.swapButton}
-              onClick={() => write({
-                args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
-                value: apiTradeData?.value
-              })}
+              onClick={handleSwap}
             >
               <span className={styles.swapButtonText}>
                 Swap&nbsp;
