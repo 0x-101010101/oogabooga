@@ -107,12 +107,14 @@ export default function Home() {
               <ConnectButton />
             </div>
 
+            {!isBlurred && (
             <div
               className={styles.mobileMenuButtonWrapper}
               onClick={() => setIsHomeMobileMenuModalOpenEvt(true)}
             >
               <Image style={{ color: 'white' }} src={Menu} alt="menu" width={24} height={24} />
             </div>
+            )}
 
           </div>
 

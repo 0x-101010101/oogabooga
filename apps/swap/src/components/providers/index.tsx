@@ -20,7 +20,7 @@ import { useMemo } from 'react'
 
 import { ParticleNetwork } from '@particle-network/auth'
 import { particleWallet } from '@particle-network/rainbowkit-ext'
-
+import Close from '@/assets/icons/cross.svg'
 import '@rainbow-me/rainbowkit/styles.css'
 
 import { defineChain } from 'viem'
@@ -36,6 +36,7 @@ import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/Hom
 import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesChartModal'
 
 import styles from '@/styles/toast.module.scss'
+import Image from 'next/image'
 
 type Props = {
   children: React.ReactNode
@@ -149,13 +150,13 @@ export default function Providers({ children }: Props) {
           {/* Modals */}
           <SelectTokenModal />
           <ToastContainer
-            autoClose={20000}
+            autoClose={3000}
             progressClassName={styles.progress}
             toastClassName={styles.toast}
+            closeButton={<Image className={styles.close} src={Close} alt="x" width={16} height={16} />}
           />
           <HomeMobileMenuModal />
           <RoutesChartModal />
-
         </RainbowKitProvider>
       </WagmiConfig>
     </QueryClientProvider>
