@@ -59,7 +59,7 @@ interface PoolCacheRecord {
 export class IzumiExtractor {
   factories: FactoryIzumi[]
   factoryMap: Map<string, FactoryIzumi> = new Map()
-  tickHelperContract: Address
+  // tickHelperContract: Address
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   poolMap: Map<Address, IzumiWatcher> = new Map()
@@ -77,7 +77,7 @@ export class IzumiExtractor {
 
   constructor(
     client: PublicClient,
-    tickHelperContract: Address,
+    // tickHelperContract: Address,
     factories: FactoryIzumi[],
     cacheDir: string,
     logFilter: LogFilter2,
@@ -94,7 +94,7 @@ export class IzumiExtractor {
         cacheDir,
         `uniV3Tokens-${this.multiCallAggregator.chainId}`,
       )
-    this.tickHelperContract = tickHelperContract
+   // this.tickHelperContract = tickHelperContract
     this.factories = factories
     factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
     this.poolPermanentCache = new PermanentCache(
@@ -268,7 +268,7 @@ export class IzumiExtractor {
     const watcher = new IzumiWatcher(
       p.factory.provider,
       expectedPoolAddress,
-      this.tickHelperContract,
+      // this.tickHelperContract,
       t0,
       t1,
       p.fee,
