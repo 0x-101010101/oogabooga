@@ -5,7 +5,8 @@ import { Input } from '@/components/Input/Input'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
-import { useAccount, useContractWrite } from 'wagmi'
+import { useAccount } from 'wagmi'
+import { waitForTransaction, writeContract } from 'wagmi/actions'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
@@ -22,20 +23,18 @@ import { clsx } from 'clsx'
 import { setIsRoutesChartModalOpen } from '@/store/modals/model'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
 import styles from './Swap.module.scss'
+import { toast } from 'react-toastify'
+import Toast from '../Toast/Toast'
+import useGasPrice from '@/hooks/useGasPrice'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
   const { address } = useAccount()
   const [amountIn, setAmountIn] = useState('0')
   const swapperValue = useUnit($swapperValue)
+  const [slippage, setSlippage] = useState('10')
 
-  const {
-    write
-  } = useContractWrite({
-    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
-    abi,
-    functionName: 'processRoute'
-  })
+  const gasPrice = useGasPrice()
 
   const fromToken = useMemo(() => {
     if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address) return Native.onChain(ChainId.BERACHAIN)
@@ -61,13 +60,15 @@ export function Swap() {
     toToken,
     amount: Amount.fromRawAmount<Token | Native>(fromToken, Number(amountIn) * 10 ** 18 || 0),
     recipient: address, // berachain address
-    slippagePercentage: '10',
+    slippagePercentage: slippage,
+    gasPrice,
     enabled: true,
     carbonOffset: false,
     onError: () => {
       console.error('xswap src swap api error')
     }
   })
+  console.log(apiTradeData)
 
   useEffect(() => {
     if (apiTradeData !== undefined) setRoutesChartValue(apiTradeData)
@@ -87,12 +88,24 @@ export function Swap() {
     setTimeout(() => setIsRotating(false), 400)
   }
 
-  function handleSwap() {
+  async function handleSwap() {
     // TODO: Toast and toast on completion
-    write({
+    const { hash } = await writeContract({
+      address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+      abi,
+      functionName: 'processRoute',
       args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
       value: apiTradeData?.value
     })
+    toast(<Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: "View on explorer"}} text="Transaction pending"/>)
+
+    const transactionResponse = await waitForTransaction({ hash })
+
+    if(transactionResponse.status === 'success') {
+      toast.success("Transaction successful")
+    } else {
+      toast.error("Transaction failed")
+    }
   }
 
   return (
@@ -103,12 +116,12 @@ export function Swap() {
           <Input
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
-            amount={parseFloat(amountIn) || 0}
+            amount={amountIn || '0'}
               // FIXME
             balance={balanceIn as string}
             amountInDollars={priceIn}
-            onChange={(e) => {
-              setAmountIn(e.target.value)
+            onChange={(value) => {
+              setAmountIn(value)
             }}
           />
           <div
@@ -140,7 +153,11 @@ export function Swap() {
             <div className={styles.details}>
               <div className={styles.detail}>
                 <span className={styles.key}>Slippage tolerance</span>
-                <span className={styles.value}>1.00%</span>
+                {/* TODO: Make this prettier and look like an actual input */}
+                <div>
+                  <input type="numeric" className={styles.value} value={slippage} onChange={(e) => setSlippage(parseFloat(e.target.value).toString()) } />
+                  <span>%</span>
+                </div>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
