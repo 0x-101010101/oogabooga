@@ -51,7 +51,7 @@
 
 @media screen and (max-width: 450px) {
   .title {
-    font-size: 24px;
+    font-size: 18px;
   }
 }
 
@@ -169,6 +169,7 @@
 
 @media screen and (max-width: 450px) {
   .details {
+    padding-top: 8px;
     gap: 8px;
   }
 }
@@ -217,6 +218,13 @@
   }
 }
 
+@media screen and (max-width: 450px) {
+  .value, .key {
+    font-size: 12px;
+  }
+}
+
+
 .swapButton {
   cursor: pointer;
   display: flex;
@@ -242,13 +250,20 @@
   color: vars.$text-secondary;
 }
 
+@media screen and (max-width: 450px) {
+  .routeInfo {
+    font-size: 10px;
+  }
+}
+
+
 .swapButtonText {
   @include utils.Button;
 }
 
+
 @media screen and (max-width: 450px) {
   .swapButtonText {
-    font-size: 14px;
+    font-size: 12px;
   }
 }
-

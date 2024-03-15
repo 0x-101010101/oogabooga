@@ -16,6 +16,13 @@
   }
 }
 
+@media screen and (max-width: 450px) {
+  .root {
+    padding: 8px;
+
+  }
+}
+
 
 .top {
   display: flex;
@@ -56,10 +63,25 @@
   }
 }
 
+@media screen and (max-width: 450px) {
+  .currencyIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+}
+
 .currency {
   @include utils.Header3;
 
   font-size: 20px;
+}
+
+@media screen and (max-width: 450px) {
+  .currency {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 @media screen and (max-width: 600px) {
@@ -84,6 +106,13 @@
   }
 }
 
+@media screen and (max-width: 450px) {
+  .right {
+    padding: 4px;
+    border-radius: 8px;
+  }
+}
+
 .select {
   @include utils.Header3;
 
@@ -93,6 +122,15 @@
 
 }
 
+@media screen and (max-width: 450px) {
+  .dropdownIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+}
+
+
 .quantity {
   @include utils.ParagraphDigits;
 
@@ -100,22 +138,23 @@
   max-width: 360px;
 }
 
-@media screen and (max-width: 450px) {
-  .quantity {
-    font-size: 16px;
-  }
-}
-
-
-@media screen and (max-width: 450px) {
+@media screen and (max-width: 650px) {
   .quantity {
     max-width: 200px;
   }
 }
 
+
+@media screen and (max-width: 450px) {
+  .quantity {
+    font-size: 14px;
+    max-width: 150px;
+  }
+}
+
 @media screen and (max-width: 350px) {
   .quantity {
-    max-width: 150px;
+    max-width: 120px;
   }
 }
 
@@ -138,4 +177,11 @@
   color: vars.$text-secondary;
   font-variant-position: normal;
 }
+
+@media screen and (max-width: 450px) {
+    .dollars {
+      font-size: 10px;
+    }
+}
+
 
