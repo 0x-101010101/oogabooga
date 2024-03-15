@@ -15,10 +15,10 @@ import styles from './Input.module.scss'
 
 type InputProps = {
   token: Token
-  amount: number;
+  amount: string;
   amountInDollars: string;
   type: SwapperTypes
-  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  onChange?: (value: string) => void;
   balance?: string;
 }
 // eslint-disable-next-line react/function-component-definition
@@ -30,14 +30,12 @@ export const Input: FC<InputProps> = ({
   balance,
   onChange
 }) => {
-  const [value, setValue] = useState<string>(amount.toString())
+  const [value, setValue] = useState<string>(amount)
 
   const setOpenedInputTypeFx = useUnit(setOpenedInputType)
   const setIsSelectTokenModalOpenFx = useUnit(setIsSelectTokenModalOpen)
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (onChange !== undefined) onChange(event)
-
     const inputValue = event.target.value
 
     if (inputValue === '') {
@@ -51,10 +49,11 @@ export const Input: FC<InputProps> = ({
     const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.])\1)[0-9]+(?:\.[0-9]{0,10})?$/.test(normalizedValue)
 
     if (isValidInput) {
-      console.log(normalizedValue)
       setValue(normalizedValue)
     }
   }
+
+  useEffect(() => onChange && onChange(value), [value])
 
   useEffect(() => {
     setValue(Number.isNaN(amount) ? '' : amount.toString())
