@@ -108,7 +108,7 @@ export enum IzumiPoolWatcherStatus {
 // TODO: gather statistics how often (blockNumber < this.latestEventBlockNumber)
 export class IzumiWatcher extends EventEmitter {
   address: Address
-  tickHelperContract: Address
+  // tickHelperContract: Address
   token0: Token
   token1: Token
   fee: number
@@ -126,7 +126,7 @@ export class IzumiWatcher extends EventEmitter {
   constructor(
     provider: LiquidityProviders,
     address: Address,
-    tickHelperContract: Address,
+    // tickHelperContract: Address,
     token0: Token,
     token1: Token,
     fee: number,
@@ -137,7 +137,7 @@ export class IzumiWatcher extends EventEmitter {
     super()
     this.provider = provider
     this.address = address
-    this.tickHelperContract = tickHelperContract
+    // this.tickHelperContract = tickHelperContract
     this.token0 = token0
     this.token1 = token1
     this.fee = fee
@@ -375,7 +375,7 @@ export class IzumiWatcher extends EventEmitter {
       case 'DecLimitOrder': {
         const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          const newLimitOrder = { index: point, sellingToken: BigInt(decreaseAmount) }; // Convert addAmount to BigInt
+
           if (sellXEarnY) {
               // If limitOrdersX at the specified index exists, update the sellingToken
               this.state.limitOrdersX[point].sellingToken -= BigInt(decreaseAmount);
@@ -461,6 +461,7 @@ export class IzumiWatcher extends EventEmitter {
       Orders[0],
       Orders[1]
     )
+  
     const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.UniswapV3, this.provider)
     this.lastPoolCode = pc
     return pc
