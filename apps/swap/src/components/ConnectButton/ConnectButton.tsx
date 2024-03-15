@@ -4,6 +4,7 @@ import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
 
 import * as Popover from '@radix-ui/react-popover'
 import styles from './ConnectButton.module.scss'
+import { formatAddress } from '@/utils/address'
 
 export function ConnectButton() {
   return (
@@ -73,7 +74,7 @@ export function ConnectButton() {
                       className={styles.connectButton}
                     >
                       <Image src={WalletIcon} alt="wallet" width={24} height={24} />
-                      <span className={styles.buttonTitle}>My wallet</span>
+                      <span className={styles.buttonTitle}>{formatAddress(account?.address)}</span>
                     </button>
                   </Popover.Trigger>
                   <Popover.Anchor />

@@ -22,12 +22,15 @@ import { ParticleNetwork } from '@particle-network/auth'
 import { particleWallet } from '@particle-network/rainbowkit-ext'
 
 import '@rainbow-me/rainbowkit/styles.css'
-// import './App.css'
 
 import { defineChain } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
-// eslint-disable-next-line object-curly-newline
 import { publicProvider } from 'wagmi/providers/public'
+
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+
 import { QueryClientProvider } from '@/components/providers/query-client-provider'
 import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
 import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
@@ -144,6 +147,7 @@ export default function Providers({ children }: Props) {
           {children}
           {/* Modals */}
           <SelectTokenModal />
+          <ToastContainer />
           <HomeMobileMenuModal />
           <RoutesChartModal />
 
