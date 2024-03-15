@@ -87,8 +87,7 @@ export class WordLoadManager extends EventEmitter {
             const batchsize = 2000
             const blockNumber = await web3.eth.getBlockNumber()
             const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state!.currentPoint, pointDelta!, state!.liquidity, batchsize)  
-            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) ;
-         
+            const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta!, batchsize) 
           const lPoints: CLTick[] = liquidityData.point.map((p, index) => ({
             index: p, 
             DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index

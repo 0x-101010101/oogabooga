@@ -9,6 +9,7 @@ import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
+import { getLimitOrders } from 'iziswap-sdk/lib/pool/funcs.js'
 
 interface IzumiPoolSelfState {
   blockNumber: number
@@ -18,6 +19,8 @@ interface IzumiPoolSelfState {
   liquidity: bigint
   sqrtPriceX96: bigint
   ordersLiquidity: bigint
+  limitOrdersX: LimitOrder[]
+  limitOrdersY: LimitOrder[]
 
 }
 
@@ -189,7 +192,7 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
             )
 
-          const [sqrtPriceX96, tick, , , , , liquidity,  ordersLiquidity] = State as [
+          const [sqrtPriceX96, tick, , , , , liquidity,ordersLiquidity,limitOrdersX, limitOrdersY  ] = State as [
             bigint,
             number,
             unknown,
@@ -198,6 +201,8 @@ export class IzumiWatcher extends EventEmitter {
             unknown,
             bigint,
             bigint,
+            LimitOrder[],
+            LimitOrder[]
           ]
           this.state = {
             blockNumber,
@@ -206,7 +211,10 @@ export class IzumiWatcher extends EventEmitter {
             tick: Math.floor(tick / this.spacing) * this.spacing,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
-            ordersLiquidity: ordersLiquidity as bigint
+            ordersLiquidity: ordersLiquidity as bigint,
+            limitOrdersX: limitOrdersX as LimitOrder[],
+            limitOrdersY: limitOrdersY as LimitOrder[]
+           
           }
           this.lastPoolCode = undefined
 
@@ -334,68 +342,80 @@ export class IzumiWatcher extends EventEmitter {
       }
       //Cases for the Limit Orders
       case 'AddLimitOrder': {
-        //when add limit order is emitted, it means that at the specified point, 
-        //the amountAdded(X if X2Y) and acquireAmount(Y) will be tied to order from the liquidity
-        //we need to update the liquidity accordingly based on this
+          //orderX, acquireY,point,
         const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          if(sellXEarnY){
-          this.state.reserve0 -=addAmount
-          this.state.reserve1 -= acquireAmount
-          }else {
-          this.state.reserve0 -=acquireAmount
-          this.state.reserve1 -= addAmount
-          }
-          this.updatePoolStateBasedOnTick(point);
+          const newLimitOrder = { index: point, sellingToken: BigInt(addAmount) }; // Convert addAmount to BigInt
+    if (sellXEarnY) {
+      if (this.state.limitOrdersX && this.state.limitOrdersX[point]) {
+        // If limitOrdersX at the specified index exists, update the sellingToken
+        this.state.limitOrdersX[point].sellingToken += BigInt(addAmount);
+    } else {
+        // If limitOrdersX at the specified index doesn't exist, create a new one
+        this.state.limitOrdersX[point] = newLimitOrder;
+    
+    } 
+  }
+  else {
+    if (this.state.limitOrdersY && this.state.limitOrdersY[point]) {
+      // If limitOrdersY at the specified index exists, update the sellingToken
+      this.state.limitOrdersY[point].sellingToken += BigInt(addAmount);
+  } else {
+      // If limitOrdersY at the specified index doesn't exist, create a new one
+      this.state.limitOrdersY[point] = newLimitOrder;
+  }
+    }
+
+
+
 
         }
         break
       }
       case 'DecLimitOrder': {
-        //when dec limit order is emitted, it means that at the specified point, 
-        //the decreaseAmount(X if X2Y) will be freed from the liquidity
-        //we need to update the liquidity accordingly based on this
         const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+          const newLimitOrder = { index: point, sellingToken: BigInt(decreaseAmount) }; // Convert addAmount to BigInt
           if (sellXEarnY) {
-            this.state.reserve0 += decreaseAmount;
-            this.state.reserve1 = this.state.liquidity - this.state.reserve0
-          } else {
-            this.state.reserve1 += decreaseAmount;
-            this.state.reserve0 = this.state.liquidity - this.state.reserve1
+              // If limitOrdersX at the specified index exists, update the sellingToken
+              this.state.limitOrdersX[point].sellingToken -= BigInt(decreaseAmount);
+        }
+      
+        else {
+            // If limitOrdersY at the specified index exists, update the sellingToken
+            this.state.limitOrdersY[point].sellingToken -= BigInt(decreaseAmount);
+        
           }
-          // Update the pool state based on the tick
-          this.updatePoolStateBasedOnTick(point);
         }
         break;
       }
 
 //check contract
 
-      // case 'CollectLimitOrder': {
-      //   const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
-      //   if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-      //     // Update the pool reserves based on the tick and order fulfillment
-      //     //limitOrderLiquidity
-      //     if (sellXEarnY) {
-      //       this.state.ordersLiquidity-=collectDec
-      //       this.state.ordersLiquidity-=collectDec
-            
-      //       this.state.reserve0 += collectEarn;
-      //       this.state.reserve1 -= collectDec;
-      //     } else {
-      //       this.state.reserve0 -= collectDec;
-      //       this.state.reserve1 += collectEarn;
-      //     }
-      //     console.log("collectEarn: ", collectEarn)
-      //     console.log("collectDec: ", collectDec)
+       case 'CollectLimitOrder': {
+         const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
+        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
 
-      //     // Update the pool state based on the tick
-      //     this.updatePoolStateBasedOnTick(point);
-      //   }
-      //   break;
-      // }
-      
+        //   if (x > 0) {
+        //     TokenTransfer.transferToken(tokenX, recipient, x);
+        // }
+        // if (y > 0) {
+        //     TokenTransfer.transferToken(tokenY, recipient, y);
+        // }
+        //transfers tokens to recepient, so we take away from reserves
+        if(sellXEarnY){
+        this.state.reserve0-= collectDec
+        this.state.reserve1-= collectEarn
+         }
+         else {
+          this.state.reserve0-= collectEarn
+          this.state.reserve1-= collectDec
+         }
+
+         this.updatePoolStateBasedOnTick(point);
+         break;
+       }
+       }
       // Add a new method to update the pool state based on the tick
    
       default:
@@ -411,6 +431,10 @@ export class IzumiWatcher extends EventEmitter {
       this.wordLoadManager.onPoolTickChange(tick, true);
     }
   }
+ 
+
+  
+
 
   getPoolCode(): PoolCode | undefined {
     if (this.lastPoolCode) return this.lastPoolCode
@@ -418,7 +442,7 @@ export class IzumiWatcher extends EventEmitter {
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
     const Orders = this.wordLoadManager.getMaxOrderDiapason(this.state.tick)
-    
+
 
   //const limitOrders = this.wordLoadManager.getMax
 
@@ -445,6 +469,10 @@ export class IzumiWatcher extends EventEmitter {
   getTicks(): CLTick[] {
     if (this.state === undefined) return []
     return this.wordLoadManager.getMaxTickDiapason(this.state.tick)
+  }
+  getLimitOrders():[LimitOrder[],LimitOrder[]]{
+    if (this.state === undefined) return [[],[]]
+    return this.wordLoadManager.getMaxOrderDiapason(this.state.tick)
   }
 
   isStable(): boolean {
