@@ -19,8 +19,9 @@ import { registryAbi } from '@/utils/abi/registryAbi'
 import { clsx } from 'clsx'
 import { useUnit } from 'effector-react'
 import { setIsHomeMobileMenuModalOpen } from '@/store/modals/model'
-import styles from './page.module.css'
 import { toast } from 'react-toastify'
+
+import styles from './page.module.css'
 
 export default function Home() {
   const sounds = [sound1, sound2, sound3, sound4, sound5]
@@ -52,7 +53,7 @@ export default function Home() {
   useEffect(() => {
     if (data === true) {
       setIsBlurred(false)
-      //TODO: Add error style to this toast
+      // TODO: Add error style to this toast
     } else toast('You are not whitelisted')
   }, [data])
 
@@ -60,12 +61,8 @@ export default function Home() {
     <>
 
       {/* Blurred screen */}
-
       <div className={clsx(styles.blurred, !isBlurred && styles.notBlurred)} />
-
-
       {/* Bears */}
-
       <div className={styles.bears}>
         <Image src={WhiteBear} alt="WhiteBear" className={styles.whiteBear} />
         <Image src={BlackBear} alt="BlackBear" className={styles.blackBear} />
@@ -107,7 +104,10 @@ export default function Home() {
               <ConnectButton />
             </div>
 
-            <div className={styles.mobileMenuButtonWrapper} onClick={() => setIsHomeMobileMenuModalOpenEvt(true)}>
+            <div
+              className={styles.mobileMenuButtonWrapper}
+              onClick={() => setIsHomeMobileMenuModalOpenEvt(true)}
+            >
               <Image style={{ color: 'white' }} src={Menu} alt="menu" width={24} height={24} />
             </div>
 

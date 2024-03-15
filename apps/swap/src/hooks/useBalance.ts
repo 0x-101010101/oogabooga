@@ -1,24 +1,22 @@
 import {
   erc20ABI, useContractReads, useBalance as useBalanceWagmi, useAccount
 } from 'wagmi'
-import { formatUnits } from 'viem'
 import { Native, Token } from 'sushi'
 import { convertToDisplayFormat } from '@/utils/number'
 
 export default function useTokenBalances(tokenIn: Token | Native, tokenOut: Token | Native) {
   const { address } = useAccount()
 
-
   const { data } = useContractReads({
     contracts: [
       {
-        address: "address" in tokenOut ? tokenOut.address : '0x',
+        address: 'address' in tokenOut ? tokenOut.address : '0x',
         abi: erc20ABI,
         functionName: 'balanceOf',
         args: [address || '0x']
       },
       {
-        address: "address" in tokenOut ? tokenOut.address : '0x',
+        address: 'address' in tokenOut ? tokenOut.address : '0x',
         abi: erc20ABI,
         functionName: 'balanceOf',
         args: [address || '0x']
