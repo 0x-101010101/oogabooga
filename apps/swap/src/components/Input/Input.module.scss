@@ -1,5 +1,7 @@
 @use 'src/styles/utils' as utils;
 @use 'src/styles/variables' as vars;
+@import 'src/styles/variables';
+@import 'include-media';
 
 .root {
   border-radius: vars.$border-radius-default;
@@ -19,7 +21,6 @@
 @media screen and (max-width: 450px) {
   .root {
     padding: 8px;
-
   }
 }
 
