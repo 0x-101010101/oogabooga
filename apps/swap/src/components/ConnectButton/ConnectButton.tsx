@@ -4,7 +4,6 @@ import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
 
 import { formatAddress } from '@/utils/address'
 import * as Popover from '@radix-ui/react-popover'
-import { clsx } from 'clsx'
 import styles from './ConnectButton.module.scss'
 
 export function ConnectButton() {
