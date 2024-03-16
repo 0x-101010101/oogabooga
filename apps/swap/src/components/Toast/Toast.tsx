@@ -11,7 +11,7 @@ type Props = {
 
 export default function Toast({ text, link }: Props) {
   return (
-    <div>
+    <div className={styles.root}>
       <span>{text}</span>
       <br />
       {link && <Link href={link.link} className={styles.link} rel="noopener noreferrer" target="_blank">{link.text}</Link>}
