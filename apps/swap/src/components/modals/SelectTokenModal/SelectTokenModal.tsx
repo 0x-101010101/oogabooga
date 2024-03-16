@@ -70,10 +70,9 @@ export function SelectTokenModal() {
             />
           </div>
 
-          <ScrollArea.Root className={styles.tokenList}>
+          <ScrollArea.Root type="always" className={styles.tokenList}>
             <ScrollArea.Viewport className={styles.tokenListViewport}>
               {tokenList
-              // FIXME
                 .filter((tokenItem) => tokenItem?.name?.toLowerCase()
                   .includes(searchValue.toLowerCase()) || tokenItem?.symbol?.toLowerCase()
                   .includes(searchValue.toLowerCase()))
@@ -93,7 +92,6 @@ export function SelectTokenModal() {
                         width,
                         quality
                       }) => {
-                        // FIXME
                         const url = new URL(tokenItem?.tokenURI ?? '')
                         url.searchParams.append('src', src)
                         url.searchParams.append('w', `${width}`)
@@ -101,7 +99,6 @@ export function SelectTokenModal() {
                         return url.toString()
                       }}
                       className={styles.tokenListItemLogo}
-                      // FIXME
                       src={tokenItem?.tokenURI ?? ''}
                       width={40}
                       height={40}
@@ -127,11 +124,10 @@ export function SelectTokenModal() {
                   </div>
                 ))}
             </ScrollArea.Viewport>
-            <ScrollArea.Scrollbar className={styles.scrollAreaScrollbar} orientation="vertical">
-              <ScrollArea.Thumb className={styles.scrollAreaThumb} />
+            <ScrollArea.Scrollbar className={styles.scrollBar} orientation="vertical">
+              <ScrollArea.Thumb className={styles.thumb} />
             </ScrollArea.Scrollbar>
           </ScrollArea.Root>
-          <div className={styles.bottom} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
