@@ -56,7 +56,7 @@ export default function Home() {
       // TODO: Add error style to this toast
     } else if (data === false) {
       setIsBlurred(true)
-      toast('You are not whitelisted')
+      toast('Address is ineligible for private beta.')
     }
   }, [data])
 
@@ -85,19 +85,19 @@ export default function Home() {
           <div className={styles.headerMenu}>
 
             <div className={styles.menuOption}>Simple Swap</div>
-            <div className={styles.menuOption}>
+            <div className={clsx(styles.menuOption, styles.disabled)}>
               <span>Multi Asset Swap</span>
               <span className={styles.menuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.menuOption}>
+            <div className={clsx(styles.menuOption, styles.disabled)}>
               <span>Gasless Swap</span>
               <span className={styles.menuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.menuOption}>
+            <div className={clsx(styles.menuOption, styles.disabled)}>
               <span>Limit Order</span>
               <span className={styles.menuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.menuOption}>
+            <div className={clsx(styles.menuOption, styles.disabled)}>
               <span>DCA</span>
               <span className={styles.menuComingSoon}> (Coming soon)</span>
             </div>

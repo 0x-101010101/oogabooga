@@ -2,7 +2,7 @@ import DropdownIcon from '@/assets/icons/dropdown.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import {
-  ChangeEvent, FC, useEffect, useState
+  ChangeEvent, useEffect, useState
 } from 'react'
 import { useUnit } from 'effector-react'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
@@ -76,7 +76,7 @@ export function SwapInput(props: InputProps) {
         </span>
         <span className={styles.balance}>
           Balance:&nbsp;
-          {Number(balance).toFixed(2)}
+          {Number(balance).toFixed(4)}
         </span>
       </div>
       <div className={styles.main}>

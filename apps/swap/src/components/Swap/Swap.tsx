@@ -17,6 +17,7 @@ import {
 } from '@/store/swap/model'
 import useTokenPrices from '@/hooks/useTokenPrices'
 import useTokenBalances from '@/hooks/useBalance'
+import SuccessSound from '@/assets/sounds/success.mp3'
 import { convertToDisplayFormat } from '@/utils/number'
 import { clsx } from 'clsx'
 import { setIsConfettiShown, setIsRoutesChartModalOpen } from '@/store/modals/model'
@@ -34,7 +35,7 @@ export function Swap() {
   const { address } = useAccount()
   const [amountIn, setAmountIn] = useState(0)
   const swapperValue = useUnit($swapperValue)
-  const [slippage, setSlippage] = useState('10')
+  const [slippage, setSlippage] = useState('0.5')
   const [isPending, setIsPending] = useState(false)
   const gasPrice = useGasPrice()
 
@@ -89,6 +90,12 @@ export function Swap() {
     setTimeout(() => setIsRotating(false), 400)
   }
 
+  const playSuccessSound = () => {
+    const audio = new Audio(SuccessSound)
+    audio.volume = 0.5
+    audio.play()
+  }
+
   async function handleSwap() {
     setIsPending(true)
 
@@ -103,7 +110,10 @@ export function Swap() {
 
       if (hash) {
         const waitPromise = waitForTransaction({ hash })
-        waitPromise.then(() => setIsConfettiShownEvt(true))
+        waitPromise.then(() => {
+          playSuccessSound()
+          setTimeout(() => setIsConfettiShownEvt(true), 700)
+        })
 
         await toast.promise(
           waitPromise,
@@ -194,7 +204,7 @@ export function Swap() {
 
             </div>
             <button
-              disabled={isPending || amountIn === 0}
+              disabled={isPending || amountIn === 0 || slippage === '0'}
               className={clsx(styles.swapButton, (isPending || amountIn === 0) && styles.disabled)}
               onClick={handleSwap}
             >

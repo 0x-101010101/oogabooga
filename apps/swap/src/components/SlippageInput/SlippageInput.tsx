@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
+import Toast from '@/components/Toast/Toast'
 import styles from './SlippageInput.module.scss'
 
 type SlippageInputProps = {
@@ -14,21 +16,31 @@ export function SlippageInput(props: SlippageInputProps) {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let newValue = e.target.value
 
-    if (!Number.isNaN(Number(newValue))) {
-      newValue = Math.min(100, Number(newValue)).toString()
-    } else return
+    newValue = newValue.replace(/,/g, '.')
+
+    const regex = /^\d*\.?\d{0,3}$/
+    if (newValue === '' || regex.test(newValue) && parseFloat(newValue) <= 100) {
+      setInputValue(newValue)
+    }
+  }
+
+  const handleInputBlur = () => {
+    let newValue = inputValue.trim()
+    if (newValue.endsWith('.') || newValue.endsWith(',')) {
+      newValue = newValue.slice(0, -1)
+    }
+
+    if (newValue === '0') toast(<Toast text="The slippage can't be 0." />)
+
+    if (newValue === '' || parseFloat(newValue) === 0) {
+      newValue = '0.5'
+    }
 
     setInputValue(newValue)
   }
 
-  const handleInputBlur = () => {
-    if (inputValue === '' || parseInt(inputValue, 10) === 0) {
-      setInputValue('0')
-    }
-  }
-
   const handleInputClick = () => {
-    if (parseInt(inputValue, 10) === 0) {
+    if (parseFloat(inputValue) === 0) {
       setInputValue('')
     }
   }
@@ -39,17 +51,18 @@ export function SlippageInput(props: SlippageInputProps) {
 
   return (
     <div className={styles.root}>
-      <input
-        type="number"
-        className={styles.input}
-        value={inputValue}
-        onChange={handleInputChange}
-        onBlur={handleInputBlur}
-        onClick={handleInputClick}
-        min="0"
-        max="100"
-      />
-      <span className={styles.percent}>%</span>
+      <label htmlFor="slippageInput" className={styles.label}>
+        <input
+          type="text"
+          id="slippageInput"
+          className={styles.input}
+          value={inputValue}
+          onChange={handleInputChange}
+          onBlur={handleInputBlur}
+          onClick={handleInputClick}
+        />
+      </label>
+      <span className={styles.percent} onClick={() => document?.getElementById('slippageInput')?.focus()}>%</span>
     </div>
   )
 }
