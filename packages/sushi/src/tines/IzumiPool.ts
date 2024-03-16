@@ -147,7 +147,7 @@ export class IzumiPool extends RPool {
       // same for Y 
       if ((this.limitOrdersY[0] as LimitOrder).index > CL_MIN_TICK)
         this.limitOrdersY.unshift({ index: CL_MIN_TICK,  sellingToken:ZERO })
-      if ((this.limitOrdersY[this.limitOrdersX.length - 1] as LimitOrder).index < CL_MAX_TICK)
+      if ((this.limitOrdersY[this.limitOrdersY.length - 1] as LimitOrder).index < CL_MAX_TICK)
         this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
     }
     }
