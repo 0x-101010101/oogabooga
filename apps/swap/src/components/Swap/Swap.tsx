@@ -4,9 +4,9 @@ import SwapIcon from '@/assets/icons/swap.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useFeeData } from 'wagmi'
 import { waitForTransaction, writeContract } from 'wagmi/actions'
-import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import { usePrice, useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
@@ -27,6 +27,7 @@ import useGasPrice from '@/hooks/useGasPrice'
 import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
 import { Spinner } from '@/components/Spinner/Spinner'
 import { SwapInput } from '@/components/SwapInput/SwapInput'
+import { getGasPrice } from 'viem/actions'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
@@ -71,11 +72,6 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
-  console.log(apiTradeData)
-
-  useEffect(() => {
-    if (apiTradeData !== undefined) setRoutesChartValue(apiTradeData)
-  }, [apiTradeData])
 
   const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
 
@@ -92,7 +88,7 @@ export function Swap() {
 
   const playSuccessSound = () => {
     const audio = new Audio(SuccessSound)
-    audio.volume = 0.5
+    audio.volume = 0.25
     audio.play()
   }
 
@@ -119,7 +115,7 @@ export function Swap() {
           waitPromise,
           {
             pending: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction pending" /> },
-            success: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction successful!" /> },
+            success: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction successful!" />, autoClose: 30000 },
             error: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction rejected" /> }
           }
         ).finally(() => setIsPending(false))
@@ -131,6 +127,17 @@ export function Swap() {
       console.log(error)
     }
   }
+
+  const [lastNotificationTime, setLastNotificationTime] = useState(0)
+  useEffect(() => {
+    if (amountIn > parseFloat(balanceIn !== null ? balanceIn : '0')) {
+      const currentTime = Date.now()
+      if (currentTime - lastNotificationTime > 3000) {
+        setLastNotificationTime(currentTime)
+        toast(<Toast text="insufficient balance" />)
+      }
+    }
+  }, [amountIn, balanceIn, lastNotificationTime])
 
   return (
     <div className={styles.root}>
@@ -183,20 +190,23 @@ export function Swap() {
                 <span
                   className={styles.value}
                 >
-                  {apiTradeData?.gasSpentUsd !== undefined ? `$${apiTradeData.gasSpentUsd}` : '-'}
+                  {gasPrice !== undefined ? gasPrice.toString() : '-'}
                 </span>
               </div>
               <div className={clsx(styles.detail, styles.routeDetail)}>
                 <span className={styles.key}>Route</span>
                 <span
-                  onClick={() => setIsRoutesChartModalOpenEvt(true)}
-                  className={clsx(styles.value, styles.button)}
+                  onClick={() => {
+                    if (amountIn === 0 || slippage === '0') return
+                    setIsRoutesChartModalOpenEvt(true)
+                  }}
+                  className={clsx(styles.value, styles.button, (amountIn === 0 || slippage === '0') && styles.isDisabled)}
                 >
                   View
                 </span>
               </div>
               <div className={styles.detail}>
-                <span className={styles.key}>Min amount out</span>
+                <span className={styles.key}>Min. amount out</span>
                 <span className={styles.value}>
                   {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(apiTradeData?.minAmountOut?.numerator, apiTradeData?.minAmountOut?.currency?.decimals)} ${toToken.symbol}` : '-'}
                 </span>
@@ -204,7 +214,7 @@ export function Swap() {
 
             </div>
             <button
-              disabled={isPending || amountIn === 0 || slippage === '0'}
+              disabled={isPending || amountIn === 0 || slippage === '0' || amountIn > parseFloat(balanceIn !== null ? balanceIn : '0')}
               className={clsx(styles.swapButton, (isPending || amountIn === 0) && styles.disabled)}
               onClick={handleSwap}
             >

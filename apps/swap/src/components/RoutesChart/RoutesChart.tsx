@@ -15,21 +15,51 @@ export function RoutesChart() {
       return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
     }) || [])]
 
+  const linkColors = ['#a6cee3', '#b2df8a', '#fb9a99', '#fdbf6f',
+    '#cab2d6', '#ffff99', '#1f78b4', '#33a02c']
+
+  const options = {
+    sankey: {
+      node: {
+        label: {
+          fontName: 'SpaceGrotesk',
+          fontSize: 16,
+          color: 'black'
+        },
+        colors: ['#6E4A1B'],
+        width: 4,
+        labelPadding: 10,
+        nodePadding: 30
+      },
+      link: {
+        colorMode: 'gradient',
+        colors: linkColors,
+        opacity: 0.3
+      }
+    }
+  }
+
+  // const options = {
+  //   sankey: {
+  //     link: { color: { fill: '#513615' } },
+  //     node: {
+  //       colors: ['#6e4a1b'],
+  //       label: { color: 'white' }
+  //     }
+  //   }
+  // }
+
+  console.log(sankeyData)
+
   if (sankeyData.length === 0) return null
 
   return (
     <Chart
       chartType="Sankey"
       width="100%"
-      height="400px"
+      height="62vh"
       data={sankeyData}
-      options={{
-        sankey: {
-          node: {
-            nodePadding: 10
-          }
-        }
-      }}
+      options={options}
     />
   )
 }

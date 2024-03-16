@@ -21,13 +21,11 @@ export function RoutesChartModal() {
       <Dialog.Portal>
         <Dialog.Overlay className={styles.dialogOverlay} />
         <Dialog.Content className={styles.dialogContent}>
-          <Dialog.Title className={styles.dialogTop}>
-            <Dialog.Close asChild>
-              <div className={styles.closeButtonContainer}>
-                <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
-              </div>
-            </Dialog.Close>
-          </Dialog.Title>
+          <Dialog.Close asChild>
+            <div className={styles.closeButtonContainer}>
+              <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
+            </div>
+          </Dialog.Close>
 
           <RoutesChart />
 

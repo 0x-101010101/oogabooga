@@ -184,9 +184,8 @@
   align-items: center;
 }
 
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 1000px) {
   .detail {
-
     &.routeDetail {
       display: none;
     }
@@ -218,6 +217,10 @@
   &.button {
     cursor: pointer;
     color: vars.$text-secondary;
+  }
+
+  &.isDisabled {
+    cursor: not-allowed;
   }
 }
 .slippageInput {
