@@ -1,7 +1,6 @@
 'use client'
 
 import SwapIcon from '@/assets/icons/swap.svg'
-import Spinner from '@/assets/icons/spinner.svg'
 import { Input } from '@/components/Input/Input'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
@@ -26,6 +25,7 @@ import { setRoutesChartValue } from '@/store/routes-chart/model'
 import { toast } from 'react-toastify'
 import useGasPrice from '@/hooks/useGasPrice'
 import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
+import { Spinner } from '@/components/Spinner/Spinner'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
@@ -119,7 +119,7 @@ export function Swap() {
       }
     } catch (error) {
       setIsPending(false)
-      console.error('Error handling swap:', error)
+      console.log(error)
     }
   }
 
@@ -204,7 +204,7 @@ export function Swap() {
               <span className={styles.swapButtonText}>
                 Swap&nbsp;
                 {swapperValue.fromToken.name}
-                {isPending && <Image src={Spinner} alt="loading" className={styles.spinner} />}
+                <Spinner isLoading={isPending} />
               </span>
 
             </button>
