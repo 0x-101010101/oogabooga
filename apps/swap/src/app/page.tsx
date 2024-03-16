@@ -21,7 +21,6 @@ import { useUnit } from 'effector-react'
 import { setIsHomeMobileMenuModalOpen } from '@/store/modals/model'
 import { toast } from 'react-toastify'
 
-import Link from 'next/link'
 import styles from './page.module.css'
 
 export default function Home() {
