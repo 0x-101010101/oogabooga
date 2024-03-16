@@ -37,6 +37,7 @@ import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesCha
 
 import styles from '@/styles/toast.module.scss'
 import Image from 'next/image'
+import { Confetti } from '@/components/Confetti/Confetti'
 
 type Props = {
   children: React.ReactNode
@@ -157,6 +158,8 @@ export default function Providers({ children }: Props) {
           />
           <HomeMobileMenuModal />
           <RoutesChartModal />
+          {/*  Confetti */}
+          <Confetti />
         </RainbowKitProvider>
       </WagmiConfig>
     </QueryClientProvider>

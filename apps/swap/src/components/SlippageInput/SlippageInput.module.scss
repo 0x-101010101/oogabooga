@@ -1,0 +1,29 @@
+@use 'src/styles/utils' as utils;
+@use 'src/styles/variables' as vars;
+
+.root {
+  cursor: pointer;
+  display: flex;
+  gap: 2px;
+  border: 1px dashed black;
+
+  border-radius: 8px;
+  padding: 4px;
+
+  height: 16px;
+
+  &:hover, &:active, &:focus {
+    background-color: vars.$bg-white-hover;
+  }
+}
+
+.input {
+  text-align: end;
+}
+
+.percent, .input {
+  cursor: pointer;
+
+  align-self: center;
+  @include utils.ParagraphDigits;
+}

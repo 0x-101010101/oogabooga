@@ -20,12 +20,13 @@ import useTokenPrices from '@/hooks/useTokenPrices'
 import useTokenBalances from '@/hooks/useBalance'
 import { convertToDisplayFormat } from '@/utils/number'
 import { clsx } from 'clsx'
-import { setIsRoutesChartModalOpen } from '@/store/modals/model'
+import { setIsConfettiShown, setIsRoutesChartModalOpen } from '@/store/modals/model'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
-import styles from './Swap.module.scss'
 import { toast } from 'react-toastify'
-import Toast from '../Toast/Toast'
 import useGasPrice from '@/hooks/useGasPrice'
+import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
+import styles from './Swap.module.scss'
+import Toast from '../Toast/Toast'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
@@ -74,12 +75,11 @@ export function Swap() {
     if (apiTradeData !== undefined) setRoutesChartValue(apiTradeData)
   }, [apiTradeData])
 
-  const setIsRoutesChartModalOpenEvt = useUnit(setIsRoutesChartModalOpen)
+  const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
 
   const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.currency?.decimals)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
   const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
-  console.log(balanceIn, balanceOut)
 
   const handleSwitch = () => {
     setIsRotating(true)
@@ -97,15 +97,19 @@ export function Swap() {
       args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
       value: apiTradeData?.value
     })
-    toast(<Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: "View on explorer"}} text="Transaction pending"/>)
 
-    const transactionResponse = await waitForTransaction({ hash })
+    const waitPromise = waitForTransaction({ hash })
 
-    if(transactionResponse.status === 'success') {
-      toast.success("Transaction successful")
-    } else {
-      toast.error("Transaction failed")
-    }
+    waitPromise.then(() => setIsConfettiShownEvt(true))
+
+    await toast.promise(
+      waitPromise,
+      {
+        pending: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction pending" /> },
+        success: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction successful!" /> },
+        error: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction rejected" /> }
+      }
+    )
   }
 
   return (
@@ -116,12 +120,12 @@ export function Swap() {
           <Input
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
-            amount={amountIn || '0'}
-              // FIXME
-            balance={balanceIn as string}
-            amountInDollars={priceIn}
+            amount={parseFloat(amountIn)}
+                        // FIXME
+            balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
+            amountInDollars={parseFloat(priceIn)}
             onChange={(value) => {
-              setAmountIn(value)
+              setAmountIn(value.toString())
             }}
           />
           <div
@@ -134,19 +138,19 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                  isRotating
-                    ? `${styles.swapIcon} ${styles.rotating}`
-                    : styles.swapIcon
-                }
+                                isRotating
+                                  ? `${styles.swapIcon} ${styles.rotating}`
+                                  : styles.swapIcon
+                            }
             />
           </div>
           <Input
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-            // FIXME
-            balance={balanceOut as string}
+                        // FIXME
+            balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
             amount={amountOut}
-            amountInDollars={priceOut}
+            amountInDollars={parseFloat(priceOut)}
           />
 
           <div className={styles.bottom}>
@@ -154,10 +158,7 @@ export function Swap() {
               <div className={styles.detail}>
                 <span className={styles.key}>Slippage tolerance</span>
                 {/* TODO: Make this prettier and look like an actual input */}
-                <div>
-                  <input type="numeric" className={styles.value} value={slippage} onChange={(e) => setSlippage(parseFloat(e.target.value).toString()) } />
-                  <span>%</span>
-                </div>
+                <SlippageInput value={slippage} onChange={(value) => setSlippage(value)} />
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
@@ -169,7 +170,12 @@ export function Swap() {
               </div>
               <div className={clsx(styles.detail, styles.routeDetail)}>
                 <span className={styles.key}>Route</span>
-                <span onClick={() => setIsRoutesChartModalOpenEvt(true)} className={clsx(styles.value, styles.button)}>View</span>
+                <span
+                  onClick={() => setIsRoutesChartModalOpenEvt(true)}
+                  className={clsx(styles.value, styles.button)}
+                >
+                  View
+                </span>
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Min amount out</span>

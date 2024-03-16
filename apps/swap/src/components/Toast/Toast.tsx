@@ -1,4 +1,5 @@
-import Link from "next/link"
+import Link from 'next/link'
+import styles from './Toast.module.scss'
 
 type Props = {
   link?: {
@@ -8,11 +9,12 @@ type Props = {
   text: string,
 }
 
-export default function Toast({text, link}: Props) {
-  return (<div>
-    <span>{text}</span>
-    {link && <Link href={link.link} rel="noopener noreferrer" target="_blank">{link.text}</Link>}
-  </div>
+export default function Toast({ text, link }: Props) {
+  return (
+    <div>
+      <span>{text}</span>
+      <br />
+      {link && <Link href={link.link} className={styles.link} rel="noopener noreferrer" target="_blank">{link.text}</Link>}
+    </div>
   )
 }
-
