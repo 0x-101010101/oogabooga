@@ -1,5 +1,3 @@
-'use client'
-
 import DropdownIcon from '@/assets/icons/dropdown.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
@@ -11,7 +9,7 @@ import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
 import { clsx } from 'clsx'
 import { Token } from '@/types/shared'
-import styles from './Input.module.scss'
+import styles from './SwapInput.module.scss'
 
 type InputProps = {
   token: Token
@@ -21,42 +19,52 @@ type InputProps = {
   onChange?: (value: number) => void;
   balance?: number;
 }
-// eslint-disable-next-line react/function-component-definition
-export const Input: FC<InputProps> = ({
-  token,
-  amount,
-  amountInDollars,
-  type,
-  balance,
-  onChange
-}) => {
+
+export function SwapInput(props: InputProps) {
+  const {
+    amount, amountInDollars, type, balance, onChange, token
+  } = props
+
   const [value, setValue] = useState<string>(amount.toString())
 
   const setOpenedInputTypeFx = useUnit(setOpenedInputType)
   const setIsSelectTokenModalOpenFx = useUnit(setIsSelectTokenModalOpen)
 
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const inputValue = event.target.value
+    let inputValue = event.target.value
+
+    inputValue = inputValue.replace(/[^0-9.,]/g, '')
+
+    inputValue = inputValue.replace(',', '.')
+
+    const dotIndex = inputValue.indexOf('.')
+    const commaIndex = inputValue.indexOf(',')
+
+    if (dotIndex !== -1 && commaIndex !== -1) {
+      inputValue = inputValue.replace(',', '')
+    }
+
+    if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {
+      inputValue = inputValue.slice(0, -1)
+    }
 
     if (inputValue === '') {
       setValue('')
-      return
-    }
-
-    const cleanedValue = inputValue.replace(/[^0-9.]/g, '')
-    const normalizedValue = cleanedValue.replace(/,/g, '')
-
-    const isValidInput = /^-?\d*\.?\d*$/.test(normalizedValue) && /^(?!.*([.])\1)[0-9]+(?:\.[0-9]{0,10})?$/.test(normalizedValue)
-
-    if (isValidInput) {
-      setValue(normalizedValue)
+      onChange?.(0)
+    } else {
+      setValue(inputValue)
+      onChange?.(parseFloat(inputValue))
     }
   }
 
-  useEffect(() => onChange && onChange(parseFloat(value)), [value])
+  const handleBlur = () => {
+    if (value.trim() === '') {
+      setValue('0')
+    }
+  }
 
   useEffect(() => {
-    setValue(Number.isNaN(amount) ? '' : amount.toString())
+    setValue(amount.toString())
   }, [amount])
 
   return (
@@ -83,6 +91,7 @@ export const Input: FC<InputProps> = ({
             className={styles.quantity}
             maxLength={22}
             onChange={onInputChange}
+            onBlur={handleBlur}
           />
           <span className={clsx(styles.dollarsContainer, amountInDollars === 0 && styles.dontShow)}>
             <span className={styles.dollars}>

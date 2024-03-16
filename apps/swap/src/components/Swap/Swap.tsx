@@ -1,7 +1,6 @@
 'use client'
 
 import SwapIcon from '@/assets/icons/swap.svg'
-import { Input } from '@/components/Input/Input'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
@@ -26,13 +25,14 @@ import { toast } from 'react-toastify'
 import useGasPrice from '@/hooks/useGasPrice'
 import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
 import { Spinner } from '@/components/Spinner/Spinner'
+import { SwapInput } from '@/components/SwapInput/SwapInput'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
   const { address } = useAccount()
-  const [amountIn, setAmountIn] = useState('0')
+  const [amountIn, setAmountIn] = useState(0)
   const swapperValue = useUnit($swapperValue)
   const [slippage, setSlippage] = useState('10')
   const [isPending, setIsPending] = useState(false)
@@ -79,18 +79,17 @@ export function Swap() {
   const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
 
   const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.currency?.decimals)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
-  const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
+  const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn.toString(), toToken, amountOut)
   const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
 
   const handleSwitch = () => {
     setIsRotating(true)
     swap()
-    setAmountIn(`${amountOut}`)
+    setAmountIn(amountOut)
     setTimeout(() => setIsRotating(false), 400)
   }
 
   async function handleSwap() {
-    // TODO: Toast and toast on completion
     setIsPending(true)
 
     try {
@@ -128,15 +127,14 @@ export function Swap() {
       <div className={styles.swapper}>
         <span className={styles.title}>Swap</span>
         <div className={styles.inputsContainer}>
-          <Input
+          <SwapInput
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
-            amount={parseFloat(amountIn)}
-                        // FIXME
+            amount={amountIn}
             balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
             amountInDollars={parseFloat(priceIn)}
             onChange={(value) => {
-              setAmountIn(value.toString())
+              setAmountIn(value)
             }}
           />
           <div
@@ -155,10 +153,9 @@ export function Swap() {
                             }
             />
           </div>
-          <Input
+          <SwapInput
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-                        // FIXME
             balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
             amount={amountOut}
             amountInDollars={parseFloat(priceOut)}
@@ -197,8 +194,8 @@ export function Swap() {
 
             </div>
             <button
-              disabled={isPending}
-              className={clsx(styles.swapButton, isPending && styles.disabled)}
+              disabled={isPending || amountIn === 0}
+              className={clsx(styles.swapButton, (isPending || amountIn === 0) && styles.disabled)}
               onClick={handleSwap}
             >
               <span className={styles.swapButtonText}>

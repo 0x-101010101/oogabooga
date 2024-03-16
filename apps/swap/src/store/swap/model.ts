@@ -7,18 +7,13 @@ import { Token } from '@/types/shared'
 import { swapperValueInitial } from './initials'
 
 export const $swapperValue = createStore<SwapperValue>(swapperValueInitial)
-$swapperValue.watch((value) => console.log('value: ', value))
 
 export const setOpenedInputType = createEvent<SwapperTypes | null>()
-
-setOpenedInputType.watch((value) => console.log('setOpenedInputType: ', value))
 
 export const $openedInputType = createStore<SwapperTypes | null>(null)
   .on(setOpenedInputType, (_, type) => type)
 
 export const swap = createEvent()
-
-export const fromInputChanged = createEvent<number>()
 
 type TokenChange = {
   token: Token,
