@@ -1,8 +1,8 @@
 import {
   ExtractorConfig,
-  // FactoryAlgebra,
-  // FactoryV2,
-  // FactoryV3,
+  //  FactoryAlgebra,
+  //  FactoryV2,
+  //  FactoryV3,
   LogFilterType,
 } from '@sushiswap/extractor'
 import { ChainId } from 'sushi/chain'
@@ -207,7 +207,7 @@ export const EXTRACTOR_CONFIG: Record<
       // xdexV2Factory(),
       // kodiakV2Factory()
     ],
-    factoriesV3: [], //[uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesV3:  [],//[uniswapV3Factory(ChainId.BERACHAIN)],
     factoriesIzumi: [izumiFactory()],
    // tickHelperContractIzumi: '0x5e5c74C01bE5eEb0e343a79E1581b130FD426601' as Address,
     //@ts-ignore
