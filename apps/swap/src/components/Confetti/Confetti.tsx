@@ -24,6 +24,7 @@ export function Confetti() {
     <ReactConfetti
       height={height}
       width={width}
+      style={{ zIndex: 1000 }}
       recycle={false}
       tweenDuration={10000}
       initialVelocityX={(Math.random() * 2 - 1) * 10}

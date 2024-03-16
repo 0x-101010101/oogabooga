@@ -28,8 +28,9 @@ export function SelectTokenModal() {
   async function getTokenList() {
     const response = await fetch('https://token-list-production.up.railway.app/')
     const json = await response.json()
-    console.log(json)
+    console.log('tokens: ', json)
     setTokenList(json)
+    // https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB
     tokenChangedFx({ inputType: openedInputType, token: json.filter((a: Token) => a.symbol === 'BERA') })
   }
 

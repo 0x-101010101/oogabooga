@@ -152,6 +152,11 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
+
+  &.disabled {
+    cursor: not-allowed;
+  }
 }
 
 

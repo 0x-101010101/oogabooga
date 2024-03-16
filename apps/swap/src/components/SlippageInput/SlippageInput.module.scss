@@ -10,6 +10,7 @@
   border-radius: 8px;
   padding: 4px;
 
+  width: 68px;
   height: 16px;
 
   &:hover, &:active, &:focus {
@@ -17,11 +18,25 @@
   }
 }
 
-.input {
+.label {
   text-align: end;
+  width: 54px;
 }
 
-.percent, .input {
+.input {
+  width: 54px;
+  text-align: end;
+
+  &:focus, &:active {
+    .root {
+      background-color: vars.$bg-white-hover;
+
+    }
+
+  }
+}
+
+.percent, .input, .label {
   cursor: pointer;
 
   align-self: center;

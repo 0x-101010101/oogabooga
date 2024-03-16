@@ -40,19 +40,19 @@ export function HomeMobileMenuModal() {
           <div className={styles.mobileMenu}>
 
             <div className={clsx(styles.mobileMenuOption, styles.chosen)}>Simple Swap</div>
-            <div className={styles.mobileMenuOption}>
+            <div className={clsx(styles.mobileMenuOption, styles.disabled)}>
               <span>Multi Asset Swap</span>
               <span className={styles.mobileMenuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.mobileMenuOption}>
+            <div className={clsx(styles.mobileMenuOption, styles.disabled)}>
               <span>Gasless Swap</span>
               <span className={styles.mobileMenuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.mobileMenuOption}>
+            <div className={clsx(styles.mobileMenuOption, styles.disabled)}>
               <span>Limit Order</span>
               <span className={styles.mobileMenuComingSoon}>(Coming soon)</span>
             </div>
-            <div className={styles.mobileMenuOption}>
+            <div className={clsx(styles.mobileMenuOption, styles.disabled)}>
               <span>DCA</span>
               <span className={styles.mobileMenuComingSoon}> (Coming soon)</span>
             </div>
