@@ -22,10 +22,10 @@ import { convertToDisplayFormat } from '@/utils/number'
 import { clsx } from 'clsx'
 import { setIsRoutesChartModalOpen } from '@/store/modals/model'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
-import styles from './Swap.module.scss'
 import { toast } from 'react-toastify'
-import Toast from '../Toast/Toast'
 import useGasPrice from '@/hooks/useGasPrice'
+import styles from './Swap.module.scss'
+import Toast from '../Toast/Toast'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
@@ -97,14 +97,14 @@ export function Swap() {
       args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
       value: apiTradeData?.value
     })
-    toast(<Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: "View on explorer"}} text="Transaction pending"/>)
+    toast(<Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction pending" />)
 
     const transactionResponse = await waitForTransaction({ hash })
 
-    if(transactionResponse.status === 'success') {
-      toast.success("Transaction successful")
+    if (transactionResponse.status === 'success') {
+      toast.success('Transaction successful')
     } else {
-      toast.error("Transaction failed")
+      toast.error('Transaction failed')
     }
   }
 
@@ -145,7 +145,7 @@ export function Swap() {
             token={swapperValue.toToken}
             // FIXME
             balance={balanceOut as string}
-            amount={amountOut}
+            amount={amountOut.toString()}
             amountInDollars={priceOut}
           />
 
@@ -155,7 +155,7 @@ export function Swap() {
                 <span className={styles.key}>Slippage tolerance</span>
                 {/* TODO: Make this prettier and look like an actual input */}
                 <div>
-                  <input type="numeric" className={styles.value} value={slippage} onChange={(e) => setSlippage(parseFloat(e.target.value).toString()) } />
+                  <input type="numeric" className={styles.value} value={slippage} onChange={(e) => setSlippage(parseFloat(e.target.value).toString())} />
                   <span>%</span>
                 </div>
               </div>
