@@ -1,6 +1,7 @@
 'use client'
 
 import SwapIcon from '@/assets/icons/swap.svg'
+import Spinner from '@/assets/icons/spinner.svg'
 import { Input } from '@/components/Input/Input'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
@@ -34,7 +35,7 @@ export function Swap() {
   const [amountIn, setAmountIn] = useState('0')
   const swapperValue = useUnit($swapperValue)
   const [slippage, setSlippage] = useState('10')
-
+  const [isPending, setIsPending] = useState(false)
   const gasPrice = useGasPrice()
 
   const fromToken = useMemo(() => {
@@ -90,26 +91,36 @@ export function Swap() {
 
   async function handleSwap() {
     // TODO: Toast and toast on completion
-    const { hash } = await writeContract({
-      address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
-      abi,
-      functionName: 'processRoute',
-      args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
-      value: apiTradeData?.value
-    })
+    setIsPending(true)
 
-    const waitPromise = waitForTransaction({ hash })
+    try {
+      const { hash } = await writeContract({
+        address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+        abi,
+        functionName: 'processRoute',
+        args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+        value: apiTradeData?.value
+      })
 
-    waitPromise.then(() => setIsConfettiShownEvt(true))
+      if (hash) {
+        const waitPromise = waitForTransaction({ hash })
+        waitPromise.then(() => setIsConfettiShownEvt(true))
 
-    await toast.promise(
-      waitPromise,
-      {
-        pending: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction pending" /> },
-        success: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction successful!" /> },
-        error: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction rejected" /> }
+        await toast.promise(
+          waitPromise,
+          {
+            pending: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction pending" /> },
+            success: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction successful!" /> },
+            error: { render: <Toast link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }} text="Transaction rejected" /> }
+          }
+        ).finally(() => setIsPending(false))
+      } else {
+        setIsPending(false)
       }
-    )
+    } catch (error) {
+      setIsPending(false)
+      console.error('Error handling swap:', error)
+    }
   }
 
   return (
@@ -186,13 +197,16 @@ export function Swap() {
 
             </div>
             <button
-              className={styles.swapButton}
+              disabled={isPending}
+              className={clsx(styles.swapButton, isPending && styles.disabled)}
               onClick={handleSwap}
             >
               <span className={styles.swapButtonText}>
                 Swap&nbsp;
                 {swapperValue.fromToken.name}
+                {isPending && <Image src={Spinner} alt="loading" className={styles.spinner} />}
               </span>
+
             </button>
             {/* <Router /> */}
             <div className={styles.routeInfo}>
