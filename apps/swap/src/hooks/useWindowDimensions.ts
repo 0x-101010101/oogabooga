@@ -1,24 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
-function getWindowDimensions() {
-  const { innerWidth: width, innerHeight: height } = window
-  return {
-    width,
-    height
-  }
-}
-
-export default function useWindowDimensions() {
-  const [windowDimensions, setWindowDimensions] = useState(getWindowDimensions())
+export function useWindowDimensions() {
+  const [windowSize, setWindowSize] = useState<{ width: number | undefined, height: number | undefined }>({
+    width: undefined,
+    height: undefined
+  })
 
   useEffect(() => {
     function handleResize() {
-      setWindowDimensions(getWindowDimensions())
+      setWindowSize({
+        width: window.innerWidth ?? undefined,
+        height: window.innerHeight ?? undefined
+      })
     }
 
     window.addEventListener('resize', handleResize)
+
+    handleResize()
+
     return () => window.removeEventListener('resize', handleResize)
   }, [])
-
-  return windowDimensions
+  return { width: windowSize.width, height: windowSize.height }
 }
