@@ -11,7 +11,6 @@ import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
 import { clsx } from 'clsx'
 import { Token } from '@/types/shared'
-import { Spinner } from '@/components/Spinner/Spinner'
 import styles from './Input.module.scss'
 
 type InputProps = {
