@@ -8,5 +8,5 @@ export default function useGasPrice() {
     address: addressIn
   })
 
-  return data?.numerator
+  if (data !== undefined) return data.numerator / data.denominator
 }

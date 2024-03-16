@@ -18,7 +18,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 60vw;
+  width: 90vw;
   height: 60vh;
   border-radius: 16px;
   animation: contentShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,6 +68,10 @@
 .closeButtonContainer {
   flex-shrink: 0;
   display: flex;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 1000;
   justify-content: center;
   align-items: center;
   width: 36px;
@@ -75,7 +79,6 @@
   cursor: pointer;
   border-radius: 50%;
 
-  background-color: vars.$bg-white;
   transition: 0.3s;
 
   &:hover {

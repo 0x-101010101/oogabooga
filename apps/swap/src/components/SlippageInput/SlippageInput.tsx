@@ -30,7 +30,9 @@ export function SlippageInput(props: SlippageInputProps) {
       newValue = newValue.slice(0, -1)
     }
 
-    if (newValue === '0') toast(<Toast text="The slippage can't be 0." />)
+    if (newValue === '0') toast(<Toast text="The slippage tollerance can't be 0." />)
+
+    if (parseFloat(newValue) < 0.05) toast(<Toast text="This transaction is likely to fail as slippage tolerance is too low." />)
 
     if (newValue === '' || parseFloat(newValue) === 0) {
       newValue = '0.5'
