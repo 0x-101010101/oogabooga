@@ -12,6 +12,7 @@ export default function Toast({ text, link }: Props) {
   return (
     <div>
       <span>{text}</span>
+      <br />
       {link && <Link href={link.link} rel="noopener noreferrer" target="_blank">{link.text}</Link>}
     </div>
   )
