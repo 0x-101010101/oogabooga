@@ -15,11 +15,11 @@ import styles from './Input.module.scss'
 
 type InputProps = {
   token: Token
-  amount: string;
-  amountInDollars: string;
+  amount: number;
+  amountInDollars: number;
   type: SwapperTypes
-  onChange?: (value: string) => void;
-  balance?: string;
+  onChange?: (value: number) => void;
+  balance?: number;
 }
 // eslint-disable-next-line react/function-component-definition
 export const Input: FC<InputProps> = ({
@@ -30,7 +30,7 @@ export const Input: FC<InputProps> = ({
   balance,
   onChange
 }) => {
-  const [value, setValue] = useState<string>(amount)
+  const [value, setValue] = useState<string>(amount.toString())
 
   const setOpenedInputTypeFx = useUnit(setOpenedInputType)
   const setIsSelectTokenModalOpenFx = useUnit(setIsSelectTokenModalOpen)
@@ -53,7 +53,7 @@ export const Input: FC<InputProps> = ({
     }
   }
 
-  useEffect(() => onChange && onChange(value), [value])
+  useEffect(() => onChange && onChange(parseFloat(value)), [value])
 
   useEffect(() => {
     setValue(Number.isNaN(amount) ? '' : amount.toString())
@@ -84,7 +84,7 @@ export const Input: FC<InputProps> = ({
             maxLength={22}
             onChange={onInputChange}
           />
-          <span className={clsx(styles.dollarsContainer, amountInDollars === '0' && styles.dontShow)}>
+          <span className={clsx(styles.dollarsContainer, amountInDollars === 0 && styles.dontShow)}>
             <span className={styles.dollars}>
               ($
               {amountInDollars}

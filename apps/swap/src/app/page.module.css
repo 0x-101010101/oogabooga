@@ -306,8 +306,82 @@
 
 }
 
+@media screen and (max-width: 1400px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+  .bears {
+  }
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.6);
+  }
+
+  .whiteBear {
+    transform: scale(0.4);
+    left: -20%;
+    top: -7%;
+  }
+  .blackBear {
+    bottom: -15%;
+    right: -2%;
+  }
+
+}
+
+@media screen and (max-width: 1300px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+  .bears {
+  }
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.5);
+  }
+
+  .whiteBear {
+    transform: scale(0.35);
+    left: -25%;
+    top: -7%;
+  }
+  .blackBear {
+    bottom: -20%;
+    right: -2%;
+  }
+
+}
+
+
 
 @media screen and (max-width: 1200px) {
+  .swapContainer {
+    padding-top: 24px;
+  }
+  .bears {
+  }
+  .whiteBear,
+  .blackBear,
+  .honeyLava {
+    transform: scale(0.4);
+  }
+
+  .whiteBear {
+    transform: scale(0.3);
+    left: -30%;
+    top: -7%;
+  }
+  .blackBear {
+    bottom: -25%;
+    right: -10%;
+  }
+
+}
+
+
+@media screen and (max-width: 1000px) {
   .whiteBear,
   .blackBear,
   .honeyLava {
