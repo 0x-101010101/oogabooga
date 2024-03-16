@@ -95,15 +95,15 @@ export class WordLoadManager extends EventEmitter {
             
             // Adjust rightPoint based on the current point
             rightPoint = state.currentPoint + 5000// Ensure rightPoint doesn't exceed boundaryRight
-        } else if (state.currentPoint <= boundaryLeft) {
+          } else if (state.currentPoint <= boundaryLeft) {
             // If the current point is less than or equal to boundaryLeft, set leftPoint to boundaryLeft
             leftPoint = boundaryLeft;
         
             // Adjust rightPoint based on the current point
             rightPoint = Math.min(state.currentPoint + 5000, boundaryRight); // Ensure rightPoint doesn't exceed boundaryRight
-        } else {
+          } else {
             // If the current point is greater than or equal to boundaryRight, set rightPoint to boundaryRight
-            rightPoint = boundaryRight;
+            rightPoint = 799999;
         
             // Adjust leftPoint based on the current point
             leftPoint = Math.max(state.currentPoint - 5000, boundaryLeft); // Ensure leftPoint doesn't go below boundaryLeft
