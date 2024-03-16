@@ -33,7 +33,19 @@ import {
 import { STARGATE_USDC, STARGATE_USDT } from './stargate.js'
 
 export const STABLES = {
-  [ChainId.BERACHAIN]: [USDC[ChainId.BERACHAIN]],
+  [ChainId.BERACHAIN]: [
+    USDC[ChainId.BERACHAIN],
+    // TODO: add honey down the line
+    // new Token({
+    //   chainId: ChainId.BERACHAIN,
+    //   address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    //   decimals: 18,
+    //   symbol: 'Honey',
+    //   name: 'Honey',
+    //   tokenURI:
+    //     'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    // }),
+  ],
   [ChainId.ARBITRUM]: [
     USDC[ChainId.ARBITRUM],
     USDT[ChainId.ARBITRUM],

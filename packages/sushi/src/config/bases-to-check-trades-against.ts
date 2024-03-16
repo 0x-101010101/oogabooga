@@ -1,4 +1,4 @@
-import { ChainId, } from '../chain/index.js'
+import { ChainId } from '../chain/index.js'
 import { MUSD, Token, USDB } from '../currency/index.js'
 import {
   AAVE,
@@ -389,11 +389,26 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0xdb381a9a2D7823F49714f47819bdB4E1bCf5CeaF',
+      address: '0x6581e59A1C8dA66eD0D313a0d4029DcE2F746Cc5',
       decimals: 18,
       symbol: 'stgUSDC',
-      name: 'Stargate USDC',
-      tokenURI: "https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389"
+      name: 'Stargate USDC [KDK2]',
+      tokenURI:
+        'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xfDce26580c0b7056B065A3ddCdf12f69B2b12f4b',
+      decimals: 18,
+      symbol: 'Shit',
+      name: 'Shit [KDK]',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xfDce26580c0b7056B065A3ddCdf12f69B2b12f4b',
+      decimals: 18,
+      symbol: 'CUDA',
+      name: 'Cuda [KDK]',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -401,13 +416,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KDK',
       name: 'Kodiak token',
+      tokenURI:
+        'https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x6d9B1012EFa1C9B4E92806dEdf1DEcb56BfFA79D',
       decimals: 18,
       symbol: 'oBERA',
-      name: 'O Bera',
+      name: 'OogaBera [KDK]',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x09907A76d309a5c44B061F52AB2Ee0fC67395Ce1',
+      decimals: 18,
+      symbol: 'NORI',
+      name: 'Nori [KDK]',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -415,28 +439,44 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'Honey',
       name: 'Honey',
-      tokenURI: "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png"
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0xc15bc381511E9B7991F2E64566039956D0cF7928',
+      address: '0xA2F7587e5301b3622cf9c0B6F45433EbB9A0D3d8', // Honeypot
+      decimals: 18,
+      symbol: '$YEET',
+      name: 'YEET [KDK]',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x46bf2B606A217dBD8724B2AC9Cd7e9d1bc71D78A', // Honeypot
       decimals: 18,
       symbol: 'HPOT',
-      name: 'Honeypot Finance',
+      name: 'Honeypot Finance [Honeypot]',
     }),
+
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0x265277a6c3C8e15DdC3Ee837fc88aeD8092E3de1',
+      address: '0x265277a6c3C8e15DdC3Ee837fc88aeD8092E3de1', // Honeypot
       decimals: 18,
       symbol: 'YEET',
-      name: 'YEET IT',
+      name: 'YEET IT [Honeypot]',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0x388e116A5FE443dfc1A7338AED7D22be925E31f2',
+      address: '0x388e116A5FE443dfc1A7338AED7D22be925E31f2', // Honeypot
       decimals: 18,
       symbol: 'AORI',
-      name: 'Aori',
+      name: 'Aori [Honeypot]',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xB2a1216856880D07eee9C4f71756FA8f72036e1E', // Honeypot
+      decimals: 18,
+      symbol: 'HONEY',
+      name: 'HONEY STABLECOIN [Honeypot]',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -444,7 +484,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'WBTC',
       name: 'WBTC',
-      tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png'
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -452,7 +493,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'WETH',
       name: 'WETH',
-      tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png'
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
