@@ -346,11 +346,11 @@ export class IzumiWatcher extends EventEmitter {
       case 'AddLimitOrder': {
         const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-              const newLimitOrder = { index: point, sellingToken: BigInt(addAmount) }; // Convert addAmount to BigInt
+              const newLimitOrder = { index: point, sellingToken: addAmount }; // Convert addAmount to BigInt
           if (sellXEarnY) {
             if (this.state.limitOrdersX && this.state.limitOrdersX[point]) {
               // If limitOrdersX at the specified index exists, update the sellingToken
-              this.state.limitOrdersX[point].sellingToken += BigInt(addAmount);
+              this.state.limitOrdersX[point].sellingToken += addAmount;
             } else {
               // If limitOrdersX at the specified index doesn't exist, create a new one
               this.state.limitOrdersX[point] = newLimitOrder;
@@ -359,7 +359,7 @@ export class IzumiWatcher extends EventEmitter {
           else {
             if (this.state.limitOrdersY && this.state.limitOrdersY[point]) {
               // If limitOrdersY at the specified index exists, update the sellingToken
-              this.state.limitOrdersY[point].sellingToken += BigInt(addAmount);
+              this.state.limitOrdersY[point].sellingToken += addAmount;
             } else {
               // If limitOrdersY at the specified index doesn't exist, create a new one
               this.state.limitOrdersY[point] = newLimitOrder;
@@ -375,12 +375,12 @@ export class IzumiWatcher extends EventEmitter {
 
           if (sellXEarnY) {
               // If limitOrdersX at the specified index exists, update the sellingToken
-              this.state.limitOrdersX[point].sellingToken -= BigInt(decreaseAmount);
+              this.state.limitOrdersX[point].sellingToken -= decreaseAmount;
         }
       
         else {
             // If limitOrdersY at the specified index exists, update the sellingToken
-            this.state.limitOrdersY[point].sellingToken -= BigInt(decreaseAmount);
+            this.state.limitOrdersY[point].sellingToken -= decreaseAmount;
         
           }
         }
@@ -457,7 +457,7 @@ export class IzumiWatcher extends EventEmitter {
       Orders[1]
     )
   
-    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.UniswapV3, this.provider)
+    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.Izumi, this.provider)
     this.lastPoolCode = pc
     return pc
   }
