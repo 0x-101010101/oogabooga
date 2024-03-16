@@ -9,9 +9,8 @@ import { getCurrencyCombinations } from '../get-currency-combinations.js'
 import { type PoolCode, IzumiPoolCode } from '../pool-codes/index.js'
 import { LiquidityProvider } from './LiquidityProvider.js'
 import Web3 from 'web3';
-import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
-import { Pool } from '../../dex/pool.js'
-import { unknown } from 'zod'
+import { getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
+
 
 interface StaticPool {
   address: Address
@@ -20,7 +19,7 @@ interface StaticPool {
   fee: SushiSwapV3FeeAmount
 }
 
-interface V3Pool {
+interface IPool {
   address: Address
   token0: Token
   token1: Token
@@ -84,7 +83,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
   async getLimitsandLiquidities(poolAddress: Address): Promise<[LimitOrder[], LimitOrder[]]>{
     let state
     let pointDelta
-    let liquidityData: { point: any; liquidities: any; }
+    // let liquidityData: { point: any; liquidities: any; }
     const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
     const poolContract =getPoolContract(poolAddress, web3) 
     state = await getPoolState(poolContract)
@@ -117,7 +116,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
 
     const batchsize = 2000
     // const blockNumber = await web3.eth.getBlockNumber()
-     liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)  
+    //const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)  
 
     const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta, batchsize)
 
@@ -203,7 +202,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         return undefined
       })
 
-    const existingPools: V3Pool[] = []
+    const existingPools: IPool[] = []
 
     staticPools.forEach((pool, i) => {
       if (slot0 === undefined || !slot0[i]) return
