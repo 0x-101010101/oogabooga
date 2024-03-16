@@ -214,10 +214,14 @@
 .value {
   @include utils.ParagraphDigits;
 
+
   &.button {
     cursor: pointer;
     color: vars.$text-secondary;
   }
+}
+.slippageInput {
+  text-align: end;
 }
 
 @media screen and (max-width: 450px) {
