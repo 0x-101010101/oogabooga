@@ -18,12 +18,12 @@ export function RoutesChart() {
 
   const linkColors1 = ['#eed22f', '#dcd6f7', '#f71735',
     '#f05d23']
-  const linkColors2 = ['#b2a3b5', '#f85a3e', '#fdca40',
-    '#898980']
-  const linkColors3 = ['#ff9470', '#fffd82', '#33a1fd',
-    '#ffcb47']
-  const linkColors4 = ['#f2c41c', '#7ac74f', '#f7b05b',
-    '#f7934c']
+  // const linkColors2 = ['#b2a3b5', '#f85a3e', '#fdca40',
+  //   '#898980']
+  // const linkColors3 = ['#ff9470', '#fffd82', '#33a1fd',
+  //   '#ffcb47']
+  // const linkColors4 = ['#f2c41c', '#7ac74f', '#f7b05b',
+  //   '#f7934c']
 
   const options = {
     sankey: {
@@ -40,7 +40,7 @@ export function RoutesChart() {
       },
       link: {
         colorMode: 'gradient',
-        colors: linkColors4
+        colors: linkColors1
       }
     }
   }
