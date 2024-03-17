@@ -11,6 +11,10 @@
   flex-direction: column;
   gap: 8px;
   position: relative;
+
+  &.hasError {
+    border: 1px solid vars.$button-text-red;
+  }
 }
 
 .label {
