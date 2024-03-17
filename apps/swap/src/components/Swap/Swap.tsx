@@ -4,7 +4,7 @@ import SwapIcon from '@/assets/icons/swap.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useFeeData, usePrepareContractWrite } from 'wagmi'
 import { waitForTransaction, writeContract } from 'wagmi/actions'
 import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
@@ -30,12 +30,15 @@ import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
 export function Swap() {
+
   const [isRotating, setIsRotating] = useState(false)
   const { address } = useAccount()
   const [amountIn, setAmountIn] = useState(0)
   const swapperValue = useUnit($swapperValue)
   const [slippage, setSlippage] = useState('0.5')
   const [isPending, setIsPending] = useState(false)
+  const { data: feeData } = useFeeData()
+  console.log(feeData)
   const gasPrice = useGasPrice()
 
   const fromToken = useMemo(() => {
@@ -70,6 +73,16 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
+
+  const prepData = usePrepareContractWrite({
+    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+    abi,
+    functionName: 'processRoute',
+    args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+    value: apiTradeData?.value,
+    chainId: ChainId.BERACHAIN
+  })
+  console.log(prepData)
 
   const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
 
