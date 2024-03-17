@@ -74,6 +74,8 @@ export class WordLoadManager extends EventEmitter {
       const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
             const poolContract =getPoolContract(this.poolAddress, web3) 
          
+        
+         
             try {
         while (this.downloadQueue.length > 0 && this.poolAddress !== undefined) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
@@ -81,52 +83,50 @@ export class WordLoadManager extends EventEmitter {
           // online query draf
           let state
           let pointDelta
+          let orderData: { sellingXPoint: any; sellingX: any; sellingYPoint: any; sellingY: any; }
           let liquidityData: { point: any; liquidities: any; }
           state = await getPoolState(poolContract)
         
           pointDelta = await getPointDelta(poolContract)
+
           const boundaryLeft = -799999;
           const boundaryRight = 799999;
           let leftPoint;
           let rightPoint;
-          if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
-            // Adjust leftPoint based on the current point
-            leftPoint = state.currentPoint-5000// Ensure leftPoint doesn't go below boundaryLeft
-            
-            // Adjust rightPoint based on the current point
-            rightPoint = state.currentPoint + 5000// Ensure rightPoint doesn't exceed boundaryRight
-          } else if (state.currentPoint <= boundaryLeft) {
-            // If the current point is less than or equal to boundaryLeft, set leftPoint to boundaryLeft
-            leftPoint = boundaryLeft;
-        
-            // Adjust rightPoint based on the current point
-            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight); // Ensure rightPoint doesn't exceed boundaryRight
-          } else {
-            // If the current point is greater than or equal to boundaryRight, set rightPoint to boundaryRight
-            rightPoint = 799999;
-        
-            // Adjust leftPoint based on the current point
-            leftPoint = Math.max(state.currentPoint - 5000, boundaryLeft); // Ensure leftPoint doesn't go below boundaryLeft
-        }
-          
-
           const batchsize = 2000
           const blockNumber = await web3.eth.getBlockNumber()
-           liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)  
-     
-          const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta, batchsize)
-      
           
+          if (state.currentPoint >= boundaryLeft && state.currentPoint <= boundaryRight) {
+            // Process the pool only if it's within the desired range
+            let leftPoint;
+            let rightPoint;
+    
+            if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
+                leftPoint = state.currentPoint - 5000;
+                rightPoint = state.currentPoint + 5000;
+            } else if (state.currentPoint <= boundaryLeft) {
+                leftPoint = boundaryLeft;
+                rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
+            }
+    
+            liquidityData = await getLiquidities(poolContract, leftPoint!, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
+        } else {
+            // Skip processing this pool if it's not within the desired range
+            console.log(`Skipping pool ${this.poolAddress} because current point is outside the desired range.`);
+            this.downloadQueue.pop(); // Remove the pool from the download queue
+            continue; // Move to the next iteration of the loop
+        }
             const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
             index: p, 
             DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index
           }));
-          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p, index) => ({
+          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p: any, index: string | number) => ({
             index: p, 
             sellingToken: BigInt(orderData.sellingX[index].toString()), 
           }));
 
-          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map((p, index) => ({
+          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map((p: any, index: string | number) => ({
             index: p, 
             sellingToken: BigInt(orderData.sellingY[index].toString()), 
           }));
