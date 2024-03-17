@@ -3,7 +3,7 @@ import { erc20Abi,tickLensAbi } from '../../abi/index.js'
 import { ChainId } from '../../chain/index.js'
 import { IzumiFeeAmount, SPACINGS } from '../../config/index.js'
 import { Currency, Token, Type } from '../../currency/index.js'
-import { computeSushiSwapV3PoolAddress } from '../../pool/index.js'
+import { computeIzumiPoolAddress } from '../../pool/index.js'
 import { RToken, IzumiPool, LimitOrder } from '../../tines/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
 import { type PoolCode, IzumiPoolCode } from '../pool-codes/index.js'
@@ -460,7 +460,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       },
     )
     return filtered.map(([currencyA, currencyB, fee]) => ({
-      address: computeSushiSwapV3PoolAddress({
+      address: computeIzumiPoolAddress({
         factoryAddress:
           this.factory[this.chainId as keyof typeof this.factory]!,
         tokenA: currencyA.wrapped,
