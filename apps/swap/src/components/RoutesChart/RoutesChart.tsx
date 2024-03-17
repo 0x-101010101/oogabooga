@@ -6,6 +6,7 @@ export function RoutesChart() {
   const routesChartValue = useUnit($routesChartValue) // stands for apiTradeData
   const tokens = new Map<string, number>()
   const legs = routesChartValue?.route?.legs
+
   const sankeyData = [
     ['From', 'To', 'Weight'],
     ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
@@ -15,8 +16,14 @@ export function RoutesChart() {
       return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
     }) || [])]
 
-  const linkColors = ['#a6cee3', '#b2df8a', '#fb9a99', '#fdbf6f',
-    '#cab2d6', '#ffff99', '#1f78b4', '#33a02c']
+  const linkColors1 = ['#eed22f', '#dcd6f7', '#f71735',
+    '#f05d23']
+  const linkColors2 = ['#b2a3b5', '#f85a3e', '#fdca40',
+    '#898980']
+  const linkColors3 = ['#ff9470', '#fffd82', '#33a1fd',
+    '#ffcb47']
+  const linkColors4 = ['#f2c41c', '#7ac74f', '#f7b05b',
+    '#f7934c']
 
   const options = {
     sankey: {
@@ -33,23 +40,10 @@ export function RoutesChart() {
       },
       link: {
         colorMode: 'gradient',
-        colors: linkColors,
-        opacity: 0.3
+        colors: linkColors4
       }
     }
   }
-
-  // const options = {
-  //   sankey: {
-  //     link: { color: { fill: '#513615' } },
-  //     node: {
-  //       colors: ['#6e4a1b'],
-  //       label: { color: 'white' }
-  //     }
-  //   }
-  // }
-
-  console.log(sankeyData)
 
   if (sankeyData.length === 0) return null
 
