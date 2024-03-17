@@ -41,7 +41,6 @@ serializer.declarePersistable(BridgeBento)
 serializer.declarePersistable(UniV3PoolCode)
 serializer.declarePersistable(IzumiPoolCode)
 serializer.declarePersistable(IzumiPool)
-
 serializer.declarePersistable(UniV3Pool)
 serializer.declarePersistable(CurvePoolCode)
 serializer.declarePersistable(CurvePool)
@@ -172,9 +171,12 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
 
 export function serializePoolCodesJSON(pools: PoolCode[]): object {
   makeSerializable(pools)
+  console.log("Pool: ", pools)
   const data = serializer.serialize(pools)
+  console.log("Data:", data)
   restoreAfterSerialization(pools)
   return JSON.parse(data)
+
 }
 
 export function deserializePoolCodesJSON(data: string): PoolCode[] {
