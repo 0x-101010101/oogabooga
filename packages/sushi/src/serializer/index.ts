@@ -140,6 +140,7 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
       pool.ticks.forEach((t) => {
         t.DLiquidity = BigInt(t.DLiquidity)
       })
+      pool.ordersLiquidity = BigInt(pool.ordersLiquidity)
       pool.limitOrdersX.forEach((t)=>
       t.sellingToken = BigInt(t.sellingToken)
     )
@@ -186,6 +187,7 @@ export function serializePoolCodesJSON(pools: PoolCode[]): object {
 export function deserializePoolCodesJSON(data: string): PoolCode[] {
   const poolCodes = serializer.deserialize(data) as PoolCode[]
   restoreAfterSerialization(poolCodes)
+  console.log("Poolcodes: ", poolCodes)
   return poolCodes
 }
 
