@@ -10,6 +10,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  position: relative;
+}
+
+.label {
+  position: absolute;
+  right: 8px;
+  top: -28px;
 }
 
 @media screen and (max-height: 800px) {
