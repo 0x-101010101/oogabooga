@@ -30,6 +30,7 @@ import { Spinner } from '@/components/Spinner/Spinner'
 import { SwapInput } from '@/components/SwapInput/SwapInput'
 import ErrorIcon from '@/assets/icons/error.svg'
 import { useDebounce } from '@sushiswap/hooks'
+import { setRoutesChartValue } from '@/store/routes-chart/model'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
@@ -182,6 +183,10 @@ export function Swap() {
       inputFromRef.current.focus()
     }
   }, [])
+
+  useEffect(() => {
+    if (apiTradeData) setRoutesChartValue(apiTradeData)
+  }, [apiTradeData])
 
   return (
     <div className={styles.root}>
