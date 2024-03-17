@@ -23,7 +23,7 @@ import { particleWallet } from '@particle-network/rainbowkit-ext'
 import Close from '@/assets/icons/cross.svg'
 import '@rainbow-me/rainbowkit/styles.css'
 
-import { defineChain } from 'viem'
+import { createPublicClient, defineChain, http } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
 import { publicProvider } from 'wagmi/providers/public'
 
@@ -78,6 +78,14 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
   testnet: true,
   network: 'Berachain'
 })
+
+export const publicClient = createPublicClient({
+  chain: berachainTestnet,
+  transport: http()
+})
+
+// TODO: Maxim use this to get the gas fees, just pass the same params as to write contract and put this line in Swap.tsx
+// publicClient.estimateContractGas()
 
 export default function Providers({ children }: Props) {
   const particle = useMemo(() => new ParticleNetwork({
@@ -135,6 +143,7 @@ export default function Providers({ children }: Props) {
     publicClient,
     webSocketPublicClient
   })
+  wagmiClient
 
   return (
     <QueryClientProvider>
