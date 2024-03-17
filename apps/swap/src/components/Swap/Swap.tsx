@@ -6,7 +6,7 @@ import Image from 'next/image'
 import {
   useEffect, useMemo, useRef, useState
 } from 'react'
-import { useAccount, useFeeData, usePrepareContractWrite } from 'wagmi'
+import { useAccount, useFeeData } from 'wagmi'
 import { waitForTransaction, writeContract } from 'wagmi/actions'
 import { usePrice, useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
@@ -50,10 +50,10 @@ export function Swap() {
   const gasPrice = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
 
-  const beraGasPrice = usePrice({
-    chainId: ChainId.BERACHAIN,
-    address: '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
-  })
+  // const beraGasPrice = usePrice({
+  //   chainId: ChainId.BERACHAIN,
+  //   address: '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
+  // })
 
   const fromToken = useMemo(() => {
     if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address) return Native.onChain(ChainId.BERACHAIN)
