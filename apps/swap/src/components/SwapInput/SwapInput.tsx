@@ -13,16 +13,17 @@ import styles from './SwapInput.module.scss'
 
 type InputProps = {
   token: Token
-  amount: number;
+  amount: string;
   amountInDollars: number;
   type: SwapperTypes
-  onChange?: (value: number) => void;
+  onChange?: (value: string) => void;
   balance?: number;
+  ref?: React.RefObject<HTMLInputElement>
 }
 
 export function SwapInput(props: InputProps) {
   const {
-    amount, amountInDollars, type, balance, onChange, token
+    amount, amountInDollars, type, balance, onChange, token, ref
   } = props
 
   const [value, setValue] = useState<string>(amount.toString())
@@ -37,6 +38,10 @@ export function SwapInput(props: InputProps) {
 
     inputValue = inputValue.replace(',', '.')
 
+    if (/^0[0-9]/.test(inputValue)) {
+      inputValue = inputValue.substr(1)
+    }
+
     const dotIndex = inputValue.indexOf('.')
     const commaIndex = inputValue.indexOf(',')
 
@@ -50,10 +55,10 @@ export function SwapInput(props: InputProps) {
 
     if (inputValue === '') {
       setValue('')
-      onChange?.(0)
+      onChange?.('0')
     } else {
       setValue(inputValue)
-      onChange?.(parseFloat(inputValue))
+      onChange?.(inputValue)
     }
   }
 
@@ -82,6 +87,7 @@ export function SwapInput(props: InputProps) {
       <div className={styles.main}>
         <div className={styles.left}>
           <input
+            ref={ref}
             disabled={type === 'receive'}
             value={value}
             type="text"

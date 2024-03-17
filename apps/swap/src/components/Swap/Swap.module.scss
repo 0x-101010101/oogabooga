@@ -27,25 +27,45 @@
   }
 }
 
-
+//
+//
+//.titleContainer {
+//  padding-top: 32px;
+//  padding-bottom: 24px;
+//  padding-left: 48px;
+//  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
+//  display: flex;
+//  flex-direction: column;
+//  gap: 8px;
+//  background: white;
+//}
 
 .titleContainer {
-  padding-top: 32px;
-  padding-bottom: 24px;
-  padding-left: 48px;
-  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: white;
+  justify-content: space-between;
+  align-items: center;
 }
-
 
 .title {
   @include utils.Header2;
 
   @include media(">xs", "<md-lg") {
     font-size: 24px;
+  }
+}
+
+.balance {
+  @include utils.Small;
+
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: 0.3s;
+  color: vars.$button-text-red;
+
+  &.isShown {
+    opacity: 1;
   }
 }
 
