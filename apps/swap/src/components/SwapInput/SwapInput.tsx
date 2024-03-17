@@ -2,7 +2,7 @@ import DropdownIcon from '@/assets/icons/dropdown.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import {
-  ChangeEvent, useEffect, useState
+  ChangeEvent, ReactNode, useEffect, useState
 } from 'react'
 import { useUnit } from 'effector-react'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
@@ -19,11 +19,12 @@ type InputProps = {
   onChange?: (value: string) => void;
   balance?: number;
   ref?: React.RefObject<HTMLInputElement>
+  label?: ReactNode;
 }
 
 export function SwapInput(props: InputProps) {
   const {
-    amount, amountInDollars, type, balance, onChange, token, ref
+    amount, amountInDollars, type, balance, onChange, token, ref, label
   } = props
 
   const [value, setValue] = useState<string>(amount.toString())
@@ -74,6 +75,7 @@ export function SwapInput(props: InputProps) {
 
   return (
     <div className={styles.root}>
+      <div className={styles.label}>{label}</div>
       <div className={styles.top}>
         <span className={styles.youTransfer}>
           You&nbsp;

@@ -188,10 +188,6 @@ export function Swap() {
       <div className={styles.swapper}>
         <div className={styles.titleContainer}>
           <span className={styles.title}>Swap</span>
-          <div className={clsx(styles.balance, isInsufficientBalance && styles.isShown)}>
-            <Image src={ErrorIcon} alt="!" width={14} height={14} />
-            <span>Insufficient balance</span>
-          </div>
         </div>
         <div className={styles.inputsContainer}>
           <SwapInput
@@ -204,6 +200,12 @@ export function Swap() {
               setAmountIn(value)
             }}
             ref={inputFromRef}
+            label={(
+              <div className={clsx(styles.balance, isInsufficientBalance && styles.isShown)}>
+                <Image src={ErrorIcon} alt="!" width={14} height={14} />
+                <span>Insufficient balance</span>
+              </div>
+)}
           />
           <div
             className={styles.swapContainer}
