@@ -204,6 +204,7 @@ export function Swap() {
             onChange={(value) => {
               setAmountIn(value)
             }}
+            hasError={isInsufficientBalance}
             ref={inputFromRef}
             label={(
               <div className={clsx(styles.balance, isInsufficientBalance && styles.isShown)}>

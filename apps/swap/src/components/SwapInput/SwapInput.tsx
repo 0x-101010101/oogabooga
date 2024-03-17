@@ -20,11 +20,12 @@ type InputProps = {
   balance?: number;
   ref?: React.RefObject<HTMLInputElement>
   label?: ReactNode;
+  hasError?: boolean;
 }
 
 export function SwapInput(props: InputProps) {
   const {
-    amount, amountInDollars, type, balance, onChange, token, ref, label
+    amount, amountInDollars, type, balance, onChange, token, ref, label, hasError
   } = props
 
   const [value, setValue] = useState<string>(amount.toString())
@@ -74,7 +75,7 @@ export function SwapInput(props: InputProps) {
   }, [amount])
 
   return (
-    <div className={styles.root}>
+    <div className={clsx(styles.root, hasError && styles.hasError)}>
       <div className={styles.label}>{label}</div>
       <div className={styles.top}>
         <span className={styles.youTransfer}>
