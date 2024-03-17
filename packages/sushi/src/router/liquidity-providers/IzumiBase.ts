@@ -25,7 +25,7 @@ interface IPool {
   token1: Token
   fee: SushiSwapV3FeeAmount
   sqrtPriceX96: bigint
-  activeTick: number
+  nearestTick: number
   ordersLiquidity: any
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
@@ -100,7 +100,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
       // Adjust rightPoint based on the current point
       rightPoint = state.currentPoint + 5000// Ensure rightPoint doesn't exceed boundaryRight
     } else if (state.currentPoint <= boundaryLeft) {
-      // If the current point is less than or equal to boundaryLeft, set leftPoint to boundaryLeft
+      // If the current point is less than oƒr equal to boundaryLeft, set leftPoint to boundaryLeft
       leftPoint = boundaryLeft;
   
       // Adjust rightPoint based on the current point
@@ -210,8 +210,8 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
       const tick = slot0[i]!.result?.[1]
       if (!sqrtPriceX96 || sqrtPriceX96 === 0n || typeof tick !== 'number')
         return
-      const activeTick = getActiveTick(tick, pool.fee)
-      if (typeof activeTick !== 'number') return
+      const nearestTick = getActiveTick(tick, pool.fee)
+      if (typeof nearestTick !== 'number') return
       const ordersLiquidity = undefined
       //call Liquidities
 
@@ -222,7 +222,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         existingPools.push({
           ...pool,
           sqrtPriceX96,
-          activeTick,
+          nearestTick,
           ordersLiquidity,
           limitOrdersX,
           limitOrdersY,
@@ -294,13 +294,13 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
 
     const minIndexes = existingPools.map((pool) =>
       bitmapIndex(
-        pool.activeTick - NUMBER_OF_SURROUNDING_TICKS,
+        pool.nearestTick - NUMBER_OF_SURROUNDING_TICKS,
         TICK_SPACINGS[pool.fee],
       ),
     )
     const maxIndexes = existingPools.map((pool) =>
       bitmapIndex(
-        pool.activeTick + NUMBER_OF_SURROUNDING_TICKS,
+        pool.nearestTick + NUMBER_OF_SURROUNDING_TICKS,
         TICK_SPACINGS[pool.fee],
       ),
     )
@@ -397,7 +397,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         pool.fee / 1_000_000,
         balance0,
         balance1,
-        pool.activeTick,
+        pool.nearestTick,
         liquidity,
         pool.sqrtPriceX96,
         pool.ordersLiquidity,
