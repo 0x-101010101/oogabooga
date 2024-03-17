@@ -8,12 +8,12 @@ export function RoutesChart() {
   const legs = routesChartValue?.route?.legs
 
   const sankeyData = [
-    ['From', 'To', 'Weight'],
+    ['From', 'To', 'Pool %'],
     ...(legs?.map(({ tokenTo, tokenFrom, absolutePortion }) => {
       const fromShare = tokens.get(tokenFrom.symbol) || 1
       const normalizedShare = fromShare * absolutePortion
       tokens.set(tokenTo.symbol, (tokens.get(tokenTo.symbol) || 0) + normalizedShare)
-      return [tokenFrom.symbol, tokenTo.symbol, normalizedShare]
+      return [tokenFrom.symbol, tokenTo.symbol, Math.round(normalizedShare * 10000) / 100]
     }) || [])]
 
   const linkColors1 = ['#eed22f', '#dcd6f7', '#f71735',
