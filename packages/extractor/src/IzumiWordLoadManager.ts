@@ -91,27 +91,28 @@ export class WordLoadManager extends EventEmitter {
 
           const boundaryLeft = -799999;
           const boundaryRight = 799999;
-          let leftPoint;
-          let rightPoint;
+          let leftPoint: number;
+          let rightPoint: number;
           const batchsize = 2000
           const blockNumber = await web3.eth.getBlockNumber()
           
-          if (state.currentPoint >= boundaryLeft && state.currentPoint <= boundaryRight) {
+
             // Process the pool only if it's within the desired range
-            let leftPoint;
-            let rightPoint;
+                
     
             if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
                 leftPoint = state.currentPoint - 5000;
                 rightPoint = state.currentPoint + 5000;
+                liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+                orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
             } else if (state.currentPoint <= boundaryLeft) {
                 leftPoint = boundaryLeft;
                 rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
+                liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+                orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
             }
-    
-            liquidityData = await getLiquidities(poolContract, leftPoint!, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
-        } else {
+  
+           else {
             // Skip processing this pool if it's not within the desired range
             console.log(`Skipping pool ${this.poolAddress} because current point is outside the desired range.`);
             this.downloadQueue.pop(); // Remove the pool from the download queue
