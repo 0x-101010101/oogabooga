@@ -29,5 +29,4 @@ export const $modals = createStore<ModalsState>(modalsInitialState)
   .on(setIsRoutesChartModalOpen, (state, isOpen) => ({ ...state, isRoutesChartModalOpen: isOpen }))
   .on(setIsConfettiShown, (state, isOpen) => ({ ...state, isConfettiShown: isOpen }))
 
-$modals.watch(console.log)
 export const useModals = (): ModalsState => useUnit($modals)

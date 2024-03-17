@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useAccount, useFeeData, usePrepareContractWrite } from 'wagmi'
 import { waitForTransaction, writeContract } from 'wagmi/actions'
-import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import { usePrice, useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
@@ -31,22 +31,29 @@ import { SwapInput } from '@/components/SwapInput/SwapInput'
 import ErrorIcon from '@/assets/icons/error.svg'
 import { useDebounce } from '@sushiswap/hooks'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
+import { publicClient } from '@/components/providers'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
 export function Swap() {
   const [isRotating, setIsRotating] = useState(false)
-  const { address } = useAccount()
+  const account = useAccount()
   const [amountIn, setAmountIn] = useState('0')
   const amountInDebounced = useDebounce(amountIn, 500)
   const swapperValue = useUnit($swapperValue)
   const [slippage, setSlippage] = useState('0.5')
   const [isPending, setIsPending] = useState(false)
+
   const { data: feeData } = useFeeData()
-  console.log(feeData)
+  const [gasForTransaction, setGasForTransaction] = useState(0)
   const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
   const gasPrice = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
+
+  const beraGasPrice = usePrice({
+    chainId: ChainId.BERACHAIN,
+    address: '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
+  })
 
   const fromToken = useMemo(() => {
     if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address) return Native.onChain(ChainId.BERACHAIN)
@@ -75,7 +82,7 @@ export function Swap() {
     fromToken,
     toToken,
     amount: Amount.fromRawAmount<Token | Native>(fromToken, Number(amountInDebounced) * 10 ** 18 || 0),
-    recipient: address, // berachain address
+    recipient: account.address, // berachain address
     slippagePercentage: slippage,
     gasPrice,
     enabled: true,
@@ -85,15 +92,14 @@ export function Swap() {
     }
   })
 
-  const prepData = usePrepareContractWrite({
-    address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
-    abi,
-    functionName: 'processRoute',
-    args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
-    value: apiTradeData?.value,
-    chainId: ChainId.BERACHAIN
-  })
-  console.log(prepData)
+  // const prepData = usePrepareContractWrite({
+  //   address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+  //   abi,
+  //   functionName: 'processRoute',
+  //   args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+  //   value: apiTradeData?.value,
+  //   chainId: ChainId.BERACHAIN
+  // })
 
   const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
 
@@ -179,6 +185,23 @@ export function Swap() {
   }, [amountIn, balanceIn])
 
   useEffect(() => {
+    publicClient.estimateContractGas({
+      address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+      abi,
+      functionName: 'processRoute',
+      account: account.address as `0x${string}`,
+      args: [...apiTradeData?.writeArgs?.map((e) => e) || []]
+    }).then((value) => {
+      console.log('kek')
+      if (feeData !== undefined && feeData.gasPrice !== null) {
+        const gas = (Number(value * feeData.gasPrice) / 10 ** 18).toFixed(5)
+
+        setGasForTransaction(parseFloat(gas))
+      }
+    })
+  }, [amountInDebounced])
+
+  useEffect(() => {
     if (inputFromRef.current) {
       inputFromRef.current.focus()
     }
@@ -249,7 +272,7 @@ export function Swap() {
                 <span
                   className={styles.value}
                 >
-                  {gasPrice !== undefined ? gasPrice.toString() : '-'}
+                  {gasForTransaction !== undefined ? gasForTransaction.toString() : '-'}
                 </span>
               </div>
               <div className={clsx(styles.detail, styles.routeDetail)}>
