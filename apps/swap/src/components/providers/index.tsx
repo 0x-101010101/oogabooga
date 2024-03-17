@@ -97,7 +97,7 @@ export default function Providers({ children }: Props) {
     wallet: { displayWalletEntry: true }
   }), [])
 
-  const { chains, publicClient, webSocketPublicClient } = configureChains(
+  const { chains, webSocketPublicClient } = configureChains(
     [berachainTestnet],
     [publicProvider()]
   )
@@ -143,7 +143,6 @@ export default function Providers({ children }: Props) {
     publicClient,
     webSocketPublicClient
   })
-  wagmiClient
 
   return (
     <QueryClientProvider>

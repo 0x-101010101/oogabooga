@@ -34,7 +34,6 @@ import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
 export function Swap() {
-
   const [isRotating, setIsRotating] = useState(false)
   const { address } = useAccount()
   const [amountIn, setAmountIn] = useState('0')
