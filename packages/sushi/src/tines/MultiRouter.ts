@@ -113,7 +113,9 @@ export function findMultiRouteExactIn(
     const outMulti = g.findBestRouteExactIn(from, to, amountIn, bestFlowNumber)
     return getBetterRouteExactIn(outSingle, outMulti)
   } catch (_e) {
+    console.error(_e)
     return NoWayMultiRoute(from, to)
+    
   }
 }
 

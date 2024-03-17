@@ -1,9 +1,9 @@
 import { PublicClient } from 'viem'
 import { ChainId } from '../../chain/index.js'
 import { LiquidityProviders } from './LiquidityProvider.js'
-import { UniswapV3BaseProvider } from './IzumiBase.js'
+import { IzumiBaseProvider } from './IzumiBase.js'
 
-export class UniswapV3Provider extends UniswapV3BaseProvider {
+export class IzumiProvider extends IzumiBaseProvider{
   constructor(chainId: ChainId, web3Client: PublicClient) {
     const factory = {
       [ChainId.ETHEREUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',

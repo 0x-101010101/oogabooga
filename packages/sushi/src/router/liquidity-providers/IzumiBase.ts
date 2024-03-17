@@ -45,7 +45,7 @@ const bitmapIndex = (tick: number, tickSpacing: number) => {
 
 type PoolFilter = { has: (arg: string) => boolean }
 
-export abstract class UniswapV3BaseProvider extends LiquidityProvider {
+export abstract class IzumiBaseProvider extends LiquidityProvider {
   poolsByTrade: Map<string, string[]> = new Map()
   pools: Map<string, PoolCode> = new Map()
 
