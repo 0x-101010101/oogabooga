@@ -1,7 +1,7 @@
 import { Address, PublicClient } from 'viem'
 import { erc20Abi,tickLensAbi } from '../../abi/index.js'
 import { ChainId } from '../../chain/index.js'
-import { SushiSwapV3FeeAmount, TICK_SPACINGS } from '../../config/index.js'
+import { IzumiFeeAmount, SPACINGS } from '../../config/index.js'
 import { Currency, Token, Type } from '../../currency/index.js'
 import { computeSushiSwapV3PoolAddress } from '../../pool/index.js'
 import { RToken, IzumiPool, LimitOrder } from '../../tines/index.js'
@@ -16,14 +16,14 @@ interface StaticPool {
   address: Address
   token0: Token
   token1: Token
-  fee: SushiSwapV3FeeAmount
+  fee: IzumiFeeAmount
 }
 
 interface IPool {
   address: Address
   token0: Token
   token1: Token
-  fee: SushiSwapV3FeeAmount
+  fee: IzumiFeeAmount
   sqrtPriceX96: bigint
   nearestTick: number
   ordersLiquidity: any
@@ -33,10 +33,10 @@ interface IPool {
 
 export const NUMBER_OF_SURROUNDING_TICKS = 1000 // 10% price impact
 
-const getActiveTick = (tickCurrent: number, feeAmount: SushiSwapV3FeeAmount) =>
+const getActiveTick = (tickCurrent: number, feeAmount: IzumiFeeAmount) =>
   typeof tickCurrent === 'number' && feeAmount
-    ? Math.floor(tickCurrent / TICK_SPACINGS[feeAmount]) *
-      TICK_SPACINGS[feeAmount]
+    ? Math.floor(tickCurrent / SPACINGS[feeAmount]) *
+      SPACINGS[feeAmount]
     : undefined
 
 const bitmapIndex = (tick: number, tickSpacing: number) => {
@@ -295,13 +295,13 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
     const minIndexes = existingPools.map((pool) =>
       bitmapIndex(
         pool.nearestTick - NUMBER_OF_SURROUNDING_TICKS,
-        TICK_SPACINGS[pool.fee],
+        SPACINGS[pool.fee],
       ),
     )
     const maxIndexes = existingPools.map((pool) =>
       bitmapIndex(
         pool.nearestTick + NUMBER_OF_SURROUNDING_TICKS,
-        TICK_SPACINGS[pool.fee],
+        SPACINGS[pool.fee],
       ),
     )
 
@@ -369,7 +369,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       })).sort((a, b) => a.index - b.index)
 
       const lowerUnknownTick =
-        minIndexes[i]! * TICK_SPACINGS[pool.fee] * 256 - TICK_SPACINGS[pool.fee]
+        minIndexes[i]! * SPACINGS[pool.fee] * 256 - SPACINGS[pool.fee]
       console.assert(
         poolTicks.length === 0 || lowerUnknownTick < poolTicks[0]!.index,
         'Error 236: unexpected min tick index',
@@ -379,7 +379,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         DLiquidity: 0n,
       })
       const upperUnknownTick =
-        (maxIndexes[i]! + 1) * TICK_SPACINGS[pool.fee] * 256
+        (maxIndexes[i]! + 1) * SPACINGS[pool.fee] * 256
       console.assert(
         poolTicks[poolTicks.length - 1]!.index < upperUnknownTick,
         'Error 244: unexpected max tick index',
@@ -388,7 +388,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         index: upperUnknownTick,
         DLiquidity: 0n,
       })
-      //console.log(pool.fee, TICK_SPACINGS[pool.fee], pool.activeTick, minIndexes[i], maxIndexes[i], poolTicks)
+      //console.log(pool.fee, SPACINGS[pool.fee], pool.activeTick, minIndexes[i], maxIndexes[i], poolTicks)
 
       const v3Pool = new IzumiPool(
         pool.address,
@@ -429,22 +429,22 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
     const allCurrencyCombinationsWithAllFees: [
       Type,
       Type,
-      SushiSwapV3FeeAmount,
+      IzumiFeeAmount,
     ][] = currencyCombinations.reduce<
-      [Currency, Currency, SushiSwapV3FeeAmount][]
+      [Currency, Currency, IzumiFeeAmount][]
     >((list, [tokenA, tokenB]) => {
       if (tokenA !== undefined && tokenB !== undefined) {
         return list.concat([
-          [tokenA, tokenB, SushiSwapV3FeeAmount.LOWEST],
-          [tokenA, tokenB, SushiSwapV3FeeAmount.LOW],
-          [tokenA, tokenB, SushiSwapV3FeeAmount.MEDIUM],
-          [tokenA, tokenB, SushiSwapV3FeeAmount.HIGH],
+          [tokenA, tokenB, IzumiFeeAmount.LOWEST],
+          [tokenA, tokenB, IzumiFeeAmount.LOW],
+          [tokenA, tokenB, IzumiFeeAmount.MEDIUM],
+          [tokenA, tokenB, IzumiFeeAmount.HIGH],
         ])
       }
       return []
     }, [])
 
-    const filtered: [Token, Token, SushiSwapV3FeeAmount][] = []
+    const filtered: [Token, Token, IzumiFeeAmount][] = []
     allCurrencyCombinationsWithAllFees.forEach(
       ([currencyA, currencyB, feeAmount]) => {
         if (currencyA && currencyB && feeAmount) {

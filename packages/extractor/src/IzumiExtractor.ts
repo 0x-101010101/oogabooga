@@ -92,14 +92,14 @@ export class IzumiExtractor {
       new TokenManager(
         this.multiCallAggregator,
         cacheDir,
-        `uniV3Tokens-${this.multiCallAggregator.chainId}`,
+        `IzumiTokens-${this.multiCallAggregator.chainId}`,
       )
    // this.tickHelperContract = tickHelperContract
     this.factories = factories
     factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `uniV3Pools-${this.multiCallAggregator.chainId}`,
+      `IzumiPools-${this.multiCallAggregator.chainId}`,
     )
     this.logging = logging
     this.taskCounter = new Counter(() => {

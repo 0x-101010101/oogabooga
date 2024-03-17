@@ -52,7 +52,7 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
 function izumiFactory() {
   return {
     address: '0x64c2F1306b4ED3183E7B345158fd01c19C0d8c5E' as Address,
-    provider: LiquidityProviders.UniswapV3,
+    provider: LiquidityProviders.Izumi,
     initCodeHash:
       '0xbe0bfe068cdd78cafa3ddd44e214cfa4e412c15d7148e932f8043fe883865e40',
   } as const
