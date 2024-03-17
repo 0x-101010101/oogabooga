@@ -72,11 +72,10 @@ export class WordLoadManager extends EventEmitter {
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
       const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
-            const poolContract =getPoolContract(this.poolAddress, web3) 
+      const poolContract =getPoolContract(this.poolAddress, web3) 
          
         
-         
-            try {
+      try {
         while (this.downloadQueue.length > 0 && this.poolAddress !== undefined) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
 
@@ -97,31 +96,30 @@ export class WordLoadManager extends EventEmitter {
           const blockNumber = await web3.eth.getBlockNumber()
           
 
-            // Process the pool only if it's within the desired range
-                
-    
-            if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
-                leftPoint = state.currentPoint - 5000;
-                rightPoint = state.currentPoint + 5000;
-                liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-                orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
-            } else if (state.currentPoint <= boundaryLeft) {
-                leftPoint = boundaryLeft;
-                rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
-                liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-                orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
-            }
+          // Process the pool only if it's within the desired range
+          if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
+            leftPoint = state.currentPoint - 5000;
+            rightPoint = state.currentPoint + 5000;
+            liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
+          } else if (state.currentPoint <= boundaryLeft) {
+            leftPoint = boundaryLeft;
+            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
+            liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
+          }
   
-           else {
-            // Skip processing this pool if it's not within the desired range
+          else {
             console.log(`Skipping pool ${this.poolAddress} because current point is outside the desired range.`);
             this.downloadQueue.pop(); // Remove the pool from the download queue
-            continue; // Move to the next iteration of the loop
-        }
-            const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
+            continue;
+          }
+
+          const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
             index: p, 
-            DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index
+            DLiquidity: BigInt(liquidityData.liquidities[index].toString()), 
           }));
+
           const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p: any, index: string | number) => ({
             index: p, 
             sellingToken: BigInt(orderData.sellingX[index].toString()), 
@@ -149,7 +147,7 @@ export class WordLoadManager extends EventEmitter {
         }
       }
      
-       catch (_e) {
+      catch (_e) {
         console.error("Error: ",_e)
         warnLog(
           this.client.chainId,
