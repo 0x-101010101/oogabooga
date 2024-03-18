@@ -445,7 +445,7 @@ export class IzumiWatcher extends EventEmitter {
       this.address,
       this.token0 as RToken,
       this.token1 as RToken,
-      this.fee / 1_000_000,
+      this.fee,
       this.state.reserve0,
       this.state.reserve1,
       this.state.tick,

@@ -241,7 +241,7 @@ export class IzumiPool extends RPool {
       orders,
       sqrtRate_96,
       pointDelta,
-      this.fee * 100_000,
+      this.fee,
     )
 
     let result
@@ -333,7 +333,7 @@ export class IzumiPool extends RPool {
       orders,
       sqrtRate_96,
       pointDelta,
-      this.fee * 100_000,
+      this.fee ,
     )
 
     let result

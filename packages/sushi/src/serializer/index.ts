@@ -173,13 +173,9 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
 
 export function serializePoolCodesJSON(pools: PoolCode[]): object {
   makeSerializable(pools)
-  console.log("Pool: ", pools)
-  console.log("LimitOrder Data: ", pools)
   const data = serializer.serialize(pools)
-  console.log("Data:", data)
-
   restoreAfterSerialization(pools)
-  console.log("Pools After Serialization: ", pools)
+
   return JSON.parse(data)
 
 }
@@ -187,7 +183,6 @@ export function serializePoolCodesJSON(pools: PoolCode[]): object {
 export function deserializePoolCodesJSON(data: string): PoolCode[] {
   const poolCodes = serializer.deserialize(data) as PoolCode[]
   restoreAfterSerialization(poolCodes)
-  console.log("Poolcodes: ", poolCodes)
   return poolCodes
 }
 

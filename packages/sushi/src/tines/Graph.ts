@@ -1136,6 +1136,7 @@ export class Graph {
       }
     }
     if (step === 0 || output === 0) return NoWayMultiRoute(from, to)
+
     let status
     if (step < routeValues.length) status = RouteStatus.Partial
     else status = RouteStatus.Success
