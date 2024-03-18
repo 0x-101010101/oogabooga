@@ -192,7 +192,7 @@ export function Swap() {
       account: account.address as `0x${string}`,
       args: [...apiTradeData?.writeArgs?.map((e) => e) || []]
     }).then((value) => {
-      console.log('kek')
+      // FIXME: Misha check this
       if (feeData !== undefined && feeData.gasPrice !== null) {
         const gas = (Number(value * feeData.gasPrice) / 10 ** 18).toFixed(5)
 
@@ -200,6 +200,10 @@ export function Swap() {
       }
     })
   }, [amountInDebounced])
+
+  useEffect(() => {
+    console.log('gasForTransaction: ', gasForTransaction)
+  }, [gasForTransaction])
 
   useEffect(() => {
     if (inputFromRef.current) {
