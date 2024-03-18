@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useAccount, useFeeData } from 'wagmi'
 import { waitForTransaction, writeContract } from 'wagmi/actions'
-import { usePrice, useTrade as useApiTrade } from '@sushiswap/react-query'
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
