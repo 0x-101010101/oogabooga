@@ -1,12 +1,12 @@
-import { Address } from 'viem'
+import { State } from 'iziswap-sdk/lib/pool/types.js'
+import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool.js'
+import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath.js'
+import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders.js'
+import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State.js'
 import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule.js'
 import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule.js'
-import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders.js'
-import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath.js'
-import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool.js'
-import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State.js';
-import JSBI from 'jsbi';
-import { State } from 'iziswap-sdk/lib/pool/types.js';
+import JSBI from 'jsbi'
+import { Address } from 'viem'
 
 import { CLTick } from './CLPool.js'
 import {
@@ -25,7 +25,6 @@ const CL_MIN_TICK = -800000
 //const BASE_GAS_CONSUMPTION = 70_000
 //const STEP_GAS_CONSUMPTION = 40_000
 
-
 // deprecated
 // export interface LimitOrderStruct{
 //   sellingX: bigint
@@ -35,15 +34,14 @@ const CL_MIN_TICK = -800000
 //   earnX: bigint
 //   accEarnX: bigint
 // }
-//we can keep track through the index(point) 
-
+//we can keep track through the index(point)
 
 const ZERO = 0n
 
 const two96 = 2 ** 96
 
 //LiquiditySnapshot function return values
-export interface LimitOrderStruct{
+export interface LimitOrderStruct {
   sellingToken: bigint
   earnY: bigint
   accEarnY: bigint
@@ -52,7 +50,7 @@ export interface LimitOrderStruct{
   accEarnX: bigint
 }
 
-//we can keep track through the index(point) 
+//we can keep track through the index(point)
 export interface LimitOrder {
   index: number
   //order: LimitOrderStruct
@@ -107,7 +105,6 @@ export class IzumiPool extends RPool {
 
     this.ticks = ticks
 
-    
     if (address !== undefined) {
       if (this.ticks.length === 0) {
         this.ticks.push({ index: CL_MIN_TICK, DLiquidity: ZERO })
@@ -118,7 +115,6 @@ export class IzumiPool extends RPool {
       if ((this.ticks[this.ticks.length - 1] as CLTick).index < CL_MAX_TICK)
         this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
 
-      
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
       this.nearestTick = this._findTickForPrice(tick)
@@ -133,24 +129,30 @@ export class IzumiPool extends RPool {
 
     this.limitOrdersX = limitOrdersX
     this.limitOrdersY = limitOrdersY
-    if( address !== undefined){
+    if (address !== undefined) {
       if (this.ticks.length === 0) {
-        this.limitOrdersX.push({ index: CL_MIN_TICK, sellingToken:ZERO })
-        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
-        this.limitOrdersY.push({ index: CL_MIN_TICK, sellingToken:ZERO })
-        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
+        this.limitOrdersX.push({ index: CL_MIN_TICK, sellingToken: ZERO })
+        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken: ZERO })
+        this.limitOrdersY.push({ index: CL_MIN_TICK, sellingToken: ZERO })
+        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken: ZERO })
       }
       if ((this.limitOrdersX[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrdersX.unshift({ index: CL_MIN_TICK,  sellingToken:ZERO })
-      if ((this.limitOrdersX[this.limitOrdersX.length - 1] as LimitOrder).index < CL_MAX_TICK)
-        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
-      // same for Y 
+        this.limitOrdersX.unshift({ index: CL_MIN_TICK, sellingToken: ZERO })
+      if (
+        (this.limitOrdersX[this.limitOrdersX.length - 1] as LimitOrder).index <
+        CL_MAX_TICK
+      )
+        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken: ZERO })
+      // same for Y
       if ((this.limitOrdersY[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrdersY.unshift({ index: CL_MIN_TICK,  sellingToken:ZERO })
-      if ((this.limitOrdersY[this.limitOrdersY.length - 1] as LimitOrder).index < CL_MAX_TICK)
-        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken:ZERO  })
+        this.limitOrdersY.unshift({ index: CL_MIN_TICK, sellingToken: ZERO })
+      if (
+        (this.limitOrdersY[this.limitOrdersY.length - 1] as LimitOrder).index <
+        CL_MAX_TICK
+      )
+        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken: ZERO })
     }
-    }
+  }
 
   updateState(
     reserve0: bigint,
@@ -158,7 +160,7 @@ export class IzumiPool extends RPool {
     tick: number,
     liquidity: bigint,
     sqrtPriceX96: bigint,
-    ordersLiquidity: bigint
+    ordersLiquidity: bigint,
   ) {
     this.updateReserves(reserve0, reserve1)
     this.liquidity = liquidity
@@ -186,12 +188,10 @@ export class IzumiPool extends RPool {
 
   calcOutByIn(
     amountIn: number, // undecimal amount
-    direction: boolean,  // true if X2Y
+    direction: boolean, // true if X2Y
   ): { out: number; gasSpent: number } {
-
-    
-
     // offline query
+    console.log('calcOutByIn', amountIn, direction)
 
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
@@ -200,26 +200,32 @@ export class IzumiPool extends RPool {
       observationQueueLen: 50,
       observationNextQueueLen: 50,
       liquidity: this.liquidity.toString(),
-      liquidityX: this.reserve0.toString()
+      liquidityX: this.reserve0.toString(),
     } as State
-    const lowPt = state.currentPoint - 1500;
-    
+    const lowPt = state.currentPoint - 1500
+
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
       liquidity: JSBI.BigInt(state.liquidity),
       sqrtPrice_96: LogPowMath.getSqrtPrice(state.currentPoint),
-      liquidityX: JSBI.BigInt(state.liquidityX)
+      liquidityX: JSBI.BigInt(state.liquidityX),
     }
 
-    // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right. 
+    // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
-    let liquidity = this.ticks.map((e)=>JSBI.BigInt(e.DLiquidity.toString()))
-    let liquidityDeltaPoint = this.ticks.map((e)=>e.index)
+    const liquidity = this.ticks.map((e) =>
+      JSBI.BigInt(e.DLiquidity.toString()),
+    )
+    const liquidityDeltaPoint = this.ticks.map((e) => e.index)
 
-    let sellingX = this.limitOrdersX.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
-    let sellingXPoint = this.limitOrdersX.map((e)=>e.index)
-    let sellingY = this.limitOrdersY.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
-    let sellingYPoint = this.limitOrdersY.map((e)=>e.index)
+    const sellingX = this.limitOrdersX.map((e) =>
+      JSBI.BigInt(e.sellingToken.toString()),
+    )
+    const sellingXPoint = this.limitOrdersX.map((e) => e.index)
+    const sellingY = this.limitOrdersY.map((e) =>
+      JSBI.BigInt(e.sellingToken.toString()),
+    )
+    const sellingYPoint = this.limitOrdersY.map((e) => e.index)
     const orders: Orders.Orders = {
       liquidity,
       liquidityDeltaPoint,
@@ -230,16 +236,39 @@ export class IzumiPool extends RPool {
     }
 
     const sqrtRate_96 = LogPowMath.getSqrtPrice(1)
-    const pool = new iZiSwapPool(swapQueryState, orders, sqrtRate_96, pointDelta, this.fee)
+    const pool = new iZiSwapPool(
+      swapQueryState,
+      orders,
+      sqrtRate_96,
+      pointDelta,
+      this.fee * 100_000,
+    )
 
     let result
-    if(direction){
-      result = SwapX2YModule.swapX2Y(pool, JSBI.BigInt(amountIn), lowPt);
-      return {out: Number(result.amountY.toString()), gasSpent: this.swapGasCost}  // to do: consider gas
-    }
-    else {
-      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountIn), lowPt);
-      return {out: Number(result.amountX.toString()), gasSpent: this.swapGasCost}
+    if (direction) {
+      console.log('Starting here', direction)
+      result = SwapX2YModule.swapX2Y(
+        pool,
+        JSBI.BigInt(Math.floor(amountIn)),
+        lowPt,
+      )
+      console.log('calcOutByIn result', result, direction)
+      return {
+        out: Number(result.amountY.toString()),
+        gasSpent: this.swapGasCost,
+      } // to do: consider gas
+    } else {
+      console.log('Starting here', direction)
+      result = SwapY2XModule.swapY2X(
+        pool,
+        JSBI.BigInt(Math.floor(amountIn)),
+        lowPt,
+      )
+      console.log('calcOutByIn result', result, direction)
+      return {
+        out: Number(result.amountX.toString()),
+        gasSpent: this.swapGasCost,
+      }
     }
   }
 
@@ -253,8 +282,8 @@ export class IzumiPool extends RPool {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
-
     // offline query
+    console.log('calcInByOut', amountOut, direction)
 
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
@@ -263,26 +292,32 @@ export class IzumiPool extends RPool {
       observationQueueLen: 50,
       observationNextQueueLen: 50,
       liquidity: this.liquidity.toString(),
-      liquidityX: this.reserve0.toString()
+      liquidityX: this.reserve0.toString(),
     } as State
-    const lowPt = state.currentPoint - 1500;
-    
+    const lowPt = state.currentPoint - 1500
+
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
       liquidity: JSBI.BigInt(state.liquidity),
       sqrtPrice_96: LogPowMath.getSqrtPrice(state.currentPoint),
-      liquidityX: JSBI.BigInt(state.liquidityX)
+      liquidityX: JSBI.BigInt(state.liquidityX),
     }
 
-    // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right. 
+    // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
-    let liquidity = this.ticks.map((e)=>JSBI.BigInt(e.DLiquidity.toString()))
-    let liquidityDeltaPoint = this.ticks.map((e)=>e.index)
+    const liquidity = this.ticks.map((e) =>
+      JSBI.BigInt(e.DLiquidity.toString()),
+    )
+    const liquidityDeltaPoint = this.ticks.map((e) => e.index)
 
-    let sellingX = this.limitOrdersX.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
-    let sellingXPoint = this.limitOrdersX.map((e)=>e.index)
-    let sellingY = this.limitOrdersY.map((e)=>JSBI.BigInt(e.sellingToken.toString()))
-    let sellingYPoint = this.limitOrdersY.map((e)=>e.index)
+    const sellingX = this.limitOrdersX.map((e) =>
+      JSBI.BigInt(e.sellingToken.toString()),
+    )
+    const sellingXPoint = this.limitOrdersX.map((e) => e.index)
+    const sellingY = this.limitOrdersY.map((e) =>
+      JSBI.BigInt(e.sellingToken.toString()),
+    )
+    const sellingYPoint = this.limitOrdersY.map((e) => e.index)
     const orders: Orders.Orders = {
       liquidity,
       liquidityDeltaPoint,
@@ -293,16 +328,27 @@ export class IzumiPool extends RPool {
     }
 
     const sqrtRate_96 = LogPowMath.getSqrtPrice(1)
-    const pool = new iZiSwapPool(swapQueryState, orders, sqrtRate_96, pointDelta, this.fee)
+    const pool = new iZiSwapPool(
+      swapQueryState,
+      orders,
+      sqrtRate_96,
+      pointDelta,
+      this.fee * 100_000,
+    )
 
     let result
-    if(direction){
-      result = SwapX2YModule.swapX2YDesireY(pool, JSBI.BigInt(amountOut), lowPt);
-      return {inp: Number(result.amountY.toString()), gasSpent: this.swapGasCost}  // to do: consider gas
-    }
-    else {
-      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountOut), lowPt);
-      return {inp: Number(result.amountX.toString()), gasSpent: this.swapGasCost}
+    if (direction) {
+      result = SwapX2YModule.swapX2YDesireY(pool, JSBI.BigInt(amountOut), lowPt)
+      return {
+        inp: Number(result.amountY.toString()),
+        gasSpent: this.swapGasCost,
+      } // to do: consider gas
+    } else {
+      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountOut), lowPt)
+      return {
+        inp: Number(result.amountX.toString()),
+        gasSpent: this.swapGasCost,
+      }
     }
   }
 
