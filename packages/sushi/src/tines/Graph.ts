@@ -886,6 +886,7 @@ export class Graph {
           newIncome = out
           gas = gasSpent
         } catch (_err) {
+          console.log('calcOutput error', _err)
           // Any arithmetic error or out-of-liquidity
           e.bestEdgeIncome = -1
           return
