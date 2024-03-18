@@ -11,6 +11,7 @@ export * from './PrimaryPools.js'
 export * from './RPool.js'
 export * from './StableSwapPool.js'
 export * from './StarGateFeesV04.js'
+export * from './BeradromePool.js'
 export * from './UniV3Pool.js'
 export * from './Utils.js'
 
