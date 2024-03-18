@@ -100,20 +100,18 @@ export class WordLoadManager extends EventEmitter {
           if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
             leftPoint = state.currentPoint - 5000;
             rightPoint = state.currentPoint + 5000;
-            liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
           } else if (state.currentPoint <= boundaryLeft) {
             leftPoint = boundaryLeft;
             rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
-            liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-            orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
+         
           }
   
           else {
-            console.log(`Skipping pool ${this.poolAddress} because current point is outside the desired range.`);
-            this.downloadQueue.pop(); // Remove the pool from the download queue
-            continue;
+           rightPoint = boundaryRight
+           leftPoint = state.currentPoint - 5000;
           }
+          liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
+          orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
 
           const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
             index: p, 
