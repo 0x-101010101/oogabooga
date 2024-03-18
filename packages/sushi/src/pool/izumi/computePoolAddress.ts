@@ -63,6 +63,6 @@ export function computeIzumiPoolAddress({
       ],
     ),
     initCodeHashManualOverride ??
-      '0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54',
+      '0xbe0bfe068cdd78cafa3ddd44e214cfa4e412c15d7148e932f8043fe883865e40',
   )
 }

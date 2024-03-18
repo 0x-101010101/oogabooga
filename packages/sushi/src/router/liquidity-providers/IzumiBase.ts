@@ -1,5 +1,5 @@
 import { Address, PublicClient } from 'viem'
-import { erc20Abi,tickLensAbi } from '../../abi/index.js'
+import { erc20Abi,pointLensAbi } from '../../abi/index.js'
 import { ChainId } from '../../chain/index.js'
 import { IzumiFeeAmount, SPACINGS } from '../../config/index.js'
 import { Currency, Token, Type } from '../../currency/index.js'
@@ -318,8 +318,8 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
           this.chainId as keyof typeof this.tickLens
         ] as Address,
         args: [pool.address, j] as const,
-        abi: tickLensAbi,
-        functionName: 'getPopulatedTicksInWord' as const,
+        abi: pointLensAbi,
+        functionName: 'getPopulatedPointsInWord' as const,
         index: i,
       }))
     })
@@ -364,7 +364,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         return
 
       const poolTicks = ticks[i]!.map((tick) => ({
-        index: tick.tick,
+        index: tick.point,
         DLiquidity: tick.liquidityNet,
       })).sort((a, b) => a.index - b.index)
 
