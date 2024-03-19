@@ -45,8 +45,9 @@ export function Swap() {
   const [isPending, setIsPending] = useState(false)
 
   const { data: feeData } = useFeeData()
-  const [gasForTransaction, setGasForTransaction] = useState(0)
+  const [gasForTransaction, setGasForTransaction] = useState('0')
   const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
+  //Just fetches bera price
   const gasPrice = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
 
@@ -91,6 +92,7 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
+  console.log(apiTradeData)
 
   // const prepData = usePrepareContractWrite({
   //   address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
@@ -125,10 +127,10 @@ export function Swap() {
 
     try {
       const { hash } = await writeContract({
-        address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74', // contract abi address
+        address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
         abi,
         functionName: 'processRoute',
-        args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+        args: [...apiTradeData?.writeArgs || []],
         value: apiTradeData?.value
       })
 
@@ -184,26 +186,30 @@ export function Swap() {
     setIsInsufficientBalance((parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0')))
   }, [amountIn, balanceIn])
 
-  useEffect(() => {
-    publicClient.estimateContractGas({
-      address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
-      abi,
-      functionName: 'processRoute',
-      account: account.address as `0x${string}`,
-      args: [...apiTradeData?.writeArgs?.map((e) => e) || []]
-    }).then((value) => {
-      // FIXME: Misha check this
-      if (feeData !== undefined && feeData.gasPrice !== null) {
-        const gas = (Number(value * feeData.gasPrice) / 10 ** 18).toFixed(5)
+    async function estimateGas() {
+        //TODO: ENUM
+      if (apiTradeData?.route?.status !== 'NoWay') {
+        const data = await publicClient.estimateContractGas({
+          address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
+          abi,
+          functionName: 'processRoute',
+          account: account.address as `0x${string}`,
+          args: [...apiTradeData?.writeArgs || []],
+          value: apiTradeData?.value
+        })
 
-        setGasForTransaction(parseFloat(gas))
+        if (data) {
+          console.log(gasPrice, feeData?.gasPrice, data, 'gasPrice')
+          const gas = convertToDisplayFormat((feeData?.gasPrice || 0n) * data * (gasPrice || 0n))
+          console.log(gas)
+          setGasForTransaction(gas)
+        }
       }
-    })
-  }, [amountInDebounced])
+    }
 
   useEffect(() => {
-    console.log('gasForTransaction: ', gasForTransaction)
-  }, [gasForTransaction])
+    estimateGas()
+  }, [apiTradeData])
 
   useEffect(() => {
     if (inputFromRef.current) {
@@ -276,7 +282,7 @@ export function Swap() {
                 <span
                   className={styles.value}
                 >
-                  {gasForTransaction !== undefined ? gasForTransaction.toString() : '-'}
+                  {gasForTransaction !== undefined ? `${gasForTransaction}$` : '-'}
                 </span>
               </div>
               <div className={clsx(styles.detail, styles.routeDetail)}>
@@ -314,7 +320,7 @@ export function Swap() {
             {/* <Router /> */}
             <div className={styles.routeInfo}>
               {/* TODO: change hardcoded proce */}
-              Best price route costs - $0.69 in gas. This route optimizes your
+              Best price route costs - ${gasForTransaction} in gas. This route optimizes your
               total output by considering
               split routes, multiple hops, and the
               gas cost of each step.

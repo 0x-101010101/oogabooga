@@ -20,6 +20,7 @@ import { useMemo } from 'react'
 
 import { ParticleNetwork } from '@particle-network/auth'
 import { particleWallet } from '@particle-network/rainbowkit-ext'
+import Close from '@/assets/icons/cross.svg'
 import '@rainbow-me/rainbowkit/styles.css'
 
 import { createPublicClient, defineChain, http } from 'viem'
@@ -29,6 +30,8 @@ import { publicProvider } from 'wagmi/providers/public'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
 import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
 import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesChartModal'
@@ -83,9 +86,6 @@ export const publicClient = createPublicClient({
   chain: berachainTestnet,
   transport: http()
 })
-
-// TODO: Maxim use this to get the gas fees, just pass the same params as to write contract and put this line in Swap.tsx
-// publicClient.estimateContractGas()
 
 export default function Providers({ children }: Props) {
   const particle = useMemo(() => new ParticleNetwork({
