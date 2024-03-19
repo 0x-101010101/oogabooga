@@ -12,7 +12,6 @@ import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
-import { abi } from '@/utils/abi/routerAbi'
 import { useUnit } from 'effector-react'
 import {
   $swapperValue, swap
@@ -32,6 +31,7 @@ import ErrorIcon from '@/assets/icons/error.svg'
 import { useDebounce } from '@sushiswap/hooks'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
 import { publicClient } from '@/components/providers'
+import { abi } from '@/utils/abi/routerAbi'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
