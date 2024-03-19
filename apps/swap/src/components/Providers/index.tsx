@@ -30,8 +30,7 @@ import { publicProvider } from 'wagmi/providers/public'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { QueryClientProvider } from '@/components/Providers/query-client-provider'
 import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
 import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
 import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesChartModal'
@@ -39,8 +38,6 @@ import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesCha
 import styles from '@/styles/toast.module.scss'
 import Image from 'next/image'
 import { Confetti } from '@/components/Confetti/Confetti'
-import { QueryClientProvider } from '@/components/Providers/query-client-provider'
-import Close from '@/assets/icons/cross.svg'
 
 type Props = {
   children: React.ReactNode

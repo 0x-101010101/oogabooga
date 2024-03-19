@@ -30,8 +30,8 @@ import { SwapInput } from '@/components/SwapInput/SwapInput'
 import ErrorIcon from '@/assets/icons/error.svg'
 import { useDebounce } from '@sushiswap/hooks'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
-import { publicClient } from '@/components/providers'
 import { abi } from '@/utils/abi/routerAbi'
+import { publicClient } from '@/components/Providers'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
@@ -47,7 +47,7 @@ export function Swap() {
   const { data: feeData } = useFeeData()
   const [gasForTransaction, setGasForTransaction] = useState('0')
   const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
-  //Just fetches bera price
+  // Just fetches bera price
   const gasPrice = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
 
@@ -178,7 +178,7 @@ export function Swap() {
         || amountIn === '0'
         || slippage === '0'
         || parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0')
-            || isApiTradeDataLoading
+        || isApiTradeDataLoading
 
   const isSwapButtonLoading = isPending || isApiTradeDataLoading
 
@@ -186,26 +186,26 @@ export function Swap() {
     setIsInsufficientBalance((parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0')))
   }, [amountIn, balanceIn])
 
-    async function estimateGas() {
-        //TODO: ENUM
-      if (apiTradeData?.route?.status !== 'NoWay') {
-        const data = await publicClient.estimateContractGas({
-          address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
-          abi,
-          functionName: 'processRoute',
-          account: account.address as `0x${string}`,
-          args: [...apiTradeData?.writeArgs || []],
-          value: apiTradeData?.value
-        })
+  async function estimateGas() {
+    // TODO: ENUM
+    if (apiTradeData?.route?.status !== 'NoWay') {
+      const data = await publicClient.estimateContractGas({
+        address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
+        abi,
+        functionName: 'processRoute',
+        account: account.address as `0x${string}`,
+        args: [...apiTradeData?.writeArgs || []],
+        value: apiTradeData?.value
+      })
 
-        if (data) {
-          console.log(gasPrice, feeData?.gasPrice, data, 'gasPrice')
-          const gas = convertToDisplayFormat((feeData?.gasPrice || 0n) * data * (gasPrice || 0n))
-          console.log(gas)
-          setGasForTransaction(gas)
-        }
+      if (data) {
+        console.log(gasPrice, feeData?.gasPrice, data, 'gasPrice')
+        const gas = convertToDisplayFormat((feeData?.gasPrice || BigInt(0)) * data * (gasPrice || BigInt(0)))
+        console.log(gas)
+        setGasForTransaction(gas)
       }
     }
+  }
 
   useEffect(() => {
     estimateGas()
@@ -244,7 +244,7 @@ export function Swap() {
                 <Image src={ErrorIcon} alt="!" width={14} height={14} />
                 <span>Insufficient balance</span>
               </div>
-)}
+                        )}
           />
           <div
             className={styles.swapContainer}
@@ -320,7 +320,10 @@ export function Swap() {
             {/* <Router /> */}
             <div className={styles.routeInfo}>
               {/* TODO: change hardcoded proce */}
-              Best price route costs - ${gasForTransaction} in gas. This route optimizes your
+              Best price route costs - $
+              {gasForTransaction}
+              {' '}
+              in gas. This route optimizes your
               total output by considering
               split routes, multiple hops, and the
               gas cost of each step.
