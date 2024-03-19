@@ -84,9 +84,6 @@ export const publicClient = createPublicClient({
   transport: http()
 })
 
-// TODO: Maxim use this to get the gas fees, just pass the same params as to write contract and put this line in Swap.tsx
-// publicClient.estimateContractGas()
-
 export default function Providers({ children }: Props) {
   const particle = useMemo(() => new ParticleNetwork({
     projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,

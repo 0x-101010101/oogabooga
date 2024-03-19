@@ -1,6 +1,7 @@
 import Providers from 'src/components/providers'
 import '@/utils/fonts'
 import type { Metadata } from 'next'
+import { Analytics } from '@vercel/analytics/react';
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
-
+        <Analytics/>
       </body>
     </html>
   )
