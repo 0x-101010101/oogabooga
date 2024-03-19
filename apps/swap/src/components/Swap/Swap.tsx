@@ -45,8 +45,9 @@ export function Swap() {
   const [isPending, setIsPending] = useState(false)
 
   const { data: feeData } = useFeeData()
-  const [gasForTransaction, setGasForTransaction] = useState(0)
+  const [gasForTransaction, setGasForTransaction] = useState('0')
   const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
+  //Just fetches bera price
   const gasPrice = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
 
@@ -197,10 +198,11 @@ export function Swap() {
           value: apiTradeData?.value
         })
         
-        if (data && data.gasPrice) {
-          const gas = (Number(apiTradeData?.value * data?.gasPrice) / 10 ** 18).toFixed(5)
-          
-          setGasForTransaction(parseFloat(gas))
+        if (data) {
+          console.log(gasPrice, feeData?.gasPrice, data, 'gasPrice')
+          const gas = convertToDisplayFormat((feeData?.gasPrice || 0n) * data * (gasPrice || 0n))
+          console.log(gas)
+          setGasForTransaction(gas)
         }
       }
     }
@@ -208,10 +210,6 @@ export function Swap() {
   useEffect(() => {
     estimateGas()
   }, [apiTradeData])
-
-  useEffect(() => {
-    console.log('gasForTransaction: ', gasForTransaction)
-  }, [gasForTransaction])
 
   useEffect(() => {
     if (inputFromRef.current) {
@@ -284,7 +282,7 @@ export function Swap() {
                 <span
                   className={styles.value}
                 >
-                  {gasForTransaction !== undefined ? gasForTransaction.toString() : '-'}
+                  {gasForTransaction !== undefined ? `${gasForTransaction}$` : '-'}
                 </span>
               </div>
               <div className={clsx(styles.detail, styles.routeDetail)}>
@@ -322,7 +320,7 @@ export function Swap() {
             {/* <Router /> */}
             <div className={styles.routeInfo}>
               {/* TODO: change hardcoded proce */}
-              Best price route costs - $0.69 in gas. This route optimizes your
+              Best price route costs - ${gasForTransaction} in gas. This route optimizes your
               total output by considering
               split routes, multiple hops, and the
               gas cost of each step.

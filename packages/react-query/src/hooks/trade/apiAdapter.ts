@@ -103,7 +103,7 @@ export function apiAdapter02To01(
       gasSpent: 0,
       totalAmountOut: 0,
       totalAmountOutBI: 0n,
-      routeProcessorAddress: '', 
+      routeProcessorAddr: '', 
     }
     if (to !== undefined)
       return {
@@ -125,7 +125,7 @@ export function apiAdapter02To01(
       toToken: getApi1Token(toToken),
       primaryPrice: res.primaryPrice,
       swapPrice: res.swapPrice,
-      priceImpact: res.priceImpact,
+      riceImpact: res.priceImpact,
       amountIn: Number(res.amountIn),
       amountInBI: BigInt(res.amountIn),
       amountOut: Number(res.assumedAmountOut),
@@ -134,7 +134,7 @@ export function apiAdapter02To01(
       gasSpent: res.gasSpent,
       totalAmountOut: Number(res.assumedAmountOut),
       totalAmountOutBI: BigInt(res.assumedAmountOut),
-      routeProcessorAddress: res.routeProcessorAddr
+      routeProcessorAddr: res.routeProcessorAddr
     }
     if (res.routeProcessorArgs)
       return {

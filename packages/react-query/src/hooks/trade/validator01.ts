@@ -41,7 +41,7 @@ export const tradeValidator01 = z.object({
       gasSpent: z.number(),
       totalAmountOut: z.number(),
       totalAmountOutBI: z.bigint(),
-      routeProcessorAddr: z.string()
+      routeProcessorAddr: z.string().optional()
     })
     .optional(),
   args: z.optional(
