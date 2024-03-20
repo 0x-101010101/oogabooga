@@ -12,7 +12,7 @@ import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import {
   Amount, ChainId, Native, Token
 } from 'sushi'
-import { useUnit } from 'effector-react'
+import { useGate, useUnit } from 'effector-react'
 import {
   $swapperValue, swap
 } from '@/store/swap/model'
@@ -32,10 +32,13 @@ import { useDebounce } from '@sushiswap/hooks'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
 import { abi } from '@/utils/abi/routerAbi'
 import { publicClient } from '@/components/Providers'
+import { TooHighPrice } from '@/components/TooHighPrice/TooHighPrice'
+import { SwapGate } from '@/store/token-list/model'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
 export function Swap() {
+  useGate(SwapGate)
   const [isRotating, setIsRotating] = useState(false)
   const account = useAccount()
   const [amountIn, setAmountIn] = useState('0')
@@ -269,6 +272,8 @@ export function Swap() {
             amount={amountOut.toString()}
             amountInDollars={parseFloat(priceOut)}
           />
+
+          <TooHighPrice />
 
           <div className={styles.bottom}>
             <div className={styles.details}>

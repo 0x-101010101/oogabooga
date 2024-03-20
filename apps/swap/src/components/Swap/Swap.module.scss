@@ -174,7 +174,7 @@
 }
 
 .details {
-  padding-top: 16px;
+  //padding-top: 16px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -184,14 +184,14 @@
 
   @include media(">xs", "<md-lg") {
     gap: 4px;
-    padding-top: 8px;
+    //padding-top: 8px;
   }
 
 }
 
 @media screen and (max-width: 450px) {
   .details {
-    padding-top: 8px;
+    //padding-top: 8px;
     gap: 8px;
   }
 }

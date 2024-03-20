@@ -1,8 +1,10 @@
 import {
+  createEffect,
   createEvent, createStore
 } from 'effector'
 
 import { useUnit } from 'effector-react'
+import { Token } from '@/types/shared'
 
 type ModalsState = {
   isSelectTokenModalOpen: boolean;

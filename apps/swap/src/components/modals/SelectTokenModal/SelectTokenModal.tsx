@@ -9,34 +9,18 @@ import {
   $openedInputType, $swapperValue, setOpenedInputType, tokenChanged
 } from '@/store/swap/model'
 import CheckIcon from '@/assets/icons/check.svg'
-import {
-  useEffect, useState
-} from 'react'
+import { useState } from 'react'
 import { SwapperTypes } from '@/types/swapper'
-import { Token } from '@/types/shared'
+import { $tokenList } from '@/store/token-list/model'
 import styles from './SelectTokenModal.module.scss'
 
 export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
-  const [tokenList, setTokenList] = useState<Token[]>([])
   const { isSelectTokenModalOpen } = useModals()
 
-  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged])
+  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx, tokenList] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged, $tokenList])
 
   const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue?.fromToken : swapperValue?.toToken
-
-  async function getTokenList() {
-    const response = await fetch('https://token-list-production.up.railway.app/')
-    const json = await response.json()
-    console.log('tokens: ', json)
-    setTokenList(json)
-    // https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB
-    tokenChangedFx({ inputType: openedInputType, token: json.filter((a: Token) => a.symbol === 'BERA') })
-  }
-
-  useEffect(() => {
-    getTokenList()
-  }, [])
 
   return (
     <Dialog.Root
