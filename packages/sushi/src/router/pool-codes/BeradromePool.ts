@@ -1,15 +1,11 @@
-import type {
-  ConstantProductRPool,
-  MultiRoute,
-  RouteLeg,
-} from '../../tines/index.js'
+import type { BeradromeRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 export class BeradromePoolCode extends PoolCode {
   constructor(
-    pool: ConstantProductRPool,
+    pool: BeradromeRPool,
     liquidityProvider: LiquidityProviders,
     providerName: string,
   ) {
@@ -53,18 +49,17 @@ export class BeradromePoolCode extends PoolCode {
     return code
   }
 
-  // TODO: Complete this
   override getSwapCodeForRouteProcessor4(
     leg: RouteLeg,
     _route: MultiRoute,
     to: string,
   ): string {
     const code = new HEXer()
-      .uint8(0) // uniV2 pool
+      .uint8(7) // uniV2 pool
       .address(this.pool.address)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
+      .uint32(new Date().getTime() / 1000 + 60 * 10) // Give it extra 10 min to execute
       .address(to)
-      .uint24(Math.round(leg.poolFee * 1_000_000)) // new part - before fee was always 0.3%
       .toString()
     return code
   }

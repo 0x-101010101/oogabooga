@@ -36,7 +36,7 @@ export enum LiquidityProviders {
   SwapBlast = 'SwapBlast',
   BlastDEX = 'BlastDEX',
   Monoswap = 'Monoswap',
-  Berodrome = 'Berodrome',
+  Beradrome = 'Beradrome',
 }
 
 export abstract class LiquidityProvider {

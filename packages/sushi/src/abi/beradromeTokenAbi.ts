@@ -1,4 +1,4 @@
-export const berodromeTokenAbi = [
+export const beradromeTokenAbi = [
   {
     inputs: [
       {

@@ -5,6 +5,7 @@ import {
   FactoryV3,
   LogFilterType,
 } from '@sushiswap/extractor'
+import { PoolsBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
@@ -68,7 +69,7 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
 }
 
 // Honeypot
-function xdexV2Factory(): FactoryV2 {
+export function xdexV2Factory(): FactoryV2 {
   return {
     address: '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0',
     provider: LiquidityProviders.UniswapV2,
@@ -78,7 +79,7 @@ function xdexV2Factory(): FactoryV2 {
   }
 }
 // Kodiak V2
-function kodiakV2Factory(): FactoryV2 {
+export function kodiakV2Factory(): FactoryV2 {
   return {
     address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
     provider: LiquidityProviders.UniswapV2,
@@ -88,10 +89,17 @@ function kodiakV2Factory(): FactoryV2 {
   }
 }
 // Algebra
-function algebraFactory(): FactoryAlgebra {
+export function algebraFactory(): FactoryAlgebra {
   return {
     address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
     provider: LiquidityProviders.AlgebraIntegral,
+  }
+}
+
+function poolsBerodrome(): PoolsBeradrome {
+  return {
+    address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
+    provider: LiquidityProviders.Beradrome,
   }
 }
 
@@ -189,9 +197,10 @@ export const EXTRACTOR_CONFIG: Record<
   },
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
-    factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
-    factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
-    factoriesAlgebra: [algebraFactory()],
+    // factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
+    // factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
+    // factoriesAlgebra: [algebraFactory()],
+    poolsBeradrome: [poolsBerodrome()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',

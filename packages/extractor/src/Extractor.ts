@@ -1,13 +1,14 @@
 import { mkdir, open } from 'node:fs/promises'
 import path from 'node:path'
 import { Token } from 'sushi/currency'
-import { PoolCode } from 'sushi/router'
+import { BeradromePoolCode, PoolCode } from 'sushi/router'
 import { Address, PublicClient } from 'viem'
 import { AlgebraExtractor, FactoryAlgebra } from './AlgebraExtractor.js'
 import {
   AlgebraPoolWatcher,
   AlgebraPoolWatcherStatus,
 } from './AlgebraPoolWatcher.js'
+import { BeradromeExtractor, PoolsBeradrome } from './BeradromeExtractor.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
@@ -23,6 +24,7 @@ export type ExtractorConfig = {
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
   factoriesAlgebra?: FactoryAlgebra[]
+  poolsBeradrome?: PoolsBeradrome[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   cacheDir: string
@@ -50,6 +52,7 @@ export class Extractor {
   extractorV2?: UniV2Extractor
   extractorV3?: UniV3Extractor
   extractorAlg?: AlgebraExtractor
+  extractorBeradrome?: BeradromeExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -124,6 +127,17 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
+
+    if (args.poolsBeradrome && args.poolsBeradrome.length > 0)
+      this.extractorBeradrome = new BeradromeExtractor(
+        this.client,
+        args.poolsBeradrome,
+        args.cacheDir,
+        this.logFilter,
+        args.logging !== undefined ? args.logging : false,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
     setWarningMessageHandler(args.warningMessageHandler)
   }
 
@@ -136,6 +150,7 @@ export class Extractor {
         this.extractorV2?.start(),
         this.extractorV3?.start(),
         this.extractorAlg?.start(),
+        this.extractorBeradrome?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -249,8 +264,11 @@ export class Extractor {
             .prefetched.map((w) => w.getPoolCode())
             .filter((pc) => pc !== undefined) as PoolCode[])
         : []
+      const poolsBerodrome = this.extractorBeradrome
+        ? this.extractorBeradrome.getPoolsForTokens(tokensUnique).prefetched
+        : []
       ++this.requestFinishedNum
-      return pools2.concat(pools3).concat(poolsAlg)
+      return pools2.concat(pools3).concat(poolsAlg).concat(poolsBerodrome)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -305,6 +323,7 @@ export class Extractor {
             .fetching,
         )
       }
+      // Berodrome doesn't need prefetch. Pools are all picked up
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -376,6 +395,15 @@ export class Extractor {
         )
         fetchingAll = fetchingAll.concat(fetching)
       }
+      if (this.extractorBeradrome) {
+        const { prefetched, fetching } =
+          this.extractorBeradrome.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll = fetchingAll.concat(fetching)
+      }
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -441,6 +469,12 @@ export class Extractor {
         prefetched = prefetched.concat(poolsAlgPrefetched)
         fetchingNumber += poolsAlg.fetching.length
       }
+      if (this.extractorBeradrome) {
+        const poolsBerodrome =
+          this.extractorBeradrome.getPoolsForTokens(tokensUnique)
+        prefetched = poolsBerodrome.prefetched
+        fetchingNumber = poolsBerodrome.fetching.length
+      }
       for (let i = 0; i < tokensUnique.length; ++i) {
         for (let j = i + 1; j < tokensUnique.length; ++j) {
           this.addRequestedPair(tokensUnique[i], tokensUnique[j])
@@ -464,6 +498,7 @@ export class Extractor {
       let poolsV2: PoolCode[] = []
       let watchersV3: UniV3PoolWatcher[] = []
       let watchersAlg: AlgebraPoolWatcher[] = []
+      let poolsBeradrome: BeradromePoolCode[] = []
       let promises: Promise<void>[] = []
 
       const tokenMap = new Map<string, Token>()
@@ -518,6 +553,13 @@ export class Extractor {
         )
       }
 
+      if (this.extractorBeradrome) {
+        // Nothing to fetch
+        const { prefetched } =
+          this.extractorBeradrome.getPoolsForTokens(tokensUnique)
+        poolsBeradrome = prefetched
+      }
+
       await Promise.any([Promise.allSettled(promises), delay(timeout)])
       const poolsV3 = watchersV3
         .map((w) => w.getPoolCode())
@@ -538,7 +580,7 @@ export class Extractor {
         }
       }
       ++this.requestFinishedNum
-      return poolsV3.concat(poolsAlg).concat(poolsV2)
+      return poolsV3.concat(poolsAlg).concat(poolsV2).concat(poolsBeradrome)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -551,6 +593,8 @@ export class Extractor {
     if (this.extractorV2) this.extractorV2.getTokensPoolsQuantity(tokenMap)
     if (this.extractorV3) this.extractorV3.getTokensPoolsQuantity(tokenMap)
     if (this.extractorAlg) this.extractorAlg.getTokensPoolsQuantity(tokenMap)
+    if (this.extractorBeradrome)
+      this.extractorBeradrome.getTokensPoolsQuantity(tokenMap)
     return Array.from(tokenMap.entries()).sort(([, a], [, b]) => b - a)
   }
 
@@ -584,13 +628,18 @@ export class Extractor {
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
-    return pools2.concat(pools3).concat(poolsAlg)
+    const poolsBerodrome = this.extractorBeradrome
+      ? this.extractorBeradrome.getCurrentPoolCodes()
+      : []
+    return pools2.concat(pools3).concat(poolsAlg).concat(poolsBerodrome)
   }
 
   isStarted(): boolean {
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false
+    if (this.extractorBeradrome && !this.extractorBeradrome.isStarted())
+      return false
     return true
   }
 }
