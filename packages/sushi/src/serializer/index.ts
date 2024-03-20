@@ -83,7 +83,6 @@ export function makeSerializable(poolCodes: PoolCode[]) {
       pool.ticks.forEach((t) => {
         t.DLiquidity = String(t.DLiquidity) as unknown as bigint
       })
-      pool.ordersLiquidity = String(pool.ordersLiquidity) as unknown as bigint
       pool.limitOrdersX.forEach((t)=>
         t.sellingToken = String(t.sellingToken) as unknown as bigint
       )
@@ -140,7 +139,6 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
       pool.ticks.forEach((t) => {
         t.DLiquidity = BigInt(t.DLiquidity)
       })
-      pool.ordersLiquidity = BigInt(pool.ordersLiquidity)
       pool.limitOrdersX.forEach((t)=>
       t.sellingToken = BigInt(t.sellingToken)
     )

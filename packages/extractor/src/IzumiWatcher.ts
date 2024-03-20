@@ -18,7 +18,6 @@ interface IzumiPoolSelfState {
   tick: number
   liquidity: bigint
   sqrtPriceX96: bigint
-  ordersLiquidity: bigint
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
 
@@ -164,25 +163,13 @@ export class IzumiWatcher extends EventEmitter {
         for (;;) {
           const {
             blockNumber,
-            returnValues: [State, tickSpacing, balance0, balance1],
+            returnValues: [State, tickSpacing],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
             {
               address: this.address,
               abi: tickSpacingAbi,
               functionName: 'pointDelta',
-            },
-            {
-              address: this.token0.address as Address,
-              abi: erc20Abi,
-              functionName: 'balanceOf',
-              args: [this.address],
-            },
-            {
-              address: this.token1.address as Address,
-              abi: erc20Abi,
-              functionName: 'balanceOf',
-              args: [this.address],
             },
           ])
           if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
@@ -192,7 +179,7 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
             )
 
-          const [sqrtPriceX96, tick, , , , , liquidity,ordersLiquidity,limitOrdersX, limitOrdersY  ] = State as [
+          const [sqrtPriceX96, tick, , , , , liquidity,liquidityX,limitOrdersX, limitOrdersY  ] = State as [
             bigint,
             number,
             unknown,
@@ -206,12 +193,11 @@ export class IzumiWatcher extends EventEmitter {
           ]
           this.state = {
             blockNumber,
-            reserve0: balance0 as bigint,
-            reserve1: balance1 as bigint,
+            reserve0: liquidityX as bigint,
+            reserve1: liquidity - liquidityX as bigint,
             tick: tick ,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
-            ordersLiquidity: ordersLiquidity as bigint,
             limitOrdersX: limitOrdersX as LimitOrder[],
             limitOrdersY: limitOrdersY as LimitOrder[]
            
@@ -453,11 +439,12 @@ export class IzumiWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       this.state.ordersLiquidity,
       ticks,
+      this.spacing,
       Orders[0],
       Orders[1]
     )
   
-    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.Izumi, this.provider)
+    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.Izumi, this.provider, this.state.tick)
     this.lastPoolCode = pc
     return pc
   }

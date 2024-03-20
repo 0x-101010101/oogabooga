@@ -17,7 +17,6 @@ import {
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
-const pointDelta = 40
 
 const CL_MAX_TICK = +800000
 const CL_MIN_TICK = -800000
@@ -61,8 +60,8 @@ export class IzumiPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
   nearestTick: number
-  ordersLiquidity: bigint
   ticks: CLTick[]
+  pointDelta: number
   // limit Order ticks
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
@@ -87,8 +86,8 @@ export class IzumiPool extends RPool {
     tick: number,
     liquidity: bigint,
     sqrtPriceX96: bigint,
-    ordersLiquidity: bigint,
     ticks: CLTick[],
+    pointDelta: number,
     limitOrdersX: LimitOrder[],
     limitOrdersY: LimitOrder[],
   ) {
@@ -104,6 +103,7 @@ export class IzumiPool extends RPool {
     )
 
     this.ticks = ticks
+    this.pointDelta = pointDelta
 
     if (address !== undefined) {
       if (this.ticks.length === 0) {
@@ -118,13 +118,11 @@ export class IzumiPool extends RPool {
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
       this.nearestTick = tick
-      this.ordersLiquidity = ordersLiquidity
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
       this.sqrtPriceX96 = undefined as unknown as bigint
       this.nearestTick = 0
-      this.ordersLiquidity = undefined as unknown as bigint
     }
 
     this.limitOrdersX = limitOrdersX
@@ -238,18 +236,20 @@ export class IzumiPool extends RPool {
       sellingYPoint,
     }
 
+    console.log("Orders:  ", orders)
     const sqrtRate_96 = LogPowMath.getSqrtPrice(1)
     const pool = new iZiSwapPool(
       swapQueryState,
       orders,
       sqrtRate_96,
-      pointDelta,
+      this.pointDelta,
       this.fee,
     )
 
     let result
     if (direction) {
       console.log('Starting here', direction)
+      console.log("Pool: ", pool)
       result = SwapX2YModule.swapX2Y(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
@@ -262,6 +262,7 @@ export class IzumiPool extends RPool {
       } // to do: consider gas
     } else {
       console.log('Starting here', direction)
+      console.log("Pool: ", pool)
       result = SwapY2XModule.swapY2X(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
@@ -336,7 +337,7 @@ export class IzumiPool extends RPool {
       swapQueryState,
       orders,
       sqrtRate_96,
-      pointDelta,
+      this.pointDelta,
       this.fee ,
     )
 

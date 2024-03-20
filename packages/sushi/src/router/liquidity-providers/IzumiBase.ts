@@ -27,6 +27,7 @@ interface IPool {
   sqrtPriceX96: bigint
   nearestTick: number
   ordersLiquidity: any
+
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
 }
@@ -400,8 +401,8 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         pool.nearestTick,
         liquidity,
         pool.sqrtPriceX96,
-        pool.ordersLiquidity,
         poolTicks,
+        SPACINGS[pool.fee],
         pool.limitOrdersX,
         pool.limitOrdersY,
         
@@ -412,6 +413,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         v3Pool,
         this.getType(),
         this.getPoolProviderName(),
+        pool.nearestTick
       )
       transformedV3Pools.push(pc)
       this.pools.set(pool.address.toLowerCase(), pc)
