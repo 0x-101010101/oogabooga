@@ -208,7 +208,7 @@ export class IzumiWatcher extends EventEmitter {
             blockNumber,
             reserve0: balance0 as bigint,
             reserve1: balance1 as bigint,
-            tick: Math.floor(tick / this.spacing) * this.spacing,
+            tick: tick ,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
             ordersLiquidity: ordersLiquidity as bigint,

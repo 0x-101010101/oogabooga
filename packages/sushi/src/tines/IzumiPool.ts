@@ -117,7 +117,7 @@ export class IzumiPool extends RPool {
 
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
-      this.nearestTick = this._findTickForPrice(tick)
+      this.nearestTick = tick
       this.ordersLiquidity = ordersLiquidity
     } else {
       // for deserialization
@@ -154,37 +154,40 @@ export class IzumiPool extends RPool {
     }
   }
 
-  updateState(
-    reserve0: bigint,
-    reserve1: bigint,
-    tick: number,
-    liquidity: bigint,
-    sqrtPriceX96: bigint,
-    ordersLiquidity: bigint,
-  ) {
-    this.updateReserves(reserve0, reserve1)
-    this.liquidity = liquidity
-    this.sqrtPriceX96 = sqrtPriceX96
-    this.nearestTick = this._findTickForPrice(tick)
-    this.ordersLiquidity = ordersLiquidity
-  }
+  //////
+  // updateState(
+  //   reserve0: bigint,
+  //   reserve1: bigint,
+  //   tick: number,
+  //   liquidity: bigint,
+  //   sqrtPriceX96: bigint,
+  //   ordersLiquidity: bigint,
+  // ) {
+  //   this.updateReserves(reserve0, reserve1)
+  //   this.liquidity = liquidity
+  //   this.sqrtPriceX96 = sqrtPriceX96
+  //   this.nearestTick = tick
+  //   this.ordersLiquidity = ordersLiquidity
+  // }
 
   override poolType(): PoolType {
     return PoolType.Izumi
   }
 
-  _findTickForPrice(tick: number) {
-    let a = 0
-    let b = this.ticks.length
-    while (b - a > 1) {
-      const c = Math.floor((a + b) / 2)
-      const ind = (this.ticks[c] as CLTick).index
-      if (ind === tick) return c
-      if (ind < tick) a = c
-      else b = c
-    }
-    return a
-  }
+
+  //////
+  // _findTickForPrice(tick: number) {
+  //   let a = 0
+  //   let b = this.ticks.length
+  //   while (b - a > 1) {
+  //     const c = Math.floor((a + b) / 2)
+  //     const ind = (this.ticks[c] as CLTick).index
+  //     if (ind === tick) return c
+  //     if (ind < tick) a = c
+  //     else b = c
+  //   }
+  //   return a
+  // }
 
   calcOutByIn(
     amountIn: number, // undecimal amount
@@ -295,6 +298,7 @@ export class IzumiPool extends RPool {
       liquidityX: this.reserve0.toString(),
     } as State
     const lowPt = state.currentPoint - 1500
+    const highPt = state.currentPoint +1500
 
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
@@ -344,7 +348,7 @@ export class IzumiPool extends RPool {
         gasSpent: this.swapGasCost,
       } // to do: consider gas
     } else {
-      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountOut), lowPt)
+      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountOut), highPt)
       return {
         inp: Number(result.amountX.toString()),
         gasSpent: this.swapGasCost,
