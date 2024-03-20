@@ -19,7 +19,7 @@ export function SlippageInput(props: SlippageInputProps) {
     newValue = newValue.replace(/,/g, '.')
 
     const regex = /^\d*\.?\d{0,3}$/
-    if (newValue === '' || regex.test(newValue) && parseFloat(newValue) <= 100) {
+    if ((newValue === '' || regex.test(newValue)) && parseFloat(newValue) <= 100) {
       setInputValue(newValue)
     }
   }

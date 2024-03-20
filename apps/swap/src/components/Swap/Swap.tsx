@@ -34,8 +34,6 @@ import { abi } from '@/utils/abi/routerAbi'
 import { publicClient } from '@/components/Providers'
 import { TooHighPrice } from '@/components/TooHighPrice/TooHighPrice'
 import { SwapGate } from '@/store/token-list/model'
-import * as Checkbox from '@radix-ui/react-checkbox'
-import CheckIcon from '@/assets/icons/check-white.svg'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
