@@ -34,6 +34,8 @@ import { abi } from '@/utils/abi/routerAbi'
 import { publicClient } from '@/components/Providers'
 import { TooHighPrice } from '@/components/TooHighPrice/TooHighPrice'
 import { SwapGate } from '@/store/token-list/model'
+import * as Checkbox from '@radix-ui/react-checkbox'
+import CheckIcon from '@/assets/icons/check-white.svg'
 import styles from './Swap.module.scss'
 import Toast from '../Toast/Toast'
 
@@ -46,7 +48,7 @@ export function Swap() {
   const swapperValue = useUnit($swapperValue)
   const [slippage, setSlippage] = useState('0.5')
   const [isPending, setIsPending] = useState(false)
-
+  const [isHighPrice, setIsHighPrice] = useState(false)
   const { data: feeData } = useFeeData()
   const [gasForTransaction, setGasForTransaction] = useState('0')
   const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
@@ -95,7 +97,7 @@ export function Swap() {
       console.error('xswap src swap api error')
     }
   })
-  console.log(apiTradeData)
+  console.log('priceImpact: ', apiTradeData?.priceImpact)
 
   // const prepData = usePrepareContractWrite({
   //   address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
@@ -224,6 +226,11 @@ export function Swap() {
     if (apiTradeData) setRoutesChartValue(apiTradeData)
   }, [apiTradeData])
 
+  // TODO: Change this to handle apiTradeData.priceImpact
+  useEffect(() => {
+    if (parseFloat(amountIn) > 100) setIsHighPrice(true)
+  }, [amountIn])
+
   return (
     <div className={styles.root}>
       <div className={styles.swapper}>
@@ -273,8 +280,6 @@ export function Swap() {
             amountInDollars={parseFloat(priceOut)}
           />
 
-          <TooHighPrice />
-
           <div className={styles.bottom}>
             <div className={styles.details}>
               <div className={styles.detail}>
@@ -308,20 +313,22 @@ export function Swap() {
                   {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(apiTradeData?.minAmountOut?.numerator, apiTradeData?.minAmountOut?.currency?.decimals)} ${toToken.symbol}` : '-'}
                 </span>
               </div>
-
             </div>
-            <button
-              disabled={isSwapButtonDisabled}
-              className={clsx(styles.swapButton, isSwapButtonDisabled && styles.disabled)}
-              onClick={handleSwap}
-            >
-              <span className={styles.swapButtonText}>
-                Swap&nbsp;
-                {swapperValue.fromToken.name}
-                <Spinner isLoading={isSwapButtonLoading} />
-              </span>
-
-            </button>
+            {isHighPrice
+              ? <TooHighPrice onChange={() => setIsHighPrice(false)} />
+              : (
+                <button
+                  disabled={isSwapButtonDisabled}
+                  className={clsx(styles.swapButton, isSwapButtonDisabled && styles.disabled)}
+                  onClick={handleSwap}
+                >
+                  <span className={styles.swapButtonText}>
+                    Swap&nbsp;
+                    {swapperValue.fromToken.name}
+                    <Spinner isLoading={isSwapButtonLoading} />
+                  </span>
+                </button>
+              )}
             {/* <Router /> */}
             <div className={styles.routeInfo}>
               {/* TODO: change hardcoded proce */}
