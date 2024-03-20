@@ -1,53 +1,262 @@
 'use client'
 
-import HoneyIcon from '@/assets/icons/honey.svg'
 import SwapIcon from '@/assets/icons/swap.svg'
-import WberaIcon from '@/assets/icons/wbera.svg'
-import { Input } from '@/components/Input/Input'
-import { Router } from '@/components/Router/Router'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
-import { useState } from 'react'
+import {
+  useEffect, useMemo, useRef, useState
+} from 'react'
+import { useAccount, useFeeData } from 'wagmi'
+import { waitForTransaction, writeContract } from 'wagmi/actions'
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
+import {
+  Amount, ChainId, Native, Token
+} from 'sushi'
+import { useGate, useUnit } from 'effector-react'
+import {
+  $swapperValue, swap
+} from '@/store/swap/model'
+import useTokenPrices from '@/hooks/useTokenPrices'
+import useTokenBalances from '@/hooks/useBalance'
+import SuccessSound from '@/assets/sounds/success.mp3'
+import { convertToDisplayFormat } from '@/utils/number'
+import { clsx } from 'clsx'
+import { setIsConfettiShown, setIsRoutesChartModalOpen } from '@/store/modals/model'
+import { toast } from 'react-toastify'
+import useGasPrice from '@/hooks/useGasPrice'
+import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
+import { Spinner } from '@/components/Spinner/Spinner'
+import { SwapInput } from '@/components/SwapInput/SwapInput'
+import ErrorIcon from '@/assets/icons/error.svg'
+import { useDebounce } from '@sushiswap/hooks'
+import { setRoutesChartValue } from '@/store/routes-chart/model'
+import { abi } from '@/utils/abi/routerAbi'
+import { publicClient } from '@/components/Providers'
+import { TooHighPrice } from '@/components/TooHighPrice/TooHighPrice'
+import { SwapGate } from '@/store/token-list/model'
 import styles from './Swap.module.scss'
-
-// import { useTrade  } from '@sushiswap/react-query'
+import Toast from '../Toast/Toast'
 
 export function Swap() {
+  useGate(SwapGate)
   const [isRotating, setIsRotating] = useState(false)
+  const account = useAccount()
+  const [amountIn, setAmountIn] = useState('0')
+  const amountInDebounced = useDebounce(amountIn, 500)
+  const swapperValue = useUnit($swapperValue)
+  const [slippage, setSlippage] = useState('0.5')
+  const [isPending, setIsPending] = useState(false)
+  const [isHighPrice, setIsHighPrice] = useState(false)
+  const { data: feeData } = useFeeData()
+  const [gasForTransaction, setGasForTransaction] = useState('0')
+  const [isInsufficientBalance, setIsInsufficientBalance] = useState(false)
+  // Just fetches bera price
+  const gasPrice = useGasPrice()
+  const inputFromRef = useRef<HTMLInputElement>(null)
 
-  const [swapperData, setSwapperData] = useState({
-    transfer: {
-      currency: 'HONEY',
-      icon: HoneyIcon
-    },
-    receive: {
-      currency: 'WBERA',
-      icon: WberaIcon
+  // const beraGasPrice = usePrice({
+  //   chainId: ChainId.BERACHAIN,
+  //   address: '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
+  // })
+
+  const fromToken = useMemo(() => {
+    if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address) return Native.onChain(ChainId.BERACHAIN)
+
+    return new Token({
+      chainId: ChainId.BERACHAIN,
+      address: swapperValue?.fromToken.address,
+      symbol: swapperValue?.fromToken.symbol,
+      decimals: 18
+    })
+  }, [swapperValue?.fromToken])
+
+  const toToken = useMemo(() => {
+    if (swapperValue?.toToken.isNative || !swapperValue?.toToken.address) return Native.onChain(ChainId.BERACHAIN)
+
+    return new Token({
+      chainId: ChainId.BERACHAIN,
+      address: swapperValue?.toToken.address,
+      symbol: swapperValue?.toToken.symbol,
+      decimals: 18
+    })
+  }, [swapperValue?.toToken])
+
+  const { data: apiTradeData, isLoading: isApiTradeDataLoading } = useApiTrade({
+    chainId: ChainId.BERACHAIN,
+    fromToken,
+    toToken,
+    amount: Amount.fromRawAmount<Token | Native>(fromToken, Number(amountInDebounced) * 10 ** 18 || 0),
+    recipient: account.address, // berachain address
+    slippagePercentage: slippage,
+    gasPrice,
+    enabled: true,
+    carbonOffset: false,
+    onError: () => {
+      console.error('xswap src swap api error')
     }
   })
+  console.log('priceImpact: ', apiTradeData?.priceImpact)
 
-  const handleSwapClick = () => {
+  // const prepData = usePrepareContractWrite({
+  //   address: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+  //   abi,
+  //   functionName: 'processRoute',
+  //   args: [...apiTradeData?.writeArgs?.map((e) => e) || []],
+  //   value: apiTradeData?.value,
+  //   chainId: ChainId.BERACHAIN
+  // })
+
+  const [setIsRoutesChartModalOpenEvt, setIsConfettiShownEvt] = useUnit([setIsRoutesChartModalOpen, setIsConfettiShown])
+
+  const amountOut = useMemo(() => parseFloat(convertToDisplayFormat(apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.currency?.decimals)), [apiTradeData?.amountOut?.numerator, apiTradeData?.amountOut?.scale])
+  const [priceIn, priceOut] = useTokenPrices(fromToken, amountIn, toToken, amountOut)
+  const [balanceIn, balanceOut] = useTokenBalances(fromToken, toToken)
+
+  const handleSwitch = () => {
     setIsRotating(true)
-    setSwapperData((prevState) => ({
-      transfer: prevState.receive,
-      receive: prevState.transfer
-    }))
+    swap()
+    setAmountIn(amountOut.toString())
     setTimeout(() => setIsRotating(false), 400)
   }
 
+  const playSuccessSound = () => {
+    const audio = new Audio(SuccessSound)
+    audio.volume = 0.25
+    audio.play()
+  }
+
+  async function handleSwap() {
+    setIsPending(true)
+
+    try {
+      const { hash } = await writeContract({
+        address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
+        abi,
+        functionName: 'processRoute',
+        args: [...apiTradeData?.writeArgs || []],
+        value: apiTradeData?.value
+      })
+
+      if (hash) {
+        const waitPromise = waitForTransaction({ hash })
+        waitPromise.then(() => {
+          playSuccessSound()
+          setTimeout(() => setIsConfettiShownEvt(true), 700)
+        })
+
+        await toast.promise(
+          waitPromise,
+          {
+            pending: {
+              render: <Toast
+                link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }}
+                text="Transaction pending"
+              />
+            },
+            success: {
+              render: <Toast
+                link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }}
+                text="Transaction successful!"
+              />,
+              autoClose: 30000
+            },
+            error: {
+              render: <Toast
+                link={{ link: `https://artio.beratrail.io/tx/${hash}`, text: 'View on explorer' }}
+                text="Transaction rejected"
+              />
+            }
+          }
+        ).finally(() => setIsPending(false))
+      } else {
+        setIsPending(false)
+      }
+    } catch (error) {
+      setIsPending(false)
+      console.log(error)
+    }
+  }
+
+  const isSwapButtonDisabled = isPending
+        || amountIn === '0'
+        || slippage === '0'
+        || parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0')
+        || isApiTradeDataLoading
+
+  const isSwapButtonLoading = isPending || isApiTradeDataLoading
+
+  useEffect(() => {
+    setIsInsufficientBalance((parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0')))
+  }, [amountIn, balanceIn])
+
+  async function estimateGas() {
+    // TODO: ENUM
+    if (apiTradeData?.route?.status !== 'NoWay') {
+      const data = await publicClient.estimateContractGas({
+        address: apiTradeData?.route?.routeProcessorAddr as `0x${string}` || '0x',
+        abi,
+        functionName: 'processRoute',
+        account: account.address as `0x${string}`,
+        args: [...apiTradeData?.writeArgs || []],
+        value: apiTradeData?.value
+      })
+
+      if (data) {
+        console.log(gasPrice, feeData?.gasPrice, data, 'gasPrice')
+        const gas = convertToDisplayFormat((feeData?.gasPrice || BigInt(0)) * data * (gasPrice || BigInt(0)))
+        console.log(gas)
+        setGasForTransaction(gas)
+      }
+    }
+  }
+
+  useEffect(() => {
+    estimateGas()
+  }, [apiTradeData])
+
+  useEffect(() => {
+    if (inputFromRef.current) {
+      inputFromRef.current.focus()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (apiTradeData) setRoutesChartValue(apiTradeData)
+  }, [apiTradeData])
+
+  // TODO: Change this to handle apiTradeData.priceImpact
+  useEffect(() => {
+    if (parseFloat(amountIn) > 100) setIsHighPrice(true)
+  }, [amountIn])
+
   return (
     <div className={styles.root}>
-      <div className={styles.titleContainer}>
-        <span className={styles.title}>Swap</span>
-        <span className={styles.underTitle}>
-          Ooga Booga Crypto Index Exchange
-        </span>
+      <div className={styles.swapper}>
+        <div className={styles.titleContainer}>
+          <span className={styles.title}>Swap</span>
+        </div>
         <div className={styles.inputsContainer}>
-          <Input type={SwapperTypes.Transfer} {...swapperData.transfer} />
+          <SwapInput
+            type={SwapperTypes.Transfer}
+            token={swapperValue.fromToken}
+            amount={amountIn}
+            balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
+            amountInDollars={parseFloat(priceIn)}
+            onChange={(value) => {
+              setAmountIn(value)
+            }}
+            hasError={isInsufficientBalance}
+            ref={inputFromRef}
+            label={(
+              <div className={clsx(styles.balance, isInsufficientBalance && styles.isShown)}>
+                <Image src={ErrorIcon} alt="!" width={14} height={14} />
+                <span>Insufficient balance</span>
+              </div>
+                        )}
+          />
           <div
             className={styles.swapContainer}
-            onClick={() => {}}
-            onKeyUp={handleSwapClick}
+            onClick={handleSwitch}
           >
             <Image
               src={SwapIcon}
@@ -55,32 +264,78 @@ export function Swap() {
               width={24}
               alt="swap"
               className={
-                isRotating
-                  ? `${styles.swapIcon} ${styles.rotating}`
-                  : styles.swapIcon
-              }
+                                isRotating
+                                  ? `${styles.swapIcon} ${styles.rotating}`
+                                  : styles.swapIcon
+                            }
             />
           </div>
-          <Input type={SwapperTypes.Receive} {...swapperData.receive} />
+          <SwapInput
+            type={SwapperTypes.Receive}
+            token={swapperValue.toToken}
+            balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
+            amount={amountOut.toString()}
+            amountInDollars={parseFloat(priceOut)}
+          />
 
           <div className={styles.bottom}>
             <div className={styles.details}>
               <div className={styles.detail}>
-                <span className={styles.key}>Spillage tolerance</span>
-                <span className={styles.value}>1.00%</span>
+                <span className={styles.key}>Slippage tolerance</span>
+                {/* TODO: Make this prettier and look like an actual input */}
+                <SlippageInput value={slippage} onChange={(value) => setSlippage(value)} />
               </div>
               <div className={styles.detail}>
                 <span className={styles.key}>Gas fee</span>
-                <span className={styles.value}>$43.67</span>
+                <span
+                  className={styles.value}
+                >
+                  {gasForTransaction !== undefined ? `${gasForTransaction}$` : '-'}
+                </span>
+              </div>
+              <div className={clsx(styles.detail, styles.routeDetail)}>
+                <span className={styles.key}>Route</span>
+                <span
+                  onClick={() => {
+                    if (amountIn === '0' || slippage === '0') return
+                    setIsRoutesChartModalOpenEvt(true)
+                  }}
+                  className={clsx(styles.value, styles.button, (amountIn === '0' || slippage === '0') && styles.isDisabled)}
+                >
+                  View
+                </span>
+              </div>
+              <div className={styles.detail}>
+                <span className={styles.key}>Min. amount out</span>
+                <span className={styles.value}>
+                  {apiTradeData?.minAmountOut !== undefined ? `${convertToDisplayFormat(apiTradeData?.minAmountOut?.numerator, apiTradeData?.minAmountOut?.currency?.decimals)} ${toToken.symbol}` : '-'}
+                </span>
               </div>
             </div>
-            <div className={styles.swapButton}>
-              <span className={styles.swapButtonText}>Swap HONEY</span>
-            </div>
-            <Router />
+            {isHighPrice
+              ? <TooHighPrice onChange={() => setIsHighPrice(false)} />
+              : (
+                <button
+                  disabled={isSwapButtonDisabled}
+                  className={clsx(styles.swapButton, isSwapButtonDisabled && styles.disabled)}
+                  onClick={handleSwap}
+                >
+                  <span className={styles.swapButtonText}>
+                    Swap&nbsp;
+                    {swapperValue.fromToken.name}
+                    <Spinner isLoading={isSwapButtonLoading} />
+                  </span>
+                </button>
+              )}
+            {/* <Router /> */}
             <div className={styles.routeInfo}>
-              Best price route costs - $0.69 in gas. This route optimizes your
-              total output by considering split routes, multiple hops, and the
+              {/* TODO: change hardcoded proce */}
+              Best price route costs - $
+              {gasForTransaction}
+              {' '}
+              in gas. This route optimizes your
+              total output by considering
+              split routes, multiple hops, and the
               gas cost of each step.
             </div>
           </div>

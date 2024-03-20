@@ -36,7 +36,7 @@ const routeExistValidator = z.object({
 
   route: z.array(legValidator),
 
-  routeProcessorAddr: z.string().optional(),
+  routeProcessorAddr: z.string(),
   routeProcessorArgs: z
     .object({
       tokenIn: z.string(),

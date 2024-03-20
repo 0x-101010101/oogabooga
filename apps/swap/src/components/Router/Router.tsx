@@ -1,5 +1,3 @@
-'use client'
-
 import HoneyIcon from '@/assets/icons/honey.svg'
 import OIcon from '@/assets/icons/m.svg'
 import MIcon from '@/assets/icons/o.svg'
