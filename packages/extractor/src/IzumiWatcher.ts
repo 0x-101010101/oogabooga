@@ -437,7 +437,6 @@ export class IzumiWatcher extends EventEmitter {
       this.state.tick,
       this.state.liquidity,
       this.state.sqrtPriceX96,
-      this.state.ordersLiquidity,
       ticks,
       this.spacing,
       Orders[0],
