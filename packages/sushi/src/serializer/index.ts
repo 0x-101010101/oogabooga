@@ -80,7 +80,7 @@ export function makeSerializable(poolCodes: PoolCode[]) {
     }else if (pool instanceof IzumiPool) {
       pool.liquidity = String(pool.liquidity) as unknown as bigint
       pool.sqrtPriceX96 = String(pool.sqrtPriceX96) as unknown as bigint
-      pool.ticks.forEach((t) => {
+      pool.points.forEach((t) => {
         t.DLiquidity = String(t.DLiquidity) as unknown as bigint
       })
       pool.limitOrdersX.forEach((t)=>
@@ -136,7 +136,7 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
     } else if (pool instanceof IzumiPool) {
       pool.liquidity = BigInt(pool.liquidity)
       pool.sqrtPriceX96 = BigInt(pool.sqrtPriceX96)
-      pool.ticks.forEach((t) => {
+      pool.points.forEach((t) => {
         t.DLiquidity = BigInt(t.DLiquidity)
       })
       pool.limitOrdersX.forEach((t)=>

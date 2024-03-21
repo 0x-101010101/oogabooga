@@ -1,4 +1,3 @@
-import {BaseChain, ChainId, initialChainTable} from 'iziswap-sdk/lib/base/types'
 import Web3 from 'web3';
 import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
 import { EventEmitter } from 'node:events'
@@ -15,7 +14,7 @@ interface WordState {
   blockNumber: number
   ordersX: LimitOrder[] 
   ordersY: LimitOrder[] 
-  points: CLTick[] // ticks
+  points: CLTick[] // points
 }
 
 // if positiveFirst == true returns 0, 1, -1, 2, -2, 3, -3, ...
@@ -30,7 +29,7 @@ function getJump(index: number, positiveFirst: boolean): number {
 export class WordLoadManager extends EventEmitter {
   poolAddress: Address
   poolSpacing: number
-  //tickHelperContract: Address
+  //pointHelperContract: Address
   client: MultiCallAggregator
   busyCounter?: Counter
 
@@ -42,20 +41,20 @@ export class WordLoadManager extends EventEmitter {
   constructor(
     poolAddress: Address,
     poolSpacing: number,
-    //tickHelperContract: Address,
+    //pointHelperContract: Address,
     client: MultiCallAggregator,
     counter?: Counter,
   ) {
     super()
     this.poolAddress = poolAddress
     this.poolSpacing = poolSpacing
-    //this.tickHelperContract = tickHelperContract
+    //this.pointHelperContract = pointHelperContract
     this.client = client
     this.busyCounter = counter
   }
 
-  wordIndex(tick: number) {
-    return Math.floor(tick / this.poolSpacing / 256)
+  wordIndex(point: number) {
+    return Math.floor(point / this.poolSpacing / 256)
   }
 
   async startDownloadCycle() {
@@ -130,7 +129,7 @@ export class WordLoadManager extends EventEmitter {
               ordersY: limitOrdersY,
               points: lPoints.sort((a: CLTick, b: CLTick) => a.index - b.index),
             })
-            this.emit('ticksChanged')
+            this.emit('pointsChanged')
             if (blockNumber >= this.latestEventBlockNumber)
               this.downloadQueue.pop()
           }
@@ -150,10 +149,10 @@ export class WordLoadManager extends EventEmitter {
     }
   }
 
-  onPoolTickChange(tick: number, updateAll: boolean) {
-    const currentTickWord = this.wordIndex(tick)
-    const minWord = this.wordIndex(tick - NUMBER_OF_SURROUNDING_TICKS)
-    const maxWord = this.wordIndex(tick + NUMBER_OF_SURROUNDING_TICKS)
+  onPoolTickChange(point: number, updateAll: boolean) {
+    const currentTickWord = this.wordIndex(point)
+    const minWord = this.wordIndex(point - NUMBER_OF_SURROUNDING_TICKS)
+    const maxWord = this.wordIndex(point + NUMBER_OF_SURROUNDING_TICKS)
 
     if (updateAll) {
       // the only case when inactual words are removed
@@ -179,49 +178,49 @@ export class WordLoadManager extends EventEmitter {
     this.startDownloadCycle()
   }
 
-  getMaxTickDiapason(tick: number): CLTick[] {
-    const currentTickIndex = this.wordIndex(tick)
-    if (!this.words.has(currentTickIndex)) return []
+  getMaxTickDiapason(point: number): CLTick[] {
+    const currentPointIndex = this.wordIndex(point)
+    if (!this.words.has(currentPointIndex)) return []
     let minIndex
     let maxIndex
-    for (minIndex = currentTickIndex; this.words.has(minIndex); --minIndex);
-    for (maxIndex = currentTickIndex + 1; this.words.has(maxIndex); ++maxIndex);
+    for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
+    for (maxIndex = currentPointIndex + 1; this.words.has(maxIndex); ++maxIndex);
     if (maxIndex - minIndex <= 1) return []
 
     let points: CLTick[] = []
     for (let i = minIndex + 1; i < maxIndex; ++i)
       points = points.concat((this.words.get(i) as WordState).points)
 
-    const lowerUnknownTick =
+    const lowerUnknownPoint =
       (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
     console.assert(
-      points.length === 0 || lowerUnknownTick < points[0].index,
-      'Error 85: unexpected min tick index',
+      points.length === 0 || lowerUnknownPoint < points[0].index,
+      'Error 85: unexpected min point index',
     )
     points.unshift({
-      index: lowerUnknownTick,
+      index: lowerUnknownPoint,
       DLiquidity: 0n,
     })
-    const upperUnknownTick = maxIndex * this.poolSpacing * 256
+    const upperUnknownPoint = maxIndex * this.poolSpacing * 256
     console.assert(
-      points[points.length - 1].index < upperUnknownTick,
-      'Error 91: unexpected max tick index',
+      points[points.length - 1].index < upperUnknownPoint,
+      'Error 91: unexpected max point index',
     )
     points.push({
-      index: upperUnknownTick,
+      index: upperUnknownPoint,
       DLiquidity: 0n,
     })
 
     return points
   }
 
-  getMaxOrderDiapason(tick: number):  [LimitOrder[], LimitOrder[]] {
-    const currentTickIndex = this.wordIndex(tick)
-    if (!this.words.has(currentTickIndex)) return [[],[]]
+  getMaxOrderDiapason(point: number):  [LimitOrder[], LimitOrder[]] {
+    const currentPointIndex = this.wordIndex(point)
+    if (!this.words.has(currentPointIndex)) return [[],[]]
     let minIndex
     let maxIndex
-    for (minIndex = currentTickIndex; this.words.has(minIndex); --minIndex);
-    for (maxIndex = currentTickIndex + 1; this.words.has(maxIndex); ++maxIndex);
+    for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
+    for (maxIndex = currentPointIndex + 1; this.words.has(maxIndex); ++maxIndex);
     if (maxIndex - minIndex <= 1) return [[],[]]
 
     let ordersX: LimitOrder[] = []
@@ -230,65 +229,65 @@ export class WordLoadManager extends EventEmitter {
       ordersX = ordersX.concat((this.words.get(i) as WordState).ordersX)
     for (let i = minIndex + 1; i < maxIndex; ++i)
       ordersY = ordersY.concat((this.words.get(i) as WordState).ordersY)
-    const lowerUnknownTick =
+    const lowerUnknownPoint =
       (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
     console.assert(
-      ordersX.length === 0 || lowerUnknownTick < ordersX[0].index,
+      ordersX.length === 0 || lowerUnknownPoint < ordersX[0].index,
       'Error 86: unexpected min orderX index',
     )
     console.assert(
-      ordersY.length === 0 || lowerUnknownTick < ordersY[0].index,
+      ordersY.length === 0 || lowerUnknownPoint < ordersY[0].index,
       'Error 87: unexpected min orderY index',
     )
     ordersX.unshift({
-      index: lowerUnknownTick,
+      index: lowerUnknownPoint,
       sellingToken: 0n,
     })
     ordersY.unshift({
-      index: lowerUnknownTick,
+      index: lowerUnknownPoint,
       sellingToken: 0n,
     })
-    const upperUnknownTick = maxIndex * this.poolSpacing * 256
+    const upperUnknownPoint = maxIndex * this.poolSpacing * 256
     console.assert(
-      ordersX[ordersX.length - 1].index < upperUnknownTick,
+      ordersX[ordersX.length - 1].index < upperUnknownPoint,
       'Error 92: unexpected max orderX index',
     )
     console.assert(
-      ordersY[ordersY.length - 1].index < upperUnknownTick,
+      ordersY[ordersY.length - 1].index < upperUnknownPoint,
       'Error 93: unexpected max orderY index',
     )
     ordersX.push({
-      index: upperUnknownTick,
+      index: upperUnknownPoint,
       sellingToken: 0n,
     })
     ordersY.push({
-      index: upperUnknownTick,
+      index: upperUnknownPoint,
       sellingToken: 0n,
     })
     return [ordersX, ordersY]
   }
 
-  hasSomeTicksAround(tick: number): boolean {
-    return this.words.has(this.wordIndex(tick))
+  hasSomeTicksAround(point: number): boolean {
+    return this.words.has(this.wordIndex(point))
   }
 
-  addTick(eventBlockNumber: bigint, tick: number, amount: bigint) {
+  addTick(eventBlockNumber: bigint, point: number, amount: bigint) {
     this.latestEventBlockNumber = Math.max(
       this.latestEventBlockNumber,
       Number(eventBlockNumber),
     )
 
-    const tickWord = this.wordIndex(tick)
-    const state = this.words.get(tickWord)
+    const pointWord = this.wordIndex(point)
+    const state = this.words.get(pointWord)
     if (state !== undefined) {
       const { blockNumber, points } = state
 
       if (eventBlockNumber <= blockNumber) return
-      if (points.length === 0 || tick < points[0].index) {
-        points.unshift({ index: tick, DLiquidity: amount })
+      if (points.length === 0 || point < points[0].index) {
+        points.unshift({ index: point, DLiquidity: amount })
         return
       }
-      if (tick === points[0].index) {
+      if (point === points[0].index) {
         points[0].DLiquidity = points[0].DLiquidity + amount
         if (points[0].DLiquidity === 0n) points.splice(0, 1)
         return
@@ -299,15 +298,15 @@ export class WordLoadManager extends EventEmitter {
       while (end - start > 1) {
         const middle = Math.floor((start + end) / 2)
         const index = points[middle].index
-        if (index < tick) start = middle
-        else if (index > tick) end = middle
+        if (index < point) start = middle
+        else if (index > point) end = middle
         else {
           points[middle].DLiquidity = points[middle].DLiquidity + amount
           if (points[middle].DLiquidity === 0n) points.splice(middle, 1)
           return
         }
       }
-      points.splice(start + 1, 0, { index: tick, DLiquidity: amount })
+      points.splice(start + 1, 0, { index: point, DLiquidity: amount })
     }
   }
 }

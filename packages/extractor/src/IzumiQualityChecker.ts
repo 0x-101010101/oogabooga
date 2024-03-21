@@ -7,10 +7,10 @@ const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 export enum PoolSyncState {
   LiquidityMismatch = 'liquidity mismatch',
   PriceMismatch = 'price mismatch',
-  CurrentTickMicmatch = 'tick mismatch',
-  TicksStartMismatch = 'ticks start mismatch',
-  TicksFinishMismatch = 'ticks finish mismatch',
-  TicksMismatch = 'ticks mismatch',
+  CurrentTickMicmatch = 'point mismatch',
+  TicksStartMismatch = 'points start mismatch',
+  TicksFinishMismatch = 'points finish mismatch',
+  TicksMismatch = 'points mismatch',
   ReservesMismatch = 'reserves mismatch',
   Match = 'data 100% correct',
   CheckFailed = 'check failed',
@@ -57,24 +57,24 @@ export class QualityChecker {
             return [newPool, PoolSyncState.LiquidityMismatch, 1, 0]
           if (pool.state.sqrtPriceX96 !== newPool.state.sqrtPriceX96)
             return [newPool, PoolSyncState.PriceMismatch, 1, 0]
-          if (pool.state.tick !== newPool.state.tick)
+          if (pool.state.point !== newPool.state.point)
             return [newPool, PoolSyncState.CurrentTickMicmatch, 1, 0]
-          const ticks0 = pool.getTicks()
-          ticks0.shift()
-          ticks0.pop()
-          const ticks1 = newPool.getTicks()
-          ticks1.shift()
-          ticks1.pop()
-          if (ticks1.length > 0) {
-            const start = ticks0.findIndex((t) => t.index === ticks1[0].index)
+          const points0 = pool.getTicks()
+          points0.shift()
+          points0.pop()
+          const points1 = newPool.getTicks()
+          points1.shift()
+          points1.pop()
+          if (points1.length > 0) {
+            const start = points0.findIndex((t) => t.index === points1[0].index)
             if (start === -1)
               return [newPool, PoolSyncState.TicksStartMismatch, 1, 0]
-            if (ticks0.length < start + ticks1.length)
+            if (points0.length < start + points1.length)
               [newPool, PoolSyncState.TicksFinishMismatch]
-            for (let i = 0; i < ticks1.length; ++i) {
+            for (let i = 0; i < points1.length; ++i) {
               if (
-                ticks0[i + start].index !== ticks1[i].index ||
-                ticks0[i + start].DLiquidity !== ticks1[i].DLiquidity
+                points0[i + start].index !== points1[i].index ||
+                points0[i + start].DLiquidity !== points1[i].DLiquidity
               )
                 return [newPool, PoolSyncState.TicksMismatch, 1, 0]
             }
@@ -107,7 +107,7 @@ export class QualityChecker {
         const newPool = new IzumiWatcher(
           pool.provider,
           pool.address,
-          // pool.tickHelperContract,
+          // pool.pointHelperContract,
           pool.token0,
           pool.token1,
           pool.fee,

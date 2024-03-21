@@ -18,8 +18,8 @@ import {
 } from './RPool.js'
 
 
-const CL_MAX_TICK = +800000
-const CL_MIN_TICK = -800000
+const CL_MAX_POINT = +800000
+const CL_MIN_POINT = -800000
 
 //const BASE_GAS_CONSUMPTION = 70_000
 //const STEP_GAS_CONSUMPTION = 40_000
@@ -50,10 +50,10 @@ export interface LimitOrder {
 export class IzumiPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
-  nearestTick: number
-  ticks: CLTick[]
+  nearestPoint: number
+  points: CLTick[]
   pointDelta: number
-  // limit Order ticks
+  // limit Order points
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
 
@@ -63,10 +63,10 @@ export class IzumiPool extends RPool {
   /// @param fee Pool's fee in fractions of 1. fee=0.003 means 0.3%
   /// @param reserve0 Pool's reserve of token0 - await token0.balanceOf(pool.address)
   /// @param reserve1 Pool's reserve of token1 - await token1.balanceOf(pool.address)
-  /// @param tick Currenct pool tick - (await pool.slot0())[1]
+  /// @param point Currenct pool point - (await pool.slot0())[1]
   /// @param liquidity Current pool liquidity - await pool.liquidity()
   /// @param sqrtPriceX96 Square root of the current pool price multiplied 2^96 - (await pool.slot0())[0]
-  /// @param ticks The list of all initialized ticks, sorted by index from low ho high
+  /// @param points The list of all initialized points, sorted by index from low ho high
   constructor(
     address: Address,
     token0: RToken,
@@ -74,10 +74,10 @@ export class IzumiPool extends RPool {
     fee: number,
     reserve0: bigint,
     reserve1: bigint,
-    tick: number,
+    point: number,
     liquidity: bigint,
     sqrtPriceX96: bigint,
-    ticks: CLTick[],
+    points: CLTick[],
     pointDelta: number,
     limitOrdersX: LimitOrder[],
     limitOrdersY: LimitOrder[],
@@ -93,90 +93,59 @@ export class IzumiPool extends RPool {
       TYPICAL_SWAP_GAS_COST,
     )
 
-    this.ticks = ticks
+    this.points = points
     this.pointDelta = pointDelta
 
     if (address !== undefined) {
-      if (this.ticks.length === 0) {
-        this.ticks.push({ index: CL_MIN_TICK, DLiquidity: ZERO })
-        this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
+      if (this.points.length === 0) {
+        this.points.push({ index: CL_MIN_POINT, DLiquidity: ZERO })
+        this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
       }
-      if ((this.ticks[0] as CLTick).index > CL_MIN_TICK)
-        this.ticks.unshift({ index: CL_MIN_TICK, DLiquidity: ZERO })
-      if ((this.ticks[this.ticks.length - 1] as CLTick).index < CL_MAX_TICK)
-        this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
+      if ((this.points[0] as CLTick).index > CL_MIN_POINT)
+        this.points.unshift({ index: CL_MIN_POINT, DLiquidity: ZERO })
+      if ((this.points[this.points.length - 1] as CLTick).index < CL_MAX_POINT)
+        this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
 
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
-      this.nearestTick = tick
+      this.nearestPoint = point
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
       this.sqrtPriceX96 = undefined as unknown as bigint
-      this.nearestTick = 0
+      this.nearestPoint = 0
     }
 
     this.limitOrdersX = limitOrdersX
     this.limitOrdersY = limitOrdersY
     if (address !== undefined) {
-      if (this.ticks.length === 0) {
-        this.limitOrdersX.push({ index: CL_MIN_TICK, sellingToken: ZERO })
-        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken: ZERO })
-        this.limitOrdersY.push({ index: CL_MIN_TICK, sellingToken: ZERO })
-        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken: ZERO })
+      if (this.points.length === 0) {
+        this.limitOrdersX.push({ index: CL_MIN_POINT, sellingToken: ZERO })
+        this.limitOrdersX.push({ index: CL_MAX_POINT, sellingToken: ZERO })
+        this.limitOrdersY.push({ index: CL_MIN_POINT, sellingToken: ZERO })
+        this.limitOrdersY.push({ index: CL_MAX_POINT, sellingToken: ZERO })
       }
-      if ((this.limitOrdersX[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrdersX.unshift({ index: CL_MIN_TICK, sellingToken: ZERO })
+      if ((this.limitOrdersX[0] as LimitOrder).index > CL_MIN_POINT)
+        this.limitOrdersX.unshift({ index: CL_MIN_POINT, sellingToken: ZERO })
       if (
         (this.limitOrdersX[this.limitOrdersX.length - 1] as LimitOrder).index <
-        CL_MAX_TICK
+        CL_MAX_POINT
       )
-        this.limitOrdersX.push({ index: CL_MAX_TICK, sellingToken: ZERO })
+        this.limitOrdersX.push({ index: CL_MAX_POINT, sellingToken: ZERO })
       // same for Y
-      if ((this.limitOrdersY[0] as LimitOrder).index > CL_MIN_TICK)
-        this.limitOrdersY.unshift({ index: CL_MIN_TICK, sellingToken: ZERO })
+      if ((this.limitOrdersY[0] as LimitOrder).index > CL_MIN_POINT)
+        this.limitOrdersY.unshift({ index: CL_MIN_POINT, sellingToken: ZERO })
       if (
         (this.limitOrdersY[this.limitOrdersY.length - 1] as LimitOrder).index <
-        CL_MAX_TICK
+        CL_MAX_POINT
       )
-        this.limitOrdersY.push({ index: CL_MAX_TICK, sellingToken: ZERO })
+        this.limitOrdersY.push({ index: CL_MAX_POINT, sellingToken: ZERO })
     }
   }
-
-  //////
-  // updateState(
-  //   reserve0: bigint,
-  //   reserve1: bigint,
-  //   tick: number,
-  //   liquidity: bigint,
-  //   sqrtPriceX96: bigint,
-  //   ordersLiquidity: bigint,
-  // ) {
-  //   this.updateReserves(reserve0, reserve1)
-  //   this.liquidity = liquidity
-  //   this.sqrtPriceX96 = sqrtPriceX96
-  //   this.nearestTick = tick
-  //   this.ordersLiquidity = ordersLiquidity
-  // }
 
   override poolType(): PoolType {
     return PoolType.Izumi
   }
-
-
-  //////
-  // _findTickForPrice(tick: number) {
-  //   let a = 0
-  //   let b = this.ticks.length
-  //   while (b - a > 1) {
-  //     const c = Math.floor((a + b) / 2)
-  //     const ind = (this.ticks[c] as CLTick).index
-  //     if (ind === tick) return c
-  //     if (ind < tick) a = c
-  //     else b = c
-  //   }
-  //   return a
-  // }
 
   calcOutByIn(
     amountIn: number, // undecimal amount
@@ -187,7 +156,7 @@ export class IzumiPool extends RPool {
 
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
-      currentPoint: this.nearestTick,
+      currentPoint: this.nearestPoint,
       observationCurrentIndex: 0,
       observationQueueLen: 50,
       observationNextQueueLen: 50,
@@ -195,6 +164,7 @@ export class IzumiPool extends RPool {
       liquidityX: this.reserve0.toString(),
     } as State
     const lowPt = state.currentPoint - 1500
+    const highPt = state.currentPoint +1500
 
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
@@ -205,10 +175,10 @@ export class IzumiPool extends RPool {
 
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
-    const liquidity = this.ticks.map((e) =>
+    const liquidity = this.points.map((e) =>
       JSBI.BigInt(e.DLiquidity.toString()),
     )
-    const liquidityDeltaPoint = this.ticks.map((e) => e.index)
+    const liquidityDeltaPoint = this.points.map((e) => e.index)
 
     const sellingX = this.limitOrdersX.map((e) =>
       JSBI.BigInt(e.sellingToken.toString()),
@@ -252,12 +222,10 @@ export class IzumiPool extends RPool {
         gasSpent: this.swapGasCost,
       } // to do: consider gas
     } else {
-      console.log('Starting here', direction)
-      console.log("Pool: ", pool)
       result = SwapY2XModule.swapY2X(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
-        lowPt,
+        highPt,
       )
       console.log('calcOutByIn result', result, direction)
       return {
@@ -282,7 +250,7 @@ export class IzumiPool extends RPool {
 
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
-      currentPoint: this.nearestTick,
+      currentPoint: this.nearestPoint,
       observationCurrentIndex: 0,
       observationQueueLen: 50,
       observationNextQueueLen: 50,
@@ -301,10 +269,10 @@ export class IzumiPool extends RPool {
 
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
-    const liquidity = this.ticks.map((e) =>
+    const liquidity = this.points.map((e) =>
       JSBI.BigInt(e.DLiquidity.toString()),
     )
-    const liquidityDeltaPoint = this.ticks.map((e) => e.index)
+    const liquidityDeltaPoint = this.points.map((e) => e.index)
 
     const sellingX = this.limitOrdersX.map((e) =>
       JSBI.BigInt(e.sellingToken.toString()),

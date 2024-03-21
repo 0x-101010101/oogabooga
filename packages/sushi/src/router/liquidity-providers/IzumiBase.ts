@@ -34,14 +34,14 @@ interface IPool {
 
 export const NUMBER_OF_SURROUNDING_TICKS = 1000 // 10% price impact
 
-const getActiveTick = (tickCurrent: number, feeAmount: IzumiFeeAmount) =>
-  typeof tickCurrent === 'number' && feeAmount
-    ? Math.floor(tickCurrent / SPACINGS[feeAmount]) *
+const getActiveTick = (pointCurrent: number, feeAmount: IzumiFeeAmount) =>
+  typeof pointCurrent === 'number' && feeAmount
+    ? Math.floor(pointCurrent / SPACINGS[feeAmount]) *
       SPACINGS[feeAmount]
     : undefined
 
-const bitmapIndex = (tick: number, tickSpacing: number) => {
-  return Math.floor(tick / tickSpacing / 256)
+const bitmapIndex = (point: number, pointSpacing: number) => {
+  return Math.floor(point / pointSpacing / 256)
 }
 
 type PoolFilter = { has: (arg: string) => boolean }
@@ -56,24 +56,24 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
   isInitialized = false
   factory: Record<number, Address> = {}
   initCodeHash: Record<number, string> = {}
-  tickLens: Record<number, string> = {}
+  pointLens: Record<number, string> = {}
 
   constructor(
     chainId: ChainId,
     web3Client: PublicClient,
     factory: Record<number, Address>,
     initCodeHash: Record<number, string>,
-    tickLens: Record<number, string>,
+    pointLens: Record<number, string>,
     isTest = false,
   ) {
     super(chainId, web3Client, isTest)
     this.factory = factory
     this.initCodeHash = initCodeHash
-    this.tickLens = tickLens
+    this.pointLens = pointLens
     if (
       !(chainId in this.factory) ||
       !(chainId in this.initCodeHash) ||
-      !(chainId in tickLens)
+      !(chainId in pointLens)
     ) {
       throw new Error(
         `${this.getType()} cannot be instantiated for chainid ${chainId}, no factory or initCodeHash`,
@@ -208,10 +208,10 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
     staticPools.forEach((pool, i) => {
       if (slot0 === undefined || !slot0[i]) return
       const sqrtPriceX96 = slot0[i]!.result?.[0]
-      const tick = slot0[i]!.result?.[1]
-      if (!sqrtPriceX96 || sqrtPriceX96 === 0n || typeof tick !== 'number')
+      const point = slot0[i]!.result?.[1]
+      if (!sqrtPriceX96 || sqrtPriceX96 === 0n || typeof point !== 'number')
         return
-      const nearestTick = getActiveTick(tick, pool.fee)
+      const nearestTick = getActiveTick(point, pool.fee)
       if (typeof nearestTick !== 'number') return
       const ordersLiquidity = undefined
       //call Liquidities
@@ -315,8 +315,8 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         (_, i) => minIndex + i,
       ).flatMap((j) => ({
         chainId: this.chainId,
-        address: this.tickLens[
-          this.chainId as keyof typeof this.tickLens
+        address: this.pointLens[
+          this.chainId as keyof typeof this.pointLens
         ] as Address,
         args: [pool.address, j] as const,
         abi: pointLensAbi,
@@ -325,25 +325,25 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       }))
     })
 
-    const ticksContracts = this.client.multicall({
+    const pointsContracts = this.client.multicall({
       multicallAddress: this.client.chain?.contracts?.multicall3
         ?.address as Address,
       allowFailure: true,
       contracts: wordList,
     })
 
-    const [liquidityResults, token0Balances, token1Balances, tickResults] =
+    const [liquidityResults, token0Balances, token1Balances, pointResults] =
       await Promise.all([
         liquidityContracts,
         token0Contracts,
         token1Contracts,
-        ticksContracts,
+        pointsContracts,
       ])
 
-    const ticks: NonNullable<(typeof tickResults)[number]['result']>[] = []
-    tickResults.forEach((t, i) => {
+    const points: NonNullable<(typeof pointResults)[number]['result']>[] = []
+    pointResults.forEach((t, i) => {
       const index = wordList[i]!.index
-      ticks[index] = (ticks[index] || []).concat(t.result || [])
+      points[index] = (points[index] || []).concat(t.result || [])
     })
 
     const transformedV3Pools: PoolCode[] = []
@@ -364,16 +364,16 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       )
         return
 
-      const poolTicks = ticks[i]!.map((tick) => ({
-        index: tick.point,
-        DLiquidity: tick.liquidityNet,
+      const poolTicks = points[i]!.map((point) => ({
+        index: point.point,
+        DLiquidity: point.liquidityNet,
       })).sort((a, b) => a.index - b.index)
 
       const lowerUnknownTick =
         minIndexes[i]! * SPACINGS[pool.fee] * 256 - SPACINGS[pool.fee]
       console.assert(
         poolTicks.length === 0 || lowerUnknownTick < poolTicks[0]!.index,
-        'Error 236: unexpected min tick index',
+        'Error 236: unexpected min point index',
       )
       poolTicks.unshift({
         index: lowerUnknownTick,
@@ -383,7 +383,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         (maxIndexes[i]! + 1) * SPACINGS[pool.fee] * 256
       console.assert(
         poolTicks[poolTicks.length - 1]!.index < upperUnknownTick,
-        'Error 244: unexpected max tick index',
+        'Error 244: unexpected max point index',
       )
       poolTicks.push({
         index: upperUnknownTick,

@@ -14,7 +14,7 @@ interface IzumiPoolSelfState {
   blockNumber: number
   reserve0: bigint
   reserve1: bigint
-  tick: number
+  point: number
   liquidity: bigint
   sqrtPriceX96: bigint
   limitOrdersX: LimitOrder[]
@@ -53,7 +53,7 @@ const slot0Abi: Abi = [
   },
 ]
 
-const tickSpacingAbi: Abi = [
+const pointSpacingAbi: Abi = [
   {
     inputs: [],
     name: 'pointDelta',
@@ -102,11 +102,11 @@ export enum IzumiPoolWatcherStatus {
   All = 'All',
 }
 
-// TODO: more ticks and priority depending on resources
+// TODO: more points and priority depending on resources
 // TODO: gather statistics how often (blockNumber < this.latestEventBlockNumber)
 export class IzumiWatcher extends EventEmitter {
   address: Address
-  // tickHelperContract: Address
+  // pointHelperContract: Address
   token0: Token
   token1: Token
   fee: number
@@ -124,7 +124,7 @@ export class IzumiWatcher extends EventEmitter {
   constructor(
     provider: LiquidityProviders,
     address: Address,
-    // tickHelperContract: Address,
+    // pointHelperContract: Address,
     token0: Token,
     token1: Token,
     fee: number,
@@ -135,7 +135,7 @@ export class IzumiWatcher extends EventEmitter {
     super()
     this.provider = provider
     this.address = address
-    // this.tickHelperContract = tickHelperContract
+    // this.pointHelperContract = pointHelperContract
     this.token0 = token0
     this.token1 = token1
     this.fee = fee
@@ -148,7 +148,7 @@ export class IzumiWatcher extends EventEmitter {
       client,
       busyCounter,
     )
-    this.wordLoadManager.on('ticksChanged', () => {
+    this.wordLoadManager.on('pointsChanged', () => {
       this.lastPoolCode = undefined
     })
     this.busyCounter = busyCounter
@@ -162,23 +162,23 @@ export class IzumiWatcher extends EventEmitter {
         for (;;) {
           const {
             blockNumber,
-            returnValues: [State, tickSpacing],
+            returnValues: [State, pointSpacing],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
             {
               address: this.address,
-              abi: tickSpacingAbi,
+              abi: pointSpacingAbi,
               functionName: 'pointDelta',
             },
           ])
           if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
-          if (tickSpacing !== this.spacing)
+          if (pointSpacing !== this.spacing)
             throw new Error(
-              `Wrong spacing. Expected: ${this.spacing}. Real: ${tickSpacing}`,
+              `Wrong spacing. Expected: ${this.spacing}. Real: ${pointSpacing}`,
             )
 
-          const [sqrtPriceX96, tick, , , , , liquidity,liquidityX,limitOrdersX, limitOrdersY  ] = State as [
+          const [sqrtPriceX96, point, , , , , liquidity,liquidityX,limitOrdersX, limitOrdersY  ] = State as [
             bigint,
             number,
             unknown,
@@ -194,7 +194,7 @@ export class IzumiWatcher extends EventEmitter {
             blockNumber,
             reserve0: liquidityX as bigint,
             reserve1: liquidity - liquidityX as bigint,
-            tick: tick ,
+            point: point ,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
             limitOrdersX: limitOrdersX as LimitOrder[],
@@ -203,7 +203,7 @@ export class IzumiWatcher extends EventEmitter {
           }
           this.lastPoolCode = undefined
 
-          this.wordLoadManager.onPoolTickChange(this.state.tick, true)
+          this.wordLoadManager.onPoolTickChange(this.state.point, true)
           this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
           break
         }
@@ -240,8 +240,8 @@ export class IzumiWatcher extends EventEmitter {
           l.blockNumber > this.state.blockNumber
         ) {
           if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
-            const tick = this.state.tick
-            if (leftPoint <= tick && tick < rightPoint)
+            const point = this.state.point
+            if (leftPoint <= point && point < rightPoint)
               this.state.liquidity += liquidity
           }
           if (amountX !== undefined && amountY !== undefined) {
@@ -264,8 +264,8 @@ export class IzumiWatcher extends EventEmitter {
           l.blockNumber > this.state.blockNumber
         ) {
           if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
-            const tick = this.state.tick
-            if (leftPoint <= tick && tick < rightPoint)
+            const point = this.state.point
+            if (leftPoint <= point && point < rightPoint)
               this.state.liquidity -= liquidity
           }
         }
@@ -318,8 +318,8 @@ export class IzumiWatcher extends EventEmitter {
           //  if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
           // if (liquidity !== undefined) this.state.liquidity = liquidity
           if (currentPoint !== undefined) {
-            this.state.tick = Math.floor(currentPoint / this.spacing) * this.spacing
-            this.wordLoadManager.onPoolTickChange(this.state.tick, false)
+            this.state.point = Math.floor(currentPoint / this.spacing) * this.spacing
+            this.wordLoadManager.onPoolTickChange(this.state.point, false)
           }
         }
         this.lastPoolCode = undefined
@@ -396,7 +396,7 @@ export class IzumiWatcher extends EventEmitter {
           break;
         }
        }
-      // Add a new method to update the pool state based on the tick
+      // Add a new method to update the pool state based on the point
    
       default:
     }
@@ -406,9 +406,9 @@ export class IzumiWatcher extends EventEmitter {
   //To ensure the pool changes are recorded for the specific point
   private updatePoolStateBasedOnTick(point: number): void {
     if (this.state !== undefined) {
-      const tick = Math.floor(point / this.spacing) * this.spacing;
-      this.state.tick = tick;
-      this.wordLoadManager.onPoolTickChange(tick, true);
+      const Point = Math.floor(point / this.spacing) * this.spacing;
+      this.state.point = Point;
+      this.wordLoadManager.onPoolTickChange(point, true);
     }
   }
  
@@ -419,9 +419,9 @@ export class IzumiWatcher extends EventEmitter {
   getPoolCode(): PoolCode | undefined {
     if (this.lastPoolCode) return this.lastPoolCode
     if (this.state === undefined) return
-    const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
-    if (ticks.length === 0) return
-    const Orders = this.wordLoadManager.getMaxOrderDiapason(this.state.tick)
+    const points = this.wordLoadManager.getMaxTickDiapason(this.state.point)
+    if (points.length === 0) return
+    const Orders = this.wordLoadManager.getMaxOrderDiapason(this.state.point)
 
 
   //const limitOrders = this.wordLoadManager.getMax
@@ -433,10 +433,10 @@ export class IzumiWatcher extends EventEmitter {
       this.fee,
       this.state.reserve0,
       this.state.reserve1,
-      this.state.tick,
+      this.state.point,
       this.state.liquidity,
       this.state.sqrtPriceX96,
-      ticks,
+      points,
       this.spacing,
       Orders[0],
       Orders[1]
@@ -449,11 +449,11 @@ export class IzumiWatcher extends EventEmitter {
 
   getTicks(): CLTick[] {
     if (this.state === undefined) return []
-    return this.wordLoadManager.getMaxTickDiapason(this.state.tick)
+    return this.wordLoadManager.getMaxTickDiapason(this.state.point)
   }
   getLimitOrders():[LimitOrder[],LimitOrder[]]{
     if (this.state === undefined) return [[],[]]
-    return this.wordLoadManager.getMaxOrderDiapason(this.state.tick)
+    return this.wordLoadManager.getMaxOrderDiapason(this.state.point)
   }
 
   isStable(): boolean {
@@ -466,7 +466,7 @@ export class IzumiWatcher extends EventEmitter {
     if (this.state === undefined) return IzumiPoolWatcherStatus.Nothing
     if (!this.wordLoadManager.downloadCycleIsStared)
       return IzumiPoolWatcherStatus.All
-    if (this.wordLoadManager.hasSomeTicksAround(this.state.tick))
+    if (this.wordLoadManager.hasSomeTicksAround(this.state.point))
       return IzumiPoolWatcherStatus.Something
     return IzumiPoolWatcherStatus.Nothing
   }
