@@ -24,16 +24,7 @@ const CL_MIN_TICK = -800000
 //const BASE_GAS_CONSUMPTION = 70_000
 //const STEP_GAS_CONSUMPTION = 40_000
 
-// deprecated
-// export interface LimitOrderStruct{
-//   sellingX: bigint
-//   earnY: bigint
-//   accEarnY: bigint
-//   sellingY: bigint
-//   earnX: bigint
-//   accEarnX: bigint
-// }
-//we can keep track through the index(point)
+
 
 const ZERO = 0n
 
@@ -236,7 +227,7 @@ export class IzumiPool extends RPool {
       sellingYPoint,
     }
 
-    console.log("Orders:  ", orders)
+   
     const sqrtRate_96 = LogPowMath.getSqrtPrice(1)
     const pool = new iZiSwapPool(
       swapQueryState,

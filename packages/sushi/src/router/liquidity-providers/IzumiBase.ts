@@ -412,8 +412,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       const pc = new IzumiPoolCode(
         v3Pool,
         this.getType(),
-        this.getPoolProviderName(),
-        pool.nearestTick
+        this.getPoolProviderName()
       )
       transformedV3Pools.push(pc)
       this.pools.set(pool.address.toLowerCase(), pc)

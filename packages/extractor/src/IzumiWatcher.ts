@@ -1,6 +1,5 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
-import { erc20Abi } from 'sushi/abi'
 import { Token } from 'sushi/currency'
 import { LiquidityProviders, PoolCode, IzumiPoolCode } from 'sushi/router'
 import { CLTick, LimitOrder, RToken, IzumiPool } from 'sushi/tines'
@@ -9,7 +8,7 @@ import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
-import { getLimitOrders } from 'iziswap-sdk/lib/pool/funcs.js'
+
 
 interface IzumiPoolSelfState {
   blockNumber: number
@@ -443,7 +442,7 @@ export class IzumiWatcher extends EventEmitter {
       Orders[1]
     )
   
-    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.Izumi, this.provider, this.state.tick)
+    const pc = new IzumiPoolCode(v3Pool, LiquidityProviders.Izumi, this.provider)
     this.lastPoolCode = pc
     return pc
   }
