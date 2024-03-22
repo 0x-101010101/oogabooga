@@ -222,6 +222,7 @@ export class IzumiExtractor {
         this.multiCallAggregator.chainId,
         `Log processing for pool ${l.address} throwed an exception`,
       )
+      console.error(_e)
       return 'Exception!!!'
     }
   }

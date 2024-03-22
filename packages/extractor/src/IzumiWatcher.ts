@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
+import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
 import { Token } from 'sushi/currency'
 import { LiquidityProviders, PoolCode, IzumiPoolCode } from 'sushi/router'
 import { CLTick, LimitOrder, RToken, IzumiPool } from 'sushi/tines'
@@ -8,6 +9,9 @@ import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
+import Web3 from 'web3';
+import { slippageAmount } from 'sushi';
+
 
 
 interface IzumiPoolSelfState {
@@ -178,7 +182,7 @@ export class IzumiWatcher extends EventEmitter {
               `Wrong spacing. Expected: ${this.spacing}. Real: ${pointSpacing}`,
             )
 
-          const [sqrtPriceX96, point, , , , , liquidity,liquidityX,limitOrdersX, limitOrdersY  ] = State as [
+          const [sqrtPriceX96, point, , , , , liquidity,liquidityX  ] = State as [
             bigint,
             number,
             unknown,
@@ -186,10 +190,44 @@ export class IzumiWatcher extends EventEmitter {
             unknown,
             unknown,
             bigint,
-            bigint,
-            LimitOrder[],
-            LimitOrder[]
+            bigint
           ]
+
+      const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
+          const poolContract = getPoolContract(this.address,web3 )
+          const boundaryLeft = -799999;
+          const boundaryRight = 799999;
+          let leftPoint: number;
+          let rightPoint: number;
+         const batchsize = 2000
+
+           // Process the pool only if it's within the desired range
+           if (point > boundaryLeft && point < boundaryRight) {
+            leftPoint = point - 5000;
+            rightPoint = point + 5000;
+          } else if (point <= boundaryLeft) {
+            leftPoint = boundaryLeft;
+            rightPoint = Math.min(point + 5000, boundaryRight);
+         
+          }
+  
+          else {
+           rightPoint = boundaryRight
+           leftPoint = point - 5000;
+          }
+          const limitOrders =await getLimitOrders(poolContract, leftPoint, rightPoint,  pointSpacing,batchsize)
+          const OrdersX: LimitOrder[] = limitOrders.sellingXPoint.map((p: any, index: number) => ({
+            index: p, 
+            sellingToken: BigInt(limitOrders.sellingX[index].toString()), 
+          }));
+
+          const OrdersY: LimitOrder[] = limitOrders.sellingYPoint.map((p: any, index: number) => ({
+            index: p, 
+            sellingToken: BigInt(limitOrders.sellingY[index].toString()), 
+          }));
+
+      // const orders = this.wordLoadManager.getMaxOrderDiapason(point)
+
           this.state = {
             blockNumber,
             reserve0: liquidityX as bigint,
@@ -197,11 +235,14 @@ export class IzumiWatcher extends EventEmitter {
             point: point ,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
-            limitOrdersX: limitOrdersX as LimitOrder[],
-            limitOrdersY: limitOrdersY as LimitOrder[]
+            limitOrdersX: OrdersX as LimitOrder[],
+            limitOrdersY: OrdersY as LimitOrder[]
            
           }
           this.lastPoolCode = undefined
+          console.log('limitOrders; ', this.state.limitOrdersX)
+          const orderAt800 = this.state.limitOrdersX.findIndex(order => order.index === 800);
+          console.log("First Order: ", this.state.limitOrdersX[orderAt800].sellingToken)
 
           this.wordLoadManager.onPoolTickChange(this.state.point, true)
           this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
@@ -331,24 +372,27 @@ export class IzumiWatcher extends EventEmitter {
       case 'AddLimitOrder': {
         const { addAmount, acquireAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-              const newLimitOrder = { index: point, sellingToken: addAmount }; // Convert addAmount to BigInt
+             // const newLimitOrder = { index: point, sellingToken: addAmount }; // Convert addAmount to BigInt
           if (sellXEarnY) {
-            if (this.state.limitOrdersX && this.state.limitOrdersX[point]) {
-              // If limitOrdersX at the specified index exists, update the sellingToken
-              this.state.limitOrdersX[point].sellingToken += addAmount;
-            } else {
-              // If limitOrdersX at the specified index doesn't exist, create a new one
-              this.state.limitOrdersX[point] = newLimitOrder;
-            } 
+            const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
+            // If the object with the specified index exists in the limitOrdersX array
+               if (targetIndex !== -1) {
+                this.state.limitOrdersX[targetIndex].sellingToken+=BigInt(addAmount)
+               }else {
+                const newOrder = { index: point, sellingToken: BigInt(addAmount) };
+                this.state.limitOrdersX.push(newOrder);
+               }
+          
           }
           else {
-            if (this.state.limitOrdersY && this.state.limitOrdersY[point]) {
-              // If limitOrdersY at the specified index exists, update the sellingToken
-              this.state.limitOrdersY[point].sellingToken += addAmount;
-            } else {
-              // If limitOrdersY at the specified index doesn't exist, create a new one
-              this.state.limitOrdersY[point] = newLimitOrder;
-            }
+            const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
+            // If the object with the specified index exists in the limitOrdersX array
+               if (targetIndex !== -1) {
+                this.state.limitOrdersY[targetIndex].sellingToken+=BigInt(addAmount)
+               }else {
+                const newOrder = { index: point, sellingToken: BigInt(addAmount) };
+                this.state.limitOrdersY.push(newOrder);
+               }
           }
         }
         break
@@ -359,13 +403,25 @@ export class IzumiWatcher extends EventEmitter {
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
 
           if (sellXEarnY) {
-              // If limitOrdersX at the specified index exists, update the sellingToken
-              this.state.limitOrdersX[point].sellingToken -= decreaseAmount;
+
+            // Find the index of the object in limitOrdersX where the index matches the provided point
+          const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
+        // If the object with the specified index exists in the limitOrdersX array
+           if (targetIndex !== -1) {
+            // Decrease the sellingToken value of the object at the target index
+            this.state.limitOrdersX[targetIndex].sellingToken -= BigInt(decreaseAmount);
+        }          
         }
       
         else {
             // If limitOrdersY at the specified index exists, update the sellingToken
-            this.state.limitOrdersY[point].sellingToken -= decreaseAmount;
+               // Find the index of the object in limitOrdersX where the index matches the provided point
+        const targetIndex = this.state.limitOrdersY.findIndex(order => order.index === point);
+        // If the object with the specified index exists in the limitOrdersX array
+        if (targetIndex !== -1) {
+            // Decrease the sellingToken value of the object at the target index
+            this.state.limitOrdersY[targetIndex].sellingToken -= BigInt(decreaseAmount);
+        }
         
           }
         }
