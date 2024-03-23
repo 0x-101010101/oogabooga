@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
+import Toast from '@/components/Toast/Toast'
+import styles from './SlippageInput.module.scss'
+
+type SlippageInputProps = {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export function SlippageInput(props: SlippageInputProps) {
+  const { value, onChange } = props
+
+  const [inputValue, setInputValue] = useState(value)
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let newValue = e.target.value
+
+    newValue = newValue.replace(/,/g, '.')
+
+    const regex = /^\d*\.?\d{0,3}$/
+    if ((newValue === '' || regex.test(newValue)) && parseFloat(newValue) <= 100) {
+      setInputValue(newValue)
+    }
+  }
+
+  const handleInputBlur = () => {
+    let newValue = inputValue.trim()
+    if (newValue.endsWith('.') || newValue.endsWith(',')) {
+      newValue = newValue.slice(0, -1)
+    }
+
+    if (newValue === '0') toast(<Toast text="The slippage tollerance can't be 0." />)
+
+    if (parseFloat(newValue) < 0.05) toast(<Toast text="This transaction is likely to fail as slippage tolerance is too low." />)
+
+    if (newValue === '' || parseFloat(newValue) === 0) {
+      newValue = '0.5'
+    }
+
+    setInputValue(newValue)
+  }
+
+  const handleInputClick = () => {
+    if (parseFloat(inputValue) === 0) {
+      setInputValue('')
+    }
+  }
+
+  useEffect(() => {
+    onChange(inputValue)
+  }, [inputValue])
+
+  return (
+    <div className={styles.root}>
+      <label htmlFor="slippageInput" className={styles.label}>
+        <input
+          type="text"
+          id="slippageInput"
+          className={styles.input}
+          value={inputValue}
+          onChange={handleInputChange}
+          onBlur={handleInputBlur}
+          onClick={handleInputClick}
+        />
+      </label>
+      <span className={styles.percent} onClick={() => document?.getElementById('slippageInput')?.focus()}>%</span>
+    </div>
+  )
+}

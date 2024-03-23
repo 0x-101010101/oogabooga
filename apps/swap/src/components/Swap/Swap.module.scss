@@ -1,21 +1,78 @@
 @use 'src/styles/utils' as utils;
 @use 'src/styles/variables' as vars;
+@import 'src/styles/variables';
+@import 'include-media';
 
 .root {
-  width: 484px;
-  background-color: #FFFFFF;
-  border-radius: 16px;
-  padding: 24px 48px 48px;
+  display: flex;
+  flex-direction: column;
 }
+
+.swapper {
+  max-width: 484px;
+  border-radius: vars.$border-radius-default;
+  padding: 24px 48px;
+  background-color: white;
+
+  @include media(">xs", "<md-lg") {
+   padding: 12px 24px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .swapper {
+    max-width: 80%;
+    margin: auto;
+    padding: 12px 24px;
+  }
+}
+
+//
+//
+//.titleContainer {
+//  padding-top: 32px;
+//  padding-bottom: 24px;
+//  padding-left: 48px;
+//  border-radius: vars.$border-radius-default vars.$border-radius-default 0 0;
+//  display: flex;
+//  flex-direction: column;
+//  gap: 8px;
+//  background: white;
+//}
 
 .titleContainer {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .title {
   @include utils.Header2;
+
+  @include media(">xs", "<md-lg") {
+    font-size: 24px;
+  }
+}
+
+.balance {
+  @include utils.Small;
+
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: 0.3s;
+  color: vars.$button-text-red;
+
+  &.isShown {
+    opacity: 1;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .title {
+    font-size: 18px;
+  }
 }
 
 .underTitle {
@@ -30,16 +87,58 @@
   justify-content: center;
 }
 
+@media screen and (max-height: 800px) {
+  .inputsContainer {
+    gap: 6px;
+    padding-top: 8px;
+  }
+}
+
+
+
+
 .swapContainer {
   align-self: center;
-  transition: all 0.4s ease;
+  transition: 0.3s;
   width: 48px;
   height: 48px;
   display: flex;
-  border-radius: 16px;
+  border-radius: vars.$border-radius-default;
   justify-content: center;
   align-items: center;
   cursor: pointer;
+  background-color: vars.$bg-white;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
+
+
+  @include media(">xs", "<md-lg") {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+
+@media screen and (max-width: 450px) {
+  .swapContainer {
+
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
 }
 
 
@@ -62,16 +161,41 @@
   gap: 16px;
   justify-content: center;
   align-items: center;
+
+  @include media(">xs", "<md-lg") {
+    gap: 8px;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .bottom {
+    gap: 8px;
+  }
 }
 
 .details {
-  padding-top: 16px;
+  //padding-top: 16px;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
   justify-content: space-between;
+
+
+  @include media(">xs", "<md-lg") {
+    gap: 4px;
+    //padding-top: 8px;
+  }
+
 }
+
+@media screen and (max-width: 450px) {
+  .details {
+    //padding-top: 8px;
+    gap: 8px;
+  }
+}
+
 
 .detail {
   display: flex;
@@ -80,15 +204,58 @@
   align-items: center;
 }
 
+@media screen and (max-width: 1000px) {
+  .detail {
+    &.routeDetail {
+      display: none;
+    }
+  }
+}
+
+
+.diagramButtonWrapper {
+  width: 50%;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.diagramButton {
+  text-align: center;
+}
+
+
+
 .key {
   @include utils.Paragraph;
 }
 
 .value {
   @include utils.ParagraphDigits;
+
+
+  &.button {
+    cursor: pointer;
+    color: vars.$text-secondary;
+  }
+
+  &.isDisabled {
+    cursor: not-allowed;
+  }
+}
+.slippageInput {
+  text-align: end;
 }
 
+@media screen and (max-width: 450px) {
+  .value, .key {
+    font-size: 12px;
+  }
+}
+
+
 .swapButton {
+  cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -96,8 +263,33 @@
   color: vars.$button-text;
   width: 100%;
   height: 58px;
+  transition: 0.3s;
 
+  &.disabled {
+    background-color: grey;
+    cursor: not-allowed;
+  }
+
+  &:hover:enabled {
+    background-color: vars.$button-background1-hover;
+  }
+
+  &:active:enabled {
+    background-color: vars.$button-background1-active;
+  }
+
+  @include media(">xs", "<md-lg") {
+    height: 42px;
+  }
 }
+
+
+@media screen and (max-width: 450px) {
+  .swapButton {
+    height: 32px;
+  }
+}
+
 
 .routeInfo {
   font-weight: vars.$font-weight-medium;
@@ -105,6 +297,52 @@
   color: vars.$text-secondary;
 }
 
+@media screen and (max-width: 450px) {
+  .routeInfo {
+    font-size: 10px;
+  }
+}
+
+
 .swapButtonText {
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
   @include utils.Button;
+
+  @include media(">xs", "<md-lg") {
+    font-size: 16px;
+  }
+}
+
+
+@media screen and (max-width: 450px) {
+  .swapButtonText {
+    font-size: 12px;
+  }
+}
+
+
+.checkboxRoot {
+  background-color: vars.$button-text-red;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid white;
+}
+
+.checkboxIndicator {
+  display: flex;
+  //color: vars.$button-text-red-border;
+}
+
+
+.highPriceText {
+  font-size: 12px;
 }

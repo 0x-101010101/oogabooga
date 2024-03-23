@@ -46,7 +46,6 @@ export class Native extends Currency {
     }
 
     const nativeCurrency = natives?.[chainId]
-    console.log('nativeCurrency', nativeCurrency)
 
     invariant(!!nativeCurrency, 'NATIVE_CURRENCY')
 

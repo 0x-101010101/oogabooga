@@ -3,12 +3,19 @@
 // UI
 $main-background: #FFC19E;
 $button-background1: #6E4A1B;
+$button-background1-active: #4b3312;
+$button-background1-hover: #8b5e22;
 $button-background2: #000000;
 $button-text: #ffffff;
+$button-text-blue: #3da4ff;
+$button-text-red: #ee515f;
+$button-text-red-border: #f82e3e;
 $text-secondary: #858585;
 $text-primary: #000000;
 $card-background: #ffffff;
 $field-border: #000000;
+$bg-white: #f9f9f9;
+$bg-white-hover: #ededed;
 
 /* Font weight
  ========================================================================== */
@@ -19,11 +26,9 @@ $font-weight-bold: 700;
 
 /* Breakpoints
  ========================================================================== */
-$breakpoint-xxxlarge: 1600px;
-$breakpoint-xxlarge: 1366px;
-$breakpoint-xlarge: 1200px;
-$breakpoint-large: 1000px;
-$breakpoint-medium: 900px;
-$breakpoint-small: 640px;
-$breakpoint-xsmall: 425px;
-$breakpoint-xxsmall: 375px;
+$breakpoints: (xs: 768px, sm-md: 1280px, md:1440px, md-lg: 1680px, lg: 1920px);
+
+/* Other
+ ========================================================================== */
+
+$border-radius-default: 16px;

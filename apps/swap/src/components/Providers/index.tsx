@@ -2,7 +2,7 @@
 
 import {
   RainbowKitProvider,
-  connectorsForWallets
+  connectorsForWallets, lightTheme
 } from '@rainbow-me/rainbowkit'
 import {
   argentWallet,
@@ -20,14 +20,24 @@ import { useMemo } from 'react'
 
 import { ParticleNetwork } from '@particle-network/auth'
 import { particleWallet } from '@particle-network/rainbowkit-ext'
-
+import Close from '@/assets/icons/cross.svg'
 import '@rainbow-me/rainbowkit/styles.css'
-// import './App.css'
 
-import { defineChain } from 'viem'
+import { createPublicClient, defineChain, http } from 'viem'
 import { WagmiConfig, configureChains, createConfig } from 'wagmi'
-// eslint-disable-next-line object-curly-newline
 import { publicProvider } from 'wagmi/providers/public'
+
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+
+import { QueryClientProvider } from '@/components/Providers/query-client-provider'
+import { SelectTokenModal } from '@/components/modals/SelectTokenModal/SelectTokenModal'
+import { HomeMobileMenuModal } from '@/components/modals/HomeMobileMenuModal/HomeMobileMenuModal'
+import { RoutesChartModal } from '@/components/modals/RoutesChartModal/RoutesChartModal'
+
+import styles from '@/styles/toast.module.scss'
+import Image from 'next/image'
+import { Confetti } from '@/components/Confetti/Confetti'
 
 type Props = {
   children: React.ReactNode
@@ -69,46 +79,44 @@ export const berachainTestnet = /* #__PURE__ */ defineChain({
   network: 'Berachain'
 })
 
-export default function Providers({ children }: Props) {
-  const particle = useMemo(
-    () =>
-      new ParticleNetwork({
-        projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
-        clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
-        appId: process.env.NEXT_PUBLIC_APP_ID as string,
-        chainId: 80085,
-        wallet: { displayWalletEntry: true }
-      }),
-    []
-  )
+export const publicClient = createPublicClient({
+  chain: berachainTestnet,
+  transport: http()
+})
 
-  const { chains, publicClient, webSocketPublicClient } = configureChains(
+export default function Providers({ children }: Props) {
+  const particle = useMemo(() => new ParticleNetwork({
+    projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID as string,
+    clientKey: process.env.NEXT_PUBLIC_CLIENT_KEY as string,
+    appId: process.env.NEXT_PUBLIC_APP_ID as string,
+
+    chainId: 80085,
+    wallet: { displayWalletEntry: true }
+  }), [])
+
+  const { chains, webSocketPublicClient } = configureChains(
     [berachainTestnet],
     [publicProvider()]
   )
 
-  const commonOptions = {
-    chains,
-    projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string
-  }
+  const commonOptions = { chains, projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID as string }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const popularWallets = useMemo(
     () => ({
       groupName: 'Popular',
       wallets: [
-        particleWallet({ chains, authType: 'google' }),
-        particleWallet({ chains, authType: 'facebook' }),
-        particleWallet({ chains, authType: 'apple' }),
-        particleWallet({ chains }),
-        injectedWallet(commonOptions),
+        metaMaskWallet(commonOptions),
+        walletConnectWallet(commonOptions),
         rainbowWallet(commonOptions),
         coinbaseWallet({ appName: 'RainbowKit demo', ...commonOptions }),
-        metaMaskWallet(commonOptions),
-        walletConnectWallet(commonOptions)
+        particleWallet({ chains }),
+        injectedWallet(commonOptions),
+        particleWallet({ chains, authType: 'google' }),
+        particleWallet({ chains, authType: 'facebook' }),
+        particleWallet({ chains, authType: 'apple' })
       ]
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), // eslint-disable-next-line react-hooks/exhaustive-deps
     [particle]
   )
 
@@ -127,15 +135,38 @@ export default function Providers({ children }: Props) {
   ])
 
   const wagmiClient = createConfig({
-    autoConnect: false,
+    autoConnect: true,
     connectors,
     publicClient,
     webSocketPublicClient
   })
 
   return (
-    <WagmiConfig config={wagmiClient}>
-      <RainbowKitProvider chains={chains}>{children}</RainbowKitProvider>
-    </WagmiConfig>
+    <QueryClientProvider>
+      <WagmiConfig config={wagmiClient}>
+        <RainbowKitProvider
+          chains={chains}
+          theme={lightTheme({
+            borderRadius: 'small',
+            accentColor: '#6E4A1B',
+            overlayBlur: 'small'
+          })}
+        >
+          {children}
+          {/* Modals */}
+          <SelectTokenModal />
+          <ToastContainer
+            autoClose={3000}
+            progressClassName={styles.progress}
+            toastClassName={styles.toast}
+            closeButton={<Image className={styles.close} src={Close} alt="x" width={16} height={16} />}
+          />
+          <HomeMobileMenuModal />
+          <RoutesChartModal />
+          {/*  Confetti */}
+          <Confetti />
+        </RainbowKitProvider>
+      </WagmiConfig>
+    </QueryClientProvider>
   )
 }

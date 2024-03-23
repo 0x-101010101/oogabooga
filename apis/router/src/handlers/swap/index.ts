@@ -68,7 +68,6 @@ function handler(
           gasPrice,
           source,
           to,
-          preferSushi,
           maxPriceImpact,
         } = parsed.data
 
@@ -106,28 +105,21 @@ function handler(
             )
         }
 
-        const poolCodesMap = client.getKnownPoolsForTokens(tokenIn, tokenOut)
-        nativeProvider
-          .getCurrentPoolList()
-          .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+        const poolCodes = await client.getAllPoolCodes()
+        // Add wrappers
+        nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
 
-        const bestRoute = preferSushi
-          ? Router.findSpecialRoute(
-              poolCodesMap,
-              CHAIN_ID as ChainId,
-              tokenIn,
-              amount,
-              tokenOut,
-              gasPrice ?? 30e9,
-            )
-          : Router.findBestRoute(
-              poolCodesMap,
-              CHAIN_ID as ChainId,
-              tokenIn,
-              amount,
-              tokenOut,
-              gasPrice ?? 30e9,
-            )
+        const poolCodesMap = new Map()
+        poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+
+        const bestRoute = Router.findBestRoute(
+          poolCodesMap,
+          CHAIN_ID as ChainId,
+          tokenIn,
+          amount,
+          tokenOut,
+          gasPrice ?? 30e9,
+        )
 
         const json = makeAPI02Object(
           bestRoute,
