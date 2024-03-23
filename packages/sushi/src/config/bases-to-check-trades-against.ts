@@ -496,6 +496,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI:
         'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x4cB7d715f3A8e24d3155AbBBad8e58FB5F6304bC',
+      decimals: 18,
+      symbol: 'YEET',
+      name: 'YEET',
+      tokenURI: '',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
