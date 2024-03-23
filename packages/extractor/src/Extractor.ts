@@ -405,7 +405,6 @@ export class Extractor {
             tokens1Unique,
             tokens2Unique,
           )
-        console.log('Prefetched', prefetched, fetching)
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
