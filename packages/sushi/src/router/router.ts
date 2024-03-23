@@ -8,9 +8,7 @@ import {
   RPool,
   RToken,
   RouteStatus,
-  convertTokenToBento,
   findMultiRouteExactIn,
-  getBentoChainId,
   getBigInt,
 } from '../tines/index.js'
 import { LiquidityProviders } from './liquidity-providers/index.js'
@@ -139,11 +137,6 @@ export class Router {
         baseToken: WNATIVE[chainId] as RToken,
         gasPrice: gasPrice as number,
       },
-      {
-        chainId: getBentoChainId(chainId),
-        baseToken: convertTokenToBento(WNATIVE[chainId]),
-        gasPrice: gasPrice as number,
-      },
     ]
 
     let poolCodesMap: Map<string, PoolCode>
@@ -179,7 +172,7 @@ export class Router {
       ...route,
       legs: route.legs.map((l) => ({
         ...l,
-        poolName: poolCodesMap.get(l.poolAddress)?.poolName ?? 'Unknown Pool',
+        poolName: poolCodesMap.get(l.uniqueId)?.poolName ?? 'Unknown Pool',
       })),
     }
   }
