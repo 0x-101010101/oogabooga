@@ -36,6 +36,16 @@ export class BeradromeRPool extends RPool {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
+    // If selling
+    if (!direction) {
+      if (
+        amountIn >
+        (this.reserve1Number * this.reserve0Number) / this.virtualReserve0Number
+      ) {
+        throw 'Beradrome ExceedsSwapMarketReserves'
+      }
+    }
+
     const x = direction
       ? this.reserve0Number + this.virtualReserve0Number
       : this.reserve1Number
@@ -43,8 +53,7 @@ export class BeradromeRPool extends RPool {
       ? this.reserve1Number
       : this.reserve0Number + this.virtualReserve0Number
     const out = (y * amountIn) / (x / (1 - this.fee) + amountIn)
-    if (y - out < this.minLiquidity) throw 'CP OutOfLiquidity'
-    // TODO: check if selling
+
     return { out, gasSpent: this.swapGasCost }
   }
 

@@ -1,7 +1,11 @@
 import { beradromeTokenAbi } from 'sushi/abi'
 import { Token } from 'sushi/currency'
-import { BeradromePoolCode, LiquidityProviders } from 'sushi/router'
-import { BeradromeRPool, RToken } from 'sushi/tines'
+import {
+  BeradromePoolCode,
+  BeradromeRedeemPoolCode,
+  LiquidityProviders,
+} from 'sushi/router'
+import { BeradromeRPool, BeradromeRedeemRPool, RToken } from 'sushi/tines'
 import { Address, Log, PublicClient, decodeEventLog, parseAbiItem } from 'viem'
 import { Counter } from './Counter.js'
 import { LogFilter2 } from './LogFilter2.js'
@@ -14,7 +18,7 @@ import { warnLog } from './WarnLog.js'
 /**
  * Each beradrome factory maps to a single pool
  */
-export interface PoolsBeradrome {
+export interface FactoryBeradrome {
   address: Address
   provider: LiquidityProviders
 }
@@ -69,8 +73,9 @@ export class BeradromeExtractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
 
-  readonly pools: Set<string>
+  readonly factories: Set<string>
   readonly poolMap: Map<string, PoolState> = new Map()
+  readonly redeemPoolMap: Map<string, BeradromeRedeemPoolCode> = new Map()
 
   readonly logFilter: LogFilter2
   readonly logging: boolean
@@ -84,7 +89,7 @@ export class BeradromeExtractor {
   /// @param logging to write logs in console or not
   constructor(
     client: PublicClient,
-    pools: PoolsBeradrome[],
+    factories: FactoryBeradrome[],
     cacheDir: string,
     logFilter: LogFilter2,
     logging = true,
@@ -94,7 +99,7 @@ export class BeradromeExtractor {
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
 
-    this.pools = new Set(pools.map((p) => p.address.toLowerCase()))
+    this.factories = new Set(factories.map((p) => p.address.toLowerCase()))
 
     this.tokenManager =
       tokenManager ||
@@ -196,7 +201,7 @@ export class BeradromeExtractor {
     const promises = cachedRecords.map(async (r) => {
       const token0 = this.tokenManager.getKnownToken(r.token0)
       const token1 = this.tokenManager.getKnownToken(r.token1)
-      const hasFactory = this.pools.has(r.factory.toLowerCase())
+      const hasFactory = this.factories.has(r.factory.toLowerCase())
       if (token0 && token1 && hasFactory && r.address) {
         if (cachedPools.has(r.address.toLowerCase())) return
         cachedPools.add(r.address.toLowerCase())
@@ -244,7 +249,7 @@ export class BeradromeExtractor {
     await Promise.allSettled(promises)
 
     // Adding new pools not in cache
-    for (const pool of this.pools) {
+    for (const pool of this.factories) {
       if (!cachedPools.has(pool)) {
         this.consoleLog(`Add beradrome ${pool} not cached`)
         this.addPoolsFromFactory(pool as Address)
@@ -292,18 +297,18 @@ export class BeradromeExtractor {
   }
 
   getPoolsForTokens(tokensUnique: Token[]): {
-    prefetched: BeradromePoolCode[]
-    fetching: Promise<BeradromePoolCode | undefined>[]
+    prefetched: (BeradromePoolCode | BeradromeRedeemPoolCode)[]
+    fetching: Promise<BeradromePoolCode | BeradromeRedeemPoolCode | undefined>[]
   } {
-    const prefetched: BeradromePoolCode[] = []
+    const prefetched: (BeradromePoolCode | BeradromeRedeemPoolCode)[] = []
     for (let i = 0; i < tokensUnique.length; ++i) {
       const t0 = tokensUnique[i]
       this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
       for (let j = i + 1; j < tokensUnique.length; ++j) {
         const t1 = tokensUnique[j]
-        this.pools.forEach((factory) => {
-          const res = this.getPoolForTokenPair(factory as Address, t0, t1)
-          if (res) prefetched.push(res)
+        this.factories.forEach((factory) => {
+          const res = this.getPoolsForTokenPair(factory as Address, t0, t1)
+          if (res) prefetched.push(...res)
         })
       }
     }
@@ -317,19 +322,19 @@ export class BeradromeExtractor {
     tokensUnique1: Token[],
     tokensUnique2: Token[],
   ): {
-    prefetched: BeradromePoolCode[]
-    fetching: Promise<BeradromePoolCode | undefined>[]
+    prefetched: (BeradromePoolCode | BeradromeRedeemPoolCode)[]
+    fetching: Promise<BeradromePoolCode | BeradromeRedeemPoolCode | undefined>[]
   } {
-    const prefetched: BeradromePoolCode[] = []
+    const prefetched: (BeradromePoolCode | BeradromeRedeemPoolCode)[] = []
     for (let i = 0; i < tokensUnique1.length; ++i) {
       const t0 = tokensUnique1[i]
       this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
       for (let j = 0; j < tokensUnique2.length; ++j) {
         const t1 = tokensUnique2[j]
-        this.pools.forEach((pools) => {
-          const res = this.getPoolForTokenPair(pools as Address, t0, t1)
+        this.factories.forEach((pools) => {
+          const res = this.getPoolsForTokenPair(pools as Address, t0, t1)
           if (res) {
-            prefetched.push(res)
+            prefetched.push(...res)
           }
         })
       }
@@ -340,13 +345,14 @@ export class BeradromeExtractor {
     }
   }
 
-  getPoolForTokenPair(
+  getPoolsForTokenPair(
     pool: Address,
     t0: Token,
     t1: Token,
-  ): BeradromePoolCode | undefined {
+  ): (BeradromePoolCode | BeradromeRedeemPoolCode)[] {
     const addrL = pool.toLowerCase()
     const poolState = this.poolMap.get(addrL)
+    const poolCodes = []
     if (poolState) {
       if (
         poolState.status === PoolStatus.ValidPool ||
@@ -354,12 +360,22 @@ export class BeradromeExtractor {
           poolState.poolCode.pool.token0.address === t0.address &&
           poolState.poolCode.pool.token1.address === t1.address)
       )
-        return poolState.poolCode
+        poolCodes.push(poolState.poolCode)
     }
+    const redeemPool = this.redeemPoolMap.get(addrL)
+    if (redeemPool) {
+      if (
+        redeemPool.pool.token0.address === t0.address &&
+        redeemPool.pool.token1.address === t1.address
+      ) {
+        poolCodes.push(redeemPool)
+      }
+    }
+    return poolCodes
   }
 
   async addPoolsFromFactory(factoryAddr: Address) {
-    if (!this.pools.has(factoryAddr)) return
+    if (!this.factories.has(factoryAddr)) return
 
     try {
       const poolState = this.poolMap.get(factoryAddr.toLowerCase())
@@ -405,7 +421,7 @@ export class BeradromeExtractor {
     const startTime = performance.now()
     try {
       // Check if pool is part of configured pools
-      if (!this.pools.has(addrL)) {
+      if (!this.factories.has(addrL)) {
         this.poolMap.set(addrL, { status: PoolStatus.IgnorePool })
         this.consoleLog(`ignore pool ${addr} (not in the list)`)
         return
@@ -500,18 +516,51 @@ export class BeradromeExtractor {
     ++this.watchedPools
     if (args.source !== 'cache')
       this.consoleLog(
-        `add pool ${args.address} (${delay}ms, ${args.source}), watched pools total: ${this.watchedPools}/${this.poolMap.size}`,
+        `add pool ${args.address} (${delay}ms, ${
+          args.source
+        }), watched pools total: ${this.watchedPools}/${
+          this.poolMap.size + this.redeemPoolMap.size
+        }`,
       )
+
+    this.addRedeemPoolWatching({
+      address: args.address,
+      token0: args.token0,
+      token1: args.token1,
+    })
+
     return poolState.poolCode
   }
 
-  getCurrentPoolCodes(): BeradromePoolCode[] {
+  // Added two artifical pools to allow redeeming
+  addRedeemPoolWatching(args: {
+    address: Address
+    token0: Token
+    token1: Token
+  }) {
+    const redeemPool = new BeradromeRedeemRPool(
+      args.address,
+      args.token0 as RToken,
+      args.token1 as RToken,
+    )
+    const redeemPoolCode = new BeradromeRedeemPoolCode(
+      redeemPool,
+      LiquidityProviders.Beradrome,
+      'Beradrome Redeem',
+    )
+    this.redeemPoolMap.set(args.address.toLowerCase(), redeemPoolCode)
+    ++this.watchedPools
+  }
+
+  getCurrentPoolCodes(): (BeradromePoolCode | BeradromeRedeemPoolCode)[] {
     const pools = Array.from(this.poolMap.values()).filter(
       (p) =>
         p.status === PoolStatus.ValidPool ||
         p.status === PoolStatus.UpdatingPool,
     ) as PoolStateValidPool[]
-    return pools.map((p) => p.poolCode)
+    return pools
+      .map((p) => p.poolCode)
+      .concat(Array.from(this.redeemPoolMap.values()))
   }
 
   getTokensPoolsQuantity(tokenMap: Map<Token, number>) {
@@ -527,6 +576,10 @@ export class BeradromeExtractor {
         add(p.poolCode.pool.token0)
         add(p.poolCode.pool.token1)
       }
+    })
+    // One way pools only
+    Array.from(this.redeemPoolMap.values()).forEach((p) => {
+      add(p.pool.token1)
     })
   }
 

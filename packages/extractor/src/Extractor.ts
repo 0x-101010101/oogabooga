@@ -1,14 +1,18 @@
 import { mkdir, open } from 'node:fs/promises'
 import path from 'node:path'
 import { Token } from 'sushi/currency'
-import { BeradromePoolCode, PoolCode } from 'sushi/router'
+import {
+  BeradromePoolCode,
+  BeradromeRedeemPoolCode,
+  PoolCode,
+} from 'sushi/router'
 import { Address, PublicClient } from 'viem'
 import { AlgebraExtractor, FactoryAlgebra } from './AlgebraExtractor.js'
 import {
   AlgebraPoolWatcher,
   AlgebraPoolWatcherStatus,
 } from './AlgebraPoolWatcher.js'
-import { BeradromeExtractor, PoolsBeradrome } from './BeradromeExtractor.js'
+import { BeradromeExtractor, FactoryBeradrome } from './BeradromeExtractor.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
@@ -24,7 +28,7 @@ export type ExtractorConfig = {
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
   factoriesAlgebra?: FactoryAlgebra[]
-  poolsBeradrome?: PoolsBeradrome[]
+  poolsBeradrome?: FactoryBeradrome[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   cacheDir: string
@@ -401,6 +405,7 @@ export class Extractor {
             tokens1Unique,
             tokens2Unique,
           )
+        console.log('Prefetched', prefetched, fetching)
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
@@ -498,7 +503,7 @@ export class Extractor {
       let poolsV2: PoolCode[] = []
       let watchersV3: UniV3PoolWatcher[] = []
       let watchersAlg: AlgebraPoolWatcher[] = []
-      let poolsBeradrome: BeradromePoolCode[] = []
+      let poolsBeradrome: BeradromePoolCode | BeradromeRedeemPoolCode[] = []
       let promises: Promise<void>[] = []
 
       const tokenMap = new Map<string, Token>()

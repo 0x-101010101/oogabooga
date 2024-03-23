@@ -5,7 +5,7 @@ import {
   FactoryV3,
   LogFilterType,
 } from '@sushiswap/extractor'
-import { PoolsBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
+import { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
@@ -96,7 +96,7 @@ export function algebraFactory(): FactoryAlgebra {
   }
 }
 
-function poolsBerodrome(): PoolsBeradrome {
+function factoryBeradrome(): FactoryBeradrome {
   return {
     address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
     provider: LiquidityProviders.Beradrome,
@@ -200,7 +200,7 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     // factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
     // factoriesAlgebra: [algebraFactory()],
-    poolsBeradrome: [poolsBerodrome()],
+    poolsBeradrome: [factoryBeradrome()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',
