@@ -306,4 +306,47 @@ export class ExtractorClient {
   getCurrentPoolCodes(): PoolCode[] {
     return Array.from(this.poolCodesMap.values()).flat()
   }
+
+  async getAllPoolCodes(): Promise<PoolCode[]> {
+    try {
+      if (DEBUG_PRINT)
+        console.log(`${this.extractorServer}/pool-codes/${this.chainId}`)
+      const resp = await fetch(
+        `${this.extractorServer}/pool-codes/${this.chainId}`,
+      )
+      if (resp.status === 200) {
+        const data = await resp.text()
+        const start = performance.now()
+        const pools = deserializePoolCodesJSON(data)
+
+        // Update the tokenMap
+        this.tokenMap.clear()
+        pools.forEach((p) => {
+          const t0 = p.pool.token0
+          const t0Id = tokenId(t0.address)
+          if (this.tokenMap.get(t0Id) === undefined)
+            this.tokenMap.set(t0Id, new Token({ ...t0, chainId: this.chainId }))
+
+          const t1 = p.pool.token1
+          const t1Id = tokenId(t1.address)
+          if (this.tokenMap.get(t1Id) === undefined)
+            this.tokenMap.set(t1Id, new Token({ ...t1, chainId: this.chainId }))
+        })
+
+        console.log(
+          `getAllPoolCodes: ${this.poolCodesMap.size} pools and ${
+            this.tokenMap.size
+          } tokens (${Math.round(performance.now() - start)}ms cpu time)`,
+        )
+        this.lastUpdatedTimestamp = Date.now()
+        return pools
+      } else {
+        console.error(`Pool download failed, status=${resp.status}`)
+        return []
+      }
+    } catch (e) {
+      console.error(`Pool download failed, ${e}`)
+      return []
+    }
+  }
 }
