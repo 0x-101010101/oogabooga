@@ -23,7 +23,7 @@ interface IzumiPoolSelfState {
   sqrtPriceX96: bigint
   limitOrdersX: LimitOrder[]
   limitOrdersY: LimitOrder[]
-  // limitOrdersLiquidity: bigint why don't we track it? need it in IzumiPoolCode
+
 }
 
 const slot0Abi: Abi = [
@@ -345,8 +345,7 @@ export class IzumiWatcher extends EventEmitter {
         }
         this.lastPoolCode = undefined
         break
-      } 
-      // proccessed in WordLoadManager: StartDownloadCycle
+      }
       case 'Swap': {
         if (
           this.state !== undefined &&
@@ -468,6 +467,9 @@ export class IzumiWatcher extends EventEmitter {
       this.wordLoadManager.onPoolTickChange(point, true);
     }
   }
+ 
+
+  
 
 
   getPoolCode(): PoolCode | undefined {
@@ -490,8 +492,8 @@ export class IzumiWatcher extends EventEmitter {
       this.state.point,
       this.state.liquidity,
       this.state.sqrtPriceX96,
-      0n,  // limit orders liquidity
       points,
+      this.spacing,
       Orders[0],
       Orders[1]
     )
