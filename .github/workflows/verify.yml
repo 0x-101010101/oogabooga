@@ -44,15 +44,15 @@ jobs:
       - name: Check types
         run: pnpm check
 
-    test:
-      name: Types
-      needs: [lint, format, types]
-      runs-on: ubuntu-latest
-      timeout-minutes: 5
-      steps:
-        - name: Clone repository
-          uses: actions/checkout@v4
-        - name: Install dependencies
-          uses: ./.github/actions/install
-        - name: Run sushi tests
-          run: pnpm exec turbo run test --filter sushi
+  test:
+    name: Types
+    needs: [lint, format, types]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        uses: ./.github/actions/install
+      - name: Run sushi tests
+        run: pnpm exec turbo run test --filter sushi
