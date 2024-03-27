@@ -58,11 +58,7 @@ it('AlgebraIntegral RP4 Solo', async () => {
   const pcMap: Map<string, PoolCode> = new Map()
   pcMap.set(
     pool.pool.uniqueID(),
-    new UniV3PoolCode(
-      pool.pool,
-      LiquidityProviders.AlgebraIntegral,
-      LiquidityProviders.AlgebraIntegral,
-    ),
+    new UniV3PoolCode(pool.pool, LiquidityProviders.AlgebraIntegral),
   )
   const fromToken = testTokens.tokens[0]
   const toToken = testTokens.tokens[1]

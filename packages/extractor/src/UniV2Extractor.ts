@@ -565,11 +565,7 @@ export class UniV2Extractor {
     )
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
-      poolCode: new ConstantProductPoolCode(
-        pool,
-        args.factory.provider,
-        args.factory.provider,
-      ),
+      poolCode: new ConstantProductPoolCode(pool, args.factory.provider),
     }
     this.poolMap.set(args.address.toLowerCase(), poolState)
     if (args.addToCache)

@@ -136,11 +136,7 @@ it('UniV3 Solo', async () => {
   const pcMap: Map<string, PoolCode> = new Map()
   pcMap.set(
     pool.tinesPool.address,
-    new UniV3PoolCode(
-      pool.tinesPool,
-      LiquidityProviders.UniswapV2,
-      LiquidityProviders.UniswapV2,
-    ),
+    new UniV3PoolCode(pool.tinesPool, LiquidityProviders.UniswapV2),
   )
 
   //   const pcMap = dataFetcher.getCurrentPoolCodeMap(fromToken, toToken)
