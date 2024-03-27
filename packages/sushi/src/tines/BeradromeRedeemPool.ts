@@ -1,9 +1,23 @@
 import { Address } from 'viem'
 import { PoolType, RPool, RToken } from './RPool.js'
 
+/**
+ * Beradrome Redeem Pool
+ * This pool is a special pool that is used to redeem Beradrome tokens.
+ * Only utilizes `reserves0` state as `frReserves0`
+ * Always trades the tokens 1 to 1
+ * Trades in only one direction from token1 to token0
+ */
 export class BeradromeRedeemRPool extends RPool {
-  constructor(address: Address, token0: RToken, token1: RToken) {
-    super(address, token0, token1, 0, 0n, 0n)
+  // Reserve0 serves as the frReserves0
+  // Updating reserves should only affect reserve0
+  constructor(
+    address: Address,
+    token0: RToken,
+    token1: RToken,
+    frReserve0: bigint,
+  ) {
+    super(address, token0, token1, 0, frReserve0, 0n)
   }
 
   override poolType(): PoolType {
@@ -14,9 +28,12 @@ export class BeradromeRedeemRPool extends RPool {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
-    // If buying
+    // Should not accept buying. Only trading token1 for token0
     if (direction) {
       throw 'Beradrome Redeem only supports selling (redeem)'
+    }
+    if (amountIn > this.reserve0) {
+      throw 'Beradrome Redeem: Not enough reserves to redeem'
     }
 
     return { out: amountIn, gasSpent: this.swapGasCost }
@@ -29,6 +46,9 @@ export class BeradromeRedeemRPool extends RPool {
     // Should not accept buying. Only trading token1 for token0
     if (direction) {
       throw 'Beradrome Redeem only supports selling (redeem)'
+    }
+    if (amountOut > this.reserve0) {
+      throw 'Beradrome Redeem: Not enough reserves to redeem'
     }
 
     return { inp: amountOut, gasSpent: this.swapGasCost }

@@ -41,6 +41,7 @@ interface PoolStateAddingPool {
   status: PoolStatus.AddingPool
   reserve0: bigint
   reserve1: bigint
+  frReserve0: bigint
 }
 interface PoolStateValidPool {
   status: PoolStatus.ValidPool | PoolStatus.UpdatingPool
@@ -66,6 +67,12 @@ const BeradromeTokenEventListenAbi = [
   ),
   parseAbiItem(
     'event TOKEN__Sell(address indexed account, address indexed to, uint256 amount)',
+  ),
+  parseAbiItem(
+    'event TOKEN__Exercise(address indexed account, address indexed to, uint256 amount)',
+  ),
+  parseAbiItem(
+    'event TOKEN__Redeem(address indexed account, address indexed to, uint256 amount)',
   ),
 ]
 
@@ -133,10 +140,10 @@ export class BeradromeExtractor {
             topics: l.topics,
           })
           const poolState = this.poolMap.get(l.address.toLowerCase())
-          // TODO: check if pool exists if so add it
+          // check if pool exists if so add it
           if (!poolState || poolState.status === PoolStatus.NoPool) {
             ++eventUnknown
-            // TODO: add the pool and check does not already exist
+            // add the pool and check does not already exist
             if (amount !== undefined)
               this.addPoolsFromFactory(l.address as Address)
             return
@@ -151,13 +158,7 @@ export class BeradromeExtractor {
             return
           }
           if (amount !== undefined) {
-            // TODO: check if necessary
-            if (poolState.status === PoolStatus.AddingPool) {
-              this.updatePoolState(poolState)
-            } else {
-              this.updatePoolState(poolState)
-              poolState.status = PoolStatus.ValidPool
-            }
+            this.updatePoolState(poolState)
           }
           ++eventKnown
         })
@@ -216,13 +217,11 @@ export class BeradromeExtractor {
                 ['mrvBASE', []],
                 ['mrrBASE', []],
                 ['mrrTOKEN', []],
+                ['frBASE', []],
               ],
             )
-          const [virtualReserve0, reserve0, reserve1] = reserves as [
-            bigint,
-            bigint,
-            bigint,
-          ]
+          const [virtualReserve0, reserve0, reserve1, floorReserve0] =
+            reserves as [bigint, bigint, bigint, bigint]
           this.addPoolWatching({
             address: r.address,
             token0,
@@ -230,6 +229,7 @@ export class BeradromeExtractor {
             virtualReserve0,
             reserve0,
             reserve1,
+            frReserve0: floorReserve0,
             source: 'cache',
             addToCache: false,
             startTime,
@@ -238,7 +238,7 @@ export class BeradromeExtractor {
           this.taskCounter.dec()
           warnLog(
             this.multiCallAggregator.chainId,
-            `Ext2 pool ${r.address} reading from cache failed`,
+            `Beradrome pool ${r.address} reading from cache failed`,
           )
           return
         }
@@ -257,7 +257,7 @@ export class BeradromeExtractor {
     }
 
     this.consoleLog(
-      `ExtractorV2 is started and ready(${Math.round(
+      `BeradromeExt is started and ready(${Math.round(
         performance.now() - startTime,
       )}ms)`,
     )
@@ -270,27 +270,32 @@ export class BeradromeExtractor {
     try {
       poolState.status = PoolStatus.UpdatingPool
       const pool = poolState.poolCode.pool
-      const { returnValues: reserves } =
-        await this.multiCallAggregator.callContractSameBlock(
-          pool.address as Address,
-          beradromeTokenAbi,
-          [
-            ['mrrBASE', []],
-            ['mrrTOKEN', []],
-          ],
-        )
+      const [frReserve0, reserve0, reserve1] = await this.getReserves(
+        pool.address,
+      )
       if (poolState.status !== PoolStatus.UpdatingPool) {
         // during await pool state was updated - don't touch it
         this.taskCounter.dec()
         return
       }
-      const [reserve0, reserve1] = reserves as [bigint, bigint]
       pool.updateReserves(reserve0, reserve1)
+      const redeemPool = this.redeemPoolMap.get(pool.address.toLowerCase())
+      if (redeemPool) {
+        redeemPool.pool.updateReserves(frReserve0, 0n)
+      } else {
+        warnLog(
+          this.multiCallAggregator.chainId,
+          `Beradrome Redeem pool ${pool.address} not found`,
+        )
+      }
+      this.consoleLog(
+        `Pool updated poolState ${pool.address} (${pool.token0.symbol}-${pool.token1.symbol}) ${reserve0} ${reserve1} ${frReserve0}`,
+      )
       poolState.status = PoolStatus.ValidPool
     } catch (_e) {
       warnLog(
         this.multiCallAggregator.chainId,
-        `Ext2 pool ${poolState.poolCode.pool.address} update fail`,
+        `Beradrome pool ${poolState.poolCode.pool.address} update fail`,
       )
     }
     this.taskCounter.dec()
@@ -385,8 +390,8 @@ export class BeradromeExtractor {
           poolState.status === PoolStatus.IgnorePool
         )
           return
-      const [res0, res1] = await this.getReserves(factoryAddr)
-      await this.addPoolByLog(factoryAddr, res0, res1)
+      const [flrRes0, res0, res1] = await this.getReserves(factoryAddr)
+      await this.addPoolByLog(factoryAddr, flrRes0, res0, res1)
     } catch (_e) {
       return
     }
@@ -397,6 +402,7 @@ export class BeradromeExtractor {
 
   async addPoolByLog(
     addr: Address,
+    frReserve0: bigint,
     reserve0: bigint,
     reserve1: bigint,
   ): Promise<BeradromePoolCode | undefined> {
@@ -413,6 +419,7 @@ export class BeradromeExtractor {
       status: PoolStatus.AddingPool,
       reserve0,
       reserve1,
+      frReserve0,
     })
     let token0
     let token1
@@ -426,6 +433,7 @@ export class BeradromeExtractor {
         this.consoleLog(`ignore pool ${addr} (not in the list)`)
         return
       }
+      // Immutable values
       const [token0Addr, _virtualReserve0] = await repeat(2, () => {
         return Promise.all([
           this.multiCallAggregator.callValue(addr, beradromeTokenAbi, 'BASE'),
@@ -448,7 +456,7 @@ export class BeradromeExtractor {
       this.taskCounter.dec()
       warnLog(
         this.multiCallAggregator.chainId,
-        `Ext2 add pool ${addr} by log failed`,
+        `Beradrome add pool ${addr} by log failed`,
       )
       return
     }
@@ -468,6 +476,7 @@ export class BeradromeExtractor {
       token1,
       reserve0: poolState2.reserve0,
       virtualReserve0,
+      frReserve0: frReserve0,
       reserve1: poolState2.reserve1,
       source: 'logs',
       addToCache: true,
@@ -480,6 +489,7 @@ export class BeradromeExtractor {
     token0: Token
     token1: Token
     virtualReserve0: bigint
+    frReserve0: bigint
     reserve0: bigint
     reserve1: bigint
     source: string
@@ -527,6 +537,7 @@ export class BeradromeExtractor {
       address: args.address,
       token0: args.token0,
       token1: args.token1,
+      frReserve0: args.frReserve0,
     })
 
     return poolState.poolCode
@@ -537,11 +548,13 @@ export class BeradromeExtractor {
     address: Address
     token0: Token
     token1: Token
+    frReserve0: bigint
   }) {
     const redeemPool = new BeradromeRedeemRPool(
       args.address,
       args.token0 as RToken,
       args.token1 as RToken,
+      args.frReserve0,
     )
     const redeemPoolCode = new BeradromeRedeemPoolCode(
       redeemPool,
@@ -589,11 +602,12 @@ export class BeradromeExtractor {
         pool,
         beradromeTokenAbi,
         [
+          ['frBASE', []],
           ['mrrBASE', []],
           ['mrrTOKEN', []],
         ],
       )
-    return reserves as [bigint, bigint]
+    return reserves as [bigint, bigint, bigint]
   }
 
   consoleLog(log: string) {

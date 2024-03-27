@@ -14,23 +14,11 @@ export class BeradromePoolCode extends PoolCode {
 
   // No longer used
   getSwapCodeForRouteProcessor(
-    leg: RouteLeg,
+    _leg: RouteLeg,
     _route: MultiRoute,
-    to: string,
+    _to: string,
   ): string {
-    // swapUniswapPool = 0x20(address pool, address tokenIn, bool direction, address to)
-    const code = new HEXer()
-      .uint8(10) // swapUniswapPool
-      .address(this.pool.address)
-      .address(leg.tokenFrom.address)
-      .bool(leg.tokenFrom.address === this.pool.token0.address)
-      .address(to)
-      .toString()
-    console.assert(
-      code.length === 62 * 2,
-      'getSwapCodeForRouteProcessor unexpected code length',
-    )
-    return code
+    throw 'Unimplemented'
   }
 
   override getSwapCodeForRouteProcessor2(
