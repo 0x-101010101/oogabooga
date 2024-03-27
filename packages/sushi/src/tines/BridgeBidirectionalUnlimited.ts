@@ -36,6 +36,6 @@ export class BridgeUnlimited extends RPool {
   }
 
   override poolType(): PoolType {
-    return PoolType.Bridge
+    return PoolType.Wrap
   }
 }

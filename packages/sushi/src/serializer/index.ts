@@ -7,6 +7,8 @@ import { Native } from '../currency/index.js'
 import {
   BentoBridgePoolCode,
   BentoPoolCode,
+  BeradromePoolCode,
+  BeradromeRedeemPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   NativeWrapBridgePoolCode,
@@ -14,6 +16,8 @@ import {
   UniV3PoolCode,
 } from '../router/index.js'
 import {
+  BeradromeRPool,
+  BeradromeRedeemRPool,
   BridgeBento,
   BridgeUnlimited,
   ConstantProductRPool,
@@ -43,6 +47,10 @@ serializer.declarePersistable(CurvePool)
 serializer.declarePersistable(CurveMultitokenPool)
 serializer.declarePersistable(CurveMultitokenCore)
 serializer.declarePersistable(Native)
+serializer.declarePersistable(BeradromePoolCode)
+serializer.declarePersistable(BeradromeRPool)
+serializer.declarePersistable(BeradromeRedeemPoolCode)
+serializer.declarePersistable(BeradromeRedeemRPool)
 
 export { serializer }
 

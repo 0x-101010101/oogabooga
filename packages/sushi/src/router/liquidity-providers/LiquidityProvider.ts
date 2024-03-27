@@ -8,6 +8,9 @@ export enum LiquidityProviders {
   SushiSwapV3 = 'SushiSwapV3',
   UniswapV2 = 'UniswapV2',
   UniswapV3 = 'UniswapV3',
+  KodiakV2 = 'KodiakV2',
+  KodiakV3 = 'KodiakV3',
+  Honeypot = 'Honeypot',
   Trident = 'Trident',
   QuickSwap = 'QuickSwap',
   ApeSwap = 'ApeSwap',
@@ -36,6 +39,7 @@ export enum LiquidityProviders {
   SwapBlast = 'SwapBlast',
   BlastDEX = 'BlastDEX',
   Monoswap = 'Monoswap',
+  Beradrome = 'Beradrome',
 }
 
 export abstract class LiquidityProvider {

@@ -5,6 +5,7 @@ import {
   FactoryV3,
   LogFilterType,
 } from '@sushiswap/extractor'
+import { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
@@ -68,30 +69,46 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
 }
 
 // Honeypot
-function xdexV2Factory(): FactoryV2 {
+export function xdexV2Factory(): FactoryV2 {
   return {
     address: '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0',
-    provider: LiquidityProviders.UniswapV2,
+    provider: LiquidityProviders.Honeypot,
     fee: 0.003,
     initCodeHash:
       '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc',
   }
 }
 // Kodiak V2
-function kodiakV2Factory(): FactoryV2 {
+export function kodiakV2Factory(): FactoryV2 {
   return {
     address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
-    provider: LiquidityProviders.UniswapV2,
+    provider: LiquidityProviders.KodiakV2,
     fee: 0.003,
     initCodeHash:
       '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29',
   }
 }
+
+export function kodiakV3Factory(): FactoryV3 {
+  return {
+    address: '0xEbe56eE8F875bcEE1C3bAe77974522AC92C6c693' as Address,
+    provider: LiquidityProviders.KodiakV3,
+    initCodeHash:
+      '0xf07b1c907a2c0ef72bd6d57c6479dae19af7bb51cb52d1a2217b5e630c265dab',
+  }
+}
 // Algebra
-function algebraFactory(): FactoryAlgebra {
+export function algebraFactory(): FactoryAlgebra {
   return {
     address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
     provider: LiquidityProviders.AlgebraIntegral,
+  }
+}
+
+function factoryBeradrome(): FactoryBeradrome {
+  return {
+    address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
+    provider: LiquidityProviders.Beradrome,
   }
 }
 
@@ -190,8 +207,9 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
     factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
-    factoriesV3: [uniswapV3Factory(ChainId.BERACHAIN)],
+    factoriesV3: [kodiakV3Factory()],
     factoriesAlgebra: [algebraFactory()],
+    poolsBeradrome: [factoryBeradrome()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',

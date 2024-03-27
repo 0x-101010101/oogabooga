@@ -131,7 +131,7 @@ export class ExtractorClient {
         console.error(`Request pairs download failed, status=${resp.status}`)
       }
     } catch (e) {
-      console.error(`Pool download failed, ${e}`)
+      console.error(`Pool download failed requestedPairs, ${e}`)
     }
     setTimeout(
       () => this.updateRequestedPairs(),

@@ -134,11 +134,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
           res0,
           res1,
         )
-        const pc = new ConstantProductPoolCode(
-          rPool,
-          this.getType(),
-          this.getPoolProviderName(),
-        )
+        const pc = new ConstantProductPoolCode(rPool, this.getType())
         this.topPools.set(pool.address, pc)
       } else {
         console.error(
@@ -207,11 +203,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
           0n,
           0n,
         )
-        const pc = new ConstantProductPoolCode(
-          rPool,
-          this.getType(),
-          this.getPoolProviderName(),
-        )
+        const pc = new ConstantProductPoolCode(rPool, this.getType())
         poolCodesToCreate.push(pc)
       } else {
         existingPool.validUntilTimestamp = validUntilTimestamp
@@ -397,11 +389,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
           0n,
           0n,
         )
-        const pc = new ConstantProductPoolCode(
-          rPool,
-          this.getType(),
-          this.getPoolProviderName(),
-        )
+        const pc = new ConstantProductPoolCode(rPool, this.getType())
         this.topPools.set(poolsToCreate.address, pc)
 
         //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to top pools`)

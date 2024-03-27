@@ -11,9 +11,12 @@ export class ConstantProductPoolCode extends PoolCode {
   constructor(
     pool: ConstantProductRPool,
     liquidityProvider: LiquidityProviders,
-    providerName: string,
   ) {
-    super(pool, liquidityProvider, `${providerName} ${(pool?.fee || 0) * 100}%`)
+    super(
+      pool,
+      liquidityProvider,
+      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+    )
   }
 
   getSwapCodeForRouteProcessor(

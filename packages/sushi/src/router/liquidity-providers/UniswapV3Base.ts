@@ -330,11 +330,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         poolTicks,
       )
 
-      const pc = new UniV3PoolCode(
-        v3Pool,
-        this.getType(),
-        this.getPoolProviderName(),
-      )
+      const pc = new UniV3PoolCode(v3Pool, this.getType())
       transformedV3Pools.push(pc)
       this.pools.set(pool.address.toLowerCase(), pc)
     })

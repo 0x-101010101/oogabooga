@@ -340,7 +340,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       ticks,
     )
-    const pc = new UniV3PoolCode(v3Pool, this.provider, this.provider)
+    const pc = new UniV3PoolCode(v3Pool, this.provider)
     this.lastPoolCode = pc
     return pc
   }

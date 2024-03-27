@@ -4,12 +4,12 @@ import { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 export class UniV3PoolCode extends PoolCode {
-  constructor(
-    pool: UniV3Pool,
-    liquidityProvider: LiquidityProviders,
-    providerName: string,
-  ) {
-    super(pool, liquidityProvider, `${providerName} ${(pool?.fee || 0) * 100}%`)
+  constructor(pool: UniV3Pool, liquidityProvider: LiquidityProviders) {
+    super(
+      pool,
+      liquidityProvider,
+      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+    )
   }
 
   override getStartPoint(): string {
