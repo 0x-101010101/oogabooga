@@ -105,6 +105,7 @@ function handler(
             )
         }
 
+        // TODO: optimise this step
         const poolCodes = await client.getAllPoolCodes()
         // Add wrappers
         nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))

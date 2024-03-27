@@ -498,6 +498,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
+      address: '0x4cB7d715f3A8e24d3155AbBBad8e58FB5F6304bC',
+      decimals: 18,
+      symbol: 'YEET',
+      name: 'YEET',
+      tokenURI: 'https://www.yeetit.xyz/yeetie.png',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
       address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2',
       decimals: 18,
       symbol: 'BERO',
