@@ -1,6 +1,8 @@
 import { Address } from 'viem'
 import { PoolType, RPool, RToken } from './RPool.js'
 
+const TYPICAL_SWAP_GAS_COST = 100_000
+
 /**
  * Beradrome Redeem Pool
  * This pool is a special pool that is used to redeem Beradrome tokens.
@@ -17,7 +19,16 @@ export class BeradromeRedeemRPool extends RPool {
     token1: RToken,
     frReserve0: bigint,
   ) {
-    super(address, token0, token1, 0, frReserve0, 0n)
+    super(
+      address,
+      token0,
+      token1,
+      0,
+      frReserve0,
+      0n,
+      undefined,
+      TYPICAL_SWAP_GAS_COST,
+    )
   }
 
   override poolType(): PoolType {

@@ -1,6 +1,8 @@
 import { Address } from 'viem'
 import { PoolType, RPool, RToken } from './RPool.js'
 
+const TYPICAL_SWAP_GAS_COST = 135_000
+
 export class BeradromeRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
@@ -15,7 +17,16 @@ export class BeradromeRPool extends RPool {
     reserve0: bigint,
     reserve1: bigint,
   ) {
-    super(address, token0, token1, 0.005, reserve0, reserve1)
+    super(
+      address,
+      token0,
+      token1,
+      0.005,
+      reserve0,
+      reserve1,
+      undefined,
+      TYPICAL_SWAP_GAS_COST,
+    )
     this.virtualReserve0Number = Number(virtualReserve0 || '0')
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')
