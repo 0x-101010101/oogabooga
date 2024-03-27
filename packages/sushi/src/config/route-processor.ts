@@ -331,7 +331,7 @@ export const ROUTE_PROCESSOR_4_ADDRESS: Record<
   [ChainId.CORE]: '0x0389879e0156033202C44BF784ac18fC02edeE4f',
   [ChainId.CRONOS]: '0xCdBCd51a5E8728E0AF4895ce5771b7d17fF71959',
   [ChainId.BLAST]: '0xCdBCd51a5E8728E0AF4895ce5771b7d17fF71959',
-  [ChainId.BERACHAIN]: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+  [ChainId.BERACHAIN]: '0x89FE079d1DaeA2dB9Cde973e5AdaA8e2228938ea',
 } as const
 export const isRouteProcessor4ChainId = (
   chainId: ChainId,
