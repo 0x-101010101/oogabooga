@@ -1,3 +1,4 @@
 {
-  "installCommand": "bun install"
+  "installCommand": "bun install",
+  "buildCommand": "bun turbo build --filter swap"
 }
