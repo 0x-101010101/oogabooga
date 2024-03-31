@@ -2,4 +2,4 @@
 
 ### DEV
 
-run `pnpm exec turbo run dev --filter=academy` on /apps (parent) folder
+run `bunx turbo run dev --filter=academy` on /apps (parent) folder

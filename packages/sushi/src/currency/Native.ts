@@ -56,7 +56,7 @@ export class Native extends Currency {
       decimals,
       name,
       symbol,
-      tokenURI
+      tokenURI,
     })
 
     this.cache[chainId] = new Native({
@@ -64,7 +64,7 @@ export class Native extends Currency {
       decimals,
       name,
       symbol,
-      tokenURI
+      tokenURI,
     })
 
     return native

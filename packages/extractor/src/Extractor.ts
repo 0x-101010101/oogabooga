@@ -290,7 +290,6 @@ export class Extractor {
       const baseMap = new Map<string, Token>()
       tokensBaseSet.forEach((t) => baseMap.set(t.address, t))
       const baseUnique = Array.from(baseMap.values())
-      console.log(baseUnique)
 
       const addMap = new Map<string, Token>()
       tokensAdditionalSet.forEach((t) => {

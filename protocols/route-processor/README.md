@@ -10,13 +10,13 @@
 ## Install
 
 ```sh
-pnpm i
+bun i
 ```
 
 ## Test
 
 ```sh
-pnpm exec turbo run test --filter=@sushiswap/route-processor
+bunx turbo run test --filter=@sushiswap/route-processor
 ```
 
 ## Test Result Example:

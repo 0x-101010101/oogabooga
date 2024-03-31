@@ -528,7 +528,6 @@ export class UniV3Extractor {
       fee,
       initCodeHashManualOverride: factory.initCodeHash,
     }) as Address
-    console.log('computeV3Address', addr)
     this.addressCache.set(key, addr)
     return addr
   }

@@ -103,7 +103,7 @@ export function apiAdapter02To01(
       gasSpent: 0,
       totalAmountOut: 0,
       totalAmountOutBI: 0n,
-      routeProcessorAddr: '', 
+      routeProcessorAddr: '',
     }
     if (to !== undefined)
       return {
@@ -134,7 +134,7 @@ export function apiAdapter02To01(
       gasSpent: res.gasSpent,
       totalAmountOut: Number(res.assumedAmountOut),
       totalAmountOutBI: BigInt(res.assumedAmountOut),
-      routeProcessorAddr: res.routeProcessorAddr
+      routeProcessorAddr: res.routeProcessorAddr,
     }
     if (res.routeProcessorArgs)
       return {

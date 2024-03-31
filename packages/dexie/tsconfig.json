@@ -22,6 +22,7 @@
     "module": "ES2020",
     "moduleResolution": "Bundler",
     "target": "ESNext",
+    "types": ["bun-types"],
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true

@@ -10,6 +10,7 @@
     "moduleResolution": "Bundler",
     "target": "ESNext",
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["bun-types"]
   }
 }
