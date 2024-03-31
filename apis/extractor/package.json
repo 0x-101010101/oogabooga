@@ -18,13 +18,12 @@
   "author": "Matthew Lilley <hello@matthewLilley.com>",
   "type": "module",
   "scripts": {
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
-    "dev": "tsc -w",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "bun run --hot src/index.ts",
     "load-testing": "artillery run test/load.yml",
     "simulate": "ts-node --skipProject ./test/requestSimulation.ts",
-    "start": "node dist/index.js"
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
     "@sentry/node": "7.101.1",

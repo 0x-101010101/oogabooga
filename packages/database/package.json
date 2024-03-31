@@ -43,7 +43,7 @@
     "clean": "rm -rf .turbo node_modules dist",
     "dev": "tsc -w",
     "generate": "prisma generate --data-proxy",
-    "prepublishOnly": "pnpm build",
+    "prepublishOnly": "bun run build",
     "pull": "prisma db pull",
     "push": "prisma db push --skip-generate",
     "studio": "prisma studio",

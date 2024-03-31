@@ -5,6 +5,7 @@
     "baseUrl": ".",
     "outDir": "./dist",
     "rootDir": "./src",
+    "types": ["bun-types"],
     "declaration": true,
     "resolveJsonModule": true,
     "target": "ES2020"

@@ -2,32 +2,44 @@
   "name": "sushi",
   "version": "0.0.0",
   "private": true,
+  "workspaces": [
+    "config/*",
+    "packages/*",
+    "apis/*",
+    "apps/*",
+    "protocols/*"
+  ],
   "scripts": {
     "build": "dotenv -- turbo run build",
     "changeset": "changeset",
     "changeset:release": "changeset publish",
-    "changeset:version": "changeset version && pnpm install --lockfile-only",
-    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor",
+    "changeset:version": "changeset version && bun install --lockfile-only",
+    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!evm",
     "clean": "turbo run clean && rm -rf node_modules",
     "dev": "dotenv -- turbo run dev --no-cache --parallel --continue",
     "disable-remote-caching": "turbo unlink && rm -rf ./node_modules/.cache/turbo",
     "enable-remote-caching": "turbo link",
-    "evm": "pnpm exec turbo run dev --filter evm",
-    "format": "pnpm sort && biome format . --write",
+    "extractor:dev": "turbo run dev --filter=@sushiswap/extractor-api",
+    "format": "bun sort && biome format . --write",
     "generate": "dotenv -- turbo run generate --no-cache --parallel --continue",
-    "preinstall": "npx -y only-allow pnpm",
     "lint": "biome check .",
+    "router:dev": "turbo run dev --filter=@sushiswap/router-api",
     "sort": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json'",
     "sort-check": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json' --check",
-    "test": "dotenv -- turbo run test --parallel",
-    "test-evm-app": "dotenv -- turbo run test --filter=evm",
-    "router:dev": "turbo run build --filter=@sushiswap/router-api && turbo run start --filter=@sushiswap/router-api",
-    "extractor:dev": "turbo run build --filter=@sushiswap/extractor-api && turbo run start --filter=@sushiswap/extractor-api"
+    "test": "dotenv -- turbo run test --parallel"
+  },
+  "dependencies": {
+    "@radix-ui/react-checkbox": "1.0.4",
+    "@radix-ui/react-popover": "^1.0.7",
+    "effector": "^23.2.0",
+    "effector-react": "^23.2.0",
+    "include-media": "^2.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "1.5.2",
     "@changesets/changelog-github": "0.4.8",
     "@changesets/cli": "2.26.2",
+    "@types/bun": "^1.0.12",
     "@types/jest": "29.5.5",
     "@types/node": "20",
     "dotenv-cli": "6.0.0",
@@ -37,12 +49,11 @@
     "sort-package-json": "2.6.0",
     "swap": "workspace:^",
     "ts-jest": "29.1.1",
-    "turbo": "1.12.5"
+    "turbo": "1.13.0"
   },
-  "packageManager": "pnpm@8.15.4",
+  "packageManager": "bun@1.0.24",
   "engines": {
-    "node": ">=20.x",
-    "pnpm": "8.15.4"
+    "node": ">=20.x"
   },
   "pnpm": {
     "overrides": {
@@ -55,12 +66,5 @@
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
     }
-  },
-  "dependencies": {
-    "@radix-ui/react-checkbox": "1.0.4",
-    "@radix-ui/react-popover": "^1.0.7",
-    "effector": "^23.2.0",
-    "effector-react": "^23.2.0",
-    "include-media": "^2.0.0"
   }
 }

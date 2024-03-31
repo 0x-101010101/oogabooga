@@ -4,22 +4,22 @@ Sushi 2.0 🍣
 
 ## Getting Started
 
-https://pnpm.io/installation
+https://bun.sh/docs/installation
 
 ### Install
 
-`pnpm install`
+`bun install`
 
 
 ### Dev
 
-`pnpm exec turbo run dev --filter=evm`
+`bun turbo run dev --filter=evm`
 
 #### Vercel APIs
 
 These need to be run from their own folder at the moment in development.
 
-`pnpm exec vercel dev`
+`bun vercel dev`
 
 ### Build
 
@@ -27,7 +27,7 @@ These need to be run from their own folder at the moment in development.
 
 #### Single Repository
 
-`pnpm exec turbo run build --filter=api/app/package/protocol`
+`bun turbo run build --filter=api/app/package/protocol`
 
 ### Test
 
@@ -35,7 +35,7 @@ These need to be run from their own folder at the moment in development.
 
 #### Single Repository
 
-`pnpm exec turbo run test --filter=api/app/package/protocol`
+`bun turbo run test --filter=api/app/package/protocol`
 
 ### Clean
 
@@ -43,7 +43,7 @@ These need to be run from their own folder at the moment in development.
 
 #### Single Repository
 
-`pnpm exec turbo run clean --filter=api/app/package/protocol`
+`bun turbo run clean --filter=api/app/package/protocol`
 
 ## APIs
 
@@ -61,7 +61,7 @@ These need to be run from their own folder at the moment in development.
 
 `git checkout -b feature/example-app`
 
-<!-- `pnpm exec @sushiswap/cli create-app example-app` -->
+<!-- `bun @sushiswap/cli create-app example-app` -->
 
 ## Config
 

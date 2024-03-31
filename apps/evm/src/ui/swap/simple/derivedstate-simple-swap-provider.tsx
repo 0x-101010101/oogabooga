@@ -86,7 +86,7 @@ const DerivedstateSimpleSwapProvider: FC<DerivedStateSimpleSwapProviderProps> =
     // Get the searchParams and complete with defaults.
     // This handles the case where some params might not be provided by the user
     const defaultedParams = useMemo(() => {
-      const params = new URLSearchParams(searchParams)
+      const params = new URLSearchParams(searchParams as unknown as URLSearchParams)
       if (!params.has('chainId'))
         params.set(
           'chainId',

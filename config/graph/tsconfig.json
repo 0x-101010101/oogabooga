@@ -9,6 +9,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ESNext",
+    "types": ["bun-types"],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true

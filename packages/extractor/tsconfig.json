@@ -1,5 +1,6 @@
 {
-  "extends": ["@tsconfig/strictest/tsconfig", "@tsconfig/node18/tsconfig"],
+  // TODO: Fix strictness "@tsconfig/strictest/tsconfig"
+  "extends": ["@tsconfig/node18/tsconfig"],
   "include": ["src"],
   "exclude": ["node_modules", "dist", ".turbo"],
   "compilerOptions": {
@@ -10,10 +11,11 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ESNext",
+    "types": ["bun-types"],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
   }
 }

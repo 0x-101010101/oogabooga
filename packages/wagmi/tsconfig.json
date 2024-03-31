@@ -14,6 +14,7 @@
     "declaration": false,
     "declarationMap": false,
     "sourceMap": false,
+    "types": ["bun-types"],
     "target": "ESNext"
   }
 }

@@ -5,25 +5,13 @@ on:
 jobs:
   frontend-build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20]
-        pnpm-version: [8.15.4]
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v3
-        with:
-          version: ${{ matrix.pnpm-version }}
-      - name: Setup Node.js
-        uses: buildjet/setup-node@v4
-        with:
-          cache: 'pnpm'
-          node-version: ${{ matrix.node-version }}
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        uses: ./.github/actions/install
       - name: Build
-        run: pnpm exec turbo run build --filter swap
+        run: bunx turbo run build --filter swap
         env:
           NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID }}
           NEXT_PUBLIC_PARTICLE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_PARTICLE_PROJECT_ID }}
@@ -31,64 +19,28 @@ jobs:
           NEXT_PUBLIC_APP_ID: ${{ secrets.NEXT_PUBLIC_APP_ID }}
   router-build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20]
-        pnpm-version: [8.15.4]
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v3
-        with:
-          version: ${{ matrix.pnpm-version }}
-      - name: Setup Node.js
-        uses: buildjet/setup-node@v4
-        with:
-          cache: 'pnpm'
-          node-version: ${{ matrix.node-version }}
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        uses: ./.github/actions/install
       - name: Build
-        run: pnpm exec turbo run check --filter router-api
+        run: bunx turbo run check --filter router-api
   extractor-build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20]
-        pnpm-version: [8.15.4]
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v3
-        with:
-          version: ${{ matrix.pnpm-version }}
-      - name: Setup Node.js
-        uses: buildjet/setup-node@v4
-        with:
-          cache: 'pnpm'
-          node-version: ${{ matrix.node-version }}
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        uses: ./.github/actions/install
       - name: Build
-        run: pnpm exec turbo run check --filter extractor-api
+        run: bunx turbo run check --filter extractor-api
   token-list-build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20]
-        pnpm-version: [8.15.4]
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v3
-        with:
-          version: ${{ matrix.pnpm-version }}
-      - name: Setup Node.js
-        uses: buildjet/setup-node@v4
-        with:
-          cache: 'pnpm'
-          node-version: ${{ matrix.node-version }}
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        uses: ./.github/actions/install
       - name: Build
         run: pnpm exec turbo run check --filter token-list-api
