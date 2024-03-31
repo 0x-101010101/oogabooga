@@ -197,7 +197,6 @@ export class BeradromeExtractor {
 
     // Add cached pools to watching
     const cachedPools: Set<string> = new Set()
-    console.log('cachedPools', cachedPools)
     const cachedRecords = await this.poolPermanentCache.getAllRecords()
     const promises = cachedRecords.map(async (r) => {
       const token0 = this.tokenManager.getKnownToken(r.token0)
