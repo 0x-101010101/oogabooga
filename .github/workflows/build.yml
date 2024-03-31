@@ -10,12 +10,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Install dependencies
         uses: ./.github/actions/install
-      - name: Set up node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
       - name: Build
-        run: bunx turbo build --filter swap
+        run: cd apps/swap && bun build
         env:
           NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID }}
           NEXT_PUBLIC_PARTICLE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_PARTICLE_PROJECT_ID }}
