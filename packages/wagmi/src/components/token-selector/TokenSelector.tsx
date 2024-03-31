@@ -2,11 +2,7 @@
 
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/solid'
-import {
-  useCustomTokens,
-  useDebounce,
-  usePinnedTokens,
-} from '@sushiswap/hooks'
+import { useCustomTokens, useDebounce, usePinnedTokens } from '@sushiswap/hooks'
 import {
   useBalances,
   useOtherTokenListsQuery,

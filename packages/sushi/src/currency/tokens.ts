@@ -445,7 +445,8 @@ export const WNATIVE = {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
-    tokenURI: "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png"
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
   }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
   [ChainId.ROPSTEN]: WETH9[ChainId.ROPSTEN],
