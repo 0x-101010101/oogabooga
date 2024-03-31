@@ -55,4 +55,4 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install
       - name: Run sushi tests
-        run: bunx turbo run test --filter sushi
+        run: bunx turbo test --filter sushi
