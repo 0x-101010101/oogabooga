@@ -5,6 +5,7 @@
     "jsxImportSource": "hono/jsx",
     "types": ["bun-types"],
     "target": "ESNext",
-    "moduleResolution": "Bundler"
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true
   }
 }
