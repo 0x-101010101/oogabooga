@@ -18,8 +18,7 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "abitype": "0.9.8",
-    "viem": "1.21.4"
+    "sushi": "workspace:*"
   },
   "devDependencies": {
     "typescript": "5.2.2"
