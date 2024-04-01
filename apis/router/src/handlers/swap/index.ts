@@ -1,3 +1,4 @@
+import { ExtractorClient } from '@oogabooga/router'
 import { Request, Response } from 'express'
 import { ChainId } from 'sushi/chain'
 import {
@@ -14,7 +15,6 @@ import {
   makeAPI02Object,
 } from 'sushi/router'
 import { Address } from 'viem'
-import { ExtractorClient } from '../../ExtractorClient.js'
 import {
   CHAIN_ID,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,

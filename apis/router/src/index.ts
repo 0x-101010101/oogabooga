@@ -1,10 +1,10 @@
 import 'dotenv/config'
 
 import process from 'node:process'
+import { ExtractorClient } from '@oogabooga/router'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
 import { ChainId } from 'sushi/chain'
-import { ExtractorClient } from './ExtractorClient.js'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
