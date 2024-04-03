@@ -1,6 +1,6 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apis/token-list/Dockerfile.token-list"
+dockerfilePath = "./apis/token-list/Dockerfile"
 
 [deploy]
 numReplicas = 1
