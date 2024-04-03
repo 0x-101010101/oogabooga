@@ -1,6 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./apis/token-list/Dockerfile"
+watchPatterns = ["apis/token-list/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
 numReplicas = 1
