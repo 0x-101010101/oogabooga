@@ -15,6 +15,8 @@ app.use(prettyJSON())
 app.route('/', swap)
 app.get('/health', (c) => c.json({ status: 'ok' }))
 
+console.log(`Server is running on port ${PORT}`)
+
 export default {
   port: PORT,
   fetch: app.fetch,
