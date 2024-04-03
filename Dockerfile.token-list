@@ -1,0 +1,4 @@
+FROM oven/bun
+COPY . .
+RUN bun install --frozen-lockfile
+CMD ["bunx", "turbo", "run", "start", "--filter=token-list-api"]
