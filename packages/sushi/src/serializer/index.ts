@@ -158,12 +158,6 @@ export function deserializePoolCodesJSON(data: string): PoolCode[] {
   return poolCodes
 }
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-
-// default dir for pools snapshots
-const snapshotDirDefault = path.resolve(__dirname, '../pool-snapshots/')
-
 export async function savePoolSnapshot(
   poolCodes: PoolCode[],
   chainId: ChainId,
@@ -177,7 +171,7 @@ export async function savePoolSnapshot(
   const humanReadableStr = JSON.stringify(obj, undefined, '  ')
   restoreAfterSerialization(poolCodes)
 
-  directory = directory || snapshotDirDefault
+  directory = directory || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../pool-snapshots/')
   if (!existsSync(directory)) mkdirSync(directory)
   writeFileSync(
     path.resolve(directory, `${chainId}-${blockNumber}`),
@@ -190,7 +184,7 @@ export async function loadPoolSnapshot(
   blockNumber: number | undefined,
   directory?: string,
 ) {
-  directory = directory || snapshotDirDefault
+  directory = directory || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../pool-snapshots/')
   const fileName = path.resolve(directory, `${chainId}-${blockNumber}`)
   if (!existsSync(fileName)) return undefined
   const str = readFileSync(fileName, 'utf8')

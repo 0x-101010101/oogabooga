@@ -24,7 +24,7 @@
     "load-testing": "artillery run test/load.yml",
     "simulate": "ts-node --skipProject ./test/requestSimulation.ts",
     "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --compile --minify --outfile ./bin"
+    "build": "bun build src/index.ts --compile --outfile ./bin"
   },
   "dependencies": {
     "@sentry/node": "7.101.1",

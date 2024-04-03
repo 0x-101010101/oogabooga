@@ -25,7 +25,7 @@
     "dev": "bun run --hot src/index.ts",
     "load-test": "ts-node --skip-project ./test/load.ts",
     "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --compile --minify --outfile ./bin"
+    "build": "bun build src/index.ts --compile --outfile ./bin"
   },
   "dependencies": {
     "@sentry/node": "7.101.1",
