@@ -41,7 +41,7 @@ async function processUnknownToken(
   return token
 }
 
-app.post('/swap', zValidator('query', schema), async (c) => {
+app.get('/swap', zValidator('query', schema), async (c) => {
   let {
     tokenIn: _tokenIn,
     tokenOut: _tokenOut,
