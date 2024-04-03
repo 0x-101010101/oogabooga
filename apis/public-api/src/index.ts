@@ -12,8 +12,12 @@ client.start()
 // Middleware
 app.use(prettyJSON())
 
-app.route('/', swap)
-app.get('/health', (c) => c.json({ status: 'ok' }))
+app.route('', swap)
+app.get('/health', (c) =>
+  client.ready
+    ? c.json({ status: 'ok' })
+    : c.json({ status: 'not ready' }, 503),
+)
 
 console.log(`Server is running on port ${PORT}`)
 
