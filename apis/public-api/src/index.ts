@@ -13,6 +13,7 @@ client.start()
 app.use(prettyJSON())
 
 app.route('/', swap)
+app.get('/health', (c) => c.json({ status: 'ok' }))
 
 export default {
   port: PORT,
