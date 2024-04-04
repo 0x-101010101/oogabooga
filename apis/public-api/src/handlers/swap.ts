@@ -6,9 +6,10 @@ import { Type } from 'sushi/currency'
 import { NativeWrapProvider, Router } from 'sushi/router'
 import { Address } from 'viem'
 import { z } from 'zod'
-import { CHAIN_ID, POOL_FETCH_TIMEOUT } from '../config'
-import { client } from '../extractor'
-import { zBigInt } from '../utils'
+
+import { CHAIN_ID, POOL_FETCH_TIMEOUT } from '~/config'
+import { extractor } from '~/extractor'
+import { zBigInt } from '~/utils'
 
 const app = new Hono()
 
@@ -32,12 +33,15 @@ const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 const routerAddress: Address = '0x89FE079d1DaeA2dB9Cde973e5AdaA8e2228938ea'
 
 async function processUnknownToken(
-  client: ExtractorClient,
+  extractor: ExtractorClient,
   p: Promise<Type | undefined>,
 ) {
   const token = await p
   if (!token) return
-  await Promise.any([client.fetchTokenPools(token), delay(POOL_FETCH_TIMEOUT)])
+  await Promise.any([
+    extractor.fetchTokenPools(token),
+    delay(POOL_FETCH_TIMEOUT),
+  ])
   return token
 }
 
@@ -54,17 +58,17 @@ app.get('/swap', zValidator('query', schema), async (c) => {
   to = to ?? from
 
   type T = Type | undefined | Promise<Type | undefined>
-  let tokenIn: T = client.getToken(_tokenIn)
-  let tokenOut: T = client.getToken(_tokenOut)
+  let tokenIn: T = extractor.getToken(_tokenIn)
+  let tokenOut: T = extractor.getToken(_tokenOut)
 
   // let tokensAreKnown = true
   if (tokenIn instanceof Promise) {
     // tokensAreKnown = false
-    tokenIn = await processUnknownToken(client, tokenIn)
+    tokenIn = await processUnknownToken(extractor, tokenIn)
   }
   if (tokenOut instanceof Promise) {
     // tokensAreKnown = false
-    tokenOut = await processUnknownToken(client, tokenOut)
+    tokenOut = await processUnknownToken(extractor, tokenOut)
   }
 
   if (!tokenIn || !tokenOut) {
@@ -75,7 +79,7 @@ app.get('/swap', zValidator('query', schema), async (c) => {
   }
 
   // TODO: optimise this step
-  const poolCodes = await client.getAllPoolCodes()
+  const poolCodes = await extractor.getAllPoolCodes()
   // Add wrappers
   nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
 

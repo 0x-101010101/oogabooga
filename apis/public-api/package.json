@@ -13,6 +13,7 @@
     "@hono/zod-validator": "^0.2.1",
     "@oogabooga/router": "workspace:*",
     "hono": "^4.1.7",
+    "viem": "^2.9.9",
     "zod": "^3.22.4"
   },
   "devDependencies": {

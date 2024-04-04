@@ -22,6 +22,11 @@ if (!EXTRACTOR_SERVER) {
   throw new Error('EXTRACTOR_SERVER is not set')
 }
 
+export const RPC_URL = process.env['RPC_URL']!
+if (!RPC_URL) {
+  throw new Error('RPC_URL is not set')
+}
+
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }
