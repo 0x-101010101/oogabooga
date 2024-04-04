@@ -359,7 +359,6 @@ export class IzumiWatcher extends EventEmitter {
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
           if (sellXEarnY) {
             const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
-            // If the object with the specified index exists in the limitOrdersX array
             if (targetIndex !== -1) {
               this.state.limitOrdersX[targetIndex].sellingToken+=BigInt(addAmount)
             } else {
@@ -369,7 +368,6 @@ export class IzumiWatcher extends EventEmitter {
           }
           else {
             const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
-            // If the object with the specified index exists in the limitOrdersX array
             if (targetIndex !== -1) {
               this.state.limitOrdersY[targetIndex].sellingToken+=BigInt(addAmount)
             } else {
@@ -385,21 +383,13 @@ export class IzumiWatcher extends EventEmitter {
         const { decreaseAmount, point, claimSold, claimEarn, sellXEarnY } = data.args;
         if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
           if (sellXEarnY) {
-
-          // Find the index of the object in limitOrdersX where the index matches the provided point
           const targetIndex = this.state.limitOrdersX.findIndex(order => order.index === point);
-          // If the object with the specified index exists in the limitOrdersX array
           if (targetIndex !== -1) {
-            // Decrease the sellingToken value of the object at the target index
             this.state.limitOrdersX[targetIndex].sellingToken -= BigInt(decreaseAmount);
           }          
-          } else {
-            // If limitOrdersY at the specified index exists, update the sellingToken
-            // Find the index of the object in limitOrdersX where the index matches the provided point
+          } else {           
             const targetIndex = this.state.limitOrdersY.findIndex(order => order.index === point);
-            // If the object with the specified index exists in the limitOrdersX array
             if (targetIndex !== -1) {
-                // Decrease the sellingToken value of the object at the target index
                 this.state.limitOrdersY[targetIndex].sellingToken -= BigInt(decreaseAmount);
             }
           }
@@ -407,21 +397,21 @@ export class IzumiWatcher extends EventEmitter {
         break;
       }
 
-      case 'CollectLimitOrder': {
-        const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
-        if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-          if(sellXEarnY){
-            this.state.reserve0-= collectDec
-            this.state.reserve1-= collectEarn
-          }
-          else {
-            this.state.reserve0-= collectEarn
-            this.state.reserve1-= collectDec
-          }
-          this.updatePoolStateBasedOnTick(point);
-          break;
-        }
-      }
+      // case 'CollectLimitOrder': {
+      //   const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
+      //   if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
+      //     if(sellXEarnY){
+      //       this.state.reserve0-= collectDec
+      //       this.state.reserve1-= collectEarn
+      //     }
+      //     else {
+      //       this.state.reserve0-= collectEarn
+      //       this.state.reserve1-= collectDec
+      //     }
+      //     this.updatePoolStateBasedOnTick(point);
+      //     break;
+      //   }
+      // }
       default:
     }
 
