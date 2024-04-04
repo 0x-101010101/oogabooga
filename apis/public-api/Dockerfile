@@ -3,7 +3,7 @@ FROM node:20 as build
 RUN npm install -g bun@1.1.0
 WORKDIR /app
 COPY . .
-RUN bun install --frozen-lockfile
+RUN bun install --frozen-lockfile --prefer-offline
 RUN bun turbo build --filter public-api
 
 FROM ubuntu:latest
