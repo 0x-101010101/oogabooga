@@ -1,0 +1,13 @@
+# oven/bun images dont work, have to have node underneath to build
+FROM node:20 as build
+RUN npm install -g bun@1.1.0
+WORKDIR /app
+COPY . .
+RUN bun install --frozen-lockfile --prefer-offline
+RUN bun turbo build --filter public-api
+
+FROM ubuntu:latest
+WORKDIR /app
+COPY --from=build /app/apis/public-api/bin /app/bin
+
+CMD [ "/app/bin" ]

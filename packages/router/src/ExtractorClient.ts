@@ -5,8 +5,6 @@ import { Native, Token, Type } from 'sushi/currency'
 import { PoolCode } from 'sushi/router'
 import { deserializePoolCodesJSON } from 'sushi/serializer'
 
-const DEBUG_PRINT = false
-
 function tokenAddr(t: Type) {
   return t.isNative ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : t.address
 }
@@ -33,17 +31,20 @@ export class ExtractorClient {
   poolCodesMap: Map<string, PoolCode[]> = new Map()
   requestedPairs: Map<string, Set<string>> = new Map()
   fetchPoolsBetweenRequests: Set<string> = new Set()
+  debugPrint = false
 
   constructor(
     chainId: ChainId,
     extractorServer: string,
     poolUpdateInterval: number,
     requestedPairsUpdateInterval: number,
+    debugPrint = false,
   ) {
     this.chainId = chainId
     this.extractorServer = extractorServer
     this.poolUpdateInterval = poolUpdateInterval
     this.requestedPairsUpdateInterval = requestedPairsUpdateInterval
+    this.debugPrint = debugPrint
   }
 
   get ready() {
@@ -55,9 +56,9 @@ export class ExtractorClient {
     this.updateRequestedPairs()
   }
 
-  async updatePools() {
+  async updatePools(): Promise<never> {
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`${this.extractorServer}/pool-codes/${this.chainId}`)
       const resp = await fetch(
         `${this.extractorServer}/pool-codes/${this.chainId}`,
@@ -96,12 +97,13 @@ export class ExtractorClient {
     } catch (e) {
       console.error(`Pool download failed, ${e}`)
     }
-    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    await new Promise((resolve) => setTimeout(resolve, this.poolUpdateInterval))
+    return await this.updatePools()
   }
 
-  async updateRequestedPairs() {
+  async updateRequestedPairs(): Promise<never> {
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`${this.extractorServer}/requested-pairs/${this.chainId}`)
       const resp = await fetch(
         `${this.extractorServer}/requested-pairs/${this.chainId}`,
@@ -133,10 +135,8 @@ export class ExtractorClient {
     } catch (e) {
       console.error(`Pool download failed requestedPairs, ${e}`)
     }
-    setTimeout(
-      () => this.updateRequestedPairs(),
-      this.requestedPairsUpdateInterval,
-    )
+    await new Promise((resolve) => setTimeout(resolve, this.poolUpdateInterval))
+    return await this.updateRequestedPairs()
   }
 
   // fetch pools for the pair if we didn't do it previously
@@ -157,7 +157,7 @@ export class ExtractorClient {
 
     this.fetchPoolsBetweenRequests.add(id)
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(
           `${this.extractorServer}/pool-codes-between/${
             this.chainId
@@ -171,7 +171,7 @@ export class ExtractorClient {
       this.fetchPoolsBetweenRequests.delete(id)
 
       if (resp.status !== 200) {
-        if (DEBUG_PRINT) console.log(`Responded: ${resp.status}`)
+        if (this.debugPrint) console.log(`Responded: ${resp.status}`)
         return
       }
       const data = await resp.text()
@@ -184,7 +184,7 @@ export class ExtractorClient {
         if (pl === undefined) this.poolCodesMap.set(id, [p])
         else pl.push(p)
       })
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`Fetch pool codes between: ${pools.length} pools`)
       return pools
     } catch (e) {
@@ -201,7 +201,7 @@ export class ExtractorClient {
   async fetchTokenPools(t: string | Type) {
     const addr = typeof t === 'string' ? t : tokenAddr(t)
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(
           `${this.extractorServer}/pool-codes-for-token/${this.chainId}/${addr}`,
         )
@@ -209,7 +209,7 @@ export class ExtractorClient {
         `${this.extractorServer}/pool-codes-for-token/${this.chainId}/${addr}`,
       )
       if (resp.status !== 200) {
-        if (DEBUG_PRINT) console.log(`Responded: ${resp.status}`)
+        if (this.debugPrint) console.log(`Responded: ${resp.status}`)
         return
       }
       const data = await resp.text()
@@ -222,7 +222,7 @@ export class ExtractorClient {
         if (pl === undefined) this.poolCodesMap.set(id, [p])
         else pl.push(p)
       })
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`Fetch pool codes for token: ${pools.length} pools`)
       return pools
     } catch (e) {
@@ -259,14 +259,14 @@ export class ExtractorClient {
 
   async fetchToken(addr: string): Promise<Token | undefined> {
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`${this.extractorServer}/token/${this.chainId}/${addr}`)
       const resp = await fetch(
         `${this.extractorServer}/token/${this.chainId}/${addr}`,
       )
       if (resp.status === 422) return // token don't exist
       if (resp.status !== 200) {
-        if (DEBUG_PRINT) console.log(`Responded: ${resp.status}`)
+        if (this.debugPrint) console.log(`Responded: ${resp.status}`)
         throw new Error(`Extractor server error ${resp.status}`)
       }
       const data = (await resp.json()) as Token
@@ -309,7 +309,7 @@ export class ExtractorClient {
 
   async getAllPoolCodes(): Promise<PoolCode[]> {
     try {
-      if (DEBUG_PRINT)
+      if (this.debugPrint)
         console.log(`${this.extractorServer}/pool-codes/${this.chainId}`)
       const resp = await fetch(
         `${this.extractorServer}/pool-codes/${this.chainId}`,
