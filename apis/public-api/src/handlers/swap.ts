@@ -141,6 +141,7 @@ app.get('/swap', zValidator('query', schema), async (c) => {
       to: ROUTER_ADDRESS,
       data,
       value: rpParams.value,
+      chain: null,
     })
 
     const res = {

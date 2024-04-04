@@ -1,7 +1,8 @@
 import { zValidator } from '@hono/zod-validator'
 import { Address as zAddress } from 'abitype/zod'
 import { Hono } from 'hono'
-import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
+import { erc20Abi } from 'sushi/abi'
+import { encodeFunctionData, maxUint256 } from 'viem'
 import { z } from 'zod'
 import { client } from '~/client'
 import { ROUTER_ADDRESS } from '~/config'
@@ -17,15 +18,17 @@ const approveSchema = z.object({
 
 app.get('/', zValidator('query', approveSchema), async (c) => {
   const { token, amount, from: wallet } = c.req.valid('query')
+
   const data = encodeFunctionData({
     abi: erc20Abi,
     functionName: 'approve',
     args: [ROUTER_ADDRESS, amount ?? maxUint256],
   })
   const tx = await client.prepareTransactionRequest({
-    from: wallet,
+    account: wallet,
     to: token,
     data,
+    chain: null,
   })
   return c.json({ tx: formatPreparedTx(tx) })
 })

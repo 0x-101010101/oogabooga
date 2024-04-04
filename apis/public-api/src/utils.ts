@@ -10,6 +10,6 @@ export const formatPreparedTx = (tx: PrepareTransactionRequestReturnType) => {
     to: tx.to,
     value: tx.value?.toString(),
     data: tx.data,
-    gas: tx.gas.toString(),
+    gas: tx.gas?.toString(),
   }
 }
