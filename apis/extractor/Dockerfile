@@ -6,7 +6,7 @@ COPY . .
 RUN bun install --frozen-lockfile --prefer-offline
 RUN bun turbo build --filter extractor-api
 
-FROM ubuntu:latest
+FROM gcr.io/distroless/base-debian11
 WORKDIR /app
 COPY --from=build /app/apis/extractor/bin /app/bin
 
