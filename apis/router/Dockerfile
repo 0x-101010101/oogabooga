@@ -1,8 +1,9 @@
-# Higher version of bun fail. Can verify once bun fixes this
-FROM oven/bun:1.0.11 as build
+# oven/bun images dont work, have to have node underneath to build
+FROM node:20 as build
+RUN npm install -g bun@1.1.0
 WORKDIR /app
 COPY . .
-RUN bun install
+RUN bun install --frozen-lockfile
 RUN bun turbo build --filter router-api
 
 FROM ubuntu:latest
