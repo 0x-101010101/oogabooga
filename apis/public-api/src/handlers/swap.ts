@@ -3,19 +3,25 @@ import { ExtractorClient } from '@oogabooga/router'
 import { Address as zAddress } from 'abitype/zod'
 import { Hono } from 'hono'
 import { Type } from 'sushi/currency'
-import { NativeWrapProvider, Router } from 'sushi/router'
-import { Address } from 'viem'
+import { NativeWrapProvider, Router, makeAPI02Object } from 'sushi/router'
+import {
+  PrepareTransactionRequestErrorType,
+  encodeFunctionData,
+  parseAbiItem,
+} from 'viem'
 import { z } from 'zod'
+import { client } from '~/client'
 
-import { CHAIN_ID, POOL_FETCH_TIMEOUT } from '~/config'
+import { CHAIN_ID, POOL_FETCH_TIMEOUT, ROUTER_ADDRESS } from '~/config'
 import { extractor } from '~/extractor'
-import { zBigInt } from '~/utils'
+import { formatPreparedTx, zBigInt } from '~/utils'
+import { RouteStatus } from '../../../../packages/sushi/dist/tines/Graph'
 
 const app = new Hono()
 
 const schema = z.object({
-  tokenIn: z.string(),
-  tokenOut: z.string(),
+  tokenIn: zAddress,
+  tokenOut: zAddress,
   amount: zBigInt,
   from: zAddress,
   to: z.optional(zAddress),
@@ -29,8 +35,6 @@ const nativeProvider = new NativeWrapProvider(
 )
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
-
-const routerAddress: Address = '0x89FE079d1DaeA2dB9Cde973e5AdaA8e2228938ea'
 
 async function processUnknownToken(
   extractor: ExtractorClient,
@@ -101,22 +105,63 @@ app.get('/swap', zValidator('query', schema), async (c) => {
     tokenIn,
     tokenOut,
     to,
-    routerAddress,
+    ROUTER_ADDRESS,
     [],
     slippage,
   )
 
-  const res = {
-    tokenIn: rpParams.tokenIn,
-    amountIn: rpParams.amountIn.toString(),
-    tokenOut: rpParams.tokenOut,
-    amountOutMin: rpParams.amountOutMin.toString(),
-    to: rpParams.to,
-    routeCode: rpParams.routeCode,
-    value: rpParams.value?.toString(),
+  if (bestRoute.status === RouteStatus.NoWay) {
+    return c.json({
+      ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+      tx: {},
+    })
   }
 
-  return c.json(res)
+  const data = encodeFunctionData({
+    abi: [
+      parseAbiItem(
+        'function processRoute(address tokenIn,uint256 amountIn,address tokenOut,uint256 amountOutMin,address to,bytes memory route) external returns (uint256 amountOut)',
+      ),
+    ],
+    functionName: 'processRoute',
+    args: [
+      rpParams.tokenIn,
+      rpParams.amountIn,
+      rpParams.tokenOut,
+      rpParams.amountOutMin,
+      rpParams.to,
+      rpParams.routeCode,
+    ],
+  })
+
+  // Verify and prepare the transaction
+  try {
+    const tx = await client.prepareTransactionRequest({
+      account: from,
+      to: ROUTER_ADDRESS,
+      data,
+      value: rpParams.value,
+    })
+
+    const res = {
+      ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+      tx: formatPreparedTx(tx),
+    }
+    return c.json(res)
+  } catch (e) {
+    const error = e as PrepareTransactionRequestErrorType
+    if (error.name === 'EstimateGasExecutionError') {
+      console.error('EstimateGasExecutionError', error)
+      return c.json(
+        {
+          error: error.details,
+          message: error.shortMessage,
+        },
+        400,
+      )
+    }
+    return c.json({ error }, 400)
+  }
 })
 
 export default app

@@ -1,4 +1,9 @@
-import { ExtractorSupportedChainId, STABLES } from 'sushi/config'
+import {
+  ExtractorSupportedChainId,
+  ROUTE_PROCESSOR_4_ADDRESS,
+  STABLES,
+} from 'sushi/config'
+import { Address } from 'viem'
 
 export const CHAIN_ID: ExtractorSupportedChainId = 80085
 
@@ -30,3 +35,5 @@ if (!RPC_URL) {
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }
+
+export const ROUTER_ADDRESS: Address = ROUTE_PROCESSOR_4_ADDRESS[CHAIN_ID]

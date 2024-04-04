@@ -3,6 +3,7 @@ import { prettyJSON } from 'hono/pretty-json'
 
 import { PORT } from '~/config'
 import { extractor } from '~/extractor'
+import approve from '~/handlers/approve'
 import swap from '~/handlers/swap'
 
 const app = new Hono()
@@ -13,6 +14,7 @@ extractor.start()
 app.use(prettyJSON())
 
 app.route('', swap)
+app.route('approve/', approve)
 
 app.get('/health', (c) =>
   extractor.ready
