@@ -87,16 +87,13 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
   async getLimitsandLiquidities(
     poolAddress: Address,
   ): Promise<[LimitOrder[], LimitOrder[]]> {
-    let state
-    let pointDelta
-    // let liquidityData: { point: any; liquidities: any; }
-    const web3: Web3 = new Web3(
+    const web3 = new Web3(
       new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
     )
     const poolContract = getPoolContract(poolAddress, web3)
-    state = await getPoolState(poolContract)
+    const state = await getPoolState(poolContract)
 
-    pointDelta = await getPointDelta(poolContract)
+    const pointDelta = await getPointDelta(poolContract)
     const boundaryLeft = -799999
     const boundaryRight = 799999
     let leftPoint

@@ -1,4 +1,4 @@
-import { Address, Log } from 'viem'
+import { Log } from 'viem'
 import { IzumiWatcher } from './IzumiWatcher.js'
 import { warnLog } from './WarnLog.js'
 

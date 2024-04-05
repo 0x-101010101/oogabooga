@@ -68,7 +68,7 @@ export class WordLoadManager extends EventEmitter {
       this.downloadCycleIsStared = true
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
-      const web3: Web3 = new Web3(
+      const web3 = new Web3(
         new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
       )
       const poolContract = getPoolContract(this.poolAddress, web3)
@@ -81,18 +81,9 @@ export class WordLoadManager extends EventEmitter {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
 
           // online query draf
-          let state
-          let pointDelta
-          let orderData: {
-            sellingXPoint: any
-            sellingX: any
-            sellingYPoint: any
-            sellingY: any
-          }
-          let liquidityData: { point: any; liquidities: any }
-          state = await getPoolState(poolContract)
+          const state = await getPoolState(poolContract)
 
-          pointDelta = await getPointDelta(poolContract)
+          const pointDelta = await getPointDelta(poolContract)
 
           const boundaryLeft = -799999
           const boundaryRight = 799999
@@ -115,7 +106,7 @@ export class WordLoadManager extends EventEmitter {
             rightPoint = boundaryRight
             leftPoint = state.currentPoint - 5000
           }
-          liquidityData = await getLiquidities(
+          const liquidityData = await getLiquidities(
             poolContract,
             leftPoint,
             rightPoint!,
@@ -124,7 +115,7 @@ export class WordLoadManager extends EventEmitter {
             state.liquidity,
             batchsize,
           )
-          orderData = await getLimitOrders(
+          const orderData = await getLimitOrders(
             poolContract,
             leftPoint!,
             rightPoint!,
@@ -133,21 +124,21 @@ export class WordLoadManager extends EventEmitter {
           )
 
           const lPoints: CLTick[] = liquidityData.point.map(
-            (p: any, index: string | number) => ({
+            (p: any, index: number) => ({
               index: p,
               DLiquidity: BigInt(liquidityData.liquidities[index].toString()),
             }),
           )
 
           const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
-            (p: any, index: string | number) => ({
+            (p: any, index: number) => ({
               index: p,
               sellingToken: BigInt(orderData.sellingX[index].toString()),
             }),
           )
 
           const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
-            (p: any, index: string | number) => ({
+            (p: any, index: number) => ({
               index: p,
               sellingToken: BigInt(orderData.sellingY[index].toString()),
             }),
@@ -155,7 +146,6 @@ export class WordLoadManager extends EventEmitter {
 
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
           if (wordIndexNew === wordIndex) {
-            const wordBefore = this.words.get(wordIndex)
             // Queue still has the same index at the end
             this.words.set(wordIndex, {
               blockNumber,

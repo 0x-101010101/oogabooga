@@ -90,12 +90,12 @@ export function makeSerializable(poolCodes: PoolCode[]) {
       pool.points.forEach((t) => {
         t.DLiquidity = String(t.DLiquidity) as unknown as bigint
       })
-      pool.limitOrdersX.forEach(
-        (t) => (t.sellingToken = String(t.sellingToken) as unknown as bigint),
-      )
-      pool.limitOrdersY.forEach(
-        (t) => (t.sellingToken = String(t.sellingToken) as unknown as bigint),
-      )
+      pool.limitOrdersX.forEach((t) => {
+        t.sellingToken = String(t.sellingToken) as unknown as bigint
+      })
+      pool.limitOrdersY.forEach((t) => {
+        t.sellingToken = String(t.sellingToken) as unknown as bigint
+      })
     } else if (pool instanceof CurvePool) {
       pool.D = String(pool.D) as unknown as bigint
       pool.rate0BI = String(pool.rate0BI) as unknown as bigint
@@ -144,12 +144,12 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
       pool.points.forEach((t) => {
         t.DLiquidity = BigInt(t.DLiquidity)
       })
-      pool.limitOrdersX.forEach(
-        (t) => (t.sellingToken = BigInt(t.sellingToken)),
-      )
-      pool.limitOrdersY.forEach(
-        (t) => (t.sellingToken = BigInt(t.sellingToken)),
-      )
+      pool.limitOrdersX.forEach((t) => {
+        t.sellingToken = BigInt(t.sellingToken)
+      })
+      pool.limitOrdersY.forEach((t) => {
+        t.sellingToken = BigInt(t.sellingToken)
+      })
     } else if (pool instanceof CurvePool) {
       pool.D = BigInt(pool.D)
       pool.rate0BI = BigInt(pool.rate0BI)

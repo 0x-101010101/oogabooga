@@ -1,13 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
-import {
-  getLimitOrders,
-  getLiquidities,
-  getPointDelta,
-  getPoolContract,
-  getPoolState,
-} from 'iziswap-sdk/lib/pool/funcs.js'
-import { slippageAmount } from 'sushi'
+import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
 import { CLTick, IzumiPool, LimitOrder, RToken } from 'sushi/tines'
@@ -189,7 +182,7 @@ export class IzumiWatcher extends EventEmitter {
               bigint,
             ]
 
-          const web3: Web3 = new Web3(
+          const web3 = new Web3(
             new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
           )
           const poolContract = getPoolContract(this.address, web3)

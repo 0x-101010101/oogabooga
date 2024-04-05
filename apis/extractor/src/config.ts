@@ -1,8 +1,8 @@
 import {
   ExtractorConfig,
-  //  FactoryAlgebra,
-  //  FactoryV2,
-  //  FactoryV3,
+  FactoryAlgebra,
+  FactoryV2,
+  FactoryV3,
   LogFilterType,
 } from '@sushiswap/extractor'
 import { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
