@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+
 import Toast from '@/components/Toast/Toast'
+
 import styles from './SlippageInput.module.scss'
 
 type SlippageInputProps = {
@@ -13,14 +15,24 @@ export function SlippageInput(props: SlippageInputProps) {
 
   const [inputValue, setInputValue] = useState(value)
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let newValue = e.target.value
-
-    newValue = newValue.replace(/,/g, '.')
-
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const rawValue = (event.target.value).replace(/,/g, '.')
     const regex = /^\d*\.?\d{0,3}$/
-    if ((newValue === '' || regex.test(newValue)) && parseFloat(newValue) <= 100) {
-      setInputValue(newValue)
+
+    if (rawValue === '') {
+      setInputValue('')
+
+      return
+    }
+
+    if ((regex.test(rawValue)) && parseFloat(rawValue) <= 100) {
+      const [integerPart, decimalPart = ''] = rawValue.split('.')
+      const isDecimalInProgress = rawValue.includes('.')
+      const integerParsed = (parseFloat(integerPart) || 0).toString()
+
+      const formattedValue = `${integerParsed}${isDecimalInProgress || decimalPart ? `.${decimalPart}` : ''}`
+
+      setInputValue(formattedValue)
     }
   }
 
@@ -49,7 +61,7 @@ export function SlippageInput(props: SlippageInputProps) {
 
   useEffect(() => {
     onChange(inputValue)
-  }, [inputValue])
+  }, [inputValue, onChange])
 
   return (
     <div className={styles.root}>
