@@ -9,7 +9,6 @@ import { DfynProvider } from './liquidity-providers/Dfyn.js'
 import { DovishV3Provider } from './liquidity-providers/DovishV3.js'
 import { ElkProvider } from './liquidity-providers/Elk.js'
 import { HoneySwapProvider } from './liquidity-providers/HoneySwap.js'
-import { IzumiProvider } from './liquidity-providers/Izumi.js'
 import { JetSwapProvider } from './liquidity-providers/JetSwap.js'
 import { LaserSwapV2Provider } from './liquidity-providers/LaserSwap.js'
 import {
@@ -131,7 +130,6 @@ export class DataFetcher {
       UbeSwapProvider,
       UniswapV2Provider,
       UniswapV3Provider,
-      IzumiProvider,
     ].forEach((p) => {
       try {
         const provider = new p(this.chainId, this.web3Client)

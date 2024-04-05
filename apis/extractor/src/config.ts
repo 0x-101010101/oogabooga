@@ -163,7 +163,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.ARBITRUM_NOVA]),
     factoriesV2: [sushiswapV2Factory(ChainId.ARBITRUM_NOVA)],
     factoriesV3: [sushiswapV3Factory(ChainId.ARBITRUM_NOVA)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.ARBITRUM_NOVA],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -184,7 +183,6 @@ export const EXTRACTOR_CONFIG: Record<
       },
     ],
     factoriesV3: [sushiswapV3Factory(ChainId.AVALANCHE)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.AVALANCHE],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -209,7 +207,6 @@ export const EXTRACTOR_CONFIG: Record<
       uniswapV3Factory(ChainId.BASE),
       pancakeswapV3Factory(ChainId.BASE),
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BASE],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -258,35 +255,35 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BSC]: {
     client: createPublicClient(publicClientConfig[ChainId.BSC]),
     factoriesV2: [
-      // sushiswapV2Factory(ChainId.BSC),
-      // {
-      //   address: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73' as Address,
-      //   provider: LiquidityProviders.PancakeSwap,
-      //   fee: 0.0025,
-      //   initCodeHash:
-      //     '0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5',
-      // },
-      // {
-      //   address: '0x858E3312ed3A876947EA49d572A7C42DE08af7EE' as Address,
-      //   provider: LiquidityProviders.Biswap,
-      //   fee: 0.002,
-      //   initCodeHash:
-      //     '0xfea293c909d87cd4153593f077b76bb7e94340200f4ee84211ae8e4f9bd7ffdf',
-      // },
-      // {
-      //   address: '0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6' as Address,
-      //   provider: LiquidityProviders.ApeSwap,
-      //   fee: 0.003,
-      //   initCodeHash:
-      //     '0xf4ccce374816856d11f00e4069e7cada164065686fbef53c6167a63ec2fd8c5b',
-      // },
-      // {
-      //   address: '0x0eb58E5c8aA63314ff5547289185cC4583DfCBD5' as Address,
-      //   provider: LiquidityProviders.JetSwap,
-      //   fee: 0.003,
-      //   initCodeHash:
-      //     '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
-      // },
+      sushiswapV2Factory(ChainId.BSC),
+      {
+        address: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73' as Address,
+        provider: LiquidityProviders.PancakeSwap,
+        fee: 0.0025,
+        initCodeHash:
+          '0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5',
+      },
+      {
+        address: '0x858E3312ed3A876947EA49d572A7C42DE08af7EE' as Address,
+        provider: LiquidityProviders.Biswap,
+        fee: 0.002,
+        initCodeHash:
+          '0xfea293c909d87cd4153593f077b76bb7e94340200f4ee84211ae8e4f9bd7ffdf',
+      },
+      {
+        address: '0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6' as Address,
+        provider: LiquidityProviders.ApeSwap,
+        fee: 0.003,
+        initCodeHash:
+          '0xf4ccce374816856d11f00e4069e7cada164065686fbef53c6167a63ec2fd8c5b',
+      },
+      {
+        address: '0x0eb58E5c8aA63314ff5547289185cC4583DfCBD5' as Address,
+        provider: LiquidityProviders.JetSwap,
+        fee: 0.003,
+        initCodeHash:
+          '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
+      },
     ],
     factoriesV3: [izumiFactory()],
 
@@ -303,7 +300,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.BTTC]),
     factoriesV2: [sushiswapV2Factory(ChainId.BTTC)],
     factoriesV3: [sushiswapV3Factory(ChainId.BTTC)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BTTC],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -315,7 +311,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.CELO]),
     factoriesV2: [sushiswapV2Factory(ChainId.CELO)],
     factoriesV3: [uniswapV3Factory(ChainId.CELO)],
-
     tickHelperContractV3:
       '0x5f115D9113F88e0a0Db1b5033D90D4a9690AcD3D' as Address,
     tickHelperContractAlgebra:
@@ -328,7 +323,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.CORE]),
     factoriesV2: [sushiswapV2Factory(ChainId.CORE)],
     factoriesV3: [sushiswapV3Factory(ChainId.CORE)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.CORE],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -373,7 +367,6 @@ export const EXTRACTOR_CONFIG: Record<
       sushiswapV3Factory(ChainId.ETHEREUM),
       pancakeswapV3Factory(ChainId.ETHEREUM),
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.ETHEREUM],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -417,7 +410,6 @@ export const EXTRACTOR_CONFIG: Record<
           '0x30146866f3a846fe3c636beb2756dbd24cf321bc52c9113c837c21f47470dfeb',
       },
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.FANTOM],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -429,7 +421,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.FUSE]),
     factoriesV2: [sushiswapV2Factory(ChainId.FUSE)],
     factoriesV3: [sushiswapV3Factory(ChainId.FUSE)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.FUSE],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -441,7 +432,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.GNOSIS]),
     factoriesV2: [sushiswapV2Factory(ChainId.GNOSIS)],
     factoriesV3: [sushiswapV3Factory(ChainId.GNOSIS)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.GNOSIS],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -464,7 +454,6 @@ export const EXTRACTOR_CONFIG: Record<
       uniswapV3Factory(ChainId.OPTIMISM),
       sushiswapV3Factory(ChainId.OPTIMISM),
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.OPTIMISM],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -517,7 +506,6 @@ export const EXTRACTOR_CONFIG: Record<
       uniswapV3Factory(ChainId.POLYGON),
       sushiswapV3Factory(ChainId.POLYGON),
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.POLYGON],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -541,7 +529,6 @@ export const EXTRACTOR_CONFIG: Record<
           '0xd3e7f58b9af034cfa7a0597e539bae7c6b393817a47a6fc1e1503cd6eaffe22a',
       },
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.POLYGON_ZKEVM],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -550,12 +537,10 @@ export const EXTRACTOR_CONFIG: Record<
     logging: true,
     maxCallsInOneBatch: 5,
   },
-
   [ChainId.SCROLL]: {
     client: createPublicClient(publicClientConfig[ChainId.SCROLL]),
     factoriesV2: [sushiswapV2Factory(ChainId.SCROLL)],
     factoriesV3: [sushiswapV3Factory(ChainId.SCROLL)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.SCROLL],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -570,7 +555,6 @@ export const EXTRACTOR_CONFIG: Record<
       sushiswapV3Factory(ChainId.LINEA),
       pancakeswapV3Factory(ChainId.LINEA),
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.LINEA],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -582,7 +566,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.FILECOIN]),
     factoriesV2: [sushiswapV2Factory(ChainId.FILECOIN)],
     factoriesV3: [sushiswapV3Factory(ChainId.FILECOIN)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.FILECOIN],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -594,7 +577,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.METIS]),
     factoriesV2: [sushiswapV2Factory(ChainId.METIS)],
     factoriesV3: [sushiswapV3Factory(ChainId.METIS)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.METIS],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -606,7 +588,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.HAQQ]),
     factoriesV2: [sushiswapV2Factory(ChainId.HAQQ)],
     factoriesV3: [sushiswapV3Factory(ChainId.HAQQ)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.HAQQ],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -619,7 +600,6 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [sushiswapV2Factory(ChainId.HARMONY)],
     // No V3 on Harmony?
     factoriesV3: [],
-
     tickHelperContractV3:
       '0x0000000000000000000000000000000000000000' as Address,
     tickHelperContractAlgebra:
@@ -632,7 +612,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.KAVA]),
     factoriesV2: [sushiswapV2Factory(ChainId.KAVA)],
     factoriesV3: [sushiswapV3Factory(ChainId.KAVA)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.KAVA],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -656,7 +635,6 @@ export const EXTRACTOR_CONFIG: Record<
       // No SushiSwapV3 on Moonbeam?
       uniswapV3Factory(ChainId.MOONBEAM),
     ],
-
     tickHelperContractV3:
       '0x1f4F7b041895D9eB1A79be0896AF3E68e4160010' as Address,
     tickHelperContractAlgebra:
@@ -678,7 +656,6 @@ export const EXTRACTOR_CONFIG: Record<
       },
     ],
     factoriesV3: [sushiswapV3Factory(ChainId.MOONRIVER)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.MOONRIVER],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -696,7 +673,6 @@ export const EXTRACTOR_CONFIG: Record<
         provider: LiquidityProviders.Swapsicle,
       },
     ],
-
     tickHelperContractV3:
       '0x0000000000000000000000000000000000000000' as Address,
     tickHelperContractAlgebra:
@@ -706,12 +682,10 @@ export const EXTRACTOR_CONFIG: Record<
     logging: true,
     maxCallsInOneBatch: RPC_MAX_CALLS_IN_ONE_BATCH,
   },
-
   [ChainId.THUNDERCORE]: {
     client: createPublicClient(publicClientConfig[ChainId.THUNDERCORE]),
     factoriesV2: [sushiswapV2Factory(ChainId.THUNDERCORE)],
     factoriesV3: [sushiswapV3Factory(ChainId.THUNDERCORE)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.THUNDERCORE],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -723,7 +697,6 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.ZETACHAIN]),
     factoriesV2: [sushiswapV2Factory(ChainId.ZETACHAIN)],
     factoriesV3: [sushiswapV3Factory(ChainId.ZETACHAIN)],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.ZETACHAIN],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -743,7 +716,6 @@ export const EXTRACTOR_CONFIG: Record<
       },
     ],
     factoriesV3: [],
-
     tickHelperContractV3:
       '0x0000000000000000000000000000000000000000' as Address,
     tickHelperContractAlgebra:
@@ -780,7 +752,6 @@ export const EXTRACTOR_CONFIG: Record<
           '0x7ea070216c7d9135010a36147394687bab92df4695e924000eed7c4b33eb922f',
       },
     ],
-
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BLAST] as Address,
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
