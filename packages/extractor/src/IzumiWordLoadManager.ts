@@ -1,19 +1,25 @@
-import Web3 from 'web3';
-import { getLiquidities, getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
 import { EventEmitter } from 'node:events'
 import { Address } from 'abitype'
+import {
+  getLimitOrders,
+  getLiquidities,
+  getPointDelta,
+  getPoolContract,
+  getPoolState,
+} from 'iziswap-sdk/lib/pool/funcs.js'
 //import { pointLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import { CLTick } from 'sushi/tines'
 import { LimitOrder } from 'sushi/tines'
+import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 
 interface WordState {
   blockNumber: number
-  ordersX: LimitOrder[] 
-  ordersY: LimitOrder[] 
+  ordersX: LimitOrder[]
+  ordersY: LimitOrder[]
   points: CLTick[] // points
 }
 
@@ -62,66 +68,94 @@ export class WordLoadManager extends EventEmitter {
       this.downloadCycleIsStared = true
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
-      const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
-      const poolContract =getPoolContract(this.poolAddress, web3) 
-         
-        
+      const web3: Web3 = new Web3(
+        new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
+      )
+      const poolContract = getPoolContract(this.poolAddress, web3)
+
       try {
-        while (this.downloadQueue.length > 0 && this.poolAddress !== undefined) {
+        while (
+          this.downloadQueue.length > 0 &&
+          this.poolAddress !== undefined
+        ) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
 
           // online query draf
           let state
           let pointDelta
-          let orderData: { sellingXPoint: any; sellingX: any; sellingYPoint: any; sellingY: any; }
-          let liquidityData: { point: any; liquidities: any; }
+          let orderData: {
+            sellingXPoint: any
+            sellingX: any
+            sellingYPoint: any
+            sellingY: any
+          }
+          let liquidityData: { point: any; liquidities: any }
           state = await getPoolState(poolContract)
-        
+
           pointDelta = await getPointDelta(poolContract)
 
-          const boundaryLeft = -799999;
-          const boundaryRight = 799999;
-          let leftPoint: number;
-          let rightPoint: number;
+          const boundaryLeft = -799999
+          const boundaryRight = 799999
+          let leftPoint: number
+          let rightPoint: number
           const batchsize = 2000
           const blockNumber = await web3.eth.getBlockNumber()
-          
 
           // Process the pool only if it's within the desired range
-          if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
-            leftPoint = state.currentPoint - 5000;
-            rightPoint = state.currentPoint + 5000;
+          if (
+            state.currentPoint > boundaryLeft &&
+            state.currentPoint < boundaryRight
+          ) {
+            leftPoint = state.currentPoint - 5000
+            rightPoint = state.currentPoint + 5000
           } else if (state.currentPoint <= boundaryLeft) {
-            leftPoint = boundaryLeft;
-            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight);
-         
+            leftPoint = boundaryLeft
+            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight)
+          } else {
+            rightPoint = boundaryRight
+            leftPoint = state.currentPoint - 5000
           }
-  
-          else {
-           rightPoint = boundaryRight
-           leftPoint = state.currentPoint - 5000;
-          }
-          liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint!, state.currentPoint, pointDelta, state.liquidity, batchsize);
-          orderData = await getLimitOrders(poolContract, leftPoint!, rightPoint!, pointDelta, batchsize);
+          liquidityData = await getLiquidities(
+            poolContract,
+            leftPoint,
+            rightPoint!,
+            state.currentPoint,
+            pointDelta,
+            state.liquidity,
+            batchsize,
+          )
+          orderData = await getLimitOrders(
+            poolContract,
+            leftPoint!,
+            rightPoint!,
+            pointDelta,
+            batchsize,
+          )
 
-          const lPoints: CLTick[] = liquidityData.point.map((p: any, index: string | number) => ({
-            index: p, 
-            DLiquidity: BigInt(liquidityData.liquidities[index].toString()), 
-          }));
+          const lPoints: CLTick[] = liquidityData.point.map(
+            (p: any, index: string | number) => ({
+              index: p,
+              DLiquidity: BigInt(liquidityData.liquidities[index].toString()),
+            }),
+          )
 
-          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p: any, index: string | number) => ({
-            index: p, 
-            sellingToken: BigInt(orderData.sellingX[index].toString()), 
-          }));
+          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
+            (p: any, index: string | number) => ({
+              index: p,
+              sellingToken: BigInt(orderData.sellingX[index].toString()),
+            }),
+          )
 
-          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map((p: any, index: string | number) => ({
-            index: p, 
-            sellingToken: BigInt(orderData.sellingY[index].toString()), 
-          }));
-      
+          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
+            (p: any, index: string | number) => ({
+              index: p,
+              sellingToken: BigInt(orderData.sellingY[index].toString()),
+            }),
+          )
+
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
           if (wordIndexNew === wordIndex) {
-            const wordBefore = this.words.get(wordIndex);
+            const wordBefore = this.words.get(wordIndex)
             // Queue still has the same index at the end
             this.words.set(wordIndex, {
               blockNumber,
@@ -134,13 +168,11 @@ export class WordLoadManager extends EventEmitter {
               this.downloadQueue.pop()
           }
         }
-      }
-     
-      catch (_e) {
-        console.error("Error: ",_e)
+      } catch (_e) {
+        console.error('Error: ', _e)
         warnLog(
           this.client.chainId,
-          `Pool ${this.poolAddress} points downloading failed`, 
+          `Pool ${this.poolAddress} points downloading failed`,
         )
       }
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.dec()
@@ -184,7 +216,11 @@ export class WordLoadManager extends EventEmitter {
     let minIndex
     let maxIndex
     for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
-    for (maxIndex = currentPointIndex + 1; this.words.has(maxIndex); ++maxIndex);
+    for (
+      maxIndex = currentPointIndex + 1;
+      this.words.has(maxIndex);
+      ++maxIndex
+    );
     if (maxIndex - minIndex <= 1) return []
 
     let points: CLTick[] = []
@@ -214,14 +250,18 @@ export class WordLoadManager extends EventEmitter {
     return points
   }
 
-  getMaxOrderDiapason(point: number):  [LimitOrder[], LimitOrder[]] {
+  getMaxOrderDiapason(point: number): [LimitOrder[], LimitOrder[]] {
     const currentPointIndex = this.wordIndex(point)
-    if (!this.words.has(currentPointIndex)) return [[],[]]
+    if (!this.words.has(currentPointIndex)) return [[], []]
     let minIndex
     let maxIndex
     for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
-    for (maxIndex = currentPointIndex + 1; this.words.has(maxIndex); ++maxIndex);
-    if (maxIndex - minIndex <= 1) return [[],[]]
+    for (
+      maxIndex = currentPointIndex + 1;
+      this.words.has(maxIndex);
+      ++maxIndex
+    );
+    if (maxIndex - minIndex <= 1) return [[], []]
 
     let ordersX: LimitOrder[] = []
     let ordersY: LimitOrder[] = []

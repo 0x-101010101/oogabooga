@@ -26,7 +26,7 @@ export enum PoolType {
   Stable = 'Stable',
   Curve = 'Curve',
   Unknown = 'Unknown',
-  Izumi = "Izumi",
+  Izumi = 'Izumi',
   BondingCurve = 'BondingCurve',
   BondingCurveFloor = 'BondingCurveFloor',
 }

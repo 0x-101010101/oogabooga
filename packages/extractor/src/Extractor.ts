@@ -13,14 +13,14 @@ import {
   AlgebraPoolWatcherStatus,
 } from './AlgebraPoolWatcher.js'
 import { BeradromeExtractor, FactoryBeradrome } from './BeradromeExtractor.js'
+import { FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
+import { IzumiPoolWatcherStatus, IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
 import { FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
 import { FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
 import { UniV3PoolWatcher, UniV3PoolWatcherStatus } from './UniV3PoolWatcher.js'
-import { FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
-import { IzumiWatcher, IzumiPoolWatcherStatus } from './IzumiWatcher.js'
 import { WarningMessageHandler, setWarningMessageHandler } from './WarnLog.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
@@ -136,7 +136,7 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
-      if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
+    if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
       this.extractorIz = new IzumiExtractor(
         this.client,
         // args.tickHelperContractIzumi,
@@ -285,17 +285,21 @@ export class Extractor {
             .prefetched.map((w) => w.getPoolCode())
             .filter((pc) => pc !== undefined) as PoolCode[])
         : []
-        const poolsIz = this.extractorIz
+      const poolsIz = this.extractorIz
         ? (this.extractorIz
-          .getWatchersForTokens(tokensUnique)
-          .prefetched.map((w) =>w.getPoolCode())
-          .filter((pc) => pc !== undefined) as PoolCode[])
+            .getWatchersForTokens(tokensUnique)
+            .prefetched.map((w) => w.getPoolCode())
+            .filter((pc) => pc !== undefined) as PoolCode[])
         : []
       const poolsBerodrome = this.extractorBeradrome
         ? this.extractorBeradrome.getPoolsForTokens(tokensUnique).prefetched
         : []
       ++this.requestFinishedNum
-      return pools2.concat(pools3).concat(poolsAlg).concat(poolsIz).concat(poolsBerodrome)
+      return pools2
+        .concat(pools3)
+        .concat(poolsAlg)
+        .concat(poolsIz)
+        .concat(poolsBerodrome)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -617,7 +621,6 @@ export class Extractor {
         poolsBeradrome = prefetched
       }
 
-
       if (this.extractorIz) {
         const { prefetched, fetching } =
           this.extractorIz.getWatchersForTokens(tokensUnique)
@@ -650,7 +653,7 @@ export class Extractor {
           (pc) =>
             pc !== undefined && pc.pool.reserve0 > 0n && pc.pool.reserve1 > 0n,
         ) as PoolCode[]
-        const poolsIz = watchersIz
+      const poolsIz = watchersIz
         .map((w) => w.getPoolCode())
         .filter(
           (pc) =>
@@ -663,7 +666,11 @@ export class Extractor {
         }
       }
       ++this.requestFinishedNum
-      return poolsV3.concat(poolsAlg).concat(poolsV2).concat(poolsIz).concat(poolsBeradrome)
+      return poolsV3
+        .concat(poolsAlg)
+        .concat(poolsV2)
+        .concat(poolsIz)
+        .concat(poolsBeradrome)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -713,13 +720,17 @@ export class Extractor {
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
-      const poolsIz = this.extractorIz
+    const poolsIz = this.extractorIz
       ? this.extractorIz.getCurrentPoolCodes()
       : []
     const poolsBerodrome = this.extractorBeradrome
       ? this.extractorBeradrome.getCurrentPoolCodes()
       : []
-    return pools2.concat(pools3).concat(poolsAlg).concat(poolsIz).concat(poolsBerodrome)
+    return pools2
+      .concat(pools3)
+      .concat(poolsAlg)
+      .concat(poolsIz)
+      .concat(poolsBerodrome)
   }
 
   isStarted(): boolean {

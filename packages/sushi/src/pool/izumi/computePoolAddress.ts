@@ -2,9 +2,9 @@ import { defaultAbiCoder } from '@ethersproject/abi'
 import { getCreate2Address } from '@ethersproject/address'
 import { keccak256 } from '@ethersproject/solidity'
 import {
-  Izumi_INIT_CODE_HASH,
   IzumiChainId,
   IzumiFeeAmount,
+  Izumi_INIT_CODE_HASH,
 } from '../../config/index.js'
 import { Token } from '../../currency/index.js'
 
@@ -46,7 +46,7 @@ export function computeIzumiPoolAddress({
         ],
       ),
       initCodeHashManualOverride ??
-      Izumi_INIT_CODE_HASH[token0.chainId as IzumiChainId],
+        Izumi_INIT_CODE_HASH[token0.chainId as IzumiChainId],
     )
   }
 

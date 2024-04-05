@@ -94,7 +94,7 @@ export class IzumiExtractor {
         cacheDir,
         `IzumiTokens-${this.multiCallAggregator.chainId}`,
       )
-   // this.tickHelperContract = tickHelperContract
+    // this.tickHelperContract = tickHelperContract
     this.factories = factories
     factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
     this.poolPermanentCache = new PermanentCache(

@@ -137,13 +137,17 @@ export class HEXer {
 
   int24(data: number): HEXer {
     // Ensure data is within the 24-bit signed integer range [-2^23, 2^23 - 1]
-    if (data >= 256 * 256 * 256 / 2 || data < -(256 * 256 * 256 / 2) || data !== Math.round(data)) {
+    if (
+      data >= (256 * 256 * 256) / 2 ||
+      data < -((256 * 256 * 256) / 2) ||
+      data !== Math.round(data)
+    ) {
       throw new Error(`Wrong int24: ${data}`)
     }
 
     // Convert negative values to their equivalent positive representation
     if (data < 0) {
-      data += 256 * 256 * 256;
+      data += 256 * 256 * 256
     }
     this.hex += data.toString(16).padStart(6, '0')
 

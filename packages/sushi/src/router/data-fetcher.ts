@@ -9,6 +9,7 @@ import { DfynProvider } from './liquidity-providers/Dfyn.js'
 import { DovishV3Provider } from './liquidity-providers/DovishV3.js'
 import { ElkProvider } from './liquidity-providers/Elk.js'
 import { HoneySwapProvider } from './liquidity-providers/HoneySwap.js'
+import { IzumiProvider } from './liquidity-providers/Izumi.js'
 import { JetSwapProvider } from './liquidity-providers/JetSwap.js'
 import { LaserSwapV2Provider } from './liquidity-providers/LaserSwap.js'
 import {
@@ -28,7 +29,6 @@ import { UbeSwapProvider } from './liquidity-providers/UbeSwap.js'
 import { UniswapV2Provider } from './liquidity-providers/UniswapV2.js'
 import { UniswapV3Provider } from './liquidity-providers/UniswapV3.js'
 import type { PoolCode } from './pool-codes/index.js'
-import { IzumiProvider } from './liquidity-providers/Izumi.js'
 
 // TODO: Should be a mode on the config for DataFetcher
 const isTest =
@@ -131,7 +131,7 @@ export class DataFetcher {
       UbeSwapProvider,
       UniswapV2Provider,
       UniswapV3Provider,
-      IzumiProvider
+      IzumiProvider,
     ].forEach((p) => {
       try {
         const provider = new p(this.chainId, this.web3Client)

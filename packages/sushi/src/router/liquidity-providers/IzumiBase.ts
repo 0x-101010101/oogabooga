@@ -1,16 +1,20 @@
+import {
+  getLimitOrders,
+  getPointDelta,
+  getPoolContract,
+  getPoolState,
+} from 'iziswap-sdk/lib/pool/funcs.js'
 import { Address, PublicClient } from 'viem'
-import { erc20Abi,pointLensAbi } from '../../abi/index.js'
+import Web3 from 'web3'
+import { erc20Abi, pointLensAbi } from '../../abi/index.js'
 import { ChainId } from '../../chain/index.js'
 import { IzumiFeeAmount, SPACINGS } from '../../config/index.js'
 import { Currency, Token, Type } from '../../currency/index.js'
 import { computeIzumiPoolAddress } from '../../pool/index.js'
-import { RToken, IzumiPool, LimitOrder } from '../../tines/index.js'
+import { IzumiPool, LimitOrder, RToken } from '../../tines/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
-import { type PoolCode, IzumiPoolCode } from '../pool-codes/index.js'
+import { IzumiPoolCode, type PoolCode } from '../pool-codes/index.js'
 import { LiquidityProvider } from './LiquidityProvider.js'
-import Web3 from 'web3';
-import { getLimitOrders, getPointDelta, getPoolContract, getPoolState } from 'iziswap-sdk/lib/pool/funcs.js';
-
 
 interface StaticPool {
   address: Address
@@ -36,8 +40,7 @@ export const NUMBER_OF_SURROUNDING_TICKS = 1000 // 10% price impact
 
 const getActiveTick = (pointCurrent: number, feeAmount: IzumiFeeAmount) =>
   typeof pointCurrent === 'number' && feeAmount
-    ? Math.floor(pointCurrent / SPACINGS[feeAmount]) *
-      SPACINGS[feeAmount]
+    ? Math.floor(pointCurrent / SPACINGS[feeAmount]) * SPACINGS[feeAmount]
     : undefined
 
 const bitmapIndex = (point: number, pointSpacing: number) => {
@@ -81,62 +84,77 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
     }
   }
 
-  async getLimitsandLiquidities(poolAddress: Address): Promise<[LimitOrder[], LimitOrder[]]>{
+  async getLimitsandLiquidities(
+    poolAddress: Address,
+  ): Promise<[LimitOrder[], LimitOrder[]]> {
     let state
     let pointDelta
     // let liquidityData: { point: any; liquidities: any; }
-    const web3: Web3 = new Web3(new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/')) 
-    const poolContract =getPoolContract(poolAddress, web3) 
+    const web3: Web3 = new Web3(
+      new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
+    )
+    const poolContract = getPoolContract(poolAddress, web3)
     state = await getPoolState(poolContract)
-  
+
     pointDelta = await getPointDelta(poolContract)
-    const boundaryLeft = -799999;
-    const boundaryRight = 799999;
-    let leftPoint;
-    let rightPoint;
-    if (state.currentPoint > boundaryLeft && state.currentPoint < boundaryRight) {
+    const boundaryLeft = -799999
+    const boundaryRight = 799999
+    let leftPoint
+    let rightPoint
+    if (
+      state.currentPoint > boundaryLeft &&
+      state.currentPoint < boundaryRight
+    ) {
       // Adjust leftPoint based on the current point
-      leftPoint = state.currentPoint-5000// Ensure leftPoint doesn't go below boundaryLeft
-      
+      leftPoint = state.currentPoint - 5000 // Ensure leftPoint doesn't go below boundaryLeft
+
       // Adjust rightPoint based on the current point
-      rightPoint = state.currentPoint + 5000// Ensure rightPoint doesn't exceed boundaryRight
+      rightPoint = state.currentPoint + 5000 // Ensure rightPoint doesn't exceed boundaryRight
     } else if (state.currentPoint <= boundaryLeft) {
       // If the current point is less than oƒr equal to boundaryLeft, set leftPoint to boundaryLeft
-      leftPoint = boundaryLeft;
-  
+      leftPoint = boundaryLeft
+
       // Adjust rightPoint based on the current point
-      rightPoint = Math.min(state.currentPoint + 5000, boundaryRight); // Ensure rightPoint doesn't exceed boundaryRight
+      rightPoint = Math.min(state.currentPoint + 5000, boundaryRight) // Ensure rightPoint doesn't exceed boundaryRight
     } else {
       // If the current point is greater than or equal to boundaryRight, set rightPoint to boundaryRight
-      rightPoint = 799999;
-  
+      rightPoint = 799999
+
       // Adjust leftPoint based on the current point
-      leftPoint = Math.max(state.currentPoint - 5000, boundaryLeft); // Ensure leftPoint doesn't go below boundaryLeft
-  }
-    
+      leftPoint = Math.max(state.currentPoint - 5000, boundaryLeft) // Ensure leftPoint doesn't go below boundaryLeft
+    }
 
     const batchsize = 2000
     // const blockNumber = await web3.eth.getBlockNumber()
-    //const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)  
+    //const liquidityData = await getLiquidities(poolContract, leftPoint, rightPoint, state.currentPoint, pointDelta, state.liquidity, batchsize)
 
-    const orderData = await getLimitOrders(poolContract, leftPoint, rightPoint, pointDelta, batchsize)
+    const orderData = await getLimitOrders(
+      poolContract,
+      leftPoint,
+      rightPoint,
+      pointDelta,
+      batchsize,
+    )
 
-    
     //   const lPoints = liquidityData.point.map((p: any, index: string | number) => ({
-    //   index: p, 
+    //   index: p,
     //   DLiquidity: BigInt(liquidityData.liquidities[index].toString()), // Convert JSBI to bigint and access by index
     // }));
-    const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map((p, index) => ({
-      index: p, 
-      sellingToken: BigInt(orderData.sellingX[index]!.toString()), 
-    }));
+    const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
+      (p, index) => ({
+        index: p,
+        sellingToken: BigInt(orderData.sellingX[index]!.toString()),
+      }),
+    )
 
-    const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map((p, index) => ({
-      index: p, 
-      sellingToken: BigInt(orderData.sellingY[index]!.toString()), 
-    })); 
+    const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
+      (p, index) => ({
+        index: p,
+        sellingToken: BigInt(orderData.sellingY[index]!.toString()),
+      }),
+    )
 
-    return [limitOrdersX,limitOrdersY]
+    return [limitOrdersX, limitOrdersY]
   }
 
   async fetchPoolsForToken(
@@ -158,13 +176,21 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
             ({
               address: pool.address as Address,
               chainId: this.chainId,
-              abi:[
+              abi: [
                 {
                   inputs: [],
                   name: 'state',
                   outputs: [
-                    { internalType: 'uint160', name: 'sqrtPrice_96', type: 'uint160' },
-                    { internalType: 'int24', name: 'currentPoint', type: 'int24' },
+                    {
+                      internalType: 'uint160',
+                      name: 'sqrtPrice_96',
+                      type: 'uint160',
+                    },
+                    {
+                      internalType: 'int24',
+                      name: 'currentPoint',
+                      type: 'int24',
+                    },
                     {
                       internalType: 'uint16',
                       name: 'observationCurrentIndex',
@@ -181,15 +207,22 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
                       type: 'uint16',
                     },
                     { internalType: 'bool', name: 'locked', type: 'bool' },
-                    { internalType: 'uint128', name: 'liquidity', type: 'uint128' },
-                    { internalType: 'uint128', name: 'liquidityX', type: 'uint128' },
+                    {
+                      internalType: 'uint128',
+                      name: 'liquidity',
+                      type: 'uint128',
+                    },
+                    {
+                      internalType: 'uint128',
+                      name: 'liquidityX',
+                      type: 'uint128',
+                    },
                   ],
                   stateMutability: 'view',
                   type: 'function',
                 },
               ],
-              
-              
+
               functionName: 'state',
             }) as const,
         ),
@@ -217,22 +250,22 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
       //call Liquidities
 
       this.getLimitsandLiquidities(pool.address)
-      .then(([limitOrdersX, limitOrdersY]) => {
-        // Use limitOrdersX and limitOrdersY here
-        
-        existingPools.push({
-          ...pool,
-          sqrtPriceX96,
-          nearestTick,
-          ordersLiquidity,
-          limitOrdersX,
-          limitOrdersY,
-        });
-      })
-      .catch(error => {
-        // Handle any errors that occur during the promise execution
-        console.error(error)
-      });
+        .then(([limitOrdersX, limitOrdersY]) => {
+          // Use limitOrdersX and limitOrdersY here
+
+          existingPools.push({
+            ...pool,
+            sqrtPriceX96,
+            nearestTick,
+            ordersLiquidity,
+            limitOrdersX,
+            limitOrdersY,
+          })
+        })
+        .catch((error) => {
+          // Handle any errors that occur during the promise execution
+          console.error(error)
+        })
     })
     if (existingPools.length === 0) return
 
@@ -379,8 +412,7 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         index: lowerUnknownTick,
         DLiquidity: 0n,
       })
-      const upperUnknownTick =
-        (maxIndexes[i]! + 1) * SPACINGS[pool.fee] * 256
+      const upperUnknownTick = (maxIndexes[i]! + 1) * SPACINGS[pool.fee] * 256
       console.assert(
         poolTicks[poolTicks.length - 1]!.index < upperUnknownTick,
         'Error 244: unexpected max point index',
@@ -405,14 +437,12 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
         SPACINGS[pool.fee],
         pool.limitOrdersX,
         pool.limitOrdersY,
-        
-
       )
 
       const pc = new IzumiPoolCode(
         v3Pool,
         this.getType(),
-        this.getPoolProviderName()
+        this.getPoolProviderName(),
       )
       transformedV3Pools.push(pc)
       this.pools.set(pool.address.toLowerCase(), pc)
@@ -427,23 +457,21 @@ export abstract class IzumiBaseProvider extends LiquidityProvider {
   getStaticPools(t1: Token, t2: Token): StaticPool[] {
     const currencyCombinations = getCurrencyCombinations(this.chainId, t1, t2)
 
-    const allCurrencyCombinationsWithAllFees: [
-      Type,
-      Type,
-      IzumiFeeAmount,
-    ][] = currencyCombinations.reduce<
-      [Currency, Currency, IzumiFeeAmount][]
-    >((list, [tokenA, tokenB]) => {
-      if (tokenA !== undefined && tokenB !== undefined) {
-        return list.concat([
-          [tokenA, tokenB, IzumiFeeAmount.LOWEST],
-          [tokenA, tokenB, IzumiFeeAmount.LOW],
-          [tokenA, tokenB, IzumiFeeAmount.MEDIUM],
-          [tokenA, tokenB, IzumiFeeAmount.HIGH],
-        ])
-      }
-      return []
-    }, [])
+    const allCurrencyCombinationsWithAllFees: [Type, Type, IzumiFeeAmount][] =
+      currencyCombinations.reduce<[Currency, Currency, IzumiFeeAmount][]>(
+        (list, [tokenA, tokenB]) => {
+          if (tokenA !== undefined && tokenB !== undefined) {
+            return list.concat([
+              [tokenA, tokenB, IzumiFeeAmount.LOWEST],
+              [tokenA, tokenB, IzumiFeeAmount.LOW],
+              [tokenA, tokenB, IzumiFeeAmount.MEDIUM],
+              [tokenA, tokenB, IzumiFeeAmount.HIGH],
+            ])
+          }
+          return []
+        },
+        [],
+      )
 
     const filtered: [Token, Token, IzumiFeeAmount][] = []
     allCurrencyCombinationsWithAllFees.forEach(

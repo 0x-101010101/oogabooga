@@ -450,14 +450,12 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'YEET [KDK]',
     }),
     new Token({
-    new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x46bf2B606A217dBD8724B2AC9Cd7e9d1bc71D78A', // Honeypot
       decimals: 18,
       symbol: 'HPOT',
       name: 'Honeypot Finance [Honeypot]',
     }),
-
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x265277a6c3C8e15DdC3Ee837fc88aeD8092E3de1', // Honeypot

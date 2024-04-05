@@ -17,14 +17,11 @@ import {
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
-
 const CL_MAX_POINT = +800000
 const CL_MIN_POINT = -800000
 
 //const BASE_GAS_CONSUMPTION = 70_000
 //const STEP_GAS_CONSUMPTION = 40_000
-
-
 
 const ZERO = 0n
 
@@ -164,7 +161,7 @@ export class IzumiPool extends RPool {
       liquidityX: this.reserve0.toString(),
     } as State
     const lowPt = state.currentPoint - 1500
-    const highPt = state.currentPoint +1500
+    const highPt = state.currentPoint + 1500
 
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
@@ -197,7 +194,6 @@ export class IzumiPool extends RPool {
       sellingYPoint,
     }
 
-   
     const sqrtRate_96 = LogPowMath.getSqrtPrice(1)
     const pool = new iZiSwapPool(
       swapQueryState,
@@ -210,7 +206,7 @@ export class IzumiPool extends RPool {
     let result
     if (direction) {
       console.log('Starting here', direction)
-      console.log("Pool: ", pool)
+      console.log('Pool: ', pool)
       result = SwapX2YModule.swapX2Y(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
@@ -258,7 +254,7 @@ export class IzumiPool extends RPool {
       liquidityX: this.reserve0.toString(),
     } as State
     const lowPt = state.currentPoint - 1500
-    const highPt = state.currentPoint +1500
+    const highPt = state.currentPoint + 1500
 
     const swapQueryState: SwapQuery.State = {
       currentPoint: state.currentPoint,
@@ -297,7 +293,7 @@ export class IzumiPool extends RPool {
       orders,
       sqrtRate_96,
       this.pointDelta,
-      this.fee ,
+      this.fee,
     )
 
     let result
