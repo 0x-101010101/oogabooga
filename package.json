@@ -62,5 +62,10 @@
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
     }
-  }
+  },
+  "trustedDependencies": [
+    "aws-sdk",
+    "swap",
+    "web3"
+  ]
 }
