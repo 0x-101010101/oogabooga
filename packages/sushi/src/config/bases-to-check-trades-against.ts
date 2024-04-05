@@ -450,6 +450,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'YEET [KDK]',
     }),
     new Token({
+    new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x46bf2B606A217dBD8724B2AC9Cd7e9d1bc71D78A', // Honeypot
       decimals: 18,

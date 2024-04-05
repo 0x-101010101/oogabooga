@@ -74,6 +74,7 @@ export class Router {
         LiquidityProviders.SushiSwapV2,
         LiquidityProviders.SushiSwapV3,
         LiquidityProviders.Trident,
+        LiquidityProviders.Izumi
       ],
     )
   }
@@ -100,6 +101,7 @@ export class Router {
         LiquidityProviders.SushiSwapV2,
         LiquidityProviders.SushiSwapV3,
         LiquidityProviders.Trident,
+        LiquidityProviders.Izumi
       ],
     )
     // If the route is successful and the price impact is less than maxPriceImpact, then return the route

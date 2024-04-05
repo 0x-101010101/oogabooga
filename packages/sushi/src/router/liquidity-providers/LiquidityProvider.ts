@@ -39,6 +39,7 @@ export enum LiquidityProviders {
   SwapBlast = 'SwapBlast',
   BlastDEX = 'BlastDEX',
   Monoswap = 'Monoswap',
+  Izumi = 'Izumi'
   Beradrome = 'Beradrome',
 }
 

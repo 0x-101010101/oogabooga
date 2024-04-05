@@ -886,6 +886,7 @@ export class Graph {
           newIncome = out
           gas = gasSpent
         } catch (_err) {
+          console.log('calcOutput error', _err)
           // Any arithmetic error or out-of-liquidity
           e.bestEdgeIncome = -1
           return
@@ -1136,6 +1137,7 @@ export class Graph {
       }
     }
     if (step === 0 || output === 0) return NoWayMultiRoute(from, to)
+
     let status
     if (step < routeValues.length) status = RouteStatus.Partial
     else status = RouteStatus.Success
