@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "bun build src/index.ts --compile --outfile ./bin",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "bun run --hot src/index.ts",
-    "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --compile --outfile ./bin"
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
     "cors": "2.8.5",

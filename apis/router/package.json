@@ -19,17 +19,17 @@
   "type": "module",
   "scripts": {
     "artillery": "artillery run test/load.yml",
+    "build": "bun build src/index.ts --compile --outfile ./bin",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",
     "dev": "bun run --hot src/index.ts",
     "load-test": "ts-node --skip-project ./test/load.ts",
-    "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --compile --outfile ./bin"
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
-    "@sentry/node": "7.101.1",
     "@oogabooga/router": "workspace:*",
+    "@sentry/node": "7.101.1",
     "@wagmi/core": "1.4.13",
     "cors": "2.8.5",
     "dotenv": "16.3.1",

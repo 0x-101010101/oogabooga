@@ -35,7 +35,6 @@
     "viem": "^1.21.4",
     "wagmi": "^1.4.13"
   },
-  "packageManager": "bun@1.1.1",
   "devDependencies": {
     "@sushiswap/jest-config": "workspace:*",
     "@sushiswap/typescript-config": "workspace:*",
@@ -56,5 +55,6 @@
   },
   "peerDependencies": {
     "viem": "^1.21.4"
-  }
+  },
+  "packageManager": "bun@1.1.1"
 }
