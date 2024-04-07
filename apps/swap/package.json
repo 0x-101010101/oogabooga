@@ -32,10 +32,9 @@
     "react-toastify": "9.1.3",
     "sass": "^1.71.0",
     "sushi": "workspace:*",
-    "viem": "^1.5.4",
-    "wagmi": "^1.3.10"
+    "viem": "^1.21.4",
+    "wagmi": "^1.4.13"
   },
-  "packageManager": "bun@1.0.11",
   "devDependencies": {
     "@sushiswap/jest-config": "workspace:*",
     "@sushiswap/typescript-config": "workspace:*",
@@ -53,5 +52,9 @@
     "husky": "^9.0.11",
     "pino-pretty": "^10.3.1",
     "typescript": "^5"
-  }
+  },
+  "peerDependencies": {
+    "viem": "^1.21.4"
+  },
+  "packageManager": "bun@1.1.1"
 }

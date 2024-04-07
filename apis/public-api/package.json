@@ -1,18 +1,20 @@
 {
   "name": "@oogabooga/public-api",
-  "private": true,
   "version": "0.0.1",
+  "private": true,
   "scripts": {
+    "build": "bun build src/index.ts --compile --outfile ./bin",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --compile --outfile ./bin"
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.2.1",
     "@oogabooga/router": "workspace:*",
     "hono": "^4.1.7",
+    "sushi": "workspace:*",
+    "viem": "^1.21.4",
     "zod": "^3.22.4"
   },
   "devDependencies": {
