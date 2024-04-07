@@ -235,16 +235,7 @@ export class IzumiWatcher extends EventEmitter {
             limitOrdersY: OrdersY as LimitOrder[],
           }
           this.lastPoolCode = undefined
-          // console.log('limitOrders; ', this.state.limitOrdersX)
-          // const orderAt800 = this.state.limitOrdersX.findIndex(
-          //   (order) => order.index === 800,
-          // )
-          // console.log(
-          //   'First Order: ',
-          //   this.state.limitOrdersX[orderAt800].sellingToken,
-          // )
           this.wordLoadManager.updateState(this.state, blockNumber)
-
           this.wordLoadManager.onPoolTickChange(this.state.point, true)
           this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
           break
@@ -368,8 +359,6 @@ export class IzumiWatcher extends EventEmitter {
             //liquidity update
             this.state.liquidity = this.state.reserve0 + this.state.reserve1
           }
-          //  if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
-          // if (liquidity !== undefined) this.state.liquidity = liquidity
           if (currentPoint !== undefined) {
             this.state.point =
               Math.floor(currentPoint / this.spacing) * this.spacing
@@ -440,35 +429,11 @@ export class IzumiWatcher extends EventEmitter {
         }
         break
       }
-
-      // case 'CollectLimitOrder': {
-      //   const {  point, collectDec, collectEarn, sellXEarnY } = data.args;
-      //   if (this.state !== undefined && l.blockNumber > this.state.blockNumber) {
-      //     if(sellXEarnY){
-      //       this.state.reserve0-= collectDec
-      //       this.state.reserve1-= collectEarn
-      //     }
-      //     else {
-      //       this.state.reserve0-= collectEarn
-      //       this.state.reserve1-= collectDec
-      //     }
-      //     this.updatePoolStateBasedOnTick(point);
-      //     break;
-      //   }
-      // }
       default:
     }
 
     return data.eventName
   }
-  //To ensure the pool changes are recorded for the specific point
-  // private updatePoolStateBasedOnTick(point: number): void {
-  //   if (this.state !== undefined) {
-  //     const Point = Math.floor(point / this.spacing) * this.spacing
-  //     this.state.point = Point
-  //     this.wordLoadManager.onPoolTickChange(point, true)
-  //   }
-  // }
 
   getPoolCode(): PoolCode | undefined {
     if (this.lastPoolCode) return this.lastPoolCode
@@ -504,11 +469,6 @@ export class IzumiWatcher extends EventEmitter {
   getTicks(): CLTick[] {
     if (this.state === undefined) return []
     return this.wordLoadManager.getMaxTickDiapason(this.state.point)
-  }
-
-  getLimitOrders(): [LimitOrder[], LimitOrder[]] {
-    if (this.state === undefined) return [[], []]
-    return this.wordLoadManager.getMaxOrderDiapason(this.state.point)
   }
 
   isStable(): boolean {
