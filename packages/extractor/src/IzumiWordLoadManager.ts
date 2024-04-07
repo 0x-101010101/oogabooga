@@ -15,7 +15,7 @@ import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
-import { IzumiWatcher,IzumiPoolSelfState } from './IzumiWatcher.js'
+import { IzumiWatcher, IzumiPoolSelfState } from './IzumiWatcher.js'
 
 interface WordState {
   blockNumber: number
@@ -95,75 +95,74 @@ export class WordLoadManager extends EventEmitter {
           //blocknumber also from there
           const blockNumber = this.blocknumber
 
-        //Get Liquidities and limitOrders
-        if(state!==undefined && blockNumber !==undefined){
-          if (
-            state.point > boundaryLeft &&
-            state.point < boundaryRight
-          ) {
-            leftPoint = state.point - 5000
-            rightPoint = state.point + 5000
-          } else if (state.point <= boundaryLeft) {
-            leftPoint = boundaryLeft
-            rightPoint = Math.min(state.point + 5000, boundaryRight)
-          } else {
-            rightPoint = boundaryRight
-            leftPoint = state.point - 5000
+          //Get Liquidities and limitOrders
+          if (state !== undefined && blockNumber !== undefined) {
+            if (state.point > boundaryLeft && state.point < boundaryRight) {
+              leftPoint = state.point - 5000
+              rightPoint = state.point + 5000
+            } else if (state.point <= boundaryLeft) {
+              leftPoint = boundaryLeft
+              rightPoint = Math.min(state.point + 5000, boundaryRight)
+            } else {
+              rightPoint = boundaryRight
+              leftPoint = state.point - 5000
+            }
+            const liquidityData = await getLiquidities(
+              poolContract,
+              leftPoint!,
+              rightPoint!,
+              state.point,
+              pointDelta,
+              state.liquidity.toString(),
+              batchsize,
+            )
+            const orderData = await getLimitOrders(
+              poolContract,
+              leftPoint!,
+              rightPoint!,
+              pointDelta,
+              batchsize,
+            )
+
+            const lPoints: CLTick[] = liquidityData.point.map(
+              (p: any, index: number) => ({
+                index: p,
+                DLiquidity: BigInt(liquidityData.liquidities[index].toString()),
+              }),
+            )
+
+            const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
+              (p: any, index: number) => ({
+                index: p,
+                sellingToken: BigInt(orderData.sellingX[index].toString()),
+              }),
+            )
+
+            const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
+              (p: any, index: number) => ({
+                index: p,
+                sellingToken: BigInt(orderData.sellingY[index].toString()),
+              }),
+            )
+
+            const wordIndexNew =
+              this.downloadQueue[this.downloadQueue.length - 1]
+
+            if (wordIndexNew === wordIndex) {
+              // Queue still has the same index at the end
+              this.words.set(wordIndex, {
+                blockNumber,
+                ordersX: limitOrdersX,
+                ordersY: limitOrdersY,
+                points: lPoints.sort(
+                  (a: CLTick, b: CLTick) => a.index - b.index,
+                ),
+              })
+              this.emit('pointsChanged')
+              if (blockNumber >= this.latestEventBlockNumber)
+                this.downloadQueue.pop()
+            }
           }
-          const liquidityData = await getLiquidities(
-            poolContract,
-            leftPoint!,
-            rightPoint!,
-            state.point,
-            pointDelta,
-            state.liquidity.toString(),
-            batchsize,
-          )
-          const orderData = await getLimitOrders(
-            poolContract,
-            leftPoint!,
-            rightPoint!,
-            pointDelta,
-            batchsize,
-          )
-          
-
-          const lPoints: CLTick[] = liquidityData.point.map(
-            (p: any, index: number) => ({
-              index: p,
-              DLiquidity: BigInt(liquidityData.liquidities[index].toString()),
-            }),
-          )
-
-          const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
-            (p: any, index: number) => ({
-              index: p,
-              sellingToken: BigInt(orderData.sellingX[index].toString()),
-            }),
-          )
-
-          const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
-            (p: any, index: number) => ({
-              index: p,
-              sellingToken: BigInt(orderData.sellingY[index].toString()),
-            }),
-          )
-
-          const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
-       
-          if (wordIndexNew === wordIndex) {
-            // Queue still has the same index at the end
-            this.words.set(wordIndex, {
-              blockNumber,
-              ordersX: limitOrdersX,
-              ordersY: limitOrdersY,
-              points: lPoints.sort((a: CLTick, b: CLTick) => a.index - b.index),
-            })
-            this.emit('pointsChanged')
-            if (blockNumber >= this.latestEventBlockNumber)
-              this.downloadQueue.pop()
-          }
-        }
         }
       } catch (_e) {
         console.error('Error: ', _e)
@@ -213,11 +212,7 @@ export class WordLoadManager extends EventEmitter {
     let minIndex
     let maxIndex
     for (minIndex = pointIndex; this.words.has(minIndex); --minIndex);
-    for (
-      maxIndex = pointIndex + 1;
-      this.words.has(maxIndex);
-      ++maxIndex
-    );
+    for (maxIndex = pointIndex + 1; this.words.has(maxIndex); ++maxIndex);
     if (maxIndex - minIndex <= 1) return []
 
     let points: CLTick[] = []
@@ -253,11 +248,7 @@ export class WordLoadManager extends EventEmitter {
     let minIndex
     let maxIndex
     for (minIndex = pointIndex; this.words.has(minIndex); --minIndex);
-    for (
-      maxIndex = pointIndex + 1;
-      this.words.has(maxIndex);
-      ++maxIndex
-    );
+    for (maxIndex = pointIndex + 1; this.words.has(maxIndex); ++maxIndex);
     if (maxIndex - minIndex <= 1) return [[], []]
 
     let ordersX: LimitOrder[] = []
@@ -348,8 +339,7 @@ export class WordLoadManager extends EventEmitter {
   }
   updateState(newState: IzumiPoolSelfState | undefined, blocknumber: number) {
     // Update WordLoadManager's internal state
-    this.state = newState;
+    this.state = newState
     this.blocknumber = blocknumber
   }
-
 }

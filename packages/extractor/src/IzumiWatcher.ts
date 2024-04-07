@@ -255,8 +255,6 @@ export class IzumiWatcher extends EventEmitter {
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false
     }
-
-   
   }
 
   processLog(l: Log): string {
@@ -366,9 +364,9 @@ export class IzumiWatcher extends EventEmitter {
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 += amountX
             this.state.reserve1 += amountY
-            
+
             //liquidity update
-            this.state.liquidity = this.state.reserve0 +this.state.reserve1;
+            this.state.liquidity = this.state.reserve0 + this.state.reserve1
           }
           //  if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
           // if (liquidity !== undefined) this.state.liquidity = liquidity
@@ -539,6 +537,4 @@ export class IzumiWatcher extends EventEmitter {
     await this.statusPromise
     this.statusPromise = undefined
   }
-
-
 }
