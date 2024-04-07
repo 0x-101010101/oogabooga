@@ -15,6 +15,7 @@ import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
+import { IzumiWatcher,IzumiPoolSelfState } from './IzumiWatcher.js'
 
 interface WordState {
   blockNumber: number
@@ -38,11 +39,13 @@ export class WordLoadManager extends EventEmitter {
   //pointHelperContract: Address
   client: MultiCallAggregator
   busyCounter?: Counter
+  state: IzumiPoolSelfState | undefined
 
   words: Map<number, WordState> = new Map()
   downloadQueue: number[] = []
   downloadCycleIsStared = false
   latestEventBlockNumber = 0
+  blocknumber: number | undefined
 
   constructor(
     poolAddress: Address,
@@ -79,40 +82,41 @@ export class WordLoadManager extends EventEmitter {
           this.poolAddress !== undefined
         ) {
           const wordIndex = this.downloadQueue[this.downloadQueue.length - 1]
-
-          // online query draf
-          const state = await getPoolState(poolContract)
-
-          const pointDelta = await getPointDelta(poolContract)
+          //Get rid, and use state from Watcher
+          const state = this.state
+          //Use pointdelta from Watcher
+          const pointDelta = this.poolSpacing
 
           const boundaryLeft = -799999
           const boundaryRight = 799999
           let leftPoint: number
           let rightPoint: number
           const batchsize = 2000
-          const blockNumber = await web3.eth.getBlockNumber()
+          //blocknumber also from there
+          const blockNumber = this.blocknumber
 
-          // Process the pool only if it's within the desired range
+        //Get Liquidities and limitOrders
+        if(state!==undefined && blockNumber !==undefined){
           if (
-            state.currentPoint > boundaryLeft &&
-            state.currentPoint < boundaryRight
+            state.point > boundaryLeft &&
+            state.point < boundaryRight
           ) {
-            leftPoint = state.currentPoint - 5000
-            rightPoint = state.currentPoint + 5000
-          } else if (state.currentPoint <= boundaryLeft) {
+            leftPoint = state.point - 5000
+            rightPoint = state.point + 5000
+          } else if (state.point <= boundaryLeft) {
             leftPoint = boundaryLeft
-            rightPoint = Math.min(state.currentPoint + 5000, boundaryRight)
+            rightPoint = Math.min(state.point + 5000, boundaryRight)
           } else {
             rightPoint = boundaryRight
-            leftPoint = state.currentPoint - 5000
+            leftPoint = state.point - 5000
           }
           const liquidityData = await getLiquidities(
             poolContract,
-            leftPoint,
+            leftPoint!,
             rightPoint!,
-            state.currentPoint,
+            state.point,
             pointDelta,
-            state.liquidity,
+            state.liquidity.toString(),
             batchsize,
           )
           const orderData = await getLimitOrders(
@@ -122,6 +126,7 @@ export class WordLoadManager extends EventEmitter {
             pointDelta,
             batchsize,
           )
+          
 
           const lPoints: CLTick[] = liquidityData.point.map(
             (p: any, index: number) => ({
@@ -145,6 +150,7 @@ export class WordLoadManager extends EventEmitter {
           )
 
           const wordIndexNew = this.downloadQueue[this.downloadQueue.length - 1]
+       
           if (wordIndexNew === wordIndex) {
             // Queue still has the same index at the end
             this.words.set(wordIndex, {
@@ -157,6 +163,7 @@ export class WordLoadManager extends EventEmitter {
             if (blockNumber >= this.latestEventBlockNumber)
               this.downloadQueue.pop()
           }
+        }
         }
       } catch (_e) {
         console.error('Error: ', _e)
@@ -201,13 +208,13 @@ export class WordLoadManager extends EventEmitter {
   }
 
   getMaxTickDiapason(point: number): CLTick[] {
-    const currentPointIndex = this.wordIndex(point)
-    if (!this.words.has(currentPointIndex)) return []
+    const pointIndex = this.wordIndex(point)
+    if (!this.words.has(pointIndex)) return []
     let minIndex
     let maxIndex
-    for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
+    for (minIndex = pointIndex; this.words.has(minIndex); --minIndex);
     for (
-      maxIndex = currentPointIndex + 1;
+      maxIndex = pointIndex + 1;
       this.words.has(maxIndex);
       ++maxIndex
     );
@@ -241,13 +248,13 @@ export class WordLoadManager extends EventEmitter {
   }
 
   getMaxOrderDiapason(point: number): [LimitOrder[], LimitOrder[]] {
-    const currentPointIndex = this.wordIndex(point)
-    if (!this.words.has(currentPointIndex)) return [[], []]
+    const pointIndex = this.wordIndex(point)
+    if (!this.words.has(pointIndex)) return [[], []]
     let minIndex
     let maxIndex
-    for (minIndex = currentPointIndex; this.words.has(minIndex); --minIndex);
+    for (minIndex = pointIndex; this.words.has(minIndex); --minIndex);
     for (
-      maxIndex = currentPointIndex + 1;
+      maxIndex = pointIndex + 1;
       this.words.has(maxIndex);
       ++maxIndex
     );
@@ -339,4 +346,10 @@ export class WordLoadManager extends EventEmitter {
       points.splice(start + 1, 0, { index: point, DLiquidity: amount })
     }
   }
+  updateState(newState: IzumiPoolSelfState | undefined, blocknumber: number) {
+    // Update WordLoadManager's internal state
+    this.state = newState;
+    this.blocknumber = blocknumber
+  }
+
 }
