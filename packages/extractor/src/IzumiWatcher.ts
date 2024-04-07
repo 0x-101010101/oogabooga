@@ -11,7 +11,7 @@ import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 
-interface IzumiPoolSelfState {
+export interface IzumiPoolSelfState {
   blockNumber: number
   reserve0: bigint
   reserve1: bigint
@@ -235,14 +235,15 @@ export class IzumiWatcher extends EventEmitter {
             limitOrdersY: OrdersY as LimitOrder[],
           }
           this.lastPoolCode = undefined
-          console.log('limitOrders; ', this.state.limitOrdersX)
-          const orderAt800 = this.state.limitOrdersX.findIndex(
-            (order) => order.index === 800,
-          )
-          console.log(
-            'First Order: ',
-            this.state.limitOrdersX[orderAt800].sellingToken,
-          )
+          // console.log('limitOrders; ', this.state.limitOrdersX)
+          // const orderAt800 = this.state.limitOrdersX.findIndex(
+          //   (order) => order.index === 800,
+          // )
+          // console.log(
+          //   'First Order: ',
+          //   this.state.limitOrdersX[orderAt800].sellingToken,
+          // )
+          this.wordLoadManager.updateState(this.state, blockNumber)
 
           this.wordLoadManager.onPoolTickChange(this.state.point, true)
           this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
@@ -254,6 +255,8 @@ export class IzumiWatcher extends EventEmitter {
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false
     }
+
+   
   }
 
   processLog(l: Log): string {
@@ -363,6 +366,9 @@ export class IzumiWatcher extends EventEmitter {
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 += amountX
             this.state.reserve1 += amountY
+            
+            //liquidity update
+            this.state.liquidity = this.state.reserve0 +this.state.reserve1;
           }
           //  if (a !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
           // if (liquidity !== undefined) this.state.liquidity = liquidity
@@ -458,20 +464,19 @@ export class IzumiWatcher extends EventEmitter {
     return data.eventName
   }
   //To ensure the pool changes are recorded for the specific point
-  private updatePoolStateBasedOnTick(point: number): void {
-    if (this.state !== undefined) {
-      const Point = Math.floor(point / this.spacing) * this.spacing
-      this.state.point = Point
-      this.wordLoadManager.onPoolTickChange(point, true)
-    }
-  }
+  // private updatePoolStateBasedOnTick(point: number): void {
+  //   if (this.state !== undefined) {
+  //     const Point = Math.floor(point / this.spacing) * this.spacing
+  //     this.state.point = Point
+  //     this.wordLoadManager.onPoolTickChange(point, true)
+  //   }
+  // }
 
   getPoolCode(): PoolCode | undefined {
     if (this.lastPoolCode) return this.lastPoolCode
     if (this.state === undefined) return
     const points = this.wordLoadManager.getMaxTickDiapason(this.state.point)
     if (points.length === 0) return
-    const Orders = this.wordLoadManager.getMaxOrderDiapason(this.state.point)
 
     const v3Pool = new IzumiPool(
       this.address,
@@ -485,8 +490,8 @@ export class IzumiWatcher extends EventEmitter {
       this.state.sqrtPriceX96,
       points,
       this.spacing,
-      Orders[0],
-      Orders[1],
+      this.state.limitOrdersX,
+      this.state.limitOrdersY,
     )
 
     const pc = new IzumiPoolCode(
@@ -534,4 +539,6 @@ export class IzumiWatcher extends EventEmitter {
     await this.statusPromise
     this.statusPromise = undefined
   }
+
+
 }
