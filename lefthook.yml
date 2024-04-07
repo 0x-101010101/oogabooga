@@ -20,4 +20,4 @@ pre-commit:
       run: bunx biome check --apply --no-errors-on-unmatched --files-ignore-unknown=true {staged_files} && git update-index --again
     format:
       glob: "*"
-      run: bun sort && bunx biome format {staged_files} --write
+      run: bun sort && bunx biome format {staged_files} --write --no-errors-on-unmatched
