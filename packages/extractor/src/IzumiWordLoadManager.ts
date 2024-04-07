@@ -15,12 +15,10 @@ import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
-import { IzumiWatcher, IzumiPoolSelfState } from './IzumiWatcher.js'
+import { IzumiPoolSelfState } from './IzumiWatcher.js'
 
 interface WordState {
   blockNumber: number
-  ordersX: LimitOrder[]
-  ordersY: LimitOrder[]
   points: CLTick[] // points
 }
 
@@ -95,7 +93,7 @@ export class WordLoadManager extends EventEmitter {
           //blocknumber also from there
           const blockNumber = this.blocknumber
 
-          //Get Liquidities and limitOrders
+          //Get Liquidities
           if (state !== undefined && blockNumber !== undefined) {
             if (state.point > boundaryLeft && state.point < boundaryRight) {
               leftPoint = state.point - 5000
@@ -116,13 +114,7 @@ export class WordLoadManager extends EventEmitter {
               state.liquidity.toString(),
               batchsize,
             )
-            const orderData = await getLimitOrders(
-              poolContract,
-              leftPoint!,
-              rightPoint!,
-              pointDelta,
-              batchsize,
-            )
+          
 
             const lPoints: CLTick[] = liquidityData.point.map(
               (p: any, index: number) => ({
@@ -131,19 +123,6 @@ export class WordLoadManager extends EventEmitter {
               }),
             )
 
-            const limitOrdersX: LimitOrder[] = orderData.sellingXPoint.map(
-              (p: any, index: number) => ({
-                index: p,
-                sellingToken: BigInt(orderData.sellingX[index].toString()),
-              }),
-            )
-
-            const limitOrdersY: LimitOrder[] = orderData.sellingYPoint.map(
-              (p: any, index: number) => ({
-                index: p,
-                sellingToken: BigInt(orderData.sellingY[index].toString()),
-              }),
-            )
 
             const wordIndexNew =
               this.downloadQueue[this.downloadQueue.length - 1]
@@ -152,8 +131,6 @@ export class WordLoadManager extends EventEmitter {
               // Queue still has the same index at the end
               this.words.set(wordIndex, {
                 blockNumber,
-                ordersX: limitOrdersX,
-                ordersY: limitOrdersY,
                 points: lPoints.sort(
                   (a: CLTick, b: CLTick) => a.index - b.index,
                 ),
@@ -240,59 +217,6 @@ export class WordLoadManager extends EventEmitter {
     })
 
     return points
-  }
-
-  getMaxOrderDiapason(point: number): [LimitOrder[], LimitOrder[]] {
-    const pointIndex = this.wordIndex(point)
-    if (!this.words.has(pointIndex)) return [[], []]
-    let minIndex
-    let maxIndex
-    for (minIndex = pointIndex; this.words.has(minIndex); --minIndex);
-    for (maxIndex = pointIndex + 1; this.words.has(maxIndex); ++maxIndex);
-    if (maxIndex - minIndex <= 1) return [[], []]
-
-    let ordersX: LimitOrder[] = []
-    let ordersY: LimitOrder[] = []
-    for (let i = minIndex + 1; i < maxIndex; ++i)
-      ordersX = ordersX.concat((this.words.get(i) as WordState).ordersX)
-    for (let i = minIndex + 1; i < maxIndex; ++i)
-      ordersY = ordersY.concat((this.words.get(i) as WordState).ordersY)
-    const lowerUnknownPoint =
-      (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
-    console.assert(
-      ordersX.length === 0 || lowerUnknownPoint < ordersX[0].index,
-      'Error 86: unexpected min orderX index',
-    )
-    console.assert(
-      ordersY.length === 0 || lowerUnknownPoint < ordersY[0].index,
-      'Error 87: unexpected min orderY index',
-    )
-    ordersX.unshift({
-      index: lowerUnknownPoint,
-      sellingToken: 0n,
-    })
-    ordersY.unshift({
-      index: lowerUnknownPoint,
-      sellingToken: 0n,
-    })
-    const upperUnknownPoint = maxIndex * this.poolSpacing * 256
-    console.assert(
-      ordersX[ordersX.length - 1].index < upperUnknownPoint,
-      'Error 92: unexpected max orderX index',
-    )
-    console.assert(
-      ordersY[ordersY.length - 1].index < upperUnknownPoint,
-      'Error 93: unexpected max orderY index',
-    )
-    ordersX.push({
-      index: upperUnknownPoint,
-      sellingToken: 0n,
-    })
-    ordersY.push({
-      index: upperUnknownPoint,
-      sellingToken: 0n,
-    })
-    return [ordersX, ordersY]
   }
 
   hasSomeTicksAround(point: number): boolean {
