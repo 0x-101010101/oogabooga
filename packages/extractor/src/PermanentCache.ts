@@ -1,4 +1,4 @@
-import { FileHandle, mkdir, open } from 'node:fs/promises'
+import { appendFile, mkdir } from 'node:fs/promises'
 import path from 'path'
 
 type ResolveFunction = () => void
@@ -28,7 +28,6 @@ class Mutex {
 // Attention!!! No records with '\n' !!!
 export class PermanentCache<CacheRecord> {
   filePath?: string
-  file?: FileHandle
   lock: Mutex = new Mutex()
 
   // type RecordType = Record<Fields, unknown>
@@ -44,48 +43,34 @@ export class PermanentCache<CacheRecord> {
     if (this.filePath === undefined) return []
 
     let records: CacheRecord[] = []
-    await this.lock.takeTurn()
     // read from the beginning
-    let file
     try {
-      file = await open(this.filePath)
-    } catch (_e) {
-      this.lock.returnTurn()
-      return []
-    }
-    try {
-      const data = await file.readFile('utf8')
+      const file = Bun.file(this.filePath)
+      if (!(await file.exists())) {
+        return []
+      }
+      const data = await file.text()
       records = data
         .split('\n')
         .filter((r) => r !== '')
         .map((s) => JSON.parse(s) as CacheRecord)
-      await file.close()
     } catch (_e) {
       throw new Error(
         `Cache ${this.filePath} in incorrect! Please fix it or remove file`,
       )
     }
-    this.lock.returnTurn()
     return records
   }
 
   async add(record: CacheRecord) {
     if (this.filePath === undefined) return
-    await this.lock.takeTurn()
     try {
-      if (this.file === undefined) {
-        try {
-          const dirName = path.dirname(this.filePath)
-          mkdir(dirName, { recursive: true })
-        } catch (_e) {
-          // do nothing
-        }
-        this.file = await open(this.filePath, 'a')
-      }
-      await this.file.appendFile(`${JSON.stringify(record)}\n`)
+      const dirName = path.dirname(this.filePath)
+      await mkdir(dirName, { recursive: true })
+      await appendFile(this.filePath, `${JSON.stringify(record)}\n`)
     } catch (_e) {
+      console.error('Error adding CacheRecord', _e)
       // don't do anything
     }
-    this.lock.returnTurn()
   }
 }
