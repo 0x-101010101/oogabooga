@@ -1,15 +1,16 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
-import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
+// import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
 import { CLTick, IzumiPool, LimitOrder, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
-import Web3 from 'web3'
+// import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
+import { getLimitOrders,getLiquidities } from './LiquidityFunctions.js'
 
 export interface IzumiPoolSelfState {
   blockNumber: number
@@ -182,10 +183,10 @@ export class IzumiWatcher extends EventEmitter {
               bigint,
             ]
 
-          const web3 = new Web3(
-            new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
-          )
-          const poolContract = getPoolContract(this.address, web3)
+          // const web3 = new Web3(
+          //   new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
+          // )
+          // const poolContract = getPoolContract(this.address, web3)
           const boundaryLeft = -799999
           const boundaryRight = 799999
           let leftPoint: number
@@ -204,7 +205,8 @@ export class IzumiWatcher extends EventEmitter {
             leftPoint = point - 5000
           }
           const limitOrders = await getLimitOrders(
-            poolContract,
+            this.client,
+            this.address,
             leftPoint,
             rightPoint,
             pointSpacing,

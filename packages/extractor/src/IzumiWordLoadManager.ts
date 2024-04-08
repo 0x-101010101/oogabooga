@@ -1,21 +1,22 @@
 import { EventEmitter } from 'node:events'
 import { Address } from 'abitype'
-import {
-  getLimitOrders,
-  getLiquidities,
-  getPointDelta,
-  getPoolContract,
-  getPoolState,
-} from 'iziswap-sdk/lib/pool/funcs.js'
+// import {
+//   getLimitOrders,
+//   getLiquidities,
+//   getPointDelta,
+//   getPoolContract,
+//   getPoolState,
+// } from 'iziswap-sdk/lib/pool/funcs.js'
 //import { pointLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import { CLTick } from 'sushi/tines'
 import { LimitOrder } from 'sushi/tines'
-import Web3 from 'web3'
+// import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
 import { IzumiPoolSelfState } from './IzumiWatcher.js'
+import { getLimitOrders, getLiquidities } from './LiquidityFunctions.js'
 
 interface WordState {
   blockNumber: number
@@ -69,10 +70,10 @@ export class WordLoadManager extends EventEmitter {
       this.downloadCycleIsStared = true
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
-      const web3 = new Web3(
-        new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
-      )
-      const poolContract = getPoolContract(this.poolAddress, web3)
+      // const web3 = new Web3(
+      //   new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
+      // )
+      // const poolContract = getPoolContract(this.poolAddress, web3)
 
       try {
         while (
@@ -106,7 +107,8 @@ export class WordLoadManager extends EventEmitter {
               leftPoint = state.point - 5000
             }
             const liquidityData = await getLiquidities(
-              poolContract,
+              this.client,
+              this.poolAddress,
               leftPoint!,
               rightPoint!,
               state.point,
