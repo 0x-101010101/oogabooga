@@ -1,9 +1,9 @@
+import BigNumber from 'bignumber.js'
 import invariant from 'tiny-invariant'
 import Big from './Big.js'
 import { type BigintIsh } from './BigintIsh.js'
 import Decimal from './Decimal.js'
 import Rounding from './Rounding.js'
-import BigNumber from 'bignumber.js'
 
 const toSignificantRounding = {
   [Rounding.ROUND_DOWN]: Decimal.ROUND_DOWN,
@@ -28,7 +28,7 @@ const rounding = (value: any) => {
   // const bigNumberFromBigInt = new BigNumber(bigIntNumber.toString())
   // const originalNumber = bigNumberFromBigInt.dividedBy(new BigNumber('10').pow(18))
 
- return bigIntNumber;
+  return bigIntNumber
 }
 
 class Fraction {
@@ -37,13 +37,13 @@ class Fraction {
 
   public constructor(numerator: BigintIsh, denominator: BigintIsh = 1n) {
     try {
-    this.numerator =
-      typeof numerator !== 'bigint' ?  BigInt(numerator) : numerator
-    this.denominator =
-      typeof denominator !== 'bigint' ? BigInt(denominator) : denominator
-    } catch (err) {
-      this.numerator = rounding(numerator);
-      this.denominator = denominator as any;
+      this.numerator =
+        typeof numerator !== 'bigint' ? BigInt(numerator) : numerator
+      this.denominator =
+        typeof denominator !== 'bigint' ? BigInt(denominator) : denominator
+    } catch (_err) {
+      this.numerator = rounding(numerator)
+      this.denominator = denominator as any
     }
   }
 

@@ -30,7 +30,7 @@ function TokenList(props: any) {
         <div style={{ paddingRight: '13px' }}>
           {
           filteredTokens.map((tokenItem:any) => {
-            const isInFavList = favTokenList.find((f) => f.id === tokenItem.id)
+            const isInFavList = favTokenList.find((f: { id: any }) => f.id === tokenItem.id)
 
             return (
               <div
