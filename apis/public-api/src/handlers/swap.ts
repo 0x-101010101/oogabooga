@@ -4,17 +4,12 @@ import { Address as zAddress } from 'abitype/zod'
 import { Hono } from 'hono'
 import { Type } from 'sushi/currency'
 import { NativeWrapProvider, Router, makeAPI02Object } from 'sushi/router'
-import {
-  PrepareTransactionRequestErrorType,
-  encodeFunctionData,
-  parseAbiItem,
-} from 'viem'
+import { encodeFunctionData, parseAbiItem } from 'viem'
 import { z } from 'zod'
-import { client } from '~/client'
 
 import { CHAIN_ID, POOL_FETCH_TIMEOUT, ROUTER_ADDRESS } from '~/config'
-import { extractor } from '~/extractor'
-import { formatPreparedTx, zBigInt } from '~/utils'
+import { extractor, gasPriceProvider } from '~/extractor'
+import { zBigInt } from '~/utils'
 import { RouteStatus } from '../../../../packages/sushi/dist/tines/Graph'
 
 const app = new Hono()
@@ -90,13 +85,14 @@ app.get('/swap', zValidator('query', schema), async (c) => {
   const poolCodesMap = new Map()
   poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
 
+  const gasPrice = gasPriceProvider.getGasPrice()
   const bestRoute = Router.findBestRoute(
     poolCodesMap,
     CHAIN_ID,
     tokenIn,
     amount,
     tokenOut,
-    30e9, // TODO: fix gas price
+    gasPrice,
   )
 
   const rpParams = Router.routeProcessor4Params(
@@ -135,34 +131,16 @@ app.get('/swap', zValidator('query', schema), async (c) => {
   })
 
   // Verify and prepare the transaction
-  try {
-    const tx = await client.prepareTransactionRequest({
+  const res = {
+    ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+    tx: {
       account: from,
       to: ROUTER_ADDRESS,
       data,
-      value: rpParams.value,
-      chain: null,
-    })
-
-    const res = {
-      ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
-      tx: formatPreparedTx(tx),
-    }
-    return c.json(res)
-  } catch (e) {
-    const error = e as PrepareTransactionRequestErrorType
-    if (error.name === 'EstimateGasExecutionError') {
-      console.error('EstimateGasExecutionError', error)
-      return c.json(
-        {
-          error: error.details,
-          message: error.shortMessage,
-        },
-        400,
-      )
-    }
-    return c.json({ error }, 400)
+      value: rpParams.value?.toString() ?? '0',
+    },
   }
+  return c.json(res)
 })
 
 export default app

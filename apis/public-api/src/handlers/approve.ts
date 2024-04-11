@@ -6,7 +6,7 @@ import { encodeFunctionData, maxUint256 } from 'viem'
 import { z } from 'zod'
 import { client } from '~/client'
 import { ROUTER_ADDRESS } from '~/config'
-import { formatPreparedTx, zBigInt } from '~/utils'
+import { zBigInt } from '~/utils'
 
 const app = new Hono()
 
@@ -16,21 +16,22 @@ const approveSchema = z.object({
   amount: z.optional(zBigInt),
 })
 
-app.get('/', zValidator('query', approveSchema), async (c) => {
-  const { token, amount, from: wallet } = c.req.valid('query')
+app.get('', zValidator('query', approveSchema), async (c) => {
+  const { token, amount, from } = c.req.valid('query')
 
   const data = encodeFunctionData({
     abi: erc20Abi,
     functionName: 'approve',
     args: [ROUTER_ADDRESS, amount ?? maxUint256],
   })
-  const tx = await client.prepareTransactionRequest({
-    account: wallet,
-    to: token,
-    data,
-    chain: null,
+  // No need to simulate the transaction, just building it is enough
+  return c.json({
+    tx: {
+      from,
+      to: token,
+      data,
+    },
   })
-  return c.json({ tx: formatPreparedTx(tx) })
 })
 
 const allowanceSchema = z.object({
@@ -39,12 +40,12 @@ const allowanceSchema = z.object({
 })
 
 app.get('/allowance', zValidator('query', allowanceSchema), async (c) => {
-  const { token, from: wallet } = c.req.valid('query')
+  const { token, from } = c.req.valid('query')
   const allowance = await client.readContract({
     abi: erc20Abi,
     address: token,
     functionName: 'allowance',
-    args: [wallet, ROUTER_ADDRESS],
+    args: [from, ROUTER_ADDRESS],
   })
   return c.json({ allowance: allowance.toString() })
 })

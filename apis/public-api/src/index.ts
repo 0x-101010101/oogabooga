@@ -2,19 +2,18 @@ import { Hono } from 'hono'
 import { prettyJSON } from 'hono/pretty-json'
 
 import { PORT } from '~/config'
-import { extractor } from '~/extractor'
-import approve from '~/handlers/approve'
-import swap from '~/handlers/swap'
+import { extractor, gasPriceProvider } from '~/extractor'
+import handlers from '~/handlers'
 
 const app = new Hono()
 
 extractor.start()
+gasPriceProvider.start()
 
 // Middleware
 app.use(prettyJSON())
 
-app.route('', swap)
-app.route('approve/', approve)
+app.route('/v1', handlers)
 
 app.get('/health', (c) =>
   extractor.ready

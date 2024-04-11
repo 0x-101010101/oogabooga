@@ -1,7 +1,9 @@
-import { ExtractorClient } from '@oogabooga/router'
+import { ExtractorClient, GasPriceProvider } from '@oogabooga/router'
+import { client } from './client'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
+  GAS_PRICE_UPDATE_INTERVAL,
   POOL_UPDATE_INTERVAL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
 } from './config'
@@ -13,4 +15,6 @@ const extractor = new ExtractorClient(
   REQUESTED_PAIRS_UPDATE_INTERVAL,
 )
 
-export { extractor }
+const gasPriceProvider = new GasPriceProvider(client, GAS_PRICE_UPDATE_INTERVAL)
+
+export { extractor, gasPriceProvider }
