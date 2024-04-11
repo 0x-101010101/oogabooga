@@ -83,7 +83,7 @@ export function ConnectButton() {
                   <Popover.Anchor />
                   <Popover.Portal>
                     <Popover.Content className={styles.popoverContent} sideOffset={4}>
-                      <button onClick={openAccountModal}>
+                      <button onClick={openAccountModal} className={styles.myAccountBtn}>
                         My account
                       </button>
                       <button onClick={openChainModal}>

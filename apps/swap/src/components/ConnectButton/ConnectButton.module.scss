@@ -39,13 +39,17 @@
   z-index: 100;
   background-color: white;
   justify-content: space-between;
-  padding:12px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   border-radius: 8px;
   height: 100%;
-  border: 1px solid black;
+  border: 1px solid rgba(34, 34, 34, 0.3);;
+}
+
+.myAccountBtn {
+  margin-bottom: 4px;
 }
 
 .popoverArrow polygon {
