@@ -13,6 +13,7 @@ export class Native extends Currency {
   public override readonly symbol: string
   public override readonly name: string
   public readonly tokenURI: string | undefined
+  public readonly address = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
   protected constructor(native: {
     chainId: number
     decimals: number

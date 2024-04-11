@@ -14,15 +14,15 @@
     "test": "bun run test"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.2.1",
+    "@elysiajs/bearer": "^1.0.2",
+    "@elysiajs/swagger": "^1.0.3",
     "@oogabooga/router": "workspace:*",
     "drizzle-orm": "^0.30.7",
-    "hono": "^4.1.7",
+    "elysia": "^1.0.13",
     "node-cache": "^5.1.2",
     "postgres": "^3.4.4",
     "sushi": "workspace:*",
-    "viem": "^1.21.4",
-    "zod": "^3.22.4"
+    "viem": "^1.21.4"
   },
   "devDependencies": {
     "@types/bun": "latest",
