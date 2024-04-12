@@ -6,16 +6,27 @@
     "build": "bun build src/index.ts --compile --outfile ./bin",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
+    "db:generate": "drizzle-kit generate:pg --schema ./src/db/schema.ts --out=./src/db/migrations",
+    "db:migrate": "bun run ./src/db/migrate.ts",
+    "db:seed": "bun run ./src/db/seed.ts",
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "test": "bun run test"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.2.1",
+    "@elysiajs/bearer": "^1.0.2",
+    "@elysiajs/swagger": "^1.0.3",
     "@oogabooga/router": "workspace:*",
-    "hono": "^4.1.7",
-    "zod": "^3.22.4"
+    "drizzle-orm": "^0.30.7",
+    "elysia": "^1.0.13",
+    "node-cache": "^5.1.2",
+    "postgres": "^3.4.4",
+    "sushi": "workspace:*",
+    "viem": "^1.21.4"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "drizzle-kit": "^0.20.14",
+    "pg": "^8.11.5"
   }
 }

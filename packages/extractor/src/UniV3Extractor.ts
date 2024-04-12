@@ -260,7 +260,6 @@ export class UniV3Extractor {
       return
     }
     const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
-    console.log('spacing', spacing)
     if (spacing === undefined) {
       this.consoleLog(
         `Unknown spacing for pool ${p.address} with fee = ${p.fee}. Pool is ignored`,
@@ -268,7 +267,6 @@ export class UniV3Extractor {
       this.otherFactoryPoolSet.add(addrL)
       return
     }
-    console.log(`Add pool ${expectedPoolAddress} (${source})`)
 
     const watcher = new UniV3PoolWatcher(
       p.factory.provider,
@@ -410,8 +408,8 @@ export class UniV3Extractor {
           )
           return watcher
         },
-        () => {
-          console.log('error')
+        (e) => {
+          console.error(e)
           return undefined
         },
       )

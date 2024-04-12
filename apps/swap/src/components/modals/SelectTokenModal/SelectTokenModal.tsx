@@ -1,18 +1,21 @@
+import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { setIsSelectTokenModalOpen, useModals } from '@/store/modals/model'
 import { useUnit } from 'effector-react'
 import Image from 'next/image'
+
+import { setIsSelectTokenModalOpen, useModals } from '@/store/modals/model'
 import CrossIcon from '@/assets/icons/cross.svg'
 import SearchIcon from '@/assets/icons/search.svg'
-import * as ScrollArea from '@radix-ui/react-scroll-area'
 import {
   $openedInputType, $swapperValue, setOpenedInputType, tokenChanged
 } from '@/store/swap/model'
-import CheckIcon from '@/assets/icons/check.svg'
-import { useState } from 'react'
+
 import { SwapperTypes } from '@/types/swapper'
 import { $tokenList } from '@/store/token-list/model'
 import styles from './SelectTokenModal.module.scss'
+import FavList from './components/FavList'
+import TokenList from './components/TokenList'
+import { handleAddToFav, handleGetFav, handleRemoveFromFav } from './favTokens'
 
 export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
@@ -20,7 +23,38 @@ export function SelectTokenModal() {
 
   const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx, tokenList] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged, $tokenList])
 
+  const [favTokenList, setFavTokenList] = useState<any[]>([])
+
   const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue?.fromToken : swapperValue?.toToken
+
+  const handleChooseToken = (tokenItem: any) => () => {
+    tokenChangedFx({ inputType: openedInputType, token: tokenItem })
+    setIsSelectTokenModalOpenFx(false)
+    setOpenedInputTypeFx(null)
+  }
+
+  useEffect(() => {
+    const tokens = handleGetFav()
+
+    setFavTokenList(tokens)
+  }, [])
+
+  const handleToggleFav = (token: any) => (e: any) => {
+    e.stopPropagation()
+
+    const isInFav = favTokenList.find((f) => f.id === token.id)
+
+    if (!isInFav) {
+      handleAddToFav(token)
+
+      setFavTokenList([...favTokenList as any, token])
+
+      return
+    }
+
+    const newTokens = handleRemoveFromFav(token)
+    setFavTokenList(newTokens)
+  }
 
   return (
     <Dialog.Root
@@ -37,7 +71,7 @@ export function SelectTokenModal() {
               <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
             </div>
           </Dialog.Close>
-          <Dialog.Title>
+          <Dialog.Title className={styles.dialogTopWrapper}>
             <div className={styles.dialogTop}>
               <span className={styles.title}>Select a token</span>
               <span className={styles.description}>Select a token from our default list or search for a token by symbol or address.</span>
@@ -55,64 +89,21 @@ export function SelectTokenModal() {
             />
           </div>
 
-          <ScrollArea.Root type="always" className={styles.tokenList}>
-            <ScrollArea.Viewport className={styles.tokenListViewport}>
-              {tokenList
-                .filter((tokenItem) => tokenItem?.name?.toLowerCase()
-                  .includes(searchValue.toLowerCase()) || tokenItem?.symbol?.toLowerCase()
-                  .includes(searchValue.toLowerCase()))
-                .map((tokenItem) => (
-                  <div
-                    key={tokenItem?.symbol}
-                    className={styles.tokenListItem}
-                    onClick={() => {
-                      tokenChangedFx({ inputType: openedInputType, token: tokenItem })
-                      setIsSelectTokenModalOpenFx(false)
-                      setOpenedInputTypeFx(null)
-                    }}
-                  >
-                    <Image
-                      loader={({
-                        src,
-                        width,
-                        quality
-                      }) => {
-                        const url = new URL(tokenItem?.tokenURI ?? '')
-                        url.searchParams.append('src', src)
-                        url.searchParams.append('w', `${width}`)
-                        url.searchParams.append('q', `${quality}`)
-                        return url.toString()
-                      }}
-                      className={styles.tokenListItemLogo}
-                      src={tokenItem?.tokenURI ?? ''}
-                      width={40}
-                      height={40}
-                      alt="honey"
-                    />
-                    <div className={styles.tokenListItemRight}>
-                      <div
-                        className={styles.tokenListItemRightCurrencySymbol}
-                      >
-                        {tokenItem?.symbol}
-                      </div>
-                      <div
-                        className={styles.tokenListItemRightCurrencyName}
-                      >
-                        {tokenItem?.name}
-                      </div>
-                    </div>
-                    {currentToken === tokenItem && (
-                      <div className={styles.activeCheck}>
-                        <Image src={CheckIcon} alt="check" width={20} height={20} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </ScrollArea.Viewport>
-            <ScrollArea.Scrollbar className={styles.scrollBar} orientation="vertical">
-              <ScrollArea.Thumb className={styles.thumb} />
-            </ScrollArea.Scrollbar>
-          </ScrollArea.Root>
+          <FavList
+            favTokenList={favTokenList}
+            currentToken={currentToken}
+            handleChooseToken={handleChooseToken}
+            handleToggleFav={handleToggleFav}
+          />
+
+          <TokenList
+            tokenList={tokenList}
+            handleChooseToken={handleChooseToken}
+            searchValue={searchValue}
+            currentToken={currentToken}
+            favTokenList={favTokenList}
+            handleToggleFav={handleToggleFav}
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -1,7 +1,7 @@
 {
   "name": "@oogabooga/router",
   "version": "0.0.1",
-  "description": "Oogaboooga Router",
+  "description": "Oogabooga Router",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",

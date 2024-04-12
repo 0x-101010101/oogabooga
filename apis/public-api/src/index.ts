@@ -1,27 +1,20 @@
-import { Hono } from 'hono'
-import { prettyJSON } from 'hono/pretty-json'
+import { Elysia } from 'elysia'
 
-import { PORT } from './config'
-import { client } from './extractor'
-import swap from './handlers/swap'
+import { PORT } from '~/config'
+import { extractor, gasPriceProvider } from '~/extractor'
+import { v1 } from './handlers'
 
-const app = new Hono()
+extractor.start()
+gasPriceProvider.start()
 
-client.start()
-
-// Middleware
-app.use(prettyJSON())
-
-app.route('', swap)
-app.get('/health', (c) =>
-  client.ready
-    ? c.json({ status: 'ok' })
-    : c.json({ status: 'not ready' }, 503),
-)
+new Elysia()
+  .get('/health', ({ error }) => {
+    if (extractor.ready) {
+      return 'ok'
+    }
+    return error(503)
+  })
+  .use(v1)
+  .listen(PORT)
 
 console.log(`Server is running on port ${PORT}`)
-
-export default {
-  port: PORT,
-  fetch: app.fetch,
-}

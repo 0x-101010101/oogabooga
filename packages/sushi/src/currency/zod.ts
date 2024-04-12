@@ -6,6 +6,8 @@ export const nativeSchema = z.object({
   symbol: z.string().optional(),
   decimals: z.number(),
   chainId: z.number(),
+  tokenURI: z.string().optional(),
+  address: z.literal('0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'),
 })
 
 export const tokenSchema = z.object({
@@ -15,6 +17,7 @@ export const tokenSchema = z.object({
   decimals: z.number(),
   chainId: z.number(),
   address: z.string(),
+  tokenURI: z.string().optional(),
 })
 
 export const amountSchema = z.object({

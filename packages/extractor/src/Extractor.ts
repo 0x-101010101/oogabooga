@@ -1,4 +1,3 @@
-import { mkdir, open } from 'node:fs/promises'
 import path from 'node:path'
 import { Token } from 'sushi/currency'
 import {
@@ -694,17 +693,17 @@ export class Extractor {
     try {
       const filePath = path.resolve(...paths)
       const stats = this.getTokensPoolsQuantity()
-      const dirName = path.dirname(filePath)
-      mkdir(dirName, { recursive: true })
-      const file = await open(filePath, 'w')
-      await file.writeFile(`Total tokens: ${stats.length}\n`)
-      await file.writeFile('Quantity of pools for tokens\n')
+
+      let data = `Total tokens: ${stats.length}\n`
+      data += 'Quantity of pools for tokens\n'
+
       const tokenNum = Math.min(stats.length, 30)
       for (let i = 0; i < tokenNum; ++i) {
         const [token, num] = stats[i]
-        await file.writeFile(`${token.address} ${token.symbol} ${num}\n`)
+        data += `${token.address} ${token.symbol} ${num}\n`
       }
-      await file.close()
+
+      await Bun.write(filePath, data)
     } catch (_e) {
       // do nothing
     }

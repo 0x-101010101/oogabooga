@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import invariant from 'tiny-invariant'
 import Big from './Big.js'
 import { type BigintIsh } from './BigintIsh.js'
@@ -16,15 +17,34 @@ const toFixedRounding = {
   [Rounding.ROUND_UP]: Big.roundUp,
 }
 
+const rounding = (value: any) => {
+  const smallNumber = new BigNumber(value)
+
+  const scaledNumber = smallNumber.multipliedBy(new BigNumber('10').pow(18))
+
+  const roundedNumber = scaledNumber.toFixed(0)
+
+  const bigIntNumber = BigInt(roundedNumber)
+  // const bigNumberFromBigInt = new BigNumber(bigIntNumber.toString())
+  // const originalNumber = bigNumberFromBigInt.dividedBy(new BigNumber('10').pow(18))
+
+  return bigIntNumber
+}
+
 class Fraction {
   public readonly numerator: bigint
   public readonly denominator: bigint
 
   public constructor(numerator: BigintIsh, denominator: BigintIsh = 1n) {
-    this.numerator =
-      typeof numerator !== 'bigint' ? BigInt(numerator) : numerator
-    this.denominator =
-      typeof denominator !== 'bigint' ? BigInt(denominator) : denominator
+    try {
+      this.numerator =
+        typeof numerator !== 'bigint' ? BigInt(numerator) : numerator
+      this.denominator =
+        typeof denominator !== 'bigint' ? BigInt(denominator) : denominator
+    } catch (_err) {
+      this.numerator = rounding(numerator)
+      this.denominator = denominator as any
+    }
   }
 
   private static tryParseFraction(fractionish: BigintIsh | Fraction): Fraction {

@@ -1,24 +1,43 @@
-import { zValidator } from '@hono/zod-validator'
 import { ExtractorClient } from '@oogabooga/router'
-import { Address as zAddress } from 'abitype/zod'
-import { Hono } from 'hono'
+import { Elysia, t } from 'elysia'
 import { Type } from 'sushi/currency'
-import { NativeWrapProvider, Router } from 'sushi/router'
-import { Address } from 'viem'
-import { z } from 'zod'
-import { CHAIN_ID, POOL_FETCH_TIMEOUT } from '../config'
-import { client } from '../extractor'
-import { zBigInt } from '../utils'
+import { NativeWrapProvider, Router, makeAPI02Object } from 'sushi/router'
+import { RouteStatus } from 'sushi/tines'
+import { Address, encodeFunctionData, parseAbiItem } from 'viem'
 
-const app = new Hono()
+import { CHAIN_ID, POOL_FETCH_TIMEOUT, ROUTER_ADDRESS } from '~/config'
+import { extractor, gasPriceProvider } from '~/extractor'
+import { tAddress } from '~/utils'
 
-const schema = z.object({
-  tokenIn: z.string(),
-  tokenOut: z.string(),
-  amount: zBigInt,
-  from: zAddress,
-  to: z.optional(zAddress),
-  slippage: z.coerce.number().gte(0).lte(1).default(0.01),
+const swapQuery = t.Object({
+  tokenIn: tAddress({
+    description: 'Input token address',
+  }),
+  tokenOut: tAddress({
+    description: 'Output token address',
+  }),
+  amount: t.Numeric({
+    examples: [1000000000000000],
+    exclusiveMinimum: 0,
+    multipleOf: 1,
+    description: 'Amount of tokenIn to swap',
+  }),
+  from: tAddress({
+    description: 'Sender address',
+  }),
+  to: t.Optional(
+    tAddress({
+      description: 'Recipient address, default is the `from` field',
+    }),
+  ),
+  slippage: t.Numeric({
+    examples: [0.01],
+    exclusiveMinimum: 0,
+    maximum: 1,
+    default: 0.01,
+    description:
+      'Slippage tolerance in percentage between 0 and 1, default 0.01 (1%)',
+  }),
 })
 
 const nativeProvider = new NativeWrapProvider(
@@ -29,90 +48,145 @@ const nativeProvider = new NativeWrapProvider(
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
-const routerAddress: Address = '0x89FE079d1DaeA2dB9Cde973e5AdaA8e2228938ea'
-
 async function processUnknownToken(
-  client: ExtractorClient,
+  extractor: ExtractorClient,
   p: Promise<Type | undefined>,
 ) {
   const token = await p
   if (!token) return
-  await Promise.any([client.fetchTokenPools(token), delay(POOL_FETCH_TIMEOUT)])
+  await Promise.any([
+    extractor.fetchTokenPools(token),
+    delay(POOL_FETCH_TIMEOUT),
+  ])
   return token
 }
 
-app.get('/swap', zValidator('query', schema), async (c) => {
-  let {
-    tokenIn: _tokenIn,
-    tokenOut: _tokenOut,
-    amount,
-    from,
-    to,
-    slippage,
-  } = c.req.valid('query')
-  // Assign default to be same as from
-  to = to ?? from
+const app = new Elysia({
+  prefix: '/swap',
+  detail: {
+    tags: ['Swap'],
+  },
+}).get(
+  '',
+  async ({ query: { slippage, ...query }, error }) => {
+    const from = query.from as Address
+    const to = (query.to ?? from) as Address
+    const amount = BigInt(query.amount)
 
-  type T = Type | undefined | Promise<Type | undefined>
-  let tokenIn: T = client.getToken(_tokenIn)
-  let tokenOut: T = client.getToken(_tokenOut)
+    type T = Type | undefined | Promise<Type | undefined>
+    let tokenIn: T = extractor.getToken(query.tokenIn)
+    let tokenOut: T = extractor.getToken(query.tokenOut)
 
-  // let tokensAreKnown = true
-  if (tokenIn instanceof Promise) {
-    // tokensAreKnown = false
-    tokenIn = await processUnknownToken(client, tokenIn)
-  }
-  if (tokenOut instanceof Promise) {
-    // tokensAreKnown = false
-    tokenOut = await processUnknownToken(client, tokenOut)
-  }
+    // let tokensAreKnown = true
+    if (tokenIn instanceof Promise) {
+      // tokensAreKnown = false
+      tokenIn = await processUnknownToken(extractor, tokenIn)
+    }
+    if (tokenOut instanceof Promise) {
+      // tokensAreKnown = false
+      tokenOut = await processUnknownToken(extractor, tokenOut)
+    }
 
-  if (!tokenIn || !tokenOut) {
-    return c.body(
-      `Unknown token ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
-      422,
+    if (!tokenIn || !tokenOut) {
+      return error(
+        422,
+        `Unknown token ${
+          tokenIn === undefined ? query.tokenIn : query.tokenOut
+        }`,
+      )
+    }
+
+    // TODO: optimise this step
+    const poolCodes = await extractor.getAllPoolCodes()
+    // Add wrappers
+    nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
+
+    const poolCodesMap = new Map()
+    poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+
+    const gasPrice = gasPriceProvider.getGasPrice()
+    const bestRoute = Router.findBestRoute(
+      poolCodesMap,
+      CHAIN_ID,
+      tokenIn,
+      BigInt(amount),
+      tokenOut,
+      gasPrice,
     )
-  }
 
-  // TODO: optimise this step
-  const poolCodes = await client.getAllPoolCodes()
-  // Add wrappers
-  nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
+    const rpParams = Router.routeProcessor4Params(
+      poolCodesMap,
+      bestRoute,
+      tokenIn,
+      tokenOut,
+      to,
+      ROUTER_ADDRESS,
+      [],
+      slippage,
+    )
 
-  const poolCodesMap = new Map()
-  poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+    if (bestRoute.status === RouteStatus.NoWay) {
+      return {
+        ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+        tx: {},
+      }
+    }
 
-  const bestRoute = Router.findBestRoute(
-    poolCodesMap,
-    CHAIN_ID,
-    tokenIn,
-    amount,
-    tokenOut,
-    30e9, // TODO: fix gas price
-  )
+    const data = encodeFunctionData({
+      abi: [
+        parseAbiItem(
+          'function processRoute(address tokenIn,uint256 amountIn,address tokenOut,uint256 amountOutMin,address to,bytes memory route) external returns (uint256 amountOut)',
+        ),
+      ],
+      functionName: 'processRoute',
+      args: [
+        rpParams.tokenIn,
+        rpParams.amountIn,
+        rpParams.tokenOut,
+        rpParams.amountOutMin,
+        rpParams.to,
+        rpParams.routeCode,
+      ],
+    })
 
-  const rpParams = Router.routeProcessor4Params(
-    poolCodesMap,
-    bestRoute,
-    tokenIn,
-    tokenOut,
-    to,
-    routerAddress,
-    [],
-    slippage,
-  )
-
-  const res = {
-    tokenIn: rpParams.tokenIn,
-    amountIn: rpParams.amountIn.toString(),
-    tokenOut: rpParams.tokenOut,
-    amountOutMin: rpParams.amountOutMin.toString(),
-    to: rpParams.to,
-    routeCode: rpParams.routeCode,
-    value: rpParams.value?.toString(),
-  }
-
-  return c.json(res)
-})
+    // Verify and prepare the transaction
+    const res = {
+      ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+      tx: {
+        account: from,
+        to: ROUTER_ADDRESS,
+        data,
+        value: rpParams.value?.toString() ?? '0',
+      },
+    }
+    return res
+  },
+  {
+    query: swapQuery,
+    detail: {
+      summary: 'Swap tokens',
+      description: 'Get the calldata for swapping tokens',
+    },
+    // response: {
+    //   200: t.Object({
+    //     tx: t.Object({
+    //       account: tAddress,
+    //       to: tAddress,
+    //       data: t.String(),
+    //       value: t.String(),
+    //     }),
+    //     route: t.Object({
+    //       status: t.String(),
+    //       amountIn: t.Numeric(),
+    //       amountOut: t.Numeric(),
+    //       amountOutMin: t.Numeric(),
+    //       route: t.Array(tAddress),
+    //       routeCode: t.String(),
+    //     }),
+    //   }),
+    //   422: t.String(),
+    // },
+  },
+)
 
 export default app
