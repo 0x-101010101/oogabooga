@@ -19,6 +19,7 @@
     "@oogabooga/router": "workspace:*",
     "drizzle-orm": "^0.30.7",
     "elysia": "^1.0.13",
+    "elysia-rate-limit": "^3.1.4",
     "node-cache": "^5.1.2",
     "postgres": "^3.4.4",
     "sushi": "workspace:*",
