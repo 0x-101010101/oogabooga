@@ -35,7 +35,9 @@
     "effector": "^23.2.0",
     "effector-react": "^23.2.0",
     "include-media": "^2.0.0",
-    "next": "14.1.4"
+    "next": "14.1.4",
+    "tsc": "^2.0.4",
+    "typescript": "^5.4.5"
   },
   "devDependencies": {
     "@biomejs/biome": "1.5.2",
