@@ -11,12 +11,12 @@ import { Address } from 'abitype'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import { CLTick } from 'sushi/tines'
 import { LimitOrder } from 'sushi/tines'
-// import Web3 from 'web3'
+
 import { Counter } from './Counter.js'
+import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'
+import { IzumiPoolSelfState } from './IzumiWatcher.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
-import { IzumiWatcher, IzumiPoolSelfState } from './IzumiWatcher.js'
-import { getLimitOrders, getLiquidities } from './LiquidityFunctions.js'
 
 interface WordState {
   blockNumber: number
@@ -72,7 +72,6 @@ export class WordLoadManager extends EventEmitter {
       this.downloadCycleIsStared = true
       const initialQueueLength = this.downloadQueue.length
       if (initialQueueLength > 0 && this.busyCounter) this.busyCounter.inc()
-     
 
       try {
         while (
@@ -299,7 +298,12 @@ export class WordLoadManager extends EventEmitter {
     return this.words.has(this.wordIndex(point))
   }
 
-  addLimitOrder(eventBlockNumber: bigint, point: number, sellingtoken: bigint, sellXEarnY: boolean){
+  addLimitOrder(
+    eventBlockNumber: bigint,
+    point: number,
+    sellingtoken: bigint,
+    sellXEarnY: boolean,
+  ) {
     this.latestEventBlockNumber = Math.max(
       this.latestEventBlockNumber,
       Number(eventBlockNumber),
@@ -310,32 +314,39 @@ export class WordLoadManager extends EventEmitter {
     if (state !== undefined) {
       const { blockNumber, ordersX, ordersY } = state
       if (eventBlockNumber <= blockNumber) return
-      if(sellXEarnY){
-        const existingOrderXIndex = ordersX.findIndex(order => order.index === point);
-        if (ordersX.length === 0 || existingOrderXIndex ===-1) {
-          ordersX.push({ index: point, sellingToken: sellingtoken  })
+      if (sellXEarnY) {
+        const existingOrderXIndex = ordersX.findIndex(
+          (order) => order.index === point,
+        )
+        if (ordersX.length === 0 || existingOrderXIndex === -1) {
+          ordersX.push({ index: point, sellingToken: sellingtoken })
           return
         }
         if (point === ordersX[existingOrderXIndex].index) {
-          ordersX[existingOrderXIndex].sellingToken = ordersX[existingOrderXIndex].sellingToken + sellingtoken
-          if (ordersX[existingOrderXIndex].sellingToken === 0n) ordersX.splice(existingOrderXIndex, 1)
+          ordersX[existingOrderXIndex].sellingToken =
+            ordersX[existingOrderXIndex].sellingToken + sellingtoken
+          if (ordersX[existingOrderXIndex].sellingToken === 0n)
+            ordersX.splice(existingOrderXIndex, 1)
           return
         }
-      }else {
-      const existingOrderYIndex = ordersY.findIndex(order => order.index === point);
-      if (ordersY.length === 0 || existingOrderYIndex === -1) {
-        ordersY.push({ index: point, sellingToken: sellingtoken  })
-        return
-      }
-      if (point === ordersY[existingOrderYIndex].index) {
-        ordersY[existingOrderYIndex].sellingToken = ordersY[existingOrderYIndex].sellingToken + sellingtoken
-        if (ordersY[existingOrderYIndex].sellingToken === 0n) ordersY.splice(existingOrderYIndex, 1)
-        return
+      } else {
+        const existingOrderYIndex = ordersY.findIndex(
+          (order) => order.index === point,
+        )
+        if (ordersY.length === 0 || existingOrderYIndex === -1) {
+          ordersY.push({ index: point, sellingToken: sellingtoken })
+          return
+        }
+        if (point === ordersY[existingOrderYIndex].index) {
+          ordersY[existingOrderYIndex].sellingToken =
+            ordersY[existingOrderYIndex].sellingToken + sellingtoken
+          if (ordersY[existingOrderYIndex].sellingToken === 0n)
+            ordersY.splice(existingOrderYIndex, 1)
+          return
+        }
       }
     }
-
   }
-}
 
   addTick(eventBlockNumber: bigint, point: number, amount: bigint) {
     this.latestEventBlockNumber = Math.max(
@@ -381,4 +392,3 @@ export class WordLoadManager extends EventEmitter {
     this.blocknumber = blocknumber
   }
 }
-

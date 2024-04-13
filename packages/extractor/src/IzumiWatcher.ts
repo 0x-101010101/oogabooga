@@ -3,14 +3,13 @@ import { Abi, Address, parseAbiItem } from 'abitype'
 // import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
-import { CLTick, IzumiPool, LimitOrder, RToken } from 'sushi/tines'
+import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 // import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
-import { getLimitOrders,getLiquidities } from './LiquidityFunctions.js'
 
 export interface IzumiPoolSelfState {
   blockNumber: number
@@ -152,7 +151,7 @@ export class IzumiWatcher extends EventEmitter {
       try {
         for (;;) {
           const {
-            blockNumber,
+            _blockNumber,
             returnValues: [State, pointSpacing],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
@@ -162,7 +161,7 @@ export class IzumiWatcher extends EventEmitter {
               functionName: 'pointDelta',
             },
           ])
-          if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
+          if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
           if (pointSpacing !== this.spacing)
             throw new Error(
@@ -181,49 +180,7 @@ export class IzumiWatcher extends EventEmitter {
               bigint,
             ]
 
-          // const web3 = new Web3(
-          //   new Web3.providers.HttpProvider('https://artio.rpc.berachain.com/'),
-          // )
-          // const poolContract = getPoolContract(this.address, web3)
-          // const boundaryLeft = -799999
-          // const boundaryRight = 799999
-          // let leftPoint: number
-          // let rightPoint: number
-          // const batchsize = 2000
-
-          // // Process the pool only if it's within the desired range
-          // if (point > boundaryLeft && point < boundaryRight) {
-          //   leftPoint = point - 5000
-          //   rightPoint = point + 5000
-          // } else if (point <= boundaryLeft) {
-          //   leftPoint = boundaryLeft
-          //   rightPoint = Math.min(point + 5000, boundaryRight)
-          // } else {
-          //   rightPoint = boundaryRight
-          //   leftPoint = point - 5000
-          // }
-          // const limitOrders = await getLimitOrders(
-          //   this.client,
-          //   this.address,
-          //   leftPoint,
-          //   rightPoint,
-          //   pointSpacing,
-          //   batchsize,
-          // )
-          // const OrdersX: LimitOrder[] = limitOrders.sellingXPoint.map(
-          //   (p: any, index: number) => ({
-          //     index: p,
-          //     sellingToken: BigInt(limitOrders.sellingX[index].toString()),
-          //   }),
-          // )
-
-          // const OrdersY: LimitOrder[] = limitOrders.sellingYPoint.map(
-          //   (p: any, index: number) => ({
-          //     index: p,
-          //     sellingToken: BigInt(limitOrders.sellingY[index].toString()),
-          //   }),
-          // )
-
+          const blockNumber = _blockNumber as number
           this.state = {
             blockNumber,
             reserve0: liquidityX as bigint,
@@ -264,8 +221,14 @@ export class IzumiWatcher extends EventEmitter {
     })
     switch (data.eventName) {
       case 'Mint': {
-        const { liquidity, amountX, amountY } = data.args
-        const { leftPoint, rightPoint } = data.args
+        const { liquidity, amountX, amountY, leftPoint, rightPoint } =
+          data.args as {
+            liquidity: any
+            amountX: any
+            amountY: any
+            leftPoint: any
+            rightPoint: any
+          }
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -286,14 +249,21 @@ export class IzumiWatcher extends EventEmitter {
         }
         if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
           this.wordLoadManager.addTick(l.blockNumber, leftPoint, liquidity)
-          this.wordLoadManager.addTick(l.blockNumber, rightPoint, -liquidity)
+          this.wordLoadManager.addTick(
+            l.blockNumber,
+            rightPoint,
+            -BigInt(liquidity),
+          )
         }
         this.lastPoolCode = undefined
         break
       }
       case 'Burn': {
-        const { liquidity } = data.args
-        const { leftPoint, rightPoint } = data.args
+        const { liquidity, leftPoint, rightPoint } = data.args as {
+          liquidity: any
+          leftPoint: any
+          rightPoint: any
+        }
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -309,7 +279,11 @@ export class IzumiWatcher extends EventEmitter {
           }
         }
         if (leftPoint !== undefined && rightPoint !== undefined && liquidity) {
-          this.wordLoadManager.addTick(l.blockNumber, leftPoint, -liquidity)
+          this.wordLoadManager.addTick(
+            l.blockNumber,
+            leftPoint,
+            -BigInt(liquidity),
+          )
           this.wordLoadManager.addTick(l.blockNumber, rightPoint, liquidity)
         }
         this.lastPoolCode = undefined
@@ -321,7 +295,11 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amountX, amountY } = data.args
+          const { amountX, amountY } = data.args as {
+            liquidity: any
+            amountX: any
+            amountY: any
+          }
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 -= amountX
             this.state.reserve1 -= amountY
@@ -335,7 +313,7 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { paidX, paidY } = data.args
+          const { paidX, paidY } = data.args as { paidX: any; paidY: any }
           if (paidX !== undefined && paidY !== undefined) {
             this.state.reserve0 += paidX
             this.state.reserve1 += paidY
@@ -349,7 +327,11 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amountX, amountY, currentPoint } = data.args
+          const { amountX, amountY, currentPoint } = data.args as {
+            amountX: any
+            amountY: any
+            currentPoint: any
+          }
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 += amountX
             this.state.reserve1 += amountY
@@ -369,23 +351,41 @@ export class IzumiWatcher extends EventEmitter {
 
       //Cases for the Limit Orders
       case 'AddLimitOrder': {
-        const { addAmount, point, sellXEarnY } = data.args
+        const { addAmount, point, sellXEarnY } = data.args as {
+          addAmount: any
+          point: any
+          sellXEarnY: any
+        }
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-           this.wordLoadManager.addLimitOrder(l.blockNumber, point, addAmount,sellXEarnY)          
+          this.wordLoadManager.addLimitOrder(
+            l.blockNumber,
+            point,
+            addAmount,
+            sellXEarnY,
+          )
         }
         break
       }
 
       case 'DecLimitOrder': {
-        const { decreaseAmount, point, sellXEarnY } = data.args
+        const { decreaseAmount, point, sellXEarnY } = data.args as {
+          decreaseAmount: any
+          point: any
+          sellXEarnY: any
+        }
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          this.wordLoadManager.addLimitOrder(l.blockNumber, point, -decreaseAmount, sellXEarnY)
+          this.wordLoadManager.addLimitOrder(
+            l.blockNumber,
+            point,
+            -BigInt(decreaseAmount),
+            sellXEarnY,
+          )
         }
         break
       }
