@@ -296,7 +296,6 @@ export class IzumiWatcher extends EventEmitter {
           l.blockNumber > this.state.blockNumber
         ) {
           const { amountX, amountY } = data.args as {
-            liquidity: any
             amountX: any
             amountY: any
           }
