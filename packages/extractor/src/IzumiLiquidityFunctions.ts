@@ -103,6 +103,7 @@ const getRawDeltaLiquidities = async (
       address: contractAddress,
       abi: poolAbi,
       functionName: 'liquiditySnapshot',
+      args: [leftPointRoundDown, _rightPointRoundUp],
     },
   ])
 
@@ -243,7 +244,12 @@ export const getLimitOrders = async (
       _blockNumber,
       returnValues: [rawData],
     } = await client.callSameBlock([
-      { address: poolAddress, abi: poolAbi, functionName: 'liquiditySnapshot' },
+      {
+        address: poolAddress,
+        abi: poolAbi,
+        functionName: 'limitOrderSnapshot',
+        args: [start, _end],
+      },
     ])
 
     const data = rawData as any[]
