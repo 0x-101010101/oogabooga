@@ -318,7 +318,7 @@ export class IzumiWatcher extends EventEmitter {
             this.state.reserve1 += amountY
 
             //liquidity update
-            this.state.liquidity = this.state.reserve0 + this.state.reserve1
+            //liquidity = x*sqrtprice + y/sqrtprice
 
             if (sellXEarnY) {
               while (amountX > 0) {
@@ -411,6 +411,10 @@ export class IzumiWatcher extends EventEmitter {
                 }
               }
             }
+
+            this.state.liquidity =
+              this.state.reserve0 * this.state.sqrtPriceX96 +
+              this.state.reserve1 / this.state.sqrtPriceX96
 
             if (currentPoint !== undefined) {
               this.state.point =
