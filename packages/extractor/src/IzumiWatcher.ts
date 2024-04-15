@@ -344,33 +344,44 @@ export class IzumiWatcher extends EventEmitter {
                 const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
                   this.state.point,
                 )
-                let sellTokenY
                 const existingOrderYIndex = limitOrders[1].findIndex(
                   (order) => order.index === this.state?.point,
                 )
+
                 if (existingOrderYIndex !== -1) {
-                  const orderY = limitOrders[0]
-                  sellTokenY = orderY[existingOrderYIndex].sellingToken
+                  const orderY = limitOrders[1][existingOrderYIndex]
+                  const tokenXInY = amountX / this.state.sqrtPriceX96
 
-                  amountX -= sellTokenY * this.state.sqrtPriceX96
-                  amountX -= this.state.reserve1 * this.state.sqrtPriceX96
-                  if (amountX <= 0n) {
-                    this.state.reserve1 = BigInt(0)
+                  const sellTokens = orderY.sellingToken - tokenXInY // Adjust the available sell tokens in the limit order
+
+                  if (sellTokens <= 0) {
+                    // If the order is fully consumed, handle remaining tokens
+                    const remainingTokens = BigInt(-1) * orderY.sellingToken // Make it positive
+
+                    this.wordLoadManager.addLimitOrder(
+                      l.blockNumber,
+                      this.state.point,
+                      -orderY.sellingToken,
+                      false,
+                    ) // Update limit order with remaining tokens
+
+                    if (this.state.reserve1 < remainingTokens) {
+                      //tokens to be carried over
+                      const carriedOver = remainingTokens - this.state.reserve1
+                      this.state.reserve1 = BigInt(0) // Insufficient liquidity, set reserve to 0
+
+                      amountX = carriedOver * this.state.sqrtPriceX96 // Convert remaining tokens back to X
+                      this.state.point-- // Move to the previous point
+                    } else {
+                      this.state.reserve1 -= remainingTokens // Deduct remaining tokens from reserve
+                    }
                   } else {
-                    this.state.reserve1 -= amountX
-                  }
-                  this.state.reserve0 +=
-                    this.state.reserve0 * this.state.sqrtPriceX96
-
-                  this.wordLoadManager.addLimitOrder(
-                    l.blockNumber,
-                    this.state.point,
-                    -sellTokenY,
-                    true,
-                  )
-
-                  if (this.state.point < currentPoint) {
-                    this.state.point++
+                    this.wordLoadManager.addLimitOrder(
+                      l.blockNumber,
+                      this.state.point,
+                      -tokenXInY,
+                      false,
+                    ) // Partial fill, update limit order
                   }
                 }
               }
@@ -382,37 +393,44 @@ export class IzumiWatcher extends EventEmitter {
                 const existingOrderXIndex = limitOrders[0].findIndex(
                   (order) => order.index === this.state?.point,
                 )
-                let sellTokenX
+
                 if (existingOrderXIndex !== -1) {
-                  const orderX = limitOrders[0]
-                  sellTokenX = orderX[existingOrderXIndex].sellingToken
+                  const orderX = limitOrders[0][existingOrderXIndex]
+                  const amountYasX = amountY / this.state.sqrtPriceX96
 
-                  //decrease the limitOrders
-                  amountY -= sellTokenX * this.state.sqrtPriceX96
-                  //decrease the tokens amount
-                  amountY -= this.state.reserve0 * this.state.sqrtPriceX96
-                  //if all liquidity used up, liquidityX is 0
-                  if (amountY <= 0n) {
-                    this.state.reserve1 = BigInt(0)
+                  const sellTokens = orderX.sellingToken - amountYasX // Adjust the available sell tokens in the limit order
+
+                  if (sellTokens <= 0) {
+                    // If the order is fully consumed, handle remaining tokens
+                    const remaining = BigInt(-1) * orderX.sellingToken // Make it positive
+
+                    this.wordLoadManager.addLimitOrder(
+                      l.blockNumber,
+                      this.state.point,
+                      -orderX.sellingToken,
+                      true,
+                    ) // Update limit order with remaining tokens
+
+                    if (this.state.reserve0 < remaining) {
+                      const carried = remaining - this.state.reserve0
+                      this.state.reserve0 = BigInt(0) // Insufficient liquidity, set reserve to 0
+                      amountY = carried * this.state.sqrtPriceX96 // Convert remaining tokens back to Y
+                      this.state.point-- // Move to the previous point
+                    } else {
+                      this.state.reserve0 -= remaining // Deduct remaining tokens from reserve
+                    }
                   } else {
-                    this.state.reserve1 -= amountY
+                    this.wordLoadManager.addLimitOrder(
+                      l.blockNumber,
+                      this.state.point,
+                      -amountYasX,
+                      false,
+                    ) // Partial fill, update limit order
                   }
-
-                  this.state.reserve1 +=
-                    this.state.reserve0 * this.state.sqrtPriceX96
-
-                  this.wordLoadManager.addLimitOrder(
-                    l.blockNumber,
-                    currentPoint,
-                    -sellTokenX,
-                    false,
-                  )
-                }
-                if (this.state.point < currentPoint) {
-                  this.state.point++
                 }
               }
             }
+
             if (currentPoint !== undefined) {
               this.state.point =
                 Math.floor(currentPoint / this.spacing) * this.spacing
