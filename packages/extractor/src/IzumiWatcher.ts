@@ -418,17 +418,17 @@ export class IzumiWatcher extends EventEmitter {
                 this.wordLoadManager.updateState(this.state, blockNumber)
                 limitOrdersArray.forEach((limitOrder) => {
                   if (sellXEarnY) {
-                    this.wordLoadManager.addLimitOrder(
+                    this.wordLoadManager.resetAndSetLimitOrder(
                       blockNumber as unknown as bigint,
                       point, // need to put proper point here
-                      -BigInt(limitOrder.sellingX),
+                      limitOrder.sellingY,
                       sellXEarnY,
                     )
                   } else {
                     this.wordLoadManager.addLimitOrder(
                       blockNumber as unknown as bigint,
                       point,
-                      BigInt(limitOrder.earnY),
+                      limitOrder.sellingX,
                       sellXEarnY,
                     )
                   }
