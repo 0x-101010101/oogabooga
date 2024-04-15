@@ -1,19 +1,13 @@
 import { Elysia } from 'elysia'
 
 import { PORT } from '~/config'
-import { extractor, gasPriceProvider } from '~/extractor'
-import { v1 } from './handlers'
+import { routerProvider } from '~/extractor'
+import { v1 } from '~/handlers'
 
-extractor.start()
-gasPriceProvider.start()
+routerProvider.start()
 
 new Elysia()
-  .get('/health', ({ error }) => {
-    if (extractor.ready) {
-      return 'ok'
-    }
-    return error(503)
-  })
+  .get('/health', ({ error }) => (routerProvider.ready ? 'ok' : error(503)))
   .use(v1)
   .listen(PORT)
 

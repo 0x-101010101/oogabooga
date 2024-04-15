@@ -16,6 +16,7 @@
   "dependencies": {
     "@elysiajs/bearer": "^1.0.2",
     "@elysiajs/swagger": "^1.0.3",
+    "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "drizzle-orm": "^0.30.7",
     "elysia": "^1.0.13",

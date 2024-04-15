@@ -1,0 +1,32 @@
+{
+  "name": "@oogabooga/database",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "check": "tsc --pretty --noEmit && bun run db:check",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "db:check": "drizzle-kit check:pg",
+    "db:generate": "drizzle-kit generate:pg --schema ./src/schema.ts --out=./src/migrations",
+    "db:migrate": "bun run src/migrate.ts",
+    "db:seed": "bun run ./src/seed.ts"
+  },
+  "dependencies": {
+    "@elysiajs/bearer": "^1.0.2",
+    "@elysiajs/swagger": "^1.0.3",
+    "@oogabooga/router": "workspace:*",
+    "drizzle-orm": "^0.30.7",
+    "elysia": "^1.0.13",
+    "elysia-rate-limit": "^3.1.4",
+    "node-cache": "^5.1.2",
+    "postgres": "^3.4.4",
+    "sushi": "workspace:*",
+    "viem": "^1.21.4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "drizzle-kit": "^0.20.14",
+    "pg": "^8.11.5"
+  },
+  "packageManager": "bun@1.1.1"
+}

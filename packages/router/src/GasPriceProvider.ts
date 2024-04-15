@@ -1,4 +1,4 @@
-import { PublicClient } from 'viem'
+import type { PublicClient } from 'viem'
 
 type State =
   | {
@@ -56,10 +56,14 @@ export class GasPriceProvider {
     this.state.gasPrice = await this.fetchGasPrice()
   }
 
-  getGasPrice() {
+  get currGasPrice() {
     if (this.state.status !== 'Started') {
       throw new Error('GasPriceProvider is not started')
     }
     return this.state.gasPrice
+  }
+
+  get ready() {
+    return this.state.status === 'Started'
   }
 }
