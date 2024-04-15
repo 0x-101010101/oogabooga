@@ -84,8 +84,6 @@ export class WordLoadManager extends EventEmitter {
           //Use pointdelta from Watcher
           const pointDelta = this.poolSpacing
 
-          const boundaryLeft = -799999
-          const boundaryRight = 799999
           let leftPoint: number
           let rightPoint: number
           const batchsize = 2000
@@ -94,16 +92,9 @@ export class WordLoadManager extends EventEmitter {
 
           //Get Liquidities and limitOrders
           if (state !== undefined && blockNumber !== undefined) {
-            if (state.point > boundaryLeft && state.point < boundaryRight) {
-              leftPoint = state.point - 5000
-              rightPoint = state.point + 5000
-            } else if (state.point <= boundaryLeft) {
-              leftPoint = boundaryLeft
-              rightPoint = Math.min(state.point + 5000, boundaryRight)
-            } else {
-              rightPoint = boundaryRight
-              leftPoint = state.point - 5000
-            }
+            leftPoint = state.point - 5000
+            rightPoint = state.point + 5000
+
             const liquidityData = await getLiquidities(
               this.client,
               this.poolAddress,

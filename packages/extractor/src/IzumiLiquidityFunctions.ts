@@ -95,6 +95,11 @@ const getRawDeltaLiquidities = async (
   const leftPointRoundDown = pointDeltaRoundingDown(leftPoint, pointDelta)
   const _rightPointRoundUp = pointDeltaRoundingUp(rightPoint, pointDelta)
 
+  const MIN_POINT = -800000
+  const MAX_POINT = 800000
+  leftPoint = Math.max(leftPointRoundDown, MIN_POINT)
+  rightPoint = Math.min(_rightPointRoundUp, MAX_POINT)
+
   const {
     _blockNumber,
     returnValues: [rawDeltaLiquidities],
@@ -103,7 +108,7 @@ const getRawDeltaLiquidities = async (
       address: contractAddress,
       abi: poolAbi,
       functionName: 'liquiditySnapshot',
-      args: [leftPointRoundDown, _rightPointRoundUp],
+      args: [leftPoint, rightPoint],
     },
   ])
 
@@ -240,6 +245,12 @@ export const getLimitOrders = async (
   ) {
     const start = i
     const _end = Math.min(start + batchSizeRoundingDown, rightPointRoundUp)
+
+    const MIN_POINT = -800000
+    const MAX_POINT = 800000
+    leftPoint = Math.max(start, MIN_POINT)
+    rightPoint = Math.min(_end, MAX_POINT)
+
     const {
       _blockNumber,
       returnValues: [rawData],
