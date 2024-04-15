@@ -1,9 +1,9 @@
 name: Prod Migrations
 
 on:
-  push:
-    branches:
-      - production
+  release:
+    types: [published]
+
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
