@@ -4,6 +4,9 @@ on:
   release:
     types: [published]
 
+env:
+  RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_PROD }}
+
 jobs:
   release:
     name: Release
@@ -12,13 +15,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
-        uses: ./.github/actions/install
+      - name: Install bun
+        uses: oven-sh/setup-bun@v1
 
       - name: Install Railway
         run: bun install --global @railway/cli
 
       - name: Deploy
-        run: railway up
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_PROD }}
+        run: railway up -s token-list
+      - name: Deploy
+        run: railway up -s router
+      - name: Deploy
+        run: railway up -s extractor
+      - name: Deploy
+        run: railway up -s public-api
