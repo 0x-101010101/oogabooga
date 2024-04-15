@@ -9,7 +9,6 @@ import { apiKeys } from '~/db/schema'
 export const verifyAuth = async (token: string) => {
   const hashedApiKey = await hashApiKey(token)
   if (cache.get(hashedApiKey)) {
-    console.log('Cache hit')
     return true
   }
   const res = await db.query.apiKeys.findFirst({
@@ -28,11 +27,11 @@ export const verifyAuth = async (token: string) => {
 export const apiAuth = new Elysia()
   .use(bearer())
   // Scoped ensures that it will apply the checking around the scope this plugin is being used
-  .onBeforeHandle({ as: 'scoped' }, ({ bearer }) => {
+  .onBeforeHandle({ as: 'scoped' }, async ({ bearer }) => {
     if (!bearer) {
       return 'Unauthorized'
     }
-    if (!verifyAuth(bearer)) {
+    if (!(await verifyAuth(bearer))) {
       return 'Unauthorized'
     }
   })

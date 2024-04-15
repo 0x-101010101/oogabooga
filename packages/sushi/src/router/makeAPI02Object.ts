@@ -17,8 +17,8 @@ function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
     // @ts-ignore
     poolName: leg.poolName as string, // Don't know how, but it exists. Too long to recreate it from poolCodes
     poolFee: leg.poolFee,
-    tokenFrom: tokens.getTokenIndex(leg.tokenFrom),
-    tokenTo: tokens.getTokenIndex(leg.tokenTo),
+    tokenFrom: tokens.getTokenIndex(leg.tokenFrom)!,
+    tokenTo: tokens.getTokenIndex(leg.tokenTo)!,
     share: leg.absolutePortion,
     assumedAmountIn: BigInt(leg.assumedAmountIn).toString(),
     assumedAmountOut: BigInt(leg.assumedAmountOut).toString(),
@@ -91,4 +91,30 @@ export function makeAPI02Object(
   }
 
   return APIObj
+}
+
+export function makeAPIObject(route: MultiRoute, rpParams: RPParams) {
+  // if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+
+  const tokens = new TokenConvertor()
+  route.legs.forEach((l) => {
+    tokens.addToken(l.tokenFrom)
+    tokens.addToken(l.tokenTo)
+  })
+
+  return {
+    status: route.status as RouteStatus.Success | RouteStatus.Partial,
+    tokens: tokens.getTokenList(),
+    tokenFrom: tokens.getTokenIndex(route.fromToken)!,
+    tokenTo: tokens.getTokenIndex(route.toToken)!,
+
+    price: route.primaryPrice!,
+    priceImpact: route.priceImpact!,
+
+    amountIn: route.amountInBI.toString(),
+    assumedAmountOut: route.amountOutBI.toString(),
+    amountOutMin: rpParams.amountOutMin.toString(),
+
+    route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
+  }
 }

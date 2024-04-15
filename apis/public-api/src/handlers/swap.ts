@@ -1,7 +1,7 @@
 import { ExtractorClient } from '@oogabooga/router'
 import { Elysia, t } from 'elysia'
 import { Type } from 'sushi/currency'
-import { NativeWrapProvider, Router, makeAPI02Object } from 'sushi/router'
+import { NativeWrapProvider, Router, makeAPIObject } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
 import { Address, encodeFunctionData, parseAbiItem } from 'viem'
 
@@ -39,6 +39,96 @@ const swapQuery = t.Object({
       'Slippage tolerance in percentage between 0 and 1, default 0.01 (1%)',
   }),
 })
+
+const txResponse = t.Object({
+  account: tAddress(),
+  to: tAddress(),
+  data: t.String({
+    examples: ['0x7f746573743200'],
+  }),
+  value: t.String({
+    examples: ['1000000000000000'],
+  }),
+})
+
+const routeResponse = t.Array(
+  t.Object({
+    poolAddress: tAddress(),
+    poolType: t.String({
+      examples: ['Classic'],
+    }),
+    poolName: t.String({
+      examples: ['KodiakV2 0.3%'],
+    }),
+    poolFee: t.Numeric({
+      examples: [0.003],
+    }),
+    tokenFrom: t.Numeric({
+      examples: [1],
+    }),
+    tokenTo: t.Numeric({
+      examples: [2],
+    }),
+    share: t.Numeric({
+      examples: [1],
+    }),
+    assumedAmountIn: t.String({
+      examples: ['1000000000000000'],
+    }),
+    assumedAmountOut: t.String({
+      examples: ['1000000000000000'],
+    }),
+  }),
+)
+
+const tokenResponse = t.Object({
+  address: tAddress(),
+  name: t.String({ examples: ['HONEY'] }),
+  symbol: t.String({ examples: ['HONEY'] }),
+  decimals: t.Numeric({ examples: [18] }),
+})
+
+const swapResponse = t.Union(
+  [
+    t.Object({
+      status: t.Union(
+        [t.Literal(RouteStatus.Success), t.Literal(RouteStatus.Partial)],
+        {
+          examples: [RouteStatus.Success],
+        },
+      ),
+      tokens: t.Array(tokenResponse),
+      tokenFrom: t.Numeric({
+        examples: [1],
+      }),
+      tokenTo: t.Numeric({
+        examples: [2],
+      }),
+      price: t.Numeric({
+        examples: [280],
+      }),
+      priceImpact: t.Numeric({
+        examples: [-0.025],
+      }),
+      amountIn: t.String({
+        examples: ['1000000000000000'],
+      }),
+      assumedAmountOut: t.String({
+        examples: ['1000000000000000'],
+      }),
+      route: routeResponse,
+      amountOutMin: t.String({
+        examples: ['1000000000000000'],
+      }),
+      tx: txResponse,
+    }),
+    t.Object({
+      status: t.Literal(RouteStatus.NoWay, { examples: [RouteStatus.NoWay] }),
+      tx: t.Object({}),
+    }),
+  ],
+  {},
+)
 
 const nativeProvider = new NativeWrapProvider(
   CHAIN_ID,
@@ -127,7 +217,7 @@ const app = new Elysia({
 
     if (bestRoute.status === RouteStatus.NoWay) {
       return {
-        ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+        status: RouteStatus.NoWay,
         tx: {},
       }
     }
@@ -151,7 +241,7 @@ const app = new Elysia({
 
     // Verify and prepare the transaction
     const res = {
-      ...makeAPI02Object(bestRoute, rpParams, ROUTER_ADDRESS),
+      ...makeAPIObject(bestRoute, rpParams),
       tx: {
         account: from,
         to: ROUTER_ADDRESS,
@@ -167,25 +257,10 @@ const app = new Elysia({
       summary: 'Swap tokens',
       description: 'Get the calldata for swapping tokens',
     },
-    // response: {
-    //   200: t.Object({
-    //     tx: t.Object({
-    //       account: tAddress,
-    //       to: tAddress,
-    //       data: t.String(),
-    //       value: t.String(),
-    //     }),
-    //     route: t.Object({
-    //       status: t.String(),
-    //       amountIn: t.Numeric(),
-    //       amountOut: t.Numeric(),
-    //       amountOutMin: t.Numeric(),
-    //       route: t.Array(tAddress),
-    //       routeCode: t.String(),
-    //     }),
-    //   }),
-    //   422: t.String(),
-    // },
+    response: {
+      200: swapResponse,
+      422: t.String(),
+    },
   },
 )
 
