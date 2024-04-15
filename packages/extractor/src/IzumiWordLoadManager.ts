@@ -142,8 +142,8 @@ export class WordLoadManager extends EventEmitter {
               // Queue still has the same index at the end
               this.words.set(wordIndex, {
                 blockNumber,
-                ordersX: limitOrdersX,
-                ordersY: limitOrdersY,
+                ordersX: limitOrdersX.sort((a, b) => a.index - b.index),
+                ordersY: limitOrdersY.sort((a, b) => a.index - b.index),
                 points: lPoints.sort(
                   (a: CLTick, b: CLTick) => a.index - b.index,
                 ),
