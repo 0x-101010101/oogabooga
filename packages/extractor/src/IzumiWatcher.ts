@@ -337,6 +337,37 @@ export class IzumiWatcher extends EventEmitter {
 
             //liquidity update
             this.state.liquidity = this.state.reserve0 + this.state.reserve1
+            const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
+              this.state.point,
+            )
+            let sellTokenX
+            let sellTokenY
+            const existingOrderXIndex = limitOrders[0].findIndex(
+              (order) => order.index === currentPoint,
+            )
+            if (existingOrderXIndex !== -1) {
+              const orderX = limitOrders[0]
+              sellTokenX = orderX[existingOrderXIndex].sellingToken
+              this.wordLoadManager.addLimitOrder(
+                l.blockNumber,
+                currentPoint,
+                -sellTokenX,
+                true,
+              )
+            }
+            const existingOrderYIndex = limitOrders[1].findIndex(
+              (order) => order.index === currentPoint,
+            )
+            if (existingOrderYIndex !== -1) {
+              const orderY = limitOrders[1]
+              sellTokenY = orderY[existingOrderXIndex].sellingToken
+              this.wordLoadManager.addLimitOrder(
+                l.blockNumber,
+                currentPoint,
+                -sellTokenY,
+                false,
+              )
+            }
           }
           if (currentPoint !== undefined) {
             this.state.point =
