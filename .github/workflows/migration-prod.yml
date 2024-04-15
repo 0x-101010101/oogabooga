@@ -5,6 +5,10 @@ on:
     branches:
       - production
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CI: true
   DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
