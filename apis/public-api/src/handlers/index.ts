@@ -1,6 +1,7 @@
 import { swagger } from '@elysiajs/swagger'
 import { Elysia } from 'elysia'
 
+import { rateLimit } from 'elysia-rate-limit'
 import { apiAuth } from '~/middleware/auth'
 import approve from './approve'
 import swap from './swap'
@@ -12,7 +13,20 @@ const v1 = new Elysia({
     security: [{ bearer: [] }],
   },
 })
-  .guard((app) => app.use(apiAuth).use(approve).use(tokens).use(swap))
+  .guard((app) =>
+    app
+      .use(
+        // Rate limit based on the Authorization header (bearer token)
+        rateLimit({
+          generator: ({ headers }) => headers.get('Authorization') || '',
+          max: 250, // requests per minute
+        }),
+      )
+      .use(apiAuth)
+      .use(approve)
+      .use(tokens)
+      .use(swap),
+  )
   .use(
     swagger({
       path: '/docs',
