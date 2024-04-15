@@ -4,21 +4,16 @@
   "description": "Oogabooga Router",
   "license": "MIT",
   "type": "module",
-  "main": "dist/index.js",
-  "source": "src/index.ts",
-  "typings": "dist/index.d.ts",
-  "files": [
-    "dist/**"
-  ],
+  "main": "src/index.ts",
   "scripts": {
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "tsc -w",
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "sushi": "workspace:*"
+    "sushi": "workspace:*",
+    "viem": "1.21.4"
   },
   "devDependencies": {
     "typescript": "5.2.2"

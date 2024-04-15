@@ -1,20 +1,23 @@
 import 'dotenv/config'
 
 import process from 'node:process'
-import { ExtractorClient } from '@oogabooga/router'
+import { RouterProvider } from '@oogabooga/router'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
 import { ChainId } from 'sushi/chain'
+import { PublicClientConfigChainIds } from 'sushi/config'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
+  GAS_PRICE_UPDATE_INTERVAL,
   POOL_UPDATE_INTERVAL,
   PORT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  RPC_URL,
 } from './config.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
-import { swapV3_2, swapV4 } from './handlers/swap/index.js'
+import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
 import { updatePrices } from './prices.js'
 import requestStatistics from './request-statistics.js'
@@ -22,17 +25,21 @@ import requestStatistics from './request-statistics.js'
 async function start() {
   const app: Express = express()
 
-  const client = new ExtractorClient(
-    CHAIN_ID as ChainId,
+  const routerProvider = new RouterProvider(
+    CHAIN_ID as PublicClientConfigChainIds,
     EXTRACTOR_SERVER as string,
     POOL_UPDATE_INTERVAL(CHAIN_ID as ChainId),
     REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID as ChainId),
+    RPC_URL,
+    GAS_PRICE_UPDATE_INTERVAL,
   )
-  updatePrices(client)
+
+  updatePrices(routerProvider.extractorClient)
   // client.on('firstPoolsUpdate', () =>{
   //   updatePrices(client)
   // })
-  client.start()
+
+  routerProvider.start()
   requestStatistics.start()
 
   // RequestHandler creates a separate execution context, so that all
@@ -48,18 +55,17 @@ async function start() {
   })
 
   app.get('/health', (_, res: Response) => {
-    return res.status(client.ready ? 200 : 503).send()
+    return res.status(routerProvider.ready ? 200 : 503).send()
   })
 
-  app.get(`/swap/v3.2/${CHAIN_ID}`, (req, res) => {
-    console.log('swap/v3.2', req.query)
-    return swapV3_2(client)(req, res)
-  })
   app.get(`/swap/v4/${CHAIN_ID}`, (req, res) => {
-    return swapV4(client)(req, res)
+    return swapV4(routerProvider)(req, res)
   })
 
-  app.get(`/token/v1/${CHAIN_ID}/:address`, tokenHandler(client))
+  app.get(
+    `/token/v1/${CHAIN_ID}/:address`,
+    tokenHandler(routerProvider.extractorClient),
+  )
 
   app.get(`/price/v1/${CHAIN_ID}`, pricesHandler)
   app.get(`/price/v1/${CHAIN_ID}/:address`, priceByAddressHandler)

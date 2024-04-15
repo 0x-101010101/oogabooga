@@ -1,9 +1,9 @@
 import { Elysia, t } from 'elysia'
 import { erc20Abi } from 'sushi/abi'
 
-import { Address, encodeFunctionData, maxUint256 } from 'viem'
-import { client } from '~/client'
+import { type Address, encodeFunctionData, maxUint256 } from 'viem'
 import { ROUTER_ADDRESS } from '~/config'
+import { routerProvider } from '~/extractor'
 import { tAddress } from '~/utils'
 
 const app = new Elysia({
@@ -11,7 +11,7 @@ const app = new Elysia({
   tags: ['Approve'],
 })
   .decorate({
-    client,
+    client: routerProvider.publicClient,
   })
   .get(
     '',

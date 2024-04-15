@@ -517,8 +517,10 @@ const berachainConfig = defineChain({
   },
 })
 
+export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
+
 export const publicClientConfig: Record<
-  Exclude<ChainId, TestnetChainId>,
+  PublicClientConfigChainIds,
   PublicClientConfig
 > = {
   [ChainId.ARBITRUM_NOVA]: {

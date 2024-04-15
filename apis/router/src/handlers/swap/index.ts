@@ -1,4 +1,4 @@
-import { ExtractorClient } from '@oogabooga/router'
+import { ExtractorClient, RouterProvider } from '@oogabooga/router'
 import { Request, Response } from 'express'
 import { ChainId } from 'sushi/chain'
 import {
@@ -48,7 +48,8 @@ function handler(
   rpCode: typeof Router.routeProcessor3_2Params,
   rpAddress: Address,
 ) {
-  return (client: ExtractorClient) => {
+  return (client: RouterProvider) => {
+    const { extractorClient } = client
     return async (req: Request, res: Response) => {
       res.setHeader('Cache-Control', 's-maxage=2, stale-while-revalidate=28')
       try {
@@ -65,14 +66,14 @@ function handler(
           tokenIn: _tokenIn,
           tokenOut: _tokenOut,
           amount,
-          gasPrice,
           source,
           to,
           maxPriceImpact,
         } = parsed.data
 
         if (
-          client.lastUpdatedTimestamp + MAX_TIME_WITHOUT_NETWORK_UPDATE <
+          extractorClient.lastUpdatedTimestamp +
+            MAX_TIME_WITHOUT_NETWORK_UPDATE <
           Date.now()
         ) {
           console.log('no fresh data')
@@ -81,17 +82,17 @@ function handler(
         }
 
         type T = Type | undefined | Promise<Type | undefined>
-        let tokenIn: T = client.getToken(_tokenIn)
-        let tokenOut: T = client.getToken(_tokenOut)
+        let tokenIn: T = extractorClient.getToken(_tokenIn)
+        let tokenOut: T = extractorClient.getToken(_tokenOut)
 
         let tokensAreKnown = true
         if (tokenIn instanceof Promise) {
           tokensAreKnown = false
-          tokenIn = await processUnknownToken(client, tokenIn)
+          tokenIn = await processUnknownToken(extractorClient, tokenIn)
         }
         if (tokenOut instanceof Promise) {
           tokensAreKnown = false
-          tokenOut = await processUnknownToken(client, tokenOut)
+          tokenOut = await processUnknownToken(extractorClient, tokenOut)
         }
 
         if (!tokenIn || !tokenOut) {
@@ -106,12 +107,14 @@ function handler(
         }
 
         // TODO: optimise this step
-        const poolCodes = await client.getAllPoolCodes()
+        const poolCodes = await extractorClient.getAllPoolCodes()
         // Add wrappers
         nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
 
         const poolCodesMap = new Map()
         poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+
+        const gasPrice = client.gasPriceProvider.currGasPrice
 
         const bestRoute = Router.findBestRoute(
           poolCodesMap,
@@ -119,7 +122,7 @@ function handler(
           tokenIn,
           amount,
           tokenOut,
-          gasPrice ?? 30e9,
+          gasPrice,
         )
 
         const json = makeAPI02Object(
