@@ -1,8 +1,8 @@
+import { apiKeys } from '@oogabooga/database/src/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 import { schema } from 'sushi'
 import { createApiKey } from '~/api-keys'
-import { apiKeys } from '~/db/schema'
 
 if (!process.env['PROD_DATABASE_URL']) {
   throw new Error('PROD_DATABASE_URL is not set')

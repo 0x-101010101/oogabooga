@@ -1,10 +1,10 @@
 import { bearer } from '@elysiajs/bearer'
+import { schema } from '@oogabooga/database'
 import { eq } from 'drizzle-orm'
 import { Elysia } from 'elysia'
 import { hashApiKey } from '~/api-keys'
 import { cache } from '~/cache'
 import { db } from '~/db'
-import { apiKeys } from '~/db/schema'
 
 export const verifyAuth = async (token: string) => {
   const hashedApiKey = await hashApiKey(token)
@@ -15,7 +15,7 @@ export const verifyAuth = async (token: string) => {
     columns: {
       hashedApiKey: true,
     },
-    where: eq(apiKeys.hashedApiKey, hashedApiKey),
+    where: eq(schema.apiKeys.hashedApiKey, hashedApiKey),
   })
   if (res) {
     cache.set(hashedApiKey, true)
