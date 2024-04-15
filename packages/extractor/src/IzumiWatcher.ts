@@ -326,7 +326,8 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amountX, amountY, currentPoint } = data.args as {
+          let { sellXEarnY, amountX, amountY, currentPoint } = data.args as {
+            sellXEarnY: any
             amountX: any
             amountY: any
             currentPoint: any
@@ -337,45 +338,89 @@ export class IzumiWatcher extends EventEmitter {
 
             //liquidity update
             this.state.liquidity = this.state.reserve0 + this.state.reserve1
-            const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
-              this.state.point,
-            )
-            let sellTokenX
-            let sellTokenY
-            const existingOrderXIndex = limitOrders[0].findIndex(
-              (order) => order.index === currentPoint,
-            )
-            if (existingOrderXIndex !== -1) {
-              const orderX = limitOrders[0]
-              sellTokenX = orderX[existingOrderXIndex].sellingToken
-              this.wordLoadManager.addLimitOrder(
-                l.blockNumber,
-                currentPoint,
-                -sellTokenX,
-                true,
-              )
+
+            if (sellXEarnY) {
+              while (amountX > 0) {
+                const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
+                  this.state.point,
+                )
+                let sellTokenY
+                const existingOrderYIndex = limitOrders[1].findIndex(
+                  (order) => order.index === this.state?.point,
+                )
+                if (existingOrderYIndex !== -1) {
+                  const orderY = limitOrders[0]
+                  sellTokenY = orderY[existingOrderYIndex].sellingToken
+
+                  amountX -= sellTokenY * this.state.sqrtPriceX96
+                  amountX -= this.state.reserve1 * this.state.sqrtPriceX96
+                  if (amountX <= 0n) {
+                    this.state.reserve1 = BigInt(0)
+                  } else {
+                    this.state.reserve1 -= amountX
+                  }
+                  this.state.reserve0 +=
+                    this.state.reserve0 * this.state.sqrtPriceX96
+
+                  this.wordLoadManager.addLimitOrder(
+                    l.blockNumber,
+                    this.state.point,
+                    -sellTokenY,
+                    true,
+                  )
+
+                  if (this.state.point < currentPoint) {
+                    this.state.point++
+                  }
+                }
+              }
+            } else {
+              while (amountY > 0) {
+                const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
+                  this.state.point,
+                )
+                const existingOrderXIndex = limitOrders[0].findIndex(
+                  (order) => order.index === this.state?.point,
+                )
+                let sellTokenX
+                if (existingOrderXIndex !== -1) {
+                  const orderX = limitOrders[0]
+                  sellTokenX = orderX[existingOrderXIndex].sellingToken
+
+                  //decrease the limitOrders
+                  amountY -= sellTokenX * this.state.sqrtPriceX96
+                  //decrease the tokens amount
+                  amountY -= this.state.reserve0 * this.state.sqrtPriceX96
+                  //if all liquidity used up, liquidityX is 0
+                  if (amountY <= 0n) {
+                    this.state.reserve1 = BigInt(0)
+                  } else {
+                    this.state.reserve1 -= amountY
+                  }
+
+                  this.state.reserve1 +=
+                    this.state.reserve0 * this.state.sqrtPriceX96
+
+                  this.wordLoadManager.addLimitOrder(
+                    l.blockNumber,
+                    currentPoint,
+                    -sellTokenX,
+                    false,
+                  )
+                }
+                if (this.state.point < currentPoint) {
+                  this.state.point++
+                }
+              }
             }
-            const existingOrderYIndex = limitOrders[1].findIndex(
-              (order) => order.index === currentPoint,
-            )
-            if (existingOrderYIndex !== -1) {
-              const orderY = limitOrders[1]
-              sellTokenY = orderY[existingOrderXIndex].sellingToken
-              this.wordLoadManager.addLimitOrder(
-                l.blockNumber,
-                currentPoint,
-                -sellTokenY,
-                false,
-              )
+            if (currentPoint !== undefined) {
+              this.state.point =
+                Math.floor(currentPoint / this.spacing) * this.spacing
+              this.wordLoadManager.onPoolTickChange(this.state.point, false)
             }
           }
-          if (currentPoint !== undefined) {
-            this.state.point =
-              Math.floor(currentPoint / this.spacing) * this.spacing
-            this.wordLoadManager.onPoolTickChange(this.state.point, false)
-          }
+          this.lastPoolCode = undefined
         }
-        this.lastPoolCode = undefined
         break
       }
 
