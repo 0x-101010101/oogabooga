@@ -348,6 +348,9 @@ export class IzumiWatcher extends EventEmitter {
             if (this.busyCounter) this.busyCounter.inc()
             try {
               for (;;) {
+                let limitOrdersArray: LimitOrderStruct[] = []
+                let blockNumber: number
+                let state: any
                 if (sellXEarnY) {
                   const {
                     _blockNumber,
@@ -366,35 +369,9 @@ export class IzumiWatcher extends EventEmitter {
                     },
                   ])
                   // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
-
-                  const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
-                    State as [
-                      bigint,
-                      number,
-                      unknown,
-                      unknown,
-                      unknown,
-                      unknown,
-                      bigint,
-                      bigint,
-                    ]
-                  const _limitOrdersArray = limitOrders as LimitOrderStruct[]
-                  const blockNumber = _blockNumber as number
-                  this.state = {
-                    blockNumber,
-                    reserve0: liquidityX as bigint,
-                    reserve1: (liquidity - liquidityX) as bigint,
-                    point: point,
-                    liquidity: liquidity as bigint,
-                    sqrtPriceX96: sqrtPriceX96 as bigint,
-                  }
-                  this.lastPoolCode = undefined
-                  this.wordLoadManager.updateState(this.state, blockNumber)
-                  this.wordLoadManager.onPoolTickChange(this.state.point, true)
-                  this.wordLoadManager.once('isUpdated', () =>
-                    this.emit('isUpdated'),
-                  )
-                  break
+                  limitOrdersArray = limitOrders as LimitOrderStruct[]
+                  blockNumber = _blockNumber as number
+                  state = State
                 } else {
                   const {
                     _blockNumber,
@@ -414,43 +391,53 @@ export class IzumiWatcher extends EventEmitter {
                   ])
                   // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
-                  const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
-                    State as [
-                      bigint,
-                      number,
-                      unknown,
-                      unknown,
-                      unknown,
-                      unknown,
-                      bigint,
-                      bigint,
-                    ]
-                  const limitOrdersArray = limitOrders as LimitOrderStruct[]
-                  limitOrdersArray.forEach((limitOrder) => {
-                    this.wordLoadManager.addLimitOrder(
-                      _blockNumber as unknown as bigint,
-                      point,
-                      limitOrder.sellingX,
-                      true,
-                    )
-                  })
-                  const blockNumber = _blockNumber as number
-                  this.state = {
-                    blockNumber,
-                    reserve0: liquidityX as bigint,
-                    reserve1: (liquidity - liquidityX) as bigint,
-                    point: point,
-                    liquidity: liquidity as bigint,
-                    sqrtPriceX96: sqrtPriceX96 as bigint,
-                  }
-                  this.lastPoolCode = undefined
-                  this.wordLoadManager.updateState(this.state, blockNumber)
-                  this.wordLoadManager.onPoolTickChange(this.state.point, true)
-                  this.wordLoadManager.once('isUpdated', () =>
-                    this.emit('isUpdated'),
-                  )
-                  break
+                  limitOrdersArray = limitOrders as LimitOrderStruct[]
+                  blockNumber = _blockNumber as number
+                  state = State
                 }
+                const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
+                  state as [
+                    bigint,
+                    number,
+                    unknown,
+                    unknown,
+                    unknown,
+                    unknown,
+                    bigint,
+                    bigint,
+                  ]
+                this.state = {
+                  blockNumber,
+                  reserve0: liquidityX as bigint,
+                  reserve1: (liquidity - liquidityX) as bigint,
+                  point: point,
+                  liquidity: liquidity as bigint,
+                  sqrtPriceX96: sqrtPriceX96 as bigint,
+                }
+                this.lastPoolCode = undefined
+                this.wordLoadManager.updateState(this.state, blockNumber)
+                limitOrdersArray.forEach((limitOrder) => {
+                  if (sellXEarnY) {
+                    this.wordLoadManager.addLimitOrder(
+                      blockNumber as unknown as bigint,
+                      point, // need to put proper point here
+                      -BigInt(limitOrder.sellingX),
+                      sellXEarnY,
+                    )
+                  } else {
+                    this.wordLoadManager.addLimitOrder(
+                      blockNumber as unknown as bigint,
+                      point,
+                      BigInt(limitOrder.earnY),
+                      sellXEarnY,
+                    )
+                  }
+                })
+                this.wordLoadManager.onPoolTickChange(this.state.point, true)
+                this.wordLoadManager.once('isUpdated', () =>
+                  this.emit('isUpdated'),
+                )
+                break
               }
             } catch (_e) {
               warnLog(
