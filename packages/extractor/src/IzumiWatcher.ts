@@ -221,14 +221,7 @@ export class IzumiWatcher extends EventEmitter {
     })
     switch (data.eventName) {
       case 'Mint': {
-        const { liquidity, amountX, amountY, leftPoint, rightPoint } =
-          data.args as {
-            liquidity: any
-            amountX: any
-            amountY: any
-            leftPoint: any
-            rightPoint: any
-          }
+        const { liquidity, amountX, amountY, leftPoint, rightPoint } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -259,11 +252,7 @@ export class IzumiWatcher extends EventEmitter {
         break
       }
       case 'Burn': {
-        const { liquidity, leftPoint, rightPoint } = data.args as {
-          liquidity: any
-          leftPoint: any
-          rightPoint: any
-        }
+        const { liquidity, leftPoint, rightPoint } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -295,10 +284,7 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { amountX, amountY } = data.args as {
-            amountX: any
-            amountY: any
-          }
+          const { amountX, amountY } = data.args
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 -= amountX
             this.state.reserve1 -= amountY
@@ -312,7 +298,7 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          const { paidX, paidY } = data.args as { paidX: any; paidY: any }
+          const { paidX, paidY } = data.args
           if (paidX !== undefined && paidY !== undefined) {
             this.state.reserve0 += paidX
             this.state.reserve1 += paidY
@@ -326,12 +312,7 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          let { sellXEarnY, amountX, amountY, currentPoint } = data.args as {
-            sellXEarnY: any
-            amountX: any
-            amountY: any
-            currentPoint: any
-          }
+          let { sellXEarnY, amountX, amountY, currentPoint } = data.args
           if (amountX !== undefined && amountY !== undefined) {
             this.state.reserve0 += amountX
             this.state.reserve1 += amountY
@@ -444,11 +425,7 @@ export class IzumiWatcher extends EventEmitter {
 
       //Cases for the Limit Orders
       case 'AddLimitOrder': {
-        const { addAmount, point, sellXEarnY } = data.args as {
-          addAmount: any
-          point: any
-          sellXEarnY: any
-        }
+        const { addAmount, point, sellXEarnY } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -464,11 +441,7 @@ export class IzumiWatcher extends EventEmitter {
       }
 
       case 'DecLimitOrder': {
-        const { decreaseAmount, point, sellXEarnY } = data.args as {
-          decreaseAmount: any
-          point: any
-          sellXEarnY: any
-        }
+        const { decreaseAmount, point, sellXEarnY } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
