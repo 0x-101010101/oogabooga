@@ -61,6 +61,34 @@ const pointSpacingAbi: Abi = [
   },
 ]
 
+interface LimitOrderStruct {
+  sellingX: bigint
+  earnY: bigint
+  accEarnY: bigint
+  sellingY: bigint
+  earnX: bigint
+  accEarnX: bigint
+}
+
+const limitOrderSnapshotAbi: Abi = [
+  {
+    inputs: [
+      { internalType: 'int24', name: 'leftPoint', type: 'int24' },
+      { internalType: 'int24', name: 'rightPoint', type: 'int24' },
+    ],
+    name: 'limitOrderSnapshot',
+    outputs: [
+      {
+        internalType: 'LimitOrderStruct[]',
+        name: 'limitOrders',
+        type: 'LimitOrderStruct[]',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+]
+
 export const IzumiEventsAbi = [
   parseAbiItem(
     'event Mint(address sender, address indexed owner, int24 indexed leftPoint, int24 indexed rightPoint, uint128 liquidity, uint256 amountX, uint256 amountY)',
@@ -203,7 +231,7 @@ export class IzumiWatcher extends EventEmitter {
     }
   }
 
-  processLog(l: Log): string {
+  async processLog(l: Log): Promise<string> {
     this.latestEventBlockNumber = Math.max(
       this.latestEventBlockNumber,
       Number(l.blockNumber || 0),
@@ -312,117 +340,127 @@ export class IzumiWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          let { sellXEarnY, amountX, amountY, currentPoint } = data.args
-          if (amountX !== undefined && amountY !== undefined) {
-            this.state.reserve0 += amountX
-            this.state.reserve1 += amountY
+          const { sellXEarnY, amountX, amountY, currentPoint } = data.args
+          const _amountX = amountX
+          const _amountY = amountY
+          if (!this.updatePoolStateGuard) {
+            this.updatePoolStateGuard = true
+            if (this.busyCounter) this.busyCounter.inc()
+            try {
+              for (;;) {
+                if (sellXEarnY) {
+                  const {
+                    _blockNumber,
+                    returnValues: [State, limitOrders],
+                  } = await this.client.callSameBlock([
+                    {
+                      address: this.address,
+                      abi: slot0Abi,
+                      functionName: 'state',
+                    }, // slot0 is state
+                    {
+                      address: this.address,
+                      abi: limitOrderSnapshotAbi,
+                      functionName: 'limitOrderSnapshot',
+                      args: [currentPoint, this.state.point],
+                    },
+                  ])
+                  // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
-            //liquidity update
-            //liquidity = x*sqrtprice + y/sqrtprice
-
-            if (sellXEarnY) {
-              while (amountX > 0) {
-                const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
-                  this.state.point,
-                )
-                const existingOrderYIndex = limitOrders[1].findIndex(
-                  (order) => order.index === this.state?.point,
-                )
-
-                if (existingOrderYIndex !== -1) {
-                  const orderY = limitOrders[1][existingOrderYIndex]
-                  const tokenXInY = amountX / this.state.sqrtPriceX96
-
-                  const sellTokens = orderY.sellingToken - tokenXInY // Adjust the available sell tokens in the limit order
-
-                  if (sellTokens <= 0) {
-                    // If the order is fully consumed, handle remaining tokens
-                    const remainingTokens = BigInt(-1) * orderY.sellingToken // Make it positive
-
-                    this.wordLoadManager.addLimitOrder(
-                      l.blockNumber,
-                      this.state.point,
-                      -orderY.sellingToken,
-                      false,
-                    ) // Update limit order with remaining tokens
-
-                    if (this.state.reserve1 < remainingTokens) {
-                      //tokens to be carried over
-                      const carriedOver = remainingTokens - this.state.reserve1
-                      this.state.reserve1 = BigInt(0) // Insufficient liquidity, set reserve to 0
-
-                      amountX = carriedOver * this.state.sqrtPriceX96 // Convert remaining tokens back to X
-                      this.state.point-- // Move to the previous point
-                    } else {
-                      this.state.reserve1 -= remainingTokens // Deduct remaining tokens from reserve
-                    }
-                  } else {
-                    this.wordLoadManager.addLimitOrder(
-                      l.blockNumber,
-                      this.state.point,
-                      -tokenXInY,
-                      false,
-                    ) // Partial fill, update limit order
+                  const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
+                    State as [
+                      bigint,
+                      number,
+                      unknown,
+                      unknown,
+                      unknown,
+                      unknown,
+                      bigint,
+                      bigint,
+                    ]
+                  const _limitOrdersArray = limitOrders as LimitOrderStruct[]
+                  const blockNumber = _blockNumber as number
+                  this.state = {
+                    blockNumber,
+                    reserve0: liquidityX as bigint,
+                    reserve1: (liquidity - liquidityX) as bigint,
+                    point: point,
+                    liquidity: liquidity as bigint,
+                    sqrtPriceX96: sqrtPriceX96 as bigint,
                   }
-                }
-              }
-            } else {
-              while (amountY > 0) {
-                const limitOrders = this.wordLoadManager.getMaxOrderDiapason(
-                  this.state.point,
-                )
-                const existingOrderXIndex = limitOrders[0].findIndex(
-                  (order) => order.index === this.state?.point,
-                )
+                  this.lastPoolCode = undefined
+                  this.wordLoadManager.updateState(this.state, blockNumber)
+                  this.wordLoadManager.onPoolTickChange(this.state.point, true)
+                  this.wordLoadManager.once('isUpdated', () =>
+                    this.emit('isUpdated'),
+                  )
+                  break
+                } else {
+                  const {
+                    _blockNumber,
+                    returnValues: [State, limitOrders],
+                  } = await this.client.callSameBlock([
+                    {
+                      address: this.address,
+                      abi: slot0Abi,
+                      functionName: 'state',
+                    }, // slot0 is state
+                    {
+                      address: this.address,
+                      abi: limitOrderSnapshotAbi,
+                      functionName: 'limitOrderSnapshot',
+                      args: [this.state.point, currentPoint],
+                    },
+                  ])
+                  // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
-                if (existingOrderXIndex !== -1) {
-                  const orderX = limitOrders[0][existingOrderXIndex]
-                  const amountYasX = amountY / this.state.sqrtPriceX96
-
-                  const sellTokens = orderX.sellingToken - amountYasX // Adjust the available sell tokens in the limit order
-
-                  if (sellTokens <= 0) {
-                    // If the order is fully consumed, handle remaining tokens
-                    const remaining = BigInt(-1) * orderX.sellingToken // Make it positive
-
+                  const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
+                    State as [
+                      bigint,
+                      number,
+                      unknown,
+                      unknown,
+                      unknown,
+                      unknown,
+                      bigint,
+                      bigint,
+                    ]
+                  const limitOrdersArray = limitOrders as LimitOrderStruct[]
+                  limitOrdersArray.forEach((limitOrder) => {
                     this.wordLoadManager.addLimitOrder(
-                      l.blockNumber,
-                      this.state.point,
-                      -orderX.sellingToken,
+                      _blockNumber as unknown as bigint,
+                      point,
+                      limitOrder.sellingX,
                       true,
-                    ) // Update limit order with remaining tokens
-
-                    if (this.state.reserve0 < remaining) {
-                      const carried = remaining - this.state.reserve0
-                      this.state.reserve0 = BigInt(0) // Insufficient liquidity, set reserve to 0
-                      amountY = carried * this.state.sqrtPriceX96 // Convert remaining tokens back to Y
-                      this.state.point-- // Move to the previous point
-                    } else {
-                      this.state.reserve0 -= remaining // Deduct remaining tokens from reserve
-                    }
-                  } else {
-                    this.wordLoadManager.addLimitOrder(
-                      l.blockNumber,
-                      this.state.point,
-                      -amountYasX,
-                      false,
-                    ) // Partial fill, update limit order
+                    )
+                  })
+                  const blockNumber = _blockNumber as number
+                  this.state = {
+                    blockNumber,
+                    reserve0: liquidityX as bigint,
+                    reserve1: (liquidity - liquidityX) as bigint,
+                    point: point,
+                    liquidity: liquidity as bigint,
+                    sqrtPriceX96: sqrtPriceX96 as bigint,
                   }
+                  this.lastPoolCode = undefined
+                  this.wordLoadManager.updateState(this.state, blockNumber)
+                  this.wordLoadManager.onPoolTickChange(this.state.point, true)
+                  this.wordLoadManager.once('isUpdated', () =>
+                    this.emit('isUpdated'),
+                  )
+                  break
                 }
               }
+            } catch (_e) {
+              warnLog(
+                this.client.chainId,
+                `Pool ${this.address} update failed ${_e}`,
+              )
             }
-
-            this.state.liquidity =
-              this.state.reserve0 * this.state.sqrtPriceX96 +
-              this.state.reserve1 / this.state.sqrtPriceX96
-
-            if (currentPoint !== undefined) {
-              this.state.point =
-                Math.floor(currentPoint / this.spacing) * this.spacing
-              this.wordLoadManager.onPoolTickChange(this.state.point, false)
-            }
+            if (this.busyCounter) this.busyCounter.dec()
+            this.updatePoolStateGuard = false
           }
-          this.lastPoolCode = undefined
         }
         break
       }
