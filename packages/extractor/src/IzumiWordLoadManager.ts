@@ -331,6 +331,47 @@ export class WordLoadManager extends EventEmitter {
     }
   }
 
+  resetAndSetLimitOrder(
+    eventBlockNumber: bigint,
+    point: number,
+    sellingtoken: bigint,
+    sellXEarnY: boolean,
+  ): void {
+    this.latestEventBlockNumber = Math.max(
+      this.latestEventBlockNumber,
+      Number(eventBlockNumber),
+    )
+
+    const pointWord = this.wordIndex(point)
+    let state = this.words.get(pointWord)
+
+    // Ensure state exists or initialize it
+    if (state === undefined) {
+      state = {
+        blockNumber: eventBlockNumber as unknown as number,
+        ordersX: [],
+        ordersY: [],
+        points: [],
+      }
+      this.words.set(pointWord, state!)
+    } else if (eventBlockNumber <= state.blockNumber) {
+      return // Do not update if the event block number is not greater
+    }
+
+    // Determine which list of orders to reset based on sellXEarnY
+    if (!sellXEarnY) {
+      // reversed because of the way the function is called (in a Swap event)
+      state.ordersX = [] // Clear existing ordersX
+      state.ordersX.push({ index: point, sellingToken: sellingtoken }) // Set new order
+    } else {
+      state.ordersY = [] // Clear existing ordersY
+      state.ordersY.push({ index: point, sellingToken: sellingtoken }) // Set new order
+    }
+
+    // Update the block number to the event block number
+    state.blockNumber = eventBlockNumber as unknown as number
+  }
+
   addTick(eventBlockNumber: bigint, point: number, amount: bigint) {
     this.latestEventBlockNumber = Math.max(
       this.latestEventBlockNumber,
