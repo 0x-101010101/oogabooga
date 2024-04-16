@@ -1,12 +1,12 @@
-import { ExtractorClient } from '@oogabooga/router'
+import { type ExtractorClient } from '@oogabooga/router'
 import { Elysia, t } from 'elysia'
-import { Type } from 'sushi/currency'
+import type { Type } from 'sushi/currency'
 import { NativeWrapProvider, Router, makeAPIObject } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
-import { Address, encodeFunctionData, parseAbiItem } from 'viem'
+import { type Address, encodeFunctionData, parseAbiItem } from 'viem'
 
 import { CHAIN_ID, POOL_FETCH_TIMEOUT, ROUTER_ADDRESS } from '~/config'
-import { extractor, gasPriceProvider } from '~/extractor'
+import { routerProvider } from '~/extractor'
 import { tAddress } from '~/utils'
 
 const swapQuery = t.Object({
@@ -156,112 +156,122 @@ const app = new Elysia({
   detail: {
     tags: ['Swap'],
   },
-}).get(
-  '',
-  async ({ query: { slippage, ...query }, error }) => {
-    const from = query.from as Address
-    const to = (query.to ?? from) as Address
-    const amount = BigInt(query.amount)
+})
+  .decorate({
+    extractor: routerProvider.extractorClient,
+    gasPriceProvider: routerProvider.gasPriceProvider,
+  })
+  .get(
+    '',
+    async ({
+      query: { slippage, ...query },
+      error,
+      extractor,
+      gasPriceProvider,
+    }) => {
+      const from = query.from as Address
+      const to = (query.to ?? from) as Address
+      const amount = BigInt(query.amount)
 
-    type T = Type | undefined | Promise<Type | undefined>
-    let tokenIn: T = extractor.getToken(query.tokenIn)
-    let tokenOut: T = extractor.getToken(query.tokenOut)
+      type T = Type | undefined | Promise<Type | undefined>
+      let tokenIn: T = extractor.getToken(query.tokenIn)
+      let tokenOut: T = extractor.getToken(query.tokenOut)
 
-    // let tokensAreKnown = true
-    if (tokenIn instanceof Promise) {
-      // tokensAreKnown = false
-      tokenIn = await processUnknownToken(extractor, tokenIn)
-    }
-    if (tokenOut instanceof Promise) {
-      // tokensAreKnown = false
-      tokenOut = await processUnknownToken(extractor, tokenOut)
-    }
-
-    if (!tokenIn || !tokenOut) {
-      return error(
-        422,
-        `Unknown token ${
-          tokenIn === undefined ? query.tokenIn : query.tokenOut
-        }`,
-      )
-    }
-
-    // TODO: optimise this step
-    const poolCodes = await extractor.getAllPoolCodes()
-    // Add wrappers
-    nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
-
-    const poolCodesMap = new Map()
-    poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
-
-    const gasPrice = gasPriceProvider.getGasPrice()
-    const bestRoute = Router.findBestRoute(
-      poolCodesMap,
-      CHAIN_ID,
-      tokenIn,
-      BigInt(amount),
-      tokenOut,
-      gasPrice,
-    )
-
-    const rpParams = Router.routeProcessor4Params(
-      poolCodesMap,
-      bestRoute,
-      tokenIn,
-      tokenOut,
-      to,
-      ROUTER_ADDRESS,
-      [],
-      slippage,
-    )
-
-    if (bestRoute.status === RouteStatus.NoWay) {
-      return {
-        status: RouteStatus.NoWay,
-        tx: {},
+      // let tokensAreKnown = true
+      if (tokenIn instanceof Promise) {
+        // tokensAreKnown = false
+        tokenIn = await processUnknownToken(extractor, tokenIn)
       }
-    }
+      if (tokenOut instanceof Promise) {
+        // tokensAreKnown = false
+        tokenOut = await processUnknownToken(extractor, tokenOut)
+      }
 
-    const data = encodeFunctionData({
-      abi: [
-        parseAbiItem(
-          'function processRoute(address tokenIn,uint256 amountIn,address tokenOut,uint256 amountOutMin,address to,bytes memory route) external returns (uint256 amountOut)',
-        ),
-      ],
-      functionName: 'processRoute',
-      args: [
-        rpParams.tokenIn,
-        rpParams.amountIn,
-        rpParams.tokenOut,
-        rpParams.amountOutMin,
-        rpParams.to,
-        rpParams.routeCode,
-      ],
-    })
+      if (!tokenIn || !tokenOut) {
+        return error(
+          422,
+          `Unknown token ${
+            tokenIn === undefined ? query.tokenIn : query.tokenOut
+          }`,
+        )
+      }
 
-    // Verify and prepare the transaction
-    const res = {
-      ...makeAPIObject(bestRoute, rpParams),
-      tx: {
-        account: from,
-        to: ROUTER_ADDRESS,
-        data,
-        value: rpParams.value?.toString() ?? '0',
+      // TODO: optimise this step
+      const poolCodes = await extractor.getAllPoolCodes()
+      // Add wrappers
+      nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
+
+      const poolCodesMap = new Map()
+      poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+
+      const gasPrice = gasPriceProvider.currGasPrice
+      const bestRoute = Router.findBestRoute(
+        poolCodesMap,
+        CHAIN_ID,
+        tokenIn,
+        BigInt(amount),
+        tokenOut,
+        gasPrice,
+      )
+
+      const rpParams = Router.routeProcessor4Params(
+        poolCodesMap,
+        bestRoute,
+        tokenIn,
+        tokenOut,
+        to,
+        ROUTER_ADDRESS,
+        [],
+        slippage,
+      )
+
+      if (bestRoute.status === RouteStatus.NoWay) {
+        return {
+          status: RouteStatus.NoWay,
+          tx: {},
+        }
+      }
+
+      const data = encodeFunctionData({
+        abi: [
+          parseAbiItem(
+            'function processRoute(address tokenIn,uint256 amountIn,address tokenOut,uint256 amountOutMin,address to,bytes memory route) external returns (uint256 amountOut)',
+          ),
+        ],
+        functionName: 'processRoute',
+        args: [
+          rpParams.tokenIn,
+          rpParams.amountIn,
+          rpParams.tokenOut,
+          rpParams.amountOutMin,
+          rpParams.to,
+          rpParams.routeCode,
+        ],
+      })
+
+      // Verify and prepare the transaction
+      const res = {
+        ...makeAPIObject(bestRoute, rpParams),
+        tx: {
+          account: from,
+          to: ROUTER_ADDRESS,
+          data,
+          value: rpParams.value?.toString() ?? '0',
+        },
+      }
+      return res
+    },
+    {
+      query: swapQuery,
+      detail: {
+        summary: 'Swap tokens',
+        description: 'Get the calldata for swapping tokens',
       },
-    }
-    return res
-  },
-  {
-    query: swapQuery,
-    detail: {
-      summary: 'Swap tokens',
-      description: 'Get the calldata for swapping tokens',
+      response: {
+        200: swapResponse,
+        422: t.String(),
+      },
     },
-    response: {
-      200: swapResponse,
-      422: t.String(),
-    },
-  },
-)
+  )
 
 export default app

@@ -97,6 +97,9 @@
     },
     "export": {
       "cache": true
+    },
+    "db:migrate": {
+      "cache": true
     }
   }
 }

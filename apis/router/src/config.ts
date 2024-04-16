@@ -10,6 +10,9 @@ export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 6_000
 
+// How often to update gas prices from public client
+export const GAS_PRICE_UPDATE_INTERVAL = 6_000
+
 // How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 
@@ -21,6 +24,11 @@ export const CHAIN_ID = Number(
 ) as ExtractorSupportedChainId
 if (!CHAIN_ID) {
   throw new Error('CHAIN_ID is not set')
+}
+
+export const RPC_URL = process.env['RPC_URL']!
+if (!RPC_URL) {
+  throw new Error('RPC_URL is not set')
 }
 
 export const EXTRACTOR_SERVER =

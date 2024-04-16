@@ -1,9 +1,9 @@
 import {
-  ExtractorSupportedChainId,
+  type ExtractorSupportedChainId,
   ROUTE_PROCESSOR_4_ADDRESS,
   STABLES,
 } from 'sushi/config'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 
 export const CHAIN_ID: ExtractorSupportedChainId = 80085
 
