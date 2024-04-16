@@ -20,6 +20,9 @@ export interface IzumiPoolSelfState {
   sqrtPriceX96: bigint
 }
 
+const MIN_POINT = -800000
+const MAX_POINT = 800000
+
 const slot0Abi: Abi = [
   {
     inputs: [],
@@ -403,6 +406,12 @@ export class IzumiWatcher extends EventEmitter {
                 let blockNumber: number
                 let state: any
                 if (sellXEarnY) {
+                  const leftpoint = Math.max(currentPoint, MIN_POINT)
+                  const rightpoint = Math.min(
+                    currentPoint + this.spacing,
+                    MAX_POINT,
+                  )
+                  currentPoint
                   const {
                     _blockNumber,
                     returnValues: [State, limitOrders],
@@ -416,7 +425,7 @@ export class IzumiWatcher extends EventEmitter {
                       address: this.address,
                       abi: limitOrderSnapshotAbi,
                       functionName: 'limitOrderSnapshot',
-                      args: [currentPoint, this.state.point],
+                      args: [leftpoint, rightpoint],
                     },
                   ])
                   // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
@@ -424,6 +433,8 @@ export class IzumiWatcher extends EventEmitter {
                   blockNumber = _blockNumber as number
                   state = State
                 } else {
+                  const leftpoint = Math.max(this.state.point, MIN_POINT)
+                  const rightpoint = Math.min(currentPoint, MAX_POINT)
                   const {
                     _blockNumber,
                     returnValues: [State, limitOrders],
@@ -437,10 +448,9 @@ export class IzumiWatcher extends EventEmitter {
                       address: this.address,
                       abi: limitOrderSnapshotAbi,
                       functionName: 'limitOrderSnapshot',
-                      args: [this.state.point, currentPoint],
+                      args: [leftpoint, rightpoint],
                     },
                   ])
-                  // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
                   limitOrdersArray = limitOrders as LimitOrderStruct[]
                   blockNumber = _blockNumber as number
