@@ -162,7 +162,7 @@ export class UniV3Pool extends RPool {
   calcOutByIn(
     amountIn: number,
     direction: boolean,
-    throwIfOutOfLiquidity = true,
+    _throwIfOutOfLiquidity = true,
   ): { out: number; gasSpent: number } {
     let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
     const currentPriceBI = this.sqrtPriceX96
@@ -175,9 +175,11 @@ export class UniV3Pool extends RPool {
     let startFlag = true
     while (input > 0) {
       if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length) {
-        if (throwIfOutOfLiquidity)
-          throw new Error(`UniV3 OutOfLiquidity ${this.address}`)
-        else return { out: outAmount, gasSpent: this.swapGasCost }
+        // if (throwIfOutOfLiquidity) {
+        //   console.log('throwing for out of liquidity')
+        //   throw new Error(`UniV3 OutOfLiquidity ${this.address}`)
+        // } else
+        return { out: outAmount, gasSpent: this.swapGasCost }
       }
 
       let nextTickPrice
