@@ -209,12 +209,12 @@ export class IzumiExtractor {
     }
   }
 
-  processLog(l: Log): string {
+  async processLog(l: Log): Promise<string> {
     try {
       const pool = this.poolMap.get(l.address.toLowerCase() as Address)
       if (pool) {
         this.qualityChecker.processLog(l, pool)
-        return pool.processLog(l)
+        return await pool.processLog(l)
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (_e) {

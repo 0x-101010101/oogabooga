@@ -29,7 +29,7 @@ const two96 = 2 ** 96
 
 //LiquiditySnapshot function return values
 export interface LimitOrderStruct {
-  sellingToken: bigint
+  sellingX: bigint
   earnY: bigint
   accEarnY: bigint
   sellingY: bigint
@@ -39,7 +39,7 @@ export interface LimitOrderStruct {
 
 //we can keep track through the index(point)
 export interface LimitOrder {
-  index: number
+  index: number // point
   //order: LimitOrderStruct
   sellingToken: bigint
 }
