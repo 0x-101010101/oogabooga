@@ -103,7 +103,7 @@ const getRawDeltaLiquidities = async (
   // check on the non-natural boundaries
   leftPoint = Math.min(leftPoint, MAX_POINT - pointDelta)
   rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
-  
+
   const {
     _blockNumber,
     returnValues: [rawDeltaLiquidities],
@@ -223,6 +223,7 @@ export const getLimitOrders = async (
   pointDelta: number,
   batchSize: number,
 ): Promise<{
+  [x: string]: any
   sellingX: bigint[]
   sellingXPoint: number[]
   sellingY: bigint[]
@@ -301,7 +302,10 @@ export const getLimitOrders = async (
   }
 }
 
-const pointDeltaRoundingUp = (point: number, pointDelta: number): number => {
+export const pointDeltaRoundingUp = (
+  point: number,
+  pointDelta: number,
+): number => {
   let mod = point % pointDelta
   if (mod < 0) {
     mod += pointDelta
@@ -313,7 +317,10 @@ const pointDeltaRoundingUp = (point: number, pointDelta: number): number => {
   }
 }
 
-const pointDeltaRoundingDown = (point: number, pointDelta: number): number => {
+export const pointDeltaRoundingDown = (
+  point: number,
+  pointDelta: number,
+): number => {
   let mod = point % pointDelta
   if (mod < 0) {
     mod += pointDelta

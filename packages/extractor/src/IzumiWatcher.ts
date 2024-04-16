@@ -3,10 +3,15 @@ import { Abi, Address, parseAbiItem } from 'abitype'
 // import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
-import { CLTick, IzumiPool, LimitOrderStruct, RToken } from 'sushi/tines'
+import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 // import Web3 from 'web3'
 import { Counter } from './Counter.js'
+import {
+  getLimitOrders,
+  pointDeltaRoundingDown,
+  pointDeltaRoundingUp,
+} from './IzumiLiquidityFunctions.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
@@ -72,25 +77,6 @@ const pointSpacingAbi: Abi = [
 //   earnX: bigint
 //   accEarnX: bigint
 // }
-
-const limitOrderSnapshotAbi: Abi = [
-  {
-    inputs: [
-      { internalType: 'int24', name: 'leftPoint', type: 'int24' },
-      { internalType: 'int24', name: 'rightPoint', type: 'int24' },
-    ],
-    name: 'limitOrderSnapshot',
-    outputs: [
-      {
-        internalType: 'LimitOrderStruct[]',
-        name: 'limitOrders',
-        type: 'LimitOrderStruct[]',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
 
 // const limitOrderDataAbi: Abi = [
 //   {
@@ -402,57 +388,70 @@ export class IzumiWatcher extends EventEmitter {
             if (this.busyCounter) this.busyCounter.inc()
             try {
               for (;;) {
-                let limitOrdersArray: LimitOrderStruct[] = []
+                let limitOrdersArray
                 let blockNumber: number
                 let state: any
                 if (sellXEarnY) {
-                  const leftpoint = Math.max(currentPoint, MIN_POINT)
-                  const rightpoint = Math.min(
-                    currentPoint + this.spacing,
-                    MAX_POINT,
+                  const preferredLPoint = pointDeltaRoundingDown(
+                    this.state.point - 1000,
+                    this.spacing,
                   )
+                  const preferredRPoint = pointDeltaRoundingUp(
+                    this.state.point + 1000,
+                    this.spacing,
+                  )
+                  const leftpoint = Math.max(preferredLPoint, MIN_POINT)
+                  const rightpoint = Math.min(preferredRPoint, MAX_POINT)
+                  console.log('Points: ', leftpoint, rightpoint)
                   currentPoint
                   const {
                     _blockNumber,
-                    returnValues: [State, limitOrders],
+                    returnValues: [State],
                   } = await this.client.callSameBlock([
                     {
                       address: this.address,
                       abi: slot0Abi,
                       functionName: 'state',
-                    }, // slot0 is state
-                    {
-                      address: this.address,
-                      abi: limitOrderSnapshotAbi,
-                      functionName: 'limitOrderSnapshot',
-                      args: [leftpoint, rightpoint],
                     },
                   ])
                   // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
-                  limitOrdersArray = limitOrders as LimitOrderStruct[]
+
+                  limitOrdersArray = await getLimitOrders(
+                    this.client,
+                    this.address,
+                    leftpoint,
+                    rightpoint,
+                    this.spacing,
+                    1000,
+                  )
+                  console.log('limitOrdersArray:', limitOrdersArray)
                   blockNumber = _blockNumber as number
                   state = State
                 } else {
-                  const leftpoint = Math.max(this.state.point, MIN_POINT)
-                  const rightpoint = Math.min(currentPoint, MAX_POINT)
+                  const preferredLPoint = this.state.point - 1000
+                  const preferredRPoint = this.state.point + 1000
+                  const leftpoint = Math.max(preferredLPoint, MIN_POINT)
+                  const rightpoint = Math.min(preferredRPoint, MAX_POINT)
                   const {
                     _blockNumber,
-                    returnValues: [State, limitOrders],
+                    returnValues: [State],
                   } = await this.client.callSameBlock([
                     {
                       address: this.address,
                       abi: slot0Abi,
                       functionName: 'state',
                     }, // slot0 is state
-                    {
-                      address: this.address,
-                      abi: limitOrderSnapshotAbi,
-                      functionName: 'limitOrderSnapshot',
-                      args: [leftpoint, rightpoint],
-                    },
                   ])
 
-                  limitOrdersArray = limitOrders as LimitOrderStruct[]
+                  limitOrdersArray = await getLimitOrders(
+                    this.client,
+                    this.address,
+                    leftpoint,
+                    rightpoint,
+                    this.spacing,
+                    1000,
+                  )
+                  console.log('limitOrdersArray:', limitOrdersArray)
                   blockNumber = _blockNumber as number
                   state = State
                 }
@@ -477,23 +476,25 @@ export class IzumiWatcher extends EventEmitter {
                 }
                 this.lastPoolCode = undefined
                 this.wordLoadManager.updateState(this.state, blockNumber)
-                limitOrdersArray.forEach((limitOrder, index) => {
-                  if (sellXEarnY) {
-                    this.wordLoadManager.resetAndSetSpecificLimitOrder(
-                      blockNumber as unknown as bigint,
-                      currentPoint + this.spacing * index, // point,
-                      limitOrder.sellingY,
-                      sellXEarnY,
-                    )
-                  } else {
-                    this.wordLoadManager.addLimitOrder(
-                      blockNumber as unknown as bigint,
-                      this.state!.point + this.spacing * index, // point,
-                      limitOrder.sellingX,
-                      sellXEarnY,
-                    )
-                  }
-                })
+                if (Array.isArray(limitOrdersArray)) {
+                  limitOrdersArray.forEach((limitOrder: any, index: number) => {
+                    if (sellXEarnY) {
+                      this.wordLoadManager.resetAndSetSpecificLimitOrder(
+                        blockNumber as unknown as bigint,
+                        currentPoint + this.spacing * index, // point,
+                        limitOrder.sellingY,
+                        sellXEarnY,
+                      )
+                    } else {
+                      this.wordLoadManager.addLimitOrder(
+                        blockNumber as unknown as bigint,
+                        this.state!.point + this.spacing * index, // point,
+                        limitOrder.sellingX,
+                        sellXEarnY,
+                      )
+                    }
+                  })
+                }
                 this.wordLoadManager.onPoolTickChange(this.state.point, true)
                 this.wordLoadManager.once('isUpdated', () =>
                   this.emit('isUpdated'),
@@ -506,6 +507,7 @@ export class IzumiWatcher extends EventEmitter {
                 `Pool ${this.address} update failed ${_e}`,
               )
             }
+            console.log(this.state)
             if (this.busyCounter) this.busyCounter.dec()
             this.updatePoolStateGuard = false
           }
