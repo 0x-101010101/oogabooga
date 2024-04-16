@@ -331,7 +331,7 @@ export class WordLoadManager extends EventEmitter {
     }
   }
 
-  resetAndSetLimitOrder(
+  resetAndSetSpecificLimitOrder(
     eventBlockNumber: bigint,
     point: number,
     sellingtoken: bigint,
@@ -353,20 +353,22 @@ export class WordLoadManager extends EventEmitter {
         ordersY: [],
         points: [],
       }
-      this.words.set(pointWord, state!)
+      this.words.set(pointWord, state)
     } else if (eventBlockNumber <= state.blockNumber) {
       return // Do not update if the event block number is not greater
     }
 
-    // Determine which list of orders to reset based on sellXEarnY
-    if (!sellXEarnY) {
-      // reversed because of the way the function is called (in a Swap event)
-      state.ordersX = [] // Clear existing ordersX
-      state.ordersX.push({ index: point, sellingToken: sellingtoken }) // Set new order
-    } else {
-      state.ordersY = [] // Clear existing ordersY
-      state.ordersY.push({ index: point, sellingToken: sellingtoken }) // Set new order
+    // Select the appropriate orders array based on sellXEarnY
+    const targetOrders = sellXEarnY ? state.ordersY : state.ordersX // sellXEarnY is inverted here becuase of the way the function is called (on Swap event)
+
+    // Find and remove the existing order at the specific point, if it exists
+    const index = targetOrders.findIndex((order) => order.index === point)
+    if (index !== -1) {
+      targetOrders.splice(index, 1)
     }
+
+    // Set the new order at the specified point
+    targetOrders.push({ index: point, sellingToken: sellingtoken })
 
     // Update the block number to the event block number
     state.blockNumber = eventBlockNumber as unknown as number
