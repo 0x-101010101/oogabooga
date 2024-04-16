@@ -93,13 +93,17 @@ const getRawDeltaLiquidities = async (
   pointDelta: number,
 ): Promise<{ deltaLiquidities: bigint[]; point: number[] }> => {
   const leftPointRoundDown = pointDeltaRoundingDown(leftPoint, pointDelta)
-  const _rightPointRoundUp = pointDeltaRoundingUp(rightPoint, pointDelta)
+  const rightPointRoundUp = pointDeltaRoundingUp(rightPoint, pointDelta)
 
   const MIN_POINT = -800000
   const MAX_POINT = 800000
+  // check on the natural boundaries
   leftPoint = Math.max(leftPointRoundDown, MIN_POINT)
-  rightPoint = Math.min(_rightPointRoundUp, MAX_POINT)
-
+  rightPoint = Math.min(rightPointRoundUp, MAX_POINT)
+  // check on the non-natural boundaries
+  leftPoint = Math.min(leftPoint, MAX_POINT - pointDelta)
+  rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
+  console.log('leftPoint ', leftPoint, ' rightPoint ', rightPoint)
   const {
     _blockNumber,
     returnValues: [rawDeltaLiquidities],
@@ -244,12 +248,17 @@ export const getLimitOrders = async (
     i += batchSizeRoundingDown
   ) {
     const start = i
-    const _end = Math.min(start + batchSizeRoundingDown, rightPointRoundUp)
+    const end = Math.min(start + batchSizeRoundingDown, rightPointRoundUp)
 
     const MIN_POINT = -800000
     const MAX_POINT = 800000
+    //
+    // check on the natural boundaries
     leftPoint = Math.max(start, MIN_POINT)
-    rightPoint = Math.min(_end, MAX_POINT)
+    rightPoint = Math.min(end, MAX_POINT)
+    // check on the non-natural boundaries
+    leftPoint = Math.min(leftPoint, MAX_POINT - pointDelta)
+    rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
 
     const {
       _blockNumber,
@@ -259,7 +268,7 @@ export const getLimitOrders = async (
         address: poolAddress,
         abi: poolAbi,
         functionName: 'limitOrderSnapshot',
-        args: [start, _end],
+        args: [leftPoint, rightPoint],
       },
     ])
 
