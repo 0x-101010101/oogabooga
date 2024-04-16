@@ -103,7 +103,7 @@ const getRawDeltaLiquidities = async (
   // check on the non-natural boundaries
   leftPoint = Math.min(leftPoint, MAX_POINT - pointDelta)
   rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
-  console.log('leftPoint ', leftPoint, ' rightPoint ', rightPoint)
+  
   const {
     _blockNumber,
     returnValues: [rawDeltaLiquidities],
