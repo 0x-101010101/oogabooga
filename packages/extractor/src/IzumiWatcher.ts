@@ -3,7 +3,7 @@ import { Abi, Address, parseAbiItem } from 'abitype'
 // import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
-import { CLTick, IzumiPool, RToken } from 'sushi/tines'
+import { CLTick, IzumiPool, LimitOrderStruct, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 // import Web3 from 'web3'
 import { Counter } from './Counter.js'
@@ -61,14 +61,14 @@ const pointSpacingAbi: Abi = [
   },
 ]
 
-interface LimitOrderStruct {
-  sellingX: bigint
-  earnY: bigint
-  accEarnY: bigint
-  sellingY: bigint
-  earnX: bigint
-  accEarnX: bigint
-}
+// interface LimitOrderStruct {
+//   sellingX: bigint
+//   earnY: bigint
+//   accEarnY: bigint
+//   sellingY: bigint
+//   earnX: bigint
+//   accEarnX: bigint
+// }
 
 const limitOrderSnapshotAbi: Abi = [
   {
@@ -88,6 +88,57 @@ const limitOrderSnapshotAbi: Abi = [
     type: 'function',
   },
 ]
+
+// const limitOrderDataAbi: Abi = [
+//   {
+//     inputs: [
+//       { internalType: 'int24', name: 'point', type: 'int24' },
+//     ],
+//     name: 'limitOrderData',
+//     outputs: [
+//       { internalType: 'uint128', name: 'sellingX', type: 'uint128' },
+//       { internalType: 'uint128', name: 'earnY', type: 'uint128' },
+//       {
+//         internalType: 'uint256',
+//         name: 'accEarnY',
+//         type: 'uint256',
+//       },
+//       {
+//         internalType: 'uint256',
+//         name: 'legacyAccEarnY',
+//         type: 'uint256',
+//       },
+//       {
+//         internalType: 'uint128',
+//         name: 'legacyEarnY',
+//         type: 'uint128',
+//       },
+//       {
+//         internalType: 'uint128',
+//         name: 'sellingY',
+//         type: 'uint128',
+//       },
+//       { internalType: 'uint128', name: 'earnX', type: 'uint128' },
+//       {
+//         internalType: 'uint128',
+//         name: 'legacyEarnX',
+//         type: 'uint128',
+//       },
+//       {
+//         internalType: 'uint256',
+//         name: 'accEarnX',
+//         type: 'uint256',
+//       },
+//       {
+//         internalType: 'uint256',
+//         name: 'legacyAccEarnX',
+//         type: 'uint256',
+//       },
+//     ],
+//     stateMutability: 'view',
+//     type: 'function',
+//   },
+// ]
 
 export const IzumiEventsAbi = [
   parseAbiItem(
@@ -416,18 +467,18 @@ export class IzumiWatcher extends EventEmitter {
                 }
                 this.lastPoolCode = undefined
                 this.wordLoadManager.updateState(this.state, blockNumber)
-                limitOrdersArray.forEach((limitOrder) => {
+                limitOrdersArray.forEach((limitOrder, index) => {
                   if (sellXEarnY) {
-                    this.wordLoadManager.resetAndSetLimitOrder(
+                    this.wordLoadManager.resetAndSetSpecificLimitOrder(
                       blockNumber as unknown as bigint,
-                      point, // need to put proper point here
+                      currentPoint + this.spacing * index, // point,
                       limitOrder.sellingY,
                       sellXEarnY,
                     )
                   } else {
                     this.wordLoadManager.addLimitOrder(
                       blockNumber as unknown as bigint,
-                      point,
+                      this.state!.point + this.spacing * index, // point,
                       limitOrder.sellingX,
                       sellXEarnY,
                     )
