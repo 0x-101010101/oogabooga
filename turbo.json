@@ -37,7 +37,7 @@
         "OCTOKIT_KEY",
         "NEXT_PUBLIC_STRAPI_API_URL"
       ],
-      "cache": true
+      "cache": false
     },
     "clean": {
       "cache": false

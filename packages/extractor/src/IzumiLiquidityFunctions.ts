@@ -138,7 +138,7 @@ export const getLiquidities = async (
   rightPoint: number,
   targetPoint: number,
   pointDelta: number,
-  targetLiquidity: string,
+  targetLiquidity: bigint,
   batchSize: number,
 ): Promise<{ liquidities: bigint[]; point: number[] }> => {
   poolInvariant(
@@ -195,7 +195,7 @@ export const getLiquidities = async (
     allLiquidities.push(preSum)
   }
 
-  const currentLiquidity = BigInt(targetLiquidity)
+  const currentLiquidity = targetLiquidity
   let currentDeltaLiquidity = BigInt(0)
 
   for (let i = 0; i < allPoint.length; i++) {

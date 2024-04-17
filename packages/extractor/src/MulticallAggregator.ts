@@ -138,7 +138,7 @@ export class MultiCallAggregator {
     this.makeMulticallIfMaxBatchSizeExceeds()
     const res = await promise
     return {
-      blockNumber: res[0].blockNumber,
+      blockNumber: Number(res[0].blockNumber),
       returnValues: res.map(({ returnValue }) => returnValue),
     }
   }

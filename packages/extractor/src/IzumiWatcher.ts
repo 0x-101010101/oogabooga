@@ -5,11 +5,6 @@ import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
 import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
-import {
-  getLimitOrders,
-  pointDeltaRoundingDown,
-  pointDeltaRoundingUp,
-} from './IzumiLiquidityFunctions.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { warnLog } from './WarnLog.js'
@@ -23,8 +18,8 @@ export interface IzumiPoolSelfState {
   sqrtPriceX96: bigint
 }
 
-const MIN_POINT = -800000
-const MAX_POINT = 800000
+// const MIN_POINT = -800000
+// const MAX_POINT = 800000
 
 const slot0Abi: Abi = [
   {
@@ -157,8 +152,8 @@ export class IzumiWatcher extends EventEmitter {
       try {
         for (;;) {
           const {
-            blockNumber: _blockNumber,
-            returnValues: [State, pointSpacing],
+            blockNumber,
+            returnValues: [state, pointSpacing],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
             {
@@ -167,7 +162,7 @@ export class IzumiWatcher extends EventEmitter {
               functionName: 'pointDelta',
             },
           ])
-          if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
+          if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
 
           if (pointSpacing !== this.spacing)
             throw new Error(
@@ -175,7 +170,7 @@ export class IzumiWatcher extends EventEmitter {
             )
 
           const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
-            State as [
+            state as [
               bigint,
               number,
               unknown,
@@ -186,7 +181,6 @@ export class IzumiWatcher extends EventEmitter {
               bigint,
             ]
 
-          const blockNumber = _blockNumber as number
           this.state = {
             blockNumber,
             reserve0: liquidityX as bigint,
@@ -196,8 +190,15 @@ export class IzumiWatcher extends EventEmitter {
             sqrtPriceX96: sqrtPriceX96 as bigint,
           }
           this.lastPoolCode = undefined
-          this.wordLoadManager.updateState(this.state, blockNumber)
-          this.wordLoadManager.onPoolTickChange(this.state.point, true)
+          this.wordLoadManager.onPoolTickChange(
+            point,
+            {
+              blockNumber,
+              liquidity,
+              point,
+            },
+            true,
+          )
           this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
           break
         }
@@ -314,138 +315,67 @@ export class IzumiWatcher extends EventEmitter {
         break
       }
       case 'Swap': {
-        if (
-          this.state !== undefined &&
-          l.blockNumber > this.state.blockNumber
-        ) {
-          const { sellXEarnY, amountX, amountY, currentPoint } = data.args
-          const _amountX = amountX
-          const _amountY = amountY
-          if (!this.updatePoolStateGuard) {
-            this.updatePoolStateGuard = true
-            if (this.busyCounter) this.busyCounter.inc()
-            try {
-              for (;;) {
-                let limitOrdersArray
-                let blockNumber: number
-                let state: any
-                if (sellXEarnY) {
-                  const preferredLPoint = pointDeltaRoundingDown(
-                    this.state.point - 1000,
-                    this.spacing,
-                  )
-                  const preferredRPoint = pointDeltaRoundingUp(
-                    this.state.point + 1000,
-                    this.spacing,
-                  )
-                  const leftpoint = Math.max(preferredLPoint, MIN_POINT)
-                  const rightpoint = Math.min(preferredRPoint, MAX_POINT)
-                  currentPoint
-                  const {
-                    blockNumber: _blockNumber,
-                    returnValues: [State],
-                  } = await this.client.callSameBlock([
-                    {
-                      address: this.address,
-                      abi: slot0Abi,
-                      functionName: 'state',
-                    },
-                  ])
-                  // if (_blockNumber < this.latestEventBlockNumber) continue // later events already have came
+        if (this.state === undefined || l.blockNumber <= this.state.blockNumber)
+          break
 
-                  limitOrdersArray = await getLimitOrders(
-                    this.client,
-                    this.address,
-                    leftpoint,
-                    rightpoint,
-                    this.spacing,
-                    1000,
-                  )
-                  blockNumber = _blockNumber as number
-                  state = State
-                } else {
-                  const preferredLPoint = this.state.point - 1000
-                  const preferredRPoint = this.state.point + 1000
-                  const leftpoint = Math.max(preferredLPoint, MIN_POINT)
-                  const rightpoint = Math.min(preferredRPoint, MAX_POINT)
-                  const {
-                    blockNumber: _blockNumber,
-                    returnValues: [State],
-                  } = await this.client.callSameBlock([
-                    {
-                      address: this.address,
-                      abi: slot0Abi,
-                      functionName: 'state',
-                    }, // slot0 is state
-                  ])
+        if (this.updatePoolStateGuard) break
 
-                  limitOrdersArray = await getLimitOrders(
-                    this.client,
-                    this.address,
-                    leftpoint,
-                    rightpoint,
-                    this.spacing,
-                    1000,
-                  )
-                  blockNumber = _blockNumber as number
-                  state = State
-                }
-                const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
-                  state as [
-                    bigint,
-                    number,
-                    unknown,
-                    unknown,
-                    unknown,
-                    unknown,
-                    bigint,
-                    bigint,
-                  ]
-                this.state = {
-                  blockNumber,
-                  reserve0: liquidityX as bigint,
-                  reserve1: (liquidity - liquidityX) as bigint,
-                  point: point,
-                  liquidity: liquidity as bigint,
-                  sqrtPriceX96: sqrtPriceX96 as bigint,
-                }
-                this.lastPoolCode = undefined
-                this.wordLoadManager.updateState(this.state, blockNumber)
-                if (Array.isArray(limitOrdersArray)) {
-                  limitOrdersArray.forEach((limitOrder: any, index: number) => {
-                    if (sellXEarnY) {
-                      this.wordLoadManager.resetLimitOrder(
-                        blockNumber as unknown as bigint,
-                        currentPoint + this.spacing * index, // point,
-                        limitOrder.sellingY,
-                        sellXEarnY,
-                      )
-                    } else {
-                      this.wordLoadManager.resetLimitOrder(
-                        blockNumber as unknown as bigint,
-                        this.state!.point + this.spacing * index, // point,
-                        limitOrder.sellingX,
-                        sellXEarnY,
-                      )
-                    }
-                  })
-                }
-                this.wordLoadManager.onPoolTickChange(this.state.point, true)
-                this.wordLoadManager.once('isUpdated', () =>
-                  this.emit('isUpdated'),
-                )
-                break
-              }
-            } catch (_e) {
-              warnLog(
-                this.client.chainId,
-                `Pool ${this.address} update failed ${_e}`,
-              )
+        this.updatePoolStateGuard = true
+        if (this.busyCounter) this.busyCounter.inc()
+        try {
+          for (;;) {
+            const {
+              blockNumber,
+              returnValues: [state],
+            } = await this.client.callSameBlock([
+              { address: this.address, abi: slot0Abi, functionName: 'state' },
+            ])
+
+            const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
+              state as [
+                bigint,
+                number,
+                unknown,
+                unknown,
+                unknown,
+                unknown,
+                bigint,
+                bigint,
+              ]
+
+            this.state = {
+              blockNumber: Number(l.blockNumber),
+              reserve0: liquidityX as bigint,
+              reserve1: (liquidity - liquidityX) as bigint,
+              point: point,
+              liquidity: liquidity as bigint,
+              sqrtPriceX96: sqrtPriceX96 as bigint,
             }
-            if (this.busyCounter) this.busyCounter.dec()
-            this.updatePoolStateGuard = false
+
+            this.lastPoolCode = undefined
+
+            // TODO: Improve to only update the side that was changed
+            this.wordLoadManager.onPoolTickChange(
+              point,
+              {
+                blockNumber,
+                liquidity,
+                point,
+              },
+              true,
+            )
+            this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
+            break
           }
+        } catch (_e) {
+          warnLog(
+            this.client.chainId,
+            `Pool ${this.address} update failed ${_e}`,
+          )
         }
+
+        if (this.busyCounter) this.busyCounter.dec()
+        this.updatePoolStateGuard = false
         break
       }
 
@@ -488,11 +418,12 @@ export class IzumiWatcher extends EventEmitter {
   }
 
   getPoolCode(): PoolCode | undefined {
-    if (this.lastPoolCode) return this.lastPoolCode
     if (this.state === undefined) return
-    const points = this.wordLoadManager.getMaxTickDiapason(this.state.point)
+
+    const points = this.wordLoadManager.getAllTicks()
     if (points.length === 0) return
-    const orders = this.wordLoadManager.getMaxOrderDiapason(this.state.point)
+
+    const orders = this.wordLoadManager.getAllLimitOrders()
 
     const v3Pool = new IzumiPool(
       this.address,
@@ -521,18 +452,18 @@ export class IzumiWatcher extends EventEmitter {
 
   getTicks(): CLTick[] {
     if (this.state === undefined) return []
-    return this.wordLoadManager.getMaxTickDiapason(this.state.point)
+    return this.wordLoadManager.getAllTicks()
   }
 
   isStable(): boolean {
     return (
-      this.state !== undefined && !this.wordLoadManager.downloadCycleIsStared
+      this.state !== undefined && !this.wordLoadManager.downloadCycleIsStarted
     )
   }
 
   getStatus(): IzumiPoolWatcherStatus {
     if (this.state === undefined) return IzumiPoolWatcherStatus.Nothing
-    if (!this.wordLoadManager.downloadCycleIsStared)
+    if (!this.wordLoadManager.downloadCycleIsStarted)
       return IzumiPoolWatcherStatus.All
     if (this.wordLoadManager.hasSomeTicksAround(this.state.point))
       return IzumiPoolWatcherStatus.Something
@@ -541,7 +472,10 @@ export class IzumiWatcher extends EventEmitter {
 
   statusPromise?: Promise<void>
   async statusAll(): Promise<void> {
-    if (this.state !== undefined && !this.wordLoadManager.downloadCycleIsStared)
+    if (
+      this.state !== undefined &&
+      !this.wordLoadManager.downloadCycleIsStarted
+    )
       return Promise.resolve()
     if (this.statusPromise !== undefined) return this.statusPromise
     this.statusPromise = new Promise((resolve) => {

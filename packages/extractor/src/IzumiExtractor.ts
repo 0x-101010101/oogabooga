@@ -407,8 +407,8 @@ export class IzumiExtractor {
           )
           return watcher
         },
-        () => {
-          console.log('error')
+        (e) => {
+          console.error('error', e)
           return undefined
         },
       )
@@ -531,7 +531,7 @@ export class IzumiExtractor {
 
   consoleLog(log: string) {
     if (this.logging)
-      console.log(`V3-${this.multiCallAggregator.chainId}: ${log}`)
+      console.log(`Iz-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

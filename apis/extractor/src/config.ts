@@ -114,7 +114,7 @@ export function algebraFactory(): FactoryAlgebra {
   }
 }
 
-function factoryBeradrome(): FactoryBeradrome {
+export function factoryBeradrome(): FactoryBeradrome {
   return {
     address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
     provider: LiquidityProviders.Beradrome,
