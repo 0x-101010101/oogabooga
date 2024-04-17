@@ -15,5 +15,6 @@ export * from './BeradromePool.js'
 export * from './BeradromeRedeemPool.js'
 export * from './UniV3Pool.js'
 export * from './Utils.js'
+export * from './IzumiPool.js'
 
 export * from './functions/index.js'

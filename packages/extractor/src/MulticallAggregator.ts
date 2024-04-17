@@ -127,8 +127,8 @@ export class MultiCallAggregator {
 
   async callSameBlock(
     calls: MulticallContracts<MulticallContract[]>,
-  ): Promise<{ blockNumber: number; returnValues: unknown[] }> {
-    if (calls.length === 0) return { blockNumber: -1, returnValues: [] }
+  ): Promise<{ _blockNumber: number; returnValues: unknown[] }> {
+    if (calls.length === 0) return { _blockNumber: -1, returnValues: [] }
     this.sheduleMulticall()
     const promise = Promise.all(
       calls.map(({ address, abi, functionName, args }) =>
@@ -138,7 +138,7 @@ export class MultiCallAggregator {
     this.makeMulticallIfMaxBatchSizeExceeds()
     const res = await promise
     return {
-      blockNumber: res[0].blockNumber,
+      _blockNumber: res[0].blockNumber,
       returnValues: res.map(({ returnValue }) => returnValue),
     }
   }

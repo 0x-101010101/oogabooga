@@ -1,0 +1,1980 @@
+{
+  "abi": [
+    {
+      "type": "function",
+      "name": "chargeReceiver",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "defaultFeeChargePercent",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "uint24", "internalType": "uint24" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "deployPoolParams",
+      "inputs": [],
+      "outputs": [
+        { "name": "tokenX", "type": "address", "internalType": "address" },
+        { "name": "tokenY", "type": "address", "internalType": "address" },
+        { "name": "fee", "type": "uint24", "internalType": "uint24" },
+        { "name": "currentPoint", "type": "int24", "internalType": "int24" },
+        { "name": "pointDelta", "type": "int24", "internalType": "int24" },
+        {
+          "name": "feeChargePercent",
+          "type": "uint24",
+          "internalType": "uint24"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "enableFeeAmount",
+      "inputs": [
+        { "name": "fee", "type": "uint24", "internalType": "uint24" },
+        { "name": "pointDelta", "type": "uint24", "internalType": "uint24" }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "fee2pointDelta",
+      "inputs": [{ "name": "fee", "type": "uint24", "internalType": "uint24" }],
+      "outputs": [
+        { "name": "pointDelta", "type": "int24", "internalType": "int24" }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "flashModule",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "limitOrderModule",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "liquidityModule",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "modifyChargeReceiver",
+      "inputs": [
+        {
+          "name": "_chargeReceiver",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "modifyDefaultFeeChargePercent",
+      "inputs": [
+        {
+          "name": "_defaultFeeChargePercent",
+          "type": "uint24",
+          "internalType": "uint24"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "newPool",
+      "inputs": [
+        { "name": "tokenX", "type": "address", "internalType": "address" },
+        { "name": "tokenY", "type": "address", "internalType": "address" },
+        { "name": "fee", "type": "uint24", "internalType": "uint24" },
+        { "name": "currentPoint", "type": "int24", "internalType": "int24" }
+      ],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "pool",
+      "inputs": [
+        { "name": "tokenX", "type": "address", "internalType": "address" },
+        { "name": "tokenY", "type": "address", "internalType": "address" },
+        { "name": "fee", "type": "uint24", "internalType": "uint24" }
+      ],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "swapX2YModule",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "swapY2XModule",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "NewPool",
+      "inputs": [
+        {
+          "name": "tokenX",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "tokenY",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "fee",
+          "type": "uint24",
+          "indexed": true,
+          "internalType": "uint24"
+        },
+        {
+          "name": "pointDelta",
+          "type": "uint24",
+          "indexed": false,
+          "internalType": "uint24"
+        },
+        {
+          "name": "pool",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ],
+      "anonymous": false
+    }
+  ],
+  "bytecode": { "object": "0x", "sourceMap": "", "linkReferences": {} },
+  "deployedBytecode": { "object": "0x", "sourceMap": "", "linkReferences": {} },
+  "methodIdentifiers": {
+    "chargeReceiver()": "d8cd50e2",
+    "defaultFeeChargePercent()": "59950c86",
+    "deployPoolParams()": "cece24fe",
+    "enableFeeAmount(uint24,uint24)": "10a17ee8",
+    "fee2pointDelta(uint24)": "3ce8e8db",
+    "flashModule()": "5deef20a",
+    "limitOrderModule()": "476476e0",
+    "liquidityModule()": "400b6cdc",
+    "modifyChargeReceiver(address)": "3a6edcce",
+    "modifyDefaultFeeChargePercent(uint24)": "66f629f0",
+    "newPool(address,address,uint24,int24)": "78eda67b",
+    "pool(address,address,uint24)": "becbcc6a",
+    "swapX2YModule()": "254ace8f",
+    "swapY2XModule()": "86df77de"
+  },
+  "rawMetadata": "{\"compiler\":{\"version\":\"0.8.20+commit.a1b79de6\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"indexed\":false,\"internalType\":\"uint24\",\"name\":\"pointDelta\",\"type\":\"uint24\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"pool\",\"type\":\"address\"}],\"name\":\"NewPool\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"chargeReceiver\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultFeeChargePercent\",\"outputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"deployPoolParams\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"pointDelta\",\"type\":\"int24\"},{\"internalType\":\"uint24\",\"name\":\"feeChargePercent\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"internalType\":\"uint24\",\"name\":\"pointDelta\",\"type\":\"uint24\"}],\"name\":\"enableFeeAmount\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"}],\"name\":\"fee2pointDelta\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"pointDelta\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"flashModule\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"limitOrderModule\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"liquidityModule\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_chargeReceiver\",\"type\":\"address\"}],\"name\":\"modifyChargeReceiver\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint24\",\"name\":\"_defaultFeeChargePercent\",\"type\":\"uint24\"}],\"name\":\"modifyDefaultFeeChargePercent\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"}],\"name\":\"newPool\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"}],\"name\":\"pool\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapX2YModule\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapY2XModule\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"events\":{\"NewPool(address,address,uint24,uint24,address)\":{\"params\":{\"fee\":\"fee amount of swap (3000 means 0.3%)\",\"pointDelta\":\"minimum number of distance between initialized or limitorder points\",\"pool\":\"address of swap pool\",\"tokenX\":\"address of erc-20 tokenX\",\"tokenY\":\"address of erc-20 tokenY\"}}},\"kind\":\"dev\",\"methods\":{\"chargeReceiver()\":{\"returns\":{\"_0\":\"address of charge receiver\"}},\"defaultFeeChargePercent()\":{\"returns\":{\"_0\":\"defaultFeeChargePercent default fee rate * 100\"}},\"enableFeeAmount(uint24,uint24)\":{\"details\":\"Fee amounts may never be removed once enabled\",\"params\":{\"fee\":\"fee amount (3000 means 0.3%)\",\"pointDelta\":\"The spacing between points to be enforced for all pools created with the given fee amount\"}},\"fee2pointDelta(uint24)\":{\"params\":{\"fee\":\"fee amount\"},\"returns\":{\"pointDelta\":\"the point delta\"}},\"flashModule()\":{\"returns\":{\"_0\":\"flashModule address\"}},\"limitOrderModule()\":{\"returns\":{\"_0\":\"limitOrderModule address\"}},\"liquidityModule()\":{\"returns\":{\"_0\":\"liquidityModule address\"}},\"modifyChargeReceiver(address)\":{\"params\":{\"_chargeReceiver\":\"address of new receiver\"}},\"modifyDefaultFeeChargePercent(uint24)\":{\"params\":{\"_defaultFeeChargePercent\":\"new charge percent\"}},\"newPool(address,address,uint24,int24)\":{\"params\":{\"currentPoint\":\"initial point (log 1.0001 of price)\",\"fee\":\"fee amount\",\"tokenX\":\"address of tokenX\",\"tokenY\":\"address of tokenY\"},\"returns\":{\"_0\":\"address of newly created pool\"}},\"pool(address,address,uint24)\":{\"params\":{\"fee\":\"fee amount\",\"tokenX\":\"address of tokenX\",\"tokenY\":\"address of tokenY\"},\"returns\":{\"_0\":\"address of pool\"}},\"swapX2YModule()\":{\"returns\":{\"_0\":\"swapX2YModule address\"}},\"swapY2XModule()\":{\"returns\":{\"_0\":\"swapY2XModule address\"}}},\"version\":1},\"userdoc\":{\"events\":{\"NewPool(address,address,uint24,uint24,address)\":{\"notice\":\"emit when successfuly create a new pool (calling iZiSwapFactory#newPool)\"}},\"kind\":\"user\",\"methods\":{\"chargeReceiver()\":{\"notice\":\"Charge receiver of all pools.\"},\"defaultFeeChargePercent()\":{\"notice\":\"default fee rate from miner's fee gain\"},\"enableFeeAmount(uint24,uint24)\":{\"notice\":\"Enables a fee amount with the given pointDelta\"},\"fee2pointDelta(uint24)\":{\"notice\":\"Get point delta of a given fee amount.\"},\"flashModule()\":{\"notice\":\"address of module for flash loan\"},\"limitOrderModule()\":{\"notice\":\"address of module for user to manage limit orders\"},\"liquidityModule()\":{\"notice\":\"module to support mint/burn/collect function of pool\"},\"modifyChargeReceiver(address)\":{\"notice\":\"Change charge receiver, only owner of factory can call.\"},\"modifyDefaultFeeChargePercent(uint24)\":{\"notice\":\"Change defaultFeeChargePercent\"},\"newPool(address,address,uint24,int24)\":{\"notice\":\"Create a new pool which not exists.\"},\"pool(address,address,uint24)\":{\"notice\":\"Get pool of (tokenX, tokenY, fee), address(0) for not exists.\"},\"swapX2YModule()\":{\"notice\":\"module to support swap from tokenX to tokenY\"},\"swapY2XModule()\":{\"notice\":\"module to support swap from tokenY to tokenX\"}},\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/Izumi/interfaces/IiZiSwapFactory.sol\":\"IiZiSwapFactory\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[\":@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/\",\":ds-test/=lib/forge-std/lib/ds-test/src/\",\":forge-std/=lib/forge-std/src/\",\":openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/\"]},\"sources\":{\"contracts/Izumi/interfaces/IiZiSwapFactory.sol\":{\"keccak256\":\"0xcdd0baf60deddee51f5422ae068e0f53e7748a9678a3de657bdc09c85bb23ceb\",\"license\":\"BUSL-1.1\",\"urls\":[\"bzz-raw://811831433d617e8ee0ca8ffa1e8970b59624d879c27442be11ca8a0148dcd73d\",\"dweb:/ipfs/QmVup32drnKsAyVsRjEitJj4mbosoej5SWmZFBCKYuEoqZ\"]}},\"version\":1}",
+  "metadata": {
+    "compiler": { "version": "0.8.20+commit.a1b79de6" },
+    "language": "Solidity",
+    "output": {
+      "abi": [
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "tokenX",
+              "type": "address",
+              "indexed": true
+            },
+            {
+              "internalType": "address",
+              "name": "tokenY",
+              "type": "address",
+              "indexed": true
+            },
+            {
+              "internalType": "uint24",
+              "name": "fee",
+              "type": "uint24",
+              "indexed": true
+            },
+            {
+              "internalType": "uint24",
+              "name": "pointDelta",
+              "type": "uint24",
+              "indexed": false
+            },
+            {
+              "internalType": "address",
+              "name": "pool",
+              "type": "address",
+              "indexed": false
+            }
+          ],
+          "type": "event",
+          "name": "NewPool",
+          "anonymous": false
+        },
+        {
+          "inputs": [],
+          "stateMutability": "view",
+          "type": "function",
+          "name": "chargeReceiver",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "defaultFeeChargePercent",
+          "outputs": [
+            { "internalType": "uint24", "name": "", "type": "uint24" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "view",
+          "type": "function",
+          "name": "deployPoolParams",
+          "outputs": [
+            { "internalType": "address", "name": "tokenX", "type": "address" },
+            { "internalType": "address", "name": "tokenY", "type": "address" },
+            { "internalType": "uint24", "name": "fee", "type": "uint24" },
+            {
+              "internalType": "int24",
+              "name": "currentPoint",
+              "type": "int24"
+            },
+            { "internalType": "int24", "name": "pointDelta", "type": "int24" },
+            {
+              "internalType": "uint24",
+              "name": "feeChargePercent",
+              "type": "uint24"
+            }
+          ]
+        },
+        {
+          "inputs": [
+            { "internalType": "uint24", "name": "fee", "type": "uint24" },
+            { "internalType": "uint24", "name": "pointDelta", "type": "uint24" }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "enableFeeAmount"
+        },
+        {
+          "inputs": [
+            { "internalType": "uint24", "name": "fee", "type": "uint24" }
+          ],
+          "stateMutability": "view",
+          "type": "function",
+          "name": "fee2pointDelta",
+          "outputs": [
+            { "internalType": "int24", "name": "pointDelta", "type": "int24" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "flashModule",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "limitOrderModule",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "liquidityModule",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "_chargeReceiver",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "modifyChargeReceiver"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint24",
+              "name": "_defaultFeeChargePercent",
+              "type": "uint24"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "modifyDefaultFeeChargePercent"
+        },
+        {
+          "inputs": [
+            { "internalType": "address", "name": "tokenX", "type": "address" },
+            { "internalType": "address", "name": "tokenY", "type": "address" },
+            { "internalType": "uint24", "name": "fee", "type": "uint24" },
+            { "internalType": "int24", "name": "currentPoint", "type": "int24" }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "newPool",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [
+            { "internalType": "address", "name": "tokenX", "type": "address" },
+            { "internalType": "address", "name": "tokenY", "type": "address" },
+            { "internalType": "uint24", "name": "fee", "type": "uint24" }
+          ],
+          "stateMutability": "view",
+          "type": "function",
+          "name": "pool",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "swapX2YModule",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        },
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function",
+          "name": "swapY2XModule",
+          "outputs": [
+            { "internalType": "address", "name": "", "type": "address" }
+          ]
+        }
+      ],
+      "devdoc": {
+        "kind": "dev",
+        "methods": {
+          "chargeReceiver()": {
+            "returns": { "_0": "address of charge receiver" }
+          },
+          "defaultFeeChargePercent()": {
+            "returns": {
+              "_0": "defaultFeeChargePercent default fee rate * 100"
+            }
+          },
+          "enableFeeAmount(uint24,uint24)": {
+            "details": "Fee amounts may never be removed once enabled",
+            "params": {
+              "fee": "fee amount (3000 means 0.3%)",
+              "pointDelta": "The spacing between points to be enforced for all pools created with the given fee amount"
+            }
+          },
+          "fee2pointDelta(uint24)": {
+            "params": { "fee": "fee amount" },
+            "returns": { "pointDelta": "the point delta" }
+          },
+          "flashModule()": { "returns": { "_0": "flashModule address" } },
+          "limitOrderModule()": {
+            "returns": { "_0": "limitOrderModule address" }
+          },
+          "liquidityModule()": {
+            "returns": { "_0": "liquidityModule address" }
+          },
+          "modifyChargeReceiver(address)": {
+            "params": { "_chargeReceiver": "address of new receiver" }
+          },
+          "modifyDefaultFeeChargePercent(uint24)": {
+            "params": { "_defaultFeeChargePercent": "new charge percent" }
+          },
+          "newPool(address,address,uint24,int24)": {
+            "params": {
+              "currentPoint": "initial point (log 1.0001 of price)",
+              "fee": "fee amount",
+              "tokenX": "address of tokenX",
+              "tokenY": "address of tokenY"
+            },
+            "returns": { "_0": "address of newly created pool" }
+          },
+          "pool(address,address,uint24)": {
+            "params": {
+              "fee": "fee amount",
+              "tokenX": "address of tokenX",
+              "tokenY": "address of tokenY"
+            },
+            "returns": { "_0": "address of pool" }
+          },
+          "swapX2YModule()": { "returns": { "_0": "swapX2YModule address" } },
+          "swapY2XModule()": { "returns": { "_0": "swapY2XModule address" } }
+        },
+        "version": 1
+      },
+      "userdoc": {
+        "kind": "user",
+        "methods": {
+          "chargeReceiver()": { "notice": "Charge receiver of all pools." },
+          "defaultFeeChargePercent()": {
+            "notice": "default fee rate from miner's fee gain"
+          },
+          "enableFeeAmount(uint24,uint24)": {
+            "notice": "Enables a fee amount with the given pointDelta"
+          },
+          "fee2pointDelta(uint24)": {
+            "notice": "Get point delta of a given fee amount."
+          },
+          "flashModule()": { "notice": "address of module for flash loan" },
+          "limitOrderModule()": {
+            "notice": "address of module for user to manage limit orders"
+          },
+          "liquidityModule()": {
+            "notice": "module to support mint/burn/collect function of pool"
+          },
+          "modifyChargeReceiver(address)": {
+            "notice": "Change charge receiver, only owner of factory can call."
+          },
+          "modifyDefaultFeeChargePercent(uint24)": {
+            "notice": "Change defaultFeeChargePercent"
+          },
+          "newPool(address,address,uint24,int24)": {
+            "notice": "Create a new pool which not exists."
+          },
+          "pool(address,address,uint24)": {
+            "notice": "Get pool of (tokenX, tokenY, fee), address(0) for not exists."
+          },
+          "swapX2YModule()": {
+            "notice": "module to support swap from tokenX to tokenY"
+          },
+          "swapY2XModule()": {
+            "notice": "module to support swap from tokenY to tokenX"
+          }
+        },
+        "version": 1
+      }
+    },
+    "settings": {
+      "remappings": [
+        "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+        "ds-test/=lib/forge-std/lib/ds-test/src/",
+        "forge-std/=lib/forge-std/src/",
+        "openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/"
+      ],
+      "optimizer": { "enabled": true, "runs": 200 },
+      "metadata": { "bytecodeHash": "ipfs" },
+      "compilationTarget": {
+        "contracts/Izumi/interfaces/IiZiSwapFactory.sol": "IiZiSwapFactory"
+      },
+      "libraries": {}
+    },
+    "sources": {
+      "contracts/Izumi/interfaces/IiZiSwapFactory.sol": {
+        "keccak256": "0xcdd0baf60deddee51f5422ae068e0f53e7748a9678a3de657bdc09c85bb23ceb",
+        "urls": [
+          "bzz-raw://811831433d617e8ee0ca8ffa1e8970b59624d879c27442be11ca8a0148dcd73d",
+          "dweb:/ipfs/QmVup32drnKsAyVsRjEitJj4mbosoej5SWmZFBCKYuEoqZ"
+        ],
+        "license": "BUSL-1.1"
+      }
+    },
+    "version": 1
+  },
+  "ast": {
+    "absolutePath": "contracts/Izumi/interfaces/IiZiSwapFactory.sol",
+    "id": 3247,
+    "exportedSymbols": { "IiZiSwapFactory": [3246] },
+    "nodeType": "SourceUnit",
+    "src": "37:3673:7",
+    "nodes": [
+      {
+        "id": 3121,
+        "nodeType": "PragmaDirective",
+        "src": "37:23:7",
+        "nodes": [],
+        "literals": ["solidity", "^", "0.8", ".4"]
+      },
+      {
+        "id": 3246,
+        "nodeType": "ContractDefinition",
+        "src": "62:3648:7",
+        "nodes": [
+          {
+            "id": 3134,
+            "nodeType": "EventDefinition",
+            "src": "469:161:7",
+            "nodes": [],
+            "anonymous": false,
+            "documentation": {
+              "id": 3122,
+              "nodeType": "StructuredDocumentation",
+              "src": "95:369:7",
+              "text": "@notice emit when successfuly create a new pool (calling iZiSwapFactory#newPool)\n @param tokenX address of erc-20 tokenX\n @param tokenY address of erc-20 tokenY\n @param fee fee amount of swap (3000 means 0.3%)\n @param pointDelta minimum number of distance between initialized or limitorder points\n @param pool address of swap pool"
+            },
+            "eventSelector": "f04da67755adf58739649e2fb9949a6328518141b7ac9e44aa10320688b04900",
+            "name": "NewPool",
+            "nameLocation": "475:7:7",
+            "parameters": {
+              "id": 3133,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3124,
+                  "indexed": true,
+                  "mutability": "mutable",
+                  "name": "tokenX",
+                  "nameLocation": "508:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3134,
+                  "src": "492:22:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3123,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "492:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3126,
+                  "indexed": true,
+                  "mutability": "mutable",
+                  "name": "tokenY",
+                  "nameLocation": "540:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3134,
+                  "src": "524:22:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3125,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "524:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3128,
+                  "indexed": true,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "571:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3134,
+                  "src": "556:18:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3127,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "556:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3130,
+                  "indexed": false,
+                  "mutability": "mutable",
+                  "name": "pointDelta",
+                  "nameLocation": "591:10:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3134,
+                  "src": "584:17:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3129,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "584:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3132,
+                  "indexed": false,
+                  "mutability": "mutable",
+                  "name": "pool",
+                  "nameLocation": "619:4:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3134,
+                  "src": "611:12:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3131,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "611:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "482:147:7"
+            }
+          },
+          {
+            "id": 3140,
+            "nodeType": "FunctionDefinition",
+            "src": "735:52:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3135,
+              "nodeType": "StructuredDocumentation",
+              "src": "636:94:7",
+              "text": "@notice module to support swap from tokenX to tokenY\n @return swapX2YModule address"
+            },
+            "functionSelector": "254ace8f",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "swapX2YModule",
+            "nameLocation": "744:13:7",
+            "parameters": {
+              "id": 3136,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "757:2:7"
+            },
+            "returnParameters": {
+              "id": 3139,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3138,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3140,
+                  "src": "778:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3137,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "778:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "777:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3146,
+            "nodeType": "FunctionDefinition",
+            "src": "892:52:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3141,
+              "nodeType": "StructuredDocumentation",
+              "src": "793:94:7",
+              "text": "@notice module to support swap from tokenY to tokenX\n @return swapY2XModule address"
+            },
+            "functionSelector": "86df77de",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "swapY2XModule",
+            "nameLocation": "901:13:7",
+            "parameters": {
+              "id": 3142,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "914:2:7"
+            },
+            "returnParameters": {
+              "id": 3145,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3144,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3146,
+                  "src": "935:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3143,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "935:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "934:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3152,
+            "nodeType": "FunctionDefinition",
+            "src": "1059:54:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3147,
+              "nodeType": "StructuredDocumentation",
+              "src": "950:104:7",
+              "text": "@notice module to support mint/burn/collect function of pool\n @return liquidityModule address"
+            },
+            "functionSelector": "400b6cdc",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "liquidityModule",
+            "nameLocation": "1068:15:7",
+            "parameters": {
+              "id": 3148,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1083:2:7"
+            },
+            "returnParameters": {
+              "id": 3151,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3150,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3152,
+                  "src": "1104:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3149,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1104:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1103:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3158,
+            "nodeType": "FunctionDefinition",
+            "src": "1226:55:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3153,
+              "nodeType": "StructuredDocumentation",
+              "src": "1119:102:7",
+              "text": "@notice address of module for user to manage limit orders\n @return limitOrderModule address"
+            },
+            "functionSelector": "476476e0",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "limitOrderModule",
+            "nameLocation": "1235:16:7",
+            "parameters": {
+              "id": 3154,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1251:2:7"
+            },
+            "returnParameters": {
+              "id": 3157,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3156,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3158,
+                  "src": "1272:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3155,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1272:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1271:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3164,
+            "nodeType": "FunctionDefinition",
+            "src": "1372:50:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3159,
+              "nodeType": "StructuredDocumentation",
+              "src": "1287:80:7",
+              "text": "@notice address of module for flash loan\n @return flashModule address"
+            },
+            "functionSelector": "5deef20a",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "flashModule",
+            "nameLocation": "1381:11:7",
+            "parameters": {
+              "id": 3160,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1392:2:7"
+            },
+            "returnParameters": {
+              "id": 3163,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3162,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3164,
+                  "src": "1413:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3161,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1413:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1412:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3170,
+            "nodeType": "FunctionDefinition",
+            "src": "1546:61:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3165,
+              "nodeType": "StructuredDocumentation",
+              "src": "1428:113:7",
+              "text": "@notice default fee rate from miner's fee gain\n @return defaultFeeChargePercent default fee rate * 100"
+            },
+            "functionSelector": "59950c86",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "defaultFeeChargePercent",
+            "nameLocation": "1555:23:7",
+            "parameters": {
+              "id": 3166,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1578:2:7"
+            },
+            "returnParameters": {
+              "id": 3169,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3168,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3170,
+                  "src": "1599:6:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3167,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1599:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1598:8:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3178,
+            "nodeType": "FunctionDefinition",
+            "src": "1899:65:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3171,
+              "nodeType": "StructuredDocumentation",
+              "src": "1613:281:7",
+              "text": "@notice Enables a fee amount with the given pointDelta\n @dev Fee amounts may never be removed once enabled\n @param fee fee amount (3000 means 0.3%)\n @param pointDelta The spacing between points to be enforced for all pools created with the given fee amount"
+            },
+            "functionSelector": "10a17ee8",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "enableFeeAmount",
+            "nameLocation": "1908:15:7",
+            "parameters": {
+              "id": 3176,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3173,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "1931:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3178,
+                  "src": "1924:10:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3172,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1924:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3175,
+                  "mutability": "mutable",
+                  "name": "pointDelta",
+                  "nameLocation": "1943:10:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3178,
+                  "src": "1936:17:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3174,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1936:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1923:31:7"
+            },
+            "returnParameters": {
+              "id": 3177,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1963:0:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3192,
+            "nodeType": "FunctionDefinition",
+            "src": "2242:146:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3179,
+              "nodeType": "StructuredDocumentation",
+              "src": "1970:267:7",
+              "text": "@notice Create a new pool which not exists.\n @param tokenX address of tokenX\n @param tokenY address of tokenY\n @param fee fee amount\n @param currentPoint initial point (log 1.0001 of price)\n @return address of newly created pool"
+            },
+            "functionSelector": "78eda67b",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "newPool",
+            "nameLocation": "2251:7:7",
+            "parameters": {
+              "id": 3188,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3181,
+                  "mutability": "mutable",
+                  "name": "tokenX",
+                  "nameLocation": "2276:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3192,
+                  "src": "2268:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3180,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2268:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3183,
+                  "mutability": "mutable",
+                  "name": "tokenY",
+                  "nameLocation": "2300:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3192,
+                  "src": "2292:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3182,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2292:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3185,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "2323:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3192,
+                  "src": "2316:10:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3184,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2316:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3187,
+                  "mutability": "mutable",
+                  "name": "currentPoint",
+                  "nameLocation": "2342:12:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3192,
+                  "src": "2336:18:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_int24",
+                    "typeString": "int24"
+                  },
+                  "typeName": {
+                    "id": 3186,
+                    "name": "int24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2336:5:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_int24",
+                      "typeString": "int24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2258:102:7"
+            },
+            "returnParameters": {
+              "id": 3191,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3190,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3192,
+                  "src": "2379:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3189,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2379:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2378:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3198,
+            "nodeType": "FunctionDefinition",
+            "src": "2483:57:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3193,
+              "nodeType": "StructuredDocumentation",
+              "src": "2394:84:7",
+              "text": "@notice Charge receiver of all pools.\n @return address of charge receiver"
+            },
+            "functionSelector": "d8cd50e2",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "chargeReceiver",
+            "nameLocation": "2492:14:7",
+            "parameters": {
+              "id": 3194,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "2506:2:7"
+            },
+            "returnParameters": {
+              "id": 3197,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3196,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3198,
+                  "src": "2531:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3195,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2531:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2530:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3210,
+            "nodeType": "FunctionDefinition",
+            "src": "2766:119:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3199,
+              "nodeType": "StructuredDocumentation",
+              "src": "2546:215:7",
+              "text": "@notice Get pool of (tokenX, tokenY, fee), address(0) for not exists.\n @param tokenX address of tokenX\n @param tokenY address of tokenY\n @param fee fee amount\n @return address of pool"
+            },
+            "functionSelector": "becbcc6a",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "pool",
+            "nameLocation": "2775:4:7",
+            "parameters": {
+              "id": 3206,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3201,
+                  "mutability": "mutable",
+                  "name": "tokenX",
+                  "nameLocation": "2797:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3210,
+                  "src": "2789:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3200,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2789:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3203,
+                  "mutability": "mutable",
+                  "name": "tokenY",
+                  "nameLocation": "2821:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3210,
+                  "src": "2813:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3202,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2813:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3205,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "2844:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3210,
+                  "src": "2837:10:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3204,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2837:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2779:74:7"
+            },
+            "returnParameters": {
+              "id": 3209,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3208,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3210,
+                  "src": "2876:7:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3207,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2876:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2875:9:7"
+            },
+            "scope": 3246,
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3218,
+            "nodeType": "FunctionDefinition",
+            "src": "3019:77:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3211,
+              "nodeType": "StructuredDocumentation",
+              "src": "2891:123:7",
+              "text": "@notice Get point delta of a given fee amount.\n @param fee fee amount\n @return pointDelta the point delta"
+            },
+            "functionSelector": "3ce8e8db",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "fee2pointDelta",
+            "nameLocation": "3028:14:7",
+            "parameters": {
+              "id": 3214,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3213,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "3050:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3218,
+                  "src": "3043:10:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3212,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3043:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3042:12:7"
+            },
+            "returnParameters": {
+              "id": 3217,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3216,
+                  "mutability": "mutable",
+                  "name": "pointDelta",
+                  "nameLocation": "3084:10:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3218,
+                  "src": "3078:16:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_int24",
+                    "typeString": "int24"
+                  },
+                  "typeName": {
+                    "id": 3215,
+                    "name": "int24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3078:5:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_int24",
+                      "typeString": "int24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3077:18:7"
+            },
+            "scope": 3246,
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3224,
+            "nodeType": "FunctionDefinition",
+            "src": "3229:64:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3219,
+              "nodeType": "StructuredDocumentation",
+              "src": "3102:122:7",
+              "text": "@notice Change charge receiver, only owner of factory can call.\n @param _chargeReceiver address of new receiver"
+            },
+            "functionSelector": "3a6edcce",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "modifyChargeReceiver",
+            "nameLocation": "3238:20:7",
+            "parameters": {
+              "id": 3222,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3221,
+                  "mutability": "mutable",
+                  "name": "_chargeReceiver",
+                  "nameLocation": "3267:15:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3224,
+                  "src": "3259:23:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3220,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3259:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3258:25:7"
+            },
+            "returnParameters": {
+              "id": 3223,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "3292:0:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3230,
+            "nodeType": "FunctionDefinition",
+            "src": "3405:81:7",
+            "nodes": [],
+            "documentation": {
+              "id": 3225,
+              "nodeType": "StructuredDocumentation",
+              "src": "3299:101:7",
+              "text": "@notice Change defaultFeeChargePercent\n @param _defaultFeeChargePercent new charge percent"
+            },
+            "functionSelector": "66f629f0",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "modifyDefaultFeeChargePercent",
+            "nameLocation": "3414:29:7",
+            "parameters": {
+              "id": 3228,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3227,
+                  "mutability": "mutable",
+                  "name": "_defaultFeeChargePercent",
+                  "nameLocation": "3451:24:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3230,
+                  "src": "3444:31:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3226,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3444:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3443:33:7"
+            },
+            "returnParameters": {
+              "id": 3229,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "3485:0:7"
+            },
+            "scope": 3246,
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "id": 3245,
+            "nodeType": "FunctionDefinition",
+            "src": "3492:211:7",
+            "nodes": [],
+            "functionSelector": "cece24fe",
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "deployPoolParams",
+            "nameLocation": "3501:16:7",
+            "parameters": {
+              "id": 3231,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "3517:2:7"
+            },
+            "returnParameters": {
+              "id": 3244,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3233,
+                  "mutability": "mutable",
+                  "name": "tokenX",
+                  "nameLocation": "3559:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3551:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3232,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3551:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3235,
+                  "mutability": "mutable",
+                  "name": "tokenY",
+                  "nameLocation": "3583:6:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3575:14:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3234,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3575:7:7",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3237,
+                  "mutability": "mutable",
+                  "name": "fee",
+                  "nameLocation": "3606:3:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3599:10:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3236,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3599:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3239,
+                  "mutability": "mutable",
+                  "name": "currentPoint",
+                  "nameLocation": "3625:12:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3619:18:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_int24",
+                    "typeString": "int24"
+                  },
+                  "typeName": {
+                    "id": 3238,
+                    "name": "int24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3619:5:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_int24",
+                      "typeString": "int24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3241,
+                  "mutability": "mutable",
+                  "name": "pointDelta",
+                  "nameLocation": "3653:10:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3647:16:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_int24",
+                    "typeString": "int24"
+                  },
+                  "typeName": {
+                    "id": 3240,
+                    "name": "int24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3647:5:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_int24",
+                      "typeString": "int24"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3243,
+                  "mutability": "mutable",
+                  "name": "feeChargePercent",
+                  "nameLocation": "3680:16:7",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3245,
+                  "src": "3673:23:7",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint24",
+                    "typeString": "uint24"
+                  },
+                  "typeName": {
+                    "id": 3242,
+                    "name": "uint24",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "3673:6:7",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint24",
+                      "typeString": "uint24"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3541:161:7"
+            },
+            "scope": 3246,
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          }
+        ],
+        "abstract": false,
+        "baseContracts": [],
+        "canonicalName": "IiZiSwapFactory",
+        "contractDependencies": [],
+        "contractKind": "interface",
+        "fullyImplemented": false,
+        "linearizedBaseContracts": [3246],
+        "name": "IiZiSwapFactory",
+        "nameLocation": "72:15:7",
+        "scope": 3247,
+        "usedErrors": [],
+        "usedEvents": [3134]
+      }
+    ],
+    "license": "BUSL-1.1"
+  },
+  "id": 7
+}

@@ -36,7 +36,8 @@
         "TOKEN_LIST_PR_WEBHOOK_URL",
         "OCTOKIT_KEY",
         "NEXT_PUBLIC_STRAPI_API_URL"
-      ]
+      ],
+      "cache": false
     },
     "clean": {
       "cache": false

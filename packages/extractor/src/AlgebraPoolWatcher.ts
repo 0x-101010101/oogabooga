@@ -143,7 +143,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
       try {
         for (;;) {
           const {
-            blockNumber,
+            _blockNumber: blockNumber,
             returnValues: [globalState, liquidity, fee, balance0, balance1],
           } = await this.client.callSameBlock([
             {

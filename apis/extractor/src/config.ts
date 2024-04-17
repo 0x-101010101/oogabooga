@@ -50,7 +50,16 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
-function uniswapV3Factory(chainId: UniswapV3ChainId): FactoryV3 {
+function izumiFactory() {
+  return {
+    address: '0x64c2F1306b4ED3183E7B345158fd01c19C0d8c5E' as Address,
+    provider: LiquidityProviders.Izumi,
+    initCodeHash:
+      '0xbe0bfe068cdd78cafa3ddd44e214cfa4e412c15d7148e932f8043fe883865e40',
+  } as const
+}
+
+function uniswapV3Factory(chainId: UniswapV3ChainId) {
   return {
     address: UNISWAP_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.UniswapV3,
@@ -140,6 +149,7 @@ export const EXTRACTOR_CONFIG: Record<
       sushiswapV3Factory(ChainId.ARBITRUM),
       pancakeswapV3Factory(ChainId.ARBITRUM),
     ],
+
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.ARBITRUM],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -208,6 +218,7 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.BERACHAIN]),
     factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     factoriesV3: [kodiakV3Factory()],
+    factoriesIzumi: [izumiFactory()],
     factoriesAlgebra: [algebraFactory()],
     poolsBeradrome: [factoryBeradrome()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
@@ -220,6 +231,7 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.BOBA]),
     factoriesV2: [sushiswapV2Factory(ChainId.BOBA)],
     factoriesV3: [sushiswapV3Factory(ChainId.BOBA)],
+
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BOBA],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -231,6 +243,7 @@ export const EXTRACTOR_CONFIG: Record<
     client: createPublicClient(publicClientConfig[ChainId.BOBA_BNB]),
     factoriesV2: [sushiswapV2Factory(ChainId.BOBA_BNB)],
     factoriesV3: [],
+
     tickHelperContractV3:
       '0x0000000000000000000000000000000000000000' as Address,
     tickHelperContractAlgebra:
@@ -272,11 +285,8 @@ export const EXTRACTOR_CONFIG: Record<
           '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
       },
     ],
-    factoriesV3: [
-      uniswapV3Factory(ChainId.BSC),
-      sushiswapV3Factory(ChainId.BSC),
-      pancakeswapV3Factory(ChainId.BSC),
-    ],
+    factoriesV3: [izumiFactory()],
+
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BSC],
     tickHelperContractAlgebra:
       '0x0000000000000000000000000000000000000000' as Address,
@@ -527,7 +537,6 @@ export const EXTRACTOR_CONFIG: Record<
     logging: true,
     maxCallsInOneBatch: 5,
   },
-
   [ChainId.SCROLL]: {
     client: createPublicClient(publicClientConfig[ChainId.SCROLL]),
     factoriesV2: [sushiswapV2Factory(ChainId.SCROLL)],
@@ -673,7 +682,6 @@ export const EXTRACTOR_CONFIG: Record<
     logging: true,
     maxCallsInOneBatch: RPC_MAX_CALLS_IN_ONE_BATCH,
   },
-
   [ChainId.THUNDERCORE]: {
     client: createPublicClient(publicClientConfig[ChainId.THUNDERCORE]),
     factoriesV2: [sushiswapV2Factory(ChainId.THUNDERCORE)],

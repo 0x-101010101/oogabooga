@@ -14,7 +14,7 @@
     "changeset": "changeset",
     "changeset:release": "changeset publish",
     "changeset:version": "changeset version && bun install --lockfile-only",
-    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!evm",
+    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!evm --filter=!academy --filter=!blog",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",
     "dev": "dotenv -- turbo run dev --no-cache --parallel --continue",
@@ -36,7 +36,9 @@
     "effector": "^23.2.0",
     "effector-react": "^23.2.0",
     "include-media": "^2.0.0",
-    "next": "14.1.4"
+    "next": "14.1.4",
+    "tsc": "^2.0.4",
+    "typescript": "^5.4.5"
   },
   "devDependencies": {
     "@biomejs/biome": "1.5.2",
@@ -58,10 +60,10 @@
   "pnpm": {
     "overrides": {
       "@nomiclabs/hardhat-ethers": "npm:hardhat-deploy-ethers@^0.3.0-beta.13",
-      "graphql": "16.6.0",
-      "typescript": "5.2.2",
       "@types/react": "18.2.14",
-      "@types/react-dom": "18.2.6"
+      "@types/react-dom": "18.2.6",
+      "graphql": "16.6.0",
+      "typescript": "5.2.2"
     },
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"

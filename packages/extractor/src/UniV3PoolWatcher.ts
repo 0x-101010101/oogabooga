@@ -156,7 +156,7 @@ export class UniV3PoolWatcher extends EventEmitter {
       try {
         for (;;) {
           const {
-            blockNumber,
+            _blockNumber: blockNumber,
             returnValues: [slot0, tickSpacing, liquidity, balance0, balance1],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'slot0' },
