@@ -69,66 +69,6 @@ const pointSpacingAbi: Abi = [
   },
 ]
 
-// interface LimitOrderStruct {
-//   sellingX: bigint
-//   earnY: bigint
-//   accEarnY: bigint
-//   sellingY: bigint
-//   earnX: bigint
-//   accEarnX: bigint
-// }
-
-// const limitOrderDataAbi: Abi = [
-//   {
-//     inputs: [
-//       { internalType: 'int24', name: 'point', type: 'int24' },
-//     ],
-//     name: 'limitOrderData',
-//     outputs: [
-//       { internalType: 'uint128', name: 'sellingX', type: 'uint128' },
-//       { internalType: 'uint128', name: 'earnY', type: 'uint128' },
-//       {
-//         internalType: 'uint256',
-//         name: 'accEarnY',
-//         type: 'uint256',
-//       },
-//       {
-//         internalType: 'uint256',
-//         name: 'legacyAccEarnY',
-//         type: 'uint256',
-//       },
-//       {
-//         internalType: 'uint128',
-//         name: 'legacyEarnY',
-//         type: 'uint128',
-//       },
-//       {
-//         internalType: 'uint128',
-//         name: 'sellingY',
-//         type: 'uint128',
-//       },
-//       { internalType: 'uint128', name: 'earnX', type: 'uint128' },
-//       {
-//         internalType: 'uint128',
-//         name: 'legacyEarnX',
-//         type: 'uint128',
-//       },
-//       {
-//         internalType: 'uint256',
-//         name: 'accEarnX',
-//         type: 'uint256',
-//       },
-//       {
-//         internalType: 'uint256',
-//         name: 'legacyAccEarnX',
-//         type: 'uint256',
-//       },
-//     ],
-//     stateMutability: 'view',
-//     type: 'function',
-//   },
-// ]
-
 export const IzumiEventsAbi = [
   parseAbiItem(
     'event Mint(address sender, address indexed owner, int24 indexed leftPoint, int24 indexed rightPoint, uint128 liquidity, uint256 amountX, uint256 amountY)',
@@ -402,7 +342,6 @@ export class IzumiWatcher extends EventEmitter {
                   )
                   const leftpoint = Math.max(preferredLPoint, MIN_POINT)
                   const rightpoint = Math.min(preferredRPoint, MAX_POINT)
-                  console.log('Points: ', leftpoint, rightpoint)
                   currentPoint
                   const {
                     _blockNumber,
@@ -424,7 +363,6 @@ export class IzumiWatcher extends EventEmitter {
                     this.spacing,
                     1000,
                   )
-                  console.log('limitOrdersArray:', limitOrdersArray)
                   blockNumber = _blockNumber as number
                   state = State
                 } else {
@@ -451,7 +389,6 @@ export class IzumiWatcher extends EventEmitter {
                     this.spacing,
                     1000,
                   )
-                  console.log('limitOrdersArray:', limitOrdersArray)
                   blockNumber = _blockNumber as number
                   state = State
                 }
@@ -507,7 +444,6 @@ export class IzumiWatcher extends EventEmitter {
                 `Pool ${this.address} update failed ${_e}`,
               )
             }
-            console.log(this.state)
             if (this.busyCounter) this.busyCounter.dec()
             this.updatePoolStateGuard = false
           }

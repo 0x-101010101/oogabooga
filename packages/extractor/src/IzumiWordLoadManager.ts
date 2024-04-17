@@ -190,8 +190,6 @@ export class WordLoadManager extends EventEmitter {
 
   getMaxTickDiapason(point: number): CLTick[] {
     const pointIndex = this.wordIndex(point)
-    console.log('Point itself: ', point)
-    console.log('pointIndex: ', pointIndex)
     if (!this.words.has(pointIndex)) return []
     let minIndex
     let maxIndex
@@ -205,8 +203,6 @@ export class WordLoadManager extends EventEmitter {
 
     const lowerUnknownPoint =
       (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
-    console.log('lowerUnknownPoint: ', lowerUnknownPoint)
-    console.log('first point index: ', points[0].index)
     console.assert(
       points.length === 0 || lowerUnknownPoint < points[0].index,
       'Error 85: unexpected min point index',
@@ -216,8 +212,6 @@ export class WordLoadManager extends EventEmitter {
       DLiquidity: 0n,
     })
     const upperUnknownPoint = maxIndex * this.poolSpacing * 256
-    console.log('upperUnknownPoint: ', upperUnknownPoint)
-    console.log('last index: ', points[points.length - 1].index)
     console.assert(
       points[points.length - 1].index < upperUnknownPoint,
       'Error 91: unexpected max point index',
@@ -251,9 +245,6 @@ export class WordLoadManager extends EventEmitter {
       ordersX.length === 0 || lowerUnknownPoint < ordersX[0].index,
       'Error 86: unexpected min orderX index',
     )
-    console.log('OrderY Index: ', ordersY.length)
-    console.log('lowerUnknownPoint: ', lowerUnknownPoint)
-    console.log('index 0 : ', ordersY[0].index)
     console.assert(
       ordersY.length === 0 || lowerUnknownPoint < ordersY[0].index,
       'Error 87: unexpected min orderY index',
