@@ -331,7 +331,7 @@ export class WordLoadManager extends EventEmitter {
     }
   }
 
-  resetAndSetSpecificLimitOrder(
+  resetLimitOrder(
     eventBlockNumber: bigint,
     point: number,
     sellingtoken: bigint,
