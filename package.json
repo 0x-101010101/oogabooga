@@ -36,9 +36,7 @@
     "effector": "^23.2.0",
     "effector-react": "^23.2.0",
     "include-media": "^2.0.0",
-    "next": "14.1.4",
-    "tsc": "^2.0.4",
-    "typescript": "^5.4.5"
+    "next": "14.1.4"
   },
   "devDependencies": {
     "@biomejs/biome": "1.5.2",
@@ -54,7 +52,8 @@
     "react-confetti": "^6.1.0",
     "sort-package-json": "2.6.0",
     "ts-jest": "29.1.1",
-    "turbo": "1.13.2"
+    "turbo": "1.13.2",
+    "typescript": "5.2.2"
   },
   "packageManager": "bun@1.1.1",
   "pnpm": {
@@ -73,6 +72,6 @@
     "aws-sdk",
     "lefthook",
     "swap",
-    "web3"
+    "@biomejs/biome"
   ]
 }

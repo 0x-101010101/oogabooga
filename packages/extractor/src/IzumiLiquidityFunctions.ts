@@ -105,7 +105,6 @@ const getRawDeltaLiquidities = async (
   rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
 
   const {
-    _blockNumber,
     returnValues: [rawDeltaLiquidities],
   } = await client.callSameBlock([
     {
@@ -262,7 +261,6 @@ export const getLimitOrders = async (
     rightPoint = Math.max(rightPoint, MIN_POINT + pointDelta)
 
     const {
-      _blockNumber,
       returnValues: [rawData],
     } = await client.callSameBlock([
       {

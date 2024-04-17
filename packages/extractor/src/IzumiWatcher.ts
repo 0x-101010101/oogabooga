@@ -1,11 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
-// import { getLimitOrders, getPoolContract } from 'iziswap-sdk/lib/pool/funcs.js'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
 import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
-// import Web3 from 'web3'
 import { Counter } from './Counter.js'
 import {
   getLimitOrders,
@@ -159,7 +157,7 @@ export class IzumiWatcher extends EventEmitter {
       try {
         for (;;) {
           const {
-            _blockNumber,
+            blockNumber: _blockNumber,
             returnValues: [State, pointSpacing],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
@@ -344,7 +342,7 @@ export class IzumiWatcher extends EventEmitter {
                   const rightpoint = Math.min(preferredRPoint, MAX_POINT)
                   currentPoint
                   const {
-                    _blockNumber,
+                    blockNumber: _blockNumber,
                     returnValues: [State],
                   } = await this.client.callSameBlock([
                     {
@@ -371,7 +369,7 @@ export class IzumiWatcher extends EventEmitter {
                   const leftpoint = Math.max(preferredLPoint, MIN_POINT)
                   const rightpoint = Math.min(preferredRPoint, MAX_POINT)
                   const {
-                    _blockNumber,
+                    blockNumber: _blockNumber,
                     returnValues: [State],
                   } = await this.client.callSameBlock([
                     {
