@@ -480,7 +480,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x9DAD8A1F64692adeB74ACa26129e0F16897fF4BB',
-      decimals: 18,
+      decimals: 8,
       symbol: 'WBTC',
       name: 'WBTC',
       tokenURI:
