@@ -1,3 +1,4 @@
+import { cors } from '@elysiajs/cors'
 import { Elysia } from 'elysia'
 
 import { PORT } from '~/config'
@@ -9,6 +10,7 @@ routerProvider.start()
 new Elysia()
   .get('/health', ({ error }) => (routerProvider.ready ? 'ok' : error(503)))
   .use(v1)
+  .use(cors())
   .listen(PORT)
 
 console.log(`Server is running on port ${PORT}`)

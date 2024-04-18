@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@elysiajs/bearer": "^1.0.2",
+    "@elysiajs/cors": "^1.0.2",
     "@elysiajs/swagger": "^1.0.3",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
