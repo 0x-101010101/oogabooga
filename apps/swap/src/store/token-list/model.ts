@@ -4,11 +4,13 @@ import { Token } from '@/types/shared'
 
 export const SwapGate = createGate()
 
+// const json: Token[] = []
+
 export const getTokenListEffect = createEffect<void, Token[], any>('get list of tokens', {
   handler: async () => {
     const response = await fetch('https://token-list-production.up.railway.app/')
-    const json = await response.json()
-    return json
+
+    return response.json()
   }
 })
 

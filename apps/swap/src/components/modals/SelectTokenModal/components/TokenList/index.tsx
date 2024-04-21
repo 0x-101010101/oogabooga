@@ -30,13 +30,14 @@ function TokenList(props: any) {
         <div style={{ paddingRight: '13px' }}>
           {
           filteredTokens.map((tokenItem:any) => {
-            const isInFavList = favTokenList.find((f: { id: any }) => f.id === tokenItem.id)
+            const isInFavList = favTokenList.find((f: any) => f.id === tokenItem.id)
+            const isActive = currentToken.id === tokenItem.id
 
             return (
               <div
                 key={tokenItem?.symbol}
-                className={clsx([styles.tokenListItem, currentToken.id === tokenItem.id && styles.activeTokenListItem])}
-                onClick={handleChooseToken(tokenItem)}
+                className={clsx([styles.tokenListItem, isActive && styles.activeTokenListItem])}
+                onClick={!isActive ? handleChooseToken(tokenItem) : null}
               >
                 <div className={styles.tokenListItemLeft}>
                   <Image

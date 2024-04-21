@@ -6,10 +6,9 @@
 .root {
   cursor: pointer;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  background: linear-gradient(1turn, #c4003b .8%, #fb1949);
-  box-shadow: 0 3px 16px #ff234180, inset 0 4px 3px #ffffff4d;
+  background-color: vars.$button-text-red;
   color: vars.$button-text;
   width: 100%;
   height: 58px;
@@ -32,23 +31,24 @@
   align-items: center;
   justify-content: center;
   border: 1px solid white;
+  margin-right: 12px;
 }
 
 .checkboxIndicator {
   display: flex;
-  //color: vars.$button-text-red-border;
 }
 
 .text {
   @include utils.Small();
+  margin-left: 10px;
+  margin-right: 12px;
 
   color: #f4f4f4;
   cursor: default;
-
+  text-wrap: wrap;
 
   @include media(">xs", "<md-lg") {
     font-size: 12px;
-    //padding: 4px 8px;
   }
 }
 

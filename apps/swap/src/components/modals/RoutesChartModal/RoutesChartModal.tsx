@@ -27,8 +27,9 @@ export function RoutesChartModal() {
             </div>
           </Dialog.Close>
 
-          <RoutesChart />
+          <h3 className={styles.modalTitle}>Route Chart</h3>
 
+          <RoutesChart />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -125,7 +125,7 @@ export function apiAdapter02To01(
       toToken: getApi1Token(toToken),
       primaryPrice: res.primaryPrice,
       swapPrice: res.swapPrice,
-      riceImpact: res.priceImpact,
+      priceImpact: res.priceImpact,
       amountIn: Number(res.amountIn),
       amountInBI: BigInt(res.amountIn),
       amountOut: Number(res.assumedAmountOut),

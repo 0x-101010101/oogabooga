@@ -57,7 +57,8 @@
  
  .favListItemActive {
   background-color: rgba(152, 161, 192, 0.18);
-
+  cursor: not-allowed;
+  
   &:hover {
     background-color: rgba(152, 161, 192, 0.18);
   }
@@ -252,6 +253,7 @@
 
 .activeTokenListItem {
   background-color: vars.$bg-white-hover;
+  cursor: not-allowed;
 }
 
 .tokenListItemLeft {

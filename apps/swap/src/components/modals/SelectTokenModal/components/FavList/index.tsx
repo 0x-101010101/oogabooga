@@ -28,7 +28,7 @@ function FavList(props: TFavListProps) {
           <div
             key={tokenItem?.symbol}
             className={`${styles.favListItem} ${isActive ? styles.favListItemActive : ''}`}
-            onClick={handleChooseToken(tokenItem)}
+            onClick={!isActive ? handleChooseToken(tokenItem) : null}
           >
             <Image
               loader={({

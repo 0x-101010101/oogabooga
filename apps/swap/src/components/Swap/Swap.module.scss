@@ -3,6 +3,9 @@
 @import 'src/styles/variables';
 @import 'include-media';
 
+.google-visualization-tooltip {
+  border: none !important;
+}
 .root {
   display: flex;
   flex-direction: column;
@@ -251,22 +254,11 @@
 }
 
 .swapButtonText {
-  color: 'white';
-  display: block;
-  position: relative;
-  transition: transform .1s ease-in-out;
-  padding: 10px 0px;
-  border-radius: 12px;
-  background: linear-gradient(1turn, #c4003b .8%, #fb1949);
-  box-shadow: 0 3px 16px #ff234180, inset 0 4px 3px #ffffff4d;
-  transition: transform .1s ease-in-out;
-  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 
-  &:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(3360deg, #db0a49 .8%, #fb2b57);
-    box-shadow: 0 3px 20px #ff234199, inset 0 4px 4px #ffffff5e;
-  }
+  @include utils.Button;
 
   @include media(">xs", "<md-lg") {
     font-size: 16px;
@@ -275,43 +267,34 @@
 
 .swapButton {
   cursor: pointer;
+  display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 12px;
-  cursor: pointer;
-  display: inline-block;
-  color: white;
-  padding: 0;
-  width: 300px;
-  position: relative;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  font-size: 14px;
-  max-height: 44px;
+  background-color: vars.$button-background1;
+  color: vars.$button-text;
+  width: 100%;
+  height: 58px;
+  transition: 0.3s;
+  border-radius: 4px;
 
   &.disabled {
     background-color: grey;
     cursor: not-allowed;
   }
 
-  &::after {
-    background-color: #93042f;
-    border-radius: 10px;
-    height: 44px;
-    top: 3px;
-    content: "";
-    display: block;
-    left: 0;
-    pointer-events: none;
-    position: absolute;
-    right: 0;
-    z-index: 0;
+  &:active:enabled {
+    background-color: vars.$button-background1-active;
   }
 
-
+   
   @include media(">xs", "<md-lg") {
     height: 42px;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .swapButton {
+    height: 32px;
   }
 }
 

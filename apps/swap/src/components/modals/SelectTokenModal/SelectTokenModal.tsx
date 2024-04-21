@@ -25,10 +25,20 @@ export function SelectTokenModal() {
 
   const [favTokenList, setFavTokenList] = useState<any[]>([])
 
-  const currentToken = openedInputType === SwapperTypes.Transfer ? swapperValue?.fromToken : swapperValue?.toToken
+  const isTransferInputType = openedInputType === SwapperTypes.Transfer
+  const currentToken = isTransferInputType ? swapperValue?.fromToken : swapperValue?.toToken
 
   const handleChooseToken = (tokenItem: any) => () => {
+    const oppositeToken = isTransferInputType ? swapperValue?.toToken : swapperValue?.fromToken
+
+    if (tokenItem.id === oppositeToken.id) {
+      const oppositeInputType = isTransferInputType ? SwapperTypes.Receive : SwapperTypes.Transfer
+
+      tokenChangedFx({ inputType: oppositeInputType, token: currentToken })
+    }
+
     tokenChangedFx({ inputType: openedInputType, token: tokenItem })
+
     setIsSelectTokenModalOpenFx(false)
     setOpenedInputTypeFx(null)
   }
@@ -56,9 +66,13 @@ export function SelectTokenModal() {
     setFavTokenList(newTokens)
   }
 
+  if (!isSelectTokenModalOpen) {
+    return null
+  }
+
   return (
     <Dialog.Root
-      open={isSelectTokenModalOpen}
+      open
       onOpenChange={(isOpen) => {
         setIsSelectTokenModalOpenFx(isOpen)
       }}
