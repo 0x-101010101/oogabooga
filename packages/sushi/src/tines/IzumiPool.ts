@@ -8,6 +8,7 @@ import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule.js'
 import JSBI from 'jsbi'
 import { Address } from 'viem'
 
+import LowLiquidityError from '../error/LowLiquidityError.js'
 import { CLTick } from './CLPool.js'
 import {
   PoolType,
@@ -136,6 +137,10 @@ export class IzumiPool extends RPool {
     // offline query
     // console.log('calcOutByIn', amountIn, direction)
 
+    if (amountIn < this.minLiquidity) {
+      throw new LowLiquidityError('Izumi', 'Low liquidity')
+    }
+
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
       currentPoint: this.nearestPoint,
@@ -235,6 +240,10 @@ export class IzumiPool extends RPool {
   ): { inp: number; gasSpent: number } {
     // offline query
     // console.log('calcInByOut', amountOut, direction)
+
+    if (amountOut < this.minLiquidity) {
+      throw new LowLiquidityError('Izumi', 'Low liquidity')
+    }
 
     const state = {
       sqrtPrice_96: this.sqrtPriceX96 as unknown as string,

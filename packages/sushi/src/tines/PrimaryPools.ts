@@ -1,4 +1,5 @@
 import { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
 import { PoolType, RPool, RToken } from './RPool.js'
 import { getBigInt, revertPositive } from './Utils.js'
@@ -39,7 +40,9 @@ export class ConstantProductRPool extends RPool {
     const x = direction ? this.reserve0Number : this.reserve1Number
     const y = direction ? this.reserve1Number : this.reserve0Number
     const out = (y * amountIn) / (x / (1 - this.fee) + amountIn)
-    if (y - out < this.minLiquidity) throw 'CP OutOfLiquidity'
+    if (y - out < this.minLiquidity) {
+      throw new LowLiquidityError('CP', 'Low liquidity')
+    }
     return { out, gasSpent: this.swapGasCost }
   }
 
@@ -189,8 +192,10 @@ export class HybridRPool extends RPool {
     const xNewBI = xBI + getBigInt(amountIn * (1 - this.fee))
     const yNewBI = this.computeY(xNewBI)
     const dy = parseInt((yBI - yNewBI).toString())
-    if (parseInt(yNewBI.toString()) < this.minLiquidity)
-      throw 'Hybrid OutOfLiquidity'
+    if (parseInt(yNewBI.toString()) < this.minLiquidity) {
+      throw new LowLiquidityError('Hybrid', 'Low liquidity')
+    }
+
     return { out: dy, gasSpent: this.swapGasCost }
   }
 
