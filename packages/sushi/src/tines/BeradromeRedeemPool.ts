@@ -1,4 +1,6 @@
 import { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { PoolType, RPool, RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 100_000
@@ -41,10 +43,13 @@ export class BeradromeRedeemRPool extends RPool {
   ): { out: number; gasSpent: number } {
     // Should not accept buying. Only trading token1 for token0
     if (direction) {
-      throw 'Beradrome Redeem only supports selling (redeem)'
+      throw new SingleSideLiquidity(this.uniqueID(), 'Only supports selling')
     }
     if (amountIn > this.reserve0) {
-      throw 'Beradrome Redeem: Not enough reserves to redeem'
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'Insufficient reserves to redeem',
+      )
     }
 
     return { out: amountIn, gasSpent: this.swapGasCost }
@@ -56,10 +61,13 @@ export class BeradromeRedeemRPool extends RPool {
   ): { inp: number; gasSpent: number } {
     // Should not accept buying. Only trading token1 for token0
     if (direction) {
-      throw 'Beradrome Redeem only supports selling (redeem)'
+      throw new SingleSideLiquidity(this.uniqueID(), 'Only supports selling')
     }
     if (amountOut > this.reserve0) {
-      throw 'Beradrome Redeem: Not enough reserves to redeem'
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'Insufficient reserves to redeem',
+      )
     }
 
     return { inp: amountOut, gasSpent: this.swapGasCost }

@@ -38,7 +38,10 @@ export default function useAllowance(
   }
 
   return {
-    isSufficient: (allowedData ?? Number.MAX_SAFE_INTEGER) > amount,
+    isSufficient: !!(
+      token instanceof Native ||
+      (allowedData ?? Number.MAX_SAFE_INTEGER) > amount
+    ),
     write,
   }
 }

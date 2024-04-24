@@ -1,4 +1,6 @@
 import { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { PoolType, RPool, RToken, setTokenId } from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
 import {
@@ -983,8 +985,15 @@ export class Graph {
           newIncome = out
           gas = gasSpent
         } catch (_err) {
-          console.log('calcOutput error', _err)
           // Any arithmetic error or out-of-liquidity
+          if (_err instanceof LowLiquidityError) {
+            console.info('Low liquidity on pool', _err.message)
+          } else if (_err instanceof SingleSideLiquidity) {
+            console.info('Single side liquidity on pool', _err.message)
+          } else {
+            // This case is for unexpected errors. Otherwise should be caught like above
+            console.error('calcOutput error', _err)
+          }
           e.bestEdgeIncome = -1
           return
         }

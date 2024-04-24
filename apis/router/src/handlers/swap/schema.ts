@@ -1,5 +1,5 @@
 import { RouterLiquiditySource } from 'sushi/router'
-import { Address } from 'viem'
+import { isAddress } from 'viem'
 import z from 'zod'
 
 export const querySchema3_2 = z.object({
@@ -10,7 +10,7 @@ export const querySchema3_2 = z.object({
   source: z.optional(z.nativeEnum(RouterLiquiditySource)),
   to: z
     .optional(z.string())
-    .transform((to) => (to ? (to as Address) : undefined)),
+    .transform((to) => (to && isAddress(to) ? to : undefined)),
   preferSushi: z.optional(z.coerce.boolean()),
   maxPriceImpact: z.optional(z.coerce.number()),
 })

@@ -93,9 +93,6 @@ export function Swap() {
     gasPrice,
     enabled: true,
     carbonOffset: false,
-    onError: () => {
-      console.error('xswap src swap api error')
-    },
   })
 
   const { write: setAllowance, isSufficient } = useAllowance(
@@ -299,7 +296,7 @@ export function Swap() {
   }, [apiTradeData])
 
   const priceImpact = useMemo(() => {
-    const result = Math.abs(Number(apiTradeData?.priceImpact?.toFixed()))
+    const result = Number(apiTradeData?.priceImpact?.toFixed()) * -1
 
     return Number.isNaN(result) ? '' : result
   }, [apiTradeData?.priceImpact])
@@ -363,7 +360,12 @@ export function Swap() {
             <div className={styles.details}>
               <div className={styles.detail}>
                 <span className={styles.key}>Price Impact</span>
-                <span className={styles.value}>{priceImpact}</span>
+                <span className={styles.value}>
+                  {priceImpact && priceImpact > 0
+                    ? `+${priceImpact}`
+                    : priceImpact}
+                  %
+                </span>
               </div>
 
               <div className={styles.detail}>
@@ -408,7 +410,7 @@ export function Swap() {
                 </span>
               </div>
             </div>
-            {Math.abs(Number(apiTradeData?.priceImpact?.toFixed())) > 50 &&
+            {Number(apiTradeData?.priceImpact?.toFixed()) < -50 &&
             !isPriceImpaceChecked ? (
               <TooHighPrice
                 onCheck={setIsPriceImpaceChecked}
