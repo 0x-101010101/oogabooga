@@ -25,8 +25,7 @@
       "tsconfig.json",
       "tsconfig.*.json",
       "packages/graph-client",
-      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
-      "apps/swap"
+      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json"
     ]
   },
   "formatter": {
@@ -58,7 +57,8 @@
         "noNonNullAssertion": "off",
         "noParameterAssign": "off",
         "useShorthandArrayType": "error",
-        "noUselessElse": "off"
+        "noUselessElse": "off",
+        "noUnusedTemplateLiteral": "off"
       },
       "suspicious": {
         "noArrayIndexKey": "off",

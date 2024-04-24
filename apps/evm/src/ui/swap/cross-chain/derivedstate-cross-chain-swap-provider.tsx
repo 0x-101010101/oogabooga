@@ -3,9 +3,10 @@
 import { useSlippageTolerance } from '@sushiswap/hooks'
 import {
   useAccount,
-  useNetwork,
+  useChainId,
+  useConfig,
   useTokenWithCache,
-  watchNetwork,
+  watchAccount,
 } from '@sushiswap/wagmi'
 import { nanoid } from 'nanoid'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -81,8 +82,8 @@ const DerivedstateCrossChainSwapProvider: FC<
   DerivedStateCrossChainSwapProviderProps
 > = ({ children }) => {
   const { push } = useRouter()
+  const chainId = useChainId()
   const { address } = useAccount()
-  const { chain } = useNetwork()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [tradeId, setTradeId] = useState(nanoid())
@@ -95,10 +96,7 @@ const DerivedstateCrossChainSwapProvider: FC<
     if (!params.has('chainId0'))
       params.set(
         'chainId0',
-        (chain?.id && isSushiXSwap2ChainId(chain.id as ChainId)
-          ? chain.id
-          : ChainId.ETHEREUM
-        ).toString(),
+        (isSushiXSwap2ChainId(chainId) ? chainId : ChainId.ETHEREUM).toString(),
       )
     if (!params.has('chainId1'))
       params.set(
@@ -112,7 +110,7 @@ const DerivedstateCrossChainSwapProvider: FC<
       params.set('token1', getQuoteCurrency(Number(params.get('chainId1'))))
 
     return params
-  }, [chain, searchParams])
+  }, [chainId, searchParams])
 
   // Get a new searchParams string by merging the current
   // searchParams with a provided key/value pair
@@ -152,8 +150,8 @@ const DerivedstateCrossChainSwapProvider: FC<
   }, [pathname, push, defaultedParams])
 
   // Update the URL with new from chainId
-  const setChainId0 = useCallback<{ (chainId: number): void }>(
-    (chainId) => {
+  const setChainId0 = useCallback(
+    (chainId: number) => {
       if (defaultedParams.get('chainId1') === chainId.toString()) {
         switchTokens()
       } else {
@@ -171,8 +169,8 @@ const DerivedstateCrossChainSwapProvider: FC<
   )
 
   // Update the URL with new to chainId
-  const setChainId1 = useCallback<{ (chainId: number): void }>(
-    (chainId) => {
+  const setChainId1 = useCallback(
+    (chainId: number) => {
       if (defaultedParams.get('chainId0') === chainId.toString()) {
         switchTokens()
       } else {
@@ -268,18 +266,22 @@ const DerivedstateCrossChainSwapProvider: FC<
     keepPreviousData: false,
   })
 
+  const config = useConfig()
+
   useEffect(() => {
-    const unwatch = watchNetwork(({ chain }) => {
-      if (
-        !chain ||
-        chain.id === chainId0 ||
-        !isSushiXSwap2ChainId(chain.id as ChainId)
-      )
-        return
-      push(pathname, { scroll: false })
+    const unwatch = watchAccount(config, {
+      onChange: ({ chain }) => {
+        if (
+          !chain ||
+          chain.id === chainId0 ||
+          !isSushiXSwap2ChainId(chain.id as ChainId)
+        )
+          return
+        push(pathname, { scroll: false })
+      },
     })
     return () => unwatch()
-  }, [chainId0, pathname, push])
+  }, [config, chainId0, pathname, push])
 
   return (
     <DerivedStateCrossChainSwapContext.Provider

@@ -1,11 +1,12 @@
 import 'dotenv/config'
 
 import process from 'node:process'
-import { RouterProvider } from '@oogabooga/router'
+import { ExtractorClient, RouterProvider } from '@oogabooga/router'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
 import { ChainId } from 'sushi/chain'
 import { PublicClientConfigChainIds } from 'sushi/config'
+import swapRequestStatistics from './SwapRequestStatistics.js'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
@@ -13,6 +14,7 @@ import {
   POOL_UPDATE_INTERVAL,
   PORT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  ROUTER_CONFIG,
   RPC_URL,
 } from './config.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
@@ -20,7 +22,8 @@ import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
 import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
 import { updatePrices } from './prices.js'
-import requestStatistics from './request-statistics.js'
+
+export let extractorClient: ExtractorClient | undefined
 
 async function start() {
   const app: Express = express()
@@ -33,14 +36,18 @@ async function start() {
     RPC_URL,
     GAS_PRICE_UPDATE_INTERVAL,
   )
-
-  updatePrices(routerProvider.extractorClient)
+  extractorClient = routerProvider.extractorClient
+  if (
+    ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
+    ROUTER_CONFIG[CHAIN_ID]?.['checkPricesIncrementalModeCorrectness'] === true
+  )
+    updatePrices(routerProvider.extractorClient)
   // client.on('firstPoolsUpdate', () =>{
   //   updatePrices(client)
   // })
 
   routerProvider.start()
-  requestStatistics.start()
+  swapRequestStatistics.start()
 
   // RequestHandler creates a separate execution context, so that all
   // transactions/spans/breadcrumbs are isolated across requests

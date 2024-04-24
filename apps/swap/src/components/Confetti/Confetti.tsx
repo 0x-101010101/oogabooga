@@ -1,8 +1,8 @@
+import { useWindowDimensions } from '@/hooks/useWindowDimensions'
+import { setIsConfettiShown, useModals } from '@/store/modals/model'
+import { useUnit } from 'effector-react'
 import React, { useEffect } from 'react'
 import ReactConfetti from 'react-confetti'
-import { useUnit } from 'effector-react'
-import { setIsConfettiShown, useModals } from '@/store/modals/model'
-import { useWindowDimensions } from '@/hooks/useWindowDimensions'
 
 export function Confetti() {
   const { height, width } = useWindowDimensions()

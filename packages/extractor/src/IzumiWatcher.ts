@@ -6,8 +6,8 @@ import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
+import { Logger } from './Logger.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
-import { warnLog } from './WarnLog.js'
 
 export interface IzumiPoolSelfState {
   blockNumber: number
@@ -203,7 +203,10 @@ export class IzumiWatcher extends EventEmitter {
           break
         }
       } catch (_e) {
-        warnLog(this.client.chainId, `Pool ${this.address} update failed ${_e}`)
+        Logger.warn(
+          this.client.chainId,
+          `Pool ${this.address} update failed ${_e}`,
+        )
       }
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false
@@ -368,7 +371,7 @@ export class IzumiWatcher extends EventEmitter {
             break
           }
         } catch (_e) {
-          warnLog(
+          Logger.warn(
             this.client.chainId,
             `Pool ${this.address} update failed ${_e}`,
           )

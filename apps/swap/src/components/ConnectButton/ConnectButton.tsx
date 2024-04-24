@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import WalletIcon from '@/assets/icons/wallet.svg'
 import { ConnectButton as RKConnectButton } from '@rainbow-me/rainbowkit'
+import Image from 'next/image'
 
 import { formatAddress } from '@/utils/address'
 import * as Popover from '@radix-ui/react-popover'
@@ -16,16 +16,16 @@ export function ConnectButton() {
         openChainModal,
         openConnectModal,
         authenticationStatus,
-        mounted
+        mounted,
       }) => {
         // Note: If your app doesn't use authentication, you
         // can remove all 'authenticationStatus' checks
         const ready = mounted && authenticationStatus !== 'loading'
-        const connected = ready
-                    && account
-                    && chain
-                    && (!authenticationStatus
-                        || authenticationStatus === 'authenticated')
+        const connected =
+          ready &&
+          account &&
+          chain &&
+          (!authenticationStatus || authenticationStatus === 'authenticated')
 
         return (
           <div
@@ -34,8 +34,8 @@ export function ConnectButton() {
               style: {
                 opacity: 0,
                 pointerEvents: 'none',
-                userSelect: 'none'
-              }
+                userSelect: 'none',
+              },
             })}
           >
             {(() => {
@@ -46,7 +46,12 @@ export function ConnectButton() {
                     type="button"
                     className={styles.connectButton}
                   >
-                    <Image src={WalletIcon} alt="wallet" width={24} height={24} />
+                    <Image
+                      src={WalletIcon}
+                      alt="wallet"
+                      width={24}
+                      height={24}
+                    />
                     <span className={styles.buttonTitle}>Connect wallet</span>
                   </button>
                 )
@@ -59,7 +64,12 @@ export function ConnectButton() {
                     type="button"
                     className={styles.connectButton}
                   >
-                    <Image src={WalletIcon} alt="wallet" width={24} height={24} />
+                    <Image
+                      src={WalletIcon}
+                      alt="wallet"
+                      width={24}
+                      height={24}
+                    />
                     <span>Wrong network</span>
                   </button>
                 )
@@ -68,32 +78,38 @@ export function ConnectButton() {
               return (
                 <Popover.Root>
                   <Popover.Trigger asChild>
-                    <button
-                      type="button"
-                      className={styles.connectButton}
-                    >
-                      <Image src={WalletIcon} alt="wallet" width={24} height={24} />
-                      <span
-                        className={styles.buttonTitle}
-                      >
+                    <button type="button" className={styles.connectButton}>
+                      <Image
+                        src={WalletIcon}
+                        alt="wallet"
+                        width={24}
+                        height={24}
+                      />
+                      <span className={styles.buttonTitle}>
                         {formatAddress(account?.address)}
                       </span>
                     </button>
                   </Popover.Trigger>
                   <Popover.Anchor />
                   <Popover.Portal>
-                    <Popover.Content className={styles.popoverContent} sideOffset={4}>
-                      <button onClick={openAccountModal} className={styles.myAccountBtn}>
+                    <Popover.Content
+                      className={styles.popoverContent}
+                      sideOffset={4}
+                    >
+                      <button
+                        type="button"
+                        onClick={openAccountModal}
+                        className={styles.myAccountBtn}
+                      >
                         My account
                       </button>
-                      <button onClick={openChainModal}>
+                      <button type="button" onClick={openChainModal}>
                         Chain info
                       </button>
                       <Popover.Arrow className={styles.popoverArrow} />
                     </Popover.Content>
                   </Popover.Portal>
                 </Popover.Root>
-
               )
 
               // return (

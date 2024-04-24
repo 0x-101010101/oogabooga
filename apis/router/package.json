@@ -24,19 +24,21 @@
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",
     "dev": "bun run --hot src/index.ts",
-    "load-test": "ts-node --skip-project ./test/load.ts",
+    "load-test": "bun ./test/load.ts",
+    "price-test": "bun run ./test/pricesCompare.ts",
     "start": "bun run src/index.ts"
   },
   "dependencies": {
     "@oogabooga/router": "workspace:*",
     "@sentry/node": "7.101.1",
-    "@wagmi/core": "1.4.13",
+    "@sushiswap/extractor": "workspace:*",
+    "@wagmi/core": "2.6.17",
     "cors": "2.8.5",
     "dotenv": "16.3.1",
     "express": "4.18.2",
     "sushi": "workspace:*",
-    "viem": "1.21.4",
-    "wagmi": "1.4.13",
+    "viem": "2.9.21",
+    "wagmi": "2.5.20",
     "zod": "3.21.4"
   },
   "devDependencies": {

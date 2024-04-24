@@ -1,6 +1,6 @@
 import { Log } from 'viem'
 import { IzumiWatcher } from './IzumiWatcher.js'
-import { warnLog } from './WarnLog.js'
+import { Logger } from './Logger.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -88,9 +88,9 @@ export class QualityChecker {
           return [undefined, PoolSyncState.Match, 1, 1]
         }
       }
-      warnLog(pool.client.chainId, 'Quality check timeout error')
+      Logger.warn(pool.client.chainId, 'Quality check timeout error')
     } catch (_e) {
-      warnLog(pool.client.chainId, 'Quality check error')
+      Logger.warn(pool.client.chainId, 'Quality check error')
     }
     return [undefined, PoolSyncState.CheckFailed, 0, 0]
   }

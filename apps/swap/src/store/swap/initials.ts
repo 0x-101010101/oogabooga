@@ -1,6 +1,6 @@
 import { SwapperValue } from '@/types/swapper'
 
-export const swapperValueInitial:SwapperValue = {
+export const swapperValueInitial: SwapperValue = {
   fromToken: {
     chainId: 80085,
     decimals: 18,
@@ -9,7 +9,8 @@ export const swapperValueInitial:SwapperValue = {
     id: '80085:NATIVE',
     isNative: true,
     isToken: false,
-    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png'
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
   },
   toToken: {
     chainId: 80085,
@@ -20,6 +21,7 @@ export const swapperValueInitial:SwapperValue = {
     isNative: false,
     isToken: true,
     address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-    tokenURI: 'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png'
-  }
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+  },
 }

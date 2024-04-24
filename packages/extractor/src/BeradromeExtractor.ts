@@ -9,11 +9,11 @@ import { BeradromeRPool, BeradromeRedeemRPool, RToken } from 'sushi/tines'
 import { Address, Log, PublicClient, decodeEventLog, parseAbiItem } from 'viem'
 import { Counter } from './Counter.js'
 import { LogFilter2 } from './LogFilter2.js'
+import { Logger } from './Logger.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
 import { repeat } from './Utils.js'
-import { warnLog } from './WarnLog.js'
 
 /**
  * Each beradrome factory maps to a single pool
@@ -179,7 +179,7 @@ export class BeradromeExtractor {
           `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
         )
       } else {
-        warnLog(
+        Logger.warn(
           this.multiCallAggregator.chainId,
           'Log collecting failed. Pools refetching',
         )
@@ -235,7 +235,7 @@ export class BeradromeExtractor {
           })
         } catch (_e) {
           this.taskCounter.dec()
-          warnLog(
+          Logger.warn(
             this.multiCallAggregator.chainId,
             `Beradrome pool ${r.address} reading from cache failed`,
           )
@@ -282,7 +282,7 @@ export class BeradromeExtractor {
       if (redeemPool) {
         redeemPool.pool.updateReserves(frReserve0, 0n)
       } else {
-        warnLog(
+        Logger.warn(
           this.multiCallAggregator.chainId,
           `Beradrome Redeem pool ${pool.address} not found`,
         )
@@ -292,7 +292,7 @@ export class BeradromeExtractor {
       )
       poolState.status = PoolStatus.ValidPool
     } catch (_e) {
-      warnLog(
+      Logger.warn(
         this.multiCallAggregator.chainId,
         `Beradrome pool ${poolState.poolCode.pool.address} update fail`,
       )
@@ -453,7 +453,7 @@ export class BeradromeExtractor {
       virtualReserve0 = _virtualReserve0 as bigint
     } catch (_e) {
       this.taskCounter.dec()
-      warnLog(
+      Logger.warn(
         this.multiCallAggregator.chainId,
         `Beradrome add pool ${addr} by log failed`,
       )

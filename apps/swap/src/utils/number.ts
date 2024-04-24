@@ -3,14 +3,19 @@ import { formatUnits } from 'viem'
 /*
    This is how sushiswap does it - they have 2 fixed decimals for balance and dollar value, and 6 significant figures for amountOut
 */
-export function convertToDisplayFormat(num: bigint | undefined, decimals?: number | undefined) {
+export function convertToDisplayFormat(
+  num: bigint | undefined,
+  decimals?: number | undefined,
+) {
   const float = parseFloat(formatUnits(num ?? 0n, decimals ?? 18))
   if (float > 1) return float.toFixed(2).toString()
   return float.toPrecision(2).toString()
 }
 
-export const getDynamicPrecision = (number:any) => {
-  const match = Number(number).toExponential().match(/\d(?:\.(\d*))?e([+-]\d+)/)
+export const getDynamicPrecision = (number: any) => {
+  const match = Number(number)
+    .toExponential()
+    .match(/\d(?:\.(\d*))?e([+-]\d+)/)
 
   if (match) {
     const decimals = match[1] ? match[1].length : 0

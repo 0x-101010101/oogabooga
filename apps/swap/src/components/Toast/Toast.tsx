@@ -3,10 +3,10 @@ import styles from './Toast.module.scss'
 
 type Props = {
   link?: {
-    text: string,
+    text: string
     link: string
-  },
-  text: string,
+  }
+  text: string
 }
 
 export default function Toast({ text, link }: Props) {
@@ -14,7 +14,16 @@ export default function Toast({ text, link }: Props) {
     <div className={styles.root}>
       <span>{text}</span>
       <br />
-      {link && <Link href={link.link} className={styles.link} rel="noopener noreferrer" target="_blank">{link.text}</Link>}
+      {link && (
+        <Link
+          href={link.link}
+          className={styles.link}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {link.text}
+        </Link>
+      )}
     </div>
   )
 }

@@ -41,6 +41,13 @@ export enum LiquidityProviders {
   Monoswap = 'Monoswap',
   Izumi = 'Izumi',
   Beradrome = 'Beradrome',
+  MonoswapV2 = 'MonoswapV2',
+  MonoswapV3 = 'MonoswapV3',
+  ThrusterV2 = 'ThrusterV2',
+  ThrusterV3 = 'ThrusterV3',
+  DyorV2 = 'DyorV2',
+  HyperBlast = 'HyperBlast',
+  KinetixV3 = 'KinetixV3',
 }
 
 export abstract class LiquidityProvider {

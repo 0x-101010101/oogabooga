@@ -1,23 +1,23 @@
-import {
-  createEvent, createStore, sample
-} from 'effector'
+import { createEvent, createStore, sample } from 'effector'
 
-import { SwapperTypes, SwapperValue } from '@/types/swapper'
 import { Token } from '@/types/shared'
+import { SwapperTypes, SwapperValue } from '@/types/swapper'
 import { swapperValueInitial } from './initials'
 
 export const $swapperValue = createStore<SwapperValue>(swapperValueInitial)
 
 export const setOpenedInputType = createEvent<SwapperTypes | null>()
 
-export const $openedInputType = createStore<SwapperTypes | null>(null)
-  .on(setOpenedInputType, (_, type) => type)
+export const $openedInputType = createStore<SwapperTypes | null>(null).on(
+  setOpenedInputType,
+  (_, type) => type,
+)
 
 export const swap = createEvent()
 
 type TokenChange = {
-  token: Token,
-  inputType: SwapperTypes | null;
+  token: Token
+  inputType: SwapperTypes | null
 }
 
 export const tokenChanged = createEvent<TokenChange>()
@@ -28,9 +28,9 @@ sample({
   source: $swapperValue,
   fn: (value) => ({
     fromToken: { ...value.toToken },
-    toToken: { ...value.fromToken }
+    toToken: { ...value.fromToken },
   }),
-  target: $swapperValue
+  target: $swapperValue,
 })
 
 // Handle token changed in token list modal
@@ -42,16 +42,16 @@ sample({
       case SwapperTypes.Transfer:
         return {
           fromToken: token,
-          toToken: swapperValue.toToken
+          toToken: swapperValue.toToken,
         }
       case SwapperTypes.Receive:
         return {
           fromToken: swapperValue.fromToken,
-          toToken: token
+          toToken: token,
         }
       default:
         return swapperValue
     }
   },
-  target: $swapperValue
+  target: $swapperValue,
 })

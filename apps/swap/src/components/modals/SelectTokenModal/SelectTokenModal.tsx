@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useUnit } from 'effector-react'
 import Image from 'next/image'
+import { useEffect, useState } from 'react'
 
-import { setIsSelectTokenModalOpen, useModals } from '@/store/modals/model'
 import CrossIcon from '@/assets/icons/cross.svg'
 import SearchIcon from '@/assets/icons/search.svg'
+import { setIsSelectTokenModalOpen, useModals } from '@/store/modals/model'
 import {
-  $openedInputType, $swapperValue, setOpenedInputType, tokenChanged
+  $openedInputType,
+  $swapperValue,
+  setOpenedInputType,
+  tokenChanged,
 } from '@/store/swap/model'
 
-import { SwapperTypes } from '@/types/swapper'
 import { $tokenList } from '@/store/token-list/model'
+import { SwapperTypes } from '@/types/swapper'
 import styles from './SelectTokenModal.module.scss'
 import FavList from './components/FavList'
 import TokenList from './components/TokenList'
@@ -21,18 +24,38 @@ export function SelectTokenModal() {
   const [searchValue, setSearchValue] = useState('')
   const { isSelectTokenModalOpen } = useModals()
 
-  const [setIsSelectTokenModalOpenFx, setOpenedInputTypeFx, openedInputType, swapperValue, tokenChangedFx, tokenList] = useUnit([setIsSelectTokenModalOpen, setOpenedInputType, $openedInputType, $swapperValue, tokenChanged, $tokenList])
+  const [
+    setIsSelectTokenModalOpenFx,
+    setOpenedInputTypeFx,
+    openedInputType,
+    swapperValue,
+    tokenChangedFx,
+    tokenList,
+  ] = useUnit([
+    setIsSelectTokenModalOpen,
+    setOpenedInputType,
+    $openedInputType,
+    $swapperValue,
+    tokenChanged,
+    $tokenList,
+  ])
 
   const [favTokenList, setFavTokenList] = useState<any[]>([])
 
   const isTransferInputType = openedInputType === SwapperTypes.Transfer
-  const currentToken = isTransferInputType ? swapperValue?.fromToken : swapperValue?.toToken
+  const currentToken = isTransferInputType
+    ? swapperValue?.fromToken
+    : swapperValue?.toToken
 
   const handleChooseToken = (tokenItem: any) => () => {
-    const oppositeToken = isTransferInputType ? swapperValue?.toToken : swapperValue?.fromToken
+    const oppositeToken = isTransferInputType
+      ? swapperValue?.toToken
+      : swapperValue?.fromToken
 
     if (tokenItem.id === oppositeToken.id) {
-      const oppositeInputType = isTransferInputType ? SwapperTypes.Receive : SwapperTypes.Transfer
+      const oppositeInputType = isTransferInputType
+        ? SwapperTypes.Receive
+        : SwapperTypes.Transfer
 
       tokenChangedFx({ inputType: oppositeInputType, token: currentToken })
     }
@@ -57,7 +80,7 @@ export function SelectTokenModal() {
     if (!isInFav) {
       handleAddToFav(token)
 
-      setFavTokenList([...favTokenList as any, token])
+      setFavTokenList([...(favTokenList as any), token])
 
       return
     }
@@ -82,18 +105,30 @@ export function SelectTokenModal() {
         <Dialog.Content className={styles.dialogContent}>
           <Dialog.Close asChild>
             <div className={styles.closeButtonContainer}>
-              <Image color="black" className={styles.closeButton} src={CrossIcon} alt="x" />
+              <Image
+                color="black"
+                className={styles.closeButton}
+                src={CrossIcon}
+                alt="x"
+              />
             </div>
           </Dialog.Close>
           <Dialog.Title className={styles.dialogTopWrapper}>
             <div className={styles.dialogTop}>
               <span className={styles.title}>Select a token</span>
-              <span className={styles.description}>Select a token from our default list or search for a token by symbol or address.</span>
+              <span className={styles.description}>
+                Select a token from our default list or search for a token by
+                symbol or address.
+              </span>
             </div>
           </Dialog.Title>
 
           <div className={styles.searchContainer}>
-            <Image src={SearchIcon} alt="search" className={styles.searchIcon} />
+            <Image
+              src={SearchIcon}
+              alt="search"
+              className={styles.searchIcon}
+            />
             <input
               type="text"
               placeholder="Search for token or address"

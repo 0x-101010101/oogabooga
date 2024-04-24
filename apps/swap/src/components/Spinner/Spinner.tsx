@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import SpinnerIcon from '@/assets/icons/spinner.svg'
+import Image from 'next/image'
 import styles from './Spinner.module.scss'
 
 export function Spinner(props: { isLoading: boolean }) {
@@ -7,7 +7,5 @@ export function Spinner(props: { isLoading: boolean }) {
 
   if (!isLoading) return null
 
-  return (
-    <Image src={SpinnerIcon} alt="loading" className={styles.spinner} />
-  )
+  return <Image src={SpinnerIcon} alt="loading" className={styles.spinner} />
 }

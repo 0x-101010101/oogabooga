@@ -15,6 +15,7 @@
     "declarationMap": false,
     "sourceMap": false,
     "types": ["bun-types"],
-    "target": "ESNext"
+    "target": "ESNext",
+    "skipLibCheck": true,
   }
 }

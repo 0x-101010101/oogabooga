@@ -4,205 +4,205 @@ export const abi = [
       {
         internalType: 'address',
         name: '_registry',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     stateMutability: 'nonpayable',
-    type: 'constructor'
+    type: 'constructor',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'target',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'AddressEmptyCode',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'account',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'AddressInsufficientBalance',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [],
     name: 'CallbackFromSwapNotTriggerred',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'actual',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'address',
         name: 'expected',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'CallbackFromUnknownSource',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [],
     name: 'EnforcedPause',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [],
     name: 'ExpectedPause',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [],
     name: 'FailedInnerCall',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'int256',
         name: 'amountDelta',
-        type: 'int256'
-      }
+        type: 'int256',
+      },
     ],
     name: 'InvalidDeltaAmount',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'uint256',
         name: 'amountZero',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'uint256',
         name: 'amountOne',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     name: 'InvalidPoolReserves',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'uint256',
         name: 'amountIn',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     name: 'MinimalInputBalanceViolation',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'uint256',
         name: 'amountOut',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     name: 'MinimalOutputBalanceViolation',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'to',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amount',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     name: 'NativeTokenTransferFailed',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'user',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'NotApproved',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'owner',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'OwnableInvalidOwner',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'account',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'OwnableUnauthorizedAccount',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [],
     name: 'ReentrancyGuardReentrantCall',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'token',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'SafeERC20FailedOperation',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'uint8',
         name: 'commandCode',
-        type: 'uint8'
-      }
+        type: 'uint8',
+      },
     ],
     name: 'UnknownCommandCode',
-    type: 'error'
+    type: 'error',
   },
   {
     inputs: [
       {
         internalType: 'uint8',
         name: 'poolType',
-        type: 'uint8'
-      }
+        type: 'uint8',
+      },
     ],
     name: 'UnknownPoolType',
-    type: 'error'
+    type: 'error',
   },
   {
     anonymous: false,
@@ -211,17 +211,17 @@ export const abi = [
         indexed: true,
         internalType: 'address',
         name: 'previousOwner',
-        type: 'address'
+        type: 'address',
       },
       {
         indexed: true,
         internalType: 'address',
         name: 'newOwner',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'OwnershipTransferred',
-    type: 'event'
+    type: 'event',
   },
   {
     anonymous: false,
@@ -230,11 +230,11 @@ export const abi = [
         indexed: false,
         internalType: 'address',
         name: 'account',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'Paused',
-    type: 'event'
+    type: 'event',
   },
   {
     anonymous: false,
@@ -243,47 +243,47 @@ export const abi = [
         indexed: true,
         internalType: 'address',
         name: 'from',
-        type: 'address'
+        type: 'address',
       },
       {
         indexed: false,
         internalType: 'address',
         name: 'to',
-        type: 'address'
+        type: 'address',
       },
       {
         indexed: true,
         internalType: 'address',
         name: 'tokenIn',
-        type: 'address'
+        type: 'address',
       },
       {
         indexed: true,
         internalType: 'address',
         name: 'tokenOut',
-        type: 'address'
+        type: 'address',
       },
       {
         indexed: false,
         internalType: 'uint256',
         name: 'amountIn',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         indexed: false,
         internalType: 'uint256',
         name: 'amountOutMin',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         indexed: false,
         internalType: 'uint256',
         name: 'amountOut',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     name: 'Route',
-    type: 'event'
+    type: 'event',
   },
   {
     anonymous: false,
@@ -292,34 +292,34 @@ export const abi = [
         indexed: false,
         internalType: 'address',
         name: 'account',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'Unpaused',
-    type: 'event'
+    type: 'event',
   },
   {
     inputs: [
       {
         internalType: 'int256',
         name: 'amount0Delta',
-        type: 'int256'
+        type: 'int256',
       },
       {
         internalType: 'int256',
         name: 'amount1Delta',
-        type: 'int256'
+        type: 'int256',
       },
       {
         internalType: 'bytes',
         name: 'data',
-        type: 'bytes'
-      }
+        type: 'bytes',
+      },
     ],
     name: 'algebraSwapCallback',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
@@ -328,18 +328,18 @@ export const abi = [
       {
         internalType: 'address',
         name: '',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     stateMutability: 'view',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
     name: 'pause',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
@@ -348,55 +348,55 @@ export const abi = [
       {
         internalType: 'bool',
         name: '',
-        type: 'bool'
-      }
+        type: 'bool',
+      },
     ],
     stateMutability: 'view',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'tokenIn',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amountIn',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'address',
         name: 'tokenOut',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amountOutMin',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'address',
         name: 'to',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'bytes',
         name: 'route',
-        type: 'bytes'
-      }
+        type: 'bytes',
+      },
     ],
     name: 'processRoute',
     outputs: [
       {
         internalType: 'uint256',
         name: 'amountOut',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     stateMutability: 'payable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
@@ -405,131 +405,131 @@ export const abi = [
       {
         internalType: 'contract Registry',
         name: '',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     stateMutability: 'view',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
     name: 'renounceOwnership',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: 'newOwner',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'transferOwnership',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'address payable',
         name: 'transferValueTo',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amountValueTransfer',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'address',
         name: 'tokenIn',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amountIn',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'address',
         name: 'tokenOut',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'uint256',
         name: 'amountOutMin',
-        type: 'uint256'
+        type: 'uint256',
       },
       {
         internalType: 'address',
         name: 'to',
-        type: 'address'
+        type: 'address',
       },
       {
         internalType: 'bytes',
         name: 'route',
-        type: 'bytes'
-      }
+        type: 'bytes',
+      },
     ],
     name: 'transferValueAndprocessRoute',
     outputs: [
       {
         internalType: 'uint256',
         name: 'amountOut',
-        type: 'uint256'
-      }
+        type: 'uint256',
+      },
     ],
     stateMutability: 'payable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'int256',
         name: 'amount0Delta',
-        type: 'int256'
+        type: 'int256',
       },
       {
         internalType: 'int256',
         name: 'amount1Delta',
-        type: 'int256'
+        type: 'int256',
       },
       {
         internalType: 'bytes',
         name: 'data',
-        type: 'bytes'
-      }
+        type: 'bytes',
+      },
     ],
     name: 'uniswapV3SwapCallback',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [],
     name: 'unpause',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'address',
         name: '_registry',
-        type: 'address'
-      }
+        type: 'address',
+      },
     ],
     name: 'updateRegistry',
     outputs: [],
     stateMutability: 'nonpayable',
-    type: 'function'
+    type: 'function',
   },
   {
     stateMutability: 'payable',
-    type: 'receive'
-  }
+    type: 'receive',
+  },
 ]

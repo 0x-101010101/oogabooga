@@ -27,7 +27,7 @@ export class RouterProvider {
     )
 
     this.publicClient = createPublicClient({
-      chain: publicClientConfig[chainId].chain,
+      ...publicClientConfig[chainId],
       transport: http(rpcUrl),
     })
 

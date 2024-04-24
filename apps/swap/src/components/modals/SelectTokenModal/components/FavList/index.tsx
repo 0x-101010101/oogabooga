@@ -1,5 +1,5 @@
-import React from 'react'
 import Image from 'next/image'
+import React from 'react'
 
 import CrossIcon from '@/assets/icons/cross.svg'
 import DefaultToken from '@/assets/images/default-token.png'
@@ -8,16 +8,15 @@ import styles from '../../SelectTokenModal.module.scss'
 
 // TODO: add types
 type TFavListProps = {
-  favTokenList: any[];
-  handleChooseToken: any;
-  currentToken: any;
-  handleToggleFav: any;
+  favTokenList: any[]
+  handleChooseToken: any
+  currentToken: any
+  handleToggleFav: any
 }
 
 function FavList(props: TFavListProps) {
-  const {
-    favTokenList, handleToggleFav, handleChooseToken, currentToken
-  } = props
+  const { favTokenList, handleToggleFav, handleChooseToken, currentToken } =
+    props
 
   return (
     <div className={styles.favListWrapper}>
@@ -27,15 +26,14 @@ function FavList(props: TFavListProps) {
         return (
           <div
             key={tokenItem?.symbol}
-            className={`${styles.favListItem} ${isActive ? styles.favListItemActive : ''}`}
+            className={`${styles.favListItem} ${
+              isActive ? styles.favListItemActive : ''
+            }`}
+            onKeyUp={!isActive ? handleChooseToken(tokenItem) : null}
             onClick={!isActive ? handleChooseToken(tokenItem) : null}
           >
             <Image
-              loader={({
-                src,
-                width,
-                quality
-              }) => {
+              loader={({ src, width, quality }) => {
                 let url
 
                 if (tokenItem?.tokenURI) {
@@ -57,14 +55,18 @@ function FavList(props: TFavListProps) {
               alt="honey"
             />
             <div className={styles.tokenListItemRight}>
-              <div
-                className={styles.tokenListItemRightCurrencySymbol}
-              >
+              <div className={styles.tokenListItemRightCurrencySymbol}>
                 {tokenItem?.symbol}
               </div>
             </div>
 
-            <Image color="black" className={styles.removeButton} onClick={handleToggleFav(tokenItem)} src={CrossIcon} alt="x" />
+            <Image
+              color="black"
+              className={styles.removeButton}
+              onClick={handleToggleFav(tokenItem)}
+              src={CrossIcon}
+              alt="x"
+            />
           </div>
         )
       })}

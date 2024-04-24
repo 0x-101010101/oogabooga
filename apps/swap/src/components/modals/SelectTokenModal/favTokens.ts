@@ -16,7 +16,7 @@ export const handleAddToFav = (token: string) => {
 
 export const handleRemoveFromFav = (token: any) => {
   const parsedItems = handleGetFav()
-  const filtered = parsedItems.filter((item:any) => item.id !== token.id)
+  const filtered = parsedItems.filter((item: any) => item.id !== token.id)
   const newItems = JSON.stringify(filtered)
 
   localStorage.setItem(FAV_ITEMS, newItems)

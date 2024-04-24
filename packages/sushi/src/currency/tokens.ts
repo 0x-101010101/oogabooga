@@ -37,6 +37,7 @@ import {
   NFTX_ADDRESS,
   OCEAN_ADDRESS,
   OHM_ADDRESS,
+  OPTICS_USDC_ADDRESS,
   OP_ADDRESS,
   PRIMATE_ADDRESS,
   QUICK_ADDRESS,
@@ -449,10 +450,11 @@ export const WNATIVE = {
       'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
   }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
-  [ChainId.ROPSTEN]: WETH9[ChainId.ROPSTEN],
-  [ChainId.RINKEBY]: WETH9[ChainId.RINKEBY],
-  [ChainId.GÖRLI]: WETH9[ChainId.GÖRLI],
-  [ChainId.KOVAN]: WETH9[ChainId.KOVAN],
+  [ChainId.SEPOLIA]: WETH9[ChainId.SEPOLIA],
+  // [ChainId.ROPSTEN]: WETH9[ChainId.ROPSTEN],
+  // [ChainId.RINKEBY]: WETH9[ChainId.RINKEBY],
+  // [ChainId.GÖRLI]: WETH9[ChainId.GÖRLI],
+  // [ChainId.KOVAN]: WETH9[ChainId.KOVAN],
   [ChainId.OPTIMISM]: WETH9[ChainId.OPTIMISM],
   [ChainId.FANTOM]: new Token({
     chainId: ChainId.FANTOM,
@@ -527,13 +529,13 @@ export const WNATIVE = {
     symbol: 'WHT',
     name: 'Wrapped HT',
   }),
-  [ChainId.HECO_TESTNET]: new Token({
-    chainId: ChainId.HECO_TESTNET,
-    address: WNATIVE_ADDRESS[ChainId.HECO_TESTNET],
-    decimals: 18,
-    symbol: 'WHT',
-    name: 'Wrapped HT',
-  }),
+  // [ChainId.HECO_TESTNET]: new Token({
+  //   chainId: ChainId.HECO_TESTNET,
+  //   address: WNATIVE_ADDRESS[ChainId.HECO_TESTNET],
+  //   decimals: 18,
+  //   symbol: 'WHT',
+  //   name: 'Wrapped HT',
+  // }),
   [ChainId.HARMONY]: new Token({
     chainId: ChainId.HARMONY,
     address: WNATIVE_ADDRESS[ChainId.HARMONY],
@@ -541,13 +543,13 @@ export const WNATIVE = {
     symbol: 'WONE',
     name: 'Wrapped ONE',
   }),
-  [ChainId.HARMONY_TESTNET]: new Token({
-    chainId: ChainId.HARMONY_TESTNET,
-    address: WNATIVE_ADDRESS[ChainId.HARMONY_TESTNET],
-    decimals: 18,
-    symbol: 'WONE',
-    name: 'Wrapped ONE',
-  }),
+  // [ChainId.HARMONY_TESTNET]: new Token({
+  //   chainId: ChainId.HARMONY_TESTNET,
+  //   address: WNATIVE_ADDRESS[ChainId.HARMONY_TESTNET],
+  //   decimals: 18,
+  //   symbol: 'WONE',
+  //   name: 'Wrapped ONE',
+  // }),
   [ChainId.OKEX]: new Token({
     chainId: ChainId.OKEX,
     address: WNATIVE_ADDRESS[ChainId.OKEX],
@@ -555,13 +557,13 @@ export const WNATIVE = {
     symbol: 'WOKT',
     name: 'Wrapped OKExChain',
   }),
-  [ChainId.OKEX_TESTNET]: new Token({
-    chainId: ChainId.OKEX_TESTNET,
-    address: WNATIVE_ADDRESS[ChainId.OKEX_TESTNET],
-    decimals: 18,
-    symbol: 'WOKT',
-    name: 'Wrapped OKExChain',
-  }),
+  // [ChainId.OKEX_TESTNET]: new Token({
+  //   chainId: ChainId.OKEX_TESTNET,
+  //   address: WNATIVE_ADDRESS[ChainId.OKEX_TESTNET],
+  //   decimals: 18,
+  //   symbol: 'WOKT',
+  //   name: 'Wrapped OKExChain',
+  // }),
   [ChainId.CELO]: new Token({
     chainId: ChainId.CELO,
     address: WNATIVE_ADDRESS[ChainId.CELO],
@@ -1030,6 +1032,15 @@ export const JUGNI = addressMapToTokenMap(
   },
   JUGNI_ADDRESS,
 ) as Record<keyof typeof JUGNI_ADDRESS, Token>
+
+export const OPTICS_USDC = addressMapToTokenMap(
+  {
+    decimals: 6,
+    symbol: 'USDC',
+    name: 'USD Coin (Optics)',
+  },
+  OPTICS_USDC_ADDRESS,
+) as Record<keyof typeof OPTICS_USDC_ADDRESS, Token>
 
 export const THUNDERCORE_ANY_USDT = new Token({
   chainId: ChainId.THUNDERCORE,

@@ -11,15 +11,15 @@ import {
   useState,
 } from 'react'
 
-import { useUnit } from 'effector-react'
+import DefaultToken from '@/assets/images/default-token.png'
+import Toast from '@/components/Toast/Toast'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
-import { clsx } from 'clsx'
 import { Token } from '@/types/shared'
-import { toast } from 'react-toastify'
-import Toast from '@/components/Toast/Toast'
 import { getDynamicPrecision } from '@/utils/number'
-import DefaultToken from '@/assets/images/default-token.png'
+import { clsx } from 'clsx'
+import { useUnit } from 'effector-react'
+import { toast } from 'react-toastify'
 import styles from './SwapInput.module.scss'
 
 type InputProps = {
@@ -162,7 +162,11 @@ const SwapInput = forwardRef(function SwapInput(
           </span>
         </div>
 
-        <div className={styles.right} onClick={handleChangeToken}>
+        <div
+          className={styles.right}
+          onKeyUp={handleChangeToken}
+          onClick={handleChangeToken}
+        >
           <Image
             loader={({ src, width, quality }) => {
               let url

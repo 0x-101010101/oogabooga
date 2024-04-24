@@ -1,28 +1,44 @@
 import { Native, Token } from 'sushi/currency'
-import {
-  erc20ABI, useAccount, useContractRead, useContractWrite, useWaitForTransaction
-} from 'wagmi'
+import { erc20Abi } from 'viem'
+import { useAccount, useReadContract, useWriteContract } from 'wagmi'
 
-export default function useAllowance(token: Token | Native, amount: bigint, routerContractAddr: `0x${string}`) {
+export default function useAllowance(
+  token: Token | Native,
+  amount: bigint,
+  routerContractAddr: `0x${string}`,
+) {
   const { address } = useAccount()
 
-  const { data: allowedData } = useContractRead({
-    address: 'address' in token ? token.address : '0x',
-    abi: erc20ABI,
+  const { data: allowedData } = useReadContract({
+    address: token instanceof Token ? token.address : undefined,
+    abi: erc20Abi,
     functionName: 'allowance',
-    args: [address || '0x', routerContractAddr]
+    args: [address || '0x', routerContractAddr],
+    query: {
+      enabled: token instanceof Token,
+    },
   })
+  const { writeContract } = useWriteContract()
 
-  const { data, write } = useContractWrite({
-    address: 'address' in token ? token.address : '0x',
-    abi: erc20ABI,
-    functionName: 'approve',
-    // uint256 max value - 1
-    args: [routerContractAddr, BigInt('115792089237316195423570985008687907853269984665640564039457584007913129639934')]
-  })
-  const { isSuccess } = useWaitForTransaction({
-    hash: data?.hash
-  })
+  const write = async () => {
+    if (token instanceof Native) return
 
-  return { isSufficient: (allowedData ?? Number.MAX_SAFE_INTEGER) > amount, write }
+    writeContract({
+      address: token.address,
+      abi: erc20Abi,
+      functionName: 'approve',
+      // uint256 max value - 1
+      args: [
+        routerContractAddr,
+        BigInt(
+          '115792089237316195423570985008687907853269984665640564039457584007913129639934',
+        ),
+      ],
+    })
+  }
+
+  return {
+    isSufficient: (allowedData ?? Number.MAX_SAFE_INTEGER) > amount,
+    write,
+  }
 }

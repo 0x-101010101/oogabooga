@@ -12,8 +12,9 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
+    "@sushiswap/extractor": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "1.21.4"
+    "viem": "2.9.21"
   },
   "devDependencies": {
     "typescript": "5.2.2"

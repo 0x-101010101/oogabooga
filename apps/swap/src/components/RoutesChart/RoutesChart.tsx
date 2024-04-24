@@ -1,9 +1,10 @@
-import { Chart } from 'react-google-charts'
 import { $routesChartValue } from '@/store/routes-chart/model'
 import { useUnit } from 'effector-react'
 import { useMemo } from 'react'
+import { Chart } from 'react-google-charts'
 import styles from './RoutesChart.module.scss'
 
+import { useCallback } from 'react'
 import './index.css'
 
 export function RoutesChart() {
@@ -12,7 +13,7 @@ export function RoutesChart() {
   const tokens = new Map<string, number>()
   const legs = routesChartValue?.route?.legs
 
-  const customTooltip = (data: any) => {
+  const customTooltip = useCallback((data: any) => {
     const { tokenFrom, tokenTo, poolPercentage, poolName } = data
     return `
       <div style="padding: 5px 10px; border-radius: 12px; color: #fff; font-size: 13px; background-color: #48575b;">
@@ -28,7 +29,7 @@ export function RoutesChart() {
         <div>Pool: ${poolPercentage}%</div>
       </div>
     `
-  }
+  }, [])
 
   const sankeyData = useMemo(
     () =>
@@ -72,7 +73,7 @@ export function RoutesChart() {
 
         return chartRow
       }),
-    [legs, tokens],
+    [legs, tokens, customTooltip],
   )
 
   // const linkColors1 = ['#eed22f', '#dcd6f7', '#f71735',

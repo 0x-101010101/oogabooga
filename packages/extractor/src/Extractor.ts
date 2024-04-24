@@ -20,7 +20,8 @@ import { TokenManager } from './TokenManager.js'
 import { FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
 import { FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
 import { UniV3PoolWatcher, UniV3PoolWatcherStatus } from './UniV3PoolWatcher.js'
-import { WarningMessageHandler, setWarningMessageHandler } from './WarnLog.js'
+
+const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -40,9 +41,8 @@ export type ExtractorConfig = {
   logging?: boolean
   maxCallsInOneBatch?: number
   maxBatchesSimultaniously?: number
-  warningMessageHandler?: WarningMessageHandler
   debug?: boolean
-}
+} & Record<string, any>
 
 // TODO: cache for not-existed pools?
 // TODO: to fill address cache from pool cache
@@ -71,6 +71,7 @@ export class Extractor {
   requestFinishedNum = 0
   requestFailedNum = 0
   debug?: boolean
+  config: ExtractorConfig
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -81,13 +82,14 @@ export class Extractor {
   /// @param logDepth the depth of logs to keep in memory for reorgs
   /// @param logging to write logs in console or not
   constructor(args: ExtractorConfig) {
+    this.config = args
     this.cacheDir = args.cacheDir
     this.logging = Boolean(args.logging)
     this.debug = Boolean(args.debug)
     this.client = args.client
     this.multiCallAggregator = new MultiCallAggregator(
       args.client,
-      args.maxCallsInOneBatch ?? 0,
+      args.maxCallsInOneBatch ?? DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH,
       args.maxBatchesSimultaniously ?? 0,
       args.debug,
     )
@@ -157,7 +159,6 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
-    setWarningMessageHandler(args.warningMessageHandler)
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -581,7 +582,7 @@ export class Extractor {
         watchersV3 = prefetched
         prefetched.forEach((w) => {
           if (w.getStatus() !== UniV3PoolWatcherStatus.All)
-            promises.push(w.statusAll())
+            promises.push(w.downloadFinished())
         })
         promises = promises.concat(
           fetching.map(async (p) => {
@@ -589,7 +590,7 @@ export class Extractor {
             if (w === undefined) return
             watchersV3.push(w)
             if (w.getStatus() !== UniV3PoolWatcherStatus.All)
-              await w.statusAll()
+              await w.downloadFinished()
           }),
         )
       }
@@ -600,7 +601,7 @@ export class Extractor {
         watchersAlg = prefetched
         prefetched.forEach((w) => {
           if (w.getStatus() !== AlgebraPoolWatcherStatus.All)
-            promises.push(w.statusAll())
+            promises.push(w.downloadFinished())
         })
         promises = promises.concat(
           fetching.map(async (p) => {
@@ -608,7 +609,7 @@ export class Extractor {
             if (w === undefined) return
             watchersAlg.push(w)
             if (w.getStatus() !== AlgebraPoolWatcherStatus.All)
-              await w.statusAll()
+              await w.downloadFinished()
           }),
         )
       }
@@ -709,7 +710,7 @@ export class Extractor {
     }
   }
 
-  getCurrentPoolCodes() {
+  getCurrentPoolCodes(): PoolCode[] {
     const pools2 = this.extractorV2
       ? this.extractorV2.getCurrentPoolCodes()
       : []
@@ -730,6 +731,14 @@ export class Extractor {
       .concat(poolsAlg)
       .concat(poolsIz)
       .concat(poolsBerodrome)
+  }
+
+  // side effect: updated pools list is cleared
+  getCurrentPoolCodesUpdate(): PoolCode[] {
+    const pools2 = this.extractorV2?.getUpdatedPoolCodes() ?? []
+    const pools3 = this.extractorV3?.getUpdatedPoolCodes() ?? []
+    const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
+    return pools2.concat(pools3).concat(poolsAlg)
   }
 
   isStarted(): boolean {

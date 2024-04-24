@@ -1,3 +1,4 @@
+import { Address } from 'viem'
 import {
   Graph,
   MultiRoute,
@@ -241,6 +242,25 @@ export function calcTokenPrices(
   return res
 }
 
+export function getTokenPriceReasoning(
+  pools: RPool[],
+  baseToken: RToken,
+  token: Address,
+  minPriceLiquidity = 0,
+  priceLogging = false,
+): string[] {
+  setTokenId(baseToken)
+  const g = new Graph(
+    pools,
+    baseToken,
+    baseToken,
+    0,
+    minPriceLiquidity,
+    priceLogging,
+  )
+  return g.getPriceReasoning(baseToken, 1, token, minPriceLiquidity)
+}
+
 export function calcTokenAddressPrices(
   pools: RPool[],
   baseToken: RToken,
@@ -259,9 +279,8 @@ export function calcTokenAddressPrices(
   const res: Record<string, number> = {}
   g.vertices.forEach((v) => {
     if (v.price !== 0)
-      res[v.token.address] = Number(
-        (v.price / 10 ** (baseToken.decimals - v.token.decimals)).toFixed(18),
-      )
+      res[v.token.address] =
+        v.price / 10 ** (baseToken.decimals - v.token.decimals)
   })
   return res
 }

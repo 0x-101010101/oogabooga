@@ -5,8 +5,8 @@ import { LimitOrder } from 'sushi/tines'
 
 import { Counter } from './Counter.js'
 import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'
+import { Logger } from './Logger.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
-import { warnLog } from './WarnLog.js'
 
 interface WordState {
   blockNumber: number
@@ -136,7 +136,7 @@ export class WordLoadManager extends EventEmitter {
       }
     } catch (_e) {
       console.error('Error: ', _e)
-      warnLog(
+      Logger.warn(
         this.client.chainId,
         `Pool ${this.poolAddress} points downloading failed`,
       )

@@ -6,8 +6,8 @@ import Toast from '@/components/Toast/Toast'
 import styles from './SlippageInput.module.scss'
 
 type SlippageInputProps = {
-  value: string;
-  onChange: (value: string) => void;
+  value: string
+  onChange: (value: string) => void
 }
 
 export function SlippageInput(props: SlippageInputProps) {
@@ -16,7 +16,7 @@ export function SlippageInput(props: SlippageInputProps) {
   const [inputValue, setInputValue] = useState(value)
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = (event.target.value).replace(/,/g, '.')
+    const rawValue = event.target.value.replace(/,/g, '.')
     const regex = /^\d*\.?\d{0,3}$/
 
     if (rawValue === '') {
@@ -25,12 +25,14 @@ export function SlippageInput(props: SlippageInputProps) {
       return
     }
 
-    if ((regex.test(rawValue)) && parseFloat(rawValue) <= 100) {
+    if (regex.test(rawValue) && parseFloat(rawValue) <= 100) {
       const [integerPart, decimalPart = ''] = rawValue.split('.')
       const isDecimalInProgress = rawValue.includes('.')
       const integerParsed = (parseFloat(integerPart) || 0).toString()
 
-      const formattedValue = `${integerParsed}${isDecimalInProgress || decimalPart ? `.${decimalPart}` : ''}`
+      const formattedValue = `${integerParsed}${
+        isDecimalInProgress || decimalPart ? `.${decimalPart}` : ''
+      }`
 
       setInputValue(formattedValue)
     }
@@ -42,9 +44,13 @@ export function SlippageInput(props: SlippageInputProps) {
       newValue = newValue.slice(0, -1)
     }
 
-    if (newValue === '0') toast(<Toast text="The slippage tollerance can't be 0." />)
+    if (newValue === '0')
+      toast(<Toast text="The slippage tollerance can't be 0." />)
 
-    if (parseFloat(newValue) < 0.05) toast(<Toast text="This transaction is likely to fail as slippage tolerance is too low." />)
+    if (parseFloat(newValue) < 0.05)
+      toast(
+        <Toast text="This transaction is likely to fail as slippage tolerance is too low." />,
+      )
 
     if (newValue === '' || parseFloat(newValue) === 0) {
       newValue = '0.5'
@@ -76,7 +82,13 @@ export function SlippageInput(props: SlippageInputProps) {
           onClick={handleInputClick}
         />
       </label>
-      <span className={styles.percent} onClick={() => document?.getElementById('slippageInput')?.focus()}>%</span>
+      <span
+        className={styles.percent}
+        onKeyUp={() => document?.getElementById('slippageInput')?.focus()}
+        onClick={() => document?.getElementById('slippageInput')?.focus()}
+      >
+        %
+      </span>
     </div>
   )
 }

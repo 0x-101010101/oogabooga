@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react'
-import Image from 'next/image'
-import clsx from 'clsx'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
+import clsx from 'clsx'
+import Image from 'next/image'
+import React, { useMemo } from 'react'
 
 import DefaultToken from '@/assets/images/default-token.png'
 
@@ -9,41 +9,47 @@ import styles from '../../SelectTokenModal.module.scss'
 
 function TokenList(props: any) {
   const {
-    tokenList, handleChooseToken, searchValue, favTokenList, currentToken, handleToggleFav
+    tokenList,
+    handleChooseToken,
+    searchValue,
+    favTokenList,
+    currentToken,
+    handleToggleFav,
   } = props
 
-  const filteredTokens = useMemo(
-    () => {
-      const loweredSearch = searchValue.toLowerCase()
+  const filteredTokens = useMemo(() => {
+    const loweredSearch = searchValue.toLowerCase()
 
-      return tokenList.filter((tokenItem: any) => tokenItem?.name?.toLowerCase()
-        .includes(loweredSearch) || tokenItem?.symbol?.toLowerCase()
-        .includes(loweredSearch))
-    },
-    [searchValue, tokenList]
-  )
+    return tokenList.filter(
+      (tokenItem: any) =>
+        tokenItem?.name?.toLowerCase().includes(loweredSearch) ||
+        tokenItem?.symbol?.toLowerCase().includes(loweredSearch),
+    )
+  }, [searchValue, tokenList])
 
   return (
-
     <ScrollArea.Root type="always" className={styles.tokenList}>
       <ScrollArea.Viewport className={styles.tokenListViewport}>
         <div style={{ paddingRight: '13px' }}>
-          {
-          filteredTokens.map((tokenItem:any) => {
-            const isInFavList = favTokenList.find((f: any) => f.id === tokenItem.id)
+          {filteredTokens.map((tokenItem: any) => {
+            const isInFavList = favTokenList.find(
+              (f: any) => f.id === tokenItem.id,
+            )
             const isActive = currentToken.id === tokenItem.id
 
             return (
               <div
                 key={tokenItem?.symbol}
-                className={clsx([styles.tokenListItem, isActive && styles.activeTokenListItem])}
+                className={clsx([
+                  styles.tokenListItem,
+                  isActive && styles.activeTokenListItem,
+                ])}
+                onKeyUp={!isActive ? handleChooseToken(tokenItem) : null}
                 onClick={!isActive ? handleChooseToken(tokenItem) : null}
               >
                 <div className={styles.tokenListItemLeft}>
                   <Image
-                    loader={({
-                      src, width, quality
-                    }) => {
+                    loader={({ src, width, quality }) => {
                       let url
 
                       if (tokenItem?.tokenURI) {
@@ -65,26 +71,28 @@ function TokenList(props: any) {
                     alt={tokenItem.symbol}
                   />
                   <div className={styles.tokenListItemRight}>
-                    <div
-                      className={styles.tokenListItemRightCurrencySymbol}
-                    >
+                    <div className={styles.tokenListItemRightCurrencySymbol}>
                       {tokenItem?.symbol}
                     </div>
-                    <div
-                      className={styles.tokenListItemRightCurrencyName}
-                    >
+                    <div className={styles.tokenListItemRightCurrencyName}>
                       {tokenItem?.name}
                     </div>
                   </div>
                 </div>
 
-                <div className={clsx([styles.favoriteIcon, isInFavList && styles.activeFavIcon])} onClick={handleToggleFav(tokenItem)}>
+                <div
+                  className={clsx([
+                    styles.favoriteIcon,
+                    isInFavList && styles.activeFavIcon,
+                  ])}
+                  onKeyUp={handleToggleFav(tokenItem)}
+                  onClick={handleToggleFav(tokenItem)}
+                >
                   ⭐
                 </div>
               </div>
             )
-          })
-          }
+          })}
         </div>
       </ScrollArea.Viewport>
 

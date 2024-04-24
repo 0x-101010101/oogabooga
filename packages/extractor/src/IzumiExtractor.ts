@@ -13,11 +13,11 @@ import {
 } from './IzumiQualityChecker.js'
 import { IzumiEventsAbi, IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2 } from './LogFilter2.js'
+import { Logger } from './Logger.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
 import { FeeSpacingMap } from './UniV3Extractor'
-import { warnLog } from './WarnLog.js'
 
 const izumiFeeSpaceMap: FeeSpacingMap = {
   100: 1,
@@ -120,7 +120,7 @@ export class IzumiExtractor {
           arg.status !== PoolSyncState.Match &&
           arg.status !== PoolSyncState.ReservesMismatch
         )
-          warnLog(
+          Logger.warn(
             this.multiCallAggregator.chainId,
             `Pool ${arg.ethalonPool.address} quality check: ${arg.status} ` +
               `${arg.correctPool ? 'pool was updated ' : ''}` +
@@ -148,13 +148,13 @@ export class IzumiExtractor {
               logs[logs.length - 1].blockNumber || 0,
             )
         } catch (_e) {
-          warnLog(
+          Logger.warn(
             this.multiCallAggregator.chainId,
             `Block ${blockNumber} log process error`,
           )
         }
       } else {
-        warnLog(
+        Logger.warn(
           this.multiCallAggregator.chainId,
           'Log collecting failed. Pools refetching',
         )
@@ -218,7 +218,7 @@ export class IzumiExtractor {
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (_e) {
-      warnLog(
+      Logger.warn(
         this.multiCallAggregator.chainId,
         `Log processing for pool ${l.address} throwed an exception`,
       )
