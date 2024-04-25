@@ -27,7 +27,7 @@ const sdk = new NodeSDK(
       }
     : {
         resource: new Resource({
-          [SEMRESATTRS_SERVICE_NAME]: 'dice-server',
+          [SEMRESATTRS_SERVICE_NAME]: 'public-api',
           [SEMRESATTRS_SERVICE_VERSION]: '0.1.0',
         }),
         traceExporter: new OTLPTraceExporter({
