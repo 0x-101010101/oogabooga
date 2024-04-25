@@ -1,8 +1,8 @@
+import { getEnvOrThrow } from '@oogabooga/utils'
 import type { Config } from 'drizzle-kit'
-const { CMS_DATABASE_URL } = process.env
-if (!CMS_DATABASE_URL) {
-  throw new Error('CMS_DATABASE_URL must be set')
-}
+
+const CMS_DATABASE_URL = getEnvOrThrow('CMS_DATABASE_URL')
+
 export default {
   schema: './lib/db.ts',
   out: './drizzle',

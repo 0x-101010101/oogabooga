@@ -1,3 +1,4 @@
+import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import {
   ExtractorConfig,
   FactoryAlgebra,
@@ -244,7 +245,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: http(process.env['RPC_URL']),
+      transport: http(getEnv('RPC_URL')),
     }),
     factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
     factoriesV3: [kodiakV3Factory()],
@@ -855,28 +856,16 @@ export const EXTRACTOR_CONFIG: Record<
   // },
 }
 
-export const RPC_URL = process.env['RPC_URL']
-if (!RPC_URL) {
-  throw new Error('RPC_URL is not set')
-}
+export const RPC_URL = getEnvOrThrow('RPC_URL')
 
-export const PORT = process.env['PORT'] || 80
+export const PORT = getEnv('PORT', '80')
 
-export const SENTRY_DSN = process.env['SENTRY_DSN'] as string
-if (!SENTRY_DSN) {
-  throw new Error('SENTRY_DSN is not set')
-}
-export const SENTRY_ENVIRONMENT = process.env['SENTRY_ENVIRONMENT'] as string
-if (!SENTRY_ENVIRONMENT) {
-  throw new Error('SENTRY_ENVIRONMENT is not set')
-}
+export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
+export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
 
 export const CHAIN_ID = Number(
-  process.env['CHAIN_ID'],
+  getEnvOrThrow('CHAIN_ID'),
 ) as keyof typeof EXTRACTOR_CONFIG
-if (!CHAIN_ID) {
-  throw new Error('CHAIN_ID is not set')
-}
 
 if (!(CHAIN_ID in EXTRACTOR_CONFIG)) {
   throw new Error(`EXTRACTOR_CONFIG is not set for CHAIN_ID=${CHAIN_ID}`)

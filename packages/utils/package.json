@@ -1,0 +1,13 @@
+{
+  "name": "@oogabooga/utils",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "module": "index.ts",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

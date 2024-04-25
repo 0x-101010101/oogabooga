@@ -10,7 +10,7 @@
     "db:migrate": "bun run ./src/db/migrate.ts",
     "db:seed": "bun run ./src/db/seed.ts",
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts",
+    "start": "bun run --preload ./src/instrumentation.ts ./src/index.ts",
     "test": "bun run test"
   },
   "dependencies": {
@@ -19,6 +19,14 @@
     "@elysiajs/swagger": "^1.0.3",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "@opentelemetry/api": "^1.8.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.44.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "^0.50.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.50.0",
+    "@opentelemetry/resources": "^1.23.0",
+    "@opentelemetry/sdk-node": "^0.50.0",
+    "@opentelemetry/semantic-conventions": "^1.23.0",
     "drizzle-orm": "^0.30.7",
     "elysia": "^1.0.13",
     "elysia-rate-limit": "^3.1.4",

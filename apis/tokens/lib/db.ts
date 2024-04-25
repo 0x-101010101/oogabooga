@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
 
+import { getEnvOrThrow } from '@oogabooga/utils'
 import {
   bigint,
   integer,
@@ -11,10 +12,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core'
 
-const { CMS_DATABASE_URL } = process.env
-if (!CMS_DATABASE_URL) {
-  throw new Error('CMS_DATABASE_URL must be set')
-}
+const CMS_DATABASE_URL = getEnvOrThrow('CMS_DATABASE_URL')
 
 const sql = neon<boolean, boolean>(CMS_DATABASE_URL)
 

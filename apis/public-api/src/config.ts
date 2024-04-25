@@ -1,3 +1,4 @@
+import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import {
   type ExtractorSupportedChainId,
   ROUTE_PROCESSOR_4_ADDRESS,
@@ -23,17 +24,10 @@ export const GAS_PRICE_UPDATE_INTERVAL = 6_000
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = 120_000
 
 /// What port to listen
-export const PORT = process.env['PORT'] || 83
+export const PORT = getEnv<number>('PORT', 83)
 
-export const EXTRACTOR_SERVER = process.env['EXTRACTOR_SERVER']!
-if (!EXTRACTOR_SERVER) {
-  throw new Error('EXTRACTOR_SERVER is not set')
-}
-
-export const RPC_URL = process.env['RPC_URL']!
-if (!RPC_URL) {
-  throw new Error('RPC_URL is not set')
-}
+export const EXTRACTOR_SERVER = getEnvOrThrow('EXTRACTOR_SERVER')
+export const RPC_URL = getEnvOrThrow('RPC_URL')
 
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
@@ -41,7 +35,12 @@ if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
 
 export const ROUTER_ADDRESS: Address = ROUTE_PROCESSOR_4_ADDRESS[CHAIN_ID]
 
-export const DATABASE_URL = process.env['DATABASE_URL']!
-if (!DATABASE_URL) {
-  throw new Error('DB_URL is not set')
+export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
+
+export const BUN_ENV = getEnv('BUN_ENV')
+
+export const OTEL_EXPORTER_OTLP_ENDPOINT = getEnv('OTEL_EXPORTER_OTLP_ENDPOINT')
+
+if (BUN_ENV !== 'development' && !OTEL_EXPORTER_OTLP_ENDPOINT) {
+  throw new Error(`Missing environment variable OTEL_EXPORTER_OTLP_ENDPOINT`)
 }

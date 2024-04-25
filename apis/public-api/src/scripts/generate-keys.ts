@@ -1,14 +1,13 @@
 import { apiKeys } from '@oogabooga/database/src/schema'
+import { getEnvOrThrow } from '@oogabooga/utils'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 import { schema } from 'sushi'
 import { createApiKey } from '~/api-keys'
 
-if (!process.env['PROD_DATABASE_URL']) {
-  throw new Error('PROD_DATABASE_URL is not set')
-}
+const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 
-const queryClient = postgres(process.env['PROD_DATABASE_URL'])
+const queryClient = postgres(PROD_DATABASE_URL)
 const db = drizzle(queryClient, { schema })
 
 const batch = 1

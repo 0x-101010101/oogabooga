@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@oogabooga/router": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
     "@sentry/node": "7.101.1",
     "@sushiswap/extractor": "workspace:*",
     "@wagmi/core": "2.6.17",

@@ -1,3 +1,4 @@
+import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import { ChainId } from 'sushi/chain'
 import { ExtractorSupportedChainId, STABLES } from 'sushi/config'
 
@@ -17,25 +18,18 @@ export const GAS_PRICE_UPDATE_INTERVAL = 6_000
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 
 // What port to listen
-export const PORT = process.env['PORT'] || 80
+export const PORT = getEnv('PORT', '80')
 
-export const CHAIN_ID = Number(
-  process.env['CHAIN_ID'],
+export const CHAIN_ID = parseInt(
+  getEnvOrThrow('CHAIN_ID'),
 ) as ExtractorSupportedChainId
-if (!CHAIN_ID) {
-  throw new Error('CHAIN_ID is not set')
-}
 
-export const RPC_URL = process.env['RPC_URL']!
-if (!RPC_URL) {
-  throw new Error('RPC_URL is not set')
-}
+export const RPC_URL = getEnvOrThrow('RPC_URL')
 
-export const EXTRACTOR_SERVER =
-  process.env['EXTRACTOR_SERVER'] || `http://extractor-${CHAIN_ID}-service`
-if (!EXTRACTOR_SERVER) {
-  throw new Error('EXTRACTOR_SERVER is not set')
-}
+export const EXTRACTOR_SERVER = getEnvOrThrow(
+  'EXTRACTOR_SERVER',
+  `http://extractor-${CHAIN_ID}-service`,
+)
 
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)

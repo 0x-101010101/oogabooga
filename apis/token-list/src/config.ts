@@ -1,2 +1,4 @@
 // What port to listen
-export const PORT = process.env['PORT'] || 82
+import { getEnv } from '@oogabooga/utils'
+
+export const PORT = getEnv('PORT', '82')

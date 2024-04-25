@@ -11,6 +11,7 @@
     "start": "bun run src/index.ts"
   },
   "dependencies": {
+    "@oogabooga/utils": "workspace:*",
     "@sushiswap/chainlink-token-list": "^0.1.0",
     "@sushiswap/default-token-list": "^43.3.0",
     "@vercel/node": "3.0.9",
