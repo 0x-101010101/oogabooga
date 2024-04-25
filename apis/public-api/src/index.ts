@@ -1,5 +1,6 @@
 import { cors } from '@elysiajs/cors'
 import { Elysia } from 'elysia'
+import './instrumentation'
 
 import { PORT } from '~/config'
 import { routerProvider } from '~/extractor'

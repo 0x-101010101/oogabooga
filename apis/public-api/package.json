@@ -10,7 +10,7 @@
     "db:migrate": "bun run ./src/db/migrate.ts",
     "db:seed": "bun run ./src/db/seed.ts",
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run --preload ./src/instrumentation.ts ./src/index.ts",
+    "start": "bun run ./src/index.ts",
     "test": "bun run test"
   },
   "dependencies": {
