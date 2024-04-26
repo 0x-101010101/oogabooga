@@ -35,7 +35,7 @@
     "@sentry/node": "7.101.1",
     "@uniswap/v3-core": "1.0.1",
     "abitype": "0.9.8",
-    "iziswap-sdk": "^1.4.9",
+    "iziswap-sdk": "^1.4.11",
     "jsbi": "^4.3.0",
     "sushi": "workspace:*",
     "viem": "2.9.21"

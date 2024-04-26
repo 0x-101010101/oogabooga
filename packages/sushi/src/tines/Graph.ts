@@ -987,9 +987,9 @@ export class Graph {
         } catch (_err) {
           // Any arithmetic error or out-of-liquidity
           if (_err instanceof LowLiquidityError) {
-            console.debug('Low liquidity on pool', _err.message)
+            // console.debug('Low liquidity on pool', _err.message)
           } else if (_err instanceof SingleSideLiquidity) {
-            console.debug('Single side liquidity on pool', _err.message)
+            // console.debug('Single side liquidity on pool', _err.message,
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
             console.error('calcOutput error', _err)

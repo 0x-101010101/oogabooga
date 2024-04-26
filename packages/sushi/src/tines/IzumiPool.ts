@@ -305,13 +305,21 @@ export class IzumiPool extends RPool {
 
     let result
     if (direction) {
-      result = SwapX2YModule.swapX2YDesireY(pool, JSBI.BigInt(amountOut), lowPt)
+      result = SwapX2YModule.swapX2YDesireY(
+        pool,
+        JSBI.BigInt(Math.floor(amountOut)),
+        lowPt,
+      )
       return {
         inp: Number(result.amountY.toString()),
         gasSpent: this.swapGasCost,
       } // to do: consider gas
     } else {
-      result = SwapY2XModule.swapY2X(pool, JSBI.BigInt(amountOut), highPt)
+      result = SwapY2XModule.swapY2XDesireX(
+        pool,
+        JSBI.BigInt(Math.floor(amountOut)),
+        highPt,
+      )
       return {
         inp: Number(result.amountX.toString()),
         gasSpent: this.swapGasCost,
