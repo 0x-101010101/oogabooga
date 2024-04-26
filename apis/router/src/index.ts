@@ -2,6 +2,8 @@ import 'dotenv/config'
 
 import process from 'node:process'
 import { ExtractorClient, RouterProvider } from '@oogabooga/router'
+import { captureConsoleIntegration } from '@sentry/integrations'
+import * as Sentry from '@sentry/node'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
 import { ChainId } from 'sushi/chain'
@@ -16,6 +18,8 @@ import {
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   ROUTER_CONFIG,
   RPC_URL,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
 } from './config.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
@@ -49,8 +53,31 @@ async function start() {
   routerProvider.start()
   swapRequestStatistics.start()
 
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    environment: SENTRY_ENVIRONMENT,
+    integrations: [
+      // enable HTTP calls tracing
+      new Sentry.Integrations.Http({
+        tracing: true,
+      }),
+      // enable Express.js middleware tracing
+      new Sentry.Integrations.Express({
+        app,
+      }),
+      captureConsoleIntegration({
+        levels: ['error', 'warn'],
+      }),
+    ],
+    // Performance Monitoring
+    tracesSampleRate: 0.1, // Capture 10% of the transactions, reduce in production!,
+  })
+
   // RequestHandler creates a separate execution context, so that all
   // transactions/spans/breadcrumbs are isolated across requests
+  app.use(Sentry.Handlers.requestHandler())
+  // TracingHandler creates a trace for every incoming request
+  app.use(Sentry.Handlers.tracingHandler())
 
   app.use(cors())
 

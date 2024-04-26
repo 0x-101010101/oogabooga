@@ -31,6 +31,9 @@ export const EXTRACTOR_SERVER = getEnvOrThrow(
   `http://extractor-${CHAIN_ID}-service`,
 )
 
+export const SENTRY_DSN = getEnvOrThrow<string>('SENTRY_DSN')
+export const SENTRY_ENVIRONMENT = getEnvOrThrow<string>('SENTRY_ENVIRONMENT')
+
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }

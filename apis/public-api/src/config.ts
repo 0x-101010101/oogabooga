@@ -29,6 +29,9 @@ export const PORT = getEnv<number>('PORT', 83)
 export const EXTRACTOR_SERVER = getEnvOrThrow('EXTRACTOR_SERVER')
 export const RPC_URL = getEnvOrThrow('RPC_URL')
 
+export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
+export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
+
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }

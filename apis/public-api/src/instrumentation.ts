@@ -16,7 +16,7 @@ import {
 } from '@opentelemetry/semantic-conventions'
 import { BUN_ENV, OTEL_EXPORTER_OTLP_ENDPOINT } from '~/config.ts'
 
-const sdk = new NodeSDK(
+export const openTelemetry = new NodeSDK(
   BUN_ENV === 'development'
     ? {
         traceExporter: new ConsoleSpanExporter(),
@@ -41,5 +41,3 @@ const sdk = new NodeSDK(
         instrumentations: [getNodeAutoInstrumentations()],
       },
 )
-
-sdk.start()

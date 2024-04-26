@@ -27,6 +27,8 @@
     "@opentelemetry/resources": "^1.23.0",
     "@opentelemetry/sdk-node": "^0.50.0",
     "@opentelemetry/semantic-conventions": "^1.23.0",
+    "@sentry/bun": "^7.112.2",
+    "@sentry/integrations": "^7.112.2",
     "drizzle-orm": "^0.30.7",
     "elysia": "^1.0.13",
     "elysia-rate-limit": "^3.1.4",
