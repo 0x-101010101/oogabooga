@@ -1,12 +1,11 @@
-import { State } from 'iziswap-sdk/lib/pool/types.js'
-import { iZiSwapPool } from 'iziswap-sdk/lib/swapQuery/iZiSwapPool.js'
-import { LogPowMath } from 'iziswap-sdk/lib/swapQuery/library/LogPowMath.js'
-import { Orders } from 'iziswap-sdk/lib/swapQuery/library/Orders.js'
-import { SwapQuery } from 'iziswap-sdk/lib/swapQuery/library/State.js'
-import { SwapX2YModule } from 'iziswap-sdk/lib/swapQuery/swapX2YModule.js'
-import { SwapY2XModule } from 'iziswap-sdk/lib/swapQuery/swapY2XModule.js'
 import JSBI from 'jsbi'
 import { Address } from 'viem'
+import { iZiSwapPool } from './izumi/swapQuery/iZiSwapPool.js'
+import { LogPowMath } from './izumi/swapQuery/library/LogPowMath.js'
+import { Orders } from './izumi/swapQuery/library/Orders.js'
+import { SwapQuery } from './izumi/swapQuery/library/State.js'
+import { SwapX2YModule } from './izumi/swapQuery/swapX2YModule.js'
+import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
 
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { CLTick } from './CLPool.js'
@@ -101,10 +100,10 @@ export class IzumiPool extends RPool {
         this.points.push({ index: CL_MIN_POINT, DLiquidity: ZERO })
         this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
       }
-      if ((this.points[0] as CLTick).index > CL_MIN_POINT)
-        this.points.unshift({ index: CL_MIN_POINT, DLiquidity: ZERO })
-      if ((this.points[this.points.length - 1] as CLTick).index < CL_MAX_POINT)
-        this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
+      // if ((this.points[0] as CLTick).index > CL_MIN_POINT)
+      //   this.points.unshift({ index: CL_MIN_POINT, DLiquidity: ZERO })
+      // if ((this.points[this.points.length - 1] as CLTick).index < CL_MAX_POINT)
+      //   this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
 
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
@@ -137,40 +136,41 @@ export class IzumiPool extends RPool {
     // offline query
     // console.log('calcOutByIn', amountIn, direction)
 
-    if (amountIn < this.minLiquidity) {
+    if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
     }
 
-    const state = {
-      sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
+    if (direction) {
+      if (this.reserve1 < this.minLiquidity) {
+        throw new LowLiquidityError('Izumi', 'Low liquidity X2Y')
+      }
+    } else {
+      if (this.reserve0 < this.minLiquidity) {
+        throw new LowLiquidityError('Izumi', 'Low liquidity Y2X')
+      }
+    }
+
+    const swapQueryState = {
+      sqrtPrice_96: JSBI.BigInt(this.sqrtPriceX96.toString()),
       currentPoint: this.nearestPoint,
-      observationCurrentIndex: 0,
-      observationQueueLen: 50,
-      observationNextQueueLen: 50,
-      liquidity: this.liquidity.toString(),
-      liquidityX: this.reserve0.toString(),
-    } as State
+      liquidity: JSBI.BigInt(this.liquidity.toString()),
+      liquidityX: JSBI.BigInt(this.reserve0.toString()),
+    } as SwapQuery.State
+
     const lowPt = Math.max(
-      this.limitOrdersY.at(0)?.index || state.currentPoint,
-      this.points.at(0)?.index || state.currentPoint,
+      this.limitOrdersY.at(0)?.index || swapQueryState.currentPoint,
+      this.points.at(0)?.index || swapQueryState.currentPoint,
     )
     const highPt = Math.min(
-      this.limitOrdersX.at(-1)?.index || state.currentPoint,
-      this.points.at(-1)?.index || state.currentPoint,
+      this.limitOrdersX.at(-1)?.index || swapQueryState.currentPoint,
+      this.points.at(-1)?.index || swapQueryState.currentPoint,
     )
-
-    const swapQueryState: SwapQuery.State = {
-      currentPoint: state.currentPoint,
-      liquidity: JSBI.BigInt(state.liquidity),
-      sqrtPrice_96: LogPowMath.getSqrtPrice(state.currentPoint),
-      liquidityX: JSBI.BigInt(state.liquidityX),
-    }
 
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
     // TODO: change into arrays at the start
     const liquidity = this.points.map((e) =>
-      JSBI.BigInt(e.DLiquidity.toString()),
+      JSBI.BigInt(Number(e.DLiquidity).toString()),
     )
     const liquidityDeltaPoint = this.points.map((e) => e.index)
 
@@ -241,34 +241,35 @@ export class IzumiPool extends RPool {
     // offline query
     // console.log('calcInByOut', amountOut, direction)
 
-    if (amountOut < this.minLiquidity) {
+    if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
     }
 
-    const state = {
-      sqrtPrice_96: this.sqrtPriceX96 as unknown as string,
+    if (direction) {
+      if (this.reserve1 < this.minLiquidity) {
+        throw new LowLiquidityError('Izumi', 'Low liquidity X2Y')
+      }
+    } else {
+      if (this.reserve0 < this.minLiquidity) {
+        throw new LowLiquidityError('Izumi', 'Low liquidity Y2X')
+      }
+    }
+
+    const swapQueryState = {
+      sqrtPrice_96: JSBI.BigInt(this.sqrtPriceX96.toString()),
       currentPoint: this.nearestPoint,
-      observationCurrentIndex: 0,
-      observationQueueLen: 50,
-      observationNextQueueLen: 50,
-      liquidity: this.liquidity.toString(),
-      liquidityX: this.reserve0.toString(),
-    } as State
+      liquidity: JSBI.BigInt(this.liquidity.toString()),
+      liquidityX: JSBI.BigInt(this.reserve0.toString()),
+    } as SwapQuery.State
+
     const lowPt = Math.max(
-      this.limitOrdersY.at(0)?.index || state.currentPoint,
-      this.points.at(0)?.index || state.currentPoint,
+      this.limitOrdersY.at(0)?.index || swapQueryState.currentPoint,
+      this.points.at(0)?.index || swapQueryState.currentPoint,
     )
     const highPt = Math.min(
-      this.limitOrdersX.at(-1)?.index || state.currentPoint,
-      this.points.at(-1)?.index || state.currentPoint,
+      this.limitOrdersX.at(-1)?.index || swapQueryState.currentPoint,
+      this.points.at(-1)?.index || swapQueryState.currentPoint,
     )
-
-    const swapQueryState: SwapQuery.State = {
-      currentPoint: state.currentPoint,
-      liquidity: JSBI.BigInt(state.liquidity),
-      sqrtPrice_96: LogPowMath.getSqrtPrice(state.currentPoint),
-      liquidityX: JSBI.BigInt(state.liquidityX),
-    }
 
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]

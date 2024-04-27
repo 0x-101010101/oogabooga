@@ -55,7 +55,7 @@
     "turbo": "1.13.2",
     "typescript": "5.2.2"
   },
-  "packageManager": "bun@1.1.1",
+  "packageManager": "bun@1.1.5",
   "pnpm": {
     "overrides": {
       "@nomiclabs/hardhat-ethers": "npm:hardhat-deploy-ethers@^0.3.0-beta.13",

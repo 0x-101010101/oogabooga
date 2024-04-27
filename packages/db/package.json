@@ -28,5 +28,5 @@
     "drizzle-kit": "^0.20.14",
     "pg": "^8.11.5"
   },
-  "packageManager": "bun@1.1.1"
+  "packageManager": "bun@1.1.5"
 }

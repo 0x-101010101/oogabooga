@@ -196,13 +196,11 @@ const app = new Elysia({
         )
       }
 
-      // TODO: optimise this step
-      const poolCodes = await extractor.getAllPoolCodes()
+      const poolCodesMap = extractor.getKnownPoolsForTokens(tokenIn, tokenOut)
       // Add wrappers
-      nativeProvider.getCurrentPoolList().forEach((p) => poolCodes.push(p))
-
-      const poolCodesMap = new Map()
-      poolCodes.forEach((pc) => poolCodesMap.set(pc.pool.uniqueID(), pc))
+      nativeProvider
+        .getCurrentPoolList()
+        .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
 
       const gasPrice = gasPriceProvider.currGasPrice
       const bestRoute = Router.findBestRoute(
