@@ -17,13 +17,13 @@ import {
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
-const CL_MAX_POINT = +800000
-const CL_MIN_POINT = -800000
+// const CL_MAX_POINT = +800000
+// const CL_MIN_POINT = -800000
 
 //const BASE_GAS_CONSUMPTION = 70_000
 //const STEP_GAS_CONSUMPTION = 40_000
 
-const ZERO = 0n
+// const ZERO = 0n
 
 const two96 = 2 ** 96
 
@@ -96,10 +96,6 @@ export class IzumiPool extends RPool {
     this.limitOrdersY = limitOrdersY
 
     if (address !== undefined) {
-      if (this.points.length === 0) {
-        this.points.push({ index: CL_MIN_POINT, DLiquidity: ZERO })
-        this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
-      }
       // if ((this.points[0] as CLTick).index > CL_MIN_POINT)
       //   this.points.unshift({ index: CL_MIN_POINT, DLiquidity: ZERO })
       // if ((this.points[this.points.length - 1] as CLTick).index < CL_MAX_POINT)
@@ -108,15 +104,6 @@ export class IzumiPool extends RPool {
       this.liquidity = liquidity
       this.sqrtPriceX96 = sqrtPriceX96
       this.nearestPoint = point
-
-      if (this.limitOrdersX.length === 0) {
-        this.limitOrdersX.push({ index: CL_MIN_POINT, sellingToken: ZERO })
-        this.limitOrdersX.push({ index: CL_MAX_POINT, sellingToken: ZERO })
-      }
-      if (this.limitOrdersY.length === 0) {
-        this.limitOrdersY.push({ index: CL_MIN_POINT, sellingToken: ZERO })
-        this.limitOrdersY.push({ index: CL_MAX_POINT, sellingToken: ZERO })
-      }
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
@@ -157,11 +144,11 @@ export class IzumiPool extends RPool {
       liquidityX: JSBI.BigInt(this.reserve0.toString()),
     } as SwapQuery.State
 
-    const lowPt = Math.max(
+    const lowPt = Math.min(
       this.limitOrdersY.at(0)?.index || swapQueryState.currentPoint,
       this.points.at(0)?.index || swapQueryState.currentPoint,
     )
-    const highPt = Math.min(
+    const highPt = Math.max(
       this.limitOrdersX.at(-1)?.index || swapQueryState.currentPoint,
       this.points.at(-1)?.index || swapQueryState.currentPoint,
     )

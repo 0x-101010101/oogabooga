@@ -49,7 +49,7 @@ export abstract class LogPowMath {
         point <= LogPowMath.MAX_POINT &&
         Number.isInteger(point),
       SwapQueryErrCode.POINT_OVER_RANGE_ERROR,
-      '[-800000, 800000]',
+      `[-800000, 800000] ${point}`,
     )
     const absTick: number = point < 0 ? point * -1 : point
 

@@ -147,7 +147,6 @@ export class UniV3Extractor {
 
     this.logFilter = logFilter
     logFilter.addFilter(UniV3EventsAbi, (logs?: Log[]) => {
-      console.log('logFilter', logs)
       if (logs) {
         const blockNumber =
           logs.length > 0

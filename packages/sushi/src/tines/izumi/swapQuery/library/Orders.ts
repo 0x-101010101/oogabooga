@@ -149,8 +149,9 @@ export namespace Orders {
   }
 
   export function coverLowPoint(orders: Orders, lowPt: number): boolean {
+    // Changed to || instead of &&
     return (
-      orders.liquidityDeltaPoint[0]! <= lowPt &&
+      orders.liquidityDeltaPoint[0]! <= lowPt ||
       orders.sellingYPoint[0]! <= lowPt
     )
   }
@@ -158,8 +159,9 @@ export namespace Orders {
   export function coverHighPoint(orders: Orders, highPt: number): boolean {
     const liquidityNum = orders.liquidityDeltaPoint.length
     const sellingNum = orders.sellingXPoint.length
+    // Changed to || instead of &&
     return (
-      highPt <= orders.liquidityDeltaPoint[liquidityNum - 1]! &&
+      highPt <= orders.liquidityDeltaPoint[liquidityNum - 1]! ||
       highPt <= orders.sellingXPoint[sellingNum - 1]!
     )
   }

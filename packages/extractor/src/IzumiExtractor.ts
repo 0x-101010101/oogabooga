@@ -132,7 +132,6 @@ export class IzumiExtractor {
 
     this.logFilter = logFilter
     logFilter.addFilter(IzumiEventsAbi, (logs?: Log[]) => {
-      console.log('logFilter', logs)
       if (logs) {
         const blockNumber =
           logs.length > 0

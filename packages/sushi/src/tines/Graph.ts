@@ -992,7 +992,7 @@ export class Graph {
             // console.debug('Single side liquidity on pool', _err.message,
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
-            console.error('calcOutput error', _err)
+            console.error('calcOutput error', _err, e.pool.address)
           }
           e.bestEdgeIncome = -1
           return

@@ -22,6 +22,7 @@ export namespace SwapY2XModule {
     swapQueryInvariant(
       Orders.coverHighPoint(pool.orders, highPt),
       SwapQueryErrCode.HIGHPT_OVER_ORDER_RANGE_ERROR,
+      `highPt: ${highPt}, orders: ${JSON.stringify(pool.orders)}`,
     )
     let amountX = Consts.ZERO
     let amountY = Consts.ZERO
