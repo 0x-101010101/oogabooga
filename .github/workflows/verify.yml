@@ -32,7 +32,6 @@ jobs:
 
   types:
     name: Types
-    needs: [lint, format]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -46,7 +45,6 @@ jobs:
 
   test:
     name: Test
-    needs: [lint, format, types]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

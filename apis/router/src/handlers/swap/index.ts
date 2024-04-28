@@ -111,6 +111,13 @@ function handler(
             )
         }
 
+        if (amount === 0n) {
+          swapRequestStatistics.requestRejected(
+            ResponseRejectReason.ZERO_AMOUNT,
+          )
+          return res.status(422).send('Amount must be greater than 0')
+        }
+
         const poolCodesMap = extractorClient.getKnownPoolsForTokens(
           tokenIn,
           tokenOut,

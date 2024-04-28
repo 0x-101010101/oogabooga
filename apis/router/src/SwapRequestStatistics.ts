@@ -5,6 +5,7 @@ export enum ResponseRejectReason {
   SERVER_OVERLOADED = 3,
   UNKNOWN_EXCEPTION = 4,
   NO_FRESH_DATA = 5,
+  ZERO_AMOUNT = 6,
 }
 
 export class SwapRequestStatistics {
