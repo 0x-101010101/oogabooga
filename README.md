@@ -11,6 +11,18 @@ https://bun.sh/docs/installation
 `bun install`
 
 
+### Start Extractor-Api
+
+```sh
+bun turbo run start --filter extractor-api
+```
+
+### Start Router-Api
+
+```sh
+bun turbo run start --filter router-api
+```
+
 ### Dev
 
 `bun turbo run dev --filter=evm`
