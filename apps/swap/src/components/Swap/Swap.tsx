@@ -15,6 +15,7 @@ import {
   setIsConfettiShown,
   setIsRoutesChartModalOpen,
 } from '@/store/modals/model'
+import { setRoutesChartValue } from '@/store/routes-chart/model'
 import { $swapperValue, swap } from '@/store/swap/model'
 import { SwapGate } from '@/store/token-list/model'
 import { SwapperTypes } from '@/types/swapper'
@@ -262,11 +263,14 @@ export function Swap() {
       }
     }
 
-    apiTradeData &&
-      publicClient &&
+    if (!apiTradeData) {
+      return
+    }
+    publicClient &&
       gasPrice &&
       beraPrice &&
       estimateGas(apiTradeData, publicClient, gasPrice, BigInt(beraPrice))
+    setRoutesChartValue(apiTradeData)
   }, [apiTradeData, publicClient, gasPrice, beraPrice, account.address])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
