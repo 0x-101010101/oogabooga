@@ -463,6 +463,7 @@ export class Extractor {
               const value = p.value
               if (value === undefined) return undefined
               if (value instanceof PoolCode) return value
+              if (value instanceof IzumiWatcher) return value.getPoolCode()
               if (value instanceof UniV3PoolWatcher) return value.getPoolCode()
               if (value instanceof AlgebraPoolWatcher)
                 return value.getPoolCode()
