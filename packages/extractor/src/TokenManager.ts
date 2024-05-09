@@ -97,7 +97,7 @@ export class TokenManager {
       ])
       if (decimalsR.status === 'rejected') {
         // most probable there is no token at this address
-        Logger.error(
+        Logger.info(
           this.client.client.chain?.id,
           `Unexisted token request ${address}`,
         )
