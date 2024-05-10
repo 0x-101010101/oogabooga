@@ -10,7 +10,7 @@ const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 const queryClient = postgres(PROD_DATABASE_URL)
 const db = drizzle(queryClient, { schema })
 
-const batch = 1
+const batch = 2
 const keysCount = 50
 
 const main = async () => {
@@ -34,5 +34,8 @@ const main = async () => {
 }
 
 main()
-  .then(() => console.log('Done'))
+  .then(() => {
+    console.log('Done')
+    process.exit(0)
+  })
   .catch((err) => console.error(err))

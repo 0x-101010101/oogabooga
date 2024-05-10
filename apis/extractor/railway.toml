@@ -7,5 +7,5 @@ watchPatterns = ["apis/extractor/**", "packages/**", "!/*.md", "bun.lockb", "pac
 numReplicas = 1
 healthcheckPath = "/health"
 sleepApplication = false
-restartPolicyType = "ON_FAILURE"
+restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10

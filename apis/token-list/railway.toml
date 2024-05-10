@@ -6,6 +6,6 @@ watchPatterns = ["apis/token-list/**", "packages/**", "!/*.md", "bun.lockb", "pa
 [deploy]
 numReplicas = 1
 healthcheckPath = "/health"
-sleepApplication = false
-restartPolicyType = "ON_FAILURE"
+sleepApplication = true
+restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10

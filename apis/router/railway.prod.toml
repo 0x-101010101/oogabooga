@@ -1,0 +1,12 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apis/router/Dockerfile"
+watchPatterns = ["apis/router/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/health"
+# TODO: turn back when actually released
+sleepApplication = false
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
