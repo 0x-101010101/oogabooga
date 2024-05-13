@@ -137,7 +137,7 @@ export function RoutesChart() {
       className={styles.chart}
       chartType="Sankey"
       width="100%"
-      height="62vh"
+      height="52vh"
       data={sankeyData}
       options={options}
     />

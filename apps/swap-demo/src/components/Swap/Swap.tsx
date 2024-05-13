@@ -189,7 +189,7 @@ export function Swap() {
               </div>
 
               <div className={styles.detail}>
-                <span className={styles.key}>Min. amount out2</span>
+                <span className={styles.key}>Min. amount out</span>
                 <span className={styles.value}>
                   {apiTradeData?.minAmountOut !== undefined
                     ? `${minAmountOutDisplayValue} ${toToken.symbol}`
