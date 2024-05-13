@@ -1,5 +1,6 @@
 // import EventEmitter from 'node:events'
 import { Logger } from '@sushiswap/extractor'
+import { sleep } from 'bun'
 import { IncrementalPricer } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -13,6 +14,8 @@ import { deserializePoolCodesJSON } from 'sushi/serializer'
 import type { Address } from 'viem'
 
 const DEBUG_PRINT = false
+const STARTUP_RETRY_ATTEMPTS = 400
+const STARTUP_RETRY_INTERVAL = 1000
 
 function tokenAddr(t: Type) {
   return t.isNative ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : t.address
@@ -68,9 +71,30 @@ export class ExtractorClient {
     return this.lastUpdatedTimestamp !== 0
   }
 
-  start() {
+  async start() {
+    // extractor can sometimes take a while to start up and start serving requests
+    await this.waitExtractorInit()
     this.updatePools()
     this.updateRequestedPairs()
+  }
+
+  async waitExtractorInit(): Promise<void> {
+    for (let i = 0; i < STARTUP_RETRY_ATTEMPTS; i++) {
+      const url = `${this.extractorServer}/health`
+      try {
+        const res = await fetch(url)
+        if (res.ok) {
+          console.info('Extractor is available')
+          return
+        }
+        console.info(`Waiting for extractor to get started: ${i + 1}`)
+      } catch (e) {
+        console.info(`Failed to connect to extractor: ${e}`)
+      }
+      await sleep(STARTUP_RETRY_INTERVAL)
+    }
+
+    throw new Error('Failed to start with extractor server')
   }
 
   async updatePools(): Promise<never> {
