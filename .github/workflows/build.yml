@@ -1,4 +1,4 @@
-name: Ooga Booga Build 
+name: Ooga Booga Build
 on:
   pull_request:
     types: [opened, synchronize]
@@ -12,6 +12,20 @@ jobs:
         uses: ./.github/actions/install
       - name: Build
         run: bunx turbo build --filter swap
+        env:
+          NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID }}
+          NEXT_PUBLIC_PARTICLE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_PARTICLE_PROJECT_ID }}
+          NEXT_PUBLIC_CLIENT_KEY: ${{ secrets.NEXT_PUBLIC_CLIENT_KEY }}
+          NEXT_PUBLIC_APP_ID: ${{ secrets.NEXT_PUBLIC_APP_ID }}
+  swap-demo-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        uses: ./.github/actions/install
+      - name: Build
+        run: bunx turbo build --filter swap-demo
         env:
           NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID }}
           NEXT_PUBLIC_PARTICLE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_PARTICLE_PROJECT_ID }}

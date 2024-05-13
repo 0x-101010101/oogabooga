@@ -1,0 +1,206 @@
+@use 'src/styles/utils' as utils;
+@use 'src/styles/variables' as vars;
+@import 'src/styles/variables';
+@import 'include-media';
+
+.root {
+  border-radius: vars.$border-radius-default;
+  border: 1px solid rgba(34, 34, 34, 0.27);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+
+  &.hasError {
+    border: 1px solid vars.$button-text-red;
+  }
+}
+
+.label {
+  position: absolute;
+  right: 8px;
+  top: -28px;
+}
+
+@media screen and (max-height: 800px) {
+  .root {
+    gap: 0;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .root {
+    padding: 8px;
+  }
+}
+
+
+.top {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.youTransfer, .balance {
+  @include utils.Small;
+
+  color: vars.$text-secondary
+}
+
+.balance {
+  font-variant-numeric: slashed-zero;
+}
+
+.main {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@media screen and (max-height: 450px) {
+  .main {
+    height: 32px;
+  }
+}
+
+
+.left {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  flex-direction: column;
+}
+
+
+.currencyIcon {
+  :before {
+    margin: 0;
+    display: inline;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .currencyIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+}
+
+.currency {
+  @include utils.Header3;
+
+  font-size: 20px;
+}
+
+@media screen and (max-width: 450px) {
+  .currency {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .currency {
+    display: none;
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 16px;
+
+  background-color: vars.$bg-white;
+  transition: 0.3s;
+
+  &:hover {
+    background-color: vars.$bg-white-hover;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .right {
+    padding: 4px;
+    border-radius: 8px;
+  }
+}
+
+.select {
+  @include utils.Header3;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+}
+
+@media screen and (max-width: 450px) {
+  .dropdownIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+}
+
+
+.quantity {
+  @include utils.ParagraphDigits;
+
+  font-size: 24px;
+  max-width: 360px;
+}
+
+@media screen and (max-width: 650px) {
+  .quantity {
+    max-width: 200px;
+  }
+}
+
+
+@media screen and (max-width: 450px) {
+  .quantity {
+    font-size: 14px;
+    max-width: 150px;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .quantity {
+    max-width: 120px;
+  }
+}
+
+
+
+.dollarsContainer {
+  //position: relative;
+  align-self: flex-start;
+
+  &.dontShow {
+    visibility: hidden;
+  }
+}
+
+.dollars {
+  @include utils.SmallDigits;
+
+  //position: absolute;
+  top: 12px;
+  color: vars.$text-secondary;
+  font-variant-position: normal;
+}
+
+@media screen and (max-width: 450px) {
+    .dollars {
+      font-size: 10px;
+    }
+}
+
+

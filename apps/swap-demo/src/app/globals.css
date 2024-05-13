@@ -1,0 +1,51 @@
+html {
+    font-family: 'SpaceGrotesk', sans-serif;
+    -webkit-appearance: none;
+}
+
+html, body {margin: 0; height: 100vh; overflow: hidden}
+
+button, input[type="submit"], input[type="reset"] {
+    background: none;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    outline: inherit;
+}
+
+input, textarea {
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    font-family: SpaceGrotesk;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+:root {
+    line-height: 1.5;
+    color: black;
+    background-color: #f5e090;
+}
+
+@font-face {
+    font-family: 'SpaceGrotesk';
+    src: url('../assets/fonts/SpaceGrotesk.ttf');
+    font-weight: normal;
+    font-style: normal;
+}
