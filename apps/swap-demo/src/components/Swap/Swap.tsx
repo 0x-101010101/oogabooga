@@ -3,39 +3,35 @@
 import SwapIcon from '@/assets/icons/swap.svg'
 import { SwapInput } from '@/components/SwapInput/SwapInput'
 import useTokenBalances from '@/hooks/useBalance'
-import useBeraPrice from '@/hooks/useBeraPrice'
 import useTokenPrices from '@/hooks/useTokenPrices'
 import { setRoutesChartValue } from '@/store/routes-chart/model'
 import { $swapperValue, swap } from '@/store/swap/model'
 import { SwapGate } from '@/store/token-list/model'
 import { SwapperTypes } from '@/types/swapper'
-import { abi } from '@/utils/abi/routerAbi'
 import { convertToDisplayFormat, getDynamicPrecision } from '@/utils/number'
 import { useDebounce } from '@sushiswap/hooks'
-import { UseTradeReturn, useTrade as useApiTrade } from '@sushiswap/react-query'
+import { useTrade as useApiTrade } from '@sushiswap/react-query'
 import { useGate, useUnit } from 'effector-react'
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Amount, ChainId, Native, Token } from 'sushi'
-import { PublicClient } from 'viem'
-import { useAccount, useGasPrice, usePublicClient } from 'wagmi'
+import { useGasPrice } from 'wagmi'
 import { RoutesChart } from '../RoutesChart/RoutesChart'
 import styles from './Swap.module.scss'
 
 export function Swap() {
   useGate(SwapGate)
   const [isRotating, setIsRotating] = useState(false)
-  const account = useAccount()
   const [amountIn, setAmountIn] = useState('100000')
   const amountInDebounced = useDebounce(amountIn, 500)
   const swapperValue = useUnit($swapperValue)
   const [slippage] = useState('0.5')
-  const [, setGasForTransaction] = useState('0')
   // Just fetches bera price
-  const beraPrice = useBeraPrice()
   const { data: gasPrice } = useGasPrice()
   const inputFromRef = useRef<HTMLInputElement>(null)
-  const publicClient = usePublicClient()
+  const account = {
+    address: '0x696991cD0DdB8F8696f2B3a44405AF1E382Fac69' as Address,
+  }
 
   const fromToken = useMemo(() => {
     if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address)
@@ -103,42 +99,11 @@ export function Swap() {
   }
 
   useEffect(() => {
-    const estimateGas = async (
-      tradeData: UseTradeReturn,
-      client: PublicClient,
-      gasPrice: bigint,
-      beraPrice: bigint,
-    ) => {
-      // TODO: ENUM
-      if (tradeData?.route?.status !== 'NoWay') {
-        const data = await client.estimateContractGas({
-          address:
-            (tradeData?.route?.routeProcessorAddr as `0x${string}`) || '0x',
-          abi,
-          functionName: 'processRoute',
-          account: account.address as `0x${string}`,
-          args: tradeData?.writeArgs,
-          value: tradeData?.value,
-        })
-
-        if (data) {
-          console.log(gasPrice, gasPrice, data, 'gasPrice')
-          const gas = convertToDisplayFormat(data * gasPrice * beraPrice)
-          console.log(gas)
-          setGasForTransaction(gas)
-        }
-      }
-    }
-
     if (!apiTradeData) {
       return
     }
-    publicClient &&
-      gasPrice &&
-      beraPrice &&
-      estimateGas(apiTradeData, publicClient, gasPrice, BigInt(beraPrice))
     setRoutesChartValue(apiTradeData)
-  }, [apiTradeData, publicClient, gasPrice, beraPrice, account.address])
+  }, [apiTradeData])
 
   useEffect(() => {
     if (inputFromRef.current) {
