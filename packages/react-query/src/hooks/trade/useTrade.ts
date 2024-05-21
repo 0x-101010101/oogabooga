@@ -66,32 +66,26 @@ export const useTradeQuery = (
       const params = new URL(
         `${API_BASE_URL}/swap${getApiVersion(chainId)}/${chainId}`,
       )
-      // params.searchParams.set('chainId', `${chainId}`)
-      params.searchParams.set(
-        'tokenIn',
-        `${
-          fromToken?.isNative
-            ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-            : fromToken?.wrapped.address
-        }`,
-      )
-      params.searchParams.set(
-        'tokenOut',
-        `${
-          toToken?.isNative
-            ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-            : toToken?.wrapped.address
-        }`,
-      )
-      params.searchParams.set('amount', `${amount?.quotient.toString()}`)
-      params.searchParams.set('maxPriceImpact', `${+slippagePercentage / 100}`)
-      params.searchParams.set('gasPrice', `${gasPrice}`)
-      params.searchParams.set('to', `${recipient}`)
-      params.searchParams.set('preferSushi', 'true')
-      if (source !== undefined) params.searchParams.set('source', `${source}`)
 
-      const res = await fetch(params.toString())
-      // const json = deserialize(await res.json()) should cause react query error
+      const body = JSON.stringify({
+        tokenIn: fromToken?.isNative
+          ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+          : fromToken?.wrapped.address,
+        tokenOut: toToken?.isNative
+          ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+          : toToken?.wrapped.address,
+        to: recipient,
+        amount: amount?.quotient.toString(),
+      })
+
+      const res = await fetch(params.toString(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body,
+      })
+
       const json = await res.json()
       const resp2 = tradeValidator02.parse(json)
       const resp1 = apiAdapter02To01(
