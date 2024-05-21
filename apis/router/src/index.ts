@@ -78,6 +78,7 @@ async function start() {
   app.use(Sentry.Handlers.requestHandler())
   // TracingHandler creates a trace for every incoming request
   app.use(Sentry.Handlers.tracingHandler())
+  app.use(express.json())
 
   app.use(cors())
 
@@ -92,7 +93,7 @@ async function start() {
     return res.status(routerProvider.ready ? 200 : 503).send()
   })
 
-  app.get(`/swap/v4/${CHAIN_ID}`, (req, res) => {
+  app.post(`/swap/v4/${CHAIN_ID}`, (req, res) => {
     return swapV4(routerProvider)(req, res)
   })
 

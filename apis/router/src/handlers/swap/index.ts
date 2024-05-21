@@ -5,7 +5,6 @@ import {
   ROUTE_PROCESSOR_3_2_ADDRESS,
   ROUTE_PROCESSOR_4_ADDRESS,
   RouteProcessor3_2ChainId,
-  RouteProcessor4ChainId,
 } from 'sushi/config'
 import { Type } from 'sushi/currency'
 import {
@@ -57,7 +56,7 @@ function handler(
 
         let parsed: ReturnType<typeof querySchema3_2.safeParse> | undefined
         try {
-          parsed = qSchema.safeParse(req.query)
+          parsed = qSchema.safeParse(req.body)
         } catch (_e) {}
         if (!parsed || !parsed.success) {
           swapRequestStatistics.requestRejected(
@@ -65,6 +64,15 @@ function handler(
           )
           return res.status(422).send('Request parameters parsing error')
         }
+
+        const permittedValue = parsed.data.permits?.[0]?.value
+        if (permittedValue && permittedValue < parsed.data.amount) {
+          swapRequestStatistics.requestRejected(
+            ResponseRejectReason.PERMIT_AMOUNT_LESS_THAN_AMOUNT,
+          )
+          return res.status(422).send('Permit amount less than swap amount')
+        }
+
         const {
           tokenIn: _tokenIn,
           tokenOut: _tokenOut,
@@ -146,16 +154,23 @@ function handler(
                 tokenIn,
                 tokenOut,
                 to,
-                rpAddress as Address,
-                [],
+                rpAddress,
+                parsed.data.permits ?? [],
                 maxPriceImpact,
                 source ?? RouterLiquiditySource.Sender,
               )
             : undefined,
-          rpAddress as Address,
+          rpAddress,
         )
 
-        // we want to return { route, tx: { from, to, gas, gasPrice, value, input } }
+        if (json && permittedValue) {
+          json.permittedValue = permittedValue.toString()
+          json.permits = parsed?.data?.permits?.map((p) => ({
+            ...p,
+            value: p.value.toString(),
+            deadline: p.deadline.toString(),
+          }))
+        }
 
         swapRequestStatistics.requestWasProcessed(statistics, tokensAreKnown)
         return res.json(json)
@@ -178,5 +193,5 @@ export const swapV3_2 = handler(
 export const swapV4 = handler(
   querySchema3_2,
   Router.routeProcessor4Params,
-  ROUTE_PROCESSOR_4_ADDRESS[CHAIN_ID as RouteProcessor4ChainId],
+  ROUTE_PROCESSOR_4_ADDRESS[CHAIN_ID],
 )

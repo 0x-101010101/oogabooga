@@ -6,6 +6,7 @@ export enum ResponseRejectReason {
   UNKNOWN_EXCEPTION = 4,
   NO_FRESH_DATA = 5,
   ZERO_AMOUNT = 6,
+  PERMIT_AMOUNT_LESS_THAN_AMOUNT = 7,
 }
 
 export class SwapRequestStatistics {
@@ -161,6 +162,10 @@ export class SwapRequestStatistics {
 
   requestRejected(reason: ResponseRejectReason) {
     ++this.rejected
+    if (!this.rejects[reason]) {
+      this.rejects[reason] = 1
+      return
+    }
     ++this.rejects[reason]
   }
 
