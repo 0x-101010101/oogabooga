@@ -13,7 +13,7 @@ import {
   RouterLiquiditySource,
   makeAPI02Object,
 } from 'sushi/router'
-import { Address } from 'viem'
+import { Address, concat, numberToHex, verifyTypedData } from 'viem'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics.js'
@@ -22,6 +22,7 @@ import {
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   POOL_FETCH_TIMEOUT,
 } from '../../config.js'
+import { PermitReqData } from '../../types'
 import { querySchema3_2 } from './schema.js'
 
 const nativeProvider = new NativeWrapProvider(
@@ -42,6 +43,53 @@ async function processUnknownToken(
   return token
 }
 
+async function validatePermitSignature(permitData: PermitReqData) {
+  if (!permitData) return false
+  const { domain, message } = permitData
+
+  const signatureHash = concat([
+    permitData.permit.r,
+    permitData.permit.s,
+    numberToHex(permitData.permit.v),
+  ])
+  try {
+    return await verifyTypedData({
+      address: message.owner,
+      domain,
+      primaryType: 'Permit',
+      message,
+      signature: signatureHash,
+      types: {
+        Permit: [
+          {
+            name: 'owner',
+            type: 'address',
+          },
+          {
+            name: 'spender',
+            type: 'address',
+          },
+          {
+            name: 'value',
+            type: 'uint256',
+          },
+          {
+            name: 'nonce',
+            type: 'uint256',
+          },
+          {
+            name: 'deadline',
+            type: 'uint256',
+          },
+        ],
+      },
+    })
+  } catch (e) {
+    console.error('Permit signature validation error', e)
+    return false
+  }
+}
+
 function handler(
   qSchema: typeof querySchema3_2,
   rpCode: typeof Router.routeProcessor3_2Params,
@@ -58,19 +106,41 @@ function handler(
         try {
           parsed = qSchema.safeParse(req.body)
         } catch (_e) {}
-        if (!parsed || !parsed.success) {
+        if (!parsed?.success) {
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.WRONG_INPUT_PARAMS,
           )
           return res.status(422).send('Request parameters parsing error')
         }
 
-        const permittedValue = parsed.data.permits?.[0]?.value
-        if (permittedValue && permittedValue < parsed.data.amount) {
-          swapRequestStatistics.requestRejected(
-            ResponseRejectReason.PERMIT_AMOUNT_LESS_THAN_AMOUNT,
+        const permittedValue = parsed.data.permitData?.message.value
+        let isValidPermitSignature = false
+        if (parsed.data.permitData) {
+          isValidPermitSignature = await validatePermitSignature(
+            parsed.data.permitData,
           )
-          return res.status(422).send('Permit amount less than swap amount')
+
+          if (!isValidPermitSignature) {
+            swapRequestStatistics.requestRejected(
+              ResponseRejectReason.PERMIT_SIGNATURE_INVALID,
+            )
+            return res.status(422).send('Permit signature is invalid')
+          }
+
+          const deadline = parsed.data.permitData.message.deadline
+          if (deadline < BigInt(Math.ceil(Date.now() / 1000))) {
+            swapRequestStatistics.requestRejected(
+              ResponseRejectReason.PERMIT_DEADLINE_EXPIRED,
+            )
+            return res.status(422).send('Permit deadline is expired')
+          }
+
+          if (permittedValue && permittedValue < parsed.data.amount) {
+            swapRequestStatistics.requestRejected(
+              ResponseRejectReason.PERMIT_AMOUNT_LESS_THAN_AMOUNT,
+            )
+            return res.status(422).send('Permit amount less than swap amount')
+          }
         }
 
         const {
@@ -145,6 +215,17 @@ function handler(
           gasPrice,
         )
 
+        const permitData = parsed.data.permitData
+        const permitArray = permitData
+          ? [
+              {
+                ...permitData.permit,
+                value: permitData.message.value,
+                deadline: permitData.message.deadline,
+              },
+            ]
+          : []
+
         const json = makeAPI02Object(
           bestRoute,
           to
@@ -155,7 +236,7 @@ function handler(
                 tokenOut,
                 to,
                 rpAddress,
-                parsed.data.permits ?? [],
+                permitArray,
                 maxPriceImpact,
                 source ?? RouterLiquiditySource.Sender,
               )
@@ -165,11 +246,6 @@ function handler(
 
         if (json && permittedValue) {
           json.permittedValue = permittedValue.toString()
-          json.permits = parsed?.data?.permits?.map((p) => ({
-            ...p,
-            value: p.value.toString(),
-            deadline: p.deadline.toString(),
-          }))
         }
 
         swapRequestStatistics.requestWasProcessed(statistics, tokensAreKnown)

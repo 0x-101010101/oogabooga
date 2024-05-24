@@ -7,6 +7,8 @@ export enum ResponseRejectReason {
   NO_FRESH_DATA = 5,
   ZERO_AMOUNT = 6,
   PERMIT_AMOUNT_LESS_THAN_AMOUNT = 7,
+  PERMIT_SIGNATURE_INVALID = 8,
+  PERMIT_DEADLINE_EXPIRED = 9,
 }
 
 export class SwapRequestStatistics {
