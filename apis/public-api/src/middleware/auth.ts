@@ -10,7 +10,7 @@ import { db } from '~/db'
 const tracer = trace.getTracer('public-api-tracer')
 
 export const verifyAuth = async (token: string) => {
-  const hashedApiKey = await hashApiKey(token)
+  const hashedApiKey = hashApiKey(token)
   if (cache.get(hashedApiKey)) {
     return true
   }
@@ -29,7 +29,7 @@ export const verifyAuth = async (token: string) => {
 
 export const apiAuth = new Elysia()
   .use(bearer())
-  .derive(() => {
+  .derive({ as: 'scoped' }, () => {
     return {
       span: tracer.startSpan('test-tracer'),
     }
@@ -43,8 +43,12 @@ export const apiAuth = new Elysia()
       return 'Unauthorized'
     }
   })
-  .onAfterHandle(async ({ span, bearer }) => {
-    const hashedApiKey = await hashApiKey(bearer!)
-    span.setAttribute('api_key_hash', hashedApiKey)
-    span.end()
+  .onAfterHandle({ as: 'scoped' }, ({ span, bearer }) => {
+    if (span) {
+      const hashedApiKey = hashApiKey(bearer!)
+      span.setAttribute('api_key_hash', hashedApiKey)
+      console.log('API call made', hashedApiKey)
+
+      span.end()
+    }
   })

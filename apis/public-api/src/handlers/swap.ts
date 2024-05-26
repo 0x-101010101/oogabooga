@@ -203,22 +203,19 @@ const app = new Elysia({
   })
   .get(
     '/',
-    async ({
-      query: { slippage, ...query },
-      error,
-      extractor,
-      gasPriceProvider,
-    }) => {
+    async ({ query, error, extractor, gasPriceProvider }) => {
       const from = query.from as Address
       const to = (query.to ?? from) as Address
       const amount = BigInt(query.amount)
 
       try {
         return handleSwapRequest(extractor, gasPriceProvider, {
+          tokenIn: query.tokenIn as Address,
+          tokenOut: query.tokenOut as Address,
           amount,
           from,
           to,
-          slippage,
+          slippage: query.slippage,
         })
       } catch (e) {
         if (e instanceof Error) {
@@ -241,18 +238,15 @@ const app = new Elysia({
   )
   .post(
     '/permit',
-    async ({
-      body: { slippage, ...body },
-      error,
-      extractor,
-      gasPriceProvider,
-    }) => {
+    async ({ body, error, extractor, gasPriceProvider }) => {
       const from = body.from as Address
       const to = (body.to ?? from) as Address
       const amount = BigInt(body.amount)
 
       try {
         return handleSwapRequest(extractor, gasPriceProvider, {
+          tokenIn: body.tokenIn as Address,
+          tokenOut: body.tokenOut as Address,
           amount,
           from,
           to,
@@ -262,7 +256,7 @@ const app = new Elysia({
               deadline: BigInt(deadline),
               ...permit,
             })) ?? [],
-          slippage,
+          slippage: body.slippage,
         })
       } catch (e) {
         if (e instanceof Error) {
@@ -289,6 +283,8 @@ async function handleSwapRequest(
   extractor: ExtractorClient,
   gasPriceProvider: GasPriceProvider,
   swapRequestData: {
+    tokenIn: Address
+    tokenOut: Address
     amount: bigint
     from: Address
     to: Address
@@ -298,14 +294,16 @@ async function handleSwapRequest(
 ) {
   const { tokenIn, tokenOut } = await addressToTokenTypeConverter(
     extractor,
-    swapRequestData.from,
-    swapRequestData.to,
+    swapRequestData.tokenIn,
+    swapRequestData.tokenOut,
   )
 
   if (!tokenIn || !tokenOut) {
     throw new Error(
       `Unknown token ${
-        tokenIn === undefined ? swapRequestData.from : swapRequestData.to
+        tokenIn === undefined
+          ? swapRequestData.tokenIn
+          : swapRequestData.tokenOut
       }`,
     )
   }
