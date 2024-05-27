@@ -54,6 +54,7 @@ async function start() {
   swapRequestStatistics.start()
 
   Sentry.init({
+    serverName: `router-${CHAIN_ID}`,
     dsn: SENTRY_DSN,
     environment: SENTRY_ENVIRONMENT,
     integrations: [

@@ -18,6 +18,7 @@ console.log('CHAIN_ID', CHAIN_ID)
 
 Sentry.init({
   sampleRate: 1,
+  serverName: `extractor-${CHAIN_ID}`,
   dsn: SENTRY_DSN,
   environment: SENTRY_ENVIRONMENT,
   integrations: [
