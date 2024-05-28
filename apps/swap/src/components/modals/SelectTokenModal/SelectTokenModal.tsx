@@ -13,6 +13,7 @@ import {
   tokenChanged,
 } from '@/store/swap/model'
 
+import { Spinner } from '@/components/Spinner/Spinner'
 import { $tokenList } from '@/store/token-list/model'
 import { SwapperTypes } from '@/types/swapper'
 import styles from './SelectTokenModal.module.scss'
@@ -138,21 +139,27 @@ export function SelectTokenModal() {
             />
           </div>
 
-          <FavList
-            favTokenList={favTokenList}
-            currentToken={currentToken}
-            handleChooseToken={handleChooseToken}
-            handleToggleFav={handleToggleFav}
-          />
+          {!tokenList?.length ? (
+            <Spinner isLoading stroke="#f39242" customStyles={styles.spinner} />
+          ) : (
+            <>
+              <FavList
+                favTokenList={favTokenList}
+                currentToken={currentToken}
+                handleChooseToken={handleChooseToken}
+                handleToggleFav={handleToggleFav}
+              />
 
-          <TokenList
-            tokenList={tokenList}
-            handleChooseToken={handleChooseToken}
-            searchValue={searchValue}
-            currentToken={currentToken}
-            favTokenList={favTokenList}
-            handleToggleFav={handleToggleFav}
-          />
+              <TokenList
+                tokenList={tokenList}
+                handleChooseToken={handleChooseToken}
+                searchValue={searchValue}
+                currentToken={currentToken}
+                favTokenList={favTokenList}
+                handleToggleFav={handleToggleFav}
+              />
+            </>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

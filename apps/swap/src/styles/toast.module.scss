@@ -1,7 +1,16 @@
 .toast {
-border: 1px solid black;
-  border-radius: 8px;
-  color: black;
+  background-color: white;
+  border-radius: 6px;
+  box-shadow: rgba(14, 18, 22, 0.35) 0px 10px 38px -10px, rgba(14, 18, 22, 0.2) 0px 10px 20px -15px;
+  padding: 15px;
+  display: grid;
+  grid-template-areas: "title action" "description action";
+  grid-template-columns: auto max-content;
+  column-gap: 15px;
+  align-items: center;
+  animation: 150ms cubic-bezier(0.16, 1, 0.3, 1) 0s 1 normal none running k-bsLFrQ;
+  user-select: none;
+  touch-action: none;
 }
 
 .progress {

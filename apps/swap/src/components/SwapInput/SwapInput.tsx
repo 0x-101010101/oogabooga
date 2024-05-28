@@ -25,7 +25,7 @@ import styles from './SwapInput.module.scss'
 type InputProps = {
   token: Token
   amount: string
-  amountInDollars: number
+  amountInDollars: number | string
   type: SwapperTypes
   onChange?: (value: string) => void
   balance?: number
@@ -76,10 +76,10 @@ const SwapInput = forwardRef(function SwapInput(
     }
 
     const parts = inputValue.split('.')
-    if (parts[1] && parts[1].length > 13) {
-      toast(<Toast text="The amount of decimals can't be more than 13." />)
+    if (parts[1] && parts[1].length > 8) {
+      toast(<Toast text="The amount of decimals can't be more than 8." />)
 
-      setValue((+inputValue).toFixed(13))
+      setValue((+inputValue).toFixed(8))
 
       return
     }
@@ -152,7 +152,7 @@ const SwapInput = forwardRef(function SwapInput(
           <span
             className={clsx(
               styles.dollarsContainer,
-              amountInDollars === 0 && styles.dontShow,
+              +amountInDollars === 0 && styles.dontShow,
             )}
           >
             <span className={styles.dollars}>

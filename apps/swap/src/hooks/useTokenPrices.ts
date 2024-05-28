@@ -19,7 +19,7 @@ export default function useTokenPrices(
   const priceIn = useMemo(
     () =>
       convertToDisplayFormat(
-        BigInt(+amountIn * Number(priceInData?.numerator ?? 0n)),
+        BigInt((+amountIn * Number(priceInData?.numerator ?? 0n)).toFixed(0)),
         (priceInData?.denominator.toString().length ?? 0) - 1,
       ),
     [amountIn, priceInData?.numerator, priceInData?.denominator],
@@ -35,11 +35,26 @@ export default function useTokenPrices(
   const priceOut = useMemo(
     () =>
       convertToDisplayFormat(
-        BigInt(+amountOut * Number(priceOutData?.numerator ?? 0n)),
+        BigInt((+amountOut * Number(priceOutData?.numerator ?? 0n)).toFixed(0)),
         (priceOutData?.denominator.toString().length ?? 0) - 1,
       ),
     [amountOut, priceOutData?.numerator, priceOutData?.denominator],
   )
 
-  return [priceIn, priceOut]
+  return formatPrices(+priceIn, +priceOut)
+}
+
+function formatPrices(numIn: number, numOut: number) {
+  let resNumIn: number | string = numIn
+  let resNumOut: number | string = numOut
+  const threshold = 1e-6
+
+  if (Math.abs(numIn) < threshold && numIn !== 0) {
+    resNumIn = numIn.toFixed(10).replace(/\.?0+$/, '')
+  }
+  if (Math.abs(numOut) < threshold && numOut !== 0) {
+    resNumOut = numOut.toFixed(10).replace(/\.?0+$/, '')
+  }
+
+  return [resNumIn, resNumOut]
 }

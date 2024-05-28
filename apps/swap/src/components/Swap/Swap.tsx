@@ -29,6 +29,7 @@ import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { Amount, ChainId, Native, Token } from 'sushi'
+import { RouteStatus } from 'sushi/tines'
 import { PublicClient } from 'viem'
 import {
   useAccount,
@@ -65,7 +66,7 @@ export function Swap() {
       chainId: ChainId.BERACHAIN,
       address: swapperValue?.fromToken.address,
       symbol: swapperValue?.fromToken.symbol,
-      decimals: 18,
+      decimals: swapperValue?.fromToken.decimals,
     })
   }, [swapperValue?.fromToken])
 
@@ -77,7 +78,7 @@ export function Swap() {
       chainId: ChainId.BERACHAIN,
       address: swapperValue?.toToken.address,
       symbol: swapperValue?.toToken.symbol,
-      decimals: 18,
+      decimals: swapperValue?.toToken.decimals,
     })
   }, [swapperValue?.toToken])
 
@@ -243,7 +244,7 @@ export function Swap() {
       beraPrice: bigint,
     ) => {
       // TODO: ENUM
-      if (tradeData?.route?.status !== 'NoWay') {
+      if (tradeData?.route?.status !== RouteStatus.NoWay) {
         const data = await client.estimateContractGas({
           address:
             (tradeData?.route?.routeProcessorAddr as `0x${string}`) || '0x',
@@ -317,7 +318,7 @@ export function Swap() {
             token={swapperValue.fromToken}
             amount={amountIn}
             balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
-            amountInDollars={parseFloat(priceIn)}
+            amountInDollars={priceIn}
             onChange={(value) => {
               setAmountIn(value)
             }}
@@ -357,7 +358,7 @@ export function Swap() {
             token={swapperValue.toToken}
             balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
             amount={amountOut.toString()}
-            amountInDollars={parseFloat(priceOut)}
+            amountInDollars={priceOut}
           />
 
           <div className={styles.bottom}>

@@ -1,10 +1,11 @@
 import { $routesChartValue } from '@/store/routes-chart/model'
 import { useUnit } from 'effector-react'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Chart } from 'react-google-charts'
-import styles from './RoutesChart.module.scss'
 
-import { useCallback } from 'react'
+import { Spinner } from '@/components/Spinner/Spinner'
+
+import styles from './RoutesChart.module.scss'
 import './index.css'
 
 export function RoutesChart() {
@@ -76,20 +77,6 @@ export function RoutesChart() {
     [legs, tokens, customTooltip],
   )
 
-  // const linkColors1 = ['#eed22f', '#dcd6f7', '#f71735',
-  //   '#f05d23']
-  // const linkColors2 = ['#b2a3b5', '#f85a3e', '#fdca40',
-  //   '#898980']
-  // const linkColors3 = ['blue', 'green', 'red',
-  //   'yellow', 'white']
-  // const linkColors4 = ['#f2c41c', '#7ac74f', '#f7b05b',
-  //   '#f7934c']
-  // const links = ['#7ac74f', '#ffd166', '#118ab2', '#06d6a0', '#073b4c']
-  // const linkColors = ['#7ac74f', '#f05d23', '#33a1fd', '#f71735',
-  //   '#2ecc71']
-  // const linkColors = ['#4325DD', '#0BBB14', '#c81d25', '#B821D0', '#FFB60A']
-  // const links = ['#ef476f', '#118ab2', '#8ac926', '#06d6a0', '#480ca8']
-  // const links = ['#e0ac2b', '#e85252', '#6689c6', '#9a6fb0', '#a53253']
   const links = [
     '#1f78b4',
     '#a5de73',
@@ -100,6 +87,7 @@ export function RoutesChart() {
     '#a6cee3',
     '#33a02c',
   ]
+
   const options = {
     tooltip: {
       isHtml: true,
@@ -118,8 +106,8 @@ export function RoutesChart() {
       },
       link: {
         color: {
-          stroke: '#ffffff', // Color of the link border.
-          strokeWidth: 1, // Thickness of the link border (default 0).
+          stroke: '#ffffff',
+          strokeWidth: 1,
           fill: '#84C1FF',
           fillOpacity: 0.3,
         },
@@ -130,7 +118,8 @@ export function RoutesChart() {
     },
   }
 
-  if (!sankeyData.length) return null
+  if (!sankeyData?.length)
+    return <Spinner isLoading stroke="#f39242" customStyles={styles.spinner} />
 
   return (
     <Chart

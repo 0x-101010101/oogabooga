@@ -12,6 +12,12 @@
   animation: overlayShow 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.spinner {
+  display: flex;
+  align-self: center;
+  margin-top: 40px;
+}
+
 .dialogContent {
   display: flex;
   flex-direction: column;
