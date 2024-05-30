@@ -81,7 +81,7 @@ async function start() {
   app.use(Sentry.Handlers.tracingHandler())
   app.use(express.json())
 
-  app.use(cors())
+  app.use(cors({ origin: '*' }))
 
   const cpuUsageStatistics = new CPUUsageStatistics(60_000)
   cpuUsageStatistics.start()
@@ -105,8 +105,6 @@ async function start() {
 
   app.get(`/price/v1/${CHAIN_ID}`, pricesHandler)
   app.get(`/price/v1/${CHAIN_ID}/:address`, priceByAddressHandler)
-
-  // The error handler must be registered before any other error middleware and after all controllers
 
   app.listen(PORT, () => {
     console.log(`Router ${CHAIN_ID} app listening on port ${PORT}`)

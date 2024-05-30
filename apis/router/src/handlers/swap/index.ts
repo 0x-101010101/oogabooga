@@ -2,6 +2,8 @@ import { ExtractorClient, RouterProvider } from '@oogabooga/router'
 import { Request, Response } from 'express'
 import { ChainId } from 'sushi/chain'
 import {
+  GASLESS_TX_FORWARDER_ADDRESS,
+  GaslessTxForwarderChainId,
   ROUTE_PROCESSOR_3_2_ADDRESS,
   ROUTE_PROCESSOR_4_ADDRESS,
   RouteProcessor3_2ChainId,
@@ -94,6 +96,7 @@ function handler(
   qSchema: typeof querySchema3_2,
   rpCode: typeof Router.routeProcessor3_2Params,
   rpAddress: Address,
+  forwarderAddress?: Address,
 ) {
   return (client: RouterProvider) => {
     const { extractorClient } = client
@@ -242,6 +245,7 @@ function handler(
               )
             : undefined,
           rpAddress,
+          forwarderAddress,
         )
 
         if (json && permittedValue) {
@@ -270,4 +274,5 @@ export const swapV4 = handler(
   querySchema3_2,
   Router.routeProcessor4Params,
   ROUTE_PROCESSOR_4_ADDRESS[CHAIN_ID],
+  GASLESS_TX_FORWARDER_ADDRESS[CHAIN_ID as GaslessTxForwarderChainId],
 )

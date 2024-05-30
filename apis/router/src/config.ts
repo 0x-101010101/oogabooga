@@ -31,6 +31,11 @@ export const EXTRACTOR_SERVER = getEnvOrThrow(
   `http://extractor-${CHAIN_ID}-service`,
 )
 
+export const RELAYER_SERVER = getEnvOrThrow(
+  'RELAYER_SERVER',
+  `http://relayer-${CHAIN_ID}-service`,
+)
+
 export const SENTRY_DSN = getEnvOrThrow<string>('SENTRY_DSN')
 export const SENTRY_ENVIRONMENT = getEnvOrThrow<string>('SENTRY_ENVIRONMENT')
 

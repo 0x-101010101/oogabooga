@@ -53,6 +53,7 @@ export function makeAPI02Object(
   route: MultiRoute,
   rpParams: RPParams | undefined,
   routeProcessorAddr: string,
+  gaslessForwarderAddr?: string,
 ) {
   if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
   const tokens = new TokenConvertor()
@@ -87,6 +88,7 @@ export function makeAPI02Object(
       routeCode: rpParams.routeCode,
       txdata: rpParams.data,
     }
+    APIObj.gaslessTxForwarderAddr = gaslessForwarderAddr
     if (rpParams.value !== undefined)
       APIObj.routeProcessorArgs.value = rpParams.value.toString()
   }
