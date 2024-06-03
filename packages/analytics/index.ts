@@ -1,0 +1,60 @@
+import * as _ from 'radash'
+
+const API = 'https://sunny-learning-production-testnet.up.railway.app'
+
+const hashApiKey = (apiKey: string) => {
+  const hasher = new Bun.CryptoHasher('sha512-256')
+  hasher.update(apiKey)
+  return hasher.digest('base64')
+}
+
+const apiNames = async () => {
+  const textFile = await Bun.file('api-keys.txt').text()
+  const apiKeys = textFile.split('\n').map((x) => {
+    const [_, apiKey, name] = x.split(',')
+    return { apiKey, hashed: hashApiKey(apiKey), name }
+  })
+  return new Map(apiKeys.map((x) => [x.hashed, x]))
+}
+
+async function queryTraces() {
+  const url = new URL(`${API}/api/traces`)
+  url.searchParams.set('service', 'public-api')
+  url.searchParams.set('limit', '5000')
+
+  const res = await fetch(url)
+  const traces = await res.json()
+  console.log('Total calls', traces.data.length)
+  const spans = traces.data.map((data: any) => data.spans[0])
+  const startTimes: number[] = spans.map((span: any) => span.startTime)
+
+  const apiKeyMap = await apiNames()
+
+  const relevantStats: {
+    timestamp: number
+    apiKeyHash: string
+    name: string
+  }[] = spans.map((span: any) => {
+    const apiKeyHash = span.tags[0].value
+    return {
+      timestamp: span.startTime,
+      apiKeyHash,
+      name: apiKeyMap.get(apiKeyHash)?.name,
+    }
+  })
+
+  const earliestTime = new Date(Math.min(...startTimes) / 1000)
+  const latestTime = new Date(Math.max(...startTimes) / 1000)
+
+  console.log('Start', earliestTime, 'End', latestTime)
+  console.log(_.counting(relevantStats, (value) => value.name))
+}
+
+queryTraces()
+  .then(() => {
+    console.log('Analytics fetched')
+    process.exit(0)
+  })
+  .catch((err) => {
+    console.error(err)
+  })
