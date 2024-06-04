@@ -123,7 +123,6 @@ export class Router {
         LiquidityProviders.SushiSwapV2,
         LiquidityProviders.SushiSwapV3,
         LiquidityProviders.Trident,
-        LiquidityProviders.Izumi,
       ],
     )
     // If the route is successful and the price impact is less than maxPriceImpact, then return the route
@@ -196,7 +195,10 @@ export class Router {
       ...route,
       legs: route.legs.map((l) => ({
         ...l,
+        // TODO: refactor these to be included directly into the RPool and Graph
         poolName: poolCodesMap.get(l.uniqueId)?.poolName ?? 'Unknown Pool',
+        liquidityProvider:
+          poolCodesMap.get(l.uniqueId)?.liquidityProvider ?? 'Unknown Provider',
       })),
     }
   }

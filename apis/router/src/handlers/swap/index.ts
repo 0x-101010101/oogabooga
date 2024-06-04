@@ -45,7 +45,7 @@ async function processUnknownToken(
   return token
 }
 
-async function validatePermitSignature(permitData: PermitReqData) {
+async function isValidPermitSignature(permitData: PermitReqData) {
   if (!permitData) return false
   const { domain, message } = permitData
 
@@ -105,32 +105,33 @@ function handler(
       try {
         const statistics = swapRequestStatistics.requestProcessingStart()
 
-        let parsed: ReturnType<typeof querySchema3_2.safeParse> | undefined
-        try {
-          parsed = qSchema.safeParse(req.body)
-        } catch (_e) {}
-        if (!parsed?.success) {
+        const parsed = qSchema.safeParse(req.body)
+        if (!parsed.success) {
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.WRONG_INPUT_PARAMS,
           )
           return res.status(422).send('Request parameters parsing error')
         }
 
-        const permittedValue = parsed.data.permitData?.message.value
-        let isValidPermitSignature = false
-        if (parsed.data.permitData) {
-          isValidPermitSignature = await validatePermitSignature(
-            parsed.data.permitData,
-          )
+        const {
+          permitData,
+          amount,
+          tokenIn: _tokenIn,
+          tokenOut: _tokenOut,
+          source,
+          to,
+          maxPriceImpact,
+        } = parsed.data
 
-          if (!isValidPermitSignature) {
+        if (permitData) {
+          if (!isValidPermitSignature(permitData)) {
             swapRequestStatistics.requestRejected(
               ResponseRejectReason.PERMIT_SIGNATURE_INVALID,
             )
             return res.status(422).send('Permit signature is invalid')
           }
 
-          const deadline = parsed.data.permitData.message.deadline
+          const deadline = permitData.message.deadline
           if (deadline < BigInt(Math.ceil(Date.now() / 1000))) {
             swapRequestStatistics.requestRejected(
               ResponseRejectReason.PERMIT_DEADLINE_EXPIRED,
@@ -138,22 +139,14 @@ function handler(
             return res.status(422).send('Permit deadline is expired')
           }
 
-          if (permittedValue && permittedValue < parsed.data.amount) {
+          const permittedValue = permitData.message.value
+          if (permittedValue < amount) {
             swapRequestStatistics.requestRejected(
               ResponseRejectReason.PERMIT_AMOUNT_LESS_THAN_AMOUNT,
             )
             return res.status(422).send('Permit amount less than swap amount')
           }
         }
-
-        const {
-          tokenIn: _tokenIn,
-          tokenOut: _tokenOut,
-          amount,
-          source,
-          to,
-          maxPriceImpact,
-        } = parsed.data
 
         if (
           extractorClient.lastUpdatedTimestamp +
@@ -218,7 +211,6 @@ function handler(
           gasPrice,
         )
 
-        const permitData = parsed.data.permitData
         const permitArray = permitData
           ? [
               {
@@ -246,11 +238,8 @@ function handler(
             : undefined,
           rpAddress,
           forwarderAddress,
+          permitData?.message.value,
         )
-
-        if (json && permittedValue) {
-          json.permittedValue = permittedValue.toString()
-        }
 
         swapRequestStatistics.requestWasProcessed(statistics, tokensAreKnown)
         return res.json(json)

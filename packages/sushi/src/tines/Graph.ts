@@ -69,7 +69,7 @@ export function NoWayMultiRoute(from: RToken, to: RToken) {
     primaryPrice: undefined,
     swapPrice: undefined,
     priceImpact: undefined,
-  } as MultiRoute
+  } satisfies MultiRoute
 }
 
 // Tines input info about blockchains

@@ -94,9 +94,7 @@ async function start() {
     return res.status(routerProvider.ready ? 200 : 503).send()
   })
 
-  app.post(`/swap/v4/${CHAIN_ID}`, (req, res) => {
-    return swapV4(routerProvider)(req, res)
-  })
+  app.post(`/swap/v4/${CHAIN_ID}`, swapV4(routerProvider))
 
   app.get(
     `/token/v1/${CHAIN_ID}/:address`,

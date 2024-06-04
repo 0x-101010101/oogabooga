@@ -100,6 +100,9 @@ const routeResponse = t.Array(
     poolName: t.String({
       examples: ['KodiakV2 0.3%'],
     }),
+    liquidityProvider: t.String({
+      examples: ['KodiakV2'],
+    }),
     poolFee: t.Numeric({
       examples: [0.003],
     }),
