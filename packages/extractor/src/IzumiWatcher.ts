@@ -1,11 +1,15 @@
 import { EventEmitter } from 'node:events'
 import { Abi, Address, parseAbiItem } from 'abitype'
+import JSBI from 'jsbi'
+import { _1e6 } from 'sushi'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
 import { CLTick, IzumiPool, RToken } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
+import { swapX2Y } from './IzumiX2YSwap.js'
+import { swapY2X } from './IzumiY2XSwap.js'
 import { Logger } from './Logger.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 
@@ -20,6 +24,7 @@ export interface IzumiPoolSelfState {
 
 // const MIN_POINT = -800000
 // const MAX_POINT = 800000
+export const Pow96 = BigInt('0x1000000000000000000000000')
 
 const slot0Abi: Abi = [
   {
@@ -321,64 +326,48 @@ export class IzumiWatcher extends EventEmitter {
         if (this.state === undefined || l.blockNumber <= this.state.blockNumber)
           break
 
-        if (this.updatePoolStateGuard) break
-
-        this.updatePoolStateGuard = true
-        if (this.busyCounter) this.busyCounter.inc()
-        try {
-          for (;;) {
-            const {
-              blockNumber,
-              returnValues: [state],
-            } = await this.client.callSameBlock([
-              { address: this.address, abi: slot0Abi, functionName: 'state' },
-            ])
-
-            const [sqrtPriceX96, point, , , , , liquidity, liquidityX] =
-              state as [
-                bigint,
-                number,
-                unknown,
-                unknown,
-                unknown,
-                unknown,
-                bigint,
-                bigint,
-              ]
-
-            this.state = {
-              blockNumber: Number(l.blockNumber),
-              reserve0: liquidityX as bigint,
-              reserve1: (liquidity - liquidityX) as bigint,
-              point: point,
-              liquidity: liquidity as bigint,
-              sqrtPriceX96: sqrtPriceX96 as bigint,
-            }
-
-            this.lastPoolCode = undefined
-
-            // TODO: Improve to only update the side that was changed
-            this.wordLoadManager.onPoolTickChange(
-              point,
-              {
-                blockNumber,
-                liquidity,
-                point,
-              },
-              true,
-            )
-            this.wordLoadManager.once('isUpdated', () => this.emit('isUpdated'))
-            break
-          }
-        } catch (_e) {
-          Logger.warn(
-            this.client.chainId,
-            `Pool ${this.address} update failed ${_e}`,
+        const { amountX, amountY, sellXEarnY, fee } = data.args
+        if (sellXEarnY) {
+          const ticks = this.wordLoadManager.getAllTicks()
+          const orders = this.wordLoadManager.getAllLimitOrders()
+          const finalSt = swapX2Y(
+            this.state,
+            this.wordLoadManager,
+            JSBI.BigInt(l.blockNumber.toString()),
+            JSBI.BigInt(amountX.toString()),
+            -800000,
+            fee,
+            this.spacing,
+            ticks,
+            orders[0],
+            orders[1],
           )
+          this.state.point = finalSt.point
+          this.state.reserve0 = finalSt.reserve0
+          this.state.liquidity = finalSt.liquidity
+          this.state.reserve1 = this.state.liquidity - this.state.reserve0
+          this.state.sqrtPriceX96 = finalSt.sqrtPriceX96
+        } else {
+          const ticks = this.wordLoadManager.getAllTicks()
+          const orders = this.wordLoadManager.getAllLimitOrders()
+          const finalSt = swapY2X(
+            this.state,
+            this.wordLoadManager,
+            JSBI.BigInt(l.blockNumber.toString()),
+            JSBI.BigInt(amountY.toString()),
+            800000,
+            fee,
+            this.spacing,
+            ticks,
+            orders[0],
+            orders[1],
+           )
+          this.state.point = finalSt.point
+          this.state.reserve0 = finalSt.reserve0
+          this.state.liquidity = finalSt.liquidity
+          this.state.reserve1 = this.state.liquidity - this.state.reserve0
+          this.state.sqrtPriceX96 = finalSt.sqrtPriceX96
         }
-
-        if (this.busyCounter) this.busyCounter.dec()
-        this.updatePoolStateGuard = false
         break
       }
 
