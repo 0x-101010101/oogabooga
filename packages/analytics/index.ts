@@ -9,9 +9,11 @@ const hashApiKey = (apiKey: string) => {
 }
 
 const apiNames = async () => {
-  const textFile = await Bun.file('api-keys.txt').text()
+  const textFile = await Bun.file('api-keys.csv').text()
   const apiKeys = textFile.split('\n').map((x) => {
-    const [_, apiKey, name] = x.split(',')
+    const [_, key, name] = x.split(',')
+    const apiKey = key.replace('"', '')
+
     return { apiKey, hashed: hashApiKey(apiKey), name }
   })
   return new Map(apiKeys.map((x) => [x.hashed, x]))
@@ -21,6 +23,7 @@ async function queryTraces() {
   const url = new URL(`${API}/api/traces`)
   url.searchParams.set('service', 'public-api')
   url.searchParams.set('limit', '5000')
+  url.searchParams.set('start', '1716980400000000')
 
   const res = await fetch(url)
   const traces = await res.json()
@@ -47,7 +50,10 @@ async function queryTraces() {
   const latestTime = new Date(Math.max(...startTimes) / 1000)
 
   console.log('Start', earliestTime, 'End', latestTime)
-  console.log(_.counting(relevantStats, (value) => value.name))
+  console.log(
+    'Result',
+    _.counting(relevantStats, (value) => value.name),
+  )
 }
 
 queryTraces()
