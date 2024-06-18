@@ -21,6 +21,7 @@ import {
   GNO_ADDRESS,
   GNS_ADDRESS,
   GRT_ADDRESS,
+  HONEY_ADDRESS,
   JPY_ADDRESS,
   JUGNI_ADDRESS,
   KLIMA_ADDRESS,
@@ -79,10 +80,12 @@ function addressMapToTokenMap(
     decimals,
     symbol,
     name,
+    tokenURI,
   }: {
     decimals: number | string
     symbol?: string | undefined
     name?: string | undefined
+    tokenURI?: string
   },
   map: Record<number | string, string>,
 ) {
@@ -95,6 +98,7 @@ function addressMapToTokenMap(
         decimals,
         symbol,
         name,
+        tokenURI,
       }),
     ]),
   )
@@ -439,10 +443,18 @@ export const WETH9 = addressMapToTokenMap(
 ) as Record<keyof typeof WETH9_ADDRESS, Token>
 
 export const WNATIVE = {
-  [ChainId.BERACHAIN]: new Token({
-    //I have 0 idea if this is correct
-    chainId: ChainId.BERACHAIN,
-    address: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+  [ChainId.BERACHAIN_ARTIO]: new Token({
+    chainId: ChainId.BERACHAIN_ARTIO,
+    address: WNATIVE_ADDRESS[ChainId.BERACHAIN_ARTIO],
+    decimals: 18,
+    symbol: 'WBERA',
+    name: 'Wrapped Bera',
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
+  }),
+  [ChainId.BERACHAIN_BARTIO]: new Token({
+    chainId: ChainId.BERACHAIN_BARTIO,
+    address: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
@@ -774,24 +786,40 @@ export const USD_PLUS: Record<keyof typeof USD_PLUS_ADDRESS, Token> =
     USD_PLUS_ADDRESS,
   ) as Record<keyof typeof USD_PLUS_ADDRESS, Token>
 
+export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 6,
+      symbol: 'HONEY',
+      name: 'HONEY',
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    },
+    HONEY_ADDRESS,
+  ) as Record<keyof typeof HONEY_ADDRESS, Token>
+
 export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
   ...(addressMapToTokenMap(
     {
       decimals: 6,
       symbol: 'USDC',
       name: 'USD Coin',
+      tokenURI:
+        'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
     },
     USDC_ADDRESS,
   ) as Omit<
     Record<keyof typeof USDC_ADDRESS, Token>,
     typeof ChainId.BSC & typeof ChainId.BSC_TESTNET
   >),
-  [ChainId.BERACHAIN]: new Token({
-    chainId: ChainId.BERACHAIN,
-    address: USDC_ADDRESS[ChainId.BERACHAIN],
+  [ChainId.BERACHAIN_ARTIO]: new Token({
+    chainId: ChainId.BERACHAIN_ARTIO,
+    address: USDC_ADDRESS[ChainId.BERACHAIN_ARTIO],
     decimals: 18,
     symbol: 'USDC',
     name: 'USD Coin',
+    tokenURI:
+      'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
   }),
   [ChainId.BSC]: new Token({
     chainId: ChainId.BSC,

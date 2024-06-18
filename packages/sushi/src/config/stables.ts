@@ -12,6 +12,7 @@ import {
   FILECOIN_CELER_BRIDGE_USDC,
   FILECOIN_CELER_BRIDGE_USDT,
   FRAX,
+  HONEY,
   LUSD,
   MIM,
   MUSD,
@@ -34,17 +35,13 @@ import {
 import { STARGATE_USDC, STARGATE_USDT } from './stargate.js'
 
 export const STABLES = {
-  [ChainId.BERACHAIN]: [
-    USDC[ChainId.BERACHAIN],
-    new Token({
-      chainId: ChainId.BERACHAIN,
-      address: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-      decimals: 18,
-      symbol: 'Honey',
-      name: 'Honey',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
-    }),
+  [ChainId.BERACHAIN_ARTIO]: [
+    USDC[ChainId.BERACHAIN_ARTIO],
+    HONEY[ChainId.BERACHAIN_ARTIO],
+  ],
+  [ChainId.BERACHAIN_BARTIO]: [
+    USDC[ChainId.BERACHAIN_BARTIO],
+    HONEY[ChainId.BERACHAIN_BARTIO],
   ],
   [ChainId.ARBITRUM]: [
     USDC[ChainId.ARBITRUM],

@@ -1,29 +1,21 @@
-import 'dotenv/config'
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { secureHeaders } from 'hono/secure-headers'
+import { PORT } from './config'
+import tokens from './handlers/tokens'
 
-import process from 'node:process'
-import cors from 'cors'
-import express, { type Express, type Response } from 'express'
-import { PORT } from './config.js'
-import handler from './handlers/tokenList.js'
+const app = new Hono()
 
-async function start() {
-  const app: Express = express()
+app.use(secureHeaders())
+app.use(cors())
 
-  app.use(cors())
+app.get('/health', (c) => c.text('OK', 200))
 
-  app.get('/health', (_, res: Response) => {
-    return res.status(200).send()
-  })
+app.route('/', tokens)
 
-  app.get('/', handler)
+console.log(`Token List app listening on port ${PORT}`)
 
-  app.listen(PORT, () => {
-    console.log(`Token List app listening on port ${PORT}`)
-  })
+export default {
+  port: PORT,
+  fetch: app.fetch,
 }
-
-process.on('SIGTERM', (code) => {
-  console.log(`About to exit with code: ${code}`)
-})
-
-start()

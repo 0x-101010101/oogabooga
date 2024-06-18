@@ -21,6 +21,25 @@ const additional = [
     name: 'Berachain',
     shortName: 'bera',
   },
+  {
+    chainId: 80084,
+    explorers: [
+      {
+        name: 'Beratrail',
+        url: 'https://bartio.rpc.berachain.com/',
+        standard: 'EIP3091',
+      },
+    ],
+    nativeCurrency: {
+      decimals: 18,
+      name: 'BERA Token',
+      symbol: 'BERA',
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
+    },
+    name: 'Berachain',
+    shortName: 'bera',
+  },
 ] as const
 
 const RAW = [...raw, ...additional] as const

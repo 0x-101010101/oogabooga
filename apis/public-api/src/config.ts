@@ -2,7 +2,9 @@ import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import type { Address } from 'viem'
 
-export const CHAIN_ID: ExtractorSupportedChainId = 80085
+export const CHAIN_ID: ExtractorSupportedChainId = Number(
+  getEnvOrThrow('CHAIN_ID'),
+) as ExtractorSupportedChainId
 
 // If token is unknown - how much ms to wait it's pools from the extractor
 export const POOL_FETCH_TIMEOUT = 3_000

@@ -68,7 +68,7 @@ export const SUSHISWAP_V3_INIT_CODE_HASH: Record<
   `0x${string}`
 > = {
   //@ts-ignore
-  [ChainId.BERACHAIN]:
+  [ChainId.BERACHAIN_ARTIO]:
     '0xf07b1c907a2c0ef72bd6d57c6479dae19af7bb51cb52d1a2217b5e630c265dab',
   [ChainId.ARBITRUM_NOVA]: POOL_INIT_CODE_HASH,
   [ChainId.ARBITRUM]: POOL_INIT_CODE_HASH,

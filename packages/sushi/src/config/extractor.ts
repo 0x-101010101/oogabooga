@@ -1,7 +1,8 @@
 import { ChainId } from '../chain/index.js'
 
 export const EXTRACTOR_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN,
+  ChainId.BERACHAIN_ARTIO,
+  ChainId.BERACHAIN_BARTIO,
   ChainId.ARBITRUM,
   ChainId.ARBITRUM_NOVA,
   ChainId.AVALANCHE,

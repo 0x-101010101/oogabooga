@@ -60,10 +60,10 @@ export function Swap() {
 
   const fromToken = useMemo(() => {
     if (swapperValue?.fromToken.isNative || !swapperValue?.fromToken.address)
-      return Native.onChain(ChainId.BERACHAIN)
+      return Native.onChain(ChainId.BERACHAIN_ARTIO)
 
     return new Token({
-      chainId: ChainId.BERACHAIN,
+      chainId: ChainId.BERACHAIN_ARTIO,
       address: swapperValue?.fromToken.address,
       symbol: swapperValue?.fromToken.symbol,
       decimals: swapperValue?.fromToken.decimals,
@@ -72,10 +72,10 @@ export function Swap() {
 
   const toToken = useMemo(() => {
     if (swapperValue?.toToken.isNative || !swapperValue?.toToken.address)
-      return Native.onChain(ChainId.BERACHAIN)
+      return Native.onChain(ChainId.BERACHAIN_ARTIO)
 
     return new Token({
-      chainId: ChainId.BERACHAIN,
+      chainId: ChainId.BERACHAIN_ARTIO,
       address: swapperValue?.toToken.address,
       symbol: swapperValue?.toToken.symbol,
       decimals: swapperValue?.toToken.decimals,
@@ -83,7 +83,7 @@ export function Swap() {
   }, [swapperValue?.toToken])
 
   const { data: apiTradeData, isLoading: isApiTradeDataLoading } = useApiTrade({
-    chainId: ChainId.BERACHAIN,
+    chainId: ChainId.BERACHAIN_ARTIO,
     fromToken,
     toToken,
     amount: Amount.fromRawAmount<Token | Native>(

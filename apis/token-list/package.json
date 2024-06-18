@@ -11,24 +11,14 @@
     "start": "bun run src/index.ts"
   },
   "dependencies": {
+    "@hono/zod-validator": "^0.2.2",
     "@oogabooga/utils": "workspace:*",
-    "@sushiswap/chainlink-token-list": "^0.1.0",
-    "@sushiswap/default-token-list": "^43.3.0",
-    "@vercel/node": "3.0.9",
-    "cors": "2.8.5",
-    "dotenv": "16.3.1",
-    "express": "4.18.2",
-    "sushi": "workspace:*"
+    "hono": "4.4.6",
+    "sushi": "workspace:*",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@sushiswap/jest-config": "workspace:*",
-    "@tsconfig/esm": "1.0.4",
-    "@tsconfig/node18": "18.2.2",
-    "@tsconfig/strictest": "2.0.2",
-    "@types/cors": "2.8.13",
-    "@types/express": "4.17.17",
-    "@types/node": "^20.11.25",
-    "ts-node": "^10.9.2",
-    "typescript": "5.2.2"
+    "@types/bun": "^1.1.4",
+    "typescript": "5.4.5"
   }
 }

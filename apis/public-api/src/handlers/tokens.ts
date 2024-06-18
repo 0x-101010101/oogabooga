@@ -10,7 +10,7 @@ const app = new Elysia({
   '',
   () => {
     return [
-      Native.onChain(ChainId.BERACHAIN),
+      Native.onChain(ChainId.BERACHAIN_ARTIO),
       ...BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID],
     ].map((token) => {
       return {

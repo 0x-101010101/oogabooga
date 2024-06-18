@@ -50,7 +50,8 @@ export const ChainId = {
   SCROLL: 534352,
   ZETACHAIN: 7000,
   CRONOS: 25,
-  BERACHAIN: 80085,
+  BERACHAIN_ARTIO: 80085,
+  BERACHAIN_BARTIO: 80084,
   BLAST: 81457,
   // RONIN: 2020,
 } as const
@@ -77,7 +78,6 @@ export const isChainId = (chainId: number): chainId is ChainId =>
   Object.values(ChainId).includes(chainId as ChainId)
 
 export const ChainKey = {
-  [ChainId.BERACHAIN]: 'berachain',
   [ChainId.ARBITRUM]: 'arbitrum',
   [ChainId.ARBITRUM_NOVA]: 'arbitrum-nova',
   [ChainId.ARBITRUM_TESTNET]: 'arbitrum-testnet',
@@ -132,5 +132,7 @@ export const ChainKey = {
   [ChainId.ZETACHAIN]: 'zetachain',
   [ChainId.CRONOS]: 'cronos',
   [ChainId.BLAST]: 'blast',
+  [ChainId.BERACHAIN_ARTIO]: 'berachain_artio',
+  [ChainId.BERACHAIN_BARTIO]: 'berachain_bartio',
 } as const
 export type ChainKey = (typeof ChainKey)[keyof typeof ChainKey]

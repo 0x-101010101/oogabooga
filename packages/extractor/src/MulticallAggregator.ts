@@ -240,6 +240,9 @@ export class MultiCallAggregator {
   }
 
   getBlockNumberContractAddress(): Address {
-    return '0x9d1dB8253105b007DDDE65Ce262f701814B91125'
+    if (!this.client.chain?.contracts?.multicall3?.address) {
+      throw new Error('Multicall contract not found')
+    }
+    return this.client.chain.contracts.multicall3.address
   }
 }

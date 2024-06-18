@@ -354,9 +354,13 @@ export const DEFAULT_BASES = {
   ],
   [ChainId.BLAST]: [Native.onChain(ChainId.BLAST), USDB[ChainId.BLAST]],
   // [ChainId.SEPOLIA]: [Native.onChain(ChainId.SEPOLIA), WNATIVE[ChainId.SEPOLIA]],
-  [ChainId.BERACHAIN]: [
-    Native.onChain(ChainId.BERACHAIN),
-    WNATIVE[ChainId.BERACHAIN],
+  [ChainId.BERACHAIN_ARTIO]: [
+    Native.onChain(ChainId.BERACHAIN_ARTIO),
+    WNATIVE[ChainId.BERACHAIN_ARTIO],
+  ],
+  [ChainId.BERACHAIN_BARTIO]: [
+    Native.onChain(ChainId.BERACHAIN_BARTIO),
+    WNATIVE[ChainId.BERACHAIN_BARTIO],
   ],
 } as const satisfies Record<ChainId, Readonly<(Token | Native)[]>>
 

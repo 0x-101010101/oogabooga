@@ -10,6 +10,18 @@ import { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ExtractorSupportedChainId,
+  HENLO_DEX_FACTORY_ADDRESS,
+  HENLO_DEX_INIT_CODE_HASH,
+  HenloDexChainId,
+  IZUMI_FACTORY_ADDRESS,
+  IZUMI_INIT_CODE_HASH,
+  IzumiChainId,
+  KODIAK_V2_FACTORY_ADDRESS,
+  KODIAK_V2_INIT_CODE_HASH,
+  KODIAK_V3_FACTORY_ADDRESS,
+  KODIAK_V3_INIT_CODE_HASH,
+  KodiakV2ChainId,
+  KodiakV3ChainId,
   PANCAKESWAP_V3_DEPLOYER_ADDRESS,
   PANCAKESWAP_V3_FACTORY_ADDRESS,
   PANCAKESWAP_V3_FEE_SPACING_MAP,
@@ -56,12 +68,11 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
-function izumiFactory() {
+function izumiFactory(chainId: IzumiChainId) {
   return {
-    address: '0x64c2F1306b4ED3183E7B345158fd01c19C0d8c5E' as Address,
+    address: IZUMI_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Izumi,
-    initCodeHash:
-      '0xbe0bfe068cdd78cafa3ddd44e214cfa4e412c15d7148e932f8043fe883865e40',
+    initCodeHash: IZUMI_INIT_CODE_HASH[chainId],
   } as const
 }
 
@@ -84,40 +95,39 @@ export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
 }
 
 // Honeypot
-export function xdexV2Factory(): FactoryV2 {
+export function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
   return {
-    address: '0x5C4cDd0160c0CB4C606365dD98783064335A9ce0',
+    address: HENLO_DEX_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Honeypot,
     fee: 0.003,
-    initCodeHash:
-      '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc',
-  }
-}
-// Kodiak V2
-export function kodiakV2Factory(): FactoryV2 {
-  return {
-    address: '0xd46ddC7265ec9E4bD5CF8ed2424021801aA04b8A' as Address,
-    provider: LiquidityProviders.KodiakV2,
-    fee: 0.003,
-    initCodeHash:
-      '0xfa745a9332004456c49d44e117e9750398a8e39b5bd0d2a32cce9eb26ce52b29',
-  }
+    initCodeHash: HENLO_DEX_INIT_CODE_HASH[chainId],
+  } as const
 }
 
-export function kodiakV3Factory(): FactoryV3 {
+// Kodiak V2
+export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
   return {
-    address: '0xEbe56eE8F875bcEE1C3bAe77974522AC92C6c693' as Address,
-    provider: LiquidityProviders.KodiakV3,
-    initCodeHash:
-      '0xf07b1c907a2c0ef72bd6d57c6479dae19af7bb51cb52d1a2217b5e630c265dab',
-  }
+    address: KODIAK_V2_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.KodiakV2,
+    fee: 0.003,
+    initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
+  } as const
 }
+
+export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
+  return {
+    address: KODIAK_V3_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.KodiakV3,
+    initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
+  } as const
+}
+
 // Algebra
 export function algebraFactory(): FactoryAlgebra {
   return {
     address: '0x8beB40EB8e2441c0f3B959Ff2D35bb6746825620' as Address,
     provider: LiquidityProviders.AlgebraIntegral,
-  }
+  } as const
 }
 
 export function factoryBeradrome(): FactoryBeradrome {
@@ -242,18 +252,46 @@ export const EXTRACTOR_CONFIG: Record<
     logging: true,
     maxCallsInOneBatch: 200,
   },
-  [ChainId.BERACHAIN]: {
+  [ChainId.BERACHAIN_ARTIO]: {
     client: createPublicClient({
-      ...publicClientConfig[ChainId.BERACHAIN],
+      ...publicClientConfig[ChainId.BERACHAIN_ARTIO],
       transport: http(getEnv('RPC_URL')),
     }),
-    factoriesV2: [xdexV2Factory(), kodiakV2Factory()],
-    factoriesV3: [kodiakV3Factory()],
-    factoriesIzumi: [izumiFactory()],
+    factoriesV2: [
+      henloDexFactory(ChainId.BERACHAIN_ARTIO),
+      kodiakV2Factory(ChainId.BERACHAIN_ARTIO),
+    ],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_ARTIO)],
+    factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_ARTIO)],
     factoriesAlgebra: [algebraFactory()],
     poolsBeradrome: [factoryBeradrome()],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
+    cacheDir: './cache',
+    logDepth: 50,
+    logging: true,
+  },
+  [ChainId.BERACHAIN_BARTIO]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.BERACHAIN_BARTIO],
+      transport: http(getEnv('RPC_URL')),
+    }),
+    factoriesV2: [
+      kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
+      henloDexFactory(ChainId.BERACHAIN_BARTIO),
+    ],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
+    factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    factoriesAlgebra: [
+      // algebraFactory()
+    ],
+    poolsBeradrome: [
+      // factoryBeradrome()
+    ],
+    tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
+    // TODO: add proper value when algebra deploys
+    tickHelperContractAlgebra:
+      '0x0000000000000000000000000000000000000000' satisfies Address,
     cacheDir: './cache',
     logDepth: 50,
     logging: true,
@@ -316,7 +354,7 @@ export const EXTRACTOR_CONFIG: Record<
           '0x3125d0a15fa7af49ce234ba1cf5f931bad0504242e0e1ee9fcd7d1d7aa88c651',
       },
     ],
-    factoriesV3: [izumiFactory()],
+    factoriesV3: [],
 
     tickHelperContractV3: SUSHISWAP_V3_TICK_LENS[ChainId.BSC],
     tickHelperContractAlgebra:

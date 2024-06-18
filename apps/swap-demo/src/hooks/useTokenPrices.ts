@@ -13,7 +13,7 @@ export default function useTokenPrices(
     ? '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
     : (tokenIn as Token).address
   const { data: priceInData } = usePrice({
-    chainId: ChainId.BERACHAIN,
+    chainId: ChainId.BERACHAIN_ARTIO,
     address: addressIn,
   })
   const priceIn = useMemo(
@@ -29,7 +29,7 @@ export default function useTokenPrices(
     ? '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'
     : (tokenOut as Token).address
   const { data: priceOutData } = usePrice({
-    chainId: ChainId.BERACHAIN,
+    chainId: ChainId.BERACHAIN_ARTIO,
     address: addressOut,
   })
   const priceOut = useMemo(

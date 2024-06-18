@@ -491,8 +491,30 @@ export const blast = {
   },
 } as const
 
-// const alchemyId =
-//   process.env['ALCHEMY_ID'] || process.env['NEXT_PUBLIC_ALCHEMY_ID']
+export const berachainBartio = {
+  id: ChainId.BERACHAIN_BARTIO,
+  name: 'Berachain Bartio',
+  testnet: true,
+  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.bartio.berachain.org'],
+    },
+    public: {
+      http: ['https://rpc.bartio.berachain.org'],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'BeraTrail', url: 'https://bartio.beratrail.io/' },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 109269,
+    },
+  },
+} satisfies Chain
+
 const drpcId = process.env['DRPC_ID'] || process.env['NEXT_PUBLIC_DRPC_ID']
 
 export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
@@ -581,12 +603,12 @@ export const publicTransports = {
   [ChainId.FANTOM_TESTNET]: http('https://rpc.testnet.fantom.network'),
   [ChainId.POLYGON_TESTNET]: http('https://rpc.ankr.com/polygon_mumbai'),
   [ChainId.SEPOLIA]: http('https://sepolia.drpc.org'),
-  [ChainId.BERACHAIN]: http(berachainTestnet.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN_ARTIO]: http(berachainTestnet.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN_BARTIO]: http(berachainBartio.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
   mainnet,
-  berachainTestnet,
   arbitrumNova,
   arbitrum,
   avalanche,
@@ -630,6 +652,8 @@ export const publicChains = [
   fantomTestnet,
   polygonMumbai,
   sepolia,
+  berachainTestnet,
+  berachainBartio,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -802,7 +826,7 @@ export const publicClientConfig = {
     chain: sepolia,
     transport: publicTransports[ChainId.SEPOLIA],
   },
-  [ChainId.BERACHAIN]: {
+  [ChainId.BERACHAIN_ARTIO]: {
     chain: {
       ...berachainTestnet,
       contracts: {
@@ -812,7 +836,11 @@ export const publicClientConfig = {
         },
       },
     },
-    transport: publicTransports[ChainId.BERACHAIN],
+    transport: publicTransports[ChainId.BERACHAIN_ARTIO],
+  },
+  [ChainId.BERACHAIN_BARTIO]: {
+    chain: berachainBartio,
+    transport: publicTransports[ChainId.BERACHAIN_BARTIO],
   },
 } as const satisfies Record<
   ChainId,
