@@ -176,9 +176,10 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
 
 export function serializePoolCodesJSON(pools: PoolCode[]): object {
   makeSerializable(pools)
-  const data = serializer.serialize(pools)
+  const data = JSON.parse(JSON.stringify(pools))
+  // const data = serializer.serialize(pools)
   restoreAfterSerialization(pools)
-  return JSON.parse(data)
+  return data
 }
 
 export function deserializePoolCodesJSON(data: string): PoolCode[] {

@@ -21,7 +21,11 @@ async function handler(req: Request, res: Response) {
   ) {
     const start = performance.now()
     const poolCodes = extractor.getCurrentPoolCodes()
-    lastPools = serializePoolCodesJSON(poolCodes)
+    try {
+      lastPools = serializePoolCodesJSON(poolCodes)
+    } catch (e) {
+      console.error('Error serializing pools', e)
+    }
     lastPoolsSerializationTime = Date.now()
     console.log(
       `Pools serialization: ${poolCodes.length} pools ${Math.round(
