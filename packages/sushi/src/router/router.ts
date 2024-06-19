@@ -75,6 +75,20 @@ export interface RPParams {
 
 export type PoolFilter = (list: RPool) => boolean
 
+export interface RouteProcessor2ParamsMapperParams {
+  poolCodesMap: Map<string, PoolCode>
+  route: MultiRoute
+  fromToken: Type
+  toToken: Type
+  to: Address
+  RPAddr: Address
+  gaslessForwarderAddress: Address
+  isGaslessTx?: boolean
+  permits?: PermitData[]
+  maxPriceImpact?: number | undefined
+  source?: RouterLiquiditySource
+}
+
 export class Router {
   static findSushiRoute(
     poolCodesMap: Map<string, PoolCode>,
@@ -253,17 +267,19 @@ export class Router {
     }
   }
 
-  static routeProcessor2Params(
-    poolCodesMap: Map<string, PoolCode>,
-    route: MultiRoute,
-    fromToken: Type,
-    toToken: Type,
-    to: Address,
-    RPAddr: Address,
-    permits: PermitData[] = [],
+  static routeProcessor2Params({
+    poolCodesMap,
+    route,
+    fromToken,
+    toToken,
+    to,
+    RPAddr,
+    gaslessForwarderAddress,
+    isGaslessTx = false,
+    permits = [],
     maxPriceImpact = 0.005,
     source = RouterLiquiditySource.Sender,
-  ): RPParams {
+  }: RouteProcessor2ParamsMapperParams): RPParams {
     const tokenIn =
       fromToken instanceof Token
         ? (fromToken.address as Address)
@@ -282,8 +298,9 @@ export class Router {
     const routeCode = getRouteProcessor2Code(
       route,
       RPAddr,
-      to,
+      isGaslessTx ? gaslessForwarderAddress : to,
       poolCodesMap,
+      isGaslessTx,
       permits,
       source,
     ) as Hex
@@ -307,17 +324,19 @@ export class Router {
   static routeProcessor3_1Params = this.routeProcessor2Params
   static routeProcessor3_2Params = this.routeProcessor2Params
 
-  static routeProcessor4Params(
-    poolCodesMap: Map<string, PoolCode>,
-    route: MultiRoute,
-    fromToken: Type,
-    toToken: Type,
-    to: Address,
-    RPAddr: Address,
-    permits: PermitData[] = [],
+  static routeProcessor4Params({
+    poolCodesMap,
+    route,
+    fromToken,
+    toToken,
+    to,
+    RPAddr,
+    gaslessForwarderAddress,
+    isGaslessTx = false,
+    permits = [],
     maxPriceImpact = 0.005,
     source = RouterLiquiditySource.Sender,
-  ): RPParams {
+  }: RouteProcessor2ParamsMapperParams): RPParams {
     const tokenIn =
       fromToken instanceof Token
         ? (fromToken.address as Address)
@@ -336,8 +355,9 @@ export class Router {
     const routeCode = getRouteProcessor4Code(
       route,
       RPAddr,
-      to,
+      isGaslessTx ? gaslessForwarderAddress : to,
       poolCodesMap,
+      isGaslessTx,
       permits,
       source,
     ) as Hex

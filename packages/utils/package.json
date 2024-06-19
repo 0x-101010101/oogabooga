@@ -4,6 +4,9 @@
   "type": "module",
   "main": "index.ts",
   "module": "index.ts",
+  "dependencies": {
+    "viem": "^2.13.8"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },

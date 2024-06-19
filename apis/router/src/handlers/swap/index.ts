@@ -1,12 +1,11 @@
 import { ExtractorClient, RouterProvider } from '@oogabooga/router'
+import { isValidPermitSignature } from '@oogabooga/utils'
 import { Request, Response } from 'express'
 import { ChainId } from 'sushi/chain'
 import {
   GASLESS_TX_FORWARDER_ADDRESS,
   GaslessTxForwarderChainId,
-  ROUTE_PROCESSOR_3_2_ADDRESS,
   ROUTE_PROCESSOR_4_ADDRESS,
-  RouteProcessor3_2ChainId,
 } from 'sushi/config'
 import { Type } from 'sushi/currency'
 import {
@@ -15,7 +14,7 @@ import {
   RouterLiquiditySource,
   makeAPI02Object,
 } from 'sushi/router'
-import { Address, concat, numberToHex, verifyTypedData } from 'viem'
+import { Address } from 'viem'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics.js'
@@ -24,7 +23,6 @@ import {
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   POOL_FETCH_TIMEOUT,
 } from '../../config.js'
-import { PermitReqData } from '../../types'
 import { querySchema3_2 } from './schema.js'
 
 const nativeProvider = new NativeWrapProvider(
@@ -45,58 +43,11 @@ async function processUnknownToken(
   return token
 }
 
-async function isValidPermitSignature(permitData: PermitReqData) {
-  if (!permitData) return false
-  const { domain, message } = permitData
-
-  const signatureHash = concat([
-    permitData.permit.r,
-    permitData.permit.s,
-    numberToHex(permitData.permit.v),
-  ])
-  try {
-    return await verifyTypedData({
-      address: message.owner,
-      domain,
-      primaryType: 'Permit',
-      message,
-      signature: signatureHash,
-      types: {
-        Permit: [
-          {
-            name: 'owner',
-            type: 'address',
-          },
-          {
-            name: 'spender',
-            type: 'address',
-          },
-          {
-            name: 'value',
-            type: 'uint256',
-          },
-          {
-            name: 'nonce',
-            type: 'uint256',
-          },
-          {
-            name: 'deadline',
-            type: 'uint256',
-          },
-        ],
-      },
-    })
-  } catch (e) {
-    console.error('Permit signature validation error', e)
-    return false
-  }
-}
-
 function handler(
   qSchema: typeof querySchema3_2,
   rpCode: typeof Router.routeProcessor3_2Params,
   rpAddress: Address,
-  forwarderAddress?: Address,
+  forwarderAddress: Address,
 ) {
   return (client: RouterProvider) => {
     const { extractorClient } = client
@@ -224,17 +175,19 @@ function handler(
         const json = makeAPI02Object(
           bestRoute,
           to
-            ? rpCode(
+            ? rpCode({
                 poolCodesMap,
-                bestRoute,
-                tokenIn,
-                tokenOut,
+                route: bestRoute,
+                fromToken: tokenIn,
+                toToken: tokenOut,
                 to,
-                rpAddress,
-                permitArray,
+                RPAddr: rpAddress,
+                gaslessForwarderAddress: forwarderAddress,
+                isGaslessTx: parsed.data.isGaslessTx,
+                permits: permitArray,
                 maxPriceImpact,
-                source ?? RouterLiquiditySource.Sender,
-              )
+                source: source ?? RouterLiquiditySource.Sender,
+              })
             : undefined,
           rpAddress,
           forwarderAddress,
@@ -252,12 +205,6 @@ function handler(
     }
   }
 }
-
-export const swapV3_2 = handler(
-  querySchema3_2,
-  Router.routeProcessor3_2Params,
-  ROUTE_PROCESSOR_3_2_ADDRESS[CHAIN_ID as RouteProcessor3_2ChainId],
-)
 
 export const swapV4 = handler(
   querySchema3_2,

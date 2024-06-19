@@ -122,16 +122,17 @@ export const useClientTrade = (variables: UseTradeParams) => {
       if (recipient) {
         if (isRouteProcessor4ChainId(chainId)) {
           // console.debug('routeProcessor4Params')
-          args = Router.routeProcessor4Params(
-            poolsCodeMap,
+          args = Router.routeProcessor4Params({
+            poolCodesMap: poolsCodeMap,
             route,
             fromToken,
             toToken,
-            recipient,
-            ROUTE_PROCESSOR_4_ADDRESS[chainId],
-            [],
-            +slippagePercentage / 100,
-          )
+            to: recipient,
+            RPAddr: ROUTE_PROCESSOR_4_ADDRESS[chainId],
+            maxPriceImpact: +slippagePercentage / 100,
+            gaslessForwarderAddress:
+              '0x994A8e17040D74d1830e3E707850BcFf305c4A38',
+          })
         }
       }
 

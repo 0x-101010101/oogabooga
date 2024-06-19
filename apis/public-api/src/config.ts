@@ -37,6 +37,9 @@ if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
 export const ROUTER_ADDRESS: Address =
   '0x51F75d07e94d93eab6d9fEc6768A47153Fd062ff'
 
+export const GASLESS_FORWARDER_ADDRESS: Address =
+  '0x994A8e17040D74d1830e3E707850BcFf305c4A38'
+
 export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
 
 export const BUN_ENV = getEnv('BUN_ENV')

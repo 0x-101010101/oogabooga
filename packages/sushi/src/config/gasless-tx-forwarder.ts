@@ -9,5 +9,5 @@ export const GASLESS_TX_FORWARDER_ADDRESS: Record<
   GaslessTxForwarderChainId,
   `0x${string}`
 > = {
-  [ChainId.BERACHAIN_ARTIO]: '0x09b90b5bb87480dcf63f6e8784a3c09dfc9e0b6e',
+  [ChainId.BERACHAIN_ARTIO]: '0x172afd98b57be11eE13239Ca3c23f99085B20f7d',
 } as const

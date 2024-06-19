@@ -50,6 +50,7 @@ export class TinesToRouteProcessor2 {
   getRouteProcessorCode(
     route: MultiRoute,
     toAddress: string,
+    isGaslessTx: boolean,
     permits: PermitData[] = [],
     source = RouterLiquiditySource.Sender,
   ): Hex | '' {
@@ -60,7 +61,9 @@ export class TinesToRouteProcessor2 {
     this.calcTokenOutputLegs(route)
     let res = '0x'
 
-    res += this.processPermits(permits)
+    if (!isGaslessTx) {
+      res += this.processPermits(permits)
+    }
 
     const processedTokens = new Set<string | undefined>()
     route.legs.forEach((l, i) => {
@@ -261,6 +264,7 @@ export function getRouteProcessor2Code(
   routeProcessorAddress: string,
   toAddress: string,
   pools: Map<string, PoolCode>,
+  isGaslessTx: boolean,
   permits: PermitData[] = [],
   source = RouterLiquiditySource.Sender,
 ): Hex | '' {
@@ -269,5 +273,11 @@ export function getRouteProcessor2Code(
     route.fromToken.chainId as ChainId,
     pools,
   )
-  return rpc.getRouteProcessorCode(route, toAddress, permits, source)
+  return rpc.getRouteProcessorCode(
+    route,
+    toAddress,
+    isGaslessTx,
+    permits,
+    source,
+  )
 }

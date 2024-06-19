@@ -10,7 +10,12 @@ import {
 import { RouteStatus } from 'sushi/tines'
 import { type Address, encodeFunctionData, parseAbiItem } from 'viem'
 
-import { CHAIN_ID, POOL_FETCH_TIMEOUT, ROUTER_ADDRESS } from '~/config'
+import {
+  CHAIN_ID,
+  GASLESS_FORWARDER_ADDRESS,
+  POOL_FETCH_TIMEOUT,
+  ROUTER_ADDRESS,
+} from '~/config'
 import { routerProvider } from '~/extractor'
 import { tAddress } from '~/utils'
 
@@ -381,16 +386,17 @@ function getSwapRouteParams(
     gasPrice,
   )
 
-  const rpParams = Router.routeProcessor4Params(
+  const rpParams = Router.routeProcessor4Params({
     poolCodesMap,
-    bestRoute,
-    tokenIn,
-    tokenOut,
+    route: bestRoute,
+    fromToken: tokenIn,
+    toToken: tokenOut,
     to,
-    ROUTER_ADDRESS,
-    permit,
-    slippage,
-  )
+    RPAddr: ROUTER_ADDRESS,
+    permits: permit,
+    maxPriceImpact: slippage,
+    gaslessForwarderAddress: GASLESS_FORWARDER_ADDRESS,
+  })
 
   return { bestRoute, rpParams }
 }

@@ -58,7 +58,7 @@ export function makeAPI02Object(
   route: MultiRoute,
   rpParams: RPParams | undefined,
   routeProcessorAddr: string,
-  gaslessForwarderAddr?: string,
+  gaslessForwarderAddr: string,
   permittedValue?: bigint,
 ) {
   if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }

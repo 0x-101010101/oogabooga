@@ -5,7 +5,6 @@ import { WNATIVE } from 'sushi/currency'
 import { RPool, RToken, calcTokenAddressPrices } from 'sushi/tines'
 import { CHAIN_ID, ROUTER_CONFIG } from './config.js'
 import { extractorClient } from './index.js'
-//import { extractorClient } from './index.js'
 
 export const Currency = {
   USD: 'USD',
