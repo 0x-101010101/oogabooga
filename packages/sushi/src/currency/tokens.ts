@@ -59,6 +59,7 @@ import {
   WAVAX_ADDRESS,
   WBTC_ADDRESS,
   WETH9_ADDRESS,
+  WETH_ADDRESS,
   WNATIVE_ADDRESS,
   WORMHOLE_USDC_ADDRESS,
   WORMHOLE_WBTC_ADDRESS,
@@ -339,6 +340,8 @@ export const WBTC = addressMapToTokenMap(
     decimals: 8,
     symbol: 'WBTC',
     name: 'Wrapped BTC',
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
   },
   WBTC_ADDRESS,
 ) as Record<keyof typeof WBTC_ADDRESS, Token>
@@ -432,6 +435,17 @@ export const LUSD = addressMapToTokenMap(
   },
   LUSD_ADDRESS,
 ) as Record<keyof typeof LUSD_ADDRESS, Token>
+
+export const WETH = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'WETH',
+    name: 'Wrapped Ether',
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
+  },
+  WETH_ADDRESS,
+) as Record<keyof typeof WETH_ADDRESS, Token>
 
 export const WETH9 = addressMapToTokenMap(
   {

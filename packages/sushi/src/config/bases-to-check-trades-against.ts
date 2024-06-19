@@ -1,21 +1,25 @@
 import { ChainId } from '../chain/index.js'
-import { HONEY, MUSD, Token, USDB } from '../currency/index.js'
 import {
   AAVE,
   BUSD,
   DAI,
   FRAX,
+  HONEY,
   LINK,
   LUSD,
   MATIC,
   MIM,
+  MUSD,
   OHM,
   OP,
   QUICK,
   SUSHI,
+  Token,
+  USDB,
   USDC,
   USDT,
   WBTC,
+  WETH,
   WETH9,
   WNATIVE,
   WORMHOLE_USDC,
@@ -396,6 +400,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.BERACHAIN_ARTIO],
     USDC[ChainId.BERACHAIN_ARTIO],
     HONEY[ChainId.BERACHAIN_ARTIO],
+    WBTC[ChainId.BERACHAIN_ARTIO],
+    WETH[ChainId.BERACHAIN_ARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
       address: '0xfDce26580c0b7056B065A3ddCdf12f69B2b12f4b',
@@ -470,24 +476,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
-      address: '0x9DAD8A1F64692adeB74ACa26129e0F16897fF4BB',
-      decimals: 8,
-      symbol: 'WBTC',
-      name: 'WBTC',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_ARTIO,
-      address: '0x8239FBb3e3D0C2cDFd7888D8aF7701240Ac4DcA4',
-      decimals: 18,
-      symbol: 'WETH',
-      name: 'WETH',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_ARTIO,
       address: '0x4cB7d715f3A8e24d3155AbBBad8e58FB5F6304bC',
       decimals: 18,
       symbol: 'YEET',
@@ -555,6 +543,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.BERACHAIN_BARTIO],
     USDC[ChainId.BERACHAIN_BARTIO],
     HONEY[ChainId.BERACHAIN_BARTIO],
+    WBTC[ChainId.BERACHAIN_BARTIO],
+    WETH[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',
