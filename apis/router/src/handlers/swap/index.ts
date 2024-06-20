@@ -61,7 +61,10 @@ function handler(
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.WRONG_INPUT_PARAMS,
           )
-          return res.status(422).send('Request parameters parsing error')
+          return res.status(422).json({
+            error: 'Request parameters parsing error',
+            ...parsed.error.format(),
+          })
         }
 
         const {

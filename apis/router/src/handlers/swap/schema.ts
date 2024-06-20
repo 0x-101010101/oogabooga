@@ -13,7 +13,7 @@ export const querySchema3_2 = z.object({
     .transform((to) => (to && isAddress(to) ? to : undefined)),
   preferSushi: z.optional(z.coerce.boolean()),
   maxPriceImpact: z.optional(z.coerce.number()),
-  isGaslessTx: z.boolean(),
+  isGaslessTx: z.boolean().default(false),
   permitData: z.optional(
     z.object({
       permit: z.object({
