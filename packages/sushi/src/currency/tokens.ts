@@ -803,7 +803,7 @@ export const USD_PLUS: Record<keyof typeof USD_PLUS_ADDRESS, Token> =
 export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
   addressMapToTokenMap(
     {
-      decimals: 6,
+      decimals: 18,
       symbol: 'HONEY',
       name: 'HONEY',
       tokenURI:
