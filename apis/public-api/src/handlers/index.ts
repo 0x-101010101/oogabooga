@@ -4,6 +4,7 @@ import { Elysia } from 'elysia'
 import { rateLimit } from 'elysia-rate-limit'
 import { apiAuth } from '~/middleware/auth.ts'
 import approve from './approve'
+import price from './price'
 import swap from './swap'
 import tokens from './tokens'
 
@@ -25,7 +26,8 @@ const v1 = new Elysia({
       )
       .use(approve)
       .use(tokens)
-      .use(swap),
+      .use(swap)
+      .use(price),
   )
   .use(
     swagger({

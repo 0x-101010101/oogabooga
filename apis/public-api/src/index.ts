@@ -3,9 +3,9 @@ import * as Sentry from '@sentry/bun'
 import { Elysia } from 'elysia'
 
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from '~/config'
-import { routerProvider } from '~/extractor'
 import { v1 } from '~/handlers'
 import { openTelemetry } from '~/instrumentation'
+import { priceProvider, routerProvider } from '~/providers'
 
 Sentry.init({
   serverName: `public-api-${CHAIN_ID}`,
@@ -22,6 +22,7 @@ Sentry.init({
 
 openTelemetry.start()
 routerProvider.start()
+priceProvider.updatePriceForAllBase()
 
 new Elysia()
   .get('/health', ({ error }) => (routerProvider.ready ? 'ok' : error(503)))

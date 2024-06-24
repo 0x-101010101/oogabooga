@@ -16,7 +16,7 @@ import {
   POOL_FETCH_TIMEOUT,
   ROUTER_ADDRESS,
 } from '~/config'
-import { routerProvider } from '~/extractor'
+import { routerProvider } from '~/providers'
 import { tAddress } from '~/utils'
 
 const permitQuery = t.Array(

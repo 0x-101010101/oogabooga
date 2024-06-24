@@ -3,7 +3,7 @@ import { erc20Abi } from 'sushi/abi'
 
 import { type Address, encodeFunctionData, maxUint256 } from 'viem'
 import { ROUTER_ADDRESS } from '~/config'
-import { routerProvider } from '~/extractor'
+import { routerProvider } from '~/providers'
 import { tAddress } from '~/utils'
 
 const app = new Elysia({

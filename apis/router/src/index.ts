@@ -1,7 +1,11 @@
 import 'dotenv/config'
 
 import process from 'node:process'
-import { ExtractorClient, RouterProvider } from '@oogabooga/router'
+import {
+  ExtractorClient,
+  PriceProvider,
+  RouterProvider,
+} from '@oogabooga/router'
 import { captureConsoleIntegration } from '@sentry/integrations'
 import * as Sentry from '@sentry/node'
 import cors from 'cors'
@@ -25,7 +29,6 @@ import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
 import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
-import { updatePrices } from './prices.js'
 
 export let extractorClient: ExtractorClient | undefined
 
@@ -41,14 +44,15 @@ async function start() {
     GAS_PRICE_UPDATE_INTERVAL,
   )
   extractorClient = routerProvider.extractorClient
+  const priceProvider = new PriceProvider(
+    routerProvider.extractorClient,
+    ROUTER_CONFIG[CHAIN_ID],
+  )
   if (
     ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
     ROUTER_CONFIG[CHAIN_ID]?.['checkPricesIncrementalModeCorrectness'] === true
   )
-    updatePrices(routerProvider.extractorClient)
-  // client.on('firstPoolsUpdate', () =>{
-  //   updatePrices(client)
-  // })
+    priceProvider.updatePriceForAllBase()
 
   routerProvider.start()
   swapRequestStatistics.start()
@@ -101,8 +105,11 @@ async function start() {
     tokenHandler(routerProvider.extractorClient),
   )
 
-  app.get(`/price/v1/${CHAIN_ID}`, pricesHandler)
-  app.get(`/price/v1/${CHAIN_ID}/:address`, priceByAddressHandler)
+  app.get(`/price/v1/${CHAIN_ID}`, pricesHandler(priceProvider))
+  app.get(
+    `/price/v1/${CHAIN_ID}/:address`,
+    priceByAddressHandler(priceProvider),
+  )
 
   app.listen(PORT, () => {
     console.log(`Router ${CHAIN_ID} app listening on port ${PORT}`)

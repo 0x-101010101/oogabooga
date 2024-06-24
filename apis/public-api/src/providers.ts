@@ -1,4 +1,4 @@
-import { RouterProvider } from '@oogabooga/router'
+import { PriceProvider, RouterProvider } from '@oogabooga/router'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
@@ -17,4 +17,6 @@ const routerProvider = new RouterProvider(
   GAS_PRICE_UPDATE_INTERVAL,
 )
 
-export { routerProvider }
+const priceProvider = new PriceProvider(routerProvider.extractorClient)
+
+export { routerProvider, priceProvider }
