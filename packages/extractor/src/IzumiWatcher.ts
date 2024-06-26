@@ -4,7 +4,7 @@ import JSBI from 'jsbi'
 import { _1e6 } from 'sushi'
 import { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
-import { CLTick, IzumiPool, RToken } from 'sushi/tines'
+import { CLTick, IzumiPool } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
@@ -361,7 +361,7 @@ export class IzumiWatcher extends EventEmitter {
             ticks,
             orders[0],
             orders[1],
-           )
+          )
           this.state.point = finalSt.point
           this.state.reserve0 = finalSt.reserve0
           this.state.liquidity = finalSt.liquidity
@@ -419,8 +419,8 @@ export class IzumiWatcher extends EventEmitter {
 
     const v3Pool = new IzumiPool(
       this.address,
-      this.token0 as RToken,
-      this.token1 as RToken,
+      this.token0.toRToken,
+      this.token1.toRToken,
       this.fee,
       this.state.reserve0,
       this.state.reserve1,

@@ -25,13 +25,7 @@ import NFTDescriptor from '@cryptoalgebra/integral-periphery/artifacts/contracts
 import seedrandom from 'seedrandom'
 import { ChainId } from 'sushi/chain'
 import { Token, WNATIVE_ADDRESS } from 'sushi/currency'
-import {
-  CLTick,
-  CL_MAX_TICK,
-  CL_MIN_TICK,
-  RToken,
-  UniV3Pool,
-} from 'sushi/tines'
+import { CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
 import {
   Abi,
   Address,
@@ -490,8 +484,8 @@ export async function createAlgebraPool(
 
   const pool = new UniV3Pool(
     poolAddress,
-    token0 as RToken,
-    token1 as RToken,
+    token0.toRToken,
+    token1.toRToken,
     fee / 1e6,
     0n,
     0n,

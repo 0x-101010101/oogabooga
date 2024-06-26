@@ -287,7 +287,7 @@ export class TridentProvider extends LiquidityProvider {
       if (!elastic || !base || !balance) return
       const pool = new BridgeBento(
         this.bentoBox[this.chainId as BentoBoxChainId],
-        t as RToken,
+        t.toRToken,
         convertTokenToBento(t),
         elastic,
         base,
@@ -649,7 +649,7 @@ export class TridentProvider extends LiquidityProvider {
       if (!this.bridges.has(t.address)) {
         const pool = new BridgeBento(
           this.bentoBox[this.chainId as BentoBoxChainId],
-          t as RToken,
+          t.toRToken,
           convertTokenToBento(t),
           0n,
           0n,
@@ -1068,7 +1068,7 @@ export class TridentProvider extends LiquidityProvider {
       if (!this.bridges.has(t.address)) {
         const bridge = new BridgeBento(
           this.bentoBox[this.chainId as BentoBoxChainId],
-          t as RToken,
+          t.toRToken,
           convertTokenToBento(t),
           0n,
           0n,

@@ -3,7 +3,7 @@ import { Abi, Address, parseAbiItem } from 'abitype'
 import { erc20Abi } from 'sushi/abi'
 import { Token } from 'sushi/currency'
 import { LiquidityProviders, PoolCode, UniV3PoolCode } from 'sushi/router'
-import { CLTick, RToken, UniV3Pool } from 'sushi/tines'
+import { CLTick, UniV3Pool } from 'sushi/tines'
 import { Log, decodeEventLog } from 'viem'
 import { Counter } from './Counter.js'
 import { Logger } from './Logger.js'
@@ -347,8 +347,8 @@ export class AlgebraPoolWatcher extends EventEmitter {
 
     const v3Pool = new UniV3Pool(
       this.address,
-      this.token0 as RToken,
-      this.token1 as RToken,
+      this.token0.toRToken,
+      this.token1.toRToken,
       this.state.fee / 1_000_000,
       this.state.reserve0,
       this.state.reserve1,

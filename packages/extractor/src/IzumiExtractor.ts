@@ -155,7 +155,7 @@ export class IzumiExtractor {
       } else {
         Logger.warn(
           this.multiCallAggregator.chainId,
-          'Log collecting failed. Pools refetching',
+          'Izumi: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }

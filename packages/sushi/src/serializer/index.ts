@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'bun'
-// import { fileURLToPath } from 'url'
 import serializer from 'serialijse'
 import { ChainId } from 'sushi/chain'
 import { Native } from '../currency/index.js'

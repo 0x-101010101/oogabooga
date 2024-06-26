@@ -171,7 +171,7 @@ export class UniV3Extractor {
       } else {
         Logger.error(
           this.multiCallAggregator.chainId,
-          'Log collecting failed. Pools refetching',
+          'UniV2: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }

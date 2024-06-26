@@ -202,7 +202,7 @@ export class AlgebraExtractor {
       } else {
         Logger.error(
           this.multiCallAggregator.chainId,
-          'Log collecting failed. Pools refetching',
+          'Algebra: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }

@@ -182,7 +182,7 @@ export class UniV2Extractor {
       } else {
         Logger.error(
           this.multiCallAggregator.chainId,
-          'Log collecting failed. Pools refetching',
+          'UniV2: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((pc) =>
           this.updatePoolState(pc),
@@ -587,8 +587,8 @@ export class UniV2Extractor {
       args.startTime === undefined ? performance.now() : args.startTime
     const pool = new ConstantProductRPool(
       args.address,
-      t0 as RToken,
-      t1 as RToken,
+      t0.toRToken,
+      t1.toRToken,
       args.factory.fee,
       args.reserve0,
       args.reserve1,

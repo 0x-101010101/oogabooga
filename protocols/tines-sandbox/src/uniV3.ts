@@ -14,13 +14,7 @@ import {
 } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'
-import {
-  CLTick,
-  CL_MAX_TICK,
-  CL_MIN_TICK,
-  RToken,
-  UniV3Pool,
-} from 'sushi/tines'
+import { CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
 import { type Contract } from 'sushi/types'
 import { Address, DeployContractParameters, Hex, WalletClient } from 'viem'
 import { readContract, waitForTransactionReceipt } from 'viem/actions'
@@ -479,8 +473,8 @@ export async function createUniV3Pool(
 
   poolInfo.tinesPool = new UniV3Pool(
     SushiV3Pool.address,
-    token0 as RToken,
-    token1 as RToken,
+    token0.toRToken,
+    token1.toRToken,
     fee / 1e6,
     token0Balance,
     token1Balance,

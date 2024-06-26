@@ -8,8 +8,8 @@ export interface RToken {
   symbol: string
   address: string
   decimals: number
-  chainId?: number | string
-  tokenId?: string // if tokens' ids are equal then tokens are the same
+  chainId?: number | string | undefined
+  tokenId?: string | undefined // if tokens' ids are equal then tokens are the same
 }
 
 export function setTokenId(...tokens: RToken[]) {

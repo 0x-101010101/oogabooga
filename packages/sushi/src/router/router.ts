@@ -30,7 +30,7 @@ import { getRouteProcessor4Code } from './tines-to-route-processor-4.js'
 import { getRouteProcessorCode } from './tines-to-route-processor.js'
 
 function TokenToRToken(t: Type): RToken {
-  if (t instanceof Token) return t as RToken
+  if (t instanceof Token) return t.toRToken
   const nativeRToken: RToken = {
     address: '',
     name: t.name,

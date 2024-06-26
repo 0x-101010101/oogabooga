@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant'
 import { Address } from 'viem'
 import { Token } from '../currency'
 import { RPool, RToken, calcTokenAddressPrices } from '../tines/index.js'
@@ -414,6 +415,7 @@ export class IncrementalPricer {
     }
 
     // update price
+    invariant(this.prices[token.address], 'Token price is not defined')
     // @ts-ignore
     this.prices[token.address] *= priceMultiplicator
 

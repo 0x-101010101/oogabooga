@@ -14,7 +14,7 @@ import {
   PoolCode,
   Router,
 } from 'sushi/router'
-import { RToken, RouteStatus, findMultiRouteExactIn } from 'sushi/tines'
+import { RouteStatus, findMultiRouteExactIn } from 'sushi/tines'
 import {
   Abi,
   Address,
@@ -108,11 +108,11 @@ async function startInfinitTest(args: {
         const fromToken = tokens[i]
         const toToken = tokens[j]
         const route = findMultiRouteExactIn(
-          fromToken as RToken,
-          toToken as RToken,
+          fromToken.toRToken,
+          toToken.toRToken,
           1e12,
           pools.map((p) => p.pool),
-          tokens[0] as RToken,
+          tokens[0].toRToken,
           30e9,
         )
         if (route.status === RouteStatus.NoWay) {
@@ -121,14 +121,15 @@ async function startInfinitTest(args: {
           )
           continue
         }
-        const rpParams = Router.routeProcessor2Params(
-          poolMap,
+        const rpParams = Router.routeProcessor2Params({
+          poolCodesMap: poolMap,
           route,
           fromToken,
           toToken,
-          args.RP4Address,
-          args.RP4Address,
-        )
+          RPAddr: args.RP4Address,
+          to: '0x0000000000000000000000000000000000000000',
+          gaslessForwarderAddress: '0x0000000000000000000000000000000000000000',
+        })
         if (rpParams === undefined) {
           console.log(
             `Routing: ${fromToken.symbol} => ${toToken.symbol} ${route.status} ROUTE CREATION FAILED !!!`,

@@ -181,7 +181,7 @@ export class BeradromeExtractor {
       } else {
         Logger.warn(
           this.multiCallAggregator.chainId,
-          'Log collecting failed. Pools refetching',
+          'Beradrome: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((pc) =>
           this.updatePoolState(pc),
@@ -499,8 +499,8 @@ export class BeradromeExtractor {
       args.startTime === undefined ? performance.now() : args.startTime
     const pool = new BeradromeRPool(
       args.address,
-      args.token0 as RToken,
-      args.token1 as RToken,
+      args.token0.toRToken,
+      args.token1.toRToken,
       args.virtualReserve0,
       args.reserve0,
       args.reserve1,
@@ -551,8 +551,8 @@ export class BeradromeExtractor {
   }) {
     const redeemPool = new BeradromeRedeemRPool(
       args.address,
-      args.token0 as RToken,
-      args.token1 as RToken,
+      args.token0.toRToken,
+      args.token1.toRToken,
       args.frReserve0,
     )
     const redeemPoolCode = new BeradromeRedeemPoolCode(

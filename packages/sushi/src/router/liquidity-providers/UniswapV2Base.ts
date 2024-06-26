@@ -124,8 +124,8 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       const res1 = results?.[i]?.result?.[1]
 
       if (res0 && res1) {
-        const token0 = mapToken(this.chainId, pool.token0) as RToken
-        const token1 = mapToken(this.chainId, pool.token1) as RToken
+        const token0 = mapToken(this.chainId, pool.token0).toRToken
+        const token1 = mapToken(this.chainId, pool.token1).toRToken
         const rPool = new ConstantProductRPool(
           pool.address,
           token0,
@@ -379,8 +379,8 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
     poolsToAdd.forEach((address) => {
       const poolsToCreate = this.availablePools.get(address)
       if (poolsToCreate) {
-        const token0 = mapToken(this.chainId, poolsToCreate.token0) as RToken
-        const token1 = mapToken(this.chainId, poolsToCreate.token1) as RToken
+        const token0 = mapToken(this.chainId, poolsToCreate.token0).toRToken
+        const token1 = mapToken(this.chainId, poolsToCreate.token1).toRToken
         const rPool = new ConstantProductRPool(
           poolsToCreate.address,
           token0,
