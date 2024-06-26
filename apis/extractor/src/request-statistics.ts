@@ -150,7 +150,11 @@ export class RequestStatistics {
 
   requestRejected(reason: ResponseRejectReason) {
     ++this.rejected
-    ++this.rejects[reason]
+    if (this.rejects[reason] === undefined) {
+      this.rejects[reason] = 1
+    } else {
+      ++this.rejects[reason]
+    }
   }
 
   requestWasProcessed(startTime: number, knownTokens: boolean) {

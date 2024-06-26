@@ -1,5 +1,5 @@
-import { usePrice } from '@sushiswap/react-query'
 import { ChainId } from 'sushi'
+import { usePrice } from './usePrice'
 
 export default function useBeraPrice() {
   const addressIn = '0x5806E416dA447b267cEA759358cF22Cc41FAE80F'

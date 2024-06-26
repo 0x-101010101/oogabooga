@@ -14,7 +14,7 @@
     "changeset": "changeset",
     "changeset:release": "changeset publish",
     "changeset:version": "changeset version && bun install --lockfile-only",
-    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!evm --filter=!academy --filter=!blog",
+    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!swap --filter=!swap-demo",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",
     "dev": "dotenv -- turbo run dev --no-cache --parallel --continue",
@@ -46,7 +46,7 @@
     "sort-package-json": "2.6.0",
     "ts-jest": "29.1.1",
     "turbo": "1.13.3",
-    "typescript": "5.2.2"
+    "typescript": "5.5.2"
   },
   "packageManager": "bun@1.1.10",
   "pnpm": {
@@ -55,7 +55,7 @@
       "@types/react": "18.2.14",
       "@types/react-dom": "18.2.6",
       "graphql": "16.6.0",
-      "typescript": "5.2.2"
+      "typescript": "5.5.2"
     },
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"

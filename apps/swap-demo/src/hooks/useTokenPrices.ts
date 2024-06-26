@@ -1,7 +1,7 @@
 import { convertToDisplayFormat } from '@/utils/number'
-import { usePrice } from '@sushiswap/react-query'
 import { useMemo } from 'react'
 import { ChainId, Native, Token } from 'sushi'
+import { usePrice } from './usePrice'
 
 export default function useTokenPrices(
   tokenIn: Token | Native,

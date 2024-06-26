@@ -1,5 +1,6 @@
 import invariant from 'tiny-invariant'
 import { Address, getAddress } from 'viem'
+import { RToken } from '../tines/RPool.js'
 import { Currency } from './Currency.js'
 import { type Type } from './Type.js'
 import { type SerializedToken, tokenSchema } from './zod.js'
@@ -78,6 +79,18 @@ export class Token extends Currency {
    */
   public get wrapped(): Token {
     return this
+  }
+
+  public get toRToken(): RToken {
+    invariant(this.name, 'TOKEN_NAME')
+    invariant(this.symbol, 'TOKEN_SYMBOL')
+    return {
+      name: this.name,
+      address: this.address,
+      symbol: this.symbol,
+      decimals: this.decimals,
+      chainId: this.chainId,
+    }
   }
 
   // public get tokenURI(): string {

@@ -7,6 +7,7 @@ import {
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
+  BexCrocSwapPool,
   BridgeUnlimited,
   CLTick,
   ConstantProductRPool,
@@ -22,6 +23,7 @@ import { LiquidityProviders } from './liquidity-providers/index.js'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
+  BexCrocSwapPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   IzumiPoolCode,
@@ -38,6 +40,7 @@ enum PoolTypeIndex {
   Izumi = 4,
   Beradrome = 5,
   BeradromeRedeem = 6,
+  Bex = 7,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -168,6 +171,16 @@ export function serializePoolsBinary(
       stream.uint24(tokenIndex.get(p.token0.address) as number)
       stream.uint24(tokenIndex.get(p.token1.address) as number)
       stream.bigUInt(p.reserve0, p.address, 'frRes0')
+    } else if (pc instanceof BexCrocSwapPoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.Bex)
+      stream.address(p.address)
+      stream.uint24(tokenIndex.get(p.token0.address) as number)
+      stream.uint24(tokenIndex.get(p.token1.address) as number)
+      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+      stream.bigUInt(p.reserve0, p.address, 'res0')
+      stream.bigUInt(p.reserve1, p.address, 'res1')
+      stream.bigUInt(BigInt(p.poolIdx), p.address, 'poolIdx')
     } else {
       console.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -270,6 +283,12 @@ export function deserializePoolsBinary(
           readBeradromeRedeemRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
           liquidityProvider,
+        )
+        break
+      case PoolTypeIndex.Bex:
+        pools[i++] = new BexCrocSwapPoolCode(
+          readBexRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
         )
         break
       default:
@@ -442,6 +461,28 @@ function readBeradromeRedeemRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const frRes0 = stream.bigUInt()
   return new BeradromeRedeemRPool(address, token0, token1, frRes0)
+}
+
+function readBexRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BexCrocSwapPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const fee = stream.uint24() / FEE_FRACTIONS
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const poolIdx = stream.bigUInt()
+  return new BexCrocSwapPool(
+    address,
+    token0,
+    token1,
+    fee,
+    reserve0,
+    reserve1,
+    Number(poolIdx),
+  )
 }
 
 export function comparePoolArrays(

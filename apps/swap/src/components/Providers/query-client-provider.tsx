@@ -1,16 +1,14 @@
-import { createQueryClient } from '@sushiswap/react-query'
-// import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { QueryClientProvider as QueryClientProviderRQ } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider as QueryClientProviderRQ,
+} from '@tanstack/react-query'
 import React from 'react'
 
 export function QueryClientProvider({
   children,
 }: { children: React.ReactNode }) {
-  const client = createQueryClient()
+  const client = new QueryClient()
   return (
-    <QueryClientProviderRQ client={client}>
-      {children}
-      {/* <ReactQueryDevtools initialonlyOpen={false} /> */}
-    </QueryClientProviderRQ>
+    <QueryClientProviderRQ client={client}>{children}</QueryClientProviderRQ>
   )
 }

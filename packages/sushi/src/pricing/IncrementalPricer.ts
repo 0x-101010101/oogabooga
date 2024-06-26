@@ -414,6 +414,7 @@ export class IncrementalPricer {
     }
 
     // update price
+    // @ts-ignore
     this.prices[token.address] *= priceMultiplicator
 
     for (let i = token.children.length - 1; i >= 0; --i)

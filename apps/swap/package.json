@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "next build",
+    "check": "tsc --noEmit --pretty",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf .next",
     "dev": "next dev",
     "lint": "next lint && eslint src/**/*.ts*",
@@ -21,8 +22,6 @@
     "@radix-ui/react-popover": "^1.0.7",
     "@radix-ui/react-scroll-area": "^1.0.5",
     "@rainbow-me/rainbowkit": "2.0.5",
-    "@sushiswap/hooks": "workspace:*",
-    "@sushiswap/react-query": "workspace:*",
     "@tanstack/react-query": "4.28.0",
     "@tanstack/react-query-persist-client": "4.28.0",
     "@vercel/analytics": "1.1.1",

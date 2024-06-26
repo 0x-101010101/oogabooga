@@ -2,6 +2,7 @@ import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import {
   ExtractorConfig,
   FactoryAlgebra,
+  FactoryBex,
   FactoryV2,
   FactoryV3,
   LogFilterType,
@@ -134,6 +135,17 @@ export function factoryBeradrome(): FactoryBeradrome {
   return {
     address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
     provider: LiquidityProviders.Beradrome,
+  }
+}
+
+export function factoryBex(): FactoryBex {
+  return {
+    beraCrocMultiSwap: '0x21e2C0AFd058A89FCf7caf3aEA3cB84Ae977B73D',
+    indexerUrl:
+      'https://bartio-bex-indexer.berachain-devnet.com/gcgo/pool_stats',
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn',
+    provider: LiquidityProviders.Bex,
   }
 }
 
@@ -285,9 +297,8 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesAlgebra: [
       // algebraFactory()
     ],
-    poolsBeradrome: [
-      // factoryBeradrome()
-    ],
+    poolsBeradrome: [factoryBeradrome()],
+    factoriesBex: [factoryBex()],
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra:

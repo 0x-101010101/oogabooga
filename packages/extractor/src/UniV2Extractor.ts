@@ -630,7 +630,7 @@ export class UniV2Extractor {
 
   getTokensPoolsQuantity(tokenMap: Map<Token, number>) {
     const add = (token: RToken) => {
-      const num = tokenMap.get(token as Token) || 0
+      const num = tokenMap.get(token as Token) ?? 0
       tokenMap.set(token as Token, num + 1)
     }
     Array.from(this.poolMap.values()).forEach((p) => {

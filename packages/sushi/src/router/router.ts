@@ -192,7 +192,7 @@ export class Router {
         ),
       )
     }
-    let pools = Array.from(poolCodesList).map((pc) => pc.pool)
+    let pools = poolCodesList.map(({ pool }) => pool)
 
     if (poolFilter) pools = pools.filter(poolFilter)
 

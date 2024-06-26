@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/node'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
+import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 
 export const Currency = {
@@ -253,6 +254,7 @@ export class PriceProvider {
           totalR += r
           maxR = Math.max(r, maxR)
           levels.forEach((l, i) => {
+            invariant(levelsEx[i] !== undefined, 'levelsEx[i] !== undefined')
             if (r > l) levelsEx[i] += 1
           })
         }

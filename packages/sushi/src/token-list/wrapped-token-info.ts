@@ -1,7 +1,9 @@
 import type { Tags, TokenInfo, TokenList } from '@uniswap/token-lists'
+import invariant from 'tiny-invariant'
 import { Address, getAddress, isAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { Token, Type } from '../currency/index.js'
+import { RToken } from '../tines/index.js'
 
 type TagDetails = Tags[keyof Tags]
 
@@ -92,6 +94,18 @@ export class WrappedTokenInfo implements Token {
 
   public get wrapped(): Token {
     return this
+  }
+
+  public get toRToken(): RToken {
+    invariant(this.name, 'TOKEN_NAME')
+    invariant(this.symbol, 'TOKEN_SYMBOL')
+    return {
+      name: this.name,
+      address: this.address,
+      symbol: this.symbol,
+      decimals: this.decimals,
+      chainId: this.chainId,
+    }
   }
 
   public serialize() {

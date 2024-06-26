@@ -1,3 +1,5 @@
 export * from './config'
 export * from './EIP712Signature'
 export * from './schemas'
+export * from './src/types'
+export * from './src/fetch'

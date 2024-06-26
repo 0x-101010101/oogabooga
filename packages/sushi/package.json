@@ -221,7 +221,7 @@
     "@types/seedrandom": "3.0.1",
     "@wagmi/core": "2.6.17",
     "ts-node": "10.9.2",
-    "typescript": "5.2.2",
+    "typescript": "5.5.2",
     "viem": "2.9.21",
     "vitest": "0.34.6",
     "zod": "3.21.4"

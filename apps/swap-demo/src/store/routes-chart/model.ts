@@ -1,4 +1,4 @@
-import type { UseTradeReturn } from '@sushiswap/react-query'
+import type { UseTradeReturn } from '@/hooks/trade'
 import { createEvent, createStore } from 'effector'
 
 export const setRoutesChartValue = createEvent<UseTradeReturn>()

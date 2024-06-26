@@ -583,6 +583,24 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'USDT',
       name: 'USDT [Izumi]',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x05D0dD5135E3eF3aDE32a9eF9Cb06e8D37A6795D',
+      symbol: 'USDT',
+      name: 'Tether USD Coin',
+      decimals: 6,
+      tokenURI:
+        'https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x806Ef538b228844c73E8E692ADCFa8Eb2fCF729c',
+      symbol: 'DAI',
+      name: 'Decentralized USD Coin',
+      decimals: 18,
+      tokenURI:
+        'https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png?1696509996',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],

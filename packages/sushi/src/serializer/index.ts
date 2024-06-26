@@ -10,6 +10,7 @@ import {
   BentoPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
+  BexCrocSwapPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   IzumiPoolCode,
@@ -20,6 +21,7 @@ import {
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
+  BexCrocSwapPool,
   BridgeBento,
   BridgeUnlimited,
   ConstantProductRPool,
@@ -56,6 +58,8 @@ serializer.declarePersistable(BeradromePoolCode)
 serializer.declarePersistable(BeradromeRPool)
 serializer.declarePersistable(BeradromeRedeemPoolCode)
 serializer.declarePersistable(BeradromeRedeemRPool)
+serializer.declarePersistable(BexCrocSwapPoolCode)
+serializer.declarePersistable(BexCrocSwapPool)
 
 export { serializer }
 
@@ -176,10 +180,9 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
 
 export function serializePoolCodesJSON(pools: PoolCode[]): object {
   makeSerializable(pools)
-  const data = JSON.parse(JSON.stringify(pools))
-  // const data = serializer.serialize(pools)
+  const data = serializer.serialize(pools)
   restoreAfterSerialization(pools)
-  return data
+  return JSON.parse(data)
 }
 
 export function deserializePoolCodesJSON(data: string): PoolCode[] {

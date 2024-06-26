@@ -591,6 +591,7 @@ export class BeradromeExtractor {
     })
     // One way pools only
     Array.from(this.redeemPoolMap.values()).forEach((p) => {
+      add(p.pool.token0)
       add(p.pool.token1)
     })
   }

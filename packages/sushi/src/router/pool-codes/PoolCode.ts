@@ -2,13 +2,13 @@ import type { MultiRoute, RPool, RouteLeg } from '../../tines/index.js'
 import { LiquidityProviders } from '../liquidity-providers/index.js'
 
 // RPool extention for RP coding
-export abstract class PoolCode {
-  pool: RPool
+export abstract class PoolCode<TPool extends RPool = RPool> {
+  pool: TPool
   liquidityProvider: LiquidityProviders
   poolName: string
 
   constructor(
-    pool: RPool,
+    pool: TPool,
     liquidityProvider: LiquidityProviders,
     poolName: string,
   ) {

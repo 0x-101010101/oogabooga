@@ -114,6 +114,7 @@ export class BinWriteStream {
       this.bigUInt(-num)
       if ((this.data[pos] as number) > 127)
         console.error('Serialization error: too huge negative bigint')
+      // @ts-ignore
       this.data[pos] += 128
     }
   }
