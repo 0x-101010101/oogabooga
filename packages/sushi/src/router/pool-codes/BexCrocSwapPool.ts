@@ -16,6 +16,10 @@ export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapPool> {
     )
   }
 
+  override getStartPoint(): string {
+    return PoolCode.RouteProcessorAddress
+  }
+
   getSwapCodeForRouteProcessor(): string {
     throw new Error('BexCrocSwap is not supported by RP1')
   }
@@ -34,8 +38,8 @@ export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapPool> {
       .address(this.pool.address)
       .uint256(this.pool.poolIdx)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
+      .address(leg.tokenTo.address)
       .address(to)
-      .uint24(Math.round(leg.poolFee * 1_000_000))
       .toString()
     return code
   }
