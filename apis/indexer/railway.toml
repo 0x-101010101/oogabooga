@@ -1,10 +1,17 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./Dockerfile"
+dockerfilePath = "./apis/gasless-tx-relayer/Dockerfile"
+watchPatterns = ["apis/indexer/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
 numReplicas = 1
 healthcheckPath = "/health"
-sleepApplication = false
+sleepApplication = true
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
+
+[environments.pr.deploy]
+sleepApplication = true
+
+[environments.production.deploy]
+sleepApplication = false
