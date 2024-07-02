@@ -10,7 +10,7 @@
     ".prettierrc.js",
     "tsconfig.json"
   ],
-  "pipeline": {
+  "tasks": {
     "anvil": {
       "cache": false,
       "env": ["ANVIL_BLOCK_NUMBER", "ANVIL_FORK_URL", "ANVIL_PORT"],
@@ -48,12 +48,6 @@
     },
     "dev": {
       "dependsOn": ["^build", "generate"],
-      "dotEnv": [
-        ".env.development.local",
-        ".env.local",
-        ".env.development",
-        ".env"
-      ],
       "cache": false,
       "persistent": true
     },

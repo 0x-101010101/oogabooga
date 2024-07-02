@@ -1,5 +1,5 @@
 {
-  "name": "@sushiswap/router-api",
+  "name": "@oogabooga/router-api",
   "version": "0.0.0",
   "private": true,
   "description": "Sushi Router API",
@@ -34,15 +34,13 @@
     "@sentry/integrations": "^7.112.2",
     "@sentry/node": "7.112.2",
     "@sushiswap/extractor": "workspace:*",
-    "@wagmi/core": "2.6.17",
     "cors": "2.8.5",
     "dotenv": "16.3.1",
     "express": "4.18.2",
     "express-http-proxy": "^2.0.0",
     "sushi": "workspace:*",
     "viem": "2.16.4",
-    "wagmi": "2.5.20",
-    "zod": "3.21.4"
+    "zod": "3.23.8"
   },
   "devDependencies": {
     "@tsconfig/esm": "1.0.4",
@@ -55,6 +53,6 @@
     "artillery": "2.0.5",
     "autocannon": "7.14.0",
     "ts-node": "10.9.2",
-    "typescript": "5.2.2"
+    "typescript": "5.5.3"
   }
 }

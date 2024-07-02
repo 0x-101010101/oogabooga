@@ -34,19 +34,19 @@
     "@biomejs/biome": "1.5.2",
     "@changesets/changelog-github": "0.4.8",
     "@changesets/cli": "2.26.2",
-    "@types/bun": "^1.0.12",
+    "@types/bun": "latest",
     "@types/jest": "29.5.5",
     "bignumber.js": "^9.1.2",
     "dotenv-cli": "6.0.0",
     "eslint": "8.43.0",
     "jest": "29.7.0",
-    "lefthook": "^1.6.8",
+    "lefthook": "^1.6.18",
     "next": "14.1.4",
     "react-confetti": "^6.1.0",
-    "sort-package-json": "2.6.0",
+    "sort-package-json": "2.10.0",
     "ts-jest": "29.1.1",
-    "turbo": "1.13.3",
-    "typescript": "5.5.2"
+    "turbo": "2.0.6",
+    "typescript": "5.5.3"
   },
   "packageManager": "bun@1.1.10",
   "pnpm": {
@@ -55,7 +55,7 @@
       "@types/react": "18.2.14",
       "@types/react-dom": "18.2.6",
       "graphql": "16.6.0",
-      "typescript": "5.5.2"
+      "typescript": "5.5.3"
     },
     "patchedDependencies": {
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
@@ -63,7 +63,6 @@
   },
   "trustedDependencies": [
     "aws-sdk",
-    "lefthook",
     "swap",
     "@biomejs/biome"
   ]

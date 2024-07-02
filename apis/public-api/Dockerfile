@@ -4,7 +4,7 @@ RUN npm install -g bun@1.1.10
 WORKDIR /app
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline
-RUN bun turbo build --filter public-api
+RUN bun turbo build --filter @oogabooga/public-api
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app

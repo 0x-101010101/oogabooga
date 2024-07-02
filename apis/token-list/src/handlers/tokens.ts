@@ -20,15 +20,11 @@ export const isSupportedChainId = (
 const app = new Hono()
 
 app.get(
-  '',
+  '/',
   zValidator(
     'query',
     z.object({
-      chainId: z
-        .number({ coerce: true })
-        .int()
-        .positive()
-        .default(ChainId.BERACHAIN_ARTIO),
+      chainId: z.coerce.number().int().positive().optional().default(80085),
     }),
   ),
   (c) => {

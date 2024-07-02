@@ -1,6 +1,6 @@
 {
   "extends": ["//"],
-  "pipeline": {
+  "tasks": {
     "build": {
       "inputs": [
         "public",
@@ -15,13 +15,7 @@
         "tsconfig.json"
       ],
       "outputs": [".next/**", "!.next/cache/**"],
-      "dependsOn": ["^build"],
-      "dotEnv": [
-        ".env.production.local",
-        ".env.local",
-        ".env.production",
-        ".env"
-      ]
+      "dependsOn": ["^build"]
     },
     "check": {
       "dependsOn": ["^build"],
@@ -29,20 +23,13 @@
     },
     "dev": {
       "dependsOn": ["^build"],
-      "dotEnv": [
-        ".env.development.local",
-        ".env.local",
-        ".env.development",
-        ".env"
-      ],
       "cache": false,
       "persistent": true
     },
     "test": {
       "inputs": ["test/**"],
       "outputs": ["test-results/**"],
-      "dependsOn": ["build"],
-      "dotEnv": [".env.test.local", ".env.test", ".env"]
+      "dependsOn": ["build"]
     }
   }
 }

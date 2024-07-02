@@ -1,5 +1,5 @@
 {
-  "name": "@sushiswap/token-list-api",
+  "name": "@oogabooga/token-list-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,12 +13,12 @@
   "dependencies": {
     "@hono/zod-validator": "^0.2.2",
     "@oogabooga/utils": "workspace:*",
-    "hono": "4.4.6",
+    "hono": "4.4.10",
     "sushi": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "3.23.8"
   },
   "devDependencies": {
-    "@types/bun": "^1.1.4",
-    "typescript": "5.5.2"
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
   }
 }

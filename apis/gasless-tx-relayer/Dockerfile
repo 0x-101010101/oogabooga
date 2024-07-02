@@ -4,7 +4,7 @@ RUN npm install -g bun@1.1.10
 WORKDIR /app
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline
-RUN bun turbo build --filter gasless-tx-relayer
+RUN bun turbo build --filter @oogabooga/gasless-tx-relayer
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app

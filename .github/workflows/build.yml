@@ -39,7 +39,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install
       - name: Build
-        run: bunx turbo check --filter router-api
+        run: bunx turbo check --filter @oogabooga/router-api
   extractor-build:
     runs-on: ubuntu-latest
     steps:
@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install
       - name: Build
-        run: bunx turbo check --filter extractor-api
+        run: bunx turbo check --filter @oogabooga/extractor-api
   token-list-build:
     runs-on: ubuntu-latest
     steps:
@@ -57,7 +57,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install
       - name: Build
-        run: bun turbo check --filter token-list-api
+        run: bun turbo check --filter @oogabooga/token-list-api
   public-api-build:
     runs-on: ubuntu-latest
     steps:
@@ -66,4 +66,13 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install
       - name: Build
-        run: bunx turbo check --filter public-api
+        run: bunx turbo check --filter @oogabooga/public-api
+  gasless-tx-relayer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        uses: ./.github/actions/install
+      - name: Build
+        run: bunx turbo check --filter @oogabooga/gasless-tx-relayer
