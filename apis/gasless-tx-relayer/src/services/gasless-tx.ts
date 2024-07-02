@@ -8,7 +8,6 @@ import {
   isValidPermitSignature,
   tradeDataResultSchema,
 } from '@oogabooga/utils'
-import * as Sentry from '@sentry/bun'
 import type { Address } from 'viem'
 import { GaslessForwarderAbi } from '~/abi/GaslessForwarder.ts'
 import { account, walletClient } from '~/chainClient.ts'
@@ -39,7 +38,7 @@ export async function submitGaslessTransaction(
 
   const networkFee = await computeTransactionCostInTokenIn(gaslessRequestData)
 
-  if (networkFee >= gaslessRequestData.amountIn) {
+  if (networkFee >= gaslessRequestData.amountOutMin) {
     throw new Error('Insufficient funds')
   }
 
@@ -95,7 +94,7 @@ export async function submitGaslessTransactionWithPermit({
     permitData,
   )
 
-  if (networkFee >= gaslessRequestData.amountIn) {
+  if (networkFee >= gaslessRequestData.amountOutMin) {
     throw new Error('Insufficient funds')
   }
 
@@ -154,62 +153,43 @@ const computeTransactionCostInTokenIn = async (
   //     args: [argWithFees],
   //   })
   // }
-
-  const { normalizedSwapPrice, floatingPointExponent, status } =
-    await getTokenInToNativeRate(
-      gaslessRequestData.tokenIn,
-      gaslessRequestData.amountIn,
-    )
-  if (status === 'error') {
-    throw new Error('Failed to get price for token')
-  }
-
-  return (gas * BigInt(floatingPointExponent)) / BigInt(normalizedSwapPrice)
+  return getNativeAmountForToken(
+    gaslessRequestData.tokenOut,
+    gaslessRequestData.amountOutMin,
+    gas,
+  )
 }
 
-const getTokenInToNativeRate = async (token: Address, amount: bigint) => {
-  try {
-    const url = `${ROUTER_SERVER}/swap/v4/${CHAIN_ID}`
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        tokenIn: token,
-        tokenOut: NATIVE_ADDRESS,
-        amount: amount.toString(),
-        slippage: 0.01,
-        isGaslessTx: false,
-      }),
-    })
-
-    const responseData = await response.json()
-    const data = tradeDataResultSchema.safeParse(responseData)
-    if (data.success) {
-      const floatingPointExponent =
-        10 ** (data.data.primaryPrice.toString().split('.')[1]?.length || 0)
-      const normalizedSwapPrice = floatingPointExponent * data.data.primaryPrice
-
-      return {
-        normalizedSwapPrice,
-        floatingPointExponent,
-        status: 'success',
-      }
-    }
-
-    return {
-      status: 'error',
-      floatingPointExponent: 1,
-      normalizedSwapPrice: 0,
-    }
-  } catch (e) {
-    Sentry.captureException(e)
-    console.error(e)
-    return {
-      status: 'error',
-      floatingPointExponent: 1,
-      normalizedSwapPrice: 0,
-    }
+// TODO this strategy shall be replaced by a BUY operation once supported
+const getNativeAmountForToken = async (
+  token: Address,
+  inputTokenAmount: bigint,
+  nativeTokenAmount: bigint,
+) => {
+  if (token === NATIVE_ADDRESS) {
+    return nativeTokenAmount
   }
+
+  const url = `${ROUTER_SERVER}/swap/v4/${CHAIN_ID}`
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      tokenIn: token,
+      tokenOut: NATIVE_ADDRESS,
+      amount: inputTokenAmount.toString(),
+      slippage: 0.01,
+      isGaslessTx: false,
+    }),
+  })
+
+  const responseData = await response.json()
+  const { status, assumedAmountOut } = tradeDataResultSchema.parse(responseData)
+  if (status !== 'Success') {
+    throw new Error('Swap call failed')
+  }
+
+  return (nativeTokenAmount * inputTokenAmount) / BigInt(assumedAmountOut)
 }
