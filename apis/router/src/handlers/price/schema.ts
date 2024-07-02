@@ -20,7 +20,7 @@ export const allPricesSchema = z.object({
     .int()
     .gte(0)
     .lte(2 ** 256)
-    .default(ChainId.ETHEREUM)
+    .default(ChainId.BERACHAIN_BARTIO)
     .refine(
       (chainId) =>
         isExtractorSupportedChainId(chainId) && STABLES[chainId] !== undefined,
@@ -39,7 +39,7 @@ export const singleAddressSchema = z.object({
     .int()
     .gte(0)
     .lte(2 ** 256)
-    .default(ChainId.ETHEREUM)
+    .default(ChainId.BERACHAIN_BARTIO)
     .refine(
       (chainId) =>
         isExtractorSupportedChainId(chainId) && STABLES[chainId] !== undefined,
