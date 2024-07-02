@@ -7,7 +7,7 @@
     "check": "tsc --pretty --noEmit && bun run db:check",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "db:check": "drizzle-kit check:pg",
-    "db:generate": "drizzle-kit generate:pg --schema ./src/schema.ts --out=./src/migrations",
+    "generate": "drizzle-kit generate:pg --schema ./src/schema.ts --out=./src/migrations",
     "db:migrate": "bun run src/migrate.ts",
     "db:seed": "bun run ./src/seed.ts"
   },

@@ -56,7 +56,8 @@
         ".mesh/**/*",
         ".graphclient/**/*",
         "src/generated.ts",
-        "typechain"
+        "typechain",
+        "migrations/**/*"
       ],
       "cache": false
     },
@@ -93,7 +94,8 @@
       "cache": true
     },
     "db:migrate": {
-      "cache": true
+      "cache": true,
+      "env": ["DATABASE_URL"]
     }
   }
 }
