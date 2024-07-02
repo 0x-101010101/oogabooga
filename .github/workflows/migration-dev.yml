@@ -24,4 +24,6 @@ jobs:
         uses: ./.github/actions/install
 
       - name: Run migration
+        env:
+          DATABASE_URL: ${{ secrets.DEV_DATABASE_URL }}
         run: bun run db:migrate
