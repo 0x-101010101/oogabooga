@@ -40,13 +40,16 @@ export type PoolMetadata = PoolMetadataBody & {
   address: Address
 }
 
-export const poolDataSchema = z.object({
-  baseTvl: z.number(),
-  quoteTvl: z.number(),
-  feeRate: z.number(),
-})
-export type PoolData = z.infer<typeof poolDataSchema>
+export type PoolData = {
+  baseReserve: bigint
+  quoteReserve: bigint
+  feeRate: number
+}
 
-export const poolDataResponseSchema = z.object({
-  data: poolDataSchema,
+export const poolDataIndexerResponseSchema = z.object({
+  data: z.object({
+    baseTvl: z.number(),
+    quoteTvl: z.number(),
+    feeRate: z.number(),
+  }),
 })

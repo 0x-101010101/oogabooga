@@ -33,7 +33,7 @@ import {
   PoolCacheRecord,
   PoolData,
   PoolMetadata,
-  poolDataResponseSchema,
+  poolDataIndexerResponseSchema,
   poolMetadataResponseSchema,
 } from './types'
 
@@ -159,22 +159,21 @@ export class BexExtractor {
     )
 
     // Initialize all RPool and PoolCode objects
-    const poolCodes = poolsWithMetadata
-      // TODO: Consider pools without liquidity
-      .map(([factory, poolMetadata, baseToken, quoteToken, poolData]) => {
+    const poolCodes = poolsWithMetadata.map(
+      ([factory, poolMetadata, baseToken, quoteToken, poolData]) => {
         const pool = new BexCrocSwapRPool(
           poolMetadata.address,
           baseToken.toRToken,
           quoteToken.toRToken,
           poolData.feeRate,
-          // TODO: check that it should be absolute value here
-          BigInt(Math.abs(poolData.baseTvl)),
-          BigInt(Math.abs(poolData.quoteTvl)),
+          poolData.baseReserve,
+          poolData.quoteReserve,
           poolMetadata.poolIdx,
           factory.beraCrocMultiSwap,
         )
         return new BexCrocSwapPoolCode(pool, factory.provider)
-      })
+      },
+    )
 
     // Save all pool codes to local state
     poolCodes.reduce(
@@ -367,7 +366,7 @@ export class BexExtractor {
       )
     }
 
-    pool.updateReserves(BigInt(poolData.baseTvl), BigInt(poolData.quoteTvl))
+    pool.updateReserves(poolData.baseReserve, poolData.quoteReserve)
   }
 
   getPoolsBetweenTokenSets(
@@ -461,12 +460,16 @@ export class BexExtractor {
     }).toString()
 
     const [err, res] = await reliableFetchJson(
-      poolDataResponseSchema,
+      poolDataIndexerResponseSchema,
       `${factory.indexerUrl}?${searchParams}`,
     )
     if (err) return safeError(err)
 
-    return safeResult(res?.data)
+    return safeResult({
+      baseReserve: BigInt(res.data.baseTvl),
+      quoteReserve: BigInt(res.data.quoteTvl),
+      feeRate: res.data.feeRate,
+    })
   }
 
   private async getPoolDataOnChain(
@@ -515,12 +518,12 @@ export class BexExtractor {
     }
 
     const feeRate = PoolIdxFeesMap[poolMetadata.poolIdx]
-    const base = CrocSwapMath.baseReserves(liquidity, price)
-    const quote = CrocSwapMath.quoteReserves(liquidity, price)
+    const baseReserve = CrocSwapMath.baseReserves(liquidity, price)
+    const quoteReserve = CrocSwapMath.quoteReserves(liquidity, price)
 
     return safeResult({
-      baseTvl: Number(base),
-      quoteTvl: Number(quote),
+      baseReserve,
+      quoteReserve,
       feeRate,
     })
   }
