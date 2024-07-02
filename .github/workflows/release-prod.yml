@@ -18,7 +18,6 @@ jobs:
       - name: Install Railway CLI
         run: curl -fsSL https://railway.app/install.sh | sh
 
-      # Chain-agnostic
       - name: Deploy Token List
         run: railway up -s token-list -d
 
@@ -30,9 +29,9 @@ jobs:
       - name: Deploy Public API artio
         run: railway up -s public-api-artio -d
       # Bartio
-      - name: Deploy Router artio
+      - name: Deploy Router bartio
         run: railway up -s router-bartio-prod -d
-      - name: Deploy Extractor artio
+      - name: Deploy Extractor bartio
         run: railway up -s extractor-bartio-prod -d
-      - name: Deploy Public API artio
+      - name: Deploy Public API bartio
         run: railway up -s public-api-bartio-prod -d

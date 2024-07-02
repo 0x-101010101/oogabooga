@@ -7,7 +7,7 @@ import {
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
-  BexCrocSwapPool,
+  BexCrocSwapRPool,
   BridgeUnlimited,
   CLTick,
   ConstantProductRPool,
@@ -181,6 +181,7 @@ export function serializePoolsBinary(
       stream.bigUInt(p.reserve0, p.address, 'res0')
       stream.bigUInt(p.reserve1, p.address, 'res1')
       stream.bigUInt(BigInt(p.poolIdx), p.address, 'poolIdx')
+      stream.address(p.beraCrocMultiSwap)
     } else {
       console.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -466,7 +467,7 @@ function readBeradromeRedeemRPool(
 function readBexRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
-): BexCrocSwapPool {
+): BexCrocSwapRPool {
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
@@ -474,7 +475,8 @@ function readBexRPool(
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
   const poolIdx = stream.bigUInt()
-  return new BexCrocSwapPool(
+  const beraCrocMultiSwap = stream.address()
+  return new BexCrocSwapRPool(
     address,
     token0,
     token1,
@@ -482,6 +484,7 @@ function readBexRPool(
     reserve0,
     reserve1,
     Number(poolIdx),
+    beraCrocMultiSwap,
   )
 }
 

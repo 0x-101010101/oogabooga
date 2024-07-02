@@ -25,7 +25,7 @@
     "node-cache": "^5.1.2",
     "postgres": "^3.4.4",
     "sushi": "workspace:*",
-    "viem": "2.9.21",
+    "viem": "2.16.4",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -1,5 +1,11 @@
 export type WebAddress = `https://${string}`
 
-export type SafePromise<T, E extends Error = Error> = Promise<
-  [E, undefined] | [undefined, T]
->
+/**
+ * Typesafe way to check if item is in array and assigns correct type to it
+ */
+export function isInArray<T, A extends T>(
+  item: T,
+  array: readonly A[],
+): item is A {
+  return array.includes(item as A)
+}

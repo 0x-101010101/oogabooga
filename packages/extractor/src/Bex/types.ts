@@ -5,8 +5,10 @@ import { LiquidityProviders } from 'sushi'
 import { Address } from 'viem'
 import z from 'zod'
 
-export interface FactoryBex {
+export type FactoryBex = {
   beraCrocMultiSwap: Address
+  crocQuery: Address
+  crocSwapDex: Address
   // e.g https://bartio-bex-indexer.berachain-devnet.com/gcgo/pool_stats
   indexerUrl: WebAddress
   // e.g subgraphUrl: https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn
@@ -14,7 +16,7 @@ export interface FactoryBex {
   provider: LiquidityProviders.Bex
 }
 
-export interface PoolCacheRecord {
+export type PoolCacheRecord = {
   address: Address
   base: Address
   quote: Address

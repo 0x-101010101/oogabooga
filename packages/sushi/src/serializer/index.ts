@@ -20,7 +20,7 @@ import {
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
-  BexCrocSwapPool,
+  BexCrocSwapRPool,
   BridgeBento,
   BridgeUnlimited,
   ConstantProductRPool,
@@ -58,7 +58,7 @@ serializer.declarePersistable(BeradromeRPool)
 serializer.declarePersistable(BeradromeRedeemPoolCode)
 serializer.declarePersistable(BeradromeRedeemRPool)
 serializer.declarePersistable(BexCrocSwapPoolCode)
-serializer.declarePersistable(BexCrocSwapPool)
+serializer.declarePersistable(BexCrocSwapRPool)
 
 export { serializer }
 

@@ -1,6 +1,6 @@
 import * as _ from 'radash'
 import z from 'zod'
-import type { SafePromise } from './types'
+import type { SafePromise } from './safe'
 
 /**
  * Wrapper around native fetch API that retries up to 3 times

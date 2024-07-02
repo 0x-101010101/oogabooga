@@ -141,6 +141,8 @@ export function factoryBeradrome(): FactoryBeradrome {
 export function factoryBex(): FactoryBex {
   return {
     beraCrocMultiSwap: '0x21e2C0AFd058A89FCf7caf3aEA3cB84Ae977B73D',
+    crocSwapDex: '0xAB827b1Cc3535A9e549EE387A6E9C3F02F481B49',
+    crocQuery: '0x8685CE9Db06D40CBa73e3d09e6868FE476B5dC89',
     indexerUrl:
       'https://bartio-bex-indexer.berachain-devnet.com/gcgo/pool_stats',
     subgraphUrl:

@@ -15,7 +15,7 @@
     "@sushiswap/extractor": "workspace:*",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",
-    "viem": "2.9.21"
+    "viem": "2.16.4"
   },
   "devDependencies": {
     "typescript": "5.2.2"

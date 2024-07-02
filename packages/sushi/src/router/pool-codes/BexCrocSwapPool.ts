@@ -1,5 +1,5 @@
 import type {
-  BexCrocSwapPool,
+  BexCrocSwapRPool,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
@@ -7,8 +7,8 @@ import { HEXer } from '../HEXer.js'
 import { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapPool> {
-  constructor(pool: BexCrocSwapPool, liquidityProvider: LiquidityProviders) {
+export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapRPool> {
+  constructor(pool: BexCrocSwapRPool, liquidityProvider: LiquidityProviders) {
     super(
       pool,
       liquidityProvider,
@@ -35,7 +35,7 @@ export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapPool> {
   ): string {
     const code = new HEXer()
       .uint8(10) // bex pool
-      .address(this.pool.address)
+      .address(this.pool.beraCrocMultiSwap)
       .uint256(this.pool.poolIdx)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
       .address(leg.tokenTo.address)
