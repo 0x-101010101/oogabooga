@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "name": "router-stats",
+  "abis": {
+    "router": {
+      "path": "../abi/router.json"
+    }
+  },
+  "instances": [
+    {
+      "abi": "router",
+      "address": "0x3d58436B0341c8af14592A9fb86940a13EE2CE09",
+      "startBlock": 622030,
+      "chain": "berachain-bartio"
+    }
+  ]
+}

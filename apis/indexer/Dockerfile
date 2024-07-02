@@ -1,0 +1,13 @@
+# oven/bun images dont work, have to have node underneath to build
+FROM node:20.12.2 as build
+RUN npm install -g bun@1.1.10
+WORKDIR /app
+COPY . .
+RUN bun install --frozen-lockfile --prefer-offline
+RUN bun turbo build --filter indexer
+
+FROM gcr.io/distroless/base-debian11
+WORKDIR /app
+COPY --from=build /app/apis/indexer/bin /app/bin
+
+CMD [ "/app/bin" ]

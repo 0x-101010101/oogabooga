@@ -1,0 +1,13 @@
+import type { Address } from 'viem'
+import { CHAIN_ID, ROUTER_URL } from '../config.ts'
+
+export const getPrices = async (): Promise<Record<Address, number>> => {
+  const response = await fetch(`${ROUTER_URL}/price/v1/${CHAIN_ID}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+
+  return response.json()
+}
