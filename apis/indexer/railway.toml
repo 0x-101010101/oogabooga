@@ -1,6 +1,6 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apis/gasless-tx-relayer/Dockerfile"
+dockerfilePath = "./apis/indexer/Dockerfile"
 watchPatterns = ["apis/indexer/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
