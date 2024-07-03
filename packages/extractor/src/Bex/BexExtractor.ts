@@ -1,23 +1,29 @@
 import {
   SafePromise,
-  isInArray,
   reliableFetchJson,
   safeError,
   safeReliableTry,
   safeResult,
 } from '@oogabooga/utils'
-import { parseAbiItem } from 'abitype'
 import * as _ from 'radash'
-import { BexCrocSwapPoolCode, Token } from 'sushi'
-import { BexCrocSwapRPool, RToken } from 'sushi/tines'
+import { BexCrocSwapPoolCode, Token, WNATIVE_ADDRESS } from 'sushi'
+import {
+  BexCrocSwapRPool,
+  PoolIdx,
+  PoolIdxList,
+  RToken,
+  isValidPoolIdx,
+} from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   Address,
   Log,
   PublicClient,
+  decodeAbiParameters,
   decodeEventLog,
   getAddress,
   toHex,
+  zeroAddress,
 } from 'viem'
 import { Counter } from '../Counter'
 import { LogFilter2 } from '../LogFilter2'
@@ -26,9 +32,11 @@ import { MultiCallAggregator } from '../MulticallAggregator'
 import { PermanentCache } from '../PermanentCache'
 import { TokenManager } from '../TokenManager'
 import { CrocSwapMath } from './BexMath'
+import { BexCrocEventAbi, CrocWarmCmdInputAbiParameters } from './CrocEvent.abi'
 import { CROC_QUERY_ABI } from './CrocQuery.abi'
-import { EventType, PoolIdxFeesMap, PoolIdxList } from './constants'
+import { isValidProtocolCmd, protocolCmds } from './constants'
 import {
+  EventType,
   FactoryBex,
   PoolCacheRecord,
   PoolData,
@@ -43,12 +51,6 @@ import {
  * - Ways to check if pool exists
  * - Pool concurrency
  */
-
-const BexCrocSwapEventListenAbi = [
-  parseAbiItem(
-    'event CrocSwap(address indexed base, address indexed quote, uint256 poolIdx, bool isBuy, bool inBaseQty, uint128 qty, uint16 tip, uint128 limitPrice, uint128 minOut, uint8 reserveFlags, int128 baseFlow, int128 quoteFlow)',
-  ),
-]
 
 export class BexExtractor {
   readonly multiCallAggregator: MultiCallAggregator
@@ -88,8 +90,6 @@ export class BexExtractor {
       cacheDir,
       `bexPools-${this.multiCallAggregator.chainId}`,
     )
-
-    // TODO: add new filters to logFilter
   }
 
   async start() {
@@ -102,7 +102,7 @@ export class BexExtractor {
     // Get all the pools from the subgraph
     const poolMetadataWithFactories = await Promise.all(
       this.factories.map(async (factory) => {
-        const [err, poolMetadata] = await this.getPoolMetadata(factory)
+        const [err, poolMetadata] = await this.queryPoolMetadata(factory)
         // Fail-stop - initialization failed
         if (err) throw err
 
@@ -126,7 +126,7 @@ export class BexExtractor {
     const poolsWithData = await Promise.all(
       poolMetadataWithKnownTokens.map(
         async ([factory, poolMetadata, baseToken, quoteToken]) => {
-          const [err, poolData] = await this.getPoolDataOnChain(
+          const [err, poolData] = await this.queryPoolDataOnChain(
             factory,
             poolMetadata,
           )
@@ -157,7 +157,6 @@ export class BexExtractor {
           poolMetadata.address,
           baseToken.toRToken,
           quoteToken.toRToken,
-          poolData.feeRate,
           poolData.baseReserve,
           poolData.quoteReserve,
           poolMetadata.poolIdx,
@@ -193,75 +192,109 @@ export class BexExtractor {
 
     setInterval(() => this.updatePools(), 3 * 60 * 1000)
 
-    this.logFilter.addFilter(BexCrocSwapEventListenAbi, (logs?: Log[]) => {
-      if (logs) {
-        const eventTypeCount = {
-          eventKnown: 0,
-          eventUnknown: 0,
-          eventIgnore: 0,
-          eventRemoved: 0,
-        } satisfies Record<EventType, number>
-
-        for (const log of logs) {
-          const eventType = this.processLog(log)
-          eventTypeCount[eventType] += 1
-        }
-
-        const blockNumber =
-          logs.length > 0
-            ? Number(logs[logs.length - 1].blockNumber || 0)
-            : '<undefined>'
-        const { eventKnown, eventIgnore, eventUnknown, eventRemoved } =
-          eventTypeCount
-        const eventInfo = [
-          eventKnown > 0 ? `${eventKnown} known` : '',
-          eventIgnore > 0 ? `${eventIgnore} ignore` : '',
-          eventUnknown > 0 ? `${eventUnknown} unknown` : '',
-          eventRemoved > 0 ? `${eventRemoved} removed` : '',
-        ]
-          .filter((e) => e !== '')
-          .join(', ')
-
-        this.log(
-          'info',
-          `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
-        )
+    // TODO: Move it back to constructor once concurrency is enabled
+    this.logFilter.addFilter(BexCrocEventAbi, (logs?: Log[]) => {
+      if (!logs) {
+        this.log('warning', 'Log collecting failed. Pools refetching')
+        return this.updatePools()
       }
+
+      const eventTypeCount = {
+        eventKnown: 0,
+        eventUnknown: 0,
+        eventIgnore: 0,
+        eventRemoved: 0,
+      } satisfies Record<EventType, number>
+
+      for (const log of logs) {
+        const eventType = this.processLog(log)
+        eventTypeCount[eventType] += 1
+      }
+
+      const blockNumber =
+        logs.length > 0
+          ? Number(logs[logs.length - 1].blockNumber || 0)
+          : '<undefined>'
+      const { eventKnown, eventIgnore, eventUnknown, eventRemoved } =
+        eventTypeCount
+      const eventInfo = [
+        eventKnown > 0 ? `${eventKnown} known` : '',
+        eventIgnore > 0 ? `${eventIgnore} ignore` : '',
+        eventUnknown > 0 ? `${eventUnknown} unknown` : '',
+        eventRemoved > 0 ? `${eventRemoved} removed` : '',
+      ]
+        .filter((e) => e !== '')
+        .join(', ')
+
+      this.log(
+        'info',
+        `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
+      )
     })
   }
 
   private processLog(log: Log): EventType {
-    const {
-      args: { base, quote, poolIdx, baseFlow, quoteFlow },
-    } = decodeEventLog({
-      abi: BexCrocSwapEventListenAbi,
+    const { args, eventName } = decodeEventLog({
+      abi: BexCrocEventAbi,
       data: log.data,
       topics: log.topics,
     })
 
-    const poolId = this.computeUniqueId(
-      log.address,
-      base,
-      quote,
-      Number(poolIdx),
-    )
-    const poolCode = this.poolMap.get(poolId)
-    if (!poolCode) {
-      // TODO: consider adding the pool if the tokens are known
-      return 'eventUnknown'
+    switch (eventName) {
+      case 'CrocWarmCmd': {
+        const { baseFlow, quoteFlow, input } = args
+        const [protocolCmd, base, quote, _poolIdx] = decodeAbiParameters(
+          CrocWarmCmdInputAbiParameters,
+          input,
+        )
+
+        const poolIdx = Number(_poolIdx)
+        if (!isValidPoolIdx(poolIdx)) return 'eventUnknown'
+
+        const poolCode = this.getPool(log.address, base, quote, poolIdx)
+        if (!poolCode) return 'eventUnknown'
+
+        if (!isValidProtocolCmd(protocolCmd)) return 'eventUnknown'
+
+        // Unsure yet what happens with liquidity so can find out when event is seen
+        if (protocolCmd === protocolCmds.HARVEST_LP) {
+          this.updatePool(poolCode.pool)
+          this.log(
+            'warning',
+            `HARVEST LP encountered ${baseFlow}, ${quoteFlow}, tx_hash: ${log.transactionHash}`,
+          )
+          return 'eventKnown'
+        }
+
+        // Update reserves for the given pool
+        poolCode.pool.addReserves(baseFlow, quoteFlow)
+
+        return 'eventIgnore'
+      }
+      case 'CrocSwap': {
+        const { base, quote, poolIdx, baseFlow, quoteFlow } = args
+        const poolIdxNum = Number(poolIdx)
+
+        if (!isValidPoolIdx(poolIdxNum)) return 'eventUnknown'
+
+        const poolCode = this.getPool(log.address, base, quote, poolIdxNum)
+
+        // TODO: consider adding the pool if the tokens are known
+        if (!poolCode) return 'eventUnknown'
+
+        if (log.removed) {
+          this.updatePool(poolCode.pool)
+          return 'eventRemoved'
+        }
+
+        // Update reserves for the given pool
+        poolCode.pool.addReserves(baseFlow, quoteFlow)
+
+        return 'eventKnown'
+      }
+      default:
+        return 'eventUnknown'
     }
-
-    if (log.removed) {
-      this.updatePool(poolCode.pool)
-      return 'eventRemoved'
-    }
-
-    // Update reserves for the given pool
-    const baseRes = poolCode.pool.reserve0 + BigInt(baseFlow)
-    const quoteRes = poolCode.pool.reserve1 + BigInt(quoteFlow)
-    poolCode.pool.updateReserves(baseRes, quoteRes)
-
-    return 'eventKnown'
   }
 
   private log(logMessageLevel: LogsMessageLevel, msg: string, err?: unknown) {
@@ -271,10 +304,14 @@ export class BexExtractor {
 
   computeUniqueId(
     address: Address,
-    base: Address,
-    quote: Address,
-    poolIdx: number,
+    _base: Address,
+    _quote: Address,
+    poolIdx: PoolIdx,
   ) {
+    const wbera = WNATIVE_ADDRESS[this.multiCallAggregator.chainId]
+    const base = _base === zeroAddress ? wbera : _base
+    const quote = _quote === zeroAddress ? wbera : _quote
+
     return `${address.toLowerCase()}-${base.toLowerCase()}-${quote.toLowerCase()}-${poolIdx}`
   }
 
@@ -292,13 +329,11 @@ export class BexExtractor {
 
     return factoryPoolIdxPairCombinations
       .map(([crocSwapDex, poolIdx]) =>
-        this.poolMap.get(
-          this.computeUniqueId(
-            crocSwapDex,
-            baseToken.address,
-            quoteToken.address,
-            poolIdx,
-          ),
+        this.getPool(
+          crocSwapDex,
+          baseToken.address,
+          quoteToken.address,
+          poolIdx,
         ),
       )
       .filter((pool) => pool !== undefined)
@@ -324,17 +359,17 @@ export class BexExtractor {
     }
   }
 
-  async updatePools(): Promise<void> {
+  private async updatePools(): Promise<void> {
     await Promise.all(
       [...this.poolMap.values()].map(async ({ pool }) => this.updatePool(pool)),
     )
   }
 
-  async updatePool(pool: BexCrocSwapRPool): Promise<void> {
+  private async updatePool(pool: BexCrocSwapRPool): Promise<void> {
     const factory = this.getFactory(pool.address)
     invariant(factory, 'Factory must always be found')
 
-    const [err, poolData] = await this.getPoolDataOnChain(factory, {
+    const [err, poolData] = await this.queryPoolDataOnChain(factory, {
       address: pool.address,
       base: getAddress(pool.token0.address),
       quote: getAddress(pool.token1.address),
@@ -406,7 +441,17 @@ export class BexExtractor {
     )
   }
 
-  private async getPoolMetadata(
+  private getPool(
+    address: Address,
+    base: Address,
+    quote: Address,
+    poolIdx: PoolIdx,
+  ): BexCrocSwapPoolCode | undefined {
+    const poolId = this.computeUniqueId(address, base, quote, poolIdx)
+    return this.poolMap.get(poolId)
+  }
+
+  private async queryPoolMetadata(
     factory: FactoryBex,
   ): SafePromise<PoolMetadata[]> {
     const [err, res] = await reliableFetchJson(
@@ -431,10 +476,19 @@ export class BexExtractor {
 
     if (err) return safeError(err)
 
-    const poolMetadata = res.data.pools.map((data) => ({
-      ...data,
-      address: factory.crocSwapDex,
-    }))
+    const poolMetadata = res.data.pools.flatMap((data) => {
+      if (!isValidPoolIdx(data.poolIdx)) {
+        this.log('warning', `BEX: Invalid poolIdx-${data.poolIdx}`)
+        return []
+      }
+      return [
+        {
+          ...data,
+          poolIdx: data.poolIdx,
+          address: factory.crocSwapDex,
+        },
+      ]
+    })
 
     return safeResult(poolMetadata)
   }
@@ -460,11 +514,10 @@ export class BexExtractor {
     return safeResult({
       baseReserve: BigInt(res.data.baseTvl),
       quoteReserve: BigInt(res.data.quoteTvl),
-      feeRate: res.data.feeRate,
     })
   }
 
-  private async getPoolDataOnChain(
+  private async queryPoolDataOnChain(
     factory: FactoryBex,
     poolMetadata: PoolMetadata,
   ): SafePromise<PoolData | undefined> {
@@ -504,19 +557,15 @@ export class BexExtractor {
     }
 
     // Check if it has valid poolIdx
-    if (!isInArray(poolMetadata.poolIdx, PoolIdxList)) {
-      this.log('warning', `Invalid poolIdx-${poolMetadata.poolIdx}`)
+    if (!isValidPoolIdx(poolMetadata.poolIdx))
       return safeError(new Error('Invalid poolIdx'))
-    }
 
-    const feeRate = PoolIdxFeesMap[poolMetadata.poolIdx]
     const baseReserve = CrocSwapMath.baseReserves(liquidity, price)
     const quoteReserve = CrocSwapMath.quoteReserves(liquidity, price)
 
     return safeResult({
       baseReserve,
       quoteReserve,
-      feeRate,
     })
   }
 

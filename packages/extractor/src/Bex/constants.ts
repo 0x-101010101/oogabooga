@@ -1,23 +1,19 @@
-export const poolIdxList = [36000, 36001, 36002] as const
+export const protocolCmds = {
+  MINT_AMBIENT_LIQ_LP: 3,
+  MINT_AMBIENT_BASE_LP: 31,
+  MINT_AMBIENT_QUOTE_LP: 32,
 
-export const poolIdxFeesMap = {
-  36000: 0.0005,
-  36001: 0.003,
-  36002: 0.01,
-} satisfies Record<PoolIdx, number>
+  BURN_AMBIENT_LIQ_LP: 4,
+  BURN_AMBIENT_BASE_LP: 41,
+  BURN_AMBIENT_QUOTE_LP: 42,
 
-export type EventType =
-  | 'eventKnown'
-  | 'eventUnknown'
-  | 'eventIgnore'
-  | 'eventRemoved'
+  HARVEST_LP: 5,
+}
 
-export const PoolIdxList = [36000, 36001, 36002] as const
-export type PoolIdx = (typeof PoolIdxList)[number]
+type ProtocolCmd = (typeof protocolCmds)[keyof typeof protocolCmds]
 
-// Pools are limited to these 3 types. More to be added in the future, maybe for stablecoins
-export const PoolIdxFeesMap = {
-  36000: 0.0005,
-  36001: 0.003,
-  36002: 0.01,
-} satisfies Record<PoolIdx, number>
+export function isValidProtocolCmd(
+  protocolCmd: number,
+): protocolCmd is ProtocolCmd {
+  return Object.values(protocolCmds).includes(protocolCmd as ProtocolCmd)
+}

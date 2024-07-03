@@ -1,8 +1,7 @@
 import { Address } from 'viem'
-import { ConstantProductRPool } from './PrimaryPools'
-import { RToken } from './RPool'
-
-const ROUND_PRECISION_WEI = 4
+import { ConstantProductRPool } from '../PrimaryPools'
+import { RToken } from '../RPool'
+import { PoolIdx, PoolIdxFeesMap, ROUND_PRECISION_WEI } from './constants'
 
 export class BexCrocSwapRPool extends ConstantProductRPool {
   constructor(
@@ -10,13 +9,12 @@ export class BexCrocSwapRPool extends ConstantProductRPool {
     address: Address,
     token0: RToken,
     token1: RToken,
-    fee: number,
     reserve0: bigint,
     reserve1: bigint,
-    public readonly poolIdx: number,
+    public readonly poolIdx: PoolIdx,
     public readonly beraCrocMultiSwap: Address,
   ) {
-    super(address, token0, token1, fee, reserve0, reserve1)
+    super(address, token0, token1, PoolIdxFeesMap[poolIdx], reserve0, reserve1)
   }
 
   // Need to apply precision rounding to the output of the swap

@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant'
 import { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
@@ -18,6 +19,7 @@ import {
   RToken,
   UniV3Pool,
   createCurvePoolsForMultipool,
+  isValidPoolIdx,
 } from '../tines/index.js'
 import { LiquidityProviders } from './liquidity-providers/index.js'
 import {
@@ -177,10 +179,9 @@ export function serializePoolsBinary(
       stream.address(p.address)
       stream.uint24(tokenIndex.get(p.token0.address) as number)
       stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
       stream.bigUInt(p.reserve0, p.address, 'res0')
       stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.bigUInt(BigInt(p.poolIdx), p.address, 'poolIdx')
+      stream.uint16(p.poolIdx)
       stream.address(p.beraCrocMultiSwap)
     } else {
       console.error(`Serialization: unsupported pool type ${pc.pool.address}`)
@@ -471,19 +472,21 @@ function readBexRPool(
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
-  const poolIdx = stream.bigUInt()
+  const poolIdx = stream.uint16()
   const beraCrocMultiSwap = stream.address()
+  invariant(
+    isValidPoolIdx(poolIdx),
+    `Invalid bex pools should never be received: ${poolIdx}`,
+  )
   return new BexCrocSwapRPool(
     address,
     token0,
     token1,
-    fee,
     reserve0,
     reserve1,
-    Number(poolIdx),
+    poolIdx,
     beraCrocMultiSwap,
   )
 }

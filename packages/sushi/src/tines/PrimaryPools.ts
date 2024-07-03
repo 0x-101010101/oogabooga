@@ -29,6 +29,10 @@ export class ConstantProductRPool extends RPool {
     this.reserve1Number = Number(res1)
   }
 
+  addReserves(res0: bigint, res1: bigint) {
+    this.updateReserves(this.reserve0 + res0, this.reserve1 + res1)
+  }
+
   override poolType(): PoolType {
     return PoolType.Classic
   }

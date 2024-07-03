@@ -2,8 +2,15 @@ import { WebAddress } from '@oogabooga/utils'
 import { Address as zAddress } from 'abitype/zod'
 import * as _ from 'radash'
 import { LiquidityProviders } from 'sushi'
+import { PoolIdx } from 'sushi/tines'
 import { Address } from 'viem'
 import z from 'zod'
+
+export type EventType =
+  | 'eventKnown'
+  | 'eventUnknown'
+  | 'eventIgnore'
+  | 'eventRemoved'
 
 export type FactoryBex = {
   beraCrocMultiSwap: Address
@@ -20,15 +27,14 @@ export type PoolCacheRecord = {
   address: Address
   base: Address
   quote: Address
-  poolIdx: number
+  poolIdx: PoolIdx
 }
 
 export const poolMetadataBodySchema = z.object({
   base: zAddress,
   quote: zAddress,
-  poolIdx: z.number({ coerce: true }),
+  poolIdx: z.coerce.number(),
 })
-export type PoolMetadataBody = z.infer<typeof poolMetadataBodySchema>
 
 export const poolMetadataResponseSchema = z.object({
   data: z.object({
@@ -36,20 +42,21 @@ export const poolMetadataResponseSchema = z.object({
   }),
 })
 
-export type PoolMetadata = PoolMetadataBody & {
+export type PoolMetadata = {
+  base: Address
+  quote: Address
+  poolIdx: PoolIdx
   address: Address
 }
 
 export type PoolData = {
   baseReserve: bigint
   quoteReserve: bigint
-  feeRate: number
 }
 
 export const poolDataIndexerResponseSchema = z.object({
   data: z.object({
     baseTvl: z.number(),
     quoteTvl: z.number(),
-    feeRate: z.number(),
   }),
 })
