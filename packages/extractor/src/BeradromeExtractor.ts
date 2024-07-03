@@ -113,7 +113,7 @@ export class BeradromeExtractor {
       new TokenManager(
         this.multiCallAggregator,
         cacheDir,
-        `beradromePools-${this.multiCallAggregator.chainId}`,
+        `beradromeTokens-${this.multiCallAggregator.chainId}`,
       )
     this.logging = logging
     this.taskCounter = new Counter(() => {

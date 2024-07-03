@@ -601,6 +601,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI:
         'https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png?1696509996',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xB5A27c33bA2ADEcee8CdBE94cEF5576E2F364A8f',
+      decimals: 18,
+      symbol: 'BERO',
+      name: 'Beradrome',
+      tokenURI: '',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],

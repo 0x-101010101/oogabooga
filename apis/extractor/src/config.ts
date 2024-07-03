@@ -11,6 +11,8 @@ import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
   AlgebraChainId,
+  BERODROME_FACTORY_ADDRESS,
+  BerodromeChainId,
   ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
@@ -27,7 +29,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, type Address, createPublicClient } from 'viem'
+import { http, createPublicClient } from 'viem'
 
 function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -73,9 +75,9 @@ export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
   } as const
 }
 
-export function factoryBeradrome(): FactoryBeradrome {
+export function factoryBeradrome(chainId: BerodromeChainId): FactoryBeradrome {
   return {
-    address: '0x14E3dDF1b8981F5a09aC9fdE6Ac954F73eb808F2' as Address,
+    address: BERODROME_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Beradrome,
   }
 }
@@ -109,7 +111,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_ARTIO)],
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_ARTIO)],
     factoriesAlgebra: [algebraFactory(ChainId.BERACHAIN_ARTIO)],
-    poolsBeradrome: [factoryBeradrome()],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_ARTIO)],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',
@@ -128,7 +130,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     factoriesAlgebra: [algebraFactory(ChainId.BERACHAIN_BARTIO)],
-    poolsBeradrome: [factoryBeradrome()],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
