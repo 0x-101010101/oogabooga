@@ -10,8 +10,6 @@
     "start": "bun run src/index.ts"
   },
   "dependencies": {
-    "@sentry/bun": "^7.112.2",
-    "@sentry/integrations": "^7.112.2",
     "bignumber.js": "^9.1.2",
     "cron": "^3.1.7",
     "hono": "^4.3.2",
