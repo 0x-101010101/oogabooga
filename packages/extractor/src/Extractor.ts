@@ -179,6 +179,7 @@ export class Extractor {
   /// @param tokensAdditionalSet Prefetch all pools between tokensBaseSet and tokensAdditionalSet
   async start(tokensBaseSet: Token[] = [], tokensAdditionalSet: Token[] = []) {
     this.logFilter.start()
+    this.tokenManager.addTokens([...tokensBaseSet, ...tokensAdditionalSet])
     await Promise.all(
       [
         this.extractorV2?.start(),

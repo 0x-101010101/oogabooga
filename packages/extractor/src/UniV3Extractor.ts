@@ -258,7 +258,6 @@ export class UniV3Extractor {
     addToCache = true,
     startTime = 0,
   ) {
-    console.log(`Add pool ${p.address} (${source})`)
     if (this.logProcessingStatus !== LogsProcessing.Started) {
       throw new Error(
         'Pools can be added only after Log processing have been started',

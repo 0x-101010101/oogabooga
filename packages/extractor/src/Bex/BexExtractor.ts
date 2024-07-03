@@ -44,17 +44,6 @@ import {
  * - Pool concurrency
  */
 
-// interface PoolExtractor {
-//   start(): Promise<void>
-//   readonly isStarted: boolean
-//   getPoolsForTokens(tokens: Token[]): Promise<PoolCode[]>
-//   getPoolsBetweenTokenSets(
-//     tokensA: Token[],
-//     tokensB: Token[],
-//   ): Promise<PoolCode[]>
-//   getTokensPoolsQuantity(tokenMap: Map<string, Token>): void
-// }
-
 const BexCrocSwapEventListenAbi = [
   parseAbiItem(
     'event CrocSwap(address indexed base, address indexed quote, uint256 poolIdx, bool isBuy, bool inBaseQty, uint128 qty, uint16 tip, uint128 limitPrice, uint128 minOut, uint8 reserveFlags, int128 baseFlow, int128 quoteFlow)',
@@ -117,9 +106,6 @@ export class BexExtractor {
         // Fail-stop - initialization failed
         if (err) throw err
 
-        // Fail-stop - initialization failed
-        if (poolMetadata.length === 0) throw new Error('BEX: no pools found')
-
         return poolMetadata.map(
           (poolMetadatum) =>
             [factory, poolMetadatum] satisfies [FactoryBex, PoolMetadata],
@@ -137,7 +123,7 @@ export class BexExtractor {
       .filter((pool) => pool !== 'HAS_UNKNOWN_TOKENS')
 
     // Only query pools with known tokens
-    const poolsWithMetadata = await Promise.all(
+    const poolsWithData = await Promise.all(
       poolMetadataWithKnownTokens.map(
         async ([factory, poolMetadata, baseToken, quoteToken]) => {
           const [err, poolData] = await this.getPoolDataOnChain(
@@ -161,8 +147,11 @@ export class BexExtractor {
       ),
     )
 
+    // Fail-stop - initialization failed
+    if (poolsWithData.length === 0) throw new Error('BEX: no pools found')
+
     // Initialize all RPool and PoolCode objects
-    const poolCodes = poolsWithMetadata.map(
+    const poolCodes = poolsWithData.map(
       ([factory, poolMetadata, baseToken, quoteToken, poolData]) => {
         const pool = new BexCrocSwapRPool(
           poolMetadata.address,

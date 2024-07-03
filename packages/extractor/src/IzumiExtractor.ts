@@ -232,7 +232,6 @@ export class IzumiExtractor {
     addToCache = true,
     startTime = 0,
   ) {
-    console.log(`Add pool ${p.address} (${source})`)
     if (this.logProcessingStatus !== LogsProcessing.Started) {
       throw new Error(
         'Pools can be added only after Log processing have been started',
@@ -255,7 +254,6 @@ export class IzumiExtractor {
       return
     }
     const spacing = (p.factory.feeSpacingMap ?? izumiFeeSpaceMap)[p.fee]
-    console.log('spacing', spacing)
     if (spacing === undefined) {
       this.consoleLog(
         `Unknown spacing for pool ${p.address} with fee = ${p.fee}. Pool is ignored`,
@@ -263,7 +261,6 @@ export class IzumiExtractor {
       this.otherFactoryPoolSet.add(addrL)
       return
     }
-    console.log(`Add pool ${expectedPoolAddress} (${source})`)
 
     const watcher = new IzumiWatcher(
       p.factory.provider,

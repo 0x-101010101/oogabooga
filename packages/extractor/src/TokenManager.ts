@@ -48,6 +48,7 @@ export class TokenManager {
         false,
       )
     })
+    console.log('Loaded', cachedRecords.length, 'cached tokens')
   }
 
   addToken(token: Token, addToCache = true) {

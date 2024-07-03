@@ -60,6 +60,10 @@ const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
 //     throw e
 //   })
 
-extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID])
+// Explicit fail, if start fails
+extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID]).catch((err) => {
+  console.error(err)
+  return process.exit(1)
+})
 
 export default extractor
