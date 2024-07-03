@@ -117,6 +117,9 @@ export class BexExtractor {
         // Fail-stop - initialization failed
         if (err) throw err
 
+        // Fail-stop - initialization failed
+        if (poolMetadata.length === 0) throw new Error('BEX: no pools found')
+
         return poolMetadata.map(
           (poolMetadatum) =>
             [factory, poolMetadatum] satisfies [FactoryBex, PoolMetadata],
@@ -256,7 +259,7 @@ export class BexExtractor {
     const poolCode = this.poolMap.get(poolId)
     if (!poolCode) {
       // TODO: consider adding the pool if the tokens are known
-      return 'eventIgnore'
+      return 'eventUnknown'
     }
 
     if (log.removed) {

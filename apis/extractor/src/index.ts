@@ -75,7 +75,4 @@ app.listen(PORT, () => {
 
 process.on('SIGTERM', (code) => {
   console.log(`About to exit with code: ${code}`)
-  // if (extractor.isStarted()) {
-  //   await extractor.stop()
-  // }
 })
