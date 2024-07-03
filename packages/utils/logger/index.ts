@@ -16,6 +16,10 @@ export class LoggerProvider {
     return this._chainId
   }
 
+  get hasBeenInitializedValue() {
+    return this.hasBeenInitialized
+  }
+
   init(
     serviceId: string,
     chainId: string,

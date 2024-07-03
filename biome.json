@@ -94,7 +94,7 @@
   },
   "overrides": [
     {
-      "include": ["apps/**", "*.test.ts", "*.test.tsx"],
+      "include": ["apps/**", "*.test.ts", "*.test.tsx", "packages/db"],
       "linter": {
         "rules": {
           "nursery": {
