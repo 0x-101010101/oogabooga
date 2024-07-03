@@ -2,13 +2,13 @@ import { iZiSwapPool } from 'iziswap-sdk/src/swapQuery/iZiSwapPool'
 import { LogPowMath } from 'iziswap-sdk/src/swapQuery/library/LogPowMath'
 import { MulDivMath } from 'iziswap-sdk/src/swapQuery/library/MulDivMath'
 import { Orders } from 'iziswap-sdk/src/swapQuery/library/Orders'
-import { SwapQuery } from 'iziswap-sdk/src/swapQuery/library/State'
+import type { SwapQuery } from 'iziswap-sdk/src/swapQuery/library/State'
 import { SwapMathX2Y } from 'iziswap-sdk/src/swapQuery/library/SwapMathX2Y'
 import { Consts } from 'iziswap-sdk/src/swapQuery/library/consts'
 import JSBI from 'jsbi'
-import { CLTick, LimitOrder } from 'sushi/tines'
-import { IzumiPoolSelfState } from './IzumiWatcher'
-import { WordLoadManager } from './IzumiWordLoadManager'
+import type { CLTick, LimitOrder } from 'sushi/tines'
+import type { IzumiPoolSelfState } from './IzumiWatcher'
+import type { WordLoadManager } from './IzumiWordLoadManager'
 
 export function swapX2Y(
   _state: IzumiPoolSelfState,

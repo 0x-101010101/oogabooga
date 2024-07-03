@@ -1,4 +1,4 @@
-import { Token } from '@/types/shared'
+import type { Token } from '@/types/shared'
 
 export enum SwapperTypes {
   Transfer = 'transfer',

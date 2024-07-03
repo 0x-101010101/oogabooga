@@ -1,8 +1,9 @@
-import https from 'https'
+import https from 'node:https'
+import { logger } from '@oogabooga/utils'
 import { ChainId } from '../../chain/index.js'
 import { USDC, USDT } from '../../currency/index.js'
-import { Token, Type } from '../../currency/index.js'
-import { MultiRoute } from '../../tines/index.js'
+import type { Token, Type } from '../../currency/index.js'
+import type { MultiRoute } from '../../tines/index.js'
 import { DataFetcher } from '../data-fetcher.js'
 import { LiquidityProviders } from '../liquidity-providers/index.js'
 import { Router } from '../router.js'
@@ -196,7 +197,7 @@ export async function test(
     ),
     route(env, from, to, amount, gasPrice, providers),
   ])
-  return [parseInt(res2), res3.amountOut]
+  return [Number.parseInt(res2), res3.amountOut]
 }
 
 async function testTrident() {
@@ -214,14 +215,14 @@ async function testTrident() {
     // for (let i = 6; i < 15; ++i) {
     //   const amount = getBigInt(Math.pow(10, i)).toString()
     //   //const res = await test(env, from, to, amount, gasPrice, providers)
-    //   // console.log(
+    //   // logger.info(
     //   //   Math.pow(10, i) / divisor,
     //   //   res.map((e) => e / divisor)
     //   // )
     // }
     env.dataFetcher.stopDataFetching()
   } catch (e) {
-    console.log('Error', e)
+    logger.info('Error', e)
   }
 }
 

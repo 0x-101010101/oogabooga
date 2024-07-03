@@ -1,4 +1,5 @@
-import fs from 'fs'
+import fs from 'node:fs'
+import invariant from 'tiny-invariant'
 import { expect } from 'vitest'
 
 const SNAPSHOT_FILE = 'router_snapshot'
@@ -25,7 +26,7 @@ export function checkRouteResult(id: string, amountOut: number) {
     records.forEach((r) => {
       if (r.trim() !== '') {
         const [, id, out] = r.split('"').map((e: string) => e.trim())
-        snapshotMap.set(id, parseFloat(out))
+        snapshotMap.set(id, Number.parseFloat(out))
       }
     })
     dataWasRead = true
@@ -45,7 +46,7 @@ export function checkRouteResult(id: string, amountOut: number) {
     totalIncrease += increase
     testCount++
     const avgInc = totalIncrease / testCount
-    console.assert(increase >= -1e-4, `Routing result ${id} ${increase}%`)
+    invariant(increase >= -1e-4, `Routing result ${id} ${increase}%`)
     expect(increase).toBeGreaterThanOrEqual(-1e-4)
     fs.writeFileSync(
       `${__dirname}/${REPORT_FILE}`,

@@ -1,17 +1,24 @@
 import { getCreate2Address } from '@ethersproject/address'
+import { logger } from '@oogabooga/utils'
 import { add, getUnixTime } from 'date-fns'
-import { Address, Hex, PublicClient, encodePacked, keccak256 } from 'viem'
+import {
+  type Address,
+  type Hex,
+  type PublicClient,
+  encodePacked,
+  keccak256,
+} from 'viem'
 import { getReservesAbi } from '../../abi/index.js'
-import { ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import {
   ADDITIONAL_BASES,
   BASES_TO_CHECK_TRADES_AGAINST,
 } from '../../config/index.js'
-import { Token } from '../../currency/index.js'
-import { ConstantProductRPool, RToken } from '../../tines/index.js'
+import type { Token } from '../../currency/index.js'
+import { ConstantProductRPool, type RToken } from '../../tines/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
 import {
-  PoolResponse2,
+  type PoolResponse2,
   filterOnDemandPools,
   filterTopPools,
   mapToken,
@@ -79,7 +86,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
     // TODO: retry logic, every X seconds? dont flag as true until the end of the function ideally. add isInitalizing? to avoid it being called twice before completed.
     this.isInitialized = true
     const availablePools = await this.getInitialPools()
-    //console.debug(`${this.getLogPrefix()} - TOTAL POOLS: ${availablePools.size}`)
+    //logger.info(`${this.getLogPrefix()} - TOTAL POOLS: ${availablePools.size}`)
 
     this.availablePools = availablePools
 
@@ -89,9 +96,9 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
     )
 
     if (topPools.length > 0) {
-      //console.debug(`${this.getLogPrefix()} - INIT: top pools found: ${topPools.length}`)
+      //logger.info(`${this.getLogPrefix()} - INIT: top pools found: ${topPools.length}`)
     } else {
-      //console.debug(`${this.getLogPrefix()} - INIT: NO pools found.`)
+      //logger.info(`${this.getLogPrefix()} - INIT: NO pools found.`)
       //return []
     }
 
@@ -111,7 +118,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -137,7 +144,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
         const pc = new ConstantProductPoolCode(rPool, this.getType())
         this.topPools.set(pool.address, pc)
       } else {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - ERROR INIT SYNC, Failed to fetch reserves for pool: ${
             pool.address
           }`,
@@ -145,7 +152,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       }
     })
 
-    //console.debug(`${this.getLogPrefix()} - INIT, WATCHING ${this.topPools.size} POOLS`)
+    //logger.info(`${this.getLogPrefix()} - INIT, WATCHING ${this.topPools.size} POOLS`)
   }
 
   private async getInitialPools(): Promise<Map<Address, PoolResponse2>> {
@@ -174,7 +181,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       )
 
     if (pools.length === 0) {
-      //console.info(`${this.getLogPrefix()} - No on demand pools found for ${t0.symbol}/${t1.symbol}`)
+      //logger.info(`${this.getLogPrefix()} - No on demand pools found for ${t0.symbol}/${t1.symbol}`)
       return
     }
 
@@ -227,7 +234,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: on-demand pools multicall failed, message: ${
             e.message
           }`,
@@ -243,17 +250,17 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       if (res0 !== undefined && res1 !== undefined) {
         pool.updateReserves(res0, res1)
         this.onDemandPools.set(pool.address, { poolCode, validUntilTimestamp })
-        // console.debug(
+        // logger.info(
         //   `${this.getLogPrefix()} - ON DEMAND CREATION: ${pool.address} (${pool.token0.symbol}/${pool.token1.symbol})`
         // )
         // ++created
       } else {
         // Pool doesn't exist?
-        // console.error(`${this.getLogPrefix()} - ERROR FETCHING RESERVES, initialize on demand pool: ${pool.address}`)
+        // logger.error(`${this.getLogPrefix()} - ERROR FETCHING RESERVES, initialize on demand pool: ${pool.address}`)
       }
     })
 
-    // console.debug(
+    // logger.info(
     //   `${this.getLogPrefix()} - ON DEMAND: Created and fetched reserves for ${created} pools, extended 'lifetime' for ${updated} pools`
     // )
   }
@@ -291,7 +298,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
             ),
           })
           .catch((e) => {
-            console.warn(
+            logger.warning(
               `${this.getLogPrefix()} - UPDATE: initPools multicall failed, message: ${
                 e.message
               }`,
@@ -314,7 +321,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
             ),
           })
           .catch((e) => {
-            console.warn(
+            logger.warning(
               `${this.getLogPrefix()} - UPDATE: on-demand pools multicall failed, message: ${
                 e.message
               }`,
@@ -373,7 +380,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
 
     poolsToRemove.forEach((address) => {
       this.topPools.delete(address)
-      //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from top pools`)
+      //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from top pools`)
     })
 
     poolsToAdd.forEach((address) => {
@@ -392,9 +399,9 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
         const pc = new ConstantProductPoolCode(rPool, this.getType())
         this.topPools.set(poolsToCreate.address, pc)
 
-        //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to top pools`)
+        //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to top pools`)
       } else {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - PRIORITIZE POOLS: Could not find pool, unexpected state.`,
         )
       }
@@ -428,14 +435,14 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       if (res0 && res1) {
         if (pool.reserve0 !== res0 || pool.reserve1 !== res1) {
           pool.updateReserves(res0, res1)
-          // console.info(
+          // logger.info(
           //   `${this.getLogPrefix()} - SYNC, ${type}: ${pool.address} ${pool.token0.symbol}/${
           //     pool.token1.symbol
           //   } ${res0BN.toString()} ${res1BN.toString()}`
           // )
         }
       } else {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - ERROR UPDATING RESERVES for a ${type} pool, Failed to fetch reserves for pool: ${
             pool.address
           }`,
@@ -497,7 +504,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
         }
       },
       onError: (error) => {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - Error watching block number: ${
             error.message
           }`,
@@ -516,7 +523,7 @@ export abstract class UniswapV2BaseProvider extends LiquidityProvider {
       }
     }
     if (removed > 0) {
-      //console.log(`${this.getLogPrefix()} STALE: Removed ${removed} stale pools`)
+      //logger.info(`${this.getLogPrefix()} STALE: Removed ${removed} stale pools`)
     }
   }
 

@@ -1,5 +1,13 @@
 import { ChainId, chainName } from 'sushi/chain'
-import { FRAX, SUSHI, Token, Type, USDC, USDT, WNATIVE } from 'sushi/currency'
+import {
+  FRAX,
+  SUSHI,
+  type Token,
+  type Type,
+  USDC,
+  USDT,
+  WNATIVE,
+} from 'sushi/currency'
 import { DataFetcher } from 'sushi/router'
 
 async function testDF(

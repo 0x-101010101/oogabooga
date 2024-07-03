@@ -1,4 +1,5 @@
-import { Request, Response } from 'express'
+import { logger } from '@oogabooga/utils'
+import type { Request, Response } from 'express'
 import { serializePoolCodesJSON } from 'sushi/serializer'
 import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config.js'
 import extractor from '../../extractor.js'
@@ -24,10 +25,10 @@ async function handler(req: Request, res: Response) {
     try {
       lastPools = serializePoolCodesJSON(poolCodes)
     } catch (e) {
-      console.error('Error serializing pools', e)
+      logger.error('Error serializing pools', e)
     }
     lastPoolsSerializationTime = Date.now()
-    console.log(
+    logger.info(
       `Pools serialization: ${poolCodes.length} pools ${Math.round(
         performance.now() - start,
       )}ms`,

@@ -1,9 +1,10 @@
 import seedrandom from 'seedrandom'
+
 import { describe, expect, it } from 'vitest'
 import {
-  CurveMultitokenPool,
+  type CurveMultitokenPool,
   CurvePool,
-  RToken,
+  type RToken,
   closeValues,
   createCurvePoolsForMultipool,
   getBigInt,
@@ -34,11 +35,11 @@ const token3 = {
   decimals: 6,
 }
 
-export function getRandomLin(rnd: () => number, min: number, max: number) {
+function getRandomLin(rnd: () => number, min: number, max: number) {
   return rnd() * (max - min) + min
 }
 
-export function getRandomExp(rnd: () => number, min: number, max: number) {
+function getRandomExp(rnd: () => number, min: number, max: number) {
   const minL = Math.log(min)
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL
@@ -53,8 +54,8 @@ function expectCloseValues(
   precision: number,
   precisionAbs?: number,
 ) {
-  const a = typeof v1 === 'number' ? v1 : parseFloat(v1.toString())
-  const b = typeof v2 === 'number' ? v2 : parseFloat(v2.toString())
+  const a = typeof v1 === 'number' ? v1 : Number.parseFloat(v1.toString())
+  const b = typeof v2 === 'number' ? v2 : Number.parseFloat(v2.toString())
   if (precisionAbs !== undefined && Math.abs(a - b) < precisionAbs) return true
   const res = closeValues(a, b, precision)
   if (!res) {
@@ -175,13 +176,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }
@@ -199,13 +200,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }
@@ -223,13 +224,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }

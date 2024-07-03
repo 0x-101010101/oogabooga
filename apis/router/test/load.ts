@@ -1,6 +1,7 @@
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { logger } from '@oogabooga/utils'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -96,7 +97,7 @@ async function route(tokenIn: Token, tokenOut: Token, amount: bigint) {
       responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
 
     if (res.status !== 200) {
-      // console.log(
+      // logger.info(
       //   'Response status: ',
       //   resR.status,
       //   urlR,
@@ -105,7 +106,7 @@ async function route(tokenIn: Token, tokenOut: Token, amount: bigint) {
       return
     }
     // const dataR = (await resR.json()) as { status: string }
-    // console.log(
+    // logger.info(
     //   `${tokenIn.symbol} -> ${tokenOut.symbol} ${amount.toString()} ${
     //     dataR.status
     //   } ${Math.round(performance.now() - start)}ms`,
@@ -113,7 +114,7 @@ async function route(tokenIn: Token, tokenOut: Token, amount: bigint) {
     //await delay(1000)
     //}
   } catch (e) {
-    console.log(
+    logger.info(
       `${tokenIn.symbol} -> ${
         tokenOut.symbol
       } ${amount.toString()} Error: ${e} ${Math.round(
@@ -127,7 +128,7 @@ async function route(tokenIn: Token, tokenOut: Token, amount: bigint) {
 async function test() {
   const tokens = loadAllTokens()
   setInterval(() => {
-    console.log(
+    logger.info(
       'Last 10s http status codes',
       Object.keys(responseStatusCodes)
         .map((key) => `${key}=${responseStatusCodes[key]}`)

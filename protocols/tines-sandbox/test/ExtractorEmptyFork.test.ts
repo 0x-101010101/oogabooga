@@ -1,35 +1,35 @@
 import {
   Extractor,
-  FactoryAlgebra,
-  FactoryV2,
-  FactoryV3,
-  LogFilterType,
+  type FactoryAlgebra,
+  type FactoryV2,
+  type FactoryV3,
+  type LogFilterType,
   getAlgebraPoolAddress,
 } from '@sushiswap/extractor'
 import { routeProcessor2Abi } from 'sushi/abi'
-import { Token } from 'sushi/currency'
+import type { Token } from 'sushi/currency'
 import {
   ConstantProductPoolCode,
   LiquidityProviders,
-  PoolCode,
+  type PoolCode,
   Router,
 } from 'sushi/router'
 import { RouteStatus, findMultiRouteExactIn } from 'sushi/tines'
 import {
-  Abi,
-  Address,
-  Hex,
-  PublicClient,
-  Transport,
-  WalletClient,
+  type Abi,
+  type Address,
+  type Hex,
+  type PublicClient,
+  type Transport,
+  type WalletClient,
   createPublicClient,
   custom,
   walletActions,
 } from 'viem'
-import { Chain, hardhat } from 'viem/chains'
+import { type Chain, hardhat } from 'viem/chains'
 import {
-  AlgebraIntegralPeriphery,
-  TestTokens,
+  type AlgebraIntegralPeriphery,
+  type TestTokens,
   algebraPoolBurn,
   algebraPoolMint,
   algebraPoolSwap,
@@ -63,7 +63,6 @@ async function startInfinitTest(args: {
   cacheDir: string
   logDepth: number
   logType?: LogFilterType
-  logging?: boolean
   maxCallsInOneBatch?: number
   RP4Address: Address
   account?: Address
@@ -360,7 +359,6 @@ it('Extractor Hardhat Algebra test', async () => {
     tickHelperContractAlgebra: tickLens,
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
     RP4Address: RP4,
     tokens,
     account: tokenOwner,

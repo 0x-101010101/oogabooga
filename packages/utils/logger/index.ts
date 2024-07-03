@@ -1,0 +1,153 @@
+import pino from 'pino'
+import {
+  BlockNotFoundError,
+  ContractFunctionExecutionError,
+  HttpRequestError,
+} from 'viem'
+import { initSentryForBunRunTime } from './bunIntSentry'
+import { initSentryForNodeRunTime } from './nodeInitSentry'
+
+export class LoggerProvider {
+  private pino = pino()
+  private hasBeenInitialized = false
+  private _chainId: string | undefined
+
+  get chainId() {
+    return this._chainId
+  }
+
+  init(
+    serviceId: string,
+    chainId: string,
+    sentryDns: string,
+    sentryEnvironment: string,
+  ) {
+    this.pino.info('LoggerProvider initialized')
+    this._chainId = chainId
+    if (sentryEnvironment && sentryEnvironment !== 'local') {
+      if (process.versions.bun) {
+        initSentryForBunRunTime(serviceId, sentryDns, sentryEnvironment)
+      } else {
+        initSentryForNodeRunTime(serviceId, sentryDns, sentryEnvironment)
+      }
+    }
+
+    this.hasBeenInitialized = true
+  }
+
+  noInitLog(message: string) {
+    this.pino.info(message)
+  }
+
+  extractorInfo(message: string, error?: unknown) {
+    this.msg(message, error)
+  }
+
+  extractorWarning(message: string, error?: unknown) {
+    this.msg(message, error)
+  }
+
+  extractorError(message: string, error?: unknown) {
+    this.msg(message, error)
+  }
+
+  info(message: string, ...args: unknown[]) {
+    this._checkInit()
+    this.pino.info(message, args)
+  }
+
+  warning(message: string, ...args: unknown[]) {
+    this._checkInit()
+    this.pino.warn(message, args)
+  }
+
+  error(message: string, error?: unknown, ...args: unknown[]) {
+    this._checkInit()
+    this.pino.error(message, error, args)
+  }
+
+  private msg(message: string, error?: unknown) {
+    this._checkInit()
+    this.info(`${this._nowDate()}-${this._chainId}: ${message}`)
+
+    if (error instanceof BlockNotFoundError) {
+      this.error(`${this._chainId}: ${message}`, this._cutLongMessage(error))
+      return
+    }
+    if (error instanceof HttpRequestError) {
+      const errStr = `${error.status} - ${error.shortMessage} (${error.details})`
+      const traceId = error.headers?.get('x-drpc-trace-id') ?? undefined
+      this.error(
+        `${this._chainId}: ${errStr} / ${message}`,
+        this._cutLongMessage(error),
+        traceId,
+      )
+      this.error(
+        `${this._chainId}: ${message} / ${errStr}`,
+        this._cutLongMessage(error),
+        traceId,
+      )
+      return
+    }
+    if (
+      error instanceof ContractFunctionExecutionError &&
+      error.details === 'out of gas'
+    ) {
+      this.error(
+        `${this._chainId}: ${message} / Out of Gas`,
+        this._cutLongMessage(error),
+      )
+      return
+    }
+
+    const context = error !== undefined ? `${error}` : undefined
+    const details = context?.match(/Details: (.*)/)?.[1]
+    const errorStr = context?.match(/^(.*)/)?.[1]?.substring(0, 100)
+    const errMsg = [details, errorStr].filter((s) => s !== undefined).join('/')
+
+    if (error === undefined) {
+      this.info(
+        `${this._chainId}: ${message}${errMsg !== '' ? ` / ${errMsg}` : ''}`,
+        this._cutLongMessage(error),
+      )
+    } else
+      this.error(
+        `${this._chainId}: ${errMsg} / ${message}`,
+        error !== undefined ? this._cutLongMessage(error) : undefined,
+      )
+  }
+
+  private _nowDate(): string {
+    const d = new Date()
+    const year = (d.getFullYear() % 100).toString().padStart(2, '0')
+    const month = (d.getMonth() + 1).toString().padStart(2, '0')
+    const day = d.getDate().toString().padStart(2, '0')
+    const hours = d.getHours().toString().padStart(2, '0')
+    const min = d.getMinutes().toString().padStart(2, '0')
+    const sec = d.getSeconds().toString().padStart(2, '0')
+    return `${year}-${month}-${day}T${hours}:${min}:${sec}`
+  }
+
+  private errMessageCache = new Map<any, string>()
+  private _cutLongMessage(error: any): string {
+    let msg = this.errMessageCache.get(error)
+    if (msg) return msg
+    const errStr = `${error}`
+    msg =
+      errStr.length < 1000
+        ? errStr
+        : `${errStr.substring(0, 500)} *** ${errStr.substring(
+            errStr.length - 500,
+          )}`
+    this.errMessageCache.set(error, msg)
+    return msg
+  }
+
+  private _checkInit() {
+    if (!this.hasBeenInitialized) {
+      throw new Error('LoggerProvider has not been initialized')
+    }
+  }
+}
+
+export const logger = new LoggerProvider()

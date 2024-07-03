@@ -1,14 +1,15 @@
 import { expect } from 'chai'
-import { Signer } from 'ethers'
+import type { Signer } from 'ethers'
 import hre from 'hardhat'
 import { ChainId } from 'sushi/chain'
-import { Native, Token, Type, USDC, WNATIVE } from 'sushi/currency'
+import { Native, Token, type Type, USDC, WNATIVE } from 'sushi/currency'
 import { DataFetcher, Router } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
 import { createPublicClient } from 'viem'
-import { http, Address } from 'viem'
+import { http, type Address } from 'viem'
 import { hardhat } from 'viem/chains'
 const { ethers } = hre
+
 //const RouteProcessorAddr = '0x9B3fF703FA9C8B467F5886d7b61E61ba07a9b51c'
 const RouteProcessorAddr = '0xf267704dd1393c26b39a6d41f49bea233b34f722' // new Route Processor
 
@@ -42,14 +43,15 @@ async function makeSwap(
   expect(route?.status).equal(RouteStatus.Success)
 
   if (route && pcMap) {
-    const rpParams = Router.routeProcessor2Params(
-      pcMap,
+    const rpParams = Router.routeProcessor2Params({
+      poolCodesMap: pcMap,
       route,
       fromToken,
       toToken,
       to,
-      RouteProcessorAddr,
-    )
+      RPAddr: RouteProcessorAddr,
+      gaslessForwarderAddress: '0x',
+    })
     const RouteProcessorFactory = await ethers.getContractFactory(
       'RouteProcessor3',
       signer,
@@ -65,7 +67,7 @@ async function makeSwap(
       { value: rpParams.value?.toString() },
     )
     // console.log(parseInt(res.toString()))
-    return parseInt(res.toString())
+    return Number.parseInt(res.toString())
   }
 }
 

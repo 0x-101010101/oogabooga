@@ -1,7 +1,7 @@
 import { routeProcessor2Abi } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
-import { http, Address, createPublicClient } from 'viem'
-import { Chain, mainnet } from 'viem/chains'
+import { http, type Address, createPublicClient } from 'viem'
+import { type Chain, mainnet } from 'viem/chains'
 
 import { RP3Address } from './Extractor.test.js'
 

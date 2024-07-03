@@ -1,14 +1,14 @@
 import { expect } from 'chai'
 import seedrandom from 'seedrandom'
-import { sushiV3PoolAbi } from 'sushi/abi'
-import { CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
-import { type Contract } from 'sushi/types'
-import { WalletClient } from 'viem'
+import type { sushiV3PoolAbi } from 'sushi/abi'
+import { CL_MAX_TICK, CL_MIN_TICK, type UniV3Pool } from 'sushi/tines'
+import type { Contract } from 'sushi/types'
+import type { WalletClient } from 'viem'
 import { readContract } from 'viem/actions'
 import { getTestConfig } from '../src/getTestConfig.js'
 import {
-  UniV3Environment,
-  UniV3PoolInfo,
+  type UniV3Environment,
+  type UniV3PoolInfo,
   createRandomUniV3Pool,
   createUniV3EnvZero,
   createUniV3Pool,
@@ -25,8 +25,8 @@ function closeValues(
   _b: number | bigint,
   accuracy: number,
 ): boolean {
-  const a: number = typeof _a === 'number' ? _a : parseInt(_a.toString())
-  const b: number = typeof _b === 'number' ? _b : parseInt(_b.toString())
+  const a: number = typeof _a === 'number' ? _a : Number.parseInt(_a.toString())
+  const b: number = typeof _b === 'number' ? _b : Number.parseInt(_b.toString())
   if (accuracy === 0) return a === b
   if (Math.abs(a) < 1 / accuracy) return Math.abs(a - b) <= 10
   if (Math.abs(b) < 1 / accuracy) return Math.abs(a - b) <= 10
@@ -48,34 +48,6 @@ function expectCloseValues(
   return res
 }
 
-export async function getPoolState(
-  env: UniV3Environment,
-  pool: Contract<typeof sushiV3PoolAbi>,
-) {
-  const slot = await readContract(env.walletClient, {
-    ...pool,
-    functionName: 'slot0',
-  })
-  const PoolState = {
-    liquidity: await readContract(env.walletClient, {
-      ...pool,
-      functionName: 'liquidity',
-    }),
-    tickSpacing: await readContract(env.walletClient, {
-      ...pool,
-      functionName: 'tickSpacing',
-    }),
-    sqrtPriceX96: slot[0],
-    tick: slot[1],
-    observationIndex: slot[2],
-    observationCardinality: slot[3],
-    observationCardinalityNext: slot[4],
-    feeProtocol: slot[5],
-    unlocked: slot[6],
-  }
-  return PoolState
-}
-
 // EVM calculations with 256 integers are not very precise in case of small numbers.
 // It impacts calcOutByIn calculation for extremely big/small prices
 // This function sets output precision calculation depending on current pool price
@@ -83,10 +55,10 @@ function expectedPrecision(
   sqrtPriceX96Before: bigint,
   sqrtPriceX96After: bigint,
 ): number {
-  const sqrtPrice1 = parseInt(sqrtPriceX96Before.toString()) / 2 ** 96
+  const sqrtPrice1 = Number.parseInt(sqrtPriceX96Before.toString()) / 2 ** 96
   let price1 = sqrtPrice1 * sqrtPrice1
   price1 = price1 < 1 ? 1 / price1 : price1
-  const sqrtPrice2 = parseInt(sqrtPriceX96After.toString()) / 2 ** 96
+  const sqrtPrice2 = Number.parseInt(sqrtPriceX96After.toString()) / 2 ** 96
   let price2 = sqrtPrice2 * sqrtPrice2
   price2 = price2 < 1 ? 1 / price2 : price2
   const maxPrice = Math.max(price1, price2)
@@ -178,7 +150,7 @@ async function checkSwap(
   if (typeof amount === 'number') amount = Math.round(amount) // input should be integer
   const amountBI = BigInt(amount)
   const amountN: number =
-    typeof amount === 'number' ? amount : parseInt(amount.toString())
+    typeof amount === 'number' ? amount : Number.parseInt(amount.toString())
   const [inToken, outToken] = direction
     ? [pool.token0Contract, pool.token1Contract]
     : [pool.token1Contract, pool.token0Contract]
@@ -254,7 +226,7 @@ async function getRandomSwapParams(
     ...pool.contract,
     functionName: 'slot0',
   })
-  const sqrtPrice = parseInt(slot[0].toString()) / 2 ** 96
+  const sqrtPrice = Number.parseInt(slot[0].toString()) / 2 ** 96
   const price = sqrtPrice * sqrtPrice // res1/res0
 
   let direction = true

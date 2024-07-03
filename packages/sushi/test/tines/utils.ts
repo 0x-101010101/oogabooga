@@ -1,15 +1,17 @@
-import { Address } from 'viem'
+import { logger } from '@oogabooga/utils'
+import invariant from 'tiny-invariant'
+import type { Address } from 'viem'
 import { expect } from 'vitest'
 import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
   ConstantProductRPool,
   HybridRPool,
-  MultiRoute,
-  NetworkInfo,
-  RPool,
-  RToken,
-  RouteLeg,
+  type MultiRoute,
+  type NetworkInfo,
+  type RPool,
+  type RToken,
+  type RouteLeg,
   RouteStatus,
   StableSwapRPool,
   closeValues,
@@ -116,7 +118,7 @@ export function getRandom(rnd: () => number, min: number, max: number) {
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL
   const res = Math.exp(v)
-  console.assert(res <= max && res >= min, 'Random value is out of the range')
+  invariant(res <= max && res >= min, 'Random value is out of the range')
   return res
 }
 
@@ -155,7 +157,7 @@ function getPoolFee(rnd: () => number) {
     1: 1,
     2: 1,
   })
-  return fees[parseInt(cmd)]
+  return fees[Number.parseInt(cmd)]
 }
 
 function getPoolImbalance(rnd: () => number) {
@@ -187,11 +189,11 @@ function getCPPool(rnd: () => number, t0: TToken, t1: TToken) {
     reserve0 *= raseRate
     reserve1 *= raseRate
   }
-  console.assert(
+  invariant(
     reserve0 >= MIN_LIQUIDITY && reserve0 <= MAX_LIQUIDITY,
     'Error reserve0 clculation',
   )
-  console.assert(
+  invariant(
     reserve1 >= MIN_LIQUIDITY && reserve1 <= MAX_LIQUIDITY,
     `Error reserve1 clculation ${reserve1}`,
   )
@@ -230,11 +232,11 @@ function getStableSwapPool(rnd: () => number, t0: TToken, t1: TToken) {
     reserve0 *= raseRate
     reserve1 *= raseRate
   }
-  console.assert(
+  invariant(
     reserve0 >= MIN_LIQUIDITY && reserve0 <= MAX_LIQUIDITY,
     'Error reserve0 clculation',
   )
-  console.assert(
+  invariant(
     reserve1 >= MIN_LIQUIDITY && reserve1 <= MAX_LIQUIDITY,
     `Error reserve1 clculation ${reserve1}`,
   )
@@ -281,11 +283,11 @@ export function getHybridPool(rnd: () => number, t0: RToken, t1: RToken) {
     reserve0 *= raseRate
     reserve1 *= raseRate
   }
-  console.assert(
+  invariant(
     reserve0 >= MIN_LIQUIDITY && reserve0 <= MAX_LIQUIDITY,
     'Error reserve0 clculation',
   )
-  console.assert(
+  invariant(
     reserve1 >= MIN_LIQUIDITY && reserve1 <= MAX_LIQUIDITY,
     `Error reserve1 clculation ${reserve1}`,
   )
@@ -328,7 +330,7 @@ export function chooseRandomStableToken(
     stables.splice(selected, 1)
   }
 
-  console.assert(new Set(tokens).size === amount)
+  invariant(new Set(tokens).size === amount)
 
   return tokens
 }
@@ -545,7 +547,7 @@ export function expectCloseValues(
   const b = v2
   const res = closeValues(a, b, precision)
   if (!res) {
-    console.log(
+    logger.info(
       `Close values expectation failed: ${description}` +
         `\n v1 = ${a}` +
         `\n v2 = ${b}` +

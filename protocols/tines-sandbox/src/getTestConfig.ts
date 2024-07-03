@@ -1,16 +1,16 @@
 import hre from 'hardhat'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import {
-  Client,
-  Hex,
+  type Client,
+  type Hex,
   createPublicClient,
   custom,
   testActions,
   walletActions,
 } from 'viem'
 import {
-  HDAccount,
-  PrivateKeyAccount,
+  type HDAccount,
+  type PrivateKeyAccount,
   mnemonicToAccount,
   privateKeyToAccount,
 } from 'viem/accounts'

@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 export function comparePrices(
   pricesEthalon: Record<string, number>,
   pricesCompared: Record<string, number> | undefined,
@@ -7,8 +9,8 @@ export function comparePrices(
   const ethalonTokens = Object.keys(pricesEthalon)
   const comparedTokens = Object.keys(pricesCompared)
   const lengthDiff = comparedTokens.length - ethalonTokens.length
-  if (lengthDiff > 0) console.log(`${lengthDiff} tokens more`)
-  if (lengthDiff < 0) console.log(`${lengthDiff} tokens less`)
+  if (lengthDiff > 0) logger.info(`${lengthDiff} tokens more`)
+  if (lengthDiff < 0) logger.info(`${lengthDiff} tokens less`)
   let totalNum = 0
   let totalR = 0
   let totalShift = 0
@@ -19,10 +21,10 @@ export function comparePrices(
     const eP = pricesEthalon[eT] as number
     const cP = pricesCompared[eT]
     if (cP === undefined) {
-      //console.log(`No price for ${eT}`)
+      //logger.info(`No price for ${eT}`)
     } else {
       if (eP === 0) {
-        if (cP > 1e-5) console.log(`Token ${eT} price mismatch ${eP} => ${cP}`)
+        if (cP > 1e-5) logger.info(`Token ${eT} price mismatch ${eP} => ${cP}`)
       } else {
         const s = cP / eP - 1
         totalShift += s
@@ -37,14 +39,14 @@ export function comparePrices(
       }
     }
   })
-  console.log(
+  logger.info(
     JSON.stringify(
       priceDiff.sort((a, b) => a[1] - b[1]),
       undefined,
       '  ',
     ),
   )
-  console.log(
+  logger.info(
     `Compared prices: ${totalNum}/${ethalonTokens.length}, avg diff ${(
       (totalR / totalNum) *
       100

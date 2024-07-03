@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import { priceProvider, routerProvider } from '~/providers'
@@ -24,7 +25,7 @@ const priceApi = new Elysia({
           price,
         }))
       } catch (e) {
-        console.error(e)
+        logger.info('Issues computing the price object', e)
         if (e instanceof Error) {
           return error(422, e.message)
         }

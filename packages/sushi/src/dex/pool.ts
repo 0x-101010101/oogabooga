@@ -1,6 +1,6 @@
-import { Amount, Token } from '../currency/index.js'
+import type { Amount, Token } from '../currency/index.js'
 
-import { Fee } from './fee.js'
+import type { Fee } from './fee.js'
 
 export abstract class Pool {
   public abstract readonly liquidityToken: Token

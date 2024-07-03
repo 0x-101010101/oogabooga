@@ -1,8 +1,8 @@
 import { defaultAbiCoder } from '@ethersproject/abi'
 import { getCreate2Address } from '@ethersproject/address'
 import { keccak256 } from '@ethersproject/solidity'
-import { Token } from '../../currency/index.js'
-import { Fee } from '../../dex/index.js'
+import type { Token } from '../../currency/index.js'
+import type { Fee } from '../../dex/index.js'
 
 export const computeTridentStablePoolAddress = ({
   factoryAddress,

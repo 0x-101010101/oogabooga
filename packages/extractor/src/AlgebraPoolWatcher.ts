@@ -1,13 +1,18 @@
 import { EventEmitter } from 'node:events'
-import { Abi, Address, parseAbiItem } from 'abitype'
+
+import { logger } from '@oogabooga/utils'
+import { type Abi, type Address, parseAbiItem } from 'abitype'
 import { erc20Abi } from 'sushi/abi'
-import { Token } from 'sushi/currency'
-import { LiquidityProviders, PoolCode, UniV3PoolCode } from 'sushi/router'
-import { CLTick, UniV3Pool } from 'sushi/tines'
-import { Log, decodeEventLog } from 'viem'
-import { Counter } from './Counter.js'
-import { Logger } from './Logger.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import type { Token } from 'sushi/currency'
+import {
+  type LiquidityProviders,
+  type PoolCode,
+  UniV3PoolCode,
+} from 'sushi/router'
+import { type CLTick, UniV3Pool } from 'sushi/tines'
+import { type Log, decodeEventLog } from 'viem'
+import type { Counter } from './Counter.js'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { WordLoadManager } from './WordLoadManager.js'
 
 interface PoolSelfState {
@@ -201,11 +206,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
           break
         }
       } catch (e) {
-        Logger.error(
-          this.client.chainId,
-          `Alg Pool ${this.address} update failed`,
-          e,
-        )
+        logger.extractorError(`Alg Pool ${this.address} update failed`, e)
         this.setStatus(AlgebraPoolWatcherStatus.Failed)
       }
       if (this.busyCounter) this.busyCounter.dec()

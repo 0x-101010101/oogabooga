@@ -1,4 +1,4 @@
-import { SushiSwapV3FeeAmount } from '../../../config/index.js'
+import type { SushiSwapV3FeeAmount } from '../../../config/index.js'
 import { FullMath } from './fullMath.js'
 import { SqrtPriceMath } from './sqrtPriceMath.js'
 

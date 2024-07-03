@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 // expected: marks are Data.now()
 export class HistoryManager<T> {
   records: T[] = []
@@ -50,7 +52,7 @@ export class HistoryManager<T> {
     else {
       const forgetRecordsNum = this.markPlace.get(this.marks[nextMark])
       if (forgetRecordsNum === undefined)
-        console.log(`HistoryManager: unknown mark ${nextMark}`)
+        logger.info(`HistoryManager: unknown mark ${nextMark}`)
       else {
         if (forgetRecordsNum > 0) {
           this.records.splice(0, forgetRecordsNum)
@@ -58,16 +60,16 @@ export class HistoryManager<T> {
         }
         for (let i = 0; i < nextMark; ++i) {
           if (!this.markPlace.delete(this.marks[i])) {
-            console.log(`HistoryManager: unknown mark ${this.marks[i]}`)
+            logger.info(`HistoryManager: unknown mark ${this.marks[i]}`)
           }
         }
         this.marks.splice(0, nextMark)
         if (this.marks.length !== this.markPlace.size)
-          console.log(
+          logger.info(
             `HistoryManager: inconsistency state ${this.marks.length} === ${this.markPlace.size}`,
           )
         if (this.marks[0] !== 0)
-          console.log(
+          logger.info(
             `HistoryManager: inconsistency state mark[0] ${this.marks[0]}`,
           )
       }

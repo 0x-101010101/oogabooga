@@ -1,12 +1,12 @@
 import { expect } from 'chai'
-import { Signer } from 'ethers'
+import type { Signer } from 'ethers'
 import hre from 'hardhat'
 import { ChainId } from 'sushi/chain'
-import { Native, Token, Type } from 'sushi/currency'
+import { Native, Token, type Type } from 'sushi/currency'
 import { DataFetcher, Router } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
 import { createPublicClient } from 'viem'
-import { http, Address } from 'viem'
+import { http, type Address } from 'viem'
 import { hardhat } from 'viem/chains'
 
 const { ethers } = hre
@@ -65,7 +65,7 @@ async function makeSwap(
       //{ value: rpParams.value?.toString() }
       { value: rpParams.value?.toString(), gasPrice: 1000e9 }, // this fixes the issue...
     )
-    return parseInt(res.toString())
+    return Number.parseInt(res.toString())
   }
 }
 

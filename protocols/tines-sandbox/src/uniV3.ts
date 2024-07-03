@@ -14,11 +14,12 @@ import {
 } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'
-import { CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
-import { type Contract } from 'sushi/types'
-import { Address, DeployContractParameters, Hex, WalletClient } from 'viem'
+import { type CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
+import type { Contract } from 'sushi/types'
+import type { Address, DeployContractParameters, Hex, WalletClient } from 'viem'
 import { readContract, waitForTransactionReceipt } from 'viem/actions'
 
+import invariant from 'tiny-invariant'
 import ERC20Mock from '../artifacts/contracts/ERC20Mock.sol/ERC20Mock.json' assert {
   type: 'json',
 }
@@ -509,13 +510,13 @@ export async function createRandomUniV3Pool(
     const pos2 = (pos1 + getRndLinInt(rnd, 1, RANGE - 1)) % RANGE
     const from = Math.min(pos1, pos2) * tickSpacing + SHIFT
     const to = Math.max(pos1, pos2) * tickSpacing + SHIFT
-    console.assert(
+    invariant(
       minTick <= from && from < to && to <= maxTick,
       `Wrong from-to range ${from} - ${to}`,
     )
     positions.push({ from, to, val: getRndLin(rnd, 0.01, 30) * 1e18 })
   }
   price = price === undefined ? getRndLin(rnd, 0.01, 100) : price
-  //console.log(positions, price, fee)
+  //logger.info(positions, price, fee)
   return await createUniV3Pool(env, fee, price, positions)
 }

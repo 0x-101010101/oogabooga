@@ -1,24 +1,25 @@
 import {
-  SafePromise,
+  type SafePromise,
+  logger,
   reliableFetchJson,
   safeError,
   safeReliableTry,
   safeResult,
 } from '@oogabooga/utils'
 import * as _ from 'radash'
-import { BexCrocSwapPoolCode, Token, WNATIVE_ADDRESS } from 'sushi'
+import { BexCrocSwapPoolCode, type Token, WNATIVE_ADDRESS } from 'sushi'
 import {
   BexCrocSwapRPool,
-  PoolIdx,
+  type PoolIdx,
   PoolIdxList,
-  RToken,
+  type RToken,
   isValidPoolIdx,
 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
-  Address,
-  Log,
-  PublicClient,
+  type Address,
+  type Log,
+  type PublicClient,
   decodeAbiParameters,
   decodeEventLog,
   getAddress,
@@ -26,8 +27,7 @@ import {
   zeroAddress,
 } from 'viem'
 import { Counter } from '../Counter'
-import { LogFilter2 } from '../LogFilter2'
-import { Logger, LogsMessageLevel } from '../Logger'
+import type { LogFilter2 } from '../LogFilter2'
 import { MultiCallAggregator } from '../MulticallAggregator'
 import { PermanentCache } from '../PermanentCache'
 import { TokenManager } from '../TokenManager'
@@ -36,11 +36,11 @@ import { BexCrocEventAbi, CrocWarmCmdInputAbiParameters } from './CrocEvent.abi'
 import { CROC_QUERY_ABI } from './CrocQuery.abi'
 import { isValidProtocolCmd, protocolCmds } from './constants'
 import {
-  EventType,
-  FactoryBex,
-  PoolCacheRecord,
-  PoolData,
-  PoolMetadata,
+  type EventType,
+  type FactoryBex,
+  type PoolCacheRecord,
+  type PoolData,
+  type PoolMetadata,
   poolDataIndexerResponseSchema,
   poolMetadataResponseSchema,
 } from './types'
@@ -68,7 +68,6 @@ export class BexExtractor {
     readonly factories: FactoryBex[],
     cacheDir: string,
     readonly logFilter: LogFilter2,
-    readonly logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -182,8 +181,7 @@ export class BexExtractor {
     )
 
     this.watchedPoolsCount = this.poolMap.size
-    this.log(
-      'info',
+    logger.extractorInfo(
       `BexExtractor is started and ready(${Math.round(
         performance.now() - startTime,
       )}ms and ${this.watchedPoolsCount} pools)`,
@@ -195,7 +193,7 @@ export class BexExtractor {
     // TODO: Move it back to constructor once concurrency is enabled
     this.logFilter.addFilter(BexCrocEventAbi, (logs?: Log[]) => {
       if (!logs) {
-        this.log('warning', 'Log collecting failed. Pools refetching')
+        logger.warning('Log collecting failed. Pools refetching')
         return this.updatePools()
       }
 
@@ -226,8 +224,7 @@ export class BexExtractor {
         .filter((e) => e !== '')
         .join(', ')
 
-      this.log(
-        'info',
+      logger.info(
         `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
       )
     })
@@ -259,8 +256,7 @@ export class BexExtractor {
         // Unsure yet what happens with liquidity so can find out when event is seen
         if (protocolCmd === protocolCmds.HARVEST_LP) {
           this.updatePool(poolCode.pool)
-          this.log(
-            'warning',
+          logger.warning(
             `HARVEST LP encountered ${baseFlow}, ${quoteFlow}, tx_hash: ${log.transactionHash}`,
           )
           return 'eventKnown'
@@ -295,11 +291,6 @@ export class BexExtractor {
       default:
         return 'eventUnknown'
     }
-  }
-
-  private log(logMessageLevel: LogsMessageLevel, msg: string, err?: unknown) {
-    if (this.logging)
-      Logger.msg(this.multiCallAggregator.chainId, msg, logMessageLevel, err)
   }
 
   computeUniqueId(
@@ -378,16 +369,11 @@ export class BexExtractor {
 
     // Fail-silent - log error and continue. Can try again on next iteration
     if (err) {
-      return this.log(
-        'error',
-        `Error updating pool data-${pool.uniqueID()}`,
-        err,
-      )
+      return logger.error(`Error updating pool data-${pool.uniqueID()}`, err)
     }
 
     if (!poolData) {
-      return this.log(
-        'warning',
+      return logger.warning(
         `Pool not found-${pool.uniqueID()} on update`,
         undefined,
       )
@@ -478,7 +464,7 @@ export class BexExtractor {
 
     const poolMetadata = res.data.pools.flatMap((data) => {
       if (!isValidPoolIdx(data.poolIdx)) {
-        this.log('warning', `BEX: Invalid poolIdx-${data.poolIdx}`)
+        logger.warning(`BEX: Invalid poolIdx-${data.poolIdx}`)
         return []
       }
       return [
@@ -552,7 +538,7 @@ export class BexExtractor {
 
     // Pool not found
     if (liquidity === 0n || price === 0n) {
-      this.log('info', `Pool not found-${poolMetadata}`)
+      logger.info(`Pool not found-${poolMetadata}`)
       return safeResult(undefined)
     }
 

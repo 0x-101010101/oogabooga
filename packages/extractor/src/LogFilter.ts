@@ -1,12 +1,12 @@
-import { AbiEvent } from 'abitype'
+import { logger } from '@oogabooga/utils'
+import type { AbiEvent } from 'abitype'
 import {
-  Block,
-  Log,
-  PublicClient,
-  WatchBlocksReturnType,
+  type Block,
+  type Log,
+  type PublicClient,
+  type WatchBlocksReturnType,
   encodeEventTopics,
 } from 'viem'
-import { Logger } from './Logger.js'
 
 enum LogFilterType {
   OneCall = 0, // one eth_getLogs call for all topict - the most preferrable
@@ -26,7 +26,7 @@ async function repeatAsync(
   for (let i = 0; i < times; ++i) {
     try {
       await action()
-      if (print && i > 0) console.log(`attemps ${print}: ${i + 1}`)
+      if (print && i > 0) logger.info(`attemps ${print}: ${i + 1}`)
       return
     } catch (_e) {
       if (delayBetween) await delay(delayBetween)
@@ -173,8 +173,7 @@ export class LogFilter {
   addBlock(block: Block, isGoal: boolean) {
     const blockNumber = block.number === null ? null : Number(block.number)
     if (blockNumber === null || block.hash === null) {
-      Logger.error(
-        this.client.chain?.id,
+      logger.extractorError(
         `Incorrect block: number=${blockNumber} hash=${block.hash}`,
       )
       return
@@ -185,10 +184,7 @@ export class LogFilter {
     this.blockHashMap.set(block.hash, block)
 
     const backupPlan = () => {
-      Logger.error(
-        this.client.chain?.id,
-        `getLog failed for block ${block.hash}`,
-      )
+      logger.extractorError(`getLog failed for block ${block.hash}`)
       this.stop()
     }
 
@@ -231,8 +227,7 @@ export class LogFilter {
         )
         break
       default:
-        Logger.error(
-          this.client.chain?.id,
+        logger.extractorError(
           `Internal errror: Unknown Log Type: ${this.logType}`,
         )
     }
@@ -244,11 +239,7 @@ export class LogFilter {
           this.client
             .getBlock({ blockHash: block.parentHash })
             .then((b) => this.addBlock(b, false)),
-        () =>
-          Logger.error(
-            this.client.chain?.id,
-            'getBlock failed !!!!!!!!!!!!!!!!!!!!!!1',
-          ),
+        () => logger.extractorError('getBlock failed !!!!!!!!!!!!!!!!!!!!!!1'),
       )
   }
 
@@ -280,7 +271,7 @@ export class LogFilter {
     for (let i = 0; i < downLine.length; ++i) {
       const l = this.logHashMap.get(downLine[i].hash || '')
       if (l === undefined) {
-        Logger.error(this.client.chain?.id, 'Unexpected Error in LogFilter')
+        logger.extractorError('Unexpected Error in LogFilter')
         this.stop()
         return
       }

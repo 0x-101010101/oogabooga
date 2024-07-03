@@ -2,13 +2,13 @@ import { ChainId } from 'sushi/chain'
 import { WNATIVE_ADDRESS } from 'sushi/currency'
 import {
   http,
-  Address,
-  Log,
-  PublicClient,
+  type Address,
+  type Log,
+  type PublicClient,
   createPublicClient,
   parseAbiItem,
 } from 'viem'
-import { Chain, arbitrum, mainnet, optimism, polygon } from 'viem/chains'
+import { type Chain, arbitrum, mainnet, optimism, polygon } from 'viem/chains'
 import { RP3Address } from './Extractor.test.js'
 
 interface Diapason {

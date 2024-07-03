@@ -1,6 +1,6 @@
 import hre from 'hardhat'
 import { createProvider } from 'hardhat/internal/core/providers/construction.js'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 
 const { config } = hre
 

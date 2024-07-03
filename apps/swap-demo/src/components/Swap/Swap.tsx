@@ -144,8 +144,8 @@ export function Swap() {
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
             amount={amountIn}
-            balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
-            amountInDollars={parseFloat(priceIn)}
+            balance={balanceIn !== null ? Number.parseFloat(balanceIn) : 0}
+            amountInDollars={Number.parseFloat(priceIn)}
             onChange={(value) => {
               setAmountIn(value)
             }}
@@ -171,9 +171,9 @@ export function Swap() {
           <SwapInput
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-            balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
+            balance={balanceOut !== null ? Number.parseFloat(balanceOut) : 0}
             amount={amountOut.toString()}
-            amountInDollars={parseFloat(priceOut)}
+            amountInDollars={Number.parseFloat(priceOut)}
           />
 
           <div className={styles.bottom}>

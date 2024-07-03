@@ -1,11 +1,11 @@
 import { expect } from 'chai'
-import { Signer } from 'ethers'
+import type { Signer } from 'ethers'
 import hre from 'hardhat'
 import { ChainId } from 'sushi/chain'
-import { Native, SUSHI, Type } from 'sushi/currency'
+import { Native, SUSHI, type Type } from 'sushi/currency'
 import { DataFetcher, LiquidityProviders, Router } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
-import { Address, createPublicClient } from 'viem'
+import { type Address, createPublicClient } from 'viem'
 import { http } from 'viem'
 import { hardhat } from 'viem/chains'
 
@@ -56,7 +56,7 @@ async function makeSwap(
       rpParams.routeCode,
       { value: rpParams.value?.toString() },
     )
-    return parseInt(res.toString())
+    return Number.parseInt(res.toString())
   }
 }
 

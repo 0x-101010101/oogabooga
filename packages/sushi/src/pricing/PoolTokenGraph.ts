@@ -1,5 +1,5 @@
-import { Address } from 'viem'
-import { RPool, RToken } from '../tines'
+import type { Address } from 'viem'
+import type { RPool, RToken } from '../tines'
 
 export class TokenVert {
   address: Address

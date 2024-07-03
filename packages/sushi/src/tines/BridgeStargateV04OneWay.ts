@@ -1,7 +1,8 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 
-import { PoolType, RPool, RToken } from './RPool.js'
-import { BridgeState, getStarGateFeesV04 } from './StarGateFeesV04.js'
+import invariant from 'tiny-invariant'
+import { PoolType, RPool, type RToken } from './RPool.js'
+import { type BridgeState, getStarGateFeesV04 } from './StarGateFeesV04.js'
 import { getBigInt } from './Utils.js'
 
 export class BridgeStargateV04OneWay extends RPool {
@@ -28,7 +29,7 @@ export class BridgeStargateV04OneWay extends RPool {
       getBigInt(amountIn),
     )
     const feesTotal = fees.lpFee + fees.protocolFee + fees.eqFee - fees.eqReward
-    return parseInt(feesTotal.toString())
+    return Number.parseInt(feesTotal.toString())
   }
 
   calcOutByIn(
@@ -41,16 +42,16 @@ export class BridgeStargateV04OneWay extends RPool {
       this.whitelisted,
       getBigInt(amountIn),
     )
-    const maxAmount = parseInt(
+    const maxAmount = Number.parseInt(
       (this.bridgeState.currentBalance - fees.lpFee + fees.eqReward).toString(),
     )
     if (amountIn > maxAmount)
       throw new Error('OutOfLiquidity BridgeStargateV04OneWay')
-    const feesTotal = parseInt(
+    const feesTotal = Number.parseInt(
       (fees.lpFee + fees.protocolFee + fees.eqFee - fees.eqReward).toString(),
     )
     const out = amountIn - feesTotal
-    console.assert(out >= 0, 'Error 336')
+    invariant(out >= 0, 'Error 336')
     return { out, gasSpent: this.swapGasCost }
   }
 

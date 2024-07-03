@@ -1,4 +1,4 @@
-import JSBI from 'jsbi'
+import type JSBI from 'jsbi'
 
 export namespace SwapQuery {
   export interface State {

@@ -1,31 +1,31 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
-import {
+import type {
   ExtractorConfig,
   FactoryAlgebra,
   FactoryBex,
   FactoryV2,
   FactoryV3,
 } from '@sushiswap/extractor'
-import { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
+import type { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
-  AlgebraChainId,
+  type AlgebraChainId,
   BERODROME_FACTORY_ADDRESS,
-  BerodromeChainId,
-  ExtractorSupportedChainId,
+  type BerodromeChainId,
+  type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
-  HenloDexChainId,
+  type HenloDexChainId,
   IZUMI_FACTORY_ADDRESS,
   IZUMI_INIT_CODE_HASH,
-  IzumiChainId,
+  type IzumiChainId,
   KODIAK_V2_FACTORY_ADDRESS,
   KODIAK_V2_INIT_CODE_HASH,
   KODIAK_V3_FACTORY_ADDRESS,
   KODIAK_V3_INIT_CODE_HASH,
-  KodiakV2ChainId,
-  KodiakV3ChainId,
+  type KodiakV2ChainId,
+  type KodiakV3ChainId,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
@@ -116,7 +116,6 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
   },
   [ChainId.BERACHAIN_BARTIO]: {
     client: createPublicClient({
@@ -137,7 +136,6 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
   },
 }
 

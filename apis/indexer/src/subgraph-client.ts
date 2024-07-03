@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { GRAPH_URL } from './config.ts'
 import type { Route, RouteRaw } from './types.ts'
 
@@ -51,7 +52,7 @@ export const querySubgraph = async (
 
     return data
   } catch (e) {
-    console.error('Failed to query subgraph', e)
+    logger.error('Failed to query subgraph', e)
     return {
       routes: [],
     }

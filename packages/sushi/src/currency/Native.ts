@@ -1,8 +1,8 @@
 import invariant from 'tiny-invariant'
 import { natives } from '../chain/index.js'
 import { Currency } from './Currency.js'
-import { Token } from './Token.js'
-import { type Type } from './Type.js'
+import type { Token } from './Token.js'
+import type { Type } from './Type.js'
 import { WNATIVE } from './tokens.js'
 import { type SerializedNative, nativeSchema } from './zod.js'
 

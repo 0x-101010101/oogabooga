@@ -9,13 +9,7 @@
   "main": "dist/src/index.js",
   "source": "src/index.ts",
   "typings": "dist/src/index.d.ts",
-  "files": [
-    "artifacts",
-    "contracts",
-    "deploy",
-    "deployments",
-    "scripts"
-  ],
+  "files": ["artifacts", "contracts", "deploy", "deployments", "scripts"],
   "scripts": {
     "build": "NODE_OPTIONS='--experimental-loader ts-node/esm/transpile-only --no-warnings=ExperimentalWarning' hardhat compile && tsc",
     "clean": "rm -rf .turbo node_modules artifacts cache",

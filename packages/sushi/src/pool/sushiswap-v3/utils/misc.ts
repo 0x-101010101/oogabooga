@@ -1,5 +1,5 @@
-import { Currency, Price } from '../../../currency/index.js'
-import { Fraction } from '../../../math/index.js'
+import type { Currency, Price } from '../../../currency/index.js'
+import type { Fraction } from '../../../math/index.js'
 
 /**
  * Convert fraction to decimal number
@@ -134,7 +134,7 @@ export const getPriceRangeWithTokenRatio = (
   ) {
     independentBound = 'UPPER'
     priceUpper = priceLower
-    priceLower = NaN
+    priceLower = Number.NaN
   }
   if (
     weight0 > 0 &&
@@ -143,7 +143,7 @@ export const getPriceRangeWithTokenRatio = (
   ) {
     independentBound = 'LOWER'
     priceLower = priceUpper
-    priceUpper = NaN
+    priceUpper = Number.NaN
   }
 
   if (independentBound === 'LOWER') {

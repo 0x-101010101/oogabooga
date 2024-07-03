@@ -10,11 +10,11 @@ import {
 } from '@sushiswap/tines-sandbox'
 import {
   LiquidityProviders,
-  PoolCode,
+  type PoolCode,
   Router,
   UniV3PoolCode,
 } from 'sushi/router'
-import { Address, createPublicClient, custom, walletActions } from 'viem'
+import { type Address, createPublicClient, custom, walletActions } from 'viem'
 import { hardhat } from 'viem/chains'
 
 import RouteProcessor4 from '../artifacts/contracts/RouteProcessor4.sol/RouteProcessor4.json' assert {

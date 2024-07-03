@@ -1,4 +1,4 @@
-import { Request, Response } from 'express'
+import type { Request, Response } from 'express'
 import { CHAIN_ID, EXTRACTOR_CONFIG } from '../../config.js'
 
 async function handler(req: Request, res: Response) {

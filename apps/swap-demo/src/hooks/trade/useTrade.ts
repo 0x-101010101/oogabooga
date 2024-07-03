@@ -157,7 +157,7 @@ export const useTrade = (variables: UseTradeParams) => {
           : undefined
         let value = fromToken.isNative ? writeArgs?.[1] ?? undefined : undefined
 
-        // console.debug(fromToken.isNative, writeArgs, value)
+        // logger.info(fromToken.isNative, writeArgs, value)
 
         if (writeArgs && isOffset && chainId === ChainId.POLYGON) {
           writeArgs = [

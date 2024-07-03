@@ -1,4 +1,5 @@
-import { MultiRoute } from '../tines/index.js'
+import invariant from 'tiny-invariant'
+import type { MultiRoute } from '../tines/index.js'
 
 // Example: https://www.anychart.com/products/anychart/gallery/Sankey_Diagram/Titanic_Survivors.php?theme=lightBlue
 // Data formate: [{from: 'First Class', to: 'Child', value: 6}, ....]
@@ -8,7 +9,7 @@ export function getRoutingAnyChartSankeyData(route: MultiRoute) {
   tokenValue.set(route.fromToken.tokenId, 100)
   route.legs.forEach((leg) => {
     const fromValue = tokenValue.get(leg.tokenFrom.tokenId) || 0
-    console.assert(
+    invariant(
       fromValue !== 0,
       `Unexpected input token !!!${leg.tokenFrom.tokenId}`,
     )
@@ -19,7 +20,7 @@ export function getRoutingAnyChartSankeyData(route: MultiRoute) {
 
   return route.legs.map((leg) => {
     const fromValue = tokenValue.get(leg.tokenFrom.tokenId) || 0
-    console.assert(
+    invariant(
       fromValue !== 0,
       `Unexpected token value !!! ${leg.tokenFrom.tokenId}`,
     )

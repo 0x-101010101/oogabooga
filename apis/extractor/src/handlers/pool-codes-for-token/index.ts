@@ -1,14 +1,14 @@
-import { Request, Response } from 'express'
+import type { Request, Response } from 'express'
 import { ADDITIONAL_BASES, BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
-import { Token } from 'sushi/currency'
+import type { Token } from 'sushi/currency'
 import { serializePoolCodesJSON } from 'sushi/serializer'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
 
 async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
-  // console.log('HTTP: GET /pools-for-token/:chainId/:address')
+  // logger.info('HTTP: GET /pools-for-token/:chainId/:address')
   const _chainId = req.params['chainId']
   if (_chainId === undefined || Number(_chainId) !== CHAIN_ID)
     return res.status(422).send(`Unsupported network ${_chainId}`)

@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import type { PublicClient } from 'viem'
 
 type State =
@@ -32,7 +33,7 @@ export class GasPriceProvider {
       gasPrice: await this.fetchGasPrice(),
       handle: setInterval(() => this.updateGasPrice(), this.updateInterval),
     }
-    console.log(`GasPriceProvider started on ${this.client.chain?.id}`)
+    logger.info(`GasPriceProvider started on ${this.client.chain?.id}`)
   }
 
   stop() {
@@ -45,7 +46,7 @@ export class GasPriceProvider {
 
   private async fetchGasPrice() {
     const gasPrice = Number(await this.client.getGasPrice())
-    console.log('Gas price updated:', gasPrice)
+    logger.info('Gas price updated:', gasPrice)
     return gasPrice
   }
 

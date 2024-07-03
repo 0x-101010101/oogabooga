@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 export class RequestStatistics {
   statObject: string
   lastInterval: number
@@ -31,7 +32,7 @@ export class RequestStatistics {
   private _processLastStatistics() {
     const now = Date.now()
     if (this.knownRequests || this.unKnownRequests || this.allRequests) {
-      console.log(
+      logger.info(
         `${this.statObject} requests last ${Math.round(
           (now - this.startTimeLast) / 1000,
         )}s: ${this.allRequests} all, ${this.knownRequests} known, ${

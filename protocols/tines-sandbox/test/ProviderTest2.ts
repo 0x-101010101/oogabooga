@@ -1,4 +1,5 @@
-import { http, Block, createPublicClient, parseAbiItem } from 'viem'
+import { logger } from '@oogabooga/utils'
+import { http, type Block, createPublicClient, parseAbiItem } from 'viem'
 import { arbitrum } from 'viem/chains'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
@@ -39,24 +40,24 @@ async function providerTest(provider: string) {
       events,
     })
     .then((filter) => {
-      console.log(`New LogFilter was created: ${filter.id}`)
+      logger.info(`New LogFilter was created: ${filter.id}`)
       const unWatchBlocks = client.watchBlocks({
         onBlock: async (block: Block) => {
           try {
             const logs = await client.getFilterChanges({ filter })
             //if (Math.random() < 1 / 5) throw new Error('Test error')
-            console.log(
+            logger.info(
               `Block #${block.number} (timestamp ${block.timestamp}): ${logs.length} logs`,
             )
           } catch (e) {
-            console.log(new Date(), `filter ${filter.id} failed:`, e)
+            logger.info(new Date(), `filter ${filter.id} failed:`, e)
             unWatchBlocks()
             providerTest(provider)
           }
         },
       })
       // client.watchBlockNumber({
-      //   onBlockNumber: (blockNumber) => console.log(`Block ${blockNumber}`),
+      //   onBlockNumber: (blockNumber) => logger.info(`Block ${blockNumber}`),
       // })
     })
 

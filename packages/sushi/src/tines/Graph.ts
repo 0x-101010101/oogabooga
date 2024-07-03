@@ -1,7 +1,9 @@
-import { Address } from 'viem'
+import { logger } from '@oogabooga/utils'
+import invariant from 'tiny-invariant'
+import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
-import { PoolType, RPool, RToken, setTokenId } from './RPool.js'
+import { type PoolType, type RPool, type RToken, setTokenId } from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
 import {
   ASSERT,
@@ -246,14 +248,14 @@ export class Edge {
     amountOut: number,
   ): boolean {
     if (from === this.vert0) {
-      const r1 = parseInt(this.pool.getReserve1().toString())
+      const r1 = Number.parseInt(this.pool.getReserve1().toString())
       if (this.direction) {
         return r1 - amountOut - this.amountOutPrevious < this.pool.minLiquidity
       } else {
         return r1 - amountOut + this.amountOutPrevious < this.pool.minLiquidity
       }
     } else {
-      const r0 = parseInt(this.pool.getReserve0().toString())
+      const r0 = Number.parseInt(this.pool.getReserve0().toString())
       if (this.direction) {
         return r0 - amountOut + this.amountInPrevious < this.pool.minLiquidity
       } else {
@@ -264,7 +266,7 @@ export class Edge {
 
   // doesn't used in production - just for testing
   testApply(from: Vertice, amountIn: number, amountOut: number) {
-    console.assert(this.amountInPrevious * this.amountOutPrevious >= 0)
+    invariant(this.amountInPrevious * this.amountOutPrevious >= 0)
     const inPrev = this.direction
       ? this.amountInPrevious
       : -this.amountInPrevious
@@ -280,7 +282,7 @@ export class Edge {
       const outInc = from === this.vert0 ? amountOut : -amountIn
       const inNew = inPrev + inInc
       const outNew = outPrev + outInc
-      console.assert(inNew * outNew >= 0)
+      invariant(inNew * outNew >= 0)
       if (inNew >= 0) {
         directionNew = true
         amountInNew = inNew
@@ -290,13 +292,13 @@ export class Edge {
         amountInNew = -inNew
         amountOutNew = -outNew
       }
-    } else console.error('Error 221')
+    } else logger.error('Error 221')
 
     if (directionNew) {
       const calc = this.pool.calcOutByIn(amountInNew, true).out
       const res = closeValues(amountOutNew, calc, 1e-6)
       if (!res)
-        console.log(
+        logger.info(
           'Err 225-1 !!',
           amountOutNew,
           calc,
@@ -307,7 +309,7 @@ export class Edge {
       const calc = this.pool.calcOutByIn(amountOutNew, false).out
       const res = closeValues(amountInNew, calc, 1e-6)
       if (!res)
-        console.log(
+        logger.info(
           'Err 225-2!!',
           amountInNew,
           calc,
@@ -318,7 +320,7 @@ export class Edge {
   }
 
   applySwap(from: Vertice) {
-    console.assert(this.amountInPrevious * this.amountOutPrevious >= 0)
+    invariant(this.amountInPrevious * this.amountOutPrevious >= 0)
     const inPrev = this.direction
       ? this.amountInPrevious
       : -this.amountInPrevious
@@ -332,7 +334,7 @@ export class Edge {
       from === this.vert0 ? (to as Vertice).bestIncome : -from.bestIncome
     const inNew = inPrev + inInc
     const outNew = outPrev + outInc
-    console.assert(inNew * outNew >= 0)
+    invariant(inNew * outNew >= 0)
     if (inNew >= 0) {
       this.direction = true
       this.amountInPrevious = inNew
@@ -351,7 +353,7 @@ export class Edge {
         1 / this.amountInPrevious,
         1e-9,
       )
-      if (precision === Infinity) precision = 1e-9
+      if (precision === Number.POSITIVE_INFINITY) precision = 1e-9
       if (this.pool instanceof StableSwapRPool) {
         let price = this.pool.calcCurrentPriceWithoutFee(true)
         if (price < 1) price = 1 / price
@@ -361,7 +363,7 @@ export class Edge {
         }
       }
       // if (this.pool instanceof CurveMultitokenPool)
-      //   console.log(this.amountInPrevious, this.amountOutPrevious, this.direction, this.pool.flow0, this.pool.flow1)
+      //   logger.info(this.amountInPrevious, this.amountOutPrevious, this.direction, this.pool.flow0, this.pool.flow1)
       if (this.direction) {
         const granularity = this.pool.granularity1()
         return closeValues(
@@ -454,7 +456,6 @@ export class Graph {
     baseTokenOrNetworks: RToken | NetworkInfo[],
     gasPriceSingleNetwork?: number,
     minPriceLiquidity = 0,
-    priceLogging = false,
   ) {
     const networks: NetworkInfo[] = Array.isArray(baseTokenOrNetworks)
       ? baseTokenOrNetworks
@@ -487,7 +488,7 @@ export class Graph {
     // })
     const startV = this.getVert(start)
     if (startV !== undefined)
-      this.setPricesStable(startV, 1, networks, minPriceLiquidity, priceLogging)
+      this.setPricesStable(startV, 1, networks, minPriceLiquidity)
   }
 
   getVert(t: RToken): Vertice | undefined {
@@ -505,7 +506,6 @@ export class Graph {
     price: number,
     networks: NetworkInfo[],
     minLiquidity = 0,
-    logging = false,
   ) {
     const processedVert = new Set<Vertice>()
     let nextEdges: Edge[] = []
@@ -533,8 +533,7 @@ export class Graph {
       processedVert.add(v)
     }
 
-    if (logging)
-      console.log(`Pricing: Initial token ${from.token.symbol} price=${price}`)
+      logger.info(`Pricing: Initial token ${from.token.symbol} price=${price}`)
     addVertice(from, price)
     while (nextEdges.length > 0) {
       const bestEdge = nextEdges.pop() as Edge
@@ -545,8 +544,7 @@ export class Graph {
       const p = bestEdge.pool.calcCurrentPriceWithoutFee(
         vFrom === bestEdge.vert1,
       )
-      if (logging)
-        console.log(
+        logger.info(
           `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
             ` from ${vFrom.token.symbol} pool=${
               bestEdge.pool.address
@@ -562,7 +560,7 @@ export class Graph {
     })
     processedVert.forEach((v) => {
       const gasPriceChainId = gasPrice.get(v.token.chainId) as number
-      console.assert(
+      invariant(
         gasPriceChainId !== undefined,
         `Error 427: token {${v.token.address} ${v.token.symbol}}` +
           ` has unknown chainId ${v.token.chainId} (${typeof v.token
@@ -571,7 +569,7 @@ export class Graph {
             (k) => `"${k}"(${typeof k})`,
           )}`,
       )
-      console.assert(
+      invariant(
         v.price !== 0,
         `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
       )
@@ -585,7 +583,6 @@ export class Graph {
     price: number,
     networks: NetworkInfo[],
     minLiquidity = 0,
-    logging = false,
   ) {
     const processedVert = new Set<Vertice>()
     type ValuedEdge = [number, Edge]
@@ -607,8 +604,7 @@ export class Graph {
       processedVert.add(v)
     }
 
-    if (logging)
-      console.log(`Pricing: Initial token ${from.token.symbol} price=${price}`)
+    logger.info(`Pricing: Initial token ${from.token.symbol} price=${price}`)
     addVertice(from, price)
     while (nextEdges.length > 0) {
       const [liquidity, bestEdge] = nextEdges.pop() as ValuedEdge
@@ -619,11 +615,10 @@ export class Graph {
       const p = bestEdge.pool.calcCurrentPriceWithoutFee(
         vFrom === bestEdge.vert1,
       )
-      if (logging)
-        console.log(
-          `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
-            ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
-        )
+      logger.info(
+        `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
+          ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
+      )
       addVertice(vTo, vFrom.price * p)
     }
 
@@ -636,7 +631,7 @@ export class Graph {
     processedVert.forEach((v) => {
       const gasPriceChainId = gasPrice.get(v.token.chainId) as number
       if (gasPriceChainId === undefined)
-        console.error(
+        logger.error(
           `Error 427: token {${v.token.address} ${v.token.symbol}}` +
             ` has unknown chainId ${v.token.chainId} (${typeof v.token
               .chainId}).` +
@@ -645,7 +640,7 @@ export class Graph {
             )}`,
         )
       if (v.price === 0)
-        console.error(
+        logger.error(
           `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
         )
       v.gasPrice = gasPriceChainId / v.price
@@ -767,7 +762,7 @@ export class Graph {
         )
       })
       newEdges.forEach((e) =>
-        edgeValues.set(e, price * parseInt(e.reserve(v).toString())),
+        edgeValues.set(e, price * Number.parseInt(e.reserve(v).toString())),
       )
       newEdges.sort((e1, e2) => value(e1) - value(e2))
       const res: Edge[] = []
@@ -800,7 +795,10 @@ export class Graph {
     from.price = price
     from.gasPrice = gasPrice
     const edges = from.edges
-      .map((e): [Edge, number] => [e, parseInt(e.reserve(from).toString())])
+      .map((e): [Edge, number] => [
+        e,
+        Number.parseInt(e.reserve(from).toString()),
+      ])
       .sort(([, r1], [, r2]) => r2 - r1)
     edges.forEach(([e]) => {
       const v = e.vert0 === from ? e.vert1 : e.vert0
@@ -849,7 +847,7 @@ export class Graph {
       if (n === 0) out = '0'
       else {
         const n0 = n > 0 ? n : -n
-        const shift = digits - Math.ceil(Math.log(n0) / Math.LN10)
+        const shift = digits - Math.ceil(Math.logger.info(n0) / Math.LN10)
         if (shift <= 0) out = `${Math.round(n0)}`
         else {
           const mult = Math.pow(10, shift)
@@ -950,7 +948,7 @@ export class Graph {
         ) {
           bestPath.unshift(v.bestSource)
         }
-        DEBUG(() => console.log(debug_info))
+        DEBUG(() => logger.info(debug_info))
         return {
           path: bestPath,
           output: finish.bestIncome,
@@ -987,12 +985,12 @@ export class Graph {
         } catch (_err) {
           // Any arithmetic error or out-of-liquidity
           if (_err instanceof LowLiquidityError) {
-            // console.debug('Low liquidity on pool', _err.message)
+            // logger.info('Low liquidity on pool', _err.message)
           } else if (_err instanceof SingleSideLiquidity) {
-            // console.debug('Single side liquidity on pool', _err.message,
+            // logger.info('Single side liquidity on pool', _err.message,
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
-            console.error('calcOutput error', _err, e.pool.address)
+            logger.error('calcOutput error', _err, e.pool.address)
           }
           e.bestEdgeIncome = -1
           return
@@ -1006,7 +1004,7 @@ export class Graph {
         const gasPrice = v2.gasPrice * price
         const newTotal = newIncome * price - newGasSpent * gasPrice
 
-        console.assert(e.bestEdgeIncome === 0, 'Error 373')
+        invariant(e.bestEdgeIncome === 0, 'Error 373')
         e.bestEdgeIncome = newIncome * price
         e.spentGasNew = e.spentGas + gas
 
@@ -1086,7 +1084,7 @@ export class Graph {
         ) {
           bestPath.push(v.bestSource)
         }
-        DEBUG(() => console.log(debug_info))
+        DEBUG(() => logger.info(debug_info))
         return {
           path: bestPath,
           input: finish.bestIncome,
@@ -1121,7 +1119,7 @@ export class Graph {
         const gasPrice = v2.gasPrice * price
         const newTotal = newIncome * price + newGasSpent * gasPrice
 
-        console.assert(e.bestEdgeIncome === 0, 'Error 373')
+        invariant(e.bestEdgeIncome === 0, 'Error 373')
         e.bestEdgeIncome = newIncome * price
         e.spentGasNew = e.spentGas + gas
 
@@ -1149,7 +1147,7 @@ export class Graph {
         e.applySwap(_from)
         _from = _from.getNeibour(e)
       } else {
-        console.error('Unexpected 315')
+        logger.error('Unexpected 315')
       }
     })
 
@@ -1253,7 +1251,7 @@ export class Graph {
     const fromVert = this.getVert(from) as Vertice
     const toVert = this.getVert(to) as Vertice
     const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert)
-    console.assert(gasSpent <= gasSpentInit, 'Internal Error 491')
+    invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
     //if (topologyWasChanged || removedEdgesNumber > 0) {
     this.edges.forEach((e) => e.pool.cleanTmpData())
@@ -1264,7 +1262,7 @@ export class Graph {
     // }
     output = this.updateLegsAmountOut(legs, amountIn * totalrouted)
     // const diff = (output - initialOutput)/initialOutput
-    // if (Math.abs(diff) > 1e-4 && !assumeZero) console.log(`        Output recalc: ${diff} ${initialOutput}=>${output}`)
+    // if (Math.abs(diff) > 1e-4 && !assumeZero) logger.info(`        Output recalc: ${diff} ${initialOutput}=>${output}`)
     totalOutput = output - toVert.gasPrice * gasSpent
     if (output === 0) {
       status = RouteStatus.NoWay
@@ -1360,7 +1358,7 @@ export class Graph {
       fromVert,
       toVert,
     )
-    console.assert(gasSpent <= gasSpentInit, 'Internal Error 491')
+    invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
     if (topologyWasChanged || removedEdgesNumber > 0) {
       input = this.calcLegsAmountIn(legs, amountOut)
@@ -1448,12 +1446,12 @@ export class Graph {
           edge.direction ? edge.amountInPrevious : edge.amountOutPrevious,
           edge.direction,
         ).gasSpent
-        // console.debug('before amountOut mutation', { total, outAmount })
+        // logger.info('before amountOut mutation', { total, outAmount })
         outAmount -= p
-        // console.debug('after amountOut mutation', { total, outAmount })
+        // logger.info('after amountOut mutation', { total, outAmount })
       })
-      // console.debug('AFTER', { outAmount, total, totalTest }, outAmount / total)
-      console.assert(outAmount / total < 1e-12, 'Error 281')
+      // logger.info('AFTER', { outAmount, total, totalTest }, outAmount / total)
+      invariant(outAmount / total < 1e-12, 'Error 281')
     })
     return { legs, gasSpent, topologyWasChanged }
   }
@@ -1478,7 +1476,7 @@ export class Graph {
       const amounts = outEdges.map((e) => {
         const data = this.edgeFrom(e)
         if (data !== undefined) return data.amount
-        console.error('Tines: Internal Error 1123')
+        logger.error('Tines: Internal Error 1123')
         return undefined
       }) as number[]
       const totalOut = amounts.reduce((a, b) => {
@@ -1503,16 +1501,16 @@ export class Graph {
     amounts.set((legs[0] as RouteLeg).tokenFrom.tokenId as string, amountIn)
     legs.forEach((l) => {
       const vert = this.getVert(l.tokenFrom)
-      console.assert(vert !== undefined, 'Internal Error 570')
+      invariant(vert !== undefined, 'Internal Error 570')
       const edge = (vert as Vertice).edges.find(
         (e) => e.pool.uniqueID() === l.uniqueId,
       )
-      console.assert(edge !== undefined, 'Internel Error 569')
+      invariant(edge !== undefined, 'Internel Error 569')
       const pool = (edge as Edge).pool
       const direction = vert === (edge as Edge).vert0
 
       const inputTotal = amounts.get(l.tokenFrom.tokenId as string)
-      console.assert(inputTotal !== undefined, 'Internal Error 564')
+      invariant(inputTotal !== undefined, 'Internal Error 564')
       const routerPortion =
         Math.round(l.swapPortion * ROUTER_DISTRIBUTION_PORTION) /
         ROUTER_DISTRIBUTION_PORTION
@@ -1554,18 +1552,18 @@ export class Graph {
     for (let i = legs.length - 1; i >= 0; --i) {
       const l = legs[i] as RouteLeg
       const vert = this.getVert(l.tokenTo)
-      console.assert(vert !== undefined, 'Internal Error 884')
+      invariant(vert !== undefined, 'Internal Error 884')
       const edge = (vert as Vertice).edges.find(
         (e) => e.pool.uniqueID() === l.uniqueId,
       )
-      console.assert(edge !== undefined, 'Internel Error 888')
+      invariant(edge !== undefined, 'Internel Error 888')
       const pool = (edge as Edge).pool
       const direction = vert === (edge as Edge).vert1
 
       const outputTotal = amounts.get(l.tokenTo.tokenId as string)
-      console.assert(outputTotal !== undefined, 'Internal Error 893')
+      invariant(outputTotal !== undefined, 'Internal Error 893')
       const totalAssumed = totalOutputAssumed.get(l.tokenFrom.tokenId as string)
-      console.assert(totalAssumed !== undefined, 'Internal Error 903')
+      invariant(totalAssumed !== undefined, 'Internal Error 903')
       const output =
         ((outputTotal as number) * l.assumedAmountOut) /
         (totalAssumed as number)
@@ -1589,7 +1587,7 @@ export class Graph {
     if (result.status !== 2) {
       topologyWasChanged = true
       // it can be 3, because we make this.removeEdgesWithLowFlow(0.005) before
-      // console.assert(result.status === 0, 'Internal Error 554')
+      // invariant(result.status === 0, 'Internal Error 554')
       while (result.status === 0) {
         this.removeWeakestEdge(result.vertices)
         result = this.topologySort(from, to)
@@ -1598,7 +1596,7 @@ export class Graph {
         this.removeDeadEnds(result.vertices)
         result = this.topologySort(from, to)
       }
-      console.assert(result.status === 2, 'Internal Error 563')
+      invariant(result.status === 2, 'Internal Error 563')
       if (result.status !== 2) return { vertices: [], topologyWasChanged }
     }
     return { vertices: result.vertices, topologyWasChanged }
@@ -1659,7 +1657,7 @@ export class Graph {
       const state = vertState.get(current)
       if (state === 2 || state === 3) return state
       if (state === 1) {
-        console.assert(foundCycle.length === 0, 'Internal Error 566')
+        invariant(foundCycle.length === 0, 'Internal Error 566')
         foundCycle.push(current)
         return 1
       }
@@ -1681,7 +1679,7 @@ export class Graph {
         if (res === 2) successors2Exist = true // Ok successors
       }
       if (successors2Exist) {
-        console.assert(current !== to, 'Internal Error 589')
+        invariant(current !== to, 'Internal Error 589')
         vertsFinished.push(current)
         vertState.set(current, 2)
         return 2
@@ -1707,7 +1705,7 @@ export class Graph {
       return true
     }, 'Internal Error 614')
     if (res === 2) return { status: 2, vertices: vertsFinished.reverse() }
-    console.assert(true, 'Internal Error 612')
+    invariant(true, 'Internal Error 612')
     return { status: 1, vertices: [] }
   }
 }

@@ -1,21 +1,22 @@
-import { ChainId } from 'sushi/chain'
+import { logger } from '@oogabooga/utils'
+import type { ChainId } from 'sushi/chain'
 import {
   DAI,
-  DAI_ADDRESS,
+  type DAI_ADDRESS,
   FRAX,
-  FRAX_ADDRESS,
+  type FRAX_ADDRESS,
   FXS,
-  FXS_ADDRESS,
+  type FXS_ADDRESS,
   SUSHI,
-  SUSHI_ADDRESS,
-  Token,
+  type SUSHI_ADDRESS,
+  type Token,
   USDC,
-  USDC_ADDRESS,
+  type USDC_ADDRESS,
   USDT,
-  USDT_ADDRESS,
+  type USDT_ADDRESS,
   WNATIVE,
 } from 'sushi/currency'
-import { DataFetcher, LiquidityProviders, PoolCode } from 'sushi/router'
+import type { DataFetcher, LiquidityProviders, PoolCode } from 'sushi/router'
 import { loadPoolSnapshot, savePoolSnapshot } from 'sushi/serializer'
 
 export async function getAllPoolCodes(
@@ -37,10 +38,10 @@ export async function getAllPoolCodes(
     const foundPools: Set<string> = new Set()
     poolCodes = []
 
-    console.log('  Fetching pools data ...')
+    logger.info('  Fetching pools data ...')
     for (let i = 0; i < fetchedTokens.length; ++i) {
       for (let j = i + 1; j < fetchedTokens.length; ++j) {
-        console.log(
+        logger.info(
           `    ${fetchedTokens[i].symbol} - ${fetchedTokens[j].symbol}`,
         )
         for (let p = 0; p < dataFetcher.providers.length; ++p) {
@@ -63,7 +64,7 @@ export async function getAllPoolCodes(
             }
           })
           if (newPools)
-            console.log(
+            logger.info(
               `      ${provider.getPoolProviderName()} pools: ${newPools}`,
             )
         }
@@ -77,9 +78,9 @@ export async function getAllPoolCodes(
     providers.set(p.liquidityProvider, count + 1)
   })
   Array.from(providers.entries()).forEach(([provider, count]) =>
-    console.log(`    ${provider} pools: ${count}`),
+    logger.info(`    ${provider} pools: ${count}`),
   )
-  console.log('    All providers pools:', poolCodes.length)
+  logger.info('    All providers pools:', poolCodes.length)
 
   return poolCodes as PoolCode[]
 }

@@ -1,5 +1,5 @@
-import { PublicClient } from 'viem'
-import { ChainId } from '../../chain/index.js'
+import type { PublicClient } from 'viem'
+import type { ChainId } from '../../chain/index.js'
 import {
   SUSHISWAP_V2_FACTORY_ADDRESS,
   SUSHISWAP_V2_INIT_CODE_HASH,

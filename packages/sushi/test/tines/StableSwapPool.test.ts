@@ -84,7 +84,7 @@ function checkCurveInvariant(
   amountOut *= direction
     ? pool.decimalsCompensation1
     : pool.decimalsCompensation0
-  const prev_y = parseFloat(
+  const prev_y = Number.parseFloat(
     (direction ? pool.reserve1 : pool.reserve0).toString(),
   )
   if (prev_y < amountOut * (1 + 1e-12)) return true // precision doens't allow to make the check -- too big swap
@@ -130,7 +130,7 @@ function checkSwap(
   expect(inp).not.toBeNaN()
   expect(inp).toBeGreaterThanOrEqual(0)
 
-  const prev_y = parseFloat(
+  const prev_y = Number.parseFloat(
     (direction ? pool.reserve1 : pool.reserve0).toString(),
   )
   if (prev_y > out * (1 + 1e-12))
@@ -171,7 +171,7 @@ function checkPoolPriceCalculation(pool: StableSwapRPool) {
       pool.total1.rebaseBI,
     )
   }
-  const inp = parseFloat(poolScaled.reserve0.toString()) / 1e15
+  const inp = Number.parseFloat(poolScaled.reserve0.toString()) / 1e15
   const { out } = poolScaled.calcOutByIn(inp / (1 - pool.fee), true)
   const expected_price = out / inp
   expect(Math.abs(price1 / expected_price - 1)).toBeLessThan(1e-7)
@@ -290,7 +290,7 @@ describe('StableSwap test', () => {
     it('Ideal balance, huge swap values', () => {
       const pool = createPool(v * getBigInt(1e12), v, 0.001, 18, 6)
 
-      const maxReserve = parseFloat(v.toString()) * 1e6
+      const maxReserve = Number.parseFloat(v.toString()) * 1e6
       for (let i = 1; i < 100; ++i) {
         try {
           const amountIn = 1e29 * i

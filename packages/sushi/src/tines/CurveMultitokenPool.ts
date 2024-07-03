@@ -1,8 +1,9 @@
 // @ts-nocheck
 
+import invariant from 'tiny-invariant'
 //import { bigint } from '@ethersproject/bignumber'
-import { Address } from 'viem'
-import { PoolType, RPool, RToken } from './RPool.js'
+import type { Address } from 'viem'
+import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt } from './Utils.js'
 
 const ZERO = 0n
@@ -28,7 +29,7 @@ export class CurveMultitokenPool extends RPool {
         MIN_LIQUIDITY,
         SWAP_GAS_COST,
       )
-      console.assert(index0 < index1, 'Wrong CurveMultitokenPool indexes')
+      invariant(index0 < index1, 'Wrong CurveMultitokenPool indexes')
       this.core = core
       this.index0 = index0
       this.index1 = index1
@@ -48,7 +49,7 @@ export class CurveMultitokenPool extends RPool {
   }
 
   override updateReserves(_res0: bigint, _res1: bigint) {
-    console.error('CurveMultitokenPool.updateReserves not expected to be used')
+    logger.error('CurveMultitokenPool.updateReserves not expected to be used')
     // super.updateReserves(res0, res1)
     // this.core.updateReserve(this.index0, res0)
     // this.core.updateReserve(this.index1, res1)
@@ -63,27 +64,27 @@ export class CurveMultitokenPool extends RPool {
     direction: boolean,
   ): { out: number; gasSpent: number } {
     if (direction) {
-      console.assert(
+      invariant(
         amountIn - this.flow0 >= 0,
         'CurveMultitokenPool.calcOutByIn Unexpected input value 0',
       )
       const out =
         -this.flow1 -
         this.core.calcOutDiff(amountIn - this.flow0, this.index0, this.index1)
-      console.assert(
+      invariant(
         out >= 0,
         'CurveMultitokenPool.calcOutByIn Unexpected output value 0',
       )
       return { out, gasSpent: SWAP_GAS_COST }
     } else {
-      console.assert(
+      invariant(
         amountIn - this.flow1 >= 0,
         'CurveMultitokenPool.calcOutByIn Unexpected input value 1',
       )
       const out =
         -this.flow0 -
         this.core.calcOutDiff(amountIn - this.flow1, this.index1, this.index0)
-      console.assert(
+      invariant(
         out >= 0,
         'CurveMultitokenPool.calcOutByIn Unexpected output value 1',
       )
@@ -102,7 +103,7 @@ export class CurveMultitokenPool extends RPool {
           this.index1,
           this.index0,
         ) + this.flow0
-      console.assert(
+      invariant(
         inp >= 0,
         'CurveMultitokenPool.calcInByOut Unexpected output value 0',
       )
@@ -114,7 +115,7 @@ export class CurveMultitokenPool extends RPool {
           this.index0,
           this.index1,
         ) + this.flow1
-      console.assert(
+      invariant(
         inp >= 0,
         'CurveMultitokenPool.calcInByOut Unexpected output value 1',
       )

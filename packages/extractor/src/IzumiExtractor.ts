@@ -1,23 +1,23 @@
-import { Abi } from 'abitype'
+import { logger } from '@oogabooga/utils'
+import type { Abi } from 'abitype'
 import { computeSushiSwapV3PoolAddress } from 'sushi'
-import { Token } from 'sushi/currency'
-import { LiquidityProviders, PoolCode } from 'sushi/router'
-import { Address, Log, PublicClient } from 'viem'
+import type { Token } from 'sushi/currency'
+import type { LiquidityProviders, PoolCode } from 'sushi/router'
+import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from './Counter.js'
 import IiZumiFactory from './IiZiSwapFactory.json' assert { type: 'json' }
 import IiZumiPool from './IiZiSwapPool.json' assert { type: 'json' }
 import {
   PoolSyncState,
   QualityChecker,
-  QualityCheckerCallBackArg,
+  type QualityCheckerCallBackArg,
 } from './IzumiQualityChecker.js'
 import { IzumiEventsAbi, IzumiWatcher } from './IzumiWatcher.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { Logger } from './Logger.js'
+import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
-import { FeeSpacingMap } from './UniV3Extractor'
+import type { FeeSpacingMap } from './UniV3Extractor.js'
 
 const izumiFeeSpaceMap: FeeSpacingMap = {
   100: 1,
@@ -68,7 +68,6 @@ export class IzumiExtractor {
   otherFactoryPoolSet: Set<Address> = new Set()
   logFilter: LogFilter2
   logProcessingStatus = LogsProcessing.NotStarted
-  logging: boolean
   taskCounter: Counter
   qualityChecker: QualityChecker
   lastProcessdBlock = -1
@@ -81,7 +80,6 @@ export class IzumiExtractor {
     factories: FactoryIzumi[],
     cacheDir: string,
     logFilter: LogFilter2,
-    logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -94,6 +92,7 @@ export class IzumiExtractor {
         cacheDir,
         `IzumiTokens-${this.multiCallAggregator.chainId}`,
       )
+
     // this.tickHelperContract = tickHelperContract
     this.factories = factories
     factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
@@ -101,7 +100,6 @@ export class IzumiExtractor {
       cacheDir,
       `IzumiPools-${this.multiCallAggregator.chainId}`,
     )
-    this.logging = logging
     this.taskCounter = new Counter(() => {
       //if (count == 0) this.consoleLog(`All pools were updated`)
     })
@@ -120,8 +118,7 @@ export class IzumiExtractor {
           arg.status !== PoolSyncState.Match &&
           arg.status !== PoolSyncState.ReservesMismatch
         )
-          Logger.warn(
-            this.multiCallAggregator.chainId,
+          logger.extractorWarning(
             `Pool ${arg.ethalonPool.address} quality check: ${arg.status} ` +
               `${arg.correctPool ? 'pool was updated ' : ''}` +
               `(${this.qualityChecker.totalMatchCounter}/${this.qualityChecker.totalCheckCounter})`,
@@ -147,14 +144,10 @@ export class IzumiExtractor {
               logs[logs.length - 1].blockNumber || 0,
             )
         } catch (_e) {
-          Logger.warn(
-            this.multiCallAggregator.chainId,
-            `Block ${blockNumber} log process error`,
-          )
+          logger.extractorWarning(`Block ${blockNumber} log process error`)
         }
       } else {
-        Logger.warn(
-          this.multiCallAggregator.chainId,
+        logger.extractorWarning(
           'Izumi: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
@@ -217,11 +210,10 @@ export class IzumiExtractor {
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (_e) {
-      Logger.warn(
-        this.multiCallAggregator.chainId,
+      logger.extractorWarning(
         `Log processing for pool ${l.address} throwed an exception`,
+        _e,
       )
-      console.error(_e)
       return 'Exception!!!'
     }
   }
@@ -394,7 +386,7 @@ export class IzumiExtractor {
             this.emptyAddressSet.add(addr)
             return
           }
-          console.log('Pool found', checkedAddress)
+          logger.extractorInfo(`Pool found ${checkedAddress}`)
           const watcher = this.addPoolWatching(
             { address: addr, token0: t0, token1: t1, fee, factory },
             'request',
@@ -404,7 +396,7 @@ export class IzumiExtractor {
           return watcher
         },
         (e) => {
-          console.error('error', e)
+          logger.error('error', e)
           return undefined
         },
       )
@@ -412,7 +404,7 @@ export class IzumiExtractor {
   }
 
   async addPoolByAddress(address: Address) {
-    console.log('addPoolByAddress', address)
+    logger.extractorInfo(`addPoolByAddress ${address}`)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()
@@ -445,13 +437,8 @@ export class IzumiExtractor {
             'fee',
           ),
         ])
-        console.log(
-          'addPoolByAddress',
-          address,
-          token0Address,
-          token1Address,
-          fee,
-          factory,
+        logger.extractorInfo(
+          `addPoolByAddress ${address} ${token0Address} ${token1Address} ${fee} ${factory}`,
         )
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
@@ -526,8 +513,7 @@ export class IzumiExtractor {
   }
 
   consoleLog(log: string) {
-    if (this.logging)
-      console.log(`Iz-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.info(`Iz-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

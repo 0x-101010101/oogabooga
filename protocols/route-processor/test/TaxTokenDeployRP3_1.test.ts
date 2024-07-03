@@ -1,7 +1,8 @@
 import {
-  SnapshotRestorer,
+  type SnapshotRestorer,
   takeSnapshot,
 } from '@nomicfoundation/hardhat-network-helpers'
+
 import { expect } from 'chai'
 import hre from 'hardhat'
 import { createProvider } from 'hardhat/internal/core/providers/construction.js'
@@ -9,13 +10,18 @@ import { routeProcessor3Abi } from 'sushi/abi'
 import { erc20Abi } from 'sushi/abi'
 import { ChainId, chainName } from 'sushi/chain'
 import { Native, Token } from 'sushi/currency'
-import { DataFetcher, LiquidityProviders, RPParams, Router } from 'sushi/router'
-import { MultiRoute, RouteStatus } from 'sushi/tines'
-import { type Contract } from 'sushi/types'
 import {
-  Address,
-  Client,
-  Hex,
+  DataFetcher,
+  LiquidityProviders,
+  type RPParams,
+  Router,
+} from 'sushi/router'
+import { type MultiRoute, RouteStatus } from 'sushi/tines'
+import type { Contract } from 'sushi/types'
+import {
+  type Address,
+  type Client,
+  type Hex,
   createPublicClient,
   custom,
   walletActions,
@@ -122,22 +128,6 @@ async function getTestEnvironment(
 }
 
 type TestEnvironment = Awaited<ReturnType<typeof getTestEnvironment>>
-
-export async function checkTaxTokenTransfer(
-  env: TestEnvironment,
-  route: MultiRoute,
-): Promise<boolean | undefined> {
-  if (route.legs.length >= 2) {
-    return await env.client.readContract({
-      address: route.toToken.address as Address,
-      abi: erc20Abi,
-      // @ts-ignore
-      functionName: 'transfer',
-      args: [env.rp.address, route.amountOutBI],
-      account: route.legs[1].poolAddress,
-    })
-  }
-}
 
 async function testTaxTokenBuy(
   env: TestEnvironment,

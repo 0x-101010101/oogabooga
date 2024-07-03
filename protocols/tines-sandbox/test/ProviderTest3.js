@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 const delay = async (ms) => new Promise((res) => setTimeout(res, ms))
 
 async function providerTest(_name, provider) {
@@ -18,8 +20,8 @@ async function providerTest(_name, provider) {
       }),
     })
     const response = await resp.json()
-    if (response.error) console.log(i, response.error)
-    else console.log(i, 'ok')
+    if (response.error) logger.info(i, response.error)
+    else logger.info(i, 'ok')
     await delay(1000)
   }
 }

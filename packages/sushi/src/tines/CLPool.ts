@@ -1,8 +1,8 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import {
   PoolType,
   RPool,
-  RToken,
+  type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
@@ -124,7 +124,7 @@ export class CLRPool extends RPool {
   ): { out: number; gasSpent: number } {
     let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
     const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = parseInt(currentPriceBI.toString()) / two96
+    let currentPrice = Number.parseInt(currentPriceBI.toString()) / two96
     let currentLiquidityBI = this.liquidity
     let outAmount = 0
     let input = amountIn
@@ -140,24 +140,24 @@ export class CLRPool extends RPool {
       if (startFlag) {
         // Increasing precision at first step only - otherwise its too slow
         const nextTickPriceBI = getSqrtRatioAtTick(tick.index)
-        nextTickPrice = parseInt(nextTickPriceBI.toString()) / two96
+        nextTickPrice = Number.parseInt(nextTickPriceBI.toString()) / two96
         priceDiff =
-          parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
+          Number.parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
         startFlag = false
       } else {
         nextTickPrice = Math.sqrt(1.0001 ** tick.index)
         priceDiff = currentPrice - nextTickPrice
       }
 
-      // console.log('L, P, tick, nextP', currentLiquidity,
+      // logger.info('L, P, tick, nextP', currentLiquidity,
       //     currentPrice, this.ticks[nextTickToCross].index, nextTickPrice);
       let output = 0
-      const currentLiquidity = parseInt(currentLiquidityBI.toString())
+      const currentLiquidity = Number.parseInt(currentLiquidityBI.toString())
 
       if (direction) {
         const maxDx =
           (currentLiquidity * priceDiff) / currentPrice / nextTickPrice
-        //console.log('input, maxDx', input, maxDx);
+        //logger.info('input, maxDx', input, maxDx);
 
         if (input <= maxDx) {
           output =
@@ -178,7 +178,7 @@ export class CLRPool extends RPool {
         }
       } else {
         const maxDy = currentLiquidity * -priceDiff
-        //console.log('input, maxDy', input, maxDy);
+        //logger.info('input, maxDy', input, maxDy);
         if (input <= maxDy) {
           output =
             input / currentPrice / (currentPrice + input / currentLiquidity)
@@ -199,7 +199,7 @@ export class CLRPool extends RPool {
       }
 
       outAmount += output * (1 - this.fee)
-      //console.log('out', outAmount);
+      //logger.info('out', outAmount);
     }
 
     // TODO: to add minimal limit check!
@@ -213,7 +213,7 @@ export class CLRPool extends RPool {
   ): { inp: number; gasSpent: number } {
     let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
     const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = parseInt(currentPriceBI.toString()) / two96
+    let currentPrice = Number.parseInt(currentPriceBI.toString()) / two96
     let currentLiquidityBI = this.liquidity
     let input = 0
     let outBeforeFee = amountOut / (1 - this.fee)
@@ -229,22 +229,22 @@ export class CLRPool extends RPool {
       if (startFlag) {
         // Increasing precision at first step only - otherwise its too slow
         const nextTickPriceBI = getSqrtRatioAtTick(nextTick.index)
-        nextTickPrice = parseInt(nextTickPriceBI.toString()) / two96
+        nextTickPrice = Number.parseInt(nextTickPriceBI.toString()) / two96
         priceDiff =
-          parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
+          Number.parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
         startFlag = false
       } else {
         nextTickPrice = Math.sqrt(1.0001 ** nextTick.index)
         priceDiff = currentPrice - nextTickPrice
       }
 
-      // console.log('L, P, tick, nextP', currentLiquidity,
+      // logger.info('L, P, tick, nextP', currentLiquidity,
       //     currentPrice, this.ticks[nextTickToCross].index, nextTickPrice);
-      const currentLiquidity = parseInt(currentLiquidityBI.toString())
+      const currentLiquidity = Number.parseInt(currentLiquidityBI.toString())
 
       if (direction) {
         const maxDy = currentLiquidity * priceDiff
-        //console.log('input, maxDy', input, maxDy);
+        //logger.info('input, maxDy', input, maxDy);
         if (outBeforeFee <= maxDy) {
           input +=
             outBeforeFee /
@@ -266,7 +266,7 @@ export class CLRPool extends RPool {
       } else {
         const maxDx =
           (currentLiquidity * -priceDiff) / currentPrice / nextTickPrice
-        //console.log('outBeforeFee, maxDx', outBeforeFee, maxDx);
+        //logger.info('outBeforeFee, maxDx', outBeforeFee, maxDx);
 
         if (outBeforeFee <= maxDx) {
           input +=
@@ -292,7 +292,7 @@ export class CLRPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const currentPrice = parseInt(this.sqrtPriceX96.toString()) / two96
+    const currentPrice = Number.parseInt(this.sqrtPriceX96.toString()) / two96
     const p = currentPrice * currentPrice
     return direction ? p : 1 / p
   }

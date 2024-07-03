@@ -1,26 +1,31 @@
 import path from 'node:path'
-import { Token } from 'sushi/currency'
+
+import { logger } from '@oogabooga/utils'
+import type { Token } from 'sushi/currency'
 import {
-  BeradromePoolCode,
-  BeradromeRedeemPoolCode,
-  BexCrocSwapPoolCode,
+  type BeradromePoolCode,
+  type BeradromeRedeemPoolCode,
+  type BexCrocSwapPoolCode,
   PoolCode,
 } from 'sushi/router'
-import { Address, PublicClient } from 'viem'
-import { AlgebraExtractor, FactoryAlgebra } from './AlgebraExtractor.js'
+import type { Address, PublicClient } from 'viem'
+import { AlgebraExtractor, type FactoryAlgebra } from './AlgebraExtractor.js'
 import {
   AlgebraPoolWatcher,
   AlgebraPoolWatcherStatus,
 } from './AlgebraPoolWatcher.js'
-import { BeradromeExtractor, FactoryBeradrome } from './BeradromeExtractor.js'
-import { BexExtractor, FactoryBex } from './Bex'
-import { FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
+import {
+  BeradromeExtractor,
+  type FactoryBeradrome,
+} from './BeradromeExtractor.js'
+import { BexExtractor, type FactoryBex } from './Bex'
+import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiPoolWatcherStatus, IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
-import { FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
-import { FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
+import { type FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
+import { type FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
 import { UniV3PoolWatcher, UniV3PoolWatcherStatus } from './UniV3PoolWatcher.js'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
@@ -95,7 +100,6 @@ export class Extractor {
       args.client,
       args.maxCallsInOneBatch ?? DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH,
       args.maxBatchesSimultaniously ?? 0,
-      args.debug,
     )
     this.tokenManager = new TokenManager(
       this.multiCallAggregator,
@@ -107,7 +111,6 @@ export class Extractor {
       args.logDepth,
       args.logType ?? LogFilterType.OneCall,
       args.logging,
-      args.debug,
     )
     if (args.factoriesV2 && args.factoriesV2.length > 0)
       this.extractorV2 = new UniV2Extractor(
@@ -115,7 +118,6 @@ export class Extractor {
         args.factoriesV2,
         args.cacheDir,
         this.logFilter,
-        args.loading ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -126,7 +128,6 @@ export class Extractor {
         args.factoriesV3,
         args.cacheDir,
         this.logFilter,
-        args.logging ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -137,7 +138,6 @@ export class Extractor {
         args.factoriesAlgebra,
         args.cacheDir,
         this.logFilter,
-        args.logging ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -148,7 +148,6 @@ export class Extractor {
         args.factoriesIzumi,
         args.cacheDir,
         this.logFilter,
-        args.logging ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -159,7 +158,6 @@ export class Extractor {
         args.poolsBeradrome,
         args.cacheDir,
         this.logFilter,
-        args.logging ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -169,7 +167,6 @@ export class Extractor {
         args.factoriesBex,
         args.cacheDir,
         this.logFilter,
-        args.logging ?? false,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -212,7 +209,7 @@ export class Extractor {
     if (!this.logging) return
     //if (this.lastRequestStartedNum < this.requestStartedNum) {
     const now = Date.now()
-    console.log(
+    logger.extractorInfo(
       `${this.multiCallAggregator.chainId} Requests: ` +
         `${this.requestStartedNum} total, ` +
         `${this.requestStartedNum - this.requestFinishedNum} pending, ` +
@@ -230,7 +227,7 @@ export class Extractor {
       this.multiCallAggregator.totalCallsProcessed - this.rpcProcessed
     const processedM =
       this.multiCallAggregator.totalMCallsProcessed - this.rpcMProcessed
-    console.log(
+    logger.extractorInfo(
       `${this.multiCallAggregator.chainId} RPC last ${Math.round(
         (now - this.lastRequestLogTime) / 1000,
       )} sec: Calls` +

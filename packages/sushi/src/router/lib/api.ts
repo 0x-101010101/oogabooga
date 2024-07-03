@@ -1,4 +1,4 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { Token } from '../../currency/index.js'
 
 export interface PoolResponse2 {
@@ -57,7 +57,7 @@ export function filterOnDemandPools(
         !p.token0.isFeeOnTransfer &&
         p.token0.status === 'APPROVED'),
   )
-  // console.log(`Flattened pools, recieved: t0: ${token0Pools.length}, t1: ${token1Pools.length}`)
+  // logger.info(`Flattened pools, recieved: t0: ${token0Pools.length}, t1: ${token1Pools.length}`)
 
   // const topPoolIds = result[2].map((p) => p.id)
   const filteredToken0Pools = token0Pools.filter(
@@ -66,7 +66,7 @@ export function filterOnDemandPools(
   const filteredToken1Pools = token1Pools.filter(
     (p) => !topPoolAddresses.includes(p.address),
   )
-  // console.log(`After excluding top pools: t0: ${filteredToken0Pools.length}, t1: ${filteredToken1Pools.length}`)
+  // logger.info(`After excluding top pools: t0: ${filteredToken0Pools.length}, t1: ${filteredToken1Pools.length}`)
 
   if (
     filteredToken0Pools.length >= size / 2 &&

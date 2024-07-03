@@ -1,5 +1,5 @@
 import { convertToDisplayFormat } from '@/utils/number'
-import { Native, Token } from 'sushi'
+import type { Native, Token } from 'sushi'
 import { erc20Abi } from 'viem'
 import { useAccount, useBalance, useReadContracts } from 'wagmi'
 

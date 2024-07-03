@@ -1,6 +1,6 @@
 import { convertToDisplayFormat } from '@/utils/number'
 import { useMemo } from 'react'
-import { ChainId, Native, Token } from 'sushi'
+import { ChainId, type Native, type Token } from 'sushi'
 import { usePrice } from './usePrice'
 
 export default function useTokenPrices(

@@ -1,12 +1,12 @@
-import { routeProcessor2Abi } from 'sushi/abi'
-import { ChainId } from 'sushi/chain'
-import { Amount, Price, type Type } from 'sushi/currency'
-import { Percent } from 'sushi/math'
-import { RouterLiquiditySource } from 'sushi/router'
+import type { routeProcessor2Abi } from 'sushi/abi'
+import type { ChainId } from 'sushi/chain'
+import type { Amount, Price, Type } from 'sushi/currency'
+import type { Percent } from 'sushi/math'
+import type { RouterLiquiditySource } from 'sushi/router'
 import type { Address, WriteContractParameters } from 'viem'
-import z from 'zod'
+import type z from 'zod'
 
-import { legValidator, tradeValidator01 } from './validator01'
+import type { legValidator, tradeValidator01 } from './validator01'
 
 export interface UseTradeParams {
   chainId: ChainId

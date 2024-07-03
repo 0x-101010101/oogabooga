@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import {
   http,
   createPublicClient,
@@ -23,11 +24,9 @@ export const walletClient = createWalletClient({
   transport: http(RPC_URL),
   chain: berachainTestnet,
 }).extend(publicActions)
-console.log(
-  'Wallet Client connected to account',
-  walletClient.account.address,
-  'on chain',
-  walletClient.chain.name,
+
+logger.noInitLog(
+  `Wallet Client connected to account ${walletClient.account.address} on chain ${walletClient.chain.name}`,
 )
 
 export type WalletClient = typeof walletClient

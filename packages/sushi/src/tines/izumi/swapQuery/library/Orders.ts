@@ -1,4 +1,4 @@
-import JSBI from 'jsbi'
+import type JSBI from 'jsbi'
 import { BinarySearch } from './BinarySearch'
 import { Consts } from './consts'
 

@@ -1,5 +1,9 @@
 import { zValidator } from '@hono/zod-validator'
-import { isExecuteWithPermit, relayPayloadSchema } from '@oogabooga/utils'
+import {
+  isExecuteWithPermit,
+  logger,
+  relayPayloadSchema,
+} from '@oogabooga/utils'
 import { Hono } from 'hono'
 import { InvalidSignature } from '~/error/InvalidSignature.ts'
 import {
@@ -23,7 +27,7 @@ relay.post('/', zValidator('json', relayPayloadSchema), async (c) => {
       return c.text(e.message, 422)
     }
 
-    console.error(e)
+    logger.error('Error while executing transaction', e)
     return c.text('Unexpected error occurred', 500)
   }
 })

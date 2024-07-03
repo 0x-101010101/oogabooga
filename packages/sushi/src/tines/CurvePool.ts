@@ -1,6 +1,6 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { abs } from '../math/index.js'
-import { PoolType, RPool, RToken } from './RPool.js'
+import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt } from './Utils.js'
 
 export class CurvePool extends RPool {
@@ -118,9 +118,9 @@ export class CurvePool extends RPool {
     const xNewBI = xBI + getBigInt(amountIn /* * (1 - this.fee)*/)
     const yNewBI = this.computeY(xNewBI)
     const dy =
-      parseInt((yBI - yNewBI).toString()) /
+      Number.parseInt((yBI - yNewBI).toString()) /
       (direction ? this.rate1 : this.rate0)
-    if (parseInt(yNewBI.toString()) < this.minLiquidity)
+    if (Number.parseInt(yNewBI.toString()) < this.minLiquidity)
       throw 'Curve pool OutOfLiquidity'
     return { out: dy * (1 - this.fee), gasSpent: this.swapGasCost }
   }
@@ -139,7 +139,7 @@ export class CurvePool extends RPool {
 
     const xNewBI = this.computeY(yNewBI)
     const input = Math.round(
-      parseInt((xNewBI - xBI).toString()) /* / (1 - this.fee)*/ /
+      Number.parseInt((xNewBI - xBI).toString()) /* / (1 - this.fee)*/ /
         (direction ? this.rate0 : this.rate1),
     )
 
@@ -157,9 +157,9 @@ export class CurvePool extends RPool {
     takeFeeIntoAccount: boolean,
   ): number {
     const xBI = direction ? this.reserve0Rated : this.reserve1Rated
-    const x = parseInt(xBI.toString())
+    const x = Number.parseInt(xBI.toString())
     const oneMinusFee = takeFeeIntoAccount ? 1 - this.fee : 1
-    const D = parseInt(this.computeLiquidity().toString())
+    const D = Number.parseInt(this.computeLiquidity().toString())
     const A = this.A / 2
     const xI = x + amountIn
     const b = 4 * A * xI + D - 4 * A * D

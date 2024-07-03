@@ -1,4 +1,4 @@
-import { type ExtractorClient, GasPriceProvider } from '@oogabooga/router'
+import type { ExtractorClient, GasPriceProvider } from '@oogabooga/router'
 import { Elysia, t } from 'elysia'
 import type { Type } from 'sushi/currency'
 import {

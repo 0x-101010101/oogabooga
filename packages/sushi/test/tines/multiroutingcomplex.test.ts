@@ -1,9 +1,9 @@
 import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
-import { RPool } from '../../src/tines/RPool.js'
+import type { RPool } from '../../src/tines/RPool.js'
 import {
   Graph,
-  MultiRoute,
+  type MultiRoute,
   RouteStatus,
   findMultiRouteExactIn,
   findSingleRouteExactIn,
@@ -11,8 +11,8 @@ import {
 import { checkRouteResult } from './snapshots/snapshot.js'
 import {
   MAX_POOL_IMBALANCE,
-  Network,
-  TToken,
+  type Network,
+  type TToken,
   atomPrice,
   checkRoute,
   chooseRandomTokensForSwap,
@@ -106,49 +106,6 @@ function simulateRouting(network: Network, route: MultiRoute) {
   }
 }
 
-function numberPrecision(n: number, precision = 2) {
-  if (n === 0) return 0
-  const sign = n < 0 ? -1 : 1
-  n = Math.abs(n)
-  const digits = Math.ceil(Math.log10(n))
-  if (digits >= precision) return Math.round(n)
-  const shift = 10 ** (precision - digits)
-  return (sign * Math.round(n * shift)) / shift
-}
-
-// eslint-disable-next-line unused-imports/no-unused-vars, no-unused-vars
-export function printRoute(route: MultiRoute, network: Network) {
-  const liquidity = new Map<number, number>()
-  function addLiquidity(
-    token: { name: string } | number | string,
-    amount: number,
-  ) {
-    if (typeof token === 'object') token = token.name
-    if (typeof token === 'string') token = parseInt(token)
-    const prev = liquidity.get(token) || 0
-    liquidity.set(token, prev + amount)
-  }
-  addLiquidity(route.fromToken, route.amountIn)
-  let info = ''
-  route.legs.forEach((l, i) => {
-    const pool = network.pools.find((p) => p.address === l.poolAddress) as RPool
-    const inp =
-      (liquidity.get(parseInt(l.tokenFrom.name)) as number) * l.absolutePortion
-    const { out } = pool.calcOutByIn(
-      inp,
-      pool.token0.tokenId === l.tokenFrom.tokenId,
-    )
-    const price_in = atomPrice(l.tokenFrom) / atomPrice(route.fromToken)
-    const price_out = atomPrice(l.tokenTo) / atomPrice(route.fromToken)
-    const diff = numberPrecision(100 * ((out * price_out) / inp / price_in - 1))
-    info += `${i} ${numberPrecision(l.absolutePortion)} ${l.tokenFrom.name}->${
-      l.tokenTo.name
-    } ${inp * price_in} -> ${out * price_out} (${diff}%) ${inp} -> ${out}\n`
-    addLiquidity(l.tokenTo, out)
-  })
-  console.log(info)
-}
-
 // const routingQuality = 1e-2
 // function checkExactOut(routeIn: MultiRoute, routeOut: MultiRoute) {
 //   expect(routeOut).toBeDefined()
@@ -173,7 +130,7 @@ it('Token price calculation is correct', () => {
   const gasPrice = getBasePrice(network, baseToken)
   const g = new Graph(network.pools, baseToken, baseToken, gasPrice)
   g.vertices.forEach((v) => {
-    const tokenIndex = parseInt(v.token.name)
+    const tokenIndex = Number.parseInt(v.token.name)
     if (tokenIndex === baseTokenIndex) {
       expectCloseValues(v.price, 1, 1e-10)
     }

@@ -1,5 +1,6 @@
-import { DeployFunction } from 'hardhat-deploy/dist/types'
-import { HardhatRuntimeEnvironment } from 'hardhat/types'
+import { logger } from '@oogabooga/utils'
+import type { DeployFunction } from 'hardhat-deploy/dist/types'
+import type { HardhatRuntimeEnvironment } from 'hardhat/types'
 import { BENTOBOX_ADDRESS, isBentoBoxChainId } from 'sushi/config'
 
 const func: DeployFunction = async ({
@@ -31,7 +32,7 @@ const func: DeployFunction = async ({
   //   waitConfirmations: 20,
   // })
 
-  console.log(`RouteProcessor deployed to ${address}`)
+  logger.info(`RouteProcessor deployed to ${address}`)
 }
 
 func.tags = ['RouteProcessor']

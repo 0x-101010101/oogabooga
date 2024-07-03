@@ -1,15 +1,15 @@
-import { ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import {
   CurveMultitokenPool,
-  CurvePool,
-  MultiRoute,
-  RouteLeg,
+  type CurvePool,
+  type MultiRoute,
+  type RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import {
   CURVE_NON_FACTORY_POOLS,
   CurvePoolType,
-  LiquidityProviders,
+  type LiquidityProviders,
 } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 

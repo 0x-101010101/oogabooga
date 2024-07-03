@@ -1,5 +1,5 @@
-import { Log } from 'viem'
-import { Logger } from './Logger.js'
+import { logger } from '@oogabooga/utils'
+import type { Log } from 'viem'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
@@ -88,9 +88,9 @@ export class QualityChecker {
           return [undefined, PoolSyncState.Match, 1, 1]
         }
       }
-      Logger.error(pool.client.chainId, 'Quality check timeout error')
+      logger.extractorError('Quality check timeout error')
     } catch (e) {
-      Logger.error(pool.client.chainId, 'Quality check error', e)
+      logger.extractorError('Quality check error', e)
     }
     return [undefined, PoolSyncState.CheckFailed, 0, 0]
   }

@@ -4,22 +4,22 @@ import {
 } from '@sushiswap/tines-sandbox'
 import hre from 'hardhat'
 import { routeProcessor3Abi } from 'sushi/abi'
-import { ChainId } from 'sushi/chain'
-import { BENTOBOX_ADDRESS, BentoBoxChainId } from 'sushi/config'
+import type { ChainId } from 'sushi/chain'
+import { BENTOBOX_ADDRESS, type BentoBoxChainId } from 'sushi/config'
 import { Token } from 'sushi/currency'
-import { PoolCode } from 'sushi/router'
+import type { PoolCode } from 'sushi/router'
 import { LiquidityProviders, Router, UniV3PoolCode } from 'sushi/router'
-import { type Contract } from 'sushi/types'
+import type { Contract } from 'sushi/types'
 import {
-  Address,
-  Client,
-  Hex,
+  type Address,
+  type Client,
+  type Hex,
   createPublicClient,
   custom,
   testActions,
   walletActions,
 } from 'viem'
-import { HDAccount, mnemonicToAccount } from 'viem/accounts'
+import { type HDAccount, mnemonicToAccount } from 'viem/accounts'
 import { hardhat } from 'viem/chains'
 
 import RouteProcessor3 from '../artifacts/contracts/RouteProcessor3.sol/RouteProcessor3.json' assert {
@@ -47,11 +47,9 @@ function expectCloseValues(
   _a: number | bigint,
   _b: number | bigint,
   accuracy: number,
-  logInfoIfFalse = '',
 ) {
   const res = closeValues(_a, _b, accuracy)
   if (!res) {
-    console.log(`Expected close: ${_a}, ${_b}, ${accuracy} ${logInfoIfFalse}`)
     // debugger
     expect(res).toBe(true)
   }

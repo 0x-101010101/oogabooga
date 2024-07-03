@@ -1,6 +1,6 @@
 import {
-  Address,
-  Hex,
+  type Address,
+  type Hex,
   encodeFunctionData,
   prepareEncodeFunctionData,
 } from 'viem'
@@ -9,20 +9,20 @@ import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
 import { routeProcessorAbi } from '../abi/routeProcessorAbi.js'
 import { ChainId } from '../chain/index.js'
 import { Native, WNATIVE, WNATIVE_ADDRESS } from '../currency/index.js'
-import { Token, Type } from '../currency/index.js'
+import { Token, type Type } from '../currency/index.js'
 import {
-  MultiRoute,
-  NetworkInfo,
-  RPool,
-  RToken,
+  type MultiRoute,
+  type NetworkInfo,
+  type RPool,
+  type RToken,
   RouteStatus,
   findMultiRouteExactIn,
   getBigInt,
 } from '../tines/index.js'
 import { LiquidityProviders } from './liquidity-providers/index.js'
-import { PoolCode } from './pool-codes/index.js'
+import type { PoolCode } from './pool-codes/index.js'
 import {
-  PermitData,
+  type PermitData,
   RouterLiquiditySource,
   getRouteProcessor2Code,
 } from './tines-to-route-processor-2.js'
@@ -397,10 +397,10 @@ export class Router {
       )}% -> [${poolCodesMap.get(l.uniqueId)?.poolName}] -> ${
         l.tokenTo.symbol
       }\n`
-      //console.log(l.poolAddress, l.assumedAmountIn, l.assumedAmountOut)
+      //logger.info(l.poolAddress, l.assumedAmountIn, l.assumedAmountOut)
     })
     const output =
-      parseInt(route.amountOutBI.toString()) / 10 ** toToken.decimals
+      Number.parseInt(route.amountOutBI.toString()) / 10 ** toToken.decimals
     res += `${shiftPrimary}Output: ${output} ${route.toToken.symbol}`
 
     return res

@@ -1,4 +1,4 @@
-import { Token } from '@/types/shared'
+import type { Token } from '@/types/shared'
 import { createEffect, createStore, sample } from 'effector'
 import { createGate } from 'effector-react'
 

@@ -1,10 +1,10 @@
 import { erc20Abi, routeProcessor2Abi } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { Native, Token } from 'sushi/currency'
-import { DataFetcher, RPParams, Router } from 'sushi/router'
-import { MultiRoute, RouteStatus } from 'sushi/tines'
-import { http, Address, PublicClient, createPublicClient } from 'viem'
-import { Chain, base } from 'viem/chains'
+import { DataFetcher, type RPParams, Router } from 'sushi/router'
+import { type MultiRoute, RouteStatus } from 'sushi/tines'
+import { http, type Address, type PublicClient, createPublicClient } from 'viem'
+import { type Chain, base } from 'viem/chains'
 
 const ROUTE_PROCESSOR_3_ADDRESS: Record<number, Address> = {
   [ChainId.ARBITRUM]: '0xfc506AaA1340b4dedFfd88bE278bEe058952D674' as Address,

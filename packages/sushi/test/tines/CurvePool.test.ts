@@ -1,9 +1,10 @@
 import seedrandom from 'seedrandom'
-import { Address } from 'viem'
+
+import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   CurvePool,
-  RToken,
+  type RToken,
   closeValues,
   getBigInt,
 } from '../../src/tines/index.js'
@@ -33,11 +34,11 @@ const token3 = {
   decimals: 6,
 }
 
-export function getRandomLin(rnd: () => number, min: number, max: number) {
+function getRandomLin(rnd: () => number, min: number, max: number) {
   return rnd() * (max - min) + min
 }
 
-export function getRandomExp(rnd: () => number, min: number, max: number) {
+function getRandomExp(rnd: () => number, min: number, max: number) {
   const minL = Math.log(min)
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL
@@ -139,8 +140,8 @@ function checkPoolPriceCalculation(pool: CurvePool) {
 
   const expectedPrecision = Math.max(
     1e-10,
-    10 / parseInt(pool.reserve0.toString()),
-    10 / parseInt(pool.reserve1.toString()),
+    10 / Number.parseInt(pool.reserve0.toString()),
+    10 / Number.parseInt(pool.reserve1.toString()),
   )
   expect(Math.abs(price1 * price2 - 1)).toBeLessThan(expectedPrecision)
 
@@ -157,7 +158,7 @@ function checkPoolPriceCalculation(pool: CurvePool) {
       pool.getReserve1() * E33,
     )
   }
-  const inp = parseFloat(poolScaled.reserve0.toString()) / 1e15
+  const inp = Number.parseFloat(poolScaled.reserve0.toString()) / 1e15
   const { out } = poolScaled.calcOutByIn(inp / (1 - pool.fee), true)
   const expected_price = out / inp
 
@@ -203,12 +204,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }
@@ -225,12 +226,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }
@@ -247,12 +248,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
           false,
         )
       }

@@ -14,7 +14,7 @@ export const FORWARDER_ADDRESS = getEnvOrThrow<Address>('FORWARDER_ADDRESS')
 
 export const PRIVATE_KEY = getEnvOrThrow<`0x${string}`>('PRIVATE_KEY')
 
-export const CHAIN_ID = parseInt(
+export const CHAIN_ID = Number.parseInt(
   getEnvOrThrow('CHAIN_ID', '80085'),
 ) as ExtractorSupportedChainId
 

@@ -1,6 +1,9 @@
+import { logger } from '@oogabooga/utils'
+import invariant from 'tiny-invariant'
+
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
-    if (!f() && t) console.error(t)
+    if (!f() && t) logger.error(t)
   }
 }
 
@@ -23,7 +26,7 @@ export function closeValues(
   if (Math.abs(b) < 1 / accuracy) return Math.abs(a - b) <= 10
   const res = Math.abs(a / b - 1) < accuracy
   if (!res) {
-    console.log('Expected close: ', a, b, accuracy, logInfoIfFalse)
+    logger.info('Expected close: ', a, b, accuracy, logInfoIfFalse)
     // debugger
   }
   return res
@@ -35,7 +38,7 @@ export function calcSquareEquation(
   c: number,
 ): [number, number] {
   const D = b * b - 4 * a * c
-  console.assert(D >= 0, `Discriminant is negative! ${a} ${b} ${c}`)
+  invariant(D >= 0, `Discriminant is negative! ${a} ${b} ${c}`)
   const sqrtD = Math.sqrt(D)
   return [(-b - sqrtD) / 2 / a, (-b + sqrtD) / 2 / a]
 }
@@ -80,7 +83,7 @@ export function getBigInt(value: number): bigint {
   if (v < Number.MAX_SAFE_INTEGER) return BigInt(Math.round(value))
 
   const exp = Math.floor(Math.log(v) / Math.LN2)
-  console.assert(exp >= 51, 'Internal Error 314')
+  invariant(exp >= 51, 'Internal Error 314')
   const shift = exp - 51
   const mant = Math.round(v / 2 ** shift)
   const res = BigInt(mant) * 2n ** BigInt(shift)

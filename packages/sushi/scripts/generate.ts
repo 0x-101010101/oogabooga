@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
-import { existsSync, writeFileSync } from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import { existsSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { ChainId } from '../src/chain/constants.js'
-import { type Chain } from '../src/chain/index.js'
+import type { Chain } from '../src/chain/index.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)

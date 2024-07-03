@@ -1,13 +1,13 @@
 import { defaultAbiCoder } from '@ethersproject/abi'
 import { getCreate2Address } from '@ethersproject/address'
 import { keccak256 } from '@ethersproject/solidity'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import {
   SUSHISWAP_V3_INIT_CODE_HASH,
-  SushiSwapV3ChainId,
-  SushiSwapV3FeeAmount,
+  type SushiSwapV3ChainId,
+  type SushiSwapV3FeeAmount,
 } from '../../../config/index.js'
-import { Token } from '../../../currency/index.js'
+import type { Token } from '../../../currency/index.js'
 
 /**
  * Computes a pool address

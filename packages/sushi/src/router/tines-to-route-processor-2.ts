@@ -1,6 +1,12 @@
-import { Hex } from 'viem'
-import { ChainId } from '../chain/index.js'
-import { MultiRoute, RToken, RouteLeg, RouteStatus } from '../tines/index.js'
+import invariant from 'tiny-invariant'
+import type { Hex } from 'viem'
+import type { ChainId } from '../chain/index.js'
+import {
+  type MultiRoute,
+  type RToken,
+  type RouteLeg,
+  RouteStatus,
+} from '../tines/index.js'
 import { HEXer } from './HEXer.js'
 import { PoolCode } from './pool-codes/PoolCode.js'
 
@@ -247,7 +253,7 @@ export class TinesToRouteProcessor2 {
     route.legs.forEach((l) => {
       const tokenId = l.tokenFrom.tokenId?.toString()
       if (tokenId === undefined) {
-        console.assert(0, 'Unseted tokenId')
+        invariant(0, 'Unset tokenId')
       } else {
         const legsOutput = res.get(tokenId) || []
         legsOutput.push(l)

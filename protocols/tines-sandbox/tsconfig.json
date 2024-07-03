@@ -5,13 +5,14 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDirs": ["./src", "./artifacts"],
-    "module": "nodenext",
-    "target": "es2022",
+    "module": "preserve",
+    // "target": "preserve",
     "esModuleInterop": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "bundler",
     "strict": true,
     "skipLibCheck": true,
     "resolveJsonModule": true

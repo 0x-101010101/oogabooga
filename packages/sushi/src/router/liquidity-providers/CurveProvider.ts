@@ -1,8 +1,8 @@
 import {
-  AbiStateMutability,
-  Address,
-  ContractFunctionParameters,
-  PublicClient,
+  type AbiStateMutability,
+  type Address,
+  type ContractFunctionParameters,
+  type PublicClient,
   getContract,
   parseAbi,
 } from 'viem'
@@ -16,11 +16,11 @@ import {
   WBTC,
   renBTC,
 } from '../../currency/index.js'
-import { Native, Token, Type } from '../../currency/index.js'
-import { RToken, createCurvePoolsForMultipool } from '../../tines/index.js'
+import { Native, Token, type Type } from '../../currency/index.js'
+import { type RToken, createCurvePoolsForMultipool } from '../../tines/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
 import { CurvePoolCode } from '../pool-codes/CurvePool.js'
-import { PoolCode } from '../pool-codes/PoolCode.js'
+import type { PoolCode } from '../pool-codes/PoolCode.js'
 import { LiquidityProvider, LiquidityProviders } from './LiquidityProvider.js'
 
 const stETH = new Token({
@@ -584,7 +584,7 @@ export class CurveProvider extends LiquidityProvider {
   ): Promise<void> {
     const pools = await this.getPoolsForTokens(t0, t1, excludePools)
     this.foundPools = await this.getCurvePoolCodes(pools)
-    //console.log(JSON.stringify(this.foundPools, undefined, '   '))
+    //logger.info(JSON.stringify(this.foundPools, undefined, '   '))
   }
 
   /**

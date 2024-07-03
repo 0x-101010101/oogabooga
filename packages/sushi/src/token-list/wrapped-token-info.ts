@@ -1,9 +1,9 @@
 import type { Tags, TokenInfo, TokenList } from '@uniswap/token-lists'
 import invariant from 'tiny-invariant'
-import { Address, getAddress, isAddress } from 'viem'
+import { type Address, getAddress, isAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import { Token, Type } from '../currency/index.js'
-import { RToken } from '../tines/index.js'
+import type { Token, Type } from '../currency/index.js'
+import type { RToken } from '../tines/index.js'
 
 type TagDetails = Tags[keyof Tags]
 

@@ -1,6 +1,6 @@
-import { IzumiPool, MultiRoute, RouteLeg } from '../../tines/index.js'
+import type { IzumiPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 export class IzumiPoolCode extends PoolCode {

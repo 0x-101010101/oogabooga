@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import { createMigrationDb } from '~/index'
 
@@ -14,9 +15,9 @@ const main = async () => {
       migrationsFolder: 'src/migrations',
     })
 
-    console.log('Migration successful')
+    logger.info('Migration successful')
   } catch (error) {
-    console.error(error)
+    logger.error('Migration failed', error)
     process.exit(1)
   }
 }

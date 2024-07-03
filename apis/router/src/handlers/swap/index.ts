@@ -1,20 +1,20 @@
-import { ExtractorClient, RouterProvider } from '@oogabooga/router'
-import { isValidPermitSignature } from '@oogabooga/utils'
-import { Request, Response } from 'express'
-import { ChainId } from 'sushi/chain'
+import type { ExtractorClient, RouterProvider } from '@oogabooga/router'
+import { isValidPermitSignature, logger } from '@oogabooga/utils'
+import type { Request, Response } from 'express'
+import type { ChainId } from 'sushi/chain'
 import {
   GASLESS_TX_FORWARDER_ADDRESS,
-  GaslessTxForwarderChainId,
+  type GaslessTxForwarderChainId,
   ROUTE_PROCESSOR_4_ADDRESS,
 } from 'sushi/config'
-import { Type } from 'sushi/currency'
+import type { Type } from 'sushi/currency'
 import {
   NativeWrapProvider,
   Router,
   RouterLiquiditySource,
   makeAPI02Object,
 } from 'sushi/router'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics.js'
@@ -107,7 +107,7 @@ function handler(
             MAX_TIME_WITHOUT_NETWORK_UPDATE <
           Date.now()
         ) {
-          console.log('no fresh data')
+          logger.info('no fresh data')
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.NO_FRESH_DATA,
           )

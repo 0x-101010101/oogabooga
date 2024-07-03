@@ -1,8 +1,8 @@
-import { Logger } from '@sushiswap/extractor'
-import { Request, Response } from 'express'
-import { Token } from 'sushi/currency'
+import { logger } from '@oogabooga/utils'
+import type { Request, Response } from 'express'
+import type { Token } from 'sushi/currency'
 import {
-  PoolCode,
+  type PoolCode,
   comparePoolArrays,
   deserializePoolsBinary,
   serializePoolsBinary,
@@ -43,7 +43,7 @@ async function handlerAll(req: Request, res: Response) {
       prevStateId: 0,
     })
     lastPoolsSerializationTime = Date.now()
-    console.log(
+    logger.info(
       `Pools binary serialization: ${poolCodes.length} pools ${Math.round(
         performance.now() - start,
       )}ms`,
@@ -175,7 +175,7 @@ async function handlerInc(req: Request, res: Response) {
   const data = concatUint8Arrays(stateList.map((s) => s.diff))
   const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
   const timing = Math.round(performance.now() - start)
-  console.log(`Pools binary serialization: ${poolString} pools ${timing}ms`)
+  logger.info(`Pools binary serialization: ${poolString} pools ${timing}ms`)
 
   res.setHeader('Content-Type', 'application/octet-stream')
   res.set('Content-Type', 'application/octet-stream')
@@ -207,22 +207,19 @@ class TestClient {
         if (this.chainId === undefined)
           this.chainId = pools[0]?.pool.token0.chainId
         else if (this.chainId !== pools[0]?.pool.token0.chainId)
-          Logger.error(
-            CHAIN_ID,
+          logger.extractorError(
             `TestClient Wrong binary data length: expected ${states[i]?.diff.byteLength}, really read ${finish}`,
           )
       }
       if (finish !== states[i]?.diff.byteLength)
-        Logger.error(
-          CHAIN_ID,
+        logger.extractorError(
           `TestClient Wrong binary data length: expected ${states[i]?.diff.byteLength}, really read ${finish}`,
         )
       if (prevStateId === 0) {
         this.poolCodesMap.clear()
         this.tokenMap.clear()
       } else if (prevStateId !== this.state) {
-        Logger.error(
-          CHAIN_ID,
+        logger.extractorError(
           `TestClient incorrect router state: ${this.state} -> ${prevStateId}`,
         )
       }
@@ -240,7 +237,7 @@ class TestClient {
       Array.from(this.poolCodesMap.values()),
       poolsReal,
     )
-    if (!res) Logger.error(CHAIN_ID, 'TestClient wrong pools compare')
+    if (!res) logger.extractorError('TestClient wrong pools compare')
     this.checking = false
   }
 }

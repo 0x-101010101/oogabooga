@@ -1,7 +1,7 @@
 import { createEvent, createStore, sample } from 'effector'
 
-import { Token } from '@/types/shared'
-import { SwapperTypes, SwapperValue } from '@/types/swapper'
+import type { Token } from '@/types/shared'
+import { SwapperTypes, type SwapperValue } from '@/types/swapper'
 import { swapperValueInitial } from './initials'
 
 export const $swapperValue = createStore<SwapperValue>(swapperValueInitial)

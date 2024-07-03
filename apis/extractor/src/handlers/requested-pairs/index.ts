@@ -1,4 +1,5 @@
-import { Request, Response } from 'express'
+import { logger } from '@oogabooga/utils'
+import type { Request, Response } from 'express'
 import {
   CHAIN_ID,
   REQUESTED_PAIRS_SERIALIZATION_INTERVAL,
@@ -10,7 +11,7 @@ let lastPairsSerializationTime = 0
 
 async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
-  // console.log('HTTP: GET /requested-pairs/:chainId'
+  // logger.info('HTTP: GET /requested-pairs/:chainId'
   const chainId = req.params['chainId']
   if (chainId === undefined || Number(chainId) !== CHAIN_ID)
     return res.status(422).send(`Unsupported network ${chainId}`)
@@ -46,7 +47,7 @@ async function handler(req: Request, res: Response) {
     }
     lastPairsSerializationTime = Date.now()
 
-    console.log(
+    logger.info(
       `Requested Pairs serialization: ${pairsCount} pairs ${
         addrArray.length
       } tokens ${Math.round(performance.now() - start)}ms`,

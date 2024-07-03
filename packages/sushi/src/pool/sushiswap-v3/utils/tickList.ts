@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant'
 
-import { Tick } from '../entities/Tick.js'
+import type { Tick } from '../entities/Tick.js'
 import { isSorted } from './isSorted.js'
 
 function tickComparator(a: Tick, b: Tick) {

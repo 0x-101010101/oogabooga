@@ -1,6 +1,6 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { abs } from '../math/index.js'
-import { PoolType, RPool, RToken } from './RPool.js'
+import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt } from './Utils.js'
 
 export interface Rebase {
@@ -28,7 +28,8 @@ export class RebaseInternal {
       if (rebase.base === 0n || rebase.elastic === 0n) this.elastic2Base = 1
       else
         this.elastic2Base =
-          parseInt(rebase.elastic.toString()) / parseInt(rebase.base.toString())
+          Number.parseInt(rebase.elastic.toString()) /
+          Number.parseInt(rebase.base.toString())
     } else {
       // for deserialization
       this.elastic2Base = 1
@@ -224,7 +225,7 @@ export class StableSwapRPool extends RPool {
     const y = direction ? this.reserve1 : this.reserve0
     const xNew = x + getBigInt(Math.floor(amountIn * (1 - this.fee)))
     const yNew = this.computeY(xNew, y)
-    const outA = parseInt((y - yNew).toString()) - 1 // with precision loss compensation
+    const outA = Number.parseInt((y - yNew).toString()) - 1 // with precision loss compensation
     const outB = Math.max(outA, 0)
     const outC = direction
       ? this.total1.toShare(outB)
@@ -266,7 +267,7 @@ export class StableSwapRPool extends RPool {
     }
 
     const xNew = this.computeY(yNew, x)
-    const inp0 = parseInt((xNew - x).toString()) / (1 - this.fee)
+    const inp0 = Number.parseInt((xNew - x).toString()) / (1 - this.fee)
     const inp1 = direction
       ? this.total0.toShare(inp0)
       : this.total1.toShare(inp0)
@@ -280,8 +281,8 @@ export class StableSwapRPool extends RPool {
   calcCurrentPriceWithoutFee(direction: boolean): number {
     const calcDirection = this.reserve0 > this.reserve1
     const xBI = calcDirection ? this.reserve0 : this.reserve1
-    const x = parseInt(xBI.toString())
-    const k = parseInt(this.computeK().toString())
+    const x = Number.parseInt(xBI.toString())
+    const k = Number.parseInt(this.computeK().toString())
     const q = k / x / 2
     const qD = -q / x // devivative of q
     const Q = x ** 6 / 27 + q * q

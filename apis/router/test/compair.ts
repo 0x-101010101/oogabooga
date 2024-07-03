@@ -1,5 +1,6 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
+import { logger } from '@oogabooga/utils'
 
 enum TestMode {
   KNOWN_TOKENS = 0,
@@ -50,7 +51,7 @@ async function compair(tokenIn: Token, tokenOut: Token, amount: bigint) {
   try {
     const resE = await fetch(urlE)
     if (resE.status !== 200) {
-      console.log('E status: ', resE.status, urlE)
+      logger.info('E status: ', resE.status, urlE)
       return
     }
     const dataE = (await resE.json()) as { status: string }
@@ -59,22 +60,22 @@ async function compair(tokenIn: Token, tokenOut: Token, amount: bigint) {
     for (;;) {
       const resR = await fetch(urlR)
       if (resR.status !== 200) {
-        console.log('R status: ', resR.status, urlR)
+        logger.info('R status: ', resR.status, urlR)
         return
       }
       const dataR = (await resR.json()) as { status: string }
       if (dataR.status !== 'NoWay' || dataE.status === 'NoWay') {
         if (dataR.status !== dataE.status)
-          console.log(`R: ${dataR.status}, E: ${dataE.status}`, urlR)
+          logger.info(`R: ${dataR.status}, E: ${dataE.status}`, urlR)
         else
-          console.log(
+          logger.info(
             `${tokenIn.symbol} -> ${tokenOut.symbol} ${amount.toString()} ${
               dataR.status
             } ${Math.round(performance.now() - start)}ms`,
           )
         return
       }
-      console.log(
+      logger.info(
         `${tokenIn.symbol} -> ${tokenOut.symbol} ${amount.toString()} R: ${
           dataR.status
         }, E: ${dataE.status}`,
@@ -82,7 +83,7 @@ async function compair(tokenIn: Token, tokenOut: Token, amount: bigint) {
       await delay(1000)
     }
   } catch (e) {
-    console.log(
+    logger.info(
       `${tokenIn.symbol} -> ${
         tokenOut.symbol
       } ${amount.toString()} Error: ${e}`,

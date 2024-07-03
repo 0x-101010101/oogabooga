@@ -1,17 +1,18 @@
 import { EventEmitter } from 'node:events'
-import { Abi, Address, parseAbiItem } from 'abitype'
+
+import { logger } from '@oogabooga/utils'
+import { type Abi, type Address, parseAbiItem } from 'abitype'
 import JSBI from 'jsbi'
 import { _1e6 } from 'sushi'
-import { Token } from 'sushi/currency'
-import { IzumiPoolCode, LiquidityProviders, PoolCode } from 'sushi/router'
-import { CLTick, IzumiPool } from 'sushi/tines'
-import { Log, decodeEventLog } from 'viem'
-import { Counter } from './Counter.js'
+import type { Token } from 'sushi/currency'
+import { IzumiPoolCode, LiquidityProviders, type PoolCode } from 'sushi/router'
+import { type CLTick, IzumiPool } from 'sushi/tines'
+import { type Log, decodeEventLog } from 'viem'
+import type { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { swapX2Y } from './IzumiX2YSwap.js'
 import { swapY2X } from './IzumiY2XSwap.js'
-import { Logger } from './Logger.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 export interface IzumiPoolSelfState {
   blockNumber: number
@@ -208,10 +209,7 @@ export class IzumiWatcher extends EventEmitter {
           break
         }
       } catch (_e) {
-        Logger.warn(
-          this.client.chainId,
-          `Pool ${this.address} update failed ${_e}`,
-        )
+        logger.extractorWarning(`Pool ${this.address} update failed ${_e}`)
       }
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false

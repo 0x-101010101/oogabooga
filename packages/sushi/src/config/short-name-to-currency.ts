@@ -10,7 +10,7 @@ import {
   OP,
   SUSHI,
   Token,
-  Type,
+  type Type,
   UNI,
   USDB,
   USDC,

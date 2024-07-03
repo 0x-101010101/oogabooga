@@ -1,8 +1,10 @@
-import { Address, PublicClient } from 'viem'
+import { logger } from '@oogabooga/utils'
+import invariant from 'tiny-invariant'
+import type { Address, PublicClient } from 'viem'
 import { erc20Abi, tickLensAbi } from '../../abi/index.js'
-import { ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import { SushiSwapV3FeeAmount, TICK_SPACINGS } from '../../config/index.js'
-import { Currency, Token, Type } from '../../currency/index.js'
+import type { Currency, Token, Type } from '../../currency/index.js'
 import { computeSushiSwapV3PoolAddress } from '../../pool/index.js'
 import { UniV3Pool } from '../../tines/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
@@ -135,7 +137,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -297,7 +299,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
 
       const lowerUnknownTick =
         minIndexes[i]! * TICK_SPACINGS[pool.fee] * 256 - TICK_SPACINGS[pool.fee]
-      console.assert(
+      invariant(
         poolTicks.length === 0 || lowerUnknownTick < poolTicks[0]!.index,
         'Error 236: unexpected min tick index',
       )
@@ -307,7 +309,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
       })
       const upperUnknownTick =
         (maxIndexes[i]! + 1) * TICK_SPACINGS[pool.fee] * 256
-      console.assert(
+      invariant(
         poolTicks[poolTicks.length - 1]!.index < upperUnknownTick,
         'Error 244: unexpected max tick index',
       )
@@ -315,7 +317,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         index: upperUnknownTick,
         DLiquidity: 0n,
       })
-      //console.log(pool.fee, TICK_SPACINGS[pool.fee], pool.activeTick, minIndexes[i], maxIndexes[i], poolTicks)
+      //logger.info(pool.fee, TICK_SPACINGS[pool.fee], pool.activeTick, minIndexes[i], maxIndexes[i], poolTicks)
 
       const v3Pool = new UniV3Pool(
         pool.address,
@@ -406,7 +408,7 @@ export abstract class UniswapV3BaseProvider extends LiquidityProvider {
         // }
       },
       onError: (error) => {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - Error watching block number: ${
             error.message
           }`,

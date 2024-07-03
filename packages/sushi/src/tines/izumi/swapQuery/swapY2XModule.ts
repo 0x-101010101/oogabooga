@@ -1,6 +1,6 @@
 import JSBI from 'jsbi'
 import { SwapQueryErrCode, swapQueryInvariant } from './error'
-import { iZiSwapPool } from './iZiSwapPool'
+import type { iZiSwapPool } from './iZiSwapPool'
 import { LogPowMath } from './library/LogPowMath'
 import { MulDivMath } from './library/MulDivMath'
 import { Orders } from './library/Orders'

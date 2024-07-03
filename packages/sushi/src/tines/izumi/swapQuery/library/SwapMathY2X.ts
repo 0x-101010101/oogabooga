@@ -3,7 +3,7 @@ import { AmountMath } from './AmountMath'
 import { LogPowMath } from './LogPowMath'
 import { MaxMinMath } from './MaxMinMath'
 import { MulDivMath } from './MulDivMath'
-import { SwapQuery } from './State'
+import type { SwapQuery } from './State'
 import { Consts } from './consts'
 
 export namespace SwapMathY2X {

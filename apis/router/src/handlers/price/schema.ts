@@ -1,6 +1,6 @@
 import { ChainId } from 'sushi/chain'
 import {
-  ExtractorSupportedChainId,
+  type ExtractorSupportedChainId,
   STABLES,
   isExtractorSupportedChainId,
 } from 'sushi/config'

@@ -2,11 +2,7 @@
   "name": "@sushiswap/hardhat-config",
   "version": "0.1.4",
   "description": "Sushi Hardhat Config",
-  "keywords": [
-    "sushi",
-    "config",
-    "hardhat"
-  ],
+  "keywords": ["sushi", "config", "hardhat"],
   "homepage": "https://www.sushi.com",
   "repository": {
     "type": "git",
@@ -18,9 +14,7 @@
   "main": "index.js",
   "source": "index.js",
   "types": "index.d.ts",
-  "files": [
-    "index.js"
-  ],
+  "files": ["index.js"],
   "dependencies": {
     "@matterlabs/hardhat-zksync-deploy": "0.6.2",
     "@matterlabs/hardhat-zksync-solc": "0.3.14",

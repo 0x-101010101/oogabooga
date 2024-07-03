@@ -1,23 +1,23 @@
 import {
-  SnapshotRestorer,
+  type SnapshotRestorer,
   takeSnapshot,
 } from '@nomicfoundation/hardhat-network-helpers'
 import { expect } from 'chai'
 import seedrandom from 'seedrandom'
 import { erc20Abi } from 'sushi/abi'
 import {
-  CurveMultitokenPool,
+  type CurveMultitokenPool,
   CurvePool,
-  RPool,
-  RToken,
+  type RPool,
+  type RToken,
   createCurvePoolsForMultipool,
   getBigInt,
 } from 'sushi/tines'
-import { type Contract } from 'sushi/types'
-import { Address, WalletClient, parseAbi } from 'viem'
+import type { Contract } from 'sushi/types'
+import { type Address, type WalletClient, parseAbi } from 'viem'
 import { readContract, simulateContract } from 'viem/actions'
 
-import { TestConfig, getTestConfig } from '../src/getTestConfig.js'
+import { type TestConfig, getTestConfig } from '../src/getTestConfig.js'
 import { setTokenBalance } from '../src/setTokenBalance.js'
 
 enum CurvePoolType {
@@ -166,7 +166,7 @@ const METAPOOL_COIN_TO_BASEPOOL: Record<Address, Address> = {
     '0xf253f83AcA21aAbD2A20553AE0BF7F65C755A07F',
 }
 
-export function getRandomExp(rnd: () => number, min: number, max: number) {
+function getRandomExp(rnd: () => number, min: number, max: number) {
   const minL = Math.log(min)
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL
@@ -245,7 +245,7 @@ async function getPoolRatio(
       functionName: 'get_virtual_price',
     })
     // 1e18 is not always appropriate, but there is no way to find self.rate_multiplier value
-    return parseInt(price.toString()) / 1e18
+    return Number.parseInt(price.toString()) / 1e18
   }
 
   // collection of freaks
@@ -261,7 +261,7 @@ async function getPoolRatio(
         ...ankrETH,
         functionName: 'ratio',
       })
-      return 1e18 / parseInt(ratio.toString())
+      return 1e18 / Number.parseInt(ratio.toString())
     }
     case '0xf9440930043eb3997fc70e1339dbb11f341de7a8': {
       // rETH pool
@@ -274,7 +274,7 @@ async function getPoolRatio(
         ...rETH,
         functionName: 'getExchangeRate',
       })
-      return parseInt(ratio.toString()) / 1e18
+      return Number.parseInt(ratio.toString()) / 1e18
     }
     case '0xa2b47e3d5c44877cca798226b7b8118f9bfb7a56': {
       // compound pool cUSDC-cDAI
@@ -300,7 +300,7 @@ async function getPoolRatio(
         ...cDAI,
         functionName: 'exchangeRateCurrent',
       })
-      return Number(ratio0 * BigInt(1e12)) / parseInt(ratio1.toString())
+      return Number(ratio0 * BigInt(1e12)) / Number.parseInt(ratio1.toString())
     }
     default:
       return 1
@@ -633,10 +633,10 @@ async function processMultiTokenPool(
   const n = poolInfo.tokenContracts.length
   for (let i = 0; i < n; ++i)
     for (let j = i + 1; j < n; ++j) {
-      const res0 = parseInt(
+      const res0 = Number.parseInt(
         (poolInfo.poolTines[i][j] as RPool).reserve0.toString(),
       )
-      const res1 = parseInt(
+      const res1 = Number.parseInt(
         (poolInfo.poolTines[i][j] as RPool).reserve1.toString(),
       )
       if (res0 < 1e6 || res1 < 1e6) return 'skipped (low liquidity)'

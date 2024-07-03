@@ -1,6 +1,7 @@
 import { reset } from '@nomicfoundation/hardhat-network-helpers'
+
 import {
-  FactoryV3,
+  type FactoryV3,
   LogFilter2,
   LogFilterType,
   UniV3Extractor,
@@ -13,7 +14,7 @@ import ISwapRouter from '@uniswap/v3-periphery/artifacts/contracts/SwapRouter.so
 }
 import { expect } from 'chai'
 import hre from 'hardhat'
-import { HardhatNetworkAccountUserConfig } from 'hardhat/types'
+import type { HardhatNetworkAccountUserConfig } from 'hardhat/types'
 import { erc20Abi, routeProcessor2Abi } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
@@ -21,24 +22,24 @@ import { DAI, Native, USDC, WBTC, WETH9, WNATIVE } from 'sushi/currency'
 import {
   LiquidityProviders,
   NativeWrapProvider,
-  PoolCode,
+  type PoolCode,
   Router,
   UniswapV3Provider,
 } from 'sushi/router'
-import { RouteStatus, UniV3Pool } from 'sushi/tines'
+import { RouteStatus, type UniV3Pool } from 'sushi/tines'
 import {
   http,
-  Address,
-  CustomTransport,
-  Transaction,
-  WalletClient,
+  type Address,
+  type CustomTransport,
+  type Transaction,
+  type WalletClient,
   createPublicClient,
   createWalletClient,
   custom,
 } from 'viem'
-import { Account, privateKeyToAccount } from 'viem/accounts'
+import { type Account, privateKeyToAccount } from 'viem/accounts'
 import {
-  Chain,
+  type Chain,
   arbitrum,
   celo,
   hardhat,
@@ -59,7 +60,7 @@ const PositionManagerAddress: Record<number, Address> = {
   [ChainId.POLYGON]: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
 }
 const SwapRouterAddress: Address = '0xE592427A0AEce92De3Edee1F18E0157C05861564'
-export const RP3Address = {
+const RP3Address = {
   [ChainId.ETHEREUM]: '0x827179dD56d07A7eeA32e3873493835da2866976' as Address,
   [ChainId.POLYGON]: '0x0a6e511Fe663827b9cA7e2D2542b20B37fC217A6' as Address,
   [ChainId.ARBITRUM]: '0xfc506AaA1340b4dedFfd88bE278bEe058952D674' as Address,
@@ -74,13 +75,6 @@ function uniswapFactory(chain: ChainId): FactoryV3 {
     initCodeHash:
       '0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54',
   }
-}
-
-export const pancakeswapFactory: FactoryV3 = {
-  address: '0x6e229c972d9f69c15bdc7b07f385d2025225e72b' as Address,
-  provider: LiquidityProviders.UniswapV3,
-  initCodeHash:
-    '0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54',
 }
 
 const kyberswapFactory: FactoryV3 = {
@@ -254,7 +248,7 @@ async function MintAndBurn(
   })
   const rct = await client.getTransactionReceipt({ hash: hashMint })
   const increaseLiquidityLog = rct.logs[rct.logs.length - 1]
-  const tokenId = parseInt(increaseLiquidityLog.topics[1] as string)
+  const tokenId = Number.parseInt(increaseLiquidityLog.topics[1] as string)
   const placedLiquidity = BigInt(increaseLiquidityLog.data.substring(0, 66))
 
   const DecreaseParams = {

@@ -1,7 +1,7 @@
 import { erc20Abi } from 'sushi/abi'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'
-import { Address, Hex, PublicClient, WalletClient } from 'viem'
+import type { Address, Hex, PublicClient, WalletClient } from 'viem'
 import { waitForTransactionReceipt } from 'viem/actions'
 import ERC20Mock from '../artifacts/contracts/ERC20Mock.sol/ERC20Mock.json' assert {
   type: 'json',

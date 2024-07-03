@@ -1,10 +1,10 @@
 import { expect } from 'chai'
 import seedrandom from 'seedrandom'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import {
-  Address,
-  PublicClient,
-  WalletClient,
+  type Address,
+  type PublicClient,
+  type WalletClient,
   createPublicClient,
   custom,
   walletActions,
@@ -12,10 +12,10 @@ import {
 import { hardhat } from 'viem/chains'
 
 import {
-  AlgebraIntegralPeriphery,
-  AlgebraPoolInfo,
-  Range,
-  TestTokens,
+  type AlgebraIntegralPeriphery,
+  type AlgebraPoolInfo,
+  type Range,
+  type TestTokens,
   algebraPoolSwap,
   approveTestTokensToAlgebraPerifery,
   balanceOf,
@@ -115,7 +115,7 @@ async function getAlgebraRandomSwapParams(
   return [amount, direction]
 }
 
-export async function createRandomAlgebraPool(
+async function createRandomAlgebraPool(
   cntx: TestContext,
   seed: string,
   positionNumber: number,

@@ -2,8 +2,9 @@ import {
   getStorageAt,
   setStorageAt,
 } from '@nomicfoundation/hardhat-network-helpers'
-import { NumberLike } from '@nomicfoundation/hardhat-network-helpers/dist/src/types.js'
-import { BigNumber, Contract } from 'ethers'
+import type { NumberLike } from '@nomicfoundation/hardhat-network-helpers/dist/src/types.js'
+import { logger } from '@oogabooga/utils'
+import { type BigNumber, Contract } from 'ethers'
 import hre from 'hardhat'
 import { erc20Abi } from 'sushi/abi'
 
@@ -79,7 +80,7 @@ export async function setTokenBalance(
       balance,
     )
     const resBalance = (await tokenContract.balanceOf(user)) as BigNumber
-    //console.log(i, '0x' + user.padStart(64, '0') + Number(i).toString(16).padStart(64, '0'), resBalance.toString())
+    //logger.info(i, '0x' + user.padStart(64, '0') + Number(i).toString(16).padStart(64, '0'), resBalance.toString())
 
     if (!resBalance.isZero()) {
       if (

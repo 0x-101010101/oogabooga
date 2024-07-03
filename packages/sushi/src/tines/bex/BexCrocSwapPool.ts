@@ -1,7 +1,7 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { ConstantProductRPool } from '../PrimaryPools'
-import { RToken } from '../RPool'
-import { PoolIdx, PoolIdxFeesMap, ROUND_PRECISION_WEI } from './constants'
+import type { RToken } from '../RPool'
+import { type PoolIdx, PoolIdxFeesMap, ROUND_PRECISION_WEI } from './constants'
 
 export class BexCrocSwapRPool extends ConstantProductRPool {
   constructor(

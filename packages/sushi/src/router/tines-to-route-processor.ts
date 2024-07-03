@@ -1,9 +1,10 @@
-import { Hex } from 'viem'
+import invariant from 'tiny-invariant'
+import type { Hex } from 'viem'
 import { ChainId } from '../chain/index.js'
 import {
-  MultiRoute,
-  RToken,
-  RouteLeg,
+  type MultiRoute,
+  type RToken,
+  type RouteLeg,
   RouteStatus,
   getBigInt,
 } from '../tines/index.js'
@@ -227,7 +228,7 @@ export class TinesToRouteProcessor {
       }
     })
     const code = hex.toString()
-    console.assert(
+    invariant(
       code.length === (22 + (legs.length - unmovedCounter) * 22) * 2,
       'codeDistributeTokenShares unexpected code length',
     )
@@ -240,7 +241,7 @@ export class TinesToRouteProcessor {
     route.legs.forEach((l) => {
       const tokenId = l.tokenFrom.tokenId?.toString()
       if (tokenId === undefined) {
-        console.assert(0, 'Unseted tokenId')
+        invariant(0, 'Unseted tokenId')
       } else {
         const legsOutput = res.get(tokenId) || []
         legsOutput.push(l)

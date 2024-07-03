@@ -1,7 +1,7 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
-import { PoolType, RPool, RToken } from './RPool.js'
+import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt, revertPositive } from './Utils.js'
 import { computeHybridLiquidity } from './functions/index.js'
 
@@ -195,8 +195,8 @@ export class HybridRPool extends RPool {
     const yBI = direction ? this.reserve1 : this.reserve0
     const xNewBI = xBI + getBigInt(amountIn * (1 - this.fee))
     const yNewBI = this.computeY(xNewBI)
-    const dy = parseInt((yBI - yNewBI).toString())
-    if (parseInt(yNewBI.toString()) < this.minLiquidity) {
+    const dy = Number.parseInt((yBI - yNewBI).toString())
+    if (Number.parseInt(yNewBI.toString()) < this.minLiquidity) {
       throw new LowLiquidityError('Hybrid', 'Low liquidity')
     }
 
@@ -216,7 +216,7 @@ export class HybridRPool extends RPool {
 
     const xNewBI = this.computeY(yNewBI)
     const input = Math.round(
-      parseInt((xNewBI - xBI).toString()) / (1 - this.fee),
+      Number.parseInt((xNewBI - xBI).toString()) / (1 - this.fee),
     )
 
     //if (input < 1) input = 1
@@ -233,9 +233,9 @@ export class HybridRPool extends RPool {
     takeFeeIntoAccount: boolean,
   ): number {
     const xBI = direction ? this.reserve0 : this.reserve1
-    const x = parseInt(xBI.toString())
+    const x = Number.parseInt(xBI.toString())
     const oneMinusFee = takeFeeIntoAccount ? 1 - this.fee : 1
-    const D = parseInt(this.computeLiquidity().toString())
+    const D = Number.parseInt(this.computeLiquidity().toString())
     const A = this.A / this.A_PRECISION
     const xI = x + amountIn
     const b = 4 * A * xI + D - 4 * A * D

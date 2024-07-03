@@ -1,12 +1,18 @@
+import { logger } from '@oogabooga/utils'
 import { computeSushiSwapV2PoolAddress } from 'sushi'
 import { getReservesAbi, tridentConstantPoolAbi } from 'sushi/abi'
-import { Token } from 'sushi/currency'
-import { ConstantProductPoolCode, LiquidityProviders } from 'sushi/router'
-import { ConstantProductRPool, RToken } from 'sushi/tines'
-import { Address, Log, PublicClient, decodeEventLog, parseAbiItem } from 'viem'
+import type { Token } from 'sushi/currency'
+import { ConstantProductPoolCode, type LiquidityProviders } from 'sushi/router'
+import { ConstantProductRPool, type RToken } from 'sushi/tines'
+import {
+  type Address,
+  type Log,
+  type PublicClient,
+  decodeEventLog,
+  parseAbiItem,
+} from 'viem'
 import { Counter } from './Counter.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { Logger } from './Logger.js'
+import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
@@ -79,7 +85,6 @@ export class UniV2Extractor {
   readonly poolMapUpdated: Map<string, ConstantProductPoolCode> = new Map()
 
   readonly logFilter: LogFilter2
-  readonly logging: boolean
   readonly taskCounter: Counter
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   watchedPools = 0
@@ -87,13 +92,11 @@ export class UniV2Extractor {
 
   /// @param client
   /// @param factories list of supported factories
-  /// @param logging to write logs in console or not
   constructor(
     client: PublicClient,
     factories: FactoryV2[],
     cacheDir: string,
     logFilter: LogFilter2,
-    logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -108,7 +111,6 @@ export class UniV2Extractor {
         cacheDir,
         `uniV2Tokens-${this.multiCallAggregator.chainId}`,
       )
-    this.logging = logging
     this.taskCounter = new Counter(() => {
       // do nothing
     })
@@ -180,10 +182,7 @@ export class UniV2Extractor {
           `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
         )
       } else {
-        Logger.error(
-          this.multiCallAggregator.chainId,
-          'UniV2: Log collecting failed. Pools refetching',
-        )
+        logger.extractorError('UniV2: Log collecting failed. Pools refetching')
         Array.from(this.poolMap.values()).forEach((pc) =>
           this.updatePoolState(pc),
         )
@@ -228,8 +227,7 @@ export class UniV2Extractor {
           })
         } catch (e) {
           this.taskCounter.dec()
-          Logger.error(
-            this.multiCallAggregator.chainId,
+          logger.extractorError(
             `Ext2 pool ${r.address} reading from cache failed`,
             e,
           )
@@ -256,8 +254,7 @@ export class UniV2Extractor {
       readyForRouting(prevState.status) &&
       !readyForRouting(poolState.status)
     ) {
-      Logger.error(
-        this.multiCallAggregator.chainId,
+      logger.extractorError(
         `Unexpected situation: pool status ${prevState.status} -> ${poolState.status}`,
       )
     }
@@ -287,8 +284,7 @@ export class UniV2Extractor {
       poolState.status = PoolStatus.ValidPool
       this.poolMapUpdated.set(pool.address.toLowerCase(), poolState.poolCode)
     } catch (e) {
-      Logger.error(
-        this.multiCallAggregator.chainId,
+      logger.extractorError(
         `Ext2 pool ${poolState.poolCode.pool.address} update fail`,
         e,
       )
@@ -525,11 +521,7 @@ export class UniV2Extractor {
       token1 = tokens[1]
     } catch (e) {
       this.taskCounter.dec()
-      Logger.error(
-        this.multiCallAggregator.chainId,
-        `Ext2 add pool ${addr} by log failed`,
-        e,
-      )
+      logger.extractorError(`Ext2 add pool ${addr} by log failed`, e)
       return
     }
     this.taskCounter.dec()
@@ -657,8 +649,7 @@ export class UniV2Extractor {
   }
 
   consoleLog(log: string) {
-    if (this.logging)
-      console.log(`V2-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.extractorInfo(`V2-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

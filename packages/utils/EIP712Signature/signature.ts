@@ -1,4 +1,5 @@
 import { concat, numberToHex, verifyTypedData } from 'viem'
+import { logger } from '../logger'
 import type { GaslessRequestPayload } from '../schemas'
 import type { PermitReqData } from './types.ts'
 
@@ -48,7 +49,7 @@ export async function isValidPermitSignature(permitData: PermitReqData) {
       },
     })
   } catch (e) {
-    console.error(e)
+    logger.error('Error verifying type data', e)
     return false
   }
 }
@@ -113,7 +114,7 @@ export async function isValidGaslessRequestSignature(
       },
     })
   } catch (e) {
-    console.error(e)
+    logger.error('Error verifying type data', e)
     return false
   }
 }

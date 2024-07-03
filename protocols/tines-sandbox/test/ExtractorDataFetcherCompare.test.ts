@@ -1,9 +1,9 @@
 import {
   Extractor,
-  FactoryV2,
-  FactoryV3,
-  LogFilterType,
-  MultiCallAggregator,
+  type FactoryV2,
+  type FactoryV3,
+  type LogFilterType,
+  type MultiCallAggregator,
   TokenManager,
 } from '@sushiswap/extractor'
 import { expect } from 'chai'
@@ -15,19 +15,19 @@ import {
   SUSHISWAP_V2_INIT_CODE_HASH,
   SUSHISWAP_V3_FACTORY_ADDRESS,
   SUSHISWAP_V3_INIT_CODE_HASH,
-  SushiSwapV3ChainId,
+  type SushiSwapV3ChainId,
   UNISWAP_V3_INIT_CODE_HASH,
 } from 'sushi/config'
-import { Token } from 'sushi/currency'
+import type { Token } from 'sushi/currency'
 import {
   DataFetcher,
   LiquidityProviders,
   NativeWrapProvider,
 } from 'sushi/router'
-import { http, Address, Transport, createPublicClient } from 'viem'
-import { Chain, arbitrum, mainnet, polygon } from 'viem/chains'
+import { http, type Address, type Transport, createPublicClient } from 'viem'
+import { type Chain, arbitrum, mainnet, polygon } from 'viem/chains'
 
-export const RP3Address = {
+const RP3Address = {
   [ChainId.ETHEREUM]: '0x827179dD56d07A7eeA32e3873493835da2866976' as Address,
   [ChainId.POLYGON]: '0x0a6e511Fe663827b9cA7e2D2542b20B37fC217A6' as Address,
   [ChainId.ARBITRUM]: '0xfc506AaA1340b4dedFfd88bE278bEe058952D674' as Address,
@@ -39,7 +39,7 @@ export const RP3Address = {
   [ChainId.BASE]: '0x0BE808376Ecb75a5CF9bB6D237d16cd37893d904' as Address,
 }
 
-export const TickLensContract = {
+const TickLensContract = {
   [ChainId.ETHEREUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.POLYGON]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.ARBITRUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
@@ -51,9 +51,10 @@ export const TickLensContract = {
   [ChainId.BASE]: '0xF4d73326C13a4Fc5FD7A064217e12780e9Bd62c3' as Address,
 }
 
-export const UniswapV2FactoryAddress: Record<number, string> = {
+const UniswapV2FactoryAddress: Record<number, string> = {
   [ChainId.ETHEREUM]: '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f',
 }
+
 function uniswapV2Factory(chain: ChainId): FactoryV2 {
   return {
     address: UniswapV2FactoryAddress[chain] as Address,
@@ -73,7 +74,7 @@ function sushiswapV2Factory(chain: ChainId): FactoryV2 {
   }
 }
 
-export const UniswapV3FactoryAddress: Record<number, string> = {
+const UniswapV3FactoryAddress: Record<number, string> = {
   [ChainId.ETHEREUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
   [ChainId.POLYGON]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
   [ChainId.ARBITRUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
@@ -110,7 +111,6 @@ async function CompareTest(args: {
   cacheDir: string
   logDepth: number
   logType?: LogFilterType
-  logging?: boolean
   maxCallsInOneBatch?: number
   RP3Address: Address
   account?: Address
@@ -123,7 +123,7 @@ async function CompareTest(args: {
   })
   const chainId = client.chain?.id as ChainId
 
-  const extractor = new Extractor({ ...args, client, logging: false })
+  const extractor = new Extractor({ ...args, client })
   await extractor.start(
     BASES_TO_CHECK_TRADES_AGAINST[chainId].concat(args.checkTokens ?? []),
   )

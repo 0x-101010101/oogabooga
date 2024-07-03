@@ -1,5 +1,6 @@
 import bearer from '@elysiajs/bearer'
 import { schema } from '@oogabooga/database'
+import { logger } from '@oogabooga/utils'
 import { trace } from '@opentelemetry/api'
 import { eq } from 'drizzle-orm'
 import Elysia from 'elysia'
@@ -47,7 +48,7 @@ export const apiAuth = new Elysia()
     if (span) {
       const hashedApiKey = hashApiKey(bearer!)
       span.setAttribute('api_key_hash', hashedApiKey)
-      console.log('API call made', hashedApiKey)
+      logger.info('API call made', hashedApiKey)
 
       span.end()
     }

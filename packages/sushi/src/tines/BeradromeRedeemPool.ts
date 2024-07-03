@@ -1,7 +1,7 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
-import { PoolType, RPool, RToken } from './RPool.js'
+import { PoolType, RPool, type RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 100_000
 

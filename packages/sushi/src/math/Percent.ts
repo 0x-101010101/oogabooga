@@ -1,7 +1,7 @@
 import { formatPercent } from '../format/index.js'
-import { type BigintIsh } from './BigintIsh.js'
+import type { BigintIsh } from './BigintIsh.js'
 import Fraction from './Fraction.js'
-import Rounding from './Rounding.js'
+import type Rounding from './Rounding.js'
 
 const ONE_HUNDRED = new Fraction(100n)
 

@@ -1,9 +1,15 @@
 import seedrandom from 'seedrandom'
-import { Address } from 'viem'
+
+import type { Address } from 'viem'
 import { expect, it } from 'vitest'
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
-import { RToken } from '../../src/tines/RPool.js'
-import { Edge, Graph, Vertice, getBigInt } from '../../src/tines/index.js'
+import type { RToken } from '../../src/tines/RPool.js'
+import {
+  type Edge,
+  Graph,
+  type Vertice,
+  getBigInt,
+} from '../../src/tines/index.js'
 
 type Topology = [number, number[][]]
 
@@ -27,16 +33,16 @@ function createTopology(t: Topology): [Graph, Vertice, Vertice] {
   g.edges.forEach((e) => {
     e.amountInPrevious = 1
     e.amountOutPrevious = 1
-    const edge = t[1][parseInt(e.pool.address)] as number[]
+    const edge = t[1][Number.parseInt(e.pool.address)] as number[]
     console.assert(
-      (edge[0] as number) === parseInt(e.vert0.token.name),
+      (edge[0] as number) === Number.parseInt(e.vert0.token.name),
       'internal Error 28',
     )
     console.assert(
-      (edge[1] as number) === parseInt(e.vert1.token.name),
+      (edge[1] as number) === Number.parseInt(e.vert1.token.name),
       'internal Error 29',
     )
-    e.direction = (edge[0] as number) === parseInt(e.vert0.token.name)
+    e.direction = (edge[0] as number) === Number.parseInt(e.vert0.token.name)
   })
   g.getOrCreateVertice(tokens[0] as RToken)
   g.getOrCreateVertice(tokens[tokens.length - 1] as RToken)
@@ -269,7 +275,7 @@ function getRandomTopology(tokens: number, density: number): Topology {
 }
 
 function vertIndex(v: Vertice): number {
-  return parseInt(v.token.name)
+  return Number.parseInt(v.token.name)
 }
 function getEdge(
   i: number,

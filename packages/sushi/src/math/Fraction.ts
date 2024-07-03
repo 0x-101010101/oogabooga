@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js'
 import invariant from 'tiny-invariant'
 import Big from './Big.js'
-import { type BigintIsh } from './BigintIsh.js'
+import type { BigintIsh } from './BigintIsh.js'
 import Decimal from './Decimal.js'
 import Rounding from './Rounding.js'
 

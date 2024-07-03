@@ -17,13 +17,7 @@
       "persistent": true
     },
     "build": {
-      "outputs": [
-        "storybook-static/**",
-        ".next/**/*",
-        "!.next/cache/**",
-        ".vercel/**/*",
-        "dist/**/*"
-      ],
+      "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "dist/**/*"],
       "dependsOn": ["^build", "generate"],
       "env": [
         "ALCHEMY_ID",

@@ -1,14 +1,14 @@
-import { AbiEvent, Address } from 'abitype'
+import { logger } from '@oogabooga/utils'
+import type { AbiEvent, Address } from 'abitype'
 import {
-  Block,
-  Filter,
-  Log,
-  PublicClient,
-  WatchBlocksReturnType,
+  type Block,
+  type Filter,
+  type Log,
+  type PublicClient,
+  type WatchBlocksReturnType,
   encodeEventTopics,
 } from 'viem'
-import { Logger } from './Logger.js'
-import { repeatAsync } from './Utils.js'
+import { repeatAsync } from './Utils'
 
 export enum LogFilterType {
   Native = 0, // getFilterChanges - is not supported widely
@@ -92,7 +92,6 @@ export class LogFilter2 {
   filters: FilterMy[] = []
   blockProcessing = false
   filter: Filter | undefined
-  logging: boolean
   debug: boolean
 
   unWatchBlocks?: WatchBlocksReturnType
@@ -109,13 +108,11 @@ export class LogFilter2 {
     client: PublicClient,
     depth: number,
     logType: LogFilterType,
-    logging?: boolean,
     debug = false,
   ) {
     this.client = client
     this.depth = depth
     this.logType = logType
-    this.logging = logging === true
     this.debug = debug === true
   }
 
@@ -149,11 +146,7 @@ export class LogFilter2 {
                   if (logsFiltered.length > 0) f.onNewLogs(logsFiltered)
                 })
               } catch (e) {
-                Logger.error(
-                  this.client.chain?.id,
-                  `LogFilter ${this.filter.id} error`,
-                  e,
-                )
+                logger.extractorError(`LogFilter ${this.filter.id} error`, e)
                 this.restart()
               }
               this.blockProcessing = false
@@ -161,7 +154,7 @@ export class LogFilter2 {
           })
         },
         (e) => {
-          Logger.error(this.client.chain?.id, `LogFilter creation error`, e)
+          logger.extractorError(`LogFilter creation error`, e)
           this.start()
         },
       )
@@ -225,8 +218,7 @@ export class LogFilter2 {
   addBlock(_block: Block, isGoal: boolean) {
     const block = new BlockParams(_block)
     if (block.number === null || block.hash === null) {
-      Logger.error(
-        this.client.chain?.id,
+      logger.extractorError(
         `Incorrect block: number=${block.number} hash=${block.hash}`,
       )
       return
@@ -237,11 +229,7 @@ export class LogFilter2 {
     this.blockHashMap.set(block.hash, block)
 
     const backupPlan = (context?: unknown) => {
-      Logger.error(
-        this.client.chain?.id,
-        `getLog failed for block ${block.hash}`,
-        context,
-      )
+      logger.extractorError(`getLog failed for block ${block.hash}`, context)
       this.restart()
     }
 
@@ -258,7 +246,8 @@ export class LogFilter2 {
               })
               this.sortAndProcessLogs(block.hash, logs as Log[])
             } catch (e) {
-              if (this.debug) console.debug(e)
+              if (this.debug)
+                logger.info('logs transport report fetch issues', e)
               throw e
             }
           },
@@ -289,8 +278,7 @@ export class LogFilter2 {
         )
         break
       default:
-        Logger.error(
-          this.client.chain?.id,
+        logger.extractorError(
           `Internal errror: Unknown Log Type: ${this.logType}`,
         )
     }
@@ -303,11 +291,7 @@ export class LogFilter2 {
             .getBlock({ blockHash: block.parentHash })
             .then((b) => this.addBlock(b, false)),
         (e) =>
-          Logger.error(
-            this.client.chain?.id,
-            'getBlock failed !!!!!!!!!!!!!!!!!!!!!!',
-            e,
-          ),
+          logger.extractorError('getBlock failed !!!!!!!!!!!!!!!!!!!!!!', e),
       )
   }
 
@@ -339,7 +323,7 @@ export class LogFilter2 {
     for (let i = 0; i < downLine.length; ++i) {
       const l = this.logHashMap.get(downLine[i].hash || '')
       if (l === undefined) {
-        Logger.error(this.client.chain?.id, 'Unexpected Error in LogFilter')
+        logger.extractorError('Unexpected Error in LogFilter')
         this.restart()
         return
       }
@@ -374,6 +358,6 @@ export class LogFilter2 {
   }
 
   consoleLog(log: string) {
-    if (this.logging) console.log(`V2-${this.client.chain?.id}: ${log}`)
+    logger.extractorInfo(`V2-${this.client.chain?.id}: ${log}`)
   }
 }

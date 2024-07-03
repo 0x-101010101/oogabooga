@@ -1,11 +1,12 @@
 import { EventEmitter } from 'node:events'
-import { Address } from 'abitype'
+import { logger } from '@oogabooga/utils'
+import type { Address } from 'abitype'
 import { tickLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
-import { CLTick } from 'sushi/tines'
-import { Counter } from './Counter.js'
-import { Logger } from './Logger.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import type { CLTick } from 'sushi/tines'
+import invariant from 'tiny-invariant'
+import type { Counter } from './Counter.js'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 interface WordState {
   blockNumber: number
@@ -85,8 +86,7 @@ export class WordLoadManager extends EventEmitter {
           }
         }
       } catch (e) {
-        Logger.error(
-          this.client.chainId,
+        logger.extractorError(
           `Pool ${this.poolAddress} ticks downloading failed`,
           e,
         )
@@ -142,7 +142,7 @@ export class WordLoadManager extends EventEmitter {
 
     const lowerUnknownTick =
       (minIndex + 1) * this.poolSpacing * 256 - this.poolSpacing
-    console.assert(
+    invariant(
       ticks.length === 0 || lowerUnknownTick < ticks[0].index,
       'Error 85: unexpected min tick index',
     )
@@ -151,7 +151,7 @@ export class WordLoadManager extends EventEmitter {
       DLiquidity: 0n,
     })
     const upperUnknownTick = maxIndex * this.poolSpacing * 256
-    console.assert(
+    invariant(
       ticks[ticks.length - 1].index < upperUnknownTick,
       'Error 91: unexpected max tick index',
     )

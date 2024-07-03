@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import * as Sentry from '@sentry/bun'
 import { CronJob } from 'cron'
 import api from './api'
@@ -20,14 +21,14 @@ Sentry.init({
 const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'sync-stats')
 
 const job = new CronJobWithCheckIn('0 */4 * * *', async () => {
-  console.log('Sync started')
+  logger.info('Sync started')
   await syncStats()
-  console.log('Sync finished')
+  logger.info('Sync finished')
 })
 
 job.start()
 
-console.log(`Server started on port ${PORT}`)
+logger.info(`Server started on port ${PORT}`)
 
 export default {
   port: PORT,

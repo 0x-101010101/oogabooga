@@ -1,6 +1,6 @@
-import { Native, Token, type Type } from 'sushi/currency'
+import { type Native, Token, type Type } from 'sushi/currency'
 import { PoolType } from 'sushi/tines'
-import z from 'zod'
+import type z from 'zod'
 import type {
   legValidator as legValidator01,
   tokenValidator as tokenValidator01,

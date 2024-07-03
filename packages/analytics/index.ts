@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import * as _ from 'radash'
 
 const API = 'https://sunny-learning-production-testnet.up.railway.app'
@@ -27,7 +28,7 @@ async function queryTraces() {
 
   const res = await fetch(url)
   const traces = await res.json()
-  console.log('Total calls', traces.data.length)
+  logger.info('Total calls', traces.data.length)
   const spans = traces.data.map((data: any) => data.spans[0])
   const startTimes: number[] = spans.map((span: any) => span.startTime)
 
@@ -49,8 +50,8 @@ async function queryTraces() {
   const earliestTime = new Date(Math.min(...startTimes) / 1000)
   const latestTime = new Date(Math.max(...startTimes) / 1000)
 
-  console.log('Start', earliestTime, 'End', latestTime)
-  console.log(
+  logger.info('Start', earliestTime, 'End', latestTime)
+  logger.info(
     'Result',
     _.counting(relevantStats, (value) => value.name),
   )
@@ -58,9 +59,9 @@ async function queryTraces() {
 
 queryTraces()
   .then(() => {
-    console.log('Analytics fetched')
+    logger.info('Analytics fetched')
     process.exit(0)
   })
   .catch((err) => {
-    console.error(err)
+    logger.error(err)
   })

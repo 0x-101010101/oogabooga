@@ -48,7 +48,7 @@
         "useExhaustiveDependencies": "error"
       },
       "nursery": {
-        "useGroupedTypeImport": "off"
+        "noConsole": "error"
       },
       "performance": {
         "noDelete": "off"
@@ -80,7 +80,7 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "single",
-      "trailingComma": "all",
+      "trailingCommas": "all",
       "semicolons": "asNeeded"
     }
   },
@@ -91,5 +91,17 @@
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
-  }
+  },
+  "overrides": [
+    {
+      "include": ["apps/**", "*.test.ts", "*.test.tsx"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,18 +1,18 @@
 import JSBI from 'jsbi'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import { iZiSwapPool } from './izumi/swapQuery/iZiSwapPool.js'
 import { LogPowMath } from './izumi/swapQuery/library/LogPowMath.js'
-import { Orders } from './izumi/swapQuery/library/Orders.js'
-import { SwapQuery } from './izumi/swapQuery/library/State.js'
+import type { Orders } from './izumi/swapQuery/library/Orders.js'
+import type { SwapQuery } from './izumi/swapQuery/library/State.js'
 import { SwapX2YModule } from './izumi/swapQuery/swapX2YModule.js'
 import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
 
 import LowLiquidityError from '../error/LowLiquidityError.js'
-import { CLTick } from './CLPool.js'
+import type { CLTick } from './CLPool.js'
 import {
   PoolType,
   RPool,
-  RToken,
+  type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
@@ -121,7 +121,7 @@ export class IzumiPool extends RPool {
     direction: boolean, // true if X2Y
   ): { out: number; gasSpent: number } {
     // offline query
-    // console.log('calcOutByIn', amountIn, direction)
+    // logger.info('calcOutByIn', amountIn, direction)
 
     if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
@@ -189,14 +189,14 @@ export class IzumiPool extends RPool {
 
     let result
     if (direction) {
-      // console.log('Starting here', direction)
-      // console.log('Pool: ', pool)
+      // logger.info('Starting here', direction)
+      // logger.info('Pool: ', pool)
       result = SwapX2YModule.swapX2Y(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
         lowPt,
       )
-      // console.log('calcOutByIn result', result, direction)
+      // logger.info('calcOutByIn result', result, direction)
       return {
         out: Number(result.amountY.toString()),
         gasSpent: this.swapGasCost,
@@ -207,7 +207,7 @@ export class IzumiPool extends RPool {
         JSBI.BigInt(Math.floor(amountIn)),
         highPt,
       )
-      // console.log('calcOutByIn result', result, direction)
+      // logger.info('calcOutByIn result', result, direction)
       return {
         out: Number(result.amountX.toString()),
         gasSpent: this.swapGasCost,
@@ -226,7 +226,7 @@ export class IzumiPool extends RPool {
     direction: boolean,
   ): { inp: number; gasSpent: number } {
     // offline query
-    // console.log('calcInByOut', amountOut, direction)
+    // logger.info('calcInByOut', amountOut, direction)
 
     if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
@@ -316,7 +316,7 @@ export class IzumiPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const currentPrice = parseInt(this.sqrtPriceX96.toString()) / two96
+    const currentPrice = Number.parseInt(this.sqrtPriceX96.toString()) / two96
     const p = currentPrice * currentPrice
     return direction ? p : 1 / p
   }

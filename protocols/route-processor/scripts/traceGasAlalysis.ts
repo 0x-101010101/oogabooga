@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function printGasUsage(trace: any) {
   printGasUsageRecursive(trace.structLogs as CodeTraceInfo[], 0, '')
@@ -26,7 +28,7 @@ function getStackAddr(data: CodeTraceInfo, depth: number): string {
 
 function getNumber(data: CodeTraceInfo, depth: number): number {
   const val = getStack(data, depth)
-  return parseInt(val, 16)
+  return Number.parseInt(val, 16)
 }
 
 function getMemory(data: CodeTraceInfo, addr: number, len: number): string {
@@ -94,14 +96,14 @@ function printGasUsageRecursive(
   const gasStart = trace[start].gas
   let lastPrintedGas = gasStart
   if (gasBefore > 0)
-    console.log(
+    logger.info(
       `${prefix}gas before function execution ${gasBefore - gasStart}`,
     )
 
   for (let i = start; i < trace.length; ) {
     const info = trace[i]
     if (info.depth !== depth) {
-      console.log(
+      logger.info(
         `${prefix}ERROR: UNEXPECTED DEPTH ${info.pc}: ${depth} -> ${info.depth}`,
       )
       return i - 1
@@ -109,8 +111,8 @@ function printGasUsageRecursive(
     if (info.op.endsWith('CALL')) {
       if (trace[i + 1].depth > depth) {
         // Function call
-        console.log(`${prefix}${lastPrintedGas - info.gas} gas`)
-        console.log(
+        logger.info(`${prefix}${lastPrintedGas - info.gas} gas`)
+        logger.info(
           `${prefix}${info.op}(pc=${info.pc}, index=${i}) ${getStackAddr(
             info,
             1,
@@ -118,15 +120,15 @@ function printGasUsageRecursive(
         )
         i =
           printGasUsageRecursive(trace, i + 1, `${prefix}  `, info.gasCost) + 1
-        console.log(`${`${prefix}  `}call total ${info.gas - trace[i].gas} gas`)
+        logger.info(`${`${prefix}  `}call total ${info.gas - trace[i].gas} gas`)
         lastPrintedGas = trace[i].gas
         continue
       }
     }
     if (info.op === 'RETURN' || info.op === 'REVERT' || info.op === 'STOP') {
       if (lastPrintedGas !== gasStart)
-        console.log(`${prefix}${lastPrintedGas - info.gas} gas`)
-      console.log(
+        logger.info(`${prefix}${lastPrintedGas - info.gas} gas`)
+      logger.info(
         `${prefix}${info.op}(pc=${info.pc}, index=${i}) function execution ${
           gasStart - info.gas
         } gas`,
@@ -135,7 +137,7 @@ function printGasUsageRecursive(
     }
     if (i < trace.length - 1) {
       const gas = info.gas - trace[i + 1].gas
-      if (gas >= 100) console.log(`${prefix}${info.op} - ${gas}`)
+      if (gas >= 100) logger.info(`${prefix}${info.op} - ${gas}`)
     }
     ++i
   }

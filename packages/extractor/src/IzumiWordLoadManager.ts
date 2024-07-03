@@ -1,12 +1,12 @@
 import { EventEmitter } from 'node:events'
-import { Address } from 'abitype'
-import { CLTick } from 'sushi/tines'
-import { LimitOrder } from 'sushi/tines'
+import type { Address } from 'abitype'
+import type { CLTick } from 'sushi/tines'
+import type { LimitOrder } from 'sushi/tines'
 
-import { Counter } from './Counter.js'
+import { logger } from '@oogabooga/utils'
+import type { Counter } from './Counter.js'
 import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'
-import { Logger } from './Logger.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 interface WordState {
   blockNumber: number
@@ -135,9 +135,8 @@ export class WordLoadManager extends EventEmitter {
         )
       }
     } catch (_e) {
-      console.error('Error: ', _e)
-      Logger.warn(
-        this.client.chainId,
+      logger.error('Error: ', _e)
+      logger.extractorWarning(
         `Pool ${this.poolAddress} points downloading failed`,
       )
     }

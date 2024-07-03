@@ -19,7 +19,7 @@
 // ) {
 //   const res = closeValues(_a, _b, accuracy, absolute)
 //   if (!res) {
-//     console.log(`Expected close: ${_a}, ${_b}, ${accuracy} ${logInfoIfFalse}`)
+//     logger.info(`Expected close: ${_a}, ${_b}, ${accuracy} ${logInfoIfFalse}`)
 //     // debugger
 //     expect(res).equal(true)
 //   }
@@ -76,7 +76,7 @@
 //     } else if (pool instanceof UniV3Pool) {
 //       // TODO: add pool check
 //     } else {
-//       console.log('Unknown pool: ', pool.address)
+//       logger.info('Unknown pool: ', pool.address)
 //     }
 //   }
 // }

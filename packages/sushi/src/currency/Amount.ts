@@ -10,7 +10,7 @@ import {
 import { Native } from './Native.js'
 import { Share } from './Share.js'
 import { Token } from './Token.js'
-import { type Type } from './Type.js'
+import type { Type } from './Type.js'
 import { type SerializedAmount, amountSchema } from './zod.js'
 
 export class Amount<T extends Type> extends Fraction {

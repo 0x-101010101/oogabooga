@@ -4,14 +4,16 @@ import AlgebraFactory from '@cryptoalgebra/integral-core/artifacts/contracts/Alg
 import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' assert {
   type: 'json',
 }
-import { Abi } from 'abitype'
-import { Token } from 'sushi/currency'
-import { LiquidityProviders, PoolCode } from 'sushi/router'
+
+import { logger } from '@oogabooga/utils'
+import type { Abi } from 'abitype'
+import type { Token } from 'sushi/currency'
+import type { LiquidityProviders, PoolCode } from 'sushi/router'
 import {
-  Address,
-  Hex,
-  Log,
-  PublicClient,
+  type Address,
+  type Hex,
+  type Log,
+  type PublicClient,
   encodeAbiParameters,
   getAddress,
   keccak256,
@@ -20,11 +22,10 @@ import { AlgebraEventsAbi, AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
 import {
   AlgebraQualityChecker,
   PoolSyncState,
-  QualityCheckerCallBackArg,
+  type QualityCheckerCallBackArg,
 } from './AlgebraQualityChecker.js'
 import { Counter } from './Counter.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { Logger } from './Logger.js'
+import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
@@ -106,7 +107,6 @@ export class AlgebraExtractor {
   otherFactoryPoolSet: Set<Address> = new Set()
   logFilter: LogFilter2
   logProcessingStatus = LogsProcessing.NotStarted
-  logging: boolean
   taskCounter: Counter
   qualityChecker: AlgebraQualityChecker
   lastProcessdBlock = -1
@@ -119,7 +119,6 @@ export class AlgebraExtractor {
     factories: FactoryAlgebra[],
     cacheDir: string,
     logFilter: LogFilter2,
-    logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -138,7 +137,6 @@ export class AlgebraExtractor {
       cacheDir,
       `AlgebraPools-${this.multiCallAggregator.chainId}`,
     )
-    this.logging = logging
     this.taskCounter = new Counter(() => {
       //if (count == 0) this.consoleLog(`All pools were updated`)
     })
@@ -166,8 +164,7 @@ export class AlgebraExtractor {
           arg.status !== PoolSyncState.Match &&
           arg.status !== PoolSyncState.ReservesMismatch
         )
-          Logger.error(
-            this.multiCallAggregator.chainId,
+          logger.extractorError(
             `Pool ${arg.ethalonPool.address} quality check: ${arg.status} ` +
               `${arg.correctPool ? 'pool was updated ' : ''}` +
               `(${this.qualityChecker.totalMatchCounter}/${this.qualityChecker.totalCheckCounter})`,
@@ -193,15 +190,10 @@ export class AlgebraExtractor {
               logs[logs.length - 1].blockNumber || 0,
             )
         } catch (e) {
-          Logger.error(
-            this.multiCallAggregator.chainId,
-            `Block ${blockNumber} log process error`,
-            e,
-          )
+          logger.extractorError(`Block ${blockNumber} log process error`, e)
         }
       } else {
-        Logger.error(
-          this.multiCallAggregator.chainId,
+        logger.extractorError(
           'Algebra: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
@@ -294,8 +286,7 @@ export class AlgebraExtractor {
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (e) {
-      Logger.error(
-        this.multiCallAggregator.chainId,
+      logger.extractorError(
         `Log processing for pool ${l.address} throwed an exception`,
         e,
       )
@@ -559,8 +550,7 @@ export class AlgebraExtractor {
   }
 
   consoleLog(log: string) {
-    if (this.logging)
-      console.log(`Alg-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.info(`Alg-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

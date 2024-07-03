@@ -1,8 +1,18 @@
 import invariant from 'tiny-invariant'
-import { Address } from 'viem'
-import { Token } from '../currency'
-import { RPool, RToken, calcTokenAddressPrices } from '../tines/index.js'
-import { PoolEdge, TokenVert, makePoolTokenGraph } from './PoolTokenGraph.js'
+import type { Address } from 'viem'
+import type { Token } from '../currency'
+
+import { logger } from '@oogabooga/utils'
+import {
+  type RPool,
+  type RToken,
+  calcTokenAddressPrices,
+} from '../tines/index.js'
+import {
+  type PoolEdge,
+  type TokenVert,
+  makePoolTokenGraph,
+} from './PoolTokenGraph.js'
 
 // for debugging
 const DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES = false
@@ -79,13 +89,9 @@ export class IncrementalPricer {
     this.minLiquidity = minLiquidity
   }
 
-  updatePrices(
-    updatedPools: RPool[],
-    allPoolsOnDemand: () => RPool[],
-    logging = false,
-  ): number {
+  updatePrices(updatedPools: RPool[], allPoolsOnDemand: () => RPool[]): number {
     if (this.isFullPricesRecalcNeeded())
-      return this._fullPricesRecalculation(allPoolsOnDemand(), logging)
+      return this._fullPricesRecalculation(allPoolsOnDemand())
     else {
       const res = this._updatePricesForPools(
         updatedPools,
@@ -156,7 +162,7 @@ export class IncrementalPricer {
     )
   }
 
-  private _fullPricesRecalculation(pools: RPool[], logging = false): number {
+  private _fullPricesRecalculation(pools: RPool[]): number {
     this.poolTokenMap.clear()
     this.tokenMap.clear()
     this.prices = {}
@@ -174,10 +180,9 @@ export class IncrementalPricer {
       const baseTokenPrice = this.baseTokenPrices[baseIndex] as number
 
       const nextEdges: PoolEdge[] = []
-      if (logging)
-        console.log(
-          `Pricing: Initial token ${baseVert.token.symbol} price=${baseTokenPrice}`,
-        )
+      logger.info(
+        `Pricing: Initial token ${baseVert.token.symbol} price=${baseTokenPrice}`,
+      )
       baseVert.obj = baseToken
       this._addVertice(nextEdges, baseVert, baseTokenPrice / baseVert.decExp)
 
@@ -194,13 +199,12 @@ export class IncrementalPricer {
           direction = false
         }
         const p = bestEdge.pool.calcCurrentPriceWithoutFee(!direction)
-        if (logging)
-          console.log(
-            `Pricing: + Token ${vTo.token.symbol} price=${
-              p * vTo.decExp * (vFrom.price as number)
-            }` +
-              ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${bestEdge.poolLiquidity}`,
-          )
+        logger.info(
+          `Pricing: + Token ${vTo.token.symbol} price=${
+            p * vTo.decExp * (vFrom.price as number)
+          }` +
+            ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${bestEdge.poolLiquidity}`,
+        )
         vTo.obj = new TokenInfo(
           vTo.token,
           direction,
@@ -211,7 +215,7 @@ export class IncrementalPricer {
         )
         this.poolTokenMap.set(bestEdge.pool.uniqueID(), vTo.obj as TokenInfo)
         this._addVertice(nextEdges, vTo, p * (vFrom.price as number))
-        // console.log(
+        // logger.info(
         //   `Pool create ${bestEdge.pool.address} token ${vTo.address} price=${
         //     p * (vFrom.price as number) * vTo.decExp
         //   } liquidity=${bestEdge.poolLiquidity}`,
@@ -358,7 +362,7 @@ export class IncrementalPricer {
           ) {
             tokens[i] = token
             token.changedPoolIndex = i
-            // console.log(
+            // logger.info(
             //   `Pool update ${
             //     pool.address
             //   } price=${newPoolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
@@ -445,7 +449,7 @@ export class IncrementalPricer {
       ? 1
       : MIN_PRICABLE_LIQUIDITY
     if (liquidity < this.minLiquidity * minLiquidityK) {
-      // console.log(
+      // logger.info(
       //   `Pool ${pool.address} is not pricable (price: ${
       //     tokenInfo.poolPrice
       //   } => ${pool.calcCurrentPriceWithoutFee(
@@ -501,7 +505,7 @@ export class IncrementalPricer {
     this.prices[tokenTo.address as Address] =
       (priceFrom / tokenFromInfo.decExp) * poolPrice * tokenToInfo.decExp
     ++this.pricesSize
-    // console.log(
+    // logger.info(
     //   `Pool added ${
     //     pool.address
     //   } price=${poolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
@@ -538,13 +542,11 @@ function comparePrices(
       (price0 === 0 && price1 !== 0) ||
       Math.abs(price1 / price0 - 1) > precision
     )
-      console.error(
-        `${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`,
-      )
+      logger.error(`${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`)
   })
   Object.keys(prices1).forEach((t) => {
     if (prices0[t] === undefined) {
-      console.error(
+      logger.error(
         `${errMsg}: token ${t} wrong prices: ${prices0[t]} != ${prices1[t]}`,
       )
     }
@@ -568,17 +570,15 @@ export function compareCommonPrices(
       (price0 === 0 && price1 !== 0) ||
       Math.abs(price1 / price0 - 1) > precision
     )
-      console.error(
-        `${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`,
-      )
+      logger.error(`${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`)
   })
   return quantity
 }
 
 function checkEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
-  if (v0 !== v1) console.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
+  if (v0 !== v1) logger.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
 }
 
 function checkNotEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
-  if (v0 === v1) console.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
+  if (v0 === v1) logger.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
 }

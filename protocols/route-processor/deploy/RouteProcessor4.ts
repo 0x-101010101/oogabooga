@@ -1,5 +1,6 @@
-import { DeployFunction } from 'hardhat-deploy/dist/types'
-import { HardhatRuntimeEnvironment } from 'hardhat/types'
+import { logger } from '@oogabooga/utils'
+import type { DeployFunction } from 'hardhat-deploy/dist/types'
+import type { HardhatRuntimeEnvironment } from 'hardhat/types'
 
 const func: DeployFunction = async ({
   getNamedAccounts,
@@ -20,14 +21,14 @@ const func: DeployFunction = async ({
     waitConfirmations: 16,
   })
 
-  console.log(`RouteProcessor4 deployed to ${address}`)
+  logger.info(`RouteProcessor4 deployed to ${address}`)
 
   await run('verify:verify', {
     address,
     constructorArguments: args,
   })
 
-  console.log('RouteProcessor4 verified')
+  logger.info('RouteProcessor4 verified')
 }
 
 func.tags = ['RouteProcessor4']

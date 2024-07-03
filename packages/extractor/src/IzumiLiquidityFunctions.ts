@@ -1,6 +1,6 @@
-import { Abi, Address } from 'abitype'
+import type { Abi, Address } from 'abitype'
 import { PoolErrCode, poolInvariant } from 'iziswap-sdk/src/pool/error.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 const poolAbi: Abi = [
   {

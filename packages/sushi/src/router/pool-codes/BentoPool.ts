@@ -1,13 +1,13 @@
-import { Address, encodeAbiParameters } from 'viem'
+import { type Address, encodeAbiParameters } from 'viem'
 import {
   ConstantProductRPool,
-  MultiRoute,
-  RPool,
-  RouteLeg,
+  type MultiRoute,
+  type RPool,
+  type RouteLeg,
   StableSwapRPool,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 function getPoolTypeTicker(pool: RPool): string {

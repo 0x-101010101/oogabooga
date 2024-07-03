@@ -1,7 +1,8 @@
 import {
-  SnapshotRestorer,
+  type SnapshotRestorer,
   takeSnapshot,
 } from '@nomicfoundation/hardhat-network-helpers'
+
 import { setTokenBalance } from '@sushiswap/tines-sandbox'
 import { expect } from 'chai'
 import { signERC2612Permit } from 'eth-permit'
@@ -9,7 +10,7 @@ import hre from 'hardhat'
 import seedrandom from 'seedrandom'
 import { erc20Abi, routeProcessor4Abi, weth9Abi } from 'sushi/abi'
 import { ChainId, chainName } from 'sushi/chain'
-import { BENTOBOX_ADDRESS, BentoBoxChainId } from 'sushi/config'
+import { BENTOBOX_ADDRESS, type BentoBoxChainId } from 'sushi/config'
 import {
   DAI,
   DAI_ADDRESS,
@@ -18,14 +19,14 @@ import {
   FXS,
   FXS_ADDRESS,
   LINK,
-  LINK_ADDRESS,
+  type LINK_ADDRESS,
   MIM,
-  MIM_ADDRESS,
+  type MIM_ADDRESS,
   Native,
   SUSHI,
   SUSHI_ADDRESS,
   Token,
-  Type,
+  type Type,
   USDC,
   USDC_ADDRESS,
   USDT,
@@ -35,14 +36,14 @@ import {
   WNATIVE,
 } from 'sushi/currency'
 import { abs } from 'sushi/math'
-import { PoolCode } from 'sushi/router'
+import type { PoolCode } from 'sushi/router'
 import {
   CURVE_NON_FACTORY_POOLS,
   DataFetcher,
   LiquidityProviders,
   NativeWrapBridgePoolCode,
-  PermitData,
-  PoolFilter,
+  type PermitData,
+  type PoolFilter,
   Router,
   sETH,
 } from 'sushi/router'
@@ -50,17 +51,17 @@ import {
   BridgeBento,
   // CurveMultitokenCore,
   // CurveMultitokenPool,
-  RPool,
+  type RPool,
   RouteStatus,
   StableSwapRPool,
   getBigInt,
 } from 'sushi/tines'
-import { type Contract } from 'sushi/types'
+import type { Contract } from 'sushi/types'
 import {
-  Address,
-  Client,
-  HDAccount,
-  Hex,
+  type Address,
+  type Client,
+  type HDAccount,
+  type Hex,
   createPublicClient,
   custom,
   testActions,

@@ -1,6 +1,6 @@
-import JSBI from 'jsbi'
-import { Orders } from './library/Orders'
-import { SwapQuery } from './library/State'
+import type JSBI from 'jsbi'
+import type { Orders } from './library/Orders'
+import type { SwapQuery } from './library/State'
 import { Consts } from './library/consts'
 
 export class iZiSwapPool {

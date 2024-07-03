@@ -1,16 +1,16 @@
-import { Address, PublicClient } from 'viem'
+import type { Address, PublicClient } from 'viem'
 import {
   tridentGetPoolsAbi,
   tridentPoolsCountAbi,
   tridentSwapFeeAbi,
 } from '../../abi/index.js'
-import { ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import {
   TRIDENT_CONSTANT_POOL_FACTORY_ADDRESS,
   TRIDENT_STABLE_POOL_FACTORY_ADDRESS,
-  TridentChainId,
+  type TridentChainId,
 } from '../../config/index.js'
-import { Currency, Token } from '../../currency/index.js'
+import type { Currency, Token } from '../../currency/index.js'
 import { getCurrencyCombinations } from '../get-currency-combinations.js'
 
 export interface TridentStaticPool {
@@ -77,7 +77,7 @@ export class TridentStaticPoolFetcher {
     const callStatePoolsCountProcessed = callStatePoolsCount
       ?.map(
         (s, i) =>
-          [i, s?.result ? parseInt(s.result.toString()) : 0] as [
+          [i, s?.result ? Number.parseInt(s.result.toString()) : 0] as [
             number,
             number,
           ],
@@ -96,7 +96,7 @@ export class TridentStaticPoolFetcher {
     const pairsUniqueProcessed = callStatePoolsCount
       ?.map(
         (s, i) =>
-          [i, s?.result ? parseInt(s.result.toString()) : 0] as [
+          [i, s?.result ? Number.parseInt(s.result.toString()) : 0] as [
             number,
             number,
           ],

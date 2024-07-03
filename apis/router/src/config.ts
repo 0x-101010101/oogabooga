@@ -1,6 +1,6 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import { ChainId } from 'sushi/chain'
-import { ExtractorSupportedChainId, STABLES } from 'sushi/config'
+import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 
 // If token is unknown - how much ms to wait it's pools from the extractor
 export const POOL_FETCH_TIMEOUT = 3_000
@@ -20,7 +20,7 @@ export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 // What port to listen
 export const PORT = getEnv('PORT', '80')
 
-export const CHAIN_ID = parseInt(
+export const CHAIN_ID = Number.parseInt(
   getEnvOrThrow('CHAIN_ID'),
 ) as ExtractorSupportedChainId
 

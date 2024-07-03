@@ -1,6 +1,6 @@
 import {
-  UniV3Environment,
-  UniV3PoolInfo,
+  type UniV3Environment,
+  type UniV3PoolInfo,
   createRandomUniV3Pool,
   createUniV3EnvReal,
   createUniV3Pool,
@@ -8,7 +8,7 @@ import {
 } from '@sushiswap/tines-sandbox'
 import { expect } from 'chai'
 import hre from 'hardhat'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import {
   DataFetcher,
   LiquidityProviders,
@@ -16,7 +16,7 @@ import {
   UniV3PoolCode,
 } from 'sushi/router'
 import { loadPoolSnapshot } from 'sushi/serializer'
-import { CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
+import { CL_MAX_TICK, CL_MIN_TICK, type UniV3Pool } from 'sushi/tines'
 import { createPublicClient, custom } from 'viem'
 import { hardhat } from 'viem/chains'
 

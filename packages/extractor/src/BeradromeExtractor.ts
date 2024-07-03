@@ -1,15 +1,21 @@
+import { logger } from '@oogabooga/utils'
 import { beradromeTokenAbi } from 'sushi/abi'
-import { Token } from 'sushi/currency'
+import type { Token } from 'sushi/currency'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
   LiquidityProviders,
 } from 'sushi/router'
-import { BeradromeRPool, BeradromeRedeemRPool, RToken } from 'sushi/tines'
-import { Address, Log, PublicClient, decodeEventLog, parseAbiItem } from 'viem'
+import { BeradromeRPool, BeradromeRedeemRPool, type RToken } from 'sushi/tines'
+import {
+  type Address,
+  type Log,
+  type PublicClient,
+  decodeEventLog,
+  parseAbiItem,
+} from 'viem'
 import { Counter } from './Counter.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { Logger } from './Logger.js'
+import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
@@ -85,7 +91,6 @@ export class BeradromeExtractor {
   readonly redeemPoolMap: Map<string, BeradromeRedeemPoolCode> = new Map()
 
   readonly logFilter: LogFilter2
-  readonly logging: boolean
   readonly taskCounter: Counter
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   watchedPools = 0
@@ -93,13 +98,11 @@ export class BeradromeExtractor {
 
   /// @param client
   /// @param factories list of supported factories
-  /// @param logging to write logs in console or not
   constructor(
     client: PublicClient,
     factories: FactoryBeradrome[],
     cacheDir: string,
     logFilter: LogFilter2,
-    logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -115,7 +118,6 @@ export class BeradromeExtractor {
         cacheDir,
         `beradromeTokens-${this.multiCallAggregator.chainId}`,
       )
-    this.logging = logging
     this.taskCounter = new Counter(() => {
       // do nothing
     })
@@ -179,8 +181,7 @@ export class BeradromeExtractor {
           `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
         )
       } else {
-        Logger.warn(
-          this.multiCallAggregator.chainId,
+        logger.extractorWarning(
           'Beradrome: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((pc) =>
@@ -235,8 +236,7 @@ export class BeradromeExtractor {
           })
         } catch (_e) {
           this.taskCounter.dec()
-          Logger.warn(
-            this.multiCallAggregator.chainId,
+          logger.extractorWarning(
             `Beradrome pool ${r.address} reading from cache failed`,
           )
           return
@@ -282,8 +282,7 @@ export class BeradromeExtractor {
       if (redeemPool) {
         redeemPool.pool.updateReserves(frReserve0, 0n)
       } else {
-        Logger.warn(
-          this.multiCallAggregator.chainId,
+        logger.extractorWarning(
           `Beradrome Redeem pool ${pool.address} not found`,
         )
       }
@@ -292,8 +291,7 @@ export class BeradromeExtractor {
       )
       poolState.status = PoolStatus.ValidPool
     } catch (_e) {
-      Logger.warn(
-        this.multiCallAggregator.chainId,
+      logger.extractorWarning(
         `Beradrome pool ${poolState.poolCode.pool.address} update fail`,
       )
     }
@@ -453,10 +451,7 @@ export class BeradromeExtractor {
       virtualReserve0 = _virtualReserve0 as bigint
     } catch (_e) {
       this.taskCounter.dec()
-      Logger.warn(
-        this.multiCallAggregator.chainId,
-        `Beradrome add pool ${addr} by log failed`,
-      )
+      logger.extractorWarning(`Beradrome add pool ${addr} by log failed`)
       return
     }
     this.taskCounter.dec()
@@ -611,8 +606,9 @@ export class BeradromeExtractor {
   }
 
   consoleLog(log: string) {
-    if (this.logging)
-      console.log(`Beradrome-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.extractorInfo(
+      `Beradrome-${this.multiCallAggregator.chainId}: ${log}`,
+    )
   }
 
   isStarted() {

@@ -1,12 +1,12 @@
 import { getCreate2Address } from '@ethersproject/address'
 import { keccak256, pack } from '@ethersproject/solidity'
 import invariant from 'tiny-invariant'
-import { Address } from 'viem'
+import type { Address } from 'viem'
 import {
   SUSHISWAP_V2_INIT_CODE_HASH,
-  SushiSwapV2ChainId,
+  type SushiSwapV2ChainId,
 } from '../../config/index.js'
-import { Token } from '../../currency/index.js'
+import type { Token } from '../../currency/index.js'
 
 /**
  * Computes a pair address

@@ -1,6 +1,6 @@
 import 'dotenv/config'
 
-import * as Sentry from '@sentry/node'
+import { logger } from '@oogabooga/utils'
 import express, { type Express, type Response } from 'express'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
@@ -16,28 +16,8 @@ import token from './handlers/token/index.js'
 import requestStatistics from './request-statistics.js'
 
 const app: Express = express()
-console.log('CHAIN_ID', CHAIN_ID)
 
-Sentry.init({
-  sampleRate: 1,
-  serverName: `extractor-${CHAIN_ID}`,
-  dsn: SENTRY_DSN,
-  environment: SENTRY_ENVIRONMENT,
-  integrations: [
-    // enable HTTP calls tracing
-    new Sentry.Integrations.Http({
-      breadcrumbs: true,
-      tracing: true,
-    }),
-    // enable Express.js middleware tracing
-    new Sentry.Integrations.Express({
-      app,
-    }),
-  ],
-  // Performance Monitoring
-  enableTracing: true,
-  tracesSampleRate: 1,
-})
+logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 const cpuUsageStatistics = new CPUUsageStatistics(60_000)
 cpuUsageStatistics.start()
@@ -68,11 +48,11 @@ app.get('/integrations/:chainId', integrations)
 // The error handler must be registered before any other error middleware and after all controllers
 
 app.listen(PORT, () => {
-  console.log(`Extractor ${CHAIN_ID} app listening on port ${PORT}`)
+  logger.info(`Extractor ${CHAIN_ID} app listening on port ${PORT}`)
 
   requestStatistics.start()
 })
 
 process.on('SIGTERM', (code) => {
-  console.log(`About to exit with code: ${code}`)
+  logger.info(`About to exit with code: ${code}`)
 })

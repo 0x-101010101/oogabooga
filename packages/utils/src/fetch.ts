@@ -1,5 +1,5 @@
 import * as _ from 'radash'
-import z from 'zod'
+import type z from 'zod'
 import type { SafePromise } from './safe'
 
 /**

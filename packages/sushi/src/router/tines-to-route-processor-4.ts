@@ -1,9 +1,14 @@
-import { Hex } from 'viem'
-import { ChainId } from '../chain/index.js'
-import { MultiRoute, RToken, RouteLeg, RouteStatus } from '../tines/index.js'
-import { PoolCode } from './pool-codes/PoolCode.js'
+import type { Hex } from 'viem'
+import type { ChainId } from '../chain/index.js'
 import {
-  PermitData,
+  type MultiRoute,
+  type RToken,
+  type RouteLeg,
+  RouteStatus,
+} from '../tines/index.js'
+import type { PoolCode } from './pool-codes/PoolCode.js'
+import {
+  type PermitData,
   RouterLiquiditySource,
   TinesToRouteProcessor2,
   TokenType,

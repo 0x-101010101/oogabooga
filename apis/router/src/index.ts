@@ -2,16 +2,15 @@ import 'dotenv/config'
 
 import process from 'node:process'
 import {
-  ExtractorClient,
+  type ExtractorClient,
   PriceProvider,
   RouterProvider,
 } from '@oogabooga/router'
-import { captureConsoleIntegration } from '@sentry/integrations'
-import * as Sentry from '@sentry/node'
+import { logger } from '@oogabooga/utils'
 import cors from 'cors'
 import express, { type Express, type Response } from 'express'
-import { ChainId } from 'sushi/chain'
-import { PublicClientConfigChainIds } from 'sushi/config'
+import type { ChainId } from 'sushi/chain'
+import type { PublicClientConfigChainIds } from 'sushi/config'
 import swapRequestStatistics from './SwapRequestStatistics.js'
 import {
   CHAIN_ID,
@@ -32,9 +31,15 @@ import tokenHandler from './handlers/token/index.js'
 
 export let extractorClient: ExtractorClient | undefined
 
-async function start() {
-  const app: Express = express()
+const app: Express = express()
+logger.init(
+  `router-${CHAIN_ID}`,
+  CHAIN_ID.toString(),
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+)
 
+async function start() {
   const routerProvider = new RouterProvider(
     CHAIN_ID as PublicClientConfigChainIds,
     EXTRACTOR_SERVER as string,
@@ -57,32 +62,6 @@ async function start() {
   routerProvider.start()
   swapRequestStatistics.start()
 
-  Sentry.init({
-    serverName: `router-${CHAIN_ID}`,
-    dsn: SENTRY_DSN,
-    environment: SENTRY_ENVIRONMENT,
-    integrations: [
-      // enable HTTP calls tracing
-      new Sentry.Integrations.Http({
-        tracing: true,
-      }),
-      // enable Express.js middleware tracing
-      new Sentry.Integrations.Express({
-        app,
-      }),
-      captureConsoleIntegration({
-        levels: ['error', 'warn'],
-      }),
-    ],
-    // Performance Monitoring
-    tracesSampleRate: 0.1, // Capture 10% of the transactions, reduce in production!,
-  })
-
-  // RequestHandler creates a separate execution context, so that all
-  // transactions/spans/breadcrumbs are isolated across requests
-  app.use(Sentry.Handlers.requestHandler())
-  // TracingHandler creates a trace for every incoming request
-  app.use(Sentry.Handlers.tracingHandler())
   app.use(express.json())
 
   app.use(cors({ origin: '*' }))
@@ -112,12 +91,12 @@ async function start() {
   )
 
   app.listen(PORT, () => {
-    console.log(`Router ${CHAIN_ID} app listening on port ${PORT}`)
+    logger.info(`Router ${CHAIN_ID} app listening on port ${PORT}`)
   })
 }
 
 process.on('SIGTERM', (code) => {
-  console.log(`About to exit with code: ${code}`)
+  logger.info(`About to exit with code: ${code}`)
 })
 
 start()

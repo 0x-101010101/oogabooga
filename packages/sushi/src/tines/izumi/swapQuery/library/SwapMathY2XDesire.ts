@@ -4,7 +4,7 @@ import { Converter } from './Converter'
 import { LogPowMath } from './LogPowMath'
 import { MaxMinMath } from './MaxMinMath'
 import { MulDivMath } from './MulDivMath'
-import { SwapQuery } from './State'
+import type { SwapQuery } from './State'
 import { Consts } from './consts'
 
 export namespace SwapMathY2XDesire {

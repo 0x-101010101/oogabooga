@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 export enum ResponseRejectReason {
   WRONG_INPUT_PARAMS = 0,
   UNSUPPORTED_TOKENS = 1,
@@ -74,7 +76,7 @@ export class RequestStatistics {
         ((this.timeTotalKnownTokens + this.timeTotalUnKnownTokens) / time) *
           100,
       )
-      console.log(
+      logger.info(
         `All Requests (${timeHuman}): ${this.total} total` +
           `, ${processed} processed(tokens: ${this.processedKnownTokens} known${timeKnownAvg}` +
           `, ${this.processedUnKnownTokens} new${timeUnKnownAvg})` +
@@ -120,7 +122,7 @@ export class RequestStatistics {
           100,
       )
 
-      console.log(
+      logger.info(
         `All Requests last ${Math.round(
           (now - this.startTimeLast) / 1000,
         )}s: ${total} new, ${processed} processed(tokens: ${processedKnown} known${timeKnownAvg}, ` +

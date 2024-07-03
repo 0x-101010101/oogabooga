@@ -1,18 +1,18 @@
 import invariant from 'tiny-invariant'
 import {
   TRIDENT_STABLE_POOL_FACTORY_ADDRESS,
-  TridentChainId,
+  type TridentChainId,
 } from '../../config/index.js'
-import { Amount, Price, Share, Token } from '../../currency/index.js'
+import { Amount, Price, type Share, Token } from '../../currency/index.js'
 import {
-  Fee,
+  type Fee,
   InsufficientInputAmountError,
   InsufficientReservesError,
-  Pool,
+  type Pool,
 } from '../../dex/index.js'
 import { ZERO, sqrt } from '../../math/index.js'
 import { computeTridentStablePoolAddress } from './compute-trident-stable-pool-address.js'
-import { SerializedStablePool, tridentStablePoolSchema } from './zod.js'
+import { type SerializedStablePool, tridentStablePoolSchema } from './zod.js'
 
 export interface Rebase {
   elastic: bigint

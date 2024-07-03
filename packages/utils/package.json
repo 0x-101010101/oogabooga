@@ -10,7 +10,11 @@
     "test:watch": "vitest run"
   },
   "dependencies": {
+    "@sentry/bun": "7.112.2",
+    "@sentry/node": "7.112.2",
+    "pino": "^9.2.0",
     "radash": "^12.1.0",
+    "tiny-invariant": "^1.3.3",
     "viem": "^2.13.8"
   },
   "devDependencies": {

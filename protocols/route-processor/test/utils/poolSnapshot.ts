@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
-import { ChainId } from 'sushi/chain'
-import { PoolCode } from 'sushi/router'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { ChainId } from 'sushi/chain'
+import type { PoolCode } from 'sushi/router'
 import {
   makeSerializable,
   restoreAfterSerialization,

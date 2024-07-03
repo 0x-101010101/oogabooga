@@ -1,4 +1,4 @@
-import { SwapperValue } from '@/types/swapper'
+import type { SwapperValue } from '@/types/swapper'
 
 export const swapperValueInitial: SwapperValue = {
   fromToken: {

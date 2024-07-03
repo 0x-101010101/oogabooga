@@ -1,6 +1,6 @@
-import { Log } from 'viem'
+import { logger } from '@oogabooga/utils'
+import type { Log } from 'viem'
 import { AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
-import { Logger } from './Logger.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -88,9 +88,9 @@ export class AlgebraQualityChecker {
           return [undefined, PoolSyncState.Match, 1, 1]
         }
       }
-      Logger.error(pool.client.chainId, 'Quality check timeout error')
+      logger.extractorError('Quality check timeout error')
     } catch (e) {
-      Logger.error(pool.client.chainId, 'Quality check error', e)
+      logger.extractorError('Quality check error', e)
     }
     return [undefined, PoolSyncState.CheckFailed, 0, 0]
   }

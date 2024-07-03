@@ -1,6 +1,6 @@
-import { ExtractorClient } from '@oogabooga/router'
-import { Request, Response } from 'express'
-import { Type } from 'sushi/currency'
+import type { ExtractorClient } from '@oogabooga/router'
+import type { Request, Response } from 'express'
+import type { Type } from 'sushi/currency'
 import { RequestStatistics } from '../../RequestStatistics.js'
 
 const tokenStatistics = new RequestStatistics('Tokens', 60_000) // update log once per min
@@ -9,7 +9,7 @@ tokenStatistics.start()
 function handler(client: ExtractorClient) {
   return async (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 's-maxage=3600')
-    // console.log('HTTP: GET /token/:chainId/:address')
+    // logger.info('HTTP: GET /token/:chainId/:address')
     const address = req.params['address']
     if (address === undefined) return res.status(422).send('No address param')
 

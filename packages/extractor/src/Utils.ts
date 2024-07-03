@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 export const delay = async (ms: number) =>
   new Promise((res) => setTimeout(res, ms))
 
@@ -12,7 +14,7 @@ export async function repeatAsync<RetType>(
   for (let i = 0; i < times; ++i) {
     try {
       const ret = await action()
-      if (print && i > 0) console.log(`attemps ${print}: ${i + 1}`)
+      if (print && i > 0) logger.info(`attemps ${print}: ${i + 1}`)
       return ret
     } catch (e) {
       lastException = e

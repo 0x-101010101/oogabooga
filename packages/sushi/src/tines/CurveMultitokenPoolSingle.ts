@@ -1,6 +1,7 @@
+import invariant from 'tiny-invariant'
 //import { bigint } from '@ethersproject/bignumber'
-import { Address } from 'viem'
-import { PoolType, RPool, RToken } from './RPool.js'
+import type { Address } from 'viem'
+import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt } from './Utils.js'
 
 const ZERO = 0n
@@ -252,7 +253,7 @@ class CurveMultitokenCoreSingle {
   ) {
     if (this.singlePairUsed) {
       if (flow0 !== 0 || flow1 !== 0)
-        console.assert(
+        invariant(
           this.singlePairUsed[0] === from && this.singlePairUsed[1] === to,
           'CurveMultitokenCoreSingle unexpected pair error',
         )

@@ -1,12 +1,13 @@
 import JSBI from 'jsbi'
 import { SwapQueryErrCode, swapQueryInvariant } from './error'
-import { iZiSwapPool } from './iZiSwapPool'
+import type { iZiSwapPool } from './iZiSwapPool'
 import { LogPowMath } from './library/LogPowMath'
 import { MulDivMath } from './library/MulDivMath'
 import { Orders } from './library/Orders'
 import { SwapMathX2Y } from './library/SwapMathX2Y'
 import { SwapMathX2YDesire } from './library/SwapMathX2YDesire'
 import { Consts } from './library/consts'
+
 export namespace SwapX2YModule {
   export function swapX2Y(
     pool: iZiSwapPool,
@@ -37,7 +38,7 @@ export namespace SwapX2YModule {
     // const currFeeScaleY_128 = st.feeScaleY_128
     let finished = false
     const sqrtRate_96 = pool.sqrtRate_96
-    // console.log('sqrt rate')
+    // logger.info('sqrt rate')
     const pointDelta = pool.pointDelta
     let currentCursor = Orders.findLeftCursor(pool.orders, st.currentPoint)
 

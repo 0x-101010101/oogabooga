@@ -1,12 +1,13 @@
-import { Address } from 'viem'
+import { logger } from '@oogabooga/utils'
+import type { Address } from 'viem'
 import {
   Graph,
-  MultiRoute,
-  NetworkInfo,
+  type MultiRoute,
+  type NetworkInfo,
   NoWayMultiRoute,
   RouteStatus,
 } from './Graph.js'
-import { RPool, RToken, setTokenId } from './RPool.js'
+import { type RPool, type RToken, setTokenId } from './RPool.js'
 
 // Assumes route is a single path
 function calcPriceImactWithoutFee(route: MultiRoute) {
@@ -33,7 +34,7 @@ function calcBestFlowNumber(
   gasPriceIn?: number,
 ): number {
   if (typeof amountIn === 'bigint') {
-    amountIn = parseInt(amountIn.toString())
+    amountIn = Number.parseInt(amountIn.toString())
   }
 
   const priceImpact = calcPriceImactWithoutFee(bestSingleRoute)
@@ -114,7 +115,7 @@ export function findMultiRouteExactIn(
     const outMulti = g.findBestRouteExactIn(from, to, amountIn, bestFlowNumber)
     return getBetterRouteExactIn(outSingle, outMulti)
   } catch (_e) {
-    console.error(_e)
+    logger.error('error while finding multi route exactIn', _e)
     return NoWayMultiRoute(from, to)
   }
 }
@@ -155,7 +156,7 @@ export function findMultiRouteExactOut(
   setTokenId(from, to)
   if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
   if (typeof amountOut === 'bigint') {
-    amountOut = parseInt(amountOut.toString())
+    amountOut = Number.parseInt(amountOut.toString())
   }
 
   const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
@@ -213,7 +214,7 @@ export function findSingleRouteExactOut(
   const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
 
   if (typeof amountOut === 'bigint') {
-    amountOut = parseInt(amountOut.toString())
+    amountOut = Number.parseInt(amountOut.toString())
   }
 
   const out = g.findBestRouteExactOut(from, to, amountOut, 1)
@@ -224,17 +225,9 @@ export function calcTokenPrices(
   pools: RPool[],
   baseToken: RToken,
   minPriceLiquidity = 0,
-  priceLogging = false,
 ): Map<RToken, number> {
   setTokenId(baseToken)
-  const g = new Graph(
-    pools,
-    baseToken,
-    baseToken,
-    0,
-    minPriceLiquidity,
-    priceLogging,
-  )
+  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
   const res = new Map<RToken, number>()
   g.vertices.forEach((v) => {
     if (v.price !== 0) res.set(v.token, v.price)
@@ -247,17 +240,9 @@ export function getTokenPriceReasoning(
   baseToken: RToken,
   token: Address,
   minPriceLiquidity = 0,
-  priceLogging = false,
 ): string[] {
   setTokenId(baseToken)
-  const g = new Graph(
-    pools,
-    baseToken,
-    baseToken,
-    0,
-    minPriceLiquidity,
-    priceLogging,
-  )
+  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
   return g.getPriceReasoning(baseToken, 1, token, minPriceLiquidity)
 }
 
@@ -265,17 +250,9 @@ export function calcTokenAddressPrices(
   pools: RPool[],
   baseToken: RToken,
   minPriceLiquidity = 0,
-  priceLogging = false,
 ): Record<string, number> {
   setTokenId(baseToken)
-  const g = new Graph(
-    pools,
-    baseToken,
-    baseToken,
-    0,
-    minPriceLiquidity,
-    priceLogging,
-  )
+  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
   const res: Record<string, number> = {}
   g.vertices.forEach((v) => {
     if (v.price !== 0)

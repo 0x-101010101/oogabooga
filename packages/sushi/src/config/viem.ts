@@ -1,11 +1,13 @@
 import {
   http,
   type Address,
-  Chain,
+  type Chain,
   type PublicClientConfig,
-  Transport,
+  type Transport,
 } from 'viem'
 import {
+  fuse as _fuse, // missing multicall
+  haqqMainnet as _haqq,
   arbitrum,
   // arbitrumGoerli,
   arbitrumNova,
@@ -36,10 +38,8 @@ import {
   // fantomTestnet,
   // filecoinTestnet,
   foundry,
-  fuse as _fuse, // missing multicall
   gnosis,
   goerli,
-  haqqMainnet as _haqq,
   // gnosisChiado,
   hardhat,
   harmonyOne,
@@ -68,7 +68,7 @@ import {
   zkSync,
   // zkSyncTestnet,
 } from 'viem/chains'
-import { ChainId, TestnetChainId } from '../chain/index.js'
+import { ChainId, type TestnetChainId } from '../chain/index.js'
 
 export {
   arbitrum,

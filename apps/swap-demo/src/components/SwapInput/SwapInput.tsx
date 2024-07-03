@@ -2,9 +2,9 @@ import DropdownIcon from '@/assets/icons/dropdown.svg'
 import { SwapperTypes } from '@/types/swapper'
 import Image from 'next/image'
 import {
-  ChangeEvent,
-  ForwardedRef,
-  ReactNode,
+  type ChangeEvent,
+  type ForwardedRef,
+  type ReactNode,
   forwardRef,
   useEffect,
   useMemo,
@@ -15,7 +15,7 @@ import DefaultToken from '@/assets/images/default-token.png'
 import Toast from '@/components/Toast/Toast'
 import { setIsSelectTokenModalOpen } from '@/store/modals/model'
 import { setOpenedInputType } from '@/store/swap/model'
-import { Token } from '@/types/shared'
+import type { Token } from '@/types/shared'
 import { getDynamicPrecision } from '@/utils/number'
 import { clsx } from 'clsx'
 import { useUnit } from 'effector-react'

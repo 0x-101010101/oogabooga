@@ -1,30 +1,31 @@
+import { logger } from '@oogabooga/utils'
 import { add, getUnixTime } from 'date-fns'
-import { Address, PublicClient } from 'viem'
+import type { Address, PublicClient } from 'viem'
 import {
   balanceOfAbi,
   getReservesAbi,
   getStableReservesAbi,
   totalsAbi,
 } from '../../abi/index.js'
-import { type ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import {
   BENTOBOX_ADDRESS,
-  BentoBoxChainId,
+  type BentoBoxChainId,
   TRIDENT_CONSTANT_POOL_FACTORY_ADDRESS,
   TRIDENT_STABLE_POOL_FACTORY_ADDRESS,
 } from '../../config/index.js'
-import { Token } from '../../currency/index.js'
+import type { Token } from '../../currency/index.js'
 import {
   BridgeBento,
   ConstantProductRPool,
-  RToken,
-  Rebase,
+  type RToken,
+  type Rebase,
   StableSwapRPool,
   convertTokenToBento,
   toShareBI,
 } from '../../tines/index.js'
 import {
-  PoolResponse2,
+  type PoolResponse2,
   filterOnDemandPools,
   filterTopPools,
   mapToken,
@@ -35,7 +36,7 @@ import {
   type PoolCode,
 } from '../pool-codes/index.js'
 import {
-  TridentStaticPool,
+  type TridentStaticPool,
   TridentStaticPoolFetcher,
 } from '../static-pool-fetcher/Trident.js'
 import { LiquidityProvider, LiquidityProviders } from './LiquidityProvider.js'
@@ -43,7 +44,7 @@ import { LiquidityProvider, LiquidityProviders } from './LiquidityProvider.js'
 export function convertToNumbers(arr: bigint[]): (number | undefined)[] {
   return arr.map((a) => {
     if (a === undefined) return undefined
-    return parseInt(a.toString(16), 16)
+    return Number.parseInt(a.toString(16), 16)
   })
 }
 
@@ -111,7 +112,7 @@ export class TridentProvider extends LiquidityProvider {
     // TODO: retry logic, every X seconds? dont flag as true until the end of the function ideally. add isInitalizing? to avoid it being called twice before completed.
     this.isInitialized = true
     const availablePools = await this.getInitialPools()
-    //console.debug(`${this.getLogPrefix()} - TOTAL POOLS: ${availablePools.size}`)
+    //logger.info(`${this.getLogPrefix()} - TOTAL POOLS: ${availablePools.size}`)
 
     this.availablePools = availablePools
 
@@ -123,15 +124,15 @@ export class TridentProvider extends LiquidityProvider {
     )
 
     if (topPools.length > 0) {
-      //console.debug(`${this.getLogPrefix()} - INIT: top pools found: ${topPools.length}`)
+      //logger.info(`${this.getLogPrefix()} - INIT: top pools found: ${topPools.length}`)
     } else {
-      //console.debug(`${this.getLogPrefix()} - INIT: NO pools found.`)
+      //logger.info(`${this.getLogPrefix()} - INIT: NO pools found.`)
       //return []
     }
 
     await this.initPools(topPools)
 
-    // console.debug(
+    // logger.info(
     //   `${this.getLogPrefix()} - INIT, WATCHING ${this.topClassicPools.size} CLASSIC AND ${
     //     this.topStablePools.size
     //   } STABLE POOLS`
@@ -163,7 +164,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -186,7 +187,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -210,7 +211,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -234,7 +235,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - INIT: multicall failed, message: ${
             e.message
           }`,
@@ -389,7 +390,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -412,7 +413,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -436,7 +437,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -460,7 +461,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -487,7 +488,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -512,7 +513,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -556,21 +557,21 @@ export class TridentProvider extends LiquidityProvider {
       })
       if (bridge.reserve0 !== elastic || bridge.reserve1 === base) {
         bridge.updateReserves(elastic, base)
-        // console.debug(
+        // logger.info(
         //   `${this.getLogPrefix()} - BRIDGE REBASE UPDATE: ${bridge.token0.symbol} ${bridge.reserve0} ${bridge.reserve1}`
         // )
       }
 
       if (bridge.freeLiquidity !== Number(balance)) {
         bridge.freeLiquidity = Number(balance)
-        //console.debug(`${this.getLogPrefix()} - BRIDGE BALANCE UPDATE: ${bridge.token0.symbol} ${bridge.freeLiquidity}`)
+        //logger.info(`${this.getLogPrefix()} - BRIDGE BALANCE UPDATE: ${bridge.token0.symbol} ${bridge.freeLiquidity}`)
       }
     })
 
     this.updateStablePools(initialStablePools, rebases, initStableReserves)
     this.updateStablePools(onDemandStablePools, rebases, onDemandStableReserves)
 
-    //console.debug(`${this.getLogPrefix()} - UPDATED POOLS`)
+    //logger.info(`${this.getLogPrefix()} - UPDATED POOLS`)
   }
 
   async getOnDemandPools(
@@ -739,7 +740,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -763,7 +764,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -790,7 +791,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -815,7 +816,7 @@ export class TridentProvider extends LiquidityProvider {
         ),
       })
       .catch((e) => {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - UPDATE: multicall failed, message: ${
             e.message
           }`,
@@ -843,13 +844,13 @@ export class TridentProvider extends LiquidityProvider {
           validUntilTimestamp,
         })
         // ++created
-        // console.debug(
+        // logger.info(
         //   `${this.getLogPrefix()} - ON DEMAND CREATION: ${pool.address} classic (${pool.token0.symbol}/${
         //     pool.token1.symbol
         //   })`
         // )
       } else {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - ERROR FETCHING RESERVES: ${
             pool.address
           }, pool does not exist?`,
@@ -917,7 +918,7 @@ export class TridentProvider extends LiquidityProvider {
         validUntilTimestamp,
       })
 
-      // console.debug(
+      // logger.info(
       //   `${this.getLogPrefix()} - ON DEMAND CREATION: ${pool.address} stable (${pool.token0.symbol}/${
       //     pool.token1.symbol
       //   })`
@@ -925,7 +926,7 @@ export class TridentProvider extends LiquidityProvider {
       // ++created
     })
 
-    // console.debug(
+    // logger.info(
     //   `${this.getLogPrefix()} - ON DEMAND: Created and fetched reserves for ${created} pools, extended 'lifetime' for ${updated} pools and added ${newBridges} bridges`
     // )
   }
@@ -974,7 +975,7 @@ export class TridentProvider extends LiquidityProvider {
 
     classicPoolsToRemove.forEach((address) => {
       this.topClassicPools.delete(address)
-      //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from classic top pools`)
+      //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from classic top pools`)
     })
 
     classicPoolsToAdd.forEach((address) => {
@@ -996,9 +997,9 @@ export class TridentProvider extends LiquidityProvider {
           poolsToCreate.address,
           new BentoPoolCode(rPool, this.getType(), this.getPoolProviderName()),
         )
-        //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to classic top pools`)
+        //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to classic top pools`)
       } else {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - PRIORITIZE POOLS: Could not find classic pool, unexpected state.`,
         )
       }
@@ -1019,7 +1020,7 @@ export class TridentProvider extends LiquidityProvider {
 
     stablePoolsToRemove.forEach((address) => {
       this.topStablePools.delete(address)
-      //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from stable top pools`)
+      //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Removed ${address} from stable top pools`)
     })
 
     stablePoolsToAdd.forEach((address) => {
@@ -1049,9 +1050,9 @@ export class TridentProvider extends LiquidityProvider {
             this.getPoolProviderName(),
           ),
         )
-        //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to stable top pools`)
+        //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added ${address} to stable top pools`)
       } else {
-        console.warn(
+        logger.warning(
           `${this.getLogPrefix()} - PRIORITIZE POOLS: Could not find stable pool, unexpected state.`,
         )
       }
@@ -1083,7 +1084,7 @@ export class TridentProvider extends LiquidityProvider {
             this.bentoBox[this.chainId as BentoBoxChainId],
           ),
         )
-        //console.log(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added bridge ${bridge.address}`)
+        //logger.info(`${this.getLogPrefix()} - PRIORITIZE POOLS: Added bridge ${bridge.address}`)
       }
     })
   }
@@ -1104,7 +1105,7 @@ export class TridentProvider extends LiquidityProvider {
         }
       },
       onError: (error) => {
-        console.error(
+        logger.error(
           `${this.getLogPrefix()} - Error watching block number: ${
             error.message
           }`,
@@ -1131,7 +1132,7 @@ export class TridentProvider extends LiquidityProvider {
     }
 
     if (removed > 0) {
-      //console.log(`${this.getLogPrefix()} -Removed ${removed} stale pools`)
+      //logger.info(`${this.getLogPrefix()} -Removed ${removed} stale pools`)
     }
   }
 
@@ -1200,7 +1201,7 @@ export class TridentProvider extends LiquidityProvider {
       }
 
       pool.updateReserves(res0, res1)
-      // console.info(
+      // logger.info(
       //   `${this.getLogPrefix()} - SYNC, classic pool: ${pool.address} ${pool.token0.symbol}/${
       //     pool.token1.symbol
       //   } ${res0BN.toString()} ${res1BN.toString()}`

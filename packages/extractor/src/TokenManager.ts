@@ -1,9 +1,9 @@
+import { logger } from '@oogabooga/utils'
 import { erc20Abi, erc20Abi_bytes32 } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'
-import { Address, Hex, hexToString, trim } from 'viem'
-import { Logger } from './Logger.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
+import { type Address, type Hex, hexToString, trim } from 'viem'
+import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 
 interface TokenCacheRecord {
@@ -48,7 +48,7 @@ export class TokenManager {
         false,
       )
     })
-    console.log('Loaded', cachedRecords.length, 'cached tokens')
+    logger.info('Loaded', cachedRecords.length, 'cached tokens')
   }
 
   addToken(token: Token, addToCache = true) {
@@ -98,10 +98,7 @@ export class TokenManager {
       ])
       if (decimalsR.status === 'rejected') {
         // most probable there is no token at this address
-        Logger.info(
-          this.client.client.chain?.id,
-          `Unexisted token request ${address}`,
-        )
+        logger.extractorInfo(`Unexisted token request ${address}`)
         return
       }
       if (symbolR.status === 'rejected' || nameR.status === 'rejected') {
@@ -125,11 +122,7 @@ export class TokenManager {
           this.addToken(newToken)
           return newToken
         } catch (e) {
-          Logger.error(
-            this.client.client.chain?.id,
-            `Token bytes32 downloading error ${address}`,
-            e,
-          )
+          logger.extractorError(`Token bytes32 downloading error ${address}`, e)
         }
         return
       }
@@ -144,11 +137,7 @@ export class TokenManager {
       this.addToken(newToken)
       return newToken
     } catch (e) {
-      Logger.error(
-        this.client.client.chain?.id,
-        `Token downloading error ${address}`,
-        e,
-      )
+      logger.extractorError(`Token downloading error ${address}`, e)
     }
   }
 

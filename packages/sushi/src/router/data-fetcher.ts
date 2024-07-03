@@ -1,7 +1,7 @@
-import { http, PublicClient, createPublicClient } from 'viem'
-import { ChainId, TestnetChainId } from '../chain/index.js'
+import { http, type PublicClient, createPublicClient } from 'viem'
+import type { ChainId, TestnetChainId } from '../chain/index.js'
 import { publicClientConfig } from '../config/index.js'
-import { Type } from '../currency/index.js'
+import type { Type } from '../currency/index.js'
 import { ApeSwapProvider } from './liquidity-providers/ApeSwap.js'
 import { BiswapProvider } from './liquidity-providers/Biswap.js'
 import { CurveProvider } from './liquidity-providers/CurveProvider.js'
@@ -12,7 +12,7 @@ import { HoneySwapProvider } from './liquidity-providers/HoneySwap.js'
 import { JetSwapProvider } from './liquidity-providers/JetSwap.js'
 import { LaserSwapV2Provider } from './liquidity-providers/LaserSwap.js'
 import {
-  LiquidityProvider,
+  type LiquidityProvider,
   LiquidityProviders,
 } from './liquidity-providers/LiquidityProvider.js'
 import { NativeWrapProvider } from './liquidity-providers/NativeWrapProvider.js'
@@ -141,7 +141,7 @@ export class DataFetcher {
           this.providers.push(provider)
         }
       } catch (_e: unknown) {
-        // console.warn(e)
+        // logger.warning(e)
       }
     })
   }
@@ -152,7 +152,7 @@ export class DataFetcher {
   ) {
     this.stopDataFetching()
     this._setProviders(providers)
-    // console.log(
+    // logger.info(
     //   `${chainShortName[this.chainId]}/${this.chainId} - Included providers: ${this.providers
     //     .map((p) => p.getType())
     //     .join(', ')}`
@@ -170,7 +170,7 @@ export class DataFetcher {
     currency1: Type,
     excludePools?: Set<string>,
   ): Promise<void> {
-    // console.log('PROVIDER COUNT', this.providers.length)
+    // logger.info('PROVIDER COUNT', this.providers.length)
     // ensure that we only fetch the native wrap pools if the token is the native currency and wrapped native currency
     if (currency0.wrapped.equals(currency1.wrapped)) {
       const provider = this.providers.find(

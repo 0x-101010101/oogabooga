@@ -1,5 +1,5 @@
 import { apiKeys } from '@oogabooga/database/src/schema'
-import { getEnvOrThrow } from '@oogabooga/utils'
+import { getEnvOrThrow, logger } from '@oogabooga/utils'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 import { schema } from 'sushi'
@@ -20,22 +20,22 @@ const main = async () => {
     keys.map((k, index) => ({ ...k, note: `${batch}:${index + 1}` })),
   )
 
-  console.log('Keys generated:', keysCount)
+  logger.info('Keys generated:', keysCount)
 
   await db
     .insert(apiKeys)
     .values(keys.map((k) => ({ hashedApiKey: k.hashed, note: k.note })))
-  console.log('Keys saved to database:', keysCount)
+  logger.info('Keys saved to database:', keysCount)
 
   const filename = `generated-api-keys-${batch}.txt`
   await Bun.write(filename, keys.map((k) => `${k.note},${k.plain}`).join('\n'))
 
-  console.log('Keys saved to file:', filename)
+  logger.info('Keys saved to file:', filename)
 }
 
 main()
   .then(() => {
-    console.log('Done')
+    logger.info('Done')
     process.exit(0)
   })
-  .catch((err) => console.error(err))
+  .catch((err) => logger.error(err))

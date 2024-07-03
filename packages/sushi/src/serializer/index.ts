@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import path from 'path'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath } from 'bun'
 import serializer from 'serialijse'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import { Native } from '../currency/index.js'
 import {
   BentoBridgePoolCode,
@@ -14,7 +14,7 @@ import {
   CurvePoolCode,
   IzumiPoolCode,
   NativeWrapBridgePoolCode,
-  PoolCode,
+  type PoolCode,
   UniV3PoolCode,
 } from '../router/index.js'
 import {
@@ -28,7 +28,7 @@ import {
   CurveMultitokenPool,
   CurvePool,
   IzumiPool,
-  RToken,
+  type RToken,
   RebaseInternal,
   StableSwapRPool,
   UniV3Pool,

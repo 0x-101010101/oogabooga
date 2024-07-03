@@ -23,18 +23,19 @@ import NFTDescriptor from '@cryptoalgebra/integral-periphery/artifacts/contracts
   type: 'json',
 }
 import seedrandom from 'seedrandom'
-import { ChainId } from 'sushi/chain'
-import { Token, WNATIVE_ADDRESS } from 'sushi/currency'
-import { CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
+import type { ChainId } from 'sushi/chain'
+import { type Token, WNATIVE_ADDRESS } from 'sushi/currency'
+import { type CLTick, CL_MAX_TICK, CL_MIN_TICK, UniV3Pool } from 'sushi/tines'
+import invariant from 'tiny-invariant'
 import {
-  Abi,
-  Address,
-  Hex,
-  PublicClient,
-  WalletClient,
+  type Abi,
+  type Address,
+  type Hex,
+  type PublicClient,
+  type WalletClient,
   getContractAddress,
 } from 'viem'
-import { TestTokens, approve, balanceOf } from './TestTokens.js'
+import { type TestTokens, approve, balanceOf } from './TestTokens.js'
 import {
   getDeploymentAddress,
   getRndExp,
@@ -60,7 +61,7 @@ function linkContractLibraries(
       const addr = libs[link]
       if (addr) {
         const address = addr.substring(2).padStart(40, '0')
-        console.assert(address.length === 40, 'Unexpected address length')
+        invariant(address.length === 40, 'Unexpected address length')
         places.forEach(({ start }) => {
           bytecode =
             bytecode.substring(0, start * 2 + 2) +
@@ -70,8 +71,8 @@ function linkContractLibraries(
       }
     })
   })
-  console.assert(bytecode.search(/[_$]/) === -1, 'Unexpected bytecode linking')
-  console.assert(bytecode.length === pimaryLength, 'Unexpected bytecode length')
+  invariant(bytecode.search(/[_$]/) === -1, 'Unexpected bytecode linking')
+  invariant(bytecode.length === pimaryLength, 'Unexpected bytecode length')
 
   return bytecode as Hex
 }
@@ -133,7 +134,7 @@ export async function createAlgebraIntegralPeriphery(
     factoryAddress,
     vaultAddress,
   ])
-  console.assert(
+  invariant(
     poolDeployerAddress.toLowerCase() === poolDeployerAddressReal.toLowerCase(),
     `Unexpected deploy behaviour! ${poolDeployerAddress} ${poolDeployerAddressReal}`,
   )
@@ -543,7 +544,7 @@ export async function createRandomAlgebraPool(
     const pos2 = (pos1 + getRndLinInt(rnd, 1, RANGE - 1)) % RANGE
     const from = Math.min(pos1, pos2) * tickSpacing + SHIFT
     const to = Math.max(pos1, pos2) * tickSpacing + SHIFT
-    console.assert(
+    invariant(
       minTick <= from && from < to && to <= maxTick,
       `Wrong from-to range ${from} - ${to}`,
     )
@@ -559,7 +560,7 @@ export async function createRandomAlgebraPool(
   }
   price = price ?? getRndExp(rnd, 0.01, 100)
   fee = fee ?? getRndVariant(rnd, [500, 1000, 3000, 10000])
-  //console.log(positions, price, fee)
+  //logger.info(positions, price, fee)
   return await createAlgebraPool(
     client,
     env,

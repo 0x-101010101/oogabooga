@@ -1,11 +1,12 @@
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import {
   Extractor,
-  FactoryV2,
-  FactoryV3,
+  type FactoryV2,
+  type FactoryV3,
   LogFilterType,
-  MultiCallAggregator,
+  type MultiCallAggregator,
   TokenManager,
 } from '@sushiswap/extractor'
 import { routeProcessor2Abi } from 'sushi/abi'
@@ -16,13 +17,13 @@ import {
   PANCAKESWAP_V3_FACTORY_ADDRESS,
   PANCAKESWAP_V3_FEE_SPACING_MAP,
   PANCAKESWAP_V3_INIT_CODE_HASH,
-  PancakeSwapV3ChainId,
+  type PancakeSwapV3ChainId,
   SUSHISWAP_V2_FACTORY_ADDRESS,
   SUSHISWAP_V2_INIT_CODE_HASH,
   SUSHISWAP_V3_FACTORY_ADDRESS,
   SUSHISWAP_V3_INIT_CODE_HASH,
   SUSHISWAP_V3_TICK_LENS,
-  SushiSwapV3ChainId,
+  type SushiSwapV3ChainId,
   UNISWAP_V3_INIT_CODE_HASH,
   publicClientConfig,
 } from 'sushi/config'
@@ -31,13 +32,13 @@ import {
   ConstantProductPoolCode,
   LiquidityProviders,
   NativeWrapProvider,
-  PoolCode,
+  type PoolCode,
   Router,
 } from 'sushi/router'
 import { RouteStatus, getBigInt } from 'sushi/tines'
-import { http, Address, Transport, createPublicClient } from 'viem'
+import { http, type Address, type Transport, createPublicClient } from 'viem'
 import {
-  Chain,
+  type Chain,
   arbitrum,
   arbitrumNova,
   celo,
@@ -47,7 +48,7 @@ import {
   polygonZkEvm,
 } from 'viem/chains'
 
-export const RP3Address = {
+const RP3Address = {
   [ChainId.ETHEREUM]: '0x827179dD56d07A7eeA32e3873493835da2866976' as Address,
   [ChainId.POLYGON]: '0x0a6e511Fe663827b9cA7e2D2542b20B37fC217A6' as Address,
   [ChainId.ARBITRUM]: '0xfc506AaA1340b4dedFfd88bE278bEe058952D674' as Address,
@@ -63,7 +64,7 @@ export const RP3Address = {
   [ChainId.FILECOIN]: '0xcdbcd51a5e8728e0af4895ce5771b7d17ff71959' as Address,
 }
 
-export const TickLensContract = {
+const TickLensContract = {
   [ChainId.ETHEREUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.POLYGON]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.ARBITRUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
@@ -79,19 +80,6 @@ export const TickLensContract = {
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-export const UniswapV2FactoryAddress: Record<number, string> = {
-  [ChainId.ETHEREUM]: '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f',
-}
-export function uniswapV2Factory(chain: ChainId): FactoryV2 {
-  return {
-    address: UniswapV2FactoryAddress[chain] as Address,
-    provider: LiquidityProviders.UniswapV2,
-    fee: 0.003,
-    initCodeHash:
-      '0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f',
-  }
-}
-
 function sushiswapV2Factory(chain: ChainId): FactoryV2 {
   return {
     address: SUSHISWAP_V2_FACTORY_ADDRESS[chain] as Address,
@@ -101,7 +89,7 @@ function sushiswapV2Factory(chain: ChainId): FactoryV2 {
   }
 }
 
-export const UniswapV3FactoryAddress: Record<number, string> = {
+const UniswapV3FactoryAddress: Record<number, string> = {
   [ChainId.ETHEREUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
   [ChainId.POLYGON]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
   [ChainId.ARBITRUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
@@ -126,7 +114,7 @@ function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
   } as const
 }
 
-export function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
+function pancakeswapV3Factory(chainId: PancakeSwapV3ChainId) {
   return {
     address: PANCAKESWAP_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.PancakeSwapV3,
@@ -149,7 +137,6 @@ async function startInfinitTest(args: {
   cacheDir: string
   logDepth: number
   logType?: LogFilterType
-  logging?: boolean
   maxCallsInOneBatch?: number
   RP3Address: Address
   account?: Address
@@ -290,7 +277,6 @@ it.skip('Extractor Ethereum infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
     RP3Address: RP3Address[ChainId.ETHEREUM],
   })
 })
@@ -314,7 +300,6 @@ it.skip('Extractor Polygon infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 100,
-    logging: true,
     RP3Address: RP3Address[ChainId.POLYGON],
   })
 })
@@ -332,7 +317,6 @@ it.skip('Extractor Arbitrum infinite work test', async () => {
     cacheDir: './cache',
     logDepth: 300,
     logType: LogFilterType.Native,
-    logging: true,
     RP3Address: RP3Address[ChainId.ARBITRUM],
   })
 })
@@ -347,7 +331,6 @@ it.skip('Extractor Arbitrum Nova infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 300,
-    logging: true,
     logType: LogFilterType.Native,
     RP3Address: RP3Address[ChainId.ARBITRUM_NOVA],
     account: '0xc882b111a75c0c657fc507c04fbfcd2cc984f071',
@@ -364,7 +347,6 @@ it.skip('Extractor Optimism infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
     RP3Address: RP3Address[ChainId.OPTIMISM],
     account: '0x4200000000000000000000000000000000000006', // just a whale because optimism eth_call needs gas (
   })
@@ -380,7 +362,6 @@ it.skip('Extractor Celo infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
     RP3Address: RP3Address[ChainId.CELO],
   })
 })
@@ -404,7 +385,6 @@ it.skip('Extractor Polygon zkevm infinite work test', async () => {
     cacheDir: './cache',
     logDepth: 1000,
     logType: LogFilterType.SelfFilter,
-    logging: true,
     maxCallsInOneBatch: 5,
     RP3Address: RP3Address[ChainId.POLYGON_ZKEVM],
   })
@@ -429,7 +409,6 @@ it.skip('Extractor AVALANCH infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 100,
-    logging: true,
     RP3Address: RP3Address[ChainId.AVALANCHE],
   })
 })
@@ -456,7 +435,6 @@ it.skip('Extractor Base infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 50,
-    logging: true,
     RP3Address: RP3Address[ChainId.BASE],
     account: '0x4200000000000000000000000000000000000006', // just a whale because base eth_call needs gas (
     // checkTokens: [
@@ -495,7 +473,6 @@ it.skip('Extractor BSC infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 300,
-    logging: true,
     RP3Address: RP3Address[ChainId.BSC],
   })
 })
@@ -511,7 +488,6 @@ it.skip('Extractor Filecoin infinite work test', async () => {
       '0x0000000000000000000000000000000000000000' as Address,
     cacheDir: './cache',
     logDepth: 300,
-    logging: true,
     RP3Address: RP3Address[ChainId.FILECOIN],
     checkTokens: [
       new Token({

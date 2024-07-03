@@ -25,10 +25,10 @@ export function SlippageInput(props: SlippageInputProps) {
       return
     }
 
-    if (regex.test(rawValue) && parseFloat(rawValue) <= 100) {
+    if (regex.test(rawValue) && Number.parseFloat(rawValue) <= 100) {
       const [integerPart, decimalPart = ''] = rawValue.split('.')
       const isDecimalInProgress = rawValue.includes('.')
-      const integerParsed = (parseFloat(integerPart) || 0).toString()
+      const integerParsed = (Number.parseFloat(integerPart) || 0).toString()
 
       const formattedValue = `${integerParsed}${
         isDecimalInProgress || decimalPart ? `.${decimalPart}` : ''
@@ -47,12 +47,12 @@ export function SlippageInput(props: SlippageInputProps) {
     if (newValue === '0')
       toast(<Toast text="The slippage tollerance can't be 0." />)
 
-    if (parseFloat(newValue) < 0.05)
+    if (Number.parseFloat(newValue) < 0.05)
       toast(
         <Toast text="This transaction is likely to fail as slippage tolerance is too low." />,
       )
 
-    if (newValue === '' || parseFloat(newValue) === 0) {
+    if (newValue === '' || Number.parseFloat(newValue) === 0) {
       newValue = '0.5'
     }
 
@@ -60,7 +60,7 @@ export function SlippageInput(props: SlippageInputProps) {
   }
 
   const handleInputClick = () => {
-    if (parseFloat(inputValue) === 0) {
+    if (Number.parseFloat(inputValue) === 0) {
       setInputValue('')
     }
   }

@@ -1,5 +1,6 @@
+import { logger } from '@oogabooga/utils'
 import { expect } from 'chai'
-import { Abi, Address, Hex, PublicClient, WalletClient } from 'viem'
+import type { Abi, Address, Hex, PublicClient, WalletClient } from 'viem'
 import { waitForTransactionReceipt } from 'viem/actions'
 
 function closeValues(
@@ -23,7 +24,7 @@ export function expectCloseValues(
 ) {
   const res = closeValues(_a, _b, accuracy)
   if (!res) {
-    console.log(`Expected close: ${_a}, ${_b}, ${accuracy} ${logInfoIfFalse}`)
+    logger.info(`Expected close: ${_a}, ${_b}, ${accuracy} ${logInfoIfFalse}`)
     // debugger
     expect(res).true
   }

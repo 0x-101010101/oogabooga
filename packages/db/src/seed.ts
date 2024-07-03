@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { createDb } from '.'
 import * as schema from './schema'
 
@@ -10,7 +11,7 @@ const main = async () => {
   const db = createDb(DATABASE_URL)
 
   try {
-    console.log('Seeding database')
+    logger.info('Seeding database')
     // Delete all data
     await db.delete(schema.apiKeys)
 
@@ -33,12 +34,12 @@ const main = async () => {
       },
     ])
   } catch (error) {
-    console.error(error)
+    logger.error('Failed to seed database', error)
     throw new Error('Failed to seed database')
   }
 }
 
 main().then(() => {
-  console.log('Seeding successful')
+  logger.info('Seeding successful')
   return process.exit(0)
 })

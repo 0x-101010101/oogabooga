@@ -1,6 +1,7 @@
 import seedrandom from 'seedrandom'
+
 import { describe, expect, it } from 'vitest'
-import { BridgeBento, RToken, getBigInt } from '../../src/tines/index.js'
+import { BridgeBento, type RToken, getBigInt } from '../../src/tines/index.js'
 
 function calcPrecision(a: number, b: number): number {
   if (a === b) return 0
@@ -75,7 +76,7 @@ function checkBridging(bridge: BridgeBento, amount: number) {
   }
 }
 
-export function getRandomExp(rnd: () => number, min: number, max: number) {
+function getRandomExp(rnd: () => number, min: number, max: number) {
   const minL = Math.log(min)
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL

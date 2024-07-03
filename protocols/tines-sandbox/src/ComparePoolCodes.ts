@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { PoolCode } from 'sushi/router'
+import type { PoolCode } from 'sushi/router'
 import { UniV3Pool } from 'sushi/tines'
 
 export function comparePoolCodes(pc1: PoolCode, pc2: PoolCode): boolean {

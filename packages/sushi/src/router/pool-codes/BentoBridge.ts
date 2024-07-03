@@ -1,6 +1,7 @@
+import invariant from 'tiny-invariant'
 import type { BridgeBento, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { Bridge } from './Bridge.js'
 import { PoolCode } from './PoolCode.js'
 
@@ -42,7 +43,7 @@ export class BentoBridgePoolCode extends PoolCode {
             .address(to)
             .uint(exactAmount)
             .toString()
-          console.assert(
+          invariant(
             code.length === 53 * 2,
             'BentoBridge deposit unexpected code length',
           )
@@ -59,7 +60,7 @@ export class BentoBridgePoolCode extends PoolCode {
           .address(to)
           .address(leg.tokenFrom.address)
           .toString()
-        console.assert(
+        invariant(
           code.length === 41 * 2,
           'BentoBridge deposit unexpected code length',
         )
@@ -75,7 +76,7 @@ export class BentoBridgePoolCode extends PoolCode {
             .address(to)
             .uint(exactAmount)
             .toString()
-          console.assert(
+          invariant(
             code.length === 53 * 2,
             'BentoBridge withdraw unexpected code length',
           )
@@ -92,7 +93,7 @@ export class BentoBridgePoolCode extends PoolCode {
           .address(leg.tokenFrom.address)
           .address(to)
           .toString()
-        console.assert(
+        invariant(
           code.length === 41 * 2,
           'BentoBridge deposit unexpected code length',
         )

@@ -1,5 +1,6 @@
 import { appendFile, mkdir } from 'node:fs/promises'
-import path from 'path'
+import path from 'node:path'
+import { logger } from '@oogabooga/utils'
 
 type ResolveFunction = () => void
 
@@ -69,7 +70,7 @@ export class PermanentCache<CacheRecord> {
       await mkdir(dirName, { recursive: true })
       await appendFile(this.filePath, `${JSON.stringify(record)}\n`)
     } catch (_e) {
-      console.error('Error adding CacheRecord', _e)
+      logger.error('Error adding CacheRecord', _e)
       // don't do anything
     }
   }

@@ -1,9 +1,10 @@
 import { default as seedrandom } from 'seedrandom'
-import { Address } from 'viem'
+
+import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   CLRPool,
-  CLTick,
+  type CLTick,
   CL_MAX_TICK,
   CL_MIN_TICK,
   getBigInt,
@@ -15,11 +16,11 @@ const rnd: () => number = seedrandom(testSeed) // random [0, 1)
 const two96 = 2 ** 96
 const two96BI = 2n ** 96n
 
-export function getRandomLin(rnd: () => number, min: number, max: number) {
+function getRandomLin(rnd: () => number, min: number, max: number) {
   return rnd() * (max - min) + min
 }
 
-export function getRandomExp(rnd: () => number, min: number, max: number) {
+function getRandomExp(rnd: () => number, min: number, max: number) {
   const minL = Math.log(min)
   const maxL = Math.log(max)
   const v = rnd() * (maxL - minL) + minL

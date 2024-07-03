@@ -1,7 +1,7 @@
 import type { MultiRoute, RouteLeg, UniV3Pool } from '../../tines/index.js'
 
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 export class TridentCLPoolCode extends PoolCode {

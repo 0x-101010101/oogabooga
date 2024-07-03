@@ -1,10 +1,11 @@
+import invariant from 'tiny-invariant'
 import type {
   ConstantProductRPool,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 export class ConstantProductPoolCode extends PoolCode {
@@ -32,7 +33,7 @@ export class ConstantProductPoolCode extends PoolCode {
       .bool(leg.tokenFrom.address === this.pool.token0.address)
       .address(to)
       .toString()
-    console.assert(
+    invariant(
       code.length === 62 * 2,
       'getSwapCodeForRouteProcessor unexpected code length',
     )

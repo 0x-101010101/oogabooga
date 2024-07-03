@@ -1,6 +1,7 @@
-import { Abi, Narrow } from 'abitype'
-import { ChainId } from 'sushi/chain'
-import {
+import { logger } from '@oogabooga/utils'
+import type { Abi, Narrow } from 'abitype'
+import type { ChainId } from 'sushi/chain'
+import type {
   Address,
   BaseError,
   ContractFunctionArgs,
@@ -8,8 +9,7 @@ import {
   MulticallContracts,
   PublicClient,
 } from 'viem'
-import { Logger } from './Logger.js'
-import { delay } from './Utils.js'
+import { delay } from './Utils'
 
 const getBlockNumberAbi: Abi = [
   {
@@ -204,7 +204,7 @@ export class MultiCallAggregator {
         this.currentBatchInProgress -= 1
         this.totalCallsFailed += pendingCalls.length - 1
         this.totalMCallsFailed += 1
-        Logger.error(this.client.chain?.id, 'Multicall error', e)
+        logger.extractorError('Multicall error', e)
         continue
       }
       this.totalCallsProcessed += pendingCalls.length - 1
@@ -212,8 +212,7 @@ export class MultiCallAggregator {
       this.totalTimeSpent += performance.now() - startTime
       if ((res[0].error as BaseError)?.details === 'out of gas') {
         // random error, usually not repeatable, report it and try again
-        Logger.warn(
-          this.client.chain?.id,
+        logger.extractorWarning(
           `Multicall error (${res.length} calls), resending`,
           res[0].error,
         )
@@ -235,7 +234,7 @@ export class MultiCallAggregator {
         }
       }
     } else {
-      Logger.error(this.client.chain?.id, 'Unexpected state in Multicall !!!')
+      logger.extractorError('Unexpected state in Multicall !!!')
     }
   }
 

@@ -1,9 +1,9 @@
 import {
   Extractor,
-  FactoryV2,
-  FactoryV3,
-  LogFilterType,
-  MultiCallAggregator,
+  type FactoryV2,
+  type FactoryV3,
+  type LogFilterType,
+  type MultiCallAggregator,
   TokenManager,
 } from '@sushiswap/extractor'
 import { ChainId } from 'sushi/chain'
@@ -13,37 +13,37 @@ import {
   SUSHISWAP_V2_INIT_CODE_HASH,
   SUSHISWAP_V3_FACTORY_ADDRESS,
   SUSHISWAP_V3_INIT_CODE_HASH,
-  SushiSwapV3ChainId,
+  type SushiSwapV3ChainId,
   publicClientConfig,
 } from 'sushi/config'
-import { Native, Token } from 'sushi/currency'
+import { Native, type Token } from 'sushi/currency'
 import {
   ConstantProductPoolCode,
   LiquidityProviders,
   NativeWrapProvider,
-  PoolCode,
+  type PoolCode,
   Router,
 } from 'sushi/router'
 import { RouteStatus, getBigInt } from 'sushi/tines'
 import {
   http,
-  Address,
-  Hex,
-  PublicClient,
-  Transport,
-  WalletClient,
+  type Address,
+  type Hex,
+  type PublicClient,
+  type Transport,
+  type WalletClient,
   createPublicClient,
   custom,
   walletActions,
 } from 'viem'
-import { Chain, hardhat } from 'viem/chains'
+import { type Chain, hardhat } from 'viem/chains'
 import { createHardhatProvider } from '../src/index.js'
 import { pancakeswapV3Factory } from './Extractor.test.js'
 import RouteProcessor4 from './RouteProcessor4.sol/RouteProcessor4.json' assert {
   type: 'json',
 }
 
-export const TickLensContract = {
+const TickLensContract = {
   [ChainId.ETHEREUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.POLYGON]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
   [ChainId.ARBITRUM]: '0xbfd8137f7d1516d3ea5ca83523914859ec47f573' as Address,
@@ -54,53 +54,6 @@ export const TickLensContract = {
   [ChainId.AVALANCHE]: '0xDdC1b5920723F774d2Ec2C3c9355251A20819776' as Address,
   [ChainId.BASE]: '0xF4d73326C13a4Fc5FD7A064217e12780e9Bd62c3' as Address,
   [ChainId.BSC]: '0xD9270014D396281579760619CCf4c3af0501A47C' as Address,
-}
-
-export const UniswapV2FactoryAddress: Record<number, string> = {
-  [ChainId.ETHEREUM]: '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f',
-}
-export function uniswapV2Factory(chain: ChainId): FactoryV2 {
-  return {
-    address: UniswapV2FactoryAddress[chain] as Address,
-    provider: LiquidityProviders.UniswapV2,
-    fee: 0.003,
-    initCodeHash:
-      '0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f',
-  }
-}
-
-export function sushiswapV2Factory(chain: ChainId): FactoryV2 {
-  return {
-    address: SUSHISWAP_V2_FACTORY_ADDRESS[chain] as Address,
-    provider: LiquidityProviders.SushiSwapV2,
-    fee: 0.003,
-    initCodeHash: SUSHISWAP_V2_INIT_CODE_HASH[chain],
-  }
-}
-
-export const UniswapV3FactoryAddress: Record<number, string> = {
-  [ChainId.ETHEREUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
-  [ChainId.POLYGON]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
-  [ChainId.ARBITRUM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
-  [ChainId.OPTIMISM]: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
-  [ChainId.BSC]: '0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7',
-  [ChainId.CELO]: '0xAfE208a311B21f13EF87E33A90049fC17A7acDEc',
-  [ChainId.BASE]: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
-}
-export function uniswapV3Factory(chain: ChainId): FactoryV3 {
-  return {
-    address: UniswapV3FactoryAddress[chain] as Address,
-    provider: LiquidityProviders.UniswapV3,
-    initCodeHash: SUSHISWAP_V3_INIT_CODE_HASH[chain],
-  }
-}
-
-export function sushiswapV3Factory(chainId: SushiSwapV3ChainId) {
-  return {
-    address: SUSHISWAP_V3_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.SushiSwapV3,
-    initCodeHash: SUSHISWAP_V3_INIT_CODE_HASH[chainId],
-  } as const
 }
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
@@ -162,7 +115,6 @@ async function startInfinitTest(args: {
   cacheDir: string
   logDepth: number
   logType?: LogFilterType
-  logging?: boolean
   maxCallsInOneBatch?: number
   account?: Address
   checkTokens?: Token[]
@@ -323,7 +275,6 @@ it.skip('Extractor BSC infinite work test', async () => {
     tickHelperContractAlgebra: '' as Address,
     cacheDir: './cache',
     logDepth: 300,
-    logging: true,
     providerURL: `https://lb.drpc.org/ogrpc?network=bsc&dkey=${drpcId}`,
   })
 })

@@ -1,5 +1,5 @@
 import type { Address, Hex } from 'viem'
-import { SUPPORTED_CHAINS } from './config.ts'
+import type { SUPPORTED_CHAINS } from './config.ts'
 
 export interface RouteRaw {
   id: Hex

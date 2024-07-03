@@ -1,9 +1,9 @@
-import { WebAddress } from '@oogabooga/utils'
+import type { WebAddress } from '@oogabooga/utils'
 import { Address as zAddress } from 'abitype/zod'
 import * as _ from 'radash'
-import { LiquidityProviders } from 'sushi'
-import { PoolIdx } from 'sushi/tines'
-import { Address } from 'viem'
+import type { LiquidityProviders } from 'sushi'
+import type { PoolIdx } from 'sushi/tines'
+import type { Address } from 'viem'
 import z from 'zod'
 
 export type EventType =

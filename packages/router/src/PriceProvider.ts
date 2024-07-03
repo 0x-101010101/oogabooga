@@ -1,8 +1,9 @@
-import { ExtractorClient } from '@oogabooga/router'
+import type { ExtractorClient } from '@oogabooga/router'
+import { logger } from '@oogabooga/utils'
 import * as Sentry from '@sentry/node'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
-import { RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
+import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 
@@ -62,7 +63,7 @@ export class PriceProvider {
               1,
             )}% of prices differing more than 0.5%`,
           )
-        console.log(
+        logger.info(
           `Price check: ${checked.toFixed(
             1,
           )}% prices are common, ${diff.toFixed(
@@ -70,13 +71,13 @@ export class PriceProvider {
           )}% of prices differing more than 0.5%`,
         )
       } else
-        console.log(
+        logger.info(
           `updatePrices(${currency}): ${pools.length} pools (${Math.round(
             performance.now() - start,
           )}ms cpu time)`,
         )
     } catch (e) {
-      console.error('updatePrices error', e)
+      logger.error('updatePrices error', e)
     } finally {
       setTimeout(
         () => this.updatePrices(currency),
@@ -230,8 +231,8 @@ export class PriceProvider {
     const ethalonTokens = Object.keys(pricesEthalon)
     const comparedTokens = Object.keys(pricesCompared)
     const lengthDiff = comparedTokens.length - ethalonTokens.length
-    if (lengthDiff > 0) console.log(`${lengthDiff} tokens more`)
-    if (lengthDiff < 0) console.log(`${lengthDiff} tokens less`)
+    if (lengthDiff > 0) logger.info(`${lengthDiff} tokens more`)
+    if (lengthDiff < 0) logger.info(`${lengthDiff} tokens less`)
     let totalNum = 0
     let totalR = 0
     let totalShift = 0
@@ -241,11 +242,11 @@ export class PriceProvider {
       const eP = pricesEthalon[eT] as number
       const cP = pricesCompared[eT]
       if (cP === undefined) {
-        //console.log(`No price for ${eT}`)
+        //logger.info(`No price for ${eT}`)
       } else {
         if (eP === 0) {
           if (cP > 1e-5)
-            console.log(`Token ${eT} price mismatch ${eP} => ${cP}`)
+            logger.info(`Token ${eT} price mismatch ${eP} => ${cP}`)
         } else {
           const s = cP / eP - 1
           totalShift += s
@@ -260,7 +261,7 @@ export class PriceProvider {
         }
       }
     })
-    console.log(
+    logger.info(
       `Compared prices: ${totalNum}/${ethalonTokens.length}, avg diff ${(
         (totalR / totalNum) *
         100

@@ -1,6 +1,6 @@
-import { Log } from 'viem'
-import { IzumiWatcher } from './IzumiWatcher.js'
-import { Logger } from './Logger.js'
+import { logger } from '@oogabooga/utils'
+import type { Log } from 'viem'
+import { IzumiWatcher } from './IzumiWatcher'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -88,9 +88,9 @@ export class QualityChecker {
           return [undefined, PoolSyncState.Match, 1, 1]
         }
       }
-      Logger.warn(pool.client.chainId, 'Quality check timeout error')
+      logger.extractorWarning('Quality check timeout error')
     } catch (_e) {
-      Logger.warn(pool.client.chainId, 'Quality check error')
+      logger.extractorWarning('Quality check error', _e)
     }
     return [undefined, PoolSyncState.CheckFailed, 0, 0]
   }

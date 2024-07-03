@@ -1,34 +1,7 @@
-import * as Sentry from '@sentry/node'
-import { Extractor, Logger, LogsMessageLevel } from '@sushiswap/extractor'
+import { logger } from '@oogabooga/utils'
+import { Extractor } from '@sushiswap/extractor'
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
-// import { Token } from 'sushi/currency'
-// import { TokenList } from 'sushi/token-list'
 import { CHAIN_ID, EXTRACTOR_CONFIG } from './config.js'
-
-Logger.setLogsExternalHandler(
-  (
-    msg: string,
-    level: LogsMessageLevel,
-    context?: string,
-    trace_id?: string,
-  ) => {
-    Sentry.captureMessage(
-      msg,
-      context === undefined
-        ? level
-        : {
-            level,
-            contexts: {
-              trace: {
-                data: { context },
-                trace_id: trace_id ?? '0',
-                span_id: '0',
-              },
-            },
-          },
-    )
-  },
-)
 
 const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
 
@@ -53,16 +26,16 @@ const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
 //   })
 //   .then(() => {
 //     const time = Date.now() - start
-//     console.log('Preload complete, took', time * 1000, 'seconds')
+//     logger.info('Preload complete, took', time * 1000, 'seconds')
 //   })
 //   .catch((e) => {
-//     console.log('Error fetching tokens to preload')
+//     logger.info('Error fetching tokens to preload')
 //     throw e
 //   })
 
 // Explicit fail, if start fails
 extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID]).catch((err) => {
-  console.error(err)
+  logger.error('Failed to start extractor', err)
   return process.exit(1)
 })
 

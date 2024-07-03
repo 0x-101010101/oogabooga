@@ -1,4 +1,4 @@
-import { Native } from './Native.js'
-import { Token } from './Token.js'
+import type { Native } from './Native.js'
+import type { Token } from './Token.js'
 
 export type Type = Native | Token

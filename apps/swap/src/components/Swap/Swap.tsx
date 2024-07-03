@@ -7,7 +7,7 @@ import { SlippageInput } from '@/components/SlippageInput/SlippageInput'
 import { Spinner } from '@/components/Spinner/Spinner'
 import { SwapInput } from '@/components/SwapInput/SwapInput'
 import { TooHighPrice } from '@/components/TooHighPrice/TooHighPrice'
-import { UseTradeReturn, useTrade as useApiTrade } from '@/hooks/trade'
+import { type UseTradeReturn, useTrade as useApiTrade } from '@/hooks/trade'
 import useAllowance from '@/hooks/useAllowance'
 import useTokenBalances from '@/hooks/useBalance'
 import useBeraPrice from '@/hooks/useBeraPrice'
@@ -28,9 +28,12 @@ import { useGate, useUnit } from 'effector-react'
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
-import { Amount, ChainId, Native, Token } from 'sushi'
+import { ChainId } from 'sushi/chain'
+import { Amount } from 'sushi/currency'
+import { Native } from 'sushi/currency'
+import { Token } from 'sushi/currency'
 import { RouteStatus } from 'sushi/tines'
-import { PublicClient } from 'viem'
+import type { PublicClient } from 'viem'
 import {
   useAccount,
   useGasPrice,
@@ -225,14 +228,16 @@ export function Swap() {
     amountIn === '0' ||
     slippage === '0' ||
     !publicClient ||
-    parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0') ||
+    Number.parseFloat(amountIn) >
+      Number.parseFloat(balanceIn !== null ? balanceIn : '0') ||
     isApiTradeDataLoading
 
   const isSwapButtonLoading = isPending || isApiTradeDataLoading
 
   useEffect(() => {
     setIsInsufficientBalance(
-      parseFloat(amountIn) > parseFloat(balanceIn !== null ? balanceIn : '0'),
+      Number.parseFloat(amountIn) >
+        Number.parseFloat(balanceIn !== null ? balanceIn : '0'),
     )
   }, [amountIn, balanceIn])
 
@@ -317,7 +322,7 @@ export function Swap() {
             type={SwapperTypes.Transfer}
             token={swapperValue.fromToken}
             amount={amountIn}
-            balance={balanceIn !== null ? parseFloat(balanceIn) : 0}
+            balance={balanceIn !== null ? Number.parseFloat(balanceIn) : 0}
             amountInDollars={priceIn}
             onChange={(value) => {
               setAmountIn(value)
@@ -356,7 +361,7 @@ export function Swap() {
           <SwapInput
             type={SwapperTypes.Receive}
             token={swapperValue.toToken}
-            balance={balanceOut !== null ? parseFloat(balanceOut) : 0}
+            balance={balanceOut !== null ? Number.parseFloat(balanceOut) : 0}
             amount={amountOut.toString()}
             amountInDollars={priceOut}
           />

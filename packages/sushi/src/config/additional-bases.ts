@@ -1,5 +1,5 @@
 import { ChainId } from '../chain/index.js'
-import { Token } from '../currency/index.js'
+import type { Token } from '../currency/index.js'
 import {
   APE_ADDRESS,
   BCT_ADDRESS,

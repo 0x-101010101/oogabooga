@@ -1,5 +1,6 @@
+import { logger } from '@oogabooga/utils'
 import invariant from 'tiny-invariant'
-import { ChainId } from '../chain/index.js'
+import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -10,18 +11,18 @@ import {
   BeradromeRedeemRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
-  CLTick,
+  type CLTick,
   ConstantProductRPool,
-  CurveMultitokenCore,
+  type CurveMultitokenCore,
   CurveMultitokenPool,
   IzumiPool,
-  LimitOrder,
-  RToken,
+  type LimitOrder,
+  type RToken,
   UniV3Pool,
   createCurvePoolsForMultipool,
   isValidPoolIdx,
 } from '../tines/index.js'
-import { LiquidityProviders } from './liquidity-providers/index.js'
+import type { LiquidityProviders } from './liquidity-providers/index.js'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
@@ -30,7 +31,7 @@ import {
   CurvePoolCode,
   IzumiPoolCode,
   NativeWrapBridgePoolCode,
-  PoolCode,
+  type PoolCode,
   UniV3PoolCode,
 } from './pool-codes/index.js'
 
@@ -184,7 +185,7 @@ export function serializePoolsBinary(
       stream.uint16(p.poolIdx)
       stream.address(p.beraCrocMultiSwap)
     } else {
-      console.error(`Serialization: unsupported pool type ${pc.pool.address}`)
+      logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
   })
 
@@ -294,7 +295,7 @@ export function deserializePoolsBinary(
         )
         break
       default:
-        console.error(`Deserealization: unknown pool type ${poolType}`)
+        logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
   }
   return { pools, extraData, finish: stream.position }
@@ -504,7 +505,7 @@ export function comparePoolArrays(
   Array.from(poolsAMap.values()).forEach((pA) => {
     const pB = poolsBMap.get(pA.pool.uniqueID())
     if (pB === undefined) {
-      console.log(`Set 2 has no pool ${pA.pool.uniqueID()}`)
+      logger.info(`Set 2 has no pool ${pA.pool.uniqueID()}`)
       res = false
     } else res = comparePools(pA, pB) && res
   })
@@ -512,7 +513,7 @@ export function comparePoolArrays(
   Array.from(poolsBMap.values()).forEach((pB) => {
     const pA = poolsAMap.get(pB.pool.uniqueID())
     if (pA === undefined) {
-      console.log(`Set 1 has no pool ${pB.pool.uniqueID()}`)
+      logger.info(`Set 1 has no pool ${pB.pool.uniqueID()}`)
       res = false
     }
   })
@@ -528,15 +529,15 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
   )
   if (poolsA instanceof ConstantProductPoolCode) {
     if (!(poolsB instanceof ConstantProductPoolCode)) {
-      console.log(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
+      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
       res = false
     } else {
       if (!(poolsA.pool instanceof ConstantProductRPool)) {
-        console.log(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
+        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
         res = false
       } else {
         if (!(poolsB.pool instanceof ConstantProductRPool)) {
-          console.log(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
+          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
           res = false
         } else {
           if (!compareConstantProductRPool(poolsA.pool, poolsB.pool))
@@ -546,15 +547,15 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     }
   } else if (poolsA instanceof UniV3PoolCode) {
     if (!(poolsB instanceof UniV3PoolCode)) {
-      console.log(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
+      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
       res = false
     } else {
       if (!(poolsA.pool instanceof UniV3Pool)) {
-        console.log(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
+        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
         res = false
       } else {
         if (!(poolsB.pool instanceof UniV3Pool)) {
-          console.log(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
+          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
           res = false
         } else {
           if (!compareUniV3Pool(poolsA.pool, poolsB.pool)) res = false
@@ -563,15 +564,15 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     }
   } else if (poolsA instanceof NativeWrapBridgePoolCode) {
     if (!(poolsB instanceof NativeWrapBridgePoolCode)) {
-      console.log(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
+      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
       res = false
     } else {
       if (!(poolsA.pool instanceof BridgeUnlimited)) {
-        console.log(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
+        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
         res = false
       } else {
         if (!(poolsB.pool instanceof BridgeUnlimited)) {
-          console.log(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
+          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
           res = false
         } else {
           if (!compareBridgeUnlimited(poolsA.pool, poolsB.pool)) res = false
@@ -580,15 +581,15 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     }
   } else if (poolsA instanceof CurvePoolCode) {
     if (!(poolsB instanceof CurvePoolCode)) {
-      console.log(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
+      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
       res = false
     } else {
       if (!(poolsA.pool instanceof CurveMultitokenPool)) {
-        console.log(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
+        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
         res = false
       } else {
         if (!(poolsB.pool instanceof CurveMultitokenPool)) {
-          console.log(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
+          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
           res = false
         } else {
           if (!compareCurveMultitokenPool(poolsA.pool, poolsB.pool)) res = false
@@ -597,7 +598,7 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     }
     // TODO: Add Beradrome and BeradromeRedeem
   } else {
-    console.log('Unknown pool type')
+    logger.info('Unknown pool type')
   }
   return res
 }
@@ -720,7 +721,7 @@ function compareTokens(
 
 function cmpVal<T>(valA: T, valB: T, err: string): boolean {
   if (valA !== valB) {
-    console.log(`<!!> ${err} ${valA} != ${valB}`)
+    logger.info(`<!!> ${err} ${valA} != ${valB}`)
     return false
   }
   return true
@@ -770,6 +771,6 @@ export function testPoolSerialization(
   const t1 = performance.now()
   const { pools: poolsB } = deserializePoolsBinary(data, 0, existedTokens)
   const t2 = performance.now()
-  console.log('Bin Pool (de)serialilization', poolsA.length, t1 - t0, t2 - t1)
+  logger.info('Bin Pool (de)serialilization', poolsA.length, t1 - t0, t2 - t1)
   return comparePoolArrays(poolsA, poolsB)
 }

@@ -1,23 +1,26 @@
+import { logger } from '@oogabooga/utils'
 import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Factory.sol/UniswapV3Factory.json' assert {
   type: 'json',
 }
 import IUniswapV3Pool from '@uniswap/v3-core/artifacts/contracts/UniswapV3Pool.sol/UniswapV3Pool.json' assert {
   type: 'json',
 }
-import { Abi } from 'abitype'
-import { computeSushiSwapV3PoolAddress } from 'sushi'
-import { Token } from 'sushi/currency'
-import { LiquidityProviders, PoolCode } from 'sushi/router'
-import { Address, Log, PublicClient } from 'viem'
+import type { Abi } from 'abitype'
+import {
+  type LiquidityProviders,
+  type PoolCode,
+  computeSushiSwapV3PoolAddress,
+} from 'sushi'
+import type { Token } from 'sushi/currency'
+import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from './Counter.js'
-import { LogFilter2 } from './LogFilter2.js'
-import { Logger } from './Logger.js'
+import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import {
   PoolSyncState,
   QualityChecker,
-  QualityCheckerCallBackArg,
+  type QualityCheckerCallBackArg,
 } from './QualityChecker.js'
 import { TokenManager } from './TokenManager.js'
 import { UniV3EventsAbi, UniV3PoolWatcher } from './UniV3PoolWatcher.js'
@@ -74,7 +77,6 @@ export class UniV3Extractor {
   otherFactoryPoolSet: Set<Address> = new Set()
   logFilter: LogFilter2
   logProcessingStatus = LogsProcessing.NotStarted
-  logging: boolean
   taskCounter: Counter
   qualityChecker: QualityChecker
   lastProcessdBlock = -1
@@ -87,7 +89,6 @@ export class UniV3Extractor {
     factories: FactoryV3[],
     cacheDir: string,
     logFilter: LogFilter2,
-    logging = true,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -107,7 +108,6 @@ export class UniV3Extractor {
       cacheDir,
       `uniV3Pools-${this.multiCallAggregator.chainId}`,
     )
-    this.logging = logging
     this.taskCounter = new Counter(() => {
       //if (count == 0) this.consoleLog(`All pools were updated`)
     })
@@ -135,8 +135,7 @@ export class UniV3Extractor {
           arg.status !== PoolSyncState.Match &&
           arg.status !== PoolSyncState.ReservesMismatch
         )
-          Logger.error(
-            this.multiCallAggregator.chainId,
+          logger.extractorError(
             `Pool ${arg.ethalonPool.address} quality check: ${arg.status} ` +
               `${arg.correctPool ? 'pool was updated ' : ''}` +
               `(${this.qualityChecker.totalMatchCounter}/${this.qualityChecker.totalCheckCounter})`,
@@ -162,17 +161,10 @@ export class UniV3Extractor {
               logs[logs.length - 1].blockNumber || 0,
             )
         } catch (e) {
-          Logger.error(
-            this.multiCallAggregator.chainId,
-            `Block ${blockNumber} log process error`,
-            e,
-          )
+          logger.extractorError(`Block ${blockNumber} log process error`, e)
         }
       } else {
-        Logger.error(
-          this.multiCallAggregator.chainId,
-          'UniV2: Log collecting failed. Pools refetching',
-        )
+        logger.extractorError('UniV2: Log collecting failed. Pools refetching')
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }
     })
@@ -219,8 +211,7 @@ export class UniV3Extractor {
           } pools failed (${Math.round(performance.now() - startTime)}ms)`,
         )
         if (failed > 0) {
-          Logger.error(
-            this.multiCallAggregator.chainId,
+          logger.extractorError(
             `${failed}/${promises.length} pools load failed during ExtractorV3 starting`,
           )
         }
@@ -243,8 +234,7 @@ export class UniV3Extractor {
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (e) {
-      Logger.error(
-        this.multiCallAggregator.chainId,
+      logger.extractorError(
         `Log processing for pool ${l.address} throwed an exception`,
         e,
       )
@@ -433,7 +423,7 @@ export class UniV3Extractor {
           return watcher
         },
         (e) => {
-          console.error(e)
+          logger.error(e)
           return undefined
         },
       )
@@ -441,7 +431,7 @@ export class UniV3Extractor {
   }
 
   async addPoolByAddress(address: Address) {
-    console.log('addPoolByAddress', address)
+    logger.extractorInfo(`addPoolByAddress ${address}`)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()
@@ -474,13 +464,8 @@ export class UniV3Extractor {
             'fee',
           ),
         ])
-        console.log(
-          'addPoolByAddress',
-          address,
-          token0Address,
-          token1Address,
-          fee,
-          factory,
+        logger.extractorInfo(
+          `addPoolByAddress ${address} ${token0Address} ${token1Address} ${fee} ${factory}`,
         )
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
@@ -564,8 +549,7 @@ export class UniV3Extractor {
   }
 
   consoleLog(log: string) {
-    if (this.logging)
-      console.log(`V3-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.info(`V3-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

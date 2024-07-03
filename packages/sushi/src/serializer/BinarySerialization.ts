@@ -1,4 +1,5 @@
-import { Address } from 'viem'
+import { logger } from '@oogabooga/utils'
+import type { Address } from 'viem'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
@@ -36,14 +37,14 @@ export class BinWriteStream {
 
   uint8(num: number) {
     if (num > 255 || !Number.isInteger(num))
-      console.error(`uint8 serialization error ${num}`)
+      logger.error(`uint8 serialization error ${num}`)
     this.ensurePlace(1)
     this.data[this.position++] = num
   }
 
   uint16(num: number) {
     if (num > MAX_BYTE2_VALUE || !Number.isInteger(num))
-      console.error(`uint16 serialization error ${num}`)
+      logger.error(`uint16 serialization error ${num}`)
     this.ensurePlace(2)
     this.data[this.position++] = num % 256
     this.data[this.position++] = num / 256
@@ -51,7 +52,7 @@ export class BinWriteStream {
 
   uint24(num: number) {
     if (num > MAX_BYTE3_VALUE || !Number.isInteger(num))
-      console.error(`uint24 serialization error ${num}`)
+      logger.error(`uint24 serialization error ${num}`)
     this.ensurePlace(3)
     this.data[this.position++] = num % 256
     num /= 256
@@ -66,7 +67,7 @@ export class BinWriteStream {
 
   uint32(num: number) {
     if (num > MAX_BYTE4_VALUE || !Number.isInteger(num))
-      console.error(`uint32 serialization error ${num}`)
+      logger.error(`uint32 serialization error ${num}`)
     this.ensurePlace(4)
     for (let i = 0; i < 4; ++i) {
       this.data[this.position++] = num % 256
@@ -83,7 +84,7 @@ export class BinWriteStream {
 
   bigUInt(num: bigint, debug0 = '', debug1 = '') {
     if (num < 0) {
-      console.error(
+      logger.error(
         `Serialization error: Negative bigint value ${num} ${debug0} ${debug1}`,
       )
       num = -num
@@ -102,7 +103,7 @@ export class BinWriteStream {
       bigUint64Array[i] = num % TWO64
       num /= TWO64
     }
-    console.error('Serialization error: too huge bigint')
+    logger.error('Serialization error: too huge bigint')
     this.data[this.position] = 255
     this.position += 2041
   }
@@ -113,7 +114,7 @@ export class BinWriteStream {
       const pos = this.position
       this.bigUInt(-num)
       if ((this.data[pos] as number) > 127)
-        console.error('Serialization error: too huge negative bigint')
+        logger.error('Serialization error: too huge negative bigint')
       // @ts-ignore
       this.data[pos] += 128
     }
@@ -129,7 +130,7 @@ export class BinWriteStream {
       ),
     )
     if (read !== s.length)
-      console.error(
+      logger.error(
         `String serialization error: ${read} symbols were read instead of ${s.length}`,
       )
     this.uint16(written)
@@ -147,7 +148,7 @@ export class BinWriteStream {
 
   str16UTF16(s: string) {
     if (s.length >= MAX_BYTE2_VALUE) {
-      console.error(
+      logger.error(
         `String serialization error: string length is ${s.length}, will be trimmed to ${MAX_BYTE2_VALUE}`,
       )
       s = s.substring(0, MAX_BYTE2_VALUE)
@@ -186,7 +187,7 @@ export class BinWriteStream {
       this.data.subarray(this.position, this.position + 40),
     )
     if (read !== 40 || written !== 40)
-      console.error(
+      logger.error(
         `Address serialization error: ${read} symbols were read instead of 40`,
       )
     this.position += written
@@ -202,7 +203,7 @@ export class BinWriteStream {
   setLengthUint16(position: number) {
     const value = this.position - position - 2
     if (value > MAX_BYTE2_VALUE || !Number.isInteger(value))
-      console.error(`uint16 serialization error ${value}`)
+      logger.error(`uint16 serialization error ${value}`)
     this.data[position] = value % 256
     this.data[position + 1] = value / 256
   }

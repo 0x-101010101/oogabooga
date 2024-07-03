@@ -1,4 +1,4 @@
-import { Price, Token } from '../../../currency/index.js'
+import { Price, type Token } from '../../../currency/index.js'
 
 import { Q192 } from '../internalConstants.js'
 import { encodeSqrtRatioX96 } from './encodeSqrtRatioX96.js'

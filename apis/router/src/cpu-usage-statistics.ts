@@ -1,3 +1,5 @@
+import { logger } from '@oogabooga/utils'
+
 export class CPUUsageStatistics {
   updateInterval: number
   lastUpdateTime = 0
@@ -19,7 +21,7 @@ export class CPUUsageStatistics {
       (newUsage - this.lastUpdateUsage) / (newTime - this.lastUpdateTime) / 10,
     )
     if (this.lastUpdateTime !== 0) {
-      console.log(
+      logger.info(
         `CPU usage last ${Math.round(
           (newTime - this.lastUpdateTime) / 1000,
         )}s: ${newUtilisation}%`,

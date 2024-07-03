@@ -6,13 +6,7 @@
   "license": "UNLICENSED",
   "author": "Ilya Lyalin",
   "type": "module",
-  "files": [
-    "artifacts",
-    "contracts",
-    "deploy",
-    "deployments",
-    "scripts"
-  ],
+  "files": ["artifacts", "contracts", "deploy", "deployments", "scripts"],
   "scripts": {
     "build": "TS_NODE_TRANSPILE_ONLY=1 hardhat compile",
     "clean": "rm -rf .turbo node_modules artifacts cache",

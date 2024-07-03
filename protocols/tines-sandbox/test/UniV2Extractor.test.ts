@@ -1,5 +1,5 @@
 import {
-  FactoryV2,
+  type FactoryV2,
   LogFilter2,
   LogFilterType,
   TokenManager,
@@ -12,12 +12,12 @@ import { Native } from 'sushi/currency'
 import {
   LiquidityProviders,
   NativeWrapProvider,
-  PoolCode,
+  type PoolCode,
   Router,
 } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
-import { http, Address, createPublicClient } from 'viem'
-import { Chain, mainnet } from 'viem/chains'
+import { http, type Address, createPublicClient } from 'viem'
+import { type Chain, mainnet } from 'viem/chains'
 import { RP3Address } from './UniV3Extractor.test.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))

@@ -1,5 +1,5 @@
-import { Address } from 'viem'
-import { PoolType, RPool, RToken } from './RPool.js'
+import type { Address } from 'viem'
+import { PoolType, RPool, type RToken } from './RPool.js'
 
 const BENTO_MINIMUM_SHARE_BALANCE = 1000 // Bento Shares
 const BRIDGING_GAS_COST = 60_000 // gas points
@@ -29,12 +29,12 @@ export class BridgeBento extends RPool {
       BRIDGING_GAS_COST,
     )
     if (address !== undefined) {
-      this.elastic = parseInt(elastic.toString())
-      this.base = parseInt(base.toString())
+      this.elastic = Number.parseInt(elastic.toString())
+      this.base = Number.parseInt(base.toString())
       this.freeLiquidity =
         freeLiquidity === undefined
           ? undefined
-          : parseInt(freeLiquidity.toString())
+          : Number.parseInt(freeLiquidity.toString())
     } else {
       // for deserialization
       this.elastic = 0
@@ -48,9 +48,9 @@ export class BridgeBento extends RPool {
 
   override updateReserves(elastic: bigint, base: bigint) {
     this.reserve0 = elastic
-    this.elastic = parseInt(elastic.toString())
+    this.elastic = Number.parseInt(elastic.toString())
     this.reserve1 = base
-    this.base = parseInt(base.toString())
+    this.base = Number.parseInt(base.toString())
   }
 
   override poolType(): PoolType {
