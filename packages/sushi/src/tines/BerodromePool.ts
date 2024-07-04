@@ -3,7 +3,7 @@ import { PoolType, RPool, type RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 135_000
 
-export class BeradromeRPool extends RPool {
+export class BerodromeRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
 

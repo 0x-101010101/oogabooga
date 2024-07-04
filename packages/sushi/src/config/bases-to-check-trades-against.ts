@@ -488,7 +488,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome [BD]',
-      tokenURI: '',
+      tokenURI:
+        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -607,7 +608,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome',
-      tokenURI: '',
+      tokenURI:
+        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [

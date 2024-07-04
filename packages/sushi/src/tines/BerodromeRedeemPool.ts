@@ -12,7 +12,7 @@ const TYPICAL_SWAP_GAS_COST = 100_000
  * Always trades the tokens 1 to 1
  * Trades in only one direction from token1 to token0
  */
-export class BeradromeRedeemRPool extends RPool {
+export class BerodromeRedeemRPool extends RPool {
   // Reserve0 serves as the frReserves0
   // Updating reserves should only affect reserve0
   constructor(

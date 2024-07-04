@@ -6,7 +6,7 @@ import {
   BeradromeRedeemPoolCode,
   LiquidityProviders,
 } from 'sushi/router'
-import { BeradromeRPool, BeradromeRedeemRPool, type RToken } from 'sushi/tines'
+import { BerodromeRPool, BerodromeRedeemRPool, type RToken } from 'sushi/tines'
 import {
   type Address,
   type Log,
@@ -492,7 +492,7 @@ export class BeradromeExtractor {
   }) {
     const startTime =
       args.startTime === undefined ? performance.now() : args.startTime
-    const pool = new BeradromeRPool(
+    const pool = new BerodromeRPool(
       args.address,
       args.token0.toRToken,
       args.token1.toRToken,
@@ -544,7 +544,7 @@ export class BeradromeExtractor {
     token1: Token
     frReserve0: bigint
   }) {
-    const redeemPool = new BeradromeRedeemRPool(
+    const redeemPool = new BerodromeRedeemRPool(
       args.address,
       args.token0.toRToken,
       args.token1.toRToken,

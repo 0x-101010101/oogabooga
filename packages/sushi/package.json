@@ -170,7 +170,6 @@
     "tsx": "^4.7.1"
   },
   "devDependencies": {
-    "@tsconfig/esm": "1.0.4",
     "@tsconfig/node18": "18.2.2",
     "@tsconfig/strictest": "2.0.2",
     "@types/big.js": "6.2.0",
