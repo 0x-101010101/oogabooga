@@ -15,8 +15,9 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.ref }}
-      - name: Install dependencies
-        uses: ./.github/actions/install
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.1.10
       - run: |
           bun install
           git add bun.lockb
