@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import BigNumber from 'bignumber.js'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
@@ -93,4 +94,10 @@ const getTokenVolume = (
   }
 
   return null
+}
+
+export const runSync = async () => {
+  logger.info('Sync started')
+  await syncStats()
+  logger.info('Sync finished')
 }

@@ -6,12 +6,12 @@ watchPatterns = ["apis/indexer/**", "packages/**", "!/*.md", "bun.lockb", "packa
 [deploy]
 numReplicas = 1
 healthcheckPath = "/health"
-sleepApplication = true
+sleepApplication = false
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
 
 [environments.pr.deploy]
-sleepApplication = true
+sleepApplication = false
 
 [environments.production.deploy]
 sleepApplication = false
