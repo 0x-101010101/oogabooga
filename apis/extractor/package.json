@@ -20,7 +20,7 @@
     "dev": "bun run --hot src/index.ts",
     "load-testing": "artillery run test/load.yml",
     "simulate": "ts-node --skipProject ./test/requestSimulation.ts",
-    "start": "bun run src/index.ts",
+    "start": "bun run src/index.ts | bun pino-pretty",
     "start-debug": "bun --inspect-brk src/index.ts"
   },
   "dependencies": {

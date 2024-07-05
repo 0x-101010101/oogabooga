@@ -60,6 +60,11 @@ export class LoggerProvider {
     this.pino.info(message, args)
   }
 
+  debug(message: string, ...args: unknown[]) {
+    this._checkInit()
+    this.pino.debug(message, args)
+  }
+
   warning(message: string, ...args: unknown[]) {
     this._checkInit()
     this.pino.warn(message, args)

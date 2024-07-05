@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/utils'
+import * as _ from 'radash'
 import type { PublicClient } from 'viem'
 
 type State =
@@ -28,12 +29,18 @@ export class GasPriceProvider {
     // Do not start twice
     if (this.state.status !== 'Ready') return
 
+    const [err, initialGasPrice] = await this.fetchGasPrice()
+
+    if (err) throw err
+
     this.state = {
       status: 'Started',
-      gasPrice: await this.fetchGasPrice(),
+      gasPrice: Number(initialGasPrice),
       handle: setInterval(() => this.updateGasPrice(), this.updateInterval),
     }
-    logger.info(`GasPriceProvider started on ${this.client.chain?.id}`)
+    logger.info(
+      `GasPriceProvider started on ${this.client.chain?.id}: ${initialGasPrice}`,
+    )
   }
 
   stop() {
@@ -45,22 +52,25 @@ export class GasPriceProvider {
   }
 
   private async fetchGasPrice() {
-    const gasPrice = Number(await this.client.getGasPrice())
-    logger.info('Gas price updated:', gasPrice)
-    return gasPrice
+    return _.try(this.client.getGasPrice)()
   }
 
   async updateGasPrice() {
-    if (this.state.status !== 'Started') {
+    if (this.state.status !== 'Started')
       throw new Error('GasPriceProvider is not started')
-    }
-    this.state.gasPrice = await this.fetchGasPrice()
+
+    const [err, newGasPrice] = await this.fetchGasPrice()
+
+    if (err) return logger.error('Failed to fetch gas price', err)
+
+    logger.info(`Gas price updated to ${newGasPrice}`)
+    this.state.gasPrice = Number(newGasPrice)
   }
 
   get currGasPrice() {
-    if (this.state.status !== 'Started') {
+    if (this.state.status !== 'Started')
       throw new Error('GasPriceProvider is not started')
-    }
+
     return this.state.gasPrice
   }
 

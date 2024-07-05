@@ -604,7 +604,7 @@ export class Graph {
       processedVert.add(v)
     }
 
-    logger.info(`Pricing: Initial token ${from.token.symbol} price=${price}`)
+    logger.debug(`Pricing: Initial token ${from.token.symbol} price=${price}`)
     addVertice(from, price)
     while (nextEdges.length > 0) {
       const [liquidity, bestEdge] = nextEdges.pop() as ValuedEdge
@@ -615,7 +615,7 @@ export class Graph {
       const p = bestEdge.pool.calcCurrentPriceWithoutFee(
         vFrom === bestEdge.vert1,
       )
-      logger.info(
+      logger.debug(
         `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
           ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
       )

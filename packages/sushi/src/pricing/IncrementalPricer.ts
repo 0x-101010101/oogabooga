@@ -180,7 +180,7 @@ export class IncrementalPricer {
       const baseTokenPrice = this.baseTokenPrices[baseIndex] as number
 
       const nextEdges: PoolEdge[] = []
-      logger.info(
+      logger.debug(
         `Pricing: Initial token ${baseVert.token.symbol} price=${baseTokenPrice}`,
       )
       baseVert.obj = baseToken
@@ -199,7 +199,7 @@ export class IncrementalPricer {
           direction = false
         }
         const p = bestEdge.pool.calcCurrentPriceWithoutFee(!direction)
-        logger.info(
+        logger.debug(
           `Pricing: + Token ${vTo.token.symbol} price=${
             p * vTo.decExp * (vFrom.price as number)
           }` +
