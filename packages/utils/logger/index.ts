@@ -72,7 +72,7 @@ export class LoggerProvider {
 
   error(message: string, error?: unknown, ...args: unknown[]) {
     this._checkInit()
-    this.pino.error(message, error, args)
+    this.pino.error({ err: error }, message, args)
   }
 
   private msg(message: string, error?: unknown) {
