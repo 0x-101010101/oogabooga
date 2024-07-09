@@ -7,7 +7,7 @@
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
     "lint": "biome check . --apply",
-    "start": "bun run src/index.ts | bunx pino-pretty"
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "bignumber.js": "^9.1.2",

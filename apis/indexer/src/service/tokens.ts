@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { CHAIN_ID, TOKENS_URL } from '../config.ts'
 import type { TokenInfo } from '../types.ts'
 
@@ -8,6 +9,10 @@ export const getTokens = async (): Promise<TokenInfo[]> => {
       'Content-Type': 'application/json',
     },
   })
+  if (!response.ok) {
+    logger.error(`Failed to fetch tokens: ${response.statusText}`)
+    return []
+  }
 
   return response.json()
 }

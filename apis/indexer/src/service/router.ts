@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import type { Address } from 'viem'
 import { CHAIN_ID, ROUTER_URL } from '../config.ts'
 
@@ -8,6 +9,10 @@ export const getPrices = async (): Promise<Record<Address, number>> => {
       'Content-Type': 'application/json',
     },
   })
+  if (!response.ok) {
+    logger.error(`Failed to fetch prices: ${response.statusText}`)
+    return {}
+  }
 
   return response.json()
 }

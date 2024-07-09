@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import { CHAIN_ID, EXTRACTOR_URL } from '../config.ts'
 
 export const getIntegrations = async (): Promise<string> => {
@@ -7,6 +8,10 @@ export const getIntegrations = async (): Promise<string> => {
       'Content-Type': 'application/json',
     },
   })
+  if (!response.ok) {
+    logger.error(`Failed to fetch integrations: ${response.statusText}`)
+    return ''
+  }
 
   return response.text()
 }

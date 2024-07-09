@@ -1,10 +1,10 @@
 import * as Sentry from '@sentry/bun'
 
-export const initSentryForBunRunTime = (
+export const initSentry = (
   serviceId: string,
   sentryDns: string,
   sentryEnvironment: string,
-) => {
+) =>
   Sentry.init({
     serverName: serviceId,
     dsn: sentryDns,
@@ -17,7 +17,6 @@ export const initSentryForBunRunTime = (
     ],
     tracesSampleRate: 0.1,
   })
-}
 
-export const bunEvent = Sentry.captureEvent
-export const bunException = Sentry.captureException
+export const captureException = Sentry.captureException
+export const captureMessage = Sentry.captureMessage

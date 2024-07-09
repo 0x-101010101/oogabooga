@@ -4,11 +4,16 @@ import {
   ContractFunctionExecutionError,
   HttpRequestError,
 } from 'viem'
-import { initSentryForBunRunTime } from './bunIntSentry'
-import { initSentryForNodeRunTime } from './nodeInitSentry'
+import { captureException, captureMessage, initSentry } from './sentry'
 
 export class LoggerProvider {
-  private pino = pino()
+  private pino = pino(
+    {},
+    pino.multistream([
+      { level: 'error', stream: process.stderr },
+      { level: 'fatal', stream: process.stderr },
+    ]),
+  )
   private hasBeenInitialized = false
   private _chainId: string | undefined
 
@@ -28,12 +33,8 @@ export class LoggerProvider {
   ) {
     this.pino.info('LoggerProvider initialized')
     this._chainId = chainId
-    if (sentryEnvironment && sentryEnvironment !== 'local') {
-      if (process.versions.bun) {
-        initSentryForBunRunTime(serviceId, sentryDns, sentryEnvironment)
-      } else {
-        initSentryForNodeRunTime(serviceId, sentryDns, sentryEnvironment)
-      }
+    if (sentryEnvironment !== 'local') {
+      initSentry(serviceId, sentryDns, sentryEnvironment)
     }
 
     this.hasBeenInitialized = true
@@ -68,11 +69,18 @@ export class LoggerProvider {
   warning(message: string, ...args: unknown[]) {
     this._checkInit()
     this.pino.warn(message, args)
+    captureMessage(message, {
+      extra: { args },
+      level: 'warning',
+    })
   }
 
   error(message: string, error?: unknown, ...args: unknown[]) {
     this._checkInit()
     this.pino.error({ err: error }, message, args)
+    captureException(error, {
+      extra: { message, args },
+    })
   }
 
   private msg(message: string, error?: unknown) {
