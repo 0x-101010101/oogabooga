@@ -565,27 +565,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x2A108225249CB5B3E1E33943F5FEfAec33b1D452',
-      decimals: 18,
-      symbol: 'USDT',
-      name: 'USDT [Honeypot]',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x754B8De5014138875a8432A2632f414C924Cf395',
-      decimals: 18,
-      symbol: 'G2',
-      name: 'G2 [Honeypot]',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xD67EAB117504baAF5c24873f7a4c37d9290253E8',
-      decimals: 18,
-      symbol: 'USDT',
-      name: 'USDT [Izumi]',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x05D0dD5135E3eF3aDE32a9eF9Cb06e8D37A6795D',
       symbol: 'USDT',
       name: 'Tether USD Coin',
@@ -610,6 +589,58 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Beradrome',
       tokenURI:
         'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x7629668774f918c00Eb4b03AdF5C4e2E53d45f0b',
+      decimals: 18,
+      symbol: 'oBERO',
+      name: 'Beradrome Call Option',
+      tokenURI:
+        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FoBERO.png&w=96&q=75',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x2B4141f98B8cD2a03F58bD722D4E8916d2106504',
+      decimals: 18,
+      symbol: 'hiBERO',
+      name: 'Beradrome Governance',
+      tokenURI:
+        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
+      decimals: 18,
+      symbol: 'BEARTIC',
+      name: 'Beartic Token',
+      tokenURI:
+        'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmdeiJH4m9nWDLWPDhtPHFEVTPDTSJ6dK5odfDKBTG2iJZ',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x277aadbd9ea3db8fe9ea40ea6e09f6203724bdae',
+      decimals: 18,
+      symbol: 'DIRAC',
+      name: 'Dirac Finance Token',
+      tokenURI: 'https://static.kodiak.finance/tokens/dirac.png',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x8F22CD288fa62F5F198ba03fCdb3829DD7C0cbb8',
+      decimals: 18,
+      symbol: 'CRACK',
+      name: 'Crack',
+      tokenURI:
+        'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmQcziZoLJ7GBeLHUA1oeZVn7z5YCw7u2jVLfLHxn69f9e',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xa0525273423537BC76825B4389F3bAeC1968f83F',
+      decimals: 18,
+      symbol: 'JNKY',
+      name: 'Junky Ursas LFG:',
+      tokenURI: 'https://static.kodiak.finance/tokens/junky.png',
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [

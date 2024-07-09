@@ -1,5 +1,5 @@
 import { ChainId } from '../chain/index.js'
-import type { Token } from '../currency/index.js'
+import { Token } from '../currency/Token.js'
 import {
   APE_ADDRESS,
   BCT_ADDRESS,
@@ -155,5 +155,16 @@ export const ADDITIONAL_BASES: {
   [ChainId.OPTIMISM]: {
     [FRAX_ADDRESS[ChainId.OPTIMISM]]: [FXS[ChainId.OPTIMISM]],
     [FXS_ADDRESS[ChainId.OPTIMISM]]: [FRAX[ChainId.OPTIMISM]],
+  },
+  [ChainId.BERACHAIN_BARTIO]: {
+    ['0x754B8De5014138875a8432A2632f414C924Cf395']: [
+      new Token({
+        chainId: ChainId.BERACHAIN_BARTIO,
+        address: '0x754B8De5014138875a8432A2632f414C924Cf395',
+        decimals: 18,
+        symbol: 'G2',
+        name: 'G2',
+      }),
+    ],
   },
 }
