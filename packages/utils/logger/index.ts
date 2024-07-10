@@ -12,6 +12,7 @@ export class LoggerProvider {
     pino.multistream([
       { level: 'error', stream: process.stderr },
       { level: 'fatal', stream: process.stderr },
+      { level: 'debug', stream: process.stdout },
     ]),
   )
   private hasBeenInitialized = false
