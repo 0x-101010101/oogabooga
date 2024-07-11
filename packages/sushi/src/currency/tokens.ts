@@ -3,10 +3,13 @@ import { Token } from './Token.js'
 import {
   AAVE_ADDRESS,
   AGEUR_ADDRESS,
+  AHONEY_ADDRESS,
   AMPL_ADDRESS,
   ANKR_ADDRESS,
   APE_ADDRESS,
   ARB_ADDRESS,
+  AWBTC_ADDRESS,
+  AWETH_ADDRESS,
   BAL_ADDRESS,
   BCT_ADDRESS,
   BUSD_ADDRESS,
@@ -346,6 +349,17 @@ export const WBTC = addressMapToTokenMap(
   WBTC_ADDRESS,
 ) as Record<keyof typeof WBTC_ADDRESS, Token>
 
+export const AWBTC = addressMapToTokenMap(
+  {
+    decimals: 8,
+    symbol: 'aWBTC',
+    name: 'WBTC aToken',
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
+  },
+  AWBTC_ADDRESS,
+) as Record<keyof typeof AWBTC_ADDRESS, Token>
+
 export const UNI = addressMapToTokenMap(
   {
     decimals: 18,
@@ -446,6 +460,17 @@ export const WETH = addressMapToTokenMap(
   },
   WETH_ADDRESS,
 ) as Record<keyof typeof WETH_ADDRESS, Token>
+
+export const AWETH = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'aWETH',
+    name: 'WETH aToken',
+    tokenURI:
+      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
+  },
+  AWETH_ADDRESS,
+) as Record<keyof typeof AWETH_ADDRESS, Token>
 
 export const WETH9 = addressMapToTokenMap(
   {
@@ -811,6 +836,18 @@ export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
     },
     HONEY_ADDRESS,
   ) as Record<keyof typeof HONEY_ADDRESS, Token>
+
+export const AHONEY: Record<keyof typeof AHONEY_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 18,
+      symbol: 'aHONEY',
+      name: 'Honey aToken',
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    },
+    AHONEY_ADDRESS,
+  ) as Record<keyof typeof AHONEY_ADDRESS, Token>
 
 export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
   ...(addressMapToTokenMap(

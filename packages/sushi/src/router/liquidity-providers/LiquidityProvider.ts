@@ -50,6 +50,7 @@ export enum LiquidityProviders {
   HyperBlast = 'HyperBlast',
   KinetixV3 = 'KinetixV3',
   Bex = 'Bex',
+  Bend = 'Bend',
 }
 
 export abstract class LiquidityProvider {

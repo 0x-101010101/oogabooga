@@ -5,6 +5,7 @@ import {
   NativeWrapProvider,
   type PermitData,
   Router,
+  getStaticPoolCodes,
   makeAPIObject,
 } from 'sushi/router'
 import { RouteStatus } from 'sushi/tines'
@@ -375,6 +376,11 @@ function getSwapRouteParams(
   nativeProvider
     .getCurrentPoolList()
     .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+
+  // Add pools that are static, doesn't rely on the extractor
+  getStaticPoolCodes(CHAIN_ID).forEach((p) =>
+    poolCodesMap.set(p.pool.uniqueID(), p),
+  )
 
   const gasPrice = gasPriceProvider.currGasPrice
   const bestRoute = Router.findBestRoute(

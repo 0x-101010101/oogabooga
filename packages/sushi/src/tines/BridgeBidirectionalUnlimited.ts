@@ -38,4 +38,8 @@ export class BridgeUnlimited extends RPool {
   override poolType(): PoolType {
     return PoolType.Wrap
   }
+
+  override uniqueID(): string {
+    return `${this.address.toLowerCase()}-${this.token0.address.toLowerCase()}-${this.token1.address.toLowerCase()}`
+  }
 }

@@ -12,6 +12,7 @@ import {
   NativeWrapProvider,
   Router,
   RouterLiquiditySource,
+  getStaticPoolCodes,
   makeAPI02Object,
 } from 'sushi/router'
 import type { Address } from 'viem'
@@ -154,6 +155,11 @@ function handler(
         nativeProvider
           .getCurrentPoolList()
           .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+
+        // Add pools that are static, doesn't rely on the extractor
+        getStaticPoolCodes(CHAIN_ID).forEach((p) =>
+          poolCodesMap.set(p.pool.uniqueID(), p),
+        )
 
         const gasPrice = client.gasPriceProvider.currGasPrice
         const bestRoute = Router.findBestRoute(

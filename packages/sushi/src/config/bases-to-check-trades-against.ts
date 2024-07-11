@@ -1,6 +1,9 @@
 import { ChainId } from '../chain/index.js'
 import {
   AAVE,
+  AHONEY,
+  AWBTC,
+  AWETH,
   BUSD,
   DAI,
   FRAX,
@@ -544,8 +547,11 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.BERACHAIN_BARTIO],
     USDC[ChainId.BERACHAIN_BARTIO],
     HONEY[ChainId.BERACHAIN_BARTIO],
+    AHONEY[ChainId.BERACHAIN_BARTIO],
     WBTC[ChainId.BERACHAIN_BARTIO],
     WETH[ChainId.BERACHAIN_BARTIO],
+    AWBTC[ChainId.BERACHAIN_BARTIO],
+    AWETH[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',
