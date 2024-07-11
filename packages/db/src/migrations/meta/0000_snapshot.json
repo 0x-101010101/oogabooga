@@ -1,10 +1,8 @@
 {
-  "id": "59b1bf7c-9eed-4e57-b639-d6aff48b6e41",
-  "prevId": "00000000-0000-0000-0000-000000000000",
-  "version": "5",
-  "dialect": "pg",
+  "version": "7",
+  "dialect": "postgresql",
   "tables": {
-    "api_keys": {
+    "public.api_keys": {
       "name": "api_keys",
       "schema": "",
       "columns": {
@@ -44,8 +42,10 @@
   "enums": {},
   "schemas": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
-  }
+    "tables": {},
+    "columns": {}
+  },
+  "id": "59b1bf7c-9eed-4e57-b639-d6aff48b6e41",
+  "prevId": "00000000-0000-0000-0000-000000000000"
 }

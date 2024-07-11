@@ -1,8 +1,7 @@
-import type { Config } from 'drizzle-kit'
+import { defineConfig } from 'drizzle-kit'
 
-export default {
-  schema: './src/db/schema.ts',
-  out: './drizzle',
-  // Used for drizzle-studio
-  driver: 'pg',
-} satisfies Config
+export default defineConfig({
+  schema: './src/schema.ts',
+  dialect: 'postgresql',
+  out: './src/migrations',
+})

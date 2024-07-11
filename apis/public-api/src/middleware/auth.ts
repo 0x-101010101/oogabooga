@@ -1,8 +1,6 @@
 import bearer from '@elysiajs/bearer'
-import { schema } from '@oogabooga/database'
 import { logger } from '@oogabooga/utils'
 import { trace } from '@opentelemetry/api'
-import { eq } from 'drizzle-orm'
 import Elysia from 'elysia'
 import { hashApiKey } from '~/api-keys'
 import { cache } from '~/cache'
@@ -19,7 +17,7 @@ export const verifyAuth = async (token: string) => {
     columns: {
       hashedApiKey: true,
     },
-    where: eq(schema.apiKeys.hashedApiKey, hashedApiKey),
+    where: (apiKeys, { eq }) => eq(apiKeys.hashedApiKey, hashedApiKey),
   })
   if (res) {
     cache.set(hashedApiKey, true)
