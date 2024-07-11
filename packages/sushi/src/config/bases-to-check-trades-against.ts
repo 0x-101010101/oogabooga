@@ -601,15 +601,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x2B4141f98B8cD2a03F58bD722D4E8916d2106504',
-      decimals: 18,
-      symbol: 'hiBERO',
-      name: 'Beradrome Governance',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
       decimals: 18,
       symbol: 'BEARTIC',
