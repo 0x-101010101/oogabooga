@@ -8,7 +8,6 @@ import { CurveProvider } from './liquidity-providers/CurveProvider.js'
 import { DfynProvider } from './liquidity-providers/Dfyn.js'
 import { DovishV3Provider } from './liquidity-providers/DovishV3.js'
 import { ElkProvider } from './liquidity-providers/Elk.js'
-import { HoneySwapProvider } from './liquidity-providers/HoneySwap.js'
 import { JetSwapProvider } from './liquidity-providers/JetSwap.js'
 import { LaserSwapV2Provider } from './liquidity-providers/LaserSwap.js'
 import {
@@ -116,7 +115,6 @@ export class DataFetcher {
       DfynProvider,
       DovishV3Provider,
       ElkProvider,
-      HoneySwapProvider,
       JetSwapProvider,
       LaserSwapV2Provider,
       NetSwapProvider,

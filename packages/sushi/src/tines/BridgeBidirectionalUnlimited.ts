@@ -4,7 +4,7 @@ import { PoolType, RPool, type RToken } from './RPool.js'
 
 export class BridgeUnlimited extends RPool {
   constructor(
-    address: string,
+    address: Address,
     token0: RToken,
     token1: RToken,
     fee: number,
@@ -17,14 +17,27 @@ export class BridgeUnlimited extends RPool {
     amountIn: number,
     _direction: boolean,
   ): { out: number; gasSpent: number } {
-    return { out: amountIn * (1 - this.fee), gasSpent: this.swapGasCost }
+    if (this.token0.decimals === this.token1.decimals) {
+      return { out: amountIn * (1 - this.fee), gasSpent: this.swapGasCost }
+    }
+
+    const exponent = this.token1.decimals - this.token0.decimals
+    const out = amountIn * 10 ** exponent
+
+    return { out: out * (1 - this.fee), gasSpent: this.swapGasCost }
   }
 
   calcInByOut(
     amountOut: number,
     _direction: boolean,
   ): { inp: number; gasSpent: number } {
-    return { inp: amountOut / (1 - this.fee), gasSpent: this.swapGasCost }
+    if (this.token0.decimals === this.token1.decimals) {
+      return { inp: amountOut / (1 - this.fee), gasSpent: this.swapGasCost }
+    }
+    const exponent = this.token0.decimals - this.token1.decimals
+    const inp = amountOut * 10 ** exponent
+
+    return { inp: inp / (1 - this.fee), gasSpent: this.swapGasCost }
   }
 
   calcCurrentPriceWithoutFee(_direction: boolean): number {

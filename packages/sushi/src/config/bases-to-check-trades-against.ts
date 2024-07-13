@@ -552,6 +552,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WETH[ChainId.BERACHAIN_BARTIO],
     AWBTC[ChainId.BERACHAIN_BARTIO],
     AWETH[ChainId.BERACHAIN_BARTIO],
+    USDT[ChainId.BERACHAIN_BARTIO],
+    DAI[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',
@@ -568,24 +570,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'YEET',
       name: 'YEET',
       tokenURI: 'https://www.yeetit.xyz/yeetie.png',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x05D0dD5135E3eF3aDE32a9eF9Cb06e8D37A6795D',
-      symbol: 'USDT',
-      name: 'Tether USD Coin',
-      decimals: 6,
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x806Ef538b228844c73E8E692ADCFa8Eb2fCF729c',
-      symbol: 'DAI',
-      name: 'Decentralized USD Coin',
-      decimals: 18,
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png?1696509996',
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
