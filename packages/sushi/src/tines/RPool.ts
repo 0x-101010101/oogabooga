@@ -29,6 +29,7 @@ export enum PoolType {
   Izumi = 'Izumi',
   BondingCurve = 'BondingCurve',
   BondingCurveFloor = 'BondingCurveFloor',
+  Stablecoin = 'Stablecoin',
 }
 
 export abstract class RPool {
@@ -93,7 +94,7 @@ export abstract class RPool {
 
   // Should return real output, as close to the pool as possible. With rounding. No exceptions
   calcOutByInReal(amountIn: number, direction: boolean): number {
-    return this.calcOutByIn(amountIn, direction).out
+    return Math.floor(this.calcOutByIn(amountIn, direction).out)
   }
 
   // For multitoken pools

@@ -74,6 +74,7 @@ export class ExtractorClient {
   async start() {
     // extractor can sometimes take a while to start up and start serving requests
     await this.waitExtractorInit()
+    // Constantly looping functions
     this.updatePools()
     this.updateRequestedPairs()
   }
@@ -97,7 +98,7 @@ export class ExtractorClient {
     throw new Error('Failed to start with extractor server')
   }
 
-  async updatePools(): Promise<never> {
+  async updatePools(): Promise<void> {
     try {
       const url = `${this.extractorServer}/pool-codes-bin/${this.chainId}?stateId=${this.dataStateId}`
       if (DEBUG_PRINT) logger.info(url)
@@ -177,11 +178,11 @@ export class ExtractorClient {
     } catch (e) {
       logger.extractorError(`Pool download failed`, e)
     }
-    await new Promise((resolve) => setTimeout(resolve, this.poolUpdateInterval))
-    return await this.updatePools()
+    // Schedule after this ends, better than setInterval
+    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
-  async updateRequestedPairs(): Promise<never> {
+  async updateRequestedPairs(): Promise<void> {
     try {
       if (this.debugPrint)
         logger.info(`${this.extractorServer}/requested-pairs/${this.chainId}`)
@@ -215,8 +216,8 @@ export class ExtractorClient {
     } catch (e) {
       logger.error(`Pool download failed requestedPairs, ${e}`)
     }
-    await new Promise((resolve) => setTimeout(resolve, this.poolUpdateInterval))
-    return await this.updateRequestedPairs()
+    // Schedule after this ends, better than setInterval
+    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   // fetch pools for the pair if we didn't do it previously
@@ -357,7 +358,7 @@ export class ExtractorClient {
     }
   }
 
-  _getTokenListSorted(t0: Type, t1: Type): Type[] {
+  private _getTokenListSorted(t0: Type, t1: Type): Type[] {
     const common = BASES_TO_CHECK_TRADES_AGAINST[this.chainId] ?? []
     const additionalA =
       ADDITIONAL_BASES[this.chainId]?.[t0.wrapped.address] ?? []
@@ -387,48 +388,6 @@ export class ExtractorClient {
     return Array.from(this.poolCodesMap.values()).flat()
   }
 
-  async getAllPoolCodes(): Promise<PoolCode[]> {
-    try {
-      if (this.debugPrint)
-        logger.info(`${this.extractorServer}/pool-codes/${this.chainId}`)
-      const resp = await fetch(
-        `${this.extractorServer}/pool-codes/${this.chainId}`,
-      )
-      if (resp.status === 200) {
-        const data = await resp.text()
-        const start = performance.now()
-        const pools = deserializePoolCodesJSON(data)
-
-        // Update the tokenMap
-        this.tokenMap.clear()
-        pools.forEach((p) => {
-          const t0 = p.pool.token0
-          const t0Id = tokenId(t0.address)
-          if (this.tokenMap.get(t0Id) === undefined)
-            this.tokenMap.set(t0Id, new Token({ ...t0, chainId: this.chainId }))
-
-          const t1 = p.pool.token1
-          const t1Id = tokenId(t1.address)
-          if (this.tokenMap.get(t1Id) === undefined)
-            this.tokenMap.set(t1Id, new Token({ ...t1, chainId: this.chainId }))
-        })
-
-        logger.info(
-          `getAllPoolCodes: ${this.poolCodesMap.size} pools and ${
-            this.tokenMap.size
-          } tokens (${Math.round(performance.now() - start)}ms cpu time)`,
-        )
-        this.lastUpdatedTimestamp = Date.now()
-        return pools
-      } else {
-        logger.error(`Pool download failed, status=${resp.status}`)
-        return []
-      }
-    } catch (e) {
-      logger.error(`Pool download failed, ${e}`)
-      return []
-    }
-  }
   getPrice(address: Address) {
     return this.pricer.prices[address]
   }
