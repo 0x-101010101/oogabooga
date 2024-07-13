@@ -17,6 +17,5 @@ export * from './UniV3Pool.js'
 export * from './Utils.js'
 export * from './IzumiPool.js'
 export * from './bex'
-export * from './HoneySwapPool.js'
 
 export * from './functions/index.js'

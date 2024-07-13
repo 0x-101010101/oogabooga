@@ -894,8 +894,6 @@ export const USDT: Record<keyof typeof USDT_ADDRESS, Token> = {
       decimals: 6,
       symbol: 'USDT',
       name: 'Tether USD',
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661',
     },
     USDT_ADDRESS,
   ) as Omit<
@@ -930,8 +928,6 @@ export const DAI = addressMapToTokenMap(
     decimals: 18,
     symbol: 'DAI',
     name: 'Dai Stablecoin',
-    tokenURI:
-      'https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png?1696509996',
   },
   DAI_ADDRESS,
 ) as Record<keyof typeof DAI_ADDRESS, Token>
