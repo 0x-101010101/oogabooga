@@ -20,6 +20,9 @@ jobs:
 
       - name: Deploy Token List
         run: railway up -s token-list -d
+      - name: Deploy Indexer
+        run: railway up -s indexer -d
+
 
       # Bartio
       - name: Deploy Router bartio
@@ -28,5 +31,3 @@ jobs:
         run: railway up -s extractor-bartio -d
       - name: Deploy Public API bartio
         run: railway up -s public-api-bartio -d
-      - name: Deploy Indexer bartio
-        run: railway up -s indexer-bartio -d
