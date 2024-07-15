@@ -19,12 +19,14 @@ jobs:
         run: curl -fsSL https://railway.app/install.sh | sh
 
       - name: Deploy Token List
-        run: railway up -s token-list-dev -d
+        run: railway up -s token-list -d
 
       # Bartio
       - name: Deploy Router bartio
-        run: railway up -s router-bartio-prod -d
+        run: railway up -s router-bartio -d
       - name: Deploy Extractor bartio
-        run: railway up -s extractor-bartio-prod -d
+        run: railway up -s extractor-bartio -d
       - name: Deploy Public API bartio
-        run: railway up -s public-api-bartio-prod -d
+        run: railway up -s public-api-bartio -d
+      - name: Deploy Indexer bartio
+        run: railway up -s indexer-bartio -d
