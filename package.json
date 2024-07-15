@@ -1,44 +1,37 @@
 {
-  "name": "sushi",
+  "name": "oogabooga",
   "version": "0.0.0",
   "private": true,
   "workspaces": ["config/*", "packages/*", "apis/*", "apps/*", "protocols/*"],
   "scripts": {
     "build": "dotenv -- turbo run build",
-    "changeset": "changeset",
-    "changeset:release": "changeset publish",
-    "changeset:version": "changeset version && bun install --lockfile-only",
     "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!swap --filter=!swap-demo",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",
     "dev": "dotenv -- turbo run dev --no-cache --parallel --continue",
     "disable-remote-caching": "turbo unlink && rm -rf ./node_modules/.cache/turbo",
     "enable-remote-caching": "turbo link",
-    "extractor:dev": "turbo run dev --filter=@sushiswap/extractor-api",
-    "format": "bun sort && biome format . --write",
+    "format": "biome format . --write",
     "generate": "dotenv -- turbo run generate --no-cache --parallel --continue",
-    "preinstall": "bunx only-allow bun",
     "lint": "biome check .",
-    "router:dev": "turbo run dev --filter=@sushiswap/router-api",
-    "sort": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json'",
-    "sort-check": "sort-package-json 'package.json' 'apis/*/package.json' 'apps/*/package.json' 'config/*/package.json' 'jobs/*/package.json' 'packages/*/package.json' 'protocols/*/package.json' --check",
+    "lint:fix": "biome check . --write",
+    "preinstall": "bunx only-allow bun",
+    "extractor:dev": "turbo watch dev --filter=@oogabooga/extractor-api",
+    "router:dev": "turbo watch dev --filter=@oogabooga/router-api",
     "test": "dotenv -- turbo run test --parallel"
   },
   "dependencies": {},
   "devDependencies": {
     "@biomejs/biome": "1.8.3",
-    "@changesets/changelog-github": "0.4.8",
-    "@changesets/cli": "2.26.2",
     "@types/bun": "latest",
     "@types/jest": "29.5.5",
     "bignumber.js": "^9.1.2",
     "dotenv-cli": "6.0.0",
     "eslint": "8.43.0",
     "jest": "29.7.0",
-    "lefthook": "^1.6.18",
+    "lefthook": "^1.7.2",
     "next": "14.1.4",
     "react-confetti": "^6.1.0",
-    "sort-package-json": "2.10.0",
     "ts-jest": "29.1.1",
     "turbo": "2.0.6",
     "typescript": "5.5.3"
@@ -56,5 +49,9 @@
       "@viem/anvil@0.0.6": "patches/@viem__anvil@0.0.6.patch"
     }
   },
-  "trustedDependencies": ["aws-sdk", "swap", "@biomejs/biome"]
+  "trustedDependencies": [
+    "@biomejs/biome",
+    "@playwright/browser-chromium",
+    "aws-sdk"
+  ]
 }

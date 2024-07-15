@@ -13,11 +13,8 @@
 #       run: bundle audit
 #
 pre-commit:
-  parallel: true
   commands:
-    lint:
+    check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}"
-      run: bunx biome check --apply --no-errors-on-unmatched --files-ignore-unknown=true {staged_files} && git update-index --again
-    format:
-      glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}"
-      run: bun sort && bunx biome format {staged_files} --write --no-errors-on-unmatched && git update-index --again
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true

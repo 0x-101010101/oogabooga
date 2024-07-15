@@ -12,6 +12,8 @@ concurrency:
 env:
   CI: true
   DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
   release:

@@ -13,6 +13,6 @@ restartPolicyMaxRetries = 10
 [environments.pr.deploy]
 sleepApplication = true
 
-[environments.production.deploy]
+[environments.production-testnet.deploy]
 sleepApplication = false
 numReplicas = 2
