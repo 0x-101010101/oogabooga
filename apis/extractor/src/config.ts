@@ -7,6 +7,7 @@ import type {
   FactoryV3,
 } from '@sushiswap/extractor'
 import type { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
+import type { FactoryBerp } from '@sushiswap/extractor/dist/BerpExtractor'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -95,6 +96,14 @@ export function factoryBex(): FactoryBex {
   }
 }
 
+export function factoryBerp(): FactoryBerp {
+  return {
+    vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
+    assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+    provider: LiquidityProviders.Berp,
+  }
+}
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -131,6 +140,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesAlgebra: [algebraFactory(ChainId.BERACHAIN_BARTIO)],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
+    factoriesBerp: [factoryBerp()],
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',

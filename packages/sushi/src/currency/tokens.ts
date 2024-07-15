@@ -12,6 +12,7 @@ import {
   AWETH_ADDRESS,
   BAL_ADDRESS,
   BCT_ADDRESS,
+  BHONEY_ADDRESS,
   BUSD_ADDRESS,
   COMP_ADDRESS,
   CRV_ADDRESS,
@@ -848,6 +849,18 @@ export const AHONEY: Record<keyof typeof AHONEY_ADDRESS, Token> =
     },
     AHONEY_ADDRESS,
   ) as Record<keyof typeof AHONEY_ADDRESS, Token>
+
+export const BHONEY: Record<keyof typeof BHONEY_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 18,
+      symbol: 'bHONEY',
+      name: 'Honey bToken',
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    },
+    BHONEY_ADDRESS,
+  ) as Record<keyof typeof BHONEY_ADDRESS, Token>
 
 export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
   ...(addressMapToTokenMap(

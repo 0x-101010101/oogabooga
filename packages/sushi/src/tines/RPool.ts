@@ -29,6 +29,7 @@ export enum PoolType {
   Izumi = 'Izumi',
   BondingCurve = 'BondingCurve',
   BondingCurveFloor = 'BondingCurveFloor',
+  Vault4626 = 'Vault4626',
   Stablecoin = 'Stablecoin',
 }
 

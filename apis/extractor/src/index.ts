@@ -13,11 +13,18 @@ import poolCodes from './handlers/pool-codes/index.js'
 import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
 
+import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
 import requestStatistics from './request-statistics.js'
 
 const app: Express = express()
 
 logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
+
+// Explicit fail, if start fails
+extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID]).catch((err) => {
+  logger.error('Failed to start extractor', err)
+  return process.exit(1)
+})
 
 const cpuUsageStatistics = new CPUUsageStatistics(60_000)
 cpuUsageStatistics.start()

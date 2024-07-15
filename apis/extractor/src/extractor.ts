@@ -1,6 +1,4 @@
-import { logger } from '@oogabooga/utils'
 import { Extractor } from '@sushiswap/extractor'
-import { ADDITIONAL_BASES, BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
 import { CHAIN_ID, EXTRACTOR_CONFIG } from './config.js'
 
 const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
@@ -32,16 +30,5 @@ const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
 //     logger.info('Error fetching tokens to preload')
 //     throw e
 //   })
-
-// Explicit fail, if start fails
-extractor
-  .start(
-    BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID],
-    Object.values(ADDITIONAL_BASES[CHAIN_ID] ?? []).flat(),
-  )
-  .catch((err) => {
-    logger.error('Failed to start extractor', err)
-    return process.exit(1)
-  })
 
 export default extractor

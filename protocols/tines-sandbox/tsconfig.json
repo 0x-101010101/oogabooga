@@ -4,18 +4,17 @@
   "files": ["hardhat.config.cts"],
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDirs": ["./src", "./artifacts"],
+    "rootDir": "./src",
     "module": "preserve",
-    // "target": "preserve",
-    "esModuleInterop": true,
+    "moduleResolution": "Bundler",
+    "target": "ESNext",
+    "types": ["bun-types"],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "bundler",
-    "strict": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "skipDefaultLibCheck": true
   },
   "ts-node": {
     "experimentalResolver": true,

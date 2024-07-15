@@ -16,6 +16,7 @@ export * from './BerodromeRedeemPool.js'
 export * from './UniV3Pool.js'
 export * from './Utils.js'
 export * from './IzumiPool.js'
+export * from './BerpRPool.js'
 export * from './bex'
 export * from './HoneySwapPool.js'
 

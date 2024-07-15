@@ -9,6 +9,7 @@ import {
 import {
   BerodromeRPool,
   BerodromeRedeemRPool,
+  BerpRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
   type CLTick,
@@ -26,6 +27,7 @@ import type { LiquidityProviders } from './liquidity-providers/index.js'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
+  BerpPoolCode,
   BexCrocSwapPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
@@ -44,6 +46,7 @@ enum PoolTypeIndex {
   Beradrome = 5,
   BeradromeRedeem = 6,
   Bex = 7,
+  Berp = 12,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -184,6 +187,14 @@ export function serializePoolsBinary(
       stream.bigUInt(p.reserve1, p.address, 'res1')
       stream.uint16(p.poolIdx)
       stream.address(p.beraCrocMultiSwap)
+    } else if (pc instanceof BerpPoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.Berp)
+      stream.address(p.address)
+      stream.uint24(tokenIndex.get(p.token0.address) as number)
+      stream.uint24(tokenIndex.get(p.token1.address) as number)
+      stream.bigUInt(p.availableToMint)
+      stream.bigUInt(p.shareToAssetsPrice)
     } else {
       logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -291,6 +302,12 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Bex:
         pools[i++] = new BexCrocSwapPoolCode(
           readBexRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.Berp:
+        pools[i++] = new BerpPoolCode(
+          readBerpRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
         )
         break
@@ -489,6 +506,25 @@ function readBexRPool(
     reserve1,
     poolIdx,
     beraCrocMultiSwap,
+  )
+}
+
+function readBerpRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BerpRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const availableToMint = stream.bigUInt()
+  const shareToAssetsPrice = stream.bigUInt()
+
+  return new BerpRPool(
+    address,
+    token0,
+    token1,
+    availableToMint,
+    shareToAssetsPrice,
   )
 }
 

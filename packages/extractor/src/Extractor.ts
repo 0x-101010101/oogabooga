@@ -18,6 +18,7 @@ import {
   BeradromeExtractor,
   type FactoryBeradrome,
 } from './BeradromeExtractor.js'
+import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
 import { BexExtractor, type FactoryBex } from './Bex'
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiPoolWatcherStatus, IzumiWatcher } from './IzumiWatcher.js'
@@ -36,6 +37,7 @@ export type ExtractorConfig = {
   client: PublicClient
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
+  factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoriesIzumi?: FactoryIzumi[]
   // tickHelperContractIzumi: Address
@@ -69,6 +71,7 @@ export class Extractor {
   extractorAlg?: AlgebraExtractor
   extractorIz?: IzumiExtractor
   extractorBeradrome?: BeradromeExtractor
+  extractorBerp?: BerpExtractor
   extractorBex?: BexExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -170,6 +173,16 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
+    if (args.factoriesBerp && args.factoriesBerp.length > 0) {
+      this.extractorBerp = new BerpExtractor(
+        this.client,
+        args.factoriesBerp,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -185,6 +198,7 @@ export class Extractor {
         this.extractorIz?.start(),
         this.extractorBeradrome?.start(),
         this.extractorBex?.start(),
+        this.extractorBerp?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -310,6 +324,9 @@ export class Extractor {
       const poolsBex = this.extractorBex
         ? this.extractorBex.getPoolsForTokens(tokensUnique).prefetched
         : []
+      const poolsBerp = this.extractorBerp
+        ? this.extractorBerp.getPoolsForTokens(tokensUnique).prefetched
+        : []
       ++this.requestFinishedNum
       return pools2
         .concat(pools3)
@@ -317,6 +334,7 @@ export class Extractor {
         .concat(poolsIz)
         .concat(poolsBerodrome)
         .concat(poolsBex)
+        .concat(poolsBerp)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -396,6 +414,15 @@ export class Extractor {
         )
         fetching = fetching.concat(
           this.extractorBex.getPoolsBetweenTokenSets(baseUnique, addUnique)
+            .fetching,
+        )
+      }
+      if (this.extractorBerp) {
+        fetching = fetching.concat(
+          this.extractorBerp.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching = fetching.concat(
+          this.extractorBerp.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
         )
       }
@@ -499,6 +526,15 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
+      if (this.extractorBerp) {
+        const { prefetched, fetching } =
+          this.extractorBerp.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll = fetchingAll.concat(fetching)
+      }
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -584,6 +620,11 @@ export class Extractor {
         const poolsBex = this.extractorBex.getPoolsForTokens(tokensUnique)
         prefetched = poolsBex.prefetched
         fetchingNumber = poolsBex.fetching.length
+      }
+      if (this.extractorBerp) {
+        const poolsBerp = this.extractorBerp.getPoolsForTokens(tokensUnique)
+        prefetched = poolsBerp.prefetched
+        fetchingNumber = poolsBerp.fetching.length
       }
       for (let i = 0; i < tokensUnique.length; ++i) {
         for (let j = i + 1; j < tokensUnique.length; ++j) {
@@ -701,6 +742,12 @@ export class Extractor {
         })
       }
 
+      if (this.extractorBerp) {
+        const { prefetched } =
+          this.extractorBerp.getPoolsForTokens(tokensUnique)
+        poolsBeradrome = prefetched
+      }
+
       await Promise.any([Promise.allSettled(promises), delay(timeout)])
       const poolsV3 = watchersV3
         .map((w) => w.getPoolCode())
@@ -749,6 +796,7 @@ export class Extractor {
     if (this.extractorBeradrome)
       this.extractorBeradrome.getTokensPoolsQuantity(tokenMap)
     if (this.extractorBex) this.extractorBex.getTokensPoolsQuantity(tokenMap)
+    if (this.extractorBerp) this.extractorBerp.getTokensPoolsQuantity(tokenMap)
 
     return Array.from(tokenMap.entries()).sort(([, a], [, b]) => b - a)
   }
@@ -792,12 +840,16 @@ export class Extractor {
     const poolsBex = this.extractorBex
       ? this.extractorBex.getCurrentPoolCodes()
       : []
+    const poolsBerp = this.extractorBerp
+      ? this.extractorBerp.getCurrentPoolCodes()
+      : []
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
       .concat(poolsIz)
       .concat(poolsBerodrome)
       .concat(poolsBex)
+      .concat(poolsBerp)
   }
 
   // side effect: updated pools list is cleared
