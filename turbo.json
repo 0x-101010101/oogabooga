@@ -10,10 +10,6 @@
     ".prettierrc.js",
     "tsconfig.json"
   ],
-  "remoteCache": {
-    "enabled": true,
-    "signature": true
-  },
   "tasks": {
     "anvil": {
       "cache": false,

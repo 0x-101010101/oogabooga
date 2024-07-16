@@ -2,6 +2,7 @@ import { logger } from '@oogabooga/utils'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
+import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { type PoolType, type RPool, type RToken, setTokenId } from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
@@ -985,9 +986,8 @@ export class Graph {
         } catch (_err) {
           // Any arithmetic error or out-of-liquidity
           if (_err instanceof LowLiquidityError) {
-            // logger.info('Low liquidity on pool', _err.message)
           } else if (_err instanceof SingleSideLiquidity) {
-            // logger.info('Single side liquidity on pool', _err.message,
+          } else if (_err instanceof InsufficientSwapAmount) {
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
             logger.error('calcOutput error', _err, e.pool.address)

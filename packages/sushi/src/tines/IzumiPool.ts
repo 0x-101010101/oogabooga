@@ -8,6 +8,7 @@ import { SwapX2YModule } from './izumi/swapQuery/swapX2YModule.js'
 import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
 
 import LowLiquidityError from '../error/LowLiquidityError.js'
+import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import type { CLTick } from './CLPool.js'
 import {
   PoolType,
@@ -121,20 +122,9 @@ export class IzumiPool extends RPool {
     direction: boolean, // true if X2Y
   ): { out: number; gasSpent: number } {
     // offline query
-    // logger.info('calcOutByIn', amountIn, direction)
 
     if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
-    }
-
-    if (direction) {
-      if (this.reserve1 < this.minLiquidity) {
-        throw new LowLiquidityError('Izumi', 'Low liquidity X2Y')
-      }
-    } else {
-      if (this.reserve0 < this.minLiquidity) {
-        throw new LowLiquidityError('Izumi', 'Low liquidity Y2X')
-      }
     }
 
     const swapQueryState = {
@@ -187,29 +177,30 @@ export class IzumiPool extends RPool {
       this.fee,
     )
 
-    let result
     if (direction) {
-      // logger.info('Starting here', direction)
-      // logger.info('Pool: ', pool)
-      result = SwapX2YModule.swapX2Y(
+      const { amountY } = SwapX2YModule.swapX2Y(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
         lowPt,
       )
-      // logger.info('calcOutByIn result', result, direction)
+      if (JSBI.EQ(amountY, 0))
+        throw new InsufficientSwapAmount(this.uniqueID(), 'Izumi')
+
       return {
-        out: Number(result.amountY.toString()),
+        out: JSBI.toNumber(amountY),
         gasSpent: this.swapGasCost,
-      } // to do: consider gas
+      }
     } else {
-      result = SwapY2XModule.swapY2X(
+      const { amountX } = SwapY2XModule.swapY2X(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
         highPt,
       )
-      // logger.info('calcOutByIn result', result, direction)
+      if (JSBI.EQ(amountX, 0))
+        throw new InsufficientSwapAmount(this.uniqueID(), 'Izumi')
+
       return {
-        out: Number(result.amountX.toString()),
+        out: JSBI.toNumber(amountX),
         gasSpent: this.swapGasCost,
       }
     }
@@ -230,16 +221,6 @@ export class IzumiPool extends RPool {
 
     if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
-    }
-
-    if (direction) {
-      if (this.reserve1 < this.minLiquidity) {
-        throw new LowLiquidityError('Izumi', 'Low liquidity X2Y')
-      }
-    } else {
-      if (this.reserve0 < this.minLiquidity) {
-        throw new LowLiquidityError('Izumi', 'Low liquidity Y2X')
-      }
     }
 
     const swapQueryState = {
@@ -291,25 +272,36 @@ export class IzumiPool extends RPool {
       this.fee,
     )
 
-    let result
     if (direction) {
-      result = SwapX2YModule.swapX2YDesireY(
+      const { amountY } = SwapX2YModule.swapX2YDesireY(
         pool,
         JSBI.BigInt(Math.floor(amountOut)),
         lowPt,
       )
+      if (JSBI.EQ(amountY, 0))
+        throw new InsufficientSwapAmount(
+          this.uniqueID(),
+          'Izumi, low swap amount',
+        )
+
       return {
-        inp: Number(result.amountY.toString()),
+        inp: JSBI.toNumber(amountY),
         gasSpent: this.swapGasCost,
       } // to do: consider gas
     } else {
-      result = SwapY2XModule.swapY2XDesireX(
+      const { amountX } = SwapY2XModule.swapY2XDesireX(
         pool,
         JSBI.BigInt(Math.floor(amountOut)),
         highPt,
       )
+      if (JSBI.EQ(amountX, 0))
+        throw new InsufficientSwapAmount(
+          this.uniqueID(),
+          'Izumi: low swap amount',
+        )
+
       return {
-        inp: Number(result.amountX.toString()),
+        inp: JSBI.toNumber(amountX),
         gasSpent: this.swapGasCost,
       }
     }
