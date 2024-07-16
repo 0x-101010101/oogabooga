@@ -1,4 +1,6 @@
 import type { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 100_000 // todo change me
@@ -15,16 +17,7 @@ export class BerpRPool extends RPool {
     availableToMint: bigint,
     shareToAssetsPrice: bigint,
   ) {
-    super(
-      address,
-      token0,
-      token1,
-      0.005, // todo change me
-      0n,
-      0n,
-      undefined,
-      TYPICAL_SWAP_GAS_COST,
-    )
+    super(address, token0, token1, 0, 0n, 0n, undefined, TYPICAL_SWAP_GAS_COST)
 
     this.availableToMint = availableToMint
     this.shareToAssetsPrice = shareToAssetsPrice
@@ -54,15 +47,19 @@ export class BerpRPool extends RPool {
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
-    if (!direction) {
-      throw new Error('Unsupported direction of trade')
-    }
+    if (!direction)
+      throw new SingleSideLiquidity(
+        this.uniqueID(),
+        'Only support deposit direction',
+      )
 
     const avalableToMintInNumber = Number(this.availableToMint)
 
-    if (amountIn > avalableToMintInNumber * 0.8) {
-      throw new Error('Insufficient reserves to mint')
-    }
+    if (amountIn > avalableToMintInNumber * 0.8)
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'Insufficient reserves to mint',
+      )
 
     // x * y / denominator
     // assets.mulDiv(PRECISION, shareToAssetsPrice
@@ -76,16 +73,20 @@ export class BerpRPool extends RPool {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
-    if (!direction) {
-      throw new Error('Unsupported direction of trade')
-    }
+    if (!direction)
+      throw new SingleSideLiquidity(
+        this.uniqueID(),
+        'Only support deposit direction',
+      )
 
     const avalableToMintInNumber = Number(this.availableToMint)
     const shareToAssetsPrice = Number(this.shareToAssetsPrice)
 
-    if (amountIn > avalableToMintInNumber * 0.8) {
-      throw new Error('Insufficient reserves to mint')
-    }
+    if (amountIn > avalableToMintInNumber * 0.8)
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'Insufficient reserves to mint',
+      )
 
     const amountOut = (amountIn * 10 ** 18) / shareToAssetsPrice
 
@@ -99,18 +100,22 @@ export class BerpRPool extends RPool {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
-    if (!direction) {
-      throw new Error('Unsupported direction of trade')
-    }
+    if (!direction)
+      throw new SingleSideLiquidity(
+        this.uniqueID(),
+        'Only support deposit direction',
+      )
 
     const avalableToMintInNumber = Number(this.availableToMint)
     const shareToAssetsPrice = Number(this.shareToAssetsPrice)
 
     const amountIn = (amountOut * shareToAssetsPrice) / 10 ** 18
 
-    if (amountIn > avalableToMintInNumber * 0.8) {
-      throw new Error('Insufficient reserves to mint')
-    }
+    if (amountIn > avalableToMintInNumber * 0.8)
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'Insufficient reserves to mint',
+      )
 
     return {
       inp: amountIn,
