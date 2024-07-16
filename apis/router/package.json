@@ -30,7 +30,7 @@
     "@sentry/integrations": "^7.112.2",
     "@sentry/node": "7.112.2",
     "cors": "2.8.5",
-    "dotenv": "16.3.1",
+    "dotenv": "16.4.5",
     "express": "4.19.2",
     "sushi": "workspace:*",
     "viem": "2.16.4",

@@ -27,7 +27,7 @@
     "@oogabooga/utils": "workspace:*",
     "@sentry/node": "7.101.1",
     "@sushiswap/extractor": "workspace:*",
-    "dotenv": "16.3.1",
+    "dotenv": "16.4.5",
     "express": "4.19.2",
     "sushi": "workspace:*",
     "viem": "2.16.4",
