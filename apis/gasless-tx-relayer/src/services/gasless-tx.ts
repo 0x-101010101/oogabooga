@@ -8,15 +8,11 @@ import {
   isValidPermitSignature,
   tradeDataResultSchema,
 } from '@oogabooga/utils'
+import { GASLESS_TX_FORWARDER_ADDRESS } from 'sushi/config'
 import type { Address } from 'viem'
 import { GaslessForwarderAbi } from '~/abi/GaslessForwarder.ts'
 import { account, walletClient } from '~/chainClient.ts'
-import {
-  CHAIN_ID,
-  FORWARDER_ADDRESS,
-  NATIVE_ADDRESS,
-  ROUTER_SERVER,
-} from '~/config.ts'
+import { CHAIN_ID, NATIVE_ADDRESS, ROUTER_SERVER } from '~/config.ts'
 import { InvalidGaslessRequestSignature } from '~/error/InvalidGaslessRequestSignature.ts'
 import { InvalidPermitSignature } from '~/error/InvalidPermitSignature.ts'
 import {
@@ -60,7 +56,7 @@ export async function submitGaslessTransaction(
 
   return walletClient.writeContract({
     account,
-    address: FORWARDER_ADDRESS,
+    address: GASLESS_TX_FORWARDER_ADDRESS[CHAIN_ID],
     abi: GaslessForwarderAbi,
     functionName: 'execute',
     args: [gaslessRequestDataWithFee],
@@ -119,7 +115,7 @@ export async function submitGaslessTransactionWithPermit({
 
   return walletClient.writeContract({
     account,
-    address: FORWARDER_ADDRESS,
+    address: GASLESS_TX_FORWARDER_ADDRESS[CHAIN_ID],
     abi: GaslessForwarderAbi,
     functionName: 'executeWithPermit',
     args: [gaslessRequestDataWithFee, permitData],
