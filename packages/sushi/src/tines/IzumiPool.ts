@@ -9,7 +9,7 @@ import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
 
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
-import type { CLTick } from './CLPool.js'
+import { type CLTick, CL_MAX_TICK, CL_MIN_TICK } from './CLPool.js'
 import {
   PoolType,
   RPool,
@@ -134,15 +134,6 @@ export class IzumiPool extends RPool {
       liquidityX: JSBI.BigInt(this.reserve0.toString()),
     } as SwapQuery.State
 
-    const lowPt = Math.min(
-      this.limitOrdersY.at(0)?.index || swapQueryState.currentPoint,
-      this.points.at(0)?.index || swapQueryState.currentPoint,
-    )
-    const highPt = Math.max(
-      this.limitOrdersX.at(-1)?.index || swapQueryState.currentPoint,
-      this.points.at(-1)?.index || swapQueryState.currentPoint,
-    )
-
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
     // TODO: change into arrays at the start
@@ -178,6 +169,16 @@ export class IzumiPool extends RPool {
     )
 
     if (direction) {
+      const minLimitOrderPoint = this.limitOrdersX.at(0)?.index ?? CL_MAX_TICK
+      const minLiquidityPoint = this.points.at(0)?.index ?? CL_MAX_TICK
+      const lowPt = Math.max(minLimitOrderPoint, minLiquidityPoint)
+
+      if (lowPt > swapQueryState.currentPoint)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Iz: No liquidity in this direction',
+        )
+
       const { amountY } = SwapX2YModule.swapX2Y(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
@@ -191,6 +192,16 @@ export class IzumiPool extends RPool {
         gasSpent: this.swapGasCost,
       }
     } else {
+      const maxLimitOrderPoint = this.limitOrdersX.at(-1)?.index ?? CL_MIN_TICK
+      const maxLiquidityPoint = this.points.at(-1)?.index ?? CL_MIN_TICK
+      const highPt = Math.max(maxLimitOrderPoint, maxLiquidityPoint)
+
+      if (highPt < swapQueryState.currentPoint)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Iz: No liquidity in this direction',
+        )
+
       const { amountX } = SwapY2XModule.swapY2X(
         pool,
         JSBI.BigInt(Math.floor(amountIn)),
@@ -219,9 +230,8 @@ export class IzumiPool extends RPool {
     // offline query
     // logger.info('calcInByOut', amountOut, direction)
 
-    if (this.liquidity < this.minLiquidity) {
+    if (this.liquidity < this.minLiquidity)
       throw new LowLiquidityError('Izumi', 'Low liquidity')
-    }
 
     const swapQueryState = {
       sqrtPrice_96: JSBI.BigInt(this.sqrtPriceX96.toString()),
@@ -229,15 +239,6 @@ export class IzumiPool extends RPool {
       liquidity: JSBI.BigInt(this.liquidity.toString()),
       liquidityX: JSBI.BigInt(this.reserve0.toString()),
     } as SwapQuery.State
-
-    const lowPt = Math.max(
-      this.limitOrdersY.at(0)?.index || swapQueryState.currentPoint,
-      this.points.at(0)?.index || swapQueryState.currentPoint,
-    )
-    const highPt = Math.min(
-      this.limitOrdersX.at(-1)?.index || swapQueryState.currentPoint,
-      this.points.at(-1)?.index || swapQueryState.currentPoint,
-    )
 
     // in the above code, liquidityDeltaPoint is an strict ascending array of points where liquidity changed cross that point from left to right.
     // and liquidity[i] is liquidity value at liquidityDeltaPoint[i]
@@ -273,6 +274,16 @@ export class IzumiPool extends RPool {
     )
 
     if (direction) {
+      const minLimitOrderPoint = this.limitOrdersX.at(0)?.index ?? CL_MAX_TICK
+      const minLiquidityPoint = this.points.at(0)?.index ?? CL_MAX_TICK
+      const lowPt = Math.max(minLimitOrderPoint, minLiquidityPoint)
+
+      if (lowPt > swapQueryState.currentPoint)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Iz: No liquidity in this direction',
+        )
+
       const { amountY } = SwapX2YModule.swapX2YDesireY(
         pool,
         JSBI.BigInt(Math.floor(amountOut)),
@@ -289,6 +300,17 @@ export class IzumiPool extends RPool {
         gasSpent: this.swapGasCost,
       } // to do: consider gas
     } else {
+      const maxLimitOrderPoint = this.limitOrdersX.at(-1)?.index ?? CL_MIN_TICK
+      const maxLiquidityPoint = this.points.at(-1)?.index ?? CL_MIN_TICK
+      const highPt = Math.max(maxLimitOrderPoint, maxLiquidityPoint)
+
+      if (highPt < swapQueryState.currentPoint) {
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Iz: No liquidity in this direction',
+        )
+      }
+
       const { amountX } = SwapY2XModule.swapY2XDesireX(
         pool,
         JSBI.BigInt(Math.floor(amountOut)),
