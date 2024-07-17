@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/utils'
-import { GRAPH_URL } from './config.ts'
+import { CHAIN_ID, GRAPH_URL } from './config.ts'
 import type { Route, RouteRaw } from './types.ts'
 
 export const fetchRouteEvents = async (
@@ -41,7 +41,7 @@ export const querySubgraph = async (
   variables: unknown,
 ): Promise<{ routes: RouteRaw[] }> => {
   try {
-    const response = await fetch(GRAPH_URL, {
+    const response = await fetch(GRAPH_URL[CHAIN_ID], {
       method: 'POST',
       body: JSON.stringify({ query, variables }),
       headers: {

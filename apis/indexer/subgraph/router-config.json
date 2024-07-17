@@ -12,6 +12,12 @@
       "address": "0x3d58436B0341c8af14592A9fb86940a13EE2CE09",
       "startBlock": 622030,
       "chain": "berachain-bartio"
+    },
+    {
+      "abi": "router",
+      "address": "0x20e7a6ad9c2a63b00efad0afb9251477b8f95db6",
+      "startBlock": 1552211,
+      "chain": "berachain-bartio"
     }
   ]
 }
