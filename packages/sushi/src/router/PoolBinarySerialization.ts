@@ -144,6 +144,7 @@ export function serializePoolsBinary(
       stream.bigUInt(p.reserve1, p.address, 'res1')
       stream.int24(p.nearestPoint)
       stream.bigUInt(p.liquidity, p.address, 'liquidity')
+      stream.bigUInt(p.liquidityX, p.address, 'liquidityX')
       stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
       stream.uint24(p.points.length)
       p.points.forEach((t) => {
@@ -412,6 +413,7 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
   const reserve1 = stream.bigUInt()
   const nearestPoint = stream.int24()
   const liquidity = stream.bigUInt()
+  const liquidityX = stream.bigUInt()
   const sqrtPriceX96 = stream.bigUInt()
   const pointsLen = stream.uint24()
   const points: CLTick[] = new Array(pointsLen)
@@ -444,6 +446,7 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     reserve1,
     nearestPoint,
     liquidity,
+    liquidityX,
     sqrtPriceX96,
     points,
     pointDelta,

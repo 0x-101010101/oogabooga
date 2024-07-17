@@ -21,12 +21,17 @@ export function swapX2Y(
   points: CLTick[],
   limitOrdersX: LimitOrder[],
   limitOrdersY: LimitOrder[],
-): IzumiPoolSelfState {
+): {
+  point: number
+  liquidity: bigint
+  liquidityX: bigint
+  sqrtPriceX96: bigint
+} {
   const swapQueryState: SwapQuery.State = {
     currentPoint: _state.point,
     liquidity: JSBI.BigInt(_state.liquidity.toString()),
     sqrtPrice_96: LogPowMath.getSqrtPrice(_state.point),
-    liquidityX: JSBI.BigInt(_state.reserve0.toString()),
+    liquidityX: JSBI.BigInt(_state.liquidityX.toString()),
   }
 
   const liquidity = points.map((e) => JSBI.BigInt(e.DLiquidity.toString()))
@@ -51,15 +56,6 @@ export function swapX2Y(
 
   const sqrtRate96 = LogPowMath.getSqrtPrice(1)
   const pool = new iZiSwapPool(swapQueryState, orders, sqrtRate96, pd, fees)
-
-  const state: IzumiPoolSelfState = {
-    liquidity: BigInt(0),
-    reserve0: BigInt(0),
-    reserve1: BigInt(0),
-    point: 0,
-    sqrtPriceX96: BigInt(0),
-    blockNumber: 0,
-  }
 
   lowPt = Math.max(lowPt, pool.leftMostPt)
   // swapQueryInvariant(Orders.coverLowPoint(pool.orders, lowPt), SwapQueryErrCode.LOWPT_OVER_ORDER_RANGE_ERROR)
@@ -235,9 +231,11 @@ export function swapX2Y(
       break
     }
   }
-  state.point = st.currentPoint
-  state.reserve0 = BigInt(st.liquidityX.toString())
-  state.sqrtPriceX96 = BigInt(st.sqrtPrice_96.toString())
-  state.liquidity = BigInt(st.liquidity.toString())
-  return state
+
+  return {
+    point: st.currentPoint,
+    liquidity: BigInt(st.liquidity.toString()),
+    liquidityX: BigInt(st.liquidityX.toString()),
+    sqrtPriceX96: BigInt(st.sqrtPrice_96.toString()),
+  }
 }

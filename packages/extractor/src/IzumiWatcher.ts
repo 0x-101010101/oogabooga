@@ -7,7 +7,7 @@ import { _1e6 } from 'sushi'
 import type { Token } from 'sushi/currency'
 import { IzumiPoolCode, LiquidityProviders, type PoolCode } from 'sushi/router'
 import { type CLTick, IzumiPool } from 'sushi/tines'
-import { type Log, decodeEventLog } from 'viem'
+import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { swapX2Y } from './IzumiX2YSwap.js'
@@ -20,6 +20,7 @@ export interface IzumiPoolSelfState {
   reserve1: bigint
   point: number
   liquidity: bigint
+  liquidityX: bigint
   sqrtPriceX96: bigint
 }
 
@@ -159,13 +160,25 @@ export class IzumiWatcher extends EventEmitter {
         for (;;) {
           const {
             blockNumber,
-            returnValues: [state, pointSpacing],
+            returnValues: [state, pointSpacing, reserve0, reserve1],
           } = await this.client.callSameBlock([
             { address: this.address, abi: slot0Abi, functionName: 'state' },
             {
               address: this.address,
               abi: pointSpacingAbi,
               functionName: 'pointDelta',
+            },
+            {
+              address: this.token0.address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [this.address],
+            },
+            {
+              address: this.token1.address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [this.address],
             },
           ])
           if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
@@ -189,12 +202,14 @@ export class IzumiWatcher extends EventEmitter {
 
           this.state = {
             blockNumber,
-            reserve0: liquidityX as bigint,
-            reserve1: (liquidity - liquidityX) as bigint,
+            reserve0: reserve0 as bigint,
+            reserve1: reserve1 as bigint,
             point: point,
-            liquidity: liquidity as bigint,
-            sqrtPriceX96: sqrtPriceX96 as bigint,
+            liquidity: liquidity,
+            liquidityX: liquidityX,
+            sqrtPriceX96: sqrtPriceX96,
           }
+
           this.lastPoolCode = undefined
           this.wordLoadManager.onPoolTickChange(
             point,
@@ -325,6 +340,7 @@ export class IzumiWatcher extends EventEmitter {
           break
 
         const { amountX, amountY, sellXEarnY, fee } = data.args
+
         if (sellXEarnY) {
           const ticks = this.wordLoadManager.getAllTicks()
           const orders = this.wordLoadManager.getAllLimitOrders()
@@ -341,10 +357,11 @@ export class IzumiWatcher extends EventEmitter {
             orders[1],
           )
           this.state.point = finalSt.point
-          this.state.reserve0 = finalSt.reserve0
           this.state.liquidity = finalSt.liquidity
-          this.state.reserve1 = this.state.liquidity - this.state.reserve0
+          this.state.liquidityX = finalSt.liquidityX
           this.state.sqrtPriceX96 = finalSt.sqrtPriceX96
+          this.state.reserve0 += amountX
+          this.state.reserve1 -= amountY
         } else {
           const ticks = this.wordLoadManager.getAllTicks()
           const orders = this.wordLoadManager.getAllLimitOrders()
@@ -361,10 +378,11 @@ export class IzumiWatcher extends EventEmitter {
             orders[1],
           )
           this.state.point = finalSt.point
-          this.state.reserve0 = finalSt.reserve0
           this.state.liquidity = finalSt.liquidity
-          this.state.reserve1 = this.state.liquidity - this.state.reserve0
+          this.state.liquidityX = finalSt.liquidityX
           this.state.sqrtPriceX96 = finalSt.sqrtPriceX96
+          this.state.reserve0 -= amountX
+          this.state.reserve1 += amountY
         }
         break
       }
@@ -415,7 +433,7 @@ export class IzumiWatcher extends EventEmitter {
 
     const orders = this.wordLoadManager.getAllLimitOrders()
 
-    const v3Pool = new IzumiPool(
+    const izPool = new IzumiPool(
       this.address,
       this.token0.toRToken,
       this.token1.toRToken,
@@ -424,6 +442,7 @@ export class IzumiWatcher extends EventEmitter {
       this.state.reserve1,
       this.state.point,
       this.state.liquidity,
+      this.state.liquidityX,
       this.state.sqrtPriceX96,
       points,
       this.spacing,
@@ -432,7 +451,7 @@ export class IzumiWatcher extends EventEmitter {
     )
 
     const pc = new IzumiPoolCode(
-      v3Pool,
+      izPool,
       LiquidityProviders.Izumi,
       this.provider,
     )
