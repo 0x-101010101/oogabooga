@@ -97,6 +97,24 @@ const txResponse = t.Object({
   }),
 })
 
+const routerParams = t.Object({
+  tokenIn: tAddress(),
+  amountIn: t.String({
+    examples: ['1000000000000000'],
+  }),
+  tokenOut: tAddress(),
+  amountOutMin: t.String({
+    examples: ['900000000000000'],
+  }),
+  to: tAddress(),
+  route: t.String({
+    examples: ['0x7f746573743200'],
+  }),
+  value: t.String({
+    examples: ['1000000000000000'],
+  }),
+})
+
 const routeResponse = t.Array(
   t.Object({
     poolAddress: tAddress(),
@@ -170,6 +188,7 @@ const swapResponse = t.Union(
         examples: ['1000000000000000'],
       }),
       tx: txResponse,
+      routerParams: routerParams,
     }),
     t.Object({
       status: t.Literal(RouteStatus.NoWay, { examples: [RouteStatus.NoWay] }),
@@ -329,7 +348,7 @@ async function handleSwapRequest(
   )
 
   if (bestRoute.status === RouteStatus.NoWay) {
-    return { status: RouteStatus.NoWay, tx: {} } as const
+    return { status: RouteStatus.NoWay, tx: {}, routeParams: {} } as const
   }
 
   const data = encodeFunctionData({
@@ -356,6 +375,15 @@ async function handleSwapRequest(
       account: swapRequestData.from,
       to: ROUTER_ADDRESS,
       data,
+      value: rpParams.value?.toString() ?? '0',
+    },
+    routerParams: {
+      tokenIn: rpParams.tokenIn,
+      amountIn: rpParams.amountIn.toString(),
+      tokenOut: rpParams.tokenOut,
+      amountOutMin: rpParams.amountOutMin.toString(),
+      to: rpParams.to,
+      route: rpParams.routeCode,
       value: rpParams.value?.toString() ?? '0',
     },
   }
