@@ -1,67 +1,79 @@
+import type { Db } from '@oogabooga/database'
+import { requestLogs } from '@oogabooga/database/src/schema'
 import { logger } from '@oogabooga/utils'
-import * as _ from 'radash'
+import { debounce } from 'radash'
 
-const API = 'https://sunny-learning-production-testnet.up.railway.app'
-
-const hashApiKey = (apiKey: string) => {
-  const hasher = new Bun.CryptoHasher('sha512-256')
-  hasher.update(apiKey)
-  return hasher.digest('base64')
+type Usage = {
+  clientIp: string
+  serviceId: string
+  clientUniqueId: string
+  responseCode: string
+  route: string
+  time: Date
 }
 
-const apiNames = async () => {
-  const textFile = await Bun.file('api-keys.csv').text()
-  const apiKeys = textFile.split('\n').map((x) => {
-    const [_, key, name] = x.split(',')
-    const apiKey = key.replace('"', '')
+export class Analytics {
+  readonly MAX_QUEUE_SIZE = 10000
+  private batchCount
+  private db: Db
+  readonly serviceId: string
+  private logQueue: Usage[] = []
+  private debouncedSaveLogs: ReturnType<typeof debounce>
 
-    return { apiKey, hashed: hashApiKey(apiKey), name }
-  })
-  return new Map(apiKeys.map((x) => [x.hashed, x]))
-}
-
-async function queryTraces() {
-  const url = new URL(`${API}/api/traces`)
-  url.searchParams.set('service', 'public-api')
-  url.searchParams.set('limit', '5000')
-  url.searchParams.set('start', '1716980400000000')
-
-  const res = await fetch(url)
-  const traces = await res.json()
-  logger.info('Total calls', traces.data.length)
-  const spans = traces.data.map((data: any) => data.spans[0])
-  const startTimes: number[] = spans.map((span: any) => span.startTime)
-
-  const apiKeyMap = await apiNames()
-
-  const relevantStats: {
-    timestamp: number
-    apiKeyHash: string
-    name: string
-  }[] = spans.map((span: any) => {
-    const apiKeyHash = span.tags[0].value
-    return {
-      timestamp: span.startTime,
-      apiKeyHash,
-      name: apiKeyMap.get(apiKeyHash)?.name,
+  constructor(serviceId: string, db: Db, batchCount = 1000) {
+    if (batchCount < 1 || batchCount > this.MAX_QUEUE_SIZE) {
+      throw new Error(
+        `Batch count must be greater than 0 and less than ${this.MAX_QUEUE_SIZE}`,
+      )
     }
-  })
 
-  const earliestTime = new Date(Math.min(...startTimes) / 1000)
-  const latestTime = new Date(Math.max(...startTimes) / 1000)
+    this.serviceId = serviceId
+    this.db = db
+    this.batchCount = batchCount
 
-  logger.info('Start', earliestTime, 'End', latestTime)
-  logger.info(
-    'Result',
-    _.counting(relevantStats, (value) => value.name),
-  )
+    this.debouncedSaveLogs = debounce(
+      { delay: 1000 * 60 },
+      this.saveLogs.bind(this),
+    )
+  }
+
+  saveUsageData(data: {
+    clientIp: string
+    clientUniqueId: string
+    responseCode: string
+    route: string
+    time: Date
+  }) {
+    this.logQueue.push({
+      ...data,
+      serviceId: this.serviceId,
+    })
+
+    if (
+      this.logQueue.length >= this.batchCount ||
+      this.logQueue.length >= this.MAX_QUEUE_SIZE
+    ) {
+      this.debouncedSaveLogs.flush()
+    } else {
+      this.debouncedSaveLogs()
+    }
+  }
+
+  private saveLogs() {
+    if (this.logQueue.length === 0) {
+      return
+    }
+
+    this.db
+      .insert(requestLogs)
+      .values(this.logQueue)
+      .then(() => {
+        logger.info('Saving API usage logs')
+      })
+      .catch((err) => {
+        logger.warning('Failed to insert request log', { err })
+      })
+
+    this.logQueue.length = 0
+  }
 }
-
-queryTraces()
-  .then(() => {
-    logger.info('Analytics fetched')
-    process.exit(0)
-  })
-  .catch((err) => {
-    logger.error(err)
-  })

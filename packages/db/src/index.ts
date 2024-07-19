@@ -14,4 +14,5 @@ const createMigrationDb = (databaseUrl: string) => {
   return drizzle(migrationClient, { schema })
 }
 
-export { schema, createDb, createMigrationDb }
+type Db = ReturnType<typeof createDb>
+export { schema, createDb, createMigrationDb, type Db }

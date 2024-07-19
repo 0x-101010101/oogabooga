@@ -14,7 +14,8 @@ const priceApi = new Elysia({
   .get(
     '',
     async ({ query, error }) => {
-      const { currency } = query
+      let { currency } = query
+      if (!currency) currency = 'USD'
       try {
         const prices = priceProvider.prices[currency]
         return Object.entries(prices).map<{
