@@ -2,7 +2,13 @@ import { logger } from '@oogabooga/utils'
 import * as Sentry from '@sentry/bun'
 import { CronJob } from 'cron'
 import api from './api'
-import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
+import {
+  CHAIN_ID,
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  defaultSyncConfig,
+} from './config'
 import { runSync } from './service/stats.ts'
 
 logger.init(
@@ -12,17 +18,17 @@ logger.init(
   SENTRY_ENVIRONMENT,
 )
 
+logger.info(`Server started on port ${PORT}`)
+
 const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'sync-stats')
 
-const job = new CronJobWithCheckIn('0 */4 * * *', runSync)
+const job = new CronJobWithCheckIn('0 */4 * * *', async () =>
+  runSync(defaultSyncConfig),
+)
 
 job.start()
 
-runSync().catch((e) => {
-  logger.error('Error encountered while synchronizing stats on startup', e)
-})
-
-logger.info(`Server started on port ${PORT}`)
+await runSync(defaultSyncConfig)
 
 export default {
   port: PORT,

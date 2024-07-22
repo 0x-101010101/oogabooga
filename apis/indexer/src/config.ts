@@ -22,3 +22,8 @@ export const GRAPH_URL: Record<IndexerChainId, string> = {
   [ChainId.BERACHAIN_BARTIO]:
     'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
 } as const
+
+export const defaultSyncConfig = {
+  times: 8,
+  backoff: (i: number) => 1000 * 2 ** i,
+}

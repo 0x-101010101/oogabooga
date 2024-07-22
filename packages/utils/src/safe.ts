@@ -1,4 +1,5 @@
 import * as _ from 'radash'
+import type { GenericAsyncFunction, RetryConfigParams } from './types.ts'
 
 /**
  * Set of functions to wrap around promises to make them safe
@@ -26,11 +27,14 @@ export async function safeTry<T>(promise: Promise<T>): SafePromise<T> {
   return _.try(() => promise)()
 }
 
-export async function safeReliableTry<T>(
-  fn: () => Promise<T>,
-  options = {
-    times: 3,
-  },
-): SafePromise<T> {
-  return _.try(() => _.retry(options, fn))()
+export async function safeReliableTry<TResponse, TParams extends any[]>(
+  func: GenericAsyncFunction<TResponse, TParams>,
+  ...args: [...TParams, RetryConfigParams?]
+): SafePromise<Awaited<TResponse>> {
+  const funcArgs = args.slice(0, func.length) as TParams
+  const retryOptions = (args[func.length] || {}) as RetryConfigParams
+
+  return _.try(() => {
+    return _.retry(retryOptions, async () => func(...funcArgs))
+  })()
 }

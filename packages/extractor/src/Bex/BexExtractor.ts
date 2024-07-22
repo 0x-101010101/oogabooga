@@ -507,8 +507,9 @@ export class BexExtractor {
     factory: FactoryBex,
     poolMetadata: PoolMetadata,
   ): SafePromise<PoolData | undefined> {
-    const [err, res] = await safeReliableTry(async () =>
-      this.multiCallAggregator.callContractSameBlock(
+    const [err, res] = await safeReliableTry(
+      this.multiCallAggregator.callContractSameBlock.bind(
+        this.multiCallAggregator,
         factory.crocQuery,
         CROC_QUERY_ABI,
         [

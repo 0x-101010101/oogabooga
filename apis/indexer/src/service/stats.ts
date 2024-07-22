@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger, safeReliableTry } from '@oogabooga/utils'
 import BigNumber from 'bignumber.js'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
@@ -96,8 +96,17 @@ const getTokenVolume = (
   return null
 }
 
-export const runSync = async () => {
+export const runSync = async (
+  retryStrategy: {
+    times?: number | undefined
+    delay?: number | null | undefined
+    backoff?: ((count: number) => number) | undefined
+  } = {},
+) => {
   logger.info('Sync started')
-  await syncStats()
+  const [err] = await safeReliableTry(syncStats, retryStrategy)
+  if (err) {
+    logger.error(`Error running sync ${err.message}`)
+  }
   logger.info('Sync finished')
 }
