@@ -1,4 +1,4 @@
-import { RouterLiquiditySource } from 'sushi/router'
+import { LiquidityProviders, RouterLiquiditySource } from 'sushi/router'
 import { type Address, type Hex, isAddress } from 'viem'
 import z from 'zod'
 
@@ -44,4 +44,5 @@ export const querySchema3_2 = z.object({
       }),
     }),
   ),
+  liquidityProviders: z.optional(z.array(z.nativeEnum(LiquidityProviders))),
 })

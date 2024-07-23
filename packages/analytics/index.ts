@@ -35,6 +35,14 @@ export class Analytics {
       { delay: 1000 * 60 },
       this.saveLogs.bind(this),
     )
+
+    process.on('beforeExit', () => {
+      this.debouncedSaveLogs.flush()
+    })
+
+    process.on('exit', () => {
+      this.debouncedSaveLogs.flush()
+    })
   }
 
   saveUsageData(data: {

@@ -29,6 +29,7 @@ import {
   SENTRY_ENVIRONMENT,
 } from './config.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
+import { liquidityProviders } from './handlers/pools/index.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
 import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
@@ -80,6 +81,8 @@ async function start() {
   app.get('/health', (_, res: Response) => {
     return res.status(routerProvider.ready ? 200 : 503).send()
   })
+
+  app.get(`/liquidity-providers`, liquidityProviders(routerProvider))
 
   app.post(`/swap/v4/${CHAIN_ID}`, swapV4(routerProvider))
 

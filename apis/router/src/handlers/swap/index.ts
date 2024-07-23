@@ -76,10 +76,12 @@ function handler(
           source,
           to,
           maxPriceImpact,
+          liquidityProviders,
         } = parsed.data
 
         if (permitData) {
-          if (!isValidPermitSignature(permitData)) {
+          const validPermitSignature = await isValidPermitSignature(permitData)
+          if (!validPermitSignature) {
             swapRequestStatistics.requestRejected(
               ResponseRejectReason.PERMIT_SIGNATURE_INVALID,
             )
@@ -160,6 +162,14 @@ function handler(
         getStaticPoolCodes(CHAIN_ID).forEach((p) =>
           poolCodesMap.set(p.pool.uniqueID(), p),
         )
+
+        if (liquidityProviders && liquidityProviders.length > 0) {
+          for (const [poolCodeId, poolCode] of poolCodesMap) {
+            if (!liquidityProviders.includes(poolCode.liquidityProvider)) {
+              poolCodesMap.delete(poolCodeId)
+            }
+          }
+        }
 
         const gasPrice = client.gasPriceProvider.currGasPrice
         const bestRoute = Router.findBestRoute(

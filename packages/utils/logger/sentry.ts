@@ -9,13 +9,8 @@ export const initSentry = (
     serverName: serviceId,
     dsn: sentryDns,
     environment: sentryEnvironment,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: true }),
-      Sentry.captureConsoleIntegration({
-        levels: ['error'],
-      }),
-    ],
-    tracesSampleRate: 0.1,
+    integrations: [new Sentry.Integrations.Http({ tracing: true })],
+    tracesSampleRate: 0.01,
   })
 
 export const captureException = Sentry.captureException
