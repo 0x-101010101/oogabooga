@@ -229,7 +229,8 @@ export class LogFilter2 {
     this.blockHashMap.set(block.hash, block)
 
     const backupPlan = (context?: unknown) => {
-      logger.extractorError(`getLog failed for block ${block.hash}`, context)
+      // Usually called due to dropped blocks
+      logger.warning(`getLog failed for block ${block.hash}`, context)
       this.restart()
     }
 

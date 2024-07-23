@@ -8,7 +8,11 @@ import {
 } from '@oogabooga/router'
 import { logger } from '@oogabooga/utils'
 import cors from 'cors'
-import express, { type Express, type Response } from 'express'
+import express, {
+  type Express,
+  type Response,
+  type ErrorRequestHandler,
+} from 'express'
 import type { ChainId } from 'sushi/chain'
 import type { PublicClientConfigChainIds } from 'sushi/config'
 import swapRequestStatistics from './SwapRequestStatistics.js'
@@ -89,6 +93,25 @@ async function start() {
     `/price/v1/${CHAIN_ID}/:address`,
     priceByAddressHandler(priceProvider),
   )
+
+  app.get(`test`, () =>
+    ((_, _res) => {
+      throw new Error('tester')
+    })(),
+  )
+
+  const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+    // Catch bad JSON and other syntax errors
+    if (err instanceof SyntaxError) {
+      return res.status(400).send({ status: 400, message: err.message }) // Bad request
+    }
+    logger.error(err)
+    return res
+      .status(422)
+      .send({ status: 422, message: 'Unprocessable content' })
+  }
+
+  app.use(errorHandler)
 
   app.listen(PORT, () => {
     logger.info(`Router ${CHAIN_ID} app listening on port ${PORT}`)

@@ -193,7 +193,7 @@ export class BexExtractor {
     // TODO: Move it back to constructor once concurrency is enabled
     this.logFilter.addFilter(BexCrocEventAbi, (logs?: Log[]) => {
       if (!logs) {
-        logger.warning('Log collecting failed. Pools refetching')
+        logger.warning('Bex: Log collecting failed. Pools refetching')
         return this.updatePools()
       }
 
@@ -244,14 +244,13 @@ export class BexExtractor {
           CrocWarmCmdInputAbiParameters,
           input,
         )
+        if (!isValidProtocolCmd(protocolCmd)) return 'eventUnknown'
 
         const poolIdx = Number(_poolIdx)
         if (!isValidPoolIdx(poolIdx)) return 'eventUnknown'
 
         const poolCode = this.getPool(log.address, base, quote, poolIdx)
         if (!poolCode) return 'eventUnknown'
-
-        if (!isValidProtocolCmd(protocolCmd)) return 'eventUnknown'
 
         // Unsure yet what happens with liquidity so can find out when event is seen
         if (protocolCmd === protocolCmds.HARVEST_LP) {
@@ -450,7 +449,7 @@ export class BexExtractor {
         },
         body: JSON.stringify({
           query: `{
-        pools(first: 500) {
+        pools(first: 1000) {
           base
           quote
           poolIdx

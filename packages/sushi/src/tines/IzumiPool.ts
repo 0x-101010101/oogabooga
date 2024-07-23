@@ -127,6 +127,9 @@ export class IzumiPool extends RPool {
   ): { out: number; gasSpent: number } {
     // offline query
 
+    if (amountIn === 0)
+      throw new InsufficientSwapAmount(this.uniqueID(), "Izumi: Can't swap 0")
+
     if (this.liquidity < this.minLiquidity) {
       throw new LowLiquidityError('Izumi', 'Low liquidity')
     }
@@ -233,6 +236,9 @@ export class IzumiPool extends RPool {
   ): { inp: number; gasSpent: number } {
     // offline query
     // logger.info('calcInByOut', amountOut, direction)
+
+    if (amountOut === 0)
+      throw new InsufficientSwapAmount(this.uniqueID(), "Izumi: Can't swap 0")
 
     if (this.liquidity < this.minLiquidity)
       throw new LowLiquidityError('Izumi', 'Low liquidity')
