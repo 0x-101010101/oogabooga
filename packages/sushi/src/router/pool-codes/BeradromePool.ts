@@ -1,19 +1,11 @@
-import type {
-  BerodromeRedeemRPool,
-  MultiRoute,
-  RouteLeg,
-} from '../../tines/index.js'
+import type { BeradromeRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BerodromeRedeemPoolCode extends PoolCode {
-  constructor(
-    pool: BerodromeRedeemRPool,
-    liquidityProvider: LiquidityProviders,
-    providerName: string,
-  ) {
-    super(pool, liquidityProvider, `${providerName}`)
+export class BeradromePoolCode extends PoolCode {
+  constructor(pool: BeradromeRPool, liquidityProvider: LiquidityProviders) {
+    super(pool, liquidityProvider, `Beradrome ${(pool?.fee || 0) * 100}%`)
   }
 
   override getStartPoint(): string {
@@ -30,13 +22,15 @@ export class BerodromeRedeemPoolCode extends PoolCode {
   }
 
   override getSwapCodeForRouteProcessor2(
-    _leg: RouteLeg,
+    leg: RouteLeg,
     _route: MultiRoute,
     to: string,
   ): string {
     const code = new HEXer()
-      .uint8(8) // RedeemBeradrome
+      .uint8(7) // uniV2 pool
       .address(this.pool.address)
+      .bool(leg.tokenFrom.address === this.pool.token0.address)
+      .uint32(Math.floor(new Date().getTime() / 1000 + 60 * 10)) // Give it extra 24 hours min to execute
       .address(to)
       .toString()
     return code
@@ -44,9 +38,9 @@ export class BerodromeRedeemPoolCode extends PoolCode {
 
   override getSwapCodeForRouteProcessor4(
     leg: RouteLeg,
-    route: MultiRoute,
+    _route: MultiRoute,
     to: string,
   ): string {
-    return this.getSwapCodeForRouteProcessor2(leg, route, to)
+    return this.getSwapCodeForRouteProcessor2(leg, _route, to)
   }
 }

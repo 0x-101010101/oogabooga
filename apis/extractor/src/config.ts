@@ -12,8 +12,8 @@ import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
   type AlgebraChainId,
-  BERODROME_FACTORY_ADDRESS,
-  type BerodromeChainId,
+  BERADROME_FACTORY_ADDRESS,
+  type BeradromeChainId,
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
@@ -76,9 +76,9 @@ export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
   } as const
 }
 
-export function factoryBeradrome(chainId: BerodromeChainId): FactoryBeradrome {
+export function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
   return {
-    address: BERODROME_FACTORY_ADDRESS[chainId],
+    address: BERADROME_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Beradrome,
   }
 }

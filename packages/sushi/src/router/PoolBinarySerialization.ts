@@ -7,8 +7,8 @@ import {
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
 import {
-  BerodromeRPool,
-  BerodromeRedeemRPool,
+  BeradromeRPool,
+  BeradromeRedeemRPool,
   BerpRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
@@ -163,7 +163,7 @@ export function serializePoolsBinary(
         stream.bigInt(t.sellingToken)
       })
     } else if (pc instanceof BeradromePoolCode) {
-      const p = pc.pool as BerodromeRPool
+      const p = pc.pool as BeradromeRPool
       stream.uint8(PoolTypeIndex.Beradrome)
       stream.address(p.address)
       stream.uint24(tokenIndex.get(p.token0.address) as number)
@@ -172,7 +172,7 @@ export function serializePoolsBinary(
       stream.bigUInt(p.reserve1, p.address, 'res1')
       stream.bigUInt(BigInt(p.virtualReserve0Number), p.address, 'vres0')
     } else if (pc instanceof BeradromeRedeemPoolCode) {
-      const p = pc.pool as BerodromeRedeemRPool
+      const p = pc.pool as BeradromeRedeemRPool
       stream.uint8(PoolTypeIndex.BeradromeRedeem)
       stream.address(p.address)
       stream.uint24(tokenIndex.get(p.token0.address) as number)
@@ -290,14 +290,12 @@ export function deserializePoolsBinary(
         pools[i++] = new BeradromePoolCode(
           readBeradromeRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
-          liquidityProvider,
         )
         break
       case PoolTypeIndex.BeradromeRedeem:
         pools[i++] = new BeradromeRedeemPoolCode(
           readBeradromeRedeemRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
-          liquidityProvider,
         )
         break
       case PoolTypeIndex.Bex:
@@ -458,14 +456,14 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
 function readBeradromeRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
-): BerodromeRPool {
+): BeradromeRPool {
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
   const virtualReserve0 = stream.bigUInt()
-  return new BerodromeRPool(
+  return new BeradromeRPool(
     address,
     token0,
     token1,
@@ -478,12 +476,12 @@ function readBeradromeRPool(
 function readBeradromeRedeemRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
-): BerodromeRedeemRPool {
+): BeradromeRedeemRPool {
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const frRes0 = stream.bigUInt()
-  return new BerodromeRedeemRPool(address, token0, token1, frRes0)
+  return new BeradromeRedeemRPool(address, token0, token1, frRes0)
 }
 
 function readBexRPool(

@@ -6,7 +6,7 @@ import {
   BeradromeRedeemPoolCode,
   LiquidityProviders,
 } from 'sushi/router'
-import { BerodromeRPool, BerodromeRedeemRPool, type RToken } from 'sushi/tines'
+import { BeradromeRPool, BeradromeRedeemRPool, type RToken } from 'sushi/tines'
 import {
   type Address,
   type Log,
@@ -492,7 +492,7 @@ export class BeradromeExtractor {
   }) {
     const startTime =
       args.startTime === undefined ? performance.now() : args.startTime
-    const pool = new BerodromeRPool(
+    const pool = new BeradromeRPool(
       args.address,
       args.token0.toRToken,
       args.token1.toRToken,
@@ -502,11 +502,7 @@ export class BeradromeExtractor {
     )
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
-      poolCode: new BeradromePoolCode(
-        pool,
-        LiquidityProviders.Beradrome,
-        'Beradrome',
-      ),
+      poolCode: new BeradromePoolCode(pool, LiquidityProviders.Beradrome),
     }
     this.poolMap.set(args.address.toLowerCase(), poolState)
     if (args.addToCache)
@@ -544,7 +540,7 @@ export class BeradromeExtractor {
     token1: Token
     frReserve0: bigint
   }) {
-    const redeemPool = new BerodromeRedeemRPool(
+    const redeemPool = new BeradromeRedeemRPool(
       args.address,
       args.token0.toRToken,
       args.token1.toRToken,
@@ -553,7 +549,6 @@ export class BeradromeExtractor {
     const redeemPoolCode = new BeradromeRedeemPoolCode(
       redeemPool,
       LiquidityProviders.Beradrome,
-      'Beradrome Redeem',
     )
     this.redeemPoolMap.set(args.address.toLowerCase(), redeemPoolCode)
     ++this.watchedPools

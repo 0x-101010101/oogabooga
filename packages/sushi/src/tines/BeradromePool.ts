@@ -1,9 +1,10 @@
 import type { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 135_000
 
-export class BerodromeRPool extends RPool {
+export class BeradromeRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
 
@@ -53,7 +54,10 @@ export class BerodromeRPool extends RPool {
         amountIn >
         (this.reserve1Number * this.reserve0Number) / this.virtualReserve0Number
       ) {
-        throw 'Beradrome ExceedsSwapMarketReserves'
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'BD: ExceedsSwapMarketReserves',
+        )
       }
     }
 

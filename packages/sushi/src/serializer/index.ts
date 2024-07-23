@@ -18,8 +18,8 @@ import {
   UniV3PoolCode,
 } from '../router/index.js'
 import {
-  BerodromeRPool,
-  BerodromeRedeemRPool,
+  BeradromeRPool,
+  BeradromeRedeemRPool,
   BerpRPool,
   BexCrocSwapRPool,
   BridgeBento,
@@ -55,9 +55,9 @@ serializer.declarePersistable(CurveMultitokenPool)
 serializer.declarePersistable(CurveMultitokenCore)
 serializer.declarePersistable(Native)
 serializer.declarePersistable(BeradromePoolCode)
-serializer.declarePersistable(BerodromeRPool)
+serializer.declarePersistable(BeradromeRPool)
 serializer.declarePersistable(BeradromeRedeemPoolCode)
-serializer.declarePersistable(BerodromeRedeemRPool)
+serializer.declarePersistable(BeradromeRedeemRPool)
 serializer.declarePersistable(BerpRPool)
 serializer.declarePersistable(BexCrocSwapPoolCode)
 serializer.declarePersistable(BexCrocSwapRPool)

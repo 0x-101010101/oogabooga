@@ -12,7 +12,7 @@ const TYPICAL_SWAP_GAS_COST = 100_000
  * Always trades the tokens 1 to 1
  * Trades in only one direction from token1 to token0
  */
-export class BerodromeRedeemRPool extends RPool {
+export class BeradromeRedeemRPool extends RPool {
   // Reserve0 serves as the frReserves0
   // Updating reserves should only affect reserve0
   constructor(
@@ -43,12 +43,15 @@ export class BerodromeRedeemRPool extends RPool {
   ): { out: number; gasSpent: number } {
     // Should not accept buying. Only trading token1 for token0
     if (direction) {
-      throw new SingleSideLiquidity(this.uniqueID(), 'Only supports selling')
+      throw new SingleSideLiquidity(
+        this.uniqueID(),
+        'BDR: Only supports selling',
+      )
     }
     if (amountIn > this.reserve0) {
       throw new LowLiquidityError(
         this.uniqueID(),
-        'Insufficient reserves to redeem',
+        'BDR: Insufficient reserves to redeem',
       )
     }
 
@@ -61,12 +64,15 @@ export class BerodromeRedeemRPool extends RPool {
   ): { inp: number; gasSpent: number } {
     // Should not accept buying. Only trading token1 for token0
     if (direction) {
-      throw new SingleSideLiquidity(this.uniqueID(), 'Only supports selling')
+      throw new SingleSideLiquidity(
+        this.uniqueID(),
+        'BDR: Only supports selling',
+      )
     }
     if (amountOut > this.reserve0) {
       throw new LowLiquidityError(
         this.uniqueID(),
-        'Insufficient reserves to redeem',
+        'BDR: Insufficient reserves to redeem',
       )
     }
 

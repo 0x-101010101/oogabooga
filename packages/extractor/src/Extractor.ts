@@ -318,7 +318,7 @@ export class Extractor {
             .prefetched.map((w) => w.getPoolCode())
             .filter((pc) => pc !== undefined) as PoolCode[])
         : []
-      const poolsBerodrome = this.extractorBeradrome
+      const poolsBeradrome = this.extractorBeradrome
         ? this.extractorBeradrome.getPoolsForTokens(tokensUnique).prefetched
         : []
       const poolsBex = this.extractorBex
@@ -332,7 +332,7 @@ export class Extractor {
         .concat(pools3)
         .concat(poolsAlg)
         .concat(poolsIz)
-        .concat(poolsBerodrome)
+        .concat(poolsBeradrome)
         .concat(poolsBex)
         .concat(poolsBerp)
     } catch (e) {
@@ -611,10 +611,10 @@ export class Extractor {
         fetchingNumber += pools3.fetching.length
       }
       if (this.extractorBeradrome) {
-        const poolsBerodrome =
+        const poolsBeradrome =
           this.extractorBeradrome.getPoolsForTokens(tokensUnique)
-        prefetched = poolsBerodrome.prefetched
-        fetchingNumber = poolsBerodrome.fetching.length
+        prefetched = poolsBeradrome.prefetched
+        fetchingNumber = poolsBeradrome.fetching.length
       }
       if (this.extractorBex) {
         const poolsBex = this.extractorBex.getPoolsForTokens(tokensUnique)
@@ -834,7 +834,7 @@ export class Extractor {
     const poolsIz = this.extractorIz
       ? this.extractorIz.getCurrentPoolCodes()
       : []
-    const poolsBerodrome = this.extractorBeradrome
+    const poolsBeradrome = this.extractorBeradrome
       ? this.extractorBeradrome.getCurrentPoolCodes()
       : []
     const poolsBex = this.extractorBex
@@ -847,7 +847,7 @@ export class Extractor {
       .concat(pools3)
       .concat(poolsAlg)
       .concat(poolsIz)
-      .concat(poolsBerodrome)
+      .concat(poolsBeradrome)
       .concat(poolsBex)
       .concat(poolsBerp)
   }
