@@ -1,5 +1,6 @@
 import { Address as zAddress } from 'abitype/zod'
 import { z } from 'zod'
+import { zBigInt } from './bigint'
 import { parseHex } from './utils'
 
 export const gaslessRequestPayloadSchema = z.object({
@@ -7,11 +8,11 @@ export const gaslessRequestPayloadSchema = z.object({
   deadline: z.number(),
   recipient: zAddress,
   tokenIn: zAddress,
-  amountIn: z.string().transform(BigInt),
+  amountIn: zBigInt,
   tokenOut: zAddress,
-  amountOutMin: z.string().transform(BigInt),
+  amountOutMin: zBigInt,
   route: z.string().transform(parseHex),
-  nonce: z.string().transform(BigInt),
+  nonce: zBigInt,
   domain: z.object({
     name: z.string(),
     version: z.string(),
@@ -38,9 +39,9 @@ export const permitPayloadSchema = z.object({
   message: z.object({
     owner: z.string().transform(parseHex),
     spender: z.string().transform(parseHex),
-    value: z.string().transform(BigInt),
-    nonce: z.string().transform(BigInt),
-    deadline: z.string().transform(BigInt),
+    value: zBigInt,
+    nonce: zBigInt,
+    deadline: zBigInt,
   }),
 })
 

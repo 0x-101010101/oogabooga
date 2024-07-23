@@ -1,3 +1,4 @@
+import { zBigInt } from '@oogabooga/utils'
 import { LiquidityProviders, RouterLiquiditySource } from 'sushi/router'
 import { type Address, type Hex, isAddress } from 'viem'
 import z from 'zod'
@@ -5,7 +6,7 @@ import z from 'zod'
 export const querySchema3_2 = z.object({
   tokenIn: z.string(),
   tokenOut: z.string(),
-  amount: z.string().transform((amount) => BigInt(amount)),
+  amount: zBigInt,
   gasPrice: z.optional(z.coerce.number().int().gt(0)),
   source: z.optional(z.nativeEnum(RouterLiquiditySource)),
   to: z
@@ -38,9 +39,9 @@ export const querySchema3_2 = z.object({
       message: z.object({
         owner: z.string().transform((owner) => owner as Address),
         spender: z.string().transform((spender) => spender as Address),
-        value: z.string().transform((value) => BigInt(value)),
-        nonce: z.string().transform((nonce) => BigInt(nonce)),
-        deadline: z.string().transform((deadline) => BigInt(deadline)),
+        value: zBigInt,
+        nonce: zBigInt,
+        deadline: zBigInt,
       }),
     }),
   ),
