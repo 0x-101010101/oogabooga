@@ -1,22 +1,17 @@
 import { logger } from '@oogabooga/utils'
-import * as Sentry from '@sentry/bun'
-import { CronJob } from 'cron'
-import api from './api'
 import {
   CHAIN_ID,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   defaultSyncConfig,
-} from './config'
-import { runSync } from './service/stats.ts'
+} from './config.js'
+logger.init('Indexer', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-logger.init(
-  `Indexer-${CHAIN_ID}`,
-  CHAIN_ID.toString(),
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-)
+import * as Sentry from '@sentry/bun'
+import { CronJob } from 'cron'
+import api from './api'
+import { runSync } from './service/stats.ts'
 
 logger.info(`Server started on port ${PORT}`)
 

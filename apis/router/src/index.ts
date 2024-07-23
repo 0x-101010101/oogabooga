@@ -1,21 +1,5 @@
 import 'dotenv/config'
-
-import process from 'node:process'
-import {
-  type ExtractorClient,
-  PriceProvider,
-  RouterProvider,
-} from '@oogabooga/router'
 import { logger } from '@oogabooga/utils'
-import cors from 'cors'
-import express, {
-  type Express,
-  type Response,
-  type ErrorRequestHandler,
-} from 'express'
-import type { ChainId } from 'sushi/chain'
-import type { PublicClientConfigChainIds } from 'sushi/config'
-import swapRequestStatistics from './SwapRequestStatistics.js'
 import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
@@ -28,6 +12,23 @@ import {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
 } from './config.js'
+logger.init('router-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
+
+import process from 'node:process'
+import {
+  type ExtractorClient,
+  PriceProvider,
+  RouterProvider,
+} from '@oogabooga/router'
+import cors from 'cors'
+import express, {
+  type Express,
+  type Response,
+  type ErrorRequestHandler,
+} from 'express'
+import type { ChainId } from 'sushi/chain'
+import type { PublicClientConfigChainIds } from 'sushi/config'
+import swapRequestStatistics from './SwapRequestStatistics.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { liquidityProviders } from './handlers/pools/index.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
@@ -37,12 +38,6 @@ import tokenHandler from './handlers/token/index.js'
 export let extractorClient: ExtractorClient | undefined
 
 const app: Express = express()
-logger.init(
-  `router-${CHAIN_ID}`,
-  CHAIN_ID.toString(),
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-)
 
 async function start() {
   const routerProvider = new RouterProvider(

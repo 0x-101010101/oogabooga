@@ -6,6 +6,12 @@ import {
 } from 'viem'
 import { captureException, captureMessage, initSentry } from './sentry'
 
+/**
+ * LoggerProvider is a class that provides logging functionality.
+ * It is a wrapper around the pino logger.
+ * It is a singleton class.
+ * @description ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️ !IMPORTANT! Before using the logger, it must be initialized with the init method at the top of every entry point file of a service.
+ */
 export class LoggerProvider {
   private pino = pino(
     {},
@@ -26,6 +32,9 @@ export class LoggerProvider {
     return this.hasBeenInitialized
   }
 
+  /**
+   * @description ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️ !IMPORTANT! Before using the logger, it must be initialized with this method at the top of the entry point file of a service.
+   */
   init(
     serviceId: string,
     chainId: string,

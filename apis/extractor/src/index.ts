@@ -1,8 +1,9 @@
 import 'dotenv/config'
-
 import { logger } from '@oogabooga/utils'
-import express, { type Express, type Response } from 'express'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
+logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
+
+import express, { type Express, type Response } from 'express'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import extractor from './extractor.js'
 import integrations from './handlers/integrations/index.js'
@@ -17,8 +18,6 @@ import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
 import requestStatistics from './request-statistics.js'
 
 const app: Express = express()
-
-logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 // Explicit fail, if start fails
 extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID]).catch((err) => {
