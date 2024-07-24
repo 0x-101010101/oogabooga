@@ -48,6 +48,14 @@ export const querySubgraph = async (
         'Content-Type': 'application/json',
       },
     })
+
+    if (!response.ok) {
+      logger.warning(
+        `Fetching graph data failed ${response.status} ${response.statusText}`,
+      )
+      return { routes: [] }
+    }
+
     const { data } = await response.json()
 
     return data

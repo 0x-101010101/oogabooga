@@ -37,7 +37,7 @@ export const syncStats = async () => {
       }
     }
     totalSynchronizedRouteEvents += routeEvents.length
-  } while (!routeEvents.length)
+  } while (routeEvents.length)
 }
 
 const extractVolumeFromEvent = (
@@ -106,7 +106,7 @@ export const runSync = async (
   logger.info('Sync started')
   const [err] = await safeReliableTry(syncStats, retryStrategy)
   if (err) {
-    logger.error(`Error running sync ${err.message}`)
+    logger.error(`Error running sync`, err)
   }
   logger.info('Sync finished')
 }
