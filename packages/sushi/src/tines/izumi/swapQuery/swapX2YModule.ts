@@ -30,10 +30,6 @@ export namespace SwapX2YModule {
       lowPt <= st.currentPoint,
       SwapQueryErrCode.LOWPT_GREATER_THAN_CURRENTPT_ERROR,
     )
-    swapQueryInvariant(
-      Orders.coverCurrentPoint(pool.orders, st.currentPoint),
-      SwapQueryErrCode.CURRENTPT_OVER_ORDER_RANGE_ERROR,
-    )
     // const currFeeScaleX_128 = st.feeScaleX_128
     // const currFeeScaleY_128 = st.feeScaleY_128
     let finished = false
@@ -218,10 +214,6 @@ export namespace SwapX2YModule {
     swapQueryInvariant(
       lowPt <= st.currentPoint,
       SwapQueryErrCode.LOWPT_GREATER_THAN_CURRENTPT_ERROR,
-    )
-    swapQueryInvariant(
-      Orders.coverCurrentPoint(pool.orders, st.currentPoint),
-      SwapQueryErrCode.CURRENTPT_OVER_ORDER_RANGE_ERROR,
     )
     // const currFeeScaleX_128 = st.feeScaleX_128
     // const currFeeScaleY_128 = st.feeScaleY_128

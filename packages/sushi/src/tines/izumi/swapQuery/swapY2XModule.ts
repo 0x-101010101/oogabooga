@@ -31,10 +31,6 @@ export namespace SwapY2XModule {
       highPt > st.currentPoint,
       SwapQueryErrCode.HIGHPT_NOT_GREATER_THAN_CURRENTPT_ERROR,
     )
-    swapQueryInvariant(
-      Orders.coverCurrentPoint(pool.orders, st.currentPoint),
-      SwapQueryErrCode.CURRENTPT_OVER_ORDER_RANGE_ERROR,
-    )
     let finished = false
     const sqrtRate_96 = pool.sqrtRate_96
     const pointDelta = pool.pointDelta
@@ -171,10 +167,6 @@ export namespace SwapY2XModule {
     swapQueryInvariant(
       highPt > st.currentPoint,
       SwapQueryErrCode.HIGHPT_NOT_GREATER_THAN_CURRENTPT_ERROR,
-    )
-    swapQueryInvariant(
-      Orders.coverCurrentPoint(pool.orders, st.currentPoint),
-      SwapQueryErrCode.CURRENTPT_OVER_ORDER_RANGE_ERROR,
     )
     let finished = false
     const sqrtRate_96 = pool.sqrtRate_96
