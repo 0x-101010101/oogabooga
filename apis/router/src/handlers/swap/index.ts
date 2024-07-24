@@ -165,7 +165,10 @@ function handler(
 
         if (liquidityProviders && liquidityProviders.length > 0) {
           for (const [poolCodeId, poolCode] of poolCodesMap) {
-            if (!liquidityProviders.includes(poolCode.liquidityProvider)) {
+            if (
+              !liquidityProviders.includes(poolCode.liquidityProvider) &&
+              poolCode.liquidityProvider !== 'NativeWrap'
+            ) {
               poolCodesMap.delete(poolCodeId)
             }
           }
