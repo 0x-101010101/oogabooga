@@ -65,6 +65,13 @@ export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.KodiakV3,
     initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      3000: 60,
+      10_000: 200,
+      20_000: 400,
+    },
   } as const
 }
 

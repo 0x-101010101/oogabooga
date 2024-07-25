@@ -265,13 +265,13 @@ export class UniV3Extractor {
     startTime = startTime || performance.now()
     const expectedPoolAddress = this.computeV3Address(p.factory, t0, t1, p.fee)
     if (addrL !== expectedPoolAddress.toLowerCase()) {
-      this.consoleLog(`FakePool: ${p.address}`)
+      logger.extractorWarning(`FakePool: ${p.address}`)
       this.otherFactoryPoolSet.add(addrL)
       return
     }
     const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
     if (spacing === undefined) {
-      this.consoleLog(
+      logger.extractorWarning(
         `Unknown spacing for pool ${p.address} with fee = ${p.fee}. Pool is ignored`,
       )
       this.otherFactoryPoolSet.add(addrL)
