@@ -55,5 +55,5 @@
   "peerDependencies": {
     "viem": "*"
   },
-  "packageManager": "bun@1.1.10"
+  "packageManager": "bun@1.1.20"
 }
