@@ -6,11 +6,7 @@ import { PoolCode } from './PoolCode.js'
 
 export class BerpPoolCode extends PoolCode<BerpRPool> {
   constructor(pool: BerpRPool, liquidityProvider: LiquidityProviders) {
-    super(
-      pool,
-      liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
-    )
+    super(pool, liquidityProvider, `${liquidityProvider}`)
   }
 
   override getStartPoint(): string {

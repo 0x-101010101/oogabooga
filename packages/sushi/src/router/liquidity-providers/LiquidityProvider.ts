@@ -50,7 +50,7 @@ export enum LiquidityProviders {
   HyperBlast = 'HyperBlast',
   KinetixV3 = 'KinetixV3',
   Bex = 'Bex',
-  Berp = 'Berp',
+  Berps = 'Berps',
   Bend = 'Bend',
 }
 

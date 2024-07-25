@@ -100,7 +100,7 @@ export function factoryBerp(): FactoryBerp {
   return {
     vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
     assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
-    provider: LiquidityProviders.Berp,
+    provider: LiquidityProviders.Berps,
   }
 }
 

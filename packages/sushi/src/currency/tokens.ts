@@ -60,6 +60,7 @@ import {
   USDC_ADDRESS,
   USDT_ADDRESS,
   USD_PLUS_ADDRESS,
+  VDHONEY_ADDRESS,
   WAVAX_ADDRESS,
   WBTC_ADDRESS,
   WETH9_ADDRESS,
@@ -849,6 +850,18 @@ export const AHONEY: Record<keyof typeof AHONEY_ADDRESS, Token> =
     },
     AHONEY_ADDRESS,
   ) as Record<keyof typeof AHONEY_ADDRESS, Token>
+
+export const VDHONEY: Record<keyof typeof VDHONEY_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 18,
+      symbol: 'vdHONEY',
+      name: 'Honey Variable Debt Token',
+      tokenURI:
+        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+    },
+    VDHONEY_ADDRESS,
+  ) as Record<keyof typeof VDHONEY_ADDRESS, Token>
 
 export const BHONEY: Record<keyof typeof BHONEY_ADDRESS, Token> =
   addressMapToTokenMap(

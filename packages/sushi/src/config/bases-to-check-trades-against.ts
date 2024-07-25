@@ -22,6 +22,7 @@ import {
   USDB,
   USDC,
   USDT,
+  VDHONEY,
   WBTC,
   WETH,
   WETH9,
@@ -550,6 +551,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     HONEY[ChainId.BERACHAIN_BARTIO],
     BHONEY[ChainId.BERACHAIN_BARTIO],
     AHONEY[ChainId.BERACHAIN_BARTIO],
+    VDHONEY[ChainId.BERACHAIN_BARTIO],
     WBTC[ChainId.BERACHAIN_BARTIO],
     WETH[ChainId.BERACHAIN_BARTIO],
     AWBTC[ChainId.BERACHAIN_BARTIO],
@@ -564,6 +566,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Kodiak token',
       tokenURI:
         'https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x46efc86f0d7455f135cc9df501673739d513e982',
+      decimals: 18,
+      symbol: 'iBGT',
+      name: 'Infrared BGT',
+      tokenURI: 'https://i.imgur.com/wiFzw1g.png',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xe9eea54fb348b8b4a350fe88ae8db6e1a7a39ae0',
+      decimals: 18,
+      symbol: 'iRED',
+      name: 'Infrared Token',
+      tokenURI: 'https://i.imgur.com/dH5ImNC.png',
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
