@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
@@ -29,8 +30,24 @@ export class ConstantProductRPool extends RPool {
     this.reserve1Number = Number(res1)
   }
 
-  addReserves(res0: bigint, res1: bigint) {
-    this.updateReserves(this.reserve0 + res0, this.reserve1 + res1)
+  addReserves(res0: bigint, res1: bigint): boolean {
+    const updatedRes0 = this.reserve0 + res0
+    const updatedRes1 = this.reserve1 + res1
+    if (updatedRes0 < 0n || updatedRes1 < 0n) {
+      logger.warning('CPP: adding negative reserves', {
+        address: this.address,
+        token0Addr: this.token0.address,
+        token0: this.token0.symbol,
+        token1Addr: this.token1.address,
+        currRes0: this.reserve0,
+        addRes0: res0,
+        currRes1: this.reserve1,
+        addRes1: res1,
+      })
+      return false
+    }
+    this.updateReserves(updatedRes0, updatedRes1)
+    return true
   }
 
   override poolType(): PoolType {

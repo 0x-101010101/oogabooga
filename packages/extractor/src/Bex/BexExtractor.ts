@@ -23,7 +23,6 @@ import {
   decodeAbiParameters,
   decodeEventLog,
   getAddress,
-  toHex,
   zeroAddress,
 } from 'viem'
 import { Counter } from '../Counter'
@@ -41,7 +40,7 @@ import {
   type PoolCacheRecord,
   type PoolData,
   type PoolMetadata,
-  poolDataIndexerResponseSchema,
+  type PoolTracker,
   poolMetadataResponseSchema,
 } from './types'
 
@@ -56,7 +55,7 @@ export class BexExtractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
 
-  readonly poolMap: Map<string, BexCrocSwapPoolCode> = new Map()
+  readonly poolMap: Map<string, PoolTracker> = new Map()
 
   readonly taskCounter: Counter
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
@@ -150,7 +149,7 @@ export class BexExtractor {
     if (poolsWithData.length === 0) throw new Error('BEX: no pools found')
 
     // Initialize all RPool and PoolCode objects
-    const poolCodes = poolsWithData.map(
+    const poolTrackers: PoolTracker[] = poolsWithData.map(
       ([factory, poolMetadata, baseToken, quoteToken, poolData]) => {
         const pool = new BexCrocSwapRPool(
           poolMetadata.address,
@@ -161,21 +160,24 @@ export class BexExtractor {
           poolMetadata.poolIdx,
           factory.beraCrocMultiSwap,
         )
-        return new BexCrocSwapPoolCode(pool, factory.provider)
+        return {
+          poolCode: new BexCrocSwapPoolCode(pool, factory.provider),
+          latestBlock: poolData.blockNumber,
+        }
       },
     )
 
     // Save all pool codes to local state
-    poolCodes.reduce(
-      (poolMap, poolCode) =>
+    poolTrackers.reduce(
+      (poolMap, poolTracker) =>
         poolMap.set(
           this.computeUniqueId(
-            poolCode.pool.address,
-            poolCode.pool.token0.address as Address,
-            poolCode.pool.token1.address as Address,
-            poolCode.pool.poolIdx,
+            poolTracker.poolCode.pool.address,
+            poolTracker.poolCode.pool.token0.address as Address,
+            poolTracker.poolCode.pool.token1.address as Address,
+            poolTracker.poolCode.pool.poolIdx,
           ),
-          poolCode,
+          poolTracker,
         ),
       this.poolMap,
     )
@@ -225,7 +227,7 @@ export class BexExtractor {
         .join(', ')
 
       logger.info(
-        `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
+        `BEX: Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
       )
     })
   }
@@ -236,6 +238,10 @@ export class BexExtractor {
       data: log.data,
       topics: log.topics,
     })
+    if (log.blockNumber === null) {
+      logger.warning('Bex: Log blockNumber is null', { log })
+      return 'eventUnknown'
+    }
 
     switch (eventName) {
       case 'CrocWarmCmd': {
@@ -249,22 +255,36 @@ export class BexExtractor {
         const poolIdx = Number(_poolIdx)
         if (!isValidPoolIdx(poolIdx)) return 'eventUnknown'
 
-        const poolCode = this.getPool(log.address, base, quote, poolIdx)
-        if (!poolCode) return 'eventUnknown'
+        const poolTracker = this.getPoolTracker(
+          log.address,
+          base,
+          quote,
+          poolIdx,
+        )
+        if (!poolTracker) return 'eventUnknown'
+
+        if (log.removed) {
+          this.updatePool(poolTracker)
+          return 'eventRemoved'
+        }
 
         // Unsure yet what happens with liquidity so can find out when event is seen
         if (protocolCmd === protocolCmds.HARVEST_LP) {
-          this.updatePool(poolCode.pool)
+          this.updatePool(poolTracker)
           logger.warning(
             `HARVEST LP encountered ${baseFlow}, ${quoteFlow}, tx_hash: ${log.transactionHash}`,
           )
           return 'eventKnown'
         }
 
-        // Update reserves for the given pool
-        poolCode.pool.addReserves(baseFlow, quoteFlow)
+        this.addPoolReserves(
+          poolTracker,
+          baseFlow,
+          quoteFlow,
+          Number(log.blockNumber),
+        )
 
-        return 'eventIgnore'
+        return 'eventKnown'
       }
       case 'CrocSwap': {
         const { base, quote, poolIdx, baseFlow, quoteFlow } = args
@@ -272,23 +292,51 @@ export class BexExtractor {
 
         if (!isValidPoolIdx(poolIdxNum)) return 'eventUnknown'
 
-        const poolCode = this.getPool(log.address, base, quote, poolIdxNum)
+        const poolTracker = this.getPoolTracker(
+          log.address,
+          base,
+          quote,
+          poolIdxNum,
+        )
 
         // TODO: consider adding the pool if the tokens are known
-        if (!poolCode) return 'eventUnknown'
+        if (!poolTracker) return 'eventUnknown'
 
         if (log.removed) {
-          this.updatePool(poolCode.pool)
+          this.updatePool(poolTracker)
           return 'eventRemoved'
         }
 
-        // Update reserves for the given pool
-        poolCode.pool.addReserves(baseFlow, quoteFlow)
+        this.addPoolReserves(
+          poolTracker,
+          baseFlow,
+          quoteFlow,
+          Number(log.blockNumber),
+        )
 
         return 'eventKnown'
       }
       default:
         return 'eventUnknown'
+    }
+  }
+
+  private addPoolReserves(
+    poolTracker: PoolTracker,
+    baseFlow: bigint,
+    quoteFlow: bigint,
+    blockNumber: number,
+  ) {
+    // Don't apply change if block has already been seen
+    if (blockNumber < poolTracker.latestBlock) {
+      return
+    }
+
+    if (poolTracker.poolCode.pool.addReserves(baseFlow, quoteFlow)) {
+      // Update reserves for the given pool
+      poolTracker.latestBlock = Number(blockNumber) - 1
+    } else {
+      this.updatePool(poolTracker)
     }
   }
 
@@ -318,13 +366,14 @@ export class BexExtractor {
     )
 
     return factoryPoolIdxPairCombinations
-      .map(([crocSwapDex, poolIdx]) =>
-        this.getPool(
-          crocSwapDex,
-          baseToken.address,
-          quoteToken.address,
-          poolIdx,
-        ),
+      .map(
+        ([crocSwapDex, poolIdx]) =>
+          this.getPoolTracker(
+            crocSwapDex,
+            baseToken.address,
+            quoteToken.address,
+            poolIdx,
+          )?.poolCode,
       )
       .filter((pool) => pool !== undefined)
   }
@@ -351,34 +400,50 @@ export class BexExtractor {
 
   private async updatePools(): Promise<void> {
     await Promise.all(
-      [...this.poolMap.values()].map(async ({ pool }) => this.updatePool(pool)),
+      [...this.poolMap.values()].map(async (bexPool) =>
+        this.updatePool(bexPool),
+      ),
     )
   }
 
-  private async updatePool(pool: BexCrocSwapRPool): Promise<void> {
-    const factory = this.getFactory(pool.address)
+  private async updatePool(poolTracker: PoolTracker): Promise<void> {
+    const factory = this.getFactory(poolTracker.poolCode.pool.address)
     invariant(factory, 'Factory must always be found')
 
     const [err, poolData] = await this.queryPoolDataOnChain(factory, {
-      address: pool.address,
-      base: getAddress(pool.token0.address),
-      quote: getAddress(pool.token1.address),
-      poolIdx: pool.poolIdx,
+      address: poolTracker.poolCode.pool.address,
+      base: getAddress(poolTracker.poolCode.pool.token0.address),
+      quote: getAddress(poolTracker.poolCode.pool.token1.address),
+      poolIdx: poolTracker.poolCode.pool.poolIdx,
     })
 
     // Fail-silent - log error and continue. Can try again on next iteration
     if (err) {
-      return logger.error(`Error updating pool data-${pool.uniqueID()}`, err)
+      return logger.error(
+        `Error updating pool data-${poolTracker.poolCode.pool.uniqueID()}`,
+        err,
+      )
     }
 
     if (!poolData) {
       return logger.warning(
-        `Pool not found-${pool.uniqueID()} on update`,
+        `Pool not found-${poolTracker.poolCode.pool.uniqueID()} on update`,
         undefined,
       )
     }
 
-    pool.updateReserves(poolData.baseReserve, poolData.quoteReserve)
+    if (poolData.blockNumber <= poolTracker.latestBlock) {
+      return logger.warning(
+        `Pool data is outdated-${poolTracker.poolCode.pool.uniqueID()}`,
+        undefined,
+      )
+    }
+
+    poolTracker.poolCode.pool.updateReserves(
+      poolData.baseReserve,
+      poolData.quoteReserve,
+    )
+    poolTracker.latestBlock = poolData.blockNumber
   }
 
   getPoolsBetweenTokenSets(
@@ -408,15 +473,17 @@ export class BexExtractor {
       const num = tokenMap.get(token as Token) ?? 0
       tokenMap.set(token as Token, num + 1)
     }
-    for (const poolCode of this.poolMap.values()) {
-      add(poolCode.pool.token0)
-      add(poolCode.pool.token1)
+    for (const bexPool of this.poolMap.values()) {
+      add(bexPool.poolCode.pool.token0)
+      add(bexPool.poolCode.pool.token1)
     }
   }
 
   getCurrentPoolCodes(): BexCrocSwapPoolCode[] {
     // TODO: add status checks
-    return Array.from(this.poolMap.values())
+    return Array.from(this.poolMap.values()).map(
+      (poolTracker) => poolTracker.poolCode,
+    )
   }
 
   private getFactory(crocSwapDex: Address): FactoryBex | undefined {
@@ -426,12 +493,12 @@ export class BexExtractor {
     )
   }
 
-  private getPool(
+  private getPoolTracker(
     address: Address,
     base: Address,
     quote: Address,
     poolIdx: PoolIdx,
-  ): BexCrocSwapPoolCode | undefined {
+  ): PoolTracker | undefined {
     const poolId = this.computeUniqueId(address, base, quote, poolIdx)
     return this.poolMap.get(poolId)
   }
@@ -476,30 +543,6 @@ export class BexExtractor {
     })
 
     return safeResult(poolMetadata)
-  }
-
-  // DEPRECATED: Leverages existing bex indexer, which has shown to be unreliable
-  private async getPoolData(
-    factory: FactoryBex,
-    poolMetadata: PoolMetadata,
-  ): SafePromise<PoolData> {
-    const searchParams = new URLSearchParams({
-      chainId: toHex(this.multiCallAggregator.chainId),
-      base: poolMetadata.base,
-      quote: poolMetadata.quote,
-      poolIdx: poolMetadata.poolIdx.toString(),
-    }).toString()
-
-    const [err, res] = await reliableFetchJson(
-      poolDataIndexerResponseSchema,
-      `${factory.indexerUrl}?${searchParams}`,
-    )
-    if (err) return safeError(err)
-
-    return safeResult({
-      baseReserve: BigInt(res.data.baseTvl),
-      quoteReserve: BigInt(res.data.quoteTvl),
-    })
   }
 
   private async queryPoolDataOnChain(
@@ -552,6 +595,7 @@ export class BexExtractor {
     return safeResult({
       baseReserve,
       quoteReserve,
+      blockNumber: res.blockNumber,
     })
   }
 

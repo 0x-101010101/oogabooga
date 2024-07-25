@@ -1,7 +1,7 @@
 import type { WebAddress } from '@oogabooga/utils'
 import { Address as zAddress } from 'abitype/zod'
 import * as _ from 'radash'
-import type { LiquidityProviders } from 'sushi'
+import type { BexCrocSwapPoolCode, LiquidityProviders } from 'sushi'
 import type { PoolIdx } from 'sushi/tines'
 import type { Address } from 'viem'
 import z from 'zod'
@@ -16,8 +16,6 @@ export type FactoryBex = {
   beraCrocMultiSwap: Address
   crocQuery: Address
   crocSwapDex: Address
-  // e.g https://bartio-bex-indexer.berachain-devnet.com/gcgo/pool_stats
-  indexerUrl: WebAddress
   // e.g subgraphUrl: https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn
   subgraphUrl: WebAddress
   provider: LiquidityProviders.Bex
@@ -52,6 +50,7 @@ export type PoolMetadata = {
 export type PoolData = {
   baseReserve: bigint
   quoteReserve: bigint
+  blockNumber: number
 }
 
 export const poolDataIndexerResponseSchema = z.object({
@@ -60,3 +59,8 @@ export const poolDataIndexerResponseSchema = z.object({
     quoteTvl: z.number(),
   }),
 })
+
+export type PoolTracker = {
+  poolCode: BexCrocSwapPoolCode
+  latestBlock: number
+}
