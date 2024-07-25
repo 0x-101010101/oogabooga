@@ -43,9 +43,3 @@ export const GASLESS_FORWARDER_ADDRESS: Address =
 export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
 
 export const BUN_ENV = getEnv('BUN_ENV')
-
-export const OTEL_EXPORTER_OTLP_ENDPOINT = getEnv('OTEL_EXPORTER_OTLP_ENDPOINT')
-
-if (BUN_ENV !== 'development' && !OTEL_EXPORTER_OTLP_ENDPOINT) {
-  throw new Error(`Missing environment variable OTEL_EXPORTER_OTLP_ENDPOINT`)
-}

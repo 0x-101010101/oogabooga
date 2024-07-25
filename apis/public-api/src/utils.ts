@@ -14,5 +14,5 @@ export const tAddress = (stringOptions?: {
         ...stringOptions,
       }),
     )
-    .Decode((v) => getAddress(v))
+    .Decode((v) => v && getAddress(v))
     .Encode((v) => v.toString())

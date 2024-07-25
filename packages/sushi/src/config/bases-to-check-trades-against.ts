@@ -643,6 +643,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Junky Ursas LFG:',
       tokenURI: 'https://static.kodiak.finance/tokens/junky.png',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x343499E6315f7d3473a12aaf660Ac02b5739C382',
+      decimals: 18,
+      symbol: 'GOLD',
+      name: 'Grand Conquest Gold',
+      tokenURI: 'https://game.grandconquest.com/game/conquest/icons/gold.svg',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],

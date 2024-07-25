@@ -1,6 +1,5 @@
 import type { ExtractorClient } from '@oogabooga/router'
 import { logger } from '@oogabooga/utils'
-import * as Sentry from '@sentry/node'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
@@ -58,7 +57,7 @@ export class PriceProvider {
           0.5,
         )
         if (diff > 1)
-          Sentry.captureMessage(
+          logger.error(
             `${this.chainId}: Price check failed: ${diff.toFixed(
               1,
             )}% of prices differing more than 0.5%`,
