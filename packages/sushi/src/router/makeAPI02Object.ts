@@ -154,7 +154,7 @@ export function makeAPIOBObject(
             executor: rpParams.executor,
             referralCode: rpParams.referralCode,
             txdata: rpParams.data,
-            value: rpParams.value,
+            value: rpParams.value?.toString(),
           },
         }
       : {}),
