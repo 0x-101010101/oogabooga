@@ -32,6 +32,7 @@ import swapRequestStatistics from './SwapRequestStatistics.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { liquidityProviders } from './handlers/liquidityProviders/index.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
+import { swapOB } from './handlers/swap-ob/index.js'
 import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
 
@@ -81,6 +82,8 @@ async function start() {
 
   app.post(`/swap/v4/${CHAIN_ID}`, swapV4(routerProvider))
 
+  app.post(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider))
+
   app.get(
     `/token/v1/${CHAIN_ID}/:address`,
     tokenHandler(routerProvider.extractorClient),
@@ -90,12 +93,6 @@ async function start() {
   app.get(
     `/price/v1/${CHAIN_ID}/:address`,
     priceByAddressHandler(priceProvider),
-  )
-
-  app.get(`test`, () =>
-    ((_, _res) => {
-      throw new Error('tester')
-    })(),
   )
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {

@@ -4,18 +4,17 @@ import {
   encodeFunctionData,
   prepareEncodeFunctionData,
 } from 'viem'
+import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
 import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
-import { routeProcessorAbi } from '../abi/routeProcessorAbi.js'
-import { ChainId } from '../chain/index.js'
-import { Native, WNATIVE, WNATIVE_ADDRESS } from '../currency/index.js'
+import type { ChainId } from '../chain/index.js'
+import { Native, WNATIVE } from '../currency/index.js'
 import { Token, type Type } from '../currency/index.js'
 import {
   type MultiRoute,
   type NetworkInfo,
   type RPool,
   type RToken,
-  RouteStatus,
   findMultiRouteExactIn,
   getBigInt,
 } from '../tines/index.js'
@@ -27,7 +26,7 @@ import {
   getRouteProcessor2Code,
 } from './tines-to-route-processor-2.js'
 import { getRouteProcessor4Code } from './tines-to-route-processor-4.js'
-import { getRouteProcessorCode } from './tines-to-route-processor.js'
+import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'
 
 function TokenToRToken(t: Type): RToken {
   if (t instanceof Token) return t.toRToken
@@ -41,10 +40,6 @@ function TokenToRToken(t: Type): RToken {
   return nativeRToken
 }
 
-const RPprocessRouteEncodeData = prepareEncodeFunctionData({
-  abi: routeProcessorAbi,
-  functionName: 'processRoute',
-})
 const RP2processRouteEncodeData = prepareEncodeFunctionData({
   abi: routeProcessor2Abi,
   functionName: 'processRoute',
@@ -52,6 +47,10 @@ const RP2processRouteEncodeData = prepareEncodeFunctionData({
 const RP4processRouteEncodeData = prepareEncodeFunctionData({
   abi: routeProcessor4Abi,
   functionName: 'processRoute',
+})
+const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
+  abi: OBRouterAbi,
+  functionName: 'swap',
 })
 
 const isWrap = ({ fromToken, toToken }: { fromToken: Type; toToken: Type }) =>
@@ -73,9 +72,27 @@ export interface RPParams {
   value?: bigint | undefined
 }
 
+type SwapTokenInfo = {
+  inputToken: Address
+  inputAmount: bigint
+  outputToken: Address
+  outputQuote: bigint
+  outputMin: bigint
+  outputReceiver: Address
+}
+
+export type RPOBParams = {
+  swapTokenInfo: SwapTokenInfo
+  pathDefinition: Hex
+  executor: Address
+  referralCode: number
+  data: string
+  value?: bigint | undefined
+}
+
 export type PoolFilter = (list: RPool) => boolean
 
-export interface RouteProcessor2ParamsMapperParams {
+interface RouteProcessor2ParamsMapperParams {
   poolCodesMap: Map<string, PoolCode>
   route: MultiRoute
   fromToken: Type
@@ -89,75 +106,19 @@ export interface RouteProcessor2ParamsMapperParams {
   source?: RouterLiquiditySource
 }
 
+type RouteProcessorOBParamsMapperParams = {
+  poolCodesMap: Map<string, PoolCode>
+  route: MultiRoute
+  fromToken: Type
+  toToken: Type
+  to: Address
+  router: Address
+  executor: Address
+  maxSlippage?: number | undefined
+  referralCode?: number | undefined
+}
+
 export class Router {
-  static findSushiRoute(
-    poolCodesMap: Map<string, PoolCode>,
-    chainId: ChainId,
-    fromToken: Type,
-    amountIn: bigint,
-    toToken: Type,
-    gasPrice: number,
-  ) {
-    return Router.findBestRoute(
-      poolCodesMap,
-      chainId,
-      fromToken,
-      amountIn,
-      toToken,
-      gasPrice,
-      [
-        LiquidityProviders.NativeWrap,
-        LiquidityProviders.SushiSwapV2,
-        LiquidityProviders.SushiSwapV3,
-        LiquidityProviders.Trident,
-        LiquidityProviders.Izumi,
-      ],
-    )
-  }
-
-  static findSpecialRoute(
-    poolCodesMap: Map<string, PoolCode>,
-    chainId: ChainId,
-    fromToken: Type,
-    amountIn: bigint,
-    toToken: Type,
-    gasPrice: number,
-    maxPriceImpact = 1, // 1%
-  ) {
-    // Find preferrable route
-    const preferrableRoute = Router.findBestRoute(
-      poolCodesMap,
-      chainId,
-      fromToken,
-      amountIn,
-      toToken,
-      gasPrice,
-      [
-        LiquidityProviders.NativeWrap,
-        LiquidityProviders.SushiSwapV2,
-        LiquidityProviders.SushiSwapV3,
-        LiquidityProviders.Trident,
-      ],
-    )
-    // If the route is successful and the price impact is less than maxPriceImpact, then return the route
-    if (
-      preferrableRoute.status === RouteStatus.Success &&
-      preferrableRoute.priceImpact !== undefined &&
-      preferrableRoute.priceImpact < maxPriceImpact / 100
-    ) {
-      return preferrableRoute
-    }
-    // Otherwise, find the route using all possible liquidity providers
-    return Router.findBestRoute(
-      poolCodesMap,
-      chainId,
-      fromToken,
-      amountIn,
-      toToken,
-      gasPrice,
-    )
-  }
-
   static findBestRoute(
     poolCodes: Map<string, PoolCode> | PoolCode[],
     chainId: ChainId,
@@ -214,56 +175,6 @@ export class Router {
         liquidityProvider:
           poolCodesMap.get(l.uniqueId)?.liquidityProvider ?? 'Unknown Provider',
       })),
-    }
-  }
-
-  static routeProcessorParams(
-    poolCodesMap: Map<string, PoolCode>,
-    route: MultiRoute,
-    fromToken: Type,
-    toToken: Type,
-    to: Address,
-    RPAddr: Address,
-    maxPriceImpact = 0.005,
-  ): RPParams {
-    const tokenIn =
-      fromToken instanceof Token
-        ? (fromToken.address as Address)
-        : fromToken.chainId === ChainId.CELO
-          ? WNATIVE_ADDRESS[
-              ChainId.CELO
-            ] /*CELO native coin has ERC20 interface*/
-          : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const tokenOut =
-      toToken instanceof Token
-        ? (toToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const isWrapOrUnwap =
-      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
-    const amountOutMin = isWrapOrUnwap
-      ? route.amountOutBI
-      : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
-        1_000_000n
-
-    const routeCode = getRouteProcessorCode(
-      route,
-      RPAddr,
-      to,
-      poolCodesMap,
-    ) as Hex
-    const data = encodeFunctionData({
-      ...RPprocessRouteEncodeData,
-      args: [tokenIn, route.amountInBI, tokenOut, amountOutMin, to, routeCode],
-    })
-    return {
-      tokenIn,
-      amountIn: route.amountInBI,
-      tokenOut,
-      amountOutMin,
-      to,
-      routeCode,
-      data,
-      value: fromToken instanceof Token ? undefined : route.amountInBI,
     }
   }
 
@@ -372,6 +283,64 @@ export class Router {
       amountOutMin,
       to,
       routeCode,
+      data,
+      value: fromToken instanceof Token ? undefined : route.amountInBI,
+    }
+  }
+
+  static routeProcessorOBParams({
+    poolCodesMap,
+    route,
+    fromToken,
+    toToken,
+    to,
+    router,
+    executor,
+    maxSlippage = 0.005,
+    referralCode = 1,
+  }: RouteProcessorOBParamsMapperParams): RPOBParams {
+    const inputToken =
+      fromToken instanceof Token
+        ? (fromToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const inputAmount = route.amountInBI
+    const outputToken =
+      toToken instanceof Token
+        ? (toToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const isWrapOrUnwap =
+      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
+    const outputQuote = route.amountOutBI
+    const outputMin = isWrapOrUnwap
+      ? outputQuote
+      : (outputQuote * getBigInt((1 - maxSlippage) * 1_000_000)) / 1_000_000n
+    const outputReceiver = to
+
+    const swapTokenInfo: SwapTokenInfo = {
+      inputAmount,
+      inputToken,
+      outputToken,
+      outputMin,
+      outputQuote,
+      outputReceiver,
+    }
+
+    const pathDefinition = getRouteProcessorOBCode(
+      route,
+      router,
+      executor,
+      poolCodesMap,
+    ) as Hex
+    const data = encodeFunctionData({
+      ...RPOBprocessRouteEncodeData,
+      args: [swapTokenInfo, pathDefinition, executor, referralCode],
+    })
+
+    return {
+      swapTokenInfo,
+      pathDefinition,
+      executor,
+      referralCode,
       data,
       value: fromToken instanceof Token ? undefined : route.amountInBI,
     }

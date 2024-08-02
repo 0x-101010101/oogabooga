@@ -5,7 +5,7 @@ import {
   type RouteLeg,
   RouteStatus,
 } from '../tines/index.js'
-import type { RPParams } from './router.js'
+import type { RPOBParams, RPParams } from './router.js'
 
 function makeAPI02Token(token: RToken) {
   return {
@@ -104,6 +104,58 @@ export function makeAPI02Object(
           },
           gaslessTxForwarderAddr: gaslessForwarderAddr,
           permittedValue: permittedValue?.toString(),
+        }
+      : {}),
+  }
+}
+
+export function makeAPIOBObject(
+  route: MultiRoute,
+  rpParams: RPOBParams | undefined,
+  routerAddress: string,
+) {
+  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+
+  const tokens = new TokenConvertor()
+  route.legs.forEach((l) => {
+    tokens.addToken(l.tokenFrom)
+    tokens.addToken(l.tokenTo)
+  })
+
+  return {
+    status: route.status,
+    tokens: tokens.getTokenList(),
+    tokenFrom: tokens.getTokenIndex(route.fromToken),
+    tokenTo: tokens.getTokenIndex(route.toToken),
+
+    primaryPrice: route.primaryPrice,
+    swapPrice: route.swapPrice,
+    priceImpact: route.priceImpact,
+
+    amountIn: route.amountInBI.toString(),
+    assumedAmountOut: route.amountOutBI.toString(),
+    gasSpent: route.gasSpent,
+
+    route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
+
+    ...(rpParams
+      ? {
+          routerAddr: routerAddress,
+          routerArgs: {
+            swapTokenInfo: {
+              inputToken: rpParams.swapTokenInfo.inputToken,
+              inputAmount: rpParams.swapTokenInfo.inputAmount.toString(),
+              outputToken: rpParams.swapTokenInfo.outputToken,
+              outputQuote: rpParams.swapTokenInfo.outputQuote.toString(),
+              outputMin: rpParams.swapTokenInfo.outputMin.toString(),
+              outputReceiver: rpParams.swapTokenInfo.outputReceiver,
+            },
+            pathDefinition: rpParams.pathDefinition,
+            executor: rpParams.executor,
+            referralCode: rpParams.referralCode,
+            txdata: rpParams.data,
+            value: rpParams.value,
+          },
         }
       : {}),
   }
