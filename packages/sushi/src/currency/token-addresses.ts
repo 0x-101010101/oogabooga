@@ -666,3 +666,11 @@ export const AGEUR_ADDRESS = {
 export const JUGNI_ADDRESS = {
   [ChainId.POLYGON]: '0xE313bcB77dbA15F39Ff0B9cEABe140cedD0953cB',
 } as const
+
+export const STDYDX_ADDRESS = {
+  [ChainId.BERACHAIN_BARTIO]: '0x355bb949d80331516Fc7F4CF81229021187d67d2',
+}
+
+export const FBERA_ADDRESS = {
+  [ChainId.BERACHAIN_BARTIO]: '0xdfdaeca74bb2d37204171ce05fe6ba6ae970d844',
+}

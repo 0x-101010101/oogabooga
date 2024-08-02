@@ -18,6 +18,7 @@ import {
   CRV_ADDRESS,
   DAI_ADDRESS,
   ENJ_ADDRESS,
+  FBERA_ADDRESS,
   FEI_ADDRESS,
   FRAX_ADDRESS,
   FXS_ADDRESS,
@@ -49,6 +50,7 @@ import {
   RNDR_ADDRESS,
   SAND_ADDRESS,
   SNX_ADDRESS,
+  STDYDX_ADDRESS,
   STG_ADDRESS,
   SUSHI_ADDRESS,
   SWISE_ADDRESS,
@@ -360,6 +362,27 @@ export const AWBTC = addressMapToTokenMap(
   },
   AWBTC_ADDRESS,
 ) as Record<keyof typeof AWBTC_ADDRESS, Token>
+
+export const STDYDX = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'stDYDX',
+    name: 'Union Bridged stDYDX',
+    tokenURI:
+      'https://assets.coingecko.com/coins/images/33539/standard/stDYDX.png',
+  },
+  STDYDX_ADDRESS,
+) as Record<keyof typeof STDYDX_ADDRESS, Token>
+
+export const FBERA = addressMapToTokenMap(
+  {
+    symbol: 'fBERA',
+    name: 'Fake Bera',
+    decimals: 18,
+    tokenURI: 'https://static.kodiak.finance/tokens/fbera.png',
+  },
+  FBERA_ADDRESS,
+) as Record<keyof typeof FBERA_ADDRESS, Token>
 
 export const UNI = addressMapToTokenMap(
   {
