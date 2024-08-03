@@ -25,6 +25,7 @@ import {
   getAddress,
   zeroAddress,
 } from 'viem'
+import type { z } from 'zod'
 import { Counter } from '../Counter'
 import type { LogFilter2 } from '../LogFilter2'
 import { MultiCallAggregator } from '../MulticallAggregator'
@@ -506,29 +507,43 @@ export class BexExtractor {
   private async queryPoolMetadata(
     factory: FactoryBex,
   ): SafePromise<PoolMetadata[]> {
-    const [err, res] = await reliableFetchJson(
-      poolMetadataResponseSchema,
-      factory.subgraphUrl,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+    const pools: z.infer<typeof poolMetadataResponseSchema>['data']['pools'] =
+      []
+    let curr = 0
+
+    // Iterate over many pages
+    while (true) {
+      const [err, res] = await reliableFetchJson(
+        poolMetadataResponseSchema,
+        factory.subgraphUrl,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            query: `{
+              pools(first: 1000, skip: ${curr}) {
+                base
+                quote
+                poolIdx
+              }
+            }`,
+          }),
         },
-        body: JSON.stringify({
-          query: `{
-        pools(first: 1000) {
-          base
-          quote
-          poolIdx
-        }
-      }`,
-        }),
-      },
-    )
+      )
 
-    if (err) return safeError(err)
+      if (err) return safeError(err)
+      pools.push(...res.data.pools)
 
-    const poolMetadata = res.data.pools.flatMap((data) => {
+      if (res.data.pools.length < 1000) {
+        break
+      } else {
+        curr += 1000
+      }
+    }
+
+    const poolMetadata = pools.flatMap((data) => {
       if (!isValidPoolIdx(data.poolIdx)) {
         logger.warning(`BEX: Invalid poolIdx-${data.poolIdx}`)
         return []
