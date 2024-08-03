@@ -281,7 +281,7 @@ export const WETH_ADDRESS = {
 } as const
 
 export const AWETH_ADDRESS = {
-  [ChainId.BERACHAIN_BARTIO]: '0x8Ce5C1c42CD58B7aE61512790e514a82d84375Ed',
+  [ChainId.BERACHAIN_BARTIO]: '0xCA97345aD6A91176429CAF5aa2896732cbF66EBd',
 } as const
 
 export const WETH9_ADDRESS = {
