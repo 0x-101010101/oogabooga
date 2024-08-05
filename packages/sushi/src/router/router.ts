@@ -160,7 +160,7 @@ export class Router {
     ) {
       // Quote needs to take fees into account
       const amountOutWithFees =
-        (bestRoute.amountOutBI - (FEE_DENOM - FEES)) / FEE_DENOM
+        (bestRoute.amountOutBI * (FEE_DENOM - FEES)) / FEE_DENOM
 
       const bestRouteWithFees: MultiRoute = {
         ...bestRoute,
