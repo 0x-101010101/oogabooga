@@ -10,6 +10,7 @@ export enum LiquidityProviders {
   UniswapV3 = 'UniswapV3',
   KodiakV2 = 'KodiakV2',
   KodiakV3 = 'KodiakV3',
+  GrandConquest = 'GrandConquest',
   Honeypot = 'Honeypot',
   Trident = 'Trident',
   QuickSwap = 'QuickSwap',
