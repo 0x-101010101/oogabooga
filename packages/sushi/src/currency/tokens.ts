@@ -43,6 +43,7 @@ import {
   NFTX_ADDRESS,
   OCEAN_ADDRESS,
   OHM_ADDRESS,
+  OOGA_ADDRESS,
   OPTICS_USDC_ADDRESS,
   OP_ADDRESS,
   PRIMATE_ADDRESS,
@@ -383,6 +384,16 @@ export const FBERA = addressMapToTokenMap(
   },
   FBERA_ADDRESS,
 ) as Record<keyof typeof FBERA_ADDRESS, Token>
+
+export const OOGA = addressMapToTokenMap(
+  {
+    symbol: 'OOGA',
+    name: 'OogaBooga Token',
+    decimals: 18,
+    tokenURI: '',
+  },
+  OOGA_ADDRESS,
+) as Record<keyof typeof OOGA_ADDRESS, Token>
 
 export const UNI = addressMapToTokenMap(
   {

@@ -16,6 +16,7 @@ import {
   MIM,
   MUSD,
   OHM,
+  OOGA,
   OP,
   QUICK,
   STDYDX,
@@ -560,6 +561,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     DAI[ChainId.BERACHAIN_BARTIO],
     STDYDX[ChainId.BERACHAIN_BARTIO],
     FBERA[ChainId.BERACHAIN_BARTIO],
+    OOGA[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',

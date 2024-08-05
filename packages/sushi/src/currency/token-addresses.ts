@@ -674,3 +674,7 @@ export const STDYDX_ADDRESS = {
 export const FBERA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0xdfdaeca74bb2d37204171ce05fe6ba6ae970d844',
 }
+
+export const OOGA_ADDRESS = {
+  [ChainId.BERACHAIN_BARTIO]: '0x641d7EE4F7879f5017d9e6A88FD06d8B6fa91271',
+}
