@@ -1,4 +1,70 @@
 export const OBRouterAbi = [
+  { type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
+  { type: 'receive', stateMutability: 'payable' },
+  {
+    type: 'function',
+    name: 'FEE_DENOM',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'REFERRAL_WITH_FEE_THRESHOLD',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'owner',
+    inputs: [],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'pause',
+    inputs: [],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'paused',
+    inputs: [],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'referralLookup',
+    inputs: [{ name: '', type: 'uint32', internalType: 'uint32' }],
+    outputs: [
+      { name: 'referralFee', type: 'uint64', internalType: 'uint64' },
+      { name: 'beneficiary', type: 'address', internalType: 'address' },
+      { name: 'registered', type: 'bool', internalType: 'bool' },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'registerReferralCode',
+    inputs: [
+      { name: '_referralCode', type: 'uint32', internalType: 'uint32' },
+      { name: '_referralFee', type: 'uint64', internalType: 'uint64' },
+      { name: '_beneficiary', type: 'address', internalType: 'address' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'renounceOwnership',
+    inputs: [],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
   {
     type: 'function',
     name: 'swap',
@@ -6,7 +72,7 @@ export const OBRouterAbi = [
       {
         name: 'tokenInfo',
         type: 'tuple',
-        internalType: 'struct IOBRouterV2.swapTokenInfo',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           { name: 'inputToken', type: 'address', internalType: 'address' },
           { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
@@ -30,7 +96,7 @@ export const OBRouterAbi = [
       {
         name: 'permit',
         type: 'tuple',
-        internalType: 'struct IOBRouterV2.erc20PermitInfo',
+        internalType: 'struct IOBRouter.erc20PermitInfo',
         components: [
           { name: 'value', type: 'uint256', internalType: 'uint256' },
           { name: 'deadline', type: 'uint256', internalType: 'uint256' },
@@ -42,7 +108,7 @@ export const OBRouterAbi = [
       {
         name: 'tokenInfo',
         type: 'tuple',
-        internalType: 'struct IOBRouterV2.swapTokenInfo',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           { name: 'inputToken', type: 'address', internalType: 'address' },
           { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
@@ -66,7 +132,7 @@ export const OBRouterAbi = [
       {
         name: 'permit2',
         type: 'tuple',
-        internalType: 'struct IOBRouterV2.permit2Info',
+        internalType: 'struct IOBRouter.permit2Info',
         components: [
           { name: 'contractAddress', type: 'address', internalType: 'address' },
           { name: 'nonce', type: 'uint256', internalType: 'uint256' },
@@ -77,7 +143,7 @@ export const OBRouterAbi = [
       {
         name: 'tokenInfo',
         type: 'tuple',
-        internalType: 'struct IOBRouterV2.swapTokenInfo',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           { name: 'inputToken', type: 'address', internalType: 'address' },
           { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
@@ -93,6 +159,63 @@ export const OBRouterAbi = [
     ],
     outputs: [{ name: 'amountOut', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'transferOwnership',
+    inputs: [{ name: 'newOwner', type: 'address', internalType: 'address' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'transferRouterFunds',
+    inputs: [
+      { name: 'tokens', type: 'address[]', internalType: 'address[]' },
+      { name: 'amounts', type: 'uint256[]', internalType: 'uint256[]' },
+      { name: 'dest', type: 'address', internalType: 'address' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'unpaused',
+    inputs: [],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'event',
+    name: 'OwnershipTransferred',
+    inputs: [
+      {
+        name: 'previousOwner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+      {
+        name: 'newOwner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'Paused',
+    inputs: [
+      {
+        name: 'account',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
   },
   {
     type: 'event',
@@ -142,5 +265,94 @@ export const OBRouterAbi = [
       },
     ],
     anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'Unpaused',
+    inputs: [
+      {
+        name: 'account',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'error',
+    name: 'AddressEmptyCode',
+    inputs: [{ name: 'target', type: 'address', internalType: 'address' }],
+  },
+  {
+    type: 'error',
+    name: 'AddressInsufficientBalance',
+    inputs: [{ name: 'account', type: 'address', internalType: 'address' }],
+  },
+  { type: 'error', name: 'EnforcedPause', inputs: [] },
+  { type: 'error', name: 'ExpectedPause', inputs: [] },
+  { type: 'error', name: 'FailedInnerCall', inputs: [] },
+  {
+    type: 'error',
+    name: 'FeeTooHigh',
+    inputs: [{ name: 'fee', type: 'uint64', internalType: 'uint64' }],
+  },
+  {
+    type: 'error',
+    name: 'InvalidFeeForCode',
+    inputs: [{ name: 'fee', type: 'uint64', internalType: 'uint64' }],
+  },
+  { type: 'error', name: 'InvalidNativeTransfer', inputs: [] },
+  { type: 'error', name: 'InvalidRouterFundsTransfer', inputs: [] },
+  {
+    type: 'error',
+    name: 'MinimumOutputGreaterThanQuote',
+    inputs: [
+      { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
+      { name: 'outputQuote', type: 'uint256', internalType: 'uint256' },
+    ],
+  },
+  { type: 'error', name: 'MinimumOutputIsZero', inputs: [] },
+  {
+    type: 'error',
+    name: 'NativeDepositValueMismatch',
+    inputs: [
+      { name: 'expected', type: 'uint256', internalType: 'uint256' },
+      { name: 'received', type: 'uint256', internalType: 'uint256' },
+    ],
+  },
+  { type: 'error', name: 'NullBeneficiary', inputs: [] },
+  {
+    type: 'error',
+    name: 'OwnableInvalidOwner',
+    inputs: [{ name: 'owner', type: 'address', internalType: 'address' }],
+  },
+  {
+    type: 'error',
+    name: 'OwnableUnauthorizedAccount',
+    inputs: [{ name: 'account', type: 'address', internalType: 'address' }],
+  },
+  {
+    type: 'error',
+    name: 'ReferralCodeInUse',
+    inputs: [{ name: 'referralCode', type: 'uint32', internalType: 'uint32' }],
+  },
+  {
+    type: 'error',
+    name: 'SafeERC20FailedOperation',
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
+  },
+  {
+    type: 'error',
+    name: 'SameTokenInAndOut',
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
+  },
+  {
+    type: 'error',
+    name: 'SlippageExceeded',
+    inputs: [
+      { name: 'amountOut', type: 'uint256', internalType: 'uint256' },
+      { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
+    ],
   },
 ] as const
