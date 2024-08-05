@@ -118,8 +118,69 @@ type RouteProcessorOBParamsMapperParams = {
   maxSlippage?: number | undefined
   referralCode?: number | undefined
 }
+const FEE_THRESHOLD = 0.0015
+const FEE_CODE = 2147483650
+const FEES = BigInt(0.0069 * 10 ** 18)
+const FEE_DENOM = 10n ** 18n
 
 export class Router {
+  static findBestRouteOB(
+    poolCodes: Map<string, PoolCode> | PoolCode[],
+    chainId: ChainId,
+    fromToken: Type,
+    amountIn: bigint,
+    toToken: Type,
+    gasPrice: number,
+    providers?: LiquidityProviders[], // all providers if undefined
+    poolFilter?: PoolFilter,
+  ): { route: MultiRoute; competitorAmountOut: number; referralCode: number } {
+    const bestRoute = this.findBestRoute(
+      poolCodes,
+      chainId,
+      fromToken,
+      amountIn,
+      toToken,
+      gasPrice,
+      providers,
+      poolFilter,
+    )
+
+    const competitorRoute = this.findBestRoute(
+      poolCodes,
+      chainId,
+      fromToken,
+      amountIn,
+      toToken,
+      gasPrice,
+      [LiquidityProviders.Bex],
+    )
+    if (
+      (bestRoute.amountOut - competitorRoute.amountOut) / bestRoute.amountOut >=
+      FEE_THRESHOLD
+    ) {
+      // Quote needs to take fees into account
+      const amountOutWithFees =
+        (bestRoute.amountOutBI - (FEE_DENOM - FEES)) / FEE_DENOM
+
+      const bestRouteWithFees: MultiRoute = {
+        ...bestRoute,
+        amountOutBI: amountOutWithFees,
+        amountOut: Number(amountOutWithFees),
+      }
+      return {
+        route: bestRouteWithFees,
+        competitorAmountOut: competitorRoute.amountOut,
+        referralCode: FEE_CODE,
+      }
+    }
+
+    return {
+      route: bestRoute,
+      competitorAmountOut: competitorRoute.amountOut,
+      referralCode: 1,
+    }
+  }
+
   static findBestRoute(
     poolCodes: Map<string, PoolCode> | PoolCode[],
     chainId: ChainId,

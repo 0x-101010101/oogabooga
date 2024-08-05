@@ -113,6 +113,7 @@ export function makeAPIOBObject(
   route: MultiRoute,
   rpParams: RPOBParams | undefined,
   routerAddress: string,
+  competitorAmountOut: number,
 ) {
   if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
 
@@ -137,6 +138,8 @@ export function makeAPIOBObject(
     gasSpent: route.gasSpent,
 
     route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
+
+    competitorAmountOut,
 
     ...(rpParams
       ? {

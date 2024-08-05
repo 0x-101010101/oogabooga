@@ -143,30 +143,33 @@ function handler(
         }
 
         const gasPrice = client.gasPriceProvider.currGasPrice
-        const bestRoute = Router.findBestRoute(
-          poolCodesMap,
-          CHAIN_ID as ChainId,
-          tokenIn,
-          amount,
-          tokenOut,
-          gasPrice,
-        )
+        const { route, competitorAmountOut, referralCode } =
+          Router.findBestRouteOB(
+            poolCodesMap,
+            CHAIN_ID as ChainId,
+            tokenIn,
+            amount,
+            tokenOut,
+            gasPrice,
+          )
 
         const json = makeAPIOBObject(
-          bestRoute,
+          route,
           to
             ? rpCode({
                 poolCodesMap,
-                route: bestRoute,
+                route,
                 fromToken: tokenIn,
                 toToken: tokenOut,
                 to,
                 router: routerAddress,
                 executor: executorAddress,
                 maxSlippage,
+                referralCode,
               })
             : undefined,
           routerAddress,
+          competitorAmountOut,
         )
 
         swapRequestStatistics.requestWasProcessed(statistics, tokensAreKnown)
