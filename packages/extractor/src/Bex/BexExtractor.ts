@@ -434,7 +434,7 @@ export class BexExtractor {
     }
 
     if (poolData.blockNumber <= poolTracker.latestBlock) {
-      return logger.warning(
+      return logger.info(
         `Pool data is outdated-${poolTracker.poolCode.pool.uniqueID()}`,
         undefined,
       )

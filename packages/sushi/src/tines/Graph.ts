@@ -348,41 +348,48 @@ export class Edge {
     this.pool.setCurrentFlow(inNew, -outNew, this.spentGasNew)
     this.spentGas = this.spentGasNew
 
-    ASSERT(() => {
-      let precision = Math.max(
-        1 / this.amountOutPrevious,
-        1 / this.amountInPrevious,
-        1e-9,
-      )
-      if (precision === Number.POSITIVE_INFINITY) precision = 1e-9
-      if (this.pool instanceof StableSwapRPool) {
-        let price = this.pool.calcCurrentPriceWithoutFee(true)
-        if (price < 1) price = 1 / price
-        if (price > 1e8) {
-          // precision degradation for extreme conditions. Almost impossible situation in production
-          precision = 2e-3
+    ASSERT(
+      () => {
+        let precision = Math.max(
+          1 / this.amountOutPrevious,
+          1 / this.amountInPrevious,
+          1e-9,
+        )
+        if (precision === Number.POSITIVE_INFINITY) precision = 1e-9
+        if (this.pool instanceof StableSwapRPool) {
+          let price = this.pool.calcCurrentPriceWithoutFee(true)
+          if (price < 1) price = 1 / price
+          if (price > 1e8) {
+            // precision degradation for extreme conditions. Almost impossible situation in production
+            precision = 2e-3
+          }
         }
-      }
-      // if (this.pool instanceof CurveMultitokenPool)
-      //   logger.info(this.amountInPrevious, this.amountOutPrevious, this.direction, this.pool.flow0, this.pool.flow1)
-      if (this.direction) {
-        const granularity = this.pool.granularity1()
-        return closeValues(
-          this.amountOutPrevious / granularity,
-          this.pool.calcOutByIn(this.amountInPrevious, this.direction).out /
-            granularity,
-          precision,
-        )
-      } else {
-        const granularity = this.pool.granularity0()
-        return closeValues(
-          this.amountInPrevious / granularity,
-          this.pool.calcOutByIn(this.amountOutPrevious, this.direction).out /
-            granularity,
-          precision,
-        )
-      }
-    }, 'Error 225')
+        // if (this.pool instanceof CurveMultitokenPool)
+        //   logger.info(this.amountInPrevious, this.amountOutPrevious, this.direction, this.pool.flow0, this.pool.flow1)
+        if (this.direction) {
+          const granularity = this.pool.granularity1()
+          return closeValues(
+            this.amountOutPrevious / granularity,
+            this.pool.calcOutByIn(this.amountInPrevious, this.direction).out /
+              granularity,
+            precision,
+          )
+        } else {
+          const granularity = this.pool.granularity0()
+          return closeValues(
+            this.amountInPrevious / granularity,
+            this.pool.calcOutByIn(this.amountOutPrevious, this.direction).out /
+              granularity,
+            precision,
+          )
+        }
+      },
+      `Error 225,
+        pool: ${this.pool.uniqueID()},
+        amountInPrevious: ${this.amountInPrevious},
+        amountOutPrevious: ${this.amountOutPrevious},
+        direction: ${this.direction}`,
+    )
   }
 }
 

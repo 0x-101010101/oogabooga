@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/utils'
 import {
   type Address,
   type Hex,
@@ -263,28 +264,52 @@ export class Router {
       : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
         1_000_000n
 
-    const routeCode = getRouteProcessor4Code(
-      route,
-      RPAddr,
-      isGaslessTx ? gaslessForwarderAddress : to,
-      poolCodesMap,
-      isGaslessTx,
-      permits,
-      source,
-    ) as Hex
-    const data = encodeFunctionData({
-      ...RP4processRouteEncodeData,
-      args: [tokenIn, route.amountInBI, tokenOut, amountOutMin, to, routeCode],
-    })
-    return {
-      tokenIn,
-      amountIn: route.amountInBI,
-      tokenOut,
-      amountOutMin,
-      to,
-      routeCode,
-      data,
-      value: fromToken instanceof Token ? undefined : route.amountInBI,
+    try {
+      const routeCode = getRouteProcessor4Code(
+        route,
+        RPAddr,
+        isGaslessTx ? gaslessForwarderAddress : to,
+        poolCodesMap,
+        isGaslessTx,
+        permits,
+        source,
+      ) as Hex
+      const data = encodeFunctionData({
+        ...RP4processRouteEncodeData,
+        args: [
+          tokenIn,
+          route.amountInBI,
+          tokenOut,
+          amountOutMin,
+          to,
+          routeCode,
+        ],
+      })
+      return {
+        tokenIn,
+        amountIn: route.amountInBI,
+        tokenOut,
+        amountOutMin,
+        to,
+        routeCode,
+        data,
+        value: fromToken instanceof Token ? undefined : route.amountInBI,
+      }
+    } catch (error) {
+      logger.error('Error while encoding routeProcessor4 data', error, {
+        poolCodesMap,
+        route,
+        fromToken,
+        toToken,
+        to,
+        RPAddr,
+        gaslessForwarderAddress,
+        isGaslessTx,
+        permits,
+        maxPriceImpact,
+        source,
+      })
+      throw error
     }
   }
 

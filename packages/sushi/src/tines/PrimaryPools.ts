@@ -34,7 +34,7 @@ export class ConstantProductRPool extends RPool {
     const updatedRes0 = this.reserve0 + res0
     const updatedRes1 = this.reserve1 + res1
     if (updatedRes0 < 0n || updatedRes1 < 0n) {
-      logger.warning('CPP: adding negative reserves', {
+      logger.info('CPP: adding negative reserves', {
         address: this.address,
         token0Addr: this.token0.address,
         token0: this.token0.symbol,

@@ -223,7 +223,7 @@ function handler(
           ResponseRejectReason.UNKNOWN_EXCEPTION,
         )
         logger.error('Swap error', e)
-        throw e
+        return res.status(500).type('text').send('Error while computing route')
       }
     }
   }
