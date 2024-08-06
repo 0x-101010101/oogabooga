@@ -1,6 +1,17 @@
 import type { Address, Hex } from 'viem'
 import type { SUPPORTED_CHAINS } from './config.ts'
 
+export type SwapRaw = {
+  id: Hex
+  block_number: string
+  timestamp_: string
+  sender: Address
+  inputToken: Address
+  outputToken: Address
+  amountOut: string
+  inputAmount: string
+}
+
 export interface RouteRaw {
   id: Hex
   block_number: string
@@ -10,7 +21,6 @@ export interface RouteRaw {
   tokenOut: Address
   amountIn: string
   amountOut: string
-  to: Address
 }
 
 export interface Route {
@@ -22,7 +32,6 @@ export interface Route {
   tokenOut: Address
   amountIn: bigint
   amountOut: bigint
-  to: Address
 }
 
 export interface TokenInfo {

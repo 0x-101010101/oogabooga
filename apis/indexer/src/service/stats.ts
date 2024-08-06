@@ -3,7 +3,7 @@ import BigNumber from 'bignumber.js'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../config.ts'
-import { fetchRouteEvents } from '../subgraph-client.ts'
+import { fetchOBSwapEvents, fetchRouteEvents } from '../subgraph-client.ts'
 import type { Route, Stats, TokenInfo } from '../types.ts'
 import { isNative } from '../utils.ts'
 import { getIntegrations } from './extractor.ts'
@@ -11,6 +11,7 @@ import { getPrices } from './router.ts'
 import { getTokens } from './tokens.ts'
 
 let totalSynchronizedRouteEvents = 0
+let totalSynchronizedOBEvents = 0
 export const stats: Stats = {
   totalVolume: 0,
   integrations: 0,
@@ -30,13 +31,25 @@ export const syncStats = async () => {
   do {
     routeEvents = await fetchRouteEvents(1000, totalSynchronizedRouteEvents)
     for (const routeEvent of routeEvents) {
-      stats.uniqueUsers.add(routeEvent.to.toLowerCase() as Address)
+      stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
       const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
       if (volumeForRoute) {
         stats.totalVolume += volumeForRoute
       }
     }
     totalSynchronizedRouteEvents += routeEvents.length
+  } while (routeEvents.length)
+
+  do {
+    routeEvents = await fetchOBSwapEvents(1000, totalSynchronizedOBEvents)
+    for (const routeEvent of routeEvents) {
+      stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
+      const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
+      if (volumeForRoute) {
+        stats.totalVolume += volumeForRoute
+      }
+    }
+    totalSynchronizedOBEvents += routeEvents.length
   } while (routeEvents.length)
 }
 
