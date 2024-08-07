@@ -1,0 +1,477 @@
+import { logger } from '@oogabooga/utils'
+import * as _ from 'radash'
+import { HoneySwapPoolCode, type Token } from 'sushi'
+import type { LiquidityProviders } from 'sushi/router'
+import { HoneySwapRPool, type RToken } from 'sushi/tines'
+import invariant from 'tiny-invariant'
+import {
+  type Address,
+  type Log,
+  type PublicClient,
+  decodeEventLog,
+  parseAbi,
+  parseAbiItem,
+} from 'viem'
+import { Counter } from '../Counter.js'
+import type { LogFilter2 } from '../LogFilter2.js'
+import { MultiCallAggregator } from '../MulticallAggregator.js'
+import { TokenManager } from '../TokenManager.js'
+
+export type FactoryHoneySwap = {
+  honeyFactory: Address
+  honey: Address
+  provider: LiquidityProviders
+}
+// HoneyFactory: 0xAd1782b2a7020631249031618fB1Bd09CD926b31
+
+const HoneyFactoryAbi = [
+  parseAbiItem('function registeredAssets(uint256 index) returns (address)'),
+  parseAbiItem('function numRegisteredAssets() returns (uint256)'),
+  parseAbiItem('function getMintRate(address asset) returns (uint256)'),
+  parseAbiItem('function getRedeemRate(address asset) returns (uint256)'),
+  parseAbiItem('function vaults(address asset) returns (address)'),
+]
+
+const HoneyFactoryListeningEventsAbi = [
+  // parseAbiItem(
+  //   'event VaultCreated(address indexed vault, address indexed asset)',
+  // ),
+  parseAbiItem(
+    'event HoneyMinted(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 mintAmount)',
+  ),
+  parseAbiItem(
+    'event HoneyRedeemed(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 redeemAmount)',
+  ),
+  parseAbiItem('event MintRateSet(address indexed asset, uint256 rate)'),
+  parseAbiItem('event RedeemRateSet(address indexed asset, uint256 rate)'),
+]
+
+const CollateralVaultAbi = parseAbi([
+  'function totalAssets() returns (uint256)',
+])
+
+type HoneySwapPool = {
+  collateralVault: Address
+  poolCode: HoneySwapPoolCode
+  latestReserveBlock: number
+}
+
+export class HoneySwapExtractor {
+  readonly multiCallAggregator: MultiCallAggregator
+  readonly tokenManager: TokenManager
+
+  readonly factory: FactoryHoneySwap
+  // asset -> pool
+  readonly poolMap: Map<string, HoneySwapPool> = new Map()
+
+  readonly logFilter: LogFilter2
+  readonly taskCounter: Counter
+  started = false
+
+  /// @param client
+  /// @param factories list of supported factories
+  constructor(
+    client: PublicClient,
+    factory: FactoryHoneySwap,
+    cacheDir: string,
+    logFilter: LogFilter2,
+    multiCallAggregator?: MultiCallAggregator,
+    tokenManager?: TokenManager,
+  ) {
+    this.multiCallAggregator =
+      multiCallAggregator || new MultiCallAggregator(client)
+    this.factory = factory
+
+    this.tokenManager =
+      tokenManager ||
+      new TokenManager(
+        this.multiCallAggregator,
+        cacheDir,
+        `honeySwapTokens-${this.multiCallAggregator.chainId}`,
+      )
+    this.taskCounter = new Counter(() => {
+      // do nothing
+    })
+
+    this.logFilter = logFilter
+    logFilter.addFilter(HoneyFactoryListeningEventsAbi, (logs?: Log[]) => {
+      if (logs) {
+        let eventKnown = 0
+        let eventUnknown = 0
+        const eventIgnore = 0
+        let eventRemoved = 0
+        logs.forEach((l) => {
+          const data = decodeEventLog({
+            abi: HoneyFactoryListeningEventsAbi,
+            data: l.data,
+            topics: l.topics,
+          })
+
+          if (l.blockNumber === null) {
+            logger.extractorWarning('HoneySwap: Log blockNumber is null', { l })
+            return 'eventUnknown'
+          }
+
+          if (
+            this.factory.honeyFactory.toLowerCase() !== l.address.toLowerCase()
+          ) {
+            // Unknown HoneyFactory
+            eventUnknown++
+            return
+          }
+
+          const honeySwapPool = this.getHoneySwapPool(data.args.asset)
+
+          if (!honeySwapPool) {
+            eventUnknown++
+            logger.extractorWarning(
+              `HoneySwap: Pool not found ${data.args.asset}`,
+            )
+            return
+          }
+
+          if (l.removed) {
+            eventRemoved++
+            this.updateReserves(honeySwapPool)
+            return
+          }
+
+          switch (data.eventName) {
+            case 'HoneyMinted':
+              this.addPoolReserves(
+                honeySwapPool,
+                true,
+                data.args.assetAmount,
+                Number(l.blockNumber),
+              )
+              eventKnown++
+              break
+            case 'HoneyRedeemed': {
+              const success = honeySwapPool.poolCode.pool.addAssetReserves(
+                -data.args.assetAmount,
+              )
+              if (!success) {
+                this.updateReserves(honeySwapPool)
+              }
+
+              this.addPoolReserves(
+                honeySwapPool,
+                true,
+                data.args.assetAmount,
+                Number(l.blockNumber),
+              )
+              eventKnown++
+              break
+            }
+            case 'MintRateSet':
+              eventKnown++
+              logger.extractorWarning(
+                `HoneySwap: MintRateSet updated${data.args.asset} ${data.args.rate}`,
+              )
+              break
+            case 'RedeemRateSet':
+              eventKnown++
+              logger.extractorWarning(
+                `HoneySwap: MintRateSet updated${data.args.asset} ${data.args.rate}`,
+              )
+              break
+            default:
+              logger.warning('HoneySwap: Unexpected event type')
+          }
+        })
+
+        const blockNumber =
+          logs.length > 0
+            ? Number(logs[logs.length - 1].blockNumber || 0)
+            : '<undefined>'
+        const eventInfo = [
+          eventKnown > 0 ? `${eventKnown} known` : '',
+          eventIgnore > 0 ? `${eventIgnore} ignore` : '',
+          eventUnknown > 0 ? `${eventUnknown} unknown` : '',
+          eventRemoved > 0 ? `${eventRemoved} removed` : '',
+        ]
+          .filter((e) => e !== '')
+          .join(', ')
+
+        this.consoleLog(
+          `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
+        )
+      } else {
+        logger.extractorWarning(
+          'HoneySwap: Log collecting failed. Pools refetching',
+        )
+      }
+    })
+  }
+
+  private async addPoolReserves(
+    honeySwapPool: HoneySwapPool,
+    isMint: boolean,
+    assetAmount: bigint,
+    blockNumber: number,
+  ) {
+    // Don't apply change if block has already been seen
+    if (blockNumber < honeySwapPool.latestReserveBlock) {
+      return
+    }
+
+    // Inc reserves to the pool if minting otherwise decreases
+    const success = honeySwapPool.poolCode.pool.addAssetReserves(
+      assetAmount * (isMint ? 1n : -1n),
+    )
+
+    if (!success) {
+      logger.extractorError(
+        `HoneySwap: Redeem failed ${assetAmount} ${blockNumber} ${isMint}`,
+      )
+      return this.updateReserves(honeySwapPool)
+    }
+
+    honeySwapPool.latestReserveBlock = blockNumber - 1
+  }
+
+  async updateReserves(honeySwapPool: HoneySwapPool) {
+    this.taskCounter.inc()
+    try {
+      const { returnValue: assetReserves, blockNumber } =
+        await this.multiCallAggregator.call<bigint>(
+          honeySwapPool.collateralVault,
+          CollateralVaultAbi,
+          'totalAssets',
+        )
+
+      honeySwapPool.poolCode.pool.updateAssetReserves(assetReserves)
+      honeySwapPool.latestReserveBlock = blockNumber
+    } catch (e) {
+      logger.extractorWarning(
+        `HoneySwap: Update reserves failed ${honeySwapPool.poolCode.pool.token0.address}`,
+        e,
+      )
+    }
+    this.taskCounter.dec()
+  }
+
+  async start() {
+    const startTime = performance.now()
+    if (this.tokenManager.tokens.size === 0)
+      await this.tokenManager.addCachedTokens()
+
+    await this.addPoolsFromFactory()
+
+    this.consoleLog(
+      `HSExt is started and ready(${Math.round(
+        performance.now() - startTime,
+      )}ms)`,
+    )
+    this.started = true
+  }
+
+  getPoolsForTokens(tokensUnique: Token[]): {
+    prefetched: HoneySwapPoolCode[]
+    fetching: Promise<HoneySwapPoolCode | undefined>[]
+  } {
+    const prefetched: HoneySwapPoolCode[] = []
+    for (let i = 0; i < tokensUnique.length; ++i) {
+      const t0 = tokensUnique[i]
+      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
+      for (let j = i + 1; j < tokensUnique.length; ++j) {
+        const t1 = tokensUnique[j]
+
+        const poolCode = this.getPoolForTokenPair(t0, t1)
+        if (poolCode) prefetched.push(poolCode)
+      }
+    }
+    return {
+      prefetched,
+      fetching: [],
+    }
+  }
+
+  getPoolsBetweenTokenSets(
+    tokensUnique1: Token[],
+    tokensUnique2: Token[],
+  ): {
+    prefetched: HoneySwapPoolCode[]
+    fetching: Promise<HoneySwapPoolCode | undefined>[]
+  } {
+    const prefetched: HoneySwapPoolCode[] = []
+    for (let i = 0; i < tokensUnique1.length; ++i) {
+      const t0 = tokensUnique1[i]
+      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
+      for (let j = 0; j < tokensUnique2.length; ++j) {
+        const t1 = tokensUnique2[j]
+
+        const poolCode = this.getPoolForTokenPair(t0, t1)
+        if (poolCode) prefetched.push(poolCode)
+      }
+    }
+    return {
+      prefetched,
+      fetching: [],
+    }
+  }
+
+  private getHoneySwapPool(asset: Address): HoneySwapPool | undefined {
+    return this.poolMap.get(asset.toLowerCase())
+  }
+
+  getPoolForTokenPair(
+    token0: Token,
+    token1: Token,
+  ): HoneySwapPoolCode | undefined {
+    if (token0.address.toLowerCase() === this.factory.honey.toLowerCase()) {
+      return this.getHoneySwapPool(token1.address)?.poolCode
+    }
+    if (token1.address.toLowerCase() === this.factory.honey.toLowerCase()) {
+      return this.getHoneySwapPool(token0.address)?.poolCode
+    }
+  }
+
+  private async addPoolsFromFactory() {
+    // Get all assets and vaults from factory
+    try {
+      const honey = this.tokenManager.getKnownToken(
+        this.factory.honey,
+      )?.toRToken
+      if (!honey) throw new Error(`Honey token not found ${this.factory.honey}`)
+
+      const { returnValue: numAssets } =
+        await this.multiCallAggregator.call<bigint>(
+          this.factory.honeyFactory,
+          HoneyFactoryAbi,
+          'numRegisteredAssets',
+        )
+
+      const { returnValues: registeredAssets } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          HoneyFactoryAbi,
+          [...Array(Number(numAssets)).keys()].map((i) => [
+            'registeredAssets',
+            [i],
+          ]),
+        )
+
+      const assets = registeredAssets as Address[]
+
+      const { returnValues: vaultAddresses } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          HoneyFactoryAbi,
+          assets.map((asset) => ['vaults', [asset]]),
+        )
+      const vaults = vaultAddresses as Address[]
+
+      // This is the number to use
+      const { returnValues: assetReserves, blockNumber: latestReserveBlock } =
+        await this.multiCallAggregator.callSameBlock(
+          vaults.map((vault) => ({
+            abi: CollateralVaultAbi,
+            address: vault,
+            functionName: 'totalAssets',
+          })),
+        )
+
+      const { returnValues: mintRates } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          HoneyFactoryAbi,
+          assets.map((asset) => ['getMintRate', [asset]]),
+        )
+
+      const { returnValues: redeemRates } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          HoneyFactoryAbi,
+          assets.map((asset) => ['getRedeemRate', [asset]]),
+        )
+
+      const honeySwapPools = _.zip(
+        assets,
+        vaults,
+        assetReserves as bigint[],
+        mintRates as bigint[],
+        redeemRates as bigint[],
+      )
+        .map(([assetAddress, vault, assetReserve, mintRate, redeemRate]) => {
+          const asset = this.tokenManager.getKnownToken(assetAddress)
+
+          if (!asset) {
+            logger.extractorWarning(
+              `Honeyswap: Asset not found on tokenlist ${assetAddress}`,
+            )
+            return
+          }
+
+          if (mintRate !== redeemRate) {
+            logger.extractorWarning(
+              `Honeyswap: mintRate(${mintRate}) != redeemRate(${redeemRate}) for ${assetAddress}`,
+            )
+            return
+          }
+
+          const pool = new HoneySwapRPool(
+            this.factory.honeyFactory,
+            asset?.toRToken,
+            honey,
+            this.parseConversionRate(mintRate),
+            assetReserve,
+          )
+
+          const poolCode = new HoneySwapPoolCode(pool, this.factory.provider)
+          return {
+            collateralVault: vault,
+            poolCode,
+            latestReserveBlock,
+          }
+        })
+        .filter((x) => !!x)
+
+      // Update poolMap with new pool
+      for (const honeySwapPool of honeySwapPools) {
+        this.poolMap.set(
+          honeySwapPool.poolCode.pool.token0.address.toLowerCase(),
+          honeySwapPool,
+        )
+      }
+    } catch (e) {
+      logger.extractorError(
+        `Honeyswap add pools from factory ${this.factory.honeyFactory}`,
+        e,
+      )
+      return
+    }
+  }
+
+  private parseConversionRate(rate: bigint): number {
+    invariant(rate >= 0n, 'Honeyswap Conversion rate is negative')
+    return Number(10n ** 18n - rate) / 1e18
+  }
+
+  // async addPoolFromVault(vault: Address) {}
+
+  getCurrentPoolCodes(): HoneySwapPoolCode[] {
+    return [...this.poolMap.values()].map((asset) => asset.poolCode)
+  }
+
+  getTokensPoolsQuantity(tokenMap: Map<Token, number>) {
+    const add = (token: RToken) => {
+      const num = tokenMap.get(token as Token) || 0
+      tokenMap.set(token as Token, num + 1)
+    }
+    Array.from(this.poolMap.values()).forEach((asset) => {
+      add(asset.poolCode.pool.token0)
+      add(asset.poolCode.pool.token1)
+    })
+  }
+
+  private consoleLog(log: string) {
+    logger.extractorInfo(
+      `HoneySwap-${this.multiCallAggregator.chainId}: ${log}`,
+    )
+  }
+
+  isStarted() {
+    return this.started
+  }
+}

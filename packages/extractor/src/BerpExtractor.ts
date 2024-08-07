@@ -14,9 +14,7 @@ import {
 import { Counter } from './Counter.js'
 import type { LogFilter2 } from './LogFilter2.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
-import { repeat } from './Utils.js'
 
 export interface FactoryBerp {
   vaultToken: Address

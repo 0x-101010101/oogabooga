@@ -1,14 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { ChainId } from '../../chain/constants.js'
 import { BEND_POOLS } from '../../config/bend.js'
-import {
-  HONEYSWAP_ASSETS,
-  HONEYSWAP_FACTORY_ADDRESS,
-  HONEYSWAP_FEE,
-  HONEYSWAP_HONEY,
-} from '../../config/honeyswap.js'
 import { BendPoolCode } from '../pool-codes/BendPool.js'
-import { HoneySwapPoolCode } from '../pool-codes/HoneySwapPool.js'
 import type { PoolCode } from '../pool-codes/index.js'
 import { LiquidityProviders } from './LiquidityProvider.js'
 
@@ -22,20 +15,8 @@ export const getStaticPoolCodes = (chainId: ChainId): PoolCode[] => {
             LiquidityProviders.Bend,
           ),
       )
-      const honeySwapPoolCodes = HONEYSWAP_ASSETS[chainId].map(
-        (asset) =>
-          new HoneySwapPoolCode(
-            HoneySwapPoolCode.createRPool(
-              HONEYSWAP_FACTORY_ADDRESS[chainId],
-              asset,
-              HONEYSWAP_HONEY[chainId],
-              HONEYSWAP_FEE,
-            ),
-            LiquidityProviders.HoneySwap,
-          ),
-      )
       // More pool codes place below...
-      return [...bendPoolCodes, ...honeySwapPoolCodes]
+      return [...bendPoolCodes]
     }
     default:
       return []

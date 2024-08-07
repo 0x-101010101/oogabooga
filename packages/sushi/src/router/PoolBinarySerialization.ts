@@ -16,6 +16,7 @@ import {
   ConstantProductRPool,
   type CurveMultitokenCore,
   CurveMultitokenPool,
+  HoneySwapRPool,
   IzumiPool,
   type LimitOrder,
   type RToken,
@@ -31,6 +32,7 @@ import {
   BexCrocSwapPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
+  HoneySwapPoolCode,
   IzumiPoolCode,
   NativeWrapBridgePoolCode,
   type PoolCode,
@@ -46,6 +48,7 @@ enum PoolTypeIndex {
   Beradrome = 5,
   BeradromeRedeem = 6,
   Bex = 7,
+  HoneySwap = 11,
   Berp = 12,
 }
 
@@ -196,6 +199,14 @@ export function serializePoolsBinary(
       stream.uint24(tokenIndex.get(p.token1.address) as number)
       stream.bigUInt(p.availableToMint)
       stream.bigUInt(p.shareToAssetsPrice)
+    } else if (pc instanceof HoneySwapPoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.HoneySwap)
+      stream.address(p.address)
+      stream.uint24(tokenIndex.get(p.token0.address) as number)
+      stream.uint24(tokenIndex.get(p.token1.address) as number)
+      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+      stream.bigUInt(p.reserve0)
     } else {
       logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -307,6 +318,12 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Berp:
         pools[i++] = new BerpPoolCode(
           readBerpRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.HoneySwap:
+        pools[i++] = new HoneySwapPoolCode(
+          readHoneySwapRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
         )
         break
@@ -527,6 +544,19 @@ function readBerpRPool(
     availableToMint,
     shareToAssetsPrice,
   )
+}
+
+function readHoneySwapRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): HoneySwapRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const fee = stream.uint24() / FEE_FRACTIONS
+  const reserve0 = stream.bigUInt()
+
+  return new HoneySwapRPool(address, token0, token1, fee, reserve0)
 }
 
 export function comparePoolArrays(

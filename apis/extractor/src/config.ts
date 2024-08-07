@@ -8,6 +8,8 @@ import type {
 } from '@sushiswap/extractor'
 import type { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
 import type { FactoryBerp } from '@sushiswap/extractor/dist/BerpExtractor'
+import type { FactoryHoneySwap } from '@sushiswap/extractor/dist/HoneySwap/HoneySwapExtractor'
+import { HONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -121,6 +123,14 @@ export function factoryBerp(): FactoryBerp {
   }
 }
 
+export function factoryHoneySwap(): FactoryHoneySwap {
+  return {
+    honey: HONEY[ChainId.BERACHAIN_BARTIO].address,
+    honeyFactory: '0xAd1782b2a7020631249031618fB1Bd09CD926b31',
+    provider: LiquidityProviders.HoneySwap,
+  }
+}
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -159,6 +169,7 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
+    factoryHoneySwap: factoryHoneySwap(),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',

@@ -1,10 +1,4 @@
-import type { Address } from 'viem'
-import {
-  HoneySwapRPool,
-  type MultiRoute,
-  type RToken,
-  type RouteLeg,
-} from '../../tines/index.js'
+import type { HoneySwapRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
@@ -16,16 +10,6 @@ export class HoneySwapPoolCode extends PoolCode<HoneySwapRPool> {
       liquidityProvider,
       `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
     )
-  }
-
-  static createRPool(
-    factory: Address,
-    asset: RToken,
-    honey: RToken,
-    fee: number,
-  ): HoneySwapRPool {
-    // With 0 fees
-    return new HoneySwapRPool(factory, asset, honey, fee)
   }
 
   override getStartPoint(): string {

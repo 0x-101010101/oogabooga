@@ -1,14 +1,81 @@
 import type { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError'
 import { BridgeUnlimited } from './BridgeBidirectionalUnlimited'
 import { PoolType, type RToken } from './RPool'
 
+/**
+ * Token0 is the asset, token1 is the honey
+ */
 export class HoneySwapRPool extends BridgeUnlimited {
   // Address is the factory, and is the same for all pools
-  constructor(address: Address, token0: RToken, token1: RToken, fee: number) {
+  constructor(
+    address: Address,
+    token0: RToken,
+    token1: RToken,
+    fee: number,
+    reserve0: bigint,
+  ) {
     super(address, token0, token1, fee, 150_000)
+    // Honey can mint infinite amount, so infinite supply
+    this.reserve0 = reserve0
+    this.reserve1 = -1n
+  }
+
+  updateAssetReserves(assetReserve: bigint): void {
+    this.reserve0 = assetReserve
+  }
+
+  addAssetReserves(assetReserveDelta: bigint): boolean {
+    if (this.reserve0 + assetReserveDelta < 0n) {
+      return false
+    }
+    this.reserve0 += assetReserveDelta
+    return true
+  }
+
+  override calcInByOut(
+    amountOut: number,
+    direction: boolean,
+  ): { inp: number; gasSpent: number } {
+    if (direction) {
+      return super.calcInByOut(amountOut, direction)
+    }
+
+    // Check reserve
+    if (this.reserve0 < amountOut) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
+      )
+    }
+
+    return super.calcInByOut(amountOut, direction)
+  }
+
+  override calcOutByIn(
+    amountIn: number,
+    direction: boolean,
+  ): { out: number; gasSpent: number } {
+    if (direction) {
+      return super.calcOutByIn(amountIn, direction)
+    }
+
+    // Check reserve
+    if (this.reserve0 < amountIn) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
+      )
+    }
+
+    return super.calcOutByIn(amountIn, direction)
   }
 
   override poolType(): PoolType {
     return PoolType.Stablecoin
+  }
+
+  override uniqueID(): string {
+    return `HS:${this.address}-${this.token0.address}-${this.token1.address}`
   }
 }
