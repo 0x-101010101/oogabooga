@@ -9,6 +9,7 @@ import {
   type Log,
   type PublicClient,
   decodeEventLog,
+  erc20Abi,
   parseAbi,
   parseAbiItem,
 } from 'viem'
@@ -45,10 +46,6 @@ const HoneyFactoryListeningEventsAbi = [
   parseAbiItem('event MintRateSet(address indexed asset, uint256 rate)'),
   parseAbiItem('event RedeemRateSet(address indexed asset, uint256 rate)'),
 ]
-
-const CollateralVaultAbi = parseAbi([
-  'function totalAssets() returns (uint256)',
-])
 
 type HoneySwapPool = {
   collateralVault: Address
@@ -98,7 +95,7 @@ export class HoneySwapExtractor {
       if (logs) {
         let eventKnown = 0
         let eventUnknown = 0
-        const eventIgnore = 0
+        let eventIgnore = 0
         let eventRemoved = 0
         logs.forEach((l) => {
           const data = decodeEventLog({
@@ -137,30 +134,24 @@ export class HoneySwapExtractor {
           }
 
           switch (data.eventName) {
-            case 'HoneyMinted':
-              this.addPoolReserves(
+            case 'HoneyMinted': {
+              const success = this.addPoolReserves(
                 honeySwapPool,
                 true,
                 data.args.assetAmount,
                 Number(l.blockNumber),
               )
-              eventKnown++
+              success ? eventKnown++ : eventIgnore++
               break
+            }
             case 'HoneyRedeemed': {
-              const success = honeySwapPool.poolCode.pool.addAssetReserves(
-                -data.args.assetAmount,
-              )
-              if (!success) {
-                this.updateReserves(honeySwapPool)
-              }
-
-              this.addPoolReserves(
+              const success = this.addPoolReserves(
                 honeySwapPool,
-                true,
+                false,
                 data.args.assetAmount,
                 Number(l.blockNumber),
               )
-              eventKnown++
+              success ? eventKnown++ : eventIgnore++
               break
             }
             case 'MintRateSet':
@@ -204,15 +195,19 @@ export class HoneySwapExtractor {
     })
   }
 
-  private async addPoolReserves(
+  // Returns whether operation is successful
+  private addPoolReserves(
     honeySwapPool: HoneySwapPool,
     isMint: boolean,
     assetAmount: bigint,
     blockNumber: number,
-  ) {
+  ): boolean {
     // Don't apply change if block has already been seen
     if (blockNumber < honeySwapPool.latestReserveBlock) {
-      return
+      logger.extractorInfo(
+        `HoneySwap: Block already seen ${blockNumber} ${honeySwapPool.latestReserveBlock}`,
+      )
+      return false
     }
 
     // Inc reserves to the pool if minting otherwise decreases
@@ -224,10 +219,12 @@ export class HoneySwapExtractor {
       logger.extractorError(
         `HoneySwap: Redeem failed ${assetAmount} ${blockNumber} ${isMint}`,
       )
-      return this.updateReserves(honeySwapPool)
+      this.updateReserves(honeySwapPool)
+      return true
     }
 
     honeySwapPool.latestReserveBlock = blockNumber - 1
+    return true
   }
 
   async updateReserves(honeySwapPool: HoneySwapPool) {
@@ -236,8 +233,9 @@ export class HoneySwapExtractor {
       const { returnValue: assetReserves, blockNumber } =
         await this.multiCallAggregator.call<bigint>(
           honeySwapPool.collateralVault,
-          CollateralVaultAbi,
-          'totalAssets',
+          erc20Abi,
+          'balanceOf',
+          [this.factory.honeyFactory],
         )
 
       honeySwapPool.poolCode.pool.updateAssetReserves(assetReserves)
@@ -261,7 +259,7 @@ export class HoneySwapExtractor {
     this.consoleLog(
       `HSExt is started and ready(${Math.round(
         performance.now() - startTime,
-      )}ms)`,
+      )}ms) ${this.poolMap.size} pools`,
     )
     this.started = true
   }
@@ -366,9 +364,10 @@ export class HoneySwapExtractor {
       const { returnValues: assetReserves, blockNumber: latestReserveBlock } =
         await this.multiCallAggregator.callSameBlock(
           vaults.map((vault) => ({
-            abi: CollateralVaultAbi,
+            abi: erc20Abi,
             address: vault,
-            functionName: 'totalAssets',
+            functionName: 'balanceOf',
+            args: [this.factory.honeyFactory],
           })),
         )
 

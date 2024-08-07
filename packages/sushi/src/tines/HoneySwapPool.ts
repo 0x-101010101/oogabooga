@@ -26,9 +26,8 @@ export class HoneySwapRPool extends BridgeUnlimited {
   }
 
   addAssetReserves(assetReserveDelta: bigint): boolean {
-    if (this.reserve0 + assetReserveDelta < 0n) {
-      return false
-    }
+    if (this.reserve0 + assetReserveDelta < 0n) return false
+
     this.reserve0 += assetReserveDelta
     return true
   }
@@ -37,38 +36,35 @@ export class HoneySwapRPool extends BridgeUnlimited {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
-    if (direction) {
-      return super.calcInByOut(amountOut, direction)
-    }
+    if (direction) return super.calcInByOut(amountOut, true)
 
     // Check reserve
-    if (this.reserve0 < amountOut) {
+    if (this.reserve0 < BigInt(amountOut))
       throw new LowLiquidityError(
         this.uniqueID(),
         `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
       )
-    }
 
-    return super.calcInByOut(amountOut, direction)
+    return super.calcInByOut(amountOut, false)
   }
 
   override calcOutByIn(
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
-    if (direction) {
-      return super.calcOutByIn(amountIn, direction)
-    }
+    if (direction) return super.calcOutByIn(amountIn, true)
 
     // Check reserve
-    if (this.reserve0 < amountIn) {
+    const res = super.calcOutByIn(amountIn, false)
+    // Require to check output of calculation to estimate
+    if (this.reserve0 < BigInt(Math.ceil(res.out))) {
       throw new LowLiquidityError(
         this.uniqueID(),
         `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
       )
     }
 
-    return super.calcOutByIn(amountIn, direction)
+    return res
   }
 
   override poolType(): PoolType {
