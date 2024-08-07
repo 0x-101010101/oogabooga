@@ -46,8 +46,12 @@ export class BridgeUnlimited extends RPool {
     return { inp: inp / (1 - this.fee), gasSpent: this.swapGasCost }
   }
 
-  calcCurrentPriceWithoutFee(_direction: boolean): number {
-    return 1
+  calcCurrentPriceWithoutFee(direction: boolean): number {
+    const exponent = direction
+      ? this.token1.decimals - this.token0.decimals
+      : this.token0.decimals - this.token1.decimals
+
+    return 10 ** exponent
   }
 
   override alwaysAppropriateForPricing() {
