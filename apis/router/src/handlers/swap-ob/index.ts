@@ -45,14 +45,14 @@ function handler(
   routerAddress: Address,
   executorAddress: Address,
 ) {
-  return (client: RouterProvider) => {
+  return (client: RouterProvider, hasBody = false) => {
     const { extractorClient } = client
     return async (req: Request, res: Response) => {
       res.setHeader('Cache-Control', 's-maxage=2, stale-while-revalidate=28')
       try {
         const statistics = swapRequestStatistics.requestProcessingStart()
 
-        const parsed = qSchema.safeParse(req.body)
+        const parsed = qSchema.safeParse(hasBody ? req.body : req.query)
         if (!parsed.success) {
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.WRONG_INPUT_PARAMS,

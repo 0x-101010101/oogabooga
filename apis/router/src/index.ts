@@ -82,7 +82,9 @@ async function start() {
 
   app.post(`/swap/v4/${CHAIN_ID}`, swapV4(routerProvider))
 
-  app.post(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider))
+  app.post(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider, true))
+
+  app.get(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider))
 
   app.get(
     `/token/v1/${CHAIN_ID}/:address`,
