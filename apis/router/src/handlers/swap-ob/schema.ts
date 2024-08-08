@@ -1,15 +1,18 @@
 import { zBigInt } from '@oogabooga/utils'
+import { Address as zAddress } from 'abitype/zod'
 import { LiquidityProviders } from 'sushi/router'
-import { isAddress } from 'viem'
 import z from 'zod'
 
 export const querySchemaOb = z.object({
-  tokenIn: z.string(),
-  tokenOut: z.string(),
+  tokenIn: zAddress,
+  tokenOut: zAddress,
   amount: zBigInt,
-  to: z
-    .optional(z.string())
-    .transform((to) => (to && isAddress(to) ? to : undefined)),
-  maxSlippage: z.optional(z.coerce.number()),
-  liquidityProviders: z.optional(z.array(z.nativeEnum(LiquidityProviders))),
+  to: zAddress.optional(),
+  maxSlippage: z.coerce.number().gt(0).lte(1).optional(),
+  liquidityProviders: z
+    .union([
+      z.array(z.nativeEnum(LiquidityProviders)),
+      z.nativeEnum(LiquidityProviders),
+    ])
+    .optional(),
 })
