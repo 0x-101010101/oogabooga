@@ -179,7 +179,7 @@ function handler(
           ResponseRejectReason.UNKNOWN_EXCEPTION,
         )
         logger.error('Swap error', e)
-        return res.status(500).type('text').send('Error compting path')
+        return res.status(500).type('text').send('Error computing path')
       }
     }
   }

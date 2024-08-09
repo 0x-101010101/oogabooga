@@ -60,7 +60,7 @@ async function start() {
   )
     priceProvider.updatePriceForAllBase()
 
-  routerProvider.start()
+  await routerProvider.start()
   swapRequestStatistics.start()
 
   app.use(express.json())

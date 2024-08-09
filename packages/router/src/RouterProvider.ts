@@ -38,8 +38,8 @@ export class RouterProvider {
   }
 
   async start() {
-    this.gasPriceProvider.start()
-    this.extractorClient.start()
+    await this.gasPriceProvider.start()
+    await this.extractorClient.start()
   }
 
   async stop() {

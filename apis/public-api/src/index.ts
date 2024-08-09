@@ -8,7 +8,7 @@ import { Elysia } from 'elysia'
 import { v1 } from '~/handlers'
 import { priceProvider, routerProvider } from '~/providers'
 
-routerProvider.start()
+await routerProvider.start()
 priceProvider.updatePriceForAllBase()
 
 new Elysia()
