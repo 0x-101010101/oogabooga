@@ -18,7 +18,10 @@ export class BridgeUnlimited extends RPool {
     direction: boolean,
   ): { out: number; gasSpent: number } {
     if (this.token0.decimals === this.token1.decimals) {
-      return { out: amountIn * (1 - this.fee), gasSpent: this.swapGasCost }
+      return {
+        out: Math.floor(amountIn * (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
     }
 
     const exponent = direction
@@ -27,7 +30,7 @@ export class BridgeUnlimited extends RPool {
 
     const out = amountIn * 10 ** exponent
 
-    return { out: out * (1 - this.fee), gasSpent: this.swapGasCost }
+    return { out: Math.floor(out * (1 - this.fee)), gasSpent: this.swapGasCost }
   }
 
   calcInByOut(
@@ -35,7 +38,10 @@ export class BridgeUnlimited extends RPool {
     direction: boolean,
   ): { inp: number; gasSpent: number } {
     if (this.token0.decimals === this.token1.decimals) {
-      return { inp: amountOut / (1 - this.fee), gasSpent: this.swapGasCost }
+      return {
+        inp: Math.floor(amountOut / (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
     }
 
     const exponent = !direction
@@ -43,7 +49,7 @@ export class BridgeUnlimited extends RPool {
       : this.token0.decimals - this.token1.decimals
     const inp = amountOut * 10 ** exponent
 
-    return { inp: inp / (1 - this.fee), gasSpent: this.swapGasCost }
+    return { inp: Math.floor(inp / (1 - this.fee)), gasSpent: this.swapGasCost }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
