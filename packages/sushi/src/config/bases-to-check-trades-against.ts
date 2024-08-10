@@ -655,6 +655,15 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Grand Conquest Gold',
       tokenURI: 'https://game.grandconquest.com/game/conquest/icons/gold.svg',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x08B918dD18E087893bb9d711d9E0BBaA7a63Ef63',
+      decimals: 18,
+      symbol: 'MIM',
+      name: 'Magic Internet Money',
+      tokenURI:
+        'https://assets.coingecko.com/coins/images/16786/standard/mimlogopng.png?1696516358',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
