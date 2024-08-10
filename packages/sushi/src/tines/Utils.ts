@@ -3,7 +3,7 @@ import invariant from 'tiny-invariant'
 
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
-    if (!f() && t) logger.error(t)
+    if (!f() && t) logger.error(t, new Error(t))
   }
 }
 
