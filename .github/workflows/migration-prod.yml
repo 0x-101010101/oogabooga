@@ -1,8 +1,9 @@
 name: Prod Migrations
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - production
 
 
 concurrency:
