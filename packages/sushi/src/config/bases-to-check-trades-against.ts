@@ -581,14 +581,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xe9eea54fb348b8b4a350fe88ae8db6e1a7a39ae0',
-      decimals: 18,
-      symbol: 'iRED',
-      name: 'Infrared Token',
-      tokenURI: 'https://i.imgur.com/dH5ImNC.png',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x1740F679325ef3686B2f574e392007A92e4BeD41',
       decimals: 18,
       symbol: 'YEET',
@@ -663,6 +655,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Magic Internet Money',
       tokenURI:
         'https://assets.coingecko.com/coins/images/16786/standard/mimlogopng.png?1696516358',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x802762e604CE08a79DA2BA809281D727A690Fa0d',
+      decimals: 18,
+      symbol: 'SPELL',
+      name: 'SPELL Token',
+      tokenURI: 'https://static.kodiak.finance/tokens/spell.png',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xE1F167CDE04d5d0F8d096957b3A23a7005618976',
+      decimals: 8,
+      symbol: 'mPumpBTC',
+      name: 'mPumpBTC',
+      tokenURI: 'https://static.kodiak.finance/tokens/pumpbtc.png',
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
