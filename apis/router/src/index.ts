@@ -33,7 +33,6 @@ import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import { liquidityProviders } from './handlers/liquidityProviders/index.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
 import { swapOB } from './handlers/swap-ob/index.js'
-import { swapV4 } from './handlers/swap/index.js'
 import tokenHandler from './handlers/token/index.js'
 
 export let extractorClient: ExtractorClient | undefined
@@ -79,10 +78,6 @@ async function start() {
   })
 
   app.get(`/liquidity-providers`, liquidityProviders(routerProvider))
-
-  app.post(`/swap/v4/${CHAIN_ID}`, swapV4(routerProvider))
-
-  app.post(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider, true))
 
   app.get(`/swap/v1/${CHAIN_ID}`, swapOB(routerProvider))
 
