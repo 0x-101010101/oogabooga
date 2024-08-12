@@ -348,8 +348,7 @@ export const WBTC = addressMapToTokenMap(
     decimals: 8,
     symbol: 'WBTC',
     name: 'Wrapped BTC',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/btc.png`,
   },
   WBTC_ADDRESS,
 ) as Record<keyof typeof WBTC_ADDRESS, Token>
@@ -359,8 +358,7 @@ export const AWBTC = addressMapToTokenMap(
     decimals: 8,
     symbol: 'aWBTC',
     name: 'WBTC aToken',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/btc.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/btc.png`,
   },
   AWBTC_ADDRESS,
 ) as Record<keyof typeof AWBTC_ADDRESS, Token>
@@ -491,8 +489,7 @@ export const WETH = addressMapToTokenMap(
     decimals: 18,
     symbol: 'WETH',
     name: 'Wrapped Ether',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/eth.png`,
   },
   WETH_ADDRESS,
 ) as Record<keyof typeof WETH_ADDRESS, Token>
@@ -502,8 +499,7 @@ export const AWETH = addressMapToTokenMap(
     decimals: 18,
     symbol: 'aWETH',
     name: 'WETH aToken',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/eth.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/eth.png`,
   },
   AWETH_ADDRESS,
 ) as Record<keyof typeof AWETH_ADDRESS, Token>
@@ -524,7 +520,7 @@ export const WNATIVE = {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.webp`,
+    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
   }),
   [ChainId.BERACHAIN_BARTIO]: new Token({
     chainId: ChainId.BERACHAIN_BARTIO,
@@ -532,7 +528,7 @@ export const WNATIVE = {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.webp`,
+    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
   }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
   [ChainId.SEPOLIA]: WETH9[ChainId.SEPOLIA],
@@ -865,8 +861,7 @@ export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
       decimals: 18,
       symbol: 'HONEY',
       name: 'HONEY',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
     },
     HONEY_ADDRESS,
   ) as Record<keyof typeof HONEY_ADDRESS, Token>
@@ -877,8 +872,7 @@ export const AHONEY: Record<keyof typeof AHONEY_ADDRESS, Token> =
       decimals: 18,
       symbol: 'aHONEY',
       name: 'Honey aToken',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
     },
     AHONEY_ADDRESS,
   ) as Record<keyof typeof AHONEY_ADDRESS, Token>
@@ -889,8 +883,7 @@ export const BHONEY: Record<keyof typeof BHONEY_ADDRESS, Token> =
       decimals: 18,
       symbol: 'bHONEY',
       name: 'Honey bToken',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
     },
     BHONEY_ADDRESS,
   ) as Record<keyof typeof BHONEY_ADDRESS, Token>
