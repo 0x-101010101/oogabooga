@@ -12,9 +12,16 @@
     "generate": "drizzle-kit generate --config ./drizzle.config.ts"
   },
   "dependencies": {
+    "@elysiajs/bearer": "^1.0.2",
+    "@elysiajs/swagger": "^1.0.3",
+    "@oogabooga/router": "workspace:*",
     "drizzle-orm": "^0.32.0",
+    "elysia": "^1.0.13",
+    "elysia-rate-limit": "^3.1.4",
     "node-cache": "^5.1.2",
-    "postgres": "^3.4.4"
+    "postgres": "^3.4.4",
+    "sushi": "workspace:*",
+    "viem": "2.17.10"
   },
   "devDependencies": {
     "@types/bun": "latest",

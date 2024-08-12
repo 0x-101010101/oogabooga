@@ -4,15 +4,13 @@ import { logger } from '@oogabooga/utils'
 import { debounce } from 'radash'
 
 type Usage = {
-  clientIp?: string
+  clientIp: string
   serviceId: string
   clientUniqueId: string
-  responseCode?: string
+  responseCode: string
   route: string
   time: Date
 }
-
-type UsageParam = Omit<Usage, 'serviceId'>
 
 export class Analytics {
   readonly MAX_QUEUE_SIZE = 10000
@@ -47,7 +45,13 @@ export class Analytics {
     })
   }
 
-  saveUsageData(data: UsageParam) {
+  saveUsageData(data: {
+    clientIp: string
+    clientUniqueId: string
+    responseCode: string
+    route: string
+    time: Date
+  }) {
     this.logQueue.push({
       ...data,
       serviceId: this.serviceId,

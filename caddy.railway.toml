@@ -1,7 +1,7 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./infra/public-api/Dockerfile"
-watchPatterns = ["infra/public-api/**"]
+dockerfilePath = "Dockerfile.Caddy"
+watchPatterns = ["Caddyfile", "Dockerfile.Caddy", 'static/**']
 
 [deploy]
 numReplicas = 1
