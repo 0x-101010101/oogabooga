@@ -1,4 +1,5 @@
 import { ChainId } from '../chain/index.js'
+import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import { Token } from './Token.js'
 import {
   AAVE_ADDRESS,
@@ -523,8 +524,7 @@ export const WNATIVE = {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.webp`,
   }),
   [ChainId.BERACHAIN_BARTIO]: new Token({
     chainId: ChainId.BERACHAIN_BARTIO,
@@ -532,8 +532,7 @@ export const WNATIVE = {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
-    tokenURI:
-      'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/wbera.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.webp`,
   }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
   [ChainId.SEPOLIA]: WETH9[ChainId.SEPOLIA],

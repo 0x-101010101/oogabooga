@@ -26,4 +26,7 @@
     handle_path /token-list/* {
         reverse_proxy {$TOKEN_LIST_HOST}
     }
+
+    # serve files inside the /static directory in static/* path
+    file_server /static/*
 }
