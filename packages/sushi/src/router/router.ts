@@ -123,6 +123,10 @@ const FEE_CODE = 2147483649
 const FEES = BigInt(0.0069 * 10 ** 18)
 const FEE_DENOM = 10n ** 18n
 
+export type MultiRouteOB = MultiRoute & {
+  amountOutFee: bigint
+}
+
 export class Router {
   static findBestRouteOB(
     poolCodes: Map<string, PoolCode> | PoolCode[],
@@ -133,7 +137,11 @@ export class Router {
     gasPrice: number,
     providers?: LiquidityProviders[], // all providers if undefined
     poolFilter?: PoolFilter,
-  ): { route: MultiRoute; competitorAmountOut: number; referralCode: number } {
+  ): {
+    route: MultiRouteOB
+    competitorAmountOut: number
+    referralCode: number
+  } {
     const bestRoute = this.findBestRoute(
       poolCodes,
       chainId,
@@ -159,13 +167,14 @@ export class Router {
       FEE_THRESHOLD
     ) {
       // Quote needs to take fees into account
-      const amountOutWithFees =
+      const amountOutPostFees =
         (bestRoute.amountOutBI * (FEE_DENOM - FEES)) / FEE_DENOM
 
-      const bestRouteWithFees: MultiRoute = {
+      const bestRouteWithFees: MultiRouteOB = {
         ...bestRoute,
-        amountOutBI: amountOutWithFees,
-        amountOut: Number(amountOutWithFees),
+        amountOutBI: amountOutPostFees,
+        amountOut: Number(amountOutPostFees),
+        amountOutFee: bestRoute.amountOutBI - amountOutPostFees,
       }
       return {
         route: bestRouteWithFees,
@@ -175,7 +184,7 @@ export class Router {
     }
 
     return {
-      route: bestRoute,
+      route: { ...bestRoute, amountOutFee: 0n },
       competitorAmountOut: competitorRoute.amountOut,
       referralCode: 1,
     }

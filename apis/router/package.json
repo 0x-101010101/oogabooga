@@ -19,7 +19,7 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",
-    "dev": "bun run --watch src/index.ts",
+    "dev": "tsc -w",
     "load-test": "bun ./test/load.ts",
     "price-test": "bun run ./test/pricesCompare.ts",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
