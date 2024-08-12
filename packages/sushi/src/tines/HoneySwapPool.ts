@@ -39,7 +39,7 @@ export class HoneySwapRPool extends BridgeUnlimited {
     if (direction) return super.calcInByOut(amountOut, true)
 
     // Check reserve
-    if (this.reserve0 < BigInt(amountOut))
+    if (this.reserve0 < BigInt(Math.ceil(amountOut)))
       throw new LowLiquidityError(
         this.uniqueID(),
         `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
