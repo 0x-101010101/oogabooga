@@ -1,0 +1,35 @@
+{
+	# global options
+	admin off # theres no need for the admin api in railway's environment
+	persist_config off # storage isn't persistent anyway
+	auto_https off # railway handles https for us, this would cause issues if left enabled
+	log {
+		# runtime logs
+		format console # set runtime log format to console mode 
+	}
+	servers {
+		# server options
+		trusted_proxies static private_ranges # trust railway's proxy
+	}
+}
+
+:{$PORT} {
+	# site block, listens on the $PORT environment variable, automatically assigned by railway
+	log {
+		# access logs
+		format console # set access log format to console mode
+	}
+
+	forward_auth http://localhost:87 {
+		uri /auth
+		copy_headers Authorization
+	}
+
+	handle_path /route/* {
+		reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
+	}
+
+	handle_path /tokens/* {
+		reverse_proxy {$TOKEN_LIST_HOST}
+	}
+}
