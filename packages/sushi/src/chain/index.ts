@@ -1,3 +1,4 @@
+import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import { ChainId } from './constants.js'
 import raw from './generated.js'
 
@@ -15,8 +16,7 @@ const additional = [
       decimals: 18,
       name: 'BERA Token',
       symbol: 'BERA',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bera.png`,
     },
     name: 'Berachain',
     shortName: 'bera',
@@ -34,8 +34,7 @@ const additional = [
       decimals: 18,
       name: 'BERA Token',
       symbol: 'BERA',
-      tokenURI:
-        'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bera.png`,
     },
     name: 'Berachain',
     shortName: 'bera',
