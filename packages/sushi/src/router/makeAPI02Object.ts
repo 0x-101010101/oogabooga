@@ -5,7 +5,7 @@ import {
   type RouteLeg,
   RouteStatus,
 } from '../tines/index.js'
-import type { RPOBParams, RPParams } from './router.js'
+import type { MultiRouteOB, RPOBParams, RPParams } from './router.js'
 
 function makeAPI02Token(token: RToken) {
   return {
@@ -110,7 +110,7 @@ export function makeAPI02Object(
 }
 
 export function makeAPIOBObject(
-  route: MultiRoute,
+  route: MultiRouteOB,
   rpParams: RPOBParams | undefined,
   routerAddress: string,
   competitorAmountOut: number,
@@ -135,6 +135,7 @@ export function makeAPIOBObject(
 
     amountIn: route.amountInBI.toString(),
     assumedAmountOut: route.amountOutBI.toString(),
+    amountOutFee: route.amountOutFee.toString(),
     gasSpent: route.gasSpent,
 
     route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
