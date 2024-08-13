@@ -27,7 +27,7 @@ export class BeradromePoolCode extends PoolCode {
     to: string,
   ): string {
     const code = new HEXer()
-      .uint8(7) // uniV2 pool
+      .uint8(7)
       .address(this.pool.address)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
       .address(to)
