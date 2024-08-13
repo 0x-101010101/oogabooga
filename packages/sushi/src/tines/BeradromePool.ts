@@ -27,7 +27,7 @@ export class BeradromeRPool extends RPool {
       address,
       token0,
       token1,
-      0.005,
+      0.003,
       reserve0,
       reserve1,
       undefined,
