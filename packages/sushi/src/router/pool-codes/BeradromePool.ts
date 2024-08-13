@@ -3,7 +3,7 @@ import { HEXer } from '../HEXer.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BeradromePoolCode extends PoolCode {
+export class BeradromePoolCode extends PoolCode<BeradromeRPool> {
   constructor(pool: BeradromeRPool, liquidityProvider: LiquidityProviders) {
     super(pool, liquidityProvider, `Beradrome ${(pool?.fee || 0) * 100}%`)
   }

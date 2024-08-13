@@ -4,11 +4,16 @@ import { PoolType, RPool, type RToken } from './RPool.js'
 
 const TYPICAL_SWAP_GAS_COST = 135_000
 
+/**
+ * token0 is the base = honey currently
+ * token1 is the token = bero currently
+ */
 export class BeradromeRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
 
   readonly virtualReserve0Number: number
+  readonly virtualReserver0: bigint
 
   constructor(
     address: Address,
@@ -28,6 +33,7 @@ export class BeradromeRPool extends RPool {
       undefined,
       TYPICAL_SWAP_GAS_COST,
     )
+    this.virtualReserver0 = virtualReserve0
     this.virtualReserve0Number = Number(virtualReserve0 || '0')
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')

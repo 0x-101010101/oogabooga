@@ -560,9 +560,7 @@ export class BeradromeExtractor {
         p.status === PoolStatus.ValidPool ||
         p.status === PoolStatus.UpdatingPool,
     ) as PoolStateValidPool[]
-    return pools
-      .map((p) => p.poolCode)
-      .concat(Array.from(this.redeemPoolMap.values()))
+    return [...pools.map((p) => p.poolCode), ...this.redeemPoolMap.values()]
   }
 
   getTokensPoolsQuantity(tokenMap: Map<Token, number>) {
