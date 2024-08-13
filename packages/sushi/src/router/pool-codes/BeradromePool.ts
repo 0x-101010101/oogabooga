@@ -30,7 +30,6 @@ export class BeradromePoolCode extends PoolCode {
       .uint8(7) // uniV2 pool
       .address(this.pool.address)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
-      .uint32(Math.floor(new Date().getTime() / 1000 + 60 * 10)) // Give it extra 24 hours min to execute
       .address(to)
       .toString()
     return code
