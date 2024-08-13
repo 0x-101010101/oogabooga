@@ -56,5 +56,8 @@
       "file:///home/feedme/sushi/sushiswap/apis/router/test/load.yml"
     ]
   },
-  "typescript.tsdk": "node_modules/typescript/lib"
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "[caddyfile]": {
+    "editor.defaultFormatter": "matthewpi.caddyfile-support"
+  }
 }
