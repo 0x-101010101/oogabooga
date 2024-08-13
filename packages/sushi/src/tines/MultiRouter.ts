@@ -114,10 +114,10 @@ export function findMultiRouteExactIn(
 
     const outMulti = g.findBestRouteExactIn(from, to, amountIn, bestFlowNumber)
     return getBetterRouteExactIn(outSingle, outMulti)
-  } catch (_e) {
+  } catch (e) {
     logger.error(
       `error while finding multi route exactIn, attempting to swap ${amountIn} from ${from.address} to ${to.address}`,
-      new Error('Error while finding multi route exactIn'),
+      e,
     )
     return NoWayMultiRoute(from, to)
   }

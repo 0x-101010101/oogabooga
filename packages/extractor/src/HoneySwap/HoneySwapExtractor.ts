@@ -138,7 +138,7 @@ export class HoneySwapExtractor {
               const success = this.addPoolReserves(
                 honeySwapPool,
                 true,
-                data.args.assetAmount,
+                data.args.mintAmount,
                 Number(l.blockNumber),
               )
               success ? eventKnown++ : eventIgnore++
@@ -148,7 +148,7 @@ export class HoneySwapExtractor {
               const success = this.addPoolReserves(
                 honeySwapPool,
                 false,
-                data.args.assetAmount,
+                data.args.redeemAmount,
                 Number(l.blockNumber),
               )
               success ? eventKnown++ : eventIgnore++

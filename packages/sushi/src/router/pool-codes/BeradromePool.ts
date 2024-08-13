@@ -27,10 +27,9 @@ export class BeradromePoolCode extends PoolCode {
     to: string,
   ): string {
     const code = new HEXer()
-      .uint8(7) // uniV2 pool
+      .uint8(7)
       .address(this.pool.address)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
-      .uint32(Math.floor(new Date().getTime() / 1000 + 60 * 10)) // Give it extra 24 hours min to execute
       .address(to)
       .toString()
     return code
