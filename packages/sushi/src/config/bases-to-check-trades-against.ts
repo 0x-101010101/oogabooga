@@ -46,6 +46,7 @@ import {
   STARGATE_WBTC,
   STARGATE_WETH,
 } from './stargate.js'
+import { OB_STATIC_IMAGE_URL } from './static-image-address.js'
 
 export const BASES_TO_CHECK_TRADES_AGAINST: {
   readonly [chainId: number]: Token[]
@@ -671,6 +672,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'mPumpBTC',
       name: 'mPumpBTC',
       tokenURI: 'https://static.kodiak.finance/tokens/pumpbtc.png',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xf5AFCF50006944d17226978e594D4D25f4f92B40',
+      decimals: 18,
+      symbol: 'NECT',
+      name: 'NECTAR',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
