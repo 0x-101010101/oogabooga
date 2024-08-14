@@ -13,7 +13,7 @@ export class BeradromeRPool extends RPool {
   reserve1Number: number
 
   readonly virtualReserve0Number: number
-  readonly virtualReserver0: bigint
+  virtualReserve0: bigint
 
   constructor(
     address: Address,
@@ -33,7 +33,7 @@ export class BeradromeRPool extends RPool {
       undefined,
       TYPICAL_SWAP_GAS_COST,
     )
-    this.virtualReserver0 = virtualReserve0
+    this.virtualReserve0 = virtualReserve0
     this.virtualReserve0Number = Number(virtualReserve0 || '0')
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')
