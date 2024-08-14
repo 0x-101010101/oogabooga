@@ -120,7 +120,7 @@ type RouteProcessorOBParamsMapperParams = {
 }
 const FEE_THRESHOLD = 0.0015
 const FEE_CODE = 2147483649
-const FEES = BigInt(0.0069 * 10 ** 18)
+const FEES = BigInt(0.00069 * 10 ** 18)
 const FEE_DENOM = 10n ** 18n
 
 export type MultiRouteOB = MultiRoute & {
