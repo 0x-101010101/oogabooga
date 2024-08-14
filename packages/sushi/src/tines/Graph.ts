@@ -604,9 +604,10 @@ export class Graph {
           const liquidity = price * Number(e.reserve(v))
           return [liquidity, e] as ValuedEdge
         })
+        // Remove pools with 0 liquidity
         .filter(
           ([liquidity, e]) =>
-            liquidity >= minLiquidity || e.pool.alwaysAppropriateForPricing(),
+            liquidity > minLiquidity || e.pool.alwaysAppropriateForPricing(),
         )
       nextEdges = fastArrayMerge(nextEdges, newEdges)
       processedVert.add(v)
@@ -691,7 +692,7 @@ export class Graph {
         })
         .filter(
           ([liquidity, e]) =>
-            liquidity >= minLiquidity || e.pool.alwaysAppropriateForPricing(),
+            liquidity > minLiquidity || e.pool.alwaysAppropriateForPricing(),
         )
       nextEdges = fastArrayMerge(nextEdges, newEdges)
       processedVert.add(v)
