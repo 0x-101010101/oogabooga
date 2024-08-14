@@ -173,7 +173,7 @@ export function serializePoolsBinary(
       stream.uint24(tokenIndex.get(p.token1.address) as number)
       stream.bigUInt(p.reserve0, p.address, 'res0')
       stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.bigUInt(p.virtualReserver0, p.address, 'vres0')
+      stream.bigUInt(p.virtualReserve0, p.address, 'vres0')
     } else if (pc instanceof BeradromeRedeemPoolCode) {
       const p = pc.pool as BeradromeRedeemRPool
       stream.uint8(PoolTypeIndex.BeradromeRedeem)

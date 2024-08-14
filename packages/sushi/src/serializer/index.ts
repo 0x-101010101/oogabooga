@@ -124,6 +124,8 @@ export function makeSerializable(poolCodes: PoolCode[]) {
         (r) => String(r) as unknown as bigint,
       )
       //core.currentFlow = core.currentFlow.map(r => String(r) as unknown as bigint)
+    } else if (pool instanceof BeradromeRPool) {
+      pool.virtualReserve0 = String(pool.virtualReserve0) as unknown as bigint
     }
   })
 }
@@ -175,6 +177,8 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
       core.ratesBN18 = core.ratesBN18.map((r) => BigInt(r))
       core.reservesRated = core.reservesRated.map((r) => BigInt(r))
       //core.currentFlow = core.currentFlow.map(r => BigInt(r))
+    } else if (pool instanceof BeradromeRPool) {
+      pool.virtualReserve0 = BigInt(pool.virtualReserve0)
     }
   })
 }
