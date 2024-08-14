@@ -91,7 +91,7 @@ export class LoggerProvider {
   error(message: string, error?: unknown, ...args: unknown[]) {
     this._checkInit()
     this.pino.error({ err: error }, message, args)
-    captureException(error, {
+    captureException(error ?? message, {
       extra: { message, args },
     })
   }

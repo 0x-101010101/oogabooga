@@ -77,7 +77,9 @@ function handler(
             MAX_TIME_WITHOUT_NETWORK_UPDATE <
           Date.now()
         ) {
-          logger.info('no fresh data')
+          logger.error(
+            `No data gathered for ${MAX_TIME_WITHOUT_NETWORK_UPDATE}ms`,
+          )
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.NO_FRESH_DATA,
           )
