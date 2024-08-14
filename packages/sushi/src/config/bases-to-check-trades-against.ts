@@ -646,7 +646,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'GOLD',
       name: 'Grand Conquest Gold',
-      tokenURI: 'https://game.grandconquest.com/game/conquest/icons/gold.svg',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/gold.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
