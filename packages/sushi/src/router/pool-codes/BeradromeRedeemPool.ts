@@ -7,7 +7,7 @@ import { HEXer } from '../HEXer.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BeradromeRedeemPoolCode extends PoolCode {
+export class BeradromeRedeemPoolCode extends PoolCode<BeradromeRedeemRPool> {
   constructor(
     pool: BeradromeRedeemRPool,
     liquidityProvider: LiquidityProviders,
