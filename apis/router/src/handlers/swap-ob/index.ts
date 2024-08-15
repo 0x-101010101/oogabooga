@@ -41,7 +41,6 @@ async function processUnknownToken(
 
 function handler(
   qSchema: typeof querySchemaOb,
-  rpCode: typeof Router.routeProcessorOBParams,
   routerAddress: Address,
   executorAddress: Address,
 ) {
@@ -158,7 +157,7 @@ function handler(
         const json = makeAPIOBObject(
           route,
           to
-            ? rpCode({
+            ? Router.routeProcessorOBParams({
                 poolCodesMap,
                 route,
                 fromToken: tokenIn,
@@ -194,7 +193,6 @@ if (CHAIN_ID !== 80084) {
 
 export const swapOB = handler(
   querySchemaOb,
-  Router.routeProcessorOBParams,
   OB_ROUTER_ADDRESS[CHAIN_ID],
   OB_EXECUTOR_ADDRESS[CHAIN_ID],
 )

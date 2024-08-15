@@ -119,12 +119,14 @@ type RouteProcessorOBParamsMapperParams = {
   referralCode?: number | undefined
 }
 const FEE_THRESHOLD = 0.0015
-const FEE_CODE = 2147483649
-const FEES = BigInt(0.00069 * 10 ** 18)
+const FEE_PERCENTAGE = 0.00069
+const FEE_PERCENTAGE_DISPLAY = FEE_PERCENTAGE * 100
+const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
 
 export type MultiRouteOB = MultiRoute & {
   amountOutFee: bigint
+  feePercentage: number
 }
 
 export class Router {
@@ -167,24 +169,25 @@ export class Router {
       FEE_THRESHOLD
     ) {
       // Quote needs to take fees into account
-      const amountOutPostFees =
-        (bestRoute.amountOutBI * (FEE_DENOM - FEES)) / FEE_DENOM
+      const amountOutFee = (bestRoute.amountOutBI * FEES) / FEE_DENOM
+      const amountOutPostFees = bestRoute.amountOutBI - amountOutFee
 
       const bestRouteWithFees: MultiRouteOB = {
         ...bestRoute,
         amountOutBI: amountOutPostFees,
         amountOut: Number(amountOutPostFees),
-        amountOutFee: bestRoute.amountOutBI - amountOutPostFees,
+        amountOutFee,
+        feePercentage: FEE_PERCENTAGE_DISPLAY,
       }
       return {
         route: bestRouteWithFees,
         competitorAmountOut: competitorRoute.amountOut,
-        referralCode: FEE_CODE,
+        referralCode: 1,
       }
     }
 
     return {
-      route: { ...bestRoute, amountOutFee: 0n },
+      route: { ...bestRoute, amountOutFee: 0n, feePercentage: 0 },
       competitorAmountOut: competitorRoute.amountOut,
       referralCode: 1,
     }
