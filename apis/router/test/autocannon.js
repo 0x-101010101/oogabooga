@@ -22,7 +22,7 @@ function loadAllTokens() {
     .map((s) => (s === '' ? undefined : JSON.parse(s)))
     .filter((t) => t !== undefined)
   res.unshift({
-    address: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    address: '0x0000000000000000000000000000000000000000',
     name: 'Native',
     symbol: 'Native',
     decimals: 18,

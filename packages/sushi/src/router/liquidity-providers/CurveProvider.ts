@@ -333,7 +333,7 @@ async function getCurvePoolCode(publicClient: PublicClient, poolAddress: string,
     } catch (e) {
       break
     }
-    if (token == '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE') {
+    if (token == zeroAddress) {
       // native
       tokenContracts.push(undefined)
       tokenTines.push({ address: token, name: token, symbol: token, chainId: 1, decimals: 18 })

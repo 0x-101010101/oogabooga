@@ -4,6 +4,7 @@ import {
   type Hex,
   encodeFunctionData,
   prepareEncodeFunctionData,
+  zeroAddress,
 } from 'viem'
 import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
@@ -398,14 +399,10 @@ export class Router {
     referralCode = 1,
   }: RouteProcessorOBParamsMapperParams): RPOBParams {
     const inputToken =
-      fromToken instanceof Token
-        ? (fromToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+      fromToken instanceof Token ? (fromToken.address as Address) : zeroAddress
     const inputAmount = route.amountInBI
     const outputToken =
-      toToken instanceof Token
-        ? (toToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+      toToken instanceof Token ? (toToken.address as Address) : zeroAddress
     const isWrapOrUnwap =
       isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
     const outputQuote = route.amountOutBI

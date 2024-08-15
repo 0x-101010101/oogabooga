@@ -1,5 +1,6 @@
 import https from 'node:https'
 import { logger } from '@oogabooga/utils'
+import { zeroAddress } from 'viem'
 import { ChainId } from '../../chain/index.js'
 import { USDC, USDT } from '../../currency/index.js'
 import type { Token, Type } from '../../currency/index.js'
@@ -175,12 +176,8 @@ export async function test(
   gasPrice: number,
   providers?: LiquidityProviders[],
 ) {
-  const fromAddress = from.isNative
-    ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    : (from as Token).address
-  const toAddress = to.isNative
-    ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    : (to as Token).address
+  const fromAddress = from.isNative ? zeroAddress : (from as Token).address
+  const toAddress = to.isNative ? zeroAddress : (to as Token).address
   const [
     // res1,
     res2,

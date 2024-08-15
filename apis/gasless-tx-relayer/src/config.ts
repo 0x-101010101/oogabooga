@@ -1,6 +1,6 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
 import type { GaslessTxForwarderChainId } from 'sushi/config'
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 
 /// What port to listen
 export const PORT = getEnv<number>('PORT', 89)
@@ -16,7 +16,6 @@ export const CHAIN_ID = Number.parseInt(
   getEnvOrThrow('CHAIN_ID', '80084'),
 ) as GaslessTxForwarderChainId
 
-export const NATIVE_ADDRESS: Address =
-  '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+export const NATIVE_ADDRESS: Address = zeroAddress
 
 export const ROUTER_SERVER = getEnvOrThrow('ROUTER_SERVER')

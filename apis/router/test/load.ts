@@ -58,7 +58,7 @@ function loadAllTokens(): Token[] {
     .map((s) => (s === '' ? undefined : (JSON.parse(s) as Token)))
     .filter((t): t is Token => t !== undefined)
   res.unshift({
-    address: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    address: '0x0000000000000000000000000000000000000000',
     name: 'Native',
     symbol: 'Native',
     decimals: 18,

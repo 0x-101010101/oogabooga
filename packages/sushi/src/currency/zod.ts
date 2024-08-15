@@ -1,3 +1,4 @@
+import { zeroAddress } from 'viem'
 import z from 'zod'
 
 export const nativeSchema = z.object({
@@ -7,7 +8,7 @@ export const nativeSchema = z.object({
   decimals: z.number(),
   chainId: z.number(),
   tokenURI: z.string().optional(),
-  address: z.literal('0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'),
+  address: z.literal(zeroAddress),
 })
 
 export const tokenSchema = z.object({

@@ -1,4 +1,4 @@
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import {
   type MultiRoute,
   type RToken,
@@ -9,9 +9,7 @@ import type { MultiRouteOB, RPOBParams, RPParams } from './router.js'
 
 function makeAPI02Token(token: RToken) {
   return {
-    address:
-      (token.address as Address) ||
-      '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    address: (token.address as Address) || zeroAddress,
     symbol: token.symbol,
     name: token.name,
     decimals: token.decimals,

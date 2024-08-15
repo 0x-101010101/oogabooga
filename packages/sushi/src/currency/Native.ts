@@ -1,4 +1,5 @@
 import invariant from 'tiny-invariant'
+import { zeroAddress } from 'viem'
 import { natives } from '../chain/index.js'
 import { Currency } from './Currency.js'
 import type { Token } from './Token.js'
@@ -13,7 +14,7 @@ export class Native extends Currency {
   public override readonly symbol: string
   public override readonly name: string
   public readonly tokenURI: string | undefined
-  public readonly address = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+  public readonly address = zeroAddress
   protected constructor(native: {
     chainId: number
     decimals: number

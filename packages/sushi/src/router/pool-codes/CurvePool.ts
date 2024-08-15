@@ -1,3 +1,4 @@
+import { zeroAddress } from 'viem'
 import type { ChainId } from '../../chain/index.js'
 import {
   CurveMultitokenPool,
@@ -70,9 +71,7 @@ export class CurvePoolCode extends PoolCode {
       .uint8(fromIndex)
       .uint8(toIndex)
       .address(to)
-      .address(
-        leg.tokenTo.address || '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
-      )
+      .address(leg.tokenTo.address || zeroAddress)
       .toString()
 
     return code

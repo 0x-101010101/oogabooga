@@ -11,19 +11,19 @@ import {
 import { Native, Token, type Type } from 'sushi/currency'
 import { type PoolCode, deserializePoolsBinary } from 'sushi/router'
 import { deserializePoolCodesJSON } from 'sushi/serializer'
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
 const STARTUP_RETRY_INTERVAL = 1000
 
 function tokenAddr(t: Type) {
-  return t.isNative ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : t.address
+  return t.isNative ? zeroAddress : t.address
 }
 
 function tokenId(t: string | Type) {
   if (typeof t === 'string') return t.toLowerCase()
-  if (t.isNative) return '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  if (t.isNative) return zeroAddress
   return t.address.toLowerCase()
 }
 
@@ -331,8 +331,7 @@ export class ExtractorClient {
 
   getToken(addr: string): Type | Promise<Type | undefined> {
     const addrL = addr.toLowerCase()
-    if (addrL === '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')
-      return Native.onChain(this.chainId)
+    if (addrL === zeroAddress) return Native.onChain(this.chainId)
     const token = this.tokenMap.get(addrL)
     if (token !== undefined) return token
     return this.fetchToken(addr)

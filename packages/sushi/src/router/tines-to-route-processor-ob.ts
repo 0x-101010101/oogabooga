@@ -1,4 +1,4 @@
-import type { Address, Hex } from 'viem'
+import { type Address, type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { type MultiRoute, type RouteLeg, RouteStatus } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
@@ -18,8 +18,7 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
   }
 
   private processBaseArgs(route: MultiRoute, to: Address) {
-    const toToken =
-      route.toToken.address || '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const toToken = route.toToken.address || zeroAddress
     const hex = new HEXer().address(toToken).address(to).uint8(FEE_CODE)
 
     return hex.toHexString()

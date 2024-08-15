@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia'
 import { ChainId, Native } from 'sushi'
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
+import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '~/config'
 
 const app = new Elysia({
@@ -18,9 +19,7 @@ const app = new Elysia({
         symbol: token.symbol,
         decimals: token.decimals,
         tokenURI: token.tokenURI,
-        address: token.isNative
-          ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-          : token.address,
+        address: token.isNative ? zeroAddress : token.address,
       }
     })
   },

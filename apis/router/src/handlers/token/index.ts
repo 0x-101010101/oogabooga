@@ -1,6 +1,7 @@
 import type { ExtractorClient } from '@oogabooga/router'
 import type { Request, Response } from 'express'
 import type { Type } from 'sushi/currency'
+import { zeroAddress } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 
 const tokenStatistics = new RequestStatistics('Tokens', 60_000) // update log once per min
@@ -24,9 +25,7 @@ function handler(client: ExtractorClient) {
     tokenStatistics.addKnownRequest()
     return res.json({
       chainId: token.chainId,
-      address: token.isNative
-        ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-        : token.address,
+      address: token.isNative ? zeroAddress : token.address,
       decimals: token.decimals,
       symbol: token.symbol,
       name: token.name,
