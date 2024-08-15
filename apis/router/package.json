@@ -15,7 +15,7 @@
   "type": "module",
   "scripts": {
     "artillery": "artillery run test/load.yml",
-    "build": "bun build src/index.ts --compile --outfile ./bin",
+    "build": "bun build src/index.ts --compile --outfile ./bin --sourceMap",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",
@@ -32,6 +32,7 @@
     "cors": "2.8.5",
     "dotenv": "16.4.5",
     "express": "4.19.2",
+    "helmet": "^7.1.0",
     "sushi": "workspace:*",
     "viem": "2.17.10",
     "zod": "3.23.8"

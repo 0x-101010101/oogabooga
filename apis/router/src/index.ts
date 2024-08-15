@@ -26,6 +26,7 @@ import express, {
   type Response,
   type ErrorRequestHandler,
 } from 'express'
+import helmet from 'helmet'
 import type { ChainId } from 'sushi/chain'
 import type { PublicClientConfigChainIds } from 'sushi/config'
 import swapRequestStatistics from './SwapRequestStatistics.js'
@@ -63,7 +64,7 @@ async function start() {
   swapRequestStatistics.start()
 
   app.use(express.json())
-
+  app.use(helmet())
   app.use(cors({ origin: '*' }))
 
   const cpuUsageStatistics = new CPUUsageStatistics(60_000)

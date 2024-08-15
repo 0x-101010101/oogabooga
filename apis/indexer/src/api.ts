@@ -1,8 +1,11 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { secureHeaders } from 'hono/secure-headers'
 import { SYNC_INTERVAL } from './config.ts'
 import { stats } from './service/stats.ts'
 const app = new Hono()
+
+app.use(secureHeaders())
 
 app.use(
   '*',

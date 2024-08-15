@@ -5,6 +5,7 @@ logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { cors } from '@elysiajs/cors'
 import { Elysia } from 'elysia'
 
+import { helmet } from 'elysia-helmet'
 import { v1 } from '~/handlers'
 import { priceProvider, routerProvider } from '~/providers'
 
@@ -14,6 +15,7 @@ priceProvider.updatePriceForAllBase()
 new Elysia()
   .get('/health', ({ error }) => (routerProvider.ready ? 'ok' : error(503)))
   .use(v1)
+  .use(helmet())
   .use(cors())
   .listen(PORT)
 
