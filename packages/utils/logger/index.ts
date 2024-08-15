@@ -66,7 +66,7 @@ export class LoggerProvider {
   }
 
   extractorError(message: string, error?: unknown) {
-    this.msg(message, error)
+    this.msg(message, error ?? new Error(message))
   }
 
   info(message: string, ...args: unknown[]) {

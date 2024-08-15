@@ -3,7 +3,11 @@ import { logger } from '@oogabooga/utils'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-import express, { type Express, type Response } from 'express'
+import express, {
+  type ErrorRequestHandler,
+  type Express,
+  type Response,
+} from 'express'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import extractor from './extractor.js'
 import integrations from './handlers/integrations/index.js'
@@ -52,6 +56,17 @@ app.get('/integrations/:chainId', integrations)
 // })
 
 // The error handler must be registered before any other error middleware and after all controllers
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  // Catch bad JSON and other syntax errors
+  if (err instanceof SyntaxError) {
+    return res.status(400).send({ status: 400, message: err.message }) // Bad request
+  }
+  logger.error(err)
+  return res.status(422).send({ status: 422, message: 'Unprocessable content' })
+}
+
+app.use(errorHandler)
 
 app.listen(PORT, () => {
   logger.info(`Extractor ${CHAIN_ID} app listening on port ${PORT}`)
