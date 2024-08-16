@@ -12,6 +12,12 @@
       "address": "0x014e37443C5112E4312F04Ce9eC60f600c46e71b",
       "startBlock": 2437990,
       "chain": "berachain-bartio"
+    },
+    {
+      "abi": "OBRouter",
+      "address": "0x7bC98B68bCBb16cEC81EdDcEa1A3746Fdc5025A4",
+      "startBlock": 2920281,
+      "chain": "berachain-bartio"
     }
   ]
 }

@@ -71,7 +71,7 @@ export const fetchOBSwapEvents = async (
     from: r.sender,
     tokenIn: r.inputToken,
     tokenOut: r.outputToken,
-    amountIn: BigInt(r.inputToken),
+    amountIn: BigInt(r.inputAmount),
     amountOut: BigInt(r.amountOut),
   }))
 }

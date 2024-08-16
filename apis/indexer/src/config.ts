@@ -10,7 +10,7 @@ export const EXTRACTOR_URL = getEnv<string>('EXTRACTOR_URL')
 export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
 export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
 
-export const SYNC_INTERVAL = 4 * 60 * 60 * 1000
+export const SYNC_INTERVAL = 4 * 60 * 60
 
 export const SUPPORTED_CHAINS = [ChainId.BERACHAIN_BARTIO] as const
 
@@ -25,7 +25,7 @@ export const GRAPH_URL: Record<IndexerChainId, string> = {
 
 export const GRAPH_URL_OB: Record<IndexerChainId, string> = {
   [ChainId.BERACHAIN_BARTIO]:
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.0/gn',
+    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.1/gn',
 } as const
 
 export const defaultSyncConfig = {
