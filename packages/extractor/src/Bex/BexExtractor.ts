@@ -515,8 +515,7 @@ export class BexExtractor {
     while (true) {
       const [err, res] = await reliableFetchJson(
         poolMetadataResponseSchema,
-        factory.subgraphUrl,
-        {
+        new Request(factory.subgraphUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -530,7 +529,7 @@ export class BexExtractor {
               }
             }`,
           }),
-        },
+        }),
       )
 
       if (err) return safeError(err)

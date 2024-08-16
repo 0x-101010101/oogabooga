@@ -1,19 +1,24 @@
 import * as _ from 'radash'
+import invariant from 'tiny-invariant'
 import type z from 'zod'
 import type { SafePromise } from './safe'
-import type { FetchParams, RetryConfigParams } from './types.ts'
+import type { RetryConfigParams } from './types.ts'
+
+invariant(
+  fetch.length === 1,
+  'fetch has been modified, please update this file',
+)
 
 /**
  * Wrapper around native fetch API that retries up to 3 times
  */
 export async function reliableFetch(
-  ...args: [...FetchParams, RetryConfigParams?]
+  request: Request,
+  retryOptions?: RetryConfigParams,
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
-  const fetchArgs = args.slice(0, fetch.length) as FetchParams // pick all params except last one
-  const retryOptions = (args[fetch.length] || {}) as RetryConfigParams
   return _.try(() => {
-    return _.retry(retryOptions, async () =>
-      fetch(...fetchArgs).then((res) => (res.ok ? res : Promise.reject(res))),
+    return _.retry(retryOptions ?? {}, async () =>
+      fetch(request).then((res) => (res.ok ? res : Promise.reject(res))),
     )
   })()
 }

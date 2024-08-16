@@ -82,13 +82,13 @@ describe('reliableFetch', () => {
   })
 
   it('should retry default (3) amount of times', async () => {
-    const [err, res] = await reliableFetch(url)
+    const [err, res] = await reliableFetch(new Request(url))
     expect(err).toBeUndefined()
     expect(await res?.json()).toEqual(successObj)
   })
 
   it('should retry default (3) amount of times', async () => {
-    const [err, res] = await reliableFetch(url)
+    const [err, res] = await reliableFetch(new Request(url))
     expect(err).toBeUndefined()
     expect(await res?.json()).toEqual(successObj)
   })
@@ -99,7 +99,7 @@ describe('reliableFetch', () => {
       const startTime = Date.now()
       vi.setSystemTime(startTime)
 
-      const fetchPromise = reliableFetch(url, undefined, {
+      const fetchPromise = reliableFetch(new Request(url), {
         backoff: (i) => 1000 * 2 ** i,
       })
 
@@ -136,7 +136,7 @@ describe('reliableFetchJson', () => {
   })
 
   it('should retry default (3) amount of times with correct schema', async () => {
-    const [err, res] = await reliableFetchJson(successSchema, url)
+    const [err, res] = await reliableFetchJson(successSchema, new Request(url))
     expect(err).toBeUndefined()
     expect(res).toEqual(successObj)
   })
@@ -144,7 +144,7 @@ describe('reliableFetchJson', () => {
   it('should fail fetch if exceeds default attempts', async () => {
     setAttempts(attempts + 1)
 
-    const [err, res] = await reliableFetchJson(successSchema, url)
+    const [err, res] = await reliableFetchJson(successSchema, new Request(url))
     expect(res).toBeUndefined()
     expect(err).not.toBeUndefined()
   })
@@ -152,7 +152,10 @@ describe('reliableFetchJson', () => {
   it('should fail fetch if schema validation fails', async () => {
     const incorrectSchema = z.object({ value: z.string(), extra: z.string() })
 
-    const [err, res] = await reliableFetchJson(incorrectSchema, url)
+    const [err, res] = await reliableFetchJson(
+      incorrectSchema,
+      new Request(url),
+    )
     expect(err).not.toBeUndefined()
     expect(err).toBeInstanceOf(z.ZodError)
     expect(res).toBeUndefined()

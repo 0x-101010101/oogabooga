@@ -12,8 +12,6 @@ export function isInArray<T, A extends T>(
   return array.includes(item as A)
 }
 
-export type FetchParams = Parameters<typeof fetch>
-
 export type RetryConfigParams = Parameters<typeof _.retry>[0]
 
 export type GenericAsyncFunction<TResponse, TParams extends any[] = []> = (

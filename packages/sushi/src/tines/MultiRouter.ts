@@ -116,7 +116,7 @@ export function findMultiRouteExactIn(
     return getBetterRouteExactIn(outSingle, outMulti)
   } catch (e) {
     logger.error(
-      `error while finding multi route exactIn, attempting to swap ${amountIn} from ${from.address} to ${to.address}`,
+      `error while finding multi route exactIn, attempting to swap ${amountIn} from ${from.symbol} to ${to.symbol}`,
       e,
     )
     return NoWayMultiRoute(from, to)

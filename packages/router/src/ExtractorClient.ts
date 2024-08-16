@@ -67,7 +67,7 @@ export class ExtractorClient {
     this.debugPrint = debugPrint
 
     // Add in all the basic tokens first
-    for (const token of BASES_TO_CHECK_TRADES_AGAINST[chainId]) {
+    for (const token of BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []) {
       this.tokenMap.set(tokenId(token), token)
     }
   }
