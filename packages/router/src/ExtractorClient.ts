@@ -65,6 +65,11 @@ export class ExtractorClient {
       1000,
     )
     this.debugPrint = debugPrint
+
+    // Add in all the basic tokens first
+    for (const token of BASES_TO_CHECK_TRADES_AGAINST[chainId]) {
+      this.tokenMap.set(tokenId(token), token)
+    }
   }
 
   get ready() {
@@ -120,7 +125,7 @@ export class ExtractorClient {
           pos = finish
           if (prevStateId === 0) {
             this.poolCodesMap.clear()
-            this.tokenMap.clear()
+            // this.tokenMap.clear()
             this.totalPoolNumber = 0
           } else if (prevStateId !== this.dataStateId) {
             logger.extractorError(

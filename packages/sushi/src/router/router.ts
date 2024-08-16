@@ -162,6 +162,18 @@ export class Router {
       poolFilter,
     )
 
+    if (bestRoute.status === 'NoWay') {
+      return {
+        route: {
+          ...bestRoute,
+          amountOutFee: 0n,
+          feePercentage: 0,
+        },
+        bestCompetitorAmountOut: 0n,
+        competitors: [],
+      }
+    }
+
     const competitors: [string, LiquidityProviders[]][] = [
       [LiquidityProviders.Bex.toString(), [LiquidityProviders.Bex]],
       ['Kodiak', [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3]],
