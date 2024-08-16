@@ -6,7 +6,9 @@ import z from 'zod'
 export const querySchemaOb = z.object({
   tokenIn: zAddress,
   tokenOut: zAddress,
-  amount: zBigInt,
+  amount: zBigInt.refine((v) => v > 0n, {
+    message: 'Amount should be greater than 0',
+  }),
   to: zAddress.optional(),
   maxSlippage: z.coerce.number().gt(0).lte(1).optional(),
   liquidityProviders: z

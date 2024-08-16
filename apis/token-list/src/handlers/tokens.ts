@@ -24,7 +24,7 @@ app.get(
   zValidator(
     'query',
     z.object({
-      chainId: z.coerce.number().int().positive().optional().default(80085),
+      chainId: z.coerce.number().int().positive().optional().default(80084),
     }),
   ),
   (c) => {

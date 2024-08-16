@@ -1,0 +1,24 @@
+{
+  "name": "@oogabooga/auth-api",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "bun build --source-map ./src/index.ts --compile --outfile ./bin",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty",
+    "test": "bun run test"
+  },
+  "dependencies": {
+    "@elysiajs/bearer": "1.1.1",
+    "@elysiajs/cors": "1.1.0",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "elysia": "1.1.6",
+    "node-cache": "5.1.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

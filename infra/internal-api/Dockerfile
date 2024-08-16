@@ -1,6 +1,6 @@
 FROM caddy:2.7.4-alpine
 
-COPY Caddyfile /etc/caddy/Caddyfile
+COPY infra/internal-api/Caddyfile /etc/caddy/Caddyfile
 # Copy the static files to host
 COPY static/ static/
 

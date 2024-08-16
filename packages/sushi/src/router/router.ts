@@ -143,7 +143,6 @@ export class Router {
   ): {
     route: MultiRouteOB
     competitorAmountOut: number
-    referralCode: number
   } {
     const bestRoute = this.findBestRoute(
       poolCodes,
@@ -183,14 +182,12 @@ export class Router {
       return {
         route: bestRouteWithFees,
         competitorAmountOut: competitorRoute.amountOut,
-        referralCode: 1,
       }
     }
 
     return {
       route: { ...bestRoute, amountOutFee: 0n, feePercentage: 0 },
       competitorAmountOut: competitorRoute.amountOut,
-      referralCode: 1,
     }
   }
 

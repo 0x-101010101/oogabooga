@@ -20,6 +20,8 @@
 		format console # set access log format to console mode
 	}
 
+	respond /health "ok"
+
 	handle_path /route/* {
 		reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
 	}
@@ -32,7 +34,6 @@
 		reverse_proxy {$TOKEN_LIST_HOST}
 	}
 
-	# serve files inside the /static directory in static/* path
 	route {
 		header {
 			Access-Control-Allow-Origin *
@@ -40,6 +41,7 @@
 			Cache-Control "public, max-age=86400"
 		}
 
+		# serve files inside the /static directory in static/* path
 		file_server /static/*
 	}
 }

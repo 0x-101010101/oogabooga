@@ -329,6 +329,12 @@ export class ExtractorClient {
     return pools
   }
 
+  getKnownToken(addr: string): Type | undefined {
+    const addrL = addr.toLowerCase()
+    if (addrL === zeroAddress) return Native.onChain(this.chainId)
+    return this.tokenMap.get(addrL)
+  }
+
   getToken(addr: string): Type | Promise<Type | undefined> {
     const addrL = addr.toLowerCase()
     if (addrL === zeroAddress) return Native.onChain(this.chainId)
@@ -337,7 +343,7 @@ export class ExtractorClient {
     return this.fetchToken(addr)
   }
 
-  async fetchToken(addr: string): Promise<Token | undefined> {
+  private async fetchToken(addr: string): Promise<Token | undefined> {
     try {
       if (this.debugPrint)
         logger.info(`${this.extractorServer}/token/${this.chainId}/${addr}`)

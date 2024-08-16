@@ -1,43 +1,27 @@
-import type { ExtractorClient, RouterProvider } from '@oogabooga/router'
+import { type RouterProvider, swap } from '@oogabooga/router'
 import { logger } from '@oogabooga/utils'
 import type { Request, Response } from 'express'
-import type { ChainId } from 'sushi/chain'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
-import type { Type } from 'sushi/currency'
-import {
-  NativeWrapProvider,
-  Router,
-  getStaticPoolCodes,
-  makeAPIOBObject,
-} from 'sushi/router'
 import type { Address } from 'viem'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics.js'
-import {
-  CHAIN_ID,
-  MAX_TIME_WITHOUT_NETWORK_UPDATE,
-  POOL_FETCH_TIMEOUT,
-} from '../../config.js'
+import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config.js'
 import { querySchemaOb } from './schema.js'
 
-const nativeProvider = new NativeWrapProvider(
-  CHAIN_ID as ChainId,
-  // @ts-ignore
-  undefined, // actually it is not used
-)
-
-const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
-
-async function processUnknownToken(
-  client: ExtractorClient,
-  p: Promise<Type | undefined>,
-) {
-  const token = await p
-  if (!token) return
-  await Promise.any([client.fetchTokenPools(token), delay(POOL_FETCH_TIMEOUT)])
-  return token
-}
+// Can be used in the future to support new tokens
+// const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
+// type T = Type | undefined | Promise<Type | undefined>
+// getToken from extractorClient
+// async function processUnknownToken(
+//   client: ExtractorClient,
+//   p: Promise<Type | undefined>,
+// ) {
+//   const token = await p
+//   if (!token) return
+//   await Promise.any([client.fetchTokenPools(token), delay(POOL_FETCH_TIMEOUT)])
+//   return token
+// }
 
 function handler(
   qSchema: typeof querySchemaOb,
@@ -50,8 +34,8 @@ function handler(
       res.setHeader('Cache-Control', 's-maxage=2, stale-while-revalidate=28')
       try {
         const statistics = swapRequestStatistics.requestProcessingStart()
-
         const parsed = qSchema.safeParse(hasBody ? req.body : req.query)
+
         if (!parsed.success) {
           swapRequestStatistics.requestRejected(
             ResponseRejectReason.WRONG_INPUT_PARAMS,
@@ -68,7 +52,7 @@ function handler(
           tokenOut: _tokenOut,
           to,
           maxSlippage,
-          liquidityProviders,
+          liquidityProviders: _liquidityProviders,
         } = parsed.data
 
         if (
@@ -85,19 +69,8 @@ function handler(
           return res.status(500).send(`Network ${CHAIN_ID} data timeout`)
         }
 
-        type T = Type | undefined | Promise<Type | undefined>
-        let tokenIn: T = extractorClient.getToken(_tokenIn)
-        let tokenOut: T = extractorClient.getToken(_tokenOut)
-
-        let tokensAreKnown = true
-        if (tokenIn instanceof Promise) {
-          tokensAreKnown = false
-          tokenIn = await processUnknownToken(extractorClient, tokenIn)
-        }
-        if (tokenOut instanceof Promise) {
-          tokensAreKnown = false
-          tokenOut = await processUnknownToken(extractorClient, tokenOut)
-        }
+        const tokenIn = extractorClient.getKnownToken(_tokenIn)
+        const tokenOut = extractorClient.getKnownToken(_tokenOut)
 
         if (!tokenIn || !tokenOut) {
           swapRequestStatistics.requestRejected(
@@ -110,71 +83,47 @@ function handler(
             )
         }
 
-        if (amount === 0n) {
-          swapRequestStatistics.requestRejected(
-            ResponseRejectReason.ZERO_AMOUNT,
-          )
-          return res.status(422).send('Amount must be greater than 0')
-        }
+        // Flatten
+        const liquidityProviders =
+          _liquidityProviders === undefined
+            ? []
+            : Array.isArray(_liquidityProviders)
+              ? _liquidityProviders
+              : [_liquidityProviders]
 
-        const poolCodesMap = extractorClient.getKnownPoolsForTokens(
+        const swapResult = swap({
+          chainId: CHAIN_ID,
+          routerProvider: client,
           tokenIn,
           tokenOut,
-        )
-        // Add wrappers
-        nativeProvider
-          .getCurrentPoolList()
-          .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+          amountIn: amount,
+          to,
+          routerAddress,
+          executorAddress,
+          maxSlippage: maxSlippage ?? 0.02,
+          referralCode: 1,
+          liquidityProviders,
+        })
 
-        // Add pools that are static, doesn't rely on the extractor
-        getStaticPoolCodes(CHAIN_ID).forEach((p) =>
-          poolCodesMap.set(p.pool.uniqueID(), p),
-        )
+        swapRequestStatistics.requestWasProcessed(statistics, true)
 
-        // Process filtering of pools
-        if (liquidityProviders && liquidityProviders.length > 0) {
-          for (const [poolCodeId, poolCode] of poolCodesMap) {
-            if (
-              !liquidityProviders.includes(poolCode.liquidityProvider) &&
-              poolCode.liquidityProvider !== 'NativeWrap'
-            ) {
-              poolCodesMap.delete(poolCodeId)
-            }
-          }
+        if (swapResult.status === 'NoWay') {
+          return res.json(swapResult)
         }
 
-        const gasPrice = client.gasPriceProvider.currGasPrice
-        const { route, competitorAmountOut, referralCode } =
-          Router.findBestRouteOB(
-            poolCodesMap,
-            CHAIN_ID as ChainId,
-            tokenIn,
-            amount,
-            tokenOut,
-            gasPrice,
-          )
+        if (swapResult.hasExecutionArgs) {
+          return res.json({
+            status: swapResult.status,
+            ...swapResult.routeMetadata,
+            routerAddr: swapResult.routerAddr,
+            routerArgs: swapResult.routerArgs,
+          })
+        }
 
-        const json = makeAPIOBObject(
-          route,
-          to
-            ? Router.routeProcessorOBParams({
-                poolCodesMap,
-                route,
-                fromToken: tokenIn,
-                toToken: tokenOut,
-                to,
-                router: routerAddress,
-                executor: executorAddress,
-                maxSlippage,
-                referralCode,
-              })
-            : undefined,
-          routerAddress,
-          competitorAmountOut,
-        )
-
-        swapRequestStatistics.requestWasProcessed(statistics, tokensAreKnown)
-        return res.json(json)
+        return res.json({
+          status: swapResult.status,
+          ...swapResult.routeMetadata,
+        })
       } catch (e) {
         swapRequestStatistics.requestRejected(
           ResponseRejectReason.UNKNOWN_EXCEPTION,

@@ -1,0 +1,42 @@
+{
+	# global options
+	admin off # theres no need for the admin api in railway's environment
+	persist_config off # storage isn't persistent anyway
+	auto_https off # railway handles https for us, this would cause issues if left enabled
+	log {
+		# runtime logs
+		format console # set runtime log format to console mode 
+	}
+	servers {
+		# server options
+		trusted_proxies static private_ranges # trust railway's proxy
+	}
+}
+
+:{$PORT} {
+	# site block, listens on the $PORT environment variable, automatically assigned by railway
+	log {
+		# access logs
+		format console # set access log format to console mode
+	}
+
+	respond /health "ok"
+
+	# route necessary for rate_limit to work
+	route {
+		@RestrictedPaths {
+			not path /health
+		}
+
+		rate_limit @RestrictedPaths {header.Authorization} 250r/m
+
+		forward_auth @RestrictedPaths {$AUTH_HOST} {
+			uri /auth
+			copy_headers Authorization
+		}
+
+		handle_path /* {
+			reverse_proxy {$PUBLIC_API_HOST} # proxy all requests for /* to the backend, configure this variable in the service settings
+		}
+	}
+}

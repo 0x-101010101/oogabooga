@@ -1,7 +1,7 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "Dockerfile.Caddy"
-watchPatterns = ["Caddyfile", "Dockerfile.Caddy", 'static/**']
+dockerfilePath = "./apis/auth/Dockerfile"
+watchPatterns = ["apis/auth/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
 numReplicas = 1

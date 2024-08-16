@@ -1,0 +1,19 @@
+# oven/bun images dont work, have to have node underneath to build
+FROM node:20.12.2 AS build
+
+RUN npm install -g bun@1.1.20
+WORKDIR /app
+COPY . .
+RUN bun install --frozen-lockfile --prefer-offline
+
+ARG TURBO_TEAM
+ENV TURBO_TEAM=$TURBO_TEAM
+ARG TURBO_TOKEN
+ENV TURBO_TOKEN=$TURBO_TOKEN
+RUN bun turbo build --filter @oogabooga/auth-api
+
+FROM gcr.io/distroless/base-debian11
+WORKDIR /app
+COPY --from=build /app/apis/auth/bin /app/bin
+
+CMD [ "/app/bin" ]

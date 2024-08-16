@@ -1,5 +1,10 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
-import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
+import {
+  type ExtractorSupportedChainId,
+  OB_EXECUTOR_ADDRESS,
+  OB_ROUTER_ADDRESS,
+  STABLES,
+} from 'sushi/config'
 import type { Address } from 'viem'
 
 export const CHAIN_ID: ExtractorSupportedChainId = Number(
@@ -34,12 +39,15 @@ if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }
 
-export const ROUTER_ADDRESS: Address =
-  '0xB018364aF089b8d197335C8160683c83f80E94df'
+if (CHAIN_ID !== 80084) {
+  throw new Error(`ChainId ${CHAIN_ID} has no OB_ROUTER_ADDRESS configured`)
+}
 
+export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
+export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
+
+// TODO: remove references to gasless forwarder
 export const GASLESS_FORWARDER_ADDRESS: Address =
   '0x994A8e17040D74d1830e3E707850BcFf305c4A38'
-
-export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
 
 export const BUN_ENV = getEnv('BUN_ENV')

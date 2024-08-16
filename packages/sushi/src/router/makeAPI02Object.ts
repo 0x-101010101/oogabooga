@@ -33,8 +33,11 @@ function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
   }
 }
 
+type Tokens = ReturnType<typeof makeAPI02Token>[]
+type Route = ReturnType<typeof makeAPI02Leg>[]
+
 class TokenConvertor {
-  tokens: ReturnType<typeof makeAPI02Token>[] = []
+  tokens: Tokens = []
   tokenMap = new Map<string, number>()
 
   _tokenId(t: RToken) {
@@ -109,10 +112,8 @@ export function makeAPI02Object(
 
 export function makeAPIOBObject(
   route: MultiRouteOB,
-  rpParams: RPOBParams | undefined,
-  routerAddress: string,
   competitorAmountOut: number,
-) {
+): RouteFail | RouteSuccess {
   if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
 
   const tokens = new TokenConvertor()
@@ -123,48 +124,115 @@ export function makeAPIOBObject(
 
   return {
     status: route.status,
-    tokens: tokens.getTokenList(),
-    tokenFrom: tokens.getTokenIndex(route.fromToken),
-    tokenTo: tokens.getTokenIndex(route.toToken),
+    hasExecutionArgs: false,
+    routeMetadata: {
+      tokens: tokens.getTokenList(),
+      tokenFrom: tokens.getTokenIndex(route.fromToken)!,
+      tokenTo: tokens.getTokenIndex(route.toToken)!,
 
-    primaryPrice: route.primaryPrice,
-    swapPrice: route.swapPrice,
-    priceImpact: route.priceImpact,
+      primaryPrice: route.primaryPrice!,
+      swapPrice: route.swapPrice!,
+      priceImpact: route.priceImpact!,
 
-    amountIn: route.amountInBI.toString(),
-    assumedAmountOut: route.amountOutBI.toString(),
-    amountOutFee: route.amountOutFee.toString(),
-    gasSpent: route.gasSpent,
+      amountIn: route.amountInBI.toString(),
+      assumedAmountOut: route.amountOutBI.toString(),
+      amountOutFee: route.amountOutFee.toString(),
+      gasSpent: route.gasSpent,
 
-    route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
-
-    competitorAmountOut,
-
-    ...(rpParams
-      ? {
-          routerAddr: routerAddress,
-          routerArgs: {
-            swapTokenInfo: {
-              inputToken: rpParams.swapTokenInfo.inputToken,
-              inputAmount: rpParams.swapTokenInfo.inputAmount.toString(),
-              outputToken: rpParams.swapTokenInfo.outputToken,
-              outputQuote: rpParams.swapTokenInfo.outputQuote.toString(),
-              outputMin: rpParams.swapTokenInfo.outputMin.toString(),
-              outputReceiver: rpParams.swapTokenInfo.outputReceiver,
-            },
-            pathDefinition: rpParams.pathDefinition,
-            executor: rpParams.executor,
-            referralCode: rpParams.referralCode,
-            txdata: rpParams.data,
-            value: rpParams.value?.toString(),
-          },
-        }
-      : {}),
+      route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
+      competitorAmountOut,
+    },
   }
 }
 
+export function makeAPIOBObjectFull(
+  route: MultiRouteOB,
+  competitorAmountOut: number,
+  rpParams: RPOBParams,
+  routerAddress: Address,
+): RouteFail | RouteSuccessWithExecution {
+  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+
+  const tokens = new TokenConvertor()
+  route.legs.forEach((l) => {
+    tokens.addToken(l.tokenFrom)
+    tokens.addToken(l.tokenTo)
+  })
+  const base = makeAPIOBObject(route, competitorAmountOut)
+  if (base.status === RouteStatus.NoWay) return base
+
+  return {
+    routeMetadata: base.routeMetadata,
+    status: base.status,
+    hasExecutionArgs: true,
+    routerAddr: routerAddress,
+    routerArgs: {
+      swapTokenInfo: {
+        inputToken: rpParams.swapTokenInfo.inputToken,
+        inputAmount: rpParams.swapTokenInfo.inputAmount.toString(),
+        outputToken: rpParams.swapTokenInfo.outputToken,
+        outputQuote: rpParams.swapTokenInfo.outputQuote.toString(),
+        outputMin: rpParams.swapTokenInfo.outputMin.toString(),
+        outputReceiver: rpParams.swapTokenInfo.outputReceiver,
+      },
+      pathDefinition: rpParams.pathDefinition,
+      executor: rpParams.executor,
+      referralCode: rpParams.referralCode,
+      txdata: rpParams.data,
+      value: rpParams.value?.toString(),
+    },
+  } satisfies RouteSuccessWithExecution
+}
+
+export type RouteMetadata = {
+  tokens: Tokens
+  tokenFrom: number
+  tokenTo: number
+  primaryPrice: number
+  swapPrice: number
+  priceImpact: number
+  amountIn: string
+  assumedAmountOut: string
+  amountOutFee: string
+  gasSpent: number
+  competitorAmountOut: number
+  route: Route
+}
+
+export type RouteSuccess = {
+  status: RouteStatus.Success | RouteStatus.Partial
+  hasExecutionArgs: false
+  routeMetadata: RouteMetadata
+}
+
+export type RouteSuccessWithExecution = {
+  status: RouteStatus.Success | RouteStatus.Partial
+  hasExecutionArgs: true
+  routeMetadata: RouteMetadata
+  routerAddr: Address
+  routerArgs: {
+    swapTokenInfo: {
+      inputToken: Address
+      inputAmount: string
+      outputToken: Address
+      outputQuote: string
+      outputMin: string
+      outputReceiver: Address
+    }
+    pathDefinition: string
+    executor: Address
+    referralCode: number
+    txdata: string
+    value?: string | undefined
+  }
+}
+
+export type RouteFail = {
+  status: RouteStatus.NoWay
+}
+
 export function makeAPIObject(route: MultiRoute, rpParams: RPParams) {
-  // if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
 
   const tokens = new TokenConvertor()
   route.legs.forEach((l) => {
