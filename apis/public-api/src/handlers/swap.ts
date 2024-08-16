@@ -122,7 +122,7 @@ const tradeMetadata = t.Object({
   primaryPrice: t.Numeric({ examples: [280] }),
   priceImpact: t.Numeric({ examples: [-0.025] }),
   amountIn: tBigIntAmount(),
-  competitorAmountOut: tBigIntAmount(),
+  amountOutFee: tBigIntAmount(),
   assumedAmountOut: tBigIntAmount(),
 })
 
@@ -199,15 +199,14 @@ const app = new Elysia({
           tokens: swapInfo.routeMetadata.tokens,
           tokenFrom: swapInfo.routeMetadata.tokenFrom!,
           tokenTo: swapInfo.routeMetadata.tokenTo!,
-          amountIn: swapInfo.routeMetadata.amountIn,
 
           swapPrice: swapInfo.routeMetadata.swapPrice!,
           primaryPrice: swapInfo.routeMetadata.primaryPrice!,
           priceImpact: swapInfo.routeMetadata.priceImpact!,
 
+          amountIn: swapInfo.routeMetadata.amountIn,
+          amountOutFee: swapInfo.routeMetadata.amountOutFee.toString(),
           assumedAmountOut: swapInfo.routeMetadata.assumedAmountOut,
-          competitorAmountOut:
-            swapInfo.routeMetadata.competitorAmountOut.toString(),
           route: swapInfo.routeMetadata.route,
         }
 

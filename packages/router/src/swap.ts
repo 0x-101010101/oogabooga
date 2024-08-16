@@ -72,19 +72,21 @@ export function swap({
   }
 
   const gasPrice = gasPriceProvider.currGasPrice
-  const { route, competitorAmountOut } = Router.findBestRouteOB(
-    poolCodesMap,
-    chainId,
-    tokenIn,
-    amountIn,
-    tokenOut,
-    gasPrice,
-  )
+  const { route, bestCompetitorAmountOut, competitors } =
+    Router.findBestRouteOB(
+      poolCodesMap,
+      chainId,
+      tokenIn,
+      amountIn,
+      tokenOut,
+      gasPrice,
+    )
 
   if (to) {
     return makeAPIOBObjectFull(
       route,
-      competitorAmountOut,
+      bestCompetitorAmountOut,
+      competitors,
       Router.routeProcessorOBParams({
         poolCodesMap,
         route,
@@ -100,5 +102,5 @@ export function swap({
     )
   }
 
-  return makeAPIOBObject(route, competitorAmountOut)
+  return makeAPIOBObject(route, bestCompetitorAmountOut, competitors)
 }

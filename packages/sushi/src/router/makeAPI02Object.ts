@@ -5,7 +5,12 @@ import {
   type RouteLeg,
   RouteStatus,
 } from '../tines/index.js'
-import type { MultiRouteOB, RPOBParams, RPParams } from './router.js'
+import type {
+  CompetitorOutcomes,
+  MultiRouteOB,
+  RPOBParams,
+  RPParams,
+} from './router.js'
 
 function makeAPI02Token(token: RToken) {
   return {
@@ -112,7 +117,8 @@ export function makeAPI02Object(
 
 export function makeAPIOBObject(
   route: MultiRouteOB,
-  competitorAmountOut: number,
+  competitorAmountOut: bigint,
+  competitors: CompetitorOutcomes,
 ): RouteFail | RouteSuccess {
   if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
 
@@ -140,14 +146,19 @@ export function makeAPIOBObject(
       gasSpent: route.gasSpent,
 
       route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
-      competitorAmountOut,
+      competitorAmountOut: competitorAmountOut.toString(),
+      competitors: competitors.map(({ source, amountOut }) => ({
+        source,
+        amountOut: amountOut.toString(),
+      })),
     },
   }
 }
 
 export function makeAPIOBObjectFull(
   route: MultiRouteOB,
-  competitorAmountOut: number,
+  competitorAmountOut: bigint,
+  competitors: CompetitorOutcomes,
   rpParams: RPOBParams,
   routerAddress: Address,
 ): RouteFail | RouteSuccessWithExecution {
@@ -158,7 +169,7 @@ export function makeAPIOBObjectFull(
     tokens.addToken(l.tokenFrom)
     tokens.addToken(l.tokenTo)
   })
-  const base = makeAPIOBObject(route, competitorAmountOut)
+  const base = makeAPIOBObject(route, competitorAmountOut, competitors)
   if (base.status === RouteStatus.NoWay) return base
 
   return {
@@ -195,7 +206,11 @@ export type RouteMetadata = {
   assumedAmountOut: string
   amountOutFee: string
   gasSpent: number
-  competitorAmountOut: number
+  competitorAmountOut: string
+  competitors: {
+    source: string
+    amountOut: string
+  }[]
   route: Route
 }
 
@@ -229,30 +244,4 @@ export type RouteSuccessWithExecution = {
 
 export type RouteFail = {
   status: RouteStatus.NoWay
-}
-
-export function makeAPIObject(route: MultiRoute, rpParams: RPParams) {
-  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
-
-  const tokens = new TokenConvertor()
-  route.legs.forEach((l) => {
-    tokens.addToken(l.tokenFrom)
-    tokens.addToken(l.tokenTo)
-  })
-
-  return {
-    status: route.status as RouteStatus.Success | RouteStatus.Partial,
-    tokens: tokens.getTokenList(),
-    tokenFrom: tokens.getTokenIndex(route.fromToken)!,
-    tokenTo: tokens.getTokenIndex(route.toToken)!,
-
-    price: route.primaryPrice!,
-    priceImpact: route.priceImpact!,
-
-    amountIn: route.amountInBI.toString(),
-    assumedAmountOut: route.amountOutBI.toString(),
-    amountOutMin: rpParams.amountOutMin.toString(),
-
-    route: route.legs.map((l) => makeAPI02Leg(l, tokens)),
-  }
 }

@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/utils'
+import invariant from 'tiny-invariant'
 import {
   type Address,
   type Hex,
@@ -130,6 +131,11 @@ export type MultiRouteOB = MultiRoute & {
   feePercentage: number
 }
 
+export type CompetitorOutcomes = {
+  source: string
+  amountOut: bigint
+}[]
+
 export class Router {
   static findBestRouteOB(
     poolCodes: Map<string, PoolCode> | PoolCode[],
@@ -142,7 +148,8 @@ export class Router {
     poolFilter?: PoolFilter,
   ): {
     route: MultiRouteOB
-    competitorAmountOut: number
+    bestCompetitorAmountOut: bigint
+    competitors: CompetitorOutcomes
   } {
     const bestRoute = this.findBestRoute(
       poolCodes,
@@ -155,19 +162,36 @@ export class Router {
       poolFilter,
     )
 
-    const competitorRoute = this.findBestRoute(
-      poolCodes,
-      chainId,
-      fromToken,
-      amountIn,
-      toToken,
-      gasPrice,
-      [LiquidityProviders.Bex],
-    )
-    if (
-      (bestRoute.amountOut - competitorRoute.amountOut) / bestRoute.amountOut >=
-      FEE_THRESHOLD
-    ) {
+    const competitors: [string, LiquidityProviders[]][] = [
+      [LiquidityProviders.Bex.toString(), [LiquidityProviders.Bex]],
+      ['Kodiak', [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3]],
+    ]
+
+    const competitorOutcomes = competitors
+      .map(([source, liquidityProviders]) => ({
+        source,
+        amountOut: this.findBestRoute(
+          poolCodes,
+          chainId,
+          fromToken,
+          amountIn,
+          toToken,
+          gasPrice,
+          liquidityProviders,
+        ).amountOutBI,
+      }))
+      // Descending, so best competitor first
+      .sort((a, b) => Number(b.amountOut - a.amountOut))
+
+    const bestCompetitorOutcome = competitorOutcomes[0]
+    invariant(bestCompetitorOutcome, 'There is always at least 1 competitor')
+
+    const beatsEveryCompetitor =
+      ((bestRoute.amountOutBI - bestCompetitorOutcome.amountOut) * 10n ** 18n) /
+        bestRoute.amountOutBI >=
+      BigInt(FEE_THRESHOLD * 1e18)
+
+    if (beatsEveryCompetitor) {
       // Quote needs to take fees into account
       const amountOutFee = (bestRoute.amountOutBI * FEES) / FEE_DENOM
       const amountOutPostFees = bestRoute.amountOutBI - amountOutFee
@@ -181,13 +205,15 @@ export class Router {
       }
       return {
         route: bestRouteWithFees,
-        competitorAmountOut: competitorRoute.amountOut,
+        bestCompetitorAmountOut: bestCompetitorOutcome.amountOut,
+        competitors: competitorOutcomes,
       }
     }
 
     return {
       route: { ...bestRoute, amountOutFee: 0n, feePercentage: 0 },
-      competitorAmountOut: competitorRoute.amountOut,
+      bestCompetitorAmountOut: bestCompetitorOutcome.amountOut,
+      competitors: competitorOutcomes,
     }
   }
 
