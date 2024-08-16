@@ -654,8 +654,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'MIM',
       name: 'Magic Internet Money',
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/16786/standard/mimlogopng.png?1696516358',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/magic_internet_money.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,

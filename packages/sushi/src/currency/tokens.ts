@@ -368,8 +368,7 @@ export const STDYDX = addressMapToTokenMap(
     decimals: 18,
     symbol: 'stDYDX',
     name: 'Union Bridged stDYDX',
-    tokenURI:
-      'https://assets.coingecko.com/coins/images/33539/standard/stDYDX.png',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/stdydx.png`,
   },
   STDYDX_ADDRESS,
 ) as Record<keyof typeof STDYDX_ADDRESS, Token>
@@ -894,8 +893,7 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
       decimals: 6,
       symbol: 'USDC',
       name: 'USD Coin',
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
     },
     USDC_ADDRESS,
   ) as Omit<
@@ -908,8 +906,7 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
     decimals: 18,
     symbol: 'USDC',
     name: 'USD Coin',
-    tokenURI:
-      'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
   }),
   [ChainId.BSC]: new Token({
     chainId: ChainId.BSC,
@@ -933,8 +930,7 @@ export const USDT: Record<keyof typeof USDT_ADDRESS, Token> = {
       decimals: 6,
       symbol: 'USDT',
       name: 'Tether USD',
-      tokenURI:
-        'https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
     },
     USDT_ADDRESS,
   ) as Omit<
@@ -969,8 +965,7 @@ export const DAI = addressMapToTokenMap(
     decimals: 18,
     symbol: 'DAI',
     name: 'Dai Stablecoin',
-    tokenURI:
-      'https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png?1696509996',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/dai.png`,
   },
   DAI_ADDRESS,
 ) as Record<keyof typeof DAI_ADDRESS, Token>
