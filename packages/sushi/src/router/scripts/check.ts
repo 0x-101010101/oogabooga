@@ -6,7 +6,7 @@ import { USDC, USDT } from '../../currency/index.js'
 import type { Token, Type } from '../../currency/index.js'
 import type { MultiRoute } from '../../tines/index.js'
 import { DataFetcher } from '../data-fetcher.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { Router } from '../router.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
@@ -138,30 +138,30 @@ async function route(
   )
 }
 
-function getProtocol(lp: LiquidityProviders, chainId: ChainId) {
-  let prefix
-  switch (chainId) {
-    case ChainId.ETHEREUM:
-      prefix = ''
-      break
-    case ChainId.POLYGON:
-      prefix = 'POLYGON_'
-      break
-    default:
-      throw new Error(`Unsupported network: ${chainId}`)
-  }
-  switch (lp) {
-    case LiquidityProviders.SushiSwapV2:
-      return `${prefix}SUSHISWAP`
-    case LiquidityProviders.QuickSwap:
-      return `${prefix}QUICKSWAP`
-    case LiquidityProviders.Trident:
-      return `${prefix}TRIDENT`
-    case LiquidityProviders.UniswapV2:
-      return `${prefix}UNISWAP_V2`
-    default:
-      return 'Unknown protocol'
-  }
+function getProtocol(_lp: LiquidityProviders, _chainId: ChainId) {
+  // let prefix
+  // switch (chainId) {
+  //   case ChainId.ETHEREUM:
+  //     prefix = ''
+  //     break
+  //   case ChainId.POLYGON:
+  //     prefix = 'POLYGON_'
+  //     break
+  //   default:
+  //     throw new Error(`Unsupported network: ${chainId}`)
+  // }
+  // switch (lp) {
+  //   // case LiquidityProviders.SushiSwapV2:
+  //   //   return `${prefix}SUSHISWAP`
+  //   // case LiquidityProviders.QuickSwap:
+  //   //   return `${prefix}QUICKSWAP`
+  //   // case LiquidityProviders.Trident:
+  //   //   return `${prefix}TRIDENT`
+  //   // case LiquidityProviders.UniswapV2:
+  //   //   return `${prefix}UNISWAP_V2`
+  //   default:
+  //     return 'Unknown protocol'
+  // }
 }
 
 function getProtocols(lp: LiquidityProviders[], chainId: ChainId): string {
@@ -204,8 +204,7 @@ async function testTrident() {
     //const divisor = Math.pow(10, from.decimals)
     const to = USDC[chainId]
     //const gasPrice = 100e9
-    const providers = [LiquidityProviders.Trident]
-    const env = getEnvironment(chainId, providers)
+    const env = getEnvironment(chainId, [])
     await delay(5000)
     env.dataFetcher.fetchPoolsForToken(from, to)
     await delay(5000)

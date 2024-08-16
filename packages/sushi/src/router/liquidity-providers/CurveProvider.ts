@@ -322,7 +322,6 @@ async function getCurvePoolCode(publicClient: PublicClient, poolAddress: string,
     abi: curvePoolABI[poolType],
     publicClient,
   })
-
   const userAddress = await user.getAddress()
   const tokenContracts = []
   const tokenTines: RToken[] = []
@@ -340,7 +339,6 @@ async function getCurvePoolCode(publicClient: PublicClient, poolAddress: string,
     } else {
       const res = await setTokenBalance(token, userAddress, initialBalance)
       expect(res).equal(true, 'Wrong setTokenBalance for ' + token)
-
       const tokenContract = new Contract(token, erc20Abi, user)
       try {
         await tokenContract.approve(poolAddress, initialBalance.toString())
@@ -348,7 +346,6 @@ async function getCurvePoolCode(publicClient: PublicClient, poolAddress: string,
         // in try block because crv token (0xD533a949740bb3306d119CC777fa900bA034cd52) doesn't allow re-approve (((
       }
       tokenContracts.push(tokenContract)
-
       const decimals = await tokenContract.decimals()
       tokenTines.push({ address: token, name: token, symbol: token, chainId: 1, decimals })
     }
@@ -358,7 +355,8 @@ export class CurveProvider extends LiquidityProvider {
   foundPools: PoolCode[] = []
 
   override getType(): LiquidityProviders {
-    return LiquidityProviders.CurveSwap
+    // TODO: add when needed
+    return LiquidityProviders.KodiakV2
   }
 
   /**

@@ -2,30 +2,10 @@ import { http, type PublicClient, createPublicClient } from 'viem'
 import type { ChainId, TestnetChainId } from '../chain/index.js'
 import { publicClientConfig } from '../config/index.js'
 import type { Type } from '../currency/index.js'
-import { ApeSwapProvider } from './liquidity-providers/ApeSwap.js'
-import { BiswapProvider } from './liquidity-providers/Biswap.js'
-import { CurveProvider } from './liquidity-providers/CurveProvider.js'
-import { DfynProvider } from './liquidity-providers/Dfyn.js'
-import { DovishV3Provider } from './liquidity-providers/DovishV3.js'
-import { ElkProvider } from './liquidity-providers/Elk.js'
-import { JetSwapProvider } from './liquidity-providers/JetSwap.js'
-import { LaserSwapV2Provider } from './liquidity-providers/LaserSwap.js'
 import {
   type LiquidityProvider,
   LiquidityProviders,
 } from './liquidity-providers/LiquidityProvider.js'
-import { NativeWrapProvider } from './liquidity-providers/NativeWrapProvider.js'
-import { NetSwapProvider } from './liquidity-providers/NetSwap.js'
-import { PancakeSwapProvider } from './liquidity-providers/PancakeSwap.js'
-import { QuickSwapProvider } from './liquidity-providers/QuickSwap.js'
-import { SpookySwapProvider } from './liquidity-providers/SpookySwap.js'
-import { SushiSwapV2Provider } from './liquidity-providers/SushiSwapV2.js'
-import { SushiSwapV3Provider } from './liquidity-providers/SushiSwapV3.js'
-import { TraderJoeProvider } from './liquidity-providers/TraderJoe.js'
-import { TridentProvider } from './liquidity-providers/Trident.js'
-import { UbeSwapProvider } from './liquidity-providers/UbeSwap.js'
-import { UniswapV2Provider } from './liquidity-providers/UniswapV2.js'
-import { UniswapV3Provider } from './liquidity-providers/UniswapV3.js'
 import type { PoolCode } from './pool-codes/index.js'
 
 // TODO: Should be a mode on the config for DataFetcher
@@ -105,43 +85,23 @@ export class DataFetcher {
     return liquidity.some((l) => l === lp)
   }
 
-  _setProviders(providers?: LiquidityProviders[]) {
+  _setProviders(_providers?: LiquidityProviders[]) {
     // concrete providers
-    this.providers = [new NativeWrapProvider(this.chainId, this.web3Client)]
-    ;[
-      ApeSwapProvider,
-      BiswapProvider,
-      CurveProvider,
-      DfynProvider,
-      DovishV3Provider,
-      ElkProvider,
-      JetSwapProvider,
-      LaserSwapV2Provider,
-      NetSwapProvider,
-      PancakeSwapProvider,
-      SpookySwapProvider,
-      SushiSwapV2Provider,
-      SushiSwapV3Provider,
-      TraderJoeProvider,
-      QuickSwapProvider,
-      TridentProvider,
-      UbeSwapProvider,
-      UniswapV2Provider,
-      UniswapV3Provider,
-    ].forEach((p) => {
-      try {
-        const provider = new p(this.chainId, this.web3Client)
-        if (
-          // If none passed, include all
-          !providers ||
-          this._providerIsIncluded(provider.getType(), providers)
-        ) {
-          this.providers.push(provider)
-        }
-      } catch (_e: unknown) {
-        // logger.warning(e)
-      }
-    })
+    // this.providers = [new NativeWrapProvider(this.chainId, this.web3Client)]
+    // [].forEach((p) => {
+    //   try {
+    //     const provider = new p(this.chainId, this.web3Client)
+    //     if (
+    //       // If none passed, include all
+    //       !providers ||
+    //       this._providerIsIncluded(provider.getType(), providers)
+    //     ) {
+    //       this.providers.push(provider)
+    //     }
+    //   } catch (_e: unknown) {
+    //     // logger.warning(e)
+    //   }
+    // })
   }
 
   // Starts pool data fetching

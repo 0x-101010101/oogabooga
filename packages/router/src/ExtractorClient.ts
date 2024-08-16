@@ -9,7 +9,12 @@ import {
   STABLES,
 } from 'sushi/config'
 import { Native, Token, type Type } from 'sushi/currency'
-import { type PoolCode, deserializePoolsBinary } from 'sushi/router'
+import {
+  type LiquidityProviders,
+  type PoolCode,
+  deserializePoolsBinary,
+  getStaticPoolCodes,
+} from 'sushi/router'
 import { deserializePoolCodesJSON } from 'sushi/serializer'
 import { type Address, zeroAddress } from 'viem'
 
@@ -396,6 +401,17 @@ export class ExtractorClient {
 
   getCurrentPoolCodes(): PoolCode[] {
     return Array.from(this.poolCodesMap.values()).flat()
+  }
+
+  getLiquidityProviders(): LiquidityProviders[] {
+    const poolCodes = this.getCurrentPoolCodes()
+    poolCodes.push(...getStaticPoolCodes(this.chainId))
+
+    const liquidityProviders = new Set(
+      poolCodes.map((poolCode) => poolCode.liquidityProvider),
+    )
+
+    return [...liquidityProviders]
   }
 
   getPrice(address: Address) {

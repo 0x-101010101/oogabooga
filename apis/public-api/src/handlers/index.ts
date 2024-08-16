@@ -2,6 +2,7 @@ import { swagger } from '@elysiajs/swagger'
 import { Elysia } from 'elysia'
 
 import approve from './approve'
+import liquidityProviders from './liquidityProviders'
 import price from './price'
 import swap from './swap'
 import tokens from './tokens'
@@ -12,7 +13,9 @@ const v1 = new Elysia({
     security: [{ bearer: [] }],
   },
 })
-  .guard((app) => app.use(approve).use(tokens).use(swap).use(price))
+  .guard((app) =>
+    app.use(approve).use(tokens).use(swap).use(price).use(liquidityProviders),
+  )
   .use(
     swagger({
       path: '/docs',

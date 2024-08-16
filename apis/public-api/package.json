@@ -17,7 +17,6 @@
     "@oogabooga/utils": "workspace:*",
     "elysia-helmet": "^2.0.0",
     "elysia-rate-limit": "^4.1.0",
-    "node-cache": "^5.1.2",
     "postgres": "^3.4.4",
     "elysia": "1.1.6",
     "sushi": "workspace:*",
