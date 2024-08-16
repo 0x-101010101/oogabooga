@@ -216,8 +216,8 @@ export class HoneySwapExtractor {
     )
 
     if (!success) {
-      logger.extractorError(
-        `HoneySwap: Redeem failed ${assetAmount} ${blockNumber} ${isMint}`,
+      logger.extractorWarning(
+        `HoneySwap: update reserves failed ${assetAmount} ${blockNumber} ${isMint}`,
       )
       this.updateReserves(honeySwapPool)
       return true
