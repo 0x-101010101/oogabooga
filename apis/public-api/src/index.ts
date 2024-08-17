@@ -15,7 +15,17 @@ priceProvider.updatePriceForAllBase()
 new Elysia()
   .get('/health', ({ error }) => (routerProvider.ready ? 'ok' : error(503)))
   .use(v1)
-  .use(helmet())
+  .use(
+    // Updated this to make sure that docs are being displayed as expected
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'script-src': ["'self'", 'https://cdn.jsdelivr.net/'],
+        },
+      },
+    }),
+  )
   .use(cors())
   .listen(PORT)
 

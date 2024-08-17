@@ -20,7 +20,7 @@ const v1 = new Elysia({
     swagger({
       path: '/docs',
       autoDarkMode: true,
-      exclude: ['/v1/docs', '/v1/docs/json'],
+      exclude: ['/v1/docs', '/v1/docs/json', '/health'],
       documentation: {
         info: {
           title: 'Ooga Booga Router V1 API Documentation',
