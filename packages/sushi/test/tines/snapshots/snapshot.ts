@@ -46,7 +46,10 @@ export function checkRouteResult(id: string, amountOut: number) {
     totalIncrease += increase
     testCount++
     const avgInc = totalIncrease / testCount
-    invariant(increase >= -1e-4, `Routing result ${id} ${increase}%`)
+    invariant(
+      increase >= -1e-4,
+      `Routing result ${prevOut} ${amountOut} ${id} ${increase}%`,
+    )
     expect(increase).toBeGreaterThanOrEqual(-1e-4)
     fs.writeFileSync(
       `${__dirname}/${REPORT_FILE}`,

@@ -54,6 +54,7 @@ export interface MultiRoute {
   gasSpent: number
   totalAmountOut: number
   totalAmountOutBI: bigint
+  flow: number
 }
 
 export function NoWayMultiRoute(from: RToken, to: RToken) {
@@ -72,6 +73,7 @@ export function NoWayMultiRoute(from: RToken, to: RToken) {
     primaryPrice: undefined,
     swapPrice: undefined,
     priceImpact: undefined,
+    flow: 0,
   } satisfies MultiRoute
 }
 
@@ -1309,6 +1311,7 @@ export class Graph {
       gasSpent,
       totalAmountOut: totalOutput,
       totalAmountOutBI: getBigInt(totalOutput),
+      flow: Array.isArray(mode) ? mode[0] ?? -1 : mode,
     }
   }
 
@@ -1400,6 +1403,7 @@ export class Graph {
       gasSpent,
       totalAmountOut: amountOut - gasSpent * toVert.gasPrice, // TODO: should be totalAmountIn instead !!!!
       totalAmountOutBI: getBigInt(amountOut - gasSpent * toVert.gasPrice), // TODO: should be totalAmountInBI instead !!!!
+      flow: Array.isArray(mode) ? mode[0] ?? -1 : mode,
     }
   }
 

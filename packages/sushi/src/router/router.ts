@@ -179,10 +179,9 @@ export class Router {
       ['Kodiak', [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3]],
     ]
 
-    const competitorOutcomes = competitors
-      .map(([source, liquidityProviders]) => ({
-        source,
-        amountOut: this.findBestRoute(
+    const competitorRoutes = competitors
+      .map(([source, liquidityProviders]) => {
+        const route = this.findBestRoute(
           poolCodes,
           chainId,
           fromToken,
@@ -190,19 +189,30 @@ export class Router {
           toToken,
           gasPrice,
           liquidityProviders,
-        ).amountOutBI,
-      }))
-      // Descending, so best competitor first
-      .sort((a, b) => Number(b.amountOut - a.amountOut))
+        )
 
-    const bestCompetitorOutcome = competitorOutcomes[0]
+        return {
+          source,
+          liquidityProviders,
+          route: route,
+        }
+      })
+      // Descending, so best competitor first
+      .sort((a, b) => Number(b.route.amountOut - a.route.amountOut))
+
+    const bestCompetitorOutcome = competitorRoutes[0]
     invariant(bestCompetitorOutcome, 'There is always at least 1 competitor')
 
     const beatsEveryCompetitor =
-      ((bestRoute.amountOutBI - bestCompetitorOutcome.amountOut) * 10n ** 18n) /
+      ((bestRoute.amountOutBI - bestCompetitorOutcome.route.amountOutBI) *
+        10n ** 18n) /
         bestRoute.amountOutBI >=
       BigInt(FEE_THRESHOLD * 1e18)
 
+    logger.debug('best flow', bestRoute.flow)
+    competitorRoutes.forEach((c) => {
+      logger.debug('competitor flow', c.source, c.route.flow)
+    })
     if (beatsEveryCompetitor) {
       // Quote needs to take fees into account
       const amountOutFee = (bestRoute.amountOutBI * FEES) / FEE_DENOM
@@ -217,16 +227,63 @@ export class Router {
       }
       return {
         route: bestRouteWithFees,
-        bestCompetitorAmountOut: bestCompetitorOutcome.amountOut,
-        competitors: competitorOutcomes,
+        bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
+        competitors: competitorRoutes.map((c) => ({
+          source: c.source,
+          amountOut: c.route.amountOutBI,
+        })),
       }
     }
 
-    return {
+    const expectedOutcome = {
       route: { ...bestRoute, amountOutFee: 0n, feePercentage: 0 },
-      bestCompetitorAmountOut: bestCompetitorOutcome.amountOut,
-      competitors: competitorOutcomes,
+      bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
+      competitors: competitorRoutes.map((c) => ({
+        source: c.source,
+        amountOut: c.route.amountOutBI,
+      })),
     }
+
+    // Invariant met: best route is better than all competitors
+    if (bestRoute.amountOut >= bestCompetitorOutcome.route.amountOut)
+      return expectedOutcome
+
+    // Check if best route is better than all competitors
+    // Otherwise might have to give out some competitor
+    for (const competitor of competitorRoutes) {
+      // If filtered providers is not part of the competitor then skip
+      if (
+        providers &&
+        providers.length > 0 &&
+        competitor.liquidityProviders.some((lp) => !providers?.includes(lp))
+      )
+        continue
+
+      // Expected outcome if best route is better than next best route
+      if (bestRoute.amountOut >= bestCompetitorOutcome.route.amountOut)
+        return expectedOutcome
+
+      // This should not happen but if it ever does we need to improve it
+      // We should use the competitor route to display
+      logger.warning('Best route is worse than best competitor', {
+        bestRoute,
+        competitorRoutes,
+      })
+      return {
+        route: {
+          ...competitor.route,
+          amountOutFee: 0n,
+          feePercentage: 0,
+        },
+        bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
+        competitors: competitorRoutes.map((c) => ({
+          source: c.source,
+          amountOut: c.route.amountOutBI,
+        })),
+      }
+    }
+
+    return expectedOutcome
   }
 
   static findBestRoute(
@@ -256,7 +313,7 @@ export class Router {
 
     let poolCodesList =
       poolCodes instanceof Map ? Array.from(poolCodes.values()) : poolCodes
-    if (providers) {
+    if (providers && providers.length > 0) {
       poolCodesList = poolCodesList.filter((pc) =>
         [...providers, LiquidityProviders.NativeWrap].includes(
           pc.liquidityProvider,

@@ -59,18 +59,6 @@ export function swap({
     poolCodesMap.set(p.pool.uniqueID(), p),
   )
 
-  // Process filtering of pools
-  if (liquidityProviders && liquidityProviders.length > 0) {
-    for (const [poolCodeId, poolCode] of poolCodesMap) {
-      if (
-        !liquidityProviders.includes(poolCode.liquidityProvider) &&
-        poolCode.liquidityProvider !== 'NativeWrap'
-      ) {
-        poolCodesMap.delete(poolCodeId)
-      }
-    }
-  }
-
   const gasPrice = gasPriceProvider.currGasPrice
   const { route, bestCompetitorAmountOut, competitors } =
     Router.findBestRouteOB(
@@ -80,6 +68,7 @@ export function swap({
       amountIn,
       tokenOut,
       gasPrice,
+      liquidityProviders,
     )
 
   if (to) {

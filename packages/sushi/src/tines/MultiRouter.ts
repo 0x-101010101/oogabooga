@@ -26,8 +26,12 @@ function calcPriceImactWithoutFee(route: MultiRoute) {
   }
 }
 
+// Default flow number gets triggered when price impact is negative (aka winning from trade)
+// Thus we set the flow to 100 to pick up even more opportunities
 const defaultFlowNumber = 12
 const maxFlowNumber = 100
+// Minimum flow number to use
+const minFlowNumber = 12
 function calcBestFlowNumber(
   bestSingleRoute: MultiRoute,
   amountIn: bigint | number,
@@ -43,10 +47,13 @@ function calcBestFlowNumber(
   const bestFlowAmount = Math.sqrt(
     (bestSingleRoute.gasSpent * (gasPriceIn || 0) * amountIn) / priceImpact,
   )
-  const bestFlowNumber = Math.round(amountIn / bestFlowAmount)
+  const bestFlowNumber = minFlowNumber + Math.round(amountIn / bestFlowAmount)
   if (!Number.isFinite(bestFlowNumber)) return maxFlowNumber
 
-  const realFlowNumber = Math.max(1, Math.min(bestFlowNumber, maxFlowNumber))
+  const realFlowNumber = Math.max(
+    minFlowNumber,
+    Math.min(bestFlowNumber, maxFlowNumber),
+  )
   return realFlowNumber
 }
 
