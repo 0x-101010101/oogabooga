@@ -930,7 +930,7 @@ export const USDT: Record<keyof typeof USDT_ADDRESS, Token> = {
       decimals: 6,
       symbol: 'USDT',
       name: 'Tether USD',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
     },
     USDT_ADDRESS,
   ) as Omit<
