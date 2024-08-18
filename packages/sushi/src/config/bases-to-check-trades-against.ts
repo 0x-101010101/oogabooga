@@ -680,6 +680,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'NECTAR',
       tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xBd6f6BD4a9463625452d19455fFbe11D7F018772',
+      decimals: 18,
+      symbol: 'KEVIN',
+      name: 'KEVIN TOKEN',
+      tokenURI: `https://i.imgur.com/8ME9CYo.jpeg`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
