@@ -2,6 +2,7 @@ import { swap } from '@oogabooga/router'
 import { Elysia, t } from 'elysia'
 import { RouteStatus } from 'sushi/tines'
 
+import { logger } from '@oogabooga/utils'
 import { CHAIN_ID, EXECUTOR_ADDRESS, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
@@ -9,7 +10,7 @@ import { swapQuery, swapResponse } from './schema'
 const app = new Elysia({
   prefix: '/swap',
   detail: {
-    tags: ['Swap'],
+    tags: ['Swap API'],
   },
 })
   .decorate({
@@ -45,7 +46,7 @@ const app = new Elysia({
           amountIn: amount,
           routerAddress: ROUTER_ADDRESS,
           executorAddress: EXECUTOR_ADDRESS,
-          maxSlippage: query.slippage,
+          maxSlippage: query.slippage ?? 0.02,
           referralCode: 2,
           to: query.to,
           liquidityProviders: query.liquiditySources,
@@ -58,18 +59,22 @@ const app = new Elysia({
         const routeMetadata = {
           status: swapInfo.status,
 
-          tokens: swapInfo.routeMetadata.tokens,
           tokenFrom: swapInfo.routeMetadata.tokenFrom!,
           tokenTo: swapInfo.routeMetadata.tokenTo!,
 
-          swapPrice: swapInfo.routeMetadata.swapPrice!,
-          primaryPrice: swapInfo.routeMetadata.primaryPrice!,
+          price: swapInfo.routeMetadata.swapPrice!,
           priceImpact: swapInfo.routeMetadata.priceImpact!,
 
           amountIn: swapInfo.routeMetadata.amountIn,
-          amountOutFee: swapInfo.routeMetadata.amountOutFee.toString(),
+          amountOutFee: swapInfo.routeMetadata.amountOutFee,
           assumedAmountOut: swapInfo.routeMetadata.assumedAmountOut,
-          route: swapInfo.routeMetadata.route,
+
+          tokens: swapInfo.routeMetadata.tokens,
+          route: swapInfo.routeMetadata.route.map((route) => ({
+            ...route,
+            liquidityProvider: undefined,
+            liquiditySource: route.liquidityProvider,
+          })),
         }
 
         if (!swapInfo.hasExecutionArgs) {
@@ -93,6 +98,7 @@ const app = new Elysia({
           },
         }
       } catch (e) {
+        logger.error('Unexpected swap issue', e)
         if (e instanceof Error) {
           return error(422, e.message)
         }
@@ -103,7 +109,13 @@ const app = new Elysia({
       query: swapQuery,
       detail: {
         summary: 'Swap tokens',
-        description: 'Get the calldata for swapping tokens',
+        description:
+          'Gets a quote for a swap between two tokens given an amount.<br>\
+          <ul>\
+           <li> If a `to` address is provided, the swap execution data will be included in the response to be used to build the calldata to be executed on-chain.</li>\
+           <li> Make sure to not tamper with the arguments provided in the response as it can lead to loss of funds.</li>\
+           <li> Only possible to trade whitelisted tokens specified on the `/tokens` endpoint. Permissionless trading is coming soon.</li>\
+           ',
       },
       response: {
         200: swapResponse,

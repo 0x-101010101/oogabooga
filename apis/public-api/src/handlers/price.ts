@@ -1,19 +1,19 @@
 import { logger } from '@oogabooga/utils'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
-import { priceProvider, routerProvider } from '~/providers'
+import { priceProvider } from '~/providers'
 import { tAddress } from '~/utils'
 
 const priceApi = new Elysia({
-  prefix: '/price',
-  tags: ['Price'],
+  prefix: '/prices',
+  tags: ['Price API'],
 })
   .decorate({
-    client: routerProvider.publicClient,
+    priceProvider,
   })
   .get(
     '',
-    async ({ query: { currency = 'USD' }, error }) => {
+    async ({ query: { currency = 'USD' }, error, priceProvider }) => {
       try {
         const prices = priceProvider.prices[currency]
         return Object.entries(prices).map<{
@@ -24,7 +24,7 @@ const priceApi = new Elysia({
           price,
         }))
       } catch (e) {
-        logger.info('Issues computing the price object', e)
+        logger.error('Issues computing the price object', e)
         if (e instanceof Error) {
           return error(422, e.message)
         }
@@ -56,8 +56,9 @@ const priceApi = new Elysia({
         422: t.String(),
       },
       detail: {
-        summary: 'Price API',
-        description: 'Get the computed price of tokens on the specified chain',
+        summary: 'Token Prices',
+        description: 'Get the computed price of the whitelisted tokens',
+        tags: ['Price API'],
       },
     },
   )

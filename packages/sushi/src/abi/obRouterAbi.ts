@@ -1,5 +1,9 @@
 export const OBRouterAbi = [
-  { type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
+  {
+    type: 'constructor',
+    inputs: [{ name: '_owner', type: 'address', internalType: 'address' }],
+    stateMutability: 'nonpayable',
+  },
   { type: 'receive', stateMutability: 'payable' },
   {
     type: 'function',

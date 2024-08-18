@@ -1,10 +1,11 @@
 import { Elysia, t } from 'elysia'
+import { HONEY_ADDRESS } from 'sushi'
 import { erc20Abi } from 'sushi/abi'
 
-import { type Address, encodeFunctionData, maxUint256 } from 'viem'
-import { ROUTER_ADDRESS } from '~/config'
+import { encodeFunctionData, maxUint256 } from 'viem'
+import { CHAIN_ID, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
-import { tAddress } from '~/utils'
+import { tAddress, tBigIntAmount, tBigIntInput, tHex } from '~/utils'
 
 const app = new Elysia({
   prefix: '/approve',
@@ -16,7 +17,7 @@ const app = new Elysia({
   .get(
     '',
     ({ query }) => {
-      const { token, amount, from } = query
+      const { token, amount } = query
       const data = encodeFunctionData({
         abi: erc20Abi,
         functionName: 'approve',
@@ -25,7 +26,6 @@ const app = new Elysia({
       // No need to simulate the transaction, just building it is enough
       return {
         tx: {
-          from,
           to: token,
           data,
         },
@@ -33,65 +33,63 @@ const app = new Elysia({
     },
     {
       query: t.Object({
-        from: tAddress(),
         token: tAddress(),
         amount: t.Optional(
-          t.Numeric({
-            description: 'Amount to approve',
-            multipleOf: 1,
+          tBigIntInput({
+            description:
+              'Amount to approve, defaults to max uint256 if not provided',
+            default: maxUint256.toString(),
           }),
         ),
       }),
       response: {
-        200: t.Object({
-          tx: t.Object({
-            from: tAddress(),
-            to: tAddress(),
-            data: t.String({
-              examples: [
-                '0x095ea7b300000000000000000000000089fe079d1daea2db9cde973e5adaa8e2228938ea0000000000000000000000000000000000000000000000000000000000000001',
-              ],
+        200: t.Object(
+          {
+            tx: t.Object({
+              to: tAddress(),
+              data: tHex(),
             }),
-          }),
-        }),
+          },
+          { title: 'Response' },
+        ),
       },
       detail: {
         summary: 'Approve Router',
         description:
-          'Get the calldata for approving the router to spend your tokens',
+          'Get the calldata for approving the router to spend your tokens on OBRouter',
       },
     },
   )
   .get(
     '/allowance',
-    async ({ query, client }) => {
-      const { token, from } = query
+    async ({ query: { token, from }, client }) => {
       const allowance = await client.readContract({
         abi: erc20Abi,
-        address: token as Address,
+        address: token,
         functionName: 'allowance',
-        args: [from as Address, ROUTER_ADDRESS],
+        args: [from, ROUTER_ADDRESS],
       })
       return {
-        allowance: Number(allowance),
+        allowance: allowance.toString(),
       }
     },
     {
       query: t.Object({
         from: tAddress(),
-        token: tAddress(),
+        token: tAddress({
+          default: [HONEY_ADDRESS[CHAIN_ID]],
+        }),
       }),
       response: {
         200: t.Object({
-          allowance: t.Numeric({
+          allowance: tBigIntAmount({
             description: 'Allowance for the router',
-            examples: ['100000000000000000000000000'],
           }),
         }),
       },
       detail: {
-        summary: 'Get Allowance',
-        description: 'Get the allowance for the router to spend your tokens',
+        summary: 'Token Allowance',
+        description: 'Get the allowance for the OBRouter to spend your tokens',
       },
     },
   )
@@ -101,11 +99,7 @@ const app = new Elysia({
       address: ROUTER_ADDRESS,
     }),
     {
-      response: {
-        200: t.Object({
-          address: tAddress(),
-        }),
-      },
+      response: { 200: t.Object({ address: tAddress() }) },
       detail: {
         summary: 'Router Address',
         description:

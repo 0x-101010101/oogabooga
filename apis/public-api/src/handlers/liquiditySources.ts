@@ -2,9 +2,9 @@ import { Elysia, t } from 'elysia'
 import { LiquidityProviders } from 'sushi'
 import { routerProvider } from '~/providers'
 
-const liquidityProviderApi = new Elysia({
+const liquiditySourcesApi = new Elysia({
   prefix: '/liquidity-sources',
-  tags: ['Liquidity Source'],
+  tags: ['Liquidity Sources'],
 })
   .decorate('extractor', routerProvider.extractorClient)
   .get(
@@ -25,4 +25,4 @@ const liquidityProviderApi = new Elysia({
     },
   )
 
-export default liquidityProviderApi
+export default liquiditySourcesApi

@@ -31,6 +31,7 @@ import type { ChainId } from 'sushi/chain'
 import type { PublicClientConfigChainIds } from 'sushi/config'
 import swapRequestStatistics from './SwapRequestStatistics.js'
 import { CPUUsageStatistics } from './cpu-usage-statistics.js'
+import contractsHandler from './handlers/contracts'
 import { liquidityProviders } from './handlers/liquidityProviders/index.js'
 import { priceByAddressHandler, pricesHandler } from './handlers/price/index.js'
 import { swapOB } from './handlers/swap-ob/index.js'
@@ -92,6 +93,7 @@ async function start() {
     `/price/v1/${CHAIN_ID}/:address`,
     priceByAddressHandler(priceProvider),
   )
+  app.get(`/contracts`, contractsHandler)
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     // Catch bad JSON and other syntax errors
