@@ -21,7 +21,7 @@ const app = new Elysia({
       const data = encodeFunctionData({
         abi: erc20Abi,
         functionName: 'approve',
-        args: [ROUTER_ADDRESS, amount ? BigInt(amount) : maxUint256],
+        args: [ROUTER_ADDRESS, amount ?? maxUint256],
       })
       // No need to simulate the transaction, just building it is enough
       return {
@@ -33,12 +33,16 @@ const app = new Elysia({
     },
     {
       query: t.Object({
-        token: tAddress(),
+        token: tAddress({
+          description: 'Token to approve address',
+          examples: ['0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B'],
+          default: HONEY_ADDRESS[CHAIN_ID],
+        }),
         amount: t.Optional(
           tBigIntInput({
             description:
               'Amount to approve, defaults to max uint256 if not provided',
-            default: maxUint256.toString(),
+            // default: [maxUint256],
           }),
         ),
       }),

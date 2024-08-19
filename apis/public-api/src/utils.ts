@@ -29,8 +29,8 @@ export const tBigIntInput = (config?: NumericOptions) =>
         ...config,
       }),
     )
-    .Decode(BigInt)
-    .Encode(Number)
+    .Decode((v) => (v ? BigInt(v) : undefined))
+    .Encode((v) => Number(v))
 
 type StringOptions = Parameters<typeof t.String>[0]
 export const tBigIntAmount = (options?: StringOptions) =>

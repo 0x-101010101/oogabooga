@@ -19,7 +19,7 @@ const app = new Elysia({
   .get(
     '/',
     async ({ query, error, routerProvider }) => {
-      const amount = BigInt(query.amount)
+      const amount = query.amount ?? 10n ** 18n
 
       try {
         const tokenIn = routerProvider.extractorClient.getKnownToken(

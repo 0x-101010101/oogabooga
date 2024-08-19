@@ -49,8 +49,7 @@ new Elysia()
 
     analytics.saveUsageData({
       // TODO: handle advanced logging with IP tracking
-      // clientIp:
-      //   c.request.headers.get('x-forwarded-for') ||
+      clientIp: c.request.headers.get('x-forwarded-for') ?? 'unknown',
       //   c.request.headers.get('x-real-ip') ||
       //   c.request.headers.get('x-client-ip') ||
       //   c.request.headers.get('x-cluster-client-ip') ||
@@ -66,7 +65,7 @@ new Elysia()
       clientUniqueId: hashedApiKey,
       // TODO: handle metrics of response codes
       // responseCode: c.set.status?.toString() || '200',
-      route: c.route,
+      route: c.headers['x-forwarded-uri'] ?? 'unknown',
       time: new Date(),
     })
 

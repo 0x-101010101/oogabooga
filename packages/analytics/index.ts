@@ -34,7 +34,7 @@ export class Analytics {
     this.batchCount = batchCount
 
     this.debouncedSaveLogs = debounce(
-      { delay: 1000 * 60 },
+      { delay: 1000 * 15 },
       this.saveLogs.bind(this),
     )
 
