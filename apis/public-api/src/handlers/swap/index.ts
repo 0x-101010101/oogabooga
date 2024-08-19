@@ -115,7 +115,7 @@ const app = new Elysia({
            <li> If a `to` address is provided, the swap execution data will be included in the response to be used to build the calldata to be executed on-chain.</li>\
            <li> Make sure to not tamper with the arguments provided in the response as it can lead to loss of funds.</li>\
            <li> Only possible to trade whitelisted tokens specified on the `/tokens` endpoint. Permissionless trading is coming soon.</li>\
-           ',
+           <li> Native token (BERA) is specified as zero address (`0x0000000000000000000000000000000000000000`)</li>',
       },
       response: {
         200: swapResponse,

@@ -27,6 +27,7 @@ const v1 = new Elysia({
           title: 'Ooga Booga Router V1 API Documentation',
           description: 'API documentation for the Ooga Booga Router',
           version: '1.0.0',
+          termsOfService: 'https://ooga-booga-dapp.vercel.app/terms-of-use',
         },
         components: {
           securitySchemes: {

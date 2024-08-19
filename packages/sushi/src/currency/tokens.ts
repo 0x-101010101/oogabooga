@@ -388,7 +388,7 @@ export const OOGA = addressMapToTokenMap(
     symbol: 'OOGA',
     name: 'OogaBooga Token',
     decimals: 18,
-    tokenURI: `#${OB_STATIC_IMAGE_URL}/ooga.png`,
+    tokenURI: `${OB_STATIC_IMAGE_URL}/ooga.png`,
   },
   OOGA_ADDRESS,
 ) as Record<keyof typeof OOGA_ADDRESS, Token>
