@@ -686,7 +686,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KEVIN',
       name: 'KEVIN TOKEN',
-      tokenURI: `https://i.imgur.com/8ME9CYo.jpeg`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/kevin.png`,
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
