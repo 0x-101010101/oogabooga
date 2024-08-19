@@ -586,7 +586,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'YEET',
       name: 'YEET',
-      tokenURI: 'https://www.yeetit.xyz/yeetie.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
