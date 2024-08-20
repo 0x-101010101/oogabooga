@@ -688,6 +688,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'KEVIN TOKEN',
       tokenURI: `${OB_STATIC_IMAGE_URL}/kevin.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xfc5e3743E9FAC8BB60408797607352E24Db7d65E',
+      decimals: 18,
+      symbol: 'tHPOT',
+      name: 'Test Honeypot Finance',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/hpot.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
