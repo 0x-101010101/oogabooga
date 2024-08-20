@@ -30,6 +30,7 @@ export const syncStats = async () => {
 
   do {
     routeEvents = await fetchRouteEvents(1000, totalSynchronizedRouteEvents)
+    logger.info(`Synchronized ${routeEvents.length} router events`)
     for (const routeEvent of routeEvents) {
       stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
       const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
@@ -42,6 +43,7 @@ export const syncStats = async () => {
 
   do {
     routeEvents = await fetchOBSwapEvents(1000, totalSynchronizedOBEvents)
+    logger.info(`Synchronized ${routeEvents.length} OB router events`)
     for (const routeEvent of routeEvents) {
       stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
       const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
@@ -119,7 +121,15 @@ export const runSync = async (
   logger.info('Sync started')
   const [err] = await safeReliableTry(syncStats, retryStrategy)
   if (err) {
-    logger.error(`Error running sync`, err)
+    logger.error('Error running sync', err)
   }
   logger.info('Sync finished')
+}
+
+export const resetSyncStats = () => {
+  totalSynchronizedRouteEvents = 0
+  totalSynchronizedOBEvents = 0
+  stats.totalVolume = 0
+  stats.integrations = 0
+  stats.uniqueUsers = new Set<Address>()
 }

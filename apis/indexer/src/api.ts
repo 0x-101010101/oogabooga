@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
-import { SYNC_INTERVAL } from './config.ts'
-import { stats } from './service/stats.ts'
+import { SYNC_INTERVAL, defaultSyncConfig } from './config.ts'
+import { resetSyncStats, runSync, stats } from './service/stats.ts'
+
 const app = new Hono()
 
 app.use(secureHeaders())
@@ -22,6 +23,19 @@ app.get('/stats', async (c) => {
     totalVolume,
     integrations,
     uniqueUsers: uniqueUsers.size,
+  })
+})
+
+app.post('/stats/trigger', async (c) => {
+  const { reset } = await c.req.json()
+
+  if (reset) {
+    resetSyncStats()
+  }
+  await runSync(defaultSyncConfig)
+
+  return c.json({
+    message: 'Stats job finished',
   })
 })
 
