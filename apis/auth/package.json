@@ -15,7 +15,7 @@
     "@elysiajs/cors": "1.1.0",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/utils": "workspace:*",
-    "elysia": "1.1.6",
+    "elysia": "1.1.7",
     "node-cache": "5.1.2"
   },
   "devDependencies": {

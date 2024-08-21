@@ -1,4 +1,5 @@
-import { t } from 'elysia'
+import { Value } from '@sinclair/typebox/value'
+import { ValidationError, t } from 'elysia'
 
 type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
 export const tAddress = (options?: TemplateLiteralOptions) =>
@@ -19,18 +20,32 @@ export const tHex = (options?: TemplateLiteralOptions) =>
     ...options,
   })
 
-type NumericOptions = Parameters<typeof t.Numeric>[0]
-export const tBigIntInput = (config?: NumericOptions) =>
-  t
+type NumericOptions = Parameters<typeof t.Number>[0]
+export const tBigIntInput = (property?: NumericOptions) => {
+  return t
     .Transform(
-      t.Numeric({
-        examples: [1000000000000000],
-        multipleOf: 1,
-        ...config,
-      }),
+      t.Union(
+        [
+          t.String({
+            format: 'numeric',
+            default: 0,
+          }),
+          t.Number(property),
+        ],
+        property,
+      ),
     )
-    .Decode((v) => (v ? BigInt(v) : undefined))
-    .Encode((v) => Number(v))
+    .Decode((v) => {
+      const schema = t.Number(property)
+
+      if (!Value.Check(schema, +v)) {
+        throw new ValidationError('property', schema, v)
+      }
+
+      return BigInt(v)
+    })
+    .Encode(String)
+}
 
 type StringOptions = Parameters<typeof t.String>[0]
 export const tBigIntAmount = (options?: StringOptions) =>
