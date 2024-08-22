@@ -1,10 +1,5 @@
 {
   "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
-    "heybourn.headwind",
-    "bradlc.vscode-tailwindcss",
-    "NomicFoundation.hardhat-solidity",
     "VisualStudioExptTeam.vscodeintellicode",
     "wix.vscode-import-cost",
     "mattpocock.ts-error-translator",

@@ -1,6 +1,10 @@
-# Sushi Monorepo
+# Ooga Booga Monorepo
 
-Sushi 2.0 🍣
+## Releases
+
+- Sync current `master` with `production`
+  - Create a PR for `master` => `production`
+  - Comment: `/fast-forward` to create fast forward merge into production 
 
 ## Getting Started
 
