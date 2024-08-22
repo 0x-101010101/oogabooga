@@ -39,7 +39,6 @@
     "@openzeppelin/contracts": "4.9.6",
     "@sushiswap/extractor": "workspace:*",
     "@sushiswap/hardhat-config": "workspace:*",
-    "@sushiswap/jest-config": "workspace:*",
     "@sushiswap/typescript-config": "workspace:*",
     "@types/chai": "^4.3.0",
     "@types/mocha": "^10.0.7",

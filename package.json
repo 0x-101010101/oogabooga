@@ -5,7 +5,7 @@
   "workspaces": ["config/*", "packages/*", "apis/*", "apps/*", "protocols/*"],
   "scripts": {
     "build": "dotenv -- turbo run build",
-    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor --filter=!swap --filter=!swap-demo",
+    "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",
     "dev": "dotenv -- turbo run dev --no-cache --parallel --continue",
