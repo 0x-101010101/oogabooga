@@ -13,7 +13,7 @@
   "dependencies": {
     "@hono/zod-validator": "^0.2.2",
     "@oogabooga/utils": "workspace:*",
-    "hono": "4.5.5",
+    "hono": "4.5.8",
     "sushi": "workspace:*",
     "viem": "2.17.10",
     "zod": "3.23.8"
