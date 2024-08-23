@@ -17,7 +17,10 @@ export const pricesHandler =
       ...req.query,
       ...req.params,
     })
-    res.setHeader('Cache-Control', `maxage=${priceProvider}`)
+    res.setHeader(
+      'Cache-Control',
+      `maxage=${priceProvider.priceUpdateInterval}`,
+    )
     if (
       ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] === true &&
       oldPrices !== true

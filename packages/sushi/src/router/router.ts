@@ -265,7 +265,7 @@ export class Router {
 
       // This should not happen but if it ever does we need to improve it
       // We should use the competitor route to display
-      logger.warning('Best route is worse than best competitor', {
+      logger.info('Best route is worse than best competitor', {
         bestRoute,
         competitorRoutes,
       })
