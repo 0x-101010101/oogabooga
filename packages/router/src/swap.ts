@@ -6,7 +6,6 @@ import {
   type RouteSuccessWithExecution,
   Router,
   type Type,
-  getStaticPoolCodes,
   makeAPIOBObject,
   makeAPIOBObjectFull,
 } from 'sushi'
@@ -53,11 +52,6 @@ export function swap({
   nativeProvider
     .getCurrentPoolList()
     .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
-
-  // Add pools that are static, doesn't rely on the extractor
-  getStaticPoolCodes(chainId).forEach((p) =>
-    poolCodesMap.set(p.pool.uniqueID(), p),
-  )
 
   const gasPrice = gasPriceProvider.currGasPrice
   const { route, bestCompetitorAmountOut, competitors } =

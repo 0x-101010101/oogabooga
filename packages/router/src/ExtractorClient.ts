@@ -1,5 +1,5 @@
 // import EventEmitter from 'node:events'
-import { logger } from '@oogabooga/utils'
+import { combinePairs, logger } from '@oogabooga/utils'
 import { sleep } from 'bun'
 import { IncrementalPricer } from 'sushi'
 import type { ChainId } from 'sushi/chain'
@@ -46,6 +46,7 @@ export class ExtractorClient {
   lastUpdatedTimestamp = 0
   tokenMap: Map<string, Token> = new Map()
   poolCodesMap: Map<string, PoolCode[]> = new Map()
+  staticPoolCodes: Map<string, PoolCode[]> = new Map()
   totalPoolNumber = 0
   requestedPairs: Map<string, Set<string>> = new Map()
   fetchPoolsBetweenRequests: Set<string> = new Set()
@@ -75,6 +76,14 @@ export class ExtractorClient {
     for (const token of BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []) {
       this.tokenMap.set(tokenId(token), token)
     }
+
+    // Initialize the static pools and add relevant pools
+    for (const p of getStaticPoolCodes(chainId)) {
+      const id = tokenPairId(p.pool.token0.address, p.pool.token1.address)
+      const pl = this.staticPoolCodes.get(id)
+      if (pl === undefined) this.staticPoolCodes.set(id, [p])
+      else pl.push(p)
+    }
   }
 
   get ready() {
@@ -89,7 +98,7 @@ export class ExtractorClient {
     this.updateRequestedPairs()
   }
 
-  async waitExtractorInit(): Promise<void> {
+  private async waitExtractorInit(): Promise<void> {
     for (let i = 0; i < STARTUP_RETRY_ATTEMPTS; i++) {
       const url = `${this.extractorServer}/health`
       try {
@@ -108,7 +117,7 @@ export class ExtractorClient {
     throw new Error('Failed to start with extractor server')
   }
 
-  async updatePools(): Promise<void> {
+  private async updatePools(): Promise<void> {
     try {
       const url = `${this.extractorServer}/pool-codes-bin/${this.chainId}?stateId=${this.dataStateId}`
       if (DEBUG_PRINT) logger.info(url)
@@ -192,7 +201,7 @@ export class ExtractorClient {
     setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
-  async updateRequestedPairs(): Promise<void> {
+  private async updateRequestedPairs(): Promise<void> {
     try {
       if (this.debugPrint)
         logger.info(`${this.extractorServer}/requested-pairs/${this.chainId}`)
@@ -231,7 +240,7 @@ export class ExtractorClient {
   }
 
   // fetch pools for the pair if we didn't do it previously
-  async fetchPoolsBetween(t0: Type, t1: Type) {
+  private async fetchPoolsBetween(t0: Type, t1: Type) {
     if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
     const id = tokenPairId(t0, t1)
     if (this.poolCodesMap.get(id) !== undefined) return
@@ -326,16 +335,18 @@ export class ExtractorClient {
     this.fetchPoolsBetween(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1)
     const pools: Map<string, PoolCode> = new Map()
-    for (let i = 0; i < tokens.length; ++i) {
-      for (let j = i + 1; j < tokens.length; ++j) {
-        const pairPools = this.poolCodesMap.get(
-          // @ts-ignore
-          tokenPairId(tokens[i], tokens[j]),
-        )
-        if (pairPools !== undefined)
-          pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
-      }
+    for (const [t0, t1] of combinePairs(tokens)) {
+      const tokenId = tokenPairId(t0, t1)
+      const pairPools = this.poolCodesMap.get(tokenId)
+      if (pairPools !== undefined)
+        pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
+
+      // Also consider the static pools
+      const staticPools = this.staticPoolCodes.get(tokenId)
+      if (staticPools !== undefined)
+        staticPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
     }
+
     return pools
   }
 
@@ -346,9 +357,7 @@ export class ExtractorClient {
   }
 
   getToken(addr: string): Type | Promise<Type | undefined> {
-    const addrL = addr.toLowerCase()
-    if (addrL === zeroAddress) return Native.onChain(this.chainId)
-    const token = this.tokenMap.get(addrL)
+    const token = this.getKnownToken(addr)
     if (token !== undefined) return token
     return this.fetchToken(addr)
   }
@@ -400,12 +409,13 @@ export class ExtractorClient {
   }
 
   getCurrentPoolCodes(): PoolCode[] {
-    return Array.from(this.poolCodesMap.values()).flat()
+    const poolCodes = Array.from(this.poolCodesMap.values()).flat()
+    const staticPoolCodes = Array.from(this.staticPoolCodes.values()).flat()
+    return poolCodes.concat(staticPoolCodes)
   }
 
   getLiquidityProviders(): LiquidityProviders[] {
     const poolCodes = this.getCurrentPoolCodes()
-    poolCodes.push(...getStaticPoolCodes(this.chainId))
 
     const liquidityProviders = new Set(
       poolCodes.map((poolCode) => poolCode.liquidityProvider),
