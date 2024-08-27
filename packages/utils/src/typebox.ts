@@ -1,6 +1,6 @@
 import { Value } from '@sinclair/typebox/value'
 import { ValidationError, t } from 'elysia'
-import { isAddress, isHex } from 'viem'
+import { isAddress, isHex, maxUint256 } from 'viem'
 
 type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
 
@@ -65,7 +65,14 @@ export const tBigIntInput = (property?: NumericOptions) => {
         throw new ValidationError('property', schema, v)
       }
 
-      return BigInt(v)
+      const bigValue = BigInt(v)
+
+      // Safe to assume it will never be greater than maxUint256
+      if (bigValue > maxUint256) {
+        throw new Error('Value provided is greater than maxUint256')
+      }
+
+      return bigValue
     })
     .Encode(String)
 }
