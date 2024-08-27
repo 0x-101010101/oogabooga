@@ -176,7 +176,7 @@
     "@types/big.js": "6.2.2",
     "@types/lodash.flatmap": "4.5.9",
     "@types/numeral": "2.0.5",
-    "@types/seedrandom": "3.0.1",
+    "@types/seedrandom": "3.0.8",
     "ts-node": "10.9.2",
     "typescript": "5.5.3",
     "viem": "2.17.10",
