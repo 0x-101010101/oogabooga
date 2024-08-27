@@ -1,36 +1,41 @@
-import type { ExtractorClient } from '@oogabooga/router'
-import type { Request, Response } from 'express'
+import { Elysia, t, tAddress } from '@oogabooga/utils'
 import type { Type } from 'sushi/currency'
 import { zeroAddress } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
+import { CHAIN_ID } from '../../config.js'
+import { routerProvider } from '../../services.js'
 
 const tokenStatistics = new RequestStatistics('Tokens', 60_000) // update log once per min
 tokenStatistics.start()
 
-function handler(client: ExtractorClient) {
-  return async (req: Request, res: Response) => {
-    res.setHeader('Cache-Control', 's-maxage=3600')
-    // logger.info('HTTP: GET /token/:chainId/:address')
-    const address = req.params['address']
-    if (address === undefined) return res.status(422).send('No address param')
+export const token = new Elysia()
+  .decorate({
+    extractor: routerProvider.extractorClient,
+  })
+  .get(
+    `/token/v1/${CHAIN_ID}/:address`,
+    async ({ error, set, extractor, params: { address } }) => {
+      set.headers['cache-control'] = 's-maxage=3600'
 
-    let token: Type | undefined | Promise<Type | undefined> =
-      client.getToken(address)
-    if (token instanceof Promise) token = await token
-    if (token === undefined) {
-      tokenStatistics.addUnKnownRequest()
-      return res.status(422).send(`Unknown token ${address}`)
-    }
+      let token: Type | undefined | Promise<Type | undefined> =
+        extractor.getToken(address)
+      if (token instanceof Promise) token = await token
 
-    tokenStatistics.addKnownRequest()
-    return res.json({
-      chainId: token.chainId,
-      address: token.isNative ? zeroAddress : token.address,
-      decimals: token.decimals,
-      symbol: token.symbol,
-      name: token.name,
-    })
-  }
-}
+      if (token === undefined) {
+        tokenStatistics.addUnKnownRequest()
+        return error(422, `Unknown token ${address}`)
+      }
 
-export default handler
+      tokenStatistics.addKnownRequest()
+      return {
+        chainId: token.chainId,
+        address: token.isNative ? zeroAddress : token.address,
+        decimals: token.decimals,
+        symbol: token.symbol,
+        name: token.name,
+      }
+    },
+    {
+      params: t.Object({ address: tAddress() }),
+    },
+  )

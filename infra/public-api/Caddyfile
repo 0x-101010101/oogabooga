@@ -23,14 +23,14 @@
 	respond /health "ok"
 
 	# Redirect lost users to /v1/docs
-	redir / /v1/docs
+	redir / /docs
 
 	# route necessary for rate_limit to work
 	route {
 		@RestrictedPaths {
 			not path /health
-			not path /v1/docs
-			not path /v1/docs/json
+			not path /docs
+			not path /docs/json
 		}
 
 		rate_limit {header.Authorization} 250r/m

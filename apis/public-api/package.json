@@ -11,15 +11,10 @@
     "test": "bun run test"
   },
   "dependencies": {
-    "@elysiajs/cors": "^1.1.0",
-    "@elysiajs/swagger": "1.1.1",
     "@oogabooga/router": "workspace:*",
     "@oogabooga/utils": "workspace:*",
-    "elysia": "1.1.7",
-    "elysia-helmet": "2.0.0",
     "sushi": "workspace:*",
-    "viem": "2.17.10",
-    "@sinclair/typebox": "0.32.34"
+    "viem": "2.17.10"
   },
   "devDependencies": {
     "@types/bun": "latest"

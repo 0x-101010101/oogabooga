@@ -1,15 +1,9 @@
-import type { RouterProvider } from '@oogabooga/router'
-import type { Request, Response } from 'express'
+import { Elysia } from '@oogabooga/utils'
+import { routerProvider } from '../../services'
 
-function handler(client: RouterProvider) {
-  const { extractorClient } = client
-  return async (_req: Request, res: Response) => {
-    res.setHeader(
-      'Cache-Control',
-      's-maxage=3600, stale-while-revalidate=86400',
-    )
-    res.json(extractorClient.getLiquidityProviders())
-  }
-}
-
-export const liquidityProviders = handler
+export const liquidityProviders = new Elysia()
+  .decorate({ extractor: routerProvider.extractorClient })
+  .get('/liquidity-providers', ({ extractor, set }) => {
+    set.headers['cache-control'] = 's-maxage=3600, stale-while-revalidate=86400'
+    return extractor.getLiquidityProviders()
+  })

@@ -8,14 +8,11 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "bun run --hot src/index.ts",
-    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
+    "start": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.2.2",
     "@oogabooga/utils": "workspace:*",
-    "hono": "4.5.8",
-    "sushi": "workspace:*",
-    "zod": "3.23.8"
+    "sushi": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "latest",

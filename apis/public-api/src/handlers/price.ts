@@ -1,8 +1,7 @@
-import { logger } from '@oogabooga/utils'
+import { logger, tAddress } from '@oogabooga/utils'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import { priceProvider } from '~/providers'
-import { tAddress } from '~/utils'
 
 const priceApi = new Elysia({
   prefix: '/prices',

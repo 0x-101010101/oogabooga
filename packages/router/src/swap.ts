@@ -13,77 +13,82 @@ import type { ExtractorSupportedChainId } from 'sushi/config'
 import type { Address } from 'viem'
 import type { RouterProvider } from './RouterProvider'
 
-export function swap({
-  chainId,
-  routerProvider,
-  tokenIn,
-  tokenOut,
-  amountIn,
-  routerAddress,
-  executorAddress,
-  maxSlippage,
-  referralCode,
-  to,
-  liquidityProviders,
-}: {
-  chainId: ExtractorSupportedChainId
-  routerProvider: RouterProvider
-  tokenIn: Type
-  tokenOut: Type
-  amountIn: bigint
-  routerAddress: Address
-  executorAddress: Address
-  maxSlippage: number
-  referralCode: number
-  to?: Address | undefined
-  liquidityProviders?: LiquidityProviders[] | undefined
-}): RouteFail | RouteSuccessWithExecution | RouteSuccess {
-  const { extractorClient, gasPriceProvider } = routerProvider
-
-  const poolCodesMap = extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut)
-
-  const nativeProvider = new NativeWrapProvider(
+export abstract class SwapService {
+  static swap({
     chainId,
-    // @ts-ignore
-    undefined, // actually it is not used
-  )
+    routerProvider,
+    tokenIn,
+    tokenOut,
+    amountIn,
+    routerAddress,
+    executorAddress,
+    maxSlippage,
+    referralCode,
+    to,
+    liquidityProviders,
+  }: {
+    chainId: ExtractorSupportedChainId
+    routerProvider: RouterProvider
+    tokenIn: Type
+    tokenOut: Type
+    amountIn: bigint
+    routerAddress: Address
+    executorAddress: Address
+    maxSlippage: number
+    referralCode: number
+    to?: Address | undefined
+    liquidityProviders?: LiquidityProviders[] | undefined
+  }): RouteFail | RouteSuccessWithExecution | RouteSuccess {
+    const { extractorClient, gasPriceProvider } = routerProvider
 
-  // Add wrappers
-  nativeProvider
-    .getCurrentPoolList()
-    .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
-
-  const gasPrice = gasPriceProvider.currGasPrice
-  const { route, bestCompetitorAmountOut, competitors } =
-    Router.findBestRouteOB(
-      poolCodesMap,
-      chainId,
+    const poolCodesMap = extractorClient.getKnownPoolsForTokens(
       tokenIn,
-      amountIn,
       tokenOut,
-      gasPrice,
-      liquidityProviders,
     )
 
-  if (to) {
-    return makeAPIOBObjectFull(
-      route,
-      bestCompetitorAmountOut,
-      competitors,
-      Router.routeProcessorOBParams({
+    const nativeProvider = new NativeWrapProvider(
+      chainId,
+      // @ts-ignore
+      undefined, // actually it is not used
+    )
+
+    // Add wrappers
+    nativeProvider
+      .getCurrentPoolList()
+      .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+
+    const gasPrice = gasPriceProvider.currGasPrice
+    const { route, bestCompetitorAmountOut, competitors } =
+      Router.findBestRouteOB(
         poolCodesMap,
-        route,
-        fromToken: tokenIn,
-        toToken: tokenOut,
-        to,
-        router: routerAddress,
-        executor: executorAddress,
-        maxSlippage,
-        referralCode,
-      }),
-      routerAddress,
-    )
-  }
+        chainId,
+        tokenIn,
+        amountIn,
+        tokenOut,
+        gasPrice,
+        liquidityProviders,
+      )
 
-  return makeAPIOBObject(route, bestCompetitorAmountOut, competitors)
+    if (to) {
+      return makeAPIOBObjectFull(
+        route,
+        bestCompetitorAmountOut,
+        competitors,
+        Router.routeProcessorOBParams({
+          poolCodesMap,
+          route,
+          fromToken: tokenIn,
+          toToken: tokenOut,
+          to,
+          router: routerAddress,
+          executor: executorAddress,
+          maxSlippage,
+          referralCode,
+        }),
+        routerAddress,
+      )
+    }
+
+    return makeAPIOBObject(route, bestCompetitorAmountOut, competitors)
+  }
 }

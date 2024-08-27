@@ -1,9 +1,9 @@
+import { tAddress } from '@oogabooga/utils'
 import { Elysia, t } from 'elysia'
 import { HONEY_ADDRESS, Native } from 'sushi'
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '~/config'
-import { tAddress } from '~/utils'
 
 const tokenListResponse = t.Array(
   t.Object(

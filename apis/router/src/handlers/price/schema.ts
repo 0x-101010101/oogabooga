@@ -1,11 +1,4 @@
-import { ChainId } from 'sushi/chain'
-import {
-  type ExtractorSupportedChainId,
-  STABLES,
-  isExtractorSupportedChainId,
-} from 'sushi/config'
-import { getAddress } from 'viem'
-import z from 'zod'
+import { t } from '@oogabooga/utils'
 
 export const Currency = {
   USD: 'USD',
@@ -14,42 +7,13 @@ export const Currency = {
 
 export type Currency = (typeof Currency)[keyof typeof Currency]
 
-export const allPricesSchema = z.object({
-  chainId: z.coerce
-    .number()
-    .int()
-    .gte(0)
-    .lte(2 ** 256)
-    .default(ChainId.BERACHAIN_BARTIO)
-    .refine(
-      (chainId) =>
-        isExtractorSupportedChainId(chainId) && STABLES[chainId] !== undefined,
-      {
-        message: 'ChainId not supported.',
-      },
-    )
-    .transform((chainId) => chainId as ExtractorSupportedChainId),
-  currency: z.nativeEnum(Currency).default(Currency.USD),
-  oldPrices: z.optional(z.coerce.boolean()).default(false),
+export const allPricesSchema = t.Object({
+  currency: t.Enum(Currency, { default: Currency.USD }),
+  oldPrices: t.Boolean({ default: false }),
 })
 
-export const singleAddressSchema = z.object({
-  chainId: z.coerce
-    .number()
-    .int()
-    .gte(0)
-    .lte(2 ** 256)
-    .default(ChainId.BERACHAIN_BARTIO)
-    .refine(
-      (chainId) =>
-        isExtractorSupportedChainId(chainId) && STABLES[chainId] !== undefined,
-      {
-        message: 'ChainId not supported.',
-      },
-    )
-    .transform((chainId) => chainId as ExtractorSupportedChainId),
-  address: z.coerce.string().transform((address) => getAddress(address)),
-  currency: z.nativeEnum(Currency).default(Currency.USD),
-  oldPrices: z.optional(z.coerce.boolean()).default(false),
-  reasoning: z.optional(z.coerce.boolean()).default(false),
+export const singleAddressSchema = t.Object({
+  currency: t.Enum(Currency, { default: Currency.USD }),
+  oldPrices: t.Boolean({ default: false }),
+  reasoning: t.Boolean({ default: false }),
 })

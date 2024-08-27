@@ -1,4 +1,4 @@
-import { swap } from '@oogabooga/router'
+import { SwapService } from '@oogabooga/router'
 import { Elysia, t } from 'elysia'
 import { RouteStatus } from 'sushi/tines'
 
@@ -38,7 +38,7 @@ const app = new Elysia({
           )
         }
 
-        const swapInfo = swap({
+        const swapInfo = SwapService.swap({
           chainId: CHAIN_ID,
           routerProvider: routerProvider,
           tokenIn: tokenIn,

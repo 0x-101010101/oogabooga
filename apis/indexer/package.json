@@ -7,19 +7,17 @@
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
     "lint": "biome check . --apply",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "bignumber.js": "^9.1.2",
     "cron": "^3.1.7",
-    "hono": "4.5.8",
     "sushi": "workspace:*",
     "viem": "^2.17.10"
   },
   "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5.4.5"
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
   }
 }

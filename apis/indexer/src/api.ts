@@ -1,44 +1,37 @@
-import { Hono } from 'hono'
-import { cors } from 'hono/cors'
-import { secureHeaders } from 'hono/secure-headers'
+import { type LoggerProvider, createElysiaCore, t } from '@oogabooga/utils'
 import { SYNC_INTERVAL, defaultSyncConfig } from './config.ts'
 import { resetSyncStats, runSync, stats } from './service/stats.ts'
 
-const app = new Hono()
-
-app.use(secureHeaders())
-
-app.use(
-  '*',
-  cors({
-    origin: (origin) => origin,
-    credentials: true,
-  }),
-)
-
-app.get('/stats', async (c) => {
-  c.res.headers.append('Cache-Control', `public, max-age=${SYNC_INTERVAL}`)
-  const { totalVolume, uniqueUsers, integrations } = stats
-  return c.json({
-    totalVolume,
-    integrations,
-    uniqueUsers: uniqueUsers.size,
+export const initServer = ({
+  port,
+  logger,
+}: { port: number; logger: LoggerProvider }) =>
+  createElysiaCore({
+    port,
+    logger,
   })
-})
+    .get('/stats', async ({ set }) => {
+      set.headers['cache-control'] = `public, max-age=${SYNC_INTERVAL}`
 
-app.post('/stats/trigger', async (c) => {
-  const { reset } = await c.req.json()
+      const { totalVolume, uniqueUsers, integrations } = stats
+      return {
+        totalVolume,
+        integrations,
+        uniqueUsers: uniqueUsers.size,
+      }
+    })
+    .post(
+      '/stats/trigger',
+      async (c) => {
+        const { reset } = c.body
 
-  if (reset) {
-    resetSyncStats()
-  }
-  await runSync(defaultSyncConfig)
+        if (reset) {
+          resetSyncStats()
+        }
 
-  return c.json({
-    message: 'Stats job finished',
-  })
-})
+        await runSync(defaultSyncConfig)
 
-app.get('/health', (c) => c.json({ status: 'ok' }))
-
-export default app
+        return { message: 'Stats job finished' }
+      },
+      { body: t.Object({ reset: t.Optional(t.Boolean({ default: false })) }) },
+    )

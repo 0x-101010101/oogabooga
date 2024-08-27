@@ -1,9 +1,10 @@
+import { tAddress, tBigIntInput, tHex } from '@oogabooga/utils'
 import { t } from 'elysia'
 import { HONEY_ADDRESS, LiquidityProviders } from 'sushi'
 import { RouteStatus } from 'sushi/tines'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '~/config'
-import { tAddress, tBigIntAmount, tBigIntInput, tHex } from '~/utils'
+import { tBigIntAmount } from '~/utils'
 
 export const swapQuery = t.Object({
   tokenIn: tAddress({

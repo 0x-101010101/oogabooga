@@ -1,11 +1,9 @@
-import { logger } from '@oogabooga/utils'
+import { createElysiaCore, logger } from '@oogabooga/utils'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 import bearer from '@elysiajs/bearer'
-import { cors } from '@elysiajs/cors'
 import { Analytics } from 'analytics'
-import { Elysia } from 'elysia'
 import { hashApiKey } from './api-keys/index.js'
 import { cache } from './cache.js'
 import { db } from './db.js'
@@ -33,8 +31,10 @@ export const verifyAuth = async (
   return hashedApiKey
 }
 
-new Elysia()
-  .get('/health', () => 'ok')
+createElysiaCore({
+  port: PORT,
+  logger,
+})
   .use(bearer())
   .get('/auth', async (c) => {
     if (!c.bearer) {
@@ -71,7 +71,5 @@ new Elysia()
 
     return 'ok'
   })
-  .use(cors())
-  .listen(PORT)
 
 logger.info(`Server is running on port ${PORT}`)

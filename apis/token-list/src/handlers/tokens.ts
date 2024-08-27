@@ -1,51 +1,40 @@
-import { zValidator } from '@hono/zod-validator'
-import { Hono } from 'hono'
+import { Elysia, t } from '@oogabooga/utils'
 import { ChainId } from 'sushi/chain'
-import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
+import {
+  BASES_TO_CHECK_TRADES_AGAINST,
+  EXTRACTOR_SUPPORTED_CHAIN_IDS,
+  isExtractorSupportedChainId,
+} from 'sushi/config'
 import { Native } from 'sushi/currency'
-import z from 'zod'
 
-const supportedTokenListChainIds = [
-  ChainId.BERACHAIN_ARTIO,
-  ChainId.BERACHAIN_BARTIO,
-] as const
-
-type SupportedTokenListChainIds = (typeof supportedTokenListChainIds)[number]
-
-export const isSupportedChainId = (
-  chainId: number,
-): chainId is SupportedTokenListChainIds =>
-  supportedTokenListChainIds.includes(chainId as SupportedTokenListChainIds)
-
-const app = new Hono()
-
-app.get(
-  '/',
-  zValidator(
-    'query',
-    z.object({
-      chainId: z.coerce.number().int().positive().optional().default(80084),
-    }),
-  ),
-  (c) => {
-    c.header('Cache-Control', 's-maxage=900, stale-while-revalidate=86400')
-    const { chainId } = c.req.valid('query')
-
-    if (!isSupportedChainId(chainId)) {
-      return c.json(
-        {
-          error: 'INVALID_CHAIN_ID',
-          message: `Invalid chain ID ${chainId} provided.`,
-        },
-        422,
-      )
-    }
-
-    return c.json([
-      Native.onChain(chainId),
-      ...BASES_TO_CHECK_TRADES_AGAINST[chainId],
-    ])
+const DEFAULT_CHAIN_ID = ChainId.BERACHAIN_BARTIO.toString()
+const tChainIds = t.Union(
+  EXTRACTOR_SUPPORTED_CHAIN_IDS.map((id) => t.Literal(`${id}`)),
+  {
+    default: DEFAULT_CHAIN_ID,
   },
 )
 
-export default app
+export const tokens = new Elysia().get(
+  '/',
+  ({ set, query, error }) => {
+    set.headers['cache-control'] = 's-maxage=900, stale-while-revalidate=86400'
+
+    // Repetition required due to type inference limitations
+    const { chainId = DEFAULT_CHAIN_ID } = query
+    const chainIdNumber = Number(chainId)
+    if (!isExtractorSupportedChainId(chainIdNumber)) {
+      return error(422, 'Unsupported chainId')
+    }
+
+    return [
+      Native.onChain(chainIdNumber),
+      ...BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber],
+    ] as const
+  },
+  {
+    query: t.Object({
+      chainId: t.Optional(tChainIds),
+    }),
+  },
+)

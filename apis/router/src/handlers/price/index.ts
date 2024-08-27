@@ -1,77 +1,87 @@
-import type { PriceProvider } from '@oogabooga/router'
-import type { Request, Response } from 'express'
+import { Elysia, t, tAddress } from '@oogabooga/utils'
 import { STABLES } from 'sushi/config'
 import { USDC, USDT } from 'sushi/currency'
 import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
-import { extractorClient } from '../../index.js'
+import { priceProvider, routerProvider } from '../../services.js'
 import { Currency, allPricesSchema, singleAddressSchema } from './schema.js'
 
 const priceStatistics = new RequestStatistics('Prices', 60_000) // update log once per min
 priceStatistics.start()
 
-export const pricesHandler =
-  (priceProvider: PriceProvider) => (req: Request, res: Response) => {
-    const { currency, oldPrices } = allPricesSchema.parse({
-      ...req.query,
-      ...req.params,
-    })
-    res.setHeader(
-      'Cache-Control',
-      `maxage=${priceProvider.priceUpdateInterval}`,
-    )
-    if (
-      ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] === true &&
-      oldPrices !== true
-    ) {
-      res.json(
-        currency === Currency.USD ? extractorClient?.getPrices() ?? {} : {},
-      )
-    } else res.json(priceProvider.prices[currency])
-    priceStatistics.addAllRequest()
-  }
+export const prices = new Elysia({ prefix: `/price/v1/${CHAIN_ID}` })
+  .decorate({
+    routerProvider,
+    priceProvider,
+  })
+  .get(
+    '/',
+    ({
+      set,
+      query: { currency, oldPrices },
+      routerProvider,
+      priceProvider,
+    }) => {
+      set.headers['cache-control'] =
+        `maxage=${priceProvider.priceUpdateInterval}`
+      priceStatistics.addAllRequest()
 
-export const priceByAddressHandler =
-  (priceProvider: PriceProvider) => (req: Request, res: Response) => {
-    const { currency, address, oldPrices, reasoning } =
-      singleAddressSchema.parse({
-        ...req.query,
-        ...req.params,
-      })
-    res.setHeader(
-      'Cache-Control',
-      `maxage=${priceProvider.priceUpdateInterval}`,
-    )
-    if (
-      ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] === true &&
-      oldPrices !== true
-    ) {
-      if (reasoning) {
-        res.send(
-          makeHTMLReasoning(
-            extractorClient?.getPriceReasoning(address) ?? ['Internal Error'],
-          ),
-        )
-        return
+      if (
+        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
+          true &&
+        oldPrices !== true
+      ) {
+        return currency === Currency.USD
+          ? routerProvider.extractorClient.getPrices()
+          : {}
       }
-      if (currency === Currency.USD) {
-        const price = extractorClient?.getPrice(address)
-        if (price !== undefined) {
-          res.json(price)
-          priceStatistics.addKnownRequest()
-        } else {
-          res.json()
-          priceStatistics.addUnKnownRequest()
+
+      return priceProvider.prices[currency]
+    },
+    {
+      query: allPricesSchema,
+    },
+  )
+  .get(
+    '/:address',
+    ({
+      set,
+      routerProvider,
+      priceProvider,
+      params: { address },
+      query: { currency, oldPrices, reasoning },
+    }) => {
+      set.headers['cache-control'] =
+        `maxage=${priceProvider.priceUpdateInterval}`
+      if (
+        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
+          true &&
+        oldPrices !== true
+      ) {
+        if (reasoning) {
+          return makeHTMLReasoning(
+            routerProvider.extractorClient.getPriceReasoning(address) ?? [
+              'Internal Error',
+            ],
+          )
         }
-      } else res.json()
-    } else {
-      if (reasoning) {
-        res.send(
-          makeHTMLReasoning(
+        if (currency === Currency.USD) {
+          const price = routerProvider.extractorClient.getPrice(address)
+          if (price !== undefined) {
+            priceStatistics.addKnownRequest()
+            return price
+          } else {
+            priceStatistics.addUnKnownRequest()
+            return
+          }
+        } else return
+      } else {
+        if (reasoning) {
+          return makeHTMLReasoning(
             getTokenPriceReasoning(
-              extractorClient
-                ?.getCurrentPoolCodes()
+              routerProvider.extractorClient
+                .getCurrentPoolCodes()
                 .map((p) => p.pool) as RPool[],
               (USDT[CHAIN_ID as keyof typeof USDT] ??
                 USDC[CHAIN_ID as keyof typeof USDC] ??
@@ -79,22 +89,26 @@ export const priceByAddressHandler =
               address,
               1000,
             ),
-          ),
-        )
-        return
+          )
+        }
+        if (
+          priceProvider.prices[currency] === undefined ||
+          priceProvider.prices[currency][address] === undefined
+        ) {
+          priceStatistics.addUnKnownRequest()
+          return
+        }
+        priceStatistics.addKnownRequest()
+        return priceProvider.prices[currency][address]
       }
-      if (
-        priceProvider.prices[currency] === undefined ||
-        priceProvider.prices[currency][address] === undefined
-      ) {
-        res.json()
-        priceStatistics.addUnKnownRequest()
-        return
-      }
-      res.json(priceProvider.prices[currency][address])
-      priceStatistics.addKnownRequest()
-    }
-  }
+    },
+    {
+      params: t.Object({
+        address: tAddress(),
+      }),
+      query: singleAddressSchema,
+    },
+  )
 
 function makeHTMLReasoning(reasoning: string[]) {
   return `<html>

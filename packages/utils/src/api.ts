@@ -1,0 +1,86 @@
+import cors from '@elysiajs/cors'
+import swagger from '@elysiajs/swagger'
+import { TypeBoxError } from '@sinclair/typebox'
+import Elysia, { t } from 'elysia'
+import { helmet } from 'elysia-helmet'
+import type { LoggerProvider } from '../logger'
+
+type SwaggerOptions = Parameters<typeof swagger>[0]
+
+// Re-export Elysia and t that are used throughout the application
+export { Elysia, t }
+
+export function createElysiaCore({
+  port,
+  isHealthy,
+  swaggerOptions,
+  logger,
+}: {
+  port: number | string
+  isHealthy?: () => boolean
+  swaggerOptions?: SwaggerOptions
+  logger: LoggerProvider
+}) {
+  logger.info(`Server is running on port ${port}`)
+  return (
+    new Elysia()
+      // Global error handler
+      .onError(({ error, set, code }) => {
+        switch (code) {
+          case 'VALIDATION': {
+            return error.message
+          }
+          case 'INTERNAL_SERVER_ERROR': {
+            logger.error('Internal server error', error)
+            set.status = 500
+            return 'Internal server error'
+          }
+          case 'NOT_FOUND': {
+            set.status = 404
+            return 'Path not found'
+          }
+          case 'UNKNOWN': {
+            // Tackling the bug related to: https://github.com/elysiajs/elysia/issues/792
+            if (error instanceof TypeBoxError) {
+              set.status = 422
+              return error.message
+            }
+            logger.error('Unknown error on API', error)
+
+            set.status = 500
+            return 'Unknown error'
+          }
+          default: {
+            logger.error('Unexpected error', error, code)
+            return 'Unexpected error'
+          }
+        }
+      })
+      .get('/health', ({ error }) => {
+        if (isHealthy === undefined) return 'ok'
+        return isHealthy() ? 'ok' : error(503)
+      })
+      .use(
+        // Updated this to make sure that docs are being displayed as expected
+        helmet({
+          contentSecurityPolicy: {
+            useDefaults: true,
+            directives: {
+              'script-src': ["'self'", 'https://cdn.jsdelivr.net/'],
+            },
+          },
+        }),
+      )
+      .use(
+        swagger({
+          path: '/docs',
+          autoDarkMode: true,
+          provider: 'scalar',
+          exclude: ['/health'],
+          ...swaggerOptions,
+        }),
+      )
+      .use(cors())
+      .listen(port)
+  )
+}

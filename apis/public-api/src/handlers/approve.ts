@@ -1,3 +1,4 @@
+import { tAddress, tBigIntInput, tHex } from '@oogabooga/utils'
 import { Elysia, t } from 'elysia'
 import { HONEY_ADDRESS } from 'sushi'
 import { erc20Abi } from 'sushi/abi'
@@ -5,7 +6,7 @@ import { erc20Abi } from 'sushi/abi'
 import { encodeFunctionData, maxUint256 } from 'viem'
 import { CHAIN_ID, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
-import { tAddress, tBigIntAmount, tBigIntInput, tHex } from '~/utils'
+import { tBigIntAmount } from '~/utils'
 
 const app = new Elysia({
   prefix: '/approve',
@@ -42,7 +43,6 @@ const app = new Elysia({
           tBigIntInput({
             description:
               'Amount to approve, defaults to max uint256 if not provided',
-            // default: [maxUint256],
           }),
         ),
       }),

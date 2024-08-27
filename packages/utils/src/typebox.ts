@@ -1,0 +1,71 @@
+import { Value } from '@sinclair/typebox/value'
+import { ValidationError, t } from 'elysia'
+import { isAddress, isHex } from 'viem'
+
+type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
+
+export const tAddress = (options?: TemplateLiteralOptions) => {
+  const schema = t.TemplateLiteral('0x${string}', {
+    description: 'EVM Address',
+    title: 'EVM Address',
+    examples: ['0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B'],
+    ...options,
+  })
+  return t
+    .Transform(schema)
+    .Decode((v) => {
+      if (v === undefined) {
+        return v
+      }
+      if (!isAddress(v)) throw new ValidationError('property', schema, v)
+      return v
+    })
+    .Encode((v) => v)
+}
+
+export const tHex = (options?: TemplateLiteralOptions) => {
+  const schema = t.TemplateLiteral('0x${string}', {
+    description: 'Hex',
+    title: 'Hex',
+    examples: [
+      '0x095ea7b300000000000000000000000089fe079d1daea2db9cde973e5adaa8e2228938ea0000000000000000000000000000000000000000000000000000000000000001',
+    ],
+    ...options,
+  })
+  return t
+    .Transform(schema)
+    .Decode((v) => {
+      if (!isHex(v)) throw new ValidationError('property', schema, v)
+      return v
+    })
+    .Encode((v) => v)
+}
+
+type NumericOptions = Parameters<typeof t.Number>[0]
+export const tBigIntInput = (property?: NumericOptions) => {
+  return t
+    .Transform(
+      t.Union(
+        [
+          t.String({
+            format: 'numeric',
+          }),
+          t.Number(property),
+        ],
+        property,
+      ),
+    )
+    .Decode((v) => {
+      if (v === undefined) {
+        return v
+      }
+      const schema = t.Number(property)
+
+      if (!Value.Check(schema, +v)) {
+        throw new ValidationError('property', schema, v)
+      }
+
+      return BigInt(v)
+    })
+    .Encode(String)
+}
