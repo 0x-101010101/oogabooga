@@ -33,7 +33,7 @@
     "zod": "3.23.8"
   },
   "devDependencies": {
-    "@tsconfig/strictest": "2.0.2",
+    "@tsconfig/strictest": "2.0.5",
     "@types/express": "4.17.21",
     "@types/node": "^20.11.27",
     "autocannon": "7.14.0",

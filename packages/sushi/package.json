@@ -172,7 +172,7 @@
   },
   "devDependencies": {
     "@tsconfig/node18": "18.2.4",
-    "@tsconfig/strictest": "2.0.2",
+    "@tsconfig/strictest": "2.0.5",
     "@types/big.js": "6.2.2",
     "@types/lodash.flatmap": "4.5.9",
     "@types/numeral": "2.0.5",
