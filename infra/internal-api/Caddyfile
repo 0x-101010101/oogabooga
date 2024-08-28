@@ -22,16 +22,20 @@
 
 	respond /health "ok"
 
-	handle_path /route/* {
-		reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
-	}
+	route {
+		header Access-Control-Allow-Origin "*"
 
-	handle_path /index/* {
-		reverse_proxy {$INDEXER_HOST}
-	}
+		handle_path /route/* {
+			reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
+		}
 
-	handle_path /token-list/* {
-		reverse_proxy {$TOKEN_LIST_HOST}
+		handle_path /index/* {
+			reverse_proxy {$INDEXER_HOST}
+		}
+
+		handle_path /token-list/* {
+			reverse_proxy {$TOKEN_LIST_HOST}
+		}
 	}
 
 	route {
