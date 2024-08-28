@@ -1,4 +1,3 @@
-import cors from '@elysiajs/cors'
 import swagger from '@elysiajs/swagger'
 import { TypeBoxError } from '@sinclair/typebox'
 import Elysia, { t } from 'elysia'
@@ -80,7 +79,6 @@ export function createElysiaCore({
           ...swaggerOptions,
         }),
       )
-      .use(cors())
       .listen(port)
   )
 }

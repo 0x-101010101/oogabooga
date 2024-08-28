@@ -1,36 +1,48 @@
 {
-	# global options
-	admin off # theres no need for the admin api in railway's environment
-	persist_config off # storage isn't persistent anyway
-	auto_https off # railway handles https for us, this would cause issues if left enabled
+# global options
+	admin off
+	persist_config off
+	auto_https off
 	log {
-		# runtime logs
-		format console # set runtime log format to console mode 
+		format console
 	}
 	servers {
-		# server options
-		trusted_proxies static private_ranges # trust railway's proxy
+		trusted_proxies static private_ranges
 	}
 }
 
 :{$PORT} {
-	# site block, listens on the $PORT environment variable, automatically assigned by railway
 	log {
-		# access logs
-		format console # set access log format to console mode
+		format console
 	}
 
 	respond /health "ok"
 
-	# Redirect lost users to /v1/docs
 	redir / /docs
 
-	# route necessary for rate_limit to work
 	route {
 		@RestrictedPaths {
+			not method OPTIONS
 			not path /health
 			not path /docs
 			not path /docs/json
+		}
+
+		# Handle CORS preflight requests
+		@options {
+			method OPTIONS
+		}
+		handle @options {
+			header Access-Control-Allow-Origin "*"
+			header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+			header Access-Control-Allow-Headers "Content-Type, Authorization"
+			header Access-Control-Max-Age "3600"
+			respond "" 204
+		}
+
+		# Set CORS headers for all non-OPTIONS responses
+		header @RestrictedPaths {
+			Access-Control-Allow-Origin *
 		}
 
 		rate_limit {header.Authorization} 250r/m
@@ -41,7 +53,7 @@
 		}
 
 		handle_path /* {
-			reverse_proxy {$PUBLIC_API_HOST} # proxy all requests for /* to the backend, configure this variable in the service settings
+			reverse_proxy {$PUBLIC_API_HOST}
 		}
 	}
 }
