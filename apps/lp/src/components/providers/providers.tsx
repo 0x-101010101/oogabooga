@@ -1,12 +1,7 @@
 'use client'
 
 import '@rainbow-me/rainbowkit/styles.css'
-
-import { WALLET_CONNECT_PROJECT_ID } from '@/config/env'
-import { getDefaultConfig, RainbowKitProvider } from '@rainbow-me/rainbowkit'
-import { berachainTestnet } from 'wagmi/chains'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { WagmiProvider } from 'wagmi'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 

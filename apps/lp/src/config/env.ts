@@ -51,16 +51,10 @@ export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG
 
 export const GOOGLE_ANALYTICS = process.env
   .NEXT_PUBLIC_GOOGLE_ANALYTICS as string
-export const WALLET_CONNECT_PROJECT_ID = process.env
-  .NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID as string
 export const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY as string
 
 if (!GOOGLE_ANALYTICS) {
   throw new Error('Missing NEXT_PUBLIC_GOOGLE_ANALYTICS')
-}
-
-if (!WALLET_CONNECT_PROJECT_ID) {
-  throw new Error('Missing WALLET_CONNECT_PROJECT_ID')
 }
 
 if (!POSTHOG_KEY) {
