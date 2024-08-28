@@ -1,0 +1,28 @@
+name: CI Check LP
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths: 
+      - 'apps/lp/**'
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        uses: ./.github/actions/install
+      - name: Run Linter
+        run: bun turbo lint --filter @oogabooga/lp
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        uses: ./.github/actions/install
+      - run: bun turbo build --filter @oogabooga/lp
+        env:
+          NEXT_PUBLIC_GOOGLE_ANALYTICS: ${{ vars.NEXT_PUBLIC_GOOGLE_ANALYTICS }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
