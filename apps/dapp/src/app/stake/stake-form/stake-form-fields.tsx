@@ -1,0 +1,79 @@
+import React, { useEffect } from "react";
+import { useStakeFormContext } from "@/hooks/use-stake-form-context";
+import StakedTokenAmountControl from "@/app/stake/stake-form/stake-token-amount-control";
+import {
+  OOGA_TOKEN_DETAILS,
+  STAKED_OOGA_TOKEN_DETAILS,
+  StakedTokenAmountControlTypes,
+} from "@/lib/constants";
+import { formatWithSpaces } from "@/lib/utils";
+
+type StakeFormFieldsProps = {
+  type: "stake" | "unstake" | "allocate" | "unAllocate";
+  allocatedBalance?: string;
+};
+
+const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
+  const stakeForm = useStakeFormContext();
+
+  const tokenAmount = stakeForm.watch("tokenAmount");
+  const cooldownRatio = stakeForm.watch("cooldownRatio");
+
+  useEffect(() => {
+    let stakedTokenAmount = tokenAmount;
+
+    if (cooldownRatio !== 0 && type === "unstake") {
+      stakedTokenAmount = (
+        (Number.parseInt(tokenAmount || "0") * cooldownRatio) /
+        100
+      ).toFixed(2);
+    }
+
+    stakeForm.setValue("stakedTokenAmount", stakedTokenAmount);
+    stakeForm.setValue(
+      "styledStakedTokenAmount",
+      formatWithSpaces(stakedTokenAmount)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenAmount, cooldownRatio]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {(type === "stake" || type === "unstake") && (
+        <StakedTokenAmountControl
+          token={
+            type === "unstake" ? STAKED_OOGA_TOKEN_DETAILS : OOGA_TOKEN_DETAILS
+          }
+          price={23}
+          usdPrice={230}
+          isPriceFetching={false}
+          disabled={false}
+          label={type === "stake" ? "Stake" : "Unstake"}
+          type={StakedTokenAmountControlTypes.token}
+          isMaxButton
+        />
+      )}
+      <StakedTokenAmountControl
+        token={
+          type === "unstake" ? OOGA_TOKEN_DETAILS : STAKED_OOGA_TOKEN_DETAILS
+        }
+        price={23}
+        usdPrice={230}
+        isPriceFetching={false}
+        disabled={type === "stake" || type === "unstake"}
+        label={
+          type === "stake" || type === "unstake"
+            ? "For"
+            : type === "allocate"
+              ? "Allocate"
+              : "Deallocate"
+        }
+        type={StakedTokenAmountControlTypes.stakedToken}
+        isMaxButton={type !== "stake"}
+        allocatedBalance={type === "unAllocate" ? allocatedBalance : undefined}
+      />
+    </div>
+  );
+};
+
+export default StakeFormFields;

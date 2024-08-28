@@ -13,6 +13,7 @@
       "storybook-static",
       "node_modules",
       "**/node_modules",
+      "apps/",
       "CHANGELOG.md",
       "dist",
       "artifacts",
@@ -24,7 +25,6 @@
       "typechain",
       "tsconfig.json",
       "tsconfig.*.json",
-      "packages/graph-client",
       "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json"
     ]
   },

@@ -1,0 +1,68 @@
+import { Address } from "viem";
+
+type ConfigType = {
+  POSTHOG_HOST: string;
+  OB_API_BASE_URL: string;
+  LP_URL: string;
+  IS_GASLESS_TX_ENABLED: boolean;
+  IS_CUSTOM_TOKENS_AVAILABLE: boolean;
+  ENABLE_HIGH_PRIORITY_TRANSACTIONS: boolean;
+  OB_URL: string;
+  OOGA_TOKEN_ADDRESS: Address;
+  SOOGA_TOKEN_ADDRESS: Address;
+  OOGA_REWARDS_ADDRESS: Address;
+  UNSTAKE_VESTING_BASE_UNIT: number; // todo maybe change this in the future. It is not ideal
+};
+
+const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development";
+
+export const IS_DEV_ENV = VERCEL_ENV === "development";
+
+const DEVELOPMENT_CONFIG: ConfigType = {
+  POSTHOG_HOST: "https://us.i.posthog.com",
+  OB_API_BASE_URL: "https://internal-oogabooga.up.railway.app",
+  LP_URL: "https://ooga-booga-dapp-lp.vercel.app/",
+  IS_GASLESS_TX_ENABLED: false,
+  IS_CUSTOM_TOKENS_AVAILABLE: false,
+  ENABLE_HIGH_PRIORITY_TRANSACTIONS: true,
+  OB_URL: "https://ooga-booga-dapp.vercel.app/",
+  OOGA_TOKEN_ADDRESS: "0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a",
+  SOOGA_TOKEN_ADDRESS: "0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B",
+  OOGA_REWARDS_ADDRESS: "0x83D676CdE6C1B9E3004b8984e223567A321E82c0",
+  // UNSTAKE_VESTING_BASE_UNIT: 60, // number of seconds in an hour - contract intervals are set to hours
+  UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+};
+
+const PRODUCTION_CONFIG: ConfigType = {
+  POSTHOG_HOST: "https://us.i.posthog.com",
+  OB_API_BASE_URL: "https://bartio.internal.oogabooga.io",
+  LP_URL: "https://oogabooga.io",
+  IS_GASLESS_TX_ENABLED: false,
+  IS_CUSTOM_TOKENS_AVAILABLE: false,
+  ENABLE_HIGH_PRIORITY_TRANSACTIONS: true,
+  OB_URL: "https://app.oogabooga.io/",
+  OOGA_TOKEN_ADDRESS: "0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a",
+  SOOGA_TOKEN_ADDRESS: "0xf1614E3DFf809CAA5360a1B0609A7BAf39943445",
+  OOGA_REWARDS_ADDRESS: "0x1F58d9B7abe665488191A0b4fe963d34A8d76956",
+  UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+};
+
+export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG;
+
+export const GOOGLE_ANALYTICS = process.env
+  .NEXT_PUBLIC_GOOGLE_ANALYTICS as string;
+export const WALLET_CONNECT_PROJECT_ID = process.env
+  .NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID as string;
+export const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY as string;
+
+if (!GOOGLE_ANALYTICS) {
+  throw new Error("Missing NEXT_PUBLIC_GOOGLE_ANALYTICS");
+}
+
+if (!WALLET_CONNECT_PROJECT_ID) {
+  throw new Error("Missing WALLET_CONNECT_PROJECT_ID");
+}
+
+if (!POSTHOG_KEY) {
+  throw new Error("Missing NEXT_PUBLIC_POSTHOG_KEY");
+}

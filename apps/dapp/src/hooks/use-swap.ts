@@ -1,0 +1,70 @@
+import { useAllowance } from "@/hooks/use-allowance";
+import { useMemo } from "react";
+import { useOBStore } from "@/store/store";
+import { useSwapFormContext } from "@/hooks/use-swap-form-context";
+import { HIGH_PRICE_IMPACT_VALUE } from "@/lib/constants";
+import { useSwapTransaction } from "./use-swap-transaction";
+import { TradeData } from "@/api/ob-api/types";
+
+type UseSwapProps = {
+  tradeData?: TradeData;
+};
+
+export const useSwap = ({ tradeData }: UseSwapProps) => {
+  const fromToken = useOBStore.use.fromToken();
+
+  const swapForm = useSwapFormContext();
+  const isAgreedWithHighPriceImpact = swapForm.watch(
+    "isAgreedWithHighPriceImpact"
+  );
+
+  const isHighPriceImpact = useMemo(
+    () => Number(tradeData?.priceImpact) > HIGH_PRICE_IMPACT_VALUE,
+    [tradeData]
+  );
+
+  const {
+    requestAllowance,
+    isPending: isAskForAllowancePending,
+    isSufficientAllowance,
+    error: allowanceError,
+  } = useAllowance({
+    token: fromToken,
+    contractAddress: tradeData?.routerAddr,
+    amount: tradeData?.routerArgs?.swapTokenInfo.inputAmount ?? 0n,
+  });
+
+  const isSwapPossible = isSufficientAllowance;
+
+  const {
+    swap,
+    isPending: isSwapTransactionPending,
+    error: transactionError,
+  } = useSwapTransaction({
+    tradeData,
+  });
+
+  const disableSwapButton = useMemo(
+    () => isHighPriceImpact && !isAgreedWithHighPriceImpact,
+    [isHighPriceImpact, isAgreedWithHighPriceImpact]
+  );
+
+  const handleSwap = async () => {
+    if (isSwapPossible) {
+      swap();
+    } else {
+      requestAllowance();
+    }
+  };
+
+  const isPending = isAskForAllowancePending || isSwapTransactionPending;
+  const error = transactionError ?? allowanceError;
+
+  return {
+    handleSwap,
+    isSwapPossible,
+    disableSwapButton,
+    isPending,
+    error,
+  };
+};

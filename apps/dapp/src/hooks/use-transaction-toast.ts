@@ -1,0 +1,149 @@
+import { useToast } from "@/components/ui/use-toast";
+import { useEffect, useState } from "react";
+import {
+  SendTransactionErrorType,
+  WaitForTransactionReceiptErrorType,
+  WriteContractErrorType,
+} from "@wagmi/core";
+import Toast from "@/components/toast/toast";
+import {
+  TRANSACTION_ERROR_MESSAGE,
+  USER_REJECTED_ERROR_MESSAGE,
+} from "@/lib/constants";
+import { logger } from "@/lib/pino";
+import { useOBStore } from "@/store/store";
+import { SwapReceipt } from "@/lib/types";
+
+type UseTransactionToastParams = {
+  isPending: boolean;
+  error:
+    | WaitForTransactionReceiptErrorType
+    | SendTransactionErrorType
+    | WriteContractErrorType
+    | Error
+    | null
+    | undefined;
+  hash?: `0x${string}` | undefined;
+  isConfirmed?: boolean;
+  successMessage?: string;
+  isSwapTransaction?: boolean;
+};
+
+const EXCLUDED_ERROR_SHORT_MESSAGE = ["User rejected the request."];
+const MAX_LOADING_DURATION = 120000;
+
+type ToastObj = {
+  id: string;
+  dismiss: () => void;
+  update: (props: any) => void;
+};
+
+export const useTransactionToast = ({
+  isPending,
+  error,
+  hash,
+  isConfirmed,
+  successMessage,
+  isSwapTransaction,
+}: UseTransactionToastParams) => {
+  const toToken = useOBStore.use.toToken();
+  const { toast } = useToast();
+
+  const [currentToast, setCurrentToast] = useState<ToastObj | undefined>(
+    undefined
+  );
+  const [currentErrorToast, setCurrentErrorToast] = useState<
+    ToastObj | undefined
+  >(undefined);
+
+  useEffect(() => {
+    if (isPending) {
+      const currentToast = toast({
+        description: Toast({
+          hash,
+          type: "pending",
+        }),
+        duration: MAX_LOADING_DURATION,
+      });
+
+      setCurrentToast(currentToast);
+    } else {
+      if (currentToast) {
+        currentToast.dismiss();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPending]);
+
+  useEffect(() => {
+    if (
+      error &&
+      !EXCLUDED_ERROR_SHORT_MESSAGE.includes(
+        (error as { shortMessage: string }).shortMessage ?? ""
+      )
+    ) {
+      if (currentErrorToast) {
+        currentErrorToast.dismiss();
+      }
+
+      logger.error({ error });
+      const currentToast = toast({
+        variant: "destructive",
+        description: Toast({
+          text: TRANSACTION_ERROR_MESSAGE,
+          hash,
+          type: "error",
+        }),
+      });
+      setCurrentErrorToast(currentToast);
+    } else if (
+      error &&
+      (error as { shortMessage: string }).shortMessage ===
+        EXCLUDED_ERROR_SHORT_MESSAGE[0]
+    ) {
+      toast({
+        description: Toast({
+          text: USER_REJECTED_ERROR_MESSAGE,
+          type: "warning",
+        }),
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
+
+  const setSuccessModalVisible =
+    useOBStore.use.setIsTradeAnalysisModalVisible();
+  const setCurrentSwapReceipt = useOBStore.use.setTradeAnalysisSwapReceipt();
+  const swapReceipts = useOBStore.use.swapReceipts();
+
+  const showTradeAnalysisPopup = () => {
+    const swapReceipt = swapReceipts.find(
+      (receipt) => receipt.hash === hash
+    ) as SwapReceipt;
+
+    if (swapReceipt) {
+      setCurrentSwapReceipt(swapReceipt);
+      setSuccessModalVisible(true);
+    }
+  };
+
+  useEffect(() => {
+    if (isConfirmed) {
+      toast({
+        description: Toast({
+          hash,
+          type: "success",
+          ...(successMessage && { headerMessage: successMessage }),
+          ...(isSwapTransaction && { tokenInfo: toToken }),
+          ...(isSwapTransaction && {
+            action: () => {
+              showTradeAnalysisPopup();
+            },
+          }),
+        }),
+        duration: MAX_LOADING_DURATION,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isConfirmed]);
+};

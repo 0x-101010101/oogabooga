@@ -1,0 +1,29 @@
+import { ReactNode } from "react";
+
+type CustomFieldProps = {
+  isActive: boolean;
+  customValueComponent?: ReactNode;
+  tab: string | { value: string; name: string };
+  measure?: string;
+};
+
+const Value = ({
+  isActive,
+  customValueComponent,
+  tab,
+  measure,
+}: CustomFieldProps) => {
+  return customValueComponent ? (
+    isActive ? (
+      customValueComponent
+    ) : null
+  ) : (
+    <p
+      className={`text-[13px] ${isActive ? "text-primary-foreground" : "text-white"}`}
+    >
+      {typeof tab === "string" ? (measure ?? "") : tab.value}
+    </p>
+  );
+};
+
+export default Value;

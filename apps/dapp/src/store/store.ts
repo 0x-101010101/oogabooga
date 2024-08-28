@@ -1,0 +1,119 @@
+import { create } from "zustand";
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from "@/lib/constants";
+import {
+  Competitor,
+  PermitData,
+  PriceData,
+  Route,
+  SwapReceipt,
+  Token,
+  TokenAmountControlTypes,
+} from "@/lib/types";
+import { AuthenticationStatus } from "@rainbow-me/rainbowkit";
+import { TradeToken } from "@/api/ob-api/types";
+import { createSelectors } from "@/store/create-selectors";
+
+//todo split store to logical slices
+export type RouteData = {
+  tokens: TradeToken[];
+  route: Route[];
+  competitors: Competitor[];
+};
+
+interface OBState {
+  // TODO move form data to form context
+  fromToken: Token;
+  toToken: Token;
+  amountControlType: TokenAmountControlTypes | undefined;
+  isSelectTokenDialogOpen: boolean;
+  authStatus: AuthenticationStatus;
+  permit: PermitData | undefined;
+  routeData: RouteData;
+  tokenList: (Token & PriceData)[];
+  isConfettiVisible: boolean;
+  maxPathLength: number;
+  isTradeAnalysisModalVisible: boolean;
+  tradeAnalysisSwapReceipt: SwapReceipt | undefined;
+  swapReceipts: SwapReceipt[];
+}
+
+type OBAction = {
+  setFromToken: (fromToken: OBState["fromToken"]) => void;
+  setToToken: (toToken: OBState["toToken"]) => void;
+  setAmountControlType: (
+    openAmountControlType: OBState["amountControlType"]
+  ) => void;
+  setIsSelectTokenDialogOpen: (open: boolean) => void;
+  setAuthStatus: (authStatus: AuthenticationStatus) => void;
+  setPermit: (signature: PermitData | undefined) => void;
+  setRouteData: (routeData: RouteData) => void;
+  setTokenList: (tokenList: OBState["tokenList"]) => void;
+  setConfettiVisible: (visible: boolean) => void;
+  setMaxPathLength: (length: number) => void;
+  setIsTradeAnalysisModalVisible: (visible: boolean) => void;
+  setTradeAnalysisSwapReceipt: (swapReceipt: SwapReceipt | undefined) => void;
+  addSwapReceipt: (swapReceipt: SwapReceipt) => void;
+  updateSwapReceipt: (swapReceipt: SwapReceipt) => void;
+};
+
+export const useStore = create<OBState & OBAction>(
+  (set) =>
+    ({
+      fromToken: DEFAULT_FROM_TOKEN,
+      toToken: DEFAULT_TO_TOKEN,
+      amountControlType: undefined,
+      isSelectTokenDialogOpen: false,
+      authStatus: "unauthenticated",
+      routeData: {
+        tokens: [],
+        route: [],
+        competitors: [],
+      },
+      permit: undefined,
+      tokenList: [],
+      isConfettiVisible: false,
+      maxPathLength: 0,
+      isTradeAnalysisModalVisible: false,
+      tradeAnalysisSwapReceipt: undefined,
+      swapReceipts: [],
+
+      setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
+      setToToken: (toToken: Token) => set(() => ({ toToken })),
+      setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>
+        set(() => ({ isSelectTokenDialogOpen })),
+      setAmountControlType: (
+        amountControlType: TokenAmountControlTypes | undefined
+      ) => set(() => ({ amountControlType })),
+      setAuthStatus: (authStatus: AuthenticationStatus) =>
+        set(() => ({ authStatus })),
+      setPermit: (permit: PermitData | undefined) => set(() => ({ permit })),
+      setRouteData: (routeData: RouteData) => set(() => ({ routeData })),
+      setTokenList: (tokenList: OBState["tokenList"]) =>
+        set(() => ({ tokenList })),
+      setConfettiVisible: (isConfettiVisible: boolean) =>
+        set(() => ({ isConfettiVisible })),
+      setMaxPathLength: (maxPathLength: number) =>
+        set(() => ({ maxPathLength })),
+      setIsTradeAnalysisModalVisible: (isTradeAnalysisModalVisible: boolean) =>
+        set(() => ({ isTradeAnalysisModalVisible })),
+      setTradeAnalysisSwapReceipt: (
+        tradeAnalysisSwapReceipt: SwapReceipt | undefined
+      ) => set(() => ({ tradeAnalysisSwapReceipt })),
+      addSwapReceipt: (swapReceipt: SwapReceipt) =>
+        set((state) => ({
+          swapReceipts: [...state.swapReceipts, swapReceipt],
+        })),
+      updateSwapReceipt: (swapReceipt: SwapReceipt) => {
+        set((state) => {
+          const updatedSwapReceipts = state.swapReceipts.map((receipt) =>
+            receipt.hash === swapReceipt.hash
+              ? { ...receipt, ...swapReceipt }
+              : receipt
+          );
+          return { swapReceipts: updatedSwapReceipts };
+        });
+      },
+    }) as const
+);
+
+export const useOBStore = createSelectors(useStore);

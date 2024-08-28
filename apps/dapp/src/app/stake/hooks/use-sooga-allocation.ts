@@ -1,0 +1,74 @@
+import { useAccount, useReadContract } from "wagmi";
+import { useObWriteContract } from "@/hooks/use-ob-write-contract";
+import { useToastMessages } from "@/hooks/use-toast-messages";
+import { getErrorArray } from "@/lib/utils";
+import { useMemo } from "react";
+import { SOOGA_ABI } from "@/lib/abi/sOoga-abi";
+import { useOBStore } from "@/store/store";
+import { useObSound } from "@/hooks/use-ob-sound";
+import { useQueryClient } from "@tanstack/react-query";
+import { CONFIG } from "@/config/env";
+
+type UseUsageAllocationParams = {
+  isAllocation: boolean;
+  onSuccess?: () => void;
+};
+
+export const useSoogaAllocation = ({
+  isAllocation,
+  onSuccess,
+}: UseUsageAllocationParams) => {
+  const { address } = useAccount();
+
+  const queryClient = useQueryClient();
+
+  const setConfettiVisible = useOBStore.use.setConfettiVisible();
+  const { playOogaBooga } = useObSound();
+
+  const {
+    data: allocationData,
+    error: readAllocationError,
+    refetch,
+  } = useReadContract({
+    address: CONFIG.SOOGA_TOKEN_ADDRESS,
+    abi: SOOGA_ABI,
+    functionName: "getUsageAllocation",
+    args: [address!, CONFIG.OOGA_REWARDS_ADDRESS],
+    query: {
+      enabled: !!address,
+    },
+  });
+
+  const errors = useMemo(
+    () => getErrorArray(readAllocationError),
+    [readAllocationError]
+  );
+  useToastMessages({ type: "apiError", errors });
+
+  const { writeContract, isPending, error } = useObWriteContract({
+    successMessage: `Successfully ${isAllocation ? "" : "de"}allocated ${isAllocation ? "to" : "from"} the rewards module!`,
+    onSuccess: () => {
+      refetch();
+      onSuccess && onSuccess();
+      queryClient.invalidateQueries({ queryKey: ["balance"] });
+
+      setConfettiVisible(true);
+      playOogaBooga();
+    },
+  });
+
+  const allocate = (amount: bigint) => {
+    writeContract({
+      address: CONFIG.SOOGA_TOKEN_ADDRESS,
+      abi: SOOGA_ABI,
+      functionName: isAllocation ? "allocate" : "deallocate",
+      args: [
+        CONFIG.OOGA_REWARDS_ADDRESS,
+        amount,
+        "0x", // empty data
+      ],
+    });
+  };
+
+  return { allocationData, allocate, isPending, error };
+};

@@ -1,0 +1,225 @@
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap");
+@import "../style/rainbowkit.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  img {
+    @apply inline-block;
+  }
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0, 0%, 15%;
+    --card-foreground: 0, 0%, 100%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 43 90% 61%;
+    --primary-foreground: 32 33% 23%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 41 100% 96%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 32, 33%, 23%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 0, 0%, 25%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+
+    --main-gray: 0, 0%, 100%;
+    --main-gray-foreground: 0, 0%, 100%;
+
+    --main-black: 0, 0%, 8%;
+    --main-black-foreground: 0, 0%, 47%;
+
+    --input-bg: 0, 0%, 25%;
+    --input-bg-foreground: 0, 0%, 100%;
+
+    --error: 0, 87%, 68%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+
+    --main-gray: 0, 0%, 100%;
+    --main-gray-foreground: 0, 0%, 100%;
+
+    --main-brown: 217.2 32.6% 17.5%;
+    --main-brown-foreground: 217.2 32.6% 17.5%;
+
+    --input-bg: 0, 0%, 25%;
+    --input-bg-foreground: 0, 0%, 100%;
+
+    --error: 0, 87%, 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground min-h-screen;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loader {
+  animation: spin 1s linear infinite;
+  border-top-color: white;
+  border-left-color: #808080ff;
+}
+
+.audiowide-regular {
+  font-family: "Audiowide", sans-serif !important;
+  font-weight: 400;
+  font-style: normal;
+}
+
+body {
+  font-family: "Rubik", sans-serif !important;
+}
+
+div[role="dialog"] button.absolute.right-4.top-4.rounded-sm {
+  color: white;
+  scale: 1.4;
+  top: 33px;
+  right: 30px;
+}
+
+div[role="dialog"] button.absolute.right-4.top-4.rounded-sm:focus {
+  outline: none !important;
+  box-shadow: none;
+}
+
+li[role="status"] {
+  right: 20px;
+  width: 407px;
+  padding: 10px;
+  height: fit-content;
+}
+
+li[role="status"] button,
+li[role="status"] button:hover {
+  color: white;
+}
+li[role="status"] div {
+  width: 380px;
+  overflow: hidden;
+}
+
+.button-clicked {
+  transform: scale(0.9);
+  transition: transform 0.1s ease-in-out;
+}
+
+.sankey-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sankey-scrollbar::-webkit-scrollbar-track {
+  background: #191919;
+}
+
+.sankey-scrollbar::-webkit-scrollbar-thumb {
+  background: #fdd677;
+}
+
+.sankey-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}
+
+.sankey-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #fdd677 #191919;
+  padding-bottom: 10px;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.banner-slide-up {
+  animation: slideUp 0.5s forwards;
+}
+
+.banner-slide-down {
+  animation: slideDown 0.5s forwards;
+}
