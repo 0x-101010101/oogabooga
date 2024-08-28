@@ -696,6 +696,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Test Honeypot Finance',
       tokenURI: `${OB_STATIC_IMAGE_URL}/hpot.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xA4700DFb69C5D717Cd08e5dcCa4d319F07c049Af',
+      decimals: 18,
+      symbol: 'STONE',
+      name: 'StakeStone Ether',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/stone.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
