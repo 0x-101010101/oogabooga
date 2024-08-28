@@ -22,6 +22,7 @@ import { TokenSelectDialog } from "@/components/token-select/token-select-dialog
 import { TradeData } from "@/api/ob-api/types";
 import { useSwap } from "@/hooks/use-swap";
 import { useFillFormWithSearchParams } from "@/hooks/use-fill-form-with-search-params";
+import {Button} from "@/components/ui/button";
 
 type SwapFormProps = {
   tradeData: TradeData | undefined;
@@ -86,51 +87,59 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
   );
 
   return (
-    <>
-      <ObCard
-        containerClasses="max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
-        contentClasses="pb-11"
-        header="Swap"
-        headerEndAdornment={<SwapSettings />}
-        content={
-          <div className="flex flex-col w-full items-center gap-2">
-            <SwapTokenAmountControl
-              price={fromTokenConversionRate}
-              usdPrice={fromTokenUsdPrice}
-              token={fromToken}
-              type={TokenAmountControlTypes.Pay}
-              pairToken={toToken}
-              errorMessage={swapForm.formState.errors.fromTokenAmount?.message}
-              isPriceFetching={isTradeDataLoading}
-            />
-            <ReverseSwapDirection />
-            <SwapTokenAmountControl
-              price={toTokenConversionRate}
-              usdPrice={toTokenUsdPrice}
-              token={toToken}
-              type={TokenAmountControlTypes.Receive}
-              disabled
-              pairToken={fromToken}
-              errorMessage={swapForm.formState.errors.toTokenAmount?.message}
-              isPriceFetching={isTradeDataLoading}
-            />
-          </div>
-        }
-        footer={
-          <>
-            <TradeInfo tradeData={tradeData} />
-            {isHighPriceImpact && <HighPriceImpactAlert />}
-            <SubmitSwapButton
-              handleClick={handleSwap}
-              isSwapPossible={isSwapPossible}
-              isLoading={isPending || !!isTradeDataLoading}
-              disableSwapButton={disableSwapButton}
-            />
-          </>
-        }
-      />
-      <TokenSelectDialog />
-    </>
+      <>
+        <Button
+            type="button"
+            onClick={() => {
+              throw new Error("Sentry Frontend Error");
+            }}
+        >
+          Throw error
+        </Button>
+        <ObCard
+            containerClasses="max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
+            contentClasses="pb-11"
+            header="Swap"
+            headerEndAdornment={<SwapSettings/>}
+            content={
+              <div className="flex flex-col w-full items-center gap-2">
+                <SwapTokenAmountControl
+                    price={fromTokenConversionRate}
+                    usdPrice={fromTokenUsdPrice}
+                    token={fromToken}
+                    type={TokenAmountControlTypes.Pay}
+                    pairToken={toToken}
+                    errorMessage={swapForm.formState.errors.fromTokenAmount?.message}
+                    isPriceFetching={isTradeDataLoading}
+                />
+                <ReverseSwapDirection/>
+                <SwapTokenAmountControl
+                    price={toTokenConversionRate}
+                    usdPrice={toTokenUsdPrice}
+                    token={toToken}
+                    type={TokenAmountControlTypes.Receive}
+                    disabled
+                    pairToken={fromToken}
+                    errorMessage={swapForm.formState.errors.toTokenAmount?.message}
+                    isPriceFetching={isTradeDataLoading}
+                />
+              </div>
+            }
+            footer={
+              <>
+                <TradeInfo tradeData={tradeData}/>
+                {isHighPriceImpact && <HighPriceImpactAlert/>}
+                <SubmitSwapButton
+                    handleClick={handleSwap}
+                    isSwapPossible={isSwapPossible}
+                    isLoading={isPending || !!isTradeDataLoading}
+                    disableSwapButton={disableSwapButton}
+                />
+              </>
+            }
+        />
+        <TokenSelectDialog/>
+      </>
   );
 };
 
