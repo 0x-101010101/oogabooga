@@ -22,7 +22,6 @@ import { TokenSelectDialog } from "@/components/token-select/token-select-dialog
 import { TradeData } from "@/api/ob-api/types";
 import { useSwap } from "@/hooks/use-swap";
 import { useFillFormWithSearchParams } from "@/hooks/use-fill-form-with-search-params";
-import {Button} from "@/components/ui/button";
 
 type SwapFormProps = {
   tradeData: TradeData | undefined;
@@ -88,14 +87,6 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
 
   return (
       <>
-        <Button
-            type="button"
-            onClick={() => {
-              throw new Error("Sentry Frontend Error");
-            }}
-        >
-          Throw error
-        </Button>
         <ObCard
             containerClasses="max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
             contentClasses="pb-11"
