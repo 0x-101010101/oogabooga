@@ -70,7 +70,7 @@ export class HoneySwapRPool extends BridgeUnlimited {
 
   // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
-    return this.reserve0 < BigInt(amount) * 10n
+    return this.reserve0 < BigInt(Math.round(amount)) * 10n
   }
 
   override poolType(): PoolType {
