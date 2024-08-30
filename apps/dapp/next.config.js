@@ -31,6 +31,7 @@ module.exports = withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   hideSourceMaps: true,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
   tunnelRoute: '/monitoring-tunnel',
   disableLogger: true,
   automaticVercelMonitors: true,

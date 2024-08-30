@@ -14,14 +14,7 @@ export function Navigation() {
         <NavigationLink
           key={i}
           address={link.address}
-          active={
-            path === link.address ||
-            path.includes(
-              link.address.slice(1).length > 0
-                ? link.address.slice(1)
-                : 'undefined',
-            )
-          }
+          active={path === link.address}
           text={link.label}
         />
       ))}
