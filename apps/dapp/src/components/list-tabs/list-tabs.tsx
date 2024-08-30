@@ -1,12 +1,12 @@
-import React from "react";
-import { TabItem } from "@/components/swap-settings/tabs/settings-tabs";
-import ListTabItem from "./list-tab-item";
+import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
+import React from 'react'
+import ListTabItem from './list-tab-item'
 
 type ListTabsProps = {
-  tabs: TabItem[];
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-};
+  tabs: TabItem[]
+  activeTab: string
+  setActiveTab: (tab: string) => void
+}
 
 const ListTabs = ({ tabs, activeTab, setActiveTab }: ListTabsProps) => {
   return (
@@ -21,7 +21,7 @@ const ListTabs = ({ tabs, activeTab, setActiveTab }: ListTabsProps) => {
         />
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default ListTabs;
+export default ListTabs

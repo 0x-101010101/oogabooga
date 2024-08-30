@@ -1,19 +1,15 @@
-"use client";
+'use client'
 
-import React from "react";
-import TokenRoutes from "@/components/token-route/token-routes";
-import Image from "next/image";
-import { useTradeData } from "@/hooks/use-trade-data";
-import SwapForm from "./swap-form";
-import TradeAnalysisPopup from "@/components/trade-analysis-popup/trade-analysis-popup";
-import Confetti from "@/components/confeti/confetti";
+import Confetti from '@/components/confeti/confetti'
+import TokenRoutes from '@/components/token-route/token-routes'
+import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
+import { useTradeData } from '@/hooks/use-trade-data'
+import Image from 'next/image'
+import React from 'react'
+import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {
-  const {
-    data: tradeData,
-    isLoading,
-    isParamsChangedFetching,
-  } = useTradeData();
+  const { data: tradeData, isLoading, isParamsChangedFetching } = useTradeData()
 
   return (
     <div
@@ -42,7 +38,7 @@ const SwapFormWrapper = () => {
       <TradeAnalysisPopup />
       <Confetti />
     </div>
-  );
-};
+  )
+}
 
-export default SwapFormWrapper;
+export default SwapFormWrapper

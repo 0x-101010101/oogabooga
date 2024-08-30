@@ -1,12 +1,12 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { SOCIAL_MEDIA_LINKS } from "@/lib/constants";
+import { Button } from '@/components/ui/button'
+import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
+import Link from 'next/link'
+import React from 'react'
 
 type ErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
+  error: Error & { digest?: string }
+  reset: () => void
+}
 
 const ErrorMessage = ({ error, reset }: ErrorProps) => (
   <div
@@ -30,7 +30,7 @@ const ErrorMessage = ({ error, reset }: ErrorProps) => (
           <textarea
             readOnly
             className="w-full p-2 mb-4 text-sm text-mainblack-foreground bg-gray-200 rounded min-h-[100px]"
-            value={`Error: ${error.message}\nStack: ${error.stack || "N/A"}`}
+            value={`Error: ${error.message}\nStack: ${error.stack || 'N/A'}`}
           />
           <div className="flex flex-col gap-2">
             <Button onClick={() => reset()}>Try again</Button>
@@ -46,6 +46,6 @@ const ErrorMessage = ({ error, reset }: ErrorProps) => (
       </div>
     </div>
   </div>
-);
+)
 
-export default ErrorMessage;
+export default ErrorMessage

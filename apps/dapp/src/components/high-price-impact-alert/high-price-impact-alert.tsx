@@ -1,10 +1,10 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from '@/components/ui/checkbox'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import React from 'react'
+import { Controller } from 'react-hook-form'
 
 const HighPriceImpactAlert = () => {
-  const { control } = useSwapFormContext();
+  const { control } = useSwapFormContext()
 
   return (
     <div className="pt-4 w-full mb-4 text-sm" role="alert">
@@ -30,7 +30,7 @@ const HighPriceImpactAlert = () => {
         )}
       />
     </div>
-  );
-};
+  )
+}
 
-export default HighPriceImpactAlert;
+export default HighPriceImpactAlert

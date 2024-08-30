@@ -1,19 +1,19 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from '@/components/ui/tooltip'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
 type LinkIconProps = {
-  link: string;
-  variant?: "contract";
-  size?: number;
-  tooltipText: string;
-};
+  link: string
+  variant?: 'contract'
+  size?: number
+  tooltipText: string
+}
 
 const LinkIcon = ({ link, variant, size, tooltipText }: LinkIconProps) => {
   return (
@@ -23,9 +23,9 @@ const LinkIcon = ({ link, variant, size, tooltipText }: LinkIconProps) => {
           <Link href={link} target="_blank">
             <Image
               src={
-                variant === "contract"
-                  ? "/icons/contract.svg"
-                  : "/icons/link.svg"
+                variant === 'contract'
+                  ? '/icons/contract.svg'
+                  : '/icons/link.svg'
               }
               alt="Link"
               width={size ?? 24}
@@ -39,7 +39,7 @@ const LinkIcon = ({ link, variant, size, tooltipText }: LinkIconProps) => {
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  );
-};
+  )
+}
 
-export default LinkIcon;
+export default LinkIcon

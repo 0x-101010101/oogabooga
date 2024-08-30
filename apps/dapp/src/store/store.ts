@@ -1,6 +1,6 @@
-import { create } from "zustand";
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from "@/lib/constants";
-import {
+import type { TradeToken } from '@/api/ob-api/types'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import type {
   Competitor,
   PermitData,
   PriceData,
@@ -8,53 +8,53 @@ import {
   SwapReceipt,
   Token,
   TokenAmountControlTypes,
-} from "@/lib/types";
-import { AuthenticationStatus } from "@rainbow-me/rainbowkit";
-import { TradeToken } from "@/api/ob-api/types";
-import { createSelectors } from "@/store/create-selectors";
+} from '@/lib/types'
+import { createSelectors } from '@/store/create-selectors'
+import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
+import { create } from 'zustand'
 
 //todo split store to logical slices
 export type RouteData = {
-  tokens: TradeToken[];
-  route: Route[];
-  competitors: Competitor[];
-};
+  tokens: TradeToken[]
+  route: Route[]
+  competitors: Competitor[]
+}
 
 interface OBState {
   // TODO move form data to form context
-  fromToken: Token;
-  toToken: Token;
-  amountControlType: TokenAmountControlTypes | undefined;
-  isSelectTokenDialogOpen: boolean;
-  authStatus: AuthenticationStatus;
-  permit: PermitData | undefined;
-  routeData: RouteData;
-  tokenList: (Token & PriceData)[];
-  isConfettiVisible: boolean;
-  maxPathLength: number;
-  isTradeAnalysisModalVisible: boolean;
-  tradeAnalysisSwapReceipt: SwapReceipt | undefined;
-  swapReceipts: SwapReceipt[];
+  fromToken: Token
+  toToken: Token
+  amountControlType: TokenAmountControlTypes | undefined
+  isSelectTokenDialogOpen: boolean
+  authStatus: AuthenticationStatus
+  permit: PermitData | undefined
+  routeData: RouteData
+  tokenList: (Token & PriceData)[]
+  isConfettiVisible: boolean
+  maxPathLength: number
+  isTradeAnalysisModalVisible: boolean
+  tradeAnalysisSwapReceipt: SwapReceipt | undefined
+  swapReceipts: SwapReceipt[]
 }
 
 type OBAction = {
-  setFromToken: (fromToken: OBState["fromToken"]) => void;
-  setToToken: (toToken: OBState["toToken"]) => void;
+  setFromToken: (fromToken: OBState['fromToken']) => void
+  setToToken: (toToken: OBState['toToken']) => void
   setAmountControlType: (
-    openAmountControlType: OBState["amountControlType"]
-  ) => void;
-  setIsSelectTokenDialogOpen: (open: boolean) => void;
-  setAuthStatus: (authStatus: AuthenticationStatus) => void;
-  setPermit: (signature: PermitData | undefined) => void;
-  setRouteData: (routeData: RouteData) => void;
-  setTokenList: (tokenList: OBState["tokenList"]) => void;
-  setConfettiVisible: (visible: boolean) => void;
-  setMaxPathLength: (length: number) => void;
-  setIsTradeAnalysisModalVisible: (visible: boolean) => void;
-  setTradeAnalysisSwapReceipt: (swapReceipt: SwapReceipt | undefined) => void;
-  addSwapReceipt: (swapReceipt: SwapReceipt) => void;
-  updateSwapReceipt: (swapReceipt: SwapReceipt) => void;
-};
+    openAmountControlType: OBState['amountControlType'],
+  ) => void
+  setIsSelectTokenDialogOpen: (open: boolean) => void
+  setAuthStatus: (authStatus: AuthenticationStatus) => void
+  setPermit: (signature: PermitData | undefined) => void
+  setRouteData: (routeData: RouteData) => void
+  setTokenList: (tokenList: OBState['tokenList']) => void
+  setConfettiVisible: (visible: boolean) => void
+  setMaxPathLength: (length: number) => void
+  setIsTradeAnalysisModalVisible: (visible: boolean) => void
+  setTradeAnalysisSwapReceipt: (swapReceipt: SwapReceipt | undefined) => void
+  addSwapReceipt: (swapReceipt: SwapReceipt) => void
+  updateSwapReceipt: (swapReceipt: SwapReceipt) => void
+}
 
 export const useStore = create<OBState & OBAction>(
   (set) =>
@@ -63,7 +63,7 @@ export const useStore = create<OBState & OBAction>(
       toToken: DEFAULT_TO_TOKEN,
       amountControlType: undefined,
       isSelectTokenDialogOpen: false,
-      authStatus: "unauthenticated",
+      authStatus: 'unauthenticated',
       routeData: {
         tokens: [],
         route: [],
@@ -82,13 +82,13 @@ export const useStore = create<OBState & OBAction>(
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>
         set(() => ({ isSelectTokenDialogOpen })),
       setAmountControlType: (
-        amountControlType: TokenAmountControlTypes | undefined
+        amountControlType: TokenAmountControlTypes | undefined,
       ) => set(() => ({ amountControlType })),
       setAuthStatus: (authStatus: AuthenticationStatus) =>
         set(() => ({ authStatus })),
       setPermit: (permit: PermitData | undefined) => set(() => ({ permit })),
       setRouteData: (routeData: RouteData) => set(() => ({ routeData })),
-      setTokenList: (tokenList: OBState["tokenList"]) =>
+      setTokenList: (tokenList: OBState['tokenList']) =>
         set(() => ({ tokenList })),
       setConfettiVisible: (isConfettiVisible: boolean) =>
         set(() => ({ isConfettiVisible })),
@@ -97,7 +97,7 @@ export const useStore = create<OBState & OBAction>(
       setIsTradeAnalysisModalVisible: (isTradeAnalysisModalVisible: boolean) =>
         set(() => ({ isTradeAnalysisModalVisible })),
       setTradeAnalysisSwapReceipt: (
-        tradeAnalysisSwapReceipt: SwapReceipt | undefined
+        tradeAnalysisSwapReceipt: SwapReceipt | undefined,
       ) => set(() => ({ tradeAnalysisSwapReceipt })),
       addSwapReceipt: (swapReceipt: SwapReceipt) =>
         set((state) => ({
@@ -108,12 +108,12 @@ export const useStore = create<OBState & OBAction>(
           const updatedSwapReceipts = state.swapReceipts.map((receipt) =>
             receipt.hash === swapReceipt.hash
               ? { ...receipt, ...swapReceipt }
-              : receipt
-          );
-          return { swapReceipts: updatedSwapReceipts };
-        });
+              : receipt,
+          )
+          return { swapReceipts: updatedSwapReceipts }
+        })
       },
-    }) as const
-);
+    }) as const,
+)
 
-export const useOBStore = createSelectors(useStore);
+export const useOBStore = createSelectors(useStore)

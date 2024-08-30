@@ -1,34 +1,32 @@
-import React from "react";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
-import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from "@/lib/constants";
-import Image from "next/image";
-import { formatBigIntTokenAmount, roundAmount } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import ObCard from "@/components/ob-card/ob-card";
-import { useTokenBalance } from "@/hooks/use-token-balance";
-import { useTokenUsdPrices } from "@/hooks/use-token-usd-prices";
-import { useClaim } from "@/app/stake/hooks/use-claim";
-import { useAvailableRewardsAmount } from "@/app/stake/hooks/use-available-rewards-amount";
+import { useAvailableRewardsAmount } from '@/app/stake/hooks/use-available-rewards-amount'
+import { useClaim } from '@/app/stake/hooks/use-claim'
+import ObCard from '@/components/ob-card/ob-card'
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import { Button } from '@/components/ui/button'
+import { useTokenBalance } from '@/hooks/use-token-balance'
+import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
+import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
+import { formatBigIntTokenAmount, roundAmount } from '@/lib/utils'
+import Image from 'next/image'
+import React from 'react'
 
 const StakingStats = () => {
-  const { data: oogaBalance, isLoading: isOogaBalanceLoading } =
-    useTokenBalance({ token: OOGA_TOKEN_DETAILS });
-  const { data: sOogaBalance, isLoading: isSOogaBalanceLoading } =
-    useTokenBalance({
-      token: STAKED_OOGA_TOKEN_DETAILS,
-    });
+  const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
+  const { data: sOogaBalance } = useTokenBalance({
+    token: STAKED_OOGA_TOKEN_DETAILS,
+  })
   const { rewardsAmount } = useAvailableRewardsAmount({
     refetchInterval: 1000,
-  });
-  const { claim, isPending } = useClaim();
-  const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS]);
+  })
+  const { claim, isPending } = useClaim()
+  const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
 
   const formattedRewardsAmount = formatBigIntTokenAmount(
     rewardsAmount,
-    OOGA_TOKEN_DETAILS.decimals
-  );
+    OOGA_TOKEN_DETAILS.decimals,
+  )
 
-  const oogaUSDValue = (prices?.[0] ?? 0) * Number(formattedRewardsAmount);
+  const oogaUSDValue = (prices?.[0] ?? 0) * Number(formattedRewardsAmount)
 
   return (
     <ObCard
@@ -48,7 +46,7 @@ const StakingStats = () => {
                 <div className="text-[13px]">
                   {formatBigIntTokenAmount(
                     oogaBalance?.value,
-                    OOGA_TOKEN_DETAILS.decimals
+                    OOGA_TOKEN_DETAILS.decimals,
                   )}
                 </div>
               </div>
@@ -70,14 +68,14 @@ const StakingStats = () => {
                 <div className="text-[13px]">
                   {formatBigIntTokenAmount(
                     sOogaBalance?.value,
-                    OOGA_TOKEN_DETAILS.decimals
+                    OOGA_TOKEN_DETAILS.decimals,
                   )}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="border-b border-[#404040] my-2"></div>
+          <div className="border-b border-[#404040] my-2" />
 
           <div className="flex flex-row justify-between items-end">
             <div>
@@ -86,7 +84,7 @@ const StakingStats = () => {
                 alt="Bera Lady"
                 width={192}
                 height={200}
-                style={{ position: "relative", top: "0" }}
+                style={{ position: 'relative', top: '0' }}
                 className="hidden md:block"
               />
             </div>
@@ -107,7 +105,7 @@ const StakingStats = () => {
                   </p>
                 </div>
                 <p className="text-[10px] font-semibold text-[#787878]">
-                  {oogaUSDValue ? "$" + roundAmount(oogaUSDValue, 2) : ""}
+                  {oogaUSDValue ? `$${roundAmount(oogaUSDValue, 2)}` : ''}
                 </p>
               </div>
               <Button
@@ -126,7 +124,7 @@ const StakingStats = () => {
                 alt="Bera Gentleman"
                 width={190}
                 height={186}
-                style={{ position: "relative", top: "1px" }}
+                style={{ position: 'relative', top: '1px' }}
                 className="hidden md:block"
               />
             </div>
@@ -134,7 +132,7 @@ const StakingStats = () => {
         </div>
       }
     />
-  );
-};
+  )
+}
 
-export default StakingStats;
+export default StakingStats

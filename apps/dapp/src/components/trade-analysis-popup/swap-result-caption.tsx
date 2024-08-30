@@ -1,16 +1,16 @@
-import React from "react";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
-import { formatBigIntTokenAmount } from "@/lib/utils";
-import { SwapReceipt } from "@/lib/types";
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import type { SwapReceipt } from '@/lib/types'
+import { formatBigIntTokenAmount } from '@/lib/utils'
+import React from 'react'
 
 type SwapReceiptProps = {
-  swapReceipt: SwapReceipt | undefined;
-};
+  swapReceipt: SwapReceipt | undefined
+}
 
 const SwapResultCaption = ({ swapReceipt }: SwapReceiptProps) => {
-  if (!swapReceipt) return null;
+  if (!swapReceipt) return null
 
-  const { fromToken, fromTokenAmount, toToken, toTokenAmount } = swapReceipt;
+  const { fromToken, fromTokenAmount, toToken, toTokenAmount } = swapReceipt
 
   return (
     <div className="flex flex-col md:flex-row gap-1 text-white items-center mb-4">
@@ -24,7 +24,7 @@ const SwapResultCaption = ({ swapReceipt }: SwapReceiptProps) => {
           {formatBigIntTokenAmount(
             fromTokenAmount,
             fromToken?.decimals,
-            fromToken?.symbol
+            fromToken?.symbol,
           )}
         </p>
       </div>
@@ -39,12 +39,12 @@ const SwapResultCaption = ({ swapReceipt }: SwapReceiptProps) => {
           {formatBigIntTokenAmount(
             toTokenAmount,
             toToken?.decimals,
-            toToken?.symbol
+            toToken?.symbol,
           )}
         </p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default SwapResultCaption;
+export default SwapResultCaption

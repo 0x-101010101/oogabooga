@@ -1,20 +1,20 @@
-import { Button } from "@/components/ui/button";
-import { useMemo } from "react";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
-import { useTokenBalance } from "@/hooks/use-token-balance";
-import { useAccount } from "wagmi";
-import { debounce } from "lodash";
-import { useOBStore } from "@/store/store";
-import { getNumberFromBigIntTokenAmount } from "@/lib/utils";
-import ObConnectButton from "@/components/ob-connect-button/ob-connect-button";
-import { DEFAULT_CHAIN_ID } from "@/lib/constants";
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
+import { Button } from '@/components/ui/button'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useTokenBalance } from '@/hooks/use-token-balance'
+import { DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { debounce } from 'lodash'
+import { useMemo } from 'react'
+import { useAccount } from 'wagmi'
 
 type SubmitSwapButtonProps = {
-  handleClick: () => void;
-  isSwapPossible: boolean;
-  isLoading: boolean;
-  disableSwapButton: boolean;
-};
+  handleClick: () => void
+  isSwapPossible: boolean
+  isLoading: boolean
+  disableSwapButton: boolean
+}
 
 const SubmitSwapButton = ({
   handleClick,
@@ -22,26 +22,26 @@ const SubmitSwapButton = ({
   isSwapPossible,
   disableSwapButton,
 }: SubmitSwapButtonProps) => {
-  const swapForm = useSwapFormContext();
-  const { address, chainId } = useAccount();
+  const swapForm = useSwapFormContext()
+  const { address, chainId } = useAccount()
 
-  const fromToken = useOBStore.use.fromToken();
+  const fromToken = useOBStore.use.fromToken()
 
-  const fromTokenAmount = swapForm.watch("fromTokenAmount");
-  const toTokenAmount = swapForm.watch("toTokenAmount");
+  const fromTokenAmount = swapForm.watch('fromTokenAmount')
+  const toTokenAmount = swapForm.watch('toTokenAmount')
 
-  const { data } = useTokenBalance({ token: fromToken });
+  const { data } = useTokenBalance({ token: fromToken })
 
   const isEnoughBalance = useMemo(() => {
-    if (!data) return false;
-    if (!fromTokenAmount) return true;
+    if (!data) return false
+    if (!fromTokenAmount) return true
 
     const fromTokenBalance = getNumberFromBigIntTokenAmount(
       data.value,
-      data.decimals
-    );
-    return fromTokenBalance >= Number(fromTokenAmount);
-  }, [data, fromTokenAmount]);
+      data.decimals,
+    )
+    return fromTokenBalance >= Number(fromTokenAmount)
+  }, [data, fromTokenAmount])
 
   const isSwapButtonDisabled = useMemo(
     () =>
@@ -51,9 +51,9 @@ const SubmitSwapButton = ({
       !address ||
       isLoading ||
       disableSwapButton ||
-      fromTokenAmount === "0" ||
+      fromTokenAmount === '0' ||
       !toTokenAmount ||
-      toTokenAmount === "0",
+      toTokenAmount === '0',
     [
       fromToken,
       fromTokenAmount,
@@ -62,23 +62,23 @@ const SubmitSwapButton = ({
       isLoading,
       disableSwapButton,
       toTokenAmount,
-    ]
-  );
+    ],
+  )
 
   const swapButtonText = useMemo(() => {
-    if (!toTokenAmount) return "No routes found";
+    if (!toTokenAmount) return 'No routes found'
 
     if (isEnoughBalance) {
       if (isSwapPossible) {
-        if (fromTokenAmount === "0" || !fromTokenAmount) {
-          return "Enter an amount";
+        if (fromTokenAmount === '0' || !fromTokenAmount) {
+          return 'Enter an amount'
         }
-        return "Swap";
+        return 'Swap'
       } else {
-        return "Approve";
+        return 'Approve'
       }
     } else {
-      return `Insufficient ${fromToken.symbol}`;
+      return `Insufficient ${fromToken.symbol}`
     }
   }, [
     isSwapPossible,
@@ -86,12 +86,12 @@ const SubmitSwapButton = ({
     fromToken.symbol,
     fromTokenAmount,
     toTokenAmount,
-  ]);
+  ])
 
-  const debouncedHandleClick = debounce(handleClick, 200);
+  const debouncedHandleClick = debounce(handleClick, 200)
 
   if (!address || chainId !== DEFAULT_CHAIN_ID)
-    return <ObConnectButton buttonClassName="h-[46px]" fullWidth />;
+    return <ObConnectButton buttonClassName="h-[46px]" fullWidth />
 
   return (
     <Button
@@ -102,7 +102,7 @@ const SubmitSwapButton = ({
     >
       {swapButtonText}
     </Button>
-  );
-};
+  )
+}
 
-export default SubmitSwapButton;
+export default SubmitSwapButton

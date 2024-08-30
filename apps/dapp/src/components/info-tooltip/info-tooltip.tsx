@@ -1,27 +1,27 @@
-import React, { useState } from "react";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import Image from "next/image";
+} from '@/components/ui/hover-card'
+import Image from 'next/image'
+import React, { useState } from 'react'
 
 type InfoTooltipProps = {
-  width?: number;
-  height?: number;
-  text: string;
-};
+  width?: number
+  height?: number
+  text: string
+}
 
 const InfoTooltip = ({ width, height, text }: InfoTooltipProps) => {
-  const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined);
+  const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
   const handleHoverTriggerClick = () => {
     if (isOpen) {
-      setIsOpen(undefined);
+      setIsOpen(undefined)
     } else {
-      setIsOpen(true);
+      setIsOpen(true)
     }
-  };
+  }
 
   return (
     <HoverCard openDelay={100} open={isOpen}>
@@ -39,7 +39,7 @@ const InfoTooltip = ({ width, height, text }: InfoTooltipProps) => {
       </HoverCardTrigger>
       <HoverCardContent align="start">{text}</HoverCardContent>
     </HoverCard>
-  );
-};
+  )
+}
 
-export default InfoTooltip;
+export default InfoTooltip

@@ -1,65 +1,61 @@
-import { useAccount, useReadContract } from "wagmi";
-import { useObWriteContract } from "@/hooks/use-ob-write-contract";
-import { useToastMessages } from "@/hooks/use-toast-messages";
-import { getErrorArray } from "@/lib/utils";
-import { useCallback, useMemo } from "react";
-import { Address, erc20Abi } from "viem";
-import { SOOGA_ABI } from "@/lib/abi/sOoga-abi";
-import { useQueryClient } from "@tanstack/react-query";
-import { useOBStore } from "@/store/store";
-import { useObSound } from "@/hooks/use-ob-sound";
-import { CONFIG } from "@/config/env";
+import { CONFIG } from '@/config/env'
+import { useObSound } from '@/hooks/use-ob-sound'
+import { useObWriteContract } from '@/hooks/use-ob-write-contract'
+import { useToastMessages } from '@/hooks/use-toast-messages'
+import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
+import { getErrorArray } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
+import { type Address, erc20Abi } from 'viem'
+import { useAccount, useReadContract } from 'wagmi'
 
 type useFinalizeRedeemParams = {
-  onSuccess?: () => void;
-};
+  onSuccess?: () => void
+}
 
 export const useFinalizeRedeem = ({ onSuccess }: useFinalizeRedeemParams) => {
-  const { address } = useAccount();
+  const { address } = useAccount()
 
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
-  const setConfettiVisible = useOBStore.use.setConfettiVisible();
-  const { playOogaBooga } = useObSound();
+  const setConfettiVisible = useOBStore.use.setConfettiVisible()
+  const { playOogaBooga } = useObSound()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const onClaimSuccess = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["balance"] });
-    onSuccess && onSuccess();
-    setConfettiVisible(true);
-    playOogaBooga();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryClient]);
+    queryClient.invalidateQueries({ queryKey: ['balance'] })
+    onSuccess?.()
+    setConfettiVisible(true)
+    playOogaBooga()
+  }, [queryClient])
 
-  const {
-    data: oogaBalance,
-    refetch: refetchOogaBalance,
-    error: readOogaBalanceError,
-  } = useReadContract({
+  const { data: oogaBalance, error: readOogaBalanceError } = useReadContract({
     address: CONFIG.OOGA_TOKEN_ADDRESS,
     abi: erc20Abi,
-    functionName: "balanceOf",
+    functionName: 'balanceOf',
     args: [address!],
-  });
+  })
 
   const errors = useMemo(
     () => getErrorArray(readOogaBalanceError),
-    [readOogaBalanceError]
-  );
-  useToastMessages({ type: "apiError", errors });
+    [readOogaBalanceError],
+  )
+  useToastMessages({ type: 'apiError', errors })
 
   const { writeContract, isPending, error } = useObWriteContract({
     onSuccess: onClaimSuccess,
-    successMessage: "Claim success!",
-  });
+    successMessage: 'Claim success!',
+  })
 
   const claim = (index: number) => {
     writeContract({
       address: CONFIG.SOOGA_TOKEN_ADDRESS as Address,
       abi: SOOGA_ABI,
-      functionName: "finalizeRedeem",
+      functionName: 'finalizeRedeem',
       args: [BigInt(index)],
-    });
-  };
+    })
+  }
 
-  return { oogaBalance, claim, isPending, error };
-};
+  return { oogaBalance, claim, isPending, error }
+}

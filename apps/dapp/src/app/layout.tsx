@@ -1,46 +1,46 @@
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Providers } from "@/components/providers/providers";
-import { Analytics } from "@vercel/analytics/next";
-import { Toaster } from "@/components/ui/toaster";
-import { ReactNode } from "react";
-import type { Metadata } from "next";
-import GoogleAnalytics from "@/components/google-analytics/google-analytics";
-import NotificationBanner from "@/components/notification-banner/notification-banner";
-import { CONFIG } from "@/config/env";
-import { Header } from "@/components/header/header";
-import Footer from "@/components/footer/footer";
+import { Inter } from 'next/font/google'
+import './globals.css'
+import Footer from '@/components/footer/footer'
+import GoogleAnalytics from '@/components/google-analytics/google-analytics'
+import { Header } from '@/components/header/header'
+import NotificationBanner from '@/components/notification-banner/notification-banner'
+import { Providers } from '@/components/providers/providers'
+import { Toaster } from '@/components/ui/toaster'
+import { CONFIG } from '@/config/env'
+import { Analytics } from '@vercel/analytics/next'
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: "Ooga Booga",
-  description: "Berachain’s Native Liquidity Aggregator",
+  title: 'Ooga Booga',
+  description: 'Berachain’s Native Liquidity Aggregator',
   metadataBase: new URL(CONFIG.OB_URL),
   openGraph: {
-    description: "Berachain’s Native Liquidity Aggregator",
-    title: "Ooga Booga",
+    description: 'Berachain’s Native Liquidity Aggregator',
+    title: 'Ooga Booga',
     images: [
       {
-        url: "/social-preview.png",
+        url: '/social-preview.png',
         width: 1200,
         height: 630,
-        alt: "Ooga Booga",
+        alt: 'Ooga Booga',
       },
     ],
     url: CONFIG.OB_URL,
   },
   twitter: {
-    description: "Berachain’s Native Liquidity Aggregator",
-    title: "Ooga Booga",
-    images: ["/social-preview.png"],
+    description: 'Berachain’s Native Liquidity Aggregator',
+    title: 'Ooga Booga',
+    images: ['/social-preview.png'],
   },
-};
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: ReactNode;
+  children: ReactNode
 }>) {
   return (
     <html lang="en">
@@ -63,5 +63,5 @@ export default function RootLayout({
         <Analytics />
       </body>
     </html>
-  );
+  )
 }

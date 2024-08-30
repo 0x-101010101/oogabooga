@@ -1,5 +1,5 @@
-import React from "react";
-import Link from "next/link";
+import Link from 'next/link'
+import React from 'react'
 
 const Page = () => {
   return (
@@ -122,13 +122,13 @@ const Page = () => {
           </li>
           <li className="mb-4">
             <strong>&quot;Portal&quot;</strong> means the OogaBooga website
-            located at{" "}
+            located at{' '}
             <Link
               href="https://oogabooga.io"
               className="text-blue-400 hover:text-blue-600"
             >
               https://OogaBooga.io
-            </Link>{" "}
+            </Link>{' '}
             and all associated sites linked thereto by OogaBooga and its
             Affiliates, including OogaBooga&apos;s decentralised application
             layer on the Berachain Blockchain.
@@ -696,7 +696,7 @@ const Page = () => {
           User should maintain copies of OogaBooga&apos;s Communications by
           printing a paper copy or saving an electronic copy. The User may also
           contact OogaBooga&apos;s support team to request additional electronic
-          copies of Communications by filing a support request at{" "}
+          copies of Communications by filing a support request at{' '}
           <Link
             href="mailto:info@oogabooga.io"
             className="text-blue-400 hover:text-blue-600"
@@ -950,13 +950,13 @@ const Page = () => {
         <p className="mb-4">
           We will use our best efforts to resolve potential disputes through
           informal, good-faith negotiations. If a potential dispute arises, you
-          must first contact us by email at{" "}
+          must first contact us by email at{' '}
           <Link
             href="mailto:info@oogabooga.io"
             className="text-blue-400 hover:text-blue-600"
           >
             info@oogabooga.io
-          </Link>{" "}
+          </Link>{' '}
           so we can attempt to resolve it without resorting to formal dispute
           resolution. If we cannot reach an informal resolution, then you and
           OogaBooga agree to determine the potential dispute according to the
@@ -989,7 +989,7 @@ const Page = () => {
         <h3 className="text-2xl font-bold mb-4">22. CONTACT US</h3>
         <p className="mb-4">
           Please send your feedback, comments, or requests for technical support
-          to{" "}
+          to{' '}
           <Link
             href="mailto:info@oogabooga.io"
             className="text-blue-400 hover:text-blue-600"
@@ -1000,7 +1000,7 @@ const Page = () => {
         </p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Page;
+export default Page

@@ -1,14 +1,14 @@
-import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import { SOOGA_ABI } from "@/lib/abi/sOoga-abi";
-import { CONFIG } from "@/config/env";
-import { useMemo } from "react";
+import { CONFIG } from '@/config/env'
+import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
+import { useMemo } from 'react'
+import { useAccount, useReadContract, useReadContracts } from 'wagmi'
 
 type UseUserRedeemsProps = {
-  refetchInterval?: number;
-};
+  refetchInterval?: number
+}
 
 export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
-  const { address } = useAccount();
+  const { address } = useAccount()
 
   const {
     data: redeemsLength,
@@ -18,19 +18,19 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
   } = useReadContract({
     address: CONFIG.SOOGA_TOKEN_ADDRESS,
     abi: SOOGA_ABI,
-    functionName: "getUserRedeemsLength",
+    functionName: 'getUserRedeemsLength',
     args: [address!],
     query: {
       refetchInterval,
-      notifyOnChangeProps: "all",
+      notifyOnChangeProps: 'all',
       enabled: !!address,
     },
-  });
+  })
 
   const sOogaContract = {
     address: CONFIG.SOOGA_TOKEN_ADDRESS,
     abi: SOOGA_ABI,
-  } as const;
+  } as const
 
   const {
     data: redeemsData,
@@ -38,24 +38,24 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
     isLoading: isRedeemsLoading,
   } = useReadContracts({
     contracts: Array.from(
-      { length: Number.parseInt(redeemsLength?.toString() || "0") },
+      { length: Number.parseInt(redeemsLength?.toString() || '0') },
       (_, index) => ({
         ...sOogaContract,
-        functionName: "getUserRedeem",
+        functionName: 'getUserRedeem',
         args: [address!, index],
-      })
+      }),
     ),
     query: {
       enabled: !!redeemsLength && !!address,
     },
-  });
+  })
 
   const errors = useMemo(() => {
-    const errorList = [];
-    if (redeemsError) errorList.push(redeemsError);
-    if (redeemsLengthError) errorList.push(redeemsLengthError);
-    return errorList;
-  }, [redeemsError, redeemsLengthError]);
+    const errorList = []
+    if (redeemsError) errorList.push(redeemsError)
+    if (redeemsLengthError) errorList.push(redeemsLengthError)
+    return errorList
+  }, [redeemsError, redeemsLengthError])
   return {
     redeems: Array.isArray(redeemsData)
       ? // @ts-ignore
@@ -64,5 +64,5 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
     refetch,
     isPending: isRedeemsLengthPending || isRedeemsLoading,
     errors,
-  };
-};
+  }
+}

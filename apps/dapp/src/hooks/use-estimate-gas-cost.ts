@@ -1,21 +1,26 @@
-import { useAccount, useEstimateGas, useGasPrice } from "wagmi";
-import { useBeraPrice } from "@/hooks/use-bera-price";
-import { Address, EstimateGasExecutionError, formatEther, Hex } from "viem";
-import { useEffect, useMemo, useState } from "react";
-import { decodeRouterError } from "@/lib/utils";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
+import { useBeraPrice } from '@/hooks/use-bera-price'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { decodeRouterError } from '@/lib/utils'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  type Address,
+  EstimateGasExecutionError,
+  type Hex,
+  formatEther,
+} from 'viem'
+import { useAccount, useEstimateGas, useGasPrice } from 'wagmi'
 
 export const useEstimateGasCost = (txn?: {
-  to?: Address;
-  data?: `0x${string}`;
-  value?: bigint;
+  to?: Address
+  data?: `0x${string}`
+  value?: bigint
   //if native coin we're working with value
 }) => {
-  const swapForm = useSwapFormContext();
-  const slippage = swapForm.watch("slippage");
-  const account = useAccount();
+  const swapForm = useSwapFormContext()
+  const slippage = swapForm.watch('slippage')
+  const account = useAccount()
 
-  const [isHighFluctuation, setIsHighFluctuation] = useState(false);
+  const [isHighFluctuation, setIsHighFluctuation] = useState(false)
 
   const {
     data: estimatedGasAmount,
@@ -27,7 +32,7 @@ export const useEstimateGasCost = (txn?: {
     query: {
       enabled: !!account.address && !!txn,
     },
-  });
+  })
 
   useEffect(() => {
     if (
@@ -36,47 +41,48 @@ export const useEstimateGasCost = (txn?: {
     ) {
       if (estimateGasError instanceof EstimateGasExecutionError) {
         const errorData = (estimateGasError as any).cause.cause.cause
-          .data as Hex;
+          .data as Hex
 
-        const { errorName } = decodeRouterError(errorData);
+        const { errorName } = decodeRouterError(errorData)
 
-        if (errorName === "SlippageExceeded" && slippage <= 0.1) {
-          setIsHighFluctuation(true);
+        if (errorName === 'SlippageExceeded' && slippage <= 0.1) {
+          setIsHighFluctuation(true)
         }
       }
     } else {
-      setIsHighFluctuation(false);
+      setIsHighFluctuation(false)
     }
   }, [
     estimateGasError,
     slippage,
     isEstimatedGasAmountFetching,
     isHighFluctuation,
-  ]);
+  ])
 
   const {
     data: gasPrice,
     isFetching: isGasCostFetching,
     error: gasPriceFetchingError,
-  } = useGasPrice();
+  } = useGasPrice()
 
   const errors = useMemo(
     () =>
       [gasPriceFetchingError, estimateGasError].flatMap((item) =>
-        item === null ? [] : [item]
+        item === null ? [] : [item],
       ),
-    [gasPriceFetchingError, estimateGasError]
-  );
+    [gasPriceFetchingError, estimateGasError],
+  )
 
-  const { beraPrice, isFetching: isBeraPriceFetching } = useBeraPrice();
+  const { beraPrice, isFetching: isBeraPriceFetching } = useBeraPrice()
 
   const estimatedGasCost = useMemo(
     () =>
       estimatedGasAmount && gasPrice && beraPrice
-        ? parseFloat(formatEther(estimatedGasAmount * gasPrice)) * beraPrice
+        ? Number.parseFloat(formatEther(estimatedGasAmount * gasPrice)) *
+          beraPrice
         : undefined,
-    [estimatedGasAmount, gasPrice, beraPrice]
-  );
+    [estimatedGasAmount, gasPrice, beraPrice],
+  )
 
   return {
     estimatedGasCost,
@@ -84,5 +90,5 @@ export const useEstimateGasCost = (txn?: {
       isGasCostFetching || isBeraPriceFetching || isEstimatedGasAmountFetching,
     errors,
     isHighFluctuation,
-  };
-};
+  }
+}

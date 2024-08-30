@@ -1,16 +1,16 @@
-import React, { ReactNode } from "react";
-import { useFetchTokenList } from "@/hooks/use-fetch-token-list";
-import { useFetchLiquidityProviders } from "@/hooks/use-fetch-liquidity-providers";
+import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
+import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
+import React, { type ReactNode } from 'react'
 
 const AppDataFetcher = ({
   children,
 }: Readonly<{
-  children: ReactNode;
+  children: ReactNode
 }>) => {
-  useFetchTokenList();
-  useFetchLiquidityProviders();
+  useFetchTokenList()
+  useFetchLiquidityProviders()
 
-  return <>{children}</>;
-};
+  return <>{children}</>
+}
 
-export default AppDataFetcher;
+export default AppDataFetcher

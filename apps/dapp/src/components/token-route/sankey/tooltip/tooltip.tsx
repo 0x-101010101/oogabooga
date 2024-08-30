@@ -1,51 +1,51 @@
-import React from "react";
-import { LinkDataPoint } from "@/components/token-route/sankey/types";
-import { isNodeInvisible } from "@/components/token-route/sankey/sankey-helpers";
-import { useTokenIcons } from "@/hooks/use-token-icons";
-import { formatPoolName } from "@/components/token-route/sankey/tooltip/helpers";
-import { DEFAULT_TOKEN_ICON } from "@/components/token-route/constant";
-import TokenIcon from "@/components/token-route/sankey/tooltip/token-icon";
+import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
+import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
+import { formatPoolName } from '@/components/token-route/sankey/tooltip/helpers'
+import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
+import type { LinkDataPoint } from '@/components/token-route/sankey/types'
+import { useTokenIcons } from '@/hooks/use-token-icons'
+import React from 'react'
 
 type TooltipProps = {
-  activeIndexes?: number[];
-  links: LinkDataPoint[];
-  tooltipPosition: { x: number; y: number };
-};
+  activeIndexes?: number[]
+  links: LinkDataPoint[]
+  tooltipPosition: { x: number; y: number }
+}
 
 const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
-  const { data } = useTokenIcons();
+  const { data } = useTokenIcons()
 
   const source = links.find(
     (link) =>
       //@ts-ignore
       activeIndexes?.includes(link.index ?? 0) &&
       //@ts-ignore
-      !isNodeInvisible(link.source.name)
-  );
+      !isNodeInvisible(link.source.name),
+  )
   const target = links.find(
     (link) =>
       //@ts-ignore
       activeIndexes?.includes(link.index ?? 0) &&
       //@ts-ignore
-      !isNodeInvisible(link.target.name)
-  );
+      !isNodeInvisible(link.target.name),
+  )
 
   const sourceImg =
     data?.find(
       (token) =>
         //@ts-ignore
-        token.symbol.toLowerCase() === source?.source.symbol.toLowerCase()
-    )?.iconUrl ?? DEFAULT_TOKEN_ICON;
+        token.symbol.toLowerCase() === source?.source.symbol.toLowerCase(),
+    )?.iconUrl ?? DEFAULT_TOKEN_ICON
   const targetImg =
     data?.find(
       (token) =>
         //@ts-ignore
-        token.symbol.toLowerCase() === target?.target.symbol.toLowerCase()
-    )?.iconUrl ?? DEFAULT_TOKEN_ICON;
+        token.symbol.toLowerCase() === target?.target.symbol.toLowerCase(),
+    )?.iconUrl ?? DEFAULT_TOKEN_ICON
 
-  const sourceX = 35;
-  const targetX = 140;
-  const arrowX = 90;
+  const sourceX = 35
+  const targetX = 140
+  const arrowX = 90
 
   return (
     <>
@@ -72,11 +72,11 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
           ry="10"
           fill="#262626"
           filter="url(#shadow)"
-        ></rect>
+        />
         <path
           d="M0,10 A10,10 0 0,1 10,0 L230,0 M230,0 A10,10 0 0,1 240,10 A10,10 0 0,0 230,1 L10,1 A10,10 0 0,0 0,10 Z"
           fill="rgba(255, 255, 255, 0.20)"
-        ></path>
+        />
 
         <TokenIcon url={sourceImg} width={20} height={20} x={10} y={10} />
 
@@ -122,7 +122,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
         </text>
       </g>
     </>
-  );
-};
+  )
+}
 
-export default Tooltip;
+export default Tooltip

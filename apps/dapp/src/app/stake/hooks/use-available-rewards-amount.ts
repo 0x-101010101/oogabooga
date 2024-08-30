@@ -1,18 +1,18 @@
-import { useAccount, useReadContract } from "wagmi";
-import { useToastMessages } from "@/hooks/use-toast-messages";
-import { getErrorArray } from "@/lib/utils";
-import { useMemo } from "react";
-import { OOGA_REWARDS_ABI } from "@/lib/abi/ooga-rewards-abi";
-import { CONFIG } from "@/config/env";
+import { CONFIG } from '@/config/env'
+import { useToastMessages } from '@/hooks/use-toast-messages'
+import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
+import { getErrorArray } from '@/lib/utils'
+import { useMemo } from 'react'
+import { useAccount, useReadContract } from 'wagmi'
 
 type UseAvailableRewardsAmountProps = {
-  refetchInterval?: number;
-};
+  refetchInterval?: number
+}
 
 export const useAvailableRewardsAmount = ({
   refetchInterval,
 }: UseAvailableRewardsAmountProps) => {
-  const { address } = useAccount();
+  const { address } = useAccount()
 
   const {
     data: rewardsAmount,
@@ -22,24 +22,24 @@ export const useAvailableRewardsAmount = ({
   } = useReadContract({
     address: CONFIG.OOGA_REWARDS_ADDRESS,
     abi: OOGA_REWARDS_ABI,
-    functionName: "pendingRewardsAmount",
+    functionName: 'pendingRewardsAmount',
     args: [CONFIG.OOGA_TOKEN_ADDRESS, address!],
     query: {
       enabled: !!address,
       refetchInterval,
     },
-  });
+  })
 
   const errors = useMemo(
     () => getErrorArray(oogaBoogaTokenRewardsAmountError),
-    [oogaBoogaTokenRewardsAmountError]
-  );
-  useToastMessages({ type: "apiError", errors });
+    [oogaBoogaTokenRewardsAmountError],
+  )
+  useToastMessages({ type: 'apiError', errors })
 
   return {
     rewardsAmount,
     isPending,
     refetch,
     errors,
-  };
-};
+  }
+}

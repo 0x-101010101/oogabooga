@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useMemo } from 'react'
-import Image from 'next/image'
 import { useWindowDimensions } from '@/hooks/use-window-dimensions'
 import { getImageSize } from '@/lib/utils'
+import Image from 'next/image'
+import React, { useMemo } from 'react'
 
 const Bears = () => {
   const { height, width } = useWindowDimensions()

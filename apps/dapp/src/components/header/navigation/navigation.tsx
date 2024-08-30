@@ -1,12 +1,12 @@
-"use client";
+'use client'
 
-import { usePathname } from "next/navigation";
-import NavigationLink from "@/components/header/navigation-link";
-import React from "react";
-import { HEADER_NAVIGATION_LINKS } from "@/components/header/navigation/constant";
+import NavigationLink from '@/components/header/navigation-link'
+import { HEADER_NAVIGATION_LINKS } from '@/components/header/navigation/constant'
+import { usePathname } from 'next/navigation'
+import React from 'react'
 
 export function Navigation() {
-  const path = usePathname();
+  const path = usePathname()
 
   return (
     <div className="hidden sm:flex flex-row gap-4">
@@ -19,12 +19,12 @@ export function Navigation() {
             path.includes(
               link.address.slice(1).length > 0
                 ? link.address.slice(1)
-                : "undefined"
+                : 'undefined',
             )
           }
           text={link.label}
         />
       ))}
     </div>
-  );
+  )
 }

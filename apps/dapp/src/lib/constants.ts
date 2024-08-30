@@ -1,174 +1,174 @@
+import { CONFIG } from '@/config/env'
 import {
-  ErrorType,
-  FootLink,
-  SocialMedia,
-  Token,
+  type ErrorType,
+  type FootLink,
+  type SocialMedia,
+  type Token,
   TokenAmountControlTypes,
-  TransactionStatus,
-} from "@/lib/types";
-import { zeroAddress } from "viem";
-import { CONFIG } from "@/config/env";
+  type TransactionStatus,
+} from '@/lib/types'
+import { zeroAddress } from 'viem'
 
-export const HIGH_PRICE_IMPACT_VALUE = 0.05;
+export const HIGH_PRICE_IMPACT_VALUE = 0.05
 
 export const TOKEN_AMOUNT_CONTROL_LABELS: Record<
   TokenAmountControlTypes,
   string
 > = {
-  [TokenAmountControlTypes.Pay]: "Pay",
-  [TokenAmountControlTypes.Receive]: "Receive",
-};
+  [TokenAmountControlTypes.Pay]: 'Pay',
+  [TokenAmountControlTypes.Receive]: 'Receive',
+}
 export const TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES: Record<
   TokenAmountControlTypes,
-  "fromTokenStyledAmount" | "toTokenStyledAmount"
+  'fromTokenStyledAmount' | 'toTokenStyledAmount'
 > = {
-  [TokenAmountControlTypes.Pay]: "fromTokenStyledAmount",
-  [TokenAmountControlTypes.Receive]: "toTokenStyledAmount",
-};
+  [TokenAmountControlTypes.Pay]: 'fromTokenStyledAmount',
+  [TokenAmountControlTypes.Receive]: 'toTokenStyledAmount',
+}
 
 export const TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
   TokenAmountControlTypes,
-  "fromTokenAmount" | "toTokenAmount"
+  'fromTokenAmount' | 'toTokenAmount'
 > = {
-  [TokenAmountControlTypes.Pay]: "fromTokenAmount",
-  [TokenAmountControlTypes.Receive]: "toTokenAmount",
-};
+  [TokenAmountControlTypes.Pay]: 'fromTokenAmount',
+  [TokenAmountControlTypes.Receive]: 'toTokenAmount',
+}
 
 export enum StakedTokenAmountControlTypes {
-  token = "token",
-  stakedToken = "stakedToken",
+  token = 'token',
+  stakedToken = 'stakedToken',
 }
 
 export const STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES: Record<
   StakedTokenAmountControlTypes,
-  "styledTokenAmount" | "styledStakedTokenAmount"
+  'styledTokenAmount' | 'styledStakedTokenAmount'
 > = {
-  [StakedTokenAmountControlTypes.token]: "styledTokenAmount",
-  [StakedTokenAmountControlTypes.stakedToken]: "styledStakedTokenAmount",
-};
+  [StakedTokenAmountControlTypes.token]: 'styledTokenAmount',
+  [StakedTokenAmountControlTypes.stakedToken]: 'styledStakedTokenAmount',
+}
 
 export const STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
   StakedTokenAmountControlTypes,
-  "tokenAmount" | "stakedTokenAmount"
+  'tokenAmount' | 'stakedTokenAmount'
 > = {
-  [StakedTokenAmountControlTypes.token]: "tokenAmount",
-  [StakedTokenAmountControlTypes.stakedToken]: "stakedTokenAmount",
-};
+  [StakedTokenAmountControlTypes.token]: 'tokenAmount',
+  [StakedTokenAmountControlTypes.stakedToken]: 'stakedTokenAmount',
+}
 
 export const TOAST_LABELS: Record<TransactionStatus | ErrorType, string> = {
-  success: "Success!",
-  pending: "Transaction pending",
-  error: "Transaction Error",
-  apiError: "Fetching error",
-  warning: "Warning",
-};
+  success: 'Success!',
+  pending: 'Transaction pending',
+  error: 'Transaction Error',
+  apiError: 'Fetching error',
+  warning: 'Warning',
+}
 
 export const DEFAULT_FROM_TOKEN = {
   chainId: 80084,
   decimals: 18,
-  symbol: "BERA",
-  name: "BERA Token",
-  id: "80084:NATIVE",
+  symbol: 'BERA',
+  name: 'BERA Token',
+  id: '80084:NATIVE',
   isNative: true,
   isToken: false,
   tokenURI:
-    "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png",
+    'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
   address: zeroAddress,
-} satisfies Token;
+} satisfies Token
 
 export const DEFAULT_TO_TOKEN = {
   chainId: 80084,
   decimals: 18,
-  symbol: "HONEY",
-  name: "HONEY",
-  id: "80084:0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03",
+  symbol: 'HONEY',
+  name: 'HONEY',
+  id: '80084:0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   isNative: false,
   isToken: true,
-  address: "0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03",
+  address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   tokenURI:
-    "https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png",
-} satisfies Token;
+    'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+} satisfies Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
-  twitter: "https://twitter.com/0xoogabooga",
-  discord: "https://discord.com/invite/0xoogabooga",
-};
+  twitter: 'https://twitter.com/0xoogabooga',
+  discord: 'https://discord.com/invite/0xoogabooga',
+}
 
-export const DEFAULT_ERROR_MESSAGE = "Server side issue";
-export const TRANSACTION_ERROR_MESSAGE = "Transaction failed";
-export const USER_REJECTED_ERROR_MESSAGE = "User rejected the transaction";
+export const DEFAULT_ERROR_MESSAGE = 'Server side issue'
+export const TRANSACTION_ERROR_MESSAGE = 'Transaction failed'
+export const USER_REJECTED_ERROR_MESSAGE = 'User rejected the transaction'
 
-export const BERA_CHAIN_EXPLORER = "https://bartio.beratrail.io";
+export const BERA_CHAIN_EXPLORER = 'https://bartio.beratrail.io'
 
 export const FOOTER_LINKS: FootLink[] = [
-  { text: "TERMS OF USE", subText: "LEGAL TERMS", link: "/terms-of-use" },
+  { text: 'TERMS OF USE', subText: 'LEGAL TERMS', link: '/terms-of-use' },
   {
-    text: "DOCS",
-    subText: "LEARN MORE",
-    link: "https://docs.oogabooga.io/",
+    text: 'DOCS',
+    subText: 'LEARN MORE',
+    link: 'https://docs.oogabooga.io/',
   },
-];
+]
 
-export const PERMIT_VERSION = "1";
+export const PERMIT_VERSION = '1'
 
 export const TRADE_INFO_TOOlTIPS = {
   PRICE_IMPACT:
-    "Price impact refers to the difference between the market price and the price due to trade size.",
+    'Price impact refers to the difference between the market price and the price due to trade size.',
   SLIPPAGE_TOLERANCE:
-    "Slippage tolerance is the percentage of price movement a trader is willing to endure from the executed price to the expected trade price.",
+    'Slippage tolerance is the percentage of price movement a trader is willing to endure from the executed price to the expected trade price.',
   MIN_AMOUNT_OUT:
-    "Minimum amount out is the least amount of tokens you will receive from the swap.",
+    'Minimum amount out is the least amount of tokens you will receive from the swap.',
   GAS_FEES:
-    "Gas fees are the costs required to successfully conduct a transaction or execute a contract on the Berachain blockchain.",
+    'Gas fees are the costs required to successfully conduct a transaction or execute a contract on the Berachain blockchain.',
   FEES: "On every transaction of which Ooga Booga beats BEX and Kodiak's quote by at least 0.15%, a 0.069% transaction fee is taken.",
-};
+}
 
 export const DEFAULT_BALANCE_DATA = {
   balance: undefined,
   usdBalance: undefined,
-};
+}
 
 export const WRAPPED_NATIVE_TOKEN_ADDRESS =
-  "0x7507c1dc16935B82698e4C63f2746A2fCf994dF8";
+  '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8'
 
-export const DEFAULT_CHAIN_ID = 80084;
+export const DEFAULT_CHAIN_ID = 80084
 
-export const EPSILON = 1e-6;
+export const EPSILON = 1e-6
 
-export const BEX_LIQUIDITY_PROVIDER = "Bex";
-export const KODIAK_LIQUIDITY_PROVIDER = "Kodiak";
+export const BEX_LIQUIDITY_PROVIDER = 'Bex'
+export const KODIAK_LIQUIDITY_PROVIDER = 'Kodiak'
 
 export const LIQUIDITY_PROVIDERS_LOGO: Record<string, string> = {
-  [BEX_LIQUIDITY_PROVIDER]: "/logos/bex-logo.svg",
-  [KODIAK_LIQUIDITY_PROVIDER]: "/logos/kodiak-logo.svg",
-};
+  [BEX_LIQUIDITY_PROVIDER]: '/logos/bex-logo.svg',
+  [KODIAK_LIQUIDITY_PROVIDER]: '/logos/kodiak-logo.svg',
+}
 
 export const OOGA_TOKEN_DETAILS = {
   chainId: DEFAULT_CHAIN_ID,
   decimals: 18,
-  symbol: "OOGA",
-  name: "OOGA BOOGA",
-  id: "",
+  symbol: 'OOGA',
+  name: 'OOGA BOOGA',
+  id: '',
   isNative: false,
   isToken: true,
-  tokenURI: "/ooga-logo.png",
+  tokenURI: '/ooga-logo.png',
   address: CONFIG.OOGA_TOKEN_ADDRESS,
-};
+}
 
 export const STAKED_OOGA_TOKEN_DETAILS = {
   chainId: DEFAULT_CHAIN_ID,
   decimals: 18,
-  symbol: "sOOGA",
-  name: "staked OOGA BOOGA",
-  id: "",
+  symbol: 'sOOGA',
+  name: 'staked OOGA BOOGA',
+  id: '',
   isNative: false,
   isToken: true,
-  tokenURI: "/sooga-logo.png",
+  tokenURI: '/sooga-logo.png',
   address: CONFIG.SOOGA_TOKEN_ADDRESS,
-};
+}
 
 export const SECOND_TO_TIME_UNIT = {
-  [60]: "minute",
-  [60 * 60]: "hour",
-  [60 * 60 * 24]: "day",
-};
+  [60]: 'minute',
+  [60 * 60]: 'hour',
+  [60 * 60 * 24]: 'day',
+}

@@ -1,35 +1,35 @@
-import { getErrorArray, getNonNativeTokenAddress } from "@/lib/utils";
-import { getTokenPrices } from "@/api/ob-api/ob-api";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
-import { useToastMessages } from "@/hooks/use-toast-messages";
-import { DEFAULT_CHAIN_ID } from "@/lib/constants";
-import { Token } from "@/lib/types";
+import { getTokenPrices } from '@/api/ob-api/ob-api'
+import { useToastMessages } from '@/hooks/use-toast-messages'
+import { DEFAULT_CHAIN_ID } from '@/lib/constants'
+import type { Token } from '@/lib/types'
+import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 type UseTokenPricesResult = {
-  prices: (number | undefined)[] | undefined;
-  isFetching: boolean;
-  error: Error | null;
-};
+  prices: (number | undefined)[] | undefined
+  isFetching: boolean
+  error: Error | null
+}
 
 export const useTokenUsdPrices = (tokens: Token[]): UseTokenPricesResult => {
   const { isFetching, error, data } = useQuery({
-    queryKey: ["getTokenPrices"],
+    queryKey: ['getTokenPrices'],
     queryFn: () => getTokenPrices(DEFAULT_CHAIN_ID),
-  });
+  })
 
   const prices = useMemo(() => {
     const tokensNonNative = tokens.map((token) =>
-      getNonNativeTokenAddress(token)
-    );
+      getNonNativeTokenAddress(token),
+    )
 
-    if (!data) return undefined;
+    if (!data) return undefined
 
-    return tokensNonNative.map<number | undefined>((token) => data[token]);
-  }, [data, tokens]);
+    return tokensNonNative.map<number | undefined>((token) => data[token])
+  }, [data, tokens])
 
-  const errors = useMemo(() => getErrorArray(error), [error]);
-  useToastMessages({ type: "apiError", errors });
+  const errors = useMemo(() => getErrorArray(error), [error])
+  useToastMessages({ type: 'apiError', errors })
 
-  return { isFetching, error, prices };
-};
+  return { isFetching, error, prices }
+}

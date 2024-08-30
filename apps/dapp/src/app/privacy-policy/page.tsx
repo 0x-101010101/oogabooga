@@ -1,5 +1,5 @@
-import React from "react";
-import Link from "next/link";
+import Link from 'next/link'
+import React from 'react'
 
 const Page = () => {
   return (
@@ -13,13 +13,13 @@ const Page = () => {
           &quot;we&quot;, &quot;us&quot;, &quot;our&quot;), protecting the
           privacy of our users is a top priority. This Privacy Policy explains
           how we collect, use, and share information when you use our product,
-          OogaBooga, accessible via our website and application{" "}
+          OogaBooga, accessible via our website and application{' '}
           <Link
             href="https://oogabooga.io"
             className="text-blue-400 hover:text-blue-600"
           >
             OogaBooga.io
-          </Link>{" "}
+          </Link>{' '}
           (collectively referred to as the &quot;Interface&quot;).
         </p>
         <p className="mb-4">
@@ -72,7 +72,7 @@ const Page = () => {
               <li>
                 <strong>
                   Behavioral data related to your use of the Interface:
-                </strong>{" "}
+                </strong>{' '}
                 Content viewed, features accessed, and your status on our
                 Interface, such as launches, taps, clicks, scrolling data, etc.
               </li>
@@ -321,7 +321,7 @@ const Page = () => {
         </p>
         <p className="mb-4 pl-3 ">
           For contact details of your local Data Protection Authority, please
-          see:{" "}
+          see:{' '}
           <Link
             href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en"
             className="text-blue-400 hover:text-blue-600"
@@ -333,7 +333,7 @@ const Page = () => {
         <p className="mb-4">
           If you have any questions regarding the processing of your personal
           data under this Policy, including exercising your rights, contact us
-          by email at{" "}
+          by email at{' '}
           <Link
             href="mailto:info@oogabooga.io"
             className="text-blue-400 hover:text-blue-600"
@@ -358,7 +358,7 @@ const Page = () => {
         </p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Page;
+export default Page

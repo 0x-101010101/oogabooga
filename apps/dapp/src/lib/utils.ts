@@ -1,231 +1,226 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
-import { NotificationType, PriceData, Signature, Token } from "@/lib/types";
-import {
-  Address,
-  decodeErrorResult,
-  formatUnits,
-  Hex,
-  hexToNumber,
-  parseAbi,
-  slice,
-} from "viem";
-import { GetTokenPricesResult } from "@/api/ob-api/types";
-import { ChangeEvent } from "react";
-import { DefaultError } from "@tanstack/query-core";
+import type { GetTokenPricesResult } from '@/api/ob-api/types'
+import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   BERA_CHAIN_EXPLORER,
   EPSILON,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
-} from "@/lib/constants";
-import { ROUTER_ERROR_ABI } from "@/lib/abi/route-event-abi";
-import { logger } from "@/lib/pino";
-import { z } from "zod";
+} from '@/lib/constants'
+import { logger } from '@/lib/pino'
+import type { NotificationType, PriceData, Signature, Token } from '@/lib/types'
+import type { DefaultError } from '@tanstack/query-core'
+import { type ClassValue, clsx } from 'clsx'
+import type { ChangeEvent } from 'react'
+import { twMerge } from 'tailwind-merge'
+import {
+  type Address,
+  type Hex,
+  decodeErrorResult,
+  formatUnits,
+  hexToNumber,
+  parseAbi,
+  slice,
+} from 'viem'
+import { z } from 'zod'
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return twMerge(clsx(inputs))
 }
 
 export const getNonNativeTokenAddress = (token: Token): Address => {
-  return token.isNative ? WRAPPED_NATIVE_TOKEN_ADDRESS : token.address;
-};
+  return token.isNative ? WRAPPED_NATIVE_TOKEN_ADDRESS : token.address
+}
 
 // rounds amount to integer, 2 decimals if its 123.123123 or - 123.123123, to significantFigures = 3 if its 0.000023423423 -> 0.0000234
 export const roundAmount = (
   amount: number | string | undefined,
-  decimals = 3
+  decimals = 3,
 ): number => {
-  if (!amount) return 0;
+  if (!amount) return 0
 
-  const numAmount = Number(amount);
+  const numAmount = Number(amount)
 
-  if (Number.isInteger(numAmount)) return numAmount;
+  if (Number.isInteger(numAmount)) return numAmount
 
   if (numAmount > -1 && numAmount < 1) {
-    const multiplier = Math.pow(
-      10,
-      decimals - Math.floor(Math.log10(Math.abs(numAmount))) - 1
-    );
+    const multiplier =
+      10 ** (decimals - Math.floor(Math.log10(Math.abs(numAmount))) - 1)
 
-    return Math.round(numAmount * multiplier) / multiplier;
+    return Math.round(numAmount * multiplier) / multiplier
   }
 
-  return Number(numAmount.toFixed(decimals));
-};
+  return Number(numAmount.toFixed(decimals))
+}
 
 // formats usd amount 234675 => $234,675
 export const formatUsd = (value: number | string) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(Number(value));
+  }).format(Number(value))
 
 export const formatBigIntTokenAmount = (
   number?: bigint,
   tokenDecimals?: number,
   symbol?: string,
-  spaces?: boolean
+  spaces?: boolean,
 ): string => {
   let formattedNumber = formatTokenBalance(
-    roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), 6)
-  );
+    roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), 6),
+  )
 
-  if (spaces) formattedNumber = formatWithSpaces(formattedNumber);
-  if (symbol) formattedNumber += ` ${symbol}`;
+  if (spaces) formattedNumber = formatWithSpaces(formattedNumber)
+  if (symbol) formattedNumber += ` ${symbol}`
 
-  return formattedNumber;
-};
+  return formattedNumber
+}
 
 export const getNumberFromBigIntTokenAmount = (
   number: bigint,
-  tokenDecimals = 18
-): number => parseFloat(formatUnits(number ?? 0n, tokenDecimals ?? 18));
+  tokenDecimals = 18,
+): number => Number.parseFloat(formatUnits(number ?? 0n, tokenDecimals ?? 18))
 
 export const formatPercent = (value?: number) =>
-  value || value === 0 ? roundAmount(value * 100, 2) + "%" : "-";
+  value || value === 0 ? `${roundAmount(value * 100, 2)}%` : '-'
 
 export const formatPriceData = (
   tokenBalanceResult?: string | number | bigint | undefined,
   decimals?: number,
   usdPriceData?: GetTokenPricesResult,
-  tokenAddress?: Address
+  tokenAddress?: Address,
 ): PriceData => {
   const balance = formatBigIntTokenAmount(
     BigInt(tokenBalanceResult ?? 0),
-    decimals
-  );
+    decimals,
+  )
 
-  const usdPrice = usdPriceData?.[(tokenAddress ?? "") as Address];
+  const usdPrice = usdPriceData?.[(tokenAddress ?? '') as Address]
   const usdBalance = usdPrice
     ? roundAmount(Number(balance) * usdPrice)
-    : undefined;
+    : undefined
 
-  return { balance, usdBalance };
-};
+  return { balance, usdBalance }
+}
 
 export const handleAmountInputChange = (
   e: ChangeEvent<HTMLInputElement>,
   onChange: (...event: any[]) => void,
-  possibleDecimals?: number
+  possibleDecimals?: number,
 ) => {
-  let inputValue = e.target.value;
+  let inputValue = e.target.value
 
-  inputValue = inputValue.replace(/[^0-9.,]/g, "");
+  inputValue = inputValue.replace(/[^0-9.,]/g, '')
 
-  inputValue = inputValue.replace(",", ".");
+  inputValue = inputValue.replace(',', '.')
 
   if (/^0[1-9]/.test(inputValue)) {
-    inputValue = inputValue.substring(1);
+    inputValue = inputValue.substring(1)
   }
 
-  const dotIndex = inputValue.indexOf(".");
-  const commaIndex = inputValue.indexOf(",");
+  const dotIndex = inputValue.indexOf('.')
+  const commaIndex = inputValue.indexOf(',')
 
   if (dotIndex !== -1 && commaIndex !== -1) {
-    inputValue = inputValue.replace(",", "");
+    inputValue = inputValue.replace(',', '')
   }
 
-  if (inputValue.indexOf(".") !== inputValue.lastIndexOf(".")) {
-    inputValue = inputValue.slice(0, -1);
+  if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {
+    inputValue = inputValue.slice(0, -1)
   }
 
-  const parts = inputValue.split(".");
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const parts = inputValue.split('.')
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
   if (parts[1] && parts[1].length > (possibleDecimals ?? 6)) {
-    return;
+    return
   }
-  e.target.value = parts.join(".");
-  onChange(e);
-};
+  e.target.value = parts.join('.')
+  onChange(e)
+}
 
 export const getExplorerLink = (hash: `0x${string}` | undefined) =>
-  hash ? `${BERA_CHAIN_EXPLORER}/tx/${hash}` : "#";
+  hash ? `${BERA_CHAIN_EXPLORER}/tx/${hash}` : '#'
 
 export const getErrorArray = (error: DefaultError | null) =>
-  error ? [error] : null;
+  error ? [error] : null
 
-export const formatLargeNumber = (
-  number: number,
-  threshold: number = 1000
-): string => {
-  const suffixes = ["K", "M", "B", "T", "q", "Q", "S", "Sp", "O", "N"];
-  const absoluteNumber = Math.abs(number);
+export const formatLargeNumber = (number: number, threshold = 1000): string => {
+  const suffixes = ['K', 'M', 'B', 'T', 'q', 'Q', 'S', 'Sp', 'O', 'N']
+  const absoluteNumber = Math.abs(number)
 
   if (absoluteNumber < threshold) {
-    return number.toString();
+    return number.toString()
   }
 
-  let suffixIndex = Math.floor((Math.log10(absoluteNumber) - 3) / 3);
+  let suffixIndex = Math.floor((Math.log10(absoluteNumber) - 3) / 3)
   if (suffixIndex >= suffixes.length) {
-    suffixIndex = suffixes.length - 1;
+    suffixIndex = suffixes.length - 1
   }
 
-  const size = Math.pow(1000, suffixIndex + 1);
-  const formattedNumber = (number / size).toFixed(1);
-  return `${formattedNumber}${suffixes[suffixIndex]}`;
-};
+  const size = 1000 ** (suffixIndex + 1)
+  const formattedNumber = (number / size).toFixed(1)
+  return `${formattedNumber}${suffixes[suffixIndex]}`
+}
 
 export const splitECDSASignature = (signature: Hex): Signature => {
   const [r, s, v] = [
     slice(signature, 0, 32),
     slice(signature, 32, 64),
     slice(signature, 64, 65),
-  ];
+  ]
 
   return {
     r,
     s,
     v: hexToNumber(v),
-  };
-};
+  }
+}
 
 export const formatTokenSymbol = (symbol: string): string =>
-  symbol.toUpperCase();
+  symbol.toUpperCase()
 
 export const formatTokenBalance = (balance: number): string => {
-  return balance < EPSILON ? "0" : balance.toString();
-};
+  return balance < EPSILON ? '0' : balance.toString()
+}
 
 export const getConversionRates = (
   price: number,
   fromDecimals: number,
-  toDecimals: number
+  toDecimals: number,
 ): [number, number] => {
-  if (fromDecimals === toDecimals) return [price, 1 / price];
-  const fromToPrice = price * 10 ** (fromDecimals - toDecimals);
-  const toFromPrice = 1 / fromToPrice;
-  return [fromToPrice, toFromPrice];
-};
+  if (fromDecimals === toDecimals) return [price, 1 / price]
+  const fromToPrice = price * 10 ** (fromDecimals - toDecimals)
+  const toFromPrice = 1 / fromToPrice
+  return [fromToPrice, toFromPrice]
+}
 
 export const decodeRouterError = (errorData: Hex) => {
   try {
     const { errorName, args } = decodeErrorResult({
       abi: parseAbi(ROUTER_ERROR_ABI),
       data: errorData,
-    });
-    return { errorName, args };
+    })
+    return { errorName, args }
   } catch (e) {
-    logger.error(e, errorData);
+    logger.error(e, errorData)
   }
-  return { errorName: undefined, args: undefined };
-};
+  return { errorName: undefined, args: undefined }
+}
 
 export const convertBlobToDataURL = (blob: Blob): Promise<string> => {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Error reading blob as data URL"));
-    reader.readAsDataURL(blob);
-  });
-};
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(new Error('Error reading blob as data URL'))
+    reader.readAsDataURL(blob)
+  })
+}
 
 export const decodeSvgDataUri = (dataUri: string): string => {
-  const svgContent = dataUri.split(",")[1];
-  return decodeURIComponent(svgContent);
-};
+  const svgContent = dataUri.split(',')[1]
+  return decodeURIComponent(svgContent)
+}
 
 /**
  * Parses any value to bigInt
@@ -235,34 +230,34 @@ export const zBigInt = z
   .any()
   .transform((value) => {
     try {
-      return BigInt(value);
+      return BigInt(value)
     } catch (_err) {
-      return value;
+      return value
     }
   })
-  .pipe(z.bigint());
+  .pipe(z.bigint())
 
 export const formatWithSpaces = (value: string | undefined): string => {
-  if (!value) return "";
+  if (!value) return ''
 
-  const parts = value.split(".");
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return parts.join(".");
-};
+  const parts = value.split('.')
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  return parts.join('.')
+}
 
 export const getNotificationBannerBg = (type: NotificationType) => {
   switch (type) {
-    case "warning":
-      return "bg-yellow-500";
-    case "error":
-      return "bg-red-500";
-    case "success":
-      return "bg-green-500";
+    case 'warning':
+      return 'bg-yellow-500'
+    case 'error':
+      return 'bg-red-500'
+    case 'success':
+      return 'bg-green-500'
     default:
-      return "bg-transparent";
+      return 'bg-transparent'
   }
-};
+}
 
 export const isEqualAddress = (address1: Address, address2: Address) => {
-  return address1.toLowerCase() === address2.toLowerCase();
-};
+  return address1.toLowerCase() === address2.toLowerCase()
+}

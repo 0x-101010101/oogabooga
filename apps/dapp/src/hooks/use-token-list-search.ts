@@ -1,17 +1,17 @@
-import { useOBStore } from "@/store/store";
-import { useEffect, useState } from "react";
-import useDebouncedValue from "@/hooks/use-debounced-value";
-import { PriceData, Token } from "@/lib/types";
+import useDebouncedValue from '@/hooks/use-debounced-value'
+import type { PriceData, Token } from '@/lib/types'
+import { useOBStore } from '@/store/store'
+import { useEffect, useState } from 'react'
 
 export const useTokenListSearch = () => {
-  const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen();
+  const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
 
-  const tokens = useOBStore.use.tokenList();
+  const tokens = useOBStore.use.tokenList()
 
-  const [searchTokenQuery, setSearchTokenQuery] = useState("");
-  const debouncedSearchQuery = useDebouncedValue(searchTokenQuery);
+  const [searchTokenQuery, setSearchTokenQuery] = useState('')
+  const debouncedSearchQuery = useDebouncedValue(searchTokenQuery)
 
-  const [searchTokens, setSearchTokens] = useState<(Token & PriceData)[]>([]);
+  const [searchTokens, setSearchTokens] = useState<(Token & PriceData)[]>([])
 
   useEffect(() => {
     if (debouncedSearchQuery?.length) {
@@ -27,8 +27,8 @@ export const useTokenListSearch = () => {
             token.address
               .toLowerCase()
               .includes(debouncedSearchQuery.toLowerCase()))
-        );
-      });
+        )
+      })
       // for tests: 0xc63FAb87Cb00249190577937Ab6E04dA0AE69633
       // if (isAddress(debouncedSearchQuery) && filteredTokens.length === 0) {
       //   getToken(debouncedSearchQuery, DEFAULT_CHAIN_ID)
@@ -41,17 +41,18 @@ export const useTokenListSearch = () => {
       //       setSearchTokens([]);
       //     });
       // }
-      setSearchTokens(filteredTokens);
+      setSearchTokens(filteredTokens)
     } else {
-      setSearchTokens(tokens);
+      setSearchTokens(tokens)
     }
-  }, [tokens, debouncedSearchQuery]);
+  }, [tokens, debouncedSearchQuery])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!isSelectTokenDialogOpen) {
-      setSearchTokenQuery("");
+      setSearchTokenQuery('')
     }
-  }, [isSelectTokenDialogOpen, setSearchTokenQuery]);
+  }, [isSelectTokenDialogOpen, setSearchTokenQuery])
 
-  return { searchTokens, searchTokenQuery, setSearchTokenQuery };
-};
+  return { searchTokens, searchTokenQuery, setSearchTokenQuery }
+}

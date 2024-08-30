@@ -1,23 +1,22 @@
-import { Token, TokenAmountControlTypes } from "@/lib/types";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
-import Image from "next/image";
-import { useOBStore } from "@/store/store";
-import { formatTokenSymbol } from "@/lib/utils";
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import type { Token, TokenAmountControlTypes } from '@/lib/types'
+import { formatTokenSymbol } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import Image from 'next/image'
 
 type TokenSelectButtonProps = {
-  token: Token;
-  type: TokenAmountControlTypes;
-};
+  token: Token
+  type: TokenAmountControlTypes
+}
 
 const TokenSelectButton = ({ token, type }: TokenSelectButtonProps) => {
-  const setIsSelectTokenDialogOpen =
-    useOBStore.use.setIsSelectTokenDialogOpen();
-  const setAmountControlType = useOBStore.use.setAmountControlType();
+  const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
+  const setAmountControlType = useOBStore.use.setAmountControlType()
 
   const handleTokenSelectButtonClick = () => {
-    setAmountControlType(type);
-    setIsSelectTokenDialogOpen(true);
-  };
+    setAmountControlType(type)
+    setIsSelectTokenDialogOpen(true)
+  }
 
   return (
     <div
@@ -34,7 +33,7 @@ const TokenSelectButton = ({ token, type }: TokenSelectButtonProps) => {
       </div>
       <Image src="/icons/dropdown.svg" width={4} height={3} alt="dropdown" />
     </div>
-  );
-};
+  )
+}
 
-export { TokenSelectButton };
+export { TokenSelectButton }

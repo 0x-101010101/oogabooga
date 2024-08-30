@@ -1,21 +1,21 @@
-"use client";
-import React from "react";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { switchChain } from "@wagmi/core";
-import { config } from "@/components/providers/providers";
-import { DEFAULT_CHAIN_ID } from "@/lib/constants";
-import { logger } from "@/lib/pino";
+'use client'
+import { config } from '@/components/providers/providers'
+import { Button } from '@/components/ui/button'
+import { DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { logger } from '@/lib/pino'
+import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { switchChain } from '@wagmi/core'
+import Image from 'next/image'
+import React from 'react'
 
 type ObConnectButtonProps = {
-  showChainSelector?: boolean;
-  showNativeBalance?: boolean;
-  buttonClassName?: string;
-  fullWidth?: boolean;
-  label?: string;
-  hideTextXs?: boolean;
-};
+  showChainSelector?: boolean
+  showNativeBalance?: boolean
+  buttonClassName?: string
+  fullWidth?: boolean
+  label?: string
+  hideTextXs?: boolean
+}
 
 const ObConnectButton = ({
   showChainSelector,
@@ -36,37 +36,37 @@ const ObConnectButton = ({
         authenticationStatus,
         mounted,
       }) => {
-        const ready = mounted && authenticationStatus !== "loading";
+        const ready = mounted && authenticationStatus !== 'loading'
         const connected =
           ready &&
           account &&
           chain &&
-          (!authenticationStatus || authenticationStatus === "authenticated");
+          (!authenticationStatus || authenticationStatus === 'authenticated')
 
         const switchToDefaultChain = async () => {
           try {
-            await switchChain(config, { chainId: DEFAULT_CHAIN_ID });
+            await switchChain(config, { chainId: DEFAULT_CHAIN_ID })
           } catch (error) {
-            logger.error(error);
+            logger.error(error)
           }
-        };
+        }
 
         return (
           <div
             {...(!ready
               ? {
-                  "aria-hidden": true,
+                  'aria-hidden': true,
                   style: {
                     opacity: 0,
-                    pointerEvents: "none",
-                    userSelect: "none",
-                    width: "100%",
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                    width: '100%',
                   },
                 }
               : fullWidth
                 ? {
                     style: {
-                      width: "100%",
+                      width: '100%',
                     },
                   }
                 : {})}
@@ -78,8 +78,8 @@ const ObConnectButton = ({
                     size="sm"
                     className={
                       fullWidth
-                        ? "w-full " + (buttonClassName ?? "")
-                        : (buttonClassName ?? "")
+                        ? `w-full ${buttonClassName ?? ''}`
+                        : buttonClassName ?? ''
                     }
                     onClick={openConnectModal}
                   >
@@ -90,11 +90,11 @@ const ObConnectButton = ({
                       alt="Funny bear"
                       className="sm:mr-2"
                     />
-                    <span className={hideTextXs ? `hidden sm:inline` : ""}>
+                    <span className={hideTextXs ? `hidden sm:inline` : ''}>
                       Connect wallet
                     </span>
                   </Button>
-                );
+                )
               }
 
               if (chain.unsupported) {
@@ -102,30 +102,30 @@ const ObConnectButton = ({
                   <Button
                     className={
                       fullWidth
-                        ? "w-full " + (buttonClassName ?? "")
-                        : (buttonClassName ?? "")
+                        ? `w-full ${buttonClassName ?? ''}`
+                        : buttonClassName ?? ''
                     }
                     onClick={switchToDefaultChain}
                   >
                     Switch network to bArtio
                   </Button>
-                );
+                )
               }
 
               return (
-                <div style={{ display: "flex", gap: 12 }}>
+                <div style={{ display: 'flex', gap: 12 }}>
                   {showChainSelector && (
                     <Button
                       variant="outline"
                       onClick={openChainModal}
-                      style={{ display: "flex", alignItems: "center" }}
+                      style={{ display: 'flex', alignItems: 'center' }}
                       type="button"
                       className={
                         fullWidth
-                          ? "w-full " + (buttonClassName ?? "")
-                          : (buttonClassName ??
-                            "" +
-                              "h-[40px] text-white bg-card sm:bg-transparent border-0 sm:border sm:!border-mainblack-foreground ")
+                          ? `w-full ${buttonClassName ?? ''}`
+                          : buttonClassName ??
+                            '' +
+                              'h-[40px] text-white bg-card sm:bg-transparent border-0 sm:border sm:!border-mainblack-foreground '
                       }
                     >
                       {chain.hasIcon && (
@@ -135,13 +135,13 @@ const ObConnectButton = ({
                             width: 12,
                             height: 12,
                             borderRadius: 999,
-                            overflow: "hidden",
+                            overflow: 'hidden',
                             marginRight: 4,
                           }}
                         >
                           {chain.iconUrl && (
                             <Image
-                              alt={chain.name ?? "Chain icon"}
+                              alt={chain.name ?? 'Chain icon'}
                               src={chain.iconUrl}
                               width={12}
                               height={12}
@@ -164,8 +164,8 @@ const ObConnectButton = ({
                     )}
                     <div className="flex flex-row gap-1">
                       <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
-                        {account.displayName}{" "}
-                      </p>{" "}
+                        {account.displayName}{' '}
+                      </p>{' '}
                       <Image
                         width={20}
                         height={20}
@@ -178,15 +178,15 @@ const ObConnectButton = ({
                   {/*TODO native balance design*/}
                   {showNativeBalance && account.displayBalance
                     ? ` (${account.displayBalance})`
-                    : ""}
+                    : ''}
                 </div>
-              );
+              )
             })()}
           </div>
-        );
+        )
       }}
     </ConnectButton.Custom>
-  );
-};
+  )
+}
 
-export default ObConnectButton;
+export default ObConnectButton

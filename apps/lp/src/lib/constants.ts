@@ -1,8 +1,4 @@
-export const BERA_CHAIN_ID = 80085
-
 export const XL_2_SCREEN_WIDTH = 1536
 export const SM_SCREEN_WIDTH = 640
-
-export const DEFAULT_CHAIN_ID = 80084
 export const WRAPPED_NATIVE_TOKEN_ADDRESS =
   '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8'

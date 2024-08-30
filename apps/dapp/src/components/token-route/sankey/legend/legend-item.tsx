@@ -1,11 +1,11 @@
-import React from "react";
-import { formatLPLegend } from "@/components/token-route/sankey/legend/helper";
+import { formatLPLegend } from '@/components/token-route/sankey/legend/helper'
+import React from 'react'
 
 type LegendItemProps = {
-  legend: { liquidityProvider: string; color?: string };
-  handleMouseOver: (legend: string) => void;
-  handleMouseOut: () => void;
-};
+  legend: { liquidityProvider: string; color?: string }
+  handleMouseOver: (legend: string) => void
+  handleMouseOut: () => void
+}
 
 const LegendItem = ({
   legend,
@@ -19,13 +19,13 @@ const LegendItem = ({
       onMouseOut={handleMouseOut}
     >
       <div
-        className={"rounded-sm w-[20px] h-[20px]"}
+        className={'rounded-sm w-[20px] h-[20px]'}
         //@ts-ignore
         style={{ backgroundColor: `${legend.color}` }}
-      ></div>
+      />
       <p className="text-[11px]">{formatLPLegend(legend.liquidityProvider)}</p>
     </div>
-  );
-};
+  )
+}
 
-export default LegendItem;
+export default LegendItem

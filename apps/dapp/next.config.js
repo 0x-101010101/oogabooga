@@ -5,8 +5,8 @@ const nextConfig = {
   },
   reactStrictMode: true,
   webpack: (config) => {
-    config.externals.push("pino-pretty", "lokijs", "encoding");
-    return config;
+    config.externals.push('pino-pretty', 'lokijs', 'encoding')
+    return config
   },
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
@@ -14,24 +14,24 @@ const nextConfig = {
     minimumCacheTTL: 3600,
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: "**",
+        protocol: 'https',
+        hostname: '**',
       },
     ],
   },
-};
+}
 
 // Injected content via Sentry wizard below
 
-const { withSentryConfig } = require("@sentry/nextjs");
+const { withSentryConfig } = require('@sentry/nextjs')
 
 module.exports = withSentryConfig(nextConfig, {
-  org: "ooga-booga-ob",
-  project: "ooga-booga",
+  org: 'ooga-booga-ob',
+  project: 'ooga-booga',
   silent: !process.env.CI,
   widenClientFileUpload: true,
   hideSourceMaps: true,
 
   disableLogger: true,
   automaticVercelMonitors: true,
-});
+})

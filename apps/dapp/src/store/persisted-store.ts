@@ -1,24 +1,24 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { createSelectors } from "@/store/create-selectors";
-import { LiquidityProvidersType } from "@/api/ob-api/types";
-import { NotificationBannerType } from "@/lib/types";
+import type { LiquidityProvidersType } from '@/api/ob-api/types'
+import type { NotificationBannerType } from '@/lib/types'
+import { createSelectors } from '@/store/create-selectors'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 interface ObPersistedState {
-  isSound: boolean;
-  liquidityProviders: LiquidityProvidersType;
-  selectedLiquidityProviders: LiquidityProvidersType;
-  notificationBanners: NotificationBannerType[];
+  isSound: boolean
+  liquidityProviders: LiquidityProvidersType
+  selectedLiquidityProviders: LiquidityProvidersType
+  notificationBanners: NotificationBannerType[]
 }
 
 interface ObPersistedActions {
-  toggleSound: () => void;
-  setLiquidityProviders: (providers: LiquidityProvidersType) => void;
-  setSelectedLiquidityProviders: (providers: LiquidityProvidersType) => void;
-  setNotificationBannerVisible: (message: string, visible: boolean) => void;
+  toggleSound: () => void
+  setLiquidityProviders: (providers: LiquidityProvidersType) => void
+  setSelectedLiquidityProviders: (providers: LiquidityProvidersType) => void
+  setNotificationBannerVisible: (message: string, visible: boolean) => void
   updateNotificationBanners: (
-    notificationBanners: NotificationBannerType[]
-  ) => void;
+    notificationBanners: NotificationBannerType[],
+  ) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -37,40 +37,41 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       setNotificationBannerVisible: (message: string, visible: boolean) => {
         set((state) => {
           const notificationBanners = state.notificationBanners.map((banner) =>
-            banner.message === message ? { ...banner, visible } : banner
-          );
+            banner.message === message ? { ...banner, visible } : banner,
+          )
 
-          return { notificationBanners };
-        });
+          return { notificationBanners }
+        })
       },
       updateNotificationBanners: (
-        notificationBanners: NotificationBannerType[]
+        notificationBanners: NotificationBannerType[],
       ) => {
         set((state) => {
           const remainingBanners = state.notificationBanners.filter(
             (existingBanner) =>
               notificationBanners.some(
-                (newBanner) => newBanner.message === existingBanner.message
-              )
-          );
+                (newBanner) => newBanner.message === existingBanner.message,
+              ),
+          )
 
           const newBanners = notificationBanners.filter(
             (newBanner) =>
               !state.notificationBanners.some(
-                (existingBanner) => existingBanner.message === newBanner.message
-              )
-          );
+                (existingBanner) =>
+                  existingBanner.message === newBanner.message,
+              ),
+          )
 
           return {
             notificationBanners: remainingBanners.concat(newBanners),
-          };
-        });
+          }
+        })
       },
     }),
     {
-      name: "ObPersistedStore",
-    }
-  )
-);
+      name: 'ObPersistedStore',
+    },
+  ),
+)
 
-export const useOBPersistedStore = createSelectors(useStore);
+export const useOBPersistedStore = createSelectors(useStore)

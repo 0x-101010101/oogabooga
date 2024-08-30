@@ -1,16 +1,16 @@
-import React from "react";
-import { LinkDataPoint } from "@/components/token-route/sankey/types";
-import { getLinkPath } from "@/components/token-route/sankey/links/helpers";
-import { SankeyLink } from "@/components/token-route/sankey/links/sankey-link";
-import { LINK_HOVER_COLORS } from "@/components/token-route/sankey/constant";
+import { LINK_HOVER_COLORS } from '@/components/token-route/sankey/constant'
+import { getLinkPath } from '@/components/token-route/sankey/links/helpers'
+import { SankeyLink } from '@/components/token-route/sankey/links/sankey-link'
+import type { LinkDataPoint } from '@/components/token-route/sankey/types'
+import type React from 'react'
 
 type SankeyLinksProps = {
-  links: LinkDataPoint[];
-  activeIndexes?: number[];
-  setActiveIndexes: (indexes: number[]) => void;
-  onMouseMove: (event: React.MouseEvent<SVGPathElement, MouseEvent>) => void;
-  handleMouseOver: (i: number) => void;
-};
+  links: LinkDataPoint[]
+  activeIndexes?: number[]
+  setActiveIndexes: (indexes: number[]) => void
+  onMouseMove: (event: React.MouseEvent<SVGPathElement, MouseEvent>) => void
+  handleMouseOver: (i: number) => void
+}
 
 export const SankeyLinks = ({
   links,
@@ -22,15 +22,15 @@ export const SankeyLinks = ({
   return (
     <g fill="none" cursor="crosshair">
       {links.map((link, i) => {
-        const d = getLinkPath(link);
+        const d = getLinkPath(link)
 
-        if (!d) return null;
+        if (!d) return null
 
-        const strokeWidth = Math.max(1, link.width || 0);
+        const strokeWidth = Math.max(1, link.width || 0)
 
-        const { source, target } = link;
+        const { source, target } = link
         // @ts-ignore
-        const key = source.name + i + target.name + i;
+        const key = source.name + i + target.name + i
 
         return (
           <SankeyLink
@@ -47,12 +47,12 @@ export const SankeyLinks = ({
             onMouseOver={handleMouseOver}
             index={i}
             onMouseOut={() => {
-              setActiveIndexes([]);
+              setActiveIndexes([])
             }}
             onMouseMove={onMouseMove}
           />
-        );
+        )
       })}
     </g>
-  );
-};
+  )
+}

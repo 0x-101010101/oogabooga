@@ -1,23 +1,23 @@
-"use client";
+'use client'
 
-import Link from "next/link";
-import Image from "next/image";
-import React from "react";
-import { FootLink } from "@/lib/types";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from '@/components/ui/tooltip'
+import type { FootLink } from '@/lib/types'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
-type FooterLinkProps = { link: FootLink; visibleXs?: boolean };
+type FooterLinkProps = { link: FootLink; visibleXs?: boolean }
 
 const FooterLink = ({ link, visibleXs }: FooterLinkProps) => {
   return (
     <div
       key={link.text}
-      className={`${visibleXs ? "sm:hidden" : ""} flex flex-col gap-1 sm:gap-2`}
+      className={`${visibleXs ? 'sm:hidden' : ''} flex flex-col gap-1 sm:gap-2`}
     >
       <TooltipProvider delayDuration={0}>
         <Tooltip>
@@ -26,7 +26,7 @@ const FooterLink = ({ link, visibleXs }: FooterLinkProps) => {
               href={link.link}
               className="flex flex-row gap-2"
               target="_blank"
-              onClick={(e) => (link.link === "#" ? e.preventDefault() : null)}
+              onClick={(e) => (link.link === '#' ? e.preventDefault() : null)}
             >
               <p className="text-white sm:text-mainblack-foreground text-[13px] hover:text-white">
                 {link.text}
@@ -36,11 +36,11 @@ const FooterLink = ({ link, visibleXs }: FooterLinkProps) => {
                 alt={link.text}
                 width={20}
                 height={20}
-                style={{ color: "wheat" }}
+                style={{ color: 'wheat' }}
               />
             </Link>
           </TooltipTrigger>
-          {link.link === "#" && (
+          {link.link === '#' && (
             <TooltipContent>
               <p>Coming soon</p>
             </TooltipContent>
@@ -52,7 +52,7 @@ const FooterLink = ({ link, visibleXs }: FooterLinkProps) => {
         {link.subText}
       </p>
     </div>
-  );
-};
+  )
+}
 
-export default FooterLink;
+export default FooterLink

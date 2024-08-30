@@ -1,39 +1,39 @@
-import { Label } from "@/components/ui/label";
-import { Token } from "@/lib/types";
-import { Controller } from "react-hook-form";
-import TokenBalance from "@/components/token-balance/token-balance";
-import {
-  formatWithSpaces,
-  getNumberFromBigIntTokenAmount,
-  handleAmountInputChange,
-} from "@/lib/utils";
-import { Input } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
-import { useStakeFormContext } from "@/hooks/use-stake-form-context";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
-import { Button } from "@/components/ui/button";
-import { useTokenBalance } from "@/hooks/use-token-balance";
+import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
+import LinkIcon from '@/components/link-icon/link-icon'
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import TokenBalance from '@/components/token-balance/token-balance'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useStakeFormContext } from '@/hooks/use-stake-form-context'
+import { useTokenBalance } from '@/hooks/use-token-balance'
 import {
   BERA_CHAIN_EXPLORER,
   STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
-  StakedTokenAmountControlTypes,
-} from "@/lib/constants";
-import AddToWallet from "@/components/add-to-wallet/add-to-wallet";
-import LinkIcon from "@/components/link-icon/link-icon";
+  type StakedTokenAmountControlTypes,
+} from '@/lib/constants'
+import type { Token } from '@/lib/types'
+import {
+  formatWithSpaces,
+  getNumberFromBigIntTokenAmount,
+  handleAmountInputChange,
+} from '@/lib/utils'
+import React, { useEffect, useState } from 'react'
+import { Controller } from 'react-hook-form'
 
 type TokenAmountControlPops = {
-  token: Token;
-  price: number | undefined;
-  usdPrice: number | undefined;
-  disabled?: boolean;
-  errorMessage?: string;
-  isPriceFetching?: boolean;
-  label: string;
-  type: StakedTokenAmountControlTypes;
-  isMaxButton: boolean;
-  allocatedBalance?: string;
-};
+  token: Token
+  price: number | undefined
+  usdPrice: number | undefined
+  disabled?: boolean
+  errorMessage?: string
+  isPriceFetching?: boolean
+  label: string
+  type: StakedTokenAmountControlTypes
+  isMaxButton: boolean
+  allocatedBalance?: string
+}
 
 const StakedTokenAmountControl = ({
   token,
@@ -44,53 +44,50 @@ const StakedTokenAmountControl = ({
   isMaxButton,
   allocatedBalance,
 }: TokenAmountControlPops) => {
-  const stakeForm = useStakeFormContext();
+  const stakeForm = useStakeFormContext()
   const styledTokenAmount = stakeForm.watch(
-    STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type]
-  );
-  const tokenAmount = stakeForm.watch(
-    STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type]
-  );
+    STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
+  )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (!styledTokenAmount) return;
+    if (!styledTokenAmount) return
 
     stakeForm.setValue(
       STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],
-      styledTokenAmount.replace(/\s+/g, "")
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [styledTokenAmount]);
+      styledTokenAmount.replace(/\s+/g, ''),
+    )
+  }, [styledTokenAmount])
 
-  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [isFocused, setIsFocused] = useState<boolean>(false)
 
-  const { data } = useTokenBalance({ token });
+  const { data } = useTokenBalance({ token })
 
   const handleMaxButtonClick = () => {
-    if (!data) return;
+    if (!data) return
 
     let amount = allocatedBalance
       ? allocatedBalance
-      : getNumberFromBigIntTokenAmount(data.value, data.decimals);
-    let amountString = amount.toString();
+      : getNumberFromBigIntTokenAmount(data.value, data.decimals)
+    let amountString = amount.toString()
 
-    let parts = amountString.split(".");
+    const parts = amountString.split('.')
     if (parts[1] && parts[1].length > 6) {
-      parts[1] = parts[1].slice(0, 6);
-      amountString = parts.join(".");
-      amount = parseFloat(amountString);
+      parts[1] = parts[1].slice(0, 6)
+      amountString = parts.join('.')
+      amount = Number.parseFloat(amountString)
     }
 
     stakeForm.setValue(
       STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],
-      amount.toString()
-    );
+      amount.toString(),
+    )
 
     stakeForm.setValue(
       STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
-      formatWithSpaces(amount.toString())
-    );
-  };
+      formatWithSpaces(amount.toString()),
+    )
+  }
 
   return (
     <div className="flex flex-col space-y-1.5 w-full">
@@ -106,7 +103,7 @@ const StakedTokenAmountControl = ({
           />
           <LinkIcon
             size={12}
-            link={BERA_CHAIN_EXPLORER + "/address/" + token.address}
+            link={`${BERA_CHAIN_EXPLORER}/address/${token.address}`}
             tooltipText="View token on Explorer"
           />
         </Label>
@@ -115,7 +112,7 @@ const StakedTokenAmountControl = ({
       </div>
 
       <div
-        className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? "border-mainblack-foreground" : ""} overflow-hidden ${errorMessage ? "border-error" : ""}`}
+        className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden ${errorMessage ? 'border-error' : ''}`}
       >
         <div className=" bg-input-bg  pl-3 w-[180px] flex flex-row justify-between items-center pr-2">
           <div className="flex flex-row space-x-1 items-center h-full">
@@ -142,7 +139,7 @@ const StakedTokenAmountControl = ({
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                 />
-              );
+              )
             }}
           />
           <div className="relative">
@@ -159,14 +156,14 @@ const StakedTokenAmountControl = ({
         </div>
       </div>
       <div
-        className={`flex flex-row ${errorMessage ? "justify-between" : "justify-end"}`}
+        className={`flex flex-row ${errorMessage ? 'justify-between' : 'justify-end'}`}
       >
         {errorMessage && (
           <p className="text-error text-[10px]">{errorMessage}</p>
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default StakedTokenAmountControl;
+export default StakedTokenAmountControl

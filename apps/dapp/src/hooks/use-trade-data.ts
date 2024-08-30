@@ -1,37 +1,37 @@
-import { useEffect, useMemo } from "react";
-import { encodeFunctionData, maxUint256 } from "viem";
-import { useToastMessages } from "@/hooks/use-toast-messages";
-import { getErrorArray } from "@/lib/utils";
-import { GetTradeDataResult, type TradeData } from "@/api/ob-api/types";
-import { useAccount, useSimulateContract } from "wagmi";
-import { useOBStore } from "@/store/store";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
-import { useFetchTradeData } from "./use-fetch-trade-data";
-import { ObRouterAbi } from "@/lib/abi/ob-router-abi";
+import type { GetTradeDataResult, TradeData } from '@/api/ob-api/types'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useToastMessages } from '@/hooks/use-toast-messages'
+import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
+import { getErrorArray } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { useEffect, useMemo } from 'react'
+import { encodeFunctionData } from 'viem'
+import { useAccount, useSimulateContract } from 'wagmi'
+import { useFetchTradeData } from './use-fetch-trade-data'
 
 type useTradeDataResult = {
-  data: TradeData | undefined;
-  isFetching: boolean;
-  error: Error | null;
-  isLoading: boolean;
-  isParamsChangedFetching: boolean;
-};
+  data: TradeData | undefined
+  isFetching: boolean
+  error: Error | null
+  isLoading: boolean
+  isParamsChangedFetching: boolean
+}
 
 export const useTradeData = (): useTradeDataResult => {
-  const { address } = useAccount();
-  const setRouteData = useOBStore.use.setRouteData();
+  const { address } = useAccount()
+  const setRouteData = useOBStore.use.setRouteData()
 
-  const swapForm = useSwapFormContext();
-  const slippage = swapForm.watch("slippage");
+  const swapForm = useSwapFormContext()
+  const slippage = swapForm.watch('slippage')
 
   const { data, isFetching, error, isLoading, isParamsChangedFetching } =
-    useFetchTradeData();
+    useFetchTradeData()
 
   // Simulate amount output
   const { data: expectedOutput } = useSimulateContract({
     address: data?.routerAddr,
     abi: ObRouterAbi,
-    functionName: "swap",
+    functionName: 'swap',
     args: data?.routerArgs
       ? [
           {
@@ -48,13 +48,13 @@ export const useTradeData = (): useTradeDataResult => {
     query: {
       enabled: data?.routerAddr && data.routerAddr.length > 0 && !!address,
     },
-  });
+  })
 
-  const errors = useMemo(() => getErrorArray(error), [error]);
+  const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({
-    type: "apiError",
+    type: 'apiError',
     errors,
-  });
+  })
 
   const tradeData = useMemo((): GetTradeDataResult | undefined => {
     if (expectedOutput?.result && data?.routerArgs?.swapTokenInfo) {
@@ -64,7 +64,7 @@ export const useTradeData = (): useTradeDataResult => {
       // );
       const amountOutMin =
         ((expectedOutput?.result ?? 0n) * BigInt((100 - slippage) * 10_000)) /
-        1_000_000n;
+        1_000_000n
       return {
         ...data,
         assumedAmountOut: expectedOutput.result,
@@ -77,7 +77,7 @@ export const useTradeData = (): useTradeDataResult => {
           },
           txdata: encodeFunctionData({
             abi: ObRouterAbi,
-            functionName: "swap",
+            functionName: 'swap',
             args: [
               {
                 ...data.routerArgs.swapTokenInfo,
@@ -90,33 +90,34 @@ export const useTradeData = (): useTradeDataResult => {
             ],
           }),
         },
-      };
+      }
     }
 
-    return data;
-  }, [data, expectedOutput, slippage]);
+    return data
+  }, [data, expectedOutput, slippage])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (tradeData && tradeData.status !== "NoWay") {
+    if (tradeData && tradeData.status !== 'NoWay') {
       setRouteData({
         route: tradeData.route,
         tokens: tradeData.tokens,
         competitors: tradeData.competitors ?? [],
-      });
+      })
     }
-  }, [data?.route, data?.tokens, setRouteData, tradeData]);
+  }, [data?.route, data?.tokens, setRouteData, tradeData])
 
   const tradeDataFetchingError = useMemo(
     () => (error ? [error] : null),
-    [error]
-  );
-  useToastMessages({ type: "apiError", errors: tradeDataFetchingError });
+    [error],
+  )
+  useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
   return {
     isLoading,
     isFetching,
     error,
-    data: tradeData?.status == "NoWay" ? undefined : tradeData,
+    data: tradeData?.status === 'NoWay' ? undefined : tradeData,
     isParamsChangedFetching,
-  };
-};
+  }
+}

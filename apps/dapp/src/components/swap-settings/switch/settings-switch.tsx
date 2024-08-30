@@ -1,9 +1,9 @@
-import * as Switch from "@radix-ui/react-switch";
+import * as Switch from '@radix-ui/react-switch'
 
 type SettingsSwitchProps = {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-};
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+}
 
 export const SettingsSwitch = ({
   checked,
@@ -17,5 +17,5 @@ export const SettingsSwitch = ({
     >
       <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow transform transition-transform data-[state=checked]:translate-x-6" />
     </Switch.Root>
-  );
-};
+  )
+}

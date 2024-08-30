@@ -1,47 +1,44 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { Token, TokenAmountControlTypes } from "@/lib/types";
-import { useTokenBalance } from "@/hooks/use-token-balance";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
+import { Button } from '@/components/ui/button'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useTokenBalance } from '@/hooks/use-token-balance'
 import {
   TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
-} from "@/lib/constants";
-import { formatWithSpaces, getNumberFromBigIntTokenAmount } from "@/lib/utils";
+} from '@/lib/constants'
+import type { Token, TokenAmountControlTypes } from '@/lib/types'
+import { formatWithSpaces, getNumberFromBigIntTokenAmount } from '@/lib/utils'
+import React from 'react'
 
 type MaxButtonProps = {
-  type: TokenAmountControlTypes;
-  token: Token;
-};
+  type: TokenAmountControlTypes
+  token: Token
+}
 
 const MaxButton = ({ type, token }: MaxButtonProps) => {
-  const swapForm = useSwapFormContext();
+  const swapForm = useSwapFormContext()
 
-  const { data } = useTokenBalance({ token });
+  const { data } = useTokenBalance({ token })
 
   const handleMaxButtonClick = () => {
-    if (!data) return;
+    if (!data) return
 
-    let amount = getNumberFromBigIntTokenAmount(data.value, data.decimals);
-    let amountString = amount.toString();
+    let amount = getNumberFromBigIntTokenAmount(data.value, data.decimals)
+    let amountString = amount.toString()
 
-    if (amountString.includes("e")) return;
+    if (amountString.includes('e')) return
 
-    let parts = amountString.split(".");
+    const parts = amountString.split('.')
     if (parts[1] && parts[1].length > 6) {
-      parts[1] = parts[1].slice(0, 6);
-      amountString = parts.join(".");
-      amount = parseFloat(amountString);
+      parts[1] = parts[1].slice(0, 6)
+      amountString = parts.join('.')
+      amount = Number.parseFloat(amountString)
     }
-    swapForm.setValue(
-      TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],
-      amount.toString()
-    );
+    swapForm.setValue(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], amount.toString())
     swapForm.setValue(
       TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
-      formatWithSpaces(amount.toString())
-    );
-  };
+      formatWithSpaces(amount.toString()),
+    )
+  }
 
   return (
     <Button
@@ -51,7 +48,7 @@ const MaxButton = ({ type, token }: MaxButtonProps) => {
     >
       MAX
     </Button>
-  );
-};
+  )
+}
 
-export default MaxButton;
+export default MaxButton

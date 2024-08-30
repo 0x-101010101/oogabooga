@@ -1,14 +1,14 @@
-"use client";
+'use client'
 
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import SwapSettingsDialog from "@/components/swap-settings/swap-settings-dialog";
-import { usePageSize } from "@/hooks/use-page-size";
+import SwapSettingsDialog from '@/components/swap-settings/swap-settings-dialog'
+import { Button } from '@/components/ui/button'
+import { usePageSize } from '@/hooks/use-page-size'
+import Image from 'next/image'
+import React, { useState } from 'react'
 
 const SwapSettings = () => {
-  const { breakpoint } = usePageSize();
-  const [open, setOpen] = useState<boolean>(false);
+  const { breakpoint } = usePageSize()
+  const [open, setOpen] = useState<boolean>(false)
 
   return (
     <>
@@ -21,14 +21,14 @@ const SwapSettings = () => {
         <Image
           src="/icons/settings.svg"
           alt="Settings"
-          width={breakpoint === "xl" ? 20 : 16}
-          height={breakpoint === "xl" ? 20 : 16}
+          width={breakpoint === 'xl' ? 20 : 16}
+          height={breakpoint === 'xl' ? 20 : 16}
         />
       </Button>
 
       <SwapSettingsDialog open={open} setOpen={setOpen} />
     </>
-  );
-};
+  )
+}
 
-export default SwapSettings;
+export default SwapSettings

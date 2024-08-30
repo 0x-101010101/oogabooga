@@ -1,23 +1,23 @@
-import { z } from "zod";
-import { Hex } from "viem";
-import { Address as zAddress } from "abitype/zod";
-import { zBigInt } from "../utils";
+import { Address as zAddress } from 'abitype/zod'
+import type { Hex } from 'viem'
+import { z } from 'zod'
+import { zBigInt } from '../utils'
 
-const AddressSchema = zAddress;
+const AddressSchema = zAddress
 
-const hexPattern = /^0x[a-fA-F0-9]+$/;
+const hexPattern = /^0x[a-fA-F0-9]+$/
 const HexSchema = z
   .string()
-  .regex(hexPattern, { message: "Invalid Hex format" })
-  .transform((val) => val as Hex);
+  .regex(hexPattern, { message: 'Invalid Hex format' })
+  .transform((val) => val as Hex)
 
-export const LiquidityProvidersSchema = z.array(z.string());
+export const LiquidityProvidersSchema = z.array(z.string())
 export const TradeTokenSchema = z.object({
   address: AddressSchema,
   decimals: z.number(),
   name: z.string(),
   symbol: z.string(),
-});
+})
 
 export const RouteSchema = z.object({
   poolAddress: z.string(),
@@ -30,7 +30,7 @@ export const RouteSchema = z.object({
   assumedAmountIn: zBigInt,
   assumedAmountOut: zBigInt,
   liquidityProvider: z.string(),
-});
+})
 
 export const RouterArgsSchema = z.object({
   swapTokenInfo: z.object({
@@ -46,15 +46,15 @@ export const RouterArgsSchema = z.object({
   referralCode: z.number(),
   txdata: HexSchema,
   value: zBigInt.optional(),
-});
+})
 
 export const CompetitorSchema = z.object({
   source: z.string(),
   amountOut: zBigInt,
-});
+})
 
 export const TradeDataSchema = z.object({
-  status: z.literal("Success"),
+  status: z.literal('Success'),
   tokens: z.array(TradeTokenSchema),
   tokenFrom: z.number(),
   tokenTo: z.number(),
@@ -69,11 +69,11 @@ export const TradeDataSchema = z.object({
   route: z.array(RouteSchema),
   routerAddr: AddressSchema.optional(),
   routerArgs: RouterArgsSchema.optional(),
-});
+})
 
-export const TradeDataSchemaResult = z.discriminatedUnion("status", [
+export const TradeDataSchemaResult = z.discriminatedUnion('status', [
   z.object({
-    status: z.literal("NoWay"),
+    status: z.literal('NoWay'),
   }),
   TradeDataSchema,
-]);
+])

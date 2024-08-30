@@ -1,6 +1,6 @@
-import React from "react";
-import ObCard from "@/components/ob-card/ob-card";
-import CooldownTable from "@/app/stake/cooldowns/cooldown-table";
+import CooldownTable from '@/app/stake/cooldowns/cooldown-table'
+import ObCard from '@/components/ob-card/ob-card'
+import React from 'react'
 
 const Cooldowns = () => {
   return (
@@ -9,7 +9,7 @@ const Cooldowns = () => {
       contentClasses="pb-2 border-none"
       content={<CooldownTable />}
     />
-  );
-};
+  )
+}
 
-export default Cooldowns;
+export default Cooldowns

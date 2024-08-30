@@ -1,13 +1,13 @@
-import { SankeyLink } from "d3-sankey";
-import { Link } from "@/components/token-route/sankey/types";
-import LegendItem from "@/components/token-route/sankey/legend/legend-item";
+import LegendItem from '@/components/token-route/sankey/legend/legend-item'
+import type { Link } from '@/components/token-route/sankey/types'
+import type { SankeyLink } from 'd3-sankey'
 
 type LegendProps = {
-  links: SankeyLink<Node, Link>[];
-  setActiveIndexes: (indexes: number[]) => void;
-  setIsLegendHovered(value: boolean): void;
-  handleMouseOver: (legend: string) => void;
-};
+  links: SankeyLink<Node, Link>[]
+  setActiveIndexes: (indexes: number[]) => void
+  setIsLegendHovered(value: boolean): void
+  handleMouseOver: (legend: string) => void
+}
 
 const Legend = ({
   setActiveIndexes,
@@ -16,9 +16,9 @@ const Legend = ({
   links,
 }: LegendProps) => {
   const handleMouseOut = () => {
-    setActiveIndexes([]);
-    setIsLegendHovered(false);
-  };
+    setActiveIndexes([])
+    setIsLegendHovered(false)
+  }
 
   const legends = links
     .map((link) => ({
@@ -29,11 +29,11 @@ const Legend = ({
       (current, index, self) =>
         index ===
         self.findIndex(
-          (item) => item.liquidityProvider === current.liquidityProvider
-        )
-    );
+          (item) => item.liquidityProvider === current.liquidityProvider,
+        ),
+    )
 
-  if (!legends || !legends.length) return null;
+  if (!legends || !legends.length) return null
 
   return (
     <div className="mt-4 grid grid-cols-4 gap-2 ">
@@ -46,7 +46,7 @@ const Legend = ({
         />
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default Legend;
+export default Legend

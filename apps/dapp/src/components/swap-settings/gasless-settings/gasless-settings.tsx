@@ -1,16 +1,16 @@
-import React from "react";
-import { SettingsSwitch } from "@/components/swap-settings/switch/settings-switch";
-import Link from "next/link";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
+import { SettingsSwitch } from '@/components/swap-settings/switch/settings-switch'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import Link from 'next/link'
+import React from 'react'
 
 const GaslessSettings = () => {
-  const swapForm = useSwapFormContext();
+  const swapForm = useSwapFormContext()
 
-  const isGaslessTx = swapForm.watch("isGaslessTx");
+  const isGaslessTx = swapForm.watch('isGaslessTx')
 
   const handleMetaTxToggleChange = (checked: boolean) => {
-    swapForm.setValue("isGaslessTx", checked);
-  };
+    swapForm.setValue('isGaslessTx', checked)
+  }
 
   return (
     <div className="text-white flex flex-col gap-2.5 mt-2">
@@ -34,7 +34,7 @@ const GaslessSettings = () => {
         </Link>
       </p>
     </div>
-  );
-};
+  )
+}
 
-export default GaslessSettings;
+export default GaslessSettings

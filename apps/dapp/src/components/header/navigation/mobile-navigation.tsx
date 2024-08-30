@@ -1,25 +1,25 @@
-"use client";
+'use client'
 
-import React, { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import Link from "next/link";
-import { HEADER_NAVIGATION_LINKS } from "@/components/header/navigation/constant";
-import SocialButtons from "@/components/social-buttons/social-buttons";
+import { HEADER_NAVIGATION_LINKS } from '@/components/header/navigation/constant'
+import SocialButtons from '@/components/social-buttons/social-buttons'
+import { Button } from '@/components/ui/button'
+import Image from 'next/image'
+import Link from 'next/link'
+import React, { useEffect, useState } from 'react'
 
 const MobileNavigation = () => {
-  const [showMenu, setShowMenu] = useState<boolean>(false);
+  const [showMenu, setShowMenu] = useState<boolean>(false)
 
   useEffect(() => {
     if (showMenu) {
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = 'auto'
     }
     return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [showMenu]);
+      document.body.style.overflow = 'auto'
+    }
+  }, [showMenu])
 
   return (
     <div className="flex sm:hidden">
@@ -37,7 +37,7 @@ const MobileNavigation = () => {
       </Button>
 
       <div
-        className={`${showMenu ? "flex" : "hidden"} p-[25px] flex-col justify-between bg-mainblack min-h-[calc(100vh-66px)] w-full absolute top-[66px] left-0 border-t`}
+        className={`${showMenu ? 'flex' : 'hidden'} p-[25px] flex-col justify-between bg-mainblack min-h-[calc(100vh-66px)] w-full absolute top-[66px] left-0 border-t`}
       >
         <div className="flex flex-col gap-2">
           {HEADER_NAVIGATION_LINKS.map((link, i) => (
@@ -55,7 +55,7 @@ const MobileNavigation = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default MobileNavigation;
+export default MobileNavigation

@@ -1,8 +1,4 @@
-import { TradeData } from "@/api/ob-api/types";
-
-type UsePermitProps = { tradeData?: TradeData };
-
-export const usePermit = ({ tradeData }: UsePermitProps) => {
+export const usePermit = () => {
   // const swapForm = useSwapFormContext();
   // const isGaslessTx = swapForm.watch("isGaslessTx");
   //
@@ -40,4 +36,4 @@ export const usePermit = ({ tradeData }: UsePermitProps) => {
   //   isPending,
   //   error,
   // };
-};
+}

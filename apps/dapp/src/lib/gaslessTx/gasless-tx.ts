@@ -1,12 +1,12 @@
-import { TradeData } from "@/api/ob-api/types";
-import { Address } from "viem";
+// import type { TradeData } from '@/api/ob-api/types'
+// import type { Address } from 'viem'
 // import { WithRequired } from "@/lib/types";
 
 export const buildSignatureMessage = (
-  tradeData: TradeData,
-  deadline: number,
-  nonce: bigint,
-  address: Address
+  // tradeData: TradeData,
+  // deadline: number,
+  // nonce: bigint,
+  // address: Address,
 ) => {
   // if (!tradeData.routeProcessorArgs) return;
   //
@@ -21,7 +21,7 @@ export const buildSignatureMessage = (
   //   amountOutMin: tradeData.routeProcessorArgs.amountOutMin,
   //   route: tradeData?.routeProcessorArgs.routeCode,
   // };
-};
+}
 
 // export const isTradeDataValid = (
 //   tradeData?: TradeData

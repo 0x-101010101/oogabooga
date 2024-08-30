@@ -1,15 +1,15 @@
-import * as React from "react";
+import * as React from 'react'
 
-import { cn } from "@/lib/utils";
-import ObLoader from "@/components/ob-loader/ob-loader";
-import Image from "next/image";
+import ObLoader from '@/components/ob-loader/ob-loader'
+import { cn } from '@/lib/utils'
+import Image from 'next/image'
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
-  isLoading?: boolean;
-  isSuccess?: boolean;
-  isError?: boolean;
-  icon?: React.ReactNode;
+  isLoading?: boolean
+  isSuccess?: boolean
+  isError?: boolean
+  icon?: React.ReactNode
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -26,7 +26,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             `font-semibold text-input-bg-foreground flex h-12 w-full border  bg-input-bg px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50`,
             className,
-            icon ? "pl-8 " : ""
+            icon ? 'pl-8 ' : '',
           )}
           ref={ref}
           {...props}
@@ -53,9 +53,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           </div>
         )}
       </div>
-    );
-  }
-);
-Input.displayName = "Input";
+    )
+  },
+)
+Input.displayName = 'Input'
 
-export { Input };
+export { Input }

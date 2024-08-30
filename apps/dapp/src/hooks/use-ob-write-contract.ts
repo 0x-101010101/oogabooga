@@ -1,16 +1,16 @@
+import { CONFIG } from '@/config/env'
+import { useTransactionToast } from '@/hooks/use-transaction-toast'
+import { useEffect, useMemo } from 'react'
 import {
   useEstimateFeesPerGas,
   useWaitForTransactionReceipt,
   useWriteContract,
-} from "wagmi";
-import { useEffect, useMemo } from "react";
-import { useTransactionToast } from "@/hooks/use-transaction-toast";
-import { CONFIG } from "@/config/env";
+} from 'wagmi'
 
 type useObWriteContractProps = {
-  onSuccess?: () => void;
-  successMessage?: string;
-};
+  onSuccess?: () => void
+  successMessage?: string
+}
 
 export const useObWriteContract = ({
   onSuccess,
@@ -18,12 +18,12 @@ export const useObWriteContract = ({
 }: useObWriteContractProps) => {
   const {
     data: hash,
-    writeContract: writeContract,
+    writeContract,
     isPending: isWriteContractPending,
     error: writeContractError,
-  } = useWriteContract();
+  } = useWriteContract()
 
-  const { data: priorityFees } = useEstimateFeesPerGas();
+  const { data: priorityFees } = useEstimateFeesPerGas()
 
   const writeContractWithPriority: typeof writeContract = (vars, options) => {
     return writeContract(
@@ -36,9 +36,9 @@ export const useObWriteContract = ({
           ? (priorityFees.maxFeePerGas * 15n) / 10n
           : undefined,
       },
-      options
-    );
-  };
+      options,
+    )
+  }
 
   const {
     isLoading: isConfirming,
@@ -46,23 +46,23 @@ export const useObWriteContract = ({
     error: waitForReceiptError,
   } = useWaitForTransactionReceipt({
     hash,
-  });
+  })
 
   const isPending = useMemo(
     () => isWriteContractPending || isConfirming,
-    [isWriteContractPending, isConfirming]
-  );
+    [isWriteContractPending, isConfirming],
+  )
 
   const error = useMemo(
     () => writeContractError || waitForReceiptError,
-    [waitForReceiptError, writeContractError]
-  );
+    [waitForReceiptError, writeContractError],
+  )
 
   useEffect(() => {
     if (isConfirmed) {
-      onSuccess && onSuccess();
+      onSuccess?.()
     }
-  }, [isConfirmed, onSuccess]);
+  }, [isConfirmed, onSuccess])
 
   useTransactionToast({
     isPending: isConfirming,
@@ -70,7 +70,7 @@ export const useObWriteContract = ({
     hash,
     isConfirmed,
     successMessage,
-  });
+  })
 
   return {
     writeContract: CONFIG.ENABLE_HIGH_PRIORITY_TRANSACTIONS
@@ -78,5 +78,5 @@ export const useObWriteContract = ({
       : writeContract,
     isPending,
     error,
-  };
-};
+  }
+}

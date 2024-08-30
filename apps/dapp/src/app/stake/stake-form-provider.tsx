@@ -1,15 +1,15 @@
-"use client";
+'use client'
 
-import React from "react";
-import { useStakeForm } from "@/hooks/use-stake-form";
-import { FormProvider } from "react-hook-form";
+import { useStakeForm } from '@/hooks/use-stake-form'
+import type React from 'react'
+import { FormProvider } from 'react-hook-form'
 
 const StakeFormProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const stakeForm = useStakeForm();
+  const stakeForm = useStakeForm()
 
-  return <FormProvider {...stakeForm}>{children}</FormProvider>;
-};
+  return <FormProvider {...stakeForm}>{children}</FormProvider>
+}
 
-export default StakeFormProvider;
+export default StakeFormProvider

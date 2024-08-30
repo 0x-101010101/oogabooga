@@ -1,59 +1,62 @@
-import { PriceData, Token, TokenAmountControlTypes } from "@/lib/types";
-import { useReverseSwapDirection } from "@/hooks/use-reverse-swap-direction";
+import CopyLabel from '@/components/copy-label/copy-label'
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useReverseSwapDirection } from '@/hooks/use-reverse-swap-direction'
+import {
+  type PriceData,
+  type Token,
+  TokenAmountControlTypes,
+} from '@/lib/types'
 import {
   formatLargeNumber,
   formatTokenBalance,
   formatTokenSymbol,
   roundAmount,
-} from "@/lib/utils";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
-import { useOBStore } from "@/store/store";
-import { useState } from "react";
-import CopyLabel from "@/components/copy-label/copy-label";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { useState } from 'react'
 
 type TokenItemProps = {
-  token: Token & PriceData;
-  disabled?: boolean;
-  isBalanceFetching?: boolean;
-};
+  token: Token & PriceData
+  disabled?: boolean
+  isBalanceFetching?: boolean
+}
 
 const TokenListItem = ({
   token,
   disabled,
   isBalanceFetching,
 }: TokenItemProps) => {
-  const { reverseSwapDirection } = useReverseSwapDirection();
+  const { reverseSwapDirection } = useReverseSwapDirection()
 
-  const fromToken = useOBStore.use.fromToken();
-  const toToken = useOBStore.use.toToken();
-  const amountControlType = useOBStore.use.amountControlType();
-  const setIsSelectTokenDialogOpen =
-    useOBStore.use.setIsSelectTokenDialogOpen();
-  const setFromToken = useOBStore.use.setFromToken();
-  const setToToken = useOBStore.use.setToToken();
+  const fromToken = useOBStore.use.fromToken()
+  const toToken = useOBStore.use.toToken()
+  const amountControlType = useOBStore.use.amountControlType()
+  const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
+  const setFromToken = useOBStore.use.setFromToken()
+  const setToToken = useOBStore.use.setToToken()
 
-  const [isHovered, setIsHovered] = useState(false);
+  const [isHovered, setIsHovered] = useState(false)
 
   const handleTokenItemClick = () => {
-    if (disabled) return;
+    if (disabled) return
 
-    const isPayType = amountControlType === TokenAmountControlTypes.Pay;
+    const isPayType = amountControlType === TokenAmountControlTypes.Pay
     const isSameAddress =
-      token.address === (isPayType ? toToken.address : fromToken.address);
+      token.address === (isPayType ? toToken.address : fromToken.address)
 
     if (isSameAddress) {
-      reverseSwapDirection();
+      reverseSwapDirection()
     } else {
-      isPayType ? setFromToken(token) : setToToken(token);
+      isPayType ? setFromToken(token) : setToToken(token)
     }
 
-    setIsSelectTokenDialogOpen(false);
-  };
+    setIsSelectTokenDialogOpen(false)
+  }
 
   return (
     <div
-      className={`py-2 px-3 flex flex-row justify-between ${disabled ? " cursor-default opacity-40 " : " cursor-pointer hover:bg-[#595959] "} text-white border rounded-lg `}
+      className={`py-2 px-3 flex flex-row justify-between ${disabled ? ' cursor-default opacity-40 ' : ' cursor-pointer hover:bg-[#595959] '} text-white border rounded-lg `}
       onClick={handleTokenItemClick}
     >
       <div className="flex flex-row gap-2 items-center">
@@ -74,21 +77,17 @@ const TokenListItem = ({
             className="relative h-[18px]"
           >
             <p
-              className={
-                "text-[10px] transition-all duration-500 ease-in-out transform " +
-                (isHovered ? "opacity-0 translate-y-[-10px]" : "opacity-60")
-              }
+              className={`text-[10px] transition-all duration-500 ease-in-out transform ${isHovered ? 'opacity-0 translate-y-[-10px]' : 'opacity-60'}`}
             >
               {token.name}
             </p>
             {!token.isNative && (
               <div
-                className={
-                  "relative top-[-15px]  transition-all duration-500 ease-in-out transform " +
-                  (isHovered
-                    ? "opacity-60 translate-y-0"
-                    : "opacity-0 translate-y-4")
-                }
+                className={`relative top-[-15px]  transition-all duration-500 ease-in-out transform ${
+                  isHovered
+                    ? 'opacity-60 translate-y-0'
+                    : 'opacity-0 translate-y-4'
+                }`}
               >
                 <CopyLabel
                   labelText={token.address}
@@ -119,7 +118,7 @@ const TokenListItem = ({
         </>
       )}
     </div>
-  );
-};
+  )
+}
 
-export { TokenListItem };
+export { TokenListItem }

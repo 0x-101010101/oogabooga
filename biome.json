@@ -13,7 +13,6 @@
       "storybook-static",
       "node_modules",
       "**/node_modules",
-      "apps/",
       "CHANGELOG.md",
       "dist",
       "artifacts",
@@ -40,7 +39,11 @@
       "recommended": true,
       "a11y": {
         "noSvgWithoutTitle": "off",
-        "useHeadingContent": "off"
+        "useHeadingContent": "off",
+        "useKeyWithClickEvents": "off",
+        "useKeyWithMouseEvents": "off",
+        "useButtonType": "off",
+        "useValidAnchor": "off"
       },
       "correctness": {
         "noUnusedVariables": "error",

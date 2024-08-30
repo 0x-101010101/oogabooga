@@ -1,32 +1,32 @@
-import React from "react";
-import { logger } from "@/lib/pino";
-import { useQuery } from "@tanstack/react-query";
-import { convertBlobToDataURL } from "@/lib/utils";
+import { logger } from '@/lib/pino'
+import { convertBlobToDataURL } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import React from 'react'
 
 type TokenIconProps = {
-  url: string | undefined;
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-};
+  url: string | undefined
+  width: number
+  height: number
+  x: number
+  y: number
+}
 
 const fetchImageData = async (url: string): Promise<string> => {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  return convertBlobToDataURL(blob);
-};
+  const response = await fetch(url)
+  const blob = await response.blob()
+  return convertBlobToDataURL(blob)
+}
 
 const TokenIcon = ({ url, width, height, y, x }: TokenIconProps) => {
   const { data, error } = useQuery({
     queryKey: [`fetchImage${url}`],
     queryFn: () => fetchImageData(url!),
     enabled: !!url,
-  });
+  })
 
-  const clipPathId = `clip-circle-${x}-${y}`;
+  const clipPathId = `clip-circle-${x}-${y}`
 
-  if (error) logger.error("Error fetching and converting image:", error);
+  if (error) logger.error('Error fetching and converting image:', error)
 
   return (
     <>
@@ -49,7 +49,7 @@ const TokenIcon = ({ url, width, height, y, x }: TokenIconProps) => {
         </>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default TokenIcon;
+export default TokenIcon

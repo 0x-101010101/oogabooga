@@ -1,32 +1,32 @@
-"use client";
+'use client'
 
-import React, { useEffect } from "react";
-import { useOBStore } from "@/store/store";
-import ReactConfetti from "react-confetti";
-import { usePageSize } from "@/hooks/use-page-size";
+import { usePageSize } from '@/hooks/use-page-size'
+import { useOBStore } from '@/store/store'
+import React, { useEffect } from 'react'
+import ReactConfetti from 'react-confetti'
 
 const Confetti = () => {
-  const isConfettiVisible = useOBStore.use.isConfettiVisible();
-  const setConfettiVisible = useOBStore.use.setConfettiVisible();
-  const { documentDimension, windowDimension, isMobile } = usePageSize();
+  const isConfettiVisible = useOBStore.use.isConfettiVisible()
+  const setConfettiVisible = useOBStore.use.setConfettiVisible()
+  const { documentDimension, windowDimension, isMobile } = usePageSize()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isConfettiVisible) {
-      setConfettiVisible(false);
+      setConfettiVisible(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [])
 
   useEffect(() => {
     if (isConfettiVisible) {
       const timeout = setTimeout(() => {
-        setConfettiVisible(false);
-      }, 5000);
-      return () => clearTimeout(timeout);
+        setConfettiVisible(false)
+      }, 5000)
+      return () => clearTimeout(timeout)
     }
-  }, [isConfettiVisible, setConfettiVisible]);
+  }, [isConfettiVisible, setConfettiVisible])
 
-  if (!isConfettiVisible) return null;
+  if (!isConfettiVisible) return null
 
   return (
     <ReactConfetti
@@ -38,7 +38,7 @@ const Confetti = () => {
       initialVelocityX={(Math.random() * 2 - 1) * 10}
       initialVelocityY={(Math.random() * 2 - 1) * 10}
     />
-  );
-};
+  )
+}
 
-export default Confetti;
+export default Confetti

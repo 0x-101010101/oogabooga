@@ -1,42 +1,42 @@
-import { useToast } from "@/components/ui/use-toast";
-import { useEffect, useState } from "react";
-import {
-  SendTransactionErrorType,
-  WaitForTransactionReceiptErrorType,
-  WriteContractErrorType,
-} from "@wagmi/core";
-import Toast from "@/components/toast/toast";
+import Toast from '@/components/toast/toast'
+import { useToast } from '@/components/ui/use-toast'
 import {
   TRANSACTION_ERROR_MESSAGE,
   USER_REJECTED_ERROR_MESSAGE,
-} from "@/lib/constants";
-import { logger } from "@/lib/pino";
-import { useOBStore } from "@/store/store";
-import { SwapReceipt } from "@/lib/types";
+} from '@/lib/constants'
+import { logger } from '@/lib/pino'
+import type { SwapReceipt } from '@/lib/types'
+import { useOBStore } from '@/store/store'
+import type {
+  SendTransactionErrorType,
+  WaitForTransactionReceiptErrorType,
+  WriteContractErrorType,
+} from '@wagmi/core'
+import { useEffect, useState } from 'react'
 
 type UseTransactionToastParams = {
-  isPending: boolean;
+  isPending: boolean
   error:
     | WaitForTransactionReceiptErrorType
     | SendTransactionErrorType
     | WriteContractErrorType
     | Error
     | null
-    | undefined;
-  hash?: `0x${string}` | undefined;
-  isConfirmed?: boolean;
-  successMessage?: string;
-  isSwapTransaction?: boolean;
-};
+    | undefined
+  hash?: `0x${string}` | undefined
+  isConfirmed?: boolean
+  successMessage?: string
+  isSwapTransaction?: boolean
+}
 
-const EXCLUDED_ERROR_SHORT_MESSAGE = ["User rejected the request."];
-const MAX_LOADING_DURATION = 120000;
+const EXCLUDED_ERROR_SHORT_MESSAGE = ['User rejected the request.']
+const MAX_LOADING_DURATION = 120000
 
 type ToastObj = {
-  id: string;
-  dismiss: () => void;
-  update: (props: any) => void;
-};
+  id: string
+  dismiss: () => void
+  update: (props: any) => void
+}
 
 export const useTransactionToast = ({
   isPending,
@@ -46,56 +46,57 @@ export const useTransactionToast = ({
   successMessage,
   isSwapTransaction,
 }: UseTransactionToastParams) => {
-  const toToken = useOBStore.use.toToken();
-  const { toast } = useToast();
+  const toToken = useOBStore.use.toToken()
+  const { toast } = useToast()
 
   const [currentToast, setCurrentToast] = useState<ToastObj | undefined>(
-    undefined
-  );
+    undefined,
+  )
   const [currentErrorToast, setCurrentErrorToast] = useState<
     ToastObj | undefined
-  >(undefined);
+  >(undefined)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isPending) {
       const currentToast = toast({
         description: Toast({
           hash,
-          type: "pending",
+          type: 'pending',
         }),
         duration: MAX_LOADING_DURATION,
-      });
+      })
 
-      setCurrentToast(currentToast);
+      setCurrentToast(currentToast)
     } else {
       if (currentToast) {
-        currentToast.dismiss();
+        currentToast.dismiss()
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPending]);
+  }, [isPending])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (
       error &&
       !EXCLUDED_ERROR_SHORT_MESSAGE.includes(
-        (error as { shortMessage: string }).shortMessage ?? ""
+        (error as { shortMessage: string }).shortMessage ?? '',
       )
     ) {
       if (currentErrorToast) {
-        currentErrorToast.dismiss();
+        currentErrorToast.dismiss()
       }
 
-      logger.error({ error });
+      logger.error({ error })
       const currentToast = toast({
-        variant: "destructive",
+        variant: 'destructive',
         description: Toast({
           text: TRANSACTION_ERROR_MESSAGE,
           hash,
-          type: "error",
+          type: 'error',
         }),
-      });
-      setCurrentErrorToast(currentToast);
+      })
+      setCurrentErrorToast(currentToast)
     } else if (
       error &&
       (error as { shortMessage: string }).shortMessage ===
@@ -104,46 +105,44 @@ export const useTransactionToast = ({
       toast({
         description: Toast({
           text: USER_REJECTED_ERROR_MESSAGE,
-          type: "warning",
+          type: 'warning',
         }),
-      });
+      })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error]);
+  }, [error])
 
-  const setSuccessModalVisible =
-    useOBStore.use.setIsTradeAnalysisModalVisible();
-  const setCurrentSwapReceipt = useOBStore.use.setTradeAnalysisSwapReceipt();
-  const swapReceipts = useOBStore.use.swapReceipts();
+  const setSuccessModalVisible = useOBStore.use.setIsTradeAnalysisModalVisible()
+  const setCurrentSwapReceipt = useOBStore.use.setTradeAnalysisSwapReceipt()
+  const swapReceipts = useOBStore.use.swapReceipts()
 
   const showTradeAnalysisPopup = () => {
     const swapReceipt = swapReceipts.find(
-      (receipt) => receipt.hash === hash
-    ) as SwapReceipt;
+      (receipt) => receipt.hash === hash,
+    ) as SwapReceipt
 
     if (swapReceipt) {
-      setCurrentSwapReceipt(swapReceipt);
-      setSuccessModalVisible(true);
+      setCurrentSwapReceipt(swapReceipt)
+      setSuccessModalVisible(true)
     }
-  };
+  }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isConfirmed) {
       toast({
         description: Toast({
           hash,
-          type: "success",
+          type: 'success',
           ...(successMessage && { headerMessage: successMessage }),
           ...(isSwapTransaction && { tokenInfo: toToken }),
           ...(isSwapTransaction && {
             action: () => {
-              showTradeAnalysisPopup();
+              showTradeAnalysisPopup()
             },
           }),
         }),
         duration: MAX_LOADING_DURATION,
-      });
+      })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isConfirmed]);
-};
+  }, [isConfirmed])
+}

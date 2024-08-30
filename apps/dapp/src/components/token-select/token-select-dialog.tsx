@@ -1,44 +1,43 @@
+import { TokenListItem } from '@/components/token-select/token-list-item'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { TokenListItem } from "@/components/token-select/token-list-item";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Input } from "@/components/ui/input";
-import Image from "next/image";
-import { useOBStore } from "@/store/store";
-import { useTokenListSearch } from "@/hooks/use-token-list-search";
-import { useTokenListBalances } from "@/hooks/use-token-list-balances";
-import { useEffect } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { TokenAmountControlTypes } from "@/lib/types";
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useTokenListBalances } from '@/hooks/use-token-list-balances'
+import { useTokenListSearch } from '@/hooks/use-token-list-search'
+import { TokenAmountControlTypes } from '@/lib/types'
+import { useOBStore } from '@/store/store'
+import Image from 'next/image'
+import { useEffect } from 'react'
 
 const TokenSelectDialog = () => {
-  const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen();
-  const setIsSelectTokenDialogOpen =
-    useOBStore.use.setIsSelectTokenDialogOpen();
+  const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
+  const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
 
-  const fromToken = useOBStore.use.fromToken();
-  const toToken = useOBStore.use.toToken();
-  const amountControlType = useOBStore.use.amountControlType();
+  const fromToken = useOBStore.use.fromToken()
+  const toToken = useOBStore.use.toToken()
+  const amountControlType = useOBStore.use.amountControlType()
 
   const { searchTokenQuery, setSearchTokenQuery, searchTokens } =
-    useTokenListSearch();
+    useTokenListSearch()
 
   const {
     fetchTokenListBalances,
     isFetching: isBalanceFetching,
     isLoading: isBalanceLoading,
-  } = useTokenListBalances();
+  } = useTokenListBalances()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isSelectTokenDialogOpen) {
-      fetchTokenListBalances();
+      fetchTokenListBalances()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSelectTokenDialogOpen]);
+  }, [isSelectTokenDialogOpen])
 
   return (
     <Dialog
@@ -110,7 +109,7 @@ const TokenSelectDialog = () => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
 
-export { TokenSelectDialog };
+export { TokenSelectDialog }

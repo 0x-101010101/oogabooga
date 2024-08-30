@@ -1,10 +1,10 @@
-"use client";
+'use client'
 
-import { useSwapForm } from "@/hooks/use-swap-form";
-import { FormProvider } from "react-hook-form";
+import { useSwapForm } from '@/hooks/use-swap-form'
+import { FormProvider } from 'react-hook-form'
 
 export function SwapFormProvider({ children }: { children: React.ReactNode }) {
-  const swapForm = useSwapForm();
+  const swapForm = useSwapForm()
 
-  return <FormProvider {...swapForm}>{children}</FormProvider>;
+  return <FormProvider {...swapForm}>{children}</FormProvider>
 }

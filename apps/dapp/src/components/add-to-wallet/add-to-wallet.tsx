@@ -1,25 +1,25 @@
-import React from "react";
-import Image from "next/image";
-import { Address } from "viem";
-import Toast from "@/components/toast/toast";
-import { USER_REJECTED_ERROR_MESSAGE } from "@/lib/constants";
-import { toast } from "@/components/ui/use-toast";
-import { logger } from "@/lib/pino";
+import Toast from '@/components/toast/toast'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useWalletClient } from "wagmi";
+} from '@/components/ui/tooltip'
+import { toast } from '@/components/ui/use-toast'
+import { USER_REJECTED_ERROR_MESSAGE } from '@/lib/constants'
+import { logger } from '@/lib/pino'
+import Image from 'next/image'
+import React from 'react'
+import type { Address } from 'viem'
+import { useWalletClient } from 'wagmi'
 
 type AddToWalletProps = {
-  size?: number;
-  address: Address;
-  decimals: number;
-  symbol: string;
-  image: string;
-};
+  size?: number
+  address: Address
+  decimals: number
+  symbol: string
+  image: string
+}
 
 const AddToWallet = ({
   size,
@@ -28,35 +28,35 @@ const AddToWallet = ({
   symbol,
   image,
 }: AddToWalletProps) => {
-  const walletClient = useWalletClient();
+  const walletClient = useWalletClient()
 
   const addToWallet = async () => {
     try {
       await walletClient?.data?.watchAsset({
-        type: "ERC20",
+        type: 'ERC20',
         options: {
           address,
           decimals,
           symbol,
           image,
         },
-      });
+      })
     } catch (error) {
       // @ts-ignore
-      if (error?.message.includes("User rejected the request.")) {
+      if (error?.message.includes('User rejected the request.')) {
         toast({
           description: Toast({
             text: USER_REJECTED_ERROR_MESSAGE,
-            type: "warning",
+            type: 'warning',
           }),
-        });
+        })
       } else {
-        logger.error(error);
+        logger.error(error)
       }
     }
-  };
+  }
 
-  if (!walletClient.data) return null;
+  if (!walletClient.data) return null
 
   return (
     <div className="flex flex-row gap-1">
@@ -78,7 +78,7 @@ const AddToWallet = ({
         </Tooltip>
       </TooltipProvider>
     </div>
-  );
-};
+  )
+}
 
-export default AddToWallet;
+export default AddToWallet

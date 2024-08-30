@@ -1,21 +1,21 @@
-import { useOBStore } from "@/store/store";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
-import Image from "next/image";
-import SwapResultCaption from "@/components/trade-analysis-popup/swap-result-caption";
-import React, { useRef } from "react";
-import { usePageSize } from "@/hooks/use-page-size";
-import RoutesVsReceiptComparison from "@/components/trade-analysis-popup/routes-vs-receipt-comparison";
+import RoutesVsReceiptComparison from '@/components/trade-analysis-popup/routes-vs-receipt-comparison'
+import SwapResultCaption from '@/components/trade-analysis-popup/swap-result-caption'
+import { usePageSize } from '@/hooks/use-page-size'
+import { useOBStore } from '@/store/store'
+import Image from 'next/image'
+import React, { useRef } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 
 const TradeAnalysisPopup = () => {
-  const { isMobile } = usePageSize();
+  const { isMobile } = usePageSize()
 
   const isTradeAnalysisModalVisible =
-    useOBStore.use.isTradeAnalysisModalVisible();
+    useOBStore.use.isTradeAnalysisModalVisible()
   const setIsTradeAnalysisModalVisible =
-    useOBStore.use.setIsTradeAnalysisModalVisible();
-  const swapReceipt = useOBStore.use.tradeAnalysisSwapReceipt();
+    useOBStore.use.setIsTradeAnalysisModalVisible()
+  const swapReceipt = useOBStore.use.tradeAnalysisSwapReceipt()
 
-  const surplusDivRef = useRef(null);
+  const surplusDivRef = useRef(null)
 
   return (
     <Dialog
@@ -35,7 +35,7 @@ const TradeAnalysisPopup = () => {
             </div>
           </DialogTitle>
         </DialogHeader>
-        <div className="w-full border-b"></div>
+        <div className="w-full border-b" />
 
         <div className="w-full flex flex-row gap-4">
           <div
@@ -69,7 +69,7 @@ const TradeAnalysisPopup = () => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
 
-export default TradeAnalysisPopup;
+export default TradeAnalysisPopup

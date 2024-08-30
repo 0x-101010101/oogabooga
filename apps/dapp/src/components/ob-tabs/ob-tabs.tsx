@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
-import Tab from "@/components/swap-settings/tabs/tab";
-import { TabItem } from "@/components/swap-settings/tabs/settings-tabs";
+import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
+import Tab from '@/components/swap-settings/tabs/tab'
+import React, { useEffect, useState } from 'react'
 
 type ObTabsProps = {
-  tabs: TabItem[];
-  activeTab?: string;
-  handleTabChange?: (tab: string) => void;
-  containerClasses?: string;
-  buttonClasses?: string;
-  nameClasses?: string;
-};
+  tabs: TabItem[]
+  activeTab?: string
+  handleTabChange?: (tab: string) => void
+  containerClasses?: string
+  buttonClasses?: string
+  nameClasses?: string
+}
 
 const ObTabs = ({
   tabs,
@@ -20,22 +20,21 @@ const ObTabs = ({
   nameClasses,
 }: ObTabsProps) => {
   const [currentTab, setCurrentTab] = useState<string>(
-    activeTab ?? tabs[0].value
-  );
+    activeTab ?? tabs[0].value,
+  )
 
   const handleTabClick = (tab: TabItem | string) => {
-    if (typeof tab === "string") return;
+    if (typeof tab === 'string') return
 
-    handleTabChange && handleTabChange(tab.value);
-    setCurrentTab(tab.value);
-  };
+    handleTabChange?.(tab.value)
+    setCurrentTab(tab.value)
+  }
 
   useEffect(() => {
     if (activeTab) {
-      setCurrentTab(activeTab);
+      setCurrentTab(activeTab)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, [activeTab])
 
   return (
     <div
@@ -53,7 +52,7 @@ const ObTabs = ({
         />
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default ObTabs;
+export default ObTabs

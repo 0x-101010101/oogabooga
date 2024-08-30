@@ -1,11 +1,11 @@
-import { Navigation } from "@/components/header/navigation/navigation";
-import Image from "next/image";
-import React from "react";
-import ObConnectButton from "@/components/ob-connect-button/ob-connect-button";
-import MobileNavigation from "@/components/header/navigation/mobile-navigation";
-import Link from "next/link";
-import SoundButton from "@/components/sound-button/sound-button";
-import { CONFIG } from "@/config/env";
+import MobileNavigation from '@/components/header/navigation/mobile-navigation'
+import { Navigation } from '@/components/header/navigation/navigation'
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
+import SoundButton from '@/components/sound-button/sound-button'
+import { CONFIG } from '@/config/env'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
 export function Header() {
   return (
@@ -14,7 +14,7 @@ export function Header() {
         <div className="h-[50px] rounded-lg sm:border justify-start items-center sm:p-2 flex">
           <div className="items-center">
             <div className="hover:brightness-[10]">
-              <Link href={CONFIG.LP_URL ?? "/"}>
+              <Link href={CONFIG.LP_URL ?? '/'}>
                 <Image
                   width={25}
                   height={30}
@@ -25,7 +25,7 @@ export function Header() {
               </Link>
             </div>
           </div>
-          <div className="h-full border-r ml-4 mr-4  hidden sm:flex"></div>
+          <div className="h-full border-r ml-4 mr-4  hidden sm:flex" />
           <Navigation />
         </div>
 
@@ -36,5 +36,5 @@ export function Header() {
         </div>
       </div>
     </header>
-  );
+  )
 }

@@ -1,8 +1,8 @@
-import React from "react";
+import React from 'react'
 
 type ObLoaderProps = {
-  size?: number;
-};
+  size?: number
+}
 
 const ObLoader = ({ size = 32 }: ObLoaderProps) => {
   return (
@@ -27,7 +27,7 @@ const ObLoader = ({ size = 32 }: ObLoaderProps) => {
       </svg>
       <span className="sr-only">Loading...</span>
     </>
-  );
-};
+  )
+}
 
-export default ObLoader;
+export default ObLoader

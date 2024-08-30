@@ -1,54 +1,54 @@
-"use client";
+'use client'
 
+import LiquidityProviders from '@/components/liquidity-providers/liquidity-providers'
+import SlippageField from '@/components/slippage-field/slippage-field'
+import { SLIPPAGE_TABS } from '@/components/swap-settings/constant'
+import GaslessSettings from '@/components/swap-settings/gasless-settings/gasless-settings'
+import SettingsTabs from '@/components/swap-settings/tabs/settings-tabs'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import SettingsTabs from "@/components/swap-settings/tabs/settings-tabs";
-import { SLIPPAGE_TABS } from "@/components/swap-settings/constant";
-import { useSwapFormContext } from "@/hooks/use-swap-form-context";
-import SlippageField from "@/components/slippage-field/slippage-field";
-import { DEFAULT_SLIPPAGE } from "@/hooks/use-swap-form";
-import GaslessSettings from "@/components/swap-settings/gasless-settings/gasless-settings";
-import LiquidityProviders from "@/components/liquidity-providers/liquidity-providers";
-import { useOBPersistedStore } from "@/store/persisted-store";
-import { CONFIG } from "@/config/env";
+} from '@/components/ui/dialog'
+import { CONFIG } from '@/config/env'
+import { DEFAULT_SLIPPAGE } from '@/hooks/use-swap-form'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useOBPersistedStore } from '@/store/persisted-store'
 
 type SwapSettingsDialogProps = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-};
+  open: boolean
+  setOpen: (open: boolean) => void
+}
 
 const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
-  const liquidityProviders = useOBPersistedStore.use.liquidityProviders();
+  const liquidityProviders = useOBPersistedStore.use.liquidityProviders()
   const selectedLiquidityProviders =
-    useOBPersistedStore.use.selectedLiquidityProviders();
+    useOBPersistedStore.use.selectedLiquidityProviders()
   const setSelectedLiquidityProviders =
-    useOBPersistedStore.use.setSelectedLiquidityProviders();
+    useOBPersistedStore.use.setSelectedLiquidityProviders()
 
-  const swapForm = useSwapFormContext();
+  const swapForm = useSwapFormContext()
 
-  const slippage = swapForm.watch("slippage");
+  const slippage = swapForm.watch('slippage')
 
   const handleSlippageTabChange = (slippage: string) => {
-    swapForm.setValue("slippage", Number(slippage));
-  };
+    swapForm.setValue('slippage', Number(slippage))
+  }
 
   //in case user's left wrong slippage input
   const onOpenChange = (open: boolean) => {
     if (!slippage || slippage <= 0 || slippage > 100) {
-      swapForm.setValue("slippage", DEFAULT_SLIPPAGE);
-      swapForm.trigger("slippage");
+      swapForm.setValue('slippage', DEFAULT_SLIPPAGE)
+      swapForm.trigger('slippage')
     }
 
     if (!selectedLiquidityProviders.length) {
-      setSelectedLiquidityProviders([...liquidityProviders]);
+      setSelectedLiquidityProviders([...liquidityProviders])
     }
 
-    setOpen(open);
-  };
+    setOpen(open)
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,7 +58,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
             Settings
           </DialogTitle>
         </DialogHeader>
-        <div className="w-full border-b"></div>
+        <div className="w-full border-b" />
 
         <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
           <p className="text-[14px] ">Slippage Tolerance (%)</p>
@@ -81,7 +81,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
         <LiquidityProviders />
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
 
-export default SwapSettingsDialog;
+export default SwapSettingsDialog

@@ -1,59 +1,59 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import SuccessMessage from "@/app/stake/success-message";
-import { useStakeFormContext } from "@/hooks/use-stake-form-context";
-import ObCard from "@/components/ob-card/ob-card";
-import AllocateOogaForm from "@/app/stake/stake-form/allocate-step/allocate-ooga-form";
-import ListTabs from "@/components/list-tabs/list-tabs";
-import StakeOogaForm from "@/app/stake/stake-form/stake-step/stake-ooga-form";
+'use client'
 import {
   REDEEM_FORM_STEPS,
   REDEEM_MOBILE_FORM_STEPS,
   STAKE_FORM_TABS,
-} from "@/app/stake/constant";
-import { usePageSize } from "@/hooks/use-page-size";
-import { useOBStore } from "@/store/store";
+} from '@/app/stake/constant'
+import AllocateOogaForm from '@/app/stake/stake-form/allocate-step/allocate-ooga-form'
+import StakeOogaForm from '@/app/stake/stake-form/stake-step/stake-ooga-form'
+import SuccessMessage from '@/app/stake/success-message'
+import ListTabs from '@/components/list-tabs/list-tabs'
+import ObCard from '@/components/ob-card/ob-card'
+import { usePageSize } from '@/hooks/use-page-size'
+import { useStakeFormContext } from '@/hooks/use-stake-form-context'
+import { useOBStore } from '@/store/store'
+import React, { useEffect, useState } from 'react'
 
 const UnstakeForm = () => {
-  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false);
+  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false)
 
-  const setIsConfettiVisible = useOBStore.use.setConfettiVisible();
+  const setIsConfettiVisible = useOBStore.use.setConfettiVisible()
 
-  const stakeForm = useStakeFormContext();
-  const redeemFormStep = stakeForm.watch("redeemFormStep");
-  const stakedTokenAmount = stakeForm.watch("stakedTokenAmount");
+  const stakeForm = useStakeFormContext()
+  const redeemFormStep = stakeForm.watch('redeemFormStep')
+  const stakedTokenAmount = stakeForm.watch('stakedTokenAmount')
 
   const onUnAllocateSuccess = () => {
-    setIsConfettiVisible(false);
-    setIsSuccessfulTransaction(false);
-    stakeForm.setValue("redeemFormStep", REDEEM_FORM_STEPS[1].value);
-  };
+    setIsConfettiVisible(false)
+    setIsSuccessfulTransaction(false)
+    stakeForm.setValue('redeemFormStep', REDEEM_FORM_STEPS[1].value)
+  }
 
   const onUnstakeSuccess = () => {
-    setIsConfettiVisible(false);
-    setIsSuccessfulTransaction(false);
-    stakeForm.setValue("formType", STAKE_FORM_TABS[2].value);
-  };
+    setIsConfettiVisible(false)
+    setIsSuccessfulTransaction(false)
+    stakeForm.setValue('formType', STAKE_FORM_TABS[2].value)
+  }
 
   const handleFormStepChange = (formStep: string) => {
-    setIsConfettiVisible(false);
-    stakeForm.setValue("redeemFormStep", formStep);
-  };
+    setIsConfettiVisible(false)
+    stakeForm.setValue('redeemFormStep', formStep)
+  }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    setIsSuccessfulTransaction(false);
+    setIsSuccessfulTransaction(false)
 
-    stakeForm.resetField("stakedTokenAmount");
-    stakeForm.resetField("styledTokenAmount");
-    stakeForm.resetField("styledTokenAmount");
-    stakeForm.resetField("tokenAmount");
-    stakeForm.resetField("duration");
+    stakeForm.resetField('stakedTokenAmount')
+    stakeForm.resetField('styledTokenAmount')
+    stakeForm.resetField('styledTokenAmount')
+    stakeForm.resetField('tokenAmount')
+    stakeForm.resetField('duration')
 
-    setIsConfettiVisible(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [redeemFormStep]);
+    setIsConfettiVisible(false)
+  }, [redeemFormStep])
 
-  const { isMobile } = usePageSize();
+  const { isMobile } = usePageSize()
 
   return (
     <div className="flex flex-col gap-5 max-w-[463px]">
@@ -68,9 +68,9 @@ const UnstakeForm = () => {
               setActiveTab={handleFormStepChange}
             />
 
-            <div className="border-b border-[#404040] mt-1"></div>
+            <div className="border-b border-[#404040] mt-1" />
 
-            {redeemFormStep === "unallocate" && (
+            {redeemFormStep === 'unallocate' && (
               <>
                 {isSuccessfulTransaction ? (
                   <SuccessMessage
@@ -88,7 +88,7 @@ const UnstakeForm = () => {
               </>
             )}
 
-            {redeemFormStep === "unstake" && (
+            {redeemFormStep === 'unstake' && (
               <>
                 {isSuccessfulTransaction ? (
                   <SuccessMessage
@@ -109,7 +109,7 @@ const UnstakeForm = () => {
         }
       />
     </div>
-  );
-};
+  )
+}
 
-export default UnstakeForm;
+export default UnstakeForm

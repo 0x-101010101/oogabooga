@@ -1,7 +1,7 @@
-import React from "react";
-import StakeFormProvider from "@/app/stake/stake-form-provider";
-import StakeTypeTabs from "@/app/stake/stake-type-tabs";
-import Confetti from "@/components/confeti/confetti";
+import StakeFormProvider from '@/app/stake/stake-form-provider'
+import StakeTypeTabs from '@/app/stake/stake-type-tabs'
+import Confetti from '@/components/confeti/confetti'
+import React from 'react'
 
 const Page = () => {
   return (
@@ -13,7 +13,7 @@ const Page = () => {
         <Confetti />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Page;
+export default Page

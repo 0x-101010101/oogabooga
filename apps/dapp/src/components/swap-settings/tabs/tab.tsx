@@ -1,17 +1,17 @@
-import { TabItem } from "@/components/swap-settings/tabs/settings-tabs";
-import { ReactNode, useState } from "react";
-import Value from "@/components/swap-settings/tabs/value";
+import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
+import Value from '@/components/swap-settings/tabs/value'
+import { type ReactNode, useState } from 'react'
 
 type TabProps = {
-  isActive: boolean;
-  tab: TabItem | string;
-  handleTabClick: (tab: TabItem | string) => void;
-  measure?: string;
-  customValueComponent?: ReactNode;
-  showValue?: boolean;
-  classes?: string;
-  nameClasses?: string;
-};
+  isActive: boolean
+  tab: TabItem | string
+  handleTabClick: (tab: TabItem | string) => void
+  measure?: string
+  customValueComponent?: ReactNode
+  showValue?: boolean
+  classes?: string
+  nameClasses?: string
+}
 
 const Tab = ({
   isActive,
@@ -23,21 +23,21 @@ const Tab = ({
   classes,
   nameClasses,
 }: TabProps) => {
-  const [isClicked, setIsClicked] = useState(false);
+  const [isClicked, setIsClicked] = useState(false)
 
   return (
     <div
       className={`px-4 py-1 cursor-pointer text-center ${
-        isActive ? "bg-primary" : "bg-transparent"
-      } rounded-md ${isClicked ? " button-clicked" : ""} ${classes ? classes : ""}`}
+        isActive ? 'bg-primary' : 'bg-transparent'
+      } rounded-md ${isClicked ? ' button-clicked' : ''} ${classes ? classes : ''}`}
       onClick={() => handleTabClick(tab)}
       onMouseDown={() => setIsClicked(true)}
       onMouseUp={() => setIsClicked(false)}
     >
       <p
-        className={`text-[10px] ${isActive ? "text-primary-foreground" : "text-mainblack-foreground"} ${nameClasses ? nameClasses : ""}`}
+        className={`text-[10px] ${isActive ? 'text-primary-foreground' : 'text-mainblack-foreground'} ${nameClasses ? nameClasses : ''}`}
       >
-        {typeof tab === "string" ? tab : tab.name}
+        {typeof tab === 'string' ? tab : tab.name}
       </p>
 
       {showValue && (
@@ -49,7 +49,7 @@ const Tab = ({
         />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default Tab;
+export default Tab

@@ -1,90 +1,85 @@
-import React, { useEffect, useState } from "react";
-import { Controller } from "react-hook-form";
-import { Input } from "@/components/ui/input";
-import { handleAmountInputChange } from "@/lib/utils";
-import { useStakeFormContext } from "@/hooks/use-stake-form-context";
-import { useVestingData } from "@/app/stake/hooks/use-vesting-data";
-import { CONFIG } from "@/config/env";
-import { SECOND_TO_TIME_UNIT } from "@/lib/constants";
-import { Slider } from "@/components/ui/slider";
+import { useVestingData } from '@/app/stake/hooks/use-vesting-data'
+import { Input } from '@/components/ui/input'
+import { Slider } from '@/components/ui/slider'
+import { CONFIG } from '@/config/env'
+import { useStakeFormContext } from '@/hooks/use-stake-form-context'
+import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
+import { handleAmountInputChange } from '@/lib/utils'
+import React, { useEffect, useState } from 'react'
+import { Controller } from 'react-hook-form'
 
 const UnstakingCooldownPeriodField = () => {
-  const stakeForm = useStakeFormContext();
-  const duration = stakeForm.watch("duration");
-  const durationInSeconds = stakeForm.watch("durationInSeconds");
+  const stakeForm = useStakeFormContext()
+  const duration = stakeForm.watch('duration')
+  const durationInSeconds = stakeForm.watch('durationInSeconds')
 
-  const [sliderValue, setSliderValue] = useState<number[]>([0]);
+  const [sliderValue, setSliderValue] = useState<number[]>([0])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     const durationInSeconds =
-      Number.parseInt((duration || "0").replace(/\s+/g, "")) *
-      CONFIG.UNSTAKE_VESTING_BASE_UNIT;
-    stakeForm.setValue("durationInSeconds", durationInSeconds);
+      Number.parseInt((duration || '0').replace(/\s+/g, '')) *
+      CONFIG.UNSTAKE_VESTING_BASE_UNIT
+    stakeForm.setValue('durationInSeconds', durationInSeconds)
 
-    stakeForm.setValue(
-      "cooldownRatio",
-      calculateCooldownFee(durationInSeconds)
-    );
+    stakeForm.setValue('cooldownRatio', calculateCooldownFee(durationInSeconds))
 
-    setSliderValue([Number(duration)]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duration]);
+    setSliderValue([Number(duration)])
+  }, [duration])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    const value = sliderValue[0];
+    const value = sliderValue[0]
     if (value && Number(duration) !== value) {
-      stakeForm.setValue("duration", value.toString());
+      stakeForm.setValue('duration', value.toString())
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sliderValue]);
+  }, [sliderValue])
 
-  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [isFocused, setIsFocused] = useState<boolean>(false)
   const {
     minRedeemDuration,
     maxRedeemDuration,
     maxRedeemRatio,
     minRedeemRatio,
-  } = useVestingData();
+  } = useVestingData()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     stakeForm.setValue(
-      "minDuration",
-      minRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT
-    );
+      'minDuration',
+      minRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT,
+    )
     stakeForm.setValue(
-      "maxDuration",
-      maxRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minRedeemDuration, maxRedeemDuration]);
+      'maxDuration',
+      maxRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT,
+    )
+  }, [minRedeemDuration, maxRedeemDuration])
 
   const calculateCooldownFee = (durationInSeconds: number) => {
     if (durationInSeconds < minRedeemDuration) {
-      return minRedeemRatio;
+      return minRedeemRatio
     }
 
     if (durationInSeconds > maxRedeemDuration) {
-      return maxRedeemRatio;
+      return maxRedeemRatio
     }
 
     return Math.abs(
       ((durationInSeconds - minRedeemDuration) *
         (maxRedeemRatio - minRedeemRatio)) /
         (maxRedeemDuration - minRedeemDuration) -
-        minRedeemRatio
-    );
-  };
+        minRedeemRatio,
+    )
+  }
 
-  const minDurationInDays =
-    minRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT;
-  const maxDurationInDays =
-    maxRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT;
+  const minDurationInDays = minRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT
+  const maxDurationInDays = maxRedeemDuration / CONFIG.UNSTAKE_VESTING_BASE_UNIT
 
   return (
     <div>
       <div className="flex flex-row mb-1">
         <p className="text-[10px] text-[#787878]">
-          Choose cooldown period ({minDurationInDays}-{maxDurationInDays}{" "}
+          Choose cooldown period ({minDurationInDays}-{maxDurationInDays}{' '}
           {SECOND_TO_TIME_UNIT[CONFIG.UNSTAKE_VESTING_BASE_UNIT]}s)
         </p>
         <p className="text-[10px] text-[#787878] relative left-[35px]">
@@ -102,7 +97,7 @@ const UnstakingCooldownPeriodField = () => {
                 <Input
                   {...field}
                   onChange={(e) => handleAmountInputChange(e, field.onChange)}
-                  className={`rounded-l-none w-full pr-[115px] rounded-lg ${isFocused ? "border-mainblack-foreground" : ""}`}
+                  className={`rounded-l-none w-full pr-[115px] rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''}`}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                 />
@@ -122,7 +117,7 @@ const UnstakingCooldownPeriodField = () => {
                   min={3}
                   value={sliderValue}
                   onValueChange={setSliderValue}
-                  thumbText={sliderValue + "D"}
+                  thumbText={`${sliderValue}D`}
                   stepDots={[3, 4, 5, 6, 7]}
                 />
                 <div className="flex justify-between text-xs">
@@ -132,8 +127,8 @@ const UnstakingCooldownPeriodField = () => {
                       className={`text-[10px] mx-2 
                         ${
                           sliderValue.includes(3 + index)
-                            ? "text-white"
-                            : "text-gray-500"
+                            ? 'text-white'
+                            : 'text-gray-500'
                         }
                       `}
                     >
@@ -143,11 +138,11 @@ const UnstakingCooldownPeriodField = () => {
                 </div>
               </div>
             </div>
-          );
+          )
         }}
       />
     </div>
-  );
-};
+  )
+}
 
-export default UnstakingCooldownPeriodField;
+export default UnstakingCooldownPeriodField

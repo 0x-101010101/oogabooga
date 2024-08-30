@@ -1,19 +1,20 @@
-import React, { ReactNode } from "react";
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card'
+import type React from 'react'
+import type { ReactNode } from 'react'
 
 interface ObCardProps {
-  header?: string;
-  headerEndAdornment?: ReactNode;
-  content: ReactNode;
-  footer?: ReactNode;
-  containerClasses?: string;
-  contentClasses?: string;
+  header?: string
+  headerEndAdornment?: ReactNode
+  content: ReactNode
+  footer?: ReactNode
+  containerClasses?: string
+  contentClasses?: string
 }
 
 const ObCard: React.FC<ObCardProps> = ({
@@ -21,8 +22,8 @@ const ObCard: React.FC<ObCardProps> = ({
   content,
   footer,
   headerEndAdornment,
-  containerClasses = "",
-  contentClasses = "",
+  containerClasses = '',
+  contentClasses = '',
 }) => {
   return (
     <Card className={`w-full border rounded-lg m-2 ${containerClasses}`}>
@@ -45,7 +46,7 @@ const ObCard: React.FC<ObCardProps> = ({
         </CardFooter>
       )}
     </Card>
-  );
-};
+  )
+}
 
-export default ObCard;
+export default ObCard

@@ -1,34 +1,34 @@
-import React from "react";
-import { useOBPersistedStore } from "@/store/persisted-store";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from '@/components/ui/checkbox'
+import { useOBPersistedStore } from '@/store/persisted-store'
+import React from 'react'
 
 const LiquidityProviders = () => {
-  const liquidityProviders = useOBPersistedStore.use.liquidityProviders();
+  const liquidityProviders = useOBPersistedStore.use.liquidityProviders()
   const selectedLiquidityProviders =
-    useOBPersistedStore.use.selectedLiquidityProviders();
+    useOBPersistedStore.use.selectedLiquidityProviders()
   const setSelectedLiquidityProviders =
-    useOBPersistedStore.use.setSelectedLiquidityProviders();
+    useOBPersistedStore.use.setSelectedLiquidityProviders()
 
   const toggleProvider = (provider: string) => {
-    const currentIndex = selectedLiquidityProviders.indexOf(provider);
-    const newSelected = [...selectedLiquidityProviders];
+    const currentIndex = selectedLiquidityProviders.indexOf(provider)
+    const newSelected = [...selectedLiquidityProviders]
 
     if (currentIndex === -1) {
-      newSelected.push(provider);
+      newSelected.push(provider)
     } else {
-      newSelected.splice(currentIndex, 1);
+      newSelected.splice(currentIndex, 1)
     }
 
-    setSelectedLiquidityProviders([...newSelected]);
-  };
+    setSelectedLiquidityProviders([...newSelected])
+  }
 
   const toggleAllProviders = () => {
     if (selectedLiquidityProviders.length === liquidityProviders.length) {
-      setSelectedLiquidityProviders([]);
+      setSelectedLiquidityProviders([])
     } else {
-      setSelectedLiquidityProviders([...liquidityProviders]);
+      setSelectedLiquidityProviders([...liquidityProviders])
     }
-  };
+  }
 
   return (
     <div>
@@ -37,14 +37,14 @@ const LiquidityProviders = () => {
         <a
           href="#"
           onClick={(e) => {
-            e.preventDefault();
-            toggleAllProviders();
+            e.preventDefault()
+            toggleAllProviders()
           }}
           className="text-primary text-[12px] cursor-pointer"
         >
           {selectedLiquidityProviders.length === liquidityProviders.length
-            ? "Unselect All"
-            : "Select All"}
+            ? 'Unselect All'
+            : 'Select All'}
         </a>
       </div>
       <div className="text-white grid grid-cols-2 gap-1">
@@ -72,7 +72,7 @@ const LiquidityProviders = () => {
         </p>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default LiquidityProviders;
+export default LiquidityProviders

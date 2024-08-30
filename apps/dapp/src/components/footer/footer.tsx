@@ -1,9 +1,9 @@
-import React from "react";
-import Image from "next/image";
-import { FOOTER_LINKS } from "@/lib/constants";
-import FooterLink from "@/components/footer/footer-link";
-import Link from "next/link";
-import SocialButtons from "@/components/social-buttons/social-buttons";
+import FooterLink from '@/components/footer/footer-link'
+import SocialButtons from '@/components/social-buttons/social-buttons'
+import { FOOTER_LINKS } from '@/lib/constants'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
 const Footer = () => {
   return (
@@ -17,9 +17,9 @@ const Footer = () => {
 
             <FooterLink
               link={{
-                text: "PRIVACY POLICY",
-                subText: "",
-                link: "/privacy-policy",
+                text: 'PRIVACY POLICY',
+                subText: '',
+                link: '/privacy-policy',
               }}
               visibleXs
             />
@@ -53,7 +53,7 @@ const Footer = () => {
         </div>
       </div>
     </footer>
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer

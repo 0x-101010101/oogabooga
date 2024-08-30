@@ -1,16 +1,16 @@
-import { roundAmount } from "@/lib/utils";
+import { roundAmount } from '@/lib/utils'
 
 export const formatPoolName = (poolName?: string) => {
   if (!poolName) {
-    return "";
+    return ''
   }
 
-  const poolNameArr = poolName.split(" ");
+  const poolNameArr = poolName.split(' ')
   if (poolNameArr.length > 1) {
-    const percentage = poolNameArr[1].replace("%", "");
+    const percentage = poolNameArr[1].replace('%', '')
 
-    return `${poolNameArr[0]} ${roundAmount(percentage, 2)}%`;
+    return `${poolNameArr[0]} ${roundAmount(percentage, 2)}%`
   } else {
-    return poolName;
+    return poolName
   }
-};
+}

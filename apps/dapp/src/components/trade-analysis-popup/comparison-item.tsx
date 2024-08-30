@@ -1,12 +1,12 @@
-import React from "react";
-import Image from "next/image";
-import { formatUsd } from "@/lib/utils";
-import { LIQUIDITY_PROVIDERS_LOGO } from "@/lib/constants";
+import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
+import { formatUsd } from '@/lib/utils'
+import Image from 'next/image'
+import React from 'react'
 
 type ComparisonItemProps = {
-  liquidityProvider: string;
-  priceDiff: number;
-};
+  liquidityProvider: string
+  priceDiff: number
+}
 
 const ComparisonItem = ({
   priceDiff,
@@ -32,10 +32,10 @@ const ComparisonItem = ({
       <p className="text-[16px] font-semibold">Ooga Booga Surplus</p>
 
       <p className="text-[40px] font-bold text-[#38A326]">
-        {priceDiff > 0 ? formatUsd(priceDiff) : "$0"}
+        {priceDiff > 0 ? formatUsd(priceDiff) : '$0'}
       </p>
     </div>
-  );
-};
+  )
+}
 
-export default ComparisonItem;
+export default ComparisonItem

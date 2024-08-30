@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
 const BREAKPOINTS: { [key: string]: number } = {
   xs: 0,
@@ -6,68 +6,68 @@ const BREAKPOINTS: { [key: string]: number } = {
   md: 768,
   lg: 1024,
   xl: 1280,
-  "2xl": 1536,
-};
+  '2xl': 1536,
+}
 
 type WindowDimension = {
-  width: number | undefined;
-  height: number | undefined;
-};
+  width: number | undefined
+  height: number | undefined
+}
 
 export const usePageSize = () => {
-  const [breakpoint, setBreakpoint] = useState<string>("xs");
+  const [breakpoint, setBreakpoint] = useState<string>('xs')
   const [windowDimension, setWindowDimension] = useState<WindowDimension>({
     width: undefined,
     height: undefined,
-  });
+  })
   const [documentDimension, setDocumentDimension] = useState<WindowDimension>({
     width: undefined,
     height: undefined,
-  });
-  const [isMobile, setIsMobile] = useState(false);
-  const [isScrollBar, setIsScrollBar] = useState(false);
+  })
+  const [isMobile, setIsMobile] = useState(false)
+  const [isScrollBar, setIsScrollBar] = useState(false)
 
   useEffect(() => {
     const calculateBreakpoint = () => {
-      const width = window.innerWidth;
-      let currentBreakpoint = "xs";
+      const width = window.innerWidth
+      let currentBreakpoint = 'xs'
 
       for (const point in BREAKPOINTS) {
         if (width >= BREAKPOINTS[point]) {
-          currentBreakpoint = point;
+          currentBreakpoint = point
         } else {
-          break;
+          break
         }
       }
 
-      setIsMobile(width < 1024);
-      setIsScrollBar(window.innerWidth > document.documentElement.clientWidth);
+      setIsMobile(width < 1024)
+      setIsScrollBar(window.innerWidth > document.documentElement.clientWidth)
 
       setWindowDimension({
         width: window.innerWidth ?? undefined,
         height: window.innerHeight ?? undefined,
-      });
+      })
       setDocumentDimension({
         width: document.body.scrollWidth,
         height: document.body.scrollHeight,
-      });
-      setBreakpoint(currentBreakpoint);
-    };
+      })
+      setBreakpoint(currentBreakpoint)
+    }
 
-    calculateBreakpoint();
-    window.addEventListener("resize", calculateBreakpoint);
+    calculateBreakpoint()
+    window.addEventListener('resize', calculateBreakpoint)
 
     return () => {
-      window.removeEventListener("resize", calculateBreakpoint);
-    };
-  }, []);
+      window.removeEventListener('resize', calculateBreakpoint)
+    }
+  }, [])
 
   useEffect(() => {
     setDocumentDimension({
       width: document.body.scrollWidth,
       height: document.body.scrollHeight,
-    });
-  }, []);
+    })
+  }, [])
 
   return {
     breakpoint,
@@ -75,5 +75,5 @@ export const usePageSize = () => {
     isMobile,
     isScrollBar,
     documentDimension,
-  };
-};
+  }
+}

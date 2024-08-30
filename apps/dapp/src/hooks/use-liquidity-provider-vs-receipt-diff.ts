@@ -1,36 +1,36 @@
-import { useMemo } from "react";
-import { formatBigIntTokenAmount } from "@/lib/utils";
-import { useTokenUsdPrices } from "@/hooks/use-token-usd-prices";
-import { SwapReceipt } from "@/lib/types";
+import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
+import type { SwapReceipt } from '@/lib/types'
+import { formatBigIntTokenAmount } from '@/lib/utils'
+import { useMemo } from 'react'
 
 type UseLiquidityProviderVsReceiptDiffParams = {
-  swapReceipt: SwapReceipt;
-};
+  swapReceipt: SwapReceipt
+}
 
 export const useLiqProviderVsReceiptPriceDiffs = ({
   swapReceipt,
 }: UseLiquidityProviderVsReceiptDiffParams) => {
-  const competitors = swapReceipt.competitors;
+  const competitors = swapReceipt.competitors
 
   const tokens = useMemo(
-    () => (swapReceipt && swapReceipt?.toToken ? [swapReceipt?.toToken] : []),
-    [swapReceipt]
-  );
-  const tokensPrices = useTokenUsdPrices(tokens);
+    () => (swapReceipt?.toToken ? [swapReceipt?.toToken] : []),
+    [swapReceipt],
+  )
+  const tokensPrices = useTokenUsdPrices(tokens)
 
   const priceDiffs = useMemo(() => {
-    if (!competitors || !swapReceipt?.toTokenAmount) return [];
+    if (!competitors || !swapReceipt?.toTokenAmount) return []
 
     return competitors.map((competitor) => {
       const priceDiff = formatBigIntTokenAmount(
         (swapReceipt?.toTokenAmount ?? 0n) - competitor.amountOut,
-        swapReceipt?.toToken?.decimals ?? 18
-      );
-      const usdPriceDiff = Number(priceDiff) * (tokensPrices.prices![0] ?? 0);
+        swapReceipt?.toToken?.decimals ?? 18,
+      )
+      const usdPriceDiff = Number(priceDiff) * (tokensPrices.prices![0] ?? 0)
 
-      return { source: competitor.source, usdPriceDiff };
-    });
-  }, [competitors, tokensPrices.prices, swapReceipt]);
+      return { source: competitor.source, usdPriceDiff }
+    })
+  }, [competitors, tokensPrices.prices, swapReceipt])
 
-  return { priceDiffs };
-};
+  return { priceDiffs }
+}

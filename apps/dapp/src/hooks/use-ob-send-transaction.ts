@@ -1,44 +1,44 @@
-import { useEffect, useMemo, useState } from "react";
+import { takeSvgScreenShot } from '@/components/token-route/sankey/sankey-helpers'
+import { CONFIG } from '@/config/env'
+import { useTransactionToast } from '@/hooks/use-transaction-toast'
+import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
+import { logger } from '@/lib/pino'
+import type { Competitor, SwapReceipt } from '@/lib/types'
+import { formatBigIntTokenAmount } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import * as Sentry from '@sentry/nextjs'
+import { useEffect, useMemo, useState } from 'react'
+import { parseEventLogs } from 'viem'
 import {
   useEstimateFeesPerGas,
   useSendTransaction,
   useWaitForTransactionReceipt,
-} from "wagmi";
-import { useTransactionToast } from "@/hooks/use-transaction-toast";
-import { parseEventLogs } from "viem";
-import { useOBStore } from "@/store/store";
-import { formatBigIntTokenAmount } from "@/lib/utils";
-import { ObRouterAbi } from "@/lib/abi/ob-router-abi";
-import { logger } from "@/lib/pino";
-import { CONFIG } from "@/config/env";
-import { takeSvgScreenShot } from "@/components/token-route/sankey/sankey-helpers";
-import { Competitor, SwapReceipt } from "@/lib/types";
-import * as Sentry from "@sentry/nextjs";
+} from 'wagmi'
 
 type UseObSendTransactionProps = {
-  onSuccess?: () => void;
-  successMessage?: string;
-  isSwapTransaction?: boolean;
-};
+  onSuccess?: () => void
+  successMessage?: string
+  isSwapTransaction?: boolean
+}
 
 export const useObSendTransaction = ({
   onSuccess,
   successMessage,
   isSwapTransaction,
 }: UseObSendTransactionProps) => {
-  const fromToken = useOBStore.use.fromToken();
-  const toToken = useOBStore.use.toToken();
-  const addSwapReceipt = useOBStore.use.addSwapReceipt();
-  const updateSwapReceipt = useOBStore.use.updateSwapReceipt();
+  const fromToken = useOBStore.use.fromToken()
+  const toToken = useOBStore.use.toToken()
+  const addSwapReceipt = useOBStore.use.addSwapReceipt()
+  const updateSwapReceipt = useOBStore.use.updateSwapReceipt()
 
   const [transactionSuccessMessage, setTransactionSuccessMessage] = useState<
     string | undefined
-  >(successMessage);
+  >(successMessage)
 
   const [isSwapTransactionConfirmed, setIsSwapTransactionConfirmed] =
-    useState<boolean>(false);
+    useState<boolean>(false)
   const [isSwapTransactionConfirming, setIsSwapTransactionConfirming] =
-    useState(false);
+    useState(false)
 
   const {
     data: hash,
@@ -46,14 +46,14 @@ export const useObSendTransaction = ({
     sendTransaction,
     sendTransactionAsync,
     error: sendTransactionError,
-  } = useSendTransaction();
+  } = useSendTransaction()
 
-  const { data: priorityFees } = useEstimateFeesPerGas();
+  const { data: priorityFees } = useEstimateFeesPerGas()
 
   // Increase gas by 50% to increase speed
   const sendPrioritizedTransaction: typeof sendTransactionAsync = async (
     vars,
-    options
+    options,
   ) => {
     if (CONFIG.ENABLE_HIGH_PRIORITY_TRANSACTIONS) {
       return sendTransactionAsync(
@@ -66,38 +66,37 @@ export const useObSendTransaction = ({
             ? (priorityFees.maxFeePerGas * 15n) / 10n
             : undefined,
         },
-        options
-      );
+        options,
+      )
     } else {
-      return sendTransactionAsync(vars, options);
+      return sendTransactionAsync(vars, options)
     }
-  };
+  }
 
   const sendObTransaction: (
     vars: Parameters<typeof sendTransaction>[0],
     competitors: Competitor[] | undefined,
-    options: Parameters<typeof sendTransaction>[1]
+    options: Parameters<typeof sendTransaction>[1],
   ) => Promise<void> = async (vars, competitors, options) => {
     try {
-      const swapReceipt: SwapReceipt = { competitors };
+      const swapReceipt: SwapReceipt = { competitors }
 
       const chartElement = document.getElementById(
-        "sankey-chart-route"
-      ) as HTMLDivElement | null;
+        'sankey-chart-route',
+      ) as HTMLDivElement | null
 
-      const screenshot = await takeSvgScreenShot(chartElement);
-      swapReceipt.screenshot = screenshot;
+      swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
 
-      const hash = await sendPrioritizedTransaction(vars, options);
+      const hash = await sendPrioritizedTransaction(vars, options)
 
       if (hash) {
-        swapReceipt.hash = hash;
-        addSwapReceipt(swapReceipt);
+        swapReceipt.hash = hash
+        addSwapReceipt(swapReceipt)
       }
     } catch (error) {
-      logger.error("Error sending transaction ", error);
+      logger.error('Error sending transaction ', error)
     }
-  };
+  }
 
   const {
     data: receipt,
@@ -106,22 +105,23 @@ export const useObSendTransaction = ({
     error: waitForReceiptError,
   } = useWaitForTransactionReceipt({
     hash,
-  });
+  })
 
   const isPending = useMemo(
     () => isSendTransactionPending || isConfirming,
-    [isConfirming, isSendTransactionPending]
-  );
+    [isConfirming, isSendTransactionPending],
+  )
 
   const error = useMemo(
     () => sendTransactionError || waitForReceiptError,
-    [waitForReceiptError, sendTransactionError]
-  );
+    [waitForReceiptError, sendTransactionError],
+  )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (error) {
       Sentry.captureException(error, {
-        tags: { source: "SendSwapTransaction" },
+        tags: { source: 'SendSwapTransaction' },
         user: {
           hash,
         },
@@ -131,36 +131,36 @@ export const useObSendTransaction = ({
           name: error?.name,
           cause: error?.cause,
         },
-      });
+      })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error]);
+  }, [error])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!isConfirmed) {
-      setIsSwapTransactionConfirmed(false);
-      return;
+      setIsSwapTransactionConfirmed(false)
+      return
     }
 
-    onSuccess && onSuccess();
+    onSuccess?.()
 
     if (isSwapTransaction) {
-      if (!receipt?.logs) return;
+      if (!receipt?.logs) return
 
       const receiptData = parseEventLogs({
         abi: ObRouterAbi,
         strict: true,
         logs: receipt.logs,
-      });
+      })
 
-      if (!receiptData) return;
+      if (!receiptData) return
 
-      let builtSuccessMessage;
-      const eventName = receiptData[0].eventName;
-      if (eventName === "Swap") {
-        builtSuccessMessage = `Swapped ${formatBigIntTokenAmount(receiptData[0].args.inputAmount, fromToken.decimals, fromToken.symbol, true)} for ${formatBigIntTokenAmount(receiptData[0].args.amountOut, toToken.decimals, toToken.symbol, true)}`;
+      let builtSuccessMessage
+      const eventName = receiptData[0].eventName
+      if (eventName === 'Swap') {
+        builtSuccessMessage = `Swapped ${formatBigIntTokenAmount(receiptData[0].args.inputAmount, fromToken.decimals, fromToken.symbol, true)} for ${formatBigIntTokenAmount(receiptData[0].args.amountOut, toToken.decimals, toToken.symbol, true)}`
       } else {
-        logger.error("Unknown event name", receiptData[0]);
+        logger.error('Unknown event name', receiptData[0])
       }
 
       updateSwapReceipt({
@@ -169,27 +169,25 @@ export const useObSendTransaction = ({
         fromTokenAmount: receiptData[0].args.inputAmount,
         toToken,
         toTokenAmount: receiptData[0].args.amountOut,
-      });
+      })
 
-      setTransactionSuccessMessage(builtSuccessMessage);
-      setIsSwapTransactionConfirmed(true);
-      setIsSwapTransactionConfirming(false);
+      setTransactionSuccessMessage(builtSuccessMessage)
+      setIsSwapTransactionConfirmed(true)
+      setIsSwapTransactionConfirming(false)
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isConfirmed]);
+  }, [isConfirmed])
 
   useEffect(() => {
     if (isConfirming) {
-      setIsSwapTransactionConfirming(true);
+      setIsSwapTransactionConfirming(true)
     }
-  }, [isConfirming]);
+  }, [isConfirming])
 
   useEffect(() => {
     if (waitForReceiptError) {
-      setIsSwapTransactionConfirming(false);
+      setIsSwapTransactionConfirming(false)
     }
-  }, [waitForReceiptError]);
+  }, [waitForReceiptError])
 
   useTransactionToast({
     isPending: isSwapTransaction ? isSwapTransactionConfirming : isConfirming,
@@ -198,11 +196,11 @@ export const useObSendTransaction = ({
     isConfirmed: isSwapTransaction ? isSwapTransactionConfirmed : isConfirmed,
     successMessage: transactionSuccessMessage,
     isSwapTransaction,
-  });
+  })
 
   return {
     sendTransaction: sendObTransaction,
     isPending,
     error,
-  };
-};
+  }
+}

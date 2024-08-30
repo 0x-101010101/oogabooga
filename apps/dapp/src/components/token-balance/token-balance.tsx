@@ -1,16 +1,16 @@
-import React from "react";
-import { Token } from "@/lib/types";
-import { useTokenBalance } from "@/hooks/use-token-balance";
-import { formatBigIntTokenAmount } from "@/lib/utils";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from '@/components/ui/skeleton'
+import { useTokenBalance } from '@/hooks/use-token-balance'
+import type { Token } from '@/lib/types'
+import { formatBigIntTokenAmount } from '@/lib/utils'
+import React from 'react'
 
 type TokenBalanceProps = {
-  token: Token;
-  balance?: string;
-};
+  token: Token
+  balance?: string
+}
 
 const TokenBalance = ({ token, balance }: TokenBalanceProps) => {
-  const { data, isFetching, error } = useTokenBalance({ token });
+  const { data, isFetching, error } = useTokenBalance({ token })
 
   return (
     <div className="flex justify-end text-[12px] text-mainblack-foreground">
@@ -22,19 +22,19 @@ const TokenBalance = ({ token, balance }: TokenBalanceProps) => {
             <Skeleton className="h-3 w-28" />
           ) : !data || error ? null : (
             <small>
-              Balance:{" "}
+              Balance:{' '}
               {formatBigIntTokenAmount(
                 data.value,
                 data.decimals,
                 undefined,
-                true
+                true,
               )}
             </small>
           )}
         </>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default TokenBalance;
+export default TokenBalance

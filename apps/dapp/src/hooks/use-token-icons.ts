@@ -1,8 +1,8 @@
-import { useMemo } from "react";
-import { useOBStore } from "@/store/store";
+import { useOBStore } from '@/store/store'
+import { useMemo } from 'react'
 
 export const useTokenIcons = () => {
-  const tokensData = useOBStore.use.tokenList();
+  const tokensData = useOBStore.use.tokenList()
 
   const data = useMemo(
     () =>
@@ -13,8 +13,8 @@ export const useTokenIcons = () => {
           symbol: token.symbol,
           iconUrl: token.tokenURI,
         })) ?? [],
-    [tokensData]
-  );
+    [tokensData],
+  )
 
-  return { data };
-};
+  return { data }
+}

@@ -1,19 +1,19 @@
-import React from "react";
-import { SankeyLinks } from "@/components/token-route/sankey/links/sankey-links";
-import { SankeyNodeLabels } from "@/components/token-route/sankey/nodes/sankey-node-labels";
-import { SankeyNodes } from "@/components/token-route/sankey/nodes/sankey-nodes";
-import Tooltip from "@/components/token-route/sankey/tooltip/tooltip";
-import { useSankey } from "@/hooks/use-sankey";
-import { useSankeyLinks } from "@/hooks/use-sankey-links";
-import Legend from "@/components/token-route/sankey/legend/legend";
+import Legend from '@/components/token-route/sankey/legend/legend'
+import { SankeyLinks } from '@/components/token-route/sankey/links/sankey-links'
+import { SankeyNodeLabels } from '@/components/token-route/sankey/nodes/sankey-node-labels'
+import { SankeyNodes } from '@/components/token-route/sankey/nodes/sankey-nodes'
+import Tooltip from '@/components/token-route/sankey/tooltip/tooltip'
+import { useSankey } from '@/hooks/use-sankey'
+import { useSankeyLinks } from '@/hooks/use-sankey-links'
+import React from 'react'
 
 interface SankeyChartProps {
-  width: number;
-  height: number;
+  width: number
+  height: number
 }
 
 export const SankeyChart = ({ width, height }: SankeyChartProps) => {
-  const { nodes, links } = useSankey({ width, height });
+  const { nodes, links } = useSankey({ width, height })
   const {
     activeIndexes,
     setActiveIndexes,
@@ -23,9 +23,9 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
     isLegendHovered,
     setIsLegendHovered,
     handleLegendMouseOver,
-  } = useSankeyLinks({ links });
+  } = useSankeyLinks({ links })
 
-  if (!nodes || !links) return null;
+  if (!nodes || !links) return null
 
   return (
     <>
@@ -56,5 +56,5 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
         />
       </div>
     </>
-  );
-};
+  )
+}

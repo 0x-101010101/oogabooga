@@ -1,5 +1,5 @@
-import Link from "next/link";
-import React from "react";
+import Link from 'next/link'
+import React from 'react'
 
 const Page = () => {
   return (
@@ -16,7 +16,7 @@ const Page = () => {
         </p>
 
         <h2 className="text-2xl font-semibold mt-8 mb-4">
-          Which liquidity sources does Ooga Booga currently aggregate?{" "}
+          Which liquidity sources does Ooga Booga currently aggregate?{' '}
         </h2>
         <p className="mb-4">
           Ooga Booga currently supports Kodiak V2, Kodiak V3, Honeypot, Izumi,
@@ -39,7 +39,7 @@ const Page = () => {
         </p>
 
         <h2 className="text-2xl font-semibold mt-8 mb-4">
-          What are the risks associated with using an aggregator?{" "}
+          What are the risks associated with using an aggregator?{' '}
         </h2>
         <p className="mb-4">
           The primary risks come from incorrect user settings; it is important
@@ -48,7 +48,7 @@ const Page = () => {
         </p>
 
         <h2 className="text-2xl font-semibold mt-8 mb-4">
-          My transaction keeps failing. Where can I contact support?{" "}
+          My transaction keeps failing. Where can I contact support?{' '}
         </h2>
         <p className="mb-4">Contact our team in Discord.</p>
 
@@ -60,7 +60,7 @@ const Page = () => {
           To use Ooga Booga, approvals for individual liquidity sources is
           inherently not required, so liquidity sources don’t have access or
           approvals in the first place. You can however revoke access to Ooga
-          Booga’s router through tools such as{" "}
+          Booga’s router through tools such as{' '}
           <Link target="_blank" href="https://Revoke.cash">
             Revoke.cash
           </Link>
@@ -72,7 +72,7 @@ const Page = () => {
         <p className="mb-4">Ooga Booga.</p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Page;
+export default Page

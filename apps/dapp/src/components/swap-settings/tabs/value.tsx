@@ -1,11 +1,11 @@
-import { ReactNode } from "react";
+import type { ReactNode } from 'react'
 
 type CustomFieldProps = {
-  isActive: boolean;
-  customValueComponent?: ReactNode;
-  tab: string | { value: string; name: string };
-  measure?: string;
-};
+  isActive: boolean
+  customValueComponent?: ReactNode
+  tab: string | { value: string; name: string }
+  measure?: string
+}
 
 const Value = ({
   isActive,
@@ -19,11 +19,11 @@ const Value = ({
     ) : null
   ) : (
     <p
-      className={`text-[13px] ${isActive ? "text-primary-foreground" : "text-white"}`}
+      className={`text-[13px] ${isActive ? 'text-primary-foreground' : 'text-white'}`}
     >
-      {typeof tab === "string" ? (measure ?? "") : tab.value}
+      {typeof tab === 'string' ? measure ?? '' : tab.value}
     </p>
-  );
-};
+  )
+}
 
-export default Value;
+export default Value

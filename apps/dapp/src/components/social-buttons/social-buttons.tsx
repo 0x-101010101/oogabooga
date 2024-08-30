@@ -1,13 +1,13 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { SOCIAL_MEDIA_LINKS } from "@/lib/constants";
-import Image from "next/image";
-import Link from "next/link";
+import { Button } from '@/components/ui/button'
+import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
 type SocialButtonsProps = {
-  size?: number;
-  containerClasses?: string;
-};
+  size?: number
+  containerClasses?: string
+}
 
 const SocialButtons = ({ size, containerClasses }: SocialButtonsProps) => {
   return (
@@ -31,7 +31,7 @@ const SocialButtons = ({ size, containerClasses }: SocialButtonsProps) => {
             className={
               size
                 ? `w-[${size}px] min-w-[${size}px] h-[${size}px] leading-[${size}px] p-0 rounded-[${size}px]`
-                : ""
+                : ''
             }
           >
             <Image
@@ -44,7 +44,7 @@ const SocialButtons = ({ size, containerClasses }: SocialButtonsProps) => {
         </Link>
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default SocialButtons;
+export default SocialButtons

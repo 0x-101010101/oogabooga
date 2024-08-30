@@ -1,26 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
-const DEFAULT_DELAY = 500;
+const DEFAULT_DELAY = 500
 
-type DebouncedValue<T> = T;
+type DebouncedValue<T> = T
 
 export const useDebouncedValue = <T>(
   value: T,
-  delay?: number
+  delay?: number,
 ): DebouncedValue<T> => {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  const [debouncedValue, setDebouncedValue] = useState<T>(value)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay || DEFAULT_DELAY);
+      setDebouncedValue(value)
+    }, delay || DEFAULT_DELAY)
 
     return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
+      clearTimeout(handler)
+    }
+  }, [value, delay])
 
-  return debouncedValue;
-};
+  return debouncedValue
+}
 
-export default useDebouncedValue;
+export default useDebouncedValue

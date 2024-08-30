@@ -1,14 +1,14 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { useFinalizeRedeem } from "@/app/stake/hooks/use-finalize-redeem";
+import { useFinalizeRedeem } from '@/app/stake/hooks/use-finalize-redeem'
+import { Button } from '@/components/ui/button'
+import React from 'react'
 
 type ClaimButtonProps = {
-  index: number;
-  onSuccess: () => void;
-};
+  index: number
+  onSuccess: () => void
+}
 
 const ClaimButton = ({ index, onSuccess }: ClaimButtonProps) => {
-  const { claim, isPending: isClaimPending } = useFinalizeRedeem({ onSuccess });
+  const { claim, isPending: isClaimPending } = useFinalizeRedeem({ onSuccess })
 
   return (
     <Button
@@ -19,7 +19,7 @@ const ClaimButton = ({ index, onSuccess }: ClaimButtonProps) => {
     >
       Claim
     </Button>
-  );
-};
+  )
+}
 
-export default ClaimButton;
+export default ClaimButton

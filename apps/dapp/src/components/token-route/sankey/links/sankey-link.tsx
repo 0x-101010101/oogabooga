@@ -1,14 +1,14 @@
-import React from "react";
+import type React from 'react'
 
 type SankeyLinkProps = {
-  d: string;
-  strokeWidth?: number;
-  color?: string;
-  onMouseOver: (i: number) => void;
-  onMouseOut: () => void;
-  onMouseMove: (event: React.MouseEvent<SVGPathElement, MouseEvent>) => void;
-  index: number;
-};
+  d: string
+  strokeWidth?: number
+  color?: string
+  onMouseOver: (i: number) => void
+  onMouseOut: () => void
+  onMouseMove: (event: React.MouseEvent<SVGPathElement, MouseEvent>) => void
+  index: number
+}
 
 export const SankeyLink = ({
   d,
@@ -32,5 +32,5 @@ export const SankeyLink = ({
         onMouseOut={onMouseOut}
       />
     </g>
-  );
-};
+  )
+}

@@ -1,63 +1,62 @@
-"use client";
+'use client'
 
-import React, { useEffect, useState } from "react";
-import ObCard from "@/components/ob-card/ob-card";
-import { useStakeFormContext } from "@/hooks/use-stake-form-context";
-import ListTabs from "@/components/list-tabs/list-tabs";
-import SuccessMessage from "@/app/stake/success-message";
-import StakeOogaForm from "@/app/stake/stake-form/stake-step/stake-ooga-form";
-import AllocateOogaForm from "@/app/stake/stake-form/allocate-step/allocate-ooga-form";
-import { STAKE_FORM_STEPS } from "@/app/stake/constant";
-import { useOBStore } from "@/store/store";
-import { useTokenBalance } from "@/hooks/use-token-balance";
-import { STAKED_OOGA_TOKEN_DETAILS } from "@/lib/constants";
+import { STAKE_FORM_STEPS } from '@/app/stake/constant'
+import AllocateOogaForm from '@/app/stake/stake-form/allocate-step/allocate-ooga-form'
+import StakeOogaForm from '@/app/stake/stake-form/stake-step/stake-ooga-form'
+import SuccessMessage from '@/app/stake/success-message'
+import ListTabs from '@/components/list-tabs/list-tabs'
+import ObCard from '@/components/ob-card/ob-card'
+import { useStakeFormContext } from '@/hooks/use-stake-form-context'
+import { useTokenBalance } from '@/hooks/use-token-balance'
+import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
+import { useOBStore } from '@/store/store'
+import React, { useEffect, useState } from 'react'
 
 const StakeForm = () => {
-  const stakeForm = useStakeFormContext();
-  const stakeFormStep = stakeForm.watch("stakeFormStep");
-  const tokenAmount = stakeForm.watch("tokenAmount");
-  const stakedTokenAmount = stakeForm.watch("stakedTokenAmount");
-  const setIsConfettiVisible = useOBStore.use.setConfettiVisible();
+  const stakeForm = useStakeFormContext()
+  const stakeFormStep = stakeForm.watch('stakeFormStep')
+  const tokenAmount = stakeForm.watch('tokenAmount')
+  const stakedTokenAmount = stakeForm.watch('stakedTokenAmount')
+  const setIsConfettiVisible = useOBStore.use.setConfettiVisible()
 
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
-  });
-  const [isBalanceChecked, setIsBalanceChecked] = useState(false);
+  })
+  const [isBalanceChecked, setIsBalanceChecked] = useState(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (
       !isBalanceChecked &&
       sOogaBalance &&
       sOogaBalance.value > 0n &&
-      stakeFormStep === "stake"
+      stakeFormStep === 'stake'
     ) {
-      stakeForm.setValue("stakeFormStep", "allocate");
-      setIsBalanceChecked(true);
+      stakeForm.setValue('stakeFormStep', 'allocate')
+      setIsBalanceChecked(true)
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sOogaBalance]);
+  }, [sOogaBalance])
 
   const handleFormStepChange = (formStep: string) => {
-    setIsConfettiVisible(false);
-    stakeForm.setValue("stakeFormStep", formStep);
-  };
+    setIsConfettiVisible(false)
+    stakeForm.setValue('stakeFormStep', formStep)
+  }
 
-  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false);
+  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false)
 
   const handleNextStepClick = () => {
-    setIsConfettiVisible(false);
-    stakeForm.setValue("stakeFormStep", "allocate");
-  };
+    setIsConfettiVisible(false)
+    stakeForm.setValue('stakeFormStep', 'allocate')
+  }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    setIsSuccessfulTransaction(false);
-    stakeForm.setValue("stakedTokenAmount", "");
-    stakeForm.setValue("styledTokenAmount", "");
-    stakeForm.setValue("styledTokenAmount", "");
-    stakeForm.setValue("tokenAmount", "");
-    setIsConfettiVisible(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stakeFormStep]);
+    setIsSuccessfulTransaction(false)
+    stakeForm.setValue('stakedTokenAmount', '')
+    stakeForm.setValue('styledTokenAmount', '')
+    stakeForm.setValue('styledTokenAmount', '')
+    stakeForm.setValue('tokenAmount', '')
+    setIsConfettiVisible(false)
+  }, [stakeFormStep])
 
   return (
     <div className="flex flex-col gap-5 max-w-[463px]">
@@ -72,9 +71,9 @@ const StakeForm = () => {
               setActiveTab={handleFormStepChange}
             />
 
-            <div className="border-b border-[#404040] mt-1"></div>
+            <div className="border-b border-[#404040] mt-1" />
 
-            {stakeFormStep === "stake" && (
+            {stakeFormStep === 'stake' && (
               <>
                 {isSuccessfulTransaction ? (
                   <SuccessMessage
@@ -92,7 +91,7 @@ const StakeForm = () => {
               </>
             )}
 
-            {stakeFormStep === "allocate" && (
+            {stakeFormStep === 'allocate' && (
               <>
                 {isSuccessfulTransaction ? (
                   <SuccessMessage
@@ -111,7 +110,7 @@ const StakeForm = () => {
         }
       />
     </div>
-  );
-};
+  )
+}
 
-export default StakeForm;
+export default StakeForm

@@ -1,25 +1,25 @@
-import React, { useEffect, useState } from "react";
-import ComparisonItem from "@/components/trade-analysis-popup/comparison-item";
-import ComparisonTab from "@/components/trade-analysis-popup/comparassion-tab";
-import { useLiqProviderVsReceiptPriceDiffs } from "@/hooks/use-liquidity-provider-vs-receipt-diff";
-import { PriceDiff, SwapReceipt } from "@/lib/types";
+import ComparisonTab from '@/components/trade-analysis-popup/comparassion-tab'
+import ComparisonItem from '@/components/trade-analysis-popup/comparison-item'
+import { useLiqProviderVsReceiptPriceDiffs } from '@/hooks/use-liquidity-provider-vs-receipt-diff'
+import type { PriceDiff, SwapReceipt } from '@/lib/types'
+import React, { useEffect, useState } from 'react'
 
 type RoutesVsReceiptComparisonProps = {
-  swapReceipt: SwapReceipt;
-};
+  swapReceipt: SwapReceipt
+}
 
 const RoutesVsReceiptComparison = ({
   swapReceipt,
 }: RoutesVsReceiptComparisonProps) => {
-  const { priceDiffs } = useLiqProviderVsReceiptPriceDiffs({ swapReceipt });
+  const { priceDiffs } = useLiqProviderVsReceiptPriceDiffs({ swapReceipt })
 
-  const [curPriceDif, setCurPriceDif] = useState<null | PriceDiff>(null);
+  const [curPriceDif, setCurPriceDif] = useState<null | PriceDiff>(null)
 
   useEffect(() => {
     setCurPriceDif(
-      priceDiffs.sort((a, b) => b.usdPriceDiff - a.usdPriceDiff)[0]
-    );
-  }, [priceDiffs]);
+      priceDiffs.sort((a, b) => b.usdPriceDiff - a.usdPriceDiff)[0],
+    )
+  }, [priceDiffs])
 
   return (
     <>
@@ -43,7 +43,7 @@ const RoutesVsReceiptComparison = ({
         </div>
       )}
     </>
-  );
-};
+  )
+}
 
-export default RoutesVsReceiptComparison;
+export default RoutesVsReceiptComparison

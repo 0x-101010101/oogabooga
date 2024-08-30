@@ -1,4 +1,4 @@
-import { Address } from 'viem'
+import type { Address } from 'viem'
 
 export interface Token {
   chainId: number
@@ -10,22 +10,6 @@ export interface Token {
   isToken: boolean
   tokenURI: string
   address: Address
-}
-export interface Route {
-  poolAddress: string
-  poolType: string
-  poolName: string
-  poolFee: number
-  tokenFrom: number
-  tokenTo: number
-  share: number
-  assumedAmountIn: string
-  assumedAmountOut: string
-}
-
-export type PriceData = {
-  balance: string | undefined
-  usdBalance: number | undefined
 }
 
 export type Stats = {

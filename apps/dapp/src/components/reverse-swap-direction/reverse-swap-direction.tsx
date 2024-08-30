@@ -1,8 +1,8 @@
-import Image from "next/image";
-import { useReverseSwapDirection } from "@/hooks/use-reverse-swap-direction";
+import { useReverseSwapDirection } from '@/hooks/use-reverse-swap-direction'
+import Image from 'next/image'
 
 const ReverseSwapDirection = () => {
-  const { reverseSwapDirection } = useReverseSwapDirection();
+  const { reverseSwapDirection } = useReverseSwapDirection()
 
   return (
     <div className="flex flex-row justify-center">
@@ -18,7 +18,7 @@ const ReverseSwapDirection = () => {
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ReverseSwapDirection;
+export default ReverseSwapDirection

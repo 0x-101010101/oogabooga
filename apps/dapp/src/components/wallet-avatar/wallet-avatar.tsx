@@ -1,5 +1,5 @@
-import { AvatarComponent } from "@rainbow-me/rainbowkit";
-import Image from "next/image";
+import type { AvatarComponent } from '@rainbow-me/rainbowkit'
+import Image from 'next/image'
 
 const WalletAvatar: AvatarComponent = ({ ensImage, size }) => {
   return ensImage ? (
@@ -25,7 +25,7 @@ const WalletAvatar: AvatarComponent = ({ ensImage, size }) => {
         height={size - 15}
       />
     </div>
-  );
-};
+  )
+}
 
-export default WalletAvatar;
+export default WalletAvatar

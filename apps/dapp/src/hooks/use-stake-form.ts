@@ -1,36 +1,36 @@
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import * as z from 'zod'
 
 export type StakeFormFields = {
-  tokenAmount: string;
-  stakedTokenAmount: string;
-  styledTokenAmount: string;
-  styledStakedTokenAmount: string;
-  formType: string;
-  stakeFormStep: string;
-  redeemFormStep: string;
-  duration: string;
-  durationInSeconds: number;
-  cooldownRatio: number;
-  maxDuration: number;
-  minDuration: number;
-};
+  tokenAmount: string
+  stakedTokenAmount: string
+  styledTokenAmount: string
+  styledStakedTokenAmount: string
+  formType: string
+  stakeFormStep: string
+  redeemFormStep: string
+  duration: string
+  durationInSeconds: number
+  cooldownRatio: number
+  maxDuration: number
+  minDuration: number
+}
 
 export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
-  tokenAmount: "",
-  stakedTokenAmount: "",
-  styledTokenAmount: "",
-  styledStakedTokenAmount: "",
-  formType: "stake",
-  stakeFormStep: "stake",
-  redeemFormStep: "unallocate",
-  duration: "7",
+  tokenAmount: '',
+  stakedTokenAmount: '',
+  styledTokenAmount: '',
+  styledStakedTokenAmount: '',
+  formType: 'stake',
+  stakeFormStep: 'stake',
+  redeemFormStep: 'unallocate',
+  duration: '7',
   cooldownRatio: 0,
   durationInSeconds: 600,
   maxDuration: 0,
   minDuration: 0,
-};
+}
 
 const schema = z
   .object({
@@ -49,25 +49,25 @@ const schema = z
   })
   .superRefine((data, ctx) => {
     const { redeemFormStep, formType, duration, maxDuration, minDuration } =
-      data;
+      data
 
-    const durationAmount = Number(duration.replace(/\s+/g, ""));
-    if (redeemFormStep === "unstake" && formType === "unstake") {
+    const durationAmount = Number(duration.replace(/\s+/g, ''))
+    if (redeemFormStep === 'unstake' && formType === 'unstake') {
       if (durationAmount < minDuration || durationAmount > maxDuration) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: `Duration must be between ${minDuration} and ${maxDuration}.`,
-          path: ["duration"],
-        });
+          path: ['duration'],
+        })
       }
     }
-  });
+  })
 
 export const useStakeForm = () => {
   return useForm<StakeFormFields>({
     defaultValues: STAKE_FORM_DEFAULT_VALUES,
     resolver: zodResolver(schema),
-    mode: "onChange",
-    reValidateMode: "onChange",
-  });
-};
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+  })
+}

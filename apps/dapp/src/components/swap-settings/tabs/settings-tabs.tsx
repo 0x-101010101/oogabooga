@@ -1,23 +1,23 @@
-"use client";
+'use client'
 
-import { ReactNode, useState } from "react";
-import Tab from "@/components/swap-settings/tabs/tab";
+import Tab from '@/components/swap-settings/tabs/tab'
+import { type ReactNode, useState } from 'react'
 
-const CUSTOM_TAB_VALUE: string = "Custom";
+const CUSTOM_TAB_VALUE: string = 'Custom'
 
 export type TabItem = {
-  name: string;
-  value: string;
-};
+  name: string
+  value: string
+}
 
 type SettingsTabsProps = {
-  tabs: TabItem[];
-  measure: string;
-  handleChange: (value: string) => void;
-  customField?: ReactNode;
-  defaultValue?: string;
-  columns?: number;
-};
+  tabs: TabItem[]
+  measure: string
+  handleChange: (value: string) => void
+  customField?: ReactNode
+  defaultValue?: string
+  columns?: number
+}
 
 const SettingsTabs = ({
   tabs,
@@ -31,18 +31,18 @@ const SettingsTabs = ({
     ? tabs.some((tab) => tab.value === defaultValue)
       ? defaultValue
       : CUSTOM_TAB_VALUE
-    : tabs[0].value;
+    : tabs[0].value
 
-  const [activeTab, setActiveTab] = useState<string>(defaultActiveTab);
+  const [activeTab, setActiveTab] = useState<string>(defaultActiveTab)
 
   const handleTabClick = (tab: TabItem | string) => {
-    if (typeof tab !== "string") {
-      handleChange(tab.value);
-      setActiveTab(tab.value);
+    if (typeof tab !== 'string') {
+      handleChange(tab.value)
+      setActiveTab(tab.value)
     } else {
-      setActiveTab(CUSTOM_TAB_VALUE);
+      setActiveTab(CUSTOM_TAB_VALUE)
     }
-  };
+  }
 
   return (
     <div>
@@ -72,7 +72,7 @@ const SettingsTabs = ({
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default SettingsTabs;
+export default SettingsTabs

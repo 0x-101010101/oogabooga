@@ -1,15 +1,15 @@
-import React from "react";
-import Image from "next/image";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from '@/components/ui/tooltip'
+import Image from 'next/image'
+import React from 'react'
 
 interface StepperProps {
-  steps: string[];
-  activeStep: number;
+  steps: string[]
+  activeStep: number
 }
 
 const Stepper = ({ steps, activeStep }: StepperProps) => {
@@ -23,8 +23,8 @@ const Stepper = ({ steps, activeStep }: StepperProps) => {
                 <div
                   className={`flex text-[12px] text-[#4e3c27] items-center justify-center w-[20px] h-[20px] rounded-full border-1 ${
                     index <= activeStep
-                      ? "bg-primary border-primary"
-                      : "bg-[#404040] text-[#7d7d7d] border-gray-300"
+                      ? 'bg-primary border-primary'
+                      : 'bg-[#404040] text-[#7d7d7d] border-gray-300'
                   }`}
                 >
                   {index < activeStep ? (
@@ -47,14 +47,14 @@ const Stepper = ({ steps, activeStep }: StepperProps) => {
           {index < steps.length - 1 && (
             <div
               className={`flex-1 h-[2px] ${
-                index < activeStep ? "bg-primary" : "bg-[#404040]"
+                index < activeStep ? 'bg-primary' : 'bg-[#404040]'
               }`}
-            ></div>
+            />
           )}
         </React.Fragment>
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default Stepper;
+export default Stepper

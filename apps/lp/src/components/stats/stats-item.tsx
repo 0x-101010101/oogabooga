@@ -1,6 +1,6 @@
-import React from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber, roundAmount } from '@/lib/utils'
+import type React from 'react'
 
 interface StatsItemProps {
   title: string

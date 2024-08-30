@@ -1,16 +1,16 @@
-import React from "react";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import AddToWallet from "@/components/add-to-wallet/add-to-wallet";
-import { STAKED_OOGA_TOKEN_DETAILS } from "@/lib/constants";
-import TokenAvatar from "@/components/token-avatar/token-avatar";
+import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
+import TokenAvatar from '@/components/token-avatar/token-avatar'
+import { Button } from '@/components/ui/button'
+import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
+import Image from 'next/image'
+import type React from 'react'
 
 type SuccessMessageProps = {
-  tokenAmount: string;
-  successMessage: string;
-  onButtonClick?: () => void;
-  buttonText?: string;
-};
+  tokenAmount: string
+  successMessage: string
+  onButtonClick?: () => void
+  buttonText?: string
+}
 
 const SuccessMessage: React.FC<SuccessMessageProps> = ({
   tokenAmount,
@@ -44,7 +44,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
       </div>
       {onButtonClick && <Button onClick={onButtonClick}>{buttonText}</Button>}
     </div>
-  );
-};
+  )
+}
 
-export default SuccessMessage;
+export default SuccessMessage

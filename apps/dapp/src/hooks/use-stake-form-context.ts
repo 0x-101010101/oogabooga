@@ -1,6 +1,6 @@
-import { useFormContext } from "react-hook-form";
-import { StakeFormFields } from "@/hooks/use-stake-form";
+import type { StakeFormFields } from '@/hooks/use-stake-form'
+import { useFormContext } from 'react-hook-form'
 
 export const useStakeFormContext = () => {
-  return useFormContext<StakeFormFields>();
-};
+  return useFormContext<StakeFormFields>()
+}

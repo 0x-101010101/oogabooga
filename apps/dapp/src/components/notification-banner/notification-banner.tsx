@@ -1,42 +1,42 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { getNotificationBannerBg } from "@/lib/utils";
-import { NotificationBannerType } from "@/lib/types";
-import { useOBPersistedStore } from "@/store/persisted-store";
+'use client'
+import type { NotificationBannerType } from '@/lib/types'
+import { getNotificationBannerBg } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
+import React, { useEffect, useState } from 'react'
 
 const currentNotificationBanners: NotificationBannerType[] = [
   {
     visible: true,
-    type: "warning",
+    type: 'warning',
     message:
-      "The official wBTC address has been updated and reflected on Ooga Booga’s token list",
+      'The official wBTC address has been updated and reflected on Ooga Booga’s token list',
   },
-];
+]
 
 const NotificationBanner = () => {
-  const notificationBanners = useOBPersistedStore.use.notificationBanners();
+  const notificationBanners = useOBPersistedStore.use.notificationBanners()
   const updateNotificationBanners =
-    useOBPersistedStore.use.updateNotificationBanners();
+    useOBPersistedStore.use.updateNotificationBanners()
   const setNotificationBannerVisible =
-    useOBPersistedStore.use.setNotificationBannerVisible();
-  const [animationClass, setAnimationClass] = useState("");
+    useOBPersistedStore.use.setNotificationBannerVisible()
+  const [animationClass, setAnimationClass] = useState('')
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    updateNotificationBanners(currentNotificationBanners);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentNotificationBanners]);
+    updateNotificationBanners(currentNotificationBanners)
+  }, [currentNotificationBanners])
 
   const firstVisibleBanner = notificationBanners.find(
-    (notificationBanner) => notificationBanner.visible
-  );
+    (notificationBanner) => notificationBanner.visible,
+  )
 
   const handleClose = (message: string) => {
-    setAnimationClass("banner-slide-up");
+    setAnimationClass('banner-slide-up')
     setTimeout(() => {
-      setNotificationBannerVisible(message, false);
-      setAnimationClass("banner-slide-down");
-    }, 500);
-  };
+      setNotificationBannerVisible(message, false)
+      setAnimationClass('banner-slide-down')
+    }, 500)
+  }
 
   return (
     <>
@@ -61,7 +61,7 @@ const NotificationBanner = () => {
         </div>
       )}
     </>
-  );
-};
+  )
+}
 
-export default NotificationBanner;
+export default NotificationBanner

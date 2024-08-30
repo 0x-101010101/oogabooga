@@ -1,6 +1,6 @@
-import React from 'react'
-import Script from 'next/script'
 import { GOOGLE_ANALYTICS } from '@/config/env'
+import Script from 'next/script'
+import React from 'react'
 
 const GoogleAnalytics = () => {
   return (
@@ -10,7 +10,7 @@ const GoogleAnalytics = () => {
         strategy="lazyOnload"
         async
         src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS}`}
-      ></Script>
+      />
       <Script id="google-analytics-tag" strategy="lazyOnload">
         {`  window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
