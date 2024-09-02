@@ -159,17 +159,16 @@ export const useObSendTransaction = ({
       const eventName = receiptData[0].eventName
       if (eventName === 'Swap') {
         builtSuccessMessage = `Swapped ${formatBigIntTokenAmount(receiptData[0].args.inputAmount, fromToken.decimals, fromToken.symbol, true)} for ${formatBigIntTokenAmount(receiptData[0].args.amountOut, toToken.decimals, toToken.symbol, true)}`
+        updateSwapReceipt({
+          hash: receipt.transactionHash,
+          fromToken,
+          fromTokenAmount: receiptData[0].args.inputAmount,
+          toToken,
+          toTokenAmount: receiptData[0].args.amountOut,
+        })
       } else {
         logger.error('Unknown event name', receiptData[0])
       }
-
-      updateSwapReceipt({
-        hash: receipt.transactionHash,
-        fromToken,
-        fromTokenAmount: receiptData[0].args.inputAmount,
-        toToken,
-        toTokenAmount: receiptData[0].args.amountOut,
-      })
 
       setTransactionSuccessMessage(builtSuccessMessage)
       setIsSwapTransactionConfirmed(true)
