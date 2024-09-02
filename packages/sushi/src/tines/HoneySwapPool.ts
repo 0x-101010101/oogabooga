@@ -68,6 +68,11 @@ export class HoneySwapRPool extends BridgeUnlimited {
     return res
   }
 
+  override calcOutByInReal(amountIn: number, direction: boolean): number {
+    const out = super.calcOutByIn(amountIn, direction).out
+    return Math.floor(out) // rounding of output
+  }
+
   // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
     return this.reserve0 < BigInt(Math.round(amount)) * 10n
