@@ -172,3 +172,9 @@ export const SECOND_TO_TIME_UNIT = {
   [60 * 60]: 'hour',
   [60 * 60 * 24]: 'day',
 }
+
+export const EXCLUDED_ERROR_MESSAGES = [
+  'User rejected the request.',
+  'MetaMask Tx Signature: User denied transaction signature.',
+  'User cancelled',
+]

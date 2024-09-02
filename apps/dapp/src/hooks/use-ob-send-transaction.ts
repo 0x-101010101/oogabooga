@@ -4,7 +4,7 @@ import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
-import { formatBigIntTokenAmount } from '@/lib/utils'
+import { formatBigIntTokenAmount, isExcludedError } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect, useMemo, useState } from 'react'
@@ -119,7 +119,7 @@ export const useObSendTransaction = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (error) {
+    if (error && !isExcludedError(error)) {
       Sentry.captureException(error, {
         tags: { source: 'SendSwapTransaction' },
         user: {

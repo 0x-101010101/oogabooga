@@ -1,4 +1,5 @@
 import { IS_DEV_ENV } from '@/config/env'
+import { isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
 
 const pino = require('pino')
@@ -17,6 +18,8 @@ export const logger = {
   warn: (message: string, ...args: any[]) =>
     logger.log('warn', message, ...args),
   error: (error: any, ...args: any[]) => {
+    if (isExcludedError(error)) return
+
     logger.log('error', error.message, error, ...args)
 
     const extra = args?.reduce((acc, arg, index) => {

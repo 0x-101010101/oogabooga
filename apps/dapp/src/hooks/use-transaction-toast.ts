@@ -1,11 +1,13 @@
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import {
+  EXCLUDED_ERROR_MESSAGES,
   TRANSACTION_ERROR_MESSAGE,
   USER_REJECTED_ERROR_MESSAGE,
 } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { SwapReceipt } from '@/lib/types'
+import { isExcludedError } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import type {
   SendTransactionErrorType,
@@ -29,7 +31,6 @@ type UseTransactionToastParams = {
   isSwapTransaction?: boolean
 }
 
-const EXCLUDED_ERROR_SHORT_MESSAGE = ['User rejected the request.']
 const MAX_LOADING_DURATION = 120000
 
 type ToastObj = {
@@ -77,12 +78,7 @@ export const useTransactionToast = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (
-      error &&
-      !EXCLUDED_ERROR_SHORT_MESSAGE.includes(
-        (error as { shortMessage: string }).shortMessage ?? '',
-      )
-    ) {
+    if (error && !isExcludedError(error)) {
       if (currentErrorToast) {
         currentErrorToast.dismiss()
       }
@@ -100,7 +96,7 @@ export const useTransactionToast = ({
     } else if (
       error &&
       (error as { shortMessage: string }).shortMessage ===
-        EXCLUDED_ERROR_SHORT_MESSAGE[0]
+        EXCLUDED_ERROR_MESSAGES[0]
     ) {
       toast({
         description: Toast({

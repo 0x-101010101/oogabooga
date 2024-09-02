@@ -3,6 +3,7 @@ import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   BERA_CHAIN_EXPLORER,
   EPSILON,
+  EXCLUDED_ERROR_MESSAGES,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
 import { logger } from '@/lib/pino'
@@ -261,3 +262,8 @@ export const getNotificationBannerBg = (type: NotificationType) => {
 export const isEqualAddress = (address1: Address, address2: Address) => {
   return address1.toLowerCase() === address2.toLowerCase()
 }
+
+export const isExcludedError = (error: any) =>
+  EXCLUDED_ERROR_MESSAGES.includes(
+    (error as { shortMessage: string }).shortMessage ?? '',
+  ) || EXCLUDED_ERROR_MESSAGES.includes(error?.message ?? '')

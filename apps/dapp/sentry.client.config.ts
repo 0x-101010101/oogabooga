@@ -1,4 +1,5 @@
 import { IS_DEV_ENV } from '@/config/env'
+import { EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
 import * as Sentry from '@sentry/nextjs'
 
 Sentry.init({
@@ -15,4 +16,12 @@ Sentry.init({
       maskAllInputs: false,
     }),
   ],
+  beforeSend(event) {
+    const exceptionValue = event.exception?.values?.[0].value
+    if (EXCLUDED_ERROR_MESSAGES.some((msg) => exceptionValue?.includes(msg))) {
+      return null
+    }
+
+    return event
+  },
 })
