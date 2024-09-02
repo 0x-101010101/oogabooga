@@ -58,6 +58,8 @@ export const useSoogaAllocation = ({
   })
 
   const allocate = (amount: bigint) => {
+    if (!amount) return
+
     writeContract({
       address: CONFIG.SOOGA_TOKEN_ADDRESS,
       abi: SOOGA_ABI,

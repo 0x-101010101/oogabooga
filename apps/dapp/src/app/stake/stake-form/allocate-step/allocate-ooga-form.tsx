@@ -122,24 +122,22 @@ const AllocateOogaForm = ({
     }
   }
 
-  const isAllocationButtonDisabled = useMemo(
-    () =>
-      tokenAmount === '0' ||
-      tokenAmount === '' ||
-      Number(tokenAmount) >
-        Number(
-          type === 'allocate'
-            ? formatUnits(
-                sOogaBalance?.value ?? 0n,
-                STAKED_OOGA_TOKEN_DETAILS.decimals,
-              )
-            : formatUnits(
-                allocationData ?? 0n,
-                STAKED_OOGA_TOKEN_DETAILS.decimals,
-              ),
-        ),
-    [tokenAmount, allocationData, type, sOogaBalance],
-  )
+  const isAllocationButtonDisabled =
+    !tokenAmount ||
+    tokenAmount === '0' ||
+    tokenAmount === '' ||
+    Number(tokenAmount) >
+      Number(
+        type === 'allocate'
+          ? formatUnits(
+              sOogaBalance?.value ?? 0n,
+              STAKED_OOGA_TOKEN_DETAILS.decimals,
+            )
+          : formatUnits(
+              allocationData ?? 0n,
+              STAKED_OOGA_TOKEN_DETAILS.decimals,
+            ),
+      )
 
   return (
     <div className="flex flex-col pt-5">
