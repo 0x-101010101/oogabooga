@@ -2,11 +2,7 @@ name: Sushi - verify
 on:
   pull_request:
     types: [opened, synchronize]
-    paths:
-      - "config/*"
-      - "packages/*"
-      - "apis/*"
-      - "protocols/*"
+
 env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}

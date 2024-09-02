@@ -3,8 +3,10 @@ name: CI Check DApp
 on:
   pull_request:
     types: [opened, synchronize]
-    paths: 
-      - 'apps/dapp/**'
+
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
   quality:
