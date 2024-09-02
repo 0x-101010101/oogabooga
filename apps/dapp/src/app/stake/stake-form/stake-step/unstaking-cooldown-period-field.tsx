@@ -56,18 +56,13 @@ const UnstakingCooldownPeriodField = () => {
   }, [minRedeemDuration, maxRedeemDuration])
 
   const calculateCooldownFee = (durationInSeconds: number) => {
-    if (durationInSeconds < minRedeemDuration) {
-      return minRedeemRatio
-    }
-
-    if (durationInSeconds > maxRedeemDuration) {
-      return maxRedeemRatio
-    }
+    if (durationInSeconds < minRedeemDuration) return minRedeemRatio
+    if (durationInSeconds > maxRedeemDuration) return maxRedeemRatio
 
     return Math.abs(
       ((durationInSeconds - minRedeemDuration) *
         (maxRedeemRatio - minRedeemRatio)) /
-        (maxRedeemDuration - minRedeemDuration) -
+        (maxRedeemDuration - minRedeemDuration) +
         minRedeemRatio,
     )
   }
@@ -83,7 +78,7 @@ const UnstakingCooldownPeriodField = () => {
           {SECOND_TO_TIME_UNIT[CONFIG.UNSTAKE_VESTING_BASE_UNIT]}s)
         </p>
         <p className="text-[10px] text-[#787878] relative left-[35px]">
-          Unstake ratio
+          Unstake rate
         </p>
       </div>
 
@@ -121,10 +116,10 @@ const UnstakingCooldownPeriodField = () => {
                   stepDots={[3, 4, 5, 6, 7]}
                 />
                 <div className="flex justify-between text-xs">
-                  {[50, 37.5, 25, 12.5, 0].map((value, index) => (
+                  {[50, 62.5, 75, 87.5, 100].map((value, index) => (
                     <span
                       key={index}
-                      className={`text-[10px] mx-2 
+                      className={`text-[10px] mx-1
                         ${
                           sliderValue.includes(3 + index)
                             ? 'text-white'
