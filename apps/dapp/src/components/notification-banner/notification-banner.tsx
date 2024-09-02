@@ -4,14 +4,7 @@ import { getNotificationBannerBg } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import React, { useEffect, useState } from 'react'
 
-const currentNotificationBanners: NotificationBannerType[] = [
-  {
-    visible: true,
-    type: 'warning',
-    message:
-      'The official wBTC address has been updated and reflected on Ooga Booga’s token list',
-  },
-]
+const currentNotificationBanners: NotificationBannerType[] = []
 
 const NotificationBanner = () => {
   const notificationBanners = useOBPersistedStore.use.notificationBanners()
