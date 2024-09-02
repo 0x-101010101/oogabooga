@@ -4,6 +4,9 @@
   "abis": {
     "OBRouter": {
       "path": "../abi/OBRouter.json"
+    },
+    "OBRouterV2": {
+      "path": "../abi/OBRouterV2.json"
     }
   },
   "instances": [
@@ -17,6 +20,12 @@
       "abi": "OBRouter",
       "address": "0x7bC98B68bCBb16cEC81EdDcEa1A3746Fdc5025A4",
       "startBlock": 2920281,
+      "chain": "berachain-bartio"
+    },
+    {
+      "abi": "OBRouterV2",
+      "address": "0xFCc7bc3327250ca7e27a3b51ff1c38e2C2470AC7",
+      "startBlock": 3665189,
       "chain": "berachain-bartio"
     }
   ]

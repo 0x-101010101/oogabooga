@@ -25,7 +25,7 @@ export const GRAPH_URL: Record<IndexerChainId, string> = {
 
 export const GRAPH_URL_OB: Record<IndexerChainId, string> = {
   [ChainId.BERACHAIN_BARTIO]:
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.1/gn',
+    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.2/gn',
 } as const
 
 export const defaultSyncConfig = {
