@@ -1,21 +1,23 @@
 import { logger, safeReliableTry } from '@oogabooga/utils'
+import AddressSet from '@oogabooga/utils/src/data-structures/address-set'
 import BigNumber from 'bignumber.js'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
-import { CHAIN_ID } from '../config.ts'
-import { fetchOBSwapEvents, fetchRouteEvents } from '../subgraph-client.ts'
-import type { Route, Stats, TokenInfo } from '../types.ts'
-import { isNative } from '../utils.ts'
-import { getIntegrations } from './extractor.ts'
-import { getPrices } from './router.ts'
-import { getTokens } from './tokens.ts'
+import { CHAIN_ID } from '../config'
+import { fetchOBSwapEvents, fetchRouteEvents } from '../subgraph-client'
+import type { Route, Stats, TokenInfo } from '../types'
+import { isNative } from '../utils'
+import { getIntegrations } from './extractor'
+import { getPrices } from './router'
+import { getTokens } from './tokens'
 
 let totalSynchronizedRouteEvents = 0
 let totalSynchronizedOBEvents = 0
 export const stats: Stats = {
   totalVolume: 0,
   integrations: 0,
-  uniqueUsers: new Set<Address>(),
+  uniqueUsers: new AddressSet(),
+  tradedTokens: new AddressSet(),
 }
 
 export const syncStats = async () => {
@@ -32,7 +34,8 @@ export const syncStats = async () => {
     routeEvents = await fetchRouteEvents(1000, totalSynchronizedRouteEvents)
     logger.info(`Synchronized ${routeEvents.length} router events`)
     for (const routeEvent of routeEvents) {
-      stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
+      stats.tradedTokens.add(routeEvent.tokenOut)
+      stats.uniqueUsers.add(routeEvent.from)
       const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
       if (volumeForRoute) {
         stats.totalVolume += volumeForRoute
@@ -45,7 +48,8 @@ export const syncStats = async () => {
     routeEvents = await fetchOBSwapEvents(1000, totalSynchronizedOBEvents)
     logger.info(`Synchronized ${routeEvents.length} OB router events`)
     for (const routeEvent of routeEvents) {
-      stats.uniqueUsers.add(routeEvent.from.toLowerCase() as Address)
+      stats.tradedTokens.add(routeEvent.tokenOut)
+      stats.uniqueUsers.add(routeEvent.from)
       const volumeForRoute = extractVolumeFromEvent(tokens, prices, routeEvent)
       if (volumeForRoute) {
         stats.totalVolume += volumeForRoute
@@ -131,5 +135,5 @@ export const resetSyncStats = () => {
   totalSynchronizedOBEvents = 0
   stats.totalVolume = 0
   stats.integrations = 0
-  stats.uniqueUsers = new Set<Address>()
+  stats.uniqueUsers = new AddressSet()
 }

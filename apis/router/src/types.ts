@@ -1,4 +1,5 @@
 import type { Address } from 'viem'
+import type { app } from './index'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',
@@ -55,3 +56,5 @@ export type FootLink = {
   subText: string
   link: string
 }
+
+export type RouterAPI = typeof app

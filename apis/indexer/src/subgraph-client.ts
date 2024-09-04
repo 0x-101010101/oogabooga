@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/utils'
-import { CHAIN_ID, GRAPH_URL, GRAPH_URL_OB } from './config.ts'
-import type { Route, RouteRaw, SwapRaw } from './types.ts'
+import { CHAIN_ID, GRAPH_URL, GRAPH_URL_OB } from './config'
+import type { Route, RouteRaw, SwapRaw } from './types'
 
 export const fetchRouteEvents = async (
   first: number,
@@ -97,7 +97,7 @@ export const querySubgraph = async <T>(
       return undefined
     }
 
-    const { data } = await response.json()
+    const { data } = (await response.json()) as { data: T }
 
     return {
       data,

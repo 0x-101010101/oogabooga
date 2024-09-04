@@ -6,23 +6,8 @@ import swapRequestStatistics, {
 } from '../../SwapRequestStatistics.js'
 import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config.js'
 import { routerProvider } from '../../services.js'
-import { querySwapSchema } from './schema.js'
+import { paramSwapSchema, querySwapSchema } from './schema.js'
 
-// Can be used in the future to support new tokens
-// const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
-// type T = Type | undefined | Promise<Type | undefined>
-// getToken from extractorClient
-// async function processUnknownToken(
-//   client: ExtractorClient,
-//   p: Promise<Type | undefined>,
-// ) {
-//   const token = await p
-//   if (!token) return
-//   await Promise.any([client.fetchTokenPools(token), delay(POOL_FETCH_TIMEOUT)])
-//   return token
-// }
-
-// TODO: improve this typing
 if (CHAIN_ID !== 80084) {
   throw new Error('CHAIN_ID is invalid for 80084')
 }
@@ -31,14 +16,15 @@ const routerAddress = OB_ROUTER_ADDRESS[CHAIN_ID]
 const executorAddress = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 
 export const swapController = new Elysia({
-  prefix: `/swap/v1/${CHAIN_ID}`,
+  prefix: '/swap/v1', // Static prefix
 })
   .decorate({
     routerProvider,
   })
   .get(
-    '/',
+    '/:chainId', // Dynamic path component
     ({
+      params: { chainId },
       query: {
         amount,
         tokenIn: _tokenIn,
@@ -54,6 +40,11 @@ export const swapController = new Elysia({
       set.headers['cache-control'] = 's-maxage=2, stale-while-revalidate=28'
 
       const statistics = swapRequestStatistics.requestProcessingStart()
+
+      // Validate chainId
+      if (chainId !== CHAIN_ID) {
+        return error(400, `Invalid chainId: ${chainId}`)
+      }
 
       if (
         routerProvider.extractorClient.lastUpdatedTimestamp +
@@ -107,15 +98,17 @@ export const swapController = new Elysia({
           return {
             status: swapResult.status,
             ...swapResult.routeMetadata,
+            hasExecutionArgs: true,
             routerAddr: swapResult.routerAddr,
             routerArgs: swapResult.routerArgs,
-          }
+          } as const
         }
 
         return {
           status: swapResult.status,
+          hasExecutionArgs: false,
           ...swapResult.routeMetadata,
-        }
+        } as const
       } catch (e) {
         swapRequestStatistics.requestRejected(
           ResponseRejectReason.UNKNOWN_EXCEPTION,
@@ -126,5 +119,6 @@ export const swapController = new Elysia({
     },
     {
       query: querySwapSchema,
+      params: paramSwapSchema,
     },
   )

@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/utils'
-import { CHAIN_ID, TOKENS_URL } from '../config.ts'
-import type { TokenInfo } from '../types.ts'
+import { CHAIN_ID, TOKENS_URL } from '../config'
+import type { TokenInfo } from '../types'
 
 export const getTokens = async (): Promise<TokenInfo[]> => {
   const response = await fetch(`${TOKENS_URL}?chainId=${CHAIN_ID}`, {
@@ -14,5 +14,5 @@ export const getTokens = async (): Promise<TokenInfo[]> => {
     return []
   }
 
-  return response.json()
+  return response.json() as Promise<TokenInfo[]>
 }

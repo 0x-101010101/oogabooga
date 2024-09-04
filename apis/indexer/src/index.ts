@@ -11,9 +11,9 @@ logger.init('Indexer', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 import * as Sentry from '@sentry/bun'
 import { CronJob } from 'cron'
 import { initServer } from './api'
-import { runSync } from './service/stats.ts'
+import { runSync } from './service/stats'
 
-initServer({ port: PORT, logger })
+export const app = initServer({ port: PORT, logger })
 
 const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'sync-stats')
 
@@ -23,4 +23,8 @@ const job = new CronJobWithCheckIn('0 */4 * * *', async () =>
 
 job.start()
 
-await runSync(defaultSyncConfig)
+export let initialSyncFinished = false
+
+runSync(defaultSyncConfig).then(() => {
+  initialSyncFinished = true
+})

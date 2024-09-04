@@ -678,3 +678,10 @@ export const FBERA_ADDRESS = {
 export const OOGA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
 }
+
+/*
+ * Meant only for internal testing purposes
+ * */
+export const TOOGA_ADDRESS = {
+  [ChainId.BERACHAIN_BARTIO]: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
+}

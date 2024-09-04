@@ -1,0 +1,25 @@
+{
+  "name": "fees-handling",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts",
+    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "check": "tsc --pretty --noEmit"
+  },
+  "dependencies": {
+    "@elysiajs/eden": "1.1.2",
+    "elysia": "1.1.8",
+    "radash": "12.1.0",
+    "viem": "2.21.1",
+    "sushi": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/indexer": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
+  },
+  "type": "module"
+}

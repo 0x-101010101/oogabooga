@@ -1,0 +1,20 @@
+{
+  "name": "ooga-rewards-manager",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts",
+    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "check": "tsc --pretty --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
+  },
+  "type": "module",
+  "dependencies": {
+    "viem": "2.21.1",
+    "sushi": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*"
+  }
+}

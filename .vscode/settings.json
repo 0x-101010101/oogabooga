@@ -40,5 +40,6 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "[caddyfile]": {
     "editor.defaultFormatter": "matthewpi.caddyfile-support"
-  }
+  },
+  "cSpell.words": ["BERACHAIN"]
 }

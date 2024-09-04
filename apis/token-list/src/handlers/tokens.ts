@@ -6,6 +6,7 @@ import {
   isExtractorSupportedChainId,
 } from 'sushi/config'
 import { Native } from 'sushi/currency'
+import { NODE_ENV } from '../config.ts'
 
 const DEFAULT_CHAIN_ID = ChainId.BERACHAIN_BARTIO.toString()
 const tChainIds = t.Union(
@@ -22,14 +23,19 @@ export const tokens = new Elysia().get(
 
     // Repetition required due to type inference limitations
     const { chainId = DEFAULT_CHAIN_ID } = query
+    const numericChainId = Number(chainId)
     const chainIdNumber = Number(chainId)
     if (!isExtractorSupportedChainId(chainIdNumber)) {
       return error(422, 'Unsupported chainId')
     }
 
     return [
-      Native.onChain(chainIdNumber),
-      ...BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber],
+      Native.onChain(numericChainId),
+      ...(NODE_ENV === 'production'
+        ? BASES_TO_CHECK_TRADES_AGAINST[numericChainId].filter(
+            (token) => token.symbol !== 'TOOGA',
+          )
+        : BASES_TO_CHECK_TRADES_AGAINST[numericChainId]),
     ] as const
   },
   {

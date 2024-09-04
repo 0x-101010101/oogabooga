@@ -29,7 +29,7 @@ if (
 routerProvider.start()
 swapRequestStatistics.start()
 
-const app = createElysiaCore({
+export const app = createElysiaCore({
   port: PORT,
   logger,
   isHealthy: () => routerProvider.ready,
@@ -39,5 +39,3 @@ const app = createElysiaCore({
   .use(contracts)
   .use(prices)
   .use(swapController)
-
-export type App = typeof app

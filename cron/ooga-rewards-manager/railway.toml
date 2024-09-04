@@ -1,0 +1,7 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./cron/ooga-rewards-manager/Dockerfile"
+watchPatterns = ["cron/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+
+[deploy]
+cronSchedule = "0 0 * * *"

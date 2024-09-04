@@ -1,0 +1,17 @@
+{
+  "name": "@oogabooga/config-manager",
+  "module": "index.ts",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --pretty --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
+  },
+  "dependencies": {
+    "radash": "^12.1.0",
+    "viem": "2.21.1",
+    "sushi": "workspace:*"
+  }
+}

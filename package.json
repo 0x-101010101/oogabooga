@@ -2,9 +2,16 @@
   "name": "oogabooga",
   "version": "0.0.0",
   "private": true,
-  "workspaces": ["config/*", "packages/*", "apis/*", "apps/*", "protocols/*"],
+  "workspaces": [
+    "config/*",
+    "packages/*",
+    "apis/*",
+    "apps/*",
+    "protocols/*",
+    "cron/*"
+  ],
   "scripts": {
-    "build": "dotenv -- turbo run build",
+    "build": "turbo run build",
     "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",

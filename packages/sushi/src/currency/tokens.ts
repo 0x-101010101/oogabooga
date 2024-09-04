@@ -57,6 +57,7 @@ import {
   SUSHI_ADDRESS,
   SWISE_ADDRESS,
   TEL_ADDRESS,
+  TOOGA_ADDRESS,
   TRIBE_ADDRESS,
   TUSD_ADDRESS,
   UNI_ADDRESS,
@@ -392,6 +393,20 @@ export const OOGA = addressMapToTokenMap(
   },
   OOGA_ADDRESS,
 ) as Record<keyof typeof OOGA_ADDRESS, Token>
+
+/*
+ * Meant only for internal testing purposes
+ * */
+
+export const TOOGA = addressMapToTokenMap(
+  {
+    symbol: 'TOOGA',
+    name: 'Test OogaBooga Token',
+    decimals: 18,
+    tokenURI: `${OB_STATIC_IMAGE_URL}/ooga.png`,
+  },
+  TOOGA_ADDRESS,
+) as Record<keyof typeof TOOGA_ADDRESS, Token>
 
 export const UNI = addressMapToTokenMap(
   {

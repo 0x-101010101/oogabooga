@@ -1,6 +1,7 @@
 import { type LoggerProvider, createElysiaCore, t } from '@oogabooga/utils'
-import { SYNC_INTERVAL, defaultSyncConfig } from './config.ts'
-import { resetSyncStats, runSync, stats } from './service/stats.ts'
+import { SYNC_INTERVAL, defaultSyncConfig } from './config'
+import { initialSyncFinished } from './index'
+import { resetSyncStats, runSync, stats } from './service/stats'
 
 export const initServer = ({
   port,
@@ -13,12 +14,22 @@ export const initServer = ({
     .get('/stats', async ({ set }) => {
       set.headers['cache-control'] = `public, max-age=${SYNC_INTERVAL}`
 
-      const { totalVolume, uniqueUsers, integrations } = stats
+      const { totalVolume, uniqueUsers, integrations, tradedTokens } = stats
       return {
         totalVolume,
         integrations,
         uniqueUsers: uniqueUsers.size,
+        tradedTokens: Array.from(tradedTokens),
       }
+    })
+    .get('/health', ({ set }) => {
+      if (!initialSyncFinished) {
+        set.status = 503
+
+        return { status: 'Not ok' }
+      }
+
+      return { status: 'Ok' }
     })
     .post(
       '/stats/trigger',

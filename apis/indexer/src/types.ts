@@ -1,5 +1,6 @@
 import type { Address, Hex } from 'viem'
-import type { SUPPORTED_CHAINS } from './config.ts'
+import type { INDEXER_SUPPORTED_CHAIN_IDS } from './config.ts'
+import type { app } from './index.ts'
 
 export type SwapRaw = {
   id: Hex
@@ -55,6 +56,9 @@ export type Stats = {
   integrations: number
   totalVolume: number
   uniqueUsers: Set<Address>
+  tradedTokens: Set<Address>
 }
 
-export type SupportedChainId = (typeof SUPPORTED_CHAINS)[number]
+export type SupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
+
+export type IndexerAPI = typeof app
