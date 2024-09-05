@@ -10,6 +10,7 @@ import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { berachainTestnetbArtio } from 'viem/chains'
 import { WagmiProvider } from 'wagmi'
+import { structuralSharing } from 'wagmi/query'
 
 export const config = getDefaultConfig({
   appName: 'Ooga Booga',
@@ -18,7 +19,14 @@ export const config = getDefaultConfig({
   ssr: true,
 })
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  // Fix regarding bigints https://github.com/wevm/wagmi/issues/4233
+  defaultOptions: {
+    queries: {
+      structuralSharing,
+    },
+  },
+})
 
 if (typeof window !== 'undefined') {
   posthog.init(POSTHOG_KEY, {

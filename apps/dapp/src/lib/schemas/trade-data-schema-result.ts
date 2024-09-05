@@ -67,6 +67,7 @@ export const TradeDataSchema = z.object({
   amountOutFee: zBigInt,
   gasSpent: zBigInt,
   route: z.array(RouteSchema),
+  hasExecutionArgs: z.coerce.boolean(),
   routerAddr: AddressSchema.optional(),
   routerArgs: RouterArgsSchema.optional(),
 })
