@@ -5,3 +5,4 @@ watchPatterns = ["cron/**", "packages/**", "!/*.md", "bun.lockb", "package.json"
 
 [deploy]
 cronSchedule = "0 0 * * *"
+region = "europe-west4"

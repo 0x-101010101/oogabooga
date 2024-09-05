@@ -9,6 +9,7 @@ healthcheckPath = "/health"
 sleepApplication = false
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
+region = "europe-west4"
 
 [environments.pr.deploy]
 sleepApplication = false
