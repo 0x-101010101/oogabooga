@@ -2,6 +2,7 @@ import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import {
   EXCLUDED_ERROR_MESSAGES,
+  MAX_LOADING_DURATION,
   TRANSACTION_ERROR_MESSAGE,
   USER_REJECTED_ERROR_MESSAGE,
 } from '@/lib/constants'
@@ -30,8 +31,6 @@ type UseTransactionToastParams = {
   successMessage?: string
   isSwapTransaction?: boolean
 }
-
-const MAX_LOADING_DURATION = 120000
 
 type ToastObj = {
   id: string

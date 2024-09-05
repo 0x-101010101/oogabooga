@@ -55,12 +55,16 @@ export const STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
   [StakedTokenAmountControlTypes.stakedToken]: 'stakedTokenAmount',
 }
 
-export const TOAST_LABELS: Record<TransactionStatus | ErrorType, string> = {
+export const TOAST_LABELS: Record<
+  TransactionStatus | ErrorType | 'notification',
+  string
+> = {
   success: 'Success!',
   pending: 'Transaction pending',
   error: 'Transaction Error',
   apiError: 'Fetching error',
   warning: 'Warning',
+  notification: 'Notification',
 }
 
 export const DEFAULT_FROM_TOKEN = {
@@ -178,3 +182,5 @@ export const EXCLUDED_ERROR_MESSAGES = [
   'MetaMask Tx Signature: User denied transaction signature.',
   'User cancelled',
 ]
+
+export const MAX_LOADING_DURATION = 120000

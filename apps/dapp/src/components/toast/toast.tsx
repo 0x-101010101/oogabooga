@@ -1,7 +1,7 @@
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { TOAST_LABELS } from '@/lib/constants'
-import type { ErrorType, Token, TransactionStatus } from '@/lib/types'
+import type { ToastType, Token } from '@/lib/types'
 import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import React, { type ReactNode } from 'react'
 
 type ToastProps = {
   hash?: `0x${string}`
-  type: TransactionStatus | ErrorType
+  type: ToastType
   isLoader?: boolean
   text?: string
   headerMessage?: string
@@ -55,8 +55,16 @@ const Toast = ({
 
       <div>
         <div className="flex flex-row gap-1 items-center w-full">
+          {type === 'notification' && (
+            <Image
+              src="/icons/notification.png"
+              alt="Notification"
+              width={20}
+              height={20}
+            />
+          )}
           <p
-            className={`min-w-[310px] max-w-[310px] font-medium ${headerMessage ? 'text-[12px]' : 'text-[15px]'}`}
+            className={`min-w-[310px] max-w-[310px] font-medium ${type === 'notification' || !headerMessage ? 'text-[15px]' : 'text-[12px]'}`}
           >
             {headerMessage ? headerMessage : TOAST_LABELS[type]}
           </p>
@@ -69,7 +77,14 @@ const Toast = ({
             />
           )}
         </div>
-        {text && <p className="text-[#787878] text-[10px]">{text}</p>}
+        {text && (
+          <p
+            className={`text-[#787878] ${type === 'notification' ? 'text-[13px] mt-2' : 'text-[10px]'}`}
+          >
+            {text}
+          </p>
+        )}
+
         {hash && (
           <Link
             href={getExplorerLink(hash)}

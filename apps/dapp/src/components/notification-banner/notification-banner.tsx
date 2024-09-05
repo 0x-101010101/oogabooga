@@ -1,18 +1,23 @@
 'use client'
+import Toast from '@/components/toast/toast'
+import { useToast } from '@/components/ui/use-toast'
+import { MAX_LOADING_DURATION } from '@/lib/constants'
 import type { NotificationBannerType } from '@/lib/types'
-import { getNotificationBannerBg } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 
 const currentNotificationBanners: NotificationBannerType[] = []
 
+const DEFAULT_HEADER_MESSAGE = 'Notification'
+
 const NotificationBanner = () => {
+  const { toast } = useToast()
+
   const notificationBanners = useOBPersistedStore.use.notificationBanners()
   const updateNotificationBanners =
     useOBPersistedStore.use.updateNotificationBanners()
   const setNotificationBannerVisible =
     useOBPersistedStore.use.setNotificationBannerVisible()
-  const [animationClass, setAnimationClass] = useState('')
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -23,38 +28,24 @@ const NotificationBanner = () => {
     (notificationBanner) => notificationBanner.visible,
   )
 
-  const handleClose = (message: string) => {
-    setAnimationClass('banner-slide-up')
-    setTimeout(() => {
-      setNotificationBannerVisible(message, false)
-      setAnimationClass('banner-slide-down')
-    }, 500)
-  }
+  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (firstVisibleBanner) {
+      toast({
+        description: Toast({
+          type: 'notification',
+          headerMessage: firstVisibleBanner.header ?? DEFAULT_HEADER_MESSAGE,
+          text: firstVisibleBanner.message,
+        }),
+        duration: MAX_LOADING_DURATION,
+        onClose: () => {
+          setNotificationBannerVisible(firstVisibleBanner.message, false)
+        },
+      })
+    }
+  }, [firstVisibleBanner])
 
-  return (
-    <>
-      {firstVisibleBanner && (
-        <div
-          key={firstVisibleBanner.message}
-          className={`banner p-2 ${getNotificationBannerBg(firstVisibleBanner.type)} flex justify-between items-center border-b border-b-gray-[#404040] px-[14px] ${animationClass}`}
-        >
-          <div>
-            <p className="text-white font-bold">{firstVisibleBanner.header}</p>
-            <p className="text-[12px] text-white">
-              {firstVisibleBanner.message}
-            </p>
-          </div>
-
-          <button
-            onClick={() => handleClose(firstVisibleBanner.message)}
-            className="text-white leading-3"
-          >
-            x
-          </button>
-        </div>
-      )}
-    </>
-  )
+  return <></>
 }
 
 export default NotificationBanner

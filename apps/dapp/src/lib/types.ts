@@ -38,6 +38,8 @@ export type TransactionStatus = 'success' | 'error' | 'pending'
 
 export type ErrorType = 'apiError' | 'warning'
 
+export type ToastType = TransactionStatus | ErrorType | 'notification'
+
 export type SocialMedia = 'twitter' | 'discord'
 
 export type Signature = {
@@ -118,10 +120,7 @@ export type FootLink = {
   link: string
 }
 
-export type NotificationType = 'warning' | 'error' | 'success'
-
 export type NotificationBannerType = {
-  type: NotificationType
   header?: string
   message: string
   visible: boolean

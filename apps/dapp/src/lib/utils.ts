@@ -7,7 +7,7 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
 import { logger } from '@/lib/pino'
-import type { NotificationType, PriceData, Signature, Token } from '@/lib/types'
+import type { PriceData, Signature, Token } from '@/lib/types'
 import type { DefaultError } from '@tanstack/query-core'
 import { type ClassValue, clsx } from 'clsx'
 import type { ChangeEvent } from 'react'
@@ -244,19 +244,6 @@ export const formatWithSpaces = (value: string | undefined): string => {
   const parts = value.split('.')
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
   return parts.join('.')
-}
-
-export const getNotificationBannerBg = (type: NotificationType) => {
-  switch (type) {
-    case 'warning':
-      return 'bg-yellow-500'
-    case 'error':
-      return 'bg-red-500'
-    case 'success':
-      return 'bg-green-500'
-    default:
-      return 'bg-transparent'
-  }
 }
 
 export const isEqualAddress = (address1: Address, address2: Address) => {
