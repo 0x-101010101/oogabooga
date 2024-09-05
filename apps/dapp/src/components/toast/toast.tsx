@@ -5,7 +5,7 @@ import type { ToastType, Token } from '@/lib/types'
 import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 type ToastProps = {
   hash?: `0x${string}`

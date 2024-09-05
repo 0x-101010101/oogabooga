@@ -1,7 +1,6 @@
 import { SettingsSwitch } from '@/components/swap-settings/switch/settings-switch'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import Link from 'next/link'
-import React from 'react'
 
 const GaslessSettings = () => {
   const swapForm = useSwapFormContext()

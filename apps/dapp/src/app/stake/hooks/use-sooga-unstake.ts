@@ -1,7 +1,6 @@
 import { CONFIG } from '@/config/env'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
-import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'

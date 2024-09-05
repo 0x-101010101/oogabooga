@@ -1,7 +1,6 @@
 import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
 import { formatUsd } from '@/lib/utils'
 import Image from 'next/image'
-import React from 'react'
 
 type ComparisonItemProps = {
   liquidityProvider: string

@@ -4,7 +4,6 @@ import { useSankeySize } from '@/hooks/use-sankey-size'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
-import React from 'react'
 import { useAccount } from 'wagmi'
 
 export const Sankey = () => {

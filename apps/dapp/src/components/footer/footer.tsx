@@ -3,7 +3,6 @@ import SocialButtons from '@/components/social-buttons/social-buttons'
 import { FOOTER_LINKS } from '@/lib/constants'
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
 
 const Footer = () => {
   return (

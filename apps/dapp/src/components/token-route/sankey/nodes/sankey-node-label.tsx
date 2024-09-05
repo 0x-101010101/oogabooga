@@ -3,7 +3,6 @@ import {
   SMALL_SCREEN_SANKEY_WIDTH,
 } from '@/components/token-route/sankey/constant'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
-import React from 'react'
 
 interface SankeyNodeLabelProps {
   x: number

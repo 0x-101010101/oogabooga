@@ -1,59 +1,39 @@
 'use client'
-import {
-  REDEEM_FORM_STEPS,
-  REDEEM_MOBILE_FORM_STEPS,
-  STAKE_FORM_TABS,
-} from '@/app/stake/constant'
+import { STAKE_FORM_TABS, UN_STAKE_FORM_STEPS } from '@/app/stake/constant'
 import AllocateOogaForm from '@/app/stake/stake-form/allocate-step/allocate-ooga-form'
 import StakeOogaForm from '@/app/stake/stake-form/stake-step/stake-ooga-form'
 import SuccessMessage from '@/app/stake/success-message'
-import ListTabs from '@/components/list-tabs/list-tabs'
 import ObCard from '@/components/ob-card/ob-card'
-import { usePageSize } from '@/hooks/use-page-size'
+import Stepper from '@/components/stepper/stepper'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
-import { useOBStore } from '@/store/store'
-import React, { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 const UnstakeForm = () => {
-  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false)
-
-  const setIsConfettiVisible = useOBStore.use.setConfettiVisible()
-
   const stakeForm = useStakeFormContext()
   const redeemFormStep = stakeForm.watch('redeemFormStep')
+  const redeemFormSubStep = stakeForm.watch('redeemFormSubStep')
   const stakedTokenAmount = stakeForm.watch('stakedTokenAmount')
 
-  const onUnAllocateSuccess = () => {
-    setIsConfettiVisible(false)
-    setIsSuccessfulTransaction(false)
-    stakeForm.setValue('redeemFormStep', REDEEM_FORM_STEPS[1].value)
-  }
-
   const onUnstakeSuccess = () => {
-    setIsConfettiVisible(false)
-    setIsSuccessfulTransaction(false)
     stakeForm.setValue('formType', STAKE_FORM_TABS[2].value)
-  }
-
-  const handleFormStepChange = (formStep: string) => {
-    setIsConfettiVisible(false)
-    stakeForm.setValue('redeemFormStep', formStep)
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    setIsSuccessfulTransaction(false)
-
     stakeForm.resetField('stakedTokenAmount')
     stakeForm.resetField('styledTokenAmount')
     stakeForm.resetField('styledTokenAmount')
     stakeForm.resetField('tokenAmount')
     stakeForm.resetField('duration')
-
-    setIsConfettiVisible(false)
   }, [redeemFormStep])
 
-  const { isMobile } = usePageSize()
+  const handleStepClick = (stepIndex: number) => {
+    const step = UN_STAKE_FORM_STEPS[stepIndex]
+    stakeForm.setValue('redeemFormSubStep', step.subSteps?.[0]!)
+    if (step) {
+      stakeForm.setValue('redeemFormStep', step.name)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-5 max-w-[463px]">
@@ -62,48 +42,52 @@ const UnstakeForm = () => {
         contentClasses="pb-2 border-none"
         content={
           <div className="flex flex-col w-full items-left gap-2 justify-between">
-            <ListTabs
-              tabs={isMobile ? REDEEM_MOBILE_FORM_STEPS : REDEEM_FORM_STEPS}
-              activeTab={redeemFormStep}
-              setActiveTab={handleFormStepChange}
+            <Stepper
+              steps={UN_STAKE_FORM_STEPS}
+              activeStep={UN_STAKE_FORM_STEPS.findIndex(
+                (step) => step.name === redeemFormStep,
+              )}
+              onStepClick={handleStepClick}
+              activeSubStep={UN_STAKE_FORM_STEPS.find(
+                (step) => step.name === redeemFormStep,
+              )?.subSteps?.findIndex(
+                (subStep) => subStep === redeemFormSubStep,
+              )}
             />
 
             <div className="border-b border-[#404040] mt-1" />
 
-            {redeemFormStep === 'unallocate' && (
-              <>
-                {isSuccessfulTransaction ? (
-                  <SuccessMessage
-                    tokenAmount={stakedTokenAmount}
-                    buttonText="Unstake sOOGA"
-                    onButtonClick={onUnAllocateSuccess}
-                    successMessage="You have successfully deallocated your sOOGA."
-                  />
-                ) : (
-                  <AllocateOogaForm
-                    setIsSuccessfulTransaction={setIsSuccessfulTransaction}
-                    type="unAllocate"
-                  />
-                )}
-              </>
+            {redeemFormStep === UN_STAKE_FORM_STEPS[0].name && (
+              <AllocateOogaForm
+                type="unAllocate"
+                onSuccess={() => {
+                  stakeForm.setValue(
+                    'redeemFormStep',
+                    UN_STAKE_FORM_STEPS[1].name,
+                  )
+                }}
+              />
             )}
 
-            {redeemFormStep === 'unstake' && (
-              <>
-                {isSuccessfulTransaction ? (
-                  <SuccessMessage
-                    tokenAmount={stakedTokenAmount}
-                    buttonText="View Cooldowns"
-                    onButtonClick={onUnstakeSuccess}
-                    successMessage="You have successfully initiated the cooldown period."
-                  />
-                ) : (
-                  <StakeOogaForm
-                    setIsSuccessfulTransaction={setIsSuccessfulTransaction}
-                    type="unstake"
-                  />
-                )}
-              </>
+            {redeemFormStep === UN_STAKE_FORM_STEPS[1].name && (
+              <StakeOogaForm
+                type="unstake"
+                onSuccess={() => {
+                  stakeForm.setValue(
+                    'redeemFormStep',
+                    UN_STAKE_FORM_STEPS[2].name,
+                  )
+                }}
+              />
+            )}
+
+            {redeemFormStep === UN_STAKE_FORM_STEPS[2].name && (
+              <SuccessMessage
+                tokenAmount={stakedTokenAmount}
+                buttonText="View Cooldowns"
+                onButtonClick={onUnstakeSuccess}
+                successMessage="You have successfully initiated the cooldown period."
+              />
             )}
           </div>
         }

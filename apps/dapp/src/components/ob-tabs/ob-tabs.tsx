@@ -1,6 +1,6 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Tab from '@/components/swap-settings/tabs/tab'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type ObTabsProps = {
   tabs: TabItem[]

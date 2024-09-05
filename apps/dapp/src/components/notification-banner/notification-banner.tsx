@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { MAX_LOADING_DURATION } from '@/lib/constants'
 import type { NotificationBannerType } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 
 const currentNotificationBanners: NotificationBannerType[] = []
 

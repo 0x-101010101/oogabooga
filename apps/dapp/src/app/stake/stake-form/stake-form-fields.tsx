@@ -6,7 +6,7 @@ import {
   StakedTokenAmountControlTypes,
 } from '@/lib/constants'
 import { formatWithSpaces } from '@/lib/utils'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 
 type StakeFormFieldsProps = {
   type: 'stake' | 'unstake' | 'allocate' | 'unAllocate'

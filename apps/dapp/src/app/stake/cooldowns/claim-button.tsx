@@ -1,6 +1,5 @@
 import { useFinalizeRedeem } from '@/app/stake/hooks/use-finalize-redeem'
 import { Button } from '@/components/ui/button'
-import React from 'react'
 
 type ClaimButtonProps = {
   index: number

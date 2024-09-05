@@ -2,7 +2,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import type { Token } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import React from 'react'
 
 type TokenBalanceProps = {
   token: Token

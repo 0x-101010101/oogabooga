@@ -21,7 +21,7 @@ import {
   getConversionRates,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import React, { useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 type SwapFormProps = {
   tradeData: TradeData | undefined

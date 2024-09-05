@@ -1,7 +1,6 @@
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import type { SwapReceipt } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import React from 'react'
 
 type SwapReceiptProps = {
   swapReceipt: SwapReceipt | undefined

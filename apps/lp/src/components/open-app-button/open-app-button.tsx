@@ -1,7 +1,6 @@
 'use client'
 import { Button } from '@/components/ui/button'
 import posthog from 'posthog-js'
-import React from 'react'
 
 type OpenAppButtonProps = {
   eventName: string

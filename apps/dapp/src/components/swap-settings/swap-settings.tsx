@@ -4,7 +4,7 @@ import SwapSettingsDialog from '@/components/swap-settings/swap-settings-dialog'
 import { Button } from '@/components/ui/button'
 import { usePageSize } from '@/hooks/use-page-size'
 import Image from 'next/image'
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 const SwapSettings = () => {
   const { breakpoint } = usePageSize()

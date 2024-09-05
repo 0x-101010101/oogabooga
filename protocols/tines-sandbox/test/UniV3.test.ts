@@ -1,8 +1,6 @@
 import { expect } from 'chai'
 import seedrandom from 'seedrandom'
-import type { sushiV3PoolAbi } from 'sushi/abi'
 import { CL_MAX_TICK, CL_MIN_TICK, type UniV3Pool } from 'sushi/tines'
-import type { Contract } from 'sushi/types'
 import type { WalletClient } from 'viem'
 import { readContract } from 'viem/actions'
 import { getTestConfig } from '../src/getTestConfig.js'

@@ -3,7 +3,6 @@ import {
   setStorageAt,
 } from '@nomicfoundation/hardhat-network-helpers'
 import type { NumberLike } from '@nomicfoundation/hardhat-network-helpers/dist/src/types.js'
-import { logger } from '@oogabooga/utils'
 import { type BigNumber, Contract } from 'ethers'
 import hre from 'hardhat'
 import { erc20Abi } from 'sushi/abi'

@@ -10,7 +10,6 @@ import {
   type PublicClient,
   decodeEventLog,
   erc20Abi,
-  parseAbi,
   parseAbiItem,
 } from 'viem'
 import { Counter } from '../Counter.js'

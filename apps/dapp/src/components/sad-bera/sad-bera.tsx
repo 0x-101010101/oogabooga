@@ -3,7 +3,6 @@ import {
   getSankeyWidth,
 } from '@/components/token-route/sankey/sankey-helpers'
 import Image from 'next/image'
-import React from 'react'
 
 type SadBeraProps = {
   breakpoint: string

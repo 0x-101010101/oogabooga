@@ -1,13 +1,17 @@
 'use client'
 
-import { REDEEM_FORM_STEPS, STAKE_FORM_TABS } from '@/app/stake/constant'
+import {
+  STAKE_FORM_STEPS,
+  STAKE_FORM_TABS,
+  UN_STAKE_FORM_STEPS,
+} from '@/app/stake/constant'
 import Cooldowns from '@/app/stake/cooldowns/cooldowns'
 import StakeForm from '@/app/stake/stake-form/stake-form'
 import StakingStats from '@/app/stake/staking-stats/staking-stats'
 import UnstakeForm from '@/app/stake/unstake-form/unstake-form'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 
 const StakeTypeTabs = () => {
   const stakeForm = useStakeFormContext()
@@ -19,8 +23,8 @@ const StakeTypeTabs = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    stakeForm.setValue('redeemFormStep', REDEEM_FORM_STEPS[0].value)
-    stakeForm.setValue('stakeFormStep', STAKE_FORM_TABS[0].value)
+    stakeForm.setValue('redeemFormStep', UN_STAKE_FORM_STEPS[0].name)
+    stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[0].name)
     stakeForm.resetField('duration')
     stakeForm.resetField('durationInSeconds')
     stakeForm.resetField('stakedTokenAmount')

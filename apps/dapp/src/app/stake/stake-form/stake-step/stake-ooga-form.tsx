@@ -1,13 +1,9 @@
-import {
-  STAKING_PROCESS_STEPS,
-  UNSTAKING_PROCESS_STEPS,
-} from '@/app/stake/constant'
+import { STAKE_FORM_STEPS, UN_STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { useOogaStake } from '@/app/stake/hooks/use-ooga-stake'
 import { useSoogaUnstake } from '@/app/stake/hooks/use-sooga-unstake'
 import { useVestingData } from '@/app/stake/hooks/use-vesting-data'
 import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
 import UnstakingCooldownPeriodField from '@/app/stake/stake-form/stake-step/unstaking-cooldown-period-field'
-import Stepper from '@/components/stepper/stepper'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
@@ -20,18 +16,15 @@ import {
   STAKED_OOGA_TOKEN_DETAILS,
 } from '@/lib/constants'
 import Image from 'next/image'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { formatUnits, parseUnits } from 'viem'
 
 type StakeFormContentProps = {
-  setIsSuccessfulTransaction: (value: boolean) => void
   type: 'stake' | 'unstake'
+  onSuccess?: () => void
 }
 
-const StakeOogaForm = ({
-  setIsSuccessfulTransaction,
-  type,
-}: StakeFormContentProps) => {
+const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('tokenAmount')
   const durationInSeconds = stakeForm.watch('durationInSeconds')
@@ -42,8 +35,6 @@ const StakeOogaForm = ({
   })
   const { minRedeemDuration, maxRedeemDuration, minRedeemRatio } =
     useVestingData()
-
-  const [activeProcessStep, setActiveProcessStep] = useState(0)
 
   const isStakeButtonDisabled = useMemo(() => {
     return (
@@ -102,12 +93,10 @@ const StakeOogaForm = ({
     contractAddress: CONFIG.SOOGA_TOKEN_ADDRESS,
   })
 
-  const { stake, isPending: isStakePending } = useOogaStake({
-    onSuccess: () => setIsSuccessfulTransaction(true),
-  })
+  const { stake, isPending: isStakePending } = useOogaStake({ onSuccess })
 
   const { unStake, isPending: isUnstakePending } = useSoogaUnstake({
-    onSuccess: () => setIsSuccessfulTransaction(true),
+    onSuccess,
   })
 
   const isLoading = useMemo(
@@ -147,13 +136,22 @@ const StakeOogaForm = ({
 
   const debouncedStakeButtonText = useDebouncedValue(stakeButtonText, 1000)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!debouncedStakeButtonText) return
 
-    if (debouncedStakeButtonText.includes('Approve')) {
-      setActiveProcessStep(0)
-    } else {
-      setActiveProcessStep(1)
+    const subStep = debouncedStakeButtonText.includes('Approve') ? 0 : 1
+
+    if (type === 'stake') {
+      stakeForm.setValue(
+        'stakeFormSubStep',
+        STAKE_FORM_STEPS[0].subSteps?.[subStep]!,
+      )
+    } else if (type === 'unstake') {
+      stakeForm.setValue(
+        'redeemFormSubStep',
+        UN_STAKE_FORM_STEPS[1].subSteps?.[subStep]!,
+      )
     }
   }, [debouncedStakeButtonText])
 
@@ -226,13 +224,6 @@ const StakeOogaForm = ({
           {stakeForm.formState.errors.duration.message}
         </p>
       )}
-
-      <Stepper
-        steps={
-          type === 'stake' ? STAKING_PROCESS_STEPS : UNSTAKING_PROCESS_STEPS
-        }
-        activeStep={activeProcessStep}
-      />
 
       <Button
         className="w-full mt-4 mb-4"

@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
 import Link from 'next/link'
-import React from 'react'
 
 type ErrorProps = {
   error: Error & { digest?: string }

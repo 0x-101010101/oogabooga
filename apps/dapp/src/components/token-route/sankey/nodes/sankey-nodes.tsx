@@ -2,7 +2,6 @@ import { NODE_COLOR } from '@/components/token-route/sankey/constant'
 import { getNodeCoordinates } from '@/components/token-route/sankey/nodes/helpers'
 import { SankeyNode } from '@/components/token-route/sankey/nodes/sankey-node'
 import type { Node } from '@/components/token-route/sankey/types'
-import React from 'react'
 
 interface SankeyNodesProps {
   nodes: Node[]

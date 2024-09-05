@@ -52,8 +52,10 @@ export const useSoogaAllocation = ({
       onSuccess?.()
       queryClient.invalidateQueries({ queryKey: ['balance'] })
 
-      setConfettiVisible(true)
-      playOogaBooga()
+      if (isAllocation) {
+        setConfettiVisible(true)
+        playOogaBooga()
+      }
     },
   })
 

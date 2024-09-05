@@ -2,7 +2,7 @@
 
 import { usePageSize } from '@/hooks/use-page-size'
 import { useOBStore } from '@/store/store'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import ReactConfetti from 'react-confetti'
 
 const Confetti = () => {

@@ -6,7 +6,6 @@ import { SankeyNodeLabel } from '@/components/token-route/sankey/nodes/sankey-no
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { NodeDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
-import React from 'react'
 
 interface SankeyNodeLabelsProps {
   nodes: NodeDataPoint[]

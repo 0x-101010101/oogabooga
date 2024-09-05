@@ -47,6 +47,7 @@
       },
       "correctness": {
         "noUnusedVariables": "error",
+        "noUnusedImports": "error",
         "useExhaustiveDependencies": "error"
       },
       "nursery": {

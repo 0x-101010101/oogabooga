@@ -142,3 +142,8 @@ export type SwapReceipt = {
 }
 
 export type PriceDiff = { source: string; usdPriceDiff: number }
+
+export type Step = {
+  name: string
+  subSteps?: string[]
+}

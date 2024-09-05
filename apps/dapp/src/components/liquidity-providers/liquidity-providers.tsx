@@ -1,6 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import React from 'react'
 
 const LiquidityProviders = () => {
   const liquidityProviders = useOBPersistedStore.use.liquidityProviders()

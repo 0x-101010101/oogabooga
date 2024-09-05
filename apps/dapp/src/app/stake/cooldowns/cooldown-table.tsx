@@ -1,9 +1,6 @@
-import ClaimButton from '@/app/stake/cooldowns/claim-button'
+import CooldownItem from '@/app/stake/cooldowns/cooldown-item'
 import { useUserRedeems } from '@/app/stake/hooks/use-user-redeems'
 import ContentLoader from '@/components/ob-loader/content-loader'
-import { OOGA_TOKEN_DETAILS } from '@/lib/constants'
-import { formatBigIntTokenAmount } from '@/lib/utils'
-import React from 'react'
 
 const CooldownTable = () => {
   const { redeems, isPending, refetch } = useUserRedeems({
@@ -20,13 +17,11 @@ const CooldownTable = () => {
     const diffHours = Math.floor(diffMinutes / 60)
     const diffDays = Math.floor(diffHours / 24)
 
-    if (diffDays > 0) {
+    if (diffDays > 0)
       return `${diffDays}d ${Math.floor((diffHours % 24) / 10)}h`
-    } else if (diffMinutes > 0 || diffHours > 0) {
+    if (diffMinutes > 0 || diffHours > 0)
       return `${diffHours}h ${diffMinutes % 60}m`
-    } else if (diffSeconds > 0) {
-      return `${diffSeconds}s`
-    }
+    if (diffSeconds > 0) return `${diffSeconds}s`
   }
 
   return (
@@ -50,25 +45,15 @@ const CooldownTable = () => {
           redeems.map((redeem, index) => {
             const [oogaAmount, _, endTime] = redeem
             return (
-              <div
-                className="flex text-[13px] h-[50px] items-center"
+              <CooldownItem
                 key={index}
-              >
-                <div className="flex-1 text-left">
-                  {formatBigIntTokenAmount(
-                    oogaAmount,
-                    OOGA_TOKEN_DETAILS.decimals,
-                    OOGA_TOKEN_DETAILS.symbol,
-                  )}
-                </div>
-                <div className="flex-1 text-right">
-                  {isPassedEndTime(Number.parseInt(endTime.toString())) ? (
-                    <ClaimButton index={index} onSuccess={refetch} />
-                  ) : (
-                    humanizeRemainingTime(endTime)
-                  )}
-                </div>
-              </div>
+                oogaAmount={oogaAmount}
+                endTime={endTime}
+                index={index}
+                isPassedEndTime={isPassedEndTime}
+                humanizeRemainingTime={humanizeRemainingTime}
+                refetch={refetch}
+              />
             )
           })
         )}

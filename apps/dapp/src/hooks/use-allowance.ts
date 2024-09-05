@@ -1,5 +1,6 @@
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
+import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
 import type { Token } from '@/lib/types'
 import { getErrorArray } from '@/lib/utils'
 import { useMemo } from 'react'
@@ -50,12 +51,7 @@ export const useAllowance = ({
       abi: erc20Abi,
       functionName: 'approve',
       // uint256 max value - 1
-      args: [
-        contractAddress ?? '0x',
-        BigInt(
-          '115792089237316195423570985008687907853269984665640564039457584007913129639934',
-        ),
-      ],
+      args: [contractAddress ?? '0x', MAX_UINT256_MINUS_ONE],
     })
   }
 

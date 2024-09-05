@@ -3,7 +3,7 @@ import SwapResultCaption from '@/components/trade-analysis-popup/swap-result-cap
 import { usePageSize } from '@/hooks/use-page-size'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 
 const TradeAnalysisPopup = () => {

@@ -9,7 +9,6 @@ import { toast } from '@/components/ui/use-toast'
 import { USER_REJECTED_ERROR_MESSAGE } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import Image from 'next/image'
-import React from 'react'
 import type { Address } from 'viem'
 import { useWalletClient } from 'wagmi'
 

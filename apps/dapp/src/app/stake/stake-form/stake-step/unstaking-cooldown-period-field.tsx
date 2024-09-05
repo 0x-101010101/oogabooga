@@ -5,7 +5,7 @@ import { CONFIG } from '@/config/env'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
 import { handleAmountInputChange } from '@/lib/utils'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
 
 const UnstakingCooldownPeriodField = () => {

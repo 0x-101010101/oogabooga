@@ -1,4 +1,5 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
+import type { Step } from '@/lib/types'
 
 export const STAKE_FORM_TABS: TabItem[] = [
   { name: 'Stake', value: 'stake' },
@@ -6,27 +7,29 @@ export const STAKE_FORM_TABS: TabItem[] = [
   { name: 'Cooldowns', value: 'cooldowns' },
 ]
 
-export const REDEEM_FORM_STEPS = [
-  { name: 'Deallocate from rewards module', value: 'unallocate' },
-  { name: 'Unstake sOOGA', value: 'unstake' },
-]
-
-export const REDEEM_MOBILE_FORM_STEPS = [
-  { name: 'Deallocate', value: 'unallocate' },
-  { name: 'Unstake sOOGA', value: 'unstake' },
-]
-
 export const STAKE_FORM_STEPS = [
-  { name: 'Stake for sOOGA', value: 'stake' },
-  { name: 'Allocate for rewards', value: 'allocate' },
-]
+  {
+    name: 'Stake for sOOGA',
+    subSteps: ['Approve OOGA', 'Stake'],
+  },
+  {
+    name: 'Allocate for rewards',
+    subSteps: ['Approve sOOGA', 'Approve allocation', 'Allocate'],
+  },
+  {
+    name: 'Complete',
+  },
+] as Step[]
 
-export const STAKING_PROCESS_STEPS = ['Approve OOGA', 'Stake']
-export const UNSTAKING_PROCESS_STEPS = ['Approve OOGA', 'Stake']
-
-export const ALLOCATE_PROCESS_STEPS = [
-  'Approve sOOGA',
-  'Approve allocation',
-  'Allocate',
-]
-export const DEALLOCATE_PROCESS_STEPS = ['Deallocate']
+export const UN_STAKE_FORM_STEPS = [
+  {
+    name: 'Deallocate',
+  },
+  {
+    name: 'Unstake sOOGA',
+    subSteps: ['Approve sOOGA', 'Unstake'],
+  },
+  {
+    name: 'Complete',
+  },
+] as Step[]

@@ -5,7 +5,6 @@ import SoundButton from '@/components/sound-button/sound-button'
 import { CONFIG } from '@/config/env'
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
 
 export function Header() {
   return (

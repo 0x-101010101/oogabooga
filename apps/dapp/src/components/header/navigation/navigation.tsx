@@ -3,7 +3,6 @@
 import NavigationLink from '@/components/header/navigation-link'
 import { HEADER_NAVIGATION_LINKS } from '@/components/header/navigation/constant'
 import { usePathname } from 'next/navigation'
-import React from 'react'
 
 export function Navigation() {
   const path = usePathname()

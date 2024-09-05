@@ -1,5 +1,4 @@
 import { formatLPLegend } from '@/components/token-route/sankey/legend/helper'
-import React from 'react'
 
 type LegendItemProps = {
   legend: { liquidityProvider: string; color?: string }

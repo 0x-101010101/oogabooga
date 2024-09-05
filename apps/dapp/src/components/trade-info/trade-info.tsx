@@ -11,7 +11,7 @@ import {
   roundAmount,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 
 type TradeInfoProps = {
   tradeData?: TradeData

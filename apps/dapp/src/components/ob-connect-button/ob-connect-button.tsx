@@ -6,7 +6,6 @@ import { logger } from '@/lib/pino'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
-import React from 'react'
 
 type ObConnectButtonProps = {
   showChainSelector?: boolean

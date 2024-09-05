@@ -4,7 +4,7 @@ import { Sankey } from '@/components/token-route/sankey/sankey'
 import TokenRouteDialog from '@/components/token-route/token-route-dialog'
 import { Button } from '@/components/ui/button'
 import { usePageSize } from '@/hooks/use-page-size'
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 const TokenRoutes = () => {
   const { breakpoint } = usePageSize()

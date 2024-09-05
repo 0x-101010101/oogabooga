@@ -4,7 +4,7 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card'
 import Image from 'next/image'
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 type InfoTooltipProps = {
   width?: number

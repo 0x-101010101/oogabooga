@@ -4,20 +4,18 @@ import { STAKE_FORM_STEPS } from '@/app/stake/constant'
 import AllocateOogaForm from '@/app/stake/stake-form/allocate-step/allocate-ooga-form'
 import StakeOogaForm from '@/app/stake/stake-form/stake-step/stake-ooga-form'
 import SuccessMessage from '@/app/stake/success-message'
-import ListTabs from '@/components/list-tabs/list-tabs'
 import ObCard from '@/components/ob-card/ob-card'
+import Stepper from '@/components/stepper/stepper'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
-import { useOBStore } from '@/store/store'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const StakeForm = () => {
   const stakeForm = useStakeFormContext()
   const stakeFormStep = stakeForm.watch('stakeFormStep')
-  const tokenAmount = stakeForm.watch('tokenAmount')
+  const stakeFormSubStep = stakeForm.watch('stakeFormSubStep')
   const stakedTokenAmount = stakeForm.watch('stakedTokenAmount')
-  const setIsConfettiVisible = useOBStore.use.setConfettiVisible()
 
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
@@ -29,34 +27,29 @@ const StakeForm = () => {
       !isBalanceChecked &&
       sOogaBalance &&
       sOogaBalance.value > 0n &&
-      stakeFormStep === 'stake'
+      stakeFormStep === STAKE_FORM_STEPS[0].name
     ) {
-      stakeForm.setValue('stakeFormStep', 'allocate')
+      stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[1].name)
       setIsBalanceChecked(true)
     }
   }, [sOogaBalance])
 
-  const handleFormStepChange = (formStep: string) => {
-    setIsConfettiVisible(false)
-    stakeForm.setValue('stakeFormStep', formStep)
-  }
-
-  const [isSuccessfulTransaction, setIsSuccessfulTransaction] = useState(false)
-
-  const handleNextStepClick = () => {
-    setIsConfettiVisible(false)
-    stakeForm.setValue('stakeFormStep', 'allocate')
-  }
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    setIsSuccessfulTransaction(false)
     stakeForm.setValue('stakedTokenAmount', '')
     stakeForm.setValue('styledTokenAmount', '')
     stakeForm.setValue('styledTokenAmount', '')
     stakeForm.setValue('tokenAmount', '')
-    setIsConfettiVisible(false)
+    stakeForm.setValue('stakeFormSubStep', STAKE_FORM_STEPS[0].subSteps?.[0]!)
   }, [stakeFormStep])
+
+  const handleStepClick = (stepIndex: number) => {
+    const step = STAKE_FORM_STEPS[stepIndex]
+    stakeForm.setValue('stakeFormSubStep', step.subSteps?.[0]!)
+    if (step) {
+      stakeForm.setValue('stakeFormStep', step.name)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-5 max-w-[463px]">
@@ -65,46 +58,42 @@ const StakeForm = () => {
         contentClasses="pb-2 border-none"
         content={
           <div className="flex flex-col w-full items-left gap-2 justify-between">
-            <ListTabs
-              tabs={STAKE_FORM_STEPS}
-              activeTab={stakeFormStep}
-              setActiveTab={handleFormStepChange}
+            <Stepper
+              steps={STAKE_FORM_STEPS}
+              activeStep={STAKE_FORM_STEPS.findIndex(
+                (step) => step.name === stakeFormStep,
+              )}
+              onStepClick={handleStepClick}
+              activeSubStep={STAKE_FORM_STEPS.find(
+                (step) => step.name === stakeFormStep,
+              )?.subSteps?.findIndex((subStep) => subStep === stakeFormSubStep)}
             />
 
             <div className="border-b border-[#404040] mt-1" />
 
-            {stakeFormStep === 'stake' && (
-              <>
-                {isSuccessfulTransaction ? (
-                  <SuccessMessage
-                    tokenAmount={tokenAmount}
-                    onButtonClick={handleNextStepClick}
-                    buttonText="Allocate for rewards"
-                    successMessage="You have successfully staked your OOGA"
-                  />
-                ) : (
-                  <StakeOogaForm
-                    setIsSuccessfulTransaction={setIsSuccessfulTransaction}
-                    type="stake"
-                  />
-                )}
-              </>
+            {stakeFormStep === STAKE_FORM_STEPS[0].name && (
+              <StakeOogaForm
+                onSuccess={() =>
+                  stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[1].name)
+                }
+                type="stake"
+              />
             )}
 
-            {stakeFormStep === 'allocate' && (
-              <>
-                {isSuccessfulTransaction ? (
-                  <SuccessMessage
-                    tokenAmount={stakedTokenAmount}
-                    successMessage="You have successfully allocated your sOOGA"
-                  />
-                ) : (
-                  <AllocateOogaForm
-                    setIsSuccessfulTransaction={setIsSuccessfulTransaction}
-                    type="allocate"
-                  />
-                )}
-              </>
+            {stakeFormStep === STAKE_FORM_STEPS[1].name && (
+              <AllocateOogaForm
+                onSuccess={() =>
+                  stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[2].name)
+                }
+                type="allocate"
+              />
+            )}
+
+            {stakeFormStep === STAKE_FORM_STEPS[2].name && (
+              <SuccessMessage
+                tokenAmount={stakedTokenAmount}
+                successMessage="You have successfully allocated your sOOGA"
+              />
             )}
           </div>
         }

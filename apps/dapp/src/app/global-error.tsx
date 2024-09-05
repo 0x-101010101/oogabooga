@@ -3,7 +3,7 @@
 import ErrorMessage from '@/components/error-message/error-message'
 import * as Sentry from '@sentry/nextjs'
 import NextError from 'next/error'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 
 export default function GlobalError({
   reset,

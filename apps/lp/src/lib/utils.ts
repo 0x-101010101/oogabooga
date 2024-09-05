@@ -1,9 +1,6 @@
 import { SM_SCREEN_WIDTH, XL_2_SCREEN_WIDTH } from '@/lib/constants'
-import type { Token } from '@/lib/types'
-import type { DefaultError } from '@tanstack/query-core'
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import type { Address } from 'viem'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

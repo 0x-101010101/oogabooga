@@ -5,7 +5,7 @@ import SocialButtons from '@/components/social-buttons/social-buttons'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const MobileNavigation = () => {
   const [showMenu, setShowMenu] = useState<boolean>(false)

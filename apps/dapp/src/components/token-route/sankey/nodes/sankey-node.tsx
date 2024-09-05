@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface SankeyNodeProps {
   x?: number
   y?: number

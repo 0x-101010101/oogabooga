@@ -1,3 +1,4 @@
+import { STAKE_FORM_STEPS, UN_STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
@@ -9,7 +10,9 @@ export type StakeFormFields = {
   styledStakedTokenAmount: string
   formType: string
   stakeFormStep: string
+  stakeFormSubStep: string
   redeemFormStep: string
+  redeemFormSubStep: string
   duration: string
   durationInSeconds: number
   cooldownRatio: number
@@ -23,8 +26,10 @@ export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
   styledTokenAmount: '',
   styledStakedTokenAmount: '',
   formType: 'stake',
-  stakeFormStep: 'stake',
-  redeemFormStep: 'unallocate',
+  stakeFormStep: STAKE_FORM_STEPS[0].name,
+  stakeFormSubStep: STAKE_FORM_STEPS[0].subSteps?.[0]!,
+  redeemFormStep: UN_STAKE_FORM_STEPS[0].name,
+  redeemFormSubStep: UN_STAKE_FORM_STEPS[1].subSteps?.[0]!,
   duration: '7',
   cooldownRatio: 0,
   durationInSeconds: 600,

@@ -5,7 +5,6 @@ import { SankeyNodes } from '@/components/token-route/sankey/nodes/sankey-nodes'
 import Tooltip from '@/components/token-route/sankey/tooltip/tooltip'
 import { useSankey } from '@/hooks/use-sankey'
 import { useSankeyLinks } from '@/hooks/use-sankey-links'
-import React from 'react'
 
 interface SankeyChartProps {
   width: number

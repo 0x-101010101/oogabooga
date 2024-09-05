@@ -1,133 +1,181 @@
+import { STAKE_FORM_STEPS, STAKE_FORM_TABS } from '@/app/stake/constant'
 import { useAvailableRewardsAmount } from '@/app/stake/hooks/use-available-rewards-amount'
 import { useClaim } from '@/app/stake/hooks/use-claim'
+import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
 import ObCard from '@/components/ob-card/ob-card'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
+import { usePageSize } from '@/hooks/use-page-size'
+import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
-import { formatBigIntTokenAmount, roundAmount } from '@/lib/utils'
+import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
-import React from 'react'
 
 const StakingStats = () => {
+  const stakeForm = useStakeFormContext()
+  const { isMobile } = usePageSize()
   const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
   })
-  const { rewardsAmount } = useAvailableRewardsAmount({
-    refetchInterval: 1000,
-  })
+  const { rewardsAmount } = useAvailableRewardsAmount({ refetchInterval: 1000 })
   const { claim, isPending } = useClaim()
   const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
+  const { allocationData } = useSoogaAllocation({ isAllocation: true })
 
   const formattedRewardsAmount = formatBigIntTokenAmount(
     rewardsAmount,
     OOGA_TOKEN_DETAILS.decimals,
+    undefined,
+    false,
+    2,
   )
 
   const oogaUSDValue = (prices?.[0] ?? 0) * Number(formattedRewardsAmount)
+  const soogaAllocated = formatBigIntTokenAmount(
+    allocationData ?? 0n,
+    STAKED_OOGA_TOKEN_DETAILS.decimals,
+    undefined,
+    false,
+    2,
+  )
+
+  const soogaBalance = formatBigIntTokenAmount(
+    sOogaBalance?.value,
+    OOGA_TOKEN_DETAILS.decimals,
+    undefined,
+    false,
+    2,
+  )
 
   return (
     <ObCard
       containerClasses="lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[463px] m-0"
-      contentClasses="pb-0 border-none"
+      contentClasses="!p-[8px] lg:!p-[16px] border-none"
       content={
         <div className="flex flex-col w-full items-left gap-2 justify-between">
-          <div className="flex flex-row gap-2 justify-between pt-2">
-            <div className="flex-1 flex-col text-center px-3 py-2">
-              <p className="font-normal text-[10px] text-[#787878]">OOGA</p>
+          <div className="bg-[#404040] rounded-lg p-[8px] lg:p-[16px] flex flex-row justify-between items-center flex-wrap">
+            <div>
+              <p className="text-[10px] font-medium">Rewards Avaliable</p>
+              <div className="flex flex-col items-center justify-center">
+                <div className="flex flex-row gap-1 items-center">
+                  <TokenAvatar
+                    tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
+                    tokenName={OOGA_TOKEN_DETAILS.symbol}
+                    size={24}
+                  />
+                  <p className="text-[26px] font-semibold">
+                    {formattedRewardsAmount}
+                  </p>
+                </div>
+                <p className="text-[12px]  text-[#787878] mt-[-5px]">
+                  {oogaUSDValue ? `${formatUsd(oogaUSDValue)}` : ''}
+                </p>
+              </div>
+            </div>
+            <Button
+              className="h-[40px] p-0 leading-[40px] text-[13px] !px-3 lg:!px-[10px] lg:min-w-[159px] lg:max-w-[159px] font-medium"
+              disabled={Number(rewardsAmount) === 0}
+              onClick={claim}
+              isLoading={isPending}
+              loaderSize={20}
+            >
+              {!isMobile && (
+                <Image
+                  src="/icons/reward.png"
+                  alt="Claim rewards"
+                  width={20}
+                  height={20}
+                  className="mr-2"
+                />
+              )}
+              Claim rewards
+            </Button>
+          </div>
+
+          <div className="flex flex-row pt-2 justify-between md:justify-start md:gap-24">
+            <div className="flex-col text-left p-2">
+              <div className="flex flex-col">
+                <p className="font-medium text-[10px] text-[#787878]">
+                  sOOGA APY
+                </p>
+                <div className="text-[20px] font-semibold">52%</div>
+              </div>
+            </div>
+
+            <div className="flex-col text-left px-3 py-2">
+              <p className="font-medium text-[10px] text-[#787878]">OOGA</p>
               <div className="flex flex-row gap-1 items-center justify-center">
                 <TokenAvatar
                   tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
                   tokenName={OOGA_TOKEN_DETAILS.symbol}
-                  size={15}
+                  size={24}
                 />
-                <div className="text-[13px]">
+                <div className="text-[20px] font-semibold">
                   {formatBigIntTokenAmount(
                     oogaBalance?.value,
                     OOGA_TOKEN_DETAILS.decimals,
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="flex-1 flex-col text-center p-2 bg-[#404040] w-[125px] rounded-lg">
-              <div className="flex flex-col">
-                <p className="font-normal text-[10px] text-white">sOOGA APY</p>
-                <div className="text-[13px] text-primary">52%</div>
-              </div>
-            </div>
-            <div className="flex-1 flex flex-col justify-center text-center p-2">
-              <p className="font-normal text-[10px] text-[#787878]">sOOGA</p>
-              <div className="flex flex-row gap-1 items-center justify-center">
-                <TokenAvatar
-                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
-                  size={13}
-                />
-                <div className="text-[13px]">
-                  {formatBigIntTokenAmount(
-                    sOogaBalance?.value,
-                    OOGA_TOKEN_DETAILS.decimals,
+                    undefined,
+                    false,
+                    2,
                   )}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="border-b border-[#404040] my-2" />
+          <div className="border-b border-[#404040] my-1" />
 
-          <div className="flex flex-row justify-between items-end">
-            <div>
-              <Image
-                src="/bera-lady.png"
-                alt="Bera Lady"
-                width={192}
-                height={200}
-                style={{ position: 'relative', top: '0' }}
-                className="hidden md:block"
-              />
-            </div>
-            <div className="text-center flex flex-col gap-[2px] w-full items-center pb-[15px]">
-              <p className="text-[10px] font-semibold text-[#787878]">
-                Available Rewards
+          <div
+            className={`flex flex-row gap-2 ${Number(soogaBalance) > 0 ? 'justify-between' : 'justify-start md:gap-[73px]'} items-center flex-wrap`}
+          >
+            <div className="flex flex-col justify-center text-left p-2">
+              <p className="font-medium text-[10px] text-[#787878]">
+                sOOGA Allocated
               </p>
-              <div className="flex flex-col items-center justify-center">
-                <div className="flex flex-row gap-1 items-center">
-                  <TokenAvatar
-                    tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
-                    tokenName={OOGA_TOKEN_DETAILS.symbol}
-                    size={18}
-                  />
-
-                  <p className="text-[15px] font-semibold">
-                    {formattedRewardsAmount}
-                  </p>
+              <div className="flex flex-row gap-2 items-center justify-start">
+                <TokenAvatar
+                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
+                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+                  size={24}
+                />
+                <div className="text-[20px] font-semibold">
+                  {soogaAllocated}
                 </div>
-                <p className="text-[10px] font-semibold text-[#787878]">
-                  {oogaUSDValue ? `$${roundAmount(oogaUSDValue, 2)}` : ''}
-                </p>
               </div>
+            </div>
+            <div className="flex flex-col justify-center text-left p-2">
+              <p className="font-medium text-[10px] text-[#787878]">sOOGA</p>
+              <div className="flex flex-row gap-2 items-center justify-center">
+                <TokenAvatar
+                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
+                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+                  size={24}
+                />
+                <div className="text-[20px] font-semibold">{soogaBalance}</div>
+              </div>
+            </div>
+            {!isMobile && Number(soogaBalance) > 0 && (
               <Button
-                className="mt-2 h-[30px] p-0 leading-[30px] text-[12px] !px-[10px] min-w-[159px] max-w-[159px]"
-                disabled={Number(rewardsAmount) === 0}
-                onClick={claim}
-                isLoading={isPending}
-                loaderSize={20}
+                variant="secondary"
+                className="px-4"
+                onClick={async () => {
+                  await stakeForm.setValue('formType', STAKE_FORM_TABS[0].value)
+                  stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[1].name)
+                }}
               >
-                Claim
+                Allocate sOOGA{' '}
+                <Image
+                  src="/icons/arrow-right.png"
+                  alt="Allocate sOOGA"
+                  width={20}
+                  height={20}
+                  className="ml-2"
+                />
               </Button>
-            </div>
-            <div>
-              <Image
-                src="/bera-gentleman.png"
-                alt="Bera Gentleman"
-                width={190}
-                height={186}
-                style={{ position: 'relative', top: '1px' }}
-                className="hidden md:block"
-              />
-            </div>
+            )}
           </div>
         </div>
       }

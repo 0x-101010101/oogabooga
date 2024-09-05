@@ -1,6 +1,5 @@
 import CooldownTable from '@/app/stake/cooldowns/cooldown-table'
 import ObCard from '@/components/ob-card/ob-card'
-import React from 'react'
 
 const Cooldowns = () => {
   return (

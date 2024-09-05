@@ -19,7 +19,7 @@ import {
   getNumberFromBigIntTokenAmount,
   handleAmountInputChange,
 } from '@/lib/utils'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
 
 type TokenAmountControlPops = {

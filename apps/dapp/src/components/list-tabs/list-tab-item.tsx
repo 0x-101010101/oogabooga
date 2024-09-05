@@ -1,5 +1,4 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
-import React from 'react'
 
 type ListTabItemProps = {
   tab: TabItem

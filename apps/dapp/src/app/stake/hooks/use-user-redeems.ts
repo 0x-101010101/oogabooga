@@ -13,7 +13,7 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
   const {
     data: redeemsLength,
     refetch,
-    isPending: isRedeemsLengthPending,
+    isLoading: isRedeemsLengthLoading,
     error: redeemsLengthError,
   } = useReadContract({
     address: CONFIG.SOOGA_TOKEN_ADDRESS,
@@ -62,7 +62,7 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
         redeemsData.map(({ result }) => result as [bigint, bigint, bigint])
       : [],
     refetch,
-    isPending: isRedeemsLengthPending || isRedeemsLoading,
+    isPending: isRedeemsLengthLoading || isRedeemsLoading,
     errors,
   }
 }

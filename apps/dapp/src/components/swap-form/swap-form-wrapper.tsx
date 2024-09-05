@@ -5,7 +5,6 @@ import TokenRoutes from '@/components/token-route/token-routes'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { useTradeData } from '@/hooks/use-trade-data'
 import Image from 'next/image'
-import React from 'react'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {

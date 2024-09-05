@@ -1,34 +1,32 @@
-import {
-  ALLOCATE_PROCESS_STEPS,
-  DEALLOCATE_PROCESS_STEPS,
-} from '@/app/stake/constant'
+import { STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { useApproveSoogaUsage } from '@/app/stake/hooks/use-approve-sooga-usage'
 import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
 import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
-import Stepper from '@/components/stepper/stepper'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
-import React, { useEffect, useMemo, useState } from 'react'
+import {
+  MAX_UINT256_MINUS_ONE,
+  OOGA_TOKEN_DETAILS,
+  STAKED_OOGA_TOKEN_DETAILS,
+} from '@/lib/constants'
+import { useEffect, useMemo } from 'react'
 import { formatUnits, parseUnits } from 'viem'
 
 type AllocateOogaFormContentProps = {
-  setIsSuccessfulTransaction: (value: boolean) => void
+  onSuccess?: () => void
   type: 'allocate' | 'unAllocate'
 }
 
 const AllocateOogaForm = ({
-  setIsSuccessfulTransaction,
+  onSuccess,
   type,
 }: AllocateOogaFormContentProps) => {
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
-
-  const [activeProcessStep, setActiveProcessStep] = useState(0)
 
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
@@ -63,7 +61,7 @@ const AllocateOogaForm = ({
     allocationData,
   } = useSoogaAllocation({
     isAllocation: type === 'allocate',
-    onSuccess: () => setIsSuccessfulTransaction(true),
+    onSuccess,
   })
 
   const isLoading = useMemo(
@@ -71,12 +69,9 @@ const AllocateOogaForm = ({
     [isAllocationPending, isPendingAllowance, isUsageAllowancePending],
   )
 
-  const isTokenAmountDirty =
-    !!stakeForm.formState.dirtyFields?.styledStakedTokenAmount
-
   const stakeButtonText = useMemo(() => {
     if (type === 'allocate') {
-      if (!isSufficientAllowance || !isTokenAmountDirty) return 'Approve token'
+      if (!isSufficientAllowance) return 'Approve token'
 
       if (!isSufficientUsageAllowance) return 'Approve allocation'
 
@@ -84,24 +79,22 @@ const AllocateOogaForm = ({
     } else if (type === 'unAllocate') {
       return 'Deallocate'
     }
-  }, [
-    isSufficientAllowance,
-    isSufficientUsageAllowance,
-    type,
-    isTokenAmountDirty,
-  ])
+  }, [isSufficientAllowance, isSufficientUsageAllowance, type])
 
   const debouncedStakeButtonText = useDebouncedValue(stakeButtonText, 700)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (type === 'unAllocate') return
 
-    if (debouncedStakeButtonText === 'Approve token') setActiveProcessStep(0)
+    if (debouncedStakeButtonText === 'Approve token')
+      stakeForm.setValue('stakeFormSubStep', STAKE_FORM_STEPS[1].subSteps?.[0]!)
 
     if (debouncedStakeButtonText === 'Approve allocation')
-      setActiveProcessStep(1)
+      stakeForm.setValue('stakeFormSubStep', STAKE_FORM_STEPS[1].subSteps?.[1]!)
 
-    if (debouncedStakeButtonText === 'Allocate') setActiveProcessStep(2)
+    if (debouncedStakeButtonText === 'Allocate')
+      stakeForm.setValue('stakeFormSubStep', STAKE_FORM_STEPS[1].subSteps?.[2]!)
   }, [debouncedStakeButtonText, type])
 
   const onAllocationSubmit = () => {
@@ -112,7 +105,7 @@ const AllocateOogaForm = ({
       }
 
       if (!isSufficientUsageAllowance) {
-        approveUsage(bigIntTokenAmount)
+        approveUsage(MAX_UINT256_MINUS_ONE)
         return
       }
 
@@ -155,17 +148,6 @@ const AllocateOogaForm = ({
           )}
         />
       </div>
-
-      {type === 'allocate' && (
-        <Stepper
-          steps={
-            type === 'allocate'
-              ? ALLOCATE_PROCESS_STEPS
-              : DEALLOCATE_PROCESS_STEPS
-          }
-          activeStep={activeProcessStep}
-        />
-      )}
 
       <Button
         className="w-full mt-4 mb-4"

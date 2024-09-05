@@ -4,7 +4,6 @@ import { formatPoolName } from '@/components/token-route/sankey/tooltip/helpers'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
-import React from 'react'
 
 type TooltipProps = {
   activeIndexes?: number[]

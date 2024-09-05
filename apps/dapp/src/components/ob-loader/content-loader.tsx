@@ -1,5 +1,4 @@
 import ObLoader from '@/components/ob-loader/ob-loader'
-import React from 'react'
 
 const ContentLoader = () => {
   return (

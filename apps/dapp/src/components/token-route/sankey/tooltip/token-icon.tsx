@@ -1,7 +1,6 @@
 import { logger } from '@/lib/pino'
 import { convertBlobToDataURL } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
-import React from 'react'
 
 type TokenIconProps = {
   url: string | undefined

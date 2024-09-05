@@ -66,9 +66,10 @@ export const formatBigIntTokenAmount = (
   tokenDecimals?: number,
   symbol?: string,
   spaces?: boolean,
+  roundDecimals = 6,
 ): string => {
   let formattedNumber = formatTokenBalance(
-    roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), 6),
+    roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), roundDecimals),
   )
 
   if (spaces) formattedNumber = formatWithSpaces(formattedNumber)

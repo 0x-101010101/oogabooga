@@ -3,7 +3,6 @@
 import { useOBPersistedStore } from '@/store/persisted-store'
 import * as Switch from '@radix-ui/react-switch'
 import Image from 'next/image'
-import React from 'react'
 
 const SoundButton = () => {
   const isSound = useOBPersistedStore.use.isSound()

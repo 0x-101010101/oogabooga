@@ -7,19 +7,10 @@ import {
   TokenManager,
 } from '@sushiswap/extractor'
 import { ChainId } from 'sushi/chain'
-import {
-  BASES_TO_CHECK_TRADES_AGAINST,
-  SUSHISWAP_V2_FACTORY_ADDRESS,
-  SUSHISWAP_V2_INIT_CODE_HASH,
-  SUSHISWAP_V3_FACTORY_ADDRESS,
-  SUSHISWAP_V3_INIT_CODE_HASH,
-  type SushiSwapV3ChainId,
-  publicClientConfig,
-} from 'sushi/config'
+import { BASES_TO_CHECK_TRADES_AGAINST, publicClientConfig } from 'sushi/config'
 import { Native, type Token } from 'sushi/currency'
 import {
   ConstantProductPoolCode,
-  LiquidityProviders,
   NativeWrapProvider,
   type PoolCode,
   Router,

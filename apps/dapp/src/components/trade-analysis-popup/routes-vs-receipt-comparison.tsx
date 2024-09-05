@@ -2,7 +2,7 @@ import ComparisonTab from '@/components/trade-analysis-popup/comparassion-tab'
 import ComparisonItem from '@/components/trade-analysis-popup/comparison-item'
 import { useLiqProviderVsReceiptPriceDiffs } from '@/hooks/use-liquidity-provider-vs-receipt-diff'
 import type { PriceDiff, SwapReceipt } from '@/lib/types'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type RoutesVsReceiptComparisonProps = {
   swapReceipt: SwapReceipt

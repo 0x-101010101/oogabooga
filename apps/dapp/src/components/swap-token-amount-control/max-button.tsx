@@ -7,7 +7,6 @@ import {
 } from '@/lib/constants'
 import type { Token, TokenAmountControlTypes } from '@/lib/types'
 import { formatWithSpaces, getNumberFromBigIntTokenAmount } from '@/lib/utils'
-import React from 'react'
 
 type MaxButtonProps = {
   type: TokenAmountControlTypes
