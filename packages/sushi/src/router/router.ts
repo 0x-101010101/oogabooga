@@ -318,6 +318,7 @@ export class Router {
       first.route.amountOutBI >= second.route.amountOutBI,
       'First route is worse than second',
     )
+    if (second.route.amountOutBI === 0n) return true
     return (
       ((first.route.amountOutBI - second.route.amountOutBI) * FEE_DENOM) /
         second.route.amountOutBI >=
