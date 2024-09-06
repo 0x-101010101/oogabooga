@@ -6,8 +6,6 @@ import type { PoolCode } from './pool-codes/PoolCode.js'
 import { TokenType, getTokenType } from './tines-to-route-processor-2.js'
 import { TinesToRouteProcessor4 } from './tines-to-route-processor-4.js'
 
-const FEE_CODE = 1
-
 class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
   override getPoolCode(l: RouteLeg): PoolCode {
     const pc = this.pools.get(l.uniqueId)
@@ -17,9 +15,13 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     return pc
   }
 
-  private processBaseArgs(route: MultiRoute, to: Address) {
+  private processBaseArgs(
+    route: MultiRoute,
+    to: Address,
+    feeCode: number,
+  ): Hex {
     const toToken = route.toToken.address || zeroAddress
-    const hex = new HEXer().address(toToken).address(to).uint8(FEE_CODE)
+    const hex = new HEXer().address(toToken).address(to).uint8(feeCode)
 
     return hex.toHexString()
   }
@@ -28,12 +30,13 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     route: MultiRoute,
     router: Address,
     executor: Address,
+    feeCode: number,
   ): Hex | '' {
     // 0. Check for no route
     if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
 
     this.calcTokenOutputLegs(route)
-    let res: Hex = this.processBaseArgs(route, router)
+    let res: Hex = this.processBaseArgs(route, router, feeCode)
 
     const processedTokens = new Set<string | undefined>()
     route.legs.forEach((l) => {
@@ -70,6 +73,7 @@ export function getRouteProcessorOBCode(
   router: Address,
   executor: Address,
   pools: Map<string, PoolCode>,
+  feeCode: number,
 ): string {
   // Use executor as base between swaps
   const rpc = new TinesToRouteProcessorOB(
@@ -78,5 +82,5 @@ export function getRouteProcessorOBCode(
     pools,
   )
   // Always send back to the executor to be processed internally
-  return rpc.getOBRouteProcessorCode(route, router, executor)
+  return rpc.getOBRouteProcessorCode(route, router, executor, feeCode)
 }

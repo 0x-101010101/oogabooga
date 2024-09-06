@@ -62,9 +62,14 @@ export const useTradeData = (): useTradeDataResult => {
       // logger.info(
       //   `Expected output ${data.assumedAmountOut}, actual output ${expectedOutput.result}, diff: ${(data.assumedAmountOut - expectedOutput.result) / data.assumedAmountOut} fee ${data.amountOutFee}`
       // );
+      // If the output is the same as the outputMin, we don't have to update amountOutMin
       const amountOutMin =
-        ((expectedOutput?.result ?? 0n) * BigInt((100 - slippage) * 10_000)) /
-        1_000_000n
+        data.routerArgs.swapTokenInfo.outputQuote ===
+        data.routerArgs.swapTokenInfo.outputMin
+          ? data.routerArgs.swapTokenInfo.outputMin
+          : ((expectedOutput?.result ?? 0n) *
+              BigInt((100 - slippage) * 10_000)) /
+            1_000_000n
       return {
         ...data,
         assumedAmountOut: expectedOutput.result,

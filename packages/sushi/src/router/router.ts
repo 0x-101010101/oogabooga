@@ -111,7 +111,7 @@ interface RouteProcessor2ParamsMapperParams {
 
 type RouteProcessorOBParamsMapperParams = {
   poolCodesMap: Map<string, PoolCode>
-  route: MultiRoute
+  route: MultiRouteOB
   fromToken: Type
   toToken: Type
   to: Address
@@ -120,11 +120,12 @@ type RouteProcessorOBParamsMapperParams = {
   maxSlippage?: number | undefined
   referralCode?: number | undefined
 }
-const FEE_THRESHOLD = 0.0015
+const FEE_THRESHOLD = BigInt(0.0015 * 1e18)
 const FEE_PERCENTAGE = 0.00069
 const FEE_PERCENTAGE_DISPLAY = FEE_PERCENTAGE * 100
 const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
+const FEE_CODE = 1
 
 export type MultiRouteOB = MultiRoute & {
   amountOutFee: bigint
@@ -135,6 +136,18 @@ export type CompetitorOutcomes = {
   source: string
   amountOut: bigint
 }[]
+
+enum Competitor {
+  OogaBooga = 'OogaBooga',
+  Bex = 'Bex',
+  Kodiak = 'Kodiak',
+}
+
+type CompetitorRoute = {
+  source: Competitor
+  liquidityProviders: LiquidityProviders[]
+  route: MultiRoute
+}
 
 export class Router {
   static findBestRouteOB(
@@ -151,7 +164,7 @@ export class Router {
     bestCompetitorAmountOut: bigint
     competitors: CompetitorOutcomes
   } {
-    const bestRoute = this.findBestRoute(
+    const obRoute = this.findBestRoute(
       poolCodes,
       chainId,
       fromToken,
@@ -162,10 +175,10 @@ export class Router {
       poolFilter,
     )
 
-    if (bestRoute.status === 'NoWay') {
+    if (obRoute.status === 'NoWay') {
       return {
         route: {
-          ...bestRoute,
+          ...obRoute,
           amountOutFee: 0n,
           feePercentage: 0,
         },
@@ -174,52 +187,98 @@ export class Router {
       }
     }
 
-    const competitors: [string, LiquidityProviders[]][] = [
-      [LiquidityProviders.Bex.toString(), [LiquidityProviders.Bex]],
-      ['Kodiak', [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3]],
+    const competitors: [Competitor, LiquidityProviders[]][] = [
+      [Competitor.Bex, [LiquidityProviders.Bex]],
+      [
+        Competitor.Kodiak,
+        [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3],
+      ],
     ]
 
-    const competitorRoutes = competitors
-      .map(([source, liquidityProviders]) => {
-        const route = this.findBestRoute(
-          poolCodes,
-          chainId,
-          fromToken,
-          amountIn,
-          toToken,
-          gasPrice,
-          liquidityProviders,
-        )
-
-        return {
+    // Exception for wrapping and unwrapping
+    if (isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })) {
+      return {
+        route: {
+          ...obRoute,
+          amountOutFee: 0n,
+          feePercentage: 0,
+        },
+        bestCompetitorAmountOut: obRoute.amountOutBI,
+        competitors: competitors.map(([source]) => ({
           source,
-          liquidityProviders,
-          route: route,
-        }
-      })
-      // Descending, so best competitor first
-      .sort((a, b) => Number(b.route.amountOut - a.route.amountOut))
+          amountOut: obRoute.amountOutBI,
+        })),
+      }
+    }
 
-    const bestCompetitorOutcome = competitorRoutes[0]
-    invariant(bestCompetitorOutcome, 'There is always at least 1 competitor')
+    const competitorRoutes = competitors.map(([source, liquidityProviders]) => {
+      const route = this.findBestRoute(
+        poolCodes,
+        chainId,
+        fromToken,
+        amountIn,
+        toToken,
+        gasPrice,
+        liquidityProviders,
+      )
 
-    const beatsEveryCompetitor =
-      ((bestRoute.amountOutBI - bestCompetitorOutcome.route.amountOutBI) *
-        10n ** 18n) /
-        bestRoute.amountOutBI >=
-      BigInt(FEE_THRESHOLD * 1e18)
-
-    logger.debug('best flow', bestRoute.flow)
-    competitorRoutes.forEach((c) => {
-      logger.debug('competitor flow', c.source, c.route.flow)
+      return {
+        source,
+        liquidityProviders,
+        route: route,
+      }
     })
-    if (beatsEveryCompetitor) {
+
+    // Descending, so best competitor first
+    const allRoutesOrdered: CompetitorRoute[] = [
+      {
+        source: Competitor.OogaBooga,
+        route: obRoute,
+        liquidityProviders: [],
+      },
+      ...competitorRoutes,
+    ].sort((a, b) => Number(b.route.amountOut - a.route.amountOut))
+
+    const bestRoute = allRoutesOrdered[0]
+    const runnerUpRoute = allRoutesOrdered[1]
+    invariant(bestRoute, 'Best route must exist')
+    invariant(runnerUpRoute, 'Runner up route must exist')
+
+    // Should not usually happen, but if it does then give it to the competitor
+    if (bestRoute.source !== Competitor.OogaBooga) {
+      logger.info('Ooga booga is not the best route', { allRoutesOrdered })
+
+      // Only use the routes that satisfy providers filter
+      const approvedRoutes = providers
+        ? allRoutesOrdered.filter((r) =>
+            r.liquidityProviders.every((lp) => providers.includes(lp)),
+          )
+        : allRoutesOrdered
+      const bestApprovedRoute = approvedRoutes[0]
+      invariant(bestApprovedRoute, 'Best approved route must exist')
+
+      return {
+        route: {
+          ...bestApprovedRoute.route,
+          amountOutFee: 0n,
+          feePercentage: 0,
+        },
+        bestCompetitorAmountOut: bestRoute.route.amountOutBI,
+        competitors: competitorRoutes.map((c) => ({
+          source: c.source,
+          amountOut: c.route.amountOutBI,
+        })),
+      }
+    }
+
+    // Beats competitor, so apply fee
+    if (this.beatsCompetitorByMargin(bestRoute, runnerUpRoute, FEE_THRESHOLD)) {
       // Quote needs to take fees into account
-      const amountOutFee = (bestRoute.amountOutBI * FEES) / FEE_DENOM
-      const amountOutPostFees = bestRoute.amountOutBI - amountOutFee
+      const amountOutFee = (bestRoute.route.amountOutBI * FEES) / FEE_DENOM
+      const amountOutPostFees = bestRoute.route.amountOutBI - amountOutFee
 
       const bestRouteWithFees: MultiRouteOB = {
-        ...bestRoute,
+        ...bestRoute.route,
         amountOutBI: amountOutPostFees,
         amountOut: Number(amountOutPostFees),
         amountOutFee,
@@ -227,7 +286,7 @@ export class Router {
       }
       return {
         route: bestRouteWithFees,
-        bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
+        bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
         competitors: competitorRoutes.map((c) => ({
           source: c.source,
           amountOut: c.route.amountOutBI,
@@ -235,55 +294,35 @@ export class Router {
       }
     }
 
-    const expectedOutcome = {
-      route: { ...bestRoute, amountOutFee: 0n, feePercentage: 0 },
-      bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
+    // Can't beat competitor so no fees
+    return {
+      route: {
+        ...runnerUpRoute.route,
+        amountOutFee: 0n,
+        feePercentage: 0,
+      },
+      bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
       competitors: competitorRoutes.map((c) => ({
         source: c.source,
         amountOut: c.route.amountOutBI,
       })),
     }
+  }
 
-    // Invariant met: best route is better than all competitors
-    if (bestRoute.amountOut >= bestCompetitorOutcome.route.amountOut)
-      return expectedOutcome
-
-    // Check if best route is better than all competitors
-    // Otherwise might have to give out some competitor
-    for (const competitor of competitorRoutes) {
-      // If filtered providers is not part of the competitor then skip
-      if (
-        providers &&
-        providers.length > 0 &&
-        competitor.liquidityProviders.some((lp) => !providers?.includes(lp))
-      )
-        continue
-
-      // Expected outcome if best route is better than next best route
-      if (bestRoute.amountOut >= bestCompetitorOutcome.route.amountOut)
-        return expectedOutcome
-
-      // This should not happen but if it ever does we need to improve it
-      // We should use the competitor route to display
-      logger.info('Best route is worse than best competitor', {
-        bestRoute,
-        competitorRoutes,
-      })
-      return {
-        route: {
-          ...competitor.route,
-          amountOutFee: 0n,
-          feePercentage: 0,
-        },
-        bestCompetitorAmountOut: bestCompetitorOutcome.route.amountOutBI,
-        competitors: competitorRoutes.map((c) => ({
-          source: c.source,
-          amountOut: c.route.amountOutBI,
-        })),
-      }
-    }
-
-    return expectedOutcome
+  private static beatsCompetitorByMargin(
+    first: CompetitorRoute,
+    second: CompetitorRoute,
+    threshold: bigint,
+  ) {
+    invariant(
+      first.route.amountOutBI >= second.route.amountOutBI,
+      'First route is worse than second',
+    )
+    return (
+      ((first.route.amountOutBI - second.route.amountOutBI) * FEE_DENOM) /
+        second.route.amountOutBI >=
+      threshold
+    )
   }
 
   static findBestRoute(
@@ -512,11 +551,20 @@ export class Router {
       outputReceiver,
     }
 
+    const feeCode = route.feePercentage > 0 ? FEE_CODE : 0
+    if (feeCode === FEE_CODE) {
+      invariant(
+        route.feePercentage === FEE_PERCENTAGE_DISPLAY,
+        'Fee percentage mismatch',
+      )
+    }
+
     const pathDefinition = getRouteProcessorOBCode(
       route,
       router,
       executor,
       poolCodesMap,
+      feeCode,
     ) as Hex
     const data = encodeFunctionData({
       ...RPOBprocessRouteEncodeData,
