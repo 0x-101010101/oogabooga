@@ -26,13 +26,18 @@ const nextConfig = {
 const { withSentryConfig } = require('@sentry/nextjs')
 
 module.exports = withSentryConfig(nextConfig, {
-  org: 'ooga-booga-ob',
-  project: 'ooga-booga',
-  silent: !process.env.CI,
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: true,
   widenClientFileUpload: true,
-  hideSourceMaps: true,
   authToken: process.env.SENTRY_AUTH_TOKEN,
   tunnelRoute: '/monitoring-tunnel',
   disableLogger: true,
   automaticVercelMonitors: true,
+  reactComponentAnnotation: {
+    enabled: true,
+  },
+  productionSourceMap: true,
+  productionBrowserSourceMaps: true,
+  sourcemaps: true,
 })
