@@ -4,15 +4,16 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useState } from 'react'
 
 type InfoTooltipProps = {
-  width?: number
-  height?: number
-  text: string
+  size?: number
+  text?: string
+  link?: string
 }
 
-const InfoTooltip = ({ width, height, text }: InfoTooltipProps) => {
+const InfoTooltip = ({ size, text, link }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
   const handleHoverTriggerClick = () => {
@@ -23,23 +24,52 @@ const InfoTooltip = ({ width, height, text }: InfoTooltipProps) => {
     }
   }
 
-  return (
-    <HoverCard openDelay={100} open={isOpen}>
-      <HoverCardTrigger
-        onClick={handleHoverTriggerClick}
-        onMouseOut={() => setIsOpen(undefined)}
-      >
-        <Image
-          src="icons/info.svg"
-          alt="info"
-          width={width ?? 20}
-          height={height ?? 20}
-          className="cursor-pointer"
-        />
-      </HoverCardTrigger>
-      <HoverCardContent align="start">{text}</HoverCardContent>
-    </HoverCard>
-  )
+  if (text)
+    return (
+      <HoverCard openDelay={100} open={isOpen}>
+        <HoverCardTrigger
+          style={{
+            height: size ?? 20,
+            width: size ?? 20,
+            lineHeight: `${size ?? 20}px`,
+          }}
+          onClick={handleHoverTriggerClick}
+          onMouseOut={() => setIsOpen(undefined)}
+        >
+          <Image
+            src="icons/info.svg"
+            alt="info"
+            width={size ?? 20}
+            height={size ?? 20}
+            className="cursor-pointer"
+          />
+        </HoverCardTrigger>
+        <HoverCardContent align="start">{text}</HoverCardContent>
+      </HoverCard>
+    )
+
+  if (link)
+    return (
+      <Link href={link} target="_blank">
+        <div
+          style={{
+            height: size ?? 20,
+            width: size ?? 20,
+            lineHeight: `${size ?? 20}px`,
+          }}
+        >
+          <Image
+            src="icons/info.svg"
+            alt="info"
+            width={size ?? 20}
+            height={size ?? 20}
+            className="cursor-pointer"
+          />
+        </div>
+      </Link>
+    )
+
+  return null
 }
 
 export default InfoTooltip

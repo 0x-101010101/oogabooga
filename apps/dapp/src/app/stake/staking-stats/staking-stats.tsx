@@ -2,6 +2,7 @@ import { STAKE_FORM_STEPS, STAKE_FORM_TABS } from '@/app/stake/constant'
 import { useAvailableRewardsAmount } from '@/app/stake/hooks/use-available-rewards-amount'
 import { useClaim } from '@/app/stake/hooks/use-claim'
 import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
+import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import ObCard from '@/components/ob-card/ob-card'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
@@ -58,8 +59,8 @@ const StakingStats = () => {
         <div className="flex flex-col w-full items-left gap-2 justify-between">
           <div className="bg-[#404040] rounded-lg p-[8px] lg:p-[16px] flex flex-row justify-between items-center flex-wrap">
             <div>
-              <p className="text-[10px] font-medium">Rewards Avaliable</p>
-              <div className="flex flex-col items-center justify-center">
+              <p className="text-[10px] font-medium">Rewards Avaliable </p>
+              <div className="flex flex-col items-start">
                 <div className="flex flex-row gap-1 items-center">
                   <TokenAvatar
                     tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
@@ -95,19 +96,31 @@ const StakingStats = () => {
             </Button>
           </div>
 
-          <div className="flex flex-row pt-2 justify-between md:justify-start md:gap-24">
-            <div className="flex-col text-left p-2">
+          <div className="flex flex-row pt-2 justify-between md:justify-start">
+            <div className="flex-col text-left p-2 flex-1">
               <div className="flex flex-col">
-                <p className="font-medium text-[10px] text-[#787878]">
-                  sOOGA APY
-                </p>
+                <div className="flex flex-row items-center! gap-1">
+                  <p className="font-medium text-[10px] text-[#787878]">
+                    sOOGA APY{' '}
+                  </p>
+                  <InfoTooltip
+                    size={12}
+                    link="https://docs.oogabooga.io/token/staking#apy"
+                  />
+                </div>
                 <div className="text-[20px] font-semibold">52%</div>
               </div>
             </div>
 
-            <div className="flex-col text-left px-3 py-2">
-              <p className="font-medium text-[10px] text-[#787878]">OOGA</p>
-              <div className="flex flex-row gap-1 items-center justify-center">
+            <div className="flex-col text-left px-3 py-2 flex-1">
+              <div className="flex flex-row items-center! gap-1">
+                <p className="font-medium text-[10px] text-[#787878]">OOGA </p>
+                <InfoTooltip
+                  text="The current amount of OOGA you hold in your wallet"
+                  size={12}
+                />
+              </div>
+              <div className="flex flex-row gap-1 items-center">
                 <TokenAvatar
                   tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
                   tokenName={OOGA_TOKEN_DETAILS.symbol}
@@ -129,12 +142,20 @@ const StakingStats = () => {
           <div className="border-b border-[#404040] my-1" />
 
           <div
-            className={`flex flex-row gap-2 ${Number(soogaBalance) > 0 ? 'justify-between' : 'justify-start md:gap-[73px]'} items-center flex-wrap`}
+            className={`flex flex-row gap-2 ${Number(soogaBalance) > 0 && !isMobile ? 'justify-between' : 'justify-start'} items-center flex-wrap`}
           >
-            <div className="flex flex-col justify-center text-left p-2">
-              <p className="font-medium text-[10px] text-[#787878]">
-                sOOGA Allocated
-              </p>
+            <div
+              className={`flex flex-col justify-center text-left p-2 ${Number(soogaBalance) > 0 && !isMobile ? '' : 'flex-1'} `}
+            >
+              <div className="flex flex-row items-center! gap-1">
+                <p className="font-medium text-[10px] text-[#787878]">
+                  sOOGA Allocated{' '}
+                </p>
+                <InfoTooltip
+                  text="The current amount of sOOGA you have allocated to the rewards module, i.e. the current amount of sOOGA which is earning rewards"
+                  size={12}
+                />
+              </div>
               <div className="flex flex-row gap-2 items-center justify-start">
                 <TokenAvatar
                   tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
@@ -146,9 +167,17 @@ const StakingStats = () => {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col justify-center text-left p-2">
-              <p className="font-medium text-[10px] text-[#787878]">sOOGA</p>
-              <div className="flex flex-row gap-2 items-center justify-center">
+            <div
+              className={`flex flex-col justify-center text-left p-2 ${Number(soogaBalance) > 0 && !isMobile ? '' : 'flex-1'} `}
+            >
+              <div className="flex flex-row items-center! gap-1">
+                <p className="font-medium text-[10px] text-[#787878]">sOOGA </p>
+                <InfoTooltip
+                  text="The current amount of unallocated sOOGA in your wallet"
+                  size={12}
+                />
+              </div>
+              <div className="flex flex-row gap-2 items-center">
                 <TokenAvatar
                   tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
                   tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}

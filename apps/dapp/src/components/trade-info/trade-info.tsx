@@ -54,11 +54,7 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Price impact</p>{' '}
-          <InfoTooltip
-            text={TRADE_INFO_TOOlTIPS.PRICE_IMPACT}
-            width={12}
-            height={12}
-          />
+          <InfoTooltip text={TRADE_INFO_TOOlTIPS.PRICE_IMPACT} size={12} />
         </div>
         <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
       </div>
@@ -68,8 +64,7 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
             <p>Slippage tolerance</p>
             <InfoTooltip
               text={TRADE_INFO_TOOlTIPS.SLIPPAGE_TOLERANCE}
-              width={12}
-              height={12}
+              size={12}
             />
           </div>
           <p>
@@ -80,11 +75,7 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Min. amount out</p>
-          <InfoTooltip
-            text={TRADE_INFO_TOOlTIPS.MIN_AMOUNT_OUT}
-            width={12}
-            height={12}
-          />
+          <InfoTooltip text={TRADE_INFO_TOOlTIPS.MIN_AMOUNT_OUT} size={12} />
         </div>
         <p>
           {minAmountOut
@@ -100,18 +91,14 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Gas fee</p>
-          <InfoTooltip
-            text={TRADE_INFO_TOOlTIPS.GAS_FEES}
-            width={12}
-            height={12}
-          />
+          <InfoTooltip text={TRADE_INFO_TOOlTIPS.GAS_FEES} size={12} />
         </div>
         <p>{estimatedGasCost ? `$${roundAmount(estimatedGasCost)}` : '-'}</p>
       </div>
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Fee</p>
-          <InfoTooltip text={TRADE_INFO_TOOlTIPS.FEES} width={12} height={12} />
+          <InfoTooltip text={TRADE_INFO_TOOlTIPS.FEES} size={12} />
         </div>
         <p>{formatUsd(feeAmount)}</p>
       </div>
