@@ -1,13 +1,13 @@
 import { createDb } from '@oogabooga/database'
 import { apiKeys } from '@oogabooga/database/src/schema'
-import { getEnvOrThrow, logger } from '@oogabooga/utils'
+import { getEnvOrThrow } from '@oogabooga/utils'
 import { createApiKey } from '~/api-keys'
 
 const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 
 const db = createDb(PROD_DATABASE_URL)
 
-const batch = 2
+const batch = 3
 const keysCount = 50
 
 const main = async () => {
@@ -17,23 +17,23 @@ const main = async () => {
     keys.map((k, index) => ({ ...k, note: `${batch}:${index + 1}` })),
   )
 
-  logger.info('Keys generated:', keysCount)
+  console.log('Keys generated:', keysCount)
 
   const data = keys.map((k) => ({ hashedApiKey: k.hashed, note: k.note }))
 
   await db.insert(apiKeys).values(data)
 
-  logger.info('Keys saved to database:', keysCount)
+  console.log('Keys saved to database:', keysCount)
 
   const filename = `generated-api-keys-${batch}.txt`
   await Bun.write(filename, keys.map((k) => `${k.note},${k.plain}`).join('\n'))
 
-  logger.info('Keys saved to file:', filename)
+  console.log('Keys saved to file:', filename)
 }
 
 main()
   .then(() => {
-    logger.info('Done')
+    console.log('Done')
     process.exit(0)
   })
-  .catch((err) => logger.error(err))
+  .catch((err) => console.error(err))
