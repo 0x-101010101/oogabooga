@@ -1,6 +1,5 @@
 import {
   DEFAULT_SANKEY_WIDTH,
-  LINK_COLORS,
   MOBILE_SANKEY_HEIGHT,
   SANKEY_HEIGHT,
   SMALL_SCREEN_SANKEY_WIDTH,
@@ -11,6 +10,7 @@ import type {
   Node,
   SankeyData,
 } from '@/components/token-route/sankey/types'
+import { getColorForString } from '@/lib/utils'
 import type { RouteData } from '@/store/store'
 import { type SankeyLayout, sankey, sankeyJustify } from 'd3-sankey'
 import * as htmlToImage from 'html-to-image'
@@ -48,7 +48,7 @@ export const getSankeyData = (routeData: RouteData) => {
       if (!colors.has(link.liquidityProvider)) {
         colors.set(
           link.liquidityProvider,
-          LINK_COLORS[colors.size % LINK_COLORS.length],
+          getColorForString(link.liquidityProvider),
         )
       }
 
