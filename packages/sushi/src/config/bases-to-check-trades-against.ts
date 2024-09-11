@@ -706,6 +706,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Ether',
       tokenURI: `${OB_STATIC_IMAGE_URL}/stone.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x86056CDB2bF09c540B63F5a0bC054c840cB0De6c',
+      decimals: 18,
+      symbol: 'LORE',
+      name: 'LORE',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/lore.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
