@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "radash": "^12.1.0",
-    "viem": "2.21.1",
+    "viem": "2.21.6",
     "sushi": "workspace:*"
   }
 }

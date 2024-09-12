@@ -12,7 +12,7 @@
   },
   "type": "module",
   "dependencies": {
-    "viem": "2.21.1",
+    "viem": "2.21.6",
     "sushi": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "@oogabooga/config-manager": "workspace:*"

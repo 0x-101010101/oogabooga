@@ -10,7 +10,7 @@
     "@elysiajs/eden": "1.1.2",
     "elysia": "1.1.12",
     "radash": "12.1.0",
-    "viem": "2.21.1",
+    "viem": "2.21.6",
     "sushi": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "@oogabooga/router-api": "workspace:*",

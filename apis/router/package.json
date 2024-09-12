@@ -21,7 +21,7 @@
     "@oogabooga/router": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.21.1"
+    "viem": "2.21.6"
   },
   "devDependencies": {
     "@tsconfig/strictest": "2.0.5",
