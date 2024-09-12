@@ -15,6 +15,13 @@
       "when": 1721303641956,
       "tag": "0001_material_true_believers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1726139272080,
+      "tag": "0002_quick_rogue",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "name": "@oogabooga/info-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "bun build --source-map ./src/index.ts --compile --outfile ./bin",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
+  },
+  "dependencies": {
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

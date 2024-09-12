@@ -41,5 +41,11 @@
   "[caddyfile]": {
     "editor.defaultFormatter": "matthewpi.caddyfile-support"
   },
-  "cSpell.words": ["BERACHAIN"]
+  "cSpell.words": ["BERACHAIN"],
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  }
 }

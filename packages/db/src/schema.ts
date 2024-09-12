@@ -18,3 +18,9 @@ export const requestLogs = pgTable('request_logs', {
   responseCode: text('response_code'),
   time: timestamp('time'),
 })
+
+export const notificationBanners = pgTable('notification_banners', {
+  id: serial('id').primaryKey(),
+  header: text('header'),
+  message: text('message').notNull(),
+})

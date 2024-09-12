@@ -1,12 +1,11 @@
 'use client'
+import { getNotificationBanners } from '@/api/ob-api/ob-api'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { MAX_LOADING_DURATION } from '@/lib/constants'
-import type { NotificationBannerType } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
-
-const currentNotificationBanners: NotificationBannerType[] = []
 
 const DEFAULT_HEADER_MESSAGE = 'Notification'
 
@@ -19,10 +18,19 @@ const NotificationBanner = () => {
   const setNotificationBannerVisible =
     useOBPersistedStore.use.setNotificationBannerVisible()
 
+  const { data } = useQuery({
+    queryKey: ['notificationBanners'],
+    queryFn: getNotificationBanners,
+  })
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    updateNotificationBanners(currentNotificationBanners)
-  }, [currentNotificationBanners])
+    if (!data) return
+
+    updateNotificationBanners(
+      data.map((banner) => ({ ...banner, visible: true })),
+    )
+  }, [data])
 
   const firstVisibleBanner = notificationBanners.find(
     (notificationBanner) => notificationBanner.visible,

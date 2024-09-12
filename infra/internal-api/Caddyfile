@@ -36,6 +36,10 @@
 		handle_path /token-list/* {
 			reverse_proxy {$TOKEN_LIST_HOST}
 		}
+
+		handle_path /info/* {
+			reverse_proxy {$INFO_HOST}
+		}
 	}
 
 	route {

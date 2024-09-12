@@ -121,7 +121,8 @@ export type FootLink = {
 }
 
 export type NotificationBannerType = {
-  header?: string
+  id?: number
+  header: string | null
   message: string
   visible: boolean
 }

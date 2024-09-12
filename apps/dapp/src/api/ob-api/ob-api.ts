@@ -10,11 +10,25 @@ import {
   TradeDataSchemaResult,
 } from '@/lib/schemas/trade-data-schema-result'
 import type { Token } from '@/lib/types'
+import { treaty } from '@elysiajs/eden'
+import type { InfoApi } from '@oogabooga/info-api'
+
+const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 
 export const getTokenList = (chainId: number): Promise<Token[]> =>
   fetch(`${CONFIG.OB_API_BASE_URL}/token-list/?chainId=${chainId}`).then(
     (res) => res.json(),
   )
+
+export const getNotificationBanners = async () => {
+  const notifications = await client.notifications.get()
+
+  if (!notifications.data) {
+    return []
+  }
+
+  return notifications.data
+}
 
 export const getTokenPrices = (
   chainId: number,
