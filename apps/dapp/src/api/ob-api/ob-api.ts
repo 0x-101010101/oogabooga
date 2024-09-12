@@ -13,7 +13,7 @@ import type { Token } from '@/lib/types'
 import { treaty } from '@elysiajs/eden'
 import type { InfoApi } from '@oogabooga/info-api'
 
-const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
+const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}/info`)
 
 export const getTokenList = (chainId: number): Promise<Token[]> =>
   fetch(`${CONFIG.OB_API_BASE_URL}/token-list/?chainId=${chainId}`).then(
