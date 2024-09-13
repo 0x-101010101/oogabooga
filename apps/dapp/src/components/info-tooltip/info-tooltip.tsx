@@ -11,9 +11,10 @@ type InfoTooltipProps = {
   size?: number
   text?: string
   link?: string
+  textClasses?: string
 }
 
-const InfoTooltip = ({ size, text, link }: InfoTooltipProps) => {
+const InfoTooltip = ({ size, text, link, textClasses }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
   const handleHoverTriggerClick = () => {
@@ -44,7 +45,9 @@ const InfoTooltip = ({ size, text, link }: InfoTooltipProps) => {
             className="cursor-pointer"
           />
         </HoverCardTrigger>
-        <HoverCardContent align="start">{text}</HoverCardContent>
+        <HoverCardContent align="start">
+          <p className={textClasses}>{text}</p>
+        </HoverCardContent>
       </HoverCard>
     )
 

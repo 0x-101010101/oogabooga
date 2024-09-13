@@ -1,4 +1,3 @@
-import { STAKE_FORM_STEPS, STAKE_FORM_TABS } from '@/app/stake/constant'
 import { useAvailableRewardsAmount } from '@/app/stake/hooks/use-available-rewards-amount'
 import { useClaim } from '@/app/stake/hooks/use-claim'
 import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
@@ -7,7 +6,6 @@ import ObCard from '@/components/ob-card/ob-card'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
 import { usePageSize } from '@/hooks/use-page-size'
-import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
@@ -15,7 +13,6 @@ import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
 
 const StakingStats = () => {
-  const stakeForm = useStakeFormContext()
   const { isMobile } = usePageSize()
   const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
   const { data: sOogaBalance } = useTokenBalance({
@@ -31,7 +28,7 @@ const StakingStats = () => {
     OOGA_TOKEN_DETAILS.decimals,
     undefined,
     false,
-    2,
+    6,
   )
 
   const oogaUSDValue = (prices?.[0] ?? 0) * Number(formattedRewardsAmount)
@@ -59,7 +56,7 @@ const StakingStats = () => {
         <div className="flex flex-col w-full items-left gap-2 justify-between">
           <div className="bg-[#404040] rounded-lg p-[8px] lg:p-[16px] flex flex-row justify-between items-center flex-wrap">
             <div>
-              <p className="text-[10px] font-medium">Rewards Avaliable </p>
+              <p className="text-[10px] font-medium">Rewards Available </p>
               <div className="flex flex-col items-start">
                 <div className="flex flex-row gap-1 items-center">
                   <TokenAvatar
@@ -118,6 +115,7 @@ const StakingStats = () => {
                 <InfoTooltip
                   text="The current amount of OOGA you hold in your wallet"
                   size={12}
+                  textClasses="text-[10px]"
                 />
               </div>
               <div className="flex flex-row gap-1 items-center">
@@ -154,6 +152,7 @@ const StakingStats = () => {
                 <InfoTooltip
                   text="The current amount of sOOGA you have allocated to the rewards module, i.e. the current amount of sOOGA which is earning rewards"
                   size={12}
+                  textClasses="text-[10px]"
                 />
               </div>
               <div className="flex flex-row gap-2 items-center justify-start">
@@ -168,13 +167,14 @@ const StakingStats = () => {
               </div>
             </div>
             <div
-              className={`flex flex-col justify-center text-left p-2 ${Number(soogaBalance) > 0 && !isMobile ? '' : 'flex-1'} `}
+              className={`flex flex-col justify-center text-left py-2 px-3 ${Number(soogaBalance) > 0 && !isMobile ? '' : 'flex-1'} `}
             >
               <div className="flex flex-row items-center! gap-1">
                 <p className="font-medium text-[10px] text-[#787878]">sOOGA </p>
                 <InfoTooltip
                   text="The current amount of unallocated sOOGA in your wallet"
                   size={12}
+                  textClasses="text-[10px]"
                 />
               </div>
               <div className="flex flex-row gap-2 items-center">
@@ -186,25 +186,6 @@ const StakingStats = () => {
                 <div className="text-[20px] font-semibold">{soogaBalance}</div>
               </div>
             </div>
-            {!isMobile && Number(soogaBalance) > 0 && (
-              <Button
-                variant="secondary"
-                className="px-4"
-                onClick={async () => {
-                  await stakeForm.setValue('formType', STAKE_FORM_TABS[0].value)
-                  stakeForm.setValue('stakeFormStep', STAKE_FORM_STEPS[1].name)
-                }}
-              >
-                Allocate sOOGA{' '}
-                <Image
-                  src="/icons/arrow-right.png"
-                  alt="Allocate sOOGA"
-                  width={20}
-                  height={20}
-                  className="ml-2"
-                />
-              </Button>
-            )}
           </div>
         </div>
       }
