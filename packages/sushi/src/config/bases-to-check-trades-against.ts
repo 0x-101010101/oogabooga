@@ -714,6 +714,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'LORE',
       tokenURI: `${OB_STATIC_IMAGE_URL}/lore.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x08247b1C6D6AACF6C655f711661D5810380C8385',
+      decimals: 6,
+      symbol: 'UNO',
+      name: 'UNO',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/uno.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
