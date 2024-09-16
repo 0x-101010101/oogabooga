@@ -1,31 +1,43 @@
-import { Elysia, t, tAddress } from '@oogabooga/utils'
+import { Elysia } from '@oogabooga/utils'
 import { STABLES } from 'sushi/config'
 import { USDC, USDT } from 'sushi/currency'
 import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
 import { priceProvider, routerProvider } from '../../services.js'
-import { Currency, allPricesSchema, singleAddressSchema } from './schema.js'
+import { paramSwapSchema } from '../swap/schema.js'
+import {
+  Currency,
+  allPricesSchema,
+  paramPriceSchema,
+  singleAddressSchema,
+} from './schema.js'
 
 const priceStatistics = new RequestStatistics('Prices', 60_000) // update log once per min
 priceStatistics.start()
 
-export const prices = new Elysia({ prefix: `/price/v1/${CHAIN_ID}` })
+export const prices = new Elysia({ prefix: `/price/v1` })
   .decorate({
     routerProvider,
     priceProvider,
   })
   .get(
-    '/',
+    '/:chainId',
     ({
       set,
       query: { currency, oldPrices },
+      params: { chainId },
       routerProvider,
       priceProvider,
+      error,
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
+
+      if (chainId !== CHAIN_ID) {
+        return error(400, `Invalid chainId: ${chainId}`)
+      }
 
       if (
         ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
@@ -41,10 +53,11 @@ export const prices = new Elysia({ prefix: `/price/v1/${CHAIN_ID}` })
     },
     {
       query: allPricesSchema,
+      params: paramSwapSchema,
     },
   )
   .get(
-    '/:address',
+    '/:chainId/:address',
     ({
       set,
       routerProvider,
@@ -103,9 +116,7 @@ export const prices = new Elysia({ prefix: `/price/v1/${CHAIN_ID}` })
       }
     },
     {
-      params: t.Object({
-        address: tAddress(),
-      }),
+      params: paramPriceSchema,
       query: singleAddressSchema,
     },
   )

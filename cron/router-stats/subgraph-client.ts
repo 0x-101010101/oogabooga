@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/utils'
-import { CHAIN_ID, GRAPH_URL, GRAPH_URL_OB } from './config'
+import { config } from './config'
 import type { Route, RouteRaw, SwapRaw } from './types'
 
 export const fetchRouteEvents = async (
@@ -7,7 +7,7 @@ export const fetchRouteEvents = async (
   skip: number,
 ): Promise<Route[]> => {
   const result = await querySubgraph<{ routes: RouteRaw[] }>(
-    GRAPH_URL[CHAIN_ID],
+    config.routerGraphUrl,
     `query ($first: Int, $skip: Int)  {
   					routes(first: $first, skip: $skip, orderBy: block_number, orderDirection: asc) {
     					id
@@ -44,7 +44,7 @@ export const fetchOBSwapEvents = async (
   skip: number,
 ): Promise<Route[]> => {
   const result = await querySubgraph<{ swaps: SwapRaw[] }>(
-    GRAPH_URL_OB[CHAIN_ID],
+    config.obRouterGraphUrl,
     `query ($first: Int, $skip: Int)  {
         swaps(first: $first, skip: $skip, orderBy: block_number, orderDirection: asc) {
             id,

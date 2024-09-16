@@ -1,5 +1,3 @@
-import { type Address, zeroAddress } from 'viem'
-
 export function getEnv<T = string, U = T>(
   key: string,
   defaultValue?: U,
@@ -12,14 +10,4 @@ export function getEnv<T = string, U = T>(
     return defaultValue
   }
   throw new Error(`${key} not set`)
-}
-
-const NATIVE_TOKEN_ADDRESS = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-const NATIVE_TOKEN_ADDRESS_V2 = zeroAddress
-
-export function isNative(addr: Address): boolean {
-  return (
-    addr.toLowerCase() === NATIVE_TOKEN_ADDRESS.toLowerCase() ||
-    addr === NATIVE_TOKEN_ADDRESS_V2
-  )
 }

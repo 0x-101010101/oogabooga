@@ -1,4 +1,4 @@
-import { t } from '@oogabooga/utils'
+import { t, tAddress } from '@oogabooga/utils'
 
 export const Currency = {
   USD: 'USD',
@@ -16,4 +16,9 @@ export const singleAddressSchema = t.Object({
   currency: t.Enum(Currency, { default: Currency.USD }),
   oldPrices: t.Boolean({ default: false }),
   reasoning: t.Boolean({ default: false }),
+})
+
+export const paramPriceSchema = t.Object({
+  chainId: t.Numeric({ default: 80084 }),
+  address: tAddress(),
 })

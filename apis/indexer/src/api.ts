@@ -1,48 +1,18 @@
-import { type LoggerProvider, createElysiaCore, t } from '@oogabooga/utils'
-import { SYNC_INTERVAL, defaultSyncConfig } from './config'
-import { initialSyncFinished } from './index'
-import { resetSyncStats, runSync, stats } from './service/stats'
+import { Elysia } from '@oogabooga/utils'
+import { STATS_CACHE_INTERVALS } from './config'
+import { getAPY } from './service/apy'
+import { getStats } from './service/stats'
 
-export const initServer = ({
-  port,
-  logger,
-}: { port: number; logger: LoggerProvider }) =>
-  createElysiaCore({
-    port,
-    logger,
+export const index = new Elysia()
+  .get('/stats', async ({ set }) => {
+    set.headers['cache-control'] = `public, max-age=${STATS_CACHE_INTERVALS}`
+    const stats = await getStats()
+
+    return stats
   })
-    .get('/stats', async ({ set }) => {
-      set.headers['cache-control'] = `public, max-age=${SYNC_INTERVAL}`
+  .get('/apy', async ({ set }) => {
+    set.headers['cache-control'] = `public, max-age=${STATS_CACHE_INTERVALS}`
 
-      const { totalVolume, uniqueUsers, integrations, tradedTokens } = stats
-      return {
-        totalVolume,
-        integrations,
-        uniqueUsers: uniqueUsers.size,
-        tradedTokens: Array.from(tradedTokens),
-      }
-    })
-    .get('/health', ({ set }) => {
-      if (!initialSyncFinished) {
-        set.status = 503
-
-        return { status: 'Not ok' }
-      }
-
-      return { status: 'Ok' }
-    })
-    .post(
-      '/stats/trigger',
-      async (c) => {
-        const { reset } = c.body
-
-        if (reset) {
-          resetSyncStats()
-        }
-
-        await runSync(defaultSyncConfig)
-
-        return { message: 'Stats job finished' }
-      },
-      { body: t.Object({ reset: t.Optional(t.Boolean({ default: false })) }) },
-    )
+    const apy = await getAPY()
+    return { apy }
+  })

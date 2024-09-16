@@ -1,4 +1,15 @@
-import { char, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import {
+  bigint,
+  char,
+  customType,
+  integer,
+  numeric,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+import type { Address } from 'viem'
 
 export const apiKeys = pgTable('api_keys', {
   hashedApiKey: char('hashed_api_key', {
@@ -17,6 +28,94 @@ export const requestLogs = pgTable('request_logs', {
   route: text('route'),
   responseCode: text('response_code'),
   time: timestamp('time'),
+})
+
+const blockNumber = (columnName: string) =>
+  bigint(columnName, { mode: 'number' })
+
+const address = customType<{ data: Address; driverData: string }>({
+  dataType() {
+    return 'varchar(42)'
+  },
+  toDriver(value: Address): string {
+    return value as string
+  },
+  fromDriver(value: string): Address {
+    return value as Address
+  },
+})
+
+export const numericInt = customType<{
+  data: bigint
+  driverData: string
+}>({
+  dataType() {
+    return 'numeric(78, 0)'
+  },
+  toDriver(value: bigint): string {
+    return value.toString()
+  },
+  fromDriver(value: string): bigint {
+    return BigInt(value)
+  },
+})
+
+export const routeEventsProcessingStats = pgTable(
+  'route_events_processing_stats',
+  {
+    id: serial('id').primaryKey(),
+    routerSynchronizedBlocks: blockNumber('router_synchronized_blocks')
+      .notNull()
+      .default(0),
+    obRouterSynchronizedBlocks: blockNumber('ob_router_synchronized_blocks')
+      .notNull()
+      .default(0),
+    calculatedVolume: numeric('calculated_volume').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+)
+
+export const routeEventsTradedTokenUnique = pgTable(
+  'route_events_traded_token_unique',
+  {
+    id: serial('id').primaryKey(),
+    address: address('address').unique().notNull(),
+    firstSwapBlock: blockNumber('first_swap_block').notNull(),
+  },
+)
+
+export const routeEventsUserUnique = pgTable('route_event_user_unique', {
+  id: serial('id').primaryKey(),
+  address: address('address').unique().notNull(),
+  firstSwapBlock: blockNumber('first_swap_block').notNull(),
+})
+
+export const oogaRewardsProcessingStats = pgTable(
+  'ooga_rewards_processing_stats',
+  {
+    id: serial('id').primaryKey(),
+    lastSynchronizedBlock: blockNumber('last_synchronized_block').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+)
+
+export const oogaRewardsInfo = pgTable('ooga_rewards_info', {
+  id: serial('id').primaryKey(),
+  currentDistributionAmount: numericInt(
+    'current_distribution_amount',
+  ).notNull(),
+  currentCycleDistributedAmount: numericInt(
+    'current_cycle_distributed_amount',
+  ).notNull(),
+  pendingAmount: numericInt('pending_amount').notNull(),
+  distributedAmount: numericInt('distributed_amount').notNull(),
+  accRewardsPerShare: numericInt('acc_rewards_per_share').notNull(),
+  lastUpdateTime: numericInt('last_update_time').notNull(),
+  cycleRewardsPercent: numericInt('cycle_rewards_percent').notNull(),
+  timestamp: integer('timestamp').notNull(),
+  blockNumber: blockNumber('block_number').notNull(),
 })
 
 export const notificationBanners = pgTable('notification_banners', {

@@ -1,0 +1,27 @@
+{
+  "name": "@cron/router-stats",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts",
+    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "check": "tsc --pretty --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.5.3"
+  },
+  "type": "module",
+  "dependencies": {
+    "@elysiajs/eden": "1.1.2",
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "bignumber.js": "^9.1.2",
+    "drizzle-orm": "^0.33.0",
+    "elysia": "1.1.12",
+    "sushi": "workspace:*",
+    "viem": "2.21.6"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "name": "fees-handling",
+  "name": "@cron/fees-handling",
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",

@@ -1,30 +1,20 @@
-import { logger } from '@oogabooga/utils'
+import { createDb } from '@oogabooga/database'
+import { createElysiaCore, logger } from '@oogabooga/utils'
 import {
   CHAIN_ID,
+  DATABASE_URL,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  defaultSyncConfig,
-} from './config.js'
+} from './config'
+
 logger.init('Indexer', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-import * as Sentry from '@sentry/bun'
-import { CronJob } from 'cron'
-import { initServer } from './api'
-import { runSync } from './service/stats'
+import { index } from './api'
 
-export const app = initServer({ port: PORT, logger })
+export const db = createDb(DATABASE_URL)
 
-const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'sync-stats')
-
-const job = new CronJobWithCheckIn('0 */4 * * *', async () =>
-  runSync(defaultSyncConfig),
-)
-
-job.start()
-
-export let initialSyncFinished = false
-
-runSync(defaultSyncConfig).then(() => {
-  initialSyncFinished = true
-})
+export const app = createElysiaCore({
+  port: PORT,
+  logger,
+}).use(index)

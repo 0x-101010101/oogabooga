@@ -1,5 +1,5 @@
 {
-  "name": "ooga-rewards-manager",
+  "name": "@cron/ooga-rewards-manager",
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",

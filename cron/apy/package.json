@@ -1,0 +1,24 @@
+{
+  "name": "@cron/apy",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts",
+    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "check": "tsc --pretty --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/luxon": "^3.4.2",
+    "typescript": "5.5.3"
+  },
+  "type": "module",
+  "dependencies": {
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "drizzle-orm": "^0.33.0",
+    "luxon": "^3.5.0",
+    "sushi": "workspace:*",
+    "viem": "2.21.6"
+  }
+}

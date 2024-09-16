@@ -1,30 +1,30 @@
+import { getBaseConfig } from '@oogabooga/config-manager'
+import type { NodeEnv } from '@oogabooga/config-manager/types'
+import { getEnvOrThrow } from '@oogabooga/utils'
 import { ChainId } from 'sushi'
 import type { SupportedChainId } from './types'
 import { getEnv } from './utils'
 
 export const PORT = getEnv<number>('PORT', 86)
-export const CHAIN_ID = getEnv<SupportedChainId>('CHAIN_ID')
+export const CHAIN_ID = Number(
+  getEnvOrThrow<string>('CHAIN_ID'),
+) as SupportedChainId
+export const RPC_URL = getEnv<string>('RPC_URL')
 export const ROUTER_URL = getEnv<string>('ROUTER_URL')
 export const TOKENS_URL = getEnv<string>('TOKENS_URL')
 export const EXTRACTOR_URL = getEnv<string>('EXTRACTOR_URL')
 export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
 export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
+export const DATABASE_URL = getEnv<string>('DATABASE_URL')
+export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
 
-export const SYNC_INTERVAL = 4 * 60 * 60
+export const STATS_CACHE_INTERVALS = 60 * 60
 
 export const INDEXER_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN_BARTIO] as const
 
 export type IndexerChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
 
-export const GRAPH_URL: Record<IndexerChainId, string> = {
-  [ChainId.BERACHAIN_BARTIO]:
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
-} as const
-
-export const GRAPH_URL_OB: Record<IndexerChainId, string> = {
-  [ChainId.BERACHAIN_BARTIO]:
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn',
-} as const
+export const config = getBaseConfig(CHAIN_ID, NODE_ENV)
 
 export const defaultSyncConfig = {
   times: 8,
