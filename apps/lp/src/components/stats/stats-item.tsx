@@ -30,7 +30,7 @@ const StatsItem: React.FC<StatsItemProps> = ({
             ? `$${formatNumber(Number(roundAmount(value)))}`
             : isBera
               ? `${formatNumber(Number(roundAmount(value)))} BERA`
-              : value}
+              : formatNumber(Number(roundAmount(value)))}
         </p>
       )}
     </div>

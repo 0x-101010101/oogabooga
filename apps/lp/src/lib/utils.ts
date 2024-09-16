@@ -40,7 +40,7 @@ export const getImageSize = (pageHeight: number, pageWidth: number) => {
 }
 
 export const formatNumber = (number: number) => {
-  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(
+  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 0 }).format(
     number,
   )
 }
