@@ -9,6 +9,7 @@ interface ObPersistedState {
   liquidityProviders: LiquidityProvidersType
   selectedLiquidityProviders: LiquidityProvidersType
   notificationBanners: NotificationBannerType[]
+  sankeyPalette: number
 }
 
 interface ObPersistedActions {
@@ -19,6 +20,7 @@ interface ObPersistedActions {
   updateNotificationBanners: (
     notificationBanners: NotificationBannerType[],
   ) => void
+  setSankeyPalette: (palette: number) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -28,7 +30,9 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       liquidityProviders: [],
       selectedLiquidityProviders: [],
       notificationBanners: [],
+      sankeyPalette: 0,
 
+      setSankeyPalette: (palette) => set({ sankeyPalette: palette }),
       toggleSound: () => set({ isSound: !get().isSound }),
       setLiquidityProviders: (providers) =>
         set({ liquidityProviders: providers }),

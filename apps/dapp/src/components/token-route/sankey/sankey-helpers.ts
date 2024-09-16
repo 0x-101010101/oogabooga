@@ -10,7 +10,6 @@ import type {
   Node,
   SankeyData,
 } from '@/components/token-route/sankey/types'
-import { getColorForString } from '@/lib/utils'
 import type { RouteData } from '@/store/store'
 import { type SankeyLayout, sankey, sankeyJustify } from 'd3-sankey'
 import * as htmlToImage from 'html-to-image'
@@ -31,7 +30,7 @@ export const getSankeyGenerator = ({
     ])
 }
 
-export const getSankeyData = (routeData: RouteData) => {
+export const getSankeyData = (routeData: RouteData, palette: string[]) => {
   const tokensList = routeData.tokens
 
   // Add token data to routes array
@@ -48,7 +47,7 @@ export const getSankeyData = (routeData: RouteData) => {
       if (!colors.has(link.liquidityProvider)) {
         colors.set(
           link.liquidityProvider,
-          getColorForString(link.liquidityProvider),
+          palette[colors.size % palette.length],
         )
       }
 

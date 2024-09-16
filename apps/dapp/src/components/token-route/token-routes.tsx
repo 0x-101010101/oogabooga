@@ -1,5 +1,6 @@
 'use client'
 import ObCard from '@/components/ob-card/ob-card'
+import ColorSettings from '@/components/token-route/color-settings/color-settings'
 import { Sankey } from '@/components/token-route/sankey/sankey'
 import TokenRouteDialog from '@/components/token-route/token-route-dialog'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ const TokenRoutes = () => {
     <ObCard
       header="Order Route"
       content={<Sankey />}
+      headerEndAdornment={<ColorSettings />}
       containerClasses="lg:max-w-[800px] lg:min-h-[546px] xl:min-h-[559px]"
       contentClasses="flex flex-col justify-center items-center border-b-0 pt-[20px]"
     />

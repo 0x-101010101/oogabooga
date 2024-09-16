@@ -1,5 +1,4 @@
 import type { GetTokenPricesResult } from '@/api/ob-api/types'
-import { LINK_COLORS } from '@/components/token-route/sankey/constant'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   BERA_CHAIN_EXPLORER,
@@ -256,18 +255,3 @@ export const isExcludedError = (error: any) =>
   EXCLUDED_ERROR_MESSAGES.includes(
     (error as { shortMessage: string }).shortMessage ?? '',
   ) || EXCLUDED_ERROR_MESSAGES.includes(error?.message ?? '')
-
-const hashStringToInt = (str: string): number => {
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return Math.abs(hash)
-}
-
-export const getColorForString = (str: string): string => {
-  const hash = hashStringToInt(str)
-  const colorIndex = hash % LINK_COLORS.length
-  return LINK_COLORS[colorIndex]
-}

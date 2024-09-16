@@ -1,4 +1,3 @@
-import { LINK_HOVER_COLORS } from '@/components/token-route/sankey/constant'
 import { getLinkPath } from '@/components/token-route/sankey/links/helpers'
 import { SankeyLink } from '@/components/token-route/sankey/links/sankey-link'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
@@ -10,6 +9,7 @@ type SankeyLinksProps = {
   setActiveIndexes: (indexes: number[]) => void
   onMouseMove: (event: React.MouseEvent<SVGPathElement, MouseEvent>) => void
   handleMouseOver: (i: number) => void
+  sankeyHoverColors: { [key: string]: string }
 }
 
 export const SankeyLinks = ({
@@ -18,6 +18,7 @@ export const SankeyLinks = ({
   setActiveIndexes,
   handleMouseOver,
   onMouseMove,
+  sankeyHoverColors,
 }: SankeyLinksProps) => {
   return (
     <g fill="none" cursor="crosshair">
@@ -39,7 +40,7 @@ export const SankeyLinks = ({
             color={
               activeIndexes?.includes(i)
                 ? //@ts-ignore
-                  LINK_HOVER_COLORS[link.color]
+                  sankeyHoverColors[link.color]
                 : //@ts-ignore
                   link.color
             }

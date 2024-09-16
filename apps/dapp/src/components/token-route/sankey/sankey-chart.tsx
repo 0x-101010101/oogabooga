@@ -22,6 +22,7 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
     isLegendHovered,
     setIsLegendHovered,
     handleLegendMouseOver,
+    sankeyHoverColors,
   } = useSankeyLinks({ links })
 
   if (!nodes || !links) return null
@@ -36,6 +37,7 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
             onMouseMove={handleLinkMouseMove}
             handleMouseOver={handleLinkMouseOver}
             setActiveIndexes={setActiveIndexes}
+            sankeyHoverColors={sankeyHoverColors}
           />
           <SankeyNodes nodes={nodes} />
           <SankeyNodeLabels nodes={nodes} sankeyWidth={width} />

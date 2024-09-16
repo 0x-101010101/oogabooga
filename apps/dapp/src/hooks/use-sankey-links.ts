@@ -1,3 +1,4 @@
+import { SANKEY_HOVER_PALETTES } from '@/components/token-route/color-settings/palette'
 import {
   MOBILE_SANKEY_HEIGHT,
   TOOLTIP_HEIGHT,
@@ -9,6 +10,7 @@ import {
 } from '@/components/token-route/sankey/constant'
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import type React from 'react'
 import { useState } from 'react'
 
@@ -21,6 +23,7 @@ type UseSankeyLinksResult = {
   handleLinkMouseOver: (i: number) => void
   handleLegendMouseOver: (legend: string) => void
   setIsLegendHovered: (value: boolean) => void
+  sankeyHoverColors: { [key: string]: string }
 }
 
 type UseSankeyLinksProps = {
@@ -30,6 +33,7 @@ type UseSankeyLinksProps = {
 export const useSankeyLinks = ({
   links,
 }: UseSankeyLinksProps): UseSankeyLinksResult => {
+  const sankeyPalette = useOBPersistedStore.use.sankeyPalette()
   // hovered Links indexes array
   const [activeIndexes, setActiveIndexes] = useState<number[] | undefined>(
     undefined,
@@ -114,5 +118,6 @@ export const useSankeyLinks = ({
     handleLinkMouseOver,
     setIsLegendHovered,
     handleLegendMouseOver,
+    sankeyHoverColors: SANKEY_HOVER_PALETTES[sankeyPalette],
   }
 }
