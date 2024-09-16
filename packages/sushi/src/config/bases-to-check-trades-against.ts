@@ -722,6 +722,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'UNO',
       tokenURI: `${OB_STATIC_IMAGE_URL}/uno.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x62A4315862Bb66DcCc13430346EB9D368BcC6fb7',
+      decimals: 18,
+      symbol: 'MEAD',
+      name: 'Roots Stable (MEAD)',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mead.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
