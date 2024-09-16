@@ -1,4 +1,5 @@
 import type { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
 import { type CLTick, CL_MAX_TICK, CL_MIN_TICK } from './CLPool.js'
 import {
   PoolType,
@@ -261,6 +262,17 @@ export class UniV3Pool extends RPool {
       //logger.info('out', outAmount)
     }
 
+    // Ensure there is sufficient liquidity before swapping
+    if (direction) {
+      if (outAmount > this.reserve1) {
+        throw new LowLiquidityError(this.uniqueID(), 'UniV3: Low Liquidity')
+      }
+    } else {
+      if (outAmount > this.reserve0) {
+        throw new LowLiquidityError(this.uniqueID(), 'UniV3: Low Liquidity')
+      }
+    }
+
     return {
       out: outAmount,
       gasSpent: BASE_GAS_CONSUMPTION + STEP_GAS_CONSUMPTION * stepCounter,
@@ -283,6 +295,17 @@ export class UniV3Pool extends RPool {
     let currentLiquidityBI = this.liquidity
     let input = 0
     let outBeforeFee = amountOut
+
+    // Ensure there is sufficient liquidity before swapping
+    if (direction) {
+      if (amountOut > this.reserve1) {
+        throw new LowLiquidityError(this.uniqueID(), 'UniV3: Low Liquidity')
+      }
+    } else {
+      if (amountOut > this.reserve0) {
+        throw new LowLiquidityError(this.uniqueID(), 'UniV3: Low Liquidity')
+      }
+    }
 
     let stepCounter = 0
     let startFlag = true
