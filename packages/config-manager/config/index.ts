@@ -15,7 +15,7 @@ export const baseConfigs: Record<
       routerGraphUrl:
         'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
       obRouterGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.1/gn',
+        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn',
     },
   },
   production: {
@@ -27,7 +27,7 @@ export const baseConfigs: Record<
       routerGraphUrl:
         'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
       obRouterGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.1/gn',
+        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn',
     },
   },
 }

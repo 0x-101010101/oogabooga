@@ -19,6 +19,7 @@ import type { Address } from 'viem'
 import {
   CHAIN_ID,
   DATABASE_URL,
+  MAX_INSERT,
   ROUTER_URL,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
@@ -127,12 +128,7 @@ const syncRouteEvents = async () => {
 
   const db = createDb(DATABASE_URL)
 
-  const [lastProcessingStats, uniqueUsers, uniqueTradedTokens] =
-    await Promise.all([
-      getLastStats(db),
-      db.select().from(routeEventsUserUnique),
-      db.select().from(routeEventsTradedTokenUnique),
-    ])
+  const lastProcessingStats = await getLastStats(db)
 
   if (!lastProcessingStats) {
     throw new Error('No previous processing stats found')
@@ -143,10 +139,6 @@ const syncRouteEvents = async () => {
     obRouterSynchronizedBlocks,
     calculatedVolume,
   } = lastProcessingStats
-  const uniqueUsersSet = new Set<Address>(uniqueUsers.map((uu) => uu.address))
-  const uniqueTokensSet = new Set<Address>(
-    uniqueTradedTokens.map((utt) => utt.address),
-  )
 
   let routerEventsProcessedEvents = 0
   let obRouterEventsProcessedEvents = 0
@@ -163,24 +155,19 @@ const syncRouteEvents = async () => {
     routerEventsProcessedEvents += routeEventsTemp.length
 
     for (const routeEvent of routeEventsTemp) {
-      if (!uniqueUsersSet.has(routeEvent.from)) {
-        newUsers.push({
-          address: routeEvent.from,
-          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
-        })
-      }
-      if (!uniqueTokensSet.has(routeEvent.tokenOut)) {
-        newTradedTokens.push({
-          address: routeEvent.tokenOut,
-          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
-        })
-        uniqueTokensSet.add(routeEvent.tokenOut)
-      }
+      newUsers.push({
+        address: routeEvent.from,
+        firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+      })
+      newTradedTokens.push({
+        address: routeEvent.tokenOut,
+        firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+      })
       volume += extractVolumeFromEvent(tokens, prices, routeEvent) ?? 0
     }
 
     logger.info(`Processed ${routeEventsTemp.length} router events`)
-  } while (routeEventsTemp.length)
+  } while (routeEventsTemp.length && newUsers.length)
 
   do {
     routeEventsTemp = await fetchOBSwapEvents(
@@ -190,25 +177,18 @@ const syncRouteEvents = async () => {
 
     obRouterEventsProcessedEvents += routeEventsTemp.length
     for (const routeEvent of routeEventsTemp) {
-      if (!uniqueUsersSet.has(routeEvent.from)) {
-        newUsers.push({
-          address: routeEvent.from,
-          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
-        })
-        uniqueUsersSet.add(routeEvent.from)
-      }
-      if (!uniqueTokensSet.has(routeEvent.tokenOut)) {
-        newTradedTokens.push({
-          address: routeEvent.tokenOut,
-          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
-        })
-        uniqueTokensSet.add(routeEvent.tokenOut)
-      }
-
+      newUsers.push({
+        address: routeEvent.from,
+        firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+      })
+      newTradedTokens.push({
+        address: routeEvent.tokenOut,
+        firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+      })
       volume += extractVolumeFromEvent(tokens, prices, routeEvent) ?? 0
     }
     logger.info(`Processed ${routeEventsTemp.length} OBRouter events`)
-  } while (routeEventsTemp.length)
+  } while (routeEventsTemp.length && newUsers.length)
 
   await db.transaction(async (tx) => {
     await tx.insert(routeEventsProcessingStats).values({
@@ -220,11 +200,28 @@ const syncRouteEvents = async () => {
     })
 
     if (newUsers.length) {
-      await tx.insert(routeEventsUserUnique).values(newUsers)
+      for (let i = 0; i < newUsers.length; i += MAX_INSERT) {
+        const batch = newUsers.slice(i, i + MAX_INSERT)
+        await tx
+          .insert(routeEventsUserUnique)
+          .values(batch)
+          .onConflictDoNothing({ target: routeEventsUserUnique.address })
+
+        logger.info(`Saved users between ${i} and ${i + batch.length}`)
+      }
     }
 
     if (newTradedTokens.length) {
-      await tx.insert(routeEventsTradedTokenUnique).values(newTradedTokens)
+      for (let i = 0; i < newTradedTokens.length; i += MAX_INSERT) {
+        const batch = newTradedTokens.slice(i, i + MAX_INSERT)
+
+        await tx
+          .insert(routeEventsTradedTokenUnique)
+          .values(batch)
+          .onConflictDoNothing({ target: routeEventsTradedTokenUnique.address })
+
+        logger.info(`Saved tokens between ${i} and ${i + batch.length}`)
+      }
     }
   })
 

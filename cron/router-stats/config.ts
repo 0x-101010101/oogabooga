@@ -18,3 +18,5 @@ if (CHAIN_ID !== ChainId.BERACHAIN_BARTIO) {
 }
 
 export const config = getBaseConfig(CHAIN_ID, NODE_ENV)
+
+export const MAX_INSERT = 30000
