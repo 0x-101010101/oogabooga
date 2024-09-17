@@ -163,8 +163,19 @@ const syncRouteEvents = async () => {
     routerEventsProcessedEvents += routeEventsTemp.length
 
     for (const routeEvent of routeEventsTemp) {
-      uniqueUsersSet.add(routeEvent.from)
-      uniqueTokensSet.add(routeEvent.tokenOut)
+      if (!uniqueUsersSet.has(routeEvent.from)) {
+        newUsers.push({
+          address: routeEvent.from,
+          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+        })
+      }
+      if (!uniqueTokensSet.has(routeEvent.tokenOut)) {
+        newTradedTokens.push({
+          address: routeEvent.tokenOut,
+          firstSwapBlock: Number.parseInt(routeEvent.blockNumber.toString()),
+        })
+        uniqueTokensSet.add(routeEvent.tokenOut)
+      }
       volume += extractVolumeFromEvent(tokens, prices, routeEvent) ?? 0
     }
 
@@ -212,8 +223,8 @@ const syncRouteEvents = async () => {
       await tx.insert(routeEventsUserUnique).values(newUsers)
     }
 
-    if (newTradedTokens.length > 0) {
-      tx.insert(routeEventsTradedTokenUnique).values(newTradedTokens)
+    if (newTradedTokens.length) {
+      await tx.insert(routeEventsTradedTokenUnique).values(newTradedTokens)
     }
   })
 
