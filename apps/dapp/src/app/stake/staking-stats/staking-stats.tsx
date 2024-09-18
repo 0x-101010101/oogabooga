@@ -12,6 +12,8 @@ import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
 
+const REWARDS_EPSILON = 1e-2
+
 const StakingStats = () => {
   const { isMobile } = usePageSize()
   const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
@@ -23,13 +25,16 @@ const StakingStats = () => {
   const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
   const { allocationData } = useSoogaAllocation({ isAllocation: true })
 
-  const formattedRewardsAmount = formatBigIntTokenAmount(
-    rewardsAmount,
-    OOGA_TOKEN_DETAILS.decimals,
-    undefined,
-    false,
-    6,
+  const numAmount = Number(
+    formatBigIntTokenAmount(
+      rewardsAmount,
+      OOGA_TOKEN_DETAILS.decimals,
+      undefined,
+      false,
+      6,
+    ),
   )
+  const formattedRewardsAmount = numAmount > REWARDS_EPSILON ? numAmount : 0
 
   const oogaUSDValue = (prices?.[0] ?? 0) * Number(formattedRewardsAmount)
   const soogaAllocated = formatBigIntTokenAmount(

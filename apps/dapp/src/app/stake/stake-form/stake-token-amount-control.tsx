@@ -51,8 +51,6 @@ const StakedTokenAmountControl = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (!styledTokenAmount) return
-
     stakeForm.setValue(
       STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],
       styledTokenAmount.replace(/\s+/g, ''),
