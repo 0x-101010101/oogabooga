@@ -25,19 +25,19 @@
 	route {
 		header Access-Control-Allow-Origin "*"
 
-		handle_path /route/* {
+		handle /route/* {
 			reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
 		}
 
-		handle_path /index/* {
+		handle /index/* {
 			reverse_proxy {$INDEXER_HOST}
 		}
 
-		handle_path /token-list/* {
+		handle /token-list/* {
 			reverse_proxy {$TOKEN_LIST_HOST}
 		}
 
-		handle_path /info/* {
+		handle /info/* {
 			reverse_proxy {$INFO_HOST}
 		}
 	}

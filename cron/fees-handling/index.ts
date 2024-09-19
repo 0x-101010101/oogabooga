@@ -193,8 +193,9 @@ const exchangeFeesToOogaToken = async (balances: [Address, bigint][]) => {
       continue
     }
     const routeAPIClient = edenTreaty<RouterAPI>(ROUTER_API_URL)
-
-    const { data: route, error } = await routeAPIClient.swap.v1[CHAIN_ID]!.get({
+    const { data: route, error } = await routeAPIClient.route.swap.v1[
+      CHAIN_ID
+    ]!.get({
       $query: {
         amount: balance,
         tokenIn,
@@ -338,7 +339,7 @@ const handleFees = async (): Promise<void> => {
 
   const indexerAPIClient = edenTreaty<IndexerAPI>(INDEXER_API_URL)
 
-  const { data, error } = await indexerAPIClient.stats.get({})
+  const { data, error } = await indexerAPIClient.index.stats.get({})
 
   if (error) {
     logger.error('Error encountered while fetching trading stats')

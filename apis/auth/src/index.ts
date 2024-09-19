@@ -34,6 +34,7 @@ export const verifyAuth = async (
 createElysiaCore({
   port: PORT,
   logger,
+  prefix: '',
 })
   .use(bearer())
   .get('/auth', async (c) => {

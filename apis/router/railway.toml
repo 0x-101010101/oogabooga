@@ -5,7 +5,7 @@ watchPatterns = ["apis/router/**", "packages/**", "!/*.md", "bun.lockb", "packag
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/health"
+healthcheckPath = "/route/health"
 sleepApplication = true
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10

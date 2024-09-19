@@ -9,20 +9,22 @@ type SwaggerOptions = Parameters<typeof swagger>[0]
 // Re-export Elysia and t that are used throughout the application
 export { Elysia, t }
 
-export function createElysiaCore({
+export function createElysiaCore<T extends string>({
   port,
   isHealthy,
   swaggerOptions,
+  prefix,
   logger,
 }: {
   port: number | string
   isHealthy?: () => boolean
   swaggerOptions?: SwaggerOptions
   logger: LoggerProvider
+  prefix: T
 }) {
   logger.info(`Server is running on port ${port}`)
   return (
-    new Elysia()
+    new Elysia({ prefix })
       // Global error handler
       .onError(({ error, set, code }) => {
         switch (code) {
@@ -70,6 +72,7 @@ export function createElysiaCore({
           },
         }),
       )
+      .listen(port)
       .use(
         swagger({
           path: '/docs',
@@ -79,6 +82,5 @@ export function createElysiaCore({
           ...swaggerOptions,
         }),
       )
-      .listen(port)
   )
 }

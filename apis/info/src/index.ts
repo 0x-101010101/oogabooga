@@ -7,6 +7,7 @@ logger.init('info-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 export const app = createElysiaCore({
   port: PORT,
   logger,
+  prefix: '/info',
 })
   .decorate({
     db,

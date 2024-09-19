@@ -21,7 +21,7 @@ export const getTokenList = (chainId: number): Promise<Token[]> =>
   )
 
 export const getNotificationBanners = async () => {
-  const notifications = await client.notifications.get()
+  const notifications = await client.info.notifications.get()
 
   if (!notifications.data) {
     return []

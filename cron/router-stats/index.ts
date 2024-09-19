@@ -105,8 +105,8 @@ const syncRouteEvents = async () => {
     { data: tokens, error: tokensError },
     { data: prices, error: pricesError },
   ] = await Promise.all([
-    tokenListAPIClient.index.get({ $query: {} }),
-    routerAPIClient.price.v1[CHAIN_ID]!.get({
+    tokenListAPIClient['token-list'].index.get({ $query: {} }),
+    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
       $query: {
         currency: 'USD',
         oldPrices: false,

@@ -33,6 +33,7 @@ export const app = createElysiaCore({
   port: PORT,
   logger,
   isHealthy: () => routerProvider.ready,
+  prefix: '/route',
 })
   .use(liquidityProviders)
   .use(token)

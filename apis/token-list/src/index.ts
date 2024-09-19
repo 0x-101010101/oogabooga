@@ -7,6 +7,7 @@ import { tokens } from './handlers/tokens'
 const app = createElysiaCore({
   port: PORT,
   logger,
+  prefix: '/token-list',
 }).use(tokens)
 
 export type App = typeof app

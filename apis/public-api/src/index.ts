@@ -55,6 +55,7 @@ const app = createElysiaCore({
       ],
     },
   },
+  prefix: '',
 }).use(v1)
 
 export type App = typeof app
