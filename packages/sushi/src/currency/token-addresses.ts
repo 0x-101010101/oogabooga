@@ -678,7 +678,6 @@ export const FBERA_ADDRESS = {
 export const OOGA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
 }
-
 /*
  * Meant only for internal testing purposes
  * */

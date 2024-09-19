@@ -12,13 +12,15 @@ import {
 import type { Token } from '@/lib/types'
 import { treaty } from '@elysiajs/eden'
 import type { InfoApi } from '@oogabooga/info-api'
+import type { TokenListAPI } from '@oogabooga/token-list-api'
 
 const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}/info`)
+const tokenListClient = treaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
 
-export const getTokenList = (chainId: number): Promise<Token[]> =>
-  fetch(`${CONFIG.OB_API_BASE_URL}/token-list/?chainId=${chainId}`).then(
-    (res) => res.json(),
-  )
+export const getTokenList = async () => {
+  const tokens = await tokenListClient['token-list'].tokens.get()
+  return tokens.data
+}
 
 export const getNotificationBanners = async () => {
   const notifications = await client.info.notifications.get()

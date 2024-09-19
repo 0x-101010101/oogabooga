@@ -23,8 +23,14 @@ const TokenSelectDialog = () => {
   const toToken = useOBStore.use.toToken()
   const amountControlType = useOBStore.use.amountControlType()
 
-  const { searchTokenQuery, setSearchTokenQuery, searchTokens } =
-    useTokenListSearch()
+  const {
+    searchTokenQuery,
+    setSearchTokenQuery,
+    searchTokens,
+    tags,
+    activeCategory,
+    setActiveCategory,
+  } = useTokenListSearch()
 
   const {
     fetchTokenListBalances,
@@ -38,6 +44,10 @@ const TokenSelectDialog = () => {
       fetchTokenListBalances()
     }
   }, [isSelectTokenDialogOpen])
+
+  const featuredTokens = searchTokens?.filter((token) =>
+    token.tags?.includes('featured'),
+  )
 
   return (
     <Dialog
@@ -55,21 +65,36 @@ const TokenSelectDialog = () => {
           </p>
         </DialogHeader>
         <div>
-          <Input
-            value={searchTokenQuery}
-            placeholder="Search by token name or address"
-            className="p-2 h-[40px] w-full mb-6 placeholder:text-mainblack-foreground bg-input-bg rounded-lg focus:border-mainblack-foreground"
-            onInput={(e) => setSearchTokenQuery(e.currentTarget.value)}
-            icon={
-              <Image
-                width={18}
-                height={18}
-                src="/icons/search.svg"
-                alt="Search"
-                className="opacity-60"
-              />
-            }
-          />
+          <div className="pr-4">
+            <Input
+              value={searchTokenQuery}
+              placeholder="Search by token name or address"
+              className="p-2 h-[40px] w-full mb-4 placeholder:text-mainblack-foreground bg-input-bg rounded-lg focus:border-mainblack-foreground"
+              onInput={(e) => setSearchTokenQuery(e.currentTarget.value)}
+              icon={
+                <Image
+                  width={18}
+                  height={18}
+                  src="/icons/search.svg"
+                  alt="Search"
+                  className="opacity-60"
+                />
+              }
+            />
+
+            <div className="flex flex-row gap-2 flex-wrap mb-2">
+              {tags.length !== 0 &&
+                tags.map((tag) => (
+                  <div
+                    onClick={() => setActiveCategory(tag)}
+                    key={tag}
+                    className={`border ${tag === activeCategory ? 'border-primary' : 'border-[#262626]'} flex flex-row items-center   cursor-pointer h-[30px] rounded-full px-3 bg-[#262626] hover:border-white`}
+                  >
+                    <p className="text-white text-[10px] capitalize">{tag}</p>
+                  </div>
+                ))}
+            </div>
+          </div>
           {isBalanceLoading ? (
             <div className="flex flex-col gap-2">
               <Skeleton className="h-10 w-full" />
@@ -91,18 +116,52 @@ const TokenSelectDialog = () => {
           ) : (
             <ScrollArea className="h-96 w-full  pr-3">
               <div className="flex flex-col gap-2 sm:w-[420px]">
-                {searchTokens.map((token) => (
-                  <TokenListItem
-                    isBalanceFetching={isBalanceFetching}
-                    key={token.address}
-                    token={token}
-                    disabled={
-                      amountControlType === TokenAmountControlTypes.Pay
-                        ? fromToken.address === token.address
-                        : toToken.address === token.address
-                    }
-                  />
-                ))}
+                {featuredTokens.length > 0 && (
+                  <>
+                    <div className="flex-row flex gap-x-0.5 items-center">
+                      <Image
+                        src="/icons/stars.svg"
+                        alt="Featured tokens"
+                        width={24}
+                        height={24}
+                      />
+                      <h3 className="mt-2 text-white opacity-60 text-[13px] font-medium">
+                        Featured tokens{' '}
+                      </h3>
+                    </div>
+
+                    {featuredTokens.map((token) => (
+                      <TokenListItem
+                        isBalanceFetching={isBalanceFetching}
+                        key={token.address}
+                        token={token}
+                        disabled={
+                          amountControlType === TokenAmountControlTypes.Pay
+                            ? fromToken.address === token.address
+                            : toToken.address === token.address
+                        }
+                      />
+                    ))}
+                  </>
+                )}
+
+                <h3 className="mt-2 text-white opacity-60 text-[13px] font-medium">
+                  All tokens{' '}
+                </h3>
+                {searchTokens
+                  .filter((token) => !token.tags?.includes('featured'))
+                  .map((token) => (
+                    <TokenListItem
+                      isBalanceFetching={isBalanceFetching}
+                      key={token.address}
+                      token={token}
+                      disabled={
+                        amountControlType === TokenAmountControlTypes.Pay
+                          ? fromToken.address === token.address
+                          : toToken.address === token.address
+                      }
+                    />
+                  ))}
               </div>
             </ScrollArea>
           )}

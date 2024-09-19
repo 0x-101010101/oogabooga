@@ -3,7 +3,7 @@ import { zeroAddress } from 'viem'
 import { natives } from '../chain/index.js'
 import { Currency } from './Currency.js'
 import type { Token } from './Token.js'
-import type { Type } from './Type.js'
+import type { TokenTag, Type } from './Type.js'
 import { WNATIVE } from './tokens.js'
 import { type SerializedNative, nativeSchema } from './zod.js'
 
@@ -15,18 +15,22 @@ export class Native extends Currency {
   public override readonly name: string
   public readonly tokenURI: string | undefined
   public readonly address = zeroAddress
+  public readonly tags: TokenTag[] | undefined
+
   protected constructor(native: {
     chainId: number
     decimals: number
     symbol: string
     name: string
     tokenURI?: string | undefined
+    tags?: TokenTag[] | undefined
   }) {
     super(native)
     this.id = `${native.chainId}:NATIVE`
     this.symbol = native.symbol
     this.name = native.name
     this.tokenURI = native.tokenURI
+    this.tags = native.tags
   }
   public get wrapped(): Token {
     const wnative = WNATIVE[this.chainId]
@@ -59,6 +63,7 @@ export class Native extends Currency {
       name,
       symbol,
       tokenURI,
+      tags: ['bluechip'],
     })
 
     this.cache[chainId] = new Native({
@@ -67,6 +72,7 @@ export class Native extends Currency {
       name,
       symbol,
       tokenURI,
+      tags: ['bluechip'],
     })
 
     return native

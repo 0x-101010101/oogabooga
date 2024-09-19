@@ -1,5 +1,6 @@
 import { zeroAddress } from 'viem'
 import z from 'zod'
+import { tags } from './Type'
 
 export const nativeSchema = z.object({
   isNative: z.literal(true),
@@ -11,6 +12,8 @@ export const nativeSchema = z.object({
   address: z.literal(zeroAddress),
 })
 
+const tagSchema = z.enum(tags)
+
 export const tokenSchema = z.object({
   isNative: z.literal(false),
   name: z.string().optional(),
@@ -19,6 +22,7 @@ export const tokenSchema = z.object({
   chainId: z.number(),
   address: z.string(),
   tokenURI: z.string().optional(),
+  tags: z.array(tagSchema).optional(),
 })
 
 export const amountSchema = z.object({

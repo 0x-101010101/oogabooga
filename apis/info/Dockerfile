@@ -10,7 +10,7 @@ ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
-RUN bun turbo build --filter @oogabooga/info-api
+RUN bun turbo build:bin --filter @oogabooga/info-api
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app

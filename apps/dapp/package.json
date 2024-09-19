@@ -54,10 +54,11 @@
     "viem": "2.21.6",
     "wagmi": "2.12.8",
     "zod": "3.23.8",
-    "zustand": "4.5.5"
+    "zustand": "4.5.5",
+    "@oogabooga/info-api": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*"
   },
   "devDependencies": {
-    "@oogabooga/info-api": "workspace:*",
     "@types/bun": "latest",
     "@types/d3": "^7.4.3",
     "@types/d3-sankey": "^0.12.4",

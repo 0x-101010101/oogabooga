@@ -25,7 +25,7 @@ export const SankeyNodeLabels = ({
         //@ts-ignore
         const text = node.symbol ?? ''
         const iconUrl = data?.find(
-          (token) => token.symbol.toLowerCase() === text.toLowerCase(),
+          (token) => token.symbol?.toLowerCase() === text.toLowerCase(),
         )?.iconUrl
 
         const textProps = getTextProps(node, !!iconUrl)

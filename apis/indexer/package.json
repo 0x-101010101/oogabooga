@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "bun build src/index.ts --compile --outfile ./bin",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin",
+    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
     "lint": "biome check . --apply",

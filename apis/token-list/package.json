@@ -3,8 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "types": "./src/types.ts",
   "scripts": {
-    "build": "bun build src/index.ts --compile --outfile ./bin",
+    "build": "tsc",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "bun run --hot src/index.ts",
@@ -12,7 +14,8 @@
   },
   "dependencies": {
     "@oogabooga/utils": "workspace:*",
-    "sushi": "workspace:*"
+    "sushi": "workspace:*",
+    "viem": "2.21.6"
   },
   "devDependencies": {
     "@types/bun": "latest",

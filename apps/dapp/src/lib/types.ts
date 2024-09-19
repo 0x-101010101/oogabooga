@@ -1,22 +1,17 @@
-import type { Address, Hex } from 'viem'
+import type { getTokenList } from '@/api/ob-api/ob-api'
+import type { ExtractElysiaReturn } from '@/lib/utils'
+import type { Hex } from 'viem'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',
   Receive = 'receive',
 }
 
-export interface Token {
-  chainId: number
-  decimals: number
-  symbol: string
-  name: string
-  id: string
-  isNative: boolean
-  isToken: boolean
-  tokenURI: string
-  address: Address
-}
-export interface Route {
+type Tokens = ExtractElysiaReturn<typeof getTokenList>
+export type Token = Tokens[number]
+export type Tag = NonNullable<Token['tags']>[number]
+
+export type Route = {
   poolAddress: string
   poolType: string
   poolName: string

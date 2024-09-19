@@ -9,6 +9,8 @@ import {
 } from '@/lib/types'
 import { zeroAddress } from 'viem'
 
+export const DEFAULT_CHAIN_ID = 80084
+
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
 
 export const TOKEN_AMOUNT_CONTROL_LABELS: Record<
@@ -68,29 +70,25 @@ export const TOAST_LABELS: Record<
 }
 
 export const DEFAULT_FROM_TOKEN = {
-  chainId: 80084,
   decimals: 18,
   symbol: 'BERA',
   name: 'BERA Token',
-  id: '80084:NATIVE',
   isNative: true,
-  isToken: false,
   tokenURI:
     'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
   address: zeroAddress,
+  tags: ['bluechip'],
 } satisfies Token
 
 export const DEFAULT_TO_TOKEN = {
-  chainId: 80084,
   decimals: 18,
   symbol: 'HONEY',
   name: 'HONEY',
-  id: '80084:0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   isNative: false,
-  isToken: true,
   address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   tokenURI:
     'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+  tags: ['stablecoins'],
 } satisfies Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
@@ -135,8 +133,6 @@ export const DEFAULT_BALANCE_DATA = {
 export const WRAPPED_NATIVE_TOKEN_ADDRESS =
   '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8'
 
-export const DEFAULT_CHAIN_ID = 80084
-
 export const EPSILON = 1e-6
 
 export const BEX_LIQUIDITY_PROVIDER = 'Bex'
@@ -147,28 +143,24 @@ export const LIQUIDITY_PROVIDERS_LOGO: Record<string, string> = {
   [KODIAK_LIQUIDITY_PROVIDER]: '/logos/kodiak-logo.svg',
 }
 
-export const OOGA_TOKEN_DETAILS = {
-  chainId: DEFAULT_CHAIN_ID,
+export const OOGA_TOKEN_DETAILS: Token = {
   decimals: 18,
   symbol: 'OOGA',
   name: 'OOGA BOOGA',
-  id: '',
   isNative: false,
-  isToken: true,
   tokenURI: '/ooga-logo.png',
   address: CONFIG.OOGA_TOKEN_ADDRESS,
+  tags: ['bluechip'],
 }
 
-export const STAKED_OOGA_TOKEN_DETAILS = {
-  chainId: DEFAULT_CHAIN_ID,
+export const STAKED_OOGA_TOKEN_DETAILS: Token = {
   decimals: 18,
   symbol: 'sOOGA',
   name: 'staked OOGA BOOGA',
-  id: '',
   isNative: false,
-  isToken: true,
   tokenURI: '/sooga-logo.png',
   address: CONFIG.SOOGA_TOKEN_ADDRESS,
+  tags: ['bluechip'],
 }
 
 export const SECOND_TO_TIME_UNIT = {

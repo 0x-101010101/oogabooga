@@ -179,8 +179,8 @@ export const splitECDSASignature = (signature: Hex): Signature => {
   }
 }
 
-export const formatTokenSymbol = (symbol: string): string =>
-  symbol.toUpperCase()
+export const formatTokenSymbol = (symbol: string | undefined): string =>
+  symbol?.toUpperCase() ?? ''
 
 export const formatTokenBalance = (balance: number): string => {
   return balance < EPSILON ? '0' : balance.toString()
@@ -255,3 +255,7 @@ export const isExcludedError = (error: any) =>
   EXCLUDED_ERROR_MESSAGES.includes(
     (error as { shortMessage: string }).shortMessage ?? '',
   ) || EXCLUDED_ERROR_MESSAGES.includes(error?.message ?? '')
+
+export type ExtractElysiaReturn<T extends (...args: any) => any> = NonNullable<
+  Awaited<ReturnType<T>>
+>

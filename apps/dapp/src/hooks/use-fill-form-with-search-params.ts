@@ -14,7 +14,7 @@ const setTokenFromParams = (
 ) => {
   if (tokenSymbolParam) {
     const paramToken = tokens.find(
-      (token) => token.symbol.toUpperCase() === tokenSymbolParam.toUpperCase(),
+      (token) => token.symbol?.toUpperCase() === tokenSymbolParam.toUpperCase(),
     )
     if (
       paramToken &&
@@ -79,12 +79,14 @@ export const useFillFormWithSearchParams = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (!isFilled) return
+    const fromTokenSymbol = fromToken?.symbol?.toUpperCase()
+    const toTokenSymbol = toToken?.symbol?.toUpperCase()
+    if (!isFilled || !fromTokenSymbol || !toTokenSymbol) return
 
     const params = new URLSearchParams()
 
-    if (fromToken) params.set('fromToken', fromToken.symbol.toUpperCase())
-    if (toToken) params.set('toToken', toToken.symbol.toUpperCase())
+    if (fromToken) params.set('fromToken', fromTokenSymbol)
+    if (toToken) params.set('toToken', toTokenSymbol)
     if (fromTokenAmount && !fromTokenAmount.includes('e'))
       params.set('amount', fromTokenAmount)
 

@@ -1,7 +1,10 @@
 import useDebouncedValue from '@/hooks/use-debounced-value'
-import type { PriceData, Token } from '@/lib/types'
+import type { PriceData, Tag, Token } from '@/lib/types'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
+
+type DefaultTag = 'all'
+const DEFAULT_TAG: DefaultTag = 'all'
 
 export const useTokenListSearch = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
@@ -13,46 +16,49 @@ export const useTokenListSearch = () => {
 
   const [searchTokens, setSearchTokens] = useState<(Token & PriceData)[]>([])
 
-  useEffect(() => {
-    if (debouncedSearchQuery?.length) {
-      const filteredTokens = tokens.filter((token) => {
-        return (
-          token.name
-            .toLowerCase()
-            .includes(debouncedSearchQuery.toLowerCase()) ||
-          token.symbol
-            .toLowerCase()
-            .includes(debouncedSearchQuery.toLowerCase()) ||
-          (debouncedSearchQuery?.length > 20 &&
-            token.address
-              .toLowerCase()
-              .includes(debouncedSearchQuery.toLowerCase()))
-        )
-      })
-      // for tests: 0xc63FAb87Cb00249190577937Ab6E04dA0AE69633
-      // if (isAddress(debouncedSearchQuery) && filteredTokens.length === 0) {
-      //   getToken(debouncedSearchQuery, DEFAULT_CHAIN_ID)
-      //     .then((token) => {
-      //       if (token) {
-      //         setSearchTokens([token as Token & PriceData]);
-      //       }
-      //     })
-      //     .catch(() => {
-      //       setSearchTokens([]);
-      //     });
-      // }
-      setSearchTokens(filteredTokens)
-    } else {
-      setSearchTokens(tokens)
-    }
-  }, [tokens, debouncedSearchQuery])
+  const [tags, setTags] = useState<(Tag | DefaultTag)[]>([])
+  const [activeTag, setActiveTag] = useState<Tag | DefaultTag>(DEFAULT_TAG)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    const query = debouncedSearchQuery?.toLowerCase()
+
+    const filteredTokens = tokens.filter(({ name, symbol, address, tags }) => {
+      const matchesQuery = query
+        ? [name, symbol, address].some(
+            (field) =>
+              field?.toLowerCase().includes(query) ||
+              (query.length > 20 && address.toLowerCase().includes(query)),
+          )
+        : true
+      const matchesTag = activeTag === DEFAULT_TAG || tags?.includes(activeTag)
+      return matchesQuery && matchesTag
+    })
+
+    setSearchTokens(filteredTokens)
+  }, [tokens, debouncedSearchQuery, activeTag])
+
   useEffect(() => {
     if (!isSelectTokenDialogOpen) {
       setSearchTokenQuery('')
     }
-  }, [isSelectTokenDialogOpen, setSearchTokenQuery])
+  }, [isSelectTokenDialogOpen])
 
-  return { searchTokens, searchTokenQuery, setSearchTokenQuery }
+  useEffect(() => {
+    if (tokens.length === 0) return
+
+    const tags: Tag[] = tokens
+      .flatMap((token) => token.tags)
+      .filter((tag) => tag !== undefined && tag !== 'featured')
+
+    setTags([...new Set([DEFAULT_TAG, ...tags])])
+  }, [tokens])
+
+  return {
+    searchTokens,
+    searchTokenQuery,
+    setSearchTokenQuery,
+    tags,
+    activeCategory: activeTag,
+    setActiveCategory: setActiveTag,
+  }
 }

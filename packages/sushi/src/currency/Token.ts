@@ -2,8 +2,9 @@ import invariant from 'tiny-invariant'
 import { type Address, getAddress } from 'viem'
 import type { RToken } from '../tines/RPool.js'
 import { Currency } from './Currency.js'
-import type { Type } from './Type.js'
+import type { TokenTag, Type } from './Type.js'
 import { type SerializedToken, tokenSchema } from './zod.js'
+
 /**
  * Represents an ERC20 token with a unique address and some metadata.
  */
@@ -16,16 +17,16 @@ export class Token extends Currency {
    */
   public readonly address: Address
   public readonly tokenURI: string | undefined
+  public readonly tags: TokenTag[] | undefined
 
   public constructor({
-    // TODO:
-    // id,
     chainId,
     address,
     decimals,
     symbol,
     name,
     tokenURI,
+    tags,
   }: {
     chainId: number | string
     address: string
@@ -33,6 +34,7 @@ export class Token extends Currency {
     symbol?: string | undefined
     name?: string | undefined
     tokenURI?: string | undefined
+    tags?: TokenTag[] | undefined
   }) {
     super({
       chainId,
@@ -44,7 +46,7 @@ export class Token extends Currency {
       this.address = getAddress(address)
       this.id = `${chainId}:${address}`
       this.tokenURI = tokenURI
-      // this.tokenId = `${t.address || ''}_${t.chainId}`
+      this.tags = tags
     } catch {
       throw `${address} is not a valid address`
     }
@@ -93,10 +95,6 @@ export class Token extends Currency {
     }
   }
 
-  // public get tokenURI(): string {
-  //   return `tokens/${this.chainId}/${this.address}.jpg`
-  // }
-
   /**
    * Serialize to JSON object
    */
@@ -109,6 +107,7 @@ export class Token extends Currency {
       chainId: this.chainId,
       address: this.address,
       tokenURI: this.tokenURI,
+      tags: this.tags,
     })
   }
 
@@ -118,6 +117,7 @@ export class Token extends Currency {
     address,
     decimals,
     chainId,
+    tags,
   }: SerializedToken): Token {
     return new Token({
       name,
@@ -125,6 +125,7 @@ export class Token extends Currency {
       address,
       decimals,
       chainId,
+      tags,
     })
   }
 }

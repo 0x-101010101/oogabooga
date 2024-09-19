@@ -17,13 +17,7 @@
       "persistent": true
     },
     "build": {
-      "outputs": [
-        ".next/**/*",
-        "!.next/cache/**",
-        ".vercel/**/*",
-        "dist/**/*",
-        "bin"
-      ],
+      "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "dist/**/*"],
       "dependsOn": ["^build", "generate"],
       "env": [
         "ALCHEMY_ID",
@@ -37,6 +31,11 @@
         "OCTOKIT_KEY",
         "NEXT_PUBLIC_STRAPI_API_URL"
       ],
+      "cache": true
+    },
+    "build:bin": {
+      "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "bin"],
+      "dependsOn": ["^build", "generate"],
       "cache": true
     },
     "clean": {

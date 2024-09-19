@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "bun build --source-map ./src/index.ts --compile --outfile ./bin",
+    "build:bin": "bun build --source-map ./src/index.ts --compile --outfile ./bin",
+    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "bun run --watch src/index.ts",

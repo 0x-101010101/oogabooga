@@ -1,7 +1,8 @@
 import { getTokenList } from '@/api/ob-api/ob-api'
 import { useToastMessages } from '@/hooks/use-toast-messages'
-import { DEFAULT_BALANCE_DATA, DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData, Token } from '@/lib/types'
+import { isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
@@ -21,7 +22,7 @@ export const useFetchTokenList = (): useTokenListResult => {
     error: getTokenListError,
   } = useQuery({
     queryKey: ['getTokenList'],
-    queryFn: () => getTokenList(DEFAULT_CHAIN_ID),
+    queryFn: () => getTokenList(),
   })
 
   // filter duplicates
@@ -30,9 +31,8 @@ export const useFetchTokenList = (): useTokenListResult => {
       (fetchedTokens || [])
         .filter(
           (token, index, self) =>
-            self.findIndex(
-              (t) => t.id === token.id && t.address === token.address,
-            ) === index,
+            self.findIndex((t) => isEqualAddress(t.address, token.address)) ===
+            index,
         )
         .map((token) => ({ ...token, ...DEFAULT_BALANCE_DATA })),
     [fetchedTokens],

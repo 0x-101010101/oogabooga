@@ -16,15 +16,15 @@ type AddToWalletProps = {
   size?: number
   address: Address
   decimals: number
-  symbol: string
-  image: string
+  symbol?: string
+  image?: string
 }
 
 const AddToWallet = ({
   size,
   address,
   decimals,
-  symbol,
+  symbol = '',
   image,
 }: AddToWalletProps) => {
   const walletClient = useWalletClient()

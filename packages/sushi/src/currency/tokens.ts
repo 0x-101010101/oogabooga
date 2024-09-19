@@ -1,6 +1,7 @@
 import { ChainId } from '../chain/index.js'
 import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import { Token } from './Token.js'
+import type { TokenTag } from './Type'
 import {
   AAVE_ADDRESS,
   AGEUR_ADDRESS,
@@ -91,11 +92,13 @@ function addressMapToTokenMap(
     symbol,
     name,
     tokenURI,
+    tags,
   }: {
     decimals: number | string
     symbol?: string | undefined
     name?: string | undefined
     tokenURI?: string
+    tags?: TokenTag[]
   },
   map: Record<number | string, string>,
 ) {
@@ -109,6 +112,7 @@ function addressMapToTokenMap(
         symbol,
         name,
         tokenURI,
+        tags,
       }),
     ]),
   )
@@ -350,6 +354,7 @@ export const WBTC = addressMapToTokenMap(
     symbol: 'WBTC',
     name: 'Wrapped BTC',
     tokenURI: `${OB_STATIC_IMAGE_URL}/btc.png`,
+    tags: ['bluechip'],
   },
   WBTC_ADDRESS,
 ) as Record<keyof typeof WBTC_ADDRESS, Token>
@@ -390,10 +395,10 @@ export const OOGA = addressMapToTokenMap(
     name: 'OogaBooga Token',
     decimals: 18,
     tokenURI: `${OB_STATIC_IMAGE_URL}/ooga.png`,
+    tags: ['bluechip'],
   },
   OOGA_ADDRESS,
 ) as Record<keyof typeof OOGA_ADDRESS, Token>
-
 /*
  * Meant only for internal testing purposes
  * */
@@ -404,6 +409,7 @@ export const TOOGA = addressMapToTokenMap(
     name: 'Test OogaBooga Token',
     decimals: 18,
     tokenURI: `${OB_STATIC_IMAGE_URL}/ooga.png`,
+    tags: ['featured'],
   },
   TOOGA_ADDRESS,
 ) as Record<keyof typeof TOOGA_ADDRESS, Token>
@@ -504,6 +510,7 @@ export const WETH = addressMapToTokenMap(
     symbol: 'WETH',
     name: 'Wrapped Ether',
     tokenURI: `${OB_STATIC_IMAGE_URL}/eth.png`,
+    tags: ['bluechip'],
   },
   WETH_ADDRESS,
 ) as Record<keyof typeof WETH_ADDRESS, Token>
@@ -543,6 +550,7 @@ export const WNATIVE = {
     symbol: 'WBERA',
     name: 'Wrapped Bera',
     tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
+    tags: ['bluechip'],
   }),
   [ChainId.ETHEREUM]: WETH9[ChainId.ETHEREUM],
   [ChainId.SEPOLIA]: WETH9[ChainId.SEPOLIA],
@@ -876,6 +884,7 @@ export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
       symbol: 'HONEY',
       name: 'HONEY',
       tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
+      tags: ['stablecoins'],
     },
     HONEY_ADDRESS,
   ) as Record<keyof typeof HONEY_ADDRESS, Token>
@@ -909,6 +918,7 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
       symbol: 'USDC',
       name: 'USD Coin',
       tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
+      tags: ['stablecoins'],
     },
     USDC_ADDRESS,
   ) as Omit<
@@ -946,6 +956,7 @@ export const USDT: Record<keyof typeof USDT_ADDRESS, Token> = {
       symbol: 'USDT',
       name: 'Tether USD',
       tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
+      tags: ['stablecoins'],
     },
     USDT_ADDRESS,
   ) as Omit<
@@ -981,6 +992,7 @@ export const DAI = addressMapToTokenMap(
     symbol: 'DAI',
     name: 'Dai Stablecoin',
     tokenURI: `${OB_STATIC_IMAGE_URL}/dai.png`,
+    tags: ['stablecoins'],
   },
   DAI_ADDRESS,
 ) as Record<keyof typeof DAI_ADDRESS, Token>

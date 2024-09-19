@@ -573,6 +573,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Kodiak token',
       tokenURI:
         'https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB',
+      tags: ['bluechip'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -589,6 +590,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'YEET',
       name: 'YEET',
       tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
+      tags: ['memecoins'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -616,6 +618,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Beartic Token',
       tokenURI:
         'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmdeiJH4m9nWDLWPDhtPHFEVTPDTSJ6dK5odfDKBTG2iJZ',
+      tags: ['bluechip'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -689,6 +692,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'KEVIN',
       name: 'KEVIN TOKEN',
       tokenURI: `${OB_STATIC_IMAGE_URL}/kevin.png`,
+      tags: ['bluechip'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
