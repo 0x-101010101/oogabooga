@@ -14,7 +14,7 @@ import { treaty } from '@elysiajs/eden'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
 
-const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}/info`)
+const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 const tokenListClient = treaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
 
 export const getTokenList = async () => {
