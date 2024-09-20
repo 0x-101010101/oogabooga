@@ -339,7 +339,7 @@ const handleFees = async (): Promise<void> => {
 
   const indexerAPIClient = edenTreaty<IndexerAPI>(INDEXER_API_URL)
 
-  const { data, error } = await indexerAPIClient.index.stats.get({})
+  const { data, error } = await indexerAPIClient.indexer.stats.get({})
 
   if (error) {
     logger.error('Error encountered while fetching trading stats')

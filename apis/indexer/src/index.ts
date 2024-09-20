@@ -17,5 +17,5 @@ export const db = createDb(DATABASE_URL)
 export const app = createElysiaCore({
   port: PORT,
   logger,
-  prefix: '/index',
+  prefix: '/indexer',
 }).use(index)

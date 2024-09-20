@@ -11,11 +11,13 @@ import {
 } from '@/lib/schemas/trade-data-schema-result'
 import type { Token } from '@/lib/types'
 import { treaty } from '@elysiajs/eden'
+import type { IndexerAPI } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
 
 const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 const tokenListClient = treaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
+const indexerClient = treaty<IndexerAPI>(`${CONFIG.OB_API_BASE_URL}`)
 
 export const getTokenList = async () => {
   const tokens = await tokenListClient['token-list'].tokens.get()
@@ -30,6 +32,15 @@ export const getNotificationBanners = async () => {
   }
 
   return notifications.data
+}
+
+export const getAPY = async () => {
+  const { data } = await indexerClient.indexer.apy.get()
+  if (!data) {
+    return 0
+  }
+
+  return data.apy
 }
 
 export const getTokenPrices = (

@@ -11,6 +11,7 @@ import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
+import { useAPY } from '../hooks/use-apy'
 
 const REWARDS_EPSILON = 1e-2
 
@@ -24,6 +25,8 @@ const StakingStats = () => {
   const { claim, isPending } = useClaim()
   const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
   const { allocationData } = useSoogaAllocation({ isAllocation: true })
+
+  const { apy } = useAPY()
 
   const numAmount = Number(
     formatBigIntTokenAmount(
@@ -110,7 +113,9 @@ const StakingStats = () => {
                     link="https://docs.oogabooga.io/token/staking#apy"
                   />
                 </div>
-                <div className="text-[20px] font-semibold">52%</div>
+                <div className="text-[20px] font-semibold">
+                  {(apy || 0).toFixed(2)}%
+                </div>
               </div>
             </div>
 

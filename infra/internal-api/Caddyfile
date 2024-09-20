@@ -29,7 +29,7 @@
 			reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
 		}
 
-		handle /index/* {
+		handle /indexer/* {
 			reverse_proxy {$INDEXER_HOST}
 		}
 
