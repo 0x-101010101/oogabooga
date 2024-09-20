@@ -7,3 +7,6 @@ watchPatterns = ["cron/fees-handling/**", "packages/**", "!/*.md", "bun.lockb", 
 cronSchedule = "0 0 * * 0"
 region = "europe-west4"
 
+[environments.pr.deploy]
+cronSchedule = ""
+startCommand = "echo Skipping cron on PR environment" # comment this out for testing

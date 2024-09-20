@@ -12,7 +12,7 @@ ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
 RUN bun turbo build --filter @cron/apy
 
-FROM gcr.io/distroless/base-debian11
+FROM debian:bullseye-slim
 WORKDIR /app
 COPY --from=build /app/cron/apy/bin /app/bin
 

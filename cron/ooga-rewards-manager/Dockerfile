@@ -12,7 +12,7 @@ ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
 RUN bun turbo build --filter @cron/ooga-rewards-manager
 
-FROM gcr.io/distroless/base-debian11
+FROM debian:bullseye-slim
 WORKDIR /app
 COPY --from=build /app/cron/ooga-rewards-manager/bin /app/bin
 
