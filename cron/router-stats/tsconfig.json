@@ -1,16 +1,3 @@
 {
-	"extends": ["@tsconfig/strictest/tsconfig", "@tsconfig/node18/tsconfig"],
-	"exclude": ["node_modules", "dist"],
-	"files": ["index.ts"],
-	"compilerOptions": {
-		"outDir": "./dist",
-		"rootDir": ".",
-		"lib": ["ESNext"],
-		"module": "ESNext",
-		"moduleResolution": "Bundler",
-		"target": "ESNext",
-		"esModuleInterop": true,
-		"skipLibCheck": true,
-		"types": ["bun-types"]
-	}
+  "extends": "@oogabooga/typescript-config/base.json",
 }

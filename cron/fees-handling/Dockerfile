@@ -10,7 +10,7 @@ ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
-RUN bun turbo build --filter @cron/fees-handling
+RUN bun turbo build:bin --filter @cron/fees-handling
 
 FROM debian:bullseye-slim
 WORKDIR /app

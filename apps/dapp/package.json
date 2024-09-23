@@ -60,7 +60,6 @@
     "@oogabooga/indexer": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "latest",
     "@types/d3": "^7.4.3",
     "@types/d3-sankey": "^0.12.4",
     "@types/howler": "^2.2.11",
@@ -70,7 +69,6 @@
     "@types/react-dom": "^18",
     "elysia": "^1.1.12",
     "postcss": "^8",
-    "tailwindcss": "^3.4.1",
-    "typescript": "5.5.4"
+    "tailwindcss": "^3.4.1"
   }
 }

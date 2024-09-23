@@ -11,7 +11,7 @@
     "cron/*"
   ],
   "scripts": {
-    "build": "turbo run build",
+    "build": "turbo run build --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor",
     "check": "turbo run check --no-cache --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",

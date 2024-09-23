@@ -3,7 +3,8 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
-    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "build": "tsc",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourceMap",
     "check": "tsc --pretty --noEmit"
   },
   "dependencies": {
@@ -18,8 +19,7 @@
     "@oogabooga/config-manager": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "typescript": "5.5.3"
+    "@oogabooga/typescript-config": "workspace:*"
   },
   "type": "module"
 }

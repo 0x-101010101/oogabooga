@@ -65,9 +65,9 @@ export function comparePrices(
 
 async function compareOldNewPrices(server: string, chainId: number) {
   const resOld = await fetch(`${server}/price/v1/${chainId}?oldPrices=true`)
-  const pricesOld = await resOld.json()
+  const pricesOld = (await resOld.json()) as Record<string, number>
   const resNew = await fetch(`${server}/price/v1/${chainId}`)
-  const pricesNew = await resNew.json()
+  const pricesNew = (await resNew.json()) as Record<string, number>
   comparePrices(pricesOld, pricesNew, [0.01, 0.005])
 }
 

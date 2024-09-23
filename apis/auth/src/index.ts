@@ -3,7 +3,7 @@ import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 import bearer from '@elysiajs/bearer'
-import { Analytics } from 'analytics'
+import { Analytics } from '@oogabooga/analytics'
 import { hashApiKey } from './api-keys/index.js'
 import { cache } from './cache.js'
 import { db } from './db.js'

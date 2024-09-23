@@ -9,7 +9,8 @@
     "db:check": "drizzle-kit check --config ./drizzle.config.ts",
     "db:migrate": "bun run src/migrate.ts",
     "db:seed": "bun run ./src/seed.ts",
-    "generate": "drizzle-kit generate --config ./drizzle.config.ts"
+    "generate": "drizzle-kit generate --config ./drizzle.config.ts",
+    "build": "tsc"
   },
   "dependencies": {
     "drizzle-orm": "^0.33.0",
@@ -17,7 +18,7 @@
     "viem": "2.21.6"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "drizzle-kit": "^0.24.2"
+    "drizzle-kit": "^0.24.2",
+    "@oogabooga/typescript-config": "workspace:*"
   }
 }

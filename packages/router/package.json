@@ -9,7 +9,8 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "tsc -w",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "build": "tsc"
   },
   "dependencies": {
     "@sushiswap/extractor": "workspace:*",
@@ -19,6 +20,6 @@
     "viem": "2.21.6"
   },
   "devDependencies": {
-    "typescript": "5.5.4"
+    "@oogabooga/typescript-config": "workspace:*"
   }
 }

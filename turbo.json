@@ -34,7 +34,7 @@
       "cache": true
     },
     "build:bin": {
-      "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "bin"],
+      "outputs": ["bin"],
       "dependsOn": ["^build", "generate"],
       "cache": true
     },

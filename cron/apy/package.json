@@ -3,13 +3,13 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
-    "build": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "build": "tsc",
     "check": "tsc --pretty --noEmit"
   },
   "devDependencies": {
-    "@types/bun": "latest",
     "@types/luxon": "^3.4.2",
-    "typescript": "5.5.3"
+    "@oogabooga/typescript-config": "workspace:*"
   },
   "type": "module",
   "dependencies": {

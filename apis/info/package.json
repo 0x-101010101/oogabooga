@@ -17,6 +17,6 @@
     "@oogabooga/utils": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@oogabooga/typescript-config": "workspace:*"
   }
 }
