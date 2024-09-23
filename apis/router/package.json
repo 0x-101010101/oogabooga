@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "artillery": "2.0.20",
-    "autocannon": "7.14.0",
+    "autocannon": "7.15.0",
     "ts-node": "10.9.2",
     "@oogabooga/typescript-config": "workspace:*"
   }
