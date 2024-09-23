@@ -4,8 +4,7 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun index.ts 2>&1 | bunx pino-pretty",
-    "check": "tsc --pretty --noEmit",
-    "build": "tsc"
+    "check": "tsc --pretty --noEmit"
   },
   "dependencies": {
     "radash": "^12.1.0"

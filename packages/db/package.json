@@ -9,8 +9,7 @@
     "db:check": "drizzle-kit check --config ./drizzle.config.ts",
     "db:migrate": "bun run src/migrate.ts",
     "db:seed": "bun run ./src/seed.ts",
-    "generate": "drizzle-kit generate --config ./drizzle.config.ts",
-    "build": "tsc"
+    "generate": "drizzle-kit generate --config ./drizzle.config.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.33.0",

@@ -3,8 +3,7 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "check": "tsc --pretty --noEmit",
-    "build": "tsc"
+    "check": "tsc --pretty --noEmit"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

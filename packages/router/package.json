@@ -9,8 +9,7 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "tsc -w",
-    "prepublishOnly": "bun run build",
-    "build": "tsc"
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@sushiswap/extractor": "workspace:*",
