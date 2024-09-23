@@ -6,7 +6,6 @@
   "main": "src/index.ts",
   "scripts": {
     "build:bin": "bun build --source-map ./src/index.ts --compile --outfile ./bin",
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "tsc -w",

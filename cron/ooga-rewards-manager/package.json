@@ -3,7 +3,6 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
-    "build": "tsc",
     "build:bin": "bun build index.ts --compile --outfile ./bin --sourceMap",
     "check": "tsc --pretty --noEmit"
   },
