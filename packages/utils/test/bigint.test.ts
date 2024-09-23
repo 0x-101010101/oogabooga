@@ -22,7 +22,7 @@ describe('zBigint', () => {
   })
   it('should handle normal bigint', () => {
     const schema = z.bigint()
-    const res = schema.safeParse(100)
+    const res = schema.safeParse(100n)
     expect(res.success).toBe(true)
     expect(res.data).toBe(100n)
   })

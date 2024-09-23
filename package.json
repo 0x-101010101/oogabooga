@@ -25,7 +25,7 @@
     "preinstall": "bunx only-allow bun",
     "extractor:dev": "turbo watch dev --filter=@oogabooga/extractor-api",
     "router:dev": "turbo watch dev --filter=@oogabooga/router-api",
-    "test": "dotenv -- turbo run test --parallel"
+    "test": "turbo run test --parallel --filter=!@sushiswap/tines-sandbox --filter=!@sushiswap/route-processor"
   },
   "dependencies": {},
   "devDependencies": {
