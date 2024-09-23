@@ -145,9 +145,6 @@
     "test:debug": "vitest --inspect-brk --no-threads run -c ./test/vitest.config.ts",
     "test:watch": "vitest dev -c ./test/vitest.config.ts"
   },
-  "jest": {
-    "setupFilesAfterEnv": ["./test/setupTests.js"]
-  },
   "dependencies": {
     "@ethersproject/abi": "5.7.0",
     "@ethersproject/address": "5.7.0",
