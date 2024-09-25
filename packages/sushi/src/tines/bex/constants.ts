@@ -1,5 +1,3 @@
-export const ROUND_PRECISION_WEI = 4
-
 export const PoolIdxList = [36000, 36001, 36002] as const
 
 export type PoolIdx = (typeof PoolIdxList)[number]
