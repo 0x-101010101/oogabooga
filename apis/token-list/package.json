@@ -5,7 +5,7 @@
   "type": "module",
   "types": "./src/types.ts",
   "scripts": {
-    "build:bin": "bun build src/index.ts --compile --outfile ./bin",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap --minify",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "bun run --hot src/index.ts",

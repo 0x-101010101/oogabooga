@@ -3,9 +3,8 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
-    "build:bin": "bun build index.ts --compile --outfile ./bin --sourceMap",
-    "check": "tsc --pretty --noEmit",
-    "build": "tsc"
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap --minify",
+    "check": "tsc --pretty --noEmit"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

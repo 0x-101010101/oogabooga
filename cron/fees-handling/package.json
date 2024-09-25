@@ -3,7 +3,7 @@
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
-    "build:bin": "bun build index.ts --compile --outfile ./bin --sourceMap",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap --minify",
     "check": "tsc --pretty --noEmit"
   },
   "dependencies": {
