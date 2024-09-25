@@ -69,7 +69,7 @@ const TokenSelectDialog = () => {
             <Input
               value={searchTokenQuery}
               placeholder="Search by token name or address"
-              className="p-2 h-[40px] w-full mb-4 placeholder:text-mainblack-foreground bg-input-bg rounded-lg focus:border-mainblack-foreground"
+              className="p-2 h-[40px] w-full placeholder:text-mainblack-foreground bg-input-bg rounded-lg focus:border-mainblack-foreground"
               onInput={(e) => setSearchTokenQuery(e.currentTarget.value)}
               icon={
                 <Image
@@ -82,7 +82,7 @@ const TokenSelectDialog = () => {
               }
             />
 
-            <div className="flex flex-row gap-2 flex-wrap mb-2">
+            <div className="flex flex-row gap-2 flex-wrap mb-2 mt-4">
               {tags.length !== 0 &&
                 tags.map((tag) => (
                   <div

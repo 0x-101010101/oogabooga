@@ -1,0 +1,239 @@
+import { HISTORY_TABLE_TABS } from '@/app/history/constant'
+import { TokenAmount } from '@/app/history/tx-table/token-amount'
+import { fetchSwaps, formatTimestamp } from '@/app/history/utils'
+import CopyLabel from '@/components/copy-label/copy-label'
+import ExplorerLink from '@/components/explorer-link/explorer-link'
+import ObLoader from '@/components/ob-loader/ob-loader'
+import { usePageSize } from '@/hooks/use-page-size'
+import { formatAddressString } from '@/lib/utils'
+import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { useEffect, useRef } from 'react'
+import type { Hash } from 'viem'
+import { useAccount } from 'wagmi'
+
+type TxTableProps = {
+  currentTab: string
+  hash: Hash | undefined
+}
+
+const TxTable = ({ currentTab, hash }: TxTableProps) => {
+  const { address } = useAccount()
+
+  const { isMobile } = usePageSize()
+
+  const {
+    status,
+    data,
+    isFetchingNextPage,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ['routes', currentTab, hash],
+    queryFn: (ctx) =>
+      fetchSwaps(
+        10,
+        ctx.pageParam,
+        currentTab === HISTORY_TABLE_TABS[1].value ? address : undefined,
+        hash,
+      ),
+    getNextPageParam: (lastGroup) => lastGroup.nextOffset,
+    initialPageParam: 0,
+    refetchInterval: 1000,
+  })
+
+  const allRows = data ? data.pages.flatMap((d) => d.rows) : []
+
+  const parentRef = useRef<HTMLDivElement>(null)
+
+  const rowVirtualizer = useVirtualizer({
+    count: hasNextPage ? allRows.length + 1 : allRows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => (isMobile ? 150 : 72),
+    overscan: 3,
+  })
+
+  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    const [lastItem] = [...rowVirtualizer.getVirtualItems()].reverse()
+
+    if (!lastItem) {
+      return
+    }
+
+    if (
+      lastItem.index >= allRows.length - 1 &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
+      fetchNextPage()
+    }
+  }, [
+    hasNextPage,
+    fetchNextPage,
+    allRows.length,
+    isFetchingNextPage,
+    rowVirtualizer.getVirtualItems(),
+  ])
+
+  if (currentTab === HISTORY_TABLE_TABS[1].value && !address) {
+    return (
+      <div className="flex flex-col h-full w-full justify-center items-center gap-2">
+        <p className="text-[#787878]">
+          Please connect wallet to see your history
+        </p>
+        <ConnectButton />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {status === 'pending' || isLoading ? (
+        <div className="flex flex-row w-full h-full justify-center items-center">
+          <ObLoader />
+        </div>
+      ) : (
+        <div className="flex flex-col">
+          {!isMobile && (
+            <div className="flex flex-row justify-between text-[12px] border-none h-[20px] text-[#787878] font-medium">
+              <div className="h-[20px] flex-1">Latest swaps</div>
+              {!address && <div className="h-[20px] flex-1">From address</div>}
+              <div className="h-[20px] flex-1">From token</div>
+              <div className="h-[20px] flex-1">To token</div>
+              <div className="h-[20px] flex-1 text-right !pr-[50px]">Date</div>
+            </div>
+          )}
+
+          <div
+            ref={parentRef}
+            className="List flex w-full pr-8"
+            style={{
+              height: `56vh`,
+              width: `100%`,
+              overflow: 'auto',
+            }}
+          >
+            <div
+              style={{
+                height: `${rowVirtualizer.getTotalSize()}px`,
+                width: '100%',
+                position: 'relative',
+              }}
+            >
+              {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                const isLoaderRow = virtualRow.index > allRows.length - 1
+                const route = allRows[virtualRow.index]
+
+                return (
+                  <div
+                    key={virtualRow.index}
+                    className={`text-[14px] h-[20px] flex ${isMobile ? 'flex-col items-left py-2 pb-3 border-b border-[#404040]' : 'flex-row items-center'} justify-between `}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: `${virtualRow.size}px`,
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                  >
+                    {isLoaderRow ? (
+                      hasNextPage ? (
+                        'Loading more...'
+                      ) : null
+                    ) : (
+                      <>
+                        <div className={isMobile ? 'text-left' : `flex-1`}>
+                          <div className="flex flex-row gap-1">
+                            <p className="text-[14px] font-medium">
+                              {formatAddressString(route.transactionHash)}
+                            </p>
+                            <CopyLabel
+                              contentToCopy={route.transactionHash}
+                              copyIconSize={10}
+                              successMessage="Transaction hash copied to clipboard"
+                            />
+                            <ExplorerLink
+                              hash={route.transactionHash}
+                              iconSize={13}
+                            />
+                          </div>
+                        </div>
+                        {!address && (
+                          <div className={isMobile ? 'text-left' : `flex-1`}>
+                            <div className="flex flex-row gap-1">
+                              <p className="text-[14px] font-medium">
+                                {formatAddressString(route.from)}
+                              </p>
+                              <CopyLabel
+                                contentToCopy={route.from}
+                                copyIconSize={10}
+                                successMessage="From address copied to clipboard"
+                              />
+                              <ExplorerLink hash={route.from} iconSize={13} />
+                            </div>
+                          </div>
+                        )}
+                        {isMobile ? (
+                          <div className="flex flex-row">
+                            <div className="flex-1">
+                              <p className="font-medium text-[11px] text-[#787878]">
+                                From token
+                              </p>
+                              <TokenAmount
+                                tokenAddress={route.tokenIn}
+                                tokenAmount={route.amountIn}
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <p className="font-medium text-[11px] text-[#787878]">
+                                To token
+                              </p>
+                              <TokenAmount
+                                tokenAddress={route.tokenOut}
+                                tokenAmount={route.amountOut}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex-1">
+                              <TokenAmount
+                                tokenAddress={route.tokenIn}
+                                tokenAmount={route.amountIn}
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <TokenAmount
+                                tokenAddress={route.tokenOut}
+                                tokenAmount={route.amountOut}
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        <div className={isMobile ? '' : `flex-1 text-right`}>
+                          {isMobile && (
+                            <p className="font-medium text-[11px] text-[#787878]">
+                              Date
+                            </p>
+                          )}
+                          {formatTimestamp(route.timestamp)}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default TxTable

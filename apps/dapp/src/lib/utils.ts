@@ -14,6 +14,7 @@ import type { ChangeEvent } from 'react'
 import { twMerge } from 'tailwind-merge'
 import {
   type Address,
+  type Hash,
   type Hex,
   decodeErrorResult,
   formatUnits,
@@ -259,3 +260,7 @@ export const isExcludedError = (error: any) =>
 export type ExtractElysiaReturn<T extends (...args: any) => any> = NonNullable<
   Awaited<ReturnType<T>>
 >
+
+export const formatAddressString = (address: Hash | Address) => {
+  return `${address.slice(0, 4)}...${address.slice(-4)}`
+}

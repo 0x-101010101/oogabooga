@@ -17,7 +17,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative flex w-full">
         {icon && (
-          <div className="absolute left-3 top-1/3 transform -translate-y-1/2">
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
             {icon}
           </div>
         )}

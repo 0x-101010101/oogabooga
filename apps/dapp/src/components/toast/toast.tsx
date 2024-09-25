@@ -1,10 +1,9 @@
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
+import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { TOAST_LABELS } from '@/lib/constants'
 import type { ToastType, Token } from '@/lib/types'
-import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 type ToastProps = {
@@ -85,21 +84,7 @@ const Toast = ({
           </p>
         )}
 
-        {hash && (
-          <Link
-            href={getExplorerLink(hash)}
-            target="_blank"
-            className="flex flex-row gap-2"
-          >
-            <p className="text-[10px]">View in explorer</p>{' '}
-            <Image
-              src="/target-blank-sm.svg"
-              alt="Target blank"
-              width={10}
-              height={10}
-            />
-          </Link>
-        )}
+        {hash && <ExplorerLink hash={hash} text="View in explorer" />}
       </div>
 
       {action && (

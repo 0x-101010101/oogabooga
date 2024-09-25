@@ -36,10 +36,12 @@ const ObTabs = ({
     }
   }, [activeTab])
 
+  const cols = tabs.length
+
   return (
     <div
-      className={`grid grid-cols-3} border p-1 rounded-lg flex flex-row gap-2 ${containerClasses}`}
-      style={{ gridTemplateColumns: `repeat(3, 1fr)` }}
+      className={`grid grid-cols-${cols} border p-1 rounded-lg flex-row gap-2 ${containerClasses}`}
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
     >
       {tabs.map((tab, index) => (
         <Tab

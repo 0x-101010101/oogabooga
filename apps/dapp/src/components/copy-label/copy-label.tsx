@@ -69,7 +69,7 @@ const CopyLabel = ({
           width={copyIconSize}
           height={copyIconSize}
         />
-        <p className="text-[10px]">{copyButtonText}</p>
+        {copyButtonText && <p className="text-[10px]">{copyButtonText}</p>}
       </div>
     </div>
   )

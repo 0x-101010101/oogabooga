@@ -1,3 +1,4 @@
+import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   Card,
   CardContent,
@@ -15,6 +16,7 @@ interface ObCardProps {
   footer?: ReactNode
   containerClasses?: string
   contentClasses?: string
+  isFetching?: boolean
 }
 
 const ObCard: React.FC<ObCardProps> = ({
@@ -24,26 +26,35 @@ const ObCard: React.FC<ObCardProps> = ({
   headerEndAdornment,
   containerClasses = '',
   contentClasses = '',
+  isFetching,
 }) => {
   return (
     <Card className={`w-full border rounded-lg m-2 ${containerClasses}`}>
-      {header && (
-        <CardHeader className="p-2 lg:px-3.5 xl:px-7 sm:py-3 xl:pt-3 xl:pb-4 border-b flex flex-row justify-between items-center">
-          <CardTitle className="text-[15px] sm:text-[20px] xl:text-[26px] font-medium sm:font-normal">
-            {header}
-          </CardTitle>
-          {headerEndAdornment}
-        </CardHeader>
-      )}
-      <CardContent
-        className={`p-2 lg:px-3.5 xl:px-7 border-b pb-6 ${contentClasses}`}
-      >
-        {content}
-      </CardContent>
-      {footer && (
-        <CardFooter className="p-2 lg:px-3.5 xl:px-7 flex flex-col pb-7">
-          {footer}
-        </CardFooter>
+      {isFetching ? (
+        <div className="flex flex-row w-full h-full justify-center items-center">
+          <ObLoader />
+        </div>
+      ) : (
+        <>
+          {header && (
+            <CardHeader className="p-2 lg:px-3.5 xl:px-7 sm:py-3 xl:pt-3 xl:pb-4 border-b flex flex-row justify-between items-center">
+              <CardTitle className="text-[15px] sm:text-[20px] xl:text-[26px] font-medium sm:font-normal">
+                {header}
+              </CardTitle>
+              {headerEndAdornment}
+            </CardHeader>
+          )}
+          <CardContent
+            className={`p-2 lg:px-3.5 xl:px-7 border-b pb-6 ${contentClasses}`}
+          >
+            {content}
+          </CardContent>
+          {footer && (
+            <CardFooter className="p-2 lg:px-3.5 xl:px-7 flex flex-col pb-7">
+              {footer}
+            </CardFooter>
+          )}
+        </>
       )}
     </Card>
   )
