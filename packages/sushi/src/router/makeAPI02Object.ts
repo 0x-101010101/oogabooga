@@ -33,8 +33,8 @@ function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
     tokenFrom: tokens.getTokenIndex(leg.tokenFrom)!,
     tokenTo: tokens.getTokenIndex(leg.tokenTo)!,
     share: leg.absolutePortion,
-    assumedAmountIn: BigInt(leg.assumedAmountIn).toString(),
-    assumedAmountOut: BigInt(leg.assumedAmountOut).toString(),
+    assumedAmountIn: BigInt(Math.round(leg.assumedAmountIn)).toString(),
+    assumedAmountOut: BigInt(Math.round(leg.assumedAmountOut)).toString(),
   }
 }
 
