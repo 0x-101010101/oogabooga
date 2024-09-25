@@ -1,11 +1,15 @@
 'use client'
 import { config } from '@/components/providers/providers'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { BERANAMES_ABI } from '@/lib/abi/beranames-abi'
 import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { logger } from '@/lib/pino'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
+import { useEffect } from 'react'
+import { useAccount, useReadContract } from 'wagmi'
 
 type ObConnectButtonProps = {
   showChainSelector?: boolean
@@ -24,6 +28,31 @@ const ObConnectButton = ({
   label,
   hideTextXs,
 }: ObConnectButtonProps) => {
+  const { address } = useAccount()
+
+  const berachainNames = useReadContract({
+    abi: BERANAMES_ABI,
+    address: '0xBB57539243c4D35265fBF4B2F17d67219200450F',
+    functionName: 'reverseLookup',
+    args: [address!],
+    query: {
+      enabled: !!address,
+    },
+  })
+  const berachainName = berachainNames?.data?.[0]?.join('')
+
+  const { accountModalOpen } = useAccountModal()
+
+  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (accountModalOpen) {
+      const profileTitleElement = document.getElementById('rk_profile_title')
+      if (profileTitleElement && berachainName) {
+        profileTitleElement.textContent = berachainName
+      }
+    }
+  }, [accountModalOpen])
+
   return (
     <ConnectButton.Custom>
       {({
@@ -48,6 +77,10 @@ const ObConnectButton = ({
           } catch (error) {
             logger.error(error)
           }
+        }
+
+        if (account) {
+          account.displayName = berachainName ?? account.displayName
         }
 
         return (
@@ -162,9 +195,13 @@ const ObConnectButton = ({
                       </p>
                     )}
                     <div className="flex flex-row gap-1">
-                      <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
-                        {account.displayName}{' '}
-                      </p>{' '}
+                      {berachainNames.isLoading ? (
+                        <Skeleton className="h-[23px] w-[100px]" />
+                      ) : (
+                        <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
+                          {account.displayName}{' '}
+                        </p>
+                      )}{' '}
                       <Image
                         width={20}
                         height={20}
