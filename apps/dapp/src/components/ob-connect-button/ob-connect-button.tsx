@@ -3,7 +3,7 @@ import { config } from '@/components/providers/providers'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BERANAMES_ABI } from '@/lib/abi/beranames-abi'
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { BERANAMES_DOMAIN_END, DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
@@ -39,7 +39,11 @@ const ObConnectButton = ({
       enabled: !!address,
     },
   })
-  const berachainName = berachainNames?.data?.[0]?.join('')
+
+  const beranamesDomain =
+    berachainNames?.data?.[0]?.join('') + BERANAMES_DOMAIN_END
+  const berachainName =
+    beranamesDomain.charAt(0).toUpperCase() + beranamesDomain.slice(1)
 
   const { accountModalOpen } = useAccountModal()
 
