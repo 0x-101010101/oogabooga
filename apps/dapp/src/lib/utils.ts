@@ -6,8 +6,8 @@ import {
   EXCLUDED_ERROR_MESSAGES,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
-import { logger } from '@/lib/pino'
 import type { PriceData, Signature, Token } from '@/lib/types'
+import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { type ClassValue, clsx } from 'clsx'
 import type { ChangeEvent } from 'react'
@@ -205,8 +205,19 @@ export const decodeRouterError = (errorData: Hex) => {
       data: errorData,
     })
     return { errorName, args }
-  } catch (e) {
-    logger.error(e, errorData)
+  } catch (e: any) {
+    Sentry.captureException(e, {
+      tags: { source: 'decodeRouterError' },
+      user: {
+        hash: errorData,
+      },
+      extra: {
+        messageData: e?.message,
+        stack: e?.stack,
+        name: e?.name,
+        cause: e?.cause,
+      },
+    })
   }
   return { errorName: undefined, args: undefined }
 }
