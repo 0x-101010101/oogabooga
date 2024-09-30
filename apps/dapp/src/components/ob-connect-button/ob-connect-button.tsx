@@ -30,7 +30,7 @@ const ObConnectButton = ({
 }: ObConnectButtonProps) => {
   const { address } = useAccount()
 
-  const berachainNames = useReadContract({
+  const beranamesDomains = useReadContract({
     abi: BERANAMES_ABI,
     address: '0xBB57539243c4D35265fBF4B2F17d67219200450F',
     functionName: 'reverseLookup',
@@ -41,9 +41,7 @@ const ObConnectButton = ({
   })
 
   const beranamesDomain =
-    berachainNames?.data?.[0]?.join('') + BERANAMES_DOMAIN_END
-  const berachainName =
-    beranamesDomain.charAt(0).toUpperCase() + beranamesDomain.slice(1)
+    beranamesDomains?.data?.[0]?.join('') + BERANAMES_DOMAIN_END
 
   const { accountModalOpen } = useAccountModal()
 
@@ -51,8 +49,8 @@ const ObConnectButton = ({
   useEffect(() => {
     if (accountModalOpen) {
       const profileTitleElement = document.getElementById('rk_profile_title')
-      if (profileTitleElement && berachainName) {
-        profileTitleElement.textContent = berachainName
+      if (profileTitleElement && beranamesDomain) {
+        profileTitleElement.textContent = beranamesDomain
       }
     }
   }, [accountModalOpen])
@@ -84,7 +82,7 @@ const ObConnectButton = ({
         }
 
         if (account) {
-          account.displayName = berachainName ?? account.displayName
+          account.displayName = beranamesDomain ?? account.displayName
         }
 
         return (
@@ -199,7 +197,7 @@ const ObConnectButton = ({
                       </p>
                     )}
                     <div className="flex flex-row gap-1">
-                      {berachainNames.isLoading ? (
+                      {beranamesDomains.isLoading ? (
                         <Skeleton className="h-[23px] w-[100px]" />
                       ) : (
                         <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
