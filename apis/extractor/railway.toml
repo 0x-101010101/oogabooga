@@ -16,7 +16,7 @@ sleepApplication = true
 healthcheckPath = ""
 
 [environments.pr.build]
-dockerfilePath = "./infra/Dockerfile.dummy-api"
+dockerfilePath = "./infra/dummy/Dockerfile.api"
 
 [environments.production-testnet.deploy]
 sleepApplication = false

@@ -12,7 +12,7 @@ ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
 RUN bun turbo build:bin --filter @cron/fees-handling
 
-FROM debian:bullseye-slim
+FROM gcr.io/distroless/base-debian11
 WORKDIR /app
 COPY --from=build /app/cron/fees-handling/bin /app/bin
 

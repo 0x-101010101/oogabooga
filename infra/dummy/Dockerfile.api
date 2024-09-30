@@ -1,0 +1,4 @@
+FROM alpine:latest
+
+# Create an infinite loop that does nothing
+CMD while true; do sleep 100; done

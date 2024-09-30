@@ -9,4 +9,6 @@ region = "europe-west4"
 
 [environments.pr.deploy]
 cronSchedule = ""
-startCommand = "echo Skipping cron on PR environment" # comment this out for testing
+
+[environments.pr.build]
+dockerfilePath = "./infra/dummy/Dockerfile.cron"
