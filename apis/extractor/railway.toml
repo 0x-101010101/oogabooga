@@ -13,6 +13,10 @@ region = "europe-west4"
 
 [environments.pr.deploy]
 sleepApplication = true
+healthcheckPath = ""
+
+[environments.pr.build]
+dockerfilePath = "./infra/Dockerfile.dummy-api"
 
 [environments.production-testnet.deploy]
 sleepApplication = false
