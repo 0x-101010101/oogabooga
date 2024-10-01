@@ -704,14 +704,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xA4700DFb69C5D717Cd08e5dcCa4d319F07c049Af',
-      decimals: 18,
-      symbol: 'STONE',
-      name: 'StakeStone Ether',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/stone.png`,
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x86056CDB2bF09c540B63F5a0bC054c840cB0De6c',
       decimals: 18,
       symbol: 'LORE',
