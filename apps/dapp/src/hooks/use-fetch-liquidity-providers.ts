@@ -23,10 +23,15 @@ export const useFetchLiquidityProviders = () => {
         (provider: string) => !liquidityProviders.includes(provider),
       )
 
+      const updatedSelectedLiquidityProviders =
+        selectedLiquidityProviders.filter((provider: string) =>
+          data.includes(provider),
+        )
+
       setLiquidityProviders([...data])
       // once user add liq providers first time, we should select all them by default, once we add new liq providers we adding it to the selected ones
       setSelectedLiquidityProviders([
-        ...selectedLiquidityProviders,
+        ...updatedSelectedLiquidityProviders,
         ...newLiquidityProviders,
       ])
     }
