@@ -18,6 +18,7 @@ type ObConnectButtonProps = {
   fullWidth?: boolean
   label?: string
   hideTextXs?: boolean
+  wrongNetworkLabel?: string
 }
 
 const ObConnectButton = ({
@@ -27,6 +28,7 @@ const ObConnectButton = ({
   fullWidth,
   label,
   hideTextXs,
+  wrongNetworkLabel,
 }: ObConnectButtonProps) => {
   const { address } = useAccount()
 
@@ -40,8 +42,8 @@ const ObConnectButton = ({
     },
   })
 
-  const beranamesDomain =
-    beranamesDomains?.data?.[0]?.join('') + BERANAMES_DOMAIN_END
+  const domain = beranamesDomains?.data?.[0]
+  const beranamesDomain = domain?.join('') + BERANAMES_DOMAIN_END
 
   const { accountModalOpen } = useAccountModal()
 
@@ -49,7 +51,7 @@ const ObConnectButton = ({
   useEffect(() => {
     if (accountModalOpen) {
       const profileTitleElement = document.getElementById('rk_profile_title')
-      if (profileTitleElement && beranamesDomain) {
+      if (profileTitleElement && domain) {
         profileTitleElement.textContent = beranamesDomain
       }
     }
@@ -82,7 +84,7 @@ const ObConnectButton = ({
         }
 
         if (account) {
-          account.displayName = beranamesDomain ?? account.displayName
+          account.displayName = domain ? beranamesDomain : account.displayName
         }
 
         return (
@@ -141,7 +143,9 @@ const ObConnectButton = ({
                     }
                     onClick={switchToDefaultChain}
                   >
-                    Switch network to bArtio
+                    {wrongNetworkLabel
+                      ? wrongNetworkLabel
+                      : 'Switch network to bArtio'}
                   </Button>
                 )
               }

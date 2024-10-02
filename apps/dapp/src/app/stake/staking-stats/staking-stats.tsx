@@ -3,8 +3,10 @@ import { useClaim } from '@/app/stake/hooks/use-claim'
 import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import ObCard from '@/components/ob-card/ob-card'
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
+import { useConnectedAccount } from '@/hooks/use-connected-account'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
@@ -16,6 +18,8 @@ import { useAPY } from '../hooks/use-apy'
 const REWARDS_EPSILON = 1e-2
 
 const StakingStats = () => {
+  const { isConnected } = useConnectedAccount()
+
   const { isMobile } = usePageSize()
   const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
   const { data: sOogaBalance } = useTokenBalance({
@@ -81,24 +85,28 @@ const StakingStats = () => {
                 </p>
               </div>
             </div>
-            <Button
-              className="h-[40px] p-0 leading-[40px] text-[13px] !px-3 lg:!px-[10px] lg:min-w-[159px] lg:max-w-[159px] font-medium"
-              disabled={Number(rewardsAmount) === 0}
-              onClick={claim}
-              isLoading={isPending}
-              loaderSize={20}
-            >
-              {!isMobile && (
-                <Image
-                  src="/icons/reward.png"
-                  alt="Claim rewards"
-                  width={20}
-                  height={20}
-                  className="mr-2"
-                />
-              )}
-              Claim rewards
-            </Button>
+            {isConnected ? (
+              <Button
+                className="h-[40px] p-0 leading-[40px] text-[13px] !px-3 lg:!px-[10px] lg:min-w-[159px] lg:max-w-[159px] font-medium"
+                disabled={Number(rewardsAmount) === 0}
+                onClick={claim}
+                isLoading={isPending}
+                loaderSize={20}
+              >
+                {!isMobile && (
+                  <Image
+                    src="/icons/reward.png"
+                    alt="Claim rewards"
+                    width={20}
+                    height={20}
+                    className="mr-2"
+                  />
+                )}
+                Claim rewards
+              </Button>
+            ) : (
+              <ObConnectButton wrongNetworkLabel="Switch to bArtio" />
+            )}
           </div>
 
           <div className="flex flex-row pt-2 justify-between md:justify-start">

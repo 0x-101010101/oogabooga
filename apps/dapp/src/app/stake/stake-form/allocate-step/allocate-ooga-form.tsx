@@ -2,9 +2,11 @@ import { STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { useApproveSoogaUsage } from '@/app/stake/hooks/use-approve-sooga-usage'
 import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
 import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
+import { useConnectedAccount } from '@/hooks/use-connected-account'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
@@ -25,6 +27,7 @@ const AllocateOogaForm = ({
   onSuccess,
   type,
 }: AllocateOogaFormContentProps) => {
+  const { isConnected } = useConnectedAccount()
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
 
@@ -149,14 +152,20 @@ const AllocateOogaForm = ({
         />
       </div>
 
-      <Button
-        className="w-full mt-4 mb-4"
-        disabled={isAllocationButtonDisabled}
-        onClick={onAllocationSubmit}
-        isLoading={isLoading}
-      >
-        {debouncedStakeButtonText}
-      </Button>
+      <div className="mt-4 mb-4">
+        {isConnected ? (
+          <Button
+            className="w-full mt-4 mb-4"
+            disabled={isAllocationButtonDisabled}
+            onClick={onAllocationSubmit}
+            isLoading={isLoading}
+          >
+            {debouncedStakeButtonText}
+          </Button>
+        ) : (
+          <ObConnectButton fullWidth />
+        )}
+      </div>
     </div>
   )
 }

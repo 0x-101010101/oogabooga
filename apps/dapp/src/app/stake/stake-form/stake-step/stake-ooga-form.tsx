@@ -4,9 +4,11 @@ import { useSoogaUnstake } from '@/app/stake/hooks/use-sooga-unstake'
 import { useVestingData } from '@/app/stake/hooks/use-vesting-data'
 import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
 import UnstakingCooldownPeriodField from '@/app/stake/stake-form/stake-step/unstaking-cooldown-period-field'
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
+import { useConnectedAccount } from '@/hooks/use-connected-account'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
@@ -25,6 +27,8 @@ type StakeFormContentProps = {
 }
 
 const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
+  const { isConnected } = useConnectedAccount()
+
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('tokenAmount')
   const durationInSeconds = stakeForm.watch('durationInSeconds')
@@ -225,14 +229,20 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
         </p>
       )}
 
-      <Button
-        className="w-full mt-4 mb-4"
-        disabled={isStakeButtonDisabled}
-        onClick={onStakeSubmit}
-        isLoading={isLoading}
-      >
-        {debouncedStakeButtonText}
-      </Button>
+      <div className="mt-4 mb-4">
+        {isConnected ? (
+          <Button
+            className="w-full"
+            disabled={isStakeButtonDisabled}
+            onClick={onStakeSubmit}
+            isLoading={isLoading}
+          >
+            {debouncedStakeButtonText}
+          </Button>
+        ) : (
+          <ObConnectButton fullWidth />
+        )}
+      </div>
     </div>
   )
 }

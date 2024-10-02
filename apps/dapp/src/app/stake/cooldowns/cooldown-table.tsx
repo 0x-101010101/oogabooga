@@ -1,8 +1,10 @@
 import CooldownItem from '@/app/stake/cooldowns/cooldown-item'
 import { useUserRedeems } from '@/app/stake/hooks/use-user-redeems'
 import ContentLoader from '@/components/ob-loader/content-loader'
+import { useConnectedAccount } from '@/hooks/use-connected-account'
 
 const CooldownTable = () => {
+  const { isConnected } = useConnectedAccount()
   const { redeems, isPending, refetch } = useUserRedeems({
     refetchInterval: 10000,
   })
@@ -53,6 +55,7 @@ const CooldownTable = () => {
                 isPassedEndTime={isPassedEndTime}
                 humanizeRemainingTime={humanizeRemainingTime}
                 refetch={refetch}
+                isShowClaimButton={isConnected}
               />
             )
           })

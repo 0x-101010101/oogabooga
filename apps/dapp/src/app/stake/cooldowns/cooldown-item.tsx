@@ -10,6 +10,7 @@ interface CooldownItemProps {
   isPassedEndTime: (endTime: number) => boolean
   humanizeRemainingTime: (endTime: bigint) => string | undefined
   refetch: () => void
+  isShowClaimButton: boolean
 }
 
 const CooldownItem: React.FC<CooldownItemProps> = ({
@@ -19,6 +20,7 @@ const CooldownItem: React.FC<CooldownItemProps> = ({
   isPassedEndTime,
   humanizeRemainingTime,
   refetch,
+  isShowClaimButton,
 }) => {
   return (
     <div className="flex text-[13px] h-[50px] items-center" key={index}>
@@ -29,13 +31,15 @@ const CooldownItem: React.FC<CooldownItemProps> = ({
           OOGA_TOKEN_DETAILS.symbol,
         )}
       </div>
-      <div className="flex-1 text-right">
-        {isPassedEndTime(Number.parseInt(endTime.toString())) ? (
-          <ClaimButton index={index} onSuccess={refetch} />
-        ) : (
-          humanizeRemainingTime(endTime)
-        )}
-      </div>
+      {isShowClaimButton && (
+        <div className="flex-1 text-right">
+          {isPassedEndTime(Number.parseInt(endTime.toString())) ? (
+            <ClaimButton index={index} onSuccess={refetch} />
+          ) : (
+            humanizeRemainingTime(endTime)
+          )}
+        </div>
+      )}
     </div>
   )
 }
