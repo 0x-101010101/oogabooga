@@ -1,6 +1,7 @@
 'use client'
 
 import ErrorMessage from '@/components/error-message/error-message'
+import { isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect } from 'react'
 
@@ -13,7 +14,9 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    if (!isExcludedError(error)) {
+      Sentry.captureException(error)
+    }
   }, [error])
 
   return <ErrorMessage reset={reset} error={error} />

@@ -170,9 +170,10 @@ export const SECOND_TO_TIME_UNIT = {
 }
 
 export const EXCLUDED_ERROR_MESSAGES = [
-  'User rejected the request.',
+  'User rejected',
   'MetaMask Tx Signature: User denied transaction signature.',
   'User cancelled',
+  'wallet must has at least one account',
 ]
 
 export const MAX_LOADING_DURATION = 120000
