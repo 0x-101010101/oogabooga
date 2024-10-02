@@ -1,9 +1,7 @@
 name: Prod Migrations
 
 on:
-  pull_request:
-    types: 
-      - closed
+  push:
     branches: 
       - production
 
@@ -15,7 +13,6 @@ env:
 
 jobs:
   release:
-    if: github.event.pull_request.merged == true
     name: Release
     runs-on: ubuntu-latest
     steps:
