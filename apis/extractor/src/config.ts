@@ -17,9 +17,6 @@ import {
   BERADROME_FACTORY_ADDRESS,
   type BeradromeChainId,
   type ExtractorSupportedChainId,
-  GRAND_CONQUEST_FACTORY_ADDRESS,
-  type GrandConquestChainId,
-  Grand_Conquest_INIT_CODE_HASH,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   type HenloDexChainId,
@@ -62,15 +59,6 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
     provider: LiquidityProviders.KodiakV2,
     fee: 0.003,
     initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
-  } as const
-}
-
-export function grandConquestFactory(chainId: GrandConquestChainId): FactoryV2 {
-  return {
-    address: GRAND_CONQUEST_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.GrandConquest,
-    fee: 0.01,
-    initCodeHash: Grand_Conquest_INIT_CODE_HASH[chainId],
   } as const
 }
 
@@ -161,7 +149,6 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
       henloDexFactory(ChainId.BERACHAIN_BARTIO),
-      grandConquestFactory(ChainId.BERACHAIN_BARTIO),
     ],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],

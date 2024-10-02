@@ -6,7 +6,6 @@ import type { PoolCode } from '../pool-codes/index.js'
 export enum LiquidityProviders {
   KodiakV2 = 'KodiakV2',
   KodiakV3 = 'KodiakV3',
-  GrandConquest = 'GrandConquest',
   Honeypot = 'Honeypot',
   NativeWrap = 'NativeWrap',
   HoneySwap = 'HoneySwap',
