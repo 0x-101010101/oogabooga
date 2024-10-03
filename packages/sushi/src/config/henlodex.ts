@@ -18,5 +18,5 @@ export const HENLO_DEX_INIT_CODE_HASH: Record<HenloDexChainId, `0x${string}`> =
     [ChainId.BERACHAIN_ARTIO]:
       '0xba357f70bac08f1e0258902ce719ae84169140989ed29b6ff8d9e8e7202ccfbc',
     [ChainId.BERACHAIN_BARTIO]:
-      '0x5c37f242e566172d138bd3881dd0d7135cf5b149c11e8f180f609123a9d3c667',
+      '0x01c6924fe49e311a25ea340075bef79b616d6a8a4374a42f34484bf0ae719821',
   }
