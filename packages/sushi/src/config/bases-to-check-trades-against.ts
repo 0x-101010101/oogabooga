@@ -726,6 +726,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Pollen Governance (POLLEN)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/pollen.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x257115d5293F377E43382591f485DBCc5786975c',
+      decimals: 18,
+      symbol: 'BHOT',
+      name: 'BHoneyOT',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x88F0bc87246Ec8B44AA9641B14c99e7b01Dde86D',
+      decimals: 18,
+      symbol: 'BHYT',
+      name: 'BHoneyYT',
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
