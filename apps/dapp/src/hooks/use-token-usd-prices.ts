@@ -3,6 +3,7 @@ import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import type { Token } from '@/lib/types'
 import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
+import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
@@ -20,7 +21,7 @@ export const useTokenUsdPrices = (tokens: Token[]): UseTokenPricesResult => {
 
   const prices = useMemo(() => {
     const tokensNonNative = tokens.map((token) =>
-      getNonNativeTokenAddress(token),
+      toLowerCaseAddress(getNonNativeTokenAddress(token)),
     )
 
     if (!data) return undefined
