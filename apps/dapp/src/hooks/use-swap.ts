@@ -55,7 +55,8 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
   const handleSwap = async () => {
     if (
       isSufficientAllowance ||
-      tradeData?.routerArgs?.swapTokenInfo?.inputToken === zeroAddress
+      (tradeData?.hasExecutionArgs &&
+        tradeData.routerArgs?.swapTokenInfo?.inputToken === zeroAddress)
     ) {
       swap()
     } else {
