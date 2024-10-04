@@ -7,6 +7,7 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
 import type { PriceData, Signature, Token } from '@/lib/types'
+import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { type ClassValue, clsx } from 'clsx'
@@ -98,7 +99,8 @@ export const formatPriceData = (
     decimals,
   )
 
-  const usdPrice = usdPriceData?.[(tokenAddress ?? '') as Address]
+  const usdPrice =
+    usdPriceData?.[toLowerCaseAddress((tokenAddress ?? '') as Address)]
   const usdBalance = usdPrice
     ? roundAmount(Number(balance) * usdPrice)
     : undefined
