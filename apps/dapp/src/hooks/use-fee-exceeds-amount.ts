@@ -25,10 +25,11 @@ export const useFeeExceedsAmount = () => {
     const balance = formatBigIntTokenAmount(data.value, data.decimals)
 
     return (
+      fromToken.isNative &&
       Number(fromTokenAmount) + BERA_EPSILON > Number(balance) &&
       !(Number(fromTokenAmount) > Number(balance))
     )
-  }, [fromTokenAmount, data])
+  }, [fromTokenAmount, data, fromToken.isNative])
 
   return { isFeesExceedAmountError }
 }

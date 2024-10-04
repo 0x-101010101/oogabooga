@@ -16,7 +16,7 @@ const CurrentTokenValue = ({ type, price }: CurrentTokenValueProps) => {
     <>
       {price && (
         <p
-          className={`text-[10px] text-mainblack-foreground absolute ${type === TokenAmountControlTypes.Pay ? 'right-[55px]' : 'right-[15px]'} top-[16px] max-w-[80px] overflow-hidden`}
+          className={`text-[10px] text-mainblack-foreground absolute ${type === TokenAmountControlTypes.Pay ? 'right-[57px]' : 'right-[15px]'} top-[16px] max-w-[80px] overflow-hidden`}
         >
           ${formatLargeNumber(roundAmount(Number(amount) * price))}
         </p>
