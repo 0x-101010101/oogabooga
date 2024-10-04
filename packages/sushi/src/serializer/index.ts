@@ -9,9 +9,11 @@ import {
   BentoPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
+  BerpPoolCode,
   BexCrocSwapPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
+  HoneySwapPoolCode,
   IzumiPoolCode,
   NativeWrapBridgePoolCode,
   type PoolCode,
@@ -28,6 +30,7 @@ import {
   CurveMultitokenCore,
   CurveMultitokenPool,
   CurvePool,
+  HoneySwapRPool,
   IzumiPool,
   type RToken,
   RebaseInternal,
@@ -59,8 +62,11 @@ serializer.declarePersistable(BeradromeRPool)
 serializer.declarePersistable(BeradromeRedeemPoolCode)
 serializer.declarePersistable(BeradromeRedeemRPool)
 serializer.declarePersistable(BerpRPool)
+serializer.declarePersistable(BerpPoolCode)
 serializer.declarePersistable(BexCrocSwapPoolCode)
 serializer.declarePersistable(BexCrocSwapRPool)
+serializer.declarePersistable(HoneySwapRPool)
+serializer.declarePersistable(HoneySwapPoolCode)
 
 export { serializer }
 
@@ -126,6 +132,11 @@ export function makeSerializable(poolCodes: PoolCode[]) {
       //core.currentFlow = core.currentFlow.map(r => String(r) as unknown as bigint)
     } else if (pool instanceof BeradromeRPool) {
       pool.virtualReserve0 = String(pool.virtualReserve0) as unknown as bigint
+    } else if (pool instanceof BerpRPool) {
+      pool.availableToMint = String(pool.availableToMint) as unknown as bigint
+      pool.shareToAssetsPrice = String(
+        pool.shareToAssetsPrice,
+      ) as unknown as bigint
     }
   })
 }
@@ -179,6 +190,9 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
       //core.currentFlow = core.currentFlow.map(r => BigInt(r))
     } else if (pool instanceof BeradromeRPool) {
       pool.virtualReserve0 = BigInt(pool.virtualReserve0)
+    } else if (pool instanceof BerpRPool) {
+      pool.availableToMint = BigInt(pool.availableToMint)
+      pool.shareToAssetsPrice = BigInt(pool.shareToAssetsPrice)
     }
   })
 }
