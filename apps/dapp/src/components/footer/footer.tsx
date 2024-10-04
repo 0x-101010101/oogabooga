@@ -17,8 +17,16 @@ const Footer = () => {
             <FooterLink
               link={{
                 text: 'PRIVACY POLICY',
-                subText: '',
+                subText: 'LEGAL TERMS',
                 link: '/privacy-policy',
+              }}
+              visibleXs
+            />
+            <FooterLink
+              link={{
+                text: 'SECURITY AUDIT',
+                subText: 'POWERED BY ZELLIC',
+                link: 'https://github.com/Zellic/publications/blob/master/Ooga%20Booga%20-%20Zellic%20Audit%20Report.pdf',
               }}
               visibleXs
             />

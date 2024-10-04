@@ -94,6 +94,7 @@ export const DEFAULT_TO_TOKEN = {
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
   twitter: 'https://twitter.com/0xoogabooga',
   discord: 'https://discord.com/invite/0xoogabooga',
+  github: 'https://github.com/0xoogabooga',
 }
 
 export const DEFAULT_ERROR_MESSAGE = 'Server side issue'
@@ -108,6 +109,11 @@ export const FOOTER_LINKS: FootLink[] = [
     text: 'DOCS',
     subText: 'LEARN MORE',
     link: 'https://docs.oogabooga.io/',
+  },
+  {
+    text: 'SECURITY AUDIT',
+    subText: 'ZELIC REPORT',
+    link: 'https://github.com/Zellic/publications/blob/master/Ooga%20Booga%20-%20Zellic%20Audit%20Report.pdf',
   },
 ]
 
