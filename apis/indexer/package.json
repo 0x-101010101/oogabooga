@@ -12,6 +12,12 @@
   },
   "dependencies": {
     "@elysiajs/eden": "1.1.2",
+    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
+    "@oogabooga/router": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*",
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "^0.33.0",
     "luxon": "^3.5.0",

@@ -1,10 +1,37 @@
 import { CONFIG } from '@/config/env'
-import type { GetTokenPricesResult, Stats } from '@/lib/types'
+import { edenTreaty } from '@elysiajs/eden'
+import type { IndexerAPI } from '@oogabooga/indexer/src/types'
+import type { RouterAPI } from '@oogabooga/router-api/src/types'
 
-export const getStats = (): Promise<Stats> =>
-  fetch(`${CONFIG.OB_API_BASE_URL}/indexer/stats`).then((res) => res.json())
+const indexerAPIClient = edenTreaty<IndexerAPI>(CONFIG.OB_API_BASE_URL)
+const routerAPIClinet = edenTreaty<RouterAPI>(CONFIG.OB_API_BASE_URL)
 
-export const getTokenPrices = (): Promise<GetTokenPricesResult> =>
-  fetch(`${CONFIG.OB_API_BASE_URL}/route/price/v1/80084`).then((res) =>
-    res.json(),
-  )
+export const getStats = async () => {
+  const { data, error } = await indexerAPIClient.indexer.stats.get({})
+
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('Stats empty response')
+  }
+
+  return data
+}
+
+export const getTokenPrices = async () => {
+  const { data, error } = await routerAPIClinet.route.price.v1['80084']!.get({
+    $query: {},
+  })
+
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('Token prices empty response')
+  }
+
+  return data
+}

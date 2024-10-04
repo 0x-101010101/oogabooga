@@ -13,9 +13,13 @@ export const token = new Elysia()
     extractor: routerProvider.extractorClient,
   })
   .get(
-    `/token/v1/${CHAIN_ID}/:address`,
-    async ({ error, set, extractor, params: { address } }) => {
+    `/token/v1/:chainId/:address`,
+    async ({ error, set, extractor, params: { address, chainId } }) => {
       set.headers['cache-control'] = 's-maxage=3600'
+
+      if (chainId !== CHAIN_ID) {
+        return error(400, `Invalid chainId: ${chainId}`)
+      }
 
       let token: Type | undefined | Promise<Type | undefined> =
         extractor.getToken(address)
@@ -36,6 +40,9 @@ export const token = new Elysia()
       }
     },
     {
-      params: t.Object({ address: tAddress() }),
+      params: t.Object({
+        address: tAddress(),
+        chainId: t.Numeric({ default: 80084 }),
+      }),
     },
   )

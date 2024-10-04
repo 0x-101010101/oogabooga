@@ -1,8 +1,8 @@
-import type { TradeData } from '@/api/ob-api/types'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import type { TradeData } from '@/hooks/use-trade-data'
 import { TRADE_INFO_TOOlTIPS } from '@/lib/constants'
 import {
   formatBigIntTokenAmount,
@@ -29,12 +29,15 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
   )
 
   const minAmountOut = useMemo(
-    () => tradeData?.routerArgs?.swapTokenInfo.outputMin,
-    [tradeData?.routerArgs?.swapTokenInfo.outputMin],
+    () =>
+      tradeData?.hasExecutionArgs
+        ? tradeData?.routerArgs?.swapTokenInfo.outputMin
+        : undefined,
+    [tradeData],
   )
 
   const { estimatedGasCost, isHighFluctuation } = useEstimateGasCost(
-    tradeData?.routerArgs
+    tradeData?.hasExecutionArgs && tradeData.routerArgs
       ? {
           to: tradeData.routerAddr,
           data: tradeData.routerArgs.txdata,

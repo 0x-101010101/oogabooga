@@ -1,6 +1,8 @@
 import { t, tAddress, tBigIntInput } from '@oogabooga/utils'
 import { LiquidityProviders } from 'sushi/router'
 
+export const liquidityProvidersSchema = t.Array(t.Enum(LiquidityProviders))
+
 export const querySwapSchema = t.Object({
   tokenIn: tAddress(),
   tokenOut: tAddress(),
@@ -9,7 +11,7 @@ export const querySwapSchema = t.Object({
   }),
   to: t.Optional(tAddress()),
   maxSlippage: t.Numeric({ gt: 0, lte: 1, default: 0.02 }),
-  liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+  liquidityProviders: t.Optional(liquidityProvidersSchema),
 })
 
 export const paramSwapSchema = t.Object({

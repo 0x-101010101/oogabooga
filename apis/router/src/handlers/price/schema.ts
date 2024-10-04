@@ -8,12 +8,12 @@ export const Currency = {
 export type Currency = (typeof Currency)[keyof typeof Currency]
 
 export const allPricesSchema = t.Object({
-  currency: t.Enum(Currency, { default: Currency.USD }),
-  oldPrices: t.Boolean({ default: false }),
+  currency: t.Optional(t.Enum(Currency, { default: 'USD' })),
+  oldPrices: t.Optional(t.Boolean({ default: false })),
 })
 
 export const singleAddressSchema = t.Object({
-  currency: t.Enum(Currency, { default: Currency.USD }),
+  currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
   oldPrices: t.Boolean({ default: false }),
   reasoning: t.Boolean({ default: false }),
 })

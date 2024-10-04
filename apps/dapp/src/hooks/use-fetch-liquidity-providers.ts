@@ -1,4 +1,5 @@
 import { getLiquidityProvidersList } from '@/api/ob-api/ob-api'
+import type { LiquidityProvider } from '@/api/ob-api/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -20,11 +21,11 @@ export const useFetchLiquidityProviders = () => {
   useEffect(() => {
     if (data) {
       const newLiquidityProviders = data.filter(
-        (provider: string) => !liquidityProviders.includes(provider),
+        (provider: LiquidityProvider) => !liquidityProviders.includes(provider),
       )
 
       const updatedSelectedLiquidityProviders =
-        selectedLiquidityProviders.filter((provider: string) =>
+        selectedLiquidityProviders.filter((provider: LiquidityProvider) =>
           data.includes(provider),
         )
 

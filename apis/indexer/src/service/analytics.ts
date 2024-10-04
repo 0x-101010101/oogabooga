@@ -1,0 +1,326 @@
+import { edenTreaty } from '@elysiajs/eden'
+import {
+  obRouterStats,
+  routerStats,
+} from '@oogabooga/database/src/schema/analytics-schema'
+import type { Currency } from '@oogabooga/router-api/src/handlers/price/schema'
+import type { RouterAPI } from '@oogabooga/router-api/src/types'
+import type { TokenListAPI } from '@oogabooga/token-list-api/src/types'
+import { isNativeAddress, logger } from '@oogabooga/utils'
+import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
+import { BigNumber } from 'bignumber.js'
+import { count, countDistinct, desc, gt, sql, sum } from 'drizzle-orm'
+import { type PgColumn, union } from 'drizzle-orm/pg-core'
+import { WETH_ADDRESS } from 'sushi'
+import type { Address } from 'viem'
+import { analyticsDb } from '..'
+import { CHAIN_ID, ROUTER_URL, TOKENS_URL } from '../config'
+import type { TimeUnit } from '../types'
+
+const getCombinedUsers = () =>
+  analyticsDb.$with('combinedUsers').as(
+    union(
+      analyticsDb
+        .select({
+          userAddress: routerStats.from,
+          timestamp: routerStats.timestamp,
+        })
+        .from(routerStats),
+      analyticsDb
+        .select({
+          userAddress: obRouterStats.sender,
+          timestamp: obRouterStats.timestamp,
+        })
+        .from(obRouterStats),
+    ),
+  )
+const getDateBucket = (interval: TimeUnit, timestamp: PgColumn) =>
+  sql<Date>`date_trunc('${sql.raw(interval)}', to_timestamp(${timestamp}))`
+
+const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)
+const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
+
+const inMemoryCache: {
+  tokenList: Awaited<
+    ReturnType<(typeof tokenListAPIClient)['token-list']['tokens']['get']>
+  >['data']
+} = {
+  tokenList: null,
+}
+
+const getTokenList = async () => {
+  if (!inMemoryCache.tokenList) {
+    const { data, error } = await tokenListAPIClient['token-list'].tokens.get()
+
+    if (error) {
+      logger.error('Error encountered while fetching token list', error)
+      return null
+    }
+
+    inMemoryCache.tokenList = data
+  }
+
+  return inMemoryCache.tokenList
+}
+
+export const getTotalTransactions = (interval: TimeUnit) => {
+  const combinedUsers = getCombinedUsers()
+  const dateBucketSql = getDateBucket(interval, combinedUsers.timestamp)
+
+  const query = analyticsDb
+    .with(combinedUsers)
+    .select({
+      totalTransactions: count(combinedUsers.userAddress),
+    })
+    .from(combinedUsers)
+    .groupBy(dateBucketSql)
+    .orderBy(dateBucketSql)
+
+  return query.execute()
+}
+
+export const getTotalVolumeByToken = async (
+  interval: TimeUnit,
+  currency: Currency,
+) => {
+  const dateBucketSql = getDateBucket(interval, obRouterStats.timestamp)
+  const query = analyticsDb
+    .select({
+      dateBucket: dateBucketSql,
+      token: obRouterStats.outputToken,
+      totalVolume: sum(obRouterStats.amountOut),
+    })
+    .from(obRouterStats)
+    .groupBy(dateBucketSql, obRouterStats.outputToken)
+    .orderBy(dateBucketSql, obRouterStats.outputToken)
+
+  const [{ data: prices, error: pricesError }, tokenList, queryResults] =
+    await Promise.all([
+      routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+        $query: {
+          currency: currency,
+          oldPrices: false,
+        },
+      }),
+      getTokenList(),
+      query.execute(),
+    ])
+
+  if (pricesError) {
+    logger.error('Error encountered while fetching prices', pricesError)
+    return null
+  }
+
+  if (!tokenList) {
+    logger.error('Token list is empty')
+    return null
+  }
+
+  return queryResults
+    .map((entry) => {
+      const token = tokenList.find(
+        (t) => t.address.toLowerCase() === entry.token,
+      )
+
+      if (!entry.token || entry.totalVolume === null || !token) {
+        return null
+      }
+
+      return {
+        token: entry.token,
+        dateBucket: entry.dateBucket,
+        totalVolume: new BigNumber(
+          isNativeAddress(entry.token)
+            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+            : prices[entry.token],
+        )
+          .dividedBy(10 ** token.decimals)
+          .multipliedBy(new BigNumber(entry.totalVolume)),
+      }
+    })
+    .filter((e) => !!e)
+}
+
+export const getTotalUsers = async (interval: TimeUnit) => {
+  const combinedUsers = getCombinedUsers()
+  const dateBucketSql = getDateBucket(interval, combinedUsers.timestamp)
+
+  const query = analyticsDb
+    .with(combinedUsers)
+    .select({
+      dateBucket: dateBucketSql,
+      totalUsers: countDistinct(combinedUsers.userAddress),
+    })
+    .from(combinedUsers)
+    .groupBy(dateBucketSql)
+    .orderBy(desc(dateBucketSql))
+
+  return query.execute()
+}
+
+export const getNewUsers = (interval: TimeUnit) => {
+  const combinedUsers = getCombinedUsers()
+
+  const dateBucketSql = getDateBucket(interval, combinedUsers.timestamp)
+
+  const firstActivity = analyticsDb.$with('firstActivity').as(
+    analyticsDb
+      .select({
+        userAddress: combinedUsers.userAddress,
+        firstActiveDate: sql<Date>`MIN(${dateBucketSql})`.as('firstActiveDate'),
+      })
+      .from(combinedUsers)
+      .groupBy(combinedUsers.userAddress),
+  )
+
+  const query = analyticsDb
+    .with(combinedUsers, firstActivity)
+    .select({
+      dateBucket: firstActivity.firstActiveDate,
+      newUsers: count(firstActivity.userAddress),
+    })
+    .from(firstActivity)
+    .groupBy(firstActivity.firstActiveDate)
+    .orderBy(firstActivity.firstActiveDate)
+
+  return query.execute()
+}
+
+export const getReturningUsers = (interval: TimeUnit) => {
+  const combinedUsers = getCombinedUsers()
+  const dateBucketSql = getDateBucket(interval, combinedUsers.timestamp)
+
+  const userActivity = analyticsDb.$with('userActivity').as(
+    analyticsDb
+      .select({
+        userAddress: combinedUsers.userAddress,
+        activityDate: dateBucketSql.as('activityDate'),
+        activityNumber:
+          sql`ROW_NUMBER() OVER (PARTITION BY ${combinedUsers.userAddress} ORDER BY ${dateBucketSql})`.as(
+            'activityNumber',
+          ),
+      })
+      .from(combinedUsers)
+      .groupBy(combinedUsers.userAddress, dateBucketSql),
+  )
+
+  const query = analyticsDb
+    .with(combinedUsers, userActivity)
+    .select({
+      dateBucket: userActivity.activityDate,
+      returningUsers: countDistinct(userActivity.userAddress),
+    })
+    .from(userActivity)
+    .where(gt(userActivity.activityNumber, 1))
+    .groupBy(userActivity.activityDate)
+    .orderBy(userActivity.activityDate)
+
+  return query.execute()
+}
+
+export const getGeneralStats = async (currency: Currency) => {
+  const combinedUsers = getCombinedUsers()
+
+  const twentyFourHoursAgo = sql`CURRENT_TIMESTAMP - INTERVAL '24 HOURS'`
+
+  const query = analyticsDb
+    .with(combinedUsers)
+    .select({
+      totalUsers: countDistinct(combinedUsers.userAddress),
+      totalTransactions: count(combinedUsers.userAddress),
+      last24hUsers: countDistinct(
+        sql`CASE WHEN to_timestamp(${combinedUsers.timestamp}) >= ${twentyFourHoursAgo} THEN ${combinedUsers.userAddress} END`,
+      ),
+      last24hTransactions: count(
+        sql`CASE WHEN to_timestamp(${combinedUsers.timestamp}) >= ${twentyFourHoursAgo} THEN ${combinedUsers.userAddress} END`,
+      ),
+    })
+    .from(combinedUsers)
+
+  const volumeQuery = analyticsDb
+    .select({
+      token: obRouterStats.outputToken,
+      totalVolume: sum(obRouterStats.amountOut),
+      last24hVolume: sum(
+        sql`CASE WHEN to_timestamp(${obRouterStats.timestamp}) >= ${twentyFourHoursAgo} THEN ${obRouterStats.amountOut} ELSE 0 END`,
+      ),
+    })
+    .from(obRouterStats)
+    .groupBy(obRouterStats.outputToken)
+
+  const [
+    generalStats,
+    volumeStats,
+    tokenList,
+    { data: prices, error: pricesError },
+  ] = await Promise.all([
+    query.execute(),
+    volumeQuery.execute(),
+    getTokenList(),
+    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+      $query: {
+        currency: currency,
+        oldPrices: false,
+      },
+    }),
+  ])
+
+  if (pricesError) {
+    logger.error('Error encountered while fetching prices', pricesError)
+    return null
+  }
+
+  if (!tokenList) {
+    logger.error('Token list is empty')
+    return null
+  }
+
+  const currencyVolumeStats = volumeStats
+    .map((entry) => {
+      const token = tokenList.find(
+        (t) => t.address.toLowerCase() === entry.token,
+      )
+      if (
+        !entry.token ||
+        !token ||
+        entry.totalVolume === null ||
+        entry.last24hVolume === null
+      ) {
+        return null
+      }
+      const tokenAddress = entry.token as Address
+
+      return {
+        ...entry,
+        totalVolume: new BigNumber(
+          isNativeAddress(tokenAddress)
+            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+            : prices[tokenAddress],
+        )
+          .dividedBy(10 ** token.decimals)
+          .multipliedBy(new BigNumber(entry.totalVolume)),
+        last24hVolume: new BigNumber(
+          isNativeAddress(tokenAddress)
+            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+            : prices[tokenAddress],
+        )
+          .dividedBy(10 ** token.decimals)
+          .multipliedBy(new BigNumber(entry.last24hVolume)),
+      }
+    })
+    .filter((e) => !!e)
+
+  return {
+    ...generalStats[0],
+    ...currencyVolumeStats.reduce(
+      (agg, entry) => ({
+        totalVolume: agg.totalVolume.plus(new BigNumber(entry.totalVolume)),
+        last24hVolume: agg.last24hVolume.plus(
+          new BigNumber(entry.last24hVolume),
+        ),
+      }),
+      { totalVolume: new BigNumber(0), last24hVolume: new BigNumber(0) },
+    ),
+    totalVolumesByToken: currencyVolumeStats,
+  }
+}

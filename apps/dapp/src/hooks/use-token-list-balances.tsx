@@ -45,7 +45,7 @@ export const useTokenListBalances = () => {
       return
     }
 
-    const tokenPrices = await fetchTokenPrices()
+    const { data: tokenPrices } = await fetchTokenPrices()
 
     const nonNativeTokensFromList = listOfTokensToUpdate.filter(
       (token) => !token.isNative,
@@ -69,7 +69,7 @@ export const useTokenListBalances = () => {
         const nativeTokenPriceData = formatPriceData(
           nativeTokenBalance?.value,
           nativeTokenBalance?.decimals,
-          tokenPrices?.data,
+          tokenPrices,
           getNonNativeTokenAddress(nativeTokenFromList),
         )
 
@@ -99,7 +99,7 @@ export const useTokenListBalances = () => {
           ...formatPriceData(
             nonNativeTokenBalances?.[i]?.result,
             token.decimals,
-            tokenPrices?.data,
+            tokenPrices,
             token.address,
           ),
         }),

@@ -1,23 +1,16 @@
-import type { GetTradeDataResult, TradeData } from '@/api/ob-api/types'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
-import { encodeFunctionData } from 'viem'
+import { type Hex, encodeFunctionData } from 'viem'
 import { useAccount, useSimulateContract } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
 
-type useTradeDataResult = {
-  data: TradeData | undefined
-  isFetching: boolean
-  error: Error | null
-  isLoading: boolean
-  isParamsChangedFetching: boolean
-}
+export type TradeData = ReturnType<typeof useTradeData>['data']
 
-export const useTradeData = (): useTradeDataResult => {
+export const useTradeData = () => {
   const { address } = useAccount()
   const setRouteData = useOBStore.use.setRouteData()
 
@@ -28,27 +21,36 @@ export const useTradeData = (): useTradeDataResult => {
     useFetchTradeData()
 
   // Simulate amount output
-  const { data: expectedOutput } = useSimulateContract({
-    address: data?.routerAddr,
-    abi: ObRouterAbi,
-    functionName: 'swap',
-    args: data?.routerArgs
-      ? [
-          {
-            ...data.routerArgs.swapTokenInfo,
-            // Get the values if there were no boundaries
-            outputMin: 1n,
+  const { data: expectedOutput } = useSimulateContract(
+    data?.hasExecutionArgs
+      ? {
+          address: data?.routerAddr,
+          abi: ObRouterAbi,
+          functionName: 'swap',
+          args:
+            data?.hasExecutionArgs && data.routerArgs
+              ? [
+                  {
+                    ...{
+                      ...data.routerArgs.swapTokenInfo,
+                      inputAmount: data.routerArgs.swapTokenInfo.inputAmount,
+                      outputQuote: data.routerArgs.swapTokenInfo.outputQuote,
+                    },
+                    // Get the values if there were no boundaries
+                    outputMin: 1n,
+                  },
+                  data.routerArgs.pathDefinition as Hex,
+                  data.routerArgs.executor,
+                  data.routerArgs.referralCode,
+                ]
+              : undefined,
+          value: data?.routerArgs?.value ?? 0n,
+          query: {
+            enabled: data?.status === 'Success' && !!address,
           },
-          data.routerArgs.pathDefinition,
-          data.routerArgs.executor,
-          data.routerArgs.referralCode,
-        ]
-      : undefined,
-    value: data?.routerArgs?.value,
-    query: {
-      enabled: data?.routerAddr && data.routerAddr.length > 0 && !!address,
-    },
-  })
+        }
+      : {},
+  )
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({
@@ -56,8 +58,12 @@ export const useTradeData = (): useTradeDataResult => {
     errors,
   })
 
-  const tradeData = useMemo((): GetTradeDataResult | undefined => {
-    if (expectedOutput?.result && data?.routerArgs?.swapTokenInfo) {
+  const tradeData = useMemo(() => {
+    if (
+      expectedOutput?.result &&
+      data?.status === 'Success' &&
+      data.hasExecutionArgs
+    ) {
       // Kep to test further in the future
       // logger.info(
       //   `Expected output ${data.assumedAmountOut}, actual output ${expectedOutput.result}, diff: ${(data.assumedAmountOut - expectedOutput.result) / data.assumedAmountOut} fee ${data.amountOutFee}`
@@ -70,6 +76,7 @@ export const useTradeData = (): useTradeDataResult => {
           : ((expectedOutput?.result ?? 0n) *
               BigInt((100 - slippage) * 10_000)) /
             1_000_000n
+
       return {
         ...data,
         assumedAmountOut: expectedOutput.result,
@@ -86,6 +93,7 @@ export const useTradeData = (): useTradeDataResult => {
             args: [
               {
                 ...data.routerArgs.swapTokenInfo,
+                inputAmount: data.routerArgs.swapTokenInfo.inputAmount,
                 outputMin: amountOutMin,
                 outputQuote: expectedOutput.result,
               },
@@ -103,7 +111,7 @@ export const useTradeData = (): useTradeDataResult => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (tradeData && tradeData.status !== 'NoWay') {
+    if (tradeData) {
       setRouteData({
         route: tradeData.route,
         tokens: tradeData.tokens,
@@ -122,7 +130,7 @@ export const useTradeData = (): useTradeDataResult => {
     isLoading,
     isFetching,
     error,
-    data: tradeData?.status === 'NoWay' ? undefined : tradeData,
+    data: tradeData,
     isParamsChangedFetching,
   }
 }

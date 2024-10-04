@@ -1,4 +1,4 @@
-import type { GetTokenPricesResult } from '@/api/ob-api/types'
+import type { TokenPricesResult } from '@/api/ob-api/types'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   BERA_CHAIN_EXPLORER,
@@ -90,7 +90,7 @@ export const formatPercent = (value?: number) =>
 export const formatPriceData = (
   tokenBalanceResult?: string | number | bigint | undefined,
   decimals?: number,
-  usdPriceData?: GetTokenPricesResult,
+  usdPriceData?: TokenPricesResult,
   tokenAddress?: Address,
 ): PriceData => {
   const balance = formatBigIntTokenAmount(

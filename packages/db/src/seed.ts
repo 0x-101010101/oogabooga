@@ -1,5 +1,5 @@
 import { createDb } from '.'
-import * as schema from './schema'
+import * as schema from './schema/main-schema'
 
 const main = async () => {
   const DATABASE_URL = process.env['DATABASE_URL']

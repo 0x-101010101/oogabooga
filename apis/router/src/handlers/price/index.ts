@@ -25,7 +25,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     '/:chainId',
     ({
       set,
-      query: { currency, oldPrices },
+      query: { currency = Currency.USD, oldPrices },
       params: { chainId },
       routerProvider,
       priceProvider,
@@ -63,7 +63,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       routerProvider,
       priceProvider,
       params: { address },
-      query: { currency, oldPrices, reasoning },
+      query: { currency = Currency.USD, oldPrices, reasoning },
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}`

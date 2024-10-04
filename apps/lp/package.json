@@ -10,6 +10,10 @@
     "check": "tsc --pretty --noEmit"
   },
   "dependencies": {
+    "@elysiajs/eden": "1.1.2",
+    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/indexer": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",
     "@tanstack/react-query": "^5.31.0",
     "@vercel/analytics": "^1.2.2",

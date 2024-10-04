@@ -4,7 +4,7 @@ import {
   routeEventsProcessingStats,
   routeEventsTradedTokenUnique,
   routeEventsUserUnique,
-} from '@oogabooga/database/src/schema'
+} from '@oogabooga/database/src/schema/main-schema'
 import type {
   RouteEventsTradedTokenInsert,
   RouteEventsUserInsert,

@@ -1,23 +1,15 @@
-import type {
-  GetLiquidityProvidersListResult,
-  GetTokenPricesResult,
-  GetTradeDataParams,
-  GetTradeDataResult,
-} from '@/api/ob-api/types'
+import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
-import {
-  LiquidityProvidersSchema,
-  TradeDataSchemaResult,
-} from '@/lib/schemas/trade-data-schema-result'
-import type { Token } from '@/lib/types'
-import { treaty } from '@elysiajs/eden'
+import { edenTreaty } from '@elysiajs/eden'
 import type { IndexerAPI } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
+import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
 
-const client = treaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
-const tokenListClient = treaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
-const indexerClient = treaty<IndexerAPI>(`${CONFIG.OB_API_BASE_URL}`)
+const client = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
+const tokenListClient = edenTreaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
+const indexerClient = edenTreaty<IndexerAPI>(`${CONFIG.OB_API_BASE_URL}`)
+const routerClient = edenTreaty<RouterAPI>(`${CONFIG.OB_API_BASE_URL}`)
 
 export const getTokenList = async () => {
   const tokens = await tokenListClient['token-list'].tokens.get()
@@ -43,53 +35,84 @@ export const getAPY = async () => {
   return data.apy
 }
 
-export const getTokenPrices = (
-  chainId: number,
-): Promise<GetTokenPricesResult> =>
-  fetch(`${CONFIG.OB_API_BASE_URL}/route/price/v1/${chainId}`).then((res) =>
-    res.json(),
-  )
+export const getTokenPrices = async (chainId: number) => {
+  const { data, error } = await routerClient.route.price.v1[chainId]!.get({
+    $query: {},
+  })
 
-export const getLiquidityProvidersList =
-  async (): Promise<GetLiquidityProvidersListResult> => {
-    const result = await fetch(
-      `${CONFIG.OB_API_BASE_URL}/route/liquidity-providers`,
-    ).then((res) => res.json())
-
-    return LiquidityProvidersSchema.parse(result)
+  if (error) {
+    throw error
   }
 
-export const getToken = (address: string, chainId: number): Promise<Token> =>
-  fetch(`${CONFIG.OB_API_BASE_URL}/route/token/v1/${chainId}/${address}`).then(
-    (res) => res.json(),
+  if (!data) {
+    throw new Error('Token prices empty response')
+  }
+
+  return data
+}
+
+export const getLiquidityProvidersList = async () => {
+  const { data, error } = await routerClient.route['liquidity-providers'].get(
+    {},
   )
 
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('Liquidity providers empty response')
+  }
+
+  return data
+}
+
+export const getToken = async (address: string, chainId: number) => {
+  const { data, error } = await routerClient.route.token.v1[chainId][
+    address
+  ].get({})
+
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('Token empty response')
+  }
+
+  return data
+}
+
 // TODO: support multiple chains
-export const getTradeData = async ({
-  tokenIn,
-  tokenOut,
-  amount,
-  to,
-  slippage,
-  chainId,
-  liquidityProviders,
-}: GetTradeDataParams): Promise<GetTradeDataResult> => {
-  // Required
-  const params = new URLSearchParams({
+export const getTradeData = async (
+  chainId: number,
+  {
     tokenIn,
     tokenOut,
     amount,
+    to,
+    maxSlippage,
+    liquidityProviders,
+  }: GetTradeDataParams,
+) => {
+  const { data, error } = await routerClient.route.swap.v1[chainId].get({
+    $query: {
+      tokenIn,
+      tokenOut,
+      ...(to && { to }),
+      amount: BigInt(amount),
+      maxSlippage,
+      ...(liquidityProviders && { liquidityProviders }),
+    },
   })
-  // Optional
-  if (to) params.append('to', to)
-  if (slippage) params.append('maxSlippage', slippage)
-  liquidityProviders?.forEach((lp) => {
-    params.append('liquidityProviders', lp)
-  })
 
-  const url = `${CONFIG.OB_API_BASE_URL}/route/swap/v1/${chainId}/?${params}`
+  if (error) {
+    throw error
+  }
 
-  const response = await fetch(url).then((res) => res.json())
+  if (!data) {
+    throw new Error('Swap empty response')
+  }
 
-  return TradeDataSchemaResult.parse(response)
+  return data
 }

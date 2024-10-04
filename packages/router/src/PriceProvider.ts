@@ -1,5 +1,6 @@
 import type { ExtractorClient } from '@oogabooga/router'
 import { logger } from '@oogabooga/utils'
+import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
@@ -107,33 +108,34 @@ export class PriceProvider {
     pools: RPool[],
     minimumLiquidity: number,
   ) {
-    const prices: Map<string, Map<string, number>> = new Map()
-    const allTokens: Set<string> = new Set()
-    const bestPrices: Record<string, number> = {}
+    const prices: Map<Address, Map<Address, number>> = new Map()
+    const allTokens: Set<Address> = new Set()
+    const bestPrices: Record<Address, number> = {}
 
     bases.forEach((base) => {
-      if (allTokens.has(base.address)) {
+      const baseAddress = toLowerCaseAddress(base.address as Address)
+      if (allTokens.has(baseAddress)) {
         // fast pricing using prices from the prev base. Tokensets should be the same
         try {
           const anotherBase = Array.from(prices.keys()).find(
-            (b) => prices.get(b)?.get(base.address) !== undefined,
+            (b) => prices.get(b)?.get(baseAddress) !== undefined,
           )
-          const currentBasePrice = prices
-            .get(anotherBase as string)
-            ?.get(base.address)
-          if (currentBasePrice !== undefined && currentBasePrice > 1e-100) {
-            const priceMap = prices.get(anotherBase as string) as Map<
-              string,
-              number
-            >
-            const currentPrices: [string, number][] = Array.from(
-              priceMap.entries(),
-            ).map(([tokenAddr, tokenPrice]) => [
-              tokenAddr,
-              tokenPrice / currentBasePrice,
-            ])
-            prices.set(base.address, new Map(currentPrices))
-            return
+          if (anotherBase) {
+            const currentBasePrice = prices.get(anotherBase)?.get(baseAddress)
+
+            if (currentBasePrice !== undefined && currentBasePrice > 1e-100) {
+              const priceMap = prices.get(anotherBase)
+              if (priceMap) {
+                const currentPrices: [Address, number][] = Array.from(
+                  priceMap.entries(),
+                ).map(([tokenAddr, tokenPrice]) => [
+                  tokenAddr,
+                  tokenPrice / currentBasePrice,
+                ])
+                prices.set(baseAddress, new Map(currentPrices))
+                return
+              }
+            }
           }
         } catch (_e) {} // just in case
       }
@@ -144,12 +146,13 @@ export class PriceProvider {
         // minimumLiquidity * 10 ** base.decimals, TODO: revert back in mainnet
         // true,
       )
-      const currentPricesMap = new Map<string, number>()
+      const currentPricesMap = new Map<Address, number>()
       Object.entries(currentPrices).forEach(([address, price]) => {
-        currentPricesMap.set(address, price)
-        allTokens.add(address)
+        const currentPriceAddress = toLowerCaseAddress(address as Address)
+        currentPricesMap.set(currentPriceAddress, price)
+        allTokens.add(currentPriceAddress)
       })
-      prices.set(base.address, currentPricesMap)
+      prices.set(baseAddress, currentPricesMap)
     })
 
     for (const token of allTokens) {

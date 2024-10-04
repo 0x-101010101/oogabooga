@@ -1,7 +1,7 @@
 import type {
   routeEventsTradedTokenUnique,
   routeEventsUserUnique,
-} from './schema'
+} from './schema/main-schema'
 
 export type RouteEventsUserInsert = typeof routeEventsUserUnique.$inferInsert
 export type RouteEventsTradedTokenInsert =

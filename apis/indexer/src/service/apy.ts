@@ -1,4 +1,4 @@
-import { oogaRewardsInfo } from '@oogabooga/database/src/schema'
+import { oogaRewardsInfo } from '@oogabooga/database/src/schema/main-schema'
 import { db } from '..'
 
 export const getAPY = async () => {

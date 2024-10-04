@@ -1,0 +1,48 @@
+---
+name: oogabooga-analytics-pipeline
+apiVersion: 3
+version: 1
+status: ACTIVE
+resource_size: s
+description: Analytics pipeline
+sources:
+  router_stats:
+    name: route
+    subgraphs:
+      - name: router-berachain-bartio
+        version: "1.1"
+    type: subgraph_entity
+  ob_router_stats:
+    name: swap
+    subgraphs:
+      - name: ob-router-stats-berachain-bartio
+        version: "1.3"
+    type: subgraph_entity
+  router_logs:
+    dataset_name: berachain_bartio.receipt_transactions
+    type: dataset
+    version: 1.0.0
+    filter: to_address = '0xa954f73434d48df52040ec85b30209c53b560b6b' or to_address = '0xfcc7bc3327250ca7e27a3b51ff1c38e2c2470ac7' or to_address = '0x7bc98b68bcbb16cec81eddcea1a3746fdc5025a4' or to_address = '0x014e37443c5112e4312f04ce9ec60f600c46e71b'
+transforms: {}
+sinks:
+  postgres_router_logs:
+    type: postgres
+    table: router_logs
+    schema: public
+    secret_name: PRODUCTION_DATABASE_SECRET
+    description: "Postgres sink for: router_logs"
+    from: router_logs
+  postgres_ob_router_stats:
+    type: postgres
+    table: ob_router_stats
+    schema: public
+    secret_name: PRODUCTION_DATABASE_SECRET
+    description: "Postgres sink for: router_stats"
+    from: ob_router_stats
+  postgres_router_stats:
+    type: postgres
+    table: router_stats
+    schema: public
+    secret_name: PRODUCTION_DATABASE_SECRET
+    description: "Postgres sink for: ob_router_stats"
+    from: router_stats

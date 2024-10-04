@@ -1,10 +1,10 @@
-import type { TradeData } from '@/api/ob-api/types'
 import { useAllowance } from '@/hooks/use-allowance'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
 import { useSwapTransaction } from './use-swap-transaction'
+import type { TradeData } from './use-trade-data'
 
 type UseSwapProps = {
   tradeData?: TradeData
@@ -30,8 +30,12 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
     error: allowanceError,
   } = useAllowance({
     token: fromToken,
-    contractAddress: tradeData?.routerAddr,
-    amount: tradeData?.routerArgs?.swapTokenInfo.inputAmount ?? 0n,
+    contractAddress: tradeData?.hasExecutionArgs
+      ? tradeData.routerAddr
+      : undefined,
+    amount: tradeData?.hasExecutionArgs
+      ? tradeData.routerArgs.swapTokenInfo.inputAmount ?? 0n
+      : 0n,
   })
 
   const isSwapPossible = isSufficientAllowance

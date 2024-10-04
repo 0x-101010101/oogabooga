@@ -1,5 +1,5 @@
 import { createDb } from '@oogabooga/database'
-import { apiKeys } from '@oogabooga/database/src/schema'
+import { apiKeys } from '@oogabooga/database/src/schema/main-schema'
 import { getEnvOrThrow } from '@oogabooga/utils'
 import { createApiKey } from '~/api-keys'
 

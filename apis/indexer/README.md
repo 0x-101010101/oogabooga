@@ -1,4 +1,4 @@
-# private-beta-server
+# indexer-server
 
 To install dependencies:
 
@@ -14,15 +14,40 @@ bun run index.ts
 
 This project was created using `bun init` in bun v1.1.1. [Bun](https://bun.sh) is a fast all-in-one JavaScript runtime.
 
-### Starting DB locally steps
+## Managin goldsky instances
 
-1. Start Docker Daemon
-2. Start Postgres Container Locally
-    ```sh
-    bun run db:dev
-    ```
-3. Carry out database migrations
-    ```sh
-    bun run db:migrate
-    ```
-Then begin using
+### Pipelines
+A goldsky pipeline involves multiples steps that currently have to be done/tracked manually. In order to add the goldsky pipeline to a database a developer has to:
+1. Create the database role and permission
+
+```sql
+CREATE ROLE goldsky_writer WITH LOGIN PASSWORD 'GOLDSKY_WRITER_PASSWORD';
+GRANT CREATE ON DATABASE postgres TO goldsky_writer;
+GRANT USAGE, CREATE ON SCHEMA public TO goldsky_writer;
+```
+2. Create the goldsky secret
+
+```bash
+goldsky secret create --name DATABASE_SECRET --value '{           
+  "type": "jdbc",
+  "protocol": "postgresql",
+  "host": "db-host",
+  "port": 5432,
+  "databaseName": "oogabooga_analytics",
+  "user": "goldsky_writer",
+  "password": "GOLDSKY_WRITER_PASSWORD"
+}'
+```
+
+Finding out what pipelines are deployed:
+```bash
+goldsky pipeline list
+```
+Finding out created secrets:
+```bash
+goldsky secret list
+```
+Creating a pipeline:
+```bash
+goldsky pipeline apply ./apis/indexer/pipelines/analytics-pipeline.yaml
+```

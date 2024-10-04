@@ -1,6 +1,5 @@
 'use client'
 
-import type { TradeData } from '@/api/ob-api/types'
 import HighPriceImpactAlert from '@/components/high-price-impact-alert/high-price-impact-alert'
 import ObCard from '@/components/ob-card/ob-card'
 import ReverseSwapDirection from '@/components/reverse-swap-direction/reverse-swap-direction'
@@ -13,6 +12,7 @@ import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-p
 import { useSwap } from '@/hooks/use-swap'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
+import type { TradeData } from '@/hooks/use-trade-data'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
 import {
@@ -24,7 +24,7 @@ import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
 
 type SwapFormProps = {
-  tradeData: TradeData | undefined
+  tradeData: TradeData
   isTradeDataLoading?: boolean
 }
 

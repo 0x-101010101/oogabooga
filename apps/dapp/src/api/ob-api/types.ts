@@ -1,29 +1,18 @@
 import type {
-  LiquidityProvidersSchema,
-  RouteSchema,
-  TradeDataSchema,
-  TradeDataSchemaResult,
-  TradeTokenSchema,
-} from '@/lib/schemas/trade-data-schema-result'
-import type { Address } from 'viem'
-import type { z } from 'zod'
+  liquidityProvidersSchema,
+  querySwapSchema,
+} from '@oogabooga/router-api/src/handlers/swap/schema'
+import type { Static } from 'elysia'
+import type { getTokenPrices, getTradeData } from './ob-api'
 
-export type GetTokenPricesResult = Record<Address, number>
-
+export type GetTradeDataParams = Static<typeof querySwapSchema>
+export type LiquidityProvidersType = Static<typeof liquidityProvidersSchema>
+export type LiquidityProvider = LiquidityProvidersType[number]
 export type GetLiquidityProvidersListResult = LiquidityProvidersType
-
-export type GetTradeDataParams = {
-  tokenIn: Address
-  tokenOut: Address
-  amount: string
-  slippage: string
-  to?: string // wallet address
-  chainId: number
-  liquidityProviders?: string[]
-}
-
-export type GetTradeDataResult = z.infer<typeof TradeDataSchemaResult>
-export type TradeData = z.infer<typeof TradeDataSchema>
-export type TradeToken = z.infer<typeof TradeTokenSchema>
-export type Route = z.infer<typeof RouteSchema>
-export type LiquidityProvidersType = z.infer<typeof LiquidityProvidersSchema>
+export type TradeDataResult = Awaited<ReturnType<typeof getTradeData>>
+export type PartialSuccesfulTradeData = Extract<
+  TradeDataResult,
+  { status: 'Success' | 'Partial' }
+>
+export type TradeToken = PartialSuccesfulTradeData['tokens'][number]
+export type TokenPricesResult = Awaited<ReturnType<typeof getTokenPrices>>

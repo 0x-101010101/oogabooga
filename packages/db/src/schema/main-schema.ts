@@ -33,7 +33,7 @@ export const requestLogs = pgTable('request_logs', {
 const blockNumber = (columnName: string) =>
   bigint(columnName, { mode: 'number' })
 
-const address = customType<{ data: Address; driverData: string }>({
+export const address = customType<{ data: Address; driverData: string }>({
   dataType() {
     return 'varchar(42)'
   },
@@ -51,6 +51,24 @@ export const numericInt = customType<{
 }>({
   dataType() {
     return 'numeric(78, 0)'
+  },
+  toDriver(value: bigint): string {
+    return value.toString()
+  },
+  fromDriver(value: string): bigint {
+    return BigInt(value)
+  },
+})
+
+/* 
+  This is used only to enforce typing on queries done on goldsky created tables.
+ */
+export const goldskyNumericInt = customType<{
+  data: bigint
+  driverData: string
+}>({
+  dataType() {
+    return 'numeric'
   },
   toDriver(value: bigint): string {
     return value.toString()

@@ -4,7 +4,7 @@ import { createDb } from '@oogabooga/database'
 import {
   oogaRewardsInfo,
   oogaRewardsProcessingStats,
-} from '@oogabooga/database/src/schema'
+} from '@oogabooga/database/src/schema/main-schema'
 import { logger } from '@oogabooga/utils'
 import { getPublicClient } from '@oogabooga/utils/src/chainClient'
 import { desc } from 'drizzle-orm'

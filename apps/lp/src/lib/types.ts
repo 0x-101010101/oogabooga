@@ -11,13 +11,3 @@ export interface Token {
   tokenURI: string
   address: Address
 }
-
-export type Stats = {
-  totalVolume: number
-  integrations: number
-  uniqueUsers: number
-}
-
-export type GetTokenPricesResult = {
-  [address: Address]: number
-}

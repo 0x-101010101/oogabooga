@@ -1,3 +1,4 @@
+import type { LiquidityProvider } from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
@@ -8,7 +9,7 @@ const LiquidityProviders = () => {
   const setSelectedLiquidityProviders =
     useOBPersistedStore.use.setSelectedLiquidityProviders()
 
-  const toggleProvider = (provider: string) => {
+  const toggleProvider = (provider: LiquidityProvider) => {
     const currentIndex = selectedLiquidityProviders.indexOf(provider)
     const newSelected = [...selectedLiquidityProviders]
 

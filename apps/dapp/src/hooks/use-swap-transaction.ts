@@ -1,9 +1,9 @@
-import type { TradeData } from '@/api/ob-api/types'
 import { useObSendTransaction } from '@/hooks/use-ob-send-transaction'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import type { TradeData } from './use-trade-data'
 
 type UseSwapProps = {
   tradeData?: TradeData
@@ -29,15 +29,17 @@ export const useSwapTransaction = ({ tradeData }: UseSwapProps) => {
   })
 
   const swap = () => {
-    sendTransaction(
-      {
-        to: tradeData?.routerAddr,
-        data: tradeData?.routerArgs?.txdata,
-        value: tradeData?.routerArgs?.value ?? 0n,
-      },
-      tradeData?.competitors,
-      {},
-    )
+    if (tradeData?.hasExecutionArgs) {
+      sendTransaction(
+        {
+          to: tradeData?.routerAddr,
+          data: tradeData?.routerArgs?.txdata,
+          value: tradeData?.routerArgs?.value ?? 0n,
+        },
+        tradeData?.competitors,
+        {},
+      )
+    }
   }
 
   return {
