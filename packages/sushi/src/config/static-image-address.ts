@@ -1,1 +1,2 @@
-export const OB_STATIC_IMAGE_URL = 'https://dev.internal.oogabooga.io/static'
+export const OB_STATIC_IMAGE_URL =
+  'https://internal-oogabooga.up.railway.app/static'
