@@ -1,6 +1,7 @@
 'use client'
 
 import Confetti from '@/components/confeti/confetti'
+import TokenRoutes from '@/components/token-route/token-routes'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { useTradeData } from '@/hooks/use-trade-data'
 import Image from 'next/image'
@@ -29,7 +30,7 @@ const SwapFormWrapper = () => {
               tradeData={tradeData}
               isTradeDataLoading={isParamsChangedFetching}
             />
-            {/*<TokenRoutes />*/}
+            <TokenRoutes />
           </>
         )}
       </div>
