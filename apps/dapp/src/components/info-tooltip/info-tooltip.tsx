@@ -12,9 +12,16 @@ type InfoTooltipProps = {
   text?: string
   link?: string
   textClasses?: string
+  imgClasses?: string
 }
 
-const InfoTooltip = ({ size, text, link, textClasses }: InfoTooltipProps) => {
+const InfoTooltip = ({
+  size,
+  text,
+  link,
+  textClasses,
+  imgClasses,
+}: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
   const handleHoverTriggerClick = () => {
@@ -36,6 +43,7 @@ const InfoTooltip = ({ size, text, link, textClasses }: InfoTooltipProps) => {
           }}
           onClick={handleHoverTriggerClick}
           onMouseOut={() => setIsOpen(undefined)}
+          className={imgClasses}
         >
           <Image
             src="icons/info.svg"

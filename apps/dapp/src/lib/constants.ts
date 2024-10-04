@@ -140,6 +140,7 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS =
   '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8'
 
 export const EPSILON = 1e-6
+export const BERA_EPSILON = 0.01
 
 export const BEX_LIQUIDITY_PROVIDER = 'Bex'
 export const KODIAK_LIQUIDITY_PROVIDER = 'Kodiak'
@@ -189,3 +190,4 @@ export const MAX_UINT256_MINUS_ONE = BigInt(
 )
 
 export const BERANAMES_DOMAIN_END = '.\u{1F43B}\u{26D3}'
+export const FEE_EXCEEDS_AMOUNT_MESSAGE = 'Not enough BERA to cover fees'

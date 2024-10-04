@@ -1,0 +1,34 @@
+import { useTokenBalance } from '@/hooks/use-token-balance'
+import { BERA_EPSILON } from '@/lib/constants'
+import { formatBigIntTokenAmount } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { useMemo } from 'react'
+import { useSwapFormContext } from './use-swap-form-context'
+
+export const useFeeExceedsAmount = () => {
+  const swapForm = useSwapFormContext()
+  const fromTokenAmount = swapForm.watch('fromTokenAmount')
+
+  const fromToken = useOBStore.use.fromToken()
+
+  const { data } = useTokenBalance({ token: fromToken })
+
+  const isFeesExceedAmountError = useMemo(() => {
+    if (
+      !data ||
+      !fromTokenAmount ||
+      fromTokenAmount === '' ||
+      fromTokenAmount === '0'
+    )
+      return false
+
+    const balance = formatBigIntTokenAmount(data.value, data.decimals)
+
+    return (
+      Number(fromTokenAmount) + BERA_EPSILON > Number(balance) &&
+      !(Number(fromTokenAmount) > Number(balance))
+    )
+  }, [fromTokenAmount, data])
+
+  return { isFeesExceedAmountError }
+}

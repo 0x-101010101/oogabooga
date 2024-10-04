@@ -1,7 +1,9 @@
+import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Button } from '@/components/ui/button'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import {
+  BERA_EPSILON,
   TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
 } from '@/lib/constants'
@@ -22,9 +24,15 @@ const MaxButton = ({ type, token }: MaxButtonProps) => {
     if (!data) return
 
     let amount = getNumberFromBigIntTokenAmount(data.value, data.decimals)
-    let amountString = amount.toString()
+    let amountString = (
+      token.isNative
+        ? amount > BERA_EPSILON
+          ? amount - BERA_EPSILON
+          : ''
+        : amount
+    ).toString()
 
-    if (amountString.includes('e')) return
+    if (amountString.includes('e') || amountString === '') return
 
     const parts = amountString.split('.')
     if (parts[1] && parts[1].length > 6) {
@@ -42,10 +50,17 @@ const MaxButton = ({ type, token }: MaxButtonProps) => {
   return (
     <Button
       variant="link"
-      className="absolute right-[12px] top-[1px] text-[#747474] hover:text-white font-light"
+      className="absolute right-[12px] top-[1px] text-[#747474] hover:text-white font-light flex flex-row gap-1 items-center"
       onClick={handleMaxButtonClick}
     >
-      MAX
+      <span>MAX</span>
+      {token.isNative && (
+        <InfoTooltip
+          imgClasses="relative top-[-2px]"
+          text="Balance - 0.01 BERA to cover fees"
+          size={10}
+        />
+      )}
     </Button>
   )
 }

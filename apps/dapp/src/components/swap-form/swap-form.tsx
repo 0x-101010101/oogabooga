@@ -8,12 +8,16 @@ import SwapSettings from '@/components/swap-settings/swap-settings'
 import SwapTokenAmountControl from '@/components/swap-token-amount-control/swap-token-amount-control'
 import { TokenSelectDialog } from '@/components/token-select/token-select-dialog'
 import TradeInfo from '@/components/trade-info/trade-info'
+import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
 import { useSwap } from '@/hooks/use-swap'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import type { TradeData } from '@/hooks/use-trade-data'
-import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
+import {
+  FEE_EXCEEDS_AMOUNT_MESSAGE,
+  HIGH_PRICE_IMPACT_VALUE,
+} from '@/lib/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
 import {
   formatBigIntTokenAmount,
@@ -85,6 +89,8 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
     [tradeData],
   )
 
+  const { isFeesExceedAmountError } = useFeeExceedsAmount()
+
   return (
     <>
       <ObCard
@@ -100,7 +106,11 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
               token={fromToken}
               type={TokenAmountControlTypes.Pay}
               pairToken={toToken}
-              errorMessage={swapForm.formState.errors.fromTokenAmount?.message}
+              errorMessage={
+                isFeesExceedAmountError
+                  ? FEE_EXCEEDS_AMOUNT_MESSAGE
+                  : swapForm.formState.errors.fromTokenAmount?.message
+              }
               isPriceFetching={isTradeDataLoading}
             />
             <ReverseSwapDirection />
