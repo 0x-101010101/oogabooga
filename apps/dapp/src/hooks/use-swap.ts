@@ -3,6 +3,7 @@ import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
+import { zeroAddress } from 'viem'
 import { useSwapTransaction } from './use-swap-transaction'
 import type { TradeData } from './use-trade-data'
 
@@ -38,8 +39,6 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
       : 0n,
   })
 
-  const isSwapPossible = isSufficientAllowance
-
   const {
     swap,
     isPending: isSwapTransactionPending,
@@ -54,7 +53,10 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
   )
 
   const handleSwap = async () => {
-    if (isSwapPossible) {
+    if (
+      isSufficientAllowance ||
+      tradeData?.routerArgs?.swapTokenInfo?.inputToken === zeroAddress
+    ) {
       swap()
     } else {
       requestAllowance()
@@ -66,7 +68,7 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
 
   return {
     handleSwap,
-    isSwapPossible,
+    isSwapPossible: isSufficientAllowance,
     disableSwapButton,
     isPending,
     error,
