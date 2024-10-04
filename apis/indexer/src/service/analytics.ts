@@ -70,6 +70,7 @@ export const getTotalTransactions = (interval: TimeUnit) => {
   const query = analyticsDb
     .with(combinedUsers)
     .select({
+      dateBucket: dateBucketSql,
       totalTransactions: count(combinedUsers.userAddress),
     })
     .from(combinedUsers)
