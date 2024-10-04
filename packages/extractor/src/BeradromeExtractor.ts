@@ -357,10 +357,10 @@ export class BeradromeExtractor {
     const poolCodes = []
     if (poolState) {
       if (
-        poolState.status === PoolStatus.ValidPool ||
-        (poolState.status === PoolStatus.UpdatingPool &&
-          poolState.poolCode.pool.token0.address === t0.address &&
-          poolState.poolCode.pool.token1.address === t1.address)
+        (poolState.status === PoolStatus.ValidPool ||
+          poolState.status === PoolStatus.UpdatingPool) &&
+        poolState.poolCode.pool.token0.address === t0.address &&
+        poolState.poolCode.pool.token1.address === t1.address
       )
         poolCodes.push(poolState.poolCode)
     }
