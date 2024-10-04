@@ -1,5 +1,6 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
+import type { ExtractElysiaReturn } from '@/lib/utils'
 import { edenTreaty } from '@elysiajs/eden'
 import type { IndexerAPI } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
@@ -83,6 +84,10 @@ export const getToken = async (address: string, chainId: number) => {
   return data
 }
 
+type SwapReturn = ExtractElysiaReturn<
+  (typeof routerClient.route.swap.v1)[string]['get']
+>['data']
+
 // TODO: support multiple chains
 export const getTradeData = async (
   chainId: number,
@@ -91,28 +96,26 @@ export const getTradeData = async (
     tokenOut,
     amount,
     to,
-    maxSlippage,
+    maxSlippage: slippage,
     liquidityProviders,
   }: GetTradeDataParams,
 ) => {
-  const { data, error } = await routerClient.route.swap.v1[chainId].get({
-    $query: {
-      tokenIn,
-      tokenOut,
-      ...(to && { to }),
-      amount: BigInt(amount),
-      maxSlippage,
-      ...(liquidityProviders && { liquidityProviders }),
-    },
+  // Required
+  const params = new URLSearchParams({
+    tokenIn,
+    tokenOut,
+    amount: amount.toString(),
+  })
+  // Optional
+  if (to) params.append('to', to)
+  if (slippage) params.append('maxSlippage', slippage.toString())
+  liquidityProviders?.forEach((lp) => {
+    params.append('liquidityProviders', lp)
   })
 
-  if (error) {
-    throw error
-  }
+  const url = `${CONFIG.OB_API_BASE_URL}/route/swap/v1/${chainId}/?${params}`
 
-  if (!data) {
-    throw new Error('Swap empty response')
-  }
+  const response = await fetch(url).then((res) => res.json())
 
-  return data
+  return response as SwapReturn
 }
