@@ -266,9 +266,10 @@ export const isEqualAddress = (address1: Address, address2: Address) => {
 }
 
 export const isExcludedError = (error: any) =>
-  EXCLUDED_ERROR_MESSAGES.includes(
-    (error as { shortMessage: string }).shortMessage ?? '',
-  ) || EXCLUDED_ERROR_MESSAGES.includes(error?.message ?? '')
+  EXCLUDED_ERROR_MESSAGES.some(
+    (msg) =>
+      error?.shortMessage?.includes(msg) || error?.message?.includes(msg),
+  )
 
 export type ExtractElysiaReturn<T extends (...args: any) => any> = NonNullable<
   Awaited<ReturnType<T>>

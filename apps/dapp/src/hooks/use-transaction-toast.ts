@@ -94,8 +94,9 @@ export const useTransactionToast = ({
       setCurrentErrorToast(currentToast)
     } else if (
       error &&
-      (error as { shortMessage: string }).shortMessage ===
-        EXCLUDED_ERROR_MESSAGES[0]
+      (error as { shortMessage: string })?.shortMessage?.includes(
+        EXCLUDED_ERROR_MESSAGES[0],
+      )
     ) {
       toast({
         description: Toast({
