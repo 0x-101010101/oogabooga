@@ -3,6 +3,7 @@ import { useObSound } from '@/hooks/use-ob-sound'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { usePrepareTransactionRequest } from 'wagmi'
 import type { TradeData } from './use-trade-data'
 
 type UseSwapProps = {
@@ -23,18 +24,31 @@ export const useSwapTransaction = ({ tradeData }: UseSwapProps) => {
     playOogaBooga()
   }, [queryClient, playOogaBooga])
 
+  const result = usePrepareTransactionRequest(
+    tradeData?.hasExecutionArgs
+      ? {
+          to: tradeData?.routerAddr,
+          data: tradeData?.routerArgs?.txdata,
+          value: tradeData?.routerArgs?.value ?? 0n,
+        }
+      : {},
+  )
+
   const { sendTransaction, isPending, error } = useObSendTransaction({
     onSuccess,
     isSwapTransaction: true,
   })
 
   const swap = () => {
-    if (tradeData?.hasExecutionArgs) {
+    if (result.data) {
+      // Add extra 10% of gas to the transaction to prevent it from failing
+      // Odd behaviour not sure why gas deviates on berachain
       sendTransaction(
         {
-          to: tradeData?.routerAddr,
-          data: tradeData?.routerArgs?.txdata,
-          value: tradeData?.routerArgs?.value ?? 0n,
+          to: result.data.to,
+          data: result.data?.data,
+          value: result.data?.value,
+          gas: result.data?.gas + (result.data.gas * 11n) / 10n,
         },
         tradeData?.competitors,
         {},
