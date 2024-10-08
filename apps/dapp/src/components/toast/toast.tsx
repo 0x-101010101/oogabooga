@@ -84,7 +84,7 @@ const Toast = ({
           </p>
         )}
 
-        {hash && <ExplorerLink hash={hash} text="View in explorer" />}
+        {hash && <ExplorerLink address={hash} text="View in explorer" />}
       </div>
 
       {action && (

@@ -144,8 +144,18 @@ export const handleAmountInputChange = (
   onChange(e)
 }
 
-export const getExplorerLink = (hash: `0x${string}` | undefined) =>
-  hash ? `${BERA_CHAIN_EXPLORER}/tx/${hash}` : '#'
+export const getExplorerLink = (
+  address: Hash | Address | undefined,
+  type?: 'address' | 'hash',
+): string => {
+  if (!address) return '#'
+
+  if (type === 'address') {
+    return `${BERA_CHAIN_EXPLORER}/address/${address}`
+  }
+
+  return `${BERA_CHAIN_EXPLORER}/tx/${address}`
+}
 
 export const getErrorArray = (error: DefaultError | null) =>
   error ? [error] : null

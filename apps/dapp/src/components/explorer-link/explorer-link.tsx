@@ -1,18 +1,24 @@
 import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { Hash } from 'viem'
+import type { Address, Hash } from 'viem'
 
 type ExplorerLinkProps = {
-  hash: Hash
+  address: Hash | Address
   text?: string
   iconSize?: number
+  isAddress?: boolean
 }
 
-const ExplorerLink = ({ hash, text, iconSize }: ExplorerLinkProps) => {
+const ExplorerLink = ({
+  address,
+  text,
+  iconSize,
+  isAddress,
+}: ExplorerLinkProps) => {
   return (
     <Link
-      href={getExplorerLink(hash)}
+      href={getExplorerLink(address, isAddress ? 'address' : 'hash')}
       target="_blank"
       className="flex flex-row gap-2 w-fit hover:opacity-60"
     >

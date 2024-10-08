@@ -168,7 +168,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                     successMessage="Transaction hash copied to clipboard"
                                   />
                                   <ExplorerLink
-                                    hash={route.transactionHash}
+                                    address={route.transactionHash}
                                     iconSize={13}
                                   />
                                 </div>
@@ -189,8 +189,9 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                       successMessage="From address copied to clipboard"
                                     />
                                     <ExplorerLink
-                                      hash={route.from}
+                                      address={route.from}
                                       iconSize={13}
+                                      isAddress
                                     />
                                   </div>
                                 </div>
@@ -230,7 +231,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                   successMessage="Transaction hash copied to clipboard"
                                 />
                                 <ExplorerLink
-                                  hash={route.transactionHash}
+                                  address={route.transactionHash}
                                   iconSize={13}
                                 />
                               </div>
@@ -250,8 +251,9 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                     successMessage="From address copied to clipboard"
                                   />
                                   <ExplorerLink
-                                    hash={route.from}
+                                    address={route.from}
                                     iconSize={13}
+                                    isAddress
                                   />
                                 </div>
                               </div>
