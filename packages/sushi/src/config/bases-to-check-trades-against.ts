@@ -720,6 +720,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xF042c01eE84b73C1bA72957Bfb54929393B6410D',
+      decimals: 18,
+      symbol: 'MEAD',
+      name: 'Roots Stable (MEAD)',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mead.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xa591eef221369321De76d958dC023936Fb39B26A',
       decimals: 18,
       symbol: 'POLLEN',
