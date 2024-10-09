@@ -44,7 +44,7 @@
 
 	route {
 		header {
-			Access-Control-Allow-Origin *
+			Access-Control-Allow-Origin "*"
 			# https://developers.cloudflare.com/cache/concepts/cache-control/
 			Cache-Control "public, max-age=86400"
 		}
