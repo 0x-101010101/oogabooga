@@ -43,6 +43,7 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
     swap,
     isPending: isSwapTransactionPending,
     error: transactionError,
+    isTransactionPreparing,
   } = useSwapTransaction({
     tradeData,
   })
@@ -73,5 +74,6 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
     disableSwapButton,
     isPending,
     error,
+    isTransactionPreparing,
   }
 }

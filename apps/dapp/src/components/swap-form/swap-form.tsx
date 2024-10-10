@@ -54,7 +54,13 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
     )
   }, [fromToken.decimals, toToken.decimals, tradeData])
 
-  const { isSwapPossible, handleSwap, isPending, disableSwapButton } = useSwap({
+  const {
+    isSwapPossible,
+    handleSwap,
+    isPending,
+    disableSwapButton,
+    isTransactionPreparing,
+  } = useSwap({
     tradeData,
   })
 
@@ -133,7 +139,9 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
             <SubmitSwapButton
               handleClick={handleSwap}
               isSwapPossible={isSwapPossible}
-              isLoading={isPending || !!isTradeDataLoading}
+              isLoading={
+                isPending || !!isTradeDataLoading || isTransactionPreparing
+              }
               disableSwapButton={disableSwapButton}
             />
           </>

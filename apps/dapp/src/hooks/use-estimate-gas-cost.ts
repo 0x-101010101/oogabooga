@@ -86,6 +86,7 @@ export const useEstimateGasCost = (txn?: {
 
   return {
     estimatedGasCost,
+    estimatedGasAmount,
     isFetching:
       isGasCostFetching || isBeraPriceFetching || isEstimatedGasAmountFetching,
     errors,
