@@ -11,12 +11,12 @@ restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
 region = "europe-west4"
 
-[environments.pr.deploy]
-sleepApplication = true
-healthcheckPath = ""
+# [environments.pr.deploy]
+# sleepApplication = true
+# healthcheckPath = ""
 
-[environments.pr.build]
-dockerfilePath = "./infra/dummy/Dockerfile.api"
+# [environments.pr.build]
+# dockerfilePath = "./infra/dummy/Dockerfile.api"
 
 [environments.production-testnet.deploy]
 sleepApplication = false
