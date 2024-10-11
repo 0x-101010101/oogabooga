@@ -10,7 +10,7 @@ import { isNativeAddress, logger } from '@oogabooga/utils'
 import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { BigNumber } from 'bignumber.js'
 import { count, countDistinct, desc, gt, sql, sum } from 'drizzle-orm'
-import { type PgColumn, union } from 'drizzle-orm/pg-core'
+import { type PgColumn, union, unionAll } from 'drizzle-orm/pg-core'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
 import { analyticsDb } from '..'
@@ -29,6 +29,26 @@ const getCombinedUsers = () =>
       analyticsDb
         .select({
           userAddress: obRouterStats.sender,
+          timestamp: obRouterStats.timestamp,
+        })
+        .from(obRouterStats),
+    ),
+  )
+
+const getCombinedTokens = () =>
+  analyticsDb.$with('combinedTokenVolumes').as(
+    unionAll(
+      analyticsDb
+        .select({
+          tokenOut: routerStats.tokenOut,
+          volume: routerStats.amountOut,
+          timestamp: routerStats.timestamp,
+        })
+        .from(routerStats),
+      analyticsDb
+        .select({
+          tokenOut: obRouterStats.outputToken,
+          volume: obRouterStats.amountOut,
           timestamp: obRouterStats.timestamp,
         })
         .from(obRouterStats),
@@ -84,16 +104,18 @@ export const getTotalVolumeByToken = async (
   interval: TimeUnit,
   currency: Currency,
 ) => {
-  const dateBucketSql = getDateBucket(interval, obRouterStats.timestamp)
+  const combinedTokenVolumes = getCombinedTokens()
+  const dateBucketSql = getDateBucket(interval, combinedTokenVolumes.timestamp)
   const query = analyticsDb
+    .with(combinedTokenVolumes)
     .select({
       dateBucket: dateBucketSql,
-      token: obRouterStats.outputToken,
-      totalVolume: sum(obRouterStats.amountOut),
+      token: combinedTokenVolumes.tokenOut,
+      totalVolume: sum(combinedTokenVolumes.volume),
     })
-    .from(obRouterStats)
-    .groupBy(dateBucketSql, obRouterStats.outputToken)
-    .orderBy(dateBucketSql, obRouterStats.outputToken)
+    .from(combinedTokenVolumes)
+    .groupBy(dateBucketSql, combinedTokenVolumes.tokenOut)
+    .orderBy(dateBucketSql, combinedTokenVolumes.tokenOut)
 
   const [{ data: prices, error: pricesError }, tokenList, queryResults] =
     await Promise.all([
@@ -135,8 +157,8 @@ export const getTotalVolumeByToken = async (
             ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
             : prices[entry.token],
         )
-          .dividedBy(10 ** token.decimals)
-          .multipliedBy(new BigNumber(entry.totalVolume)),
+          .multipliedBy(new BigNumber(entry.totalVolume))
+          .dividedBy(10 ** token.decimals),
       }
     })
     .filter((e) => !!e)
@@ -221,6 +243,7 @@ export const getReturningUsers = (interval: TimeUnit) => {
 
 export const getGeneralStats = async (currency: Currency) => {
   const combinedUsers = getCombinedUsers()
+  const combinedTokenVolumes = getCombinedTokens()
 
   const twentyFourHoursAgo = sql`CURRENT_TIMESTAMP - INTERVAL '24 HOURS'`
 
@@ -239,15 +262,16 @@ export const getGeneralStats = async (currency: Currency) => {
     .from(combinedUsers)
 
   const volumeQuery = analyticsDb
+    .with(combinedTokenVolumes)
     .select({
-      token: obRouterStats.outputToken,
-      totalVolume: sum(obRouterStats.amountOut),
+      token: combinedTokenVolumes.tokenOut,
+      totalVolume: sum(combinedTokenVolumes.volume),
       last24hVolume: sum(
-        sql`CASE WHEN to_timestamp(${obRouterStats.timestamp}) >= ${twentyFourHoursAgo} THEN ${obRouterStats.amountOut} ELSE 0 END`,
+        sql`CASE WHEN to_timestamp(${combinedTokenVolumes.timestamp}) >= ${twentyFourHoursAgo} THEN ${combinedTokenVolumes.volume} ELSE 0 END`,
       ),
     })
-    .from(obRouterStats)
-    .groupBy(obRouterStats.outputToken)
+    .from(combinedTokenVolumes)
+    .groupBy(combinedTokenVolumes.tokenOut)
 
   const [
     generalStats,
@@ -298,15 +322,15 @@ export const getGeneralStats = async (currency: Currency) => {
             ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
             : prices[tokenAddress],
         )
-          .dividedBy(10 ** token.decimals)
-          .multipliedBy(new BigNumber(entry.totalVolume)),
+          .multipliedBy(new BigNumber(entry.totalVolume))
+          .dividedBy(10 ** token.decimals),
         last24hVolume: new BigNumber(
           isNativeAddress(tokenAddress)
             ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
             : prices[tokenAddress],
         )
-          .dividedBy(10 ** token.decimals)
-          .multipliedBy(new BigNumber(entry.last24hVolume)),
+          .multipliedBy(new BigNumber(entry.last24hVolume))
+          .dividedBy(10 ** token.decimals),
       }
     })
     .filter((e) => !!e)
