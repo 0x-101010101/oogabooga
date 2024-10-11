@@ -140,7 +140,9 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
               handleClick={handleSwap}
               isSwapPossible={isSwapPossible}
               isLoading={
-                isPending || !!isTradeDataLoading || isTransactionPreparing
+                isPending ||
+                (isSwapPossible &&
+                  (!!isTradeDataLoading || isTransactionPreparing))
               }
               disableSwapButton={disableSwapButton}
             />

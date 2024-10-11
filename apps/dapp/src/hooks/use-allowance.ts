@@ -3,6 +3,7 @@ import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
 import { getErrorArray } from '@/lib/utils'
+import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { type Address, erc20Abi } from 'viem'
 import { useAccount, useReadContract } from 'wagmi'
@@ -18,6 +19,7 @@ export const useAllowance = ({
   amount,
   contractAddress,
 }: UseAllowanceParams) => {
+  const queryClient = useQueryClient()
   const { address } = useAccount()
 
   const {
@@ -41,7 +43,10 @@ export const useAllowance = ({
   useToastMessages({ type: 'apiError', errors })
 
   const { writeContract, isPending, error } = useObWriteContract({
-    onSuccess: refetch,
+    onSuccess: () => {
+      refetch()
+      queryClient.invalidateQueries({ queryKey: ['estimateGas'] })
+    },
     successMessage: 'Approval successful!',
   })
 

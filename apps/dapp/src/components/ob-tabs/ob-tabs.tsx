@@ -1,11 +1,12 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Tab from '@/components/swap-settings/tabs/tab'
+import type { TimeUnit } from '@oogabooga/indexer/src/types'
 import { useEffect, useState } from 'react'
 
 type ObTabsProps = {
   tabs: TabItem[]
   activeTab?: string
-  handleTabChange?: (tab: string) => void
+  handleTabChange?: (tab: TimeUnit) => void
   containerClasses?: string
   buttonClasses?: string
   nameClasses?: string
@@ -26,7 +27,7 @@ const ObTabs = ({
   const handleTabClick = (tab: TabItem | string) => {
     if (typeof tab === 'string') return
 
-    handleTabChange?.(tab.value)
+    handleTabChange?.(tab.value as TimeUnit)
     setCurrentTab(tab.value)
   }
 

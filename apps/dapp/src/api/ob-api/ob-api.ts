@@ -2,7 +2,7 @@ import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
 import type { ExtractElysiaReturn } from '@/lib/utils'
 import { edenTreaty } from '@elysiajs/eden'
-import type { IndexerAPI } from '@oogabooga/indexer/src/types'
+import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
@@ -136,19 +136,16 @@ export const getGeneralAnalytics = async () => {
   return data
 }
 
-export const getUsersStats = async (interval: string) => {
+export const getUsersStats = async (interval: TimeUnit) => {
   const [totalUsersResult, newUsersResult, returningUsersResult] =
     await Promise.all([
       indexerClient.indexer.analytics.users.total.get({
-        //@ts-ignore
         $query: { interval },
       }),
       indexerClient.indexer.analytics.users.new.get({
-        //@ts-ignore
         $query: { interval },
       }),
       indexerClient.indexer.analytics.users.returning.get({
-        //@ts-ignore
         $query: { interval },
       }),
     ])
@@ -184,11 +181,10 @@ export const getUsersStats = async (interval: string) => {
 
   return mergedData
 }
-export const getTransactionsStats = async (timeframe: string) => {
+export const getTransactionsStats = async (interval: TimeUnit) => {
   const { data: transactionsData, error: transactionsError } =
     await indexerClient.indexer.analytics['transactions'].get({
-      //@ts-ignore
-      $query: { interval: timeframe },
+      $query: { interval },
     })
 
   if (transactionsError) {
@@ -202,11 +198,10 @@ export const getTransactionsStats = async (timeframe: string) => {
   return transactionsData
 }
 
-export const getTokenVolumeStats = async (timeframe: string) => {
+export const getTokenVolumeStats = async (interval: TimeUnit) => {
   const { data: volumeData, error: volumeError } =
     await indexerClient.indexer.analytics['tokens-volume'].get({
-      //@ts-ignore
-      $query: { interval: timeframe },
+      $query: { interval },
     })
 
   if (volumeError) {

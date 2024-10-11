@@ -10,6 +10,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import type { TimeUnit } from '@oogabooga/indexer/src/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Bar, CartesianGrid, Cell, ComposedChart, XAxis, YAxis } from 'recharts'
@@ -30,7 +31,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 type UsersChartProps = {
-  timeframe: string
+  timeframe: TimeUnit
 }
 
 const UsersChart = ({ timeframe }: UsersChartProps) => {

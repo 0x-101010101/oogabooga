@@ -58,11 +58,12 @@ export const useObWriteContract = ({
     [waitForReceiptError, writeContractError],
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isConfirmed) {
       onSuccess?.()
     }
-  }, [isConfirmed, onSuccess])
+  }, [isConfirmed])
 
   useTransactionToast({
     isPending: isConfirming,

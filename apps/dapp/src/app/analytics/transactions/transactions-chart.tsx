@@ -10,6 +10,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import type { TimeUnit } from '@oogabooga/indexer/src/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import {
@@ -34,7 +35,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 type VolumeTransactionsChartProps = {
-  timeframe: string
+  timeframe: TimeUnit
 }
 
 const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
