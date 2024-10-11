@@ -1,6 +1,6 @@
 'use client'
 
-import { getStats } from '@/api/ob-api/ob-api'
+import { getAnalytics } from '@/api/ob-api/ob-api'
 import StatsItem from '@/components/stats/stats-item'
 import { useBeraPrice } from '@/hooks/use-bera-price'
 import { useQuery } from '@tanstack/react-query'
@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 const Stats = () => {
   const { isLoading, data } = useQuery({
     queryKey: ['Stats'],
-    queryFn: () => getStats(),
+    queryFn: () => getAnalytics(),
   })
 
   const { beraPrice } = useBeraPrice()
@@ -17,7 +17,7 @@ const Stats = () => {
     <div className="flex-row gap-14 hidden sm:flex">
       <StatsItem
         title="Unique Users"
-        value={data?.uniqueUsers}
+        value={data?.totalUsers}
         isLoading={isLoading}
       />
       <StatsItem
