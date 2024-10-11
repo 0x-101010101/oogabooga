@@ -352,6 +352,11 @@ export class Edge {
 
     ASSERT(
       () => {
+        // Ignore if trying to swap an impossible path
+        // This can occur when the path is not possible due to low liquidity
+        if (this.amountInPrevious === 0 || this.amountOutPrevious === 0)
+          return true
+
         let precision = Math.max(
           1 / this.amountOutPrevious,
           1 / this.amountInPrevious,
@@ -390,6 +395,12 @@ export class Edge {
         pool: ${this.pool.uniqueID()},
         amountInPrevious: ${this.amountInPrevious},
         amountOutPrevious: ${this.amountOutPrevious},
+        inNew: ${inNew},
+        outNew: ${outNew},
+        inPrev: ${inPrev},
+        outPrev: ${outPrev},
+        inInc: ${inInc},
+        outInc: ${outInc},
         direction: ${this.direction}`,
     )
   }
