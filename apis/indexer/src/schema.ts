@@ -7,7 +7,7 @@ export const APYParamsSchema = t.Object({
 })
 
 export const timeBasedVolumeAnalyticsQuerySchema = t.Object({
-  interval: t.Union(allowedTimeUnits.map((unit) => t.Literal(unit))),
+  interval: t.UnionEnum(allowedTimeUnits),
   currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
 })
 
@@ -16,5 +16,5 @@ export const volumeAnalyticsSchema = t.Object({
 })
 
 export const timeBasedAnalyticsQuerySchema = t.Object({
-  interval: t.Union(allowedTimeUnits.map((unit) => t.Literal(unit))),
+  interval: t.UnionEnum(allowedTimeUnits),
 })

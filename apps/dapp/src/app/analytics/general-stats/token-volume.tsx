@@ -1,0 +1,55 @@
+import type { VolumeData } from '@/api/ob-api/types'
+import ObLoader from '@/components/ob-loader/ob-loader'
+import TokenInfo from '@/components/token-info/token-info'
+import { formatUsd, numberBigintStringValue } from '@/lib/utils'
+
+type TokenVolumeProps = {
+  data: VolumeData | undefined
+  isLoading: boolean
+}
+
+const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
+  if (isLoading)
+    return (
+      <div className="flex flex-row w-full h-full justify-center items-center">
+        <ObLoader horizontal />
+      </div>
+    )
+
+  const sortedData = data?.sort(
+    (a, b) =>
+      numberBigintStringValue(b.totalVolume.toString()) -
+      numberBigintStringValue(a.totalVolume.toString()),
+  )
+
+  if (!sortedData) return null
+
+  return (
+    <div className="flex flex-col overflow-y-scroll w-full h-full">
+      <div className="flex flex-row justify-between text-[12px] border-none h-[20px] text-[#787878] font-medium mb-2">
+        <div className="h-[20px] flex-1">Token</div>
+        <div className="h-[20px] flex-1 text-right">24H Volume </div>
+        <div className="h-[20px] flex-1 text-right">Total Volume </div>
+      </div>
+
+      {sortedData.map((item) => (
+        <div
+          key={item.token}
+          className="text-[14px] flex  flex-row items-center justify-between mb-4"
+        >
+          <div className="flex-1">
+            {item.token ? <TokenInfo address={item.token} /> : 'Unknown token'}
+          </div>
+          <div className="flex-1 text-right">
+            {formatUsd(numberBigintStringValue(item.last24hVolume.toString()))}
+          </div>
+          <div className="flex-1 text-right">
+            {formatUsd(numberBigintStringValue(item.totalVolume.toString()))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default TokenVolume

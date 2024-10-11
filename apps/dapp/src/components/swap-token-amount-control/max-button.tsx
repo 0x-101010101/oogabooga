@@ -1,3 +1,4 @@
+import type { Token } from '@/api/ob-api/types'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Button } from '@/components/ui/button'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
@@ -7,7 +8,7 @@ import {
   TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
 } from '@/lib/constants'
-import type { Token, TokenAmountControlTypes } from '@/lib/types'
+import type { TokenAmountControlTypes } from '@/lib/types'
 import { formatWithSpaces, getNumberFromBigIntTokenAmount } from '@/lib/utils'
 
 type MaxButtonProps = {

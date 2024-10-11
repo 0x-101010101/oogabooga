@@ -1,7 +1,7 @@
+import type { Token } from '@/api/ob-api/types'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
-import type { Token } from '@/lib/types'
 import { getErrorArray } from '@/lib/utils'
 import { useMemo } from 'react'
 import { type Address, erc20Abi } from 'viem'

@@ -1,12 +1,9 @@
+import type { Token } from '@/api/ob-api/types'
 import CopyLabel from '@/components/copy-label/copy-label'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useReverseSwapDirection } from '@/hooks/use-reverse-swap-direction'
-import {
-  type PriceData,
-  type Token,
-  TokenAmountControlTypes,
-} from '@/lib/types'
+import { type PriceData, TokenAmountControlTypes } from '@/lib/types'
 import {
   formatLargeNumber,
   formatTokenBalance,

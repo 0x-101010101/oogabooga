@@ -1,4 +1,4 @@
-import type { TokenPricesResult } from '@/api/ob-api/types'
+import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   BERA_CHAIN_EXPLORER,
@@ -6,7 +6,7 @@ import {
   EXCLUDED_ERROR_MESSAGES,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
-import type { PriceData, Signature, Token } from '@/lib/types'
+import type { PriceData, Signature } from '@/lib/types'
 import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
@@ -55,12 +55,12 @@ export const roundAmount = (
 }
 
 // formats usd amount 234675 => $234,675
-export const formatUsd = (value: number | string) =>
+export const formatUsd = (value: number | string, digits?: number) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: digits ?? 2,
+    maximumFractionDigits: digits ?? 2,
   }).format(Number(value))
 
 export const formatBigIntTokenAmount = (
@@ -288,3 +288,6 @@ export type ExtractElysiaReturn<T extends (...args: any) => any> = NonNullable<
 export const formatAddressString = (address: Hash | Address) => {
   return `${address.slice(0, 4)}...${address.slice(-4)}`
 }
+
+export const numberBigintStringValue = (value: string) =>
+  Number(value.split('.')[0])

@@ -119,3 +119,103 @@ export const getTradeData = async (
 
   return response as SwapReturn
 }
+
+export const getGeneralAnalytics = async () => {
+  const { data, error } = await indexerClient.indexer.analytics.general.get({
+    $query: {},
+  })
+
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('General analytics empty response')
+  }
+
+  return data
+}
+
+export const getUsersStats = async (interval: string) => {
+  const [totalUsersResult, newUsersResult, returningUsersResult] =
+    await Promise.all([
+      indexerClient.indexer.analytics.users.total.get({
+        //@ts-ignore
+        $query: { interval },
+      }),
+      indexerClient.indexer.analytics.users.new.get({
+        //@ts-ignore
+        $query: { interval },
+      }),
+      indexerClient.indexer.analytics.users.returning.get({
+        //@ts-ignore
+        $query: { interval },
+      }),
+    ])
+
+  const { data: totalUsers, error: totalUsersError } = totalUsersResult
+  const { data: newUsers, error: newUsersError } = newUsersResult
+  const { data: returningUsers, error: returningUsersError } =
+    returningUsersResult
+
+  if (totalUsersError || newUsersError || returningUsersError) {
+    throw totalUsersError || newUsersError || returningUsersError
+  }
+
+  if (!totalUsers || !newUsers || !returningUsers) {
+    throw new Error('Wrong users analytics response')
+  }
+
+  const mergedData = totalUsers.map((user) => {
+    const newUser = newUsers.find(
+      (nu) => nu.dateBucket === user.dateBucket,
+    ) || { newUsers: 0 }
+    const returningUser = returningUsers.find(
+      (ru) => ru.dateBucket === user.dateBucket,
+    ) || { returningUsers: 0 }
+
+    return {
+      date: user.dateBucket,
+      totalUsers: user.totalUsers,
+      newUsers: newUser.newUsers,
+      returningUsers: returningUser.returningUsers,
+    }
+  })
+
+  return mergedData
+}
+export const getTransactionsStats = async (timeframe: string) => {
+  const { data: transactionsData, error: transactionsError } =
+    await indexerClient.indexer.analytics['transactions'].get({
+      //@ts-ignore
+      $query: { interval: timeframe },
+    })
+
+  if (transactionsError) {
+    throw new Error('Wrong transactions analytics response')
+  }
+
+  if (!transactionsData) {
+    throw new Error('Transactions analytics empty response')
+  }
+
+  return transactionsData
+}
+
+export const getTokenVolumeStats = async (timeframe: string) => {
+  const { data: volumeData, error: volumeError } =
+    await indexerClient.indexer.analytics['tokens-volume'].get({
+      //@ts-ignore
+      $query: { interval: timeframe },
+    })
+
+  if (volumeError) {
+    throw new Error('Wrong volume analytics response')
+  }
+
+  if (!volumeData) {
+    throw new Error('Volume analytics empty response')
+  }
+
+  return volumeData
+}

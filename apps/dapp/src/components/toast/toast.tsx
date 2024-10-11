@@ -1,8 +1,9 @@
+import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { TOAST_LABELS } from '@/lib/constants'
-import type { ToastType, Token } from '@/lib/types'
+import type { ToastType } from '@/lib/types'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 

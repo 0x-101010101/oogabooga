@@ -1,9 +1,9 @@
+import type { Token } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
 import {
   type ErrorType,
   type FootLink,
   type SocialMedia,
-  type Token,
   TokenAmountControlTypes,
   type TransactionStatus,
 } from '@/lib/types'

@@ -1,3 +1,4 @@
+import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import CurrentTokenValue from '@/components/swap-token-amount-control/current-token-value'
 import MaxButton from '@/components/swap-token-amount-control/max-button'
@@ -13,7 +14,7 @@ import {
   TOKEN_AMOUNT_CONTROL_LABELS,
   TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
 } from '@/lib/constants'
-import { type Token, TokenAmountControlTypes } from '@/lib/types'
+import { TokenAmountControlTypes } from '@/lib/types'
 import {
   formatTokenSymbol,
   formatWithSpaces,

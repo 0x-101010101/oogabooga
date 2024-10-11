@@ -1,6 +1,6 @@
+import type { Token } from '@/api/ob-api/types'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
-import type { Token } from '@/lib/types'
 import { formatWithSpaces, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useRouter, useSearchParams } from 'next/navigation'

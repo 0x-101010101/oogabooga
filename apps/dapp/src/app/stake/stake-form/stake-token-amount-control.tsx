@@ -1,3 +1,4 @@
+import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import LinkIcon from '@/components/link-icon/link-icon'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
@@ -13,7 +14,6 @@ import {
   STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type StakedTokenAmountControlTypes,
 } from '@/lib/constants'
-import type { Token } from '@/lib/types'
 import {
   formatWithSpaces,
   getNumberFromBigIntTokenAmount,

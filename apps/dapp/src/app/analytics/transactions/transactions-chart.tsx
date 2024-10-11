@@ -1,0 +1,150 @@
+'use client'
+import { getTransactionsStats } from '@/api/ob-api/ob-api'
+import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
+import ObLoader from '@/components/ob-loader/ob-loader'
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  XAxis,
+  YAxis,
+} from 'recharts'
+
+const chartConfig = {
+  transactions: {
+    label: 'Transactions',
+    color: '#404040',
+  },
+  volume: {
+    label: 'Volume',
+    color: '#F5C142',
+  },
+} satisfies ChartConfig
+
+type VolumeTransactionsChartProps = {
+  timeframe: string
+}
+
+const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+  const { data: transactionsStats, isFetching: isTransactionsFetching } =
+    useQuery({
+      queryKey: ['transactionsStats', timeframe],
+      queryFn: () => getTransactionsStats(timeframe),
+    })
+
+  const transactionsData = useMemo(() => {
+    if (!transactionsStats) return []
+
+    const sortedData = Object.values(transactionsStats).sort(
+      (a, b) =>
+        new Date(a.dateBucket).getTime() - new Date(b.dateBucket).getTime(),
+    )
+
+    let cumulativeSum = 0
+    return sortedData.map((data) => {
+      cumulativeSum += data.totalTransactions
+      return {
+        ...data,
+        cumulativeTransactions: cumulativeSum,
+      }
+    })
+  }, [transactionsStats])
+
+  const [hoveredBar, setHoveredBar] = useState<any>()
+
+  const handleClick = (_data: any, index: any) => {
+    setHoveredBar(index)
+  }
+
+  if (isTransactionsFetching)
+    return (
+      <div className="flex flex-row w-full h-full justify-center items-center">
+        <ObLoader horizontal />
+      </div>
+    )
+
+  if (!transactionsStats) return null
+
+  return (
+    <div className="flex flex-row w-full h-full justify-center items-center">
+      <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+        <ComposedChart accessibilityLayer data={transactionsData}>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="dateBucket"
+            tickMargin={10}
+            stroke="none"
+            tickFormatter={(value) => formatDateTick(value)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+            minTickGap={25}
+          />
+          <YAxis
+            yAxisId="left"
+            stroke="none"
+            tickFormatter={(value) => formatNumberTick(value, false)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+          />
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            stroke="none"
+            tickFormatter={(value) => formatNumberTick(value, false)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+          />
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                className="bg-black border-none"
+                indicator="dot"
+                labelFormatter={(value) => formatDateTick(value)}
+              />
+            }
+            cursor={{
+              stroke: '#E5CBAC',
+              strokeWidth: 1,
+              strokeDasharray: '2 2',
+            }}
+          />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar
+            dataKey="totalTransactions"
+            onMouseEnter={handleClick}
+            yAxisId="left"
+            fill="var(--color-transactions)"
+          >
+            {transactionsData.map((_entry, index) => (
+              <Cell
+                cursor="pointer"
+                fill={index === hoveredBar ? '#787878' : '#404040'}
+                key={`cell-${index}`}
+                radius={5}
+              />
+            ))}
+          </Bar>
+          <Line
+            type="monotone"
+            dataKey="cumulativeTransactions"
+            stroke="var(--color-volume)"
+            strokeWidth={2}
+            yAxisId="right"
+            dot={false}
+          />
+        </ComposedChart>
+      </ChartContainer>
+    </div>
+  )
+}
+
+export default TransactionChart

@@ -1,0 +1,40 @@
+import { formatLargeNumber } from '@/lib/utils'
+import { format } from 'date-fns'
+
+export const formatNumberTick = (value: number, isUSD?: boolean) => {
+  const formattedValue =
+    value > 1000000
+      ? formatLargeNumber(value)
+      : value.toLocaleString('en-US').replace(/,/g, ' ')
+
+  return isUSD ? `$${formattedValue}` : formattedValue
+}
+
+export const formatDateTick = (value: string) => {
+  return format(new Date(value), 'MMM dd, yyyy')
+}
+
+export const colorPalette = [
+  '#BFBF40',
+  '#BF6A40',
+  '#BF9540',
+  '#7D4D36',
+  '#40BFBF',
+  '#40BF6A',
+  '#4095BF',
+  '#364D7D',
+  '#40BF95',
+  '#40BF40',
+  '#95BF40',
+  '#7D7D36',
+  '#BF4040',
+  '#BF40BF',
+  '#6A40BF',
+  '#9540BF',
+  '#7D364D',
+  '#40BFBF',
+  '#40BF95',
+  '#40BF40',
+  '#95BF40',
+  '#7D7D36',
+]

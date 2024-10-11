@@ -1,5 +1,6 @@
+import type { Tag, Token } from '@/api/ob-api/types'
 import useDebouncedValue from '@/hooks/use-debounced-value'
-import type { PriceData, Tag, Token } from '@/lib/types'
+import type { PriceData } from '@/lib/types'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
 

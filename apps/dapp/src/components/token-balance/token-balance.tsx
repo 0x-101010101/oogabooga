@@ -1,6 +1,6 @@
+import type { Token } from '@/api/ob-api/types'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import type { Token } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 
 type TokenBalanceProps = {

@@ -1,5 +1,4 @@
-import type { getTokenList } from '@/api/ob-api/ob-api'
-import type { ExtractElysiaReturn } from '@/lib/utils'
+import type { Token } from '@/api/ob-api/types'
 import type { Hex } from 'viem'
 
 export enum TokenAmountControlTypes {
@@ -7,9 +6,7 @@ export enum TokenAmountControlTypes {
   Receive = 'receive',
 }
 
-type Tokens = ExtractElysiaReturn<typeof getTokenList>
-export type Token = Tokens[number]
-export type Tag = NonNullable<Token['tags']>[number]
+export type TimeFrame = 'day' | 'week' | 'month' | 'year'
 
 export type Route = {
   poolAddress: string

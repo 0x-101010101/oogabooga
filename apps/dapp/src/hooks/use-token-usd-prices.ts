@@ -1,7 +1,7 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
+import type { Token } from '@/api/ob-api/types'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_CHAIN_ID } from '@/lib/constants'
-import type { Token } from '@/lib/types'
 import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { useQuery } from '@tanstack/react-query'

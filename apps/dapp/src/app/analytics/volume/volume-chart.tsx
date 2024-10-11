@@ -1,0 +1,164 @@
+'use client'
+import { getTokenVolumeStats } from '@/api/ob-api/ob-api'
+import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
+import ObLoader from '@/components/ob-loader/ob-loader'
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
+import { numberBigintStringValue } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  XAxis,
+  YAxis,
+} from 'recharts'
+
+const chartConfig = {
+  transactions: {
+    label: 'Transactions',
+    color: '#404040',
+  },
+  volume: {
+    label: 'Volume',
+    color: '#F5C142',
+  },
+} satisfies ChartConfig
+
+type VolumeTransactionsChartProps = {
+  timeframe: string
+}
+
+const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+  const { data: volumeStats, isFetching: isVolumeFetching } = useQuery({
+    queryKey: ['volumeStats', timeframe],
+    queryFn: () => getTokenVolumeStats(timeframe),
+  })
+
+  const volumeTransactionsData = useMemo(() => {
+    if (!volumeStats) return []
+
+    const combined = volumeStats.reduce(
+      (acc, volume) => {
+        const date = volume.dateBucket.toString()
+        if (!acc[date]) {
+          acc[date] = { date, volume: 0, cumulativeVolume: 0 }
+        }
+        acc[date].volume += numberBigintStringValue(String(volume.totalVolume))
+        return acc
+      },
+      {} as {
+        [key: string]: {
+          date: string
+          volume: number
+          cumulativeVolume: number
+        }
+      },
+    )
+
+    let cumulativeVolume = 0
+    Object.values(combined).forEach((entry) => {
+      cumulativeVolume += entry.volume
+      entry.cumulativeVolume = cumulativeVolume
+    })
+
+    return Object.values(combined).sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    )
+  }, [volumeStats])
+
+  const [hoveredBar, setHoveredBar] = useState<any>()
+
+  const handleClick = (_data: any, index: any) => {
+    setHoveredBar(index)
+  }
+
+  if (isVolumeFetching)
+    return (
+      <div className="flex flex-row w-full h-full justify-center items-center">
+        <ObLoader horizontal />
+      </div>
+    )
+
+  if (!volumeStats) return null
+
+  return (
+    <div className="flex flex-row w-full h-full justify-center items-center">
+      <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+        <ComposedChart accessibilityLayer data={volumeTransactionsData}>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="date"
+            tickMargin={10}
+            stroke="none"
+            tickFormatter={(value) => formatDateTick(value)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+            minTickGap={25}
+          />
+          <YAxis
+            yAxisId="left"
+            stroke="none"
+            tickFormatter={(value) => formatNumberTick(value, true)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+          />
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            stroke="none"
+            tickFormatter={(value) => formatNumberTick(value, true)}
+            tick={{ fontSize: '10px', fontWeight: 500 }}
+          />
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                className="bg-black border-none"
+                indicator="dot"
+                labelFormatter={(value) => formatDateTick(value)}
+              />
+            }
+            cursor={{
+              stroke: '#E5CBAC',
+              strokeWidth: 1,
+              strokeDasharray: '2 2',
+            }}
+          />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar
+            dataKey="volume"
+            onMouseEnter={handleClick}
+            yAxisId="left"
+            fill="var(--color-transactions)"
+          >
+            {volumeTransactionsData.map((_entry, index) => (
+              <Cell
+                cursor="pointer"
+                fill={index === hoveredBar ? '#787878' : '#404040'}
+                key={`cell-${index}`}
+                radius={5}
+              />
+            ))}
+          </Bar>
+          <Line
+            type="monotone"
+            dataKey="cumulativeVolume"
+            stroke="var(--color-volume)"
+            strokeWidth={2}
+            yAxisId="right"
+            dot={false}
+          />
+        </ComposedChart>
+      </ChartContainer>
+    </div>
+  )
+}
+
+export default VolumeChart

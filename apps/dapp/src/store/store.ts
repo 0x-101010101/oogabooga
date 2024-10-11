@@ -1,4 +1,4 @@
-import type { TradeToken } from '@/api/ob-api/types'
+import type { Token, TradeToken } from '@/api/ob-api/types'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import type {
   Competitor,
@@ -6,7 +6,6 @@ import type {
   PriceData,
   Route,
   SwapReceipt,
-  Token,
   TokenAmountControlTypes,
 } from '@/lib/types'
 import { createSelectors } from '@/store/create-selectors'

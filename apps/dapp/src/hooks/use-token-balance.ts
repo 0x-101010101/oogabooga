@@ -1,5 +1,5 @@
+import type { Token } from '@/api/ob-api/types'
 import { useToastMessages } from '@/hooks/use-toast-messages'
-import type { Token } from '@/lib/types'
 import { getErrorArray } from '@/lib/utils'
 import { useMemo } from 'react'
 import { useAccount, useBalance } from 'wagmi'
