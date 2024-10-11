@@ -748,6 +748,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'BHYT',
       name: 'BHoneyYT',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xB43fd1dC4f02d81f962E98203b2cc4FD9E342964',
+      decimals: 18,
+      symbol: 'PAW',
+      name: 'Paw Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/paw.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x32Cf940DB5d7ea3e95e799A805B1471341241264',
+      decimals: 18,
+      symbol: 'LBGT',
+      name: 'Liquid BGT',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/lbgt.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
