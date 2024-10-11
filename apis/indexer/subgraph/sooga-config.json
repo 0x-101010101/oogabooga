@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "name": "sooga",
+  "abis": {
+    "sooga": {
+      "path": "../abi/sOOGA.json"
+    }
+  },
+  "instances": [
+    {
+      "abi": "sooga",
+      "address": "0xf1614E3DFf809CAA5360a1B0609A7BAf39943445",
+      "startBlock": 3121325,
+      "chain": "berachain-bartio"
+    }
+  ]
+}
