@@ -35,6 +35,11 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+const LEGEND_LABELS = {
+  volume: 'Volume',
+  cumulativeVolume: 'Cumulative Volume',
+}
+
 type VolumeTransactionsChartProps = {
   timeframe: TimeUnit
 }
@@ -132,7 +137,15 @@ const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
               strokeDasharray: '2 2',
             }}
           />
-          <ChartLegend content={<ChartLegendContent />} />
+          <ChartLegend
+            content={
+              <ChartLegendContent
+                labelFormatter={(value) =>
+                  LEGEND_LABELS[value as keyof typeof LEGEND_LABELS] || value
+                }
+              />
+            }
+          />
           <Bar
             dataKey="volume"
             onMouseEnter={handleClick}

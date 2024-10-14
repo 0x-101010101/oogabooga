@@ -38,6 +38,11 @@ type VolumeTransactionsChartProps = {
   timeframe: TimeUnit
 }
 
+const LEGEND_LABELS = {
+  totalTransactions: 'Total Transactions',
+  cumulativeTransactions: 'Cumulative Transactions',
+}
+
 const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   const { data: transactionsStats, isFetching: isTransactionsFetching } =
     useQuery({
@@ -118,7 +123,15 @@ const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
               strokeDasharray: '2 2',
             }}
           />
-          <ChartLegend content={<ChartLegendContent />} />
+          <ChartLegend
+            content={
+              <ChartLegendContent
+                labelFormatter={(value) =>
+                  LEGEND_LABELS[value as keyof typeof LEGEND_LABELS] || value
+                }
+              />
+            }
+          />
           <Bar
             dataKey="totalTransactions"
             onMouseEnter={handleClick}

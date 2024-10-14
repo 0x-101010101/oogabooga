@@ -96,13 +96,13 @@ const StakingStats = () => {
                 {!isMobile && (
                   <Image
                     src="/icons/reward.png"
-                    alt="Claim rewards"
+                    alt="Claim Rewards"
                     width={20}
                     height={20}
                     className="mr-2"
                   />
                 )}
-                Claim rewards
+                Claim Rewards
               </Button>
             ) : (
               <ObConnectButton wrongNetworkLabel="Switch to bArtio" />

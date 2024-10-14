@@ -4,9 +4,9 @@ export const FIELD_NAMES: Record<
   string,
   { label: string; format: 'number' | 'usd' }
 > = {
-  last24hTransactions: { label: 'Last 24h Transactions', format: 'number' },
-  last24hUsers: { label: 'Last 24h Users', format: 'number' },
-  last24hVolume: { label: 'Last 24h Volume', format: 'usd' },
+  last24hTransactions: { label: '24h Transactions', format: 'number' },
+  last24hUsers: { label: '24h Users', format: 'number' },
+  last24hVolume: { label: '24h Volume', format: 'usd' },
   totalTransactions: { label: 'Total Transactions', format: 'number' },
   totalUsers: { label: 'Total Users', format: 'number' },
   totalVolume: { label: 'Total Volume', format: 'usd' },

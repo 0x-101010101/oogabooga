@@ -68,7 +68,7 @@ const LiquidityProviders = () => {
 
       {selectedLiquidityProviders.length === 0 && (
         <p className="text-red-500 text-[10px]">
-          Please choose one or more liquidity providers.
+          Please choose one or more liquidity sources.
         </p>
       )}
     </div>
