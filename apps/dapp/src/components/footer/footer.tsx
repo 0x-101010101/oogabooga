@@ -22,14 +22,6 @@ const Footer = () => {
               }}
               visibleXs
             />
-            <FooterLink
-              link={{
-                text: 'SECURITY AUDIT',
-                subText: 'POWERED BY ZELLIC',
-                link: 'https://github.com/Zellic/publications/blob/master/Ooga%20Booga%20-%20Zellic%20Audit%20Report.pdf',
-              }}
-              visibleXs
-            />
           </div>
 
           <div className="flex flex-row gap-1 items-center justify-center sm:justify-start">

@@ -1,7 +1,12 @@
 import type { VolumeData } from '@/api/ob-api/types'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import TokenInfo from '@/components/token-info/token-info'
-import { formatUsd, numberBigintStringValue } from '@/lib/utils'
+import { usePageSize } from '@/hooks/use-page-size'
+import {
+  formatLargeNumber,
+  formatUsd,
+  numberBigintStringValue,
+} from '@/lib/utils'
 
 type TokenVolumeProps = {
   data: VolumeData | undefined
@@ -9,6 +14,8 @@ type TokenVolumeProps = {
 }
 
 const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
+  const { isMobile } = usePageSize()
+
   if (isLoading)
     return (
       <div className="flex flex-row w-full h-full justify-center items-center">
@@ -25,7 +32,7 @@ const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
   if (!sortedData) return null
 
   return (
-    <div className="flex flex-col overflow-y-scroll w-full h-full">
+    <div className="flex flex-col overflow-y-scroll w-full">
       <div className="flex flex-row justify-between text-[12px] border-none h-[20px] text-[#787878] font-medium mb-2">
         <div className="h-[20px] flex-1">Token</div>
         <div className="h-[20px] flex-1 text-right">24H Volume </div>
@@ -41,10 +48,20 @@ const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
             {item.token ? <TokenInfo address={item.token} /> : 'Unknown token'}
           </div>
           <div className="flex-1 text-right">
-            {formatUsd(numberBigintStringValue(item.last24hVolume.toString()))}
+            {isMobile
+              ? `$${formatLargeNumber(
+                  numberBigintStringValue(item.last24hVolume.toString()),
+                )}`
+              : formatUsd(
+                  numberBigintStringValue(item.last24hVolume.toString()),
+                )}
           </div>
           <div className="flex-1 text-right">
-            {formatUsd(numberBigintStringValue(item.totalVolume.toString()))}
+            {isMobile
+              ? `$${formatLargeNumber(
+                  numberBigintStringValue(item.totalVolume.toString()),
+                )}`
+              : formatUsd(numberBigintStringValue(item.totalVolume.toString()))}
           </div>
         </div>
       ))}

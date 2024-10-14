@@ -103,7 +103,6 @@ const UsersChart = ({ timeframe }: UsersChartProps) => {
             dataKey="totalUsers"
             yAxisId="left"
             fill={chartConfig.totalUsers.color}
-            minPointSize={30}
           >
             {sortedData.map((_entry, index) => (
               <Cell
@@ -118,7 +117,6 @@ const UsersChart = ({ timeframe }: UsersChartProps) => {
             dataKey="returningUsers"
             yAxisId="left"
             fill={chartConfig.returningUsers.color}
-            minPointSize={30}
           >
             {sortedData.map((_entry, index) => (
               <Cell
@@ -133,7 +131,6 @@ const UsersChart = ({ timeframe }: UsersChartProps) => {
             dataKey="newUsers"
             yAxisId="left"
             fill={chartConfig.newUsers.color}
-            minPointSize={30}
           >
             {sortedData.map((_entry, index) => (
               <Cell

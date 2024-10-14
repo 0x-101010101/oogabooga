@@ -2,13 +2,18 @@
 import { FIELD_NAMES } from '@/app/analytics/constant'
 import { AnalyticsItem } from '@/app/analytics/general-stats/highlights/analytics-item'
 import ObCard from '@/components/ob-card/ob-card'
+import ObLoader from '@/components/ob-loader/ob-loader'
 import { usePageSize } from '@/hooks/use-page-size'
 
 type AnalyticsHighlightsProps = {
   data: Record<string, number>
+  isFetching: boolean
 }
 
-const AnalyticsHighlights = ({ data }: AnalyticsHighlightsProps) => {
+const AnalyticsHighlights = ({
+  data,
+  isFetching,
+}: AnalyticsHighlightsProps) => {
   const { isMobile } = usePageSize()
 
   if (!data) return null
@@ -19,19 +24,25 @@ const AnalyticsHighlights = ({ data }: AnalyticsHighlightsProps) => {
         containerClasses="flex flex-col flex-1  w-full  m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
         contentClasses="!p-2 border-none flex-grow"
         content={
-          <div
-            className={`flex flex-row justify-between ${isMobile ? 'gap-2 p-1' : 'gap-4'} flex-wrap`}
-          >
-            {Object.keys(data).map((item) => (
-              <AnalyticsItem
-                title={FIELD_NAMES[item].label}
-                value={data[item as keyof typeof data]}
-                format={FIELD_NAMES[item].format}
-                key={item}
-                isMobile={isMobile}
-              />
-            ))}
-          </div>
+          isFetching ? (
+            <div className="min-h-[94px] pt-[20px] flex flex-row w-full h-full justify-center items-center">
+              <ObLoader horizontal />
+            </div>
+          ) : (
+            <div
+              className={`flex flex-row justify-between ${isMobile ? 'gap-2 p-1' : 'gap-4'} flex-wrap`}
+            >
+              {Object.keys(data).map((item) => (
+                <AnalyticsItem
+                  title={FIELD_NAMES[item].label}
+                  value={data[item as keyof typeof data]}
+                  format={FIELD_NAMES[item].format}
+                  key={item}
+                  isMobile={isMobile}
+                />
+              ))}
+            </div>
+          )
         }
       />
     )
