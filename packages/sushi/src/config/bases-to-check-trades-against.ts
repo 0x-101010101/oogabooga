@@ -701,6 +701,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'tHPOT',
       name: 'Test Honeypot Finance',
       tokenURI: `${OB_STATIC_IMAGE_URL}/hpot.png`,
+      tags: ['bluechip'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -725,6 +726,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'MEAD',
       name: 'Roots Stable (MEAD)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/mead.png`,
+      tags: ['stablecoins'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
