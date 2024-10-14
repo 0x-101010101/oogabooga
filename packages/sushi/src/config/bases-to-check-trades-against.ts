@@ -431,8 +431,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KDK',
       name: 'Kodiak token',
-      tokenURI:
-        'https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/kodiak.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -506,7 +505,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'WBERA',
       name: 'WBERA [Izumi]',
-      tokenURI: '',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -571,8 +570,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KDK',
       name: 'Kodiak token',
-      tokenURI:
-        'https://ipfs.io/ipfs/QmRS6bTWHrpXT5LNjpH8X3YR3eg6yEfUD8KA6aWfpBrZWB',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/kodiak.png`,
       tags: ['bluechip'],
     }),
     new Token({
@@ -643,7 +641,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'JNKY',
       name: 'Junky Ursas LFG:',
-      tokenURI: 'https://static.kodiak.finance/tokens/junky.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/junky.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -667,7 +665,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'SPELL',
       name: 'SPELL Token',
-      tokenURI: 'https://static.kodiak.finance/tokens/spell.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/spell.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -675,7 +673,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 8,
       symbol: 'mPumpBTC',
       name: 'mPumpBTC',
-      tokenURI: 'https://static.kodiak.finance/tokens/pumpbtc.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/pumpBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
