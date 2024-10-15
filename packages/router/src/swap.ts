@@ -80,7 +80,6 @@ export abstract class SwapService {
           fromToken: tokenIn,
           toToken: tokenOut,
           to,
-          router: routerAddress,
           executor: executorAddress,
           maxSlippage,
           referralCode,

@@ -15,20 +15,15 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     return pc
   }
 
-  private processBaseArgs(
-    route: MultiRoute,
-    to: Address,
-    feeCode: number,
-  ): Hex {
+  private processBaseArgs(route: MultiRoute, feeCode: number): Hex {
     const toToken = route.toToken.address || zeroAddress
-    const hex = new HEXer().address(toToken).address(to).uint8(feeCode)
+    const hex = new HEXer().address(toToken).uint8(feeCode)
 
     return hex.toHexString()
   }
 
   getOBRouteProcessorCode(
     route: MultiRoute,
-    router: Address,
     executor: Address,
     feeCode: number,
   ): Hex | '' {
@@ -36,7 +31,7 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
 
     this.calcTokenOutputLegs(route)
-    let res: Hex = this.processBaseArgs(route, router, feeCode)
+    let res: Hex = this.processBaseArgs(route, feeCode)
 
     const processedTokens = new Set<string | undefined>()
     route.legs.forEach((l) => {
@@ -70,7 +65,6 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
 
 export function getRouteProcessorOBCode(
   route: MultiRoute,
-  router: Address,
   executor: Address,
   pools: Map<string, PoolCode>,
   feeCode: number,
@@ -82,5 +76,5 @@ export function getRouteProcessorOBCode(
     pools,
   )
   // Always send back to the executor to be processed internally
-  return rpc.getOBRouteProcessorCode(route, router, executor, feeCode)
+  return rpc.getOBRouteProcessorCode(route, executor, feeCode)
 }

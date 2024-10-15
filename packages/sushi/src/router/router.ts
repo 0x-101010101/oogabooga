@@ -115,7 +115,6 @@ type RouteProcessorOBParamsMapperParams = {
   fromToken: Type
   toToken: Type
   to: Address
-  router: Address
   executor: Address
   maxSlippage?: number | undefined
   referralCode?: number | undefined
@@ -525,7 +524,6 @@ export class Router {
     fromToken,
     toToken,
     to,
-    router,
     executor,
     maxSlippage = 0.005,
     referralCode = 1,
@@ -562,7 +560,6 @@ export class Router {
 
     const pathDefinition = getRouteProcessorOBCode(
       route,
-      router,
       executor,
       poolCodesMap,
       feeCode,
