@@ -31,6 +31,7 @@ export enum PoolType {
   BondingCurveFloor = 'BondingCurveFloor',
   Vault4626 = 'Vault4626',
   Stablecoin = 'Stablecoin',
+  Marginal = 'Marginal',
 }
 
 export abstract class RPool {
