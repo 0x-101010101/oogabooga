@@ -38,3 +38,14 @@ export const colorPalette = [
   '#95BF40',
   '#7D7D36',
 ]
+
+export const buildLink = (toToken: string) => {
+  return `http://localhost:3000/?fromToken=BERA&toToken=${toToken}&amount=1`
+}
+
+export const getRgbaColor = (hex: string, alpha: number): string => {
+  const r = Number.parseInt(hex.slice(1, 3), 16)
+  const g = Number.parseInt(hex.slice(3, 5), 16)
+  const b = Number.parseInt(hex.slice(5, 7), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}

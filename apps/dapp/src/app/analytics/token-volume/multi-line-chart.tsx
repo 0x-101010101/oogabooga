@@ -2,6 +2,7 @@ import {
   colorPalette,
   formatDateTick,
   formatNumberTick,
+  getRgbaColor,
 } from '@/app/analytics/utils'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
@@ -122,7 +123,9 @@ const MultiLineChart = ({
                 stroke={
                   hoveredToken === token
                     ? '#F5C142'
-                    : colorPalette[i % colorPalette.length]
+                    : hoveredToken.length > 0
+                      ? getRgbaColor(colorPalette[i % colorPalette.length], 0.5)
+                      : colorPalette[i % colorPalette.length]
                 }
                 strokeWidth={2}
                 yAxisId="right"
