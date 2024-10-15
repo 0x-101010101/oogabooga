@@ -384,7 +384,7 @@ export const FBERA = addressMapToTokenMap(
     symbol: 'fBERA',
     name: 'Fake Bera',
     decimals: 18,
-    tokenURI: '${OB_STATIC_IMAGE_URL}/fbera.png`',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/fbera.png`,
   },
   FBERA_ADDRESS,
 ) as Record<keyof typeof FBERA_ADDRESS, Token>
