@@ -3,6 +3,7 @@ import * as React from 'react'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
+import { useRef } from 'react'
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -10,10 +11,24 @@ export interface InputProps
   isSuccess?: boolean
   isError?: boolean
   icon?: React.ReactNode
+  isClear?: boolean
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, isLoading, isSuccess, isError, icon, ...props }, ref) => {
+  (
+    { className, type, isLoading, isSuccess, isError, isClear, icon, ...props },
+    ref,
+  ) => {
+    const inputRef = useRef<HTMLInputElement>(null)
+
+    const handleClear = () => {
+      if (inputRef.current) {
+        inputRef.current.value = ''
+        const event = new Event('input', { bubbles: true })
+        inputRef.current.dispatchEvent(event)
+      }
+    }
+
     return (
       <div className="relative flex w-full">
         {icon && (
@@ -28,7 +43,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className,
             icon ? 'pl-8 ' : '',
           )}
-          ref={ref}
+          ref={(el) => {
+            if (typeof ref === 'function') ref(el)
+            else if (ref) ref.current = el
+            // @ts-ignore
+            inputRef.current = el
+          }}
           {...props}
           autoComplete="off"
         />
@@ -50,6 +70,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {isError && (
           <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
             <Image width={24} height={24} src="/icons/error.svg" alt="Error" />
+          </div>
+        )}
+        {isClear && (
+          <div
+            onClick={handleClear}
+            className="bg-[#262626] absolute right-2 top-1/2 transform -translate-y-1/2  cursor-pointer"
+          >
+            <Image
+              className="opacity-60 hover:opacity-100"
+              width={24}
+              height={24}
+              src="/icons/close.svg"
+              alt="Clear"
+            />
           </div>
         )}
       </div>

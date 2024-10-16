@@ -24,33 +24,32 @@ export const TokenAmount = ({
     token ? [token] : [],
   )
 
-  if (!token) {
-    return null
-  }
-
   return (
-    <div className="flex flex-row gap-2">
+    <div className="flex flex-row gap-2 items-center">
       <div className="mt-[3px] min-w-[24px]">
         <TokenAvatar
-          tokenImageUrl={token.tokenURI}
-          tokenName={token.name}
+          tokenImageUrl={token?.tokenURI}
+          tokenName={token?.name}
           size={24}
         />
       </div>
       <div>
         <p className="text-[14px] font-bold">
-          {formatBigIntTokenAmount(tokenAmount, token.decimals, token.symbol)}
+          {token
+            ? formatBigIntTokenAmount(tokenAmount, token.decimals, token.symbol)
+            : 'Token was delisted'}
         </p>
-        {isPriceFetching ? (
-          <Skeleton className="h-[10px] w-[30px]" />
-        ) : prices?.[0] ? (
-          <p className="text-[11px]">
-            {formatUsd(
-              Number(formatBigIntTokenAmount(tokenAmount, token.decimals)) *
-                prices[0],
-            )}
-          </p>
-        ) : null}
+        {token &&
+          (isPriceFetching ? (
+            <Skeleton className="h-[10px] w-[30px]" />
+          ) : prices?.[0] ? (
+            <p className="text-[11px]">
+              {formatUsd(
+                Number(formatBigIntTokenAmount(tokenAmount, token.decimals)) *
+                  prices[0],
+              )}
+            </p>
+          ) : null)}
       </div>
     </div>
   )

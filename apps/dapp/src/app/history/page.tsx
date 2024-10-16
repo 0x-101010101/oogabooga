@@ -34,6 +34,7 @@ const Page = () => {
             placeholder="Search by transaction hash"
             className="p-2 h-[40px]  placeholder:text-mainblack-foreground bg-[#262626] rounded-lg border-[#262626] focus:border-mainblack-foreground"
             onInput={(e) => setSearchQuery(e.currentTarget.value)}
+            isClear
             icon={
               <Image
                 width={18}

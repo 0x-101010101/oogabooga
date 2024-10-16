@@ -40,8 +40,8 @@ export const useEstimateGasCost = (txn?: {
       (isHighFluctuation && isEstimatedGasAmountFetching)
     ) {
       if (estimateGasError instanceof EstimateGasExecutionError) {
-        const errorData = (estimateGasError as any).cause.cause.cause
-          .data as Hex
+        const errorData = (estimateGasError as any).cause?.cause?.cause
+          ?.data as Hex
 
         const { errorName } = decodeRouterError(errorData)
 
