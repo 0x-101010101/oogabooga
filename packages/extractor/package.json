@@ -34,7 +34,7 @@
     "radash": "^12.1.0",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",
-    "viem": "2.21.6"
+    "viem": "2.21.28"
   },
   "devDependencies": {
     "@tsconfig/node18": "18.2.4"
