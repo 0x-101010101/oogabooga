@@ -8,6 +8,7 @@ import SwapSettings from '@/components/swap-settings/swap-settings'
 import SwapTokenAmountControl from '@/components/swap-token-amount-control/swap-token-amount-control'
 import { TokenSelectDialog } from '@/components/token-select/token-select-dialog'
 import TradeInfo from '@/components/trade-info/trade-info'
+import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
 import { useSwap } from '@/hooks/use-swap'
@@ -55,13 +56,23 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
   }, [fromToken.decimals, toToken.decimals, tradeData])
 
   const {
-    isSwapPossible,
-    handleSwap,
-    isPending,
-    disableSwapButton,
+    estimatedGasCost,
+    isHighFluctuation,
+    estimatedGasAmount,
     isTransactionPreparing,
-  } = useSwap({
+  } = useEstimateGasCost(
+    tradeData?.hasExecutionArgs
+      ? {
+          to: tradeData.routerAddr,
+          data: tradeData.routerArgs.txdata,
+          value: tradeData?.routerArgs?.value ?? 0n,
+        }
+      : undefined,
+  )
+
+  const { isSwapPossible, handleSwap, isPending, disableSwapButton } = useSwap({
     tradeData,
+    estimatedGasAmount,
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -134,7 +145,11 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
         }
         footer={
           <>
-            <TradeInfo tradeData={tradeData} />
+            <TradeInfo
+              tradeData={tradeData}
+              estimatedGasCost={estimatedGasCost}
+              isHighFluctuation={isHighFluctuation}
+            />
             {isHighPriceImpact && <HighPriceImpactAlert />}
             <SubmitSwapButton
               handleClick={handleSwap}

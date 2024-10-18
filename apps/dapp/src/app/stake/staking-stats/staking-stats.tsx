@@ -25,7 +25,9 @@ const StakingStats = () => {
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
   })
-  const { rewardsAmount } = useAvailableRewardsAmount({ refetchInterval: 1000 })
+  const { rewardsAmount } = useAvailableRewardsAmount({
+    refetchInterval: 2000,
+  })
   const { claim, isPending } = useClaim()
   const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
   const { allocationData } = useSoogaAllocation({ isAllocation: true })

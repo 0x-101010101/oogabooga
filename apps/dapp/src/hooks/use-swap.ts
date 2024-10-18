@@ -9,9 +9,10 @@ import type { TradeData } from './use-trade-data'
 
 type UseSwapProps = {
   tradeData?: TradeData
+  estimatedGasAmount: bigint | undefined
 }
 
-export const useSwap = ({ tradeData }: UseSwapProps) => {
+export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
   const fromToken = useOBStore.use.fromToken()
 
   const swapForm = useSwapFormContext()
@@ -43,9 +44,9 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
     swap,
     isPending: isSwapTransactionPending,
     error: transactionError,
-    isTransactionPreparing,
   } = useSwapTransaction({
     tradeData,
+    estimatedGasAmount,
   })
 
   const disableSwapButton = useMemo(
@@ -74,6 +75,5 @@ export const useSwap = ({ tradeData }: UseSwapProps) => {
     disableSwapButton,
     isPending,
     error,
-    isTransactionPreparing,
   }
 }

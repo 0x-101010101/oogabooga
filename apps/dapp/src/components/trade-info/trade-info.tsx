@@ -1,5 +1,4 @@
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
-import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import type { TradeData } from '@/hooks/use-trade-data'
@@ -15,9 +14,15 @@ import { useMemo } from 'react'
 
 type TradeInfoProps = {
   tradeData?: TradeData
+  estimatedGasCost: number | undefined
+  isHighFluctuation: boolean
 }
 
-const TradeInfo = ({ tradeData }: TradeInfoProps) => {
+const TradeInfo = ({
+  tradeData,
+  isHighFluctuation,
+  estimatedGasCost,
+}: TradeInfoProps) => {
   const swapForm = useSwapFormContext()
 
   const slippage = swapForm.watch('slippage')
@@ -34,18 +39,6 @@ const TradeInfo = ({ tradeData }: TradeInfoProps) => {
         ? tradeData?.routerArgs?.swapTokenInfo.outputMin
         : undefined,
     [tradeData],
-  )
-
-  const { estimatedGasCost, isHighFluctuation } = useEstimateGasCost(
-    tradeData?.hasExecutionArgs && tradeData.routerArgs
-      ? {
-          to: tradeData.routerAddr,
-          data: tradeData.routerArgs.txdata,
-          value: tradeData.routerArgs.value
-            ? tradeData.routerArgs.value
-            : undefined,
-        }
-      : undefined,
   )
 
   const { feeAmount } = useFeeAmount({

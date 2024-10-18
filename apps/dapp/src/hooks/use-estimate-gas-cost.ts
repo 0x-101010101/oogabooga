@@ -18,7 +18,7 @@ export const useEstimateGasCost = (txn?: {
 }) => {
   const swapForm = useSwapFormContext()
   const slippage = swapForm.watch('slippage')
-  const account = useAccount()
+  const { address } = useAccount()
 
   const [isHighFluctuation, setIsHighFluctuation] = useState(false)
 
@@ -28,9 +28,9 @@ export const useEstimateGasCost = (txn?: {
     error: estimateGasError,
   } = useEstimateGas({
     ...txn,
-    account: account.address,
+    account: address,
     query: {
-      enabled: !!account.address && !!txn,
+      enabled: !!address && !!txn,
     },
   })
 
@@ -40,14 +40,13 @@ export const useEstimateGasCost = (txn?: {
       (isHighFluctuation && isEstimatedGasAmountFetching)
     ) {
       if (estimateGasError instanceof EstimateGasExecutionError) {
-        const errorData = (estimateGasError as any).cause?.cause?.cause
+        const errorData = (estimateGasError as any)?.cause?.cause?.cause
           ?.data as Hex
 
         const { errorName } = decodeRouterError(errorData)
 
-        if (errorName === 'SlippageExceeded' && slippage <= 0.1) {
+        if (errorName === 'SlippageExceeded' && slippage <= 0.1)
           setIsHighFluctuation(true)
-        }
       }
     } else {
       setIsHighFluctuation(false)
@@ -75,21 +74,24 @@ export const useEstimateGasCost = (txn?: {
 
   const { beraPrice, isFetching: isBeraPriceFetching } = useBeraPrice()
 
-  const estimatedGasCost = useMemo(
-    () =>
-      estimatedGasAmount && gasPrice && beraPrice
-        ? Number.parseFloat(formatEther(estimatedGasAmount * gasPrice)) *
-          beraPrice
-        : undefined,
-    [estimatedGasAmount, gasPrice, beraPrice],
-  )
+  const estimatedGasCost = useMemo(() => {
+    if (estimatedGasAmount && gasPrice && beraPrice) {
+      return (
+        Number.parseFloat(formatEther(estimatedGasAmount * gasPrice)) *
+        beraPrice
+      )
+    }
+  }, [estimatedGasAmount, gasPrice, beraPrice])
 
   return {
     estimatedGasCost,
-    estimatedGasAmount,
+    estimatedGasAmount: estimatedGasAmount
+      ? estimatedGasAmount + (estimatedGasAmount * 11n) / 10n
+      : undefined,
     isFetching:
       isGasCostFetching || isBeraPriceFetching || isEstimatedGasAmountFetching,
     errors,
     isHighFluctuation,
+    isTransactionPreparing: isEstimatedGasAmountFetching,
   }
 }
