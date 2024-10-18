@@ -7,7 +7,7 @@ export const getUserSwapEvents = async (
   skip: number,
 ): Promise<Route[]> => {
   const result = await querySubgraph<{ swaps: SwapRaw[] }>(
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn', // TODO: add correct url here
+    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-v4-berachain-bartio/1.4/gn', // TODO: add correct url here
     `query ($first: Int, $skip: Int, $address: String)  {
         swaps(first: $first, skip: $skip, orderBy: block_number, orderDirection: desc, where: { sender: $address }) {
             timestamp_,
@@ -42,7 +42,7 @@ export const getSwapEvents = async (
   skip: number,
 ): Promise<Route[]> => {
   const result = await querySubgraph<{ swaps: SwapRaw[] }>(
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn', // TODO: add correct url here
+    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-v4-berachain-bartio/1.4/gn', // TODO: add correct url here
     `query ($first: Int, $skip: Int)  {
         swaps(first: $first, skip: $skip, orderBy: block_number, orderDirection: desc) {
             timestamp_,
@@ -102,7 +102,7 @@ export const getSwapEventByTxnHash = async (
   skip: number,
 ): Promise<Route[]> => {
   const result = await querySubgraph<{ swaps: SwapRaw[] }>(
-    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-berachain-bartio/1.3/gn', // TODO: add correct url here
+    'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-v4-berachain-bartio/1.4/gn', // TODO: add correct url here
     `query ($first: Int, $skip: Int, $txnHash: String)  {
         swaps(first: $first, skip: $skip, orderBy: block_number, orderDirection: desc, where: { transactionHash__contains: $txnHash }) {
             timestamp_,

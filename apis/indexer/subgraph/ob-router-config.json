@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "ob-router-stats",
+  "name": "ob-router-stats-v4",
   "abis": {
     "OBRouter": {
       "path": "../abi/OBRouter.json"
@@ -32,6 +32,12 @@
       "abi": "OBRouterV2",
       "address": "0xA954f73434D48df52040eC85b30209C53b560B6B",
       "startBlock": 3836429,
+      "chain": "berachain-bartio"
+    },
+    {
+      "abi": "OBRouterV2",
+      "address": "0xf6edca3c79b4a3dfa82418e278a81604083b999d",
+      "startBlock": 5095821,
       "chain": "berachain-bartio"
     }
   ]
