@@ -15,10 +15,12 @@ import {
   CurvePoolCode,
   HoneySwapPoolCode,
   IzumiPoolCode,
+  MarginalPoolCode,
   NativeWrapBridgePoolCode,
   type PoolCode,
   UniV3PoolCode,
 } from '../router/index.js'
+import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
@@ -67,6 +69,8 @@ serializer.declarePersistable(BexCrocSwapPoolCode)
 serializer.declarePersistable(BexCrocSwapRPool)
 serializer.declarePersistable(HoneySwapRPool)
 serializer.declarePersistable(HoneySwapPoolCode)
+serializer.declarePersistable(MarginalRPool)
+serializer.declarePersistable(MarginalPoolCode)
 
 export { serializer }
 
@@ -137,6 +141,9 @@ export function makeSerializable(poolCodes: PoolCode[]) {
       pool.shareToAssetsPrice = String(
         pool.shareToAssetsPrice,
       ) as unknown as bigint
+    } else if (pool instanceof MarginalRPool) {
+      pool.liquidity = String(pool.liquidity) as unknown as bigint
+      pool.sqrtPriceX96 = String(pool.sqrtPriceX96) as unknown as bigint
     }
   })
 }
@@ -193,6 +200,9 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
     } else if (pool instanceof BerpRPool) {
       pool.availableToMint = BigInt(pool.availableToMint)
       pool.shareToAssetsPrice = BigInt(pool.shareToAssetsPrice)
+    } else if (pool instanceof MarginalRPool) {
+      pool.liquidity = BigInt(pool.liquidity)
+      pool.sqrtPriceX96 = BigInt(pool.sqrtPriceX96)
     }
   })
 }

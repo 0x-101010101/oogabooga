@@ -3,6 +3,7 @@ import type {
   ExtractorConfig,
   FactoryAlgebra,
   FactoryBex,
+  FactoryMarginal,
   FactoryV2,
   FactoryV3,
 } from '@sushiswap/extractor'
@@ -119,6 +120,15 @@ export function factoryHoneySwap(): FactoryHoneySwap {
   }
 }
 
+export function factoryMarginal(): FactoryMarginal {
+  return {
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clzskpdib2r6301oscaxh0lab/subgraphs/marginal-v1-bartio/1.0.2/gn',
+    factory: '0x8a3B8cd1cf9B3e4E552a1F8d6C4BC4d3A97C5a6a',
+    provider: LiquidityProviders.Marginal,
+  }
+}
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -157,6 +167,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(),
+    factoryMarginal: factoryMarginal(),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',

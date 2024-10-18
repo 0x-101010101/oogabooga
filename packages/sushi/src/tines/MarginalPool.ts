@@ -4,14 +4,13 @@ import {
   RPool,
   type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
-  TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
 const BASE_GAS_CONSUMPTION = 70_000 // todo needs adjustment
 
 const two96 = BigInt(2 ** 96)
 
-export class MarginalPool extends RPool {
+export class MarginalRPool extends RPool {
   liquidity: bigint
   sqrtPriceX96: bigint
 
@@ -27,9 +26,6 @@ export class MarginalPool extends RPool {
     address: Address,
     token0: RToken,
     token1: RToken,
-    fee: number,
-    reserve0: bigint,
-    reserve1: bigint,
     liquidity: bigint,
     sqrtPriceX96: bigint,
   ) {
@@ -37,11 +33,13 @@ export class MarginalPool extends RPool {
       address,
       token0,
       token1,
-      fee,
-      reserve0,
-      reserve1,
+      0.001, // Fixed
+      // Due to serializer the liquidity and sqrtPriceX96 are undefined for a moment
+      MarginalRPool.calcReserve0(liquidity ?? 0n, sqrtPriceX96 ?? 0n),
+      // Due to serializer the liquidity and sqrtPriceX96 are undefined for a moment
+      MarginalRPool.calcReserve1(liquidity ?? 0n, sqrtPriceX96 ?? 0n),
       TYPICAL_MINIMAL_LIQUIDITY,
-      TYPICAL_SWAP_GAS_COST,
+      75_000,
     )
     if (address !== undefined) {
       this.liquidity = liquidity
@@ -53,15 +51,25 @@ export class MarginalPool extends RPool {
     }
   }
 
-  updateState(
-    reserve0: bigint,
-    reserve1: bigint,
-    liquidity: bigint,
-    sqrtPriceX96: bigint,
-  ) {
-    this.updateReserves(reserve0, reserve1)
+  private static calcReserve0(liquidity: bigint, sqrtPriceX96: bigint) {
+    if (sqrtPriceX96 === 0n) {
+      return 0n
+    }
+    return (liquidity * two96) / sqrtPriceX96
+  }
+
+  private static calcReserve1(liquidity: bigint, sqrtPriceX96: bigint) {
+    return (liquidity * sqrtPriceX96) / two96
+  }
+
+  updateState(liquidity: bigint, sqrtPriceX96: bigint) {
     this.liquidity = liquidity
     this.sqrtPriceX96 = sqrtPriceX96
+    // TODO: Update this
+    this.updateReserves(
+      MarginalRPool.calcReserve0(liquidity, sqrtPriceX96),
+      MarginalRPool.calcReserve1(liquidity, sqrtPriceX96),
+    )
   }
 
   override poolType(): PoolType {
@@ -110,14 +118,10 @@ export class MarginalPool extends RPool {
     direction: boolean,
     _throwIfOutOfLiquidity = true,
   ): { out: number; gasSpent: number } {
-    const input = amountIn * (1 - this.fee)
+    const input = BigInt(Math.round(amountIn * (1 - this.fee)))
     const liquidity = this.liquidity
     const sqrtPriceX96 = this.sqrtPriceX96
-    const sqrtPriceX96Next = this.sqrtPriceX96NextSwap(
-      BigInt(input),
-      direction,
-      true,
-    )
+    const sqrtPriceX96Next = this.sqrtPriceX96NextSwap(input, direction, true)
 
     let out: bigint
 
@@ -130,7 +134,7 @@ export class MarginalPool extends RPool {
     }
 
     return {
-      out: Number.parseInt((out < 0n ? -out : out).toString()),
+      out: Number(out < 0n ? -out : out),
       gasSpent: BASE_GAS_CONSUMPTION,
     }
   }
@@ -149,7 +153,7 @@ export class MarginalPool extends RPool {
     const sqrtPriceX96 = this.sqrtPriceX96
 
     const sqrtPriceX96Next = this.sqrtPriceX96NextSwap(
-      BigInt(amountOut),
+      BigInt(Math.round(amountOut)),
       direction,
       false,
     )
@@ -164,9 +168,7 @@ export class MarginalPool extends RPool {
       inputDelta = (liquidity * (sqrtPriceX96 - sqrtPriceX96Next)) / two96
     }
 
-    const inp = Math.round(
-      Number.parseInt(inputDelta.toString()) / (1 - this.fee),
-    )
+    const inp = Math.round(Number(inputDelta) / (1 - this.fee))
 
     return {
       inp,
@@ -175,10 +177,8 @@ export class MarginalPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const currentPrice =
-      Number.parseInt(this.sqrtPriceX96.toString()) /
-      Number.parseInt(two96.toString())
-    const p = currentPrice * currentPrice
+    const currentPrice = Number(this.sqrtPriceX96) / Number(two96)
+    const p = currentPrice ** 2
 
     return direction ? p : 1 / p
   }

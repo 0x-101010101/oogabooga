@@ -6,6 +6,7 @@ import {
   BinReadStream,
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
+import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
   BeradromeRPool,
   BeradromeRedeemRPool,
@@ -34,6 +35,7 @@ import {
   CurvePoolCode,
   HoneySwapPoolCode,
   IzumiPoolCode,
+  MarginalPoolCode,
   NativeWrapBridgePoolCode,
   type PoolCode,
   UniV3PoolCode,
@@ -50,6 +52,7 @@ enum PoolTypeIndex {
   Bex = 7,
   HoneySwap = 11,
   Berp = 12,
+  Marginal = 14,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -207,6 +210,14 @@ export function serializePoolsBinary(
       stream.uint24(tokenIndex.get(p.token1.address) as number)
       stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
       stream.bigUInt(p.reserve0)
+    } else if (pc instanceof MarginalPoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.Marginal)
+      stream.address(p.address)
+      stream.uint24(tokenIndex.get(p.token0.address) as number)
+      stream.uint24(tokenIndex.get(p.token1.address) as number)
+      stream.bigUInt(p.liquidity)
+      stream.bigUInt(p.sqrtPriceX96)
     } else {
       logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -324,6 +335,12 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.HoneySwap:
         pools[i++] = new HoneySwapPoolCode(
           readHoneySwapRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.Marginal:
+        pools[i++] = new MarginalPoolCode(
+          readMarginalRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
         )
         break
@@ -557,6 +574,19 @@ function readHoneySwapRPool(
   const reserve0 = stream.bigUInt()
 
   return new HoneySwapRPool(address, token0, token1, fee, reserve0)
+}
+
+function readMarginalRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): MarginalRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const liquidity = stream.bigUInt()
+  const sqrtPriceX96 = stream.bigUInt()
+
+  return new MarginalRPool(address, token0, token1, liquidity, sqrtPriceX96)
 }
 
 export function comparePoolArrays(

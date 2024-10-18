@@ -19,5 +19,6 @@ export * from './IzumiPool.js'
 export * from './BerpRPool.js'
 export * from './bex'
 export * from './HoneySwapPool.js'
+export * from './MarginalPool.js'
 
 export * from './functions/index.js'

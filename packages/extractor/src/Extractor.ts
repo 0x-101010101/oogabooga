@@ -8,6 +8,7 @@ import {
   type BerpPoolCode,
   type BexCrocSwapPoolCode,
   type HoneySwapPoolCode,
+  type MarginalPoolCode,
   PoolCode,
 } from 'sushi/router'
 import type { Address, PublicClient } from 'viem'
@@ -29,6 +30,7 @@ import {
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiPoolWatcherStatus, IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
+import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
@@ -50,6 +52,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
+  factoryMarginal?: FactoryMarginal
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   cacheDir: string
@@ -81,6 +84,7 @@ export class Extractor {
   extractorBerp?: BerpExtractor
   extractorBex?: BexExtractor
   extractorHoneySwap?: HoneySwapExtractor
+  extractorMarginal?: MarginalExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -201,6 +205,16 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryMarginal) {
+      this.extractorMarginal = new MarginalExtractor(
+        this.client,
+        args.factoryMarginal,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -218,6 +232,7 @@ export class Extractor {
         this.extractorBex?.start(),
         this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
+        this.extractorMarginal?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -349,6 +364,8 @@ export class Extractor {
       const poolsHoneySwap =
         this.extractorHoneySwap?.getPoolsForTokens(tokensUnique).prefetched ??
         []
+      const poolsMarginal =
+        this.extractorMarginal?.getPoolsForTokens(tokensUnique).prefetched ?? []
       ++this.requestFinishedNum
       return pools2
         .concat(pools3)
@@ -358,6 +375,7 @@ export class Extractor {
         .concat(poolsBex)
         .concat(poolsBerp)
         .concat(poolsHoneySwap)
+        .concat(poolsMarginal)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -431,15 +449,16 @@ export class Extractor {
           ).fetching,
         )
       }
-      if (this.extractorBex) {
-        fetching = fetching.concat(
-          this.extractorBex.getPoolsForTokens(baseUnique).fetching,
+      if (this.extractorMarginal) {
+        fetching.push(
+          this.extractorMarginal.getPoolsForTokens(baseUnique).fetching,
         )
-        fetching = fetching.concat(
-          this.extractorBex.getPoolsBetweenTokenSets(baseUnique, addUnique)
+        fetching.push(
+          this.extractorMarginal.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
         )
       }
+      // Bex no prefetch required
       // Berp no prefetch required
       // HoneySwap no prefetch required
       await Promise.allSettled(fetching)
@@ -560,18 +579,34 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
+      if (this.extractorMarginal) {
+        const { prefetched, fetching } =
+          this.extractorMarginal.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
-          fetchedAll.map((p) => {
+          fetchedAll.flatMap((p) => {
             if (p.status === 'fulfilled') {
               const value = p.value
+              // Extract watchers
               if (value === undefined) return undefined
               if (value instanceof PoolCode) return value
               if (value instanceof IzumiWatcher) return value.getPoolCode()
               if (value instanceof UniV3PoolWatcher) return value.getPoolCode()
               if (value instanceof AlgebraPoolWatcher)
                 return value.getPoolCode()
+              if (Array.isArray(value)) {
+                return value.map((v) => {
+                  if (v === undefined) return undefined
+                  if (v instanceof PoolCode) return v
+                })
+              }
             }
           }),
         )
@@ -657,6 +692,12 @@ export class Extractor {
         prefetched = poolsHoneySwap.prefetched
         fetchingNumber = poolsHoneySwap.fetching.length
       }
+      if (this.extractorMarginal) {
+        const poolsHoneySwap =
+          this.extractorMarginal.getPoolsForTokens(tokensUnique)
+        prefetched = poolsHoneySwap.prefetched
+        // IMPORTANT: skip fetching since this does not return the accurate value. Seems like this function is unused so this is safe for now
+      }
       for (let i = 0; i < tokensUnique.length; ++i) {
         for (let j = i + 1; j < tokensUnique.length; ++j) {
           this.addRequestedPair(tokensUnique[i], tokensUnique[j])
@@ -685,6 +726,7 @@ export class Extractor {
       let poolsBex: BexCrocSwapPoolCode[] = []
       let poolsBerp: BerpPoolCode[] = []
       let poolsHoneySwap: HoneySwapPoolCode[] = []
+      let poolsMarginal: MarginalPoolCode[] = []
       let promises: Promise<void>[] = []
 
       const tokenMap = new Map<string, Token>()
@@ -787,7 +829,14 @@ export class Extractor {
         poolsHoneySwap = prefetched
       }
 
+      if (this.extractorMarginal) {
+        const { prefetched } =
+          this.extractorMarginal.getPoolsForTokens(tokensUnique)
+        poolsMarginal = prefetched
+      }
+
       await Promise.any([Promise.allSettled(promises), delay(timeout)])
+      // Extracting watchers
       const poolsV3 = watchersV3
         .map((w) => w.getPoolCode())
         .filter(
@@ -821,6 +870,7 @@ export class Extractor {
         .concat(poolsBex)
         .concat(poolsBerp)
         .concat(poolsHoneySwap)
+        .concat(poolsMarginal)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -840,6 +890,8 @@ export class Extractor {
     if (this.extractorBerp) this.extractorBerp.getTokensPoolsQuantity(tokenMap)
     if (this.extractorHoneySwap)
       this.extractorHoneySwap.getTokensPoolsQuantity(tokenMap)
+    if (this.extractorMarginal)
+      this.extractorMarginal.getTokensPoolsQuantity(tokenMap)
 
     return Array.from(tokenMap.entries()).sort(([, a], [, b]) => b - a)
   }
@@ -889,6 +941,9 @@ export class Extractor {
     const poolsHoneySwap = this.extractorHoneySwap
       ? this.extractorHoneySwap.getCurrentPoolCodes()
       : []
+    const poolsMarginal = this.extractorMarginal
+      ? this.extractorMarginal.getCurrentPoolCodes()
+      : []
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
@@ -897,6 +952,7 @@ export class Extractor {
       .concat(poolsBex)
       .concat(poolsBerp)
       .concat(poolsHoneySwap)
+      .concat(poolsMarginal)
   }
 
   // side effect: updated pools list is cleared
@@ -909,6 +965,7 @@ export class Extractor {
     // TODO: addd updated pool codes for Bex
     // TODO: add updated pool codes for Berp
     // TODO: add updated pool codes for HoneySwap
+    // TODO: add updated pool codes for Marginal
     return pools2.concat(pools3).concat(poolsAlg)
   }
 
@@ -922,6 +979,8 @@ export class Extractor {
     if (this.extractorBex && !this.extractorBex.isStarted) return false
     if (this.extractorBerp && !this.extractorBerp.isStarted) return false
     if (this.extractorHoneySwap && !this.extractorHoneySwap.isStarted)
+      return false
+    if (this.extractorMarginal && !this.extractorMarginal.isStarted)
       return false
 
     return true

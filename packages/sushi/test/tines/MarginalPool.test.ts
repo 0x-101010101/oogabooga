@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MarginalPool } from '../../src/tines/MarginalPool'
+import { MarginalRPool } from '../../src/tines/MarginalPool'
 
 const BeraticToken = {
   name: 'BEARTIC',
@@ -39,16 +39,13 @@ declare module 'vitest' {
  * forge script script/utils/MarginalPool.test.s.sol
  * */
 describe('MarginalPool', () => {
-  let pool: MarginalPool
+  let pool: MarginalRPool
 
   beforeEach(() => {
-    pool = new MarginalPool(
+    pool = new MarginalRPool(
       TEST_POOL_ADDRESS,
       BeraticToken,
       WberaToken,
-      0.001,
-      BigInt('91120167024618068767934'), // TODO needs to change
-      BigInt('99999401126958144'), // TODO needs to change,
       BigInt('95456598164035817714'),
       BigInt('82998650236843728394747924'),
     )
