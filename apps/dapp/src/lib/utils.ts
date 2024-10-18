@@ -61,7 +61,10 @@ export const formatUsd = (value: number | string, digits?: number) =>
     currency: 'USD',
     minimumFractionDigits: digits ?? 2,
     maximumFractionDigits: digits ?? 2,
-  }).format(Number(value))
+    useGrouping: true,
+  })
+    .format(Number(value))
+    .replace(/,/g, ' ')
 
 export const formatBigIntTokenAmount = (
   number?: bigint,

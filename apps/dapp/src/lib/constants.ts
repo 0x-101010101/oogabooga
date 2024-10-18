@@ -191,3 +191,5 @@ export const MAX_UINT256_MINUS_ONE = BigInt(
 
 export const BERANAMES_DOMAIN_END = '.\u{1F43B}\u{26D3}'
 export const FEE_EXCEEDS_AMOUNT_MESSAGE = 'Not enough BERA to cover fees'
+
+export const OLD_BERA_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
