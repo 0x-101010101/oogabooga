@@ -1,11 +1,11 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apis/info/Dockerfile"
+dockerfilePath = "./apis/oogabucks/Dockerfile"
 watchPatterns = ["apis/oogabucks/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/info/health"
+healthcheckPath = "/health"
 sleepApplication = true
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
