@@ -4,7 +4,7 @@
     "generate": {
       "inputs": ["src/schema.ts"],
       "outputs": ["src/migrations/**"],
-      "cache": true
+      "cache": false
     }
   }
 }

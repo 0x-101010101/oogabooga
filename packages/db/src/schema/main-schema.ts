@@ -141,3 +141,38 @@ export const notificationBanners = pgTable('notification_banners', {
   header: text('header'),
   message: text('message').notNull(),
 })
+
+/* -------------------------------------------------------------------------- */
+/*                                 OOGA BUCKS                                 */
+/* -------------------------------------------------------------------------- */
+export const rewards = pgTable('rewards', {
+  code: char('code', { length: 8 }).primaryKey().notNull(),
+  twitterUserId: bigint('twitter_user_id', { mode: 'bigint' }).notNull(),
+  tweetText: text('tweet_text').notNull(),
+  twitterUsername: text('twitter_username').notNull(),
+  tweetId: bigint('tweet_id', { mode: 'bigint' }).unique().notNull(),
+  tweetConversationId: bigint('tweet_conversation_id', {
+    mode: 'bigint',
+  }).notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+})
+
+export const rewardPassphrase = pgTable('passphrase', {
+  passphrase: text('passphrase').primaryKey().notNull(),
+  rewardCode: char('reward_code', { length: 8 })
+    .references(() => rewards.code)
+    .notNull(),
+  address: address('address').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+})
+
+export const rewardConfirmations = pgTable('reward_confirmations', {
+  rewardCode: char('reward_code', { length: 8 })
+    .primaryKey()
+    .references(() => rewards.code)
+    .notNull(),
+  passphrase: text('passphrase')
+    .references(() => rewardPassphrase.passphrase)
+    .notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+})

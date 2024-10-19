@@ -19,7 +19,7 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "drizzle-orm": "^0.33.0",
+    "drizzle-orm": "0.35.1",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
     "viem": "2.21.28"

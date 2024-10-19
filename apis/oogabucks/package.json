@@ -1,0 +1,24 @@
+{
+  "name": "@oogabooga/oogabucks-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build:bin": "bun build ./src/index.ts --compile --outfile ./bin --sourcemap --minify",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run --watch ./src/index.ts 2>&1 | bunx pino-pretty"
+  },
+  "dependencies": {
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/utils": "workspace:*",
+    "bip39": "3.1.0",
+    "drizzle-orm": "0.35.1",
+    "viem": "2.21.6"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}

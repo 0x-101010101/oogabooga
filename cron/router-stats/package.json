@@ -18,8 +18,8 @@
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "drizzle-orm": "^0.33.0",
-    "elysia": "1.1.19",
+    "drizzle-orm": "0.35.1",
+    "elysia": "1.1.22",
     "sushi": "workspace:*",
     "viem": "2.21.28"
   }
