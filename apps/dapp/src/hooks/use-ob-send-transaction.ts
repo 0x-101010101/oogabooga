@@ -1,5 +1,4 @@
 import { takeSvgScreenShot } from '@/components/token-route/sankey/sankey-helpers'
-import { CONFIG } from '@/config/env'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { logger } from '@/lib/pino'
@@ -9,11 +8,7 @@ import { useOBStore } from '@/store/store'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect, useMemo, useState } from 'react'
 import { parseEventLogs } from 'viem'
-import {
-  useEstimateFeesPerGas,
-  useSendTransaction,
-  useWaitForTransactionReceipt,
-} from 'wagmi'
+import { useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
 
 type UseObSendTransactionProps = {
   onSuccess?: () => void
@@ -48,31 +43,6 @@ export const useObSendTransaction = ({
     error: sendTransactionError,
   } = useSendTransaction()
 
-  const { data: priorityFees } = useEstimateFeesPerGas()
-
-  // Increase gas by 50% to increase speed
-  const sendPrioritizedTransaction: typeof sendTransactionAsync = async (
-    vars,
-    options,
-  ) => {
-    if (CONFIG.ENABLE_HIGH_PRIORITY_TRANSACTIONS) {
-      return sendTransactionAsync(
-        {
-          ...vars,
-          maxPriorityFeePerGas: priorityFees
-            ? (priorityFees.maxPriorityFeePerGas * 15n) / 10n
-            : undefined,
-          maxFeePerGas: priorityFees
-            ? (priorityFees.maxFeePerGas * 15n) / 10n
-            : undefined,
-        },
-        options,
-      )
-    } else {
-      return sendTransactionAsync(vars, options)
-    }
-  }
-
   const sendObTransaction: (
     vars: Parameters<typeof sendTransaction>[0],
     competitors: Competitor[] | undefined,
@@ -87,7 +57,7 @@ export const useObSendTransaction = ({
 
       swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
 
-      const hash = await sendPrioritizedTransaction(vars, options)
+      const hash = await sendTransactionAsync(vars, options)
 
       if (hash) {
         swapReceipt.hash = hash
