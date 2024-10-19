@@ -1,4 +1,4 @@
-FROM caddy:2.7.4-alpine
+FROM caddy:2.8.4-alpine
 
 COPY infra/internal-api/Caddyfile /etc/caddy/Caddyfile
 # Copy the static files to host
