@@ -15,8 +15,8 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "bip39": "3.1.0",
-    "drizzle-orm": "0.35.2",
-    "viem": "2.21.6"
+    "viem": "2.21.29",
+    "drizzle-orm": "0.35.2"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

@@ -21,6 +21,6 @@
     "drizzle-orm": "0.35.2",
     "elysia": "1.1.22",
     "sushi": "workspace:*",
-    "viem": "2.21.28"
+    "viem": "2.21.29"
   }
 }

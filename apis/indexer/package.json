@@ -22,7 +22,7 @@
     "drizzle-orm": "0.35.2",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
-    "viem": "2.21.28"
+    "viem": "2.21.29"
   },
   "devDependencies": {
     "@types/luxon": "^3.4.2",

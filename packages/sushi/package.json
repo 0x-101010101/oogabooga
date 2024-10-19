@@ -175,7 +175,7 @@
     "@types/numeral": "2.0.5",
     "@types/seedrandom": "3.0.8",
     "ts-node": "10.9.2",
-    "viem": "2.21.28",
+    "viem": "2.21.29",
     "vitest": "1.6.0",
     "zod": "3.23.8"
   },

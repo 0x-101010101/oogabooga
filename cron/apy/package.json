@@ -18,6 +18,6 @@
     "drizzle-orm": "^0.35.1",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
-    "viem": "2.21.28"
+    "viem": "2.21.29"
   }
 }

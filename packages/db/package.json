@@ -14,7 +14,7 @@
   "dependencies": {
     "drizzle-orm": "0.35.2",
     "postgres": "^3.4.4",
-    "viem": "2.21.28"
+    "viem": "2.21.29"
   },
   "devDependencies": {
     "drizzle-kit": "0.26.2",
