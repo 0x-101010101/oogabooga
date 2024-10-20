@@ -4,7 +4,8 @@
   "scripts": {
     "start": "bun run index.ts",
     "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap --minify",
-    "check": "tsc --pretty --noEmit"
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "devDependencies": {
     "@types/luxon": "^3.4.2",
@@ -15,7 +16,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/utils": "workspace:*",
-    "drizzle-orm": "^0.35.1",
+    "drizzle-orm": "0.35.2",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
     "viem": "2.21.29"
