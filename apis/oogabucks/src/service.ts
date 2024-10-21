@@ -129,7 +129,7 @@ export const registerReward = async (db: DB, code: string, tweetId: string) => {
     z.object({
       data: z.object({
         id: z.string(),
-        in_reply_to_user_id: z.string(),
+        in_reply_to_user_id: z.string().optional(),
         text: z.string(),
         conversation_id: z.string(),
       }),
@@ -158,6 +158,10 @@ export const registerReward = async (db: DB, code: string, tweetId: string) => {
     data: { text, in_reply_to_user_id },
     includes: { users },
   } = res
+
+  if (!in_reply_to_user_id) {
+    return safeErrorStr('Tweet not a reply')
+  }
 
   // Extract username from tweet
   const replyUser = users.find((user) => user.id === in_reply_to_user_id)
