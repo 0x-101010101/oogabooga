@@ -332,3 +332,69 @@ export const getSignature = async (
     to: CONTRACT_DOMAIN.contract,
   }
 }
+
+enum RewardsStatus {
+  INVALID = 'Invalid',
+  PENDING = 'Pending',
+  CONFIRMED = 'Confirmed',
+}
+
+export const getRewardsStatus = async (
+  db: DB,
+  code: string,
+  address: Address,
+) => {
+  if (!(await codeExists(db, code))) {
+    return { status: RewardsStatus.INVALID }
+  }
+
+  const confirmation = await db
+    .select({
+      code: rewards.code,
+      recipient: rewardPassphrase.address,
+    })
+    .from(rewardConfirmations)
+    .innerJoin(rewardPassphrase, () =>
+      eq(rewardConfirmations.rewardCode, rewardPassphrase.rewardCode),
+    )
+    .innerJoin(rewards, () => eq(rewardConfirmations.rewardCode, rewards.code))
+    .where(
+      and(
+        eq(rewardConfirmations.rewardCode, code),
+        eq(rewardPassphrase.address, address),
+      ),
+    )
+    .execute()
+
+  if (confirmation.length > 0) {
+    if (confirmation.length > 1) {
+      logger.warning(`Multiple confirmations found for ${code} and ${address}`)
+    }
+    const calldata = await getSignature(
+      signerAccount,
+      code,
+      confirmation[0].recipient,
+    )
+    return {
+      status: RewardsStatus.CONFIRMED,
+      calldata,
+    }
+  }
+
+  const existingPassphrase = await queryPassphrase(db, code, address)
+
+  if (existingPassphrase) {
+    return {
+      status: RewardsStatus.PENDING,
+      passphrase: existingPassphrase.passphrase,
+    }
+  }
+
+  const newPassphrase = generatePassphrase()
+  await insertPassphrase(db, code, address, newPassphrase)
+
+  return {
+    status: RewardsStatus.PENDING,
+    passphrase: newPassphrase,
+  }
+}

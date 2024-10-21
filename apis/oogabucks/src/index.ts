@@ -11,6 +11,7 @@ import {
   createCode,
   generatePassphrase,
   getPendingConfirmations,
+  getRewardsStatus,
   getSignature,
   insertConfirmation,
   insertPassphrase,
@@ -138,6 +139,17 @@ export const app = createElysiaCore({
 
     return getSignature(signerAccount, code, recipient)
   })
+  .put(
+    '/rewards/status',
+    async ({ db, body: { code, address } }) =>
+      getRewardsStatus(db, code, address),
+    {
+      body: t.Object({
+        code: t.String(),
+        address: tAddress(),
+      }),
+    },
+  )
   .post('rewards/confirm', async ({ db, error }) => {
     const pendingConfirmations = await getPendingConfirmations(db)
     // Group all rewards together
