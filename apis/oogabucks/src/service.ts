@@ -20,8 +20,18 @@ import {
   parseAbiItem,
   stringToHex,
 } from 'viem'
-import { CONTRACT_DOMAIN, TWITTER_TOKEN, signerAccount } from './config'
+import {
+  CONTRACT_DOMAIN,
+  PREPEND_PHRASE,
+  TWITTER_TOKEN,
+  signerAccount,
+} from './config'
 import type { DB } from './db'
+import {
+  RewardsStatus,
+  type RewardsStatusResponse,
+  type Signature,
+} from './type'
 
 export const createCode = async (db: DB) => {
   for (;;) {
@@ -38,6 +48,15 @@ export const codeExists = async (db: DB, code: string) => {
     .select()
     .from(rewards)
     .where(({ code: c }) => eq(c, code))
+  return codes.length > 0
+}
+
+export const codeConfirmed = async (db: DB, code: string) => {
+  const codes = await db
+    .select()
+    .from(rewardConfirmations)
+    .where(({ rewardCode }) => eq(rewardCode, code))
+
   return codes.length > 0
 }
 
@@ -298,7 +317,7 @@ export const getSignature = async (
   account: PrivateKeyAccount,
   code: string,
   recipient: Address,
-) => {
+): Promise<Signature> => {
   const codeHex = stringToHex(code)
   const hash = hashTypedData({
     domain: {
@@ -333,17 +352,11 @@ export const getSignature = async (
   }
 }
 
-enum RewardsStatus {
-  INVALID = 'Invalid',
-  PENDING = 'Pending',
-  CONFIRMED = 'Confirmed',
-}
-
 export const getRewardsStatus = async (
   db: DB,
   code: string,
   address: Address,
-) => {
+): Promise<RewardsStatusResponse> => {
   if (!(await codeExists(db, code))) {
     return { status: RewardsStatus.INVALID }
   }
@@ -355,7 +368,7 @@ export const getRewardsStatus = async (
     })
     .from(rewardConfirmations)
     .innerJoin(rewardPassphrase, () =>
-      eq(rewardConfirmations.rewardCode, rewardPassphrase.rewardCode),
+      eq(rewardConfirmations.passphrase, rewardPassphrase.passphrase),
     )
     .innerJoin(rewards, () => eq(rewardConfirmations.rewardCode, rewards.code))
     .where(
@@ -381,12 +394,16 @@ export const getRewardsStatus = async (
     }
   }
 
+  if (await codeConfirmed(db, code)) {
+    return { status: RewardsStatus.CONFIRMED_BY_OTHER_USER }
+  }
+
   const existingPassphrase = await queryPassphrase(db, code, address)
 
   if (existingPassphrase) {
     return {
       status: RewardsStatus.PENDING,
-      passphrase: existingPassphrase.passphrase,
+      passphrase: PREPEND_PHRASE + existingPassphrase.passphrase,
     }
   }
 
@@ -395,6 +412,6 @@ export const getRewardsStatus = async (
 
   return {
     status: RewardsStatus.PENDING,
-    passphrase: newPassphrase,
+    passphrase: PREPEND_PHRASE + newPassphrase,
   }
 }
