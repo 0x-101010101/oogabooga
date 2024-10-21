@@ -1,3 +1,4 @@
+import cors from '@elysiajs/cors'
 import {
   rewardConfirmations,
   rewardPassphrase,
@@ -33,6 +34,7 @@ export const app = createElysiaCore({
   logger,
   prefix: '',
 })
+  .use(cors())
   .decorate({
     db,
   })

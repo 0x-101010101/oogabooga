@@ -12,11 +12,12 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
+    "@elysiajs/cors": "1.1.1",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "bip39": "3.1.0",
-    "viem": "2.21.29",
-    "drizzle-orm": "0.35.2"
+    "drizzle-orm": "0.35.2",
+    "viem": "2.21.29"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

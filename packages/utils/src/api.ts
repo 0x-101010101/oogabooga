@@ -65,14 +65,20 @@ export function createElysiaCore<T extends string>({
         // Updated this to make sure that docs are being displayed as expected
         helmet({
           contentSecurityPolicy: {
-            useDefaults: true,
             directives: {
-              'script-src': ["'self'", 'https://cdn.jsdelivr.net/'],
+              defaultSrc: [`'self'`, 'unpkg.com', 'proxy.scalar.com'],
+              connectSrc: [`'self'`, 'proxy.scalar.com'],
+              scriptSrc: [
+                `'self'`,
+                `https: 'unsafe-inline'`,
+                `cdn.jsdelivr.net`,
+                `'unsafe-eval'`,
+                `proxy.scalar.com`,
+              ],
             },
           },
         }),
       )
-      .listen(port)
       .use(
         swagger({
           path: '/docs',
@@ -82,5 +88,6 @@ export function createElysiaCore<T extends string>({
           ...swaggerOptions,
         }),
       )
+      .listen(port)
   )
 }
