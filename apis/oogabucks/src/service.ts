@@ -12,8 +12,15 @@ import {
 } from '@oogabooga/utils'
 import bip39 from 'bip39'
 import { and, eq, isNull } from 'drizzle-orm'
-import type { Address } from 'viem'
-import { TWITTER_TOKEN } from './config'
+import {
+  type Address,
+  type PrivateKeyAccount,
+  encodeFunctionData,
+  hashTypedData,
+  parseAbiItem,
+  stringToHex,
+} from 'viem'
+import { CONTRACT_DOMAIN, TWITTER_TOKEN, signerAccount } from './config'
 import type { DB } from './db'
 
 export const createCode = async (db: DB) => {
@@ -285,4 +292,43 @@ export const insertConfirmation = async (
   entries: { passphrase: string; rewardCode: string }[],
 ) => {
   return db.insert(rewardConfirmations).values(entries)
+}
+
+export const getSignature = async (
+  account: PrivateKeyAccount,
+  code: string,
+  recipient: Address,
+) => {
+  const codeHex = stringToHex(code)
+  const hash = hashTypedData({
+    domain: {
+      name: 'OogaBuckDistributer',
+      version: '1',
+      chainId: CONTRACT_DOMAIN.chainId,
+      verifyingContract: CONTRACT_DOMAIN.contract,
+    },
+    types: {
+      Claim: [
+        { name: 'code', type: 'bytes8' },
+        { name: 'recipient', type: 'address' },
+      ],
+    },
+    primaryType: 'Claim',
+    message: { code: codeHex, recipient },
+  })
+
+  const signature = await account.sign({ hash })
+
+  const calldata = encodeFunctionData({
+    abi: [parseAbiItem('function claim(bytes8, address, bytes)')],
+    functionName: 'claim',
+    args: [codeHex, signerAccount.address, signature],
+  })
+
+  return {
+    signature,
+    calldata,
+    from: recipient,
+    to: CONTRACT_DOMAIN.contract,
+  }
 }

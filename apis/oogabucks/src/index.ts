@@ -1,5 +1,6 @@
 import {
   rewardConfirmations,
+  rewardPassphrase,
   rewards,
 } from '@oogabooga/database/src/schema/main-schema'
 import { createElysiaCore, logger, t, tAddress } from '@oogabooga/utils'
@@ -9,13 +10,20 @@ import {
   createCode,
   generatePassphrase,
   getPendingConfirmations,
+  getSignature,
   insertConfirmation,
   insertPassphrase,
   queryPassphrase,
   queryTweets,
   registerReward,
 } from '~/service'
-import { PORT, PREPEND_PHRASE, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
+import {
+  PORT,
+  PREPEND_PHRASE,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  signerAccount,
+} from './config'
 import { db } from './db'
 
 logger.init('oogabucks-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
@@ -99,6 +107,34 @@ export const app = createElysiaCore({
       tweetId: c.tweetId.toString(),
       tweetConversationId: c.tweetConversationId.toString(),
     }))
+  })
+  .get('rewards/confirmed/:code/calldata', async ({ db, params: { code } }) => {
+    const confirmed = await db
+      .select({
+        code: rewards.code,
+        recipient: rewardPassphrase.address,
+      })
+      .from(rewardConfirmations)
+      .innerJoin(rewards, () =>
+        eq(rewardConfirmations.rewardCode, rewards.code),
+      )
+      .innerJoin(
+        rewardPassphrase,
+        eq(rewardConfirmations.passphrase, rewardPassphrase.passphrase),
+      )
+      .where(({ code: c }) => eq(c, code))
+
+    if (confirmed.length === 0) {
+      return 'NOT_CONFIRMED'
+    }
+
+    if (confirmed.length > 1) {
+      logger.error('Multiple rewards found for code', code)
+      return undefined
+    }
+    const { recipient } = confirmed[0]
+
+    return getSignature(signerAccount, code, recipient)
   })
   .post('rewards/confirm', async ({ db, error }) => {
     const pendingConfirmations = await getPendingConfirmations(db)
