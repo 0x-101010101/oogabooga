@@ -31,3 +31,5 @@ export const defaultSyncConfig = {
   times: 8,
   backoff: (i: number) => 1000 * 2 ** i,
 }
+
+export const VOLUME_ANALYTICS_START_TIME = 1723852800 // 17th August 2024

@@ -3,7 +3,6 @@ import {
   char,
   customType,
   integer,
-  numeric,
   pgTable,
   serial,
   text,
@@ -76,37 +75,6 @@ export const goldskyNumericInt = customType<{
   fromDriver(value: string): bigint {
     return BigInt(value)
   },
-})
-
-export const routeEventsProcessingStats = pgTable(
-  'route_events_processing_stats',
-  {
-    id: serial('id').primaryKey(),
-    routerSynchronizedBlocks: blockNumber('router_synchronized_blocks')
-      .notNull()
-      .default(0),
-    obRouterSynchronizedBlocks: blockNumber('ob_router_synchronized_blocks')
-      .notNull()
-      .default(0),
-    calculatedVolume: numeric('calculated_volume').notNull(),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  },
-)
-
-export const routeEventsTradedTokenUnique = pgTable(
-  'route_events_traded_token_unique',
-  {
-    id: serial('id').primaryKey(),
-    address: address('address').unique().notNull(),
-    firstSwapBlock: blockNumber('first_swap_block').notNull(),
-  },
-)
-
-export const routeEventsUserUnique = pgTable('route_event_user_unique', {
-  id: serial('id').primaryKey(),
-  address: address('address').unique().notNull(),
-  firstSwapBlock: blockNumber('first_swap_block').notNull(),
 })
 
 export const oogaRewardsProcessingStats = pgTable(

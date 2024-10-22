@@ -23,27 +23,24 @@ export const getTokenPrices = async () => {
 }
 
 export const getAnalytics = async () => {
-  const [generalAnalyticsResponse, statsResponse] = await Promise.all([
-    indexerAPIClient.indexer.analytics.general.get({ $query: {} }),
-    indexerAPIClient.indexer.stats.get({}),
-  ])
+  const generalAnalyticsResponse =
+    await indexerAPIClient.indexer.analytics.general.get({ $query: {} })
 
   const { data: generalAnalyticsData, error: generalAnalyticsError } =
     generalAnalyticsResponse
-  const { data: statsData, error: statsError } = statsResponse
 
-  if (generalAnalyticsError || statsError) {
-    throw generalAnalyticsData || statsError
+  if (generalAnalyticsError) {
+    throw generalAnalyticsData
   }
 
-  if (!generalAnalyticsData || !statsData) {
+  if (!generalAnalyticsData) {
     throw new Error('General analytics empty response')
   }
 
   const data = {
     totalUsers: generalAnalyticsData.totalUsers,
-    totalVolume: statsData.totalVolume,
-    integrations: statsData.integrations,
+    totalVolume: generalAnalyticsData.totalVolume,
+    integrations: generalAnalyticsData.integrations,
   }
 
   return data

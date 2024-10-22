@@ -14,7 +14,12 @@ import { type PgColumn, union, unionAll } from 'drizzle-orm/pg-core'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
 import { analyticsDb } from '..'
-import { CHAIN_ID, ROUTER_URL, TOKENS_URL } from '../config'
+import {
+  CHAIN_ID,
+  ROUTER_URL,
+  TOKENS_URL,
+  VOLUME_ANALYTICS_START_TIME,
+} from '../config'
 import type { TimeUnit } from '../types'
 
 const getCombinedUsers = () =>
@@ -114,6 +119,9 @@ export const getTotalVolumeByToken = async (
       totalVolume: sum(combinedTokenVolumes.volume),
     })
     .from(combinedTokenVolumes)
+    .where(
+      sql`${combinedTokenVolumes.timestamp} >= ${VOLUME_ANALYTICS_START_TIME}`,
+    )
     .groupBy(dateBucketSql, combinedTokenVolumes.tokenOut)
     .orderBy(dateBucketSql, combinedTokenVolumes.tokenOut)
 
@@ -271,6 +279,9 @@ export const getGeneralStats = async (currency: Currency) => {
       ),
     })
     .from(combinedTokenVolumes)
+    .where(
+      sql`${combinedTokenVolumes.timestamp} >= ${VOLUME_ANALYTICS_START_TIME}`,
+    )
     .groupBy(combinedTokenVolumes.tokenOut)
 
   const [

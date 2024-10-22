@@ -22,7 +22,10 @@ const Stats = () => {
       />
       <StatsItem
         title="Cumulative Traded Volume"
-        value={Number.parseInt(data?.totalVolume ?? '0') / (beraPrice ?? 1)}
+        value={
+          Number.parseInt(data?.totalVolume.toString() ?? '0') /
+          (beraPrice ?? 1)
+        }
         isLoading={isLoading}
         isBera={!!beraPrice}
         isUsd={!beraPrice}

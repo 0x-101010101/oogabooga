@@ -14,7 +14,6 @@ https://bun.sh/docs/installation
 
 `bun install`
 
-
 ### Start Extractor-Api
 
 ```sh

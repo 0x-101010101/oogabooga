@@ -339,7 +339,9 @@ const handleFees = async (): Promise<void> => {
 
   const indexerAPIClient = edenTreaty<IndexerAPI>(INDEXER_API_URL)
 
-  const { data, error } = await indexerAPIClient.indexer.stats.get({})
+  const { data, error } = await indexerAPIClient.indexer.analytics.general.get({
+    $query: {},
+  })
 
   if (error) {
     logger.error('Error encountered while fetching trading stats')
@@ -349,9 +351,10 @@ const handleFees = async (): Promise<void> => {
     return
   }
 
-  const erc20Tokens = data.tradedTokens.filter(
-    (token) => !nativeTokens.includes(token.toLowerCase()),
-  )
+  const erc20Tokens = data.totalVolumesByToken
+    .map((volume) => volume.token)
+    .filter((token) => !!token)
+    .filter((token) => !nativeTokens.includes(token.toLowerCase()))
 
   const [routerBalances, vaultBalances] = await fetchCollectedTokens(
     erc20Tokens,

@@ -36,6 +36,13 @@
       "when": 1729261343904,
       "tag": "0004_yielding_wiccan",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1729587932879,
+      "tag": "0005_left_the_call",
+      "breakpoints": true
     }
   ]
 }

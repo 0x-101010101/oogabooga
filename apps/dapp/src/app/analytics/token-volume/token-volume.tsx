@@ -5,7 +5,7 @@ import { TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
 import MultiLineChart from '@/app/analytics/token-volume/multi-line-chart'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
-import type { TimeUnit } from '@oogabooga/indexer/src/types'
+import { TimeUnit } from '@oogabooga/indexer/src/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
@@ -24,7 +24,7 @@ const transformData = (data: TokenVolumeStats) => {
 }
 
 const TokenVolume = () => {
-  const [timeframe, setTimeframe] = useState<TimeUnit>('day')
+  const [timeframe, setTimeframe] = useState<TimeUnit>(TimeUnit.Day)
 
   const { data, isFetching } = useQuery({
     queryKey: ['getTransactionsStats', timeframe],

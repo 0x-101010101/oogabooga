@@ -15,16 +15,9 @@ import {
   getTotalVolumeByToken,
 } from './service/analytics'
 import { getAPY } from './service/apy'
-import { getStats } from './service/stats'
+import { getIntegrations } from './service/extractor'
 
 export const index = new Elysia()
-
-  .get('/stats', async ({ set }) => {
-    set.headers['cache-control'] = `public, max-age=${STATS_CACHE_INTERVALS}`
-    const stats = await getStats()
-
-    return stats
-  })
   .get('/apy', async ({ set }) => {
     set.headers['cache-control'] = `public, max-age=${STATS_CACHE_INTERVALS}`
 
@@ -100,13 +93,19 @@ export const index = new Elysia()
         async ({ query: { currency = Currency.USD }, error, set }) => {
           set.headers['cache-control'] =
             's-maxage=900, stale-while-revalidate=86400'
-          const generalStats = await getGeneralStats(currency)
+          const [generalStats, integrations] = await Promise.all([
+            getGeneralStats(currency),
+            getIntegrations(),
+          ])
 
           if (generalStats === null) {
             return error(500, 'Analytics could not be calculated')
           }
 
-          return generalStats
+          return {
+            ...generalStats,
+            integrations,
+          }
         },
         {
           query: volumeAnalyticsSchema,

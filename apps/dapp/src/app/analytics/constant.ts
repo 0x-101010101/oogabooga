@@ -1,4 +1,5 @@
 import type { TimeFrame } from '@/lib/types'
+import { TimeUnit } from '@oogabooga/indexer/src/types'
 
 export const FIELD_NAMES: Record<
   string,
@@ -25,4 +26,4 @@ export const USERS_LABELS = {
   totalUsers: 'Total Users',
 }
 
-export const DEFAULT_TIMEFRAME = 'day'
+export const DEFAULT_TIMEFRAME = TimeUnit.Day

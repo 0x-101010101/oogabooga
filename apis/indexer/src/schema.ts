@@ -1,13 +1,13 @@
 import { Currency } from '@oogabooga/router-api/src/handlers/price/schema'
 import { t, tAddress } from '@oogabooga/utils'
-import { allowedTimeUnits } from './types'
+import { TimeUnit } from './types'
 
 export const APYParamsSchema = t.Object({
   address: tAddress(),
 })
 
 export const timeBasedVolumeAnalyticsQuerySchema = t.Object({
-  interval: t.UnionEnum(allowedTimeUnits),
+  interval: t.Enum(TimeUnit),
   currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
 })
 
@@ -16,5 +16,5 @@ export const volumeAnalyticsSchema = t.Object({
 })
 
 export const timeBasedAnalyticsQuerySchema = t.Object({
-  interval: t.UnionEnum(allowedTimeUnits),
+  interval: t.Enum(TimeUnit),
 })
