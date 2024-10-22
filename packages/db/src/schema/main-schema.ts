@@ -7,6 +7,7 @@ import {
   serial,
   text,
   timestamp,
+  varchar,
 } from 'drizzle-orm/pg-core'
 import type { Address } from 'viem'
 
@@ -143,4 +144,24 @@ export const rewardConfirmations = pgTable('reward_confirmations', {
     .references(() => rewardPassphrase.passphrase)
     .notNull(),
   createdAt: timestamp('created_at').defaultNow(),
+})
+
+export const oogaBuckApiKeys = pgTable('ooga_buck_api_keys', {
+  hashedApiKey: char('hashed_api_key', {
+    length: 44,
+  }).primaryKey(),
+  user: varchar('user', { length: 10 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const rewardAuthorApiKeys = pgTable('reward_author_api_keys', {
+  rewardCode: char('reward_code', { length: 8 })
+    .primaryKey()
+    .references(() => rewards.code)
+    .notNull(),
+  oogaBuckHashedApiKey: char('ooga_buck_hashed_api_key', {
+    length: 44,
+  })
+    .references(() => oogaBuckApiKeys.hashedApiKey)
+    .notNull(),
 })

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createApiKey, verifyApiKey } from '~/api-keys'
+import { createApiKey, verifyApiKey } from '@oogabooga/auth'
 
 describe('API Key Creation', () => {
   test('Keys created and verified as plain text', async () => {

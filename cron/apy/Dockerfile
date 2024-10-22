@@ -4,7 +4,7 @@ FROM node:20.12.2 AS build
 RUN npm install -g bun@1.1.27
 WORKDIR /app
 COPY . .
-RUN bun install --frozen-lockfile --prefer-offline
+RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
 
 ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM

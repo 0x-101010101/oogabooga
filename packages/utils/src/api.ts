@@ -52,6 +52,10 @@ export function createElysiaCore<T extends string>({
             return 'Unknown error'
           }
           default: {
+            // Add special case here for oogabuck auth.ts derive error is not caught by Elysia properly
+            if (Number(error.code) === 401) {
+              return error.message
+            }
             logger.error('Unexpected error', error, code)
             return 'Unexpected error'
           }

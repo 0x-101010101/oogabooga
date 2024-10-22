@@ -3,8 +3,8 @@
   "type": "module",
   "module": "index.ts",
   "scripts": {
-    "start": "bun index.ts 2>&1 | bunx pino-pretty",
-    "check": "tsc --pretty --noEmit"
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
     "radash": "^12.1.0"

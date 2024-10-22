@@ -20,6 +20,8 @@ export const SIGNER_PRIVATE_KEY = getEnvOrThrow('SIGNER_PRIVATE_KEY') as Hex
 
 export const signerAccount = privateKeyToAccount(SIGNER_PRIVATE_KEY)
 
+export const MAX_API_KEY_USAGE = 50
+
 // OogaBuck Distributer Contract
 export const CONTRACT_DOMAIN: {
   chainId: number

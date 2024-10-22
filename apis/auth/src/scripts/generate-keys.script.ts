@@ -1,7 +1,7 @@
+import { createApiKey } from '@oogabooga/auth'
 import { createDb } from '@oogabooga/database'
 import { apiKeys } from '@oogabooga/database/src/schema/main-schema'
 import { getEnvOrThrow } from '@oogabooga/utils'
-import { createApiKey } from '~/api-keys'
 
 const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 

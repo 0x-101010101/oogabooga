@@ -4,11 +4,11 @@ logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 import bearer from '@elysiajs/bearer'
 import { Analytics } from '@oogabooga/analytics'
-import { hashApiKey } from './api-keys/index.js'
+import { hashApiKey } from '@oogabooga/auth'
 import { cache } from './cache.js'
 import { db } from './db.js'
 
-const analytics = new Analytics('public-api', db)
+const analytics = new Analytics('auth-api', db)
 
 export const verifyAuth = async (
   token: string,
