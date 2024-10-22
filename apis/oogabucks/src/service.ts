@@ -26,7 +26,7 @@ import {
   TWITTER_TOKEN,
   signerAccount,
 } from './config'
-import type { DB } from './db'
+import { type DB, db } from './db'
 import {
   RewardsStatus,
   type RewardsStatusResponse,
@@ -290,7 +290,7 @@ export const queryTweets = async (
       const reward = rewards.find((tweet) => tweet.tweetId === tweetId)
 
       if (!reward) {
-        logger.error('Reward not found', { tweetId, text })
+        logger.info('Reward not found', { tweetId, text })
         return
       }
 
@@ -418,4 +418,67 @@ export const getRewardsStatus = async (
     status: RewardsStatus.PENDING,
     passphrase: PREPEND_PHRASE + newPassphrase,
   }
+}
+
+export const syncConfirmedTweets = async () => {
+  logger.info('Sync confirmed tweets job started...')
+  const pendingConfirmations = await getPendingConfirmations(db)
+  // Group all rewards together
+  const groupedRewards = new Map<
+    string,
+    {
+      tweetId: string
+      conversationId: string
+      twitterUserId: string
+      passphrases: { passphrase: string; address: Address }[]
+    }
+  >()
+
+  for (const confirmation of pendingConfirmations) {
+    const entry = groupedRewards.get(confirmation.code)
+    if (entry) {
+      entry.passphrases.push({
+        passphrase: confirmation.passphrase,
+        address: confirmation.address,
+      })
+    } else {
+      groupedRewards.set(confirmation.code, {
+        tweetId: confirmation.tweetId.toString(),
+        twitterUserId: confirmation.twitterUserId.toString(),
+        conversationId: confirmation.tweetConversationId.toString(),
+        passphrases: [
+          {
+            passphrase: confirmation.passphrase,
+            address: confirmation.address,
+          },
+        ],
+      })
+    }
+  }
+
+  const rewards = [...groupedRewards.entries()].map(([code, rest]) => ({
+    code,
+    ...rest,
+  }))
+
+  const [err, confirmedRewards] = await queryTweets(rewards)
+  if (err) {
+    logger.error('Error querying tweets', err)
+    return
+  }
+  if (confirmedRewards.length === 0) {
+    return []
+  }
+
+  await insertConfirmation(
+    db,
+    confirmedRewards.map((r) => ({
+      passphrase: r.passphrase,
+      rewardCode: r.code,
+    })),
+  )
+
+  logger.info('Sync confirmed tweets job finished successfully')
+
+  return confirmedRewards
 }
