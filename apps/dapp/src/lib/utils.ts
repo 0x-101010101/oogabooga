@@ -1,7 +1,6 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
-  BERA_CHAIN_EXPLORER,
   EPSILON,
   EXCLUDED_ERROR_MESSAGES,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
@@ -23,6 +22,7 @@ import {
   parseAbi,
   slice,
 } from 'viem'
+import { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { z } from 'zod'
 
 export function cn(...inputs: ClassValue[]) {
@@ -149,15 +149,20 @@ export const handleAmountInputChange = (
 
 export const getExplorerLink = (
   address: Hash | Address | undefined,
-  type?: 'address' | 'hash',
+  type: 'address' | 'hash',
+  isArbitrum = false,
 ): string => {
   if (!address) return '#'
 
+  const explorerLink = isArbitrum
+    ? arbitrumSepolia.blockExplorers.default.url
+    : berachainTestnetbArtio.blockExplorers.default.url
+
   if (type === 'address') {
-    return `${BERA_CHAIN_EXPLORER}/address/${address}`
+    return `${explorerLink}/address/${address}`
   }
 
-  return `${BERA_CHAIN_EXPLORER}/tx/${address}`
+  return `${explorerLink}/tx/${address}`
 }
 
 export const getErrorArray = (error: DefaultError | null) =>
@@ -294,3 +299,6 @@ export const formatAddressString = (address: Hash | Address) => {
 
 export const numberBigintStringValue = (value: string) =>
   Number(value.split('.')[0])
+
+export const isSepolia = (chainId: number | undefined) =>
+  chainId === arbitrumSepolia.id

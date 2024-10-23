@@ -16,6 +16,8 @@ import type {
   WriteContractErrorType,
 } from '@wagmi/core'
 import { useEffect, useState } from 'react'
+import { arbitrumSepolia } from 'viem/chains'
+import { useAccount } from 'wagmi'
 
 type UseTransactionToastParams = {
   isPending: boolean
@@ -48,6 +50,8 @@ export const useTransactionToast = ({
 }: UseTransactionToastParams) => {
   const toToken = useOBStore.use.toToken()
   const { toast } = useToast()
+
+  const { chainId } = useAccount()
 
   const [currentToast, setCurrentToast] = useState<ToastObj | undefined>(
     undefined,
@@ -127,6 +131,7 @@ export const useTransactionToast = ({
     if (isConfirmed) {
       toast({
         description: Toast({
+          isArbitrum: chainId === arbitrumSepolia.id,
           hash,
           type: 'success',
           ...(successMessage && { headerMessage: successMessage }),

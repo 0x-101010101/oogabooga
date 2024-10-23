@@ -6,16 +6,16 @@ import {
 } from '@oogabooga/database/src/schema/main-schema'
 import { createElysiaCore, logger, t, tAddress } from '@oogabooga/utils'
 import { eq } from 'drizzle-orm'
+import { addRewardAuthorApiKey, auth, checkRateLimit } from './auth'
+import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
+import { db } from './db'
 import {
   createCode,
   getPendingConfirmations,
   getRewardsStatus,
   registerReward,
   syncConfirmedTweets,
-} from '~/service'
-import { addRewardAuthorApiKey, auth, checkRateLimit } from './auth'
-import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
-import { db } from './db'
+} from './service'
 
 logger.init('oogabucks-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 

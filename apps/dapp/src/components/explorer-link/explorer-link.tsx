@@ -8,6 +8,7 @@ type ExplorerLinkProps = {
   text?: string
   iconSize?: number
   isAddress?: boolean
+  isArbitrum?: boolean
 }
 
 const ExplorerLink = ({
@@ -15,10 +16,15 @@ const ExplorerLink = ({
   text,
   iconSize,
   isAddress,
+  isArbitrum,
 }: ExplorerLinkProps) => {
   return (
     <Link
-      href={getExplorerLink(address, isAddress ? 'address' : 'hash')}
+      href={getExplorerLink(
+        address,
+        isAddress ? 'address' : 'hash',
+        isArbitrum,
+      )}
       target="_blank"
       className="flex flex-row gap-2 w-fit hover:opacity-60"
     >

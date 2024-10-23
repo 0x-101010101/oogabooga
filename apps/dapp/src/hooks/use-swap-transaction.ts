@@ -27,7 +27,7 @@ export const useSwapTransaction = ({
     playOogaBooga()
   }, [queryClient, playOogaBooga])
 
-  const { sendTransaction, isPending, error } = useObSendTransaction({
+  const { sendSwapTransaction, isPending, error } = useObSendTransaction({
     onSuccess,
     isSwapTransaction: true,
   })
@@ -36,7 +36,7 @@ export const useSwapTransaction = ({
     if (estimatedGasAmount && tradeData?.hasExecutionArgs) {
       // Add extra 10% of gas to the transaction to prevent it from failing
       // Odd behaviour not sure why gas deviates on berachain
-      sendTransaction(
+      sendSwapTransaction(
         {
           to: tradeData.routerAddr,
           data: tradeData.routerArgs?.txdata,

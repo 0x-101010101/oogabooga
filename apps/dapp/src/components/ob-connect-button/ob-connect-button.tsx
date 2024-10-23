@@ -5,10 +5,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { BERANAMES_ABI } from '@/lib/abi/beranames-abi'
 import { BERANAMES_DOMAIN_END, DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { logger } from '@/lib/pino'
+import type { AllowedChainID } from '@/lib/types'
 import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
+import { extractChain } from 'viem'
+import { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { useAccount, useReadContract } from 'wagmi'
 
 type ObConnectButtonProps = {
@@ -19,6 +22,7 @@ type ObConnectButtonProps = {
   label?: string
   hideTextXs?: boolean
   wrongNetworkLabel?: string
+  allowedChainID?: AllowedChainID
 }
 
 const ObConnectButton = ({
@@ -29,8 +33,9 @@ const ObConnectButton = ({
   label,
   hideTextXs,
   wrongNetworkLabel,
+  allowedChainID,
 }: ObConnectButtonProps) => {
-  const { address } = useAccount()
+  const { address, chainId } = useAccount()
 
   const beranamesDomains = useReadContract({
     abi: BERANAMES_ABI,
@@ -38,7 +43,7 @@ const ObConnectButton = ({
     functionName: 'reverseLookup',
     args: [address!],
     query: {
-      enabled: !!address,
+      enabled: !!address && chainId === DEFAULT_CHAIN_ID,
     },
   })
 
@@ -56,6 +61,11 @@ const ObConnectButton = ({
       }
     }
   }, [accountModalOpen])
+
+  const allowedChain = extractChain({
+    chains: [berachainTestnetbArtio, arbitrumSepolia],
+    id: allowedChainID ?? DEFAULT_CHAIN_ID,
+  })
 
   return (
     <ConnectButton.Custom>
@@ -77,7 +87,7 @@ const ObConnectButton = ({
 
         const switchToDefaultChain = async () => {
           try {
-            await switchChain(config, { chainId: DEFAULT_CHAIN_ID })
+            await switchChain(config, { chainId: allowedChain.id })
           } catch (error) {
             logger.error(error)
           }
@@ -133,7 +143,7 @@ const ObConnectButton = ({
                 )
               }
 
-              if (chain.unsupported) {
+              if (chain.unsupported || chain.id !== allowedChain.id) {
                 return (
                   <Button
                     className={
@@ -145,7 +155,7 @@ const ObConnectButton = ({
                   >
                     {wrongNetworkLabel
                       ? wrongNetworkLabel
-                      : 'Switch network to bArtio'}
+                      : `Switch network to ${allowedChain.name}`}
                   </Button>
                 )
               }

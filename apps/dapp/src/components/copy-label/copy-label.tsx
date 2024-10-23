@@ -14,6 +14,8 @@ type CopyLabelProps = {
   isButton?: boolean
   copyIconSize?: number
   successMessage?: string
+  containerClasses?: string
+  isSeparated?: boolean
 }
 
 const CopyLabel = ({
@@ -27,6 +29,8 @@ const CopyLabel = ({
   labelTextClasses,
   copyIconSize = 10,
   successMessage = 'Copied to clipboard',
+  containerClasses,
+  isSeparated,
 }: CopyLabelProps) => {
   const { toast } = useToast()
   const handleCopyLabelClick = (
@@ -47,7 +51,7 @@ const CopyLabel = ({
 
   return (
     <div
-      className={`${isButton ? 'bg-[#262626] px-2 rounded-b-md h-[30px]' : ''} gap-1 overflow-hidden flex flex-row justify-between items-center cursor-pointer hover:opacity-50 ${disabled ? 'opacity-50 cursor-default' : 'pointer'}`}
+      className={`${isButton ? 'bg-[#262626] px-2 rounded-b-md h-[30px]' : ''} gap-1 overflow-hidden flex flex-row justify-between items-center cursor-pointer hover:opacity-50 ${containerClasses ? containerClasses : ''} ${disabled ? 'opacity-50 cursor-default' : 'pointer'}`}
       onClick={handleCopyLabelClick}
     >
       {preLabelText && (
@@ -55,13 +59,13 @@ const CopyLabel = ({
       )}
       {labelText && (
         <p
-          className={`text-xs ${disabled && !notStrikeDisabled ? 'line-through' : ''} ${labelTextClasses ? labelTextClasses : ''}`}
+          className={`text-white text-xs ${disabled && !notStrikeDisabled ? 'line-through' : ''} ${labelTextClasses ? labelTextClasses : ''}`}
         >
           {labelText}
         </p>
       )}
       <div
-        className={`flex flex-row gap-2 ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+        className={`flex flex-row gap-2 ${disabled ? 'cursor-default' : 'cursor-pointer'} ${isSeparated ? 'border-l border-border ml-[4px] pl-[14px]' : ''}`}
       >
         <Image
           src="/copy-icon.svg"
@@ -69,7 +73,9 @@ const CopyLabel = ({
           width={copyIconSize}
           height={copyIconSize}
         />
-        {copyButtonText && <p className="text-[10px]">{copyButtonText}</p>}
+        {copyButtonText && (
+          <p className="text-[10px] text-white">{copyButtonText}</p>
+        )}
       </div>
     </div>
   )

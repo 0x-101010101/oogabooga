@@ -8,14 +8,14 @@ import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
-import { berachainTestnetbArtio } from 'viem/chains'
+import { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
 export const config = getDefaultConfig({
   appName: 'Ooga Booga',
   projectId: WALLET_CONNECT_PROJECT_ID || '',
-  chains: [berachainTestnetbArtio],
+  chains: [berachainTestnetbArtio, arbitrumSepolia],
   ssr: true,
 })
 

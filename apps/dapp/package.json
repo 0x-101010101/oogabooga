@@ -17,6 +17,7 @@
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/utils": "workspace:*",
+    "@oogabooga/oogabucks-api": "workspace:*",
     "@radix-ui/react-avatar": "^1.0.4",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-dialog": "^1.1.1",

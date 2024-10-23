@@ -4,6 +4,7 @@ import type { ExtractElysiaReturn } from '@/lib/utils'
 import { edenTreaty } from '@elysiajs/eden'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
+import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/src/type'
 import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
 import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
@@ -13,6 +14,7 @@ const client = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 const tokenListClient = edenTreaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
 const indexerClient = edenTreaty<IndexerAPI>(`${CONFIG.OB_API_BASE_URL}`)
 const routerClient = edenTreaty<RouterAPI>(`${CONFIG.OB_API_BASE_URL}`)
+const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
 
 export const getTokenList = async () => {
   const tokens = await tokenListClient['token-list'].tokens.get()
@@ -215,6 +217,23 @@ export const getTokenVolumeStats = async (interval: TimeUnit) => {
   }
 
   return volumeData
+}
+
+export const checkRewardStatus = async (address: Address, code: string) => {
+  const result = await oogaBucksClient.rewards.status.put({
+    address,
+    code,
+  })
+
+  if (result.error) {
+    throw new Error('Volume checkObCodeResult response')
+  }
+
+  if (!result.data) {
+    throw new Error('Empty checkObCodeResult response')
+  }
+
+  return result.data
 }
 
 export const getSwapEvents = async (

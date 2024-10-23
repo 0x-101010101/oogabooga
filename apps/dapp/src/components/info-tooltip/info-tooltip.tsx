@@ -1,3 +1,4 @@
+'use client'
 import {
   HoverCard,
   HoverCardContent,
@@ -13,6 +14,7 @@ type InfoTooltipProps = {
   link?: string
   textClasses?: string
   imgClasses?: string
+  header?: string
 }
 
 const InfoTooltip = ({
@@ -21,6 +23,7 @@ const InfoTooltip = ({
   link,
   textClasses,
   imgClasses,
+  header,
 }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
@@ -46,7 +49,7 @@ const InfoTooltip = ({
           className={imgClasses}
         >
           <Image
-            src="icons/info.svg"
+            src="/icons/info.svg"
             alt="info"
             width={size ?? 20}
             height={size ?? 20}
@@ -54,6 +57,7 @@ const InfoTooltip = ({
           />
         </HoverCardTrigger>
         <HoverCardContent align="start">
+          {header && <h4 className="text-white text-[15px]">{header}</h4>}
           <p className={textClasses}>{text}</p>
         </HoverCardContent>
       </HoverCard>

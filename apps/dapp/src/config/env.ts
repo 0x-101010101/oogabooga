@@ -11,6 +11,12 @@ type ConfigType = {
   SOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
   UNSTAKE_VESTING_BASE_UNIT: number // todo maybe change this in the future. It is not ideal
+  OOGA_BUCK: Address
+  OOGA_BUCK_CONVERTER: Address
+  ARB_USDC_ADDRESS: Address
+  OOGA_BUCKS_DISTRIBUTOR: Address
+  OOGA_BUCKS_API: string
+  IS_OOGA_BUCKS_ENABLED: boolean
 }
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
@@ -29,6 +35,12 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
   // UNSTAKE_VESTING_BASE_UNIT: 60, // number of seconds in an hour - contract intervals are set to hours
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+  OOGA_BUCK: '0x4cb3aec8c8027f7c5129108b261782185c0a1ce7',
+  OOGA_BUCK_CONVERTER: '0x66f6bf27119e73a9ca92ae039b6b9b3c1fe58c25',
+  ARB_USDC_ADDRESS: '0x7e470dfaa130ba6597c63f2bf3d880c7364bfc3a',
+  OOGA_BUCKS_DISTRIBUTOR: '0x6a9f2bb576f58155908e73b459509b3c0d93fff2',
+  OOGA_BUCKS_API: 'https://oogabucks-development-testnet.up.railway.app',
+  IS_OOGA_BUCKS_ENABLED: true,
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
@@ -42,6 +54,12 @@ const PRODUCTION_CONFIG: ConfigType = {
   SOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
   OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+  OOGA_BUCK: '0x4cb3aec8c8027f7c5129108b261782185c0a1ce7',
+  OOGA_BUCK_CONVERTER: '0x66f6bf27119e73a9ca92ae039b6b9b3c1fe58c25',
+  ARB_USDC_ADDRESS: '0x7e470dfaa130ba6597c63f2bf3d880c7364bfc3a',
+  OOGA_BUCKS_DISTRIBUTOR: '0x6a9f2bb576f58155908e73b459509b3c0d93fff2',
+  OOGA_BUCKS_API: 'https://oogabucks-development-testnet.up.railway.app',
+  IS_OOGA_BUCKS_ENABLED: false,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG

@@ -1,0 +1,26 @@
+'use client'
+import Balance from '@/app/oogabucks/balance'
+import Info from '@/app/oogabucks/info'
+import HoldBlock from '@/app/oogabucks/rewards/hold-block'
+import Rewards from '@/app/oogabucks/rewards/rewards'
+import { CONFIG } from '@/config/env'
+import { isSepolia } from '@/lib/utils'
+import { redirect } from 'next/navigation'
+import { useAccount } from 'wagmi'
+
+export default function Page({ params }: { params: { code: string[] } }) {
+  const { address, chainId } = useAccount()
+
+  if (!CONFIG.IS_OOGA_BUCKS_ENABLED) redirect('/')
+
+  if (!address || params?.code?.length || !isSepolia(chainId))
+    return <Rewards code={params.code?.[0]} />
+
+  return (
+    <div className="flex flex-col gap-4 py-12 max-w-[1280px] w-full m-4 items-center px-4">
+      {address && isSepolia(chainId) && <Balance />}
+      <HoldBlock />
+      <Info />
+    </div>
+  )
+}

@@ -53,6 +53,8 @@
     --input-bg-foreground: 0, 0%, 100%;
 
     --error: 0, 87%, 68%;
+
+    --text-secondary: #787878;
   }
 
   .dark {
@@ -94,6 +96,8 @@
     --input-bg-foreground: 0, 0%, 100%;
 
     --error: 0, 87%, 68%;
+
+    --text-secondary: #787878;
   }
 }
 

@@ -168,7 +168,8 @@ export const useObSendTransaction = ({
   })
 
   return {
-    sendTransaction: sendObTransaction,
+    sendSwapTransaction: sendObTransaction,
+    sendTransaction,
     isPending,
     error,
   }

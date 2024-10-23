@@ -3,4 +3,5 @@ export const HEADER_NAVIGATION_LINKS = [
   { label: 'Stake', address: '/stake' },
   { label: 'History', address: '/history' },
   { label: 'Analytics', address: '/analytics' },
+  { label: 'Ooga Bucks', address: '/oogabucks' },
 ]
