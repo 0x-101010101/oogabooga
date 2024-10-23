@@ -2,8 +2,8 @@ import {
   getSwapEventByTxnHash,
   getSwapEvents,
   getUserSwapEvents,
-} from '@/api/subgraph/txn-history'
-import type { Route } from '@/api/subgraph/types'
+} from '@/api/ob-api/ob-api'
+import type { TransactionHistoryItem } from '@/api/ob-api/types'
 import type { Address, Hash } from 'viem'
 
 export const formatTimestamp = (timestamp: number): string => {
@@ -22,20 +22,25 @@ export const formatTimestamp = (timestamp: number): string => {
 }
 
 export async function fetchSwaps(
-  limit: number,
-  offset = 0,
+  size: number,
+  page = 0,
   address?: Address,
   hash?: Hash,
-): Promise<{ rows: Route[]; nextOffset: number | undefined }> {
-  let rows: Route[] = []
+): Promise<{ rows: TransactionHistoryItem[]; nextPage: number | null }> {
+  let rows: TransactionHistoryItem[] = []
 
   if (hash) {
-    rows = await getSwapEventByTxnHash(hash, limit, offset)
+    rows = await getSwapEventByTxnHash(page, size, hash)
   } else if (address) {
-    rows = await getUserSwapEvents(address, limit, offset)
+    rows = await getUserSwapEvents(page, size, address)
   } else {
-    rows = await getSwapEvents(limit, offset)
+    rows = await getSwapEvents(page, size)
   }
 
-  return { rows, nextOffset: rows.length ? offset + 11 : undefined }
+  const hasNextPage = rows.length === size
+
+  return {
+    rows,
+    nextPage: hasNextPage ? page + 1 : null,
+  }
 }

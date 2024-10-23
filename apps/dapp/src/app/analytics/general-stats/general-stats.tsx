@@ -18,6 +18,9 @@ const GeneralStats = () => {
   const highlightsData = data
     ? Object.keys(data).reduce(
         (acc, key) => {
+          if (key === 'integrations') {
+            return acc
+          }
           const value = data[key as keyof typeof data]
           if (typeof value === 'number') {
             acc[key] = value

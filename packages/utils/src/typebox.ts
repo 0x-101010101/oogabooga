@@ -35,6 +35,9 @@ export const tHex = (options?: TemplateLiteralOptions) => {
   return t
     .Transform(schema)
     .Decode((v) => {
+      if (v === undefined) {
+        return v
+      }
       if (!isHex(v)) throw new ValidationError('property', schema, v)
       return v
     })

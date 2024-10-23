@@ -4,6 +4,7 @@ import { STATS_CACHE_INTERVALS } from './config'
 import {
   timeBasedAnalyticsQuerySchema,
   timeBasedVolumeAnalyticsQuerySchema,
+  transactionHistoryQuerySchema,
   volumeAnalyticsSchema,
 } from './schema'
 import {
@@ -13,6 +14,7 @@ import {
   getTotalTransactions,
   getTotalUsers,
   getTotalVolumeByToken,
+  getTransactionHistory,
 } from './service/analytics'
 import { getAPY } from './service/apy'
 import { getIntegrations } from './service/extractor'
@@ -79,14 +81,27 @@ export const index = new Elysia()
         },
         { query: timeBasedVolumeAnalyticsQuerySchema },
       )
-      .get(
-        '/transactions',
-        ({ query: { interval }, set }) => {
-          set.headers['cache-control'] =
-            's-maxage=900, stale-while-revalidate=86400'
-          return getTotalTransactions(interval)
-        },
-        { query: timeBasedAnalyticsQuerySchema },
+      .group('/transactions', (appTx) =>
+        appTx
+          .get(
+            '',
+            ({ query: { interval }, set }) => {
+              set.headers['cache-control'] =
+                's-maxage=900, stale-while-revalidate=86400'
+              return getTotalTransactions(interval)
+            },
+            { query: timeBasedAnalyticsQuerySchema },
+          )
+          .get(
+            '/history',
+            ({ set, query: { page, size, address, hash } }) => {
+              set.headers['cache-control'] =
+                's-maxage=3, stale-while-revalidate=60'
+
+              return getTransactionHistory(page ?? 0, size ?? 10, hash, address)
+            },
+            { query: transactionHistoryQuerySchema },
+          ),
       )
       .get(
         '/general',

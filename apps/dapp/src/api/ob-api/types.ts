@@ -4,6 +4,7 @@ import type {
   querySwapSchema,
 } from '@oogabooga/router-api/src/handlers/swap/schema'
 import type { Static } from 'elysia'
+import type { Address, Hex } from 'viem'
 import type {
   getGeneralAnalytics,
   getTokenList,
@@ -35,3 +36,13 @@ export type GeneralAnalyticsResult = ExtractElysiaReturn<
   typeof getGeneralAnalytics
 >
 export type VolumeData = GeneralAnalyticsResult['totalVolumesByToken']
+export type TransactionHistoryItem = {
+  txHash: Hex
+  amountOut: bigint
+  inputAmount: bigint
+  timestamp: number
+  blockNumber: string
+  sender: Address
+  inputToken: Address
+  outputToken: Address
+}

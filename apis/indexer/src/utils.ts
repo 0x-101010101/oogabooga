@@ -1,3 +1,6 @@
+import { z } from '@oogabooga/utils'
+import { Address as zAddress } from 'abitype/zod'
+
 export function getEnv<T = string, U = T>(
   key: string,
   defaultValue?: U,
@@ -11,3 +14,16 @@ export function getEnv<T = string, U = T>(
   }
   throw new Error(`${key} not set`)
 }
+
+export const combinedEventsSchema = z.array(
+  z.object({
+    sender: zAddress,
+    amountOut: z.bigint(),
+    inputAmount: z.bigint(),
+    outputToken: zAddress,
+    inputToken: zAddress,
+    txHash: z.string(),
+    blockNumber: z.string(),
+    timestamp: z.string(),
+  }),
+)

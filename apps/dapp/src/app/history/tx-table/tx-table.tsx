@@ -39,7 +39,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
         currentTab === HISTORY_TABLE_TABS[1].value ? address : undefined,
         hash,
       ),
-    getNextPageParam: (lastGroup) => lastGroup.nextOffset,
+    getNextPageParam: (lastGroup) => lastGroup.nextPage,
     initialPageParam: 0,
     refetchInterval: 1000,
   })
@@ -160,15 +160,15 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                 </p>
                                 <div className="flex flex-row gap-1">
                                   <p className="text-[14px] font-medium">
-                                    {formatAddressString(route.transactionHash)}
+                                    {formatAddressString(route.txHash)}
                                   </p>
                                   <CopyLabel
-                                    contentToCopy={route.transactionHash}
+                                    contentToCopy={route.txHash}
                                     copyIconSize={10}
                                     successMessage="Transaction hash copied to clipboard"
                                   />
                                   <ExplorerLink
-                                    address={route.transactionHash}
+                                    address={route.txHash}
                                     iconSize={13}
                                   />
                                 </div>
@@ -181,15 +181,15 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                   </p>
                                   <div className="flex flex-row gap-1">
                                     <p className="text-[14px] font-medium">
-                                      {formatAddressString(route.from)}
+                                      {formatAddressString(route.sender)}
                                     </p>
                                     <CopyLabel
-                                      contentToCopy={route.from}
+                                      contentToCopy={route.sender}
                                       copyIconSize={10}
                                       successMessage="From address copied to clipboard"
                                     />
                                     <ExplorerLink
-                                      address={route.from}
+                                      address={route.sender}
                                       iconSize={13}
                                       isAddress
                                     />
@@ -203,8 +203,8 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                   From
                                 </p>
                                 <TokenAmount
-                                  tokenAddress={route.tokenIn}
-                                  tokenAmount={route.amountIn}
+                                  tokenAddress={route.inputToken}
+                                  tokenAmount={route.inputAmount}
                                 />
                               </div>
                               <div className="flex-1">
@@ -212,7 +212,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                                   To
                                 </p>
                                 <TokenAmount
-                                  tokenAddress={route.tokenOut}
+                                  tokenAddress={route.outputToken}
                                   tokenAmount={route.amountOut}
                                 />
                               </div>
@@ -223,15 +223,15 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                             <div className={isMobile ? 'text-left' : 'flex-1'}>
                               <div className="flex flex-row gap-1">
                                 <p className="text-[14px] font-medium">
-                                  {formatAddressString(route.transactionHash)}
+                                  {formatAddressString(route.txHash)}
                                 </p>
                                 <CopyLabel
-                                  contentToCopy={route.transactionHash}
+                                  contentToCopy={route.txHash}
                                   copyIconSize={10}
                                   successMessage="Transaction hash copied to clipboard"
                                 />
                                 <ExplorerLink
-                                  address={route.transactionHash}
+                                  address={route.txHash}
                                   iconSize={13}
                                 />
                               </div>
@@ -243,15 +243,15 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                               >
                                 <div className="flex flex-row gap-1">
                                   <p className="text-[14px] font-medium">
-                                    {formatAddressString(route.from)}
+                                    {formatAddressString(route.sender)}
                                   </p>
                                   <CopyLabel
-                                    contentToCopy={route.from}
+                                    contentToCopy={route.sender}
                                     copyIconSize={10}
                                     successMessage="From address copied to clipboard"
                                   />
                                   <ExplorerLink
-                                    address={route.from}
+                                    address={route.sender}
                                     iconSize={13}
                                     isAddress
                                   />
@@ -260,13 +260,13 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                             )}
                             <div className="flex-1">
                               <TokenAmount
-                                tokenAddress={route.tokenIn}
-                                tokenAmount={route.amountIn}
+                                tokenAddress={route.inputToken}
+                                tokenAmount={route.inputAmount}
                               />
                             </div>
                             <div className="flex-1">
                               <TokenAmount
-                                tokenAddress={route.tokenOut}
+                                tokenAddress={route.outputToken}
                                 tokenAmount={route.amountOut}
                               />
                             </div>

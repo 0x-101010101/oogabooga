@@ -9,10 +9,11 @@ import type { TokenListAPI } from '@oogabooga/token-list-api/src/types'
 import { isNativeAddress, logger } from '@oogabooga/utils'
 import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { BigNumber } from 'bignumber.js'
-import { count, countDistinct, desc, gt, sql, sum } from 'drizzle-orm'
+import { and, count, countDistinct, desc, eq, gt, sql, sum } from 'drizzle-orm'
 import { type PgColumn, union, unionAll } from 'drizzle-orm/pg-core'
+import { isNotNull } from 'drizzle-orm/sql'
 import { WETH_ADDRESS } from 'sushi'
-import type { Address } from 'viem'
+import type { Address, Hex } from 'viem'
 import { analyticsDb } from '..'
 import {
   CHAIN_ID,
@@ -21,6 +22,7 @@ import {
   VOLUME_ANALYTICS_START_TIME,
 } from '../config'
 import type { TimeUnit } from '../types'
+import { combinedEventsSchema } from '../utils'
 
 const getCombinedUsers = () =>
   analyticsDb.$with('combinedUsers').as(
@@ -59,6 +61,36 @@ const getCombinedTokens = () =>
         .from(obRouterStats),
     ),
   )
+
+const getCombinedSwaps = () =>
+  analyticsDb.$with('combinedSwaps').as(
+    unionAll(
+      analyticsDb
+        .select({
+          timestamp: routerStats.timestamp,
+          sender: routerStats.from,
+          inputToken: routerStats.tokenIn,
+          outputToken: routerStats.tokenOut,
+          amountOut: routerStats.amountOut,
+          inputAmount: routerStats.amountIn,
+          txHash: routerStats.transactionHash,
+          blockNumber: routerStats.blockNumber,
+        })
+        .from(routerStats),
+      analyticsDb
+        .select({
+          timestamp: obRouterStats.timestamp,
+          sender: obRouterStats.sender,
+          inputToken: obRouterStats.inputToken,
+          outputToken: obRouterStats.outputToken,
+          amountOut: obRouterStats.amountOut,
+          inputAmount: obRouterStats.inputAmount,
+          txHash: obRouterStats.transactionHash,
+          blockNumber: obRouterStats.blockNumber,
+        })
+        .from(obRouterStats),
+    ),
+  )
 const getDateBucket = (interval: TimeUnit, timestamp: PgColumn) =>
   sql<Date>`date_trunc('${sql.raw(interval)}', to_timestamp(${timestamp}))`
 
@@ -86,6 +118,49 @@ const getTokenList = async () => {
   }
 
   return inMemoryCache.tokenList
+}
+
+export const getTransactionHistory = async (
+  page: number,
+  size: number,
+  hash?: Hex,
+  address?: Address,
+) => {
+  const combinedSwaps = getCombinedSwaps()
+
+  const result = await analyticsDb
+    .with(combinedSwaps)
+    .select()
+    .from(combinedSwaps)
+    .limit(size)
+    .offset(page * size)
+    .where(
+      and(
+        isNotNull(combinedSwaps.sender),
+        isNotNull(combinedSwaps.amountOut),
+        isNotNull(combinedSwaps.inputAmount),
+        isNotNull(combinedSwaps.inputToken),
+        isNotNull(combinedSwaps.outputToken),
+        hash ? eq(combinedSwaps.txHash, hash) : undefined,
+        address ? eq(combinedSwaps.sender, address) : undefined,
+      ),
+    )
+    .orderBy(desc(combinedSwaps.blockNumber))
+    .execute()
+
+  const parseResult = combinedEventsSchema.safeParse(result) // This is necessary because https://github.com/drizzle-team/drizzle-orm/issues/2956
+  if (!parseResult.success) {
+    logger.warning('Failed to parse transaction history', parseResult.error)
+
+    return []
+  }
+
+  return parseResult.data.map((transaction) => ({
+    ...transaction,
+    txHash: transaction.txHash as Hex,
+    amountOut: transaction.amountOut?.toString(),
+    inputAmount: transaction.inputAmount?.toString(),
+  }))
 }
 
 export const getTotalTransactions = (interval: TimeUnit) => {

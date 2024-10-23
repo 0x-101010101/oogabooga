@@ -6,6 +6,8 @@ import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
+import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
+import type { Address, Hex } from 'viem'
 
 const client = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 const tokenListClient = edenTreaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
@@ -214,3 +216,54 @@ export const getTokenVolumeStats = async (interval: TimeUnit) => {
 
   return volumeData
 }
+
+export const getSwapEvents = async (
+  page: number,
+  size: number,
+  address?: Address,
+  hash?: Hex,
+) => {
+  const $query: {
+    page?: number
+    size?: number
+    address?: Address
+    hash?: Hex
+  } = { page, size }
+  if (address) {
+    $query.address = address
+  }
+  if (hash) {
+    $query.hash = hash
+  }
+  const { data: txData, error: txError } =
+    await indexerClient.indexer.analytics.transactions.history.get({
+      $query,
+    })
+
+  if (txError) {
+    throw new Error('Wrong transaction history response')
+  }
+
+  if (!txData) {
+    throw new Error('Volume transaction history response')
+  }
+
+  return txData.map((tx) => ({
+    ...tx,
+    inputAmount: BigInt(tx.inputAmount),
+    amountOut: BigInt(tx.amountOut),
+    timestamp: Number.parseInt(tx.timestamp),
+  }))
+}
+
+export const getUserSwapEvents = async (
+  page: number,
+  size: number,
+  address: Address,
+) => getSwapEvents(page, size, toLowerCaseAddress(address))
+
+export const getSwapEventByTxnHash = async (
+  page: number,
+  size: number,
+  hash: Hex,
+) => getSwapEvents(page, size, undefined, hash)
