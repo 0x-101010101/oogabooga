@@ -8,7 +8,11 @@ import { useOBStore } from '@/store/store'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect, useMemo, useState } from 'react'
 import { parseEventLogs } from 'viem'
-import { useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
+import {
+  useEstimateFeesPerGas,
+  useSendTransaction,
+  useWaitForTransactionReceipt,
+} from 'wagmi'
 
 type UseObSendTransactionProps = {
   onSuccess?: () => void
@@ -43,6 +47,8 @@ export const useObSendTransaction = ({
     error: sendTransactionError,
   } = useSendTransaction()
 
+  const { data: priorityFees } = useEstimateFeesPerGas()
+
   const sendObTransaction: (
     vars: Parameters<typeof sendTransaction>[0],
     competitors: Competitor[] | undefined,
@@ -57,7 +63,20 @@ export const useObSendTransaction = ({
 
       swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
 
-      const hash = await sendTransactionAsync(vars, options)
+      const hash = await sendTransactionAsync(
+        {
+          ...vars,
+          maxPriorityFeePerGas:
+            priorityFees && isSwapTransaction
+              ? (priorityFees.maxPriorityFeePerGas * 15n) / 10n
+              : undefined,
+          maxFeePerGas:
+            priorityFees && isSwapTransaction
+              ? (priorityFees.maxFeePerGas * 15n) / 10n
+              : undefined,
+        },
+        options,
+      )
 
       if (hash) {
         swapReceipt.hash = hash
