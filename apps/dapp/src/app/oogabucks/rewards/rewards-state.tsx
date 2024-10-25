@@ -17,15 +17,12 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
       <h1 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center">
         {isConnected ? (
           <>
-            <span> You are eligible for</span> <br />
-            <span>25 Ooga Bucks{'  '}</span>
+            <span>You are eligible for</span> <br />
+            <span>6.9 Ooga Bucks</span>
           </>
-        ) : isConnected ? (
-          'Ooga Bucks'
         ) : (
           <>
-            <span>Please connect your wallet</span> <br />{' '}
-            <span>to redeem</span>
+            <span>Ooga Bucks Dashboard</span>
           </>
         )}
         {isConnected && (
@@ -39,11 +36,25 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
       </h1>
       <p className="text-[#787878] text-[13px] mb-[4px] text-center">
         {isConnected ? (
-          'Please copy the following code and reply under the same X thread for verification'
+          <>
+            Please copy the following code and reply under the same X thread
+            from the scouter for verification (wait up to 10 mins after
+            replying). See here for more information:
+            {'   '}
+            {'  '}
+            <Link href={SOCIAL_MEDIA_LINKS.twitter}>
+              <Image
+                src="/logos/x.png"
+                alt="Twitter"
+                width={20}
+                height={20}
+                className="hover:opacity-80 cursor-pointer"
+              />
+            </Link>
+          </>
         ) : (
           <>
-            Mention Ooga Booga in any context on an X post for the chance to be
-            scouted by a member of our team! More details here
+            Learn more about Ooga Bucks here:
             {'   '}
             {'  '}
             <Link href={SOCIAL_MEDIA_LINKS.twitter}>
@@ -74,10 +85,10 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
               Arbitrum
             </p>
             <InfoTooltip
-              text="We need Arbitrum so users can instantly swap Ooga Bucks for Arbitrum USDC if they wish. However, those who hold Ooga Bucks until TGE will receive a surprise."
-              header="Why do we need Arbitrum here?"
+              text="Ooga Bucks live on Arbitrum"
               textClasses="text-[#787878] text-[13px] mb-[4px]"
               size={18}
+              imgClasses="mt-[-3px]"
             />
           </div>
         </div>

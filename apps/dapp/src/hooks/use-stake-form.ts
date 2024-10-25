@@ -18,6 +18,7 @@ export type StakeFormFields = {
   cooldownRatio: number
   maxDuration: number
   minDuration: number
+  redeemOogaBucksAmount: string
 }
 
 export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
@@ -35,6 +36,7 @@ export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
   durationInSeconds: 600,
   maxDuration: 0,
   minDuration: 0,
+  redeemOogaBucksAmount: '',
 }
 
 const schema = z

@@ -1,5 +1,5 @@
 import { checkRewardStatus } from '@/api/ob-api/ob-api'
-import Balance from '@/app/oogabucks/balance'
+import Balance from '@/app/oogabucks/balance/balance'
 import ObWrapper from '@/app/oogabucks/ob-wrapper'
 import CodeFooter from '@/app/oogabucks/rewards/code-footer'
 import Confirmed from '@/app/oogabucks/rewards/confirmed-state/confirmed'

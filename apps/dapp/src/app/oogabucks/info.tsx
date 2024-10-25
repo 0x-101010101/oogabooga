@@ -5,36 +5,38 @@ const Info = () => {
   return (
     <ObWrapper className=" max-w-[560px] flex !flex-col !gap-4">
       <div className="flex flex-col gap-[20px] ">
-        <h1 className="text-white font-medium text-[35px]">
-          How to Earn Ooga Bucks{' '}
+        <div className="flex flex-row gap-2 items-center">
+          <h1 className="text-white font-medium text-[35px]">
+            How to Earn Ooga Bucks{' '}
+          </h1>{' '}
           <Image
             src="/token-logos/oogabucks.png"
             alt="Ooga Bucks"
             width={24}
             height={24}
           />
-        </h1>
+        </div>
         <div>
           <p className="text-white text-[15px] font-medium">
-            Mention Ooga Booga in Your Post in X/Twitter
+            1. Mention Ooga Booga in any post on X
           </p>
           <p className="text-[13px] text-textSecondary">
-            To be eligible for a reward, your post must contain the words “Ooga
-            Booga” or discuss the topic directly
+            To be "scoutable", your post must contain the words "Ooga Booga" or
+            discuss the Ooga Booga in any capacity
           </p>
         </div>
         <div>
           <p className="text-white text-[15px] font-medium">
-            Get Scouted by the Ooga Booga Team
+            2. Get Scouted by a member of the Ooga Booga team
           </p>
           <p className="text-[13px] text-textSecondary">
-            If your post is scouted, you may receive a link to redeem the
-            rewards
+            If your post is scouted, you will receive a link to redeem the
+            rewards underneath your post
           </p>
         </div>
         <div>
           <p className="text-white text-[15px] font-medium">
-            Connect your wallet to redeem
+            3. Connect your wallet to redeem
           </p>
           <p className="text-[13px] text-textSecondary">
             Click the link, connect your wallet, and follow instructions to
@@ -42,13 +44,15 @@ const Info = () => {
           </p>
         </div>
       </div>
-      <Image
-        src="/bera-researcher.png"
-        alt="Bera Researcher"
-        width={325}
-        height={212}
-        className="min-w-[325px]"
-      />
+      <div className="pl-[40px]">
+        <Image
+          src="/bera-researcher.png"
+          alt="Bera Researcher"
+          width={325}
+          height={212}
+          className="min-w-[325px]"
+        />
+      </div>
     </ObWrapper>
   )
 }

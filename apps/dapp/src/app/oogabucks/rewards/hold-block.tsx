@@ -13,11 +13,11 @@ const HoldBlock = () => {
         />
         <div>
           <p className="text-[15px] font-medium text-white">
-            Hold your Ooga Bucks until Ooga Booga TGE{' '}
+            Hold your Ooga Bucks until $OOGA TGE
           </p>
           <p className="text-[13px] font-normal text-textSecondary">
-            Your wallet will be automatically airdropped the equivalent OOGA at
-            25m FDV upon TGE with no vesting
+            Your wallet will be automatically airdropped the equivalent $OOGA at
+            25m FDV upon TGE with no vesting.
           </p>
         </div>
       </ObWrapper>

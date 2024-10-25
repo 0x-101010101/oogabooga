@@ -9,7 +9,7 @@ const SuccessfullyClaimed = () => {
   return (
     <div className="flex flex-col justify-center items-center w-full h-full">
       <h1 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center">
-        Get more Ooga Bucks{' '}
+        Get more Ooga Bucks!{' '}
         <Image
           src="/token-logos/oogabucks.png"
           alt="Ooga Bucks"
@@ -18,7 +18,7 @@ const SuccessfullyClaimed = () => {
         />
       </h1>
       <p className=" text-gray-500 text-center mb-4 ">
-        Mention Ooga Booga in your yost in X/Twitter and earn more rewards
+        Mention Ooga Booga in any capacity in an X post to earn more rewards
       </p>
 
       <Link target="_blank" href={SOCIAL_MEDIA_LINKS.twitter}>
@@ -34,7 +34,7 @@ const SuccessfullyClaimed = () => {
         </Button>
       </Link>
       <div className="flex flex-row gap-2 mt-10 items-center">
-        <p className="text-gray-500 text-center ">Add Ooga Buck to wallet</p>{' '}
+        <p className="text-gray-500 text-center ">Add Ooga Bucks to wallet</p>{' '}
         <AddToWallet
           address={CONFIG.OOGA_BUCK}
           decimals={18}

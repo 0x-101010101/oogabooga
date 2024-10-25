@@ -1,45 +1,15 @@
+import Redeem from '@/app/oogabucks/balance/redeem'
 import ObWrapper from '@/app/oogabucks/ob-wrapper'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import Confetti from '@/components/confeti/confetti'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONFIG } from '@/config/env'
-import { useObSound } from '@/hooks/use-ob-sound'
-import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { OOGA_BUCKS_CONVERTER_ABI } from '@/lib/abi/oogabucks-converter'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
 import Image from 'next/image'
 
 const Balance = () => {
-  const queryClient = useQueryClient()
-
-  const setConfettiVisible = useOBStore.use.setConfettiVisible()
-  const { playOogaBooga } = useObSound()
-
   const { data, isFetching } = useTokenBalance({ token: CONFIG.OOGA_BUCK })
-
-  const { writeContract, isPending } = useObWriteContract({
-    successMessage: 'Succsessfully swapped OogaBucks to USDC',
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['balance'] })
-      setConfettiVisible(true)
-      playOogaBooga()
-    },
-  })
-
-  const swapToUsdc = () => {
-    if (!data || !data.value) return
-
-    writeContract({
-      address: CONFIG.OOGA_BUCK_CONVERTER,
-      abi: OOGA_BUCKS_CONVERTER_ABI,
-      functionName: 'convert',
-      args: [CONFIG.ARB_USDC_ADDRESS, data.value],
-    })
-  }
 
   return (
     <ObWrapper className="w-full md:w-[560px] flex !flex-col !gap-4">
@@ -81,15 +51,7 @@ const Balance = () => {
             </p>
           </div>
         </div>
-        <Button
-          disabled={!data || !data.value}
-          className="w-[200px] md:w-[180px]"
-          size="sm"
-          onClick={swapToUsdc}
-          isLoading={isPending}
-        >
-          Redeem
-        </Button>
+        <Redeem />
       </div>
       <Confetti />
     </ObWrapper>

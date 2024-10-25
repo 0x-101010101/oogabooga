@@ -1,5 +1,5 @@
 'use client'
-import Balance from '@/app/oogabucks/balance'
+import Balance from '@/app/oogabucks/balance/balance'
 import Info from '@/app/oogabucks/info'
 import HoldBlock from '@/app/oogabucks/rewards/hold-block'
 import Rewards from '@/app/oogabucks/rewards/rewards'

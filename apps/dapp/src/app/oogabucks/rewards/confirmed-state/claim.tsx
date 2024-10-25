@@ -44,7 +44,7 @@ const Claim = ({ calldata }: ClaimProps) => {
   return (
     <div className="flex flex-col justify-center items-center w-full h-full">
       <h1 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center">
-        Claim your Ooga Bucks{' '}
+        Claim 6.9 Ooga Bucks{' '}
         <Image
           src="/token-logos/oogabucks.png"
           alt="Ooga Bucks"
@@ -52,9 +52,6 @@ const Claim = ({ calldata }: ClaimProps) => {
           height={24}
         />
       </h1>
-      <p className=" text-gray-500 text-center mb-4 ">
-        Claim your Ooga Bucks and get more rewards
-      </p>
 
       {isConnected ? (
         <Button
