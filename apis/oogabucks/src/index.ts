@@ -7,7 +7,7 @@ import {
 import { createElysiaCore, logger, t, tAddress } from '@oogabooga/utils'
 import { eq } from 'drizzle-orm'
 import { addRewardAuthorApiKey, auth, checkRateLimit } from './auth'
-import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
+import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, signerAccount } from './config'
 import { db } from './db'
 import {
   createCode,
@@ -18,6 +18,7 @@ import {
 } from './service'
 
 logger.init('oogabucks-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
+logger.info(`Starting signer${signerAccount.address}`)
 
 export const app = createElysiaCore({
   port: PORT,
