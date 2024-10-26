@@ -125,7 +125,7 @@ const ObConnectButton = ({
                     className={
                       fullWidth
                         ? `w-full ${buttonClassName ?? ''}`
-                        : buttonClassName ?? ''
+                        : (buttonClassName ?? '')
                     }
                     onClick={openConnectModal}
                   >
@@ -149,7 +149,7 @@ const ObConnectButton = ({
                     className={
                       fullWidth
                         ? `w-full ${buttonClassName ?? ''}`
-                        : buttonClassName ?? ''
+                        : (buttonClassName ?? '')
                     }
                     onClick={switchToDefaultChain}
                   >
@@ -171,9 +171,9 @@ const ObConnectButton = ({
                       className={
                         fullWidth
                           ? `w-full ${buttonClassName ?? ''}`
-                          : buttonClassName ??
+                          : (buttonClassName ??
                             '' +
-                              'h-[40px] text-white bg-card sm:bg-transparent border-0 sm:border sm:!border-mainblack-foreground '
+                              'h-[40px] text-white bg-card sm:bg-transparent border-0 sm:border sm:!border-mainblack-foreground ')
                       }
                     >
                       {chain.hasIcon && (

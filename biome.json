@@ -50,9 +50,6 @@
         "noUnusedImports": "error",
         "useExhaustiveDependencies": "error"
       },
-      "nursery": {
-        "noConsole": "error"
-      },
       "performance": {
         "noDelete": "off"
       },
@@ -66,7 +63,8 @@
       "suspicious": {
         "noArrayIndexKey": "off",
         "noExplicitAny": "off",
-        "noImplicitAnyLet": "off"
+        "noImplicitAnyLet": "off",
+        "noConsole": "error"
       },
       "complexity": {
         "useLiteralKeys": "off",
@@ -100,7 +98,7 @@
       "include": ["*.test.ts", "*.test.tsx", "packages/db", "*.script.ts"],
       "linter": {
         "rules": {
-          "nursery": {
+          "suspicious": {
             "noConsole": "off"
           }
         }

@@ -47,7 +47,7 @@ export const TokenAmount = ({
         <p className="text-[14px] font-bold">
           {token
             ? formatBigIntTokenAmount(tokenAmount, token.decimals, token.symbol)
-            : delistedTokenSymbol ?? 'Delisted Token'}
+            : (delistedTokenSymbol ?? 'Delisted Token')}
         </p>
         {token &&
           (isPriceFetching ? (

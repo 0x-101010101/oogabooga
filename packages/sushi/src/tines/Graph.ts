@@ -1322,7 +1322,7 @@ export class Graph {
       gasSpent,
       totalAmountOut: totalOutput,
       totalAmountOutBI: getBigInt(totalOutput),
-      flow: Array.isArray(mode) ? mode[0] ?? -1 : mode,
+      flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
     }
   }
 
@@ -1414,7 +1414,7 @@ export class Graph {
       gasSpent,
       totalAmountOut: amountOut - gasSpent * toVert.gasPrice, // TODO: should be totalAmountIn instead !!!!
       totalAmountOutBI: getBigInt(amountOut - gasSpent * toVert.gasPrice), // TODO: should be totalAmountInBI instead !!!!
-      flow: Array.isArray(mode) ? mode[0] ?? -1 : mode,
+      flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
     }
   }
 

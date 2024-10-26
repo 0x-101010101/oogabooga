@@ -47,17 +47,11 @@ export function comparePrices(
     ),
   )
   logger.info(
-    `Compared prices: ${totalNum}/${ethalonTokens.length}, avg diff ${(
-      (totalR / totalNum) *
-      100
-    ).toFixed(4)}%, avg shift ${((totalShift / totalNum) * 100).toFixed(
-      4,
-    )}%, max diff ${(maxR * 100).toFixed(4)}%, ${levels
+    `Compared prices: ${totalNum}/${ethalonTokens.length}, avg diff ${((totalR / totalNum) * 100).toFixed(4)}%, avg shift ${(
+      (totalShift / totalNum) * 100
+    ).toFixed(4)}%, max diff ${(maxR * 100).toFixed(4)}%, ${levels
       .map((l, i) => {
-        return `>${l * 100}% - ${(
-          ((levelsEx[i] as number) / totalNum) *
-          100
-        ).toFixed(1)}%`
+        return `>${l * 100}% - ${(((levelsEx[i] as number) / totalNum) * 100).toFixed(1)}%`
       })
       .join(', ')}`,
   )

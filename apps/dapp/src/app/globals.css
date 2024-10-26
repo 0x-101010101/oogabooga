@@ -250,11 +250,11 @@ li[role="status"] div {
   width: 120px;
   height: 8px;
   border-radius: 8px;
-  background:
-          linear-gradient(#F5C142 0 0) 0/0% no-repeat
-          #404040;
+  background: linear-gradient(#f5c142 0 0) 0 / 0% no-repeat #404040;
   animation: l2 3s infinite steps(50);
 }
 @keyframes l2 {
-  100% {background-size:110%}
+  100% {
+    background-size: 110%;
+  }
 }

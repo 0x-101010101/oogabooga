@@ -21,7 +21,7 @@ const Value = ({
     <p
       className={`text-[13px] ${isActive ? 'text-primary-foreground' : 'text-white'}`}
     >
-      {typeof tab === 'string' ? measure ?? '' : tab.value}
+      {typeof tab === 'string' ? (measure ?? '') : tab.value}
     </p>
   )
 }

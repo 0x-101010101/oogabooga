@@ -98,22 +98,19 @@ const TokenListItem = ({
           </div>
         </div>
       </div>
-      {token?.balance && (
-        <>
-          {isBalanceFetching ? (
-            <Skeleton className="h-[10px] w-[50px]" />
-          ) : (
-            <div className="text-right flex flex-col">
-              <small>{formatTokenBalance(roundAmount(token.balance, 6))}</small>
-              {!!token?.usdBalance && (
-                <small className="text-[10px]  opacity-60">
-                  ${formatLargeNumber(token.usdBalance)}
-                </small>
-              )}
-            </div>
-          )}
-        </>
-      )}
+      {token?.balance &&
+        (isBalanceFetching ? (
+          <Skeleton className="h-[10px] w-[50px]" />
+        ) : (
+          <div className="text-right flex flex-col">
+            <small>{formatTokenBalance(roundAmount(token.balance, 6))}</small>
+            {!!token?.usdBalance && (
+              <small className="text-[10px]  opacity-60">
+                ${formatLargeNumber(token.usdBalance)}
+              </small>
+            )}
+          </div>
+        ))}
     </div>
   )
 }

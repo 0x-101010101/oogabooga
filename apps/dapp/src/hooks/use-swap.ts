@@ -36,7 +36,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
       ? tradeData.routerAddr
       : undefined,
     amount: tradeData?.hasExecutionArgs
-      ? tradeData.routerArgs.swapTokenInfo.inputAmount ?? 0n
+      ? (tradeData.routerArgs.swapTokenInfo.inputAmount ?? 0n)
       : 0n,
   })
 

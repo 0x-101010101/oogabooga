@@ -6,7 +6,6 @@
     "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap --minify",
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
-    "lint": "biome check . --apply",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
   },
