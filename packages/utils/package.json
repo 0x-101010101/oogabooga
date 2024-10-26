@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@elysiajs/swagger": "1.1.5",
-    "@sentry/bun": "8.20.0",
+    "@sentry/bun": "8.35.0",
     "@sinclair/typebox": "0.32.34",
     "elysia": "1.1.22",
     "elysia-helmet": "^2.0.0",
