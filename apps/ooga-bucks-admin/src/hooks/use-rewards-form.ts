@@ -1,0 +1,30 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import * as z from 'zod'
+
+export type RewardsFormFields = {
+  apiKey: string
+  code: string
+  tweetLink: string
+}
+
+export const REWARDS_FORM_DEFAULT_VALUES: RewardsFormFields = {
+  apiKey: '',
+  code: '',
+  tweetLink: '',
+}
+
+const schema = z.object({
+  apiKey: z.string(),
+  code: z.string(),
+  tweetLink: z.string(),
+})
+
+export const useRewardsForm = () => {
+  return useForm<RewardsFormFields>({
+    defaultValues: REWARDS_FORM_DEFAULT_VALUES,
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+  })
+}
