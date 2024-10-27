@@ -23,7 +23,7 @@
     "viem": "2.21.35"
   },
   "devDependencies": {
-    "msw": "2.4.11",
+    "msw": "2.5.2",
     "vitest": "2.1.3",
     "@oogabooga/typescript-config": "workspace:*"
   }
