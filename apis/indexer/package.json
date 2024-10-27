@@ -18,7 +18,7 @@
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/utils": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "drizzle-orm": "0.35.2",
+    "drizzle-orm": "0.35.3",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
     "viem": "2.21.29"

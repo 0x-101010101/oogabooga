@@ -19,7 +19,7 @@
     "@oogabooga/utils": "workspace:*",
     "@oogabooga/auth": "workspace:*",
     "bip39": "3.1.0",
-    "drizzle-orm": "0.35.2",
+    "drizzle-orm": "0.35.3",
     "viem": "2.21.29"
   },
   "devDependencies": {

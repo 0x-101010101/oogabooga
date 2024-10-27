@@ -12,7 +12,7 @@
     "generate": "drizzle-kit generate --config ./drizzle.config.ts"
   },
   "dependencies": {
-    "drizzle-orm": "0.35.2",
+    "drizzle-orm": "0.35.3",
     "postgres": "^3.4.4",
     "viem": "2.21.29"
   },
