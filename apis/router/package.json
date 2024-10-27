@@ -24,7 +24,7 @@
     "viem": "2.21.29"
   },
   "devDependencies": {
-    "artillery": "2.0.20",
+    "artillery": "2.0.21",
     "autocannon": "7.15.0",
     "ts-node": "10.9.2",
     "@oogabooga/typescript-config": "workspace:*"
