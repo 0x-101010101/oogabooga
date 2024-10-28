@@ -6,7 +6,7 @@ import {
   rewards,
 } from '@oogabooga/database/src/schema/main-schema'
 import { eq } from 'drizzle-orm'
-import { addRewardAuthorApiKey, auth, checkRateLimit } from './auth'
+import { addRewardAuthorApiKey, auth } from './auth'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, signerAccount } from './config'
 import { db } from './db'
 import {
@@ -65,11 +65,6 @@ export const app = createElysiaCore({
                 return res
               },
               {
-                beforeHandle: async ({ hashedApiKey, error }) => {
-                  if (!(await checkRateLimit(hashedApiKey))) {
-                    return error(401, 'KeyExhausted')
-                  }
-                },
                 body: t.Object({
                   code: t.String(),
                   tweetId: t.String(),
