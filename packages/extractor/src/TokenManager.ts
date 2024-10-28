@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import { erc20Abi, erc20Abi_bytes32 } from 'sushi/abi'
 import { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'

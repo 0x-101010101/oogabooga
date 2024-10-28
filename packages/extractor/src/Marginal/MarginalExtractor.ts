@@ -5,7 +5,7 @@ import {
   safeError,
   safeReliableTry,
   safeResult,
-} from '@oogabooga/utils'
+} from '@oogabooga/core'
 import { Address as zAddress } from 'abitype/zod'
 import type { EventType } from 'src/Bex'
 import { PermanentCache } from 'src/PermanentCache'

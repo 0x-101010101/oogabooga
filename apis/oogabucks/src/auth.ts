@@ -1,10 +1,10 @@
 import bearer from '@elysiajs/bearer'
 import { hashApiKey } from '@oogabooga/auth'
+import { Elysia } from '@oogabooga/core'
 import {
   oogaBuckApiKeys,
   rewardAuthorApiKeys,
 } from '@oogabooga/database/src/schema/main-schema'
-import { Elysia } from '@oogabooga/utils'
 import { count, eq } from 'drizzle-orm'
 import { MAX_API_KEY_USAGE } from './config'
 import { db } from './db'

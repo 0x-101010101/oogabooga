@@ -1,4 +1,4 @@
-import type { WebAddress } from '@oogabooga/utils'
+import type { WebAddress } from '@oogabooga/core'
 import { Address as zAddress } from 'abitype/zod'
 import type { BexCrocSwapPoolCode, LiquidityProviders } from 'sushi'
 import type { PoolIdx } from 'sushi/tines'

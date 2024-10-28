@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import invariant from 'tiny-invariant'
 import type { Address, PublicClient } from 'viem'
 import { erc20Abi, tickLensAbi } from '../../abi/index.js'

@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/utils'
+import { Elysia } from '@oogabooga/core'
 import { OBRouterAbi } from 'sushi/abi'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
 import { CHAIN_ID } from '../config'

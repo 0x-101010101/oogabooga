@@ -1,6 +1,6 @@
+import { logger } from '@oogabooga/core'
 import type { Db } from '@oogabooga/database'
 import { requestLogs } from '@oogabooga/database/src/schema/main-schema'
-import { logger } from '@oogabooga/utils'
 import { debounce } from 'radash'
 
 type Usage = {

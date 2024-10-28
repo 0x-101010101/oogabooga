@@ -1,4 +1,4 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
+import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import {
   type ExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,

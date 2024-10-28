@@ -15,7 +15,7 @@
   "dependencies": {
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "drizzle-orm": "0.35.3",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",

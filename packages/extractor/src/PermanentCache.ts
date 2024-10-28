@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 
 type ResolveFunction = () => void
 

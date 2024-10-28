@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Request, Response } from 'express'
 import { serializePoolCodesJSON } from 'sushi/serializer'
 import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config.js'

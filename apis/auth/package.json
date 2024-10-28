@@ -12,7 +12,7 @@
   "dependencies": {
     "@elysiajs/bearer": "1.1.2",
     "@oogabooga/database": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/analytics": "workspace:*",
     "node-cache": "5.1.2"
   },

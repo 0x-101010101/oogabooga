@@ -26,7 +26,7 @@
   "dependencies": {
     "@cryptoalgebra/integral-core": "1.2.0",
     "@cryptoalgebra/integral-periphery": "1.2.0",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@uniswap/v3-core": "1.0.1",
     "abitype": "1.0.6",
     "iziswap-sdk": "^1.4.11",

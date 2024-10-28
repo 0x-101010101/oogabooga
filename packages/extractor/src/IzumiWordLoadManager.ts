@@ -3,7 +3,7 @@ import type { Address } from 'abitype'
 import type { CLTick } from 'sushi/tines'
 import type { LimitOrder } from 'sushi/tines'
 
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Counter } from './Counter.js'
 import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'
 import type { MultiCallAggregator } from './MulticallAggregator.js'

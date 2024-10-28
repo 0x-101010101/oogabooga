@@ -24,7 +24,7 @@
     "start-debug": "bun --inspect-brk src/index.ts"
   },
   "dependencies": {
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
     "dotenv": "16.4.5",
     "express": "4.21.1",

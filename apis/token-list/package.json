@@ -12,7 +12,7 @@
     "start": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
     "viem": "2.21.35"
   },

@@ -1,4 +1,4 @@
-import { getEnvOrThrow } from '@oogabooga/utils'
+import { getEnvOrThrow } from '@oogabooga/core'
 
 export const PORT = getEnvOrThrow('PORT', '82')
 export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN') as string

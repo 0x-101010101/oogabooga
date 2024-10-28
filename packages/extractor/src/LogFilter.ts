@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { AbiEvent } from 'abitype'
 import {
   type Block,

@@ -1,13 +1,10 @@
 import swagger from '@elysiajs/swagger'
 import { TypeBoxError } from '@sinclair/typebox'
-import Elysia, { t } from 'elysia'
+import Elysia from 'elysia'
 import { helmet } from 'elysia-helmet'
-import type { LoggerProvider } from '../logger'
+import type { LoggerProvider } from './logger'
 
 type SwaggerOptions = Parameters<typeof swagger>[0]
-
-// Re-export Elysia and t that are used throughout the application
-export { Elysia, t }
 
 export function createElysiaCore<T extends string>({
   port,

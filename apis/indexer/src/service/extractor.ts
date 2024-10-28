@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import { CHAIN_ID, EXTRACTOR_URL } from '../config'
 
 // TODO once extractor is migrated to Elysia, implement using eden client

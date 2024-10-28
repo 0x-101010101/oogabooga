@@ -5,7 +5,7 @@ import {
   safeError,
   safeReliableTry,
   safeResult,
-} from '@oogabooga/utils'
+} from '@oogabooga/core'
 import * as _ from 'radash'
 import { BexCrocSwapPoolCode, type Token, WNATIVE_ADDRESS } from 'sushi'
 import {

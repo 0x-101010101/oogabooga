@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
-import { zBigInt } from '../schemas/bigint'
+import { zBigInt } from '../src/schemas/bigint'
 
 describe('zBigint', () => {
   it('should handle bad string', () => {

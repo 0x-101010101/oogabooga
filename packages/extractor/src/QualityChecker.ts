@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Log } from 'viem'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher.js'
 

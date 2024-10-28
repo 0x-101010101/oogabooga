@@ -1,4 +1,4 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
+import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 
 /// What port to listen
 export const PORT = getEnv<number>('PORT', 90)

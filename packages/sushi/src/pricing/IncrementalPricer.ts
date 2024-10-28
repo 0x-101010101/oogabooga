@@ -2,7 +2,7 @@ import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import type { Token } from '../currency'
 
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import {
   type RPool,
   type RToken,

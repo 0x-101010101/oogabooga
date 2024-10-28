@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@elysiajs/eden": "1.1.3",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",

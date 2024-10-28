@@ -1,6 +1,6 @@
 import { getBaseConfig } from '@oogabooga/config-manager'
 import type { NodeEnv } from '@oogabooga/config-manager/types'
-import { getEnvOrThrow } from '@oogabooga/utils'
+import { getEnvOrThrow } from '@oogabooga/core'
 import { ChainId } from 'sushi'
 import type { SupportedChainId } from './types'
 import { getEnv } from './utils'

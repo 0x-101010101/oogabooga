@@ -16,7 +16,7 @@
     "@elysiajs/cors": "1.1.1",
     "@elysiajs/cron": "1.1.1",
     "@oogabooga/database": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/auth": "workspace:*",
     "bip39": "3.1.0",
     "drizzle-orm": "0.35.3",

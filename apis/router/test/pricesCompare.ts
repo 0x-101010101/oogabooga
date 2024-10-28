@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 
 export function comparePrices(
   pricesEthalon: Record<string, number>,

@@ -1,10 +1,10 @@
 import cors from '@elysiajs/cors'
 import cron, { Patterns } from '@elysiajs/cron'
+import { createElysiaCore, logger, t, tAddress } from '@oogabooga/core'
 import {
   rewardConfirmations,
   rewards,
 } from '@oogabooga/database/src/schema/main-schema'
-import { createElysiaCore, logger, t, tAddress } from '@oogabooga/utils'
 import { eq } from 'drizzle-orm'
 import { addRewardAuthorApiKey, auth, checkRateLimit } from './auth'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, signerAccount } from './config'

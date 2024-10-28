@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import { vi } from 'vitest'
-vi.mock('@oogabooga/utils')
+vi.mock('@oogabooga/core')
 logger['hasBeenInitialized'] = true

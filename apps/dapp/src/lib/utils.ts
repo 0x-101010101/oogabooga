@@ -6,7 +6,7 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
-import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
+import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { type ClassValue, clsx } from 'clsx'

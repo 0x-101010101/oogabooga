@@ -1,4 +1,4 @@
-import { createElysiaCore, logger } from '@oogabooga/utils'
+import { createElysiaCore, logger } from '@oogabooga/core'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 

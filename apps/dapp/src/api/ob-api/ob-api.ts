@@ -2,12 +2,12 @@ import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
 import type { ExtractElysiaReturn } from '@/lib/utils'
 import { edenTreaty } from '@elysiajs/eden'
+import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/src/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/src/type'
 import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
-import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import type { Address, Hex } from 'viem'
 
 const client = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)

@@ -1,5 +1,5 @@
+import { Elysia } from '@oogabooga/core'
 import { Currency } from '@oogabooga/router'
-import { Elysia } from '@oogabooga/utils'
 import { STATS_CACHE_INTERVALS } from './config'
 import {
   timeBasedAnalyticsQuerySchema,

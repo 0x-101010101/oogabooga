@@ -1,4 +1,4 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
+import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import { ChainId } from 'sushi/chain'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 

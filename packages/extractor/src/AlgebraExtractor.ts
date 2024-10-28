@@ -5,7 +5,7 @@ import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/Algebr
   type: 'json',
 }
 
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Abi } from 'abitype'
 import type { Token } from 'sushi/currency'
 import type { LiquidityProviders, PoolCode } from 'sushi/router'

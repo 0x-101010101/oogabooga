@@ -1,4 +1,4 @@
-import { tAddress } from '@oogabooga/utils'
+import { tAddress } from '@oogabooga/core'
 import { Elysia, t } from 'elysia'
 import { HONEY_ADDRESS, Native } from 'sushi'
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'

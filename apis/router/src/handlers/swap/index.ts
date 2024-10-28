@@ -1,5 +1,5 @@
+import { Elysia, logger } from '@oogabooga/core'
 import { SwapService } from '@oogabooga/router'
-import { Elysia, logger } from '@oogabooga/utils'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
 import swapRequestStatistics, {
   ResponseRejectReason,

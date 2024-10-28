@@ -1,4 +1,4 @@
-import { z } from '@oogabooga/utils'
+import { z } from '@oogabooga/core'
 import { Address as zAddress } from 'abitype/zod'
 
 export function getEnv<T = string, U = T>(

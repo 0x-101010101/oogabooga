@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 
 export class CPUUsageStatistics {
   updateInterval: number

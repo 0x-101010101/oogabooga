@@ -1,4 +1,4 @@
-import { createElysiaCore, logger } from '@oogabooga/utils'
+import { createElysiaCore, logger } from '@oogabooga/core'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
 import { db } from './db'
 

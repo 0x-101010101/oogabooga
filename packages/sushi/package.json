@@ -149,7 +149,7 @@
     "@ethersproject/abi": "5.7.0",
     "@ethersproject/address": "5.7.0",
     "@ethersproject/solidity": "5.7.0",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@uniswap/token-lists": "1.0.0-beta.34",
     "bignumber.js": "^9.1.2",
     "@uniswap/v3-core": "1.0.1",

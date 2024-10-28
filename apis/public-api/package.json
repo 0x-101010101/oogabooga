@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@oogabooga/router": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
     "viem": "2.21.35"
   },

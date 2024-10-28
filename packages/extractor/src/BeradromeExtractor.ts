@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import { beradromeTokenAbi } from 'sushi/abi'
 import type { Token } from 'sushi/currency'
 import {

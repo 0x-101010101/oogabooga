@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Request, Response } from 'express'
 import {
   CHAIN_ID,

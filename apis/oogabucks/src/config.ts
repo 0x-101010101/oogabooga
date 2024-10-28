@@ -1,4 +1,4 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/utils'
+import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { arbitrum, arbitrumSepolia } from 'viem/chains'

@@ -1,4 +1,4 @@
-import { t, tAddress } from '@oogabooga/utils'
+import { t, tAddress } from '@oogabooga/core'
 
 export const Currency = {
   USD: 'USD',

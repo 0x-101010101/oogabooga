@@ -1,6 +1,6 @@
+import { logger } from '@oogabooga/core'
+import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
 import type { ExtractorClient } from '@oogabooga/router'
-import { logger } from '@oogabooga/utils'
-import { toLowerCaseAddress } from '@oogabooga/utils/src/data-structures/utils'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'

@@ -1,4 +1,4 @@
-import { createElysiaCore, logger } from '@oogabooga/utils'
+import { createElysiaCore, logger } from '@oogabooga/core'
 import {
   CHAIN_ID,
   PORT,

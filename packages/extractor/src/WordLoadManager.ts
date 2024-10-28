@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import type { Address } from 'abitype'
 import { tickLensAbi } from 'sushi/abi'
 import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'

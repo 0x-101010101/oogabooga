@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@sushiswap/extractor": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "radash": "^12.1.0",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",

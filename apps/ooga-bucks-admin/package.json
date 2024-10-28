@@ -14,7 +14,7 @@
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/oogabucks-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",
     "@radix-ui/react-toast": "^1.2.2",
     "@tanstack/react-query": "^5.31.0",

@@ -1,11 +1,11 @@
 import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
-import { logger } from '@oogabooga/utils'
+import { logger } from '@oogabooga/core'
 import {
   getAccount,
   getPublicClient,
   getWalletClient,
-} from '@oogabooga/utils/src/chainClient'
+} from '@oogabooga/core/src/chainClient'
 import { OOGA_ADDRESS, TOOGA_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
 import {

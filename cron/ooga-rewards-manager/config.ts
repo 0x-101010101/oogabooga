@@ -1,5 +1,5 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager/types'
-import { getEnvOrThrow } from '@oogabooga/utils'
+import { getEnvOrThrow } from '@oogabooga/core'
 import { ChainId } from 'sushi'
 import type { Hex } from 'viem'
 

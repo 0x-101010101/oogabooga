@@ -16,7 +16,7 @@
     "@oogabooga/router": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "@oogabooga/utils": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "0.35.3",
     "luxon": "^3.5.0",

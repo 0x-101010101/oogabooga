@@ -1,15 +1,15 @@
 import {
-  rewardConfirmations,
-  rewardPassphrase,
-  rewards,
-} from '@oogabooga/database/src/schema/main-schema'
-import {
   logger,
   reliableFetchJson,
   safeErrorStr,
   safeResult,
   z,
-} from '@oogabooga/utils'
+} from '@oogabooga/core'
+import {
+  rewardConfirmations,
+  rewardPassphrase,
+  rewards,
+} from '@oogabooga/database/src/schema/main-schema'
 import bip39 from 'bip39'
 import { and, eq, isNull } from 'drizzle-orm'
 import {

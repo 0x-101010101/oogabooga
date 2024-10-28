@@ -1,4 +1,4 @@
-import { logger, tAddress } from '@oogabooga/utils'
+import { logger, tAddress } from '@oogabooga/core'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import { priceProvider } from '~/providers'
