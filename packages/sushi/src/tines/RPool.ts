@@ -32,6 +32,7 @@ export enum PoolType {
   Vault4626 = 'Vault4626',
   Stablecoin = 'Stablecoin',
   Marginal = 'Marginal',
+  WeightedPool = 'WeightedPool',
 }
 
 export abstract class RPool {
