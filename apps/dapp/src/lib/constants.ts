@@ -111,6 +111,11 @@ export const FOOTER_LINKS: FootLink[] = [
     link: 'https://docs.oogabooga.io/',
   },
   {
+    text: 'RESEARCH',
+    subText: 'READ MORE',
+    link: 'https://research.oogabooga.io/',
+  },
+  {
     text: 'SECURITY AUDIT',
     subText: 'ZELIC REPORT',
     link: 'https://github.com/Zellic/publications/blob/master/Ooga%20Booga%20-%20Zellic%20Audit%20Report.pdf',
