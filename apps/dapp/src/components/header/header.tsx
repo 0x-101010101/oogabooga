@@ -3,17 +3,19 @@ import MobileNavigation from '@/components/header/navigation/mobile-navigation'
 import { Navigation } from '@/components/header/navigation/navigation'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import SoundButton from '@/components/sound-button/sound-button'
-import { CONFIG } from '@/config/env'
+import { CONFIG, IS_DEV_ENV } from '@/config/env'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { arbitrumSepolia } from 'viem/chains'
+import { arbitrum, arbitrumSepolia } from 'viem/chains'
 
 export function Header() {
   const pathname = usePathname()
 
   const allowedChainID = pathname.includes('oogabucks')
-    ? arbitrumSepolia.id
+    ? IS_DEV_ENV
+      ? arbitrumSepolia.id
+      : arbitrum.id
     : undefined
 
   return (

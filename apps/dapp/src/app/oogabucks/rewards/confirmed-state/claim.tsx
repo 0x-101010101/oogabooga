@@ -1,13 +1,14 @@
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
+import { IS_DEV_ENV } from '@/config/env'
 import { useObSendTransaction } from '@/hooks/use-ob-send-transaction'
 import { useObSound } from '@/hooks/use-ob-sound'
-import { isSepolia } from '@/lib/utils'
+import { isArbitrum } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import type { Signature } from '@oogabooga/oogabucks-api/src/type'
 import { useQueryClient } from '@tanstack/react-query'
 import Image from 'next/image'
-import { arbitrumSepolia } from 'viem/chains'
+import { arbitrum, arbitrumSepolia } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
 type ClaimProps = {
@@ -21,7 +22,7 @@ const Claim = ({ calldata }: ClaimProps) => {
   const { playOogaBooga } = useObSound()
 
   const { address, chainId } = useAccount()
-  const isConnected = address && isSepolia(chainId)
+  const isConnected = address && isArbitrum(chainId)
 
   const { sendTransaction, isPending } = useObSendTransaction({
     successMessage: 'Claimed successfully',
@@ -62,7 +63,9 @@ const Claim = ({ calldata }: ClaimProps) => {
           Claim
         </Button>
       ) : (
-        <ObConnectButton allowedChainID={arbitrumSepolia.id} />
+        <ObConnectButton
+          allowedChainID={IS_DEV_ENV ? arbitrumSepolia.id : arbitrum.id}
+        />
       )}
     </div>
   )

@@ -9,7 +9,7 @@ import InvalidState from '@/app/oogabucks/rewards/invalid-state'
 import RewardsState from '@/app/oogabucks/rewards/rewards-state'
 import { validateCode } from '@/app/oogabucks/utils'
 import ObLoader from '@/components/ob-loader/ob-loader'
-import { isSepolia } from '@/lib/utils'
+import { isArbitrum } from '@/lib/utils'
 import { RewardsStatus } from '@oogabooga/oogabucks-api/src/type'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -22,7 +22,7 @@ type RewardsProps = {
 const Rewards = ({ code }: RewardsProps) => {
   const { address, chainId } = useAccount()
 
-  const isConnected = address && code && isSepolia(chainId)
+  const isConnected = address && code && isArbitrum(chainId)
   const [isValidCode, setIsValidCode] = useState(true)
 
   useEffect(() => {

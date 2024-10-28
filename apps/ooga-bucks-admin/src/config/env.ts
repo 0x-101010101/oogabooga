@@ -44,7 +44,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   SOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
   OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
-  OOGA_BUCKS_API: 'https://oogabucks-development-testnet.up.railway.app',
+  OOGA_BUCKS_API: 'https://oogabuck.oogabooga.io',
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG

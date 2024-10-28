@@ -1,4 +1,5 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
+import { IS_DEV_ENV } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
   EPSILON,
@@ -22,7 +23,7 @@ import {
   parseAbi,
   slice,
 } from 'viem'
-import { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { z } from 'zod'
 
 export function cn(...inputs: ClassValue[]) {
@@ -155,7 +156,9 @@ export const getExplorerLink = (
   if (!address) return '#'
 
   const explorerLink = isArbitrum
-    ? arbitrumSepolia.blockExplorers.default.url
+    ? IS_DEV_ENV
+      ? arbitrumSepolia.blockExplorers.default.url
+      : arbitrum.blockExplorers.default.url
     : berachainTestnetbArtio.blockExplorers.default.url
 
   if (type === 'address') {
@@ -300,5 +303,5 @@ export const formatAddressString = (address: Hash | Address) => {
 export const numberBigintStringValue = (value: string) =>
   Number(value.split('.')[0])
 
-export const isSepolia = (chainId: number | undefined) =>
-  chainId === arbitrumSepolia.id
+export const isArbitrum = (chainId: number | undefined) =>
+  IS_DEV_ENV ? chainId === arbitrumSepolia.id : chainId === arbitrum.id

@@ -1,6 +1,10 @@
 import type { Token } from '@/api/ob-api/types'
 import type { Hex } from 'viem'
-import type { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
+import type {
+  arbitrum,
+  arbitrumSepolia,
+  berachainTestnetbArtio,
+} from 'viem/chains'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',
@@ -145,3 +149,4 @@ export type Step = {
 export type AllowedChainID =
   | typeof berachainTestnetbArtio.id
   | typeof arbitrumSepolia.id
+  | typeof arbitrum.id

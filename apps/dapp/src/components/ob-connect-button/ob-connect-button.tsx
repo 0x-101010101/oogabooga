@@ -11,7 +11,7 @@ import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { extractChain } from 'viem'
-import { arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { useAccount, useReadContract } from 'wagmi'
 
 type ObConnectButtonProps = {
@@ -63,7 +63,7 @@ const ObConnectButton = ({
   }, [accountModalOpen])
 
   const allowedChain = extractChain({
-    chains: [berachainTestnetbArtio, arbitrumSepolia],
+    chains: [berachainTestnetbArtio, arbitrumSepolia, arbitrum],
     id: allowedChainID ?? DEFAULT_CHAIN_ID,
   })
 
