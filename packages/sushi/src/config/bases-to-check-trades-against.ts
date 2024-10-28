@@ -772,6 +772,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'bear wifsock',
       tokenURI: `${OB_STATIC_IMAGE_URL}/wifsock.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xbc06D0Ea205B5CaBDfbb94aaC7f6C87DE15a1f25',
+      decimals: 18,
+      symbol: 'SHMOKEY',
+      name: 'Right Curve Chief',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/shmokey.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x572d55fD6C1aa2c23093fF4E8772DF4B1A8980a2',
+      decimals: 18,
+      symbol: 'JANITOOR',
+      name: 'Left Curve Prince',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/janitoor.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],

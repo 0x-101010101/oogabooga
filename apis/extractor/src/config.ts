@@ -63,6 +63,17 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
   } as const
 }
 
+// Memeswap
+export function memeswapFactory(): FactoryV2 {
+  return {
+    address: '0xF9Bd34d8e9927D8352e79DBee1992ff3e515D4D5',
+    provider: LiquidityProviders.MemeSwap,
+    fee: 0.01,
+    initCodeHash:
+      '0xfc50e21a00706a804d873a16e8f0cad87e64b8dcbfc54ac74208bb0d9c16b100',
+  } as const
+}
+
 export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
   return {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
@@ -159,6 +170,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
       henloDexFactory(ChainId.BERACHAIN_BARTIO),
+      memeswapFactory(),
     ],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
