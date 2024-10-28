@@ -764,6 +764,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Liquid BGT',
       tokenURI: `${OB_STATIC_IMAGE_URL}/lbgt.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x581ce2a21fc0E0a24c52c0816Fdb3FFaff61db77',
+      decimals: 18,
+      symbol: 'wifsock',
+      name: 'bear wifsock',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/wifsock.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
