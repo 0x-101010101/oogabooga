@@ -10,6 +10,7 @@ export enum LiquidityProviders {
   NativeWrap = 'NativeWrap',
   HoneySwap = 'HoneySwap',
   Grizzly = 'Grizzly',
+  Bulla = 'Bulla',
   Izumi = 'Izumi',
   Beradrome = 'Beradrome',
   Bex = 'Bex',

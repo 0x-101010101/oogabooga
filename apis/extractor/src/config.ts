@@ -97,6 +97,14 @@ export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
   } as const
 }
 
+// Uses Algebra
+export function bullaFactory(): FactoryAlgebra {
+  return {
+    address: '0xC27DDd78FC49875Fe6F844B72bbf31DFBB099881',
+    provider: LiquidityProviders.Bulla,
+  } as const
+}
+
 export function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
   return {
     address: BERADROME_FACTORY_ADDRESS[chainId],
@@ -174,7 +182,10 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    factoriesAlgebra: [algebraFactory(ChainId.BERACHAIN_BARTIO)],
+    factoriesAlgebra: [
+      algebraFactory(ChainId.BERACHAIN_BARTIO),
+      bullaFactory(),
+    ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
