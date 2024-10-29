@@ -4,21 +4,14 @@ import {
   getUserSwapEvents,
 } from '@/api/ob-api/ob-api'
 import type { TransactionHistoryItem } from '@/api/ob-api/types'
+import moment from 'moment-timezone'
 import type { Address, Hash } from 'viem'
 
 export const formatTimestamp = (timestamp: number): string => {
-  const date = new Date(timestamp * 1000) // Convert to milliseconds
-  const options: Intl.DateTimeFormatOptions = {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'UTC',
-    timeZoneName: 'short',
-  }
-  return date.toLocaleDateString('en-GB', options).replace(',', '')
+  return moment
+    .unix(timestamp)
+    .tz(moment.tz.guess())
+    .format('DD MMM YYYY HH:mm:ss z')
 }
 
 export async function fetchSwaps(
