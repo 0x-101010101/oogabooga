@@ -9,6 +9,7 @@ type NavigationLinkProps = {
   classes?: string
   imgSrc?: string
   imgSize?: number
+  imgClasses?: string
 }
 
 const NavigationLink = ({
@@ -18,6 +19,7 @@ const NavigationLink = ({
   classes,
   imgSrc,
   imgSize,
+  imgClasses,
 }: NavigationLinkProps) => {
   const pathname = usePathname()
 
@@ -36,7 +38,7 @@ const NavigationLink = ({
             alt="Ooga Bucks"
             width={imgSize ?? 20}
             height={imgSize ?? 20}
-            className="ml-1"
+            className={`ml-1 ${imgClasses}`}
           />
         )}
       </a>

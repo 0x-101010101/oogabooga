@@ -26,6 +26,8 @@ export function Navigation() {
             active={isActive}
             text={link.label}
             imgSrc={link.imgSrc}
+            imgSize={14}
+            imgClasses="relative top-[-10px] left-[0px]"
           />
         )
       })}
