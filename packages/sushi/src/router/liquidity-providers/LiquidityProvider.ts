@@ -16,7 +16,7 @@ export enum LiquidityProviders {
   Berps = 'Berps',
   Bend = 'Bend',
   Marginal = 'Marginal',
-  MemeSwap = 'MemeSwap',
+  Memeswap = 'Memeswap',
 }
 
 export abstract class LiquidityProvider {

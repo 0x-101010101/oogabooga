@@ -67,7 +67,7 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
 export function memeswapFactory(): FactoryV2 {
   return {
     address: '0xF9Bd34d8e9927D8352e79DBee1992ff3e515D4D5',
-    provider: LiquidityProviders.MemeSwap,
+    provider: LiquidityProviders.Memeswap,
     fee: 0.01,
     initCodeHash:
       '0xfc50e21a00706a804d873a16e8f0cad87e64b8dcbfc54ac74208bb0d9c16b100',
