@@ -35,7 +35,7 @@ const Redeem = () => {
   }, [data])
 
   const { writeContract, isPending } = useObWriteContract({
-    successMessage: `Successfully redeemed ${redeemOogaBucksAmount} of Ooga Bucks to USDC`,
+    successMessage: `Successfully redeemed ${redeemOogaBucksAmount} Ooga Bucks for ${redeemOogaBucksAmount} USDC`,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['balance'] })
       setConfettiVisible(true)
@@ -84,7 +84,7 @@ const Redeem = () => {
           !data.value ||
           isPending ||
           redeemOogaBucksAmount === '' ||
-          redeemOogaBucksAmount === '0' ||
+          Number(redeemOogaBucksAmount.replace(/\s+/g, '')) === 0 ||
           Number(redeemOogaBucksAmount.replace(/\s+/g, '')) >
             Number(formatBigIntTokenAmount(data?.value, data?.decimals))
         }

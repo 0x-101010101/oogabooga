@@ -40,7 +40,7 @@ export const colorPalette = [
 ]
 
 export const buildLink = (toToken: string) => {
-  return `http://localhost:3000/?fromToken=BERA&toToken=${toToken}&amount=1`
+  return `/?fromToken=BERA&toToken=${toToken}&amount=1`
 }
 
 export const getRgbaColor = (hex: string, alpha: number): string => {

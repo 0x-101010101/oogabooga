@@ -35,12 +35,12 @@ const Balance = () => {
               symbol="OOGABUCK"
             />
           </div>
-          <div className="flex flex-row gap-1 items-baseline">
+          <div className="flex flex-row gap-1 items-center">
             <Image
               src="/token-logos/oogabucks.png"
               alt="Ooga Bucks"
-              width={24}
-              height={24}
+              width={28}
+              height={28}
             />{' '}
             <p className="font-medium text-white text-[35px]">
               {isFetching ? (

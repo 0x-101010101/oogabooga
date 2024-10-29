@@ -22,16 +22,16 @@ const Info = () => {
           </p>
           <p className="text-[13px] text-textSecondary">
             To be "scoutable", your post must contain the words "Ooga Booga" or
-            discuss the Ooga Booga in any capacity
+            discuss the Ooga Booga in any capacity.
           </p>
         </div>
         <div>
           <p className="text-white text-[15px] font-medium">
-            2. Get Scouted by a member of the Ooga Booga team
+            2. Get scouted by the official Ooga Booga account
           </p>
           <p className="text-[13px] text-textSecondary">
             If your post is scouted, you will receive a link to redeem the
-            rewards underneath your post
+            rewards underneath your post.
           </p>
         </div>
         <div>

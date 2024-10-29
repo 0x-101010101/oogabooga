@@ -25,6 +25,7 @@ export function Navigation() {
             address={link.address}
             active={isActive}
             text={link.label}
+            imgSrc={link.imgSrc}
           />
         )
       })}

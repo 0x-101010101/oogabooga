@@ -49,7 +49,18 @@ const MobileNavigation = () => {
               href={link.address}
               onClick={() => setShowMenu(false)}
             >
-              <Button className="w-full">{link.label}</Button>
+              <Button className="w-full">
+                {link.label}
+                {link.imgSrc && (
+                  <Image
+                    src={link.imgSrc}
+                    alt="Ooga Bucks"
+                    width={20}
+                    height={20}
+                    className="ml-1"
+                  />
+                )}
+              </Button>
             </Link>
           ))}
         </div>

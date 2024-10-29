@@ -32,6 +32,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
             alt="Ooga Bucks"
             width={24}
             height={24}
+            className="ml-2"
           />
         )}
       </h1>
@@ -88,7 +89,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
               Arbitrum
             </p>
             <InfoTooltip
-              text="Ooga Bucks live on Arbitrum"
+              text="Ooga Bucks is live on Arbitrum"
               textClasses="text-[#787878] text-[13px] mb-[4px]"
               size={18}
               imgClasses="mt-[-3px]"

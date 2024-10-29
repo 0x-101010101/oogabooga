@@ -17,7 +17,11 @@ const HoldBlock = () => {
           </p>
           <p className="text-[13px] font-normal text-textSecondary">
             Your wallet will be automatically airdropped the equivalent $OOGA at
-            25m FDV upon TGE with no vesting.
+            10m FDV upon TGE with no vesting.
+          </p>
+
+          <p className="text-[11px] font-normal text-white">
+            Note that Ooga Bucks are non-transferable
           </p>
         </div>
       </ObWrapper>

@@ -34,7 +34,16 @@ const SuccessfullyClaimed = () => {
         </Button>
       </Link>
       <div className="flex flex-row gap-2 mt-10 items-center">
-        <p className="text-gray-500 text-center ">Add Ooga Bucks to wallet</p>{' '}
+        <p className="text-gray-500 text-center ">
+          Add Ooga Bucks to wallet{' '}
+          <Image
+            src="/token-logos/oogabucks.png"
+            alt="Ooga Bucks"
+            width={24}
+            height={24}
+            className="pl-1"
+          />
+        </p>{' '}
         <AddToWallet
           address={CONFIG.OOGA_BUCK}
           decimals={18}

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -6,6 +7,8 @@ type NavigationLinkProps = {
   text: string
   active?: boolean
   classes?: string
+  imgSrc?: string
+  imgSize?: number
 }
 
 const NavigationLink = ({
@@ -13,6 +16,8 @@ const NavigationLink = ({
   active,
   text,
   classes,
+  imgSrc,
+  imgSize,
 }: NavigationLinkProps) => {
   const pathname = usePathname()
 
@@ -25,6 +30,15 @@ const NavigationLink = ({
         className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
       >
         {text}
+        {imgSrc && (
+          <Image
+            src={imgSrc}
+            alt="Ooga Bucks"
+            width={imgSize ?? 20}
+            height={imgSize ?? 20}
+            className="ml-1"
+          />
+        )}
       </a>
     </Link>
   )

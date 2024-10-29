@@ -19,9 +19,9 @@ type ConfigType = {
   IS_OOGA_BUCKS_ENABLED: boolean
 }
 
-const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
+const _VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 
-export const IS_DEV_ENV = VERCEL_ENV === 'development'
+export const IS_DEV_ENV = false
 
 const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
@@ -60,7 +60,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   // ARB_USDC_ADDRESS: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', fake address
   OOGA_BUCKS_DISTRIBUTOR: '0x3961142fb6c60938cb528e221340cdc67057e9bb',
   OOGA_BUCKS_API: 'https://oogabuck.oogabooga.io',
-  IS_OOGA_BUCKS_ENABLED: false,
+  IS_OOGA_BUCKS_ENABLED: true,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG
