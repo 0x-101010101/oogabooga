@@ -16,4 +16,4 @@ sleepApplication = true
 
 [environments.production-testnet.deploy]
 sleepApplication = false
-numReplicas = 2
+numReplicas = 3
