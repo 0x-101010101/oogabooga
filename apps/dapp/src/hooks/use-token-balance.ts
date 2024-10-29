@@ -5,8 +5,11 @@ import { useMemo } from 'react'
 import type { Address } from 'viem'
 import { useAccount, useBalance } from 'wagmi'
 
-type useTokenBalanceParams = { token: Token | Address }
-export const useTokenBalance = ({ token }: useTokenBalanceParams) => {
+type useTokenBalanceParams = { token: Token | Address; enabled?: boolean }
+export const useTokenBalance = ({
+  token,
+  enabled = true,
+}: useTokenBalanceParams) => {
   const { address } = useAccount()
 
   const { data, isFetching, error, isLoading } = useBalance({
@@ -16,7 +19,7 @@ export const useTokenBalance = ({ token }: useTokenBalanceParams) => {
       : token.isNative
         ? {}
         : { token: token.address }),
-    query: { enabled: !!address },
+    query: { enabled: !!address && enabled },
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])

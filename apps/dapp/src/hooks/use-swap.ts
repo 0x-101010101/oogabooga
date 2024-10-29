@@ -1,9 +1,11 @@
 import { useAllowance } from '@/hooks/use-allowance'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
+import { isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
+import { useAccount } from 'wagmi'
 import { useSwapTransaction } from './use-swap-transaction'
 import type { TradeData } from './use-trade-data'
 
@@ -14,6 +16,8 @@ type UseSwapProps = {
 
 export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
   const fromToken = useOBStore.use.fromToken()
+
+  const { chainId } = useAccount()
 
   const swapForm = useSwapFormContext()
   const isAgreedWithHighPriceImpact = swapForm.watch(
@@ -38,6 +42,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     amount: tradeData?.hasExecutionArgs
       ? (tradeData.routerArgs.swapTokenInfo.inputAmount ?? 0n)
       : 0n,
+    enabled: isBerachain(chainId),
   })
 
   const {

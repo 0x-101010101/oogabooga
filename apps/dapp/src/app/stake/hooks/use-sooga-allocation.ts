@@ -3,11 +3,11 @@ import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
-import { getErrorArray } from '@/lib/utils'
+import { getErrorArray, isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { useAccount, useReadContract } from 'wagmi'
+import { useAccount, useChainId, useReadContract } from 'wagmi'
 
 type UseUsageAllocationParams = {
   isAllocation: boolean
@@ -19,6 +19,7 @@ export const useSoogaAllocation = ({
   onSuccess,
 }: UseUsageAllocationParams) => {
   const { address } = useAccount()
+  const chainId = useChainId()
 
   const queryClient = useQueryClient()
 
@@ -35,7 +36,7 @@ export const useSoogaAllocation = ({
     functionName: 'getUsageAllocation',
     args: [address!, CONFIG.OOGA_REWARDS_ADDRESS],
     query: {
-      enabled: !!address,
+      enabled: !!address && isBerachain(chainId),
     },
   })
 

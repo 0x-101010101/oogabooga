@@ -305,3 +305,6 @@ export const numberBigintStringValue = (value: string) =>
 
 export const isArbitrum = (chainId: number | undefined) =>
   IS_DEV_ENV ? chainId === arbitrumSepolia.id : chainId === arbitrum.id
+
+export const isBerachain = (chainId: number | undefined) =>
+  chainId === berachainTestnetbArtio.id

@@ -11,8 +11,9 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
-import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
+import { formatBigIntTokenAmount, formatUsd, isBerachain } from '@/lib/utils'
 import Image from 'next/image'
+import { useChainId } from 'wagmi'
 import { useAPY } from '../hooks/use-apy'
 
 const REWARDS_EPSILON = 1e-2
@@ -21,9 +22,15 @@ const StakingStats = () => {
   const { isConnected } = useConnectedAccount()
 
   const { isMobile } = usePageSize()
-  const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
+  const chainId = useChainId()
+
+  const { data: oogaBalance } = useTokenBalance({
+    token: OOGA_TOKEN_DETAILS,
+    enabled: isBerachain(chainId),
+  })
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
+    enabled: isBerachain(chainId),
   })
   const { rewardsAmount } = useAvailableRewardsAmount({
     refetchInterval: 2000,

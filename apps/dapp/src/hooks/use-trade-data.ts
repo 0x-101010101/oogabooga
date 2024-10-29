@@ -1,7 +1,7 @@
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { getErrorArray } from '@/lib/utils'
+import { getErrorArray, isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
 import { type Hex, encodeFunctionData } from 'viem'
@@ -11,7 +11,7 @@ import { useFetchTradeData } from './use-fetch-trade-data'
 export type TradeData = ReturnType<typeof useTradeData>['data']
 
 export const useTradeData = () => {
-  const { address } = useAccount()
+  const { address, chainId } = useAccount()
   const setRouteData = useOBStore.use.setRouteData()
 
   const swapForm = useSwapFormContext()
@@ -46,7 +46,8 @@ export const useTradeData = () => {
               : undefined,
           value: data?.routerArgs?.value ?? 0n,
           query: {
-            enabled: data?.status === 'Success' && !!address,
+            enabled:
+              data?.status === 'Success' && !!address && isBerachain(chainId),
           },
         }
       : {},

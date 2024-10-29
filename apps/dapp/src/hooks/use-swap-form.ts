@@ -14,7 +14,7 @@ export type SwapFormFields = {
   isAgreedWithHighPriceImpact?: boolean
 }
 
-export const DEFAULT_SLIPPAGE = 2
+export const DEFAULT_SLIPPAGE = 0.5
 
 export const SWAP_FORM_DEFAULT_VALUES: SwapFormFields = {
   fromTokenAmount: '1',

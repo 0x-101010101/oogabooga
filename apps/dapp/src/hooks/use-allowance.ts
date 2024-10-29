@@ -12,12 +12,14 @@ type UseAllowanceParams = {
   token: Token
   amount: bigint
   contractAddress?: Address
+  enabled?: boolean
 }
 
 export const useAllowance = ({
   token,
   amount,
   contractAddress,
+  enabled = true,
 }: UseAllowanceParams) => {
   const queryClient = useQueryClient()
   const { address } = useAccount()
@@ -32,7 +34,7 @@ export const useAllowance = ({
     functionName: 'allowance',
     args: [address!, contractAddress!],
     query: {
-      enabled: !token.isNative && !!address && !!contractAddress,
+      enabled: !token.isNative && !!address && !!contractAddress && enabled,
     },
   })
 

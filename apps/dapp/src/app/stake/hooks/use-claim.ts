@@ -3,15 +3,16 @@ import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
-import { getErrorArray } from '@/lib/utils'
+import { getErrorArray, isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { erc20Abi } from 'viem'
-import { useAccount, useReadContract } from 'wagmi'
+import { useAccount, useChainId, useReadContract } from 'wagmi'
 
 export const useClaim = () => {
   const { address } = useAccount()
+  const chainId = useChainId()
   const queryClient = useQueryClient()
 
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
@@ -27,7 +28,7 @@ export const useClaim = () => {
     functionName: 'balanceOf',
     args: [address!],
     query: {
-      enabled: !!address,
+      enabled: !!address && isBerachain(chainId),
     },
   })
 
