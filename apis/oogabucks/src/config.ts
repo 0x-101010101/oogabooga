@@ -27,7 +27,7 @@ export const CONTRACT_DOMAIN: {
 } = IS_PROD
   ? {
       chainId: arbitrum.id,
-      contract: '0x3961142fb6c60938cb528e221340cdc67057e9bb',
+      contract: '0xb4911232b9594fceda7f01a0dbc6ffb3d252f6c4',
     }
   : {
       chainId: arbitrumSepolia.id, // Arbitrum Sepolia
