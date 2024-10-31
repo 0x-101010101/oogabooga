@@ -21,7 +21,7 @@ const HoldBlock = () => {
           </p>
 
           <p className="text-[13px] font-normal text-textSecondary mt-4">
-            Note that Ooga Bucks are non-transferable
+            Note that Ooga Bucks are non-transferable.
           </p>
         </div>
       </ObWrapper>
