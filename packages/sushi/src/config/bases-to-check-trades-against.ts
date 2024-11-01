@@ -788,6 +788,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Left Curve Prince',
       tokenURI: `${OB_STATIC_IMAGE_URL}/janitoor.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xcE7DB5cbA54fa37597c6ECcC91c46e3FB7812390',
+      decimals: 18,
+      symbol: 'TWIN',
+      name: 'TWIN Protocol Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/twin.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
