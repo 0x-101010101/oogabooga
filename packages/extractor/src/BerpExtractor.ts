@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Token } from 'sushi'
 import { bHoneyTokenAbi } from 'sushi/abi'
 import { BerpPoolCode, type LiquidityProviders } from 'sushi/router'

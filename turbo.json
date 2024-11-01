@@ -18,7 +18,7 @@
     },
     "build": {
       "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "dist/**/*"],
-      "dependsOn": ["^build", "generate"],
+      "dependsOn": ["^build", "^generate"],
       "env": [
         "ALCHEMY_ID",
         "DATABASE_URL",

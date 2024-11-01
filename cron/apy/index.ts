@@ -1,7 +1,7 @@
 import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
-import { logger } from '@oogabooga/core'
-import { getPublicClient } from '@oogabooga/core/src/chainClient'
+import { getPublicClient } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { createDb } from '@oogabooga/database'
 import {
   oogaRewardsInfo,

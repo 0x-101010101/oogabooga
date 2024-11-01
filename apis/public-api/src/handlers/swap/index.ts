@@ -1,8 +1,8 @@
+import { Elysia, t } from '@oogabooga/core/elysia'
 import { SwapService } from '@oogabooga/router'
-import { Elysia, t } from 'elysia'
 import { RouteStatus } from 'sushi/tines'
 
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, EXECUTOR_ADDRESS, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
 import { swapQuery, swapResponse } from './schema'

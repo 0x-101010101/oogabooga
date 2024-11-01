@@ -1,5 +1,5 @@
-import { logger } from '@oogabooga/core'
-import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
+import { toLowerCaseAddress } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'

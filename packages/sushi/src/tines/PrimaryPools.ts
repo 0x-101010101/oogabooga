@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'

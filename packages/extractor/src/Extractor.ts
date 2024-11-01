@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Token } from 'sushi/currency'
 import {
   type BeradromePoolCode,

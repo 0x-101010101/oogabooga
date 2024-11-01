@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Db } from '@oogabooga/database'
 import { requestLogs } from '@oogabooga/database/src/schema/main-schema'
 import { debounce } from 'radash'

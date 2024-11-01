@@ -2,7 +2,7 @@ import { getTokenPrices } from '@/api/ob-api/ob-api'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_CHAIN_ID, WRAPPED_NATIVE_TOKEN_ADDRESS } from '@/lib/constants'
 import { getErrorArray } from '@/lib/utils'
-import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
+import { toLowerCaseAddress } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 

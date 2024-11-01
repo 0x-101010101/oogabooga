@@ -1,4 +1,5 @@
-import { t, tAddress, tBigIntInput } from '@oogabooga/core'
+import { tAddress, tBigIntInput } from '@oogabooga/core'
+import { t } from '@oogabooga/core/elysia'
 import { LiquidityProviders } from 'sushi/router'
 
 export const liquidityProvidersSchema = t.Array(t.Enum(LiquidityProviders))

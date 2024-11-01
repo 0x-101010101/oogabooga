@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
 import { Currency } from '@oogabooga/router'
 import { STATS_CACHE_INTERVALS } from './config'
 import {

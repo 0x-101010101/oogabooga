@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { parseUnits } from 'viem'
 import { Amount } from './Amount.js'
 import type { Type } from './Type.js'

@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 
 export enum ResponseRejectReason {
   WRONG_INPUT_PARAMS = 0,

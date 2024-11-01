@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'

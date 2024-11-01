@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import {
   type Address,

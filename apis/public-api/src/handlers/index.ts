@@ -1,4 +1,4 @@
-import { Elysia } from 'elysia'
+import { Elysia } from '@oogabooga/core/elysia'
 
 import approve from './approve'
 import liquiditySources from './liquiditySources'

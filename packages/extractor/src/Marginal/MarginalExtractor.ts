@@ -1,11 +1,11 @@
 import {
   type SafePromise,
-  logger,
   reliableFetchJson,
   safeError,
   safeReliableTry,
   safeResult,
 } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { Address as zAddress } from 'abitype/zod'
 import type { EventType } from 'src/Bex'
 import { PermanentCache } from 'src/PermanentCache'

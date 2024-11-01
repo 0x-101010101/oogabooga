@@ -1,5 +1,5 @@
 import { CONFIG } from '@/config/env'
-import { edenTreaty } from '@elysiajs/eden'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { IndexerAPI } from '@oogabooga/indexer/src/types'
 import type { RouterAPI } from '@oogabooga/router-api/src/types'
 

@@ -1,4 +1,5 @@
-import { isInArray, logger } from '@oogabooga/core'
+import { isInArray } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { type PoolIdx, PoolIdxList } from './constants'
 
 export function isValidPoolIdx(poolIdx: number): poolIdx is PoolIdx {

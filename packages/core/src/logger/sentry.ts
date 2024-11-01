@@ -9,7 +9,6 @@ export const initSentry = (
     serverName: serviceId,
     dsn: sentryDns,
     environment: sentryEnvironment,
-    integrations: [Sentry.httpIntegration({ breadcrumbs: true })],
     tracesSampleRate: 0.01,
   })
 

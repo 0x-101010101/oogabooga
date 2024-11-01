@@ -48,6 +48,7 @@ export class LoggerProvider {
       !sentryEnvironment.startsWith('oogabooga-pr-')
     ) {
       initSentry(serviceId, sentryDns, sentryEnvironment)
+      this.pino.info('Sentry initialized')
     }
 
     this.hasBeenInitialized = true

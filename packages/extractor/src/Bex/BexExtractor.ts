@@ -1,11 +1,11 @@
 import {
   type SafePromise,
-  logger,
   reliableFetchJson,
   safeError,
   safeReliableTry,
   safeResult,
 } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import * as _ from 'radash'
 import { BexCrocSwapPoolCode, type Token, WNATIVE_ADDRESS } from 'sushi'
 import {

@@ -1,5 +1,5 @@
 import { CONFIG } from '@/config/env'
-import { edenTreaty } from '@elysiajs/eden'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/src/type'
 
 const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)

@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
 import { routerProvider } from '../../services'
 
 export const liquidityProviders = new Elysia()

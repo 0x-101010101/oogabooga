@@ -1,4 +1,5 @@
-import { Elysia, logger } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { ChainId } from 'sushi/chain'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,

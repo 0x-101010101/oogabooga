@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
 import { STABLES } from 'sushi/config'
 import { USDC, USDT } from 'sushi/currency'
 import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'

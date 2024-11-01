@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 
 export const delay = async (ms: number) =>
   new Promise((res) => setTimeout(res, ms))

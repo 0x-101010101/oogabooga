@@ -1,4 +1,5 @@
-import { createElysiaCore, logger } from '@oogabooga/core'
+import { createElysiaCore } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
 import { db } from './db'
 
@@ -27,7 +28,5 @@ export const app = createElysiaCore({
       return []
     }
   })
-
-logger.info(`Server is running on port ${PORT}`)
 
 export type InfoApi = typeof app

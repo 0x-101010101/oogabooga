@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
 import JSBI from 'jsbi'
 import type { Token } from 'sushi/currency'

@@ -1,10 +1,6 @@
-import {
-  logger,
-  reliableFetchJson,
-  safeErrorStr,
-  safeResult,
-  z,
-} from '@oogabooga/core'
+import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import {
   rewardConfirmations,
   rewardPassphrase,

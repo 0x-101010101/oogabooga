@@ -3,7 +3,7 @@ import type { Token } from '@/api/ob-api/types'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
-import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
+import { toLowerCaseAddress } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 

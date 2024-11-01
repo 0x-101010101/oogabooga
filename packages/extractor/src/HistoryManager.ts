@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 
 // expected: marks are Data.now()
 export class HistoryManager<T> {

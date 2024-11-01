@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import * as _ from 'radash'
 import type { PublicClient } from 'viem'
 

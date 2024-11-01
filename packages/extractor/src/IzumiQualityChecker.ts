@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Log } from 'viem'
 import { IzumiWatcher } from './IzumiWatcher'
 

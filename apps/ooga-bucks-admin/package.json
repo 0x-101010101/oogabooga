@@ -10,10 +10,6 @@
     "check": "tsc --pretty --noEmit"
   },
   "dependencies": {
-    "@elysiajs/eden": "1.1.3",
-    "@oogabooga/indexer": "workspace:*",
-    "@oogabooga/oogabucks-api": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",
     "@radix-ui/react-toast": "^1.2.2",
@@ -31,6 +27,7 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@oogabooga/oogabucks-api": "workspace:*",
     "@types/node": "^22",
     "@types/react": "^18",
     "@types/react-dom": "^18",

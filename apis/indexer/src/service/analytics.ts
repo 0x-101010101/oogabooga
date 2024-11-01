@@ -1,6 +1,6 @@
-import { edenTreaty } from '@elysiajs/eden'
-import { isNativeAddress, logger } from '@oogabooga/core'
-import { toLowerCaseAddress } from '@oogabooga/core/src/data-structures/utils'
+import { isNativeAddress, toLowerCaseAddress } from '@oogabooga/core'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { logger } from '@oogabooga/core/logger'
 import {
   obRouterStats,
   routerStats,

@@ -1,5 +1,6 @@
 // import EventEmitter from 'node:events'
-import { combinePairs, logger } from '@oogabooga/core'
+import { combinePairs } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { sleep } from 'bun'
 import { IncrementalPricer } from 'sushi'
 import type { ChainId } from 'sushi/chain'

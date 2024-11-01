@@ -12,7 +12,6 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@elysiajs/bearer": "1.1.2",
     "@elysiajs/cors": "1.1.1",
     "@elysiajs/cron": "1.1.1",
     "@oogabooga/database": "workspace:*",

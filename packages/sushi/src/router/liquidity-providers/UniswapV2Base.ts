@@ -1,5 +1,5 @@
 import { getCreate2Address } from '@ethersproject/address'
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { add, getUnixTime } from 'date-fns'
 import {
   type Address,

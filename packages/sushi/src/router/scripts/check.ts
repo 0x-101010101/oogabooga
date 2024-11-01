@@ -1,5 +1,5 @@
 import https from 'node:https'
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { zeroAddress } from 'viem'
 import { ChainId } from '../../chain/index.js'
 import { USDC, USDT } from '../../currency/index.js'

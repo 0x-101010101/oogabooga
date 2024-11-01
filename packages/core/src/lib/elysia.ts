@@ -1,8 +1,12 @@
+import { opentelemetry } from '@elysiajs/opentelemetry'
 import swagger from '@elysiajs/swagger'
 import { TypeBoxError } from '@sinclair/typebox'
 import Elysia from 'elysia'
 import { helmet } from 'elysia-helmet'
-import type { LoggerProvider } from './logger'
+import type { LoggerProvider } from '../logger'
+
+export { t } from 'elysia'
+export { Elysia }
 
 type SwaggerOptions = Parameters<typeof swagger>[0]
 
@@ -58,10 +62,7 @@ export function createElysiaCore<T extends string>({
           }
         }
       })
-      .get('/health', ({ error }) => {
-        if (isHealthy === undefined) return 'ok'
-        return isHealthy() ? 'ok' : error(503)
-      })
+      .use(opentelemetry())
       .use(
         // Updated this to make sure that docs are being displayed as expected
         helmet({
@@ -89,6 +90,10 @@ export function createElysiaCore<T extends string>({
           ...swaggerOptions,
         }),
       )
+      .get('/health', ({ error }) => {
+        if (isHealthy === undefined) return 'ok'
+        return isHealthy() ? 'ok' : error(503)
+      })
       .listen(port)
   )
 }

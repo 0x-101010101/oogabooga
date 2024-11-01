@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Abi } from 'abitype'
 import { computeSushiSwapV3PoolAddress } from 'sushi'
 import type { Token } from 'sushi/currency'

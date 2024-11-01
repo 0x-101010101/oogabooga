@@ -1,6 +1,6 @@
 import bearer from '@elysiajs/bearer'
 import { hashApiKey } from '@oogabooga/auth'
-import { Elysia } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
 import {
   oogaBuckApiKeys,
   rewardAuthorApiKeys,

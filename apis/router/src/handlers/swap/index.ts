@@ -1,12 +1,13 @@
-import { Elysia, logger } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
 import swapRequestStatistics, {
   ResponseRejectReason,
-} from '../../SwapRequestStatistics.js'
-import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config.js'
-import { routerProvider } from '../../services.js'
-import { paramSwapSchema, querySwapSchema } from './schema.js'
+} from '../../SwapRequestStatistics'
+import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config'
+import { routerProvider } from '../../services'
+import { paramSwapSchema, querySwapSchema } from './schema'
 
 if (CHAIN_ID !== 80084) {
   throw new Error('CHAIN_ID is invalid for 80084')

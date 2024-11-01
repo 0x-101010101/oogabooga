@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1

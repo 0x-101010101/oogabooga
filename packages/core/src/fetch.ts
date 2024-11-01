@@ -2,10 +2,11 @@ import * as _ from 'radash'
 import invariant from 'tiny-invariant'
 import type z from 'zod'
 import type { SafePromise } from './safe'
-import type { RetryConfigParams } from './types.ts'
+import type { RetryConfigParams } from './types'
 
+// Only check if run in bun
 invariant(
-  fetch.length === 1,
+  !process.versions.bun || fetch.length === 1,
   'fetch has been modified, please update this file',
 )
 

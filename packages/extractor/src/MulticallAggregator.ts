@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Abi, Narrow } from 'abitype'
 import type { ChainId } from 'sushi/chain'
 import type {

@@ -1,10 +1,9 @@
 import { concat, numberToHex, verifyTypedData } from 'viem'
-import { logger } from '../logger'
 import type { PermitReqData } from './types.ts'
 
 export async function isValidPermitSignature(permitData: PermitReqData) {
   if (!permitData) {
-    return false
+    return
   }
 
   const {
@@ -47,8 +46,7 @@ export async function isValidPermitSignature(permitData: PermitReqData) {
         ],
       },
     })
-  } catch (e) {
-    logger.error('Error verifying type data', e)
-    return false
+  } catch (_e) {
+    return
   }
 }

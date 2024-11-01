@@ -1,4 +1,5 @@
-import { createElysiaCore, logger } from '@oogabooga/core'
+import { createElysiaCore } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('token-list', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { tokens } from './handlers/tokens'

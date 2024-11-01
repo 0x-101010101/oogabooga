@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 
 enum TestMode {
   KNOWN_TOKENS = 0,

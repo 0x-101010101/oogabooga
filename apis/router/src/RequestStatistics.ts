@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 export class RequestStatistics {
   statObject: string
   lastInterval: number

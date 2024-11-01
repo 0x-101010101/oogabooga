@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 
 export function ASSERT(f: () => boolean, t?: string) {

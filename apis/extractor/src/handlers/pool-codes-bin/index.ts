@@ -1,4 +1,4 @@
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import type { Request, Response } from 'express'
 import type { Token } from 'sushi/currency'
 import {

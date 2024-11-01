@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { logger } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 

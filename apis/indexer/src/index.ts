@@ -1,4 +1,5 @@
-import { createElysiaCore, logger } from '@oogabooga/core'
+import { createElysiaCore } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { createAnalyticsDb, createDb } from '@oogabooga/database'
 import {
   ANALYTICS_DATABASE_URL,
