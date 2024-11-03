@@ -200,7 +200,7 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
-    factoryHoneySwap: factoryHoneySwap(),
+    // factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
