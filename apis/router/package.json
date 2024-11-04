@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "artillery": "artillery run test/load.yml",
-    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap --minify",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",
