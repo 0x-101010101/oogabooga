@@ -323,7 +323,10 @@ export class Edge {
   }
 
   applySwap(from: Vertice) {
-    invariant(this.amountInPrevious * this.amountOutPrevious >= 0)
+    invariant(
+      this.amountInPrevious * this.amountOutPrevious >= 0,
+      `Previous amount larger greater than 0 ${this.amountInPrevious}, ${this.amountOutPrevious}`,
+    )
     const inPrev = this.direction
       ? this.amountInPrevious
       : -this.amountInPrevious
@@ -337,7 +340,10 @@ export class Edge {
       from === this.vert0 ? (to as Vertice).bestIncome : -from.bestIncome
     const inNew = inPrev + inInc
     const outNew = outPrev + outInc
-    invariant(inNew * outNew >= 0)
+    invariant(
+      inNew * outNew >= 0,
+      `New amounts greater than 0, inNew=${inNew}, outNew=${outNew}`,
+    )
     if (inNew >= 0) {
       this.direction = true
       this.amountInPrevious = inNew
