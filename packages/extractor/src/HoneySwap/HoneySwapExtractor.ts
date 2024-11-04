@@ -33,9 +33,9 @@ const HoneyFactoryAbi = [
 ]
 
 const HoneyFactoryListeningEventsAbi = [
-  // parseAbiItem(
-  //   'event VaultCreated(address indexed vault, address indexed asset)',
-  // ),
+  parseAbiItem(
+    'event VaultCreated(address indexed vault, address indexed asset)',
+  ),
   parseAbiItem(
     'event HoneyMinted(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 mintAmount)',
   ),
@@ -137,7 +137,7 @@ export class HoneySwapExtractor {
               const success = this.addPoolReserves(
                 honeySwapPool,
                 true,
-                data.args.mintAmount,
+                data.args.assetAmount,
                 Number(l.blockNumber),
               )
               success ? eventKnown++ : eventIgnore++
@@ -147,7 +147,7 @@ export class HoneySwapExtractor {
               const success = this.addPoolReserves(
                 honeySwapPool,
                 false,
-                data.args.redeemAmount,
+                data.args.assetAmount,
                 Number(l.blockNumber),
               )
               success ? eventKnown++ : eventIgnore++
@@ -164,6 +164,10 @@ export class HoneySwapExtractor {
               logger.extractorWarning(
                 `HoneySwap: MintRateSet updated${data.args.asset} ${data.args.rate}`,
               )
+              break
+            case 'VaultCreated':
+              eventUnknown++
+              logger.extractorWarning(`HoneySwap: new vault created`)
               break
             default:
               logger.warning('HoneySwap: Unexpected event type')
@@ -237,7 +241,12 @@ export class HoneySwapExtractor {
           [this.factory.honeyFactory],
         )
 
-      honeySwapPool.poolCode.pool.updateAssetReserves(assetReserves)
+      const normalizedReserves = this.normalizeReserves(
+        assetReserves,
+        honeySwapPool.poolCode.pool.token0.decimals,
+      )
+
+      honeySwapPool.poolCode.pool.updateAssetReserves(normalizedReserves)
       honeySwapPool.latestReserveBlock = blockNumber
     } catch (e) {
       logger.extractorWarning(
@@ -246,6 +255,16 @@ export class HoneySwapExtractor {
       )
     }
     this.taskCounter.dec()
+  }
+
+  private normalizeReserves(reserves: bigint, decimals: number): bigint {
+    if (decimals === 18) {
+      return reserves
+    } else if (decimals < 18) {
+      return reserves / 10n ** (18n - BigInt(decimals))
+    }
+
+    throw new Error(`HoneySwap: Asset decimals > 18 ${decimals}`)
   }
 
   async start() {
@@ -408,12 +427,17 @@ export class HoneySwapExtractor {
             return
           }
 
+          const normalizedReserves = this.normalizeReserves(
+            assetReserve,
+            asset.decimals,
+          )
+
           const pool = new HoneySwapRPool(
             this.factory.honeyFactory,
             asset?.toRToken,
             honey,
             this.parseConversionRate(mintRate),
-            assetReserve,
+            normalizedReserves,
           )
 
           const poolCode = new HoneySwapPoolCode(pool, this.factory.provider)
@@ -445,8 +469,6 @@ export class HoneySwapExtractor {
     invariant(rate >= 0n, 'Honeyswap Conversion rate is negative')
     return Number(10n ** 18n - rate) / 1e18
   }
-
-  // async addPoolFromVault(vault: Address) {}
 
   getCurrentPoolCodes(): HoneySwapPoolCode[] {
     return [...this.poolMap.values()].map((asset) => asset.poolCode)

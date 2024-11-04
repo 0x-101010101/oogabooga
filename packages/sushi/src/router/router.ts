@@ -219,6 +219,7 @@ export class Router {
         toToken,
         gasPrice,
         liquidityProviders,
+        poolFilter,
       )
 
       return {
