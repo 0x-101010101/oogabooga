@@ -342,7 +342,7 @@ export class Edge {
     const outNew = outPrev + outInc
     invariant(
       inNew * outNew >= 0,
-      `New amounts greater than 0, inNew=${inNew}, outNew=${outNew}`,
+      `New amounts greater than 0, inNew=${inNew}, outNew=${outNew} ${this.pool.uniqueID()}`,
     )
     if (inNew >= 0) {
       this.direction = true
