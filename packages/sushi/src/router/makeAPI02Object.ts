@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant'
 import { type Address, zeroAddress } from 'viem'
 import {
   type MultiRoute,
@@ -22,6 +23,14 @@ function makeAPI02Token(token: RToken) {
 }
 
 function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
+  invariant(
+    Number.isInteger(Math.round(leg.assumedAmountIn)),
+    `assumedAmountIn isn't an integer ${leg.assumedAmountIn}`,
+  )
+  invariant(
+    Number.isInteger(Math.round(leg.assumedAmountOut)),
+    `assumedAmountOut isn't an integer${leg.assumedAmountOut}`,
+  )
   return {
     poolAddress: leg.poolAddress,
     poolType: leg.poolType,

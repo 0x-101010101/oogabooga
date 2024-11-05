@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import {
   PoolType,
@@ -118,6 +119,10 @@ export class MarginalRPool extends RPool {
     direction: boolean,
     _throwIfOutOfLiquidity = true,
   ): { out: number; gasSpent: number } {
+    invariant(
+      Number.isInteger(Math.round(amountIn * (1 - this.fee))),
+      `Marginal: amountIn is not an integer${amountIn} ${Math.round(amountIn * (1 - this.fee))}`,
+    )
     const input = BigInt(Math.round(amountIn * (1 - this.fee)))
     const liquidity = this.liquidity
     const sqrtPriceX96 = this.sqrtPriceX96
