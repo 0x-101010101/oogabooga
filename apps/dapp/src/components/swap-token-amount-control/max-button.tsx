@@ -1,5 +1,4 @@
 import type { Token } from '@/api/ob-api/types'
-import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Button } from '@/components/ui/button'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
@@ -55,13 +54,6 @@ const MaxButton = ({ type, token }: MaxButtonProps) => {
       onClick={handleMaxButtonClick}
     >
       <span>MAX</span>
-      {token.isNative && (
-        <InfoTooltip
-          imgClasses="relative top-[-2px]"
-          text="Balance - 0.01 BERA to cover fees"
-          size={10}
-        />
-      )}
     </Button>
   )
 }

@@ -9,7 +9,12 @@ import '@rainbow-me/rainbowkit/styles.css'
 
 const ObRainbowKitProvider = ({ children }: { children: React.ReactNode }) => {
   return (
-    <RainbowKitProvider theme={theme} modalSize="compact" avatar={WalletAvatar}>
+    <RainbowKitProvider
+      theme={theme}
+      modalSize="compact"
+      avatar={WalletAvatar}
+      showRecentTransactions={true}
+    >
       {children}
     </RainbowKitProvider>
   )

@@ -11,6 +11,7 @@ import { logger } from '@/lib/pino'
 import type { SwapReceipt } from '@/lib/types'
 import { isExcludedError } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
+import { useAddRecentTransaction } from '@rainbow-me/rainbowkit'
 import type {
   SendTransactionErrorType,
   WaitForTransactionReceiptErrorType,
@@ -49,6 +50,8 @@ export const useTransactionToast = ({
   successMessage,
   isSwapTransaction,
 }: UseTransactionToastParams) => {
+  const addRecentTransaction = useAddRecentTransaction()
+
   const toToken = useOBStore.use.toToken()
   const { toast } = useToast()
 
@@ -60,6 +63,15 @@ export const useTransactionToast = ({
   const [currentErrorToast, setCurrentErrorToast] = useState<
     ToastObj | undefined
   >(undefined)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (hash && isSwapTransaction)
+      addRecentTransaction({
+        hash,
+        description: successMessage ?? TRANSACTION_ERROR_MESSAGE,
+      })
+  }, [hash, isSwapTransaction, successMessage])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
