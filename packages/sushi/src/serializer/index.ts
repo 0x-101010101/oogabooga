@@ -137,7 +137,6 @@ export function makeSerializable(poolCodes: PoolCode[]) {
     } else if (pool instanceof BeradromeRPool) {
       pool.virtualReserve0 = String(pool.virtualReserve0) as unknown as bigint
     } else if (pool instanceof BerpRPool) {
-      pool.availableToMint = String(pool.availableToMint) as unknown as bigint
       pool.shareToAssetsPrice = String(
         pool.shareToAssetsPrice,
       ) as unknown as bigint
@@ -198,7 +197,6 @@ export function restoreAfterSerialization(poolCodes: PoolCode[]) {
     } else if (pool instanceof BeradromeRPool) {
       pool.virtualReserve0 = BigInt(pool.virtualReserve0)
     } else if (pool instanceof BerpRPool) {
-      pool.availableToMint = BigInt(pool.availableToMint)
       pool.shareToAssetsPrice = BigInt(pool.shareToAssetsPrice)
     } else if (pool instanceof MarginalRPool) {
       pool.liquidity = BigInt(pool.liquidity)

@@ -3,11 +3,11 @@ import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
 
-const TYPICAL_SWAP_GAS_COST = 100_000 // todo change me
+const TYPICAL_SWAP_GAS_COST = 75_000 // todo change me
 
 export class BerpRPool extends RPool {
-  availableToMint: bigint
   shareToAssetsPrice: bigint
+
   constructor(
     address: Address,
     // asset
@@ -17,9 +17,17 @@ export class BerpRPool extends RPool {
     availableToMint: bigint,
     shareToAssetsPrice: bigint,
   ) {
-    super(address, token0, token1, 0, 0n, 0n, undefined, TYPICAL_SWAP_GAS_COST)
+    super(
+      address,
+      token0,
+      token1,
+      0,
+      0n,
+      availableToMint, // becomes reserve1
+      undefined,
+      TYPICAL_SWAP_GAS_COST,
+    )
 
-    this.availableToMint = availableToMint
     this.shareToAssetsPrice = shareToAssetsPrice
   }
 
@@ -27,8 +35,8 @@ export class BerpRPool extends RPool {
     throw new Error('Method not implemented.')
   }
 
-  updateAvailableToMint(avalableToMint: bigint) {
-    this.availableToMint = avalableToMint
+  updateAvailableToMint(availableToMint: bigint) {
+    this.reserve1 = availableToMint
   }
 
   updateShareToAssetsPrice(shareToAssetsPrice: bigint) {
@@ -40,10 +48,12 @@ export class BerpRPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const sampleAmount = 10
-    const out = this.calcOutByIn(sampleAmount, direction).out
-
-    return out / sampleAmount
+    if (direction) {
+      return 1e18 / Number(this.shareToAssetsPrice)
+    } else {
+      // -1 means that the other side is not supported
+      return -1
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -53,9 +63,7 @@ export class BerpRPool extends RPool {
         'Only support deposit direction',
       )
 
-    const avalableToMintInNumber = Number(this.availableToMint)
-
-    if (amountIn > avalableToMintInNumber * 0.8)
+    if (amountIn > Number(this.reserve1) * 0.8)
       throw new LowLiquidityError(
         this.uniqueID(),
         'Insufficient reserves to mint',
@@ -64,9 +72,9 @@ export class BerpRPool extends RPool {
     // x * y / denominator
     // assets.mulDiv(PRECISION, shareToAssetsPrice
     const precision = 10n ** 18n
-    const amountInBigInt = BigInt(BigInt(amountIn) * precision)
+    const amountInBigInt = BigInt(amountIn) * precision
     const value = (amountInBigInt * precision) / this.shareToAssetsPrice
-    return Number.parseInt((value / precision).toString())
+    return Number(value / precision)
   }
 
   calcOutByIn(
@@ -79,19 +87,16 @@ export class BerpRPool extends RPool {
         'Only support deposit direction',
       )
 
-    const avalableToMintInNumber = Number(this.availableToMint)
-    const shareToAssetsPrice = Number(this.shareToAssetsPrice)
-
-    if (amountIn > avalableToMintInNumber * 0.8)
+    if (amountIn > Number(this.reserve1) * 0.8)
       throw new LowLiquidityError(
         this.uniqueID(),
         'Insufficient reserves to mint',
       )
 
-    const amountOut = (amountIn * 10 ** 18) / shareToAssetsPrice
+    const out = (amountIn * 10 ** 18) / Number(this.shareToAssetsPrice)
 
     return {
-      out: amountOut,
+      out,
       gasSpent: this.swapGasCost,
     }
   }
@@ -106,12 +111,9 @@ export class BerpRPool extends RPool {
         'Only support deposit direction',
       )
 
-    const avalableToMintInNumber = Number(this.availableToMint)
-    const shareToAssetsPrice = Number(this.shareToAssetsPrice)
+    const amountIn = (amountOut * Number(this.shareToAssetsPrice)) / 10 ** 18
 
-    const amountIn = (amountOut * shareToAssetsPrice) / 10 ** 18
-
-    if (amountIn > avalableToMintInNumber * 0.8)
+    if (amountIn > Number(this.reserve1) * 0.8)
       throw new LowLiquidityError(
         this.uniqueID(),
         'Insufficient reserves to mint',
@@ -125,5 +127,9 @@ export class BerpRPool extends RPool {
 
   override uniqueID(): string {
     return `berp-${this.address}`
+  }
+
+  override alwaysAppropriateForPricing() {
+    return true
   }
 }

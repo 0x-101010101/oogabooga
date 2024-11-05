@@ -1625,7 +1625,7 @@ export class Graph {
         this.removeDeadEnds(result.vertices)
         result = this.topologySort(from, to)
       }
-      if (result.status === 2) {
+      if (result.status !== 2) {
         logger.error(
           'Internal Error 563-2',
           new Error('Internal Error 563-2'),

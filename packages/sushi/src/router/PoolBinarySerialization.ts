@@ -200,8 +200,8 @@ export function serializePoolsBinary(
       stream.address(p.address)
       stream.uint24(tokenIndex.get(p.token0.address) as number)
       stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.availableToMint)
-      stream.bigUInt(p.shareToAssetsPrice)
+      stream.bigUInt(p.reserve1, p.address, 'res1')
+      stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
     } else if (pc instanceof HoneySwapPoolCode) {
       const p = pc.pool
       stream.uint8(PoolTypeIndex.HoneySwap)
@@ -551,16 +551,10 @@ function readBerpRPool(
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
-  const availableToMint = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
   const shareToAssetsPrice = stream.bigUInt()
 
-  return new BerpRPool(
-    address,
-    token0,
-    token1,
-    availableToMint,
-    shareToAssetsPrice,
-  )
+  return new BerpRPool(address, token0, token1, reserve1, shareToAssetsPrice)
 }
 
 function readHoneySwapRPool(

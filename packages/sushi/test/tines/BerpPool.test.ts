@@ -67,7 +67,7 @@ describe('BerpRPool', () => {
 
   it('should have available to mint and share to asset price value', () => {
     expect(pool).toBeDefined()
-    expect(pool.availableToMint).toBe(availableToMint)
+    expect(pool.reserve1).toBe(availableToMint)
     expect(pool.shareToAssetsPrice).toBe(shareToAssetsPrice)
   })
 
@@ -106,7 +106,7 @@ describe('BerpRPool', () => {
 
   it('should calc current price without fee', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(1.014020545839707)
+    expect(value).toBe(1.0140205458397071)
   })
 
   it('should calc out by in real', () => {

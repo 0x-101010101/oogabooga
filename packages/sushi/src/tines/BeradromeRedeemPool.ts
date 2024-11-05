@@ -70,25 +70,21 @@ export class BeradromeRedeemRPool extends RPool {
       )
     }
     if (amountOut > this.reserve0) {
-      throw new LowLiquidityError(
-        this.uniqueID(),
-        'BDR: Insufficient reserves to redeem',
-      )
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: Number.POSITIVE_INFINITY,
+      }
     }
 
     return { inp: amountOut, gasSpent: this.swapGasCost }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    return this.calcPrice(0, direction, false)
-  }
-
-  calcPrice(
-    _amountIn: number,
-    _direction: boolean,
-    _takeFeeIntoAccount: boolean,
-  ): number {
-    return 1
+    if (direction) {
+      return -1
+    } else {
+      return 1
+    }
   }
 
   override uniqueID(): string {
