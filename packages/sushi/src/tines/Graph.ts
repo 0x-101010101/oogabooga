@@ -1625,7 +1625,20 @@ export class Graph {
         this.removeDeadEnds(result.vertices)
         result = this.topologySort(from, to)
       }
-      invariant(result.status === 2, 'Internal Error 563')
+      if (result.status === 2) {
+        logger.error(
+          'Internal Error 563-2',
+          new Error('Internal Error 563-2'),
+          {
+            graph: this,
+            from,
+            to,
+            result,
+            topologyWasChanged,
+          },
+        )
+        throw new Error('Internal Error 563')
+      }
       if (result.status !== 2) return { vertices: [], topologyWasChanged }
     }
     return { vertices: result.vertices, topologyWasChanged }
