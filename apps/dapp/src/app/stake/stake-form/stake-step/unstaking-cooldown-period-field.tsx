@@ -1,6 +1,6 @@
 import { useVestingData } from '@/app/stake/hooks/use-vesting-data'
 import { Input } from '@/components/ui/input'
-import { Slider } from '@/components/ui/slider'
+import { LargeSlider } from '@/components/ui/large-slider'
 import { CONFIG } from '@/config/env'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
@@ -105,7 +105,7 @@ const UnstakingCooldownPeriodField = () => {
                   <p>{minDurationInDays}D</p>
                   <p>{maxDurationInDays}D</p>
                 </div>
-                <Slider
+                <LargeSlider
                   defaultValue={[7]}
                   max={7}
                   step={1}
