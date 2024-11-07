@@ -14,7 +14,7 @@ type ConfigType = {
   OOGA_BUCKS_API: string
 }
 
-const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
+const VERCEL_ENV = process.env.NEXT_PUBLIC_ENV_VARIANT ?? 'development'
 
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
