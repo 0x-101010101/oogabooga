@@ -17,6 +17,11 @@ export const config = getDefaultConfig({
   projectId: WALLET_CONNECT_PROJECT_ID || '',
   chains: [berachainTestnetbArtio, arbitrumSepolia, arbitrum],
   ssr: true,
+  batch: {
+    multicall: {
+      wait: 5000,
+    },
+  },
 })
 
 const queryClient = new QueryClient({

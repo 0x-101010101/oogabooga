@@ -47,7 +47,10 @@ export const useTradeData = () => {
           value: data?.routerArgs?.value ?? 0n,
           query: {
             enabled:
-              data?.status === 'Success' && !!address && isBerachain(chainId),
+              data?.status === 'Success' &&
+              !!address &&
+              isBerachain(chainId) &&
+              !isFetching,
           },
         }
       : {},
