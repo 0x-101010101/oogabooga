@@ -20,7 +20,7 @@ const HoldBlock = () => {
             10m FDV upon TGE with no vesting.
           </p>
 
-          <p className="text-[13px] font-normal text-textSecondary mt-4">
+          <p className="text-[13px] font-normal text-textSecondary">
             Note that Ooga Bucks are non-transferable.
           </p>
         </div>

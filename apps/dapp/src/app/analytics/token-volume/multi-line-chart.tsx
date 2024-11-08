@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/chart'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { scaleLog } from 'd3-scale'
 import { useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts'
 import type { Address } from 'viem'
@@ -79,8 +78,8 @@ const MultiLineChart = ({
             tick={{ fontSize: '10px', fontWeight: 500 }}
             yAxisId="right"
             tickFormatter={(value) => formatNumberTick(value, true)}
-            scale={scaleLog()}
-            domain={[1, 'auto']}
+            scale="log"
+            domain={['auto', 'auto']}
             allowDataOverflow={true}
           />
 
