@@ -579,7 +579,15 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'iBGT',
       name: 'Infrared BGT',
-      tokenURI: 'https://i.imgur.com/wiFzw1g.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/ibgt.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x512F5B7Cca328110e805924c6b64C439A715B567',
+      decimals: 18,
+      symbol: 'BBiBGT',
+      name: 'BBiBGT',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/ibgt.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -608,6 +616,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI:
         'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FoBERO.png&w=96&q=75',
     }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0x8e337e095F31071F24bF408241629adb29Bb6e2',
+    //   decimals: 18,
+    //   symbol: 'ARBERA',
+    //   name: 'Arbera Token',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/arbera.png`,
+    // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
@@ -616,7 +632,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Beartic Token',
       tokenURI:
         'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmdeiJH4m9nWDLWPDhtPHFEVTPDTSJ6dK5odfDKBTG2iJZ',
-      tags: ['bluechip'],
+      tags: ['bluechip', 'featured'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -690,7 +706,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'KEVIN',
       name: 'KEVIN TOKEN',
       tokenURI: `${OB_STATIC_IMAGE_URL}/kevin.png`,
-      tags: ['bluechip'],
+      tags: ['bluechip', 'featured'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -750,6 +766,21 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xCc4Db6dE3c5a131757e9f00309F3ef5c443D1a8e',
+      decimals: 18,
+      symbol: 'BBbHONEY',
+      name: 'BBbHONEY',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x3a1bfc7871766f5ec089c54bb117cdd0c5f13710',
+      decimals: 18,
+      symbol: 'BBkHONEY-USDC',
+      name: 'BBkHONEY-USDC',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xB43fd1dC4f02d81f962E98203b2cc4FD9E342964',
       decimals: 18,
       symbol: 'PAW',
@@ -779,6 +810,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'SHMOKEY',
       name: 'Right Curve Chief',
       tokenURI: `${OB_STATIC_IMAGE_URL}/shmokey.png`,
+      tags: ['bluechip', 'featured'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
