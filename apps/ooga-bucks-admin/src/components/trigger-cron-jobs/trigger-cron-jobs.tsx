@@ -21,8 +21,18 @@ const TriggerCronJobs = () => {
   const { isFetching, refetch } = useQuery({
     queryKey: ['trigger-cron-jobs'],
     queryFn: async () => {
-      await triggerCronTask(currentApiKey)
-      onSuccess()
+      try {
+        await triggerCronTask(currentApiKey)
+        onSuccess()
+      } catch (_e) {
+        toast({
+          variant: 'default',
+          description: Toast({
+            text: 'Error triggering cron jobs',
+            type: 'error',
+          }),
+        })
+      }
     },
     enabled: false,
   })

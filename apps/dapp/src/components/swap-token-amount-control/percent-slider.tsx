@@ -16,12 +16,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatUnits } from 'viem'
 import { Slider } from '../ui/slider'
 
-type PercentButtonProps = {
+type PercentSliderProps = {
   type: TokenAmountControlTypes
   token: Token
 }
 
-const PercentButtons = ({ type, token }: PercentButtonProps) => {
+const PercentSlider = ({ type, token }: PercentSliderProps) => {
   const swapForm = useSwapFormContext()
   const inputAmount = swapForm.watch(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
   const { data } = useTokenBalance({ token })
@@ -139,4 +139,4 @@ const PercentButtons = ({ type, token }: PercentButtonProps) => {
   )
 }
 
-export default PercentButtons
+export default PercentSlider

@@ -38,9 +38,19 @@ const RegisterTweet = () => {
   const { isFetching, refetch } = useQuery({
     queryKey: ['register-tweet'],
     queryFn: async () => {
-      const result = await postTweet(currentApiKey, code, tweetId)
-      onSuccess()
-      return result
+      try {
+        const result = await postTweet(currentApiKey, code, tweetId)
+        onSuccess()
+        return result
+      } catch (_e) {
+        toast({
+          variant: 'default',
+          description: Toast({
+            text: 'Error registering the tweet',
+            type: 'error',
+          }),
+        })
+      }
     },
     enabled: false,
   })

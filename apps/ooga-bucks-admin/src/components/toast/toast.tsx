@@ -8,7 +8,7 @@ const TOAST_LABELS: Record<
 > = {
   success: 'Success!',
   pending: 'Transaction pending',
-  error: 'Transaction Error',
+  error: 'Error',
   apiError: 'Fetching error',
   warning: 'Warning',
   notification: 'Notification',

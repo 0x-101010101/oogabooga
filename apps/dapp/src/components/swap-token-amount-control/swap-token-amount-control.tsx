@@ -1,7 +1,7 @@
 import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import CurrentTokenValue from '@/components/swap-token-amount-control/current-token-value'
-import PercentButtons from '@/components/swap-token-amount-control/percent-buttons'
+import PercentSlider from '@/components/swap-token-amount-control/percent-slider'
 import TokenBalance from '@/components/token-balance/token-balance'
 import { TokenSelectButton } from '@/components/token-select/token-select-button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +19,7 @@ import {
   formatTokenSymbol,
   formatWithSpaces,
   handleAmountInputChange,
+  isBerachain,
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
@@ -47,7 +48,7 @@ const SwapTokenAmountControl = ({
   errorMessage,
   isPriceFetching,
 }: TokenAmountControlPops) => {
-  const { address } = useAccount()
+  const { address, chainId } = useAccount()
   const swapForm = useSwapFormContext()
   const styledTokenAmount = swapForm.watch(
     TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
@@ -118,9 +119,9 @@ const SwapTokenAmountControl = ({
         </div>
       </div>
       <div className={`flex flex-row justify-end items-center flex-wrap gap-2`}>
-        {type === TokenAmountControlTypes.Pay && address && (
-          <PercentButtons token={token} type={type} />
-        )}
+        {type === TokenAmountControlTypes.Pay &&
+          address &&
+          isBerachain(chainId) && <PercentSlider token={token} type={type} />}
 
         <TokenBalance token={token} />
       </div>
