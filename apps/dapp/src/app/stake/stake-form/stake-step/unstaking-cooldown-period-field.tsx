@@ -1,4 +1,5 @@
 import { useVestingData } from '@/app/stake/hooks/use-vesting-data'
+import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Input } from '@/components/ui/input'
 import { LargeSlider } from '@/components/ui/large-slider'
 import { CONFIG } from '@/config/env'
@@ -76,9 +77,19 @@ const UnstakingCooldownPeriodField = () => {
         <p className="text-[10px] text-[#787878]">
           Choose cooldown period ({minDurationInDays}-{maxDurationInDays}{' '}
           {SECOND_TO_TIME_UNIT[CONFIG.UNSTAKE_VESTING_BASE_UNIT]}s)
+          <InfoTooltip
+            size={12}
+            text="The current minimum and maximum cooldown period is applicable to testnet only. Mainnet minimum and maximums will be different."
+            imgClasses="ml-1"
+          />
         </p>
         <p className="text-[10px] text-[#787878] relative left-[35px]">
-          Unstake rate
+          Unstake rate{' '}
+          <InfoTooltip
+            size={12}
+            text="When you redeem your sOOGA tokens, they first enter a vesting period before being converted to OOGA. During this vesting period, to compensate you for waiting, 25% of your redeeming sOOGA amount is automatically allocated to the rewards program. This means you’ll continue earning rewards on this portion while your tokens are vesting. The longer you choose to vest (between 3-7 days), the more OOGA tokens you’ll receive at the end, but the rewards allocation percentage stays constant. When you end you claim the tokens after the vesting period ends, the fraction of the tokens that has been previously allocated, wil be automatically deallocated."
+            imgClasses="ml-1"
+          />
         </p>
       </div>
 
