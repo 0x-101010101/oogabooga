@@ -58,26 +58,27 @@ const Redeem = () => {
   }
 
   return (
-    <div
-      // className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden ${errorMessage ? 'border-error' : ''}`}
-      className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden bg-[#404040] w-[200px]`}
-    >
-      <Controller
-        name="redeemOogaBucksAmount"
-        control={stakeForm.control}
-        render={({ field }) => {
-          return (
-            <Input
-              {...field}
-              onChange={(e) => handleAmountInputChange(e, field.onChange)}
-              disabled={!data || !data.value}
-              className="rounded-l-none w-[100px]"
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
-            />
-          )
-        }}
-      />
+    <div className="flex flex-col md:flex-row gap-2 w-full items-center justify-end">
+      <div
+        className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-primary' : ''} overflow-hidden bg-[#404040] w-[75%] lg:w-[75px]`}
+      >
+        <Controller
+          name="redeemOogaBucksAmount"
+          control={stakeForm.control}
+          render={({ field }) => {
+            return (
+              <Input
+                {...field}
+                onChange={(e) => handleAmountInputChange(e, field.onChange)}
+                disabled={!data || !data.value}
+                className="rounded-l-none w-full lg:w-[75px]"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+              />
+            )
+          }}
+        />
+      </div>
       <Button
         disabled={
           !data ||
@@ -88,7 +89,7 @@ const Redeem = () => {
           Number(redeemOogaBucksAmount.replace(/\s+/g, '')) >
             Number(formatBigIntTokenAmount(data?.value, data?.decimals))
         }
-        className="w-[200px] md:w-[180px] mt-[4px] mr-[3px]"
+        className="w-[75%] lg:w-[100px] h-[50px]"
         size="sm"
         onClick={swapToUsdc}
         isLoading={isPending}

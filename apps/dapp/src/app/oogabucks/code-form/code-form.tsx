@@ -19,8 +19,8 @@ const CodeForm = () => {
 
   return (
     <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 !mt-0 md:w-[560px]">
-      <ObWrapper className="w-full !flex-col !items-center !gap-1">
-        <h4 className="text-white font-medium text-[21px] md:text-[26px] w-full text-center mb-3">
+      <ObWrapper className="w-full !flex-col !items-center !gap-1 py-16">
+        <h4 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center mb-3">
           Claim your Ooga Bucks {'  '}
           <Image
             src="/token-logos/oogabucks.png"
@@ -29,37 +29,38 @@ const CodeForm = () => {
             height={24}
           />
         </h4>
-        <div
-          className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden w-full md:w-[180px]`}
-        >
-          <Controller
-            name="oogaBucksCode"
-            control={stakeForm.control}
-            render={({ field }) => {
-              return (
-                <Input
-                  {...field}
-                  placeholder="Enter code"
-                  className="rounded-l-none w-full"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                />
-              )
+        <div className="flex flex-row gap-2">
+          <div
+            className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-primary' : ''} overflow-hidden w-full md:w-[180px]`}
+          >
+            <Controller
+              name="oogaBucksCode"
+              control={stakeForm.control}
+              render={({ field }) => {
+                return (
+                  <Input
+                    {...field}
+                    placeholder="Enter code"
+                    className="rounded-l-none w-full"
+                    onFocus={() => setIsFocused(true)}
+                    onBlur={() => setIsFocused(false)}
+                  />
+                )
+              }}
+            />
+          </div>
+          <Button
+            disabled={!isValidCode}
+            className="w-[82px] h-[50px]"
+            onClick={() => {
+              if (isValidCode) {
+                router.push(`/oogabucks/${code}`)
+              }
             }}
-          />
-        </div>{' '}
-        <Button
-          disabled={!isValidCode}
-          className=" md:w-[180px] mt-[4px] w-full"
-          size="sm"
-          onClick={() => {
-            if (isValidCode) {
-              router.push(`/oogabucks/${code}`)
-            }
-          }}
-        >
-          Claim
-        </Button>{' '}
+          >
+            Claim
+          </Button>
+        </div>
       </ObWrapper>
     </div>
   )

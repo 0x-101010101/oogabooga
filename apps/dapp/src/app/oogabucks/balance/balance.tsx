@@ -23,10 +23,10 @@ const Balance = () => {
           className="mt-[-6px]"
         />
       </h4>
-      <div className="min-w-[320px] flex flex-col md:flex-row gap-1 w-full justify-between items-center pb-[8px] ">
-        <div className="flex flex-col justify-center items-center md:items-start">
+      <div className="min-w-[320px] flex flex-col md:flex-row gap-1 justify-between items-center pb-[8px]  w-full">
+        <div className="flex flex-col justify-center lg:justify-between w-full items-center lg:items-start">
           <div className="flex flex-row gap-2">
-            <p className="text-[#787878] text-[15px] font-medium">
+            <p className="text-[#787878] text-[14px] font-medium">
               Ooga Bucks Balance
             </p>
             <AddToWallet
@@ -39,10 +39,10 @@ const Balance = () => {
             <Image
               src="/token-logos/oogabucks.png"
               alt="Ooga Bucks"
-              width={28}
-              height={28}
+              width={25}
+              height={25}
             />{' '}
-            <p className="font-medium text-white text-[35px]">
+            <p className="font-medium text-white text-[26px]">
               {isFetching ? (
                 <Skeleton className="h-[35px] w-[100px]" />
               ) : (

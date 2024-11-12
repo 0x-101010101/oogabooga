@@ -6,7 +6,7 @@ const Info = () => {
     <ObWrapper className=" max-w-[560px] flex !flex-col !gap-4">
       <div className="flex flex-col gap-[20px] ">
         <div className="flex flex-row gap-2 items-center">
-          <h1 className="text-white font-medium text-[35px]">
+          <h1 className="text-white font-medium text-[26px]">
             How to Earn Ooga Bucks{' '}
           </h1>{' '}
           <Image
@@ -17,7 +17,7 @@ const Info = () => {
           />
         </div>
         <div>
-          <p className="text-white text-[15px] font-medium">
+          <p className="text-white text-[13px] font-normal">
             1. Mention Ooga Booga in any post on X
           </p>
           <p className="text-[13px] text-textSecondary">
@@ -26,7 +26,7 @@ const Info = () => {
           </p>
         </div>
         <div>
-          <p className="text-white text-[15px] font-medium">
+          <p className="text-white text-[13px] font-normal">
             2. Get scouted by the official Ooga Booga account
           </p>
           <p className="text-[13px] text-textSecondary">
@@ -35,7 +35,7 @@ const Info = () => {
           </p>
         </div>
         <div>
-          <p className="text-white text-[15px] font-medium">
+          <p className="text-white text-[13px] font-normal">
             3. Connect your wallet to redeem
           </p>
           <p className="text-[13px] text-textSecondary">

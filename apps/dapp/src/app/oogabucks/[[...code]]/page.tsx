@@ -20,8 +20,8 @@ export default function Page({ params }: { params: { code: string[] } }) {
   return (
     <div className="flex flex-col gap-4 py-12 max-w-[1280px] w-full m-4 items-center px-4">
       <CodeForm />
-      {address && isArbitrum(chainId) && <Balance />}
       <HoldBlock />
+      {address && isArbitrum(chainId) && <Balance />}
       <Info />
     </div>
   )
