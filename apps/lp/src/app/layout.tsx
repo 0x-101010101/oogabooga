@@ -45,13 +45,13 @@ export default function RootLayout({
       <body className={inter.className}>
         <Providers>
           <div
-            className="flex flex-col bg-slate-100 min-h-screen  z-0"
+            className="bg-slate-100 fullheight  z-0"
             style={{
               background: `url('/lp/ob-bg.jpg') center center no-repeat`,
               backgroundSize: 'cover',
             }}
           >
-            <div className="flex flex-col min-h-screen z-0 bg-black/50">
+            <div className="flex flex-col fullheight z-0 bg-black/50">
               {children}
               <Bears />
             </div>

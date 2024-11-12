@@ -108,3 +108,10 @@ body {
   font-weight: 400;
   font-style: normal;
 }
+
+html,
+body,
+.fullheight {
+  min-height: 100% !important;
+  height: 100%;
+}

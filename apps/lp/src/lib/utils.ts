@@ -35,7 +35,7 @@ export const getImageSize = (pageHeight: number, pageWidth: number) => {
       return 300
     }
   } else {
-    return 200
+    return 150
   }
 }
 
