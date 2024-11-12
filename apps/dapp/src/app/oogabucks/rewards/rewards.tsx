@@ -26,7 +26,7 @@ const Rewards = ({ code }: RewardsProps) => {
   const [isValidCode, setIsValidCode] = useState(true)
 
   useEffect(() => {
-    setIsValidCode(validateCode(code))
+    if (code) setIsValidCode(validateCode(code))
   }, [code])
 
   const { data, error, isFetching } = useQuery({

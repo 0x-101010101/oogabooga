@@ -1,6 +1,5 @@
 import { fetchCode } from '@/api/ob-api/ob-api'
 import Toast from '@/components/toast/toast'
-import { CONFIG } from '@/config/env'
 import CopyLabel from '@/copy-label/copy-label'
 import { useRewardsFormContext } from '@/hooks/use-rewards-form-context'
 import { useToast } from '@/hooks/use-toast'
@@ -63,9 +62,9 @@ const GetCode = () => {
         <p>Link is:</p>
         <CopyLabel
           containerClasses="rounded-lg h-[40px] leading-[40px] border border-border px-[14px] w-fit"
-          contentToCopy={data ? `${CONFIG.OB_URL}oogabucks/${data}` : ''}
+          contentToCopy={data ? data : ''}
           copyButtonText="Copy"
-          labelText={data ? `${CONFIG.OB_URL}oogabucks/${data}` : ''}
+          labelText={data ? data : ''}
           labelTextClasses="text-[13px] normal"
           isSeparated
         />

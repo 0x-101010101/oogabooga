@@ -1,5 +1,6 @@
 'use client'
 import Balance from '@/app/oogabucks/balance/balance'
+import CodeForm from '@/app/oogabucks/code-form/code-form'
 import Info from '@/app/oogabucks/info'
 import HoldBlock from '@/app/oogabucks/rewards/hold-block'
 import Rewards from '@/app/oogabucks/rewards/rewards'
@@ -18,6 +19,7 @@ export default function Page({ params }: { params: { code: string[] } }) {
 
   return (
     <div className="flex flex-col gap-4 py-12 max-w-[1280px] w-full m-4 items-center px-4">
+      <CodeForm />
       {address && isArbitrum(chainId) && <Balance />}
       <HoldBlock />
       <Info />
