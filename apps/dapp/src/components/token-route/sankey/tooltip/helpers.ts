@@ -7,7 +7,9 @@ export const formatPoolName = (poolName?: string) => {
 
   const poolNameArr = poolName.split(' ')
   if (poolNameArr.length > 1) {
-    const percentage = poolNameArr[1].replace('%', '')
+    const percentage = poolNameArr[1].includes('/')
+      ? poolNameArr[1]
+      : poolNameArr[1].replace('%', '')
 
     return `${poolNameArr[0]} ${roundAmount(percentage, 2)}%`
   } else {
