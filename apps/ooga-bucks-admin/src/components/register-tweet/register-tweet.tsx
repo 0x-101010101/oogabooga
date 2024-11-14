@@ -42,11 +42,12 @@ const RegisterTweet = () => {
         const result = await postTweet(currentApiKey, code, tweetId)
         onSuccess()
         return result
-      } catch (_e) {
+      } catch (e) {
         toast({
           variant: 'default',
           description: Toast({
-            text: 'Error registering the tweet',
+            headerMessage: (e as { message: string }).message,
+            text: 'Error during tweet registration',
             type: 'error',
           }),
         })

@@ -9,7 +9,8 @@ const SuccessfullyClaimed = () => {
   return (
     <div className="flex flex-col justify-center items-center w-full h-full">
       <h1 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center">
-        Get more Ooga Bucks!{' '}
+        Successfully claimed
+        <br /> 6.9 Ooga Bucks!{' '}
         <Image
           src="/token-logos/oogabucks.png"
           alt="Ooga Bucks"

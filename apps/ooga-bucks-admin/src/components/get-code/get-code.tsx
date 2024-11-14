@@ -30,11 +30,12 @@ const GetCode = () => {
         const result = await fetchCode(currentApiKey)
         onSuccess()
         return result
-      } catch (_e) {
+      } catch (e) {
         toast({
           variant: 'default',
           description: Toast({
-            text: 'Error getting the code',
+            headerMessage: (e as { message: string }).message,
+            text: 'Error fetching the code',
             type: 'error',
           }),
         })

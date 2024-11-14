@@ -12,7 +12,7 @@ export const fetchCode = async (apiKey: string) => {
   })
 
   if (result.error) {
-    throw new Error('Error getting code')
+    throw new Error(result.error.message)
   }
 
   if (!result.data) {
@@ -37,7 +37,7 @@ export const postTweet = async (
   })
 
   if (result.error) {
-    throw new Error('Error registering tweet')
+    throw new Error(result.error.message)
   }
 
   if (!result.data) {
@@ -55,7 +55,7 @@ export const triggerCronTask = async (apiKey: string) => {
   })
 
   if (result.error) {
-    throw new Error('Error triggering cron task')
+    throw new Error(result.error.message)
   }
 
   return result.data

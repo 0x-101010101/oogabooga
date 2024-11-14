@@ -24,11 +24,12 @@ const TriggerCronJobs = () => {
       try {
         await triggerCronTask(currentApiKey)
         onSuccess()
-      } catch (_e) {
+      } catch (e) {
         toast({
           variant: 'default',
           description: Toast({
-            text: 'Error triggering cron jobs',
+            headerMessage: (e as { message: string }).message,
+            text: 'Error trigger cron jobs',
             type: 'error',
           }),
         })
