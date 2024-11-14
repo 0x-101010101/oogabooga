@@ -1,24 +1,35 @@
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/main-schema'
+import { asc } from 'drizzle-orm'
 import { db } from '..'
 
 export const getAPY = async () => {
-  const allTimeRewardsInfoTimeline = await db.select().from(oogaRewardsInfo)
+  const allTimeRewardsInfoTimeline = await db
+    .select()
+    .from(oogaRewardsInfo)
+    .orderBy(asc(oogaRewardsInfo.timestamp))
 
-  const accRewardsPerShare = allTimeRewardsInfoTimeline.map((rewardsInfo) => {
-    return Number.parseInt(
-      (rewardsInfo.accRewardsPerShare / 10n ** 18n).toString(),
+  const weeklyReturns: number[] = []
+  for (let i = 1; i < allTimeRewardsInfoTimeline.length - 1; i++) {
+    const currentAccRewards = Number(
+      allTimeRewardsInfoTimeline[i].accRewardsPerShare,
     )
-  })
+    const previousAccRewards = Number(
+      allTimeRewardsInfoTimeline[i - 1].accRewardsPerShare,
+    )
 
-  return calculateAPYFromTimeline(accRewardsPerShare)
+    const weeklyReturn =
+      (currentAccRewards - previousAccRewards) / 10 ** 18 / 100
+    weeklyReturns.push(weeklyReturn)
+  }
+
+  return calculateAPYFromTimeline(weeklyReturns)
 }
 
 export const calculateAPYFromTimeline = (weeklyReturns: number[]): number => {
-  const weeklyReturnsDecimal = weeklyReturns.map((r) => r / 100)
+  if (weeklyReturns.length === 0) return 0
 
   const avgWeeklyReturn =
-    weeklyReturnsDecimal.reduce((sum, r) => sum + r, 0) /
-    weeklyReturnsDecimal.length
+    weeklyReturns.reduce((sum, r) => sum + r, 0) / weeklyReturns.length
 
   const apy = (1 + avgWeeklyReturn) ** 52 - 1
 
