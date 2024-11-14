@@ -853,6 +853,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'TWIN Protocol Token',
       tokenURI: `${OB_STATIC_IMAGE_URL}/twin.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x0ae9d176d3156835b501C530Faee28a51a43c9a6',
+      decimals: 18,
+      symbol: 'BRLY',
+      name: 'Berally Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/berally.png`,
+    }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
     WNATIVE[ChainId.POLYGON_ZKEVM],
