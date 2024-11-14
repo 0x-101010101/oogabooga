@@ -16,9 +16,7 @@ export const config = getDefaultConfig({
   chains: [berachainTestnetbArtio, arbitrumSepolia, arbitrum],
   ssr: true,
   batch: {
-    multicall: {
-      wait: 5000,
-    },
+    multicall: true,
   },
 })
 
