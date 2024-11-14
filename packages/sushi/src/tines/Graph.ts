@@ -340,10 +340,11 @@ export class Edge {
       from === this.vert0 ? (to as Vertice).bestIncome : -from.bestIncome
     const inNew = inPrev + inInc
     const outNew = outPrev + outInc
-    invariant(
-      inNew * outNew >= 0,
-      `New amounts greater than 0, inNew=${inNew}, outNew=${outNew} ${this.pool.uniqueID()}`,
-    )
+    if (inNew * outNew < 0) {
+      throw new Error(
+        `New amounts greater than 0, inNew=${inNew}, outNew=${outNew} ${this.pool.uniqueID()}`,
+      )
+    }
     if (inNew >= 0) {
       this.direction = true
       this.amountInPrevious = inNew
@@ -1171,7 +1172,16 @@ export class Graph {
     let _from = from
     path.forEach((e) => {
       if (_from) {
-        e.applySwap(_from)
+        // Temporary try-catch for debugging during production
+        try {
+          e.applySwap(_from)
+        } catch (_e) {
+          logger.error('Apply Swap Error', _e, {
+            path,
+            e,
+          })
+          throw _e
+        }
         _from = _from.getNeibour(e)
       } else {
         logger.error('Unexpected 315')
