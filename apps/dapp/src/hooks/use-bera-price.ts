@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 
 export const useBeraPrice = () => {
   const { data, isFetching, error } = useQuery({
-    queryKey: ['getBeraPrice'],
+    queryKey: ['getTokenPrices'],
     queryFn: () => getTokenPrices(DEFAULT_CHAIN_ID),
   })
 

@@ -3,12 +3,17 @@
 import Confetti from '@/components/confeti/confetti'
 import TokenRoutes from '@/components/token-route/token-routes'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
+import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
+import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useTradeData } from '@/hooks/use-trade-data'
 import Image from 'next/image'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {
   const { data: tradeData, isLoading, isParamsChangedFetching } = useTradeData()
+
+  useFetchLiquidityProviders()
+  useFetchTokenList()
 
   return (
     <div

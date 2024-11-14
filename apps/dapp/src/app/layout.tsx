@@ -48,7 +48,6 @@ export default function RootLayout({
       <body className={inter.className}>
         <Providers>
           <div className="flex flex-col min-h-screen min-w-[320px] bg-[#151515]">
-            <NotificationBanner />
             <Header />
             <div
               className="flex flex-1 justify-center items-center"
@@ -59,6 +58,7 @@ export default function RootLayout({
             <Footer />
           </div>
           <Toaster />
+          <NotificationBanner />
         </Providers>
         <Analytics />
       </body>

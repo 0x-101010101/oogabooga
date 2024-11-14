@@ -34,6 +34,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     isPending: isAskForAllowancePending,
     isSufficientAllowance,
     error: allowanceError,
+    isAllowanceFetching,
   } = useAllowance({
     token: fromToken,
     contractAddress: tradeData?.hasExecutionArgs
@@ -80,5 +81,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     disableSwapButton,
     isPending,
     error,
+    isAskForAllowancePending,
+    isAllowanceFetching,
   }
 }

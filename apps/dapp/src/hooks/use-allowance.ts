@@ -26,6 +26,7 @@ export const useAllowance = ({
 
   const {
     data: allowanceData,
+    isFetching: isAllowanceFetching,
     refetch,
     error: readAllowanceError,
   } = useReadContract({
@@ -65,5 +66,11 @@ export const useAllowance = ({
   const isSufficientAllowance =
     token.isNative || (allowanceData ?? Number.MAX_SAFE_INTEGER) >= amount
 
-  return { isSufficientAllowance, requestAllowance, isPending, error }
+  return {
+    isSufficientAllowance,
+    isAllowanceFetching,
+    requestAllowance,
+    isPending,
+    error,
+  }
 }

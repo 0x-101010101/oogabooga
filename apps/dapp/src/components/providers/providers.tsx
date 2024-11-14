@@ -1,6 +1,4 @@
 'use client'
-
-import AppDataFetcher from '@/components/app-data-fetcher/app-data-fetcher'
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
@@ -34,24 +32,24 @@ const queryClient = new QueryClient({
 })
 
 if (typeof window !== 'undefined') {
-  posthog.init(POSTHOG_KEY, {
-    person_profiles: 'identified_only',
-    api_host: '/ingest',
-    ui_host: CONFIG.POSTHOG_HOST,
-  })
+  setTimeout(() => {
+    posthog.init(POSTHOG_KEY, {
+      person_profiles: 'identified_only',
+      api_host: '/ingest',
+      ui_host: CONFIG.POSTHOG_HOST,
+    })
+  }, 3000)
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <AppDataFetcher>
-          <PostHogProvider client={posthog}>
-            <ObRainbowKitProvider>
-              <SwapFormProvider>{children}</SwapFormProvider>
-            </ObRainbowKitProvider>
-          </PostHogProvider>
-        </AppDataFetcher>
+        <PostHogProvider client={posthog}>
+          <ObRainbowKitProvider>
+            <SwapFormProvider>{children}</SwapFormProvider>
+          </ObRainbowKitProvider>
+        </PostHogProvider>
       </QueryClientProvider>
     </WagmiProvider>
   )

@@ -70,7 +70,14 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
       : undefined,
   )
 
-  const { isSwapPossible, handleSwap, isPending, disableSwapButton } = useSwap({
+  const {
+    isSwapPossible,
+    handleSwap,
+    isPending,
+    disableSwapButton,
+    isAskForAllowancePending,
+    isAllowanceFetching,
+  } = useSwap({
     tradeData,
     estimatedGasAmount,
   })
@@ -155,6 +162,8 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
               handleClick={handleSwap}
               isSwapPossible={isSwapPossible}
               isLoading={
+                isAllowanceFetching ||
+                isAskForAllowancePending ||
                 isPending ||
                 (isSwapPossible &&
                   (!!isTradeDataLoading || isTransactionPreparing))
