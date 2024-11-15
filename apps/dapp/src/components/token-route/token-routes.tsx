@@ -32,8 +32,8 @@ const TokenRoutes = () => {
       header="Order Route"
       content={<Sankey />}
       headerEndAdornment={<ColorSettings />}
-      containerClasses="lg:max-w-[800px] lg:min-h-[546px] xl:min-h-[559px]"
-      contentClasses="flex flex-col justify-center items-center border-b-0 pt-[20px]"
+      containerClasses="lg:max-w-[800px] lg:min-h-[592px] xl:min-h-[607px] flex flex-col"
+      contentClasses="flex flex-col justify-center items-center border-b-0 pt-[20px] flex-grow"
     />
   )
 }

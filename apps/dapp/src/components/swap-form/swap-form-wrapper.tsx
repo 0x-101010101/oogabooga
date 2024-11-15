@@ -10,7 +10,12 @@ import Image from 'next/image'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {
-  const { data: tradeData, isLoading, isParamsChangedFetching } = useTradeData()
+  const {
+    data: tradeData,
+    isLoading,
+    isParamsChangedFetching,
+    gasEstimation,
+  } = useTradeData()
 
   useFetchLiquidityProviders()
   useFetchTokenList()
@@ -34,6 +39,7 @@ const SwapFormWrapper = () => {
             <SwapForm
               tradeData={tradeData}
               isTradeDataLoading={isParamsChangedFetching}
+              gasEstimation={gasEstimation}
             />
             <TokenRoutes />
           </>

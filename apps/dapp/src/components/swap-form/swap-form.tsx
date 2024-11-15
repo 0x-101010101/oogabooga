@@ -8,7 +8,6 @@ import SwapSettings from '@/components/swap-settings/swap-settings'
 import SwapTokenAmountControl from '@/components/swap-token-amount-control/swap-token-amount-control'
 import { TokenSelectDialog } from '@/components/token-select/token-select-dialog'
 import TradeInfo from '@/components/trade-info/trade-info'
-import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
 import { useSwap } from '@/hooks/use-swap'
@@ -31,9 +30,21 @@ import { useEffect, useMemo } from 'react'
 type SwapFormProps = {
   tradeData: TradeData
   isTradeDataLoading?: boolean
+  gasEstimation: {
+    estimatedGasCost: number | undefined
+    estimatedGasAmount: bigint | undefined
+    isFetching: boolean
+    errors: Error[]
+    isHighFluctuation: boolean
+    isTransactionPreparing: boolean
+  }
 }
 
-const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
+const SwapForm = ({
+  tradeData,
+  isTradeDataLoading,
+  gasEstimation,
+}: SwapFormProps) => {
   const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
 
@@ -56,21 +67,6 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
   }, [fromToken.decimals, toToken.decimals, tradeData])
 
   const {
-    estimatedGasCost,
-    isHighFluctuation,
-    estimatedGasAmount,
-    isTransactionPreparing,
-  } = useEstimateGasCost(
-    tradeData?.hasExecutionArgs
-      ? {
-          to: tradeData.routerAddr,
-          data: tradeData.routerArgs.txdata,
-          value: tradeData?.routerArgs?.value ?? 0n,
-        }
-      : undefined,
-  )
-
-  const {
     isSwapPossible,
     handleSwap,
     isPending,
@@ -79,7 +75,7 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
     isAllowanceFetching,
   } = useSwap({
     tradeData,
-    estimatedGasAmount,
+    estimatedGasAmount: gasEstimation.estimatedGasAmount,
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -154,8 +150,8 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
           <>
             <TradeInfo
               tradeData={tradeData}
-              estimatedGasCost={estimatedGasCost}
-              isHighFluctuation={isHighFluctuation}
+              estimatedGasCost={gasEstimation.estimatedGasCost}
+              isHighFluctuation={gasEstimation.isHighFluctuation}
             />
             {isHighPriceImpact && <HighPriceImpactAlert />}
             <SubmitSwapButton
@@ -166,7 +162,8 @@ const SwapForm = ({ tradeData, isTradeDataLoading }: SwapFormProps) => {
                 isAskForAllowancePending ||
                 isPending ||
                 (isSwapPossible &&
-                  (!!isTradeDataLoading || isTransactionPreparing))
+                  (!!isTradeDataLoading ||
+                    gasEstimation.isTransactionPreparing))
               }
               disableSwapButton={disableSwapButton}
             />

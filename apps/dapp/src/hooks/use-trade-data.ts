@@ -1,3 +1,4 @@
+import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
@@ -115,14 +116,14 @@ export const useTradeData = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (tradeData) {
+    if (data) {
       setRouteData({
-        route: tradeData.route,
-        tokens: tradeData.tokens,
-        competitors: tradeData.competitors ?? [],
+        route: data.route,
+        tokens: data.tokens,
+        competitors: data.competitors ?? [],
       })
     }
-  }, [data?.route, data?.tokens, setRouteData, tradeData])
+  }, [data?.route, data?.tokens, data?.competitors])
 
   const tradeDataFetchingError = useMemo(
     () => (error ? [error] : null),
@@ -130,11 +131,22 @@ export const useTradeData = () => {
   )
   useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
+  const gasEstimation = useEstimateGasCost(
+    data?.hasExecutionArgs
+      ? {
+          to: data.routerAddr,
+          data: data.routerArgs.txdata,
+          value: data.routerArgs.value ?? 0n,
+        }
+      : undefined,
+  )
+
   return {
     isLoading,
     isFetching,
     error,
     data: tradeData,
+    gasEstimation,
     isParamsChangedFetching,
   }
 }
