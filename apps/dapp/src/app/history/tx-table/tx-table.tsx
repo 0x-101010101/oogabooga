@@ -3,10 +3,10 @@ import { TokenAmount } from '@/app/history/tx-table/token-amount'
 import { fetchSwaps, formatTimestamp } from '@/app/history/utils'
 import CopyLabel from '@/components/copy-label/copy-label'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
+import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { usePageSize } from '@/hooks/use-page-size'
 import { formatAddressString } from '@/lib/utils'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useRef } from 'react'
@@ -89,7 +89,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
         <p className="text-[#787878]">
           Please connect your wallet to see your history.
         </p>
-        <ConnectButton />
+        <ObConnectButton />
       </div>
     )
   }

@@ -5,11 +5,14 @@ import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { Input } from '@/components/ui/input'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import Image from 'next/image'
 import { useState } from 'react'
 import { isHash } from 'viem'
 
 const Page = () => {
+  useFetchTokenList()
+
   const [currentTab, setCurrentTab] = useState(HISTORY_TABLE_TABS[0].value)
 
   const [searchQuery, setSearchQuery] = useState('')
