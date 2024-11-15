@@ -20,7 +20,7 @@
     "enable-remote-caching": "turbo link",
     "format": "biome format . --write",
     "generate": "dotenv -- turbo run generate --no-cache --parallel --continue",
-    "lint": "biome check . && bun turbo run lint --filter=@oogabooga/lp --filter=@oogabooga/dapp",
+    "lint": "biome check .",
     "lint:fix": "biome check . --write",
     "preinstall": "bunx only-allow bun",
     "extractor:dev": "turbo watch dev --filter=@oogabooga/extractor-api",

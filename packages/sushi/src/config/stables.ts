@@ -42,6 +42,8 @@ export const STABLES = {
   [ChainId.BERACHAIN_BARTIO]: [
     USDC[ChainId.BERACHAIN_BARTIO],
     HONEY[ChainId.BERACHAIN_BARTIO],
+    USDT[ChainId.BERACHAIN_BARTIO],
+    DAI[ChainId.BERACHAIN_BARTIO],
   ],
   [ChainId.ARBITRUM]: [
     USDC[ChainId.ARBITRUM],
