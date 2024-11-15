@@ -45,7 +45,7 @@
 			Access-Control-Allow-Origin *
 		}
 
-		rate_limit {header.Authorization} 250r/m
+		rate_limit {header.Authorization} 3000r/m
 
 		forward_auth @RestrictedPaths {$AUTH_HOST} {
 			uri /auth
