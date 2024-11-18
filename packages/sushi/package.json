@@ -176,7 +176,7 @@
     "@types/seedrandom": "3.0.8",
     "ts-node": "10.9.2",
     "viem": "2.21.35",
-    "vitest": "2.1.4",
+    "vitest": "2.1.5",
     "zod": "3.23.8"
   },
   "peerDependencies": {
