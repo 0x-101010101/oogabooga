@@ -6,18 +6,6 @@ status: ACTIVE
 resource_size: s
 description: Analytics pipeline
 sources:
-  router_stats:
-    name: route
-    subgraphs:
-      - name: router-berachain-bartio
-        version: "1.1"
-    type: subgraph_entity
-  ob_router_stats:
-    name: swap
-    subgraphs:
-      - name: ob-router-stats-v4-berachain-bartio
-        version: "1.4"
-    type: subgraph_entity
   router_logs:
     dataset_name: berachain_bartio.receipt_transactions
     type: dataset
@@ -32,17 +20,3 @@ sinks:
     secret_name: PRODUCTION_DATABASE_SECRET
     description: "Postgres sink for: router_logs"
     from: router_logs
-  postgres_ob_router_stats:
-    type: postgres
-    table: ob_router_stats
-    schema: public
-    secret_name: PRODUCTION_DATABASE_SECRET
-    description: "Postgres sink for: router_stats"
-    from: ob_router_stats
-  postgres_router_stats:
-    type: postgres
-    table: router_stats
-    schema: public
-    secret_name: PRODUCTION_DATABASE_SECRET
-    description: "Postgres sink for: ob_router_stats"
-    from: router_stats
