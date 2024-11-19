@@ -19,7 +19,13 @@ export async function reliableFetch(
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
   return _.try(() => {
     return _.retry(retryOptions ?? {}, async () =>
-      fetch(request).then((res) => (res.ok ? res : Promise.reject(res))),
+      fetch(request).then((res) => {
+        return res.ok
+          ? res
+          : res.text().then((text) => {
+              throw new Error(text)
+            })
+      }),
     )
   })()
 }

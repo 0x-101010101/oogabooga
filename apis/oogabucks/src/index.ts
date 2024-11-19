@@ -170,6 +170,7 @@ export const app = createElysiaCore({
               cron: { syncConfirms },
             },
           }) => {
+            logger.info('Manual cron job trigger')
             syncConfirms.trigger()
           },
         )

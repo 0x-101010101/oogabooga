@@ -1,5 +1,6 @@
 import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import {
   rewardConfirmations,
@@ -206,6 +207,27 @@ export const getPendingConfirmations = async (db: DB) =>
     .where(() => isNull(rewardConfirmations.passphrase))
     .innerJoin(rewardPassphrase, eq(rewards.code, rewardPassphrase.rewardCode))
 
+const tweetQuerySchema = z.object({
+  data: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string(),
+        referenced_tweets: z.array(
+          z.object({ type: z.string(), id: z.string() }),
+        ),
+      }),
+    )
+    .optional(),
+  meta: z.object({
+    result_count: z.number(),
+    next_token: z.string().optional(),
+    // TODO: handle the case where count is greater than 100
+  }),
+})
+
+type TweetQuery = z.infer<typeof tweetQuerySchema>
+
 export const queryTweets = async (
   rewards: {
     code: string
@@ -219,59 +241,52 @@ export const queryTweets = async (
     logger.info('No rewards to query tweets')
     return safeResult([])
   }
+  const completed: NonNullable<TweetQuery['data']> = []
 
-  const query = rewards
-    .map(
-      ({ twitterUserId, conversationId }) =>
-        `(conversation_id%3A${conversationId}%20from%3A${twitterUserId})`,
-    )
-    .join('%20OR%20')
+  // Twitter api limit, can only query up to 7 tweets per request
+  for (const rewardCluster of _.cluster(rewards, 7)) {
+    const query = rewardCluster
+      .map(
+        ({ twitterUserId, conversationId }) =>
+          `(conversation_id%3A${conversationId}%20from%3A${twitterUserId})`,
+      )
+      .join('%20OR%20')
 
-  // Post needs to prepend with "ooga booga "
-  const [err, res] = await reliableFetchJson(
-    z.object({
-      data: z
-        .array(
-          z.object({
-            id: z.string(),
-            text: z.string(),
-            referenced_tweets: z.array(
-              z.object({ type: z.string(), id: z.string() }),
-            ),
-          }),
-        )
-        .optional(),
-      meta: z.object({
-        result_count: z.number(),
-        next_token: z.string().optional(),
-        // TODO: handle the case where count is greater than 100
-      }),
-    }),
-    new Request(
-      `https://api.twitter.com/2/tweets/search/recent?query=%22ooga%20booga%20%22%20(${query})&max_results=100&expansions=referenced_tweets.id`,
-      {
-        headers: {
-          Authorization: `Bearer ${TWITTER_TOKEN}`,
+    // Post needs to prepend with "ooga booga "
+    const [err, res] = await reliableFetchJson(
+      tweetQuerySchema,
+      new Request(
+        `https://api.twitter.com/2/tweets/search/recent?query=%22ooga%20booga%20%22%20(${query})&max_results=100&expansions=referenced_tweets.id`,
+        {
+          headers: {
+            Authorization: `Bearer ${TWITTER_TOKEN}`,
+          },
         },
-      },
-    ),
-  )
+      ),
+    )
 
-  if (err) {
-    logger.error('Error fetching tweets on cron', err)
-    return safeErrorStr('Error fetching tweets')
+    if (err) {
+      logger.error('Error fetching tweets on cron', err)
+      // Don't try again but continue with current results
+      break
+    }
+
+    if (res.meta.next_token) {
+      logger.error('Next token not handled', res.meta.next_token)
+    }
+
+    completed.push(...(res.data ?? []))
+    logger.info(
+      `Fetched tweets query:${rewardCluster.length} found:${res.meta.result_count}`,
+    )
   }
 
-  if (res.meta.next_token) {
-    logger.error('Next token not handled', res.meta.next_token)
-  }
-
-  if (!res.data) {
+  if (completed.length === 0) {
     logger.info('No rewards confirmed')
     return safeResult([])
   }
 
-  const rewardsConfirmed = res.data
+  const rewardsConfirmed = completed
     .map(({ text, referenced_tweets, id }) => {
       if (referenced_tweets.length !== 1) {
         logger.error('Unexpected referenced tweets', {
