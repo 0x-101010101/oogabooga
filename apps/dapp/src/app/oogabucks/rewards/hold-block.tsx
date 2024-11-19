@@ -13,15 +13,26 @@ const HoldBlock = () => {
         />
         <div>
           <p className="text-[15px] font-medium text-white">
-            Hold your Ooga Bucks until $OOGA TGE
+            Hold your Ooga Bucks until $OOGA{' '}
+            <Image
+              src="/token-logos/oogabucks.png"
+              alt="Ooga Bucks"
+              width={14}
+              height={14}
+            />{' '}
+            TGE
           </p>
           <p className="text-[13px] font-normal text-textSecondary">
             Your wallet will be automatically airdropped the equivalent $OOGA at
             10m FDV upon TGE with no vesting.
-          </p>
-
-          <p className="text-[13px] font-normal text-textSecondary">
+            <br />
             Note that Ooga Bucks are non-transferable.
+          </p>
+          <p className="text-[15px] font-medium text-white">
+            Redeem your Ooga Bucks 1:1 for USDC
+          </p>
+          <p className="text-[13px] font-normal text-textSecondary">
+            This is an irreversible action.
           </p>
         </div>
       </ObWrapper>

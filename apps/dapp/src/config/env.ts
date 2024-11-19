@@ -29,7 +29,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   LP_URL: 'https://ooga-booga-dapp-lp.vercel.app/',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,
-  OB_URL: 'https://ooga-booga-dapp.vercel.app/',
+  OB_URL: 'https://oogabooga-dapp.vercel.app/',
   OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
   SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
   OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',

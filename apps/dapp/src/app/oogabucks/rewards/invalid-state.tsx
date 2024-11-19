@@ -8,11 +8,10 @@ const InvalidState = () => {
     <div className="flex flex-col justify-center items-center w-full h-full">
       <Image src="/sad-bera.png" alt="Sad Bera" width={200} height={200} />
       <p className="text-[35px] leading-[40px] relative top-[-25px] text-white font-medium text-center">
-        We were unable to verify
-        <br /> your reward{' '}
+        This reward has already been claimed
       </p>
       <p className="relative top-[-25px]  text-gray-500 text-center">
-        If you believe this is an error, please open a ticket in our discord
+        If you believe this is an error, please open a ticket in our discord{' '}
       </p>
 
       <Link target="_blank" href={SOCIAL_MEDIA_LINKS.discord}>

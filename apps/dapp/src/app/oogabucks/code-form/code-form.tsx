@@ -31,7 +31,7 @@ const CodeForm = () => {
         </h4>
         <div className="flex flex-row gap-2">
           <div
-            className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-primary' : ''} overflow-hidden w-full md:w-[180px]`}
+            className={`h-[50px] flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-primary' : ''} overflow-hidden w-full md:w-[180px]`}
           >
             <Controller
               name="oogaBucksCode"
@@ -41,7 +41,7 @@ const CodeForm = () => {
                   <Input
                     {...field}
                     placeholder="Enter code"
-                    className="rounded-l-none w-full"
+                    className="rounded-l-none w-full h-[50px]"
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                   />

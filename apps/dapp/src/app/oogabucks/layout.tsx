@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
-  title: 'Ooga Bucks campaign',
+  title: 'Ooga Bucks',
   description:
     'Get rewards for tweeting about Ooga Booga - Berachain’s Native Liquidity Aggregator',
   metadataBase: new URL(CONFIG.OB_URL),
