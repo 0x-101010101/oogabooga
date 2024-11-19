@@ -792,20 +792,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x257115d5293F377E43382591f485DBCc5786975c',
-      decimals: 18,
-      symbol: 'BHOT',
-      name: 'BHoneyOT',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x88F0bc87246Ec8B44AA9641B14c99e7b01Dde86D',
-      decimals: 18,
-      symbol: 'BHYT',
-      name: 'BHoneyYT',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xB43fd1dC4f02d81f962E98203b2cc4FD9E342964',
       decimals: 18,
       symbol: 'PAW',
@@ -868,14 +854,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'ZERU',
       name: 'Zeru Token',
       tokenURI: `${OB_STATIC_IMAGE_URL}/zeru.png`,
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x12Afd7A3324B689e32eEa71902DCbA5ED72Ee67E',
-      decimals: 18,
-      symbol: 'zberaHONEY',
-      name: 'zberaHONEY',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/zberahoney.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
