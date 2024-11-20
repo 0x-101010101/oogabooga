@@ -12,6 +12,7 @@ export const useTokenIcons = () => {
           name: token.name,
           symbol: token.symbol,
           iconUrl: token.tokenURI,
+          address: token.address,
         })) ?? [],
     [tokensData],
   )

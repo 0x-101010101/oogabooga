@@ -6,6 +6,8 @@ import { SankeyNodeLabel } from '@/components/token-route/sankey/nodes/sankey-no
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { NodeDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
+import { isEqualAddress } from '@/lib/utils'
+import type { Address } from 'viem'
 
 interface SankeyNodeLabelsProps {
   nodes: NodeDataPoint[]
@@ -24,8 +26,8 @@ export const SankeyNodeLabels = ({
 
         //@ts-ignore
         const text = node.symbol ?? ''
-        const iconUrl = data?.find(
-          (token) => token.symbol?.toLowerCase() === text.toLowerCase(),
+        const iconUrl = data?.find((token) =>
+          isEqualAddress(token.address, node.name as Address),
         )?.iconUrl
 
         const textProps = getTextProps(node, !!iconUrl)

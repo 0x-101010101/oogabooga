@@ -4,6 +4,7 @@ import { formatPoolName } from '@/components/token-route/sankey/tooltip/helpers'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
+import { isEqualAddress } from '@/lib/utils'
 
 type TooltipProps = {
   activeIndexes?: number[]
@@ -30,16 +31,14 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   )
 
   const sourceImg =
-    data?.find(
-      (token) =>
-        //@ts-ignore
-        token.symbol.toLowerCase() === source?.source.symbol.toLowerCase(),
+    data?.find((token) =>
+      //@ts-ignore
+      isEqualAddress(token.address, source?.source.name),
     )?.iconUrl ?? DEFAULT_TOKEN_ICON
   const targetImg =
-    data?.find(
-      (token) =>
-        //@ts-ignore
-        token.symbol.toLowerCase() === target?.target.symbol.toLowerCase(),
+    data?.find((token) =>
+      //@ts-ignore
+      isEqualAddress(token.address, target?.target.name),
     )?.iconUrl ?? DEFAULT_TOKEN_ICON
 
   const sourceX = 35
