@@ -5,20 +5,21 @@ import { formatWithSpaces, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import type { Address } from 'viem'
 
 const setTokenFromParams = (
-  tokenSymbolParam: string | null,
+  tokenAddressParam: Address | null,
   tokens: Token[],
   currentToken: Token,
   setToken: (token: Token) => void,
 ) => {
-  if (tokenSymbolParam) {
-    const paramToken = tokens.find(
-      (token) => token.symbol?.toUpperCase() === tokenSymbolParam.toUpperCase(),
+  if (tokenAddressParam) {
+    const paramToken = tokens.find((token) =>
+      isEqualAddress(token.address, tokenAddressParam),
     )
     if (
       paramToken &&
-      paramToken.address.toUpperCase() !== currentToken.address.toUpperCase()
+      !isEqualAddress(paramToken.address, currentToken.address)
     ) {
       setToken(paramToken)
       return paramToken.address
@@ -32,8 +33,8 @@ export const useFillFormWithSearchParams = () => {
 
   const searchParams = useSearchParams()
 
-  const fromTokenSymbolParam = searchParams.get('fromToken')
-  const toTokenSymbolParam = searchParams.get('toToken')
+  const fromTokenAddressParam = searchParams.get('fromToken') as Address
+  const toTokenAddressParam = searchParams.get('toToken') as Address
   const amountParam = searchParams.get('amount')
 
   const swapForm = useSwapFormContext()
@@ -51,13 +52,13 @@ export const useFillFormWithSearchParams = () => {
     if (!tokens?.length) return
 
     const fromTokenSetAddress = setTokenFromParams(
-      fromTokenSymbolParam,
+      fromTokenAddressParam,
       tokens,
       fromToken,
       setFromToken,
     )
     const toTokenSetAddress = setTokenFromParams(
-      toTokenSymbolParam,
+      toTokenAddressParam,
       tokens,
       toToken,
       setToToken,
@@ -79,14 +80,14 @@ export const useFillFormWithSearchParams = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    const fromTokenSymbol = fromToken?.symbol?.toUpperCase()
-    const toTokenSymbol = toToken?.symbol?.toUpperCase()
-    if (!isFilled || !fromTokenSymbol || !toTokenSymbol) return
+    const fromTokenAddress = fromToken?.address?.toUpperCase()
+    const toTokenAddress = toToken?.address?.toUpperCase()
+    if (!isFilled || !fromTokenAddress || !toTokenAddress) return
 
     const params = new URLSearchParams()
 
-    if (fromToken) params.set('fromToken', fromTokenSymbol)
-    if (toToken) params.set('toToken', toTokenSymbol)
+    if (fromToken) params.set('fromToken', fromTokenAddress)
+    if (toToken) params.set('toToken', toTokenAddress)
     if (fromTokenAmount && !fromTokenAmount.includes('e'))
       params.set('amount', fromTokenAmount)
 
