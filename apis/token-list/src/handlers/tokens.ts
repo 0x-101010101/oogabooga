@@ -13,7 +13,7 @@ const DEFAULT_CHAIN_ID = ChainId.BERACHAIN_BARTIO.toString()
 
 export const tokens = new Elysia()
   .get('/', ({ set, error }) => {
-    set.headers['cache-control'] = 's-maxage=900, stale-while-revalidate=86400'
+    set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
     const chainIdNumber = Number(DEFAULT_CHAIN_ID)
     if (!isExtractorSupportedChainId(chainIdNumber)) {
@@ -37,7 +37,7 @@ export const tokens = new Elysia()
     ]
   })
   .get('/tokens', ({ set, error }) => {
-    set.headers['cache-control'] = 's-maxage=900, stale-while-revalidate=86400'
+    set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
     const chainIdNumber = Number(DEFAULT_CHAIN_ID)
     if (!isExtractorSupportedChainId(chainIdNumber)) {
