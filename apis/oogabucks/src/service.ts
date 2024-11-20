@@ -130,11 +130,17 @@ export const registerReward = async (db: DB, code: string, tweetId: string) => {
         text: z.string(),
         conversation_id: z.string(),
       }),
-      includes: z.object({
-        users: z.array(
-          z.object({ id: z.string(), name: z.string(), username: z.string() }),
-        ),
-      }),
+      includes: z
+        .object({
+          users: z.array(
+            z.object({
+              id: z.string(),
+              name: z.string(),
+              username: z.string(),
+            }),
+          ),
+        })
+        .optional(),
     }),
     new Request(
       `https://api.twitter.com/2/tweets/${tweetId}?expansions=in_reply_to_user_id&tweet.fields=conversation_id`,
@@ -153,15 +159,21 @@ export const registerReward = async (db: DB, code: string, tweetId: string) => {
 
   const {
     data: { text, in_reply_to_user_id },
-    includes: { users },
+    includes,
   } = res
 
   if (!in_reply_to_user_id) {
     return safeErrorStr('Tweet not a reply')
   }
 
+  if (!includes) {
+    logger.warning('Includes not found', { res, code, tweetId })
+  }
+
   // Extract username from tweet
-  const replyUser = users.find((user) => user.id === in_reply_to_user_id)
+  const replyUser = includes?.users.find(
+    (user) => user.id === in_reply_to_user_id,
+  )
   if (!replyUser) {
     return safeErrorStr('Reply user not found')
   }
