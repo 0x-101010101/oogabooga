@@ -1,8 +1,8 @@
+import { OOGA_BUCKS_DESCRIPTION_LINK } from '@/app/oogabucks/constant'
 import VerificationCode from '@/app/oogabucks/rewards/verification-code'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { IS_DEV_ENV } from '@/config/env'
-import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
 import Image from 'next/image'
 import Link from 'next/link'
 import { arbitrum, arbitrumSepolia } from 'viem/chains'
@@ -44,7 +44,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
             replying). See here for more information:
             {'   '}
             {'  '}
-            <Link href={SOCIAL_MEDIA_LINKS.twitter}>
+            <Link href={OOGA_BUCKS_DESCRIPTION_LINK}>
               <Image
                 src="/logos/x.png"
                 alt="Twitter"
@@ -59,7 +59,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
             Learn more about Ooga Bucks here:
             {'   '}
             {'  '}
-            <Link href={SOCIAL_MEDIA_LINKS.twitter}>
+            <Link href={OOGA_BUCKS_DESCRIPTION_LINK}>
               <Image
                 src="/logos/x.png"
                 alt="Twitter"
