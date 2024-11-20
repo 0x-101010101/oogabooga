@@ -643,14 +643,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xD8DAC522e727B4D9E2F536187dACd02A1C8B4860',
-      decimals: 8,
+      decimals: 18,
       symbol: 'swETH',
       name: 'swETH (Curvance)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/sweth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xB8224f1C2b66aAa8086d2038C2f48773CA8c41Ba',
+      address: '0x97100969B56847bDcA158fD3394B85264ACAd124',
       decimals: 6,
       symbol: 'USDC',
       name: 'USDC (Curvance)',
@@ -658,8 +658,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x1590B0b1389e8870C932F6D0C2a01E26c449a03E',
-      decimals: 6,
+      address: '0xD018E3fDDD28a58886c9036944CfB9872292f883',
+      decimals: 8,
       symbol: 'wBTC',
       name: 'wBTC (Curvance)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/wbtc.png`,
