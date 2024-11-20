@@ -10,7 +10,13 @@ import {
 } from '@oogabooga/database/src/schema/main-schema'
 import { eq } from 'drizzle-orm'
 import { addRewardAuthorApiKey, auth } from './auth'
-import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, signerAccount } from './config'
+import {
+  IS_PROD,
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  signerAccount,
+} from './config'
 import { db } from './db'
 import {
   createCode,
@@ -126,7 +132,9 @@ export const app = createElysiaCore({
   .use(
     cron({
       name: 'syncConfirms',
-      pattern: Patterns.EVERY_5_MINUTES,
+      pattern: IS_PROD
+        ? Patterns.EVERY_5_MINUTES
+        : Patterns.EVERY_DAY_AT_MIDNIGHT,
       run: syncConfirmedTweets,
     }),
   )
