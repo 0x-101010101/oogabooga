@@ -4,13 +4,11 @@ import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'Ooga Bucks',
-  description:
-    'Get rewards for tweeting about Ooga Booga - Berachain’s Native Liquidity Aggregator',
+  description: "Berachain's native liquidity aggregator.",
   metadataBase: new URL(CONFIG.OB_URL),
   openGraph: {
-    description:
-      'Get rewards for tweeting about Ooga Booga - Berachain’s Native Liquidity Aggregator',
-    title: 'Ooga Bucks campaign',
+    description: "Berachain's native liquidity aggregator.",
+    title: 'Ooga Bucks',
     images: [
       {
         url: '/ooga-bucks-social-preview.png',
@@ -22,9 +20,8 @@ export const metadata: Metadata = {
     url: CONFIG.OB_URL,
   },
   twitter: {
-    description:
-      'Get rewards for tweeting about Ooga Booga - Berachain’s Native Liquidity Aggregator',
-    title: 'Ooga Bucks campaign',
+    description: "Berachain's native liquidity aggregator.",
+    title: 'Ooga Bucks',
     images: ['/ooga-bucks-social-preview.png'],
   },
 }

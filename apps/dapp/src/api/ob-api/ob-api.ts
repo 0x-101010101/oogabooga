@@ -1,6 +1,6 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
-import type { ExtractElysiaReturn } from '@/lib/utils'
+import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/src/types'
@@ -286,3 +286,34 @@ export const getSwapEventByTxnHash = async (
   size: number,
   hash: Hex,
 ) => getSwapEvents(page, size, undefined, hash)
+
+export const checkAddress = async (address: Address) => {
+  const res = await fetch(
+    'https://api.hypernative.xyz/assets/reputation/addresses',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-client-id': 'PkfKSYs3SW35jUgLbL42',
+        'x-client-secret': 'pPP%hKW4KQItr8fUJd#bdsMIOl12Y@NyS4l&P29l',
+      },
+      body: JSON.stringify({
+        addresses: [address],
+        chains: [],
+        flagIds: [],
+      }),
+    },
+  )
+
+  if (!res.ok) {
+    // Accepting if the API is failing
+    return true
+  }
+  const json = await res.json()
+
+  if (!isEqualAddress(address, json.data[0].address)) {
+    return true
+  }
+
+  return json.data[0].recommendation !== 'Deny'
+}
