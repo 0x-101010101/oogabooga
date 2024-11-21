@@ -94,7 +94,7 @@ const Redeem = () => {
         onClick={swapToUsdc}
         isLoading={isPending}
       >
-        Sell
+        Redeem
       </Button>
     </div>
   )
