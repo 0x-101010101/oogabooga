@@ -13,11 +13,14 @@ const GetCode = () => {
   const rewardsForm = useRewardsFormContext()
   const { toast } = useToast()
 
-  const onSuccess = () => {
+  const onSuccess = (code: string) => {
+    const formattedText = `Congratulations!\n\nThanks for your post about Ooga Booga!\n\nYou are eligible for 6.9 Ooga Bucks.\n\nUse this code to access your Ooga Bucks through the link in our bio!\n\n${code}`
+
+    navigator.clipboard.writeText(data ? formattedText : '')
     toast({
       variant: 'default',
       description: Toast({
-        text: 'Successfully registered the tweet',
+        text: 'Successfully copied the code',
         type: 'success',
       }),
     })
@@ -28,7 +31,7 @@ const GetCode = () => {
     queryFn: async () => {
       try {
         const result = await fetchCode(currentApiKey)
-        onSuccess()
+        onSuccess(result)
         return result
       } catch (e) {
         toast({
@@ -43,6 +46,7 @@ const GetCode = () => {
     },
     enabled: false,
   })
+  const formattedText = `Congratulations!\n\nThanks for your post about Ooga Booga!\n\nYou are eligible for 6.9 Ooga Bucks.\n\nUse this code to access your Ooga Bucks through the link in our bio!\n\n${data}`
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -52,18 +56,18 @@ const GetCode = () => {
   }, [data])
 
   const getCode = async () => {
-    refetch()
+    await refetch()
   }
+
   return (
     <div className="flex flex-row gap-4 items-end">
       <Button className="w-[150px]" onClick={getCode} isLoading={isFetching}>
         Get the code
       </Button>
       <div>
-        <p>Link is:</p>
         <CopyLabel
           containerClasses="rounded-lg h-[40px] leading-[40px] border border-border px-[14px] w-fit"
-          contentToCopy={data ? data : ''}
+          contentToCopy={data ? formattedText : ''}
           copyButtonText="Copy"
           labelText={data ? data : ''}
           labelTextClasses="text-[13px] normal"

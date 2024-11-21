@@ -58,6 +58,7 @@ const RegisterTweet = () => {
 
   const registerTweet = async () => {
     refetch()
+    rewardsForm.setValue('tweetLink', '')
   }
 
   return (
