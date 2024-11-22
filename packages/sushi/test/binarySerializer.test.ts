@@ -1,3 +1,4 @@
+import type { Hex } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   BinReadStream,
@@ -17,6 +18,12 @@ const bigUIntTestValues = [
   0x2a3b4c5dn,
   89758046378569170218934721n,
 ]
+
+const bytes32TestValues: Hex[] = [
+  '0xf74a682b45f488df08a77dc6af07364e94e4ed98000000000000000000000005',
+  '0x0',
+]
+
 const bigIntTestValues = [
   0n,
   1n,
@@ -159,6 +166,19 @@ describe('Binary Serialization', () => {
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
         const val = deserializer.bigInt()
+        expect(val).equals(testValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
+    it('bytes32', () => {
+      const testValues = bytes32TestValues
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.bytes32(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.bytes32()
         expect(val).equals(testValues[i])
       }
       expect(i).equals(testValues.length)

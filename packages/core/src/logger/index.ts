@@ -14,7 +14,9 @@ import { captureException, captureMessage, initSentry } from './sentry'
  */
 export class LoggerProvider {
   private pino = pino(
-    {},
+    {
+      level: process.env['PINO_LEVEL'] || 'info',
+    },
     pino.multistream([
       { level: 'error', stream: process.stderr },
       { level: 'fatal', stream: process.stderr },

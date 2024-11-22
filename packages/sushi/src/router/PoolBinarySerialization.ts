@@ -8,6 +8,10 @@ import {
 } from '../serializer/BinarySerialization.js'
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
+  BalV2ComposableStablePoolCore,
+  BalV2ComposableStableRPool,
+  BalV2WeightedPoolCore,
+  BalV2WeightedRPool,
   BeradromeRPool,
   BeradromeRedeemRPool,
   BerpRPool,
@@ -27,6 +31,8 @@ import {
 } from '../tines/index.js'
 import type { LiquidityProviders } from './liquidity-providers/index.js'
 import {
+  BalancerV2ComposableStablePoolCode,
+  BalancerV2WeightedPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
   BerpPoolCode,
@@ -50,6 +56,8 @@ enum PoolTypeIndex {
   Beradrome = 5,
   BeradromeRedeem = 6,
   Bex = 7,
+  BalancerV2ComposableStable = 91,
+  BalancerV2Weighted = 92,
   HoneySwap = 11,
   Berp = 12,
   Marginal = 14,
@@ -218,6 +226,47 @@ export function serializePoolsBinary(
       stream.uint24(tokenIndex.get(p.token1.address) as number)
       stream.bigUInt(p.liquidity)
       stream.bigUInt(p.sqrtPriceX96)
+    } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.BalancerV2ComposableStable)
+      stream.address(p.core.vault)
+      stream.bytes32(p.core.poolId)
+      stream.uint24(p.index0)
+      stream.uint24(p.index1)
+      stream.uint24(p.core.tokens.length)
+      p.core.tokens.forEach((t) => {
+        stream.uint24(tokenIndex.get(t.address) as number)
+      })
+      stream.uint32(p.core.fee * FEE_FRACTIONS)
+      stream.uint24(p.core.reserves.length)
+      p.core.reserves.forEach((r) => {
+        stream.bigUInt(r)
+      })
+      stream.bigUInt(p.core.ampPrecision)
+      stream.bigUInt(p.core.startAmplificationValue)
+      stream.bigUInt(p.core.endAmplificationValue)
+      stream.bigUInt(p.core.startAmplificationChangeTime)
+      stream.bigUInt(p.core.endAmplificationChangeTime)
+    } else if (pc instanceof BalancerV2WeightedPoolCode) {
+      const p = pc.pool
+      stream.uint8(PoolTypeIndex.BalancerV2Weighted)
+      stream.address(p.core.vault)
+      stream.bytes32(p.core.poolId)
+      stream.uint24(p.index0)
+      stream.uint24(p.index1)
+      stream.uint24(p.core.tokens.length)
+      p.core.tokens.forEach((t) => {
+        stream.uint24(tokenIndex.get(t.address) as number)
+      })
+      stream.uint32(p.core.fee * FEE_FRACTIONS)
+      stream.uint24(p.core.reserves.length)
+      p.core.reserves.forEach((r) => {
+        stream.bigUInt(r)
+      })
+      stream.uint24(p.core.weights.length)
+      p.core.weights.forEach((r) => {
+        stream.bigUInt(r)
+      })
     } else {
       logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
     }
@@ -341,6 +390,18 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Marginal:
         pools[i++] = new MarginalPoolCode(
           readMarginalRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.BalancerV2ComposableStable:
+        pools[i++] = new BalancerV2ComposableStablePoolCode(
+          readBalV2ComposableStableRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.BalancerV2Weighted:
+        pools[i++] = new BalancerV2WeightedPoolCode(
+          readBalV2WeightedRPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
         )
         break
@@ -581,6 +642,90 @@ function readMarginalRPool(
   const sqrtPriceX96 = stream.bigUInt()
 
   return new MarginalRPool(address, token0, token1, liquidity, sqrtPriceX96)
+}
+
+function readBalV2ComposableStableRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV2ComposableStableRPool {
+  const vault = stream.address()
+  const poolId = stream.bytes32()
+  const index0 = stream.uint24()
+  const index1 = stream.uint24()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+
+  const fee = stream.uint32() / FEE_FRACTIONS
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const ampPrecision = stream.bigUInt()
+  const startAmplificationValue = stream.bigUInt()
+  const endAmplificationValue = stream.bigUInt()
+  const startAmplificationChangeTime = stream.bigUInt()
+  const endAmplificationChangeTime = stream.bigUInt()
+
+  const core = new BalV2ComposableStablePoolCore({
+    vault,
+    tokens,
+    fee,
+    poolId,
+    reserves,
+    ampPrecision,
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+  })
+  return new BalV2ComposableStableRPool(core, index0, index1)
+}
+
+function readBalV2WeightedRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV2WeightedRPool {
+  const vault = stream.address()
+  const poolId = stream.bytes32()
+  const index0 = stream.uint24()
+  const index1 = stream.uint24()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+
+  const fee = stream.uint32() / FEE_FRACTIONS
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const weightsLength = stream.uint24()
+  const weights: bigint[] = []
+  for (let i = 0; i < weightsLength; ++i) {
+    weights.push(stream.bigUInt())
+  }
+
+  const core = new BalV2WeightedPoolCore({
+    vault,
+    tokens,
+    fee,
+    poolId,
+    reserves,
+    weights,
+  })
+  return new BalV2WeightedRPool(core, index0, index1)
 }
 
 export function comparePoolArrays(

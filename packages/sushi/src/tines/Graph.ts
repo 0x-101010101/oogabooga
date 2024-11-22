@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
+import { BalancerV2Error } from '../error'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
@@ -354,7 +355,6 @@ export class Edge {
       this.amountInPrevious = -inNew
       this.amountOutPrevious = -outNew
     }
-    this.pool.setCurrentFlow(inNew, -outNew, this.spentGasNew)
     this.spentGas = this.spentGasNew
 
     ASSERT(
@@ -410,6 +410,7 @@ export class Edge {
         outInc: ${outInc},
         direction: ${this.direction}`,
     )
+    this.pool.setCurrentFlow(inNew, -outNew, this.spentGasNew)
   }
 }
 
@@ -1016,6 +1017,7 @@ export class Graph {
           if (_err instanceof LowLiquidityError) {
           } else if (_err instanceof SingleSideLiquidity) {
           } else if (_err instanceof InsufficientSwapAmount) {
+          } else if (_err instanceof BalancerV2Error) {
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
             logger.error('calcOutput error', _err, e.pool.address)

@@ -3,6 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
+import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
@@ -77,7 +78,10 @@ export class PriceProvider {
           )}ms cpu time)`,
         )
     } catch (e) {
-      logger.error('updatePrices error', e)
+      if (e instanceof BalancerV2Error) {
+      } else {
+        logger.error('updatePrices error', e)
+      }
     } finally {
       setTimeout(
         () => this.updatePrices(currency),

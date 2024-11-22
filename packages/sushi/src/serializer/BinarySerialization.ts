@@ -1,11 +1,13 @@
 import { logger } from '@oogabooga/core/logger'
-import type { Address } from 'viem'
+import invariant from 'tiny-invariant'
+import { type Address, type Hex, hexToBigInt } from 'viem'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
 const MAX_BYTE4_VALUE = 2 ** 32 - 1
 const INT24_SHIFT = 1 << 23
 const TWO64 = 2n ** 64n
+const MAX_BYTES32_BIGINT = 2n ** 256n - 1n
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
@@ -73,6 +75,17 @@ export class BinWriteStream {
       this.data[this.position++] = num % 256
       num /= 256
     }
+  }
+
+  bytes32(bytes: Hex) {
+    const bigIntNumber = hexToBigInt(bytes)
+
+    invariant(
+      bigIntNumber < MAX_BYTES32_BIGINT,
+      'Bytes length exceeds max bigint serialization capacity',
+    )
+
+    return this.bigInt(bigIntNumber)
   }
 
   float64(num: number) {
@@ -269,6 +282,12 @@ export class BinReadStream {
     floatArrayAsUint8.set(this.data.subarray(this.position, this.position + 8))
     this.position += 8
     return floatArray[0] as number
+  }
+
+  bytes32(): Hex {
+    const hexAsBigInt = this.bigInt()
+
+    return `0x${hexAsBigInt.toString(16)}`
   }
 
   bigUInt(): bigint {

@@ -6,5 +6,5 @@ export const OB_EXECUTOR_SUPPORTED_CHAIN_IDS = [
 
 export type OBExecutorChainId = (typeof OB_EXECUTOR_SUPPORTED_CHAIN_IDS)[number]
 export const OB_EXECUTOR_ADDRESS: Record<OBExecutorChainId, `0x${string}`> = {
-  [ChainId.BERACHAIN_BARTIO]: '0xE72b29b62309F18f8759E6E26aD807B549C61bbA',
+  [ChainId.BERACHAIN_BARTIO]: '0xaD4Fe0d91A8b0050e61EC02A26512bF804Ecd039',
 } as const

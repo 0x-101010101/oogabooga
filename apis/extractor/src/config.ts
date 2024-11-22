@@ -2,6 +2,7 @@ import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import type {
   ExtractorConfig,
   FactoryAlgebra,
+  FactoryBalancerV2,
   FactoryBex,
   FactoryMarginal,
   FactoryV2,
@@ -158,6 +159,15 @@ export function factoryMarginal(): FactoryMarginal {
   }
 }
 
+export function factoryBurrBear(): FactoryBalancerV2 {
+  return {
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
+    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    provider: LiquidityProviders.BurrBear,
+  }
+}
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -202,6 +212,8 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
+    factoriesWeightedBalancerV2: [factoryBurrBear()],
+    factoriesComposableStableBalancerV2: [factoryBurrBear()],
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',

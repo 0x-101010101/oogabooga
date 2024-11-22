@@ -1,8 +1,10 @@
 import invariant from 'tiny-invariant'
-import { type Address, type Hex, formatUnits } from 'viem'
-import type { RToken } from '../../RPool'
+import { formatUnits } from 'viem'
 import { MathSol } from '../BalV2Math'
-import { BalV2PoolCore } from '../BalV2PoolCore'
+import {
+  type BalV2PoolConstructorParams,
+  BalV2PoolCore,
+} from '../BalV2PoolCore'
 import { BalV2RPool } from '../BalV2RPool'
 
 // Fee 0.001 = swapFeePercentage / 1e18
@@ -15,14 +17,20 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const i = direction ? this.index0 : this.index1
     const o = direction ? this.index1 : this.index0
 
-    invariant(this.core.reserves[i], 'Balv2Weighted calcOutByIn reserves[i]')
-    invariant(this.core.reserves[o], 'Balv2Weighted calcOutByIn reserves[o]')
+    invariant(
+      this.core.currentReserve(i),
+      'Balv2Weighted calcOutByIn current reserve i',
+    )
+    invariant(
+      this.core.currentReserve(o),
+      'Balv2Weighted calcOutByIn current reserve o',
+    )
     invariant(this.core.weights[i], 'Balv2Weighted calcOutByIn weights[i]')
     invariant(this.core.weights[o], 'Balv2Weighted calcOutByIn weights[o]')
 
     // Update Bi and Bo depending on previous flow
-    const Bi = this.core.reserves[i]
-    const Bo = this.core.reserves[o]
+    const Bi = this.core.currentReserve(i)
+    const Bo = this.core.currentReserve(o)
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
     // Subtract by fees
@@ -47,13 +55,25 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const o = direction ? this.index1 : this.index0
 
     // Update Bi and Bo depending on previous flow
-    invariant(this.core.reserves[i], 'BalV2Weighted calcInByOut: reserves[i]')
-    invariant(this.core.reserves[o], 'BalV2Weighted calcInByOut: reserves[o]')
-    invariant(this.core.weights[i], 'BalV2Weighted calcInByOut: weights[i]')
-    invariant(this.core.weights[o], 'BalV2Weighted calcInByOut: weights[o]')
+    invariant(
+      this.core.currentReserve(i),
+      'BalV2Weighted calcInByOut: current reserve i',
+    )
+    invariant(
+      this.core.currentReserve(o),
+      'BalV2Weighted calcInByOut: current reserve o',
+    )
+    invariant(
+      this.core.weights[i],
+      'BalV2Weighted calcInByOut: current reserve i',
+    )
+    invariant(
+      this.core.weights[o],
+      'BalV2Weighted calcInByOut: current reserve o',
+    )
 
-    const Bi = this.core.reserves[i]
-    const Bo = this.core.reserves[o]
+    const Bi = this.core.currentReserve(i)
+    const Bo = this.core.currentReserve(o)
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
     const Ao = BigInt(amountOut)
@@ -79,8 +99,8 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const o = !direction ? this.index1 : this.index0
 
     // Update Bi and Bo depending on previous flow
-    const Bi = Number(this.core.reserves[i])
-    const Bo = Number(this.core.reserves[o])
+    const Bi = Number(this.core.currentReserve(i))
+    const Bo = Number(this.core.currentReserve(o))
     invariant(this.core.weights[i], 'BalV2Weighted price: weights[i]')
     invariant(this.core.weights[o], 'BalV2Weighted price: weights[o]')
 
@@ -91,47 +111,31 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
   }
 }
 
-export class BalV2WeightedPoolCore extends BalV2PoolCore {
-  // override calcOutDiff(inpDiff: number, from: number, to: number): number {
-  //   throw new Error('Method not implemented.')
-  // }
-  // override calcCurrentPriceWithoutFee(from: number, to: number): number {
-  //   throw new Error('Method not implemented.')
-  // }
-
-  constructor(
-    vault: Address,
-    tokens: RToken[],
-    poolId: Hex,
-    fee: number,
-    reserves: bigint[],
-    readonly weights: bigint[],
-  ) {
-    // TODO: handle deserialization
-    super(vault, tokens, poolId, fee, reserves)
-    this.weights = weights
+export type BalV2WeightedPoolCoreConstructorParams =
+  BalV2PoolConstructorParams & {
+    weights: bigint[]
   }
-}
 
-export function createBalV2WeightedRPoolsForMultiPool(
-  vault: Address,
-  tokens: RToken[],
-  poolId: Hex,
-  fee: number,
-  reserves: bigint[],
-  weights: bigint[],
-) {
-  const core = new BalV2WeightedPoolCore(
+export class BalV2WeightedPoolCore extends BalV2PoolCore {
+  weights: bigint[]
+
+  constructor({
     vault,
     tokens,
-    poolId,
     fee,
+    poolId,
     reserves,
     weights,
-  )
-  const pools: BalV2WeightedRPool[] = []
-  for (let i = 0; i < tokens.length; ++i)
-    for (let j = i + 1; j < tokens.length; ++j)
-      pools.push(new BalV2WeightedRPool(core, i, j))
-  return pools
+  }: BalV2WeightedPoolCoreConstructorParams) {
+    super({ vault, tokens, poolId, fee, reserves })
+    this.weights = weights
+  }
+
+  override updateCore({
+    weights,
+    ...baseParams
+  }: BalV2WeightedPoolCoreConstructorParams): void {
+    super.updateCore(baseParams)
+    this.weights = weights
+  }
 }

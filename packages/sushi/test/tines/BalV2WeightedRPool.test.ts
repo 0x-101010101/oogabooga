@@ -1,8 +1,9 @@
-import type { Address } from 'viem'
+import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  type BalV2WeightedRPool,
-  createBalV2WeightedRPoolsForMultiPool,
+  BalV2WeightedPoolCore,
+  BalV2WeightedRPool,
+  type RToken,
 } from '../../src/tines/index'
 
 const tokenBase = (name: string, address: Address) => ({
@@ -13,6 +14,29 @@ const tokenBase = (name: string, address: Address) => ({
   name: name,
   symbol: name,
 })
+
+function createBalV2WeightedRPoolsForMultiPool(
+  vault: Address,
+  tokens: RToken[],
+  poolId: Hex,
+  fee: number,
+  reserves: bigint[],
+  weights: bigint[],
+) {
+  const core = new BalV2WeightedPoolCore({
+    vault,
+    tokens,
+    poolId,
+    fee,
+    reserves,
+    weights,
+  })
+  const pools: BalV2WeightedRPool[] = []
+  for (let i = 0; i < tokens.length; ++i)
+    for (let j = i + 1; j < tokens.length; ++j)
+      pools.push(new BalV2WeightedRPool(core, i, j))
+  return pools
+}
 
 describe('BalV2WeightedRPool', () => {
   let pools: BalV2WeightedRPool[]

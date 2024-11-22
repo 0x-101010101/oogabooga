@@ -3,6 +3,8 @@ import path from 'node:path'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from 'sushi/currency'
 import {
+  type BalancerV2ComposableStablePoolCode,
+  type BalancerV2WeightedPoolCode,
   type BeradromePoolCode,
   type BeradromeRedeemPoolCode,
   type BerpPoolCode,
@@ -17,6 +19,9 @@ import {
   AlgebraPoolWatcher,
   AlgebraPoolWatcherStatus,
 } from './AlgebraPoolWatcher.js'
+import { BalancerV2ExtractorComposableStablePool } from './BalancerV2/BalancerV2ExtractorComposableStablePool.js'
+import { BalancerV2ExtractorWeightedPool } from './BalancerV2/BalancerV2ExtractorWeightedPool.js'
+import type { FactoryBalancerV2 } from './BalancerV2/types.js'
 import {
   BeradromeExtractor,
   type FactoryBeradrome,
@@ -53,6 +58,8 @@ export type ExtractorConfig = {
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
   factoryMarginal?: FactoryMarginal
+  factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
+  factoriesWeightedBalancerV2?: FactoryBalancerV2[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   cacheDir: string
@@ -85,6 +92,8 @@ export class Extractor {
   extractorBex?: BexExtractor
   extractorHoneySwap?: HoneySwapExtractor
   extractorMarginal?: MarginalExtractor
+  extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
+  extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -215,6 +224,27 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoriesComposableStableBalancerV2) {
+      this.extractorComposableStableBalancerV2 =
+        new BalancerV2ExtractorComposableStablePool(
+          this.client,
+          args.factoriesComposableStableBalancerV2,
+          args.cacheDir,
+          this.logFilter,
+          this.multiCallAggregator,
+          this.tokenManager,
+        )
+    }
+    if (args.factoriesWeightedBalancerV2) {
+      this.extractorWeightedBalancerV2 = new BalancerV2ExtractorWeightedPool(
+        this.client,
+        args.factoriesWeightedBalancerV2,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -233,6 +263,8 @@ export class Extractor {
         this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
         this.extractorMarginal?.start(),
+        this.extractorComposableStableBalancerV2?.start(),
+        this.extractorWeightedBalancerV2?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -366,6 +398,14 @@ export class Extractor {
         []
       const poolsMarginal =
         this.extractorMarginal?.getPoolsForTokens(tokensUnique).prefetched ?? []
+      const poolComposableStableBalancerV2 =
+        this.extractorComposableStableBalancerV2?.getPoolsForTokens(
+          tokensUnique,
+        ).prefetched ?? []
+      const poolWeightedBalancerV2 =
+        this.extractorWeightedBalancerV2?.getPoolsForTokens(tokensUnique)
+          .prefetched ?? []
+
       ++this.requestFinishedNum
       return pools2
         .concat(pools3)
@@ -376,6 +416,8 @@ export class Extractor {
         .concat(poolsBerp)
         .concat(poolsHoneySwap)
         .concat(poolsMarginal)
+        .concat(poolComposableStableBalancerV2)
+        .concat(poolWeightedBalancerV2)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -456,6 +498,30 @@ export class Extractor {
         fetching.push(
           this.extractorMarginal.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
+        )
+      }
+      if (this.extractorComposableStableBalancerV2) {
+        fetching.push(
+          this.extractorComposableStableBalancerV2.getPoolsForTokens(baseUnique)
+            .fetching,
+        )
+        fetching.push(
+          this.extractorComposableStableBalancerV2.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
+      if (this.extractorWeightedBalancerV2) {
+        fetching.push(
+          this.extractorWeightedBalancerV2.getPoolsForTokens(baseUnique)
+            .fetching,
+        )
+        fetching.push(
+          this.extractorWeightedBalancerV2.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
         )
       }
       // Bex no prefetch required
@@ -588,6 +654,25 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll.push(fetching)
       }
+      if (this.extractorComposableStableBalancerV2) {
+        const { prefetched, fetching } =
+          this.extractorComposableStableBalancerV2.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
+      if (this.extractorWeightedBalancerV2) {
+        const { prefetched, fetching } =
+          this.extractorWeightedBalancerV2.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -698,6 +783,20 @@ export class Extractor {
         prefetched = poolsHoneySwap.prefetched
         // IMPORTANT: skip fetching since this does not return the accurate value. Seems like this function is unused so this is safe for now
       }
+      if (this.extractorComposableStableBalancerV2) {
+        const poolsBalancerV2 =
+          this.extractorComposableStableBalancerV2.getPoolsForTokens(
+            tokensUnique,
+          )
+        prefetched = poolsBalancerV2.prefetched
+        // IMPORTANT: skip fetching since this is not the real number of pools. We artificially create C(total multi pool tokens, 2) pools for each balancer pool
+      }
+      if (this.extractorWeightedBalancerV2) {
+        const poolsBalancerV2 =
+          this.extractorWeightedBalancerV2.getPoolsForTokens(tokensUnique)
+        prefetched = poolsBalancerV2.prefetched
+        // IMPORTANT: skip fetching since this is not the real number of pools. We artificially create C(total multi pool tokens, 2) pools for each balancer pool
+      }
       for (let i = 0; i < tokensUnique.length; ++i) {
         for (let j = i + 1; j < tokensUnique.length; ++j) {
           this.addRequestedPair(tokensUnique[i], tokensUnique[j])
@@ -727,6 +826,9 @@ export class Extractor {
       let poolsBerp: BerpPoolCode[] = []
       let poolsHoneySwap: HoneySwapPoolCode[] = []
       let poolsMarginal: MarginalPoolCode[] = []
+      let poolsComposableStableBalancerV2: BalancerV2ComposableStablePoolCode[] =
+        []
+      let poolsWeightedBalancerV2: BalancerV2WeightedPoolCode[] = []
       let promises: Promise<void>[] = []
 
       const tokenMap = new Map<string, Token>()
@@ -835,6 +937,20 @@ export class Extractor {
         poolsMarginal = prefetched
       }
 
+      if (this.extractorComposableStableBalancerV2) {
+        const { prefetched } =
+          this.extractorComposableStableBalancerV2.getPoolsForTokens(
+            tokensUnique,
+          )
+        poolsComposableStableBalancerV2 = prefetched
+      }
+
+      if (this.extractorWeightedBalancerV2) {
+        const { prefetched } =
+          this.extractorWeightedBalancerV2.getPoolsForTokens(tokensUnique)
+        poolsWeightedBalancerV2 = prefetched
+      }
+
       await Promise.any([Promise.allSettled(promises), delay(timeout)])
       // Extracting watchers
       const poolsV3 = watchersV3
@@ -871,6 +987,8 @@ export class Extractor {
         .concat(poolsBerp)
         .concat(poolsHoneySwap)
         .concat(poolsMarginal)
+        .concat(poolsComposableStableBalancerV2)
+        .concat(poolsWeightedBalancerV2)
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
@@ -892,6 +1010,10 @@ export class Extractor {
       this.extractorHoneySwap.getTokensPoolsQuantity(tokenMap)
     if (this.extractorMarginal)
       this.extractorMarginal.getTokensPoolsQuantity(tokenMap)
+    if (this.extractorComposableStableBalancerV2)
+      this.extractorComposableStableBalancerV2.getTokensPoolsQuantity(tokenMap)
+    if (this.extractorWeightedBalancerV2)
+      this.extractorWeightedBalancerV2.getTokensPoolsQuantity(tokenMap)
 
     return Array.from(tokenMap.entries()).sort(([, a], [, b]) => b - a)
   }
@@ -944,6 +1066,13 @@ export class Extractor {
     const poolsMarginal = this.extractorMarginal
       ? this.extractorMarginal.getCurrentPoolCodes()
       : []
+    const poolComposableStableBalancerV2 = this
+      .extractorComposableStableBalancerV2
+      ? this.extractorComposableStableBalancerV2.getCurrentPoolCodes()
+      : []
+    const poolsWeightedBalancerV2 = this.extractorWeightedBalancerV2
+      ? this.extractorWeightedBalancerV2.getCurrentPoolCodes()
+      : []
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
@@ -953,6 +1082,8 @@ export class Extractor {
       .concat(poolsBerp)
       .concat(poolsHoneySwap)
       .concat(poolsMarginal)
+      .concat(poolComposableStableBalancerV2)
+      .concat(poolsWeightedBalancerV2)
   }
 
   // side effect: updated pools list is cleared
@@ -981,6 +1112,16 @@ export class Extractor {
     if (this.extractorHoneySwap && !this.extractorHoneySwap.isStarted)
       return false
     if (this.extractorMarginal && !this.extractorMarginal.isStarted)
+      return false
+    if (
+      this.extractorComposableStableBalancerV2 &&
+      !this.extractorComposableStableBalancerV2.isStarted
+    )
+      return false
+    if (
+      this.extractorWeightedBalancerV2 &&
+      !this.extractorWeightedBalancerV2.isStarted
+    )
       return false
 
     return true

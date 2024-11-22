@@ -13,3 +13,7 @@ export { BexCrocSwapPoolCode } from './BexCrocSwapPool.js'
 export { BerpPoolCode } from './BerpPool.js'
 export { HoneySwapPoolCode } from './HoneySwapPool.js'
 export { MarginalPoolCode } from './MarginalPool.js'
+export {
+  BalancerV2ComposableStablePoolCode,
+  BalancerV2WeightedPoolCode,
+} from './balancerV2'

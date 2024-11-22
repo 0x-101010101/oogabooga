@@ -103,6 +103,10 @@
       "types": "./dist/validate/index.d.ts",
       "default": "./dist/validate/index.js"
     },
+    "./error": {
+      "types": "./dist/error/index.d.ts",
+      "default": "./dist/error/index.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "dist/index.js",

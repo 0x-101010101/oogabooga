@@ -1,18 +1,22 @@
 import invariant from 'tiny-invariant'
-import type { Address, Hex } from 'viem'
-import { PoolType, type RToken } from '../../RPool'
+import { BalancerV2Error } from '../../../error/BalancerV2Error'
+import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
-import { BalV2PoolCore } from '../BalV2PoolCore'
+import {
+  type BalV2PoolConstructorParams,
+  BalV2PoolCore,
+} from '../BalV2PoolCore'
 import { BalV2RPool } from '../BalV2RPool'
 
 // Fee 0.001 = swapFeePercentage / 1e18
 export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStablePoolCore> {
-  private _getTokenBalanceGivenInvariantAndAllOtherBalances = (
+  public _getTokenBalanceGivenInvariantAndAllOtherBalances(
     balances: bigint[],
     invariant: bigint,
     tokenIndex: number,
-  ): bigint => {
-    const ampTimesTotal = this.core.ampValue * BigInt(balances.length)
+  ): bigint {
+    const ampTimesTotal =
+      this.core.getAmplificationParameter() * BigInt(balances.length)
     let sum = balances[0] || 0n
     let P_D = sum * BigInt(balances.length)
     for (let j = 1; j < balances.length; j++) {
@@ -65,7 +69,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         return tokenBalance
       }
     }
-    throw new Error('Errors.STABLE_GET_BALANCE_DIDNT_CONVERGE')
+    throw new BalancerV2Error(
+      this.core.poolId,
+      `STABLE_GET_BALANCE_DIDNT_CONVERGE`,
+    )
   }
 
   private _scaleDown(tokenAmount: bigint, tokenDecimals: number): bigint {
@@ -91,10 +98,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
   private _getScaledBalances(): bigint[] {
     return this.core.tokens.map((t, idx) => {
       invariant(
-        this.core.reserves[idx],
+        this.core.currentReserve(idx),
         'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
       )
-      return this._scaleUp(this.core.reserves[idx], t.decimals)
+      return this._scaleUp(this.core.currentReserve(idx), t.decimals)
     })
   }
   override calcOutByIn(
@@ -133,7 +140,11 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     tokenAmountIn =
-      tokenAmountIn - MathSol.mulUpFixed(tokenAmountIn, BigInt(this.core.fee))
+      tokenAmountIn -
+      MathSol.mulUpFixed(
+        tokenAmountIn,
+        BigInt(BalV2PoolCore.scaleFee(this.core.fee)),
+      )
 
     const inv = this.core.calculateInvariant(balances)
 
@@ -201,7 +212,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
     amountIn = MathSol.divUpFixed(
       amountIn,
-      MathSol.complementFixed(BigInt(this.core.fee)),
+      MathSol.complementFixed(BigInt(BalV2PoolCore.scaleFee(this.core.fee))),
     )
 
     amountIn = this._scaleDown(amountIn, this.core.tokens[inputIndex].decimals)
@@ -221,10 +232,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
     const balances = this.core.tokens.map((t, idx) => {
       invariant(
-        this.core.reserves[idx],
+        this.core.currentReserve(idx),
         'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid reserves idx',
       )
-      return this._scaleUp(this.core.reserves[idx], t.decimals)
+      return this._scaleUp(this.core.currentReserve(idx), t.decimals)
     })
 
     invariant(
@@ -271,20 +282,38 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
   }
 }
 
+export type BalV2ComposableStablePoolCoreConstructorParams =
+  BalV2PoolConstructorParams & {
+    ampPrecision: bigint
+    startAmplificationValue: bigint
+    endAmplificationValue: bigint
+    startAmplificationChangeTime: bigint
+    endAmplificationChangeTime: bigint
+  }
 export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
-  constructor(
-    vault: Address,
-    tokens: RToken[],
-    poolId: Hex,
-    fee: number,
-    reserves: bigint[],
-    readonly ampPrecision: bigint,
-    readonly ampValue: bigint,
-  ) {
-    // TODO: handle deserialization
-    super(vault, tokens, poolId, fee, reserves)
+  ampPrecision: bigint
+  startAmplificationValue = 0n
+  endAmplificationValue = 0n
+  startAmplificationChangeTime = 0n
+  endAmplificationChangeTime = 0n
+  constructor({
+    vault,
+    tokens,
+    fee, // human readable
+    poolId,
+    reserves,
+    ampPrecision,
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+  }: BalV2ComposableStablePoolCoreConstructorParams) {
+    super({ vault, tokens, poolId, fee, reserves })
     this.ampPrecision = ampPrecision
-    this.ampValue = ampValue
+    this.startAmplificationValue = startAmplificationValue
+    this.endAmplificationValue = endAmplificationValue
+    this.startAmplificationChangeTime = startAmplificationChangeTime
+    this.endAmplificationChangeTime = endAmplificationChangeTime
   }
 
   public calculateInvariant(balances: bigint[]): bigint {
@@ -301,7 +330,10 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
 
     let prevInvariant = BigInt(0)
     let invariant = sum
-    const ampTimesTotal = MathSol.mul(this.ampValue, numTokens)
+    const ampTimesTotal = MathSol.mul(
+      this.getAmplificationParameter(),
+      numTokens,
+    )
 
     for (let i = 0; i < 255; ++i) {
       // let P_D = MathSol.mul(numTokens, balances[0] || 0n)
@@ -336,31 +368,63 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
         return invariant
       }
     }
-    throw new Error('STABLE_GET_BALANCE_DIDNT_CONVERGE')
+    throw new BalancerV2Error(this.poolId, `STABLE_GET_BALANCE_DIDNT_CONVERGE`)
   }
-}
 
-export function createBalV2ComposableStableRPoolsForMultiPool(
-  vault: Address,
-  tokens: RToken[],
-  poolId: Hex,
-  fee: number,
-  reserves: bigint[],
-  ampPrecision: bigint,
-  ampValue: bigint,
-) {
-  const core = new BalV2ComposableStablePoolCore(
-    vault,
-    tokens,
-    poolId,
-    fee,
-    reserves,
+  public getAmplificationParameter(): bigint {
+    const currentTimestamp = BigInt(Math.floor(Date.now() / 1000))
+    if (currentTimestamp < this.endAmplificationChangeTime) {
+      if (this.endAmplificationValue > this.startAmplificationValue) {
+        return (
+          this.startAmplificationValue +
+          ((this.endAmplificationValue - this.startAmplificationValue) *
+            (currentTimestamp - this.startAmplificationChangeTime)) /
+            (this.endAmplificationChangeTime -
+              this.startAmplificationChangeTime)
+        )
+      } else {
+        return (
+          this.startAmplificationValue -
+          ((this.startAmplificationValue - this.endAmplificationValue) *
+            (currentTimestamp - this.startAmplificationChangeTime)) /
+            (this.endAmplificationChangeTime -
+              this.startAmplificationChangeTime)
+        )
+      }
+    }
+
+    return this.endAmplificationValue
+  }
+
+  public setAmplificationParameterChange(
+    startValue: bigint,
+    endValue: bigint,
+    startTime: bigint,
+    endTime: bigint,
+  ) {
+    this.startAmplificationValue = startValue
+    this.endAmplificationValue = endValue
+    this.startAmplificationChangeTime = startTime
+    this.endAmplificationChangeTime = endTime
+  }
+
+  public handleAmplificationValueStopped(currentValue: bigint) {
+    this.endAmplificationValue = currentValue
+  }
+
+  public override updateCore({
     ampPrecision,
-    ampValue,
-  )
-  const pools: BalV2ComposableStableRPool[] = []
-  for (let i = 0; i < tokens.length; ++i)
-    for (let j = i + 1; j < tokens.length; ++j)
-      pools.push(new BalV2ComposableStableRPool(core, i, j))
-  return pools
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+    ...baseParams
+  }: BalV2ComposableStablePoolCoreConstructorParams) {
+    super.updateCore(baseParams)
+    this.ampPrecision = ampPrecision
+    this.startAmplificationValue = startAmplificationValue
+    this.endAmplificationValue = endAmplificationValue
+    this.startAmplificationChangeTime = startAmplificationChangeTime
+    this.endAmplificationChangeTime = endAmplificationChangeTime
+  }
 }

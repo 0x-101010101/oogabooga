@@ -1,8 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
 import { RPool } from '../RPool'
-import type { BalV2PoolCore } from './BalV2PoolCore'
+import { BalV2PoolCore } from './BalV2PoolCore'
 
 const SWAP_GAS_COST = 140_000
 
@@ -18,10 +17,16 @@ export abstract class BalV2RPool<T extends BalV2PoolCore> extends RPool {
     invariant(index0 < index1, 'Wrong BalV2Pool indexes')
     invariant(core.tokens[index0], 'Index0 token is undefined')
     invariant(core.tokens[index1], 'Index1 token is undefined')
-    invariant(core.reserves[index0], 'Index0 reserves is undefined')
-    invariant(core.reserves[index1], 'Index1 reserves is undefined')
+    invariant(
+      core.reserves[index0] !== undefined,
+      'Index0 reserves is undefined',
+    )
+    invariant(
+      core.reserves[index1] !== undefined,
+      'Index1 reserves is undefined',
+    )
     super(
-      core.vault as Address,
+      BalV2PoolCore.getPoolAddress(core.poolId),
       core.tokens[index0],
       core.tokens[index1],
       core.fee,

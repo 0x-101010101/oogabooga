@@ -841,6 +841,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x3176d5566350a92EB5f0283a4c137746694f03ee',
+      decimals: 18,
+      symbol: 'shSOL',
+      name: 'shSOL Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/shSol.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xA96eF4e9757aFB7bb039F00BBaa12c46CBeD1407',
       decimals: 18,
       symbol: 'MONAD',
@@ -862,6 +870,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'BRLY',
       name: 'Berally Token',
       tokenURI: `${OB_STATIC_IMAGE_URL}/berally.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x1Bc1A92fcDf8Df49d6E2B62f62a7ccf665c9d9A7',
+      decimals: 18,
+      symbol: 'BURR',
+      name: 'BurrBear Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/burr.png`,
     }),
   ],
   [ChainId.POLYGON_ZKEVM]: [
