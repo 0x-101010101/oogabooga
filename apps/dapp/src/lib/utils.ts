@@ -282,7 +282,12 @@ export const formatWithSpaces = (value: string | undefined): string => {
   return parts.join('.')
 }
 
-export const isEqualAddress = (address1: Address, address2: Address) => {
+export const isEqualAddress = (
+  address1: Address | undefined,
+  address2: Address | undefined,
+) => {
+  if (!address1 || !address2) return false
+
   return address1.toLowerCase() === address2.toLowerCase()
 }
 
