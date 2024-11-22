@@ -197,6 +197,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   }
 
   private updatePool(core: BalV2PoolCore, poolData: ConstParams): void {
+    poolData.fee = BalV2PoolCore.downScaleFee(poolData.fee)
     core.updateCore(poolData)
   }
 
