@@ -20,6 +20,7 @@ import {
   type BalV2RPool,
   type RToken,
 } from 'sushi/tines'
+import invariant from 'tiny-invariant'
 import { type Log, type PublicClient, decodeEventLog } from 'viem'
 import type { BalancerV2PoolCode } from '../../../sushi/dist/router/pool-codes/balancerV2/BalancerV2Pool'
 import {
@@ -262,9 +263,27 @@ export abstract class BalancerV2ExtractorPoolBase<
 
       return
     }
+
+    const poolTokenIndex = args.tokens.findIndex(
+      (t) => toLowerCaseAddress(t) === toLowerCaseAddress(poolTracker.address),
+    )
+
+    invariant(
+      args.tokens.length === args.deltas.length,
+      `${this.logPrefix}: Balances length does not match tokens length`,
+    )
+
+    const tokensWithoutPoolToken = [...args.tokens]
+    const deltasWithoutPoolTokenBalance = [...args.deltas]
+
+    if (poolTokenIndex !== -1) {
+      tokensWithoutPoolToken.splice(poolTokenIndex, 1)
+      deltasWithoutPoolTokenBalance.splice(poolTokenIndex, 1)
+    }
+
     const { tokens } = poolTracker.core
 
-    const tokenIndexes = args.tokens
+    const tokenIndexes = tokensWithoutPoolToken
       .map((argToken) =>
         tokens.findIndex(
           (t) =>
@@ -282,7 +301,10 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     for (let i = 0; i < tokenIndexes.length; ++i) {
-      poolTracker.core.applyReserveChange(tokenIndexes[i], Number(args.deltas))
+      poolTracker.core.applyReserveChange(
+        tokenIndexes[i],
+        Number(deltasWithoutPoolTokenBalance[i]),
+      )
     }
   }
 
