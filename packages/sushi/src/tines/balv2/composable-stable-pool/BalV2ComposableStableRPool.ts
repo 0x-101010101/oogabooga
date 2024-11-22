@@ -1,5 +1,7 @@
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { BalancerV2Error } from '../../../error/BalancerV2Error'
+import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
 import {
@@ -98,7 +100,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
   private _getScaledBalances(): bigint[] {
     return this.core.tokens.map((t, idx) => {
       invariant(
-        this.core.currentReserve(idx),
+        this.core.currentReserve(idx) !== undefined,
         'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
       )
       return this._scaleUp(this.core.currentReserve(idx), t.decimals)
@@ -117,14 +119,12 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
     const balances = this._getScaledBalances()
 
-    invariant(
-      balances[inputIndex],
-      'BalV2ComposableStableRPool.calcOutByIn: invalid reserve inputIndex',
-    )
-    invariant(
-      balances[outputIndex],
-      'BalV2ComposableStableRPool.calcOutByIn: invalid reserve outputIndex',
-    )
+    if (!balances[inputIndex] || !balances[outputIndex]) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `BalancerV2(ComposableStable): empty reserve input ${inputIndex} output ${outputIndex}`,
+      )
+    }
     invariant(
       this.core.tokens[inputIndex],
       'BalV2ComposableStableRPool.calcOutByIn: invalid tokens inputIndex',
@@ -171,14 +171,13 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     const outputIndex = direction ? this.index1 : this.index0
     const balances = this._getScaledBalances()
 
-    invariant(
-      balances[inputIndex] !== undefined,
-      'BalV2ComposableStableRPool.calcOutByIn: invalid balances inputIndex',
-    )
-    invariant(
-      balances[outputIndex] !== undefined,
-      'BalV2ComposableStableRPool.calcOutByIn: invalid balances outputIndex',
-    )
+    if (!balances[outputIndex] || !balances[inputIndex]) {
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: this.swapGasCost,
+      }
+    }
+
     invariant(
       this.core.tokens[inputIndex] !== undefined,
       'BalV2ComposableStableRPool.calcOutByIn: invalid token inputIndex',
@@ -230,22 +229,14 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     const inputIndex = direction ? this.index0 : this.index1
     const outputIndex = direction ? this.index1 : this.index0
 
-    const balances = this.core.tokens.map((t, idx) => {
-      invariant(
-        this.core.currentReserve(idx),
-        'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid reserves idx',
-      )
-      return this._scaleUp(this.core.currentReserve(idx), t.decimals)
-    })
+    const balances = this._getScaledBalances()
 
-    invariant(
-      balances[inputIndex],
-      'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid balances inputIndex',
-    )
-    invariant(
-      balances[outputIndex],
-      'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid balances outputIndex',
-    )
+    if (!balances[inputIndex] || !balances[outputIndex]) {
+      logger.warning(
+        `BalancerV2(ComposableStable): Empty reserves input ${inputIndex} output ${outputIndex}`,
+      )
+    }
+
     invariant(
       this.core.tokens[inputIndex],
       'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid tokens inputIndex',
@@ -264,7 +255,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       smallAmount,
       this.core.tokens[inputIndex].decimals,
     )
-    balances[inputIndex] = balances[inputIndex] + tokenAmountIn
+    balances[inputIndex] = balances[inputIndex]! + tokenAmountIn
 
     const finalBalanceOut =
       this._getTokenBalanceGivenInvariantAndAllOtherBalances(
@@ -272,7 +263,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         inv,
         outputIndex,
       )
-    const out = balances[outputIndex] - finalBalanceOut - BigInt(1)
+    const out = balances[outputIndex]! - finalBalanceOut - BigInt(1)
 
     return Number(out) / Number(tokenAmountIn)
   }

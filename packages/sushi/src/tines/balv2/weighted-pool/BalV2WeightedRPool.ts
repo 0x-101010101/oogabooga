@@ -1,5 +1,6 @@
 import invariant from 'tiny-invariant'
 import { formatUnits } from 'viem'
+import LowLiquidityError from '../../../error/LowLiquidityError'
 import { MathSol } from '../BalV2Math'
 import {
   type BalV2PoolConstructorParams,
@@ -17,14 +18,16 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const i = direction ? this.index0 : this.index1
     const o = direction ? this.index1 : this.index0
 
-    invariant(
-      this.core.currentReserve(i),
-      'Balv2Weighted calcOutByIn current reserve i',
-    )
-    invariant(
-      this.core.currentReserve(o),
-      'Balv2Weighted calcOutByIn current reserve o',
-    )
+    const currentInputReserve = this.core.currentReserve(i)
+    const currentOutputReserve = this.core.currentReserve(o)
+
+    if (!currentInputReserve || !currentOutputReserve) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `BalancerV2(Weighted): empty reserve input ${i} output ${o}`,
+      )
+    }
+
     invariant(this.core.weights[i], 'Balv2Weighted calcOutByIn weights[i]')
     invariant(this.core.weights[o], 'Balv2Weighted calcOutByIn weights[o]')
 
@@ -58,14 +61,12 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const o = direction ? this.index1 : this.index0
 
     // Update Bi and Bo depending on previous flow
-    invariant(
-      this.core.currentReserve(i),
-      'BalV2Weighted calcInByOut: current reserve i',
-    )
-    invariant(
-      this.core.currentReserve(o),
-      'BalV2Weighted calcInByOut: current reserve o',
-    )
+    const currentInputReserve = this.core.currentReserve(i)
+    const currentOutputReserve = this.core.currentReserve(o)
+    if (!currentInputReserve || !currentOutputReserve) {
+      return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+    }
+
     invariant(
       this.core.weights[i],
       'BalV2Weighted calcInByOut: current reserve i',
