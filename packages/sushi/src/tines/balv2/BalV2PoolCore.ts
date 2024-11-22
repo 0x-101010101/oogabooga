@@ -65,7 +65,9 @@ export abstract class BalV2PoolCore {
     const currentReserves = new Array<bigint>()
 
     for (let i = 0; i < this.reserves.length; ++i) {
-      currentReserves.push(this.reserves[i]! + BigInt(this.currentFlow[i]!))
+      currentReserves.push(
+        this.reserves[i]! + BigInt(Math.round(this.currentFlow[i]!)),
+      )
     }
 
     return currentReserves
