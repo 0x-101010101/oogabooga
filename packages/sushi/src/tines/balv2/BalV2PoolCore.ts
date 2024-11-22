@@ -48,6 +48,15 @@ export abstract class BalV2PoolCore {
     this.currentFlow[index] += diff
   }
 
+  applyReserveDelta(index: number, delta: bigint) {
+    invariant(
+      index < this.reserves.length,
+      'BalV2PoolCore.applyReserveDelta: invalid index',
+    )
+
+    this.reserves[index]! += delta
+  }
+
   currentReserves(): bigint[] {
     invariant(
       this.reserves.length === this.tokens.length,

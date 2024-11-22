@@ -241,8 +241,8 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    poolTracker.core.applyReserveChange(tokenInIndex, Number(args.amountIn))
-    poolTracker.core.applyReserveChange(tokenOutIndex, Number(-args.amountOut))
+    poolTracker.core.applyReserveDelta(tokenInIndex, args.amountIn)
+    poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
   }
 
   private handlePoolBalanceChanged(
@@ -291,9 +291,10 @@ export abstract class BalancerV2ExtractorPoolBase<
             toLowerCaseAddress(argToken as Address),
         ),
       )
-      .filter((i) => i !== undefined)
+      .filter((i) => i !== -1)
 
     if (tokenIndexes.length !== tokens.length) {
+      logger.debug(`There'snot way I should get here`)
       this.poolMap.set(poolTracker.address, {
         status: PoolStatus.IgnorePool,
       })
@@ -301,9 +302,9 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     for (let i = 0; i < tokenIndexes.length; ++i) {
-      poolTracker.core.applyReserveChange(
+      poolTracker.core.applyReserveDelta(
         tokenIndexes[i],
-        Number(deltasWithoutPoolTokenBalance[i]),
+        deltasWithoutPoolTokenBalance[i],
       )
     }
   }
