@@ -22,10 +22,10 @@ const app = new Elysia({
       const amount = query.amount ?? 10n ** 18n
 
       try {
-        const tokenIn = routerProvider.extractorClient.getKnownToken(
+        const tokenIn = await routerProvider.extractorClient.getToken(
           query.tokenIn,
         )
-        const tokenOut = routerProvider.extractorClient.getKnownToken(
+        const tokenOut = await routerProvider.extractorClient.getToken(
           query.tokenOut,
         )
 
@@ -38,7 +38,7 @@ const app = new Elysia({
           )
         }
 
-        const swapInfo = SwapService.swap({
+        const swapInfo = await SwapService.swap({
           chainId: CHAIN_ID,
           routerProvider: routerProvider,
           tokenIn: tokenIn,

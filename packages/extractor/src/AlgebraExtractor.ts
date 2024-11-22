@@ -345,7 +345,7 @@ export class AlgebraExtractor {
       if (source !== 'cache') {
         const delay = Math.round(performance.now() - startTime)
         this.consoleLog(
-          `add pool ${expectedPoolAddress} (${delay}ms, ${source}), watched pools total: ${this.watchedPools}`,
+          `add pool ${expectedPoolAddress} ${t0.symbol} ${t1.symbol} (${delay}ms, ${source}), watched pools total: ${this.watchedPools}`,
         )
       }
     })

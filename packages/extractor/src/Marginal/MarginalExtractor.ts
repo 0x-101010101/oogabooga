@@ -160,7 +160,7 @@ export class MarginalExtractor {
         .filter((e) => e !== '')
         .join(', ')
 
-      logger.info(
+      logger.extractorInfo(
         `Marginal: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
@@ -377,6 +377,9 @@ export class MarginalExtractor {
       token0: knownToken0.address,
       token1: knownToken1.address,
     })
+    logger.extractorInfo(
+      `Marginal: Pool added-${pool} ${knownToken0.symbol}-${knownToken1.symbol}`,
+    )
   }
 
   private async addPoolByLog(
@@ -420,14 +423,14 @@ export class MarginalExtractor {
       this.multiCallAggregator.call(poolAddress, MARGINAL_POOL_ABI, 'token1'),
     ])
 
-    const knownToken0 = await this.tokenManager.findToken(
+    const token0 = await this.tokenManager.findToken(
       poolToken0.returnValue as Address,
     )
-    const knownToken1 = await this.tokenManager.findToken(
+    const token1 = await this.tokenManager.findToken(
       poolToken1.returnValue as Address,
     )
 
-    if (!knownToken0 || !knownToken1) {
+    if (!token0 || !token1) {
       this.poolMap.set(poolAddress, {
         status: PoolStatus.IgnorePool,
       })
@@ -440,8 +443,8 @@ export class MarginalExtractor {
 
     const poolInstance = new MarginalRPool(
       pool,
-      knownToken0.toRToken,
-      knownToken1.toRToken,
+      token0.toRToken,
+      token1.toRToken,
       poolTracker.liquidity,
       poolTracker.sqrtPriceX96,
     )
@@ -454,9 +457,13 @@ export class MarginalExtractor {
 
     this.poolPermanentCache.add({
       address: pool,
-      token0: knownToken0.address,
-      token1: knownToken1.address,
+      token0: token0.address,
+      token1: token1.address,
     })
+
+    logger.extractorInfo(
+      `Marginal: Pool added by log-${pool} ${token0.symbol}-${token1.symbol}`,
+    )
   }
 
   async start() {
@@ -485,7 +492,9 @@ export class MarginalExtractor {
       }
     })
 
-    logger.info(`Marginal: ${cachedPools.size} pools were taken from cache`)
+    logger.extractorInfo(
+      `Marginal: ${cachedPools.size} pools were taken from cache`,
+    )
     await Promise.allSettled(promises)
     logger.extractorInfo(
       `Marginal: MarginalExtractor is started and ready(${Math.round(
@@ -502,7 +511,7 @@ export class MarginalExtractor {
     blockNumber: number,
   ) {
     if (Number(blockNumber) <= poolTracker.latestBlock) {
-      logger.info(
+      logger.extractorInfo(
         `Pool data is outdated-${poolTracker.poolCode.pool.uniqueID()}`,
         undefined,
       )
@@ -655,6 +664,9 @@ export class MarginalExtractor {
           token0: token0.address,
           token1: token1.address,
         })
+        logger.extractorInfo(
+          `Marginal: Pool added-${pool.address} ${token0.symbol}-${token1.symbol}`,
+        )
 
         return poolTracker
       })
@@ -820,7 +832,7 @@ export class MarginalExtractor {
 
     // Pool not found
     if (liquidity === 0n || sqrtPriceX96 === 0n) {
-      logger.info(`Marginal: Pool not found-${poolMetadata}`)
+      logger.extractorInfo(`Marginal: Pool not found-${poolMetadata}`)
       return safeResult(undefined)
     }
 

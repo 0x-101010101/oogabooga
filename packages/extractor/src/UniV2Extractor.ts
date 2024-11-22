@@ -601,7 +601,7 @@ export class UniV2Extractor {
     ++this.watchedPools
     if (args.source !== 'cache')
       this.consoleLog(
-        `add pool ${args.address} (${delay}ms, ${args.source}), watched pools total: ${this.watchedPools}/${this.poolMap.size}`,
+        `add pool ${args.address} ${t0.symbol}-${t1.symbol} (${delay}ms, ${args.source}), watched pools total: ${this.watchedPools}/${this.poolMap.size}`,
       )
     return poolState.poolCode
   }
@@ -649,7 +649,7 @@ export class UniV2Extractor {
   }
 
   consoleLog(log: string) {
-    logger.extractorInfo(`V2-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.extractorInfo(`V2 ${log}`)
   }
 
   isStarted() {

@@ -230,7 +230,7 @@ export class IzumiWatcher extends EventEmitter {
     }
   }
 
-  async processLog(l: Log): Promise<string> {
+  processLog(l: Log): string {
     this.latestEventBlockNumber = Math.max(
       this.latestEventBlockNumber,
       Number(l.blockNumber || 0),

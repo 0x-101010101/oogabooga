@@ -24,7 +24,7 @@ export const swapController = new Elysia({
   })
   .get(
     '/:chainId', // Dynamic path component
-    ({
+    async ({
       params: { chainId },
       query: {
         amount,
@@ -61,8 +61,8 @@ export const swapController = new Elysia({
         return error(500, `Network ${CHAIN_ID} data timeout`)
       }
 
-      const tokenIn = routerProvider.extractorClient.getKnownToken(_tokenIn)
-      const tokenOut = routerProvider.extractorClient.getKnownToken(_tokenOut)
+      const tokenIn = await routerProvider.extractorClient.getToken(_tokenIn)
+      const tokenOut = await routerProvider.extractorClient.getToken(_tokenOut)
 
       if (!tokenIn || !tokenOut) {
         swapRequestStatistics.requestRejected(
@@ -75,7 +75,7 @@ export const swapController = new Elysia({
       }
 
       try {
-        const swapResult = SwapService.swap({
+        const swapResult = await SwapService.swap({
           chainId: CHAIN_ID,
           routerProvider,
           tokenIn,

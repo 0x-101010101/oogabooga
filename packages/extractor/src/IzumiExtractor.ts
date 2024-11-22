@@ -201,12 +201,12 @@ export class IzumiExtractor {
     }
   }
 
-  async processLog(l: Log): Promise<string> {
+  processLog(l: Log): string {
     try {
       const pool = this.poolMap.get(l.address.toLowerCase() as Address)
       if (pool) {
         this.qualityChecker.processLog(l, pool)
-        return await pool.processLog(l)
+        return pool.processLog(l)
       } else this.addPoolByAddress(l.address)
       return 'UnknPool'
     } catch (_e) {
@@ -280,7 +280,7 @@ export class IzumiExtractor {
       if (source !== 'cache') {
         const delay = Math.round(performance.now() - startTime)
         this.consoleLog(
-          `add pool ${expectedPoolAddress} (${delay}ms, ${source}), watched pools total: ${
+          `add pool ${expectedPoolAddress} ${t0.symbol}-${t1.symbol} (${delay}ms, ${source}), watched pools total: ${
             this.watchedPools
           }/${this.poolMap.size + this.emptyAddressSet.size}`,
         )
@@ -386,7 +386,6 @@ export class IzumiExtractor {
             this.emptyAddressSet.add(addr)
             return
           }
-          logger.extractorInfo(`Pool found ${checkedAddress}`)
           const watcher = this.addPoolWatching(
             { address: addr, token0: t0, token1: t1, fee, factory },
             'request',
@@ -404,7 +403,6 @@ export class IzumiExtractor {
   }
 
   async addPoolByAddress(address: Address) {
-    logger.extractorInfo(`addPoolByAddress ${address}`)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()
@@ -437,9 +435,6 @@ export class IzumiExtractor {
             'fee',
           ),
         ])
-        logger.extractorInfo(
-          `addPoolByAddress ${address} ${token0Address} ${token1Address} ${fee} ${factory}`,
-        )
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
           this.tokenManager.findToken(token1Address as Address),
@@ -458,6 +453,7 @@ export class IzumiExtractor {
     } catch (_e) {
       // adding pool failed - let's add its address in otherFactoryPoolSet in order to not
       // spent resources for in the future
+      logger.extractorError(`addPoolByAddress ${address}`, _e)
     }
     this.taskCounter.dec()
     this.otherFactoryPoolSet.add(address.toLowerCase() as Address)

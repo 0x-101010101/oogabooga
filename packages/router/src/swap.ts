@@ -14,7 +14,7 @@ import type { Address } from 'viem'
 import type { RouterProvider } from './RouterProvider'
 
 export abstract class SwapService {
-  static swap({
+  static async swap({
     chainId,
     routerProvider,
     tokenIn,
@@ -38,10 +38,10 @@ export abstract class SwapService {
     referralCode: number
     to?: Address | undefined
     liquidityProviders?: LiquidityProviders[] | undefined
-  }): RouteFail | RouteSuccessWithExecution | RouteSuccess {
+  }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
     const { extractorClient, gasPriceProvider } = routerProvider
 
-    const poolCodesMap = extractorClient.getKnownPoolsForTokens(
+    const poolCodesMap = await extractorClient.getKnownPoolsForTokens(
       tokenIn,
       tokenOut,
     )

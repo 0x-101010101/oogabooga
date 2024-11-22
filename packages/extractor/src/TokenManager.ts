@@ -55,6 +55,9 @@ export class TokenManager {
     const addr = token.address.toLowerCase() as Address
     if (!this.tokens.has(addr)) {
       this.tokens.set(addr, token)
+      logger.info(
+        `New Token Discovered ${token.symbol}-${token.address}-${token.name}`,
+      )
       if (addToCache) {
         // no await - don't wait it
         this.tokenPermanentCache.add({

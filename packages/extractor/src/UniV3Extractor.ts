@@ -305,7 +305,7 @@ export class UniV3Extractor {
       if (source !== 'cache') {
         const delay = Math.round(performance.now() - startTime)
         this.consoleLog(
-          `add pool ${expectedPoolAddress} (${delay}ms, ${source}), watched pools total: ${
+          `add pool ${expectedPoolAddress} ${t0.symbol} ${t1.symbol} (${delay}ms, ${source}), watched pools total: ${
             this.watchedPools
           }/${this.poolMap.size + this.emptyAddressSet.size}`,
         )
@@ -431,7 +431,6 @@ export class UniV3Extractor {
   }
 
   async addPoolByAddress(address: Address) {
-    logger.extractorInfo(`addPoolByAddress ${address}`)
     if (this.otherFactoryPoolSet.has(address.toLowerCase() as Address)) return
     if (this.multiCallAggregator.chainId === undefined) return
     this.taskCounter.inc()
@@ -464,9 +463,6 @@ export class UniV3Extractor {
             'fee',
           ),
         ])
-        logger.extractorInfo(
-          `addPoolByAddress ${address} ${token0Address} ${token1Address} ${fee} ${factory}`,
-        )
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
           this.tokenManager.findToken(token1Address as Address),

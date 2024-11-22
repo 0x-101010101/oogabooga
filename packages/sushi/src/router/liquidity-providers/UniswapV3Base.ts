@@ -27,7 +27,7 @@ interface V3Pool {
   activeTick: number
 }
 
-export const NUMBER_OF_SURROUNDING_TICKS = 100000 // 10% price impact
+export const NUMBER_OF_SURROUNDING_TICKS = 10000 // 100% price impact
 
 const getActiveTick = (tickCurrent: number, feeAmount: SushiSwapV3FeeAmount) =>
   typeof tickCurrent === 'number' && feeAmount
