@@ -406,14 +406,14 @@ export const getGeneralStats = async (currency: Currency) => {
         totalVolume: new BigNumber(
           isNativeAddress(tokenAddress)
             ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
-            : prices[tokenAddress],
+            : prices[tokenAddress] || 0,
         )
           .multipliedBy(new BigNumber(entry.totalVolume))
           .dividedBy(10 ** token.decimals),
         last24hVolume: new BigNumber(
           isNativeAddress(tokenAddress)
             ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
-            : prices[tokenAddress],
+            : prices[tokenAddress] || 0,
         )
           .multipliedBy(new BigNumber(entry.last24hVolume))
           .dividedBy(10 ** token.decimals),
