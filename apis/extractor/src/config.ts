@@ -215,10 +215,10 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [
-      IS_PROD ? factoryBurrBear() : undefined,
+      IS_PROD ? undefined : factoryBurrBear(),
     ].filter((x) => !!x),
     factoriesComposableStableBalancerV2: [
-      IS_PROD ? factoryBurrBear() : undefined,
+      IS_PROD ? undefined : factoryBurrBear(),
     ].filter((x) => !!x),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
