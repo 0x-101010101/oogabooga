@@ -401,20 +401,20 @@ export const getGeneralStats = async (currency: Currency) => {
       }
       const tokenAddress = entry.token as Address
 
+      const price = isNativeAddress(tokenAddress)
+        ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+        : prices[tokenAddress] || 0
+
+      if (!price) {
+        return null
+      }
+
       return {
         ...entry,
-        totalVolume: new BigNumber(
-          isNativeAddress(tokenAddress)
-            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
-            : prices[tokenAddress] || 0,
-        )
+        totalVolume: new BigNumber(price)
           .multipliedBy(new BigNumber(entry.totalVolume))
           .dividedBy(10 ** token.decimals),
-        last24hVolume: new BigNumber(
-          isNativeAddress(tokenAddress)
-            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
-            : prices[tokenAddress] || 0,
-        )
+        last24hVolume: new BigNumber(price)
           .multipliedBy(new BigNumber(entry.last24hVolume))
           .dividedBy(10 ** token.decimals),
       }
