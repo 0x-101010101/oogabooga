@@ -14,7 +14,7 @@ const Balance = () => {
   return (
     <ObWrapper className="w-full md:w-[560px] flex !flex-col !gap-4">
       <h4 className="text-white font-medium text-[21px] md:text-[26px] w-full text-center">
-        Redeem Ooga Bucks 1:1 for USDC {'  '}
+        Convert Ooga Bucks 1:1 for USDC {'  '}
         <Image
           src="/token-logos/usdc-arbitrum.png"
           alt="USDC Arbitrum"
