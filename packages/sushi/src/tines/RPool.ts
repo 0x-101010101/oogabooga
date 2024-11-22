@@ -31,7 +31,6 @@ export enum PoolType {
   BondingCurveFloor = 'BondingCurveFloor',
   Vault4626 = 'Vault4626',
   Stablecoin = 'Stablecoin',
-  Marginal = 'Marginal',
   WeightedPool = 'WeightedPool',
   ComposableStablePool = 'ComposableStablePool',
 }

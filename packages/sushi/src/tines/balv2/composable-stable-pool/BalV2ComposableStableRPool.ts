@@ -221,10 +221,6 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     }
   }
 
-  override poolType(): PoolType {
-    return PoolType.ComposableStablePool
-  }
-
   override calcCurrentPriceWithoutFee(direction: boolean): number {
     const inputIndex = direction ? this.index0 : this.index1
     const outputIndex = direction ? this.index1 : this.index0
@@ -270,6 +266,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
     return Math.floor(this.calcOutByIn(amountIn, direction).out)
+  }
+
+  override poolType(): PoolType {
+    return PoolType.ComposableStablePool
   }
 }
 

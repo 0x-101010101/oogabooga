@@ -11,7 +11,7 @@ export const formatPoolName = (poolName?: string) => {
       ? poolNameArr[1]
       : poolNameArr[1].replace('%', '')
 
-    return `${poolNameArr[0]} ${roundAmount(percentage, 2)}%`
+    return `${poolNameArr[0]} ${roundAmount(percentage, 3)}%`
   } else {
     return poolName
   }

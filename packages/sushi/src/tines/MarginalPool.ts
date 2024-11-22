@@ -74,7 +74,7 @@ export class MarginalRPool extends RPool {
   }
 
   override poolType(): PoolType {
-    return PoolType.Marginal
+    return PoolType.Classic
   }
 
   sqrtPriceX96NextSwap(

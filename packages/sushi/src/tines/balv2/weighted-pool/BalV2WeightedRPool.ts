@@ -1,6 +1,7 @@
 import invariant from 'tiny-invariant'
 import { formatUnits } from 'viem'
 import LowLiquidityError from '../../../error/LowLiquidityError'
+import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
 import {
   type BalV2PoolConstructorParams,
@@ -112,6 +113,10 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const wo = Number(formatUnits(this.core.weights[o], 18))
 
     return Bi / wi / (Bo / wo)
+  }
+
+  override poolType(): PoolType {
+    return PoolType.WeightedPool
   }
 }
 
