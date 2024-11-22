@@ -35,8 +35,11 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const Wo = this.core.weights[o]
     // Subtract by fees
     const Ai =
-      BigInt(amountIn) -
-      MathSol.mulUpFixed(BigInt(amountIn), BigInt(this.core.fee * 1e18))
+      BigInt(Math.round(amountIn)) -
+      MathSol.mulUpFixed(
+        BigInt(Math.round(amountIn)),
+        BigInt(this.core.fee * 1e18),
+      )
 
     const exponent = MathSol.divDownFixed(Wi, Wo)
     const denominator = MathSol.add(Bi, Ai)
@@ -76,7 +79,7 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const Bo = this.core.currentReserve(o)
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
-    const Ao = BigInt(amountOut)
+    const Ao = BigInt(Math.round(amountOut))
 
     const base = MathSol.divUpFixed(Bo, Bo - Ao)
     const exponent = MathSol.divUpFixed(Wo, Wi)

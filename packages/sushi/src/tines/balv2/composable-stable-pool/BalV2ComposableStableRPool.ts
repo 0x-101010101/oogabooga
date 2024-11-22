@@ -135,7 +135,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     let tokenAmountIn = this._scaleUp(
-      BigInt(amountIn),
+      BigInt(Math.round(amountIn)),
       this.core.tokens[inputIndex].decimals,
     )
 
@@ -188,7 +188,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       'BalV2ComposableStableRPool.calcOutByIn: invalid token outputIndex',
     )
 
-    let tokenAmountOut = BigInt(amountOut)
+    let tokenAmountOut = BigInt(Math.round(amountOut))
 
     tokenAmountOut = this._scaleUp(
       tokenAmountOut,

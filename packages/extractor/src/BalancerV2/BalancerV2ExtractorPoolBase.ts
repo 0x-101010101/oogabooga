@@ -430,6 +430,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       vault: factory.vault,
       poolType,
     })
+
+    logger.extractorInfo(
+      `BalancerV2: Pool added by log ${factory.provider} ${poolAddress} ${poolCore.tokens.map((t) => t.symbol).join(', ')}`,
+    )
   }
 
   private async fetchPoolType(
@@ -764,6 +768,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       address: poolCoreMetadata.address,
       poolType: poolCoreMetadata.poolType,
     })
+
+    logger.extractorInfo(
+      `BalancerV2: Pool added from cache ${poolCoreMetadata.poolType} ${poolCoreMetadata.address} ${onChainData.tokens.map((t) => t.symbol).join(', ')} ${poolCoreMetadata.poolType}`,
+    )
   }
 
   private async getFetchingPoolsForTokenPairs(
@@ -885,6 +893,9 @@ export abstract class BalancerV2ExtractorPoolBase<
           vault: factory.vault,
           poolType: poolMetadata.poolType,
         })
+        logger.extractorInfo(
+          `BalancerV2: Pool discovered ${factory.provider} ${poolMetadata.address} ${poolData.tokens.map((t) => t.symbol).join(', ')}`,
+        )
 
         return poolTracker
       })
