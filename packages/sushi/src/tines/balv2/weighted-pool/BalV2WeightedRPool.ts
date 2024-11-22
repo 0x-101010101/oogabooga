@@ -141,4 +141,12 @@ export class BalV2WeightedPoolCore extends BalV2PoolCore {
     super.updateCore(baseParams)
     this.weights = weights
   }
+
+  createRPool(): BalV2WeightedRPool[] {
+    const pools: BalV2WeightedRPool[] = []
+    for (let i = 0; i < this.tokens.length; ++i)
+      for (let j = i + 1; j < this.tokens.length; ++j)
+        pools.push(new BalV2WeightedRPool(this, i, j))
+    return pools
+  }
 }

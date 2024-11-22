@@ -427,4 +427,12 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
   }
+
+  createRPool(): BalV2ComposableStableRPool[] {
+    const pools: BalV2ComposableStableRPool[] = []
+    for (let i = 0; i < this.tokens.length; ++i)
+      for (let j = i + 1; j < this.tokens.length; ++j)
+        pools.push(new BalV2ComposableStableRPool(this, i, j))
+    return pools
+  }
 }
