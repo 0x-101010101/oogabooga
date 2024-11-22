@@ -19,7 +19,8 @@ export enum LiquidityProviders {
   Marginal = 'Marginal',
   Memeswap = 'Memeswap',
   Twin = 'Twin',
-  BurrBear = 'BurrBear',
+  BurrBearMultiStable = 'BurrBear Multi Stable',
+  BurrBearGeneralized = 'BurrBear Generalized',
 }
 
 export abstract class LiquidityProvider {

@@ -161,12 +161,21 @@ export function factoryMarginal(): FactoryMarginal {
   }
 }
 
-export function factoryBurrBear(): FactoryBalancerV2 {
+export function factoryBurrBearMultiStable(): FactoryBalancerV2 {
   return {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
     vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
-    provider: LiquidityProviders.BurrBear,
+    provider: LiquidityProviders.BurrBearMultiStable,
+  }
+}
+
+export function factoryBurrBearGeneralized(): FactoryBalancerV2 {
+  return {
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
+    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    provider: LiquidityProviders.BurrBearGeneralized,
   }
 }
 
@@ -215,10 +224,10 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [
-      IS_PROD ? undefined : factoryBurrBear(),
+      IS_PROD ? undefined : factoryBurrBearMultiStable(),
     ].filter((x) => !!x),
     factoriesComposableStableBalancerV2: [
-      IS_PROD ? undefined : factoryBurrBear(),
+      IS_PROD ? undefined : factoryBurrBearGeneralized(),
     ].filter((x) => !!x),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
