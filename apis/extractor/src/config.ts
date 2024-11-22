@@ -36,6 +36,8 @@ import {
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient } from 'viem'
 
+export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+
 function izumiFactory(chainId: IzumiChainId) {
   return {
     address: IZUMI_FACTORY_ADDRESS[chainId],
@@ -212,8 +214,12 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [factoryBurrBear()],
-    factoriesComposableStableBalancerV2: [factoryBurrBear()],
+    factoriesWeightedBalancerV2: [
+      IS_PROD ? factoryBurrBear() : undefined,
+    ].filter((x) => !!x),
+    factoriesComposableStableBalancerV2: [
+      IS_PROD ? factoryBurrBear() : undefined,
+    ].filter((x) => !!x),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
