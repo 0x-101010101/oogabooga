@@ -86,6 +86,11 @@ export function createElysiaCore<T extends string>({
           path: '/docs',
           autoDarkMode: true,
           provider: 'scalar',
+          scalarConfig: {
+            spec: {
+              url: `docs/json`,
+            },
+          },
           exclude: ['/health'],
           ...swaggerOptions,
         }),
