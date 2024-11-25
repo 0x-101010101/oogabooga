@@ -11,9 +11,11 @@ import {
   getGeneralStats,
   getNewUsers,
   getReturningUsers,
+  getTotalPositiveSlippageOfKnownTokens,
   getTotalTransactions,
   getTotalUsers,
   getTotalVolumeByToken,
+  getTotalVolumeOfKnownTokens,
   getTransactionHistory,
 } from './service/analytics'
 import { getAPY } from './service/apy'
@@ -126,4 +128,10 @@ export const index = new Elysia()
           query: volumeAnalyticsSchema,
         },
       ),
+  )
+  .group('/admin', (app) =>
+    app.get('/slippage', async () => ({
+      totalPositiveSlippage: await getTotalPositiveSlippageOfKnownTokens(),
+      totalVolume: await getTotalVolumeOfKnownTokens(),
+    })),
   )

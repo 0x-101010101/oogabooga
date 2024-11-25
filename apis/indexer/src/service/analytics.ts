@@ -1,6 +1,7 @@
 import { isNativeAddress, toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import {
   obRouterStats,
   routerStats,
@@ -41,6 +42,53 @@ const getCombinedUsers = () =>
         .from(obRouterStats),
     ),
   )
+
+export const getTotalPositiveSlippageOfKnownTokens = async () => {
+  const results = await analyticsDb
+    .select({
+      total: sum(obRouterStats.slippage),
+      token: obRouterStats.outputToken,
+    })
+    .from(obRouterStats)
+    .where(gt(obRouterStats.slippage, '0'))
+    .groupBy(obRouterStats.outputToken)
+
+  const tokenPrices = await getTokenPrices()
+  if (!tokenPrices) {
+    return
+  }
+
+  return _.sum(
+    results.map(
+      (result) =>
+        getTokenWithPrice(tokenPrices, result.token!, BigInt(result.total!)) ??
+        0,
+    ),
+  )
+}
+
+export const getTotalVolumeOfKnownTokens = async () => {
+  const results = await analyticsDb
+    .select({
+      total: sum(obRouterStats.amountOut),
+      token: obRouterStats.outputToken,
+    })
+    .from(obRouterStats)
+    .groupBy(obRouterStats.outputToken)
+
+  const tokenPrices = await getTokenPrices()
+  if (!tokenPrices) {
+    return
+  }
+
+  return _.sum(
+    results.map(
+      (result) =>
+        getTokenWithPrice(tokenPrices, result.token!, BigInt(result.total!)) ??
+        0,
+    ),
+  )
+}
 
 const getCombinedTokens = () =>
   analyticsDb.$with('combinedTokenVolumes').as(
@@ -178,6 +226,57 @@ export const getTotalTransactions = (interval: TimeUnit) => {
     .orderBy(dateBucketSql)
 
   return query.execute()
+}
+
+export const getTokenPrices = async () => {
+  const [{ data: prices, error: pricesError }, tokenList] = await Promise.all([
+    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+      $query: {
+        currency: 'USD',
+        oldPrices: false,
+      },
+    }),
+    getTokenList(),
+  ])
+
+  if (pricesError) {
+    logger.error('Error encountered while fetching prices', pricesError)
+    return null
+  }
+
+  if (!tokenList) {
+    logger.error('Token list is empty')
+    return null
+  }
+
+  const tokenPrices = new Map<Address, { price: number; decimals: number }>()
+  for (const token of tokenList) {
+    const addr = token.address.toLowerCase() as Address
+    const price = prices[addr]
+    if (price) {
+      tokenPrices.set(addr, { price, decimals: token.decimals })
+    }
+  }
+  return tokenPrices
+}
+
+export const getTokenWithPrice = (
+  tokenPrices: Map<Address, { price: number; decimals: number }>,
+  token: Address,
+  amount: bigint,
+) => {
+  const tokenPrice = tokenPrices.get(token)
+  const wethPrice = tokenPrices.get(toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID]))
+  if (!tokenPrice || !wethPrice) {
+    return
+  }
+
+  return new BigNumber(
+    isNativeAddress(token) ? wethPrice.price : tokenPrice.price,
+  )
+    .multipliedBy(new BigNumber(amount.toString()))
+    .dividedBy(10 ** tokenPrice.decimals)
+    .toNumber()
 }
 
 export const getTotalVolumeByToken = async (
