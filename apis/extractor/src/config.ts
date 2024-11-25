@@ -223,12 +223,8 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(),
     factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [
-      IS_PROD ? undefined : factoryBurrBearGeneralized(),
-    ].filter((x) => !!x),
-    factoriesComposableStableBalancerV2: [
-      IS_PROD ? undefined : factoryBurrBearMultiStable(),
-    ].filter((x) => !!x),
+    factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
+    factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
