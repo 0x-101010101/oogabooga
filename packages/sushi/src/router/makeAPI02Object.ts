@@ -29,7 +29,7 @@ function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
   )
   invariant(
     Number.isInteger(Math.round(leg.assumedAmountOut)),
-    `assumedAmountOut isn't an integer${leg.assumedAmountOut}`,
+    `assumedAmountOut isn't an integer${leg.assumedAmountOut} ${leg}`,
   )
   return {
     poolAddress: leg.poolAddress,
