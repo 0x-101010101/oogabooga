@@ -1,4 +1,4 @@
-import { drizzle } from 'drizzle-orm/postgres-js'
+import { drizzle } from 'drizzle-orm/neon-serverless'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as mainSchema from './schema/main-schema'
 
