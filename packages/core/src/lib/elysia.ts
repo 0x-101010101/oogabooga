@@ -25,7 +25,12 @@ export function createElysiaCore<T extends string>({
 }) {
   logger.info(`Server is running on port ${port}`)
   return (
-    new Elysia({ prefix })
+    new Elysia({
+      prefix,
+      serve: {
+        idleTimeout: 20,
+      },
+    })
       // Global error handler
       .onError(({ error, set, code }) => {
         switch (code) {

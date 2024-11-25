@@ -359,22 +359,17 @@ export const getGeneralStats = async (currency: Currency) => {
     )
     .groupBy(combinedTokenVolumes.tokenOut)
 
-  const [
-    generalStats,
-    volumeStats,
-    tokenList,
-    { data: prices, error: pricesError },
-  ] = await Promise.all([
-    query.execute(),
-    volumeQuery.execute(),
-    getTokenList(),
-    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+  const tokenList = await getTokenList()
+  const { data: prices, error: pricesError } =
+    await routerAPIClient.route.price.v1[CHAIN_ID]!.get({
       $query: {
         currency: currency,
         oldPrices: false,
       },
-    }),
-  ])
+    })
+
+  const generalStats = await query.execute()
+  const volumeStats = await volumeQuery.execute()
 
   if (pricesError) {
     logger.error('Error encountered while fetching prices', pricesError)
