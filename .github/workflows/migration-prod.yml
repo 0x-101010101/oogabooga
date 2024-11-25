@@ -1,8 +1,10 @@
 name: Prod Migrations
 
 on:
-  push:
-    branches: 
+  pull_request:
+    types:
+      - closed
+    branches:
       - production
 
 env:
@@ -12,8 +14,8 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  release:
-    name: Release
+  if_merged:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
