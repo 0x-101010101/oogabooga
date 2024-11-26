@@ -3,7 +3,7 @@ import { http } from 'viem'
 
 import { OogaBucks } from './abis/OogaBucksAbi'
 
-export const getConfig = (arbRPC: string) =>
+export const getConfig = (arbRPC?: string) =>
   createConfig({
     networks: {
       arbitrumOne: {

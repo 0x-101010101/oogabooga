@@ -3,7 +3,7 @@ import { getConfig } from '@oogabooga/ponder/config'
 
 const { PONDER_RPC_URL_42161 } = z
   .object({
-    PONDER_RPC_URL_42161: z.string().url(),
+    PONDER_RPC_URL_42161: z.string().url().optional(),
   })
   .parse(process.env)
 
