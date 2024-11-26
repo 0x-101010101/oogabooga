@@ -91,8 +91,9 @@ export class LoggerProvider {
     })
   }
 
-  error(message: string, error?: unknown, ...args: unknown[]) {
+  error(message: string, error?: unknown, ..._args: unknown[]) {
     this._checkInit()
+    const args = Bun.inspect(_args)
     this.pino.error({ err: error, args }, message)
     captureException(error ?? message, {
       extra: { message, args },
