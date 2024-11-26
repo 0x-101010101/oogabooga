@@ -1,4 +1,5 @@
 import type { Tag, Token } from '@/api/ob-api/types'
+import { CONFIG } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
@@ -40,7 +41,11 @@ export const useTokenListSearch = () => {
       return matchesQuery && matchesTag
     })
 
-    if (filteredTokens.length === 0 && isAddress(debouncedSearchQuery)) {
+    if (
+      filteredTokens.length === 0 &&
+      isAddress(debouncedSearchQuery) &&
+      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE
+    ) {
       fetchTokenData(debouncedSearchQuery).then((tokenData) => {
         if (
           tokenData?.[0].result &&
