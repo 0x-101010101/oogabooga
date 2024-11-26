@@ -8,13 +8,16 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
+    "@neondatabase/serverless": "0.10.4",
     "@ponder/core": "0.7.10",
+    "drizzle-orm": "0.36.3",
     "viem": "2.21.35"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
   },
   "exports": {
+    ".": "./index.ts",
     "./config": "./ponder.config.ts",
     "./schema": "./ponder.schema.ts"
   }

@@ -6,6 +6,7 @@ export const oogaBuck = onchainTable('ooga_buck', (t) => ({
   id: t.text().primaryKey(),
   address: t.hex().notNull(),
   action: oogaBuckAction().notNull(),
+  amount: t.bigint().notNull(),
   blockNumber: t.integer().notNull(),
   timestamp: t.timestamp({ withTimezone: true }).notNull(),
 }))

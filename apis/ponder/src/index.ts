@@ -7,6 +7,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
     await context.db.insert(oogaBuck).values({
       action: 'mint',
       address: event.args.to,
+      amount: event.args.amount,
       id: event.log.id,
       blockNumber: Number(event.log.blockNumber),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
@@ -15,6 +16,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
     await context.db.insert(oogaBuck).values({
       action: 'burn',
       address: event.args.from,
+      amount: event.args.amount,
       id: event.log.id,
       blockNumber: Number(event.log.blockNumber),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
