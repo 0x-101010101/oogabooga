@@ -35,6 +35,12 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
     const inv2 = MathSol.mul(invariant, invariant)
     // We remove the balance fromm c by multiplying it
+    if (!ampTimesTotal || !P_D) {
+      throw new BalancerV2Error(
+        this.core.poolId,
+        `Pre ZERO_DIVISION validation: AmplificationParameter-${ampTimesTotal} P_D-${P_D}`,
+      )
+    }
     const c = MathSol.mul(
       MathSol.mul(
         MathSol.divUp(inv2, MathSol.mul(ampTimesTotal, P_D)),
@@ -106,6 +112,102 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       return this._scaleUp(this.core.currentReserve(idx), t.decimals)
     })
   }
+
+  private _validateBalanceRatios(balances: bigint[]) {
+    const amp = this.core.getAmplificationParameter()
+    const maxRatio = Math.exp(
+      (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
+    )
+
+    for (let i = 0; i < balances.length; i++) {
+      for (let j = i + 1; j < balances.length; j++) {
+        if (balances[i] === 0n || balances[j] === 0n) continue
+
+        const ratio = Number(balances[i]) / Number(balances[j])
+        const inverseRatio = Number(balances[j]) / Number(balances[i])
+
+        if (ratio > maxRatio || inverseRatio > maxRatio) {
+          throw new BalancerV2Error(
+            this.core.poolId,
+            `BALANCE_RATIO_TOO_HIGH: ${Math.max(ratio, inverseRatio)} exceeds maximum ${maxRatio}. Balances: ${balances.map((b) => Number(b)).join(', ')}`,
+          )
+        }
+      }
+    }
+  }
+
+  private _validateSwapAmount(
+    balances: bigint[],
+    amount: bigint,
+    inputIndex: number,
+    outputIndex: number,
+    isInByOut: boolean,
+  ) {
+    const amp = this.core.getAmplificationParameter()
+    const maxSwapRatio =
+      1 - 1 / Math.sqrt(1 + Number(amp) / Number(this.core.ampPrecision))
+
+    const inputBalance = balances[inputIndex]
+    const outputBalance = balances[outputIndex]
+
+    invariant(
+      inputBalance,
+      `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens inputIndex ${inputIndex}`,
+    )
+    invariant(
+      outputBalance,
+      `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens outputIndex ${outputIndex}`,
+    )
+
+    if (isInByOut) {
+      // For calcInByOut, check if output amount isn't too large relative to output balance
+      const outputRatio = Number(amount) / Number(outputBalance)
+      if (outputRatio > maxSwapRatio) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `OUTPUT_AMOUNT_TOO_HIGH: ${outputRatio} exceeds maximum ${maxSwapRatio}`,
+        )
+      }
+
+      // Estimate input amount (rough approximation for validation)
+      const estimatedInputAmount = (amount * inputBalance) / outputBalance
+      const newInputBalance = inputBalance + estimatedInputAmount
+      const ratio = Number(newInputBalance) / Number(outputBalance - amount)
+      const maxRatio = Math.exp(
+        (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
+      )
+
+      if (ratio > maxRatio) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
+        )
+      }
+    } else {
+      // Original calcOutByIn validation
+      const inputRatio = Number(amount) / Number(inputBalance)
+      if (inputRatio > maxSwapRatio) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `SWAP_AMOUNT_TOO_HIGH: ${inputRatio} exceeds maximum ${maxSwapRatio}`,
+        )
+      }
+
+      const newInputBalance = inputBalance + amount
+      const ratio = Number(newInputBalance) / Number(outputBalance)
+      const maxRatio = Math.exp(
+        (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
+      )
+
+      if (ratio > maxRatio) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
+        )
+      }
+    }
+  }
+
   override calcOutByIn(
     amountIn: number,
     direction: boolean,
@@ -125,6 +227,9 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         `BalancerV2(ComposableStable): empty reserve input ${inputIndex} output ${outputIndex}`,
       )
     }
+
+    this._validateBalanceRatios(balances)
+
     invariant(
       this.core.tokens[inputIndex],
       'BalV2ComposableStableRPool.calcOutByIn: invalid tokens inputIndex',
@@ -137,6 +242,14 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     let tokenAmountIn = this._scaleUp(
       BigInt(Math.round(amountIn)),
       this.core.tokens[inputIndex].decimals,
+    )
+
+    this._validateSwapAmount(
+      balances,
+      tokenAmountIn,
+      inputIndex,
+      outputIndex,
+      false,
     )
 
     tokenAmountIn =
@@ -178,6 +291,8 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       }
     }
 
+    this._validateBalanceRatios(balances)
+
     invariant(
       this.core.tokens[inputIndex] !== undefined,
       'BalV2ComposableStableRPool.calcOutByIn: invalid token inputIndex',
@@ -192,6 +307,14 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     tokenAmountOut = this._scaleUp(
       tokenAmountOut,
       this.core.tokens[outputIndex].decimals,
+    )
+
+    this._validateSwapAmount(
+      balances,
+      tokenAmountOut,
+      inputIndex,
+      outputIndex,
+      true,
     )
 
     const inv = this.core.calculateInvariant(balances)
@@ -327,7 +450,6 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
     )
 
     for (let i = 0; i < 255; ++i) {
-      // let P_D = MathSol.mul(numTokens, balances[0] || 0n)
       let P_D = invariant
       for (let j = 0; j < balances.length; ++j) {
         const balanceJ = balances[j] || 0n

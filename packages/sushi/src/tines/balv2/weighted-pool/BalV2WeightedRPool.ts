@@ -48,7 +48,7 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const exponent = MathSol.divDownFixed(Wi, Wo)
     const denominator = MathSol.add(Bi, Ai)
     const base = MathSol.divUpFixed(Bi, denominator)
-    const power = MathSol.powUpFixed(base, exponent)
+    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
     const out = MathSol.mulDownFixed(Bo, MathSol.complementFixed(power))
 
     return { out: Number(out), gasSpent: this.swapGasCost }
@@ -85,7 +85,7 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
 
     const base = MathSol.divUpFixed(Bo, Bo - Ao)
     const exponent = MathSol.divUpFixed(Wo, Wi)
-    const power = MathSol.powUpFixed(base, exponent)
+    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
     const ratio = MathSol.sub(power, MathSol.ONE)
     const amountIn = MathSol.mulUpFixed(Bi, ratio)
 
