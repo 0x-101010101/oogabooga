@@ -1,3 +1,10 @@
-import config from '@oogabooga/ponder/config'
+import { z } from '@oogabooga/core/zod'
+import { getConfig } from '@oogabooga/ponder/config'
 
-export default config
+const { PONDER_RPC_URL_42161 } = z
+  .object({
+    PONDER_RPC_URL_42161: z.string().url(),
+  })
+  .parse(process.env)
+
+export default getConfig(PONDER_RPC_URL_42161)
