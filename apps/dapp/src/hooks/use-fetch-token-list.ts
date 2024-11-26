@@ -4,6 +4,7 @@ import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
@@ -16,6 +17,7 @@ type useTokenListResult = {
 
 export const useFetchTokenList = (): useTokenListResult => {
   const setTokenList = useOBStore.use.setTokenList()
+  const userTokens = useOBPersistedStore.use.userTokens()
 
   const {
     data: fetchedTokens,
@@ -41,8 +43,8 @@ export const useFetchTokenList = (): useTokenListResult => {
 
   // set final tokens list to store
   useEffect(() => {
-    setTokenList(tokens)
-  }, [tokens, setTokenList])
+    setTokenList([...tokens, ...userTokens])
+  }, [tokens, setTokenList, userTokens])
   // set final tokens list to store end
 
   const errors = useMemo(

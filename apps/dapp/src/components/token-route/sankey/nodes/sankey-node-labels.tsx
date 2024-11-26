@@ -1,3 +1,4 @@
+import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 import {
   getTextProps,
   isFilledSankeyNode,
@@ -26,9 +27,10 @@ export const SankeyNodeLabels = ({
 
         //@ts-ignore
         const text = node.symbol ?? ''
-        const iconUrl = data?.find((token) =>
-          isEqualAddress(token.address, node.name as Address),
-        )?.iconUrl
+        const iconUrl =
+          data?.find((token) =>
+            isEqualAddress(token.address, node.name as Address),
+          )?.iconUrl ?? DEFAULT_TOKEN_ICON
 
         const textProps = getTextProps(node, !!iconUrl)
 

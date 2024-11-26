@@ -1,5 +1,5 @@
-import type { LiquidityProvidersType } from '@/api/ob-api/types'
-import type { NotificationBannerType } from '@/lib/types'
+import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
+import type { NotificationBannerType, PriceData } from '@/lib/types'
 import { createSelectors } from '@/store/create-selectors'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -10,6 +10,7 @@ interface ObPersistedState {
   selectedLiquidityProviders: LiquidityProvidersType
   notificationBanners: NotificationBannerType[]
   sankeyPalette: number
+  userTokens: (Token & PriceData)[]
 }
 
 interface ObPersistedActions {
@@ -21,6 +22,7 @@ interface ObPersistedActions {
     notificationBanners: NotificationBannerType[],
   ) => void
   setSankeyPalette: (palette: number) => void
+  addUserToken: (token: Token & PriceData) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -31,7 +33,19 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       selectedLiquidityProviders: [],
       notificationBanners: [],
       sankeyPalette: 0,
+      userTokens: [],
 
+      addUserToken: (token) => {
+        set((state) => {
+          const userTokens = state.userTokens.some(
+            (t) => t.address === token.address,
+          )
+            ? state.userTokens
+            : state.userTokens.concat(token)
+
+          return { userTokens }
+        })
+      },
       setSankeyPalette: (palette) => set({ sankeyPalette: palette }),
       toggleSound: () => set({ isSound: !get().isSound }),
       setLiquidityProviders: (providers) =>

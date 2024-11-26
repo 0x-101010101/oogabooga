@@ -3,9 +3,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OLD_BERA_ADDRESS } from '@/lib/constants'
 import { formatBigIntTokenAmount, formatUsd, isEqualAddress } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { type Address, erc20Abi, zeroAddress } from 'viem'
-import { useReadContract } from 'wagmi'
+import { useReadContracts } from 'wagmi'
 
 type TokenAmountProps = {
   tokenAddress: Address
@@ -17,20 +18,39 @@ export const TokenAmount = ({
   tokenAmount,
 }: TokenAmountProps) => {
   const tokens = useOBStore.use.tokenList()
+  const userTokens = useOBPersistedStore.use.userTokens()
+
+  const allTokens = [...tokens, ...userTokens]
 
   const token =
     tokenAddress === OLD_BERA_ADDRESS
-      ? tokens.find((token) => token.address === zeroAddress)
-      : tokens.find((token) => isEqualAddress(token.address, tokenAddress))
+      ? allTokens.find((token) => token.address === zeroAddress)
+      : allTokens.find((token) => isEqualAddress(token.address, tokenAddress))
 
   const { prices, isFetching: isPriceFetching } = useTokenUsdPrices(
     token ? [token] : [],
   )
 
-  const { data: delistedTokenSymbol } = useReadContract({
-    address: '0xecb504d39723b0be0e3a9aa33d646642d1051ee1',
+  const tokenContract = {
+    address: tokenAddress,
     abi: erc20Abi,
-    functionName: 'symbol',
+  } as const
+
+  const { data: delistedTokenData } = useReadContracts({
+    contracts: [
+      {
+        ...tokenContract,
+        functionName: 'name',
+      },
+      {
+        ...tokenContract,
+        functionName: 'symbol',
+      },
+      {
+        ...tokenContract,
+        functionName: 'decimals',
+      },
+    ],
     query: { enabled: !token && tokenAddress !== OLD_BERA_ADDRESS },
   })
 
@@ -47,7 +67,13 @@ export const TokenAmount = ({
         <p className="text-[14px] font-bold">
           {token
             ? formatBigIntTokenAmount(tokenAmount, token.decimals, token.symbol)
-            : (delistedTokenSymbol ?? 'Delisted Token')}
+            : delistedTokenData?.[2].result
+              ? formatBigIntTokenAmount(
+                  tokenAmount,
+                  delistedTokenData?.[2].result,
+                  delistedTokenData?.[1].result,
+                )
+              : 'Unknown Token'}
         </p>
         {token &&
           (isPriceFetching ? (

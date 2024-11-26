@@ -1,16 +1,20 @@
 import type { Tag, Token } from '@/api/ob-api/types'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
+import { fetchTokenData } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
+import { isAddress } from 'viem'
 
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
 
 export const useTokenListSearch = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
-
   const tokens = useOBStore.use.tokenList()
+  const setUserToken = useOBPersistedStore.use.addUserToken()
 
   const [searchTokenQuery, setSearchTokenQuery] = useState('')
   const debouncedSearchQuery = useDebouncedValue(searchTokenQuery)
@@ -20,6 +24,7 @@ export const useTokenListSearch = () => {
   const [tags, setTags] = useState<(Tag | DefaultTag)[]>([])
   const [activeTag, setActiveTag] = useState<Tag | DefaultTag>(DEFAULT_TAG)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     const query = debouncedSearchQuery?.toLowerCase()
 
@@ -34,6 +39,30 @@ export const useTokenListSearch = () => {
       const matchesTag = activeTag === DEFAULT_TAG || tags?.includes(activeTag)
       return matchesQuery && matchesTag
     })
+
+    if (filteredTokens.length === 0 && isAddress(debouncedSearchQuery)) {
+      fetchTokenData(debouncedSearchQuery).then((tokenData) => {
+        if (
+          tokenData?.[0].result &&
+          tokenData[1].result &&
+          tokenData[2].result
+        ) {
+          const token: Token & PriceData = {
+            name: tokenData[0].result,
+            symbol: tokenData[1].result,
+            address: debouncedSearchQuery,
+            decimals: tokenData[2].result ?? 18,
+            isNative: false,
+            tags: ['custom'],
+            tokenURI: undefined,
+            ...DEFAULT_BALANCE_DATA,
+          }
+
+          setUserToken(token)
+          setSearchTokens([token])
+        }
+      })
+    }
 
     setSearchTokens(filteredTokens)
   }, [tokens, debouncedSearchQuery, activeTag])

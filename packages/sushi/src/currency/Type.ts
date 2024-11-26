@@ -9,5 +9,6 @@ export const tags = [
   'stablecoins',
   'rebase',
   'bluechip',
+  'custom',
 ] as const
 export type TokenTag = (typeof tags)[number]

@@ -1,4 +1,5 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
+import { config } from '@/components/providers/providers'
 import { IS_DEV_ENV } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
@@ -11,6 +12,7 @@ import { toLowerCaseAddress } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
+import { readContracts } from '@wagmi/core'
 import { type ClassValue, clsx } from 'clsx'
 import type { ChangeEvent } from 'react'
 import { twMerge } from 'tailwind-merge'
@@ -19,6 +21,7 @@ import {
   type Hash,
   type Hex,
   decodeErrorResult,
+  erc20Abi,
   formatUnits,
   hexToNumber,
   parseAbi,
@@ -316,3 +319,27 @@ export const isArbitrum = (chainId: number | undefined) =>
 
 export const isBerachain = (chainId: number | undefined) =>
   chainId === berachainTestnetbArtio.id
+
+export const fetchTokenData = (address: Address) => {
+  const userTokenContract = {
+    address,
+    abi: erc20Abi,
+  } as const
+
+  return readContracts(config, {
+    contracts: [
+      {
+        ...userTokenContract,
+        functionName: 'name',
+      },
+      {
+        ...userTokenContract,
+        functionName: 'symbol',
+      },
+      {
+        ...userTokenContract,
+        functionName: 'decimals',
+      },
+    ],
+  })
+}
