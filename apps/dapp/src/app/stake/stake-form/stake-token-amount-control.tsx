@@ -7,7 +7,6 @@ import TokenBalance from '@/components/token-balance/token-balance'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
-import { useTokenBalance } from '@/hooks/use-token-balance'
 import {
   BERA_CHAIN_EXPLORER,
   STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
@@ -16,7 +15,6 @@ import {
 } from '@/lib/constants'
 import {
   formatWithSpaces,
-  getNumberFromBigIntTokenAmount,
   handleAmountInputChange,
   isBerachain,
 } from '@/lib/utils'
@@ -69,34 +67,6 @@ const StakedTokenAmountControl = ({
   }, [styledTokenAmount])
 
   const [isFocused, setIsFocused] = useState<boolean>(false)
-
-  const { data } = useTokenBalance({ token })
-
-  const _handleMaxButtonClick = () => {
-    if (!data) return
-
-    let amount = allocatedBalance
-      ? allocatedBalance
-      : getNumberFromBigIntTokenAmount(data.value, data.decimals)
-    let amountString = amount.toString()
-
-    const parts = amountString.split('.')
-    if (parts[1] && parts[1].length > 6) {
-      parts[1] = parts[1].slice(0, 6)
-      amountString = parts.join('.')
-      amount = Number.parseFloat(amountString)
-    }
-
-    stakeForm.setValue(
-      STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],
-      amount.toString(),
-    )
-
-    stakeForm.setValue(
-      STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
-      formatWithSpaces(amount.toString()),
-    )
-  }
 
   return (
     <div className="flex flex-col space-y-1.5 w-full">
@@ -158,6 +128,7 @@ const StakedTokenAmountControl = ({
           token={token}
           inputAmount={amount ?? '0'}
           setValue={setValue}
+          tokenBalance={allocatedBalance}
         />
       )}
       <div

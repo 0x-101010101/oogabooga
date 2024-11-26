@@ -1,30 +1,31 @@
 import type { Token } from '@/api/ob-api/types'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { BERA_EPSILON } from '@/lib/constants'
-import {
-  formatBigIntTokenAmount,
-  getNumberFromBigIntTokenAmount,
-} from '@/lib/utils'
+import { formatBigIntTokenAmount } from '@/lib/utils'
 import { useEffect, useMemo, useState } from 'react'
-import { formatUnits } from 'viem'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {
   token: Token
   inputAmount: string
   setValue: (value: string) => void
+  tokenBalance?: string | undefined
 }
 
 const PercentSlider = ({
   token,
   inputAmount,
   setValue,
+  tokenBalance,
 }: PercentSliderProps) => {
   const { data } = useTokenBalance({ token })
 
   const balance = useMemo(
-    () => Number(formatBigIntTokenAmount(data?.value, data?.decimals)),
-    [data?.value, data?.decimals],
+    () =>
+      tokenBalance
+        ? tokenBalance
+        : Number(formatBigIntTokenAmount(data?.value, data?.decimals)),
+    [data?.value, data?.decimals, tokenBalance],
   )
 
   const handleSliderMove = (percent: number) => {
@@ -32,11 +33,9 @@ const PercentSlider = ({
       setValue('')
     }
 
-    if (!data) return
+    if (!data && !tokenBalance) return
 
-    let amount =
-      getNumberFromBigIntTokenAmount(data.value, data.decimals) *
-      (percent / 100)
+    let amount = Number(balance) * (percent / 100)
     let amountString = (
       token.isNative && percent === 100
         ? amount > BERA_EPSILON
@@ -87,12 +86,10 @@ const PercentSlider = ({
     }
 
     const percent = Math.round(
-      (Number(inputAmount) /
-        (Number(formatUnits(data?.value ?? 0n, data?.decimals ?? 18)) || 1)) *
-        100,
+      (Number(inputAmount) / (Number(balance) || 1)) * 100,
     )
     setSliderValue([percent])
-  }, [inputAmount, data?.value])
+  }, [inputAmount, balance])
 
   return (
     <>
