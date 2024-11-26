@@ -84,9 +84,9 @@ export class Token extends Currency {
   }
 
   public get toRToken(): RToken {
-    invariant(this.name, 'TOKEN_NAME')
     return {
-      name: this.name,
+      // Some tokens have no name
+      name: this.name ?? '',
       address: this.address,
       // Some tokens may not have a symbol
       symbol: this.symbol ?? '',
