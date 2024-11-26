@@ -22,7 +22,7 @@ const Info = () => {
           </p>
           <p className="text-[13px] text-textSecondary">
             To be "scoutable", your post must contain the words "Ooga Booga" or
-            discuss the Ooga Booga in any capacity.
+            discuss Ooga Booga in any capacity.
           </p>
         </div>
         <div>

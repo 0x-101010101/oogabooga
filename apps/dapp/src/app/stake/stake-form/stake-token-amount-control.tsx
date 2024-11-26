@@ -1,9 +1,9 @@
 import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import LinkIcon from '@/components/link-icon/link-icon'
+import PercentSlider from '@/components/swap-token-amount-control/percent-slider'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import TokenBalance from '@/components/token-balance/token-balance'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
@@ -18,9 +18,11 @@ import {
   formatWithSpaces,
   getNumberFromBigIntTokenAmount,
   handleAmountInputChange,
+  isBerachain,
 } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { useAccount } from 'wagmi'
 
 type TokenAmountControlPops = {
   token: Token
@@ -31,7 +33,6 @@ type TokenAmountControlPops = {
   isPriceFetching?: boolean
   label: string
   type: StakedTokenAmountControlTypes
-  isMaxButton: boolean
   allocatedBalance?: string
 }
 
@@ -41,13 +42,23 @@ const StakedTokenAmountControl = ({
   errorMessage,
   label,
   type,
-  isMaxButton,
   allocatedBalance,
 }: TokenAmountControlPops) => {
+  const { address, chainId } = useAccount()
+
   const stakeForm = useStakeFormContext()
   const styledTokenAmount = stakeForm.watch(
     STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
   )
+  const amount = stakeForm.watch(STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
+
+  const setValue = (value: string) => {
+    stakeForm.setValue(STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], value)
+    stakeForm.setValue(
+      STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
+      formatWithSpaces(value),
+    )
+  }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -61,7 +72,7 @@ const StakedTokenAmountControl = ({
 
   const { data } = useTokenBalance({ token })
 
-  const handleMaxButtonClick = () => {
+  const _handleMaxButtonClick = () => {
     if (!data) return
 
     let amount = allocatedBalance
@@ -140,19 +151,15 @@ const StakedTokenAmountControl = ({
               )
             }}
           />
-          <div className="relative">
-            {isMaxButton && (
-              <Button
-                variant="link"
-                className="absolute right-[12px] top-[1px] text-[#747474] hover:text-white font-light"
-                onClick={handleMaxButtonClick}
-              >
-                MAX
-              </Button>
-            )}
-          </div>
         </div>
       </div>
+      {address && isBerachain(chainId) && !disabled && (
+        <PercentSlider
+          token={token}
+          inputAmount={amount ?? '0'}
+          setValue={setValue}
+        />
+      )}
       <div
         className={`flex flex-row ${errorMessage ? 'justify-between' : 'justify-end'}`}
       >

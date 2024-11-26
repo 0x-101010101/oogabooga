@@ -53,6 +53,16 @@ const SwapTokenAmountControl = ({
   const styledTokenAmount = swapForm.watch(
     TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
   )
+  const inputAmount = swapForm.watch(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
+
+  const setValue = (value: string) => {
+    swapForm.setValue(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], value)
+    swapForm.setValue(
+      TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
+      formatWithSpaces(value),
+    )
+  }
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!styledTokenAmount) return
@@ -121,7 +131,13 @@ const SwapTokenAmountControl = ({
       <div className={`flex flex-row justify-end items-center flex-wrap gap-2`}>
         {type === TokenAmountControlTypes.Pay &&
           address &&
-          isBerachain(chainId) && <PercentSlider token={token} type={type} />}
+          isBerachain(chainId) && (
+            <PercentSlider
+              token={token}
+              inputAmount={inputAmount ?? '0'}
+              setValue={setValue}
+            />
+          )}
 
         <TokenBalance token={token} />
       </div>

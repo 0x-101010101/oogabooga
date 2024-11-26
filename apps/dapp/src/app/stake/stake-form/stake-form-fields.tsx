@@ -50,7 +50,6 @@ const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
           disabled={false}
           label={type === 'stake' ? 'Stake' : 'Unstake'}
           type={StakedTokenAmountControlTypes.token}
-          isMaxButton={true}
         />
       )}
       <StakedTokenAmountControl
@@ -69,7 +68,6 @@ const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
               : 'Deallocate'
         }
         type={StakedTokenAmountControlTypes.stakedToken}
-        isMaxButton={type !== 'stake'}
         allocatedBalance={type === 'unAllocate' ? allocatedBalance : undefined}
       />
     </div>

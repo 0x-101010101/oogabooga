@@ -122,6 +122,9 @@ export const handleAmountInputChange = (
   inputValue = inputValue.replace(/[^0-9.,]/g, '')
 
   inputValue = inputValue.replace(',', '.')
+  if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {
+    inputValue = inputValue.replace(/\.(?=.*\.)/g, '')
+  }
 
   if (/^0[1-9]/.test(inputValue)) {
     inputValue = inputValue.substring(1)

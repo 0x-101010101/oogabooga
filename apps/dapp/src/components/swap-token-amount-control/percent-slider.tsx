@@ -1,15 +1,8 @@
 import type { Token } from '@/api/ob-api/types'
-import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import {
-  BERA_EPSILON,
-  TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
-  TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
-} from '@/lib/constants'
-import type { TokenAmountControlTypes } from '@/lib/types'
+import { BERA_EPSILON } from '@/lib/constants'
 import {
   formatBigIntTokenAmount,
-  formatWithSpaces,
   getNumberFromBigIntTokenAmount,
 } from '@/lib/utils'
 import { useEffect, useMemo, useState } from 'react'
@@ -17,13 +10,16 @@ import { formatUnits } from 'viem'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {
-  type: TokenAmountControlTypes
   token: Token
+  inputAmount: string
+  setValue: (value: string) => void
 }
 
-const PercentSlider = ({ type, token }: PercentSliderProps) => {
-  const swapForm = useSwapFormContext()
-  const inputAmount = swapForm.watch(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
+const PercentSlider = ({
+  token,
+  inputAmount,
+  setValue,
+}: PercentSliderProps) => {
   const { data } = useTokenBalance({ token })
 
   const balance = useMemo(
@@ -33,8 +29,7 @@ const PercentSlider = ({ type, token }: PercentSliderProps) => {
 
   const handleSliderMove = (percent: number) => {
     if (percent === 0) {
-      swapForm.setValue(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], '')
-      swapForm.setValue(TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type], '')
+      setValue('')
     }
 
     if (!data) return
@@ -58,11 +53,8 @@ const PercentSlider = ({ type, token }: PercentSliderProps) => {
       amountString = parts.join('.')
       amount = Number.parseFloat(amountString)
     }
-    swapForm.setValue(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], amount.toString())
-    swapForm.setValue(
-      TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
-      formatWithSpaces(amount.toString()),
-    )
+
+    setValue(amount.toString())
   }
 
   const [sliderValue, setSliderValue] = useState<number[]>([0])
