@@ -42,7 +42,7 @@
       "cache": false
     },
     "check": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "cache": false
     },
     "dev": {

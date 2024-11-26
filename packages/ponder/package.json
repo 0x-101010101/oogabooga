@@ -1,0 +1,21 @@
+{
+  "name": "@oogabooga/ponder",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@ponder/core": "0.7.10",
+    "viem": "2.21.35"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "exports": {
+    "./config": "./ponder.config.ts",
+    "./schema": "./ponder.schema.ts"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@oogabooga/ponder-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ponder dev",
+    "start": "ponder start",
+    "generate": "ponder codegen",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@ponder/core": "0.7.10",
+    "hono": "4.5.11",
+    "viem": "2.21.35",
+    "@oogabooga/ponder": "workspace:*"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}

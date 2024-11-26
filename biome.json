@@ -24,7 +24,8 @@
       "typechain",
       "tsconfig.json",
       "tsconfig.*.json",
-      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json"
+      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
+      "ponder-env.d.ts"
     ]
   },
   "formatter": {

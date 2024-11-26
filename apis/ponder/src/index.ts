@@ -1,0 +1,26 @@
+import { ponder } from '@/generated'
+import { zeroAddress } from 'viem'
+import { oogaBuck } from '../ponder.schema'
+
+ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
+  if (event.args.from === zeroAddress) {
+    await context.db.insert(oogaBuck).values({
+      action: 'mint',
+      address: event.args.to,
+      id: event.log.id,
+      blockNumber: Number(event.log.blockNumber),
+      timestamp: new Date(Number(event.block.timestamp) * 1000),
+    })
+  } else if (event.args.to === zeroAddress) {
+    await context.db.insert(oogaBuck).values({
+      action: 'burn',
+      address: event.args.from,
+      id: event.log.id,
+      blockNumber: Number(event.log.blockNumber),
+      timestamp: new Date(Number(event.block.timestamp) * 1000),
+    })
+  } else {
+    // Usually impossible to happen
+    throw new Error('Invalid OogaBucks:Transfer event')
+  }
+})
