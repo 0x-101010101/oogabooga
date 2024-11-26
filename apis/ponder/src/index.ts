@@ -1,6 +1,6 @@
 import { ponder } from '@/generated'
+import { oogaBuck } from '@oogabooga/ponder/schema'
 import { zeroAddress } from 'viem'
-import { oogaBuck } from '../ponder.schema'
 
 ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
   if (event.args.from === zeroAddress) {
