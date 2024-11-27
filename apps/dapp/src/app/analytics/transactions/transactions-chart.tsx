@@ -10,7 +10,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import type { TimeUnit } from '@oogabooga/indexer/src/types'
+import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import {

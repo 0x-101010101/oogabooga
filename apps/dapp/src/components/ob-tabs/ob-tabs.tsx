@@ -1,6 +1,6 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Tab from '@/components/swap-settings/tabs/tab'
-import type { TimeUnit } from '@oogabooga/indexer/src/types'
+import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useEffect, useState } from 'react'
 
 type ObTabsProps = {

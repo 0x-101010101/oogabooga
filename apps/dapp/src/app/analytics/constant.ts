@@ -1,5 +1,5 @@
 import type { TimeFrame } from '@/lib/types'
-import { TimeUnit } from '@oogabooga/indexer/src/types'
+import { TimeUnit } from '@oogabooga/indexer/types'
 
 export const FIELD_NAMES: Record<
   string,

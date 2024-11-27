@@ -11,3 +11,5 @@ export const app = createElysiaCore({
   logger,
   prefix: '/indexer',
 }).use(index)
+
+export type App = typeof app

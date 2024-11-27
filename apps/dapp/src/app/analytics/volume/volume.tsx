@@ -3,7 +3,7 @@ import { DEFAULT_TIMEFRAME, TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
 import VolumeChart from '@/app/analytics/volume/volume-chart'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
-import type { TimeUnit } from '@oogabooga/indexer/src/types'
+import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useState } from 'react'
 
 const Volume = () => {
