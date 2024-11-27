@@ -1,3 +1,4 @@
+import { zBigInt } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { type Address, type Hex, hexToBigInt } from 'viem'
@@ -102,9 +103,24 @@ export class BinWriteStream {
       )
       num = -num
     }
+
+    const parsingResult = zBigInt.safeParse(num)
+
+    if (!parsingResult.success) {
+      logger.error(
+        `Serialization error: Invalid bigint value ${String(num)} ${debug0} ${debug1}`,
+      )
+
+      throw new TypeError(
+        `Input must be a valid bigint: ${parsingResult.error.message}`,
+      )
+    }
+
+    let validNumber = parsingResult.data
+
     this.ensurePlace(2041)
     for (let i = 0; i < 255; ++i) {
-      if (num === 0n) {
+      if (validNumber === 0n) {
         this.data[this.position] = i
         this.data.set(
           bigUint64ArrayAsUint8.subarray(0, 8 * i),
@@ -113,8 +129,8 @@ export class BinWriteStream {
         this.position += 8 * i + 1
         return
       }
-      bigUint64Array[i] = num % TWO64
-      num /= TWO64
+      bigUint64Array[i] = validNumber % TWO64
+      validNumber /= TWO64
     }
     logger.error('Serialization error: too huge bigint')
     this.data[this.position] = 255

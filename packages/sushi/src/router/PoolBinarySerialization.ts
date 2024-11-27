@@ -94,197 +94,205 @@ export function serializePoolsBinary(
 
   stream.uint24(pools.length)
   pools.forEach((pc) => {
-    if (pc instanceof ConstantProductPoolCode) {
-      const p = pc.pool as ConstantProductRPool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Classic)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
-      stream.bigUInt(p.reserve0, p.address, 'res0')
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-    } else if (pc instanceof UniV3PoolCode) {
-      const p = pc.pool as UniV3Pool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Concentrated)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually [0.003, 0.001, 0.0005]
-      stream.bigUInt(p.reserve0, p.address, 'res0')
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-      //stream.uint32(p.tick) nearestTick instead of it
-      stream.uint24(p.nearestTick)
-      stream.bigUInt(p.liquidity, p.address, 'liquidity')
-      stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
-      stream.uint24(p.ticks.length)
-      p.ticks.forEach((t) => {
-        stream.int24(t.index)
-        stream.bigInt(t.DLiquidity)
-      })
-    } else if (pc instanceof NativeWrapBridgePoolCode) {
-      const p = pc.pool as BridgeUnlimited
-      // Native wrappers for example
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Bridge)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
-    } else if (pc instanceof CurvePoolCode) {
-      const p = pc.pool as CurveMultitokenPool
-      const core = p.core
-      if (CurveCoreSerialized.has(core.address)) return
-      CurveCoreSerialized.add(core.address)
+    try {
+      if (pc instanceof ConstantProductPoolCode) {
+        const p = pc.pool as ConstantProductRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Classic)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+      } else if (pc instanceof UniV3PoolCode) {
+        const p = pc.pool as UniV3Pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Concentrated)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually [0.003, 0.001, 0.0005]
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        //stream.uint32(p.tick) nearestTick instead of it
+        stream.uint24(p.nearestTick)
+        stream.bigUInt(p.liquidity, p.address, 'liquidity')
+        stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
+        stream.uint24(p.ticks.length)
+        p.ticks.forEach((t) => {
+          stream.int24(t.index)
+          stream.bigInt(t.DLiquidity)
+        })
+      } else if (pc instanceof NativeWrapBridgePoolCode) {
+        const p = pc.pool as BridgeUnlimited
+        // Native wrappers for example
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Bridge)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+      } else if (pc instanceof CurvePoolCode) {
+        const p = pc.pool as CurveMultitokenPool
+        const core = p.core
+        if (CurveCoreSerialized.has(core.address)) return
+        CurveCoreSerialized.add(core.address)
 
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Curve)
-      stream.address(core.address)
-      stream.uint8(core.tokens.length)
-      core.tokens.forEach((t, i) => {
-        stream.uint24(tokenIndex.get(t.address) as number)
-        stream.bigUInt(core.reserves[i] as bigint, core.address)
-        stream.float64(core.rates[i] as number)
-      })
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually [0.003, 0.001, 0.0005]
-      stream.float64(core.A)
-    } else if (pc instanceof IzumiPoolCode) {
-      const p = pc.pool as IzumiPool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Izumi)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee) // can be optimized - usually [0.003, 0.001, 0.0005]
-      stream.bigUInt(p.reserve0, p.address, 'res0')
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.int24(p.nearestPoint)
-      stream.bigUInt(p.liquidity, p.address, 'liquidity')
-      stream.bigUInt(p.liquidityX, p.address, 'liquidityX')
-      stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
-      stream.uint24(p.points.length)
-      p.points.forEach((t) => {
-        stream.int24(t.index)
-        stream.bigInt(t.DLiquidity)
-      })
-      stream.uint24(p.pointDelta)
-      stream.uint24(p.limitOrdersX.length)
-      p.limitOrdersX.forEach((t) => {
-        stream.int24(t.index)
-        stream.bigInt(t.sellingToken)
-      })
-      stream.uint24(p.limitOrdersY.length)
-      p.limitOrdersY.forEach((t) => {
-        stream.int24(t.index)
-        stream.bigInt(t.sellingToken)
-      })
-    } else if (pc instanceof BeradromePoolCode) {
-      const p = pc.pool as BeradromeRPool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Beradrome)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.reserve0, p.address, 'res0')
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.bigUInt(p.virtualReserve0, p.address, 'vres0')
-    } else if (pc instanceof BeradromeRedeemPoolCode) {
-      const p = pc.pool as BeradromeRedeemRPool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.BeradromeRedeem)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.reserve0, p.address, 'frRes0')
-    } else if (pc instanceof BexCrocSwapPoolCode) {
-      const p = pc.pool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Bex)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.reserve0, p.address, 'res0')
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.uint16(p.poolIdx)
-      stream.address(p.beraCrocMultiSwap)
-    } else if (pc instanceof BerpPoolCode) {
-      const p = pc.pool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Berp)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.reserve1, p.address, 'res1')
-      stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
-    } else if (pc instanceof HoneySwapPoolCode) {
-      const p = pc.pool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.HoneySwap)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
-      stream.bigUInt(p.reserve0)
-    } else if (pc instanceof MarginalPoolCode) {
-      const p = pc.pool
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.Marginal)
-      stream.address(p.address)
-      stream.uint24(tokenIndex.get(p.token0.address) as number)
-      stream.uint24(tokenIndex.get(p.token1.address) as number)
-      stream.bigUInt(p.liquidity)
-      stream.bigUInt(p.sqrtPriceX96)
-    } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
-      const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Curve)
+        stream.address(core.address)
+        stream.uint8(core.tokens.length)
+        core.tokens.forEach((t, i) => {
+          stream.uint24(tokenIndex.get(t.address) as number)
+          stream.bigUInt(core.reserves[i] as bigint, core.address)
+          stream.float64(core.rates[i] as number)
+        })
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually [0.003, 0.001, 0.0005]
+        stream.float64(core.A)
+      } else if (pc instanceof IzumiPoolCode) {
+        const p = pc.pool as IzumiPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Izumi)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee) // can be optimized - usually [0.003, 0.001, 0.0005]
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.int24(p.nearestPoint)
+        stream.bigUInt(p.liquidity, p.address, 'liquidity')
+        stream.bigUInt(p.liquidityX, p.address, 'liquidityX')
+        stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
+        stream.uint24(p.points.length)
+        p.points.forEach((t) => {
+          stream.int24(t.index)
+          stream.bigInt(t.DLiquidity)
+        })
+        stream.uint24(p.pointDelta)
+        stream.uint24(p.limitOrdersX.length)
+        p.limitOrdersX.forEach((t) => {
+          stream.int24(t.index)
+          stream.bigInt(t.sellingToken)
+        })
+        stream.uint24(p.limitOrdersY.length)
+        p.limitOrdersY.forEach((t) => {
+          stream.int24(t.index)
+          stream.bigInt(t.sellingToken)
+        })
+      } else if (pc instanceof BeradromePoolCode) {
+        const p = pc.pool as BeradromeRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Beradrome)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(p.virtualReserve0, p.address, 'vres0')
+      } else if (pc instanceof BeradromeRedeemPoolCode) {
+        const p = pc.pool as BeradromeRedeemRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BeradromeRedeem)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'frRes0')
+      } else if (pc instanceof BexCrocSwapPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Bex)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint16(p.poolIdx)
+        stream.address(p.beraCrocMultiSwap)
+      } else if (pc instanceof BerpPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Berp)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
+      } else if (pc instanceof HoneySwapPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.HoneySwap)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+        stream.bigUInt(p.reserve0)
+      } else if (pc instanceof MarginalPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Marginal)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.liquidity)
+        stream.bigUInt(p.sqrtPriceX96)
+      } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
+        const p = pc.pool
 
-      if (BalV2CoreSerialized.has(p.core.poolId)) return
-      BalV2CoreSerialized.add(p.core.poolId)
+        if (BalV2CoreSerialized.has(p.core.poolId)) return
+        BalV2CoreSerialized.add(p.core.poolId)
 
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.BalancerV2ComposableStable)
-      stream.address(p.core.vault)
-      stream.bytes32(p.core.poolId)
-      stream.uint24(p.core.tokens.length)
-      p.core.tokens.forEach((t) => {
-        stream.uint24(tokenIndex.get(t.address) as number)
-      })
-      stream.uint32(p.core.fee * FEE_FRACTIONS)
-      stream.uint24(p.core.reserves.length)
-      p.core.reserves.forEach((r) => {
-        stream.bigUInt(r)
-      })
-      stream.bigUInt(p.core.ampPrecision)
-      stream.bigUInt(p.core.startAmplificationValue)
-      stream.bigUInt(p.core.endAmplificationValue)
-      stream.bigUInt(p.core.startAmplificationChangeTime)
-      stream.bigUInt(p.core.endAmplificationChangeTime)
-    } else if (pc instanceof BalancerV2WeightedPoolCode) {
-      const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BalancerV2ComposableStable)
+        stream.address(p.core.vault)
+        stream.bytes32(p.core.poolId)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(tokenIndex.get(t.address) as number)
+        })
+        stream.uint32(p.core.fee * FEE_FRACTIONS)
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.bigUInt(p.core.ampPrecision)
+        stream.bigUInt(p.core.startAmplificationValue)
+        stream.bigUInt(p.core.endAmplificationValue)
+        stream.bigUInt(p.core.startAmplificationChangeTime)
+        stream.bigUInt(p.core.endAmplificationChangeTime)
+      } else if (pc instanceof BalancerV2WeightedPoolCode) {
+        const p = pc.pool
 
-      // Only send across one core per pool
-      if (BalV2CoreSerialized.has(p.core.poolId)) return
-      BalV2CoreSerialized.add(p.core.poolId)
+        // Only send across one core per pool
+        if (BalV2CoreSerialized.has(p.core.poolId)) return
+        BalV2CoreSerialized.add(p.core.poolId)
 
-      stream.str16(pc.liquidityProvider)
-      stream.uint8(PoolTypeIndex.BalancerV2Weighted)
-      stream.address(p.core.vault)
-      stream.bytes32(p.core.poolId)
-      stream.uint24(p.core.tokens.length)
-      p.core.tokens.forEach((t) => {
-        stream.uint24(tokenIndex.get(t.address) as number)
-      })
-      stream.uint32(p.core.fee * FEE_FRACTIONS)
-      stream.uint24(p.core.reserves.length)
-      p.core.reserves.forEach((r) => {
-        stream.bigUInt(r)
-      })
-      stream.uint24(p.core.weights.length)
-      p.core.weights.forEach((r) => {
-        stream.bigUInt(r)
-      })
-    } else {
-      logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BalancerV2Weighted)
+        stream.address(p.core.vault)
+        stream.bytes32(p.core.poolId)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(tokenIndex.get(t.address) as number)
+        })
+        stream.uint32(p.core.fee * FEE_FRACTIONS)
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.uint24(p.core.weights.length)
+        p.core.weights.forEach((r) => {
+          stream.bigUInt(r)
+        })
+      } else {
+        logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
+      }
+    } catch (err) {
+      logger.error(
+        `Error encountered while serializing pool ${pc.pool.uniqueID()} for ${pc.liquidityProvider}`,
+        err,
+        pc.pool,
+      )
     }
   })
 
