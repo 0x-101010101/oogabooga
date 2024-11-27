@@ -1,6 +1,7 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { Currency } from '@oogabooga/router'
 import { STATS_CACHE_INTERVALS } from './config'
+import { ponderDb } from './db'
 import {
   timeBasedAnalyticsQuerySchema,
   timeBasedVolumeAnalyticsQuerySchema,
@@ -20,6 +21,7 @@ import {
 } from './service/analytics'
 import { getAPY } from './service/apy'
 import { getIntegrations } from './service/extractor'
+import { OogaBucksAnalytics } from './service/ponder'
 
 export const index = new Elysia()
   .get('/apy', async ({ set }) => {
@@ -104,6 +106,42 @@ export const index = new Elysia()
             },
             { query: transactionHistoryQuerySchema },
           ),
+      )
+      .group(
+        '/oogabucks',
+        {
+          tags: ['OogaBucks'],
+        },
+        (app) =>
+          app
+            .decorate({
+              OogaBucksAnalyticsService: new OogaBucksAnalytics(ponderDb),
+            })
+            .get('/holders', async ({ OogaBucksAnalyticsService }) =>
+              OogaBucksAnalyticsService.getHolderAddresses(),
+            )
+            .get('/convert', async ({ OogaBucksAnalyticsService }) =>
+              OogaBucksAnalyticsService.getConvertTransactions(),
+            )
+            .get(
+              '/claim/volume',
+              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
+                OogaBucksAnalyticsService.getClaimVolume(interval),
+              {
+                query: timeBasedAnalyticsQuerySchema,
+              },
+            )
+            .get(
+              '/convert/volume',
+              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
+                OogaBucksAnalyticsService.getConvertVolume(interval),
+              {
+                query: timeBasedAnalyticsQuerySchema,
+              },
+            )
+            .get('/general', async ({ OogaBucksAnalyticsService }) => ({
+              holdingRate: await OogaBucksAnalyticsService.getHoldingStats(),
+            })),
       )
       .get(
         '/general',

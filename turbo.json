@@ -83,6 +83,24 @@
       "cache": false,
       "persistent": true
     },
+    "start:dev": {
+      "dependsOn": ["^build", "generate", "export"],
+      "env": [
+        "ALCHEMY_ID",
+        "APP_ENV",
+        "DATABASE_URL",
+        "NEXT_PUBLIC_POOLS_API_V0_BASE_URL",
+        "POOLS_API_V0_BASE_URL",
+        "REDIS_URL",
+        "SWAP_API_V0_BASE_URL",
+        "APP_ENV",
+        "TOKENS_API_V0_BASE_URL",
+        "NEXT_PUBLIC_STRAPI_API_URL",
+        "PONDER_RPC_URL_42161"
+      ],
+      "cache": false,
+      "persistent": true
+    },
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],

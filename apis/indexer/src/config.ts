@@ -17,6 +17,7 @@ export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
 export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
 export const DATABASE_URL = getEnv<string>('DATABASE_URL')
 export const ANALYTICS_DATABASE_URL = getEnv<string>('ANALYTICS_DATABASE_URL')
+export const PONDER_DATABASE_URL = getEnvOrThrow<string>('PONDER_DATABASE_URL')
 export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
 
 export const STATS_CACHE_INTERVALS = 60 * 60

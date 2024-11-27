@@ -11,7 +11,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "@ponder/core": "0.7.10",
+    "@ponder/core": "0.7.11",
     "hono": "4.5.11",
     "viem": "2.21.35",
     "@oogabooga/ponder": "workspace:*",

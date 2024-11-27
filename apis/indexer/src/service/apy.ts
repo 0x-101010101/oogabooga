@@ -1,6 +1,6 @@
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/main-schema'
 import { asc } from 'drizzle-orm'
-import { db } from '..'
+import { db } from '../db'
 
 export const getAPY = async () => {
   const allTimeRewardsInfoTimeline = await db

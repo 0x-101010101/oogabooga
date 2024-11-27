@@ -7,11 +7,13 @@
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
     "clean": "rm -rf .turbo && rm -rf node_modules",
-    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
+    "start:dev": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
+    "@oogabooga/ponder": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",

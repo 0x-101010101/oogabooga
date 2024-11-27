@@ -1,5 +1,4 @@
-import { drizzle } from 'drizzle-orm/neon-serverless'
-
+import { drizzle } from 'drizzle-orm/neon-http'
 import * as schema from './ponder.schema'
 
 function createPonderDb(databaseUrl: string) {

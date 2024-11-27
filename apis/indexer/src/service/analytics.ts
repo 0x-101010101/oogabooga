@@ -11,19 +11,20 @@ import type { RouterAPI } from '@oogabooga/router-api/src/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/src/types'
 import { BigNumber } from 'bignumber.js'
 import { and, count, countDistinct, desc, eq, gt, sql, sum } from 'drizzle-orm'
-import { type PgColumn, union, unionAll } from 'drizzle-orm/pg-core'
+import { union, unionAll } from 'drizzle-orm/pg-core'
 import { isNotNull } from 'drizzle-orm/sql'
 import { WETH_ADDRESS } from 'sushi'
 import type { Address, Hex } from 'viem'
-import { analyticsDb } from '..'
 import {
   CHAIN_ID,
   ROUTER_URL,
   TOKENS_URL,
   VOLUME_ANALYTICS_START_TIME,
 } from '../config'
+import { analyticsDb } from '../db'
 import type { TimeUnit } from '../types'
 import { combinedEventsSchema } from '../utils'
+import { getDateBucket } from './helper'
 
 const getCombinedUsers = () =>
   analyticsDb.$with('combinedUsers').as(
@@ -139,8 +140,6 @@ const getCombinedSwaps = () =>
         .from(obRouterStats),
     ),
   )
-const getDateBucket = (interval: TimeUnit, timestamp: PgColumn) =>
-  sql<Date>`date_trunc('${sql.raw(interval)}', to_timestamp(${timestamp}))`
 
 const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)
 const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)

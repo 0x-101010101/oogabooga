@@ -17,7 +17,7 @@ export const volumeAnalyticsSchema = t.Object({
 })
 
 export const timeBasedAnalyticsQuerySchema = t.Object({
-  interval: t.Enum(TimeUnit),
+  interval: t.Enum(TimeUnit, { default: TimeUnit.Day }),
 })
 
 export const transactionHistoryQuerySchema = t.Object({
