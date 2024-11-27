@@ -118,6 +118,116 @@ export class ExtractorClient {
     throw new Error('Failed to start with extractor server')
   }
 
+  // fetch pools for the pair if we didn't do it previously
+  private async fetchPoolsBetweenBin(t0: Type, t1: Type) {
+    if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
+    const id = tokenPairId(t0, t1)
+    if (this.poolCodesMap.get(id) !== undefined) return
+    if (this.fetchPoolsBetweenRequests.has(id)) return // already fetched
+
+    let addr0 = tokenAddr(t0)
+    let addr1 = tokenAddr(t1)
+    if (addr0 > addr1) {
+      const addr = addr0
+      addr0 = addr1
+      addr1 = addr
+    }
+    if (this.requestedPairs.get(addr0)?.has(addr1)) return
+
+    this.fetchPoolsBetweenRequests.add(id)
+    try {
+      if (this.debugPrint)
+        logger.info(
+          `${this.extractorServer}/pool-codes-between-bin/${
+            this.chainId
+          }/${tokenAddr(t0)}/${tokenAddr(t1)}`,
+        )
+      const resp = await fetch(
+        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(
+          t0,
+        )}/${tokenAddr(t1)}`,
+      )
+      this.fetchPoolsBetweenRequests.delete(id)
+
+      if (resp.status !== 200) {
+        if (this.debugPrint) logger.info(`Responded: ${resp.status}`)
+        return
+      }
+      const data = new Uint8Array(await resp.arrayBuffer())
+      const start = performance.now()
+      let pos = 0
+      const poolNums: number[] = []
+      let allNewPools: PoolCode[] = []
+      while (pos < data.byteLength) {
+        const { pools, finish } = deserializePoolsBinary(
+          data,
+          pos,
+          (addr: string) => {
+            return this.tokenMap.get(addr.toLowerCase())
+          },
+        )
+        pos = finish
+
+        pools.forEach((p) => {
+          const t0 = p.pool.token0
+          const t1 = p.pool.token1
+          const id = tokenPairId(t0.address, t1.address)
+          const pl = this.poolCodesMap.get(id)
+          if (pl === undefined) this.poolCodesMap.set(id, [p])
+          else pl.push(p)
+        })
+
+        pools.forEach((p) => {
+          const t0 = p.pool.token0
+          const t1 = p.pool.token1
+          this.tokenMap.set(tokenId(t0.address), t0 as Token)
+          this.tokenMap.set(tokenId(t1.address), t1 as Token)
+
+          const id = tokenPairId(t0.address, t1.address)
+          const pl = this.poolCodesMap.get(id)
+
+          if (pl === undefined) this.poolCodesMap.set(id, [p])
+          else {
+            if (!pl.find((pc) => p.pool.uniqueID() === pc.pool.uniqueID())) {
+              // Only push if the pools doesnt exist
+              pl.push(p)
+            }
+          }
+          ++this.totalPoolNumber
+        })
+        allNewPools = allNewPools.concat(pools)
+        poolNums.push(pools.length)
+      }
+      const updatedPrices = this.pricer.updatePrices(
+        allNewPools.map((p) => p.pool),
+        () =>
+          Array.from(this.poolCodesMap.values())
+            .flat()
+            .map((p) => p.pool),
+      )
+      const timing = Math.round(performance.now() - start)
+      logger.info(
+        `update: ${poolNums.map((n) => n.toString()).join('+')}/${
+          this.totalPoolNumber
+        } pools, ${this.tokenMap.size} tokens, ${updatedPrices}/${
+          this.pricer.pricesSize
+        } prices (${timing}ms cpu time)`,
+      )
+      this.lastUpdatedTimestamp = Date.now()
+      if (this.debugPrint)
+        logger.info(`Fetch pool codes between: ${allNewPools.length} pools`)
+      return allNewPools
+    } catch (e) {
+      logger.error(
+        `Error /pool-codes-between/${this.chainId}/${tokenAddr(t0)}/${tokenAddr(
+          t1,
+        )}: ${e}`,
+      )
+      this.fetchPoolsBetweenRequests.delete(id)
+      return
+    }
+  }
+
   private async updatePools(): Promise<void> {
     try {
       const url = `${this.extractorServer}/pool-codes-bin/${this.chainId}?stateId=${this.dataStateId}`
@@ -160,10 +270,9 @@ export class ExtractorClient {
               ++this.totalPoolNumber
             } else {
               if (prevStateId !== 0) {
-                const addr = p.pool.address
-                const len = pl.length
-                for (let i = 0; i < len; ++i) {
-                  if ((pl[i] as PoolCode).pool.address !== addr) continue
+                for (let i = 0; i < pl.length; ++i) {
+                  if ((pl[i] as PoolCode).pool.uniqueID() !== p.pool.uniqueID())
+                    continue
                   pl[i] = p
                   return
                 }
@@ -239,66 +348,6 @@ export class ExtractorClient {
     // Schedule after this ends, better than setInterval
     setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
-
-  // fetch pools for the pair if we didn't do it previously
-  private async fetchPoolsBetween(t0: Type, t1: Type) {
-    if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
-    const id = tokenPairId(t0, t1)
-    if (this.poolCodesMap.get(id) !== undefined) return
-    if (this.fetchPoolsBetweenRequests.has(id)) return // already fetched
-
-    let addr0 = tokenAddr(t0)
-    let addr1 = tokenAddr(t1)
-    if (addr0 > addr1) {
-      const addr = addr0
-      addr0 = addr1
-      addr1 = addr
-    }
-    if (this.requestedPairs.get(addr0)?.has(addr1)) return
-
-    this.fetchPoolsBetweenRequests.add(id)
-    try {
-      if (this.debugPrint)
-        logger.info(
-          `${this.extractorServer}/pool-codes-between/${
-            this.chainId
-          }/${tokenAddr(t0)}/${tokenAddr(t1)}`,
-        )
-      const resp = await fetch(
-        `${this.extractorServer}/pool-codes-between/${this.chainId}/${tokenAddr(
-          t0,
-        )}/${tokenAddr(t1)}`,
-      )
-      this.fetchPoolsBetweenRequests.delete(id)
-
-      if (resp.status !== 200) {
-        if (this.debugPrint) logger.info(`Responded: ${resp.status}`)
-        return
-      }
-      const data = await resp.text()
-      const pools = deserializePoolCodesJSON(data)
-      pools.forEach((p) => {
-        const t0 = p.pool.token0
-        const t1 = p.pool.token1
-        const id = tokenPairId(t0.address, t1.address)
-        const pl = this.poolCodesMap.get(id)
-        if (pl === undefined) this.poolCodesMap.set(id, [p])
-        else pl.push(p)
-      })
-      if (this.debugPrint)
-        logger.info(`Fetch pool codes between: ${pools.length} pools`)
-      return pools
-    } catch (e) {
-      logger.error(
-        `Error /pool-codes-between/${this.chainId}/${tokenAddr(t0)}/${tokenAddr(
-          t1,
-        )}: ${e}`,
-      )
-      this.fetchPoolsBetweenRequests.delete(id)
-      return
-    }
-  }
-
   async fetchTokenPools(t: string | Type) {
     const addr = typeof t === 'string' ? t : tokenAddr(t)
     try {
@@ -332,8 +381,11 @@ export class ExtractorClient {
     }
   }
 
-  getKnownPoolsForTokens(t0: Type, t1: Type): Map<string, PoolCode> {
-    this.fetchPoolsBetween(t0, t1)
+  async getKnownPoolsForTokens(
+    t0: Type,
+    t1: Type,
+  ): Promise<Map<string, PoolCode>> {
+    await this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1)
     const pools: Map<string, PoolCode> = new Map()
     for (const [t0, t1] of combinePairs(tokens)) {

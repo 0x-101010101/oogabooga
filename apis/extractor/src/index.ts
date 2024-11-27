@@ -19,6 +19,7 @@ import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
 
 import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
+import poolCodesBetweenBin from './handlers/pool-codes-between-bin/index.js'
 import requestStatistics from './request-statistics.js'
 
 const app: Express = express()
@@ -48,12 +49,9 @@ app.get('/pool-codes/:chainId', poolCodes)
 app.get('/pool-codes-bin/:chainId', poolCodesBin)
 app.get('/pool-codes-for-token/:chainId/:address', poolCodesForToken)
 app.get('/pool-codes-between/:chainId/:addr0/:addr1', poolCodesBetween)
+app.get('/pool-codes-between-bin/:addr0/:addr1', poolCodesBetweenBin)
 app.get('/requested-pairs/:chainId', requestedPairs)
 app.get('/integrations/:chainId', integrations)
-
-// app.get('/debug-sentry', function mainHandler(req, res) {
-//   throw new Error('My first Sentry error!')
-// })
 
 // The error handler must be registered before any other error middleware and after all controllers
 
@@ -62,7 +60,7 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof SyntaxError) {
     return res.status(400).send({ status: 400, message: err.message }) // Bad request
   }
-  logger.error(err)
+  logger.error('Extractor request failed', err)
   return res.status(422).send({ status: 422, message: 'Unprocessable content' })
 }
 
