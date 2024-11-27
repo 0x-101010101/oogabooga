@@ -9,4 +9,5 @@ export const oogaBuck = onchainTable('ooga_buck', (t) => ({
   amount: t.bigint().notNull(),
   blockNumber: t.integer().notNull(),
   timestamp: t.timestamp({ withTimezone: true }).notNull(),
+  txnHash: t.hex().notNull(),
 }))

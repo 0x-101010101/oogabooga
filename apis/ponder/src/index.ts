@@ -11,6 +11,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       id: event.log.id,
       blockNumber: Number(event.log.blockNumber),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
+      txnHash: event.log.transactionHash,
     })
   } else if (event.args.to === zeroAddress) {
     await context.db.insert(oogaBuck).values({
@@ -20,6 +21,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       id: event.log.id,
       blockNumber: Number(event.log.blockNumber),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
+      txnHash: event.log.transactionHash,
     })
   } else {
     // Usually impossible to happen
