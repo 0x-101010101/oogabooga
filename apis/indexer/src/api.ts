@@ -120,21 +120,24 @@ export const index = new Elysia()
             .get('/holders', async ({ OogaBucksAnalyticsService }) =>
               OogaBucksAnalyticsService.getHolderAddresses(),
             )
-            .get('/convert', async ({ OogaBucksAnalyticsService }) =>
+            .get('/convert/txn', async ({ OogaBucksAnalyticsService }) =>
               OogaBucksAnalyticsService.getConvertTransactions(),
-            )
-            .get(
-              '/claim/volume',
-              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
-                OogaBucksAnalyticsService.getClaimVolume(interval),
-              {
-                query: timeBasedAnalyticsQuerySchema,
-              },
             )
             .get(
               '/convert/volume',
               async ({ OogaBucksAnalyticsService, query: { interval } }) =>
                 OogaBucksAnalyticsService.getConvertVolume(interval),
+              {
+                query: timeBasedAnalyticsQuerySchema,
+              },
+            )
+            .get('/claim/txn', async ({ OogaBucksAnalyticsService }) =>
+              OogaBucksAnalyticsService.getClaimTransactions(),
+            )
+            .get(
+              '/claim/volume',
+              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
+                OogaBucksAnalyticsService.getClaimVolume(interval),
               {
                 query: timeBasedAnalyticsQuerySchema,
               },

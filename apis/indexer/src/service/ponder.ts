@@ -1,7 +1,7 @@
 import type { PonderDb } from '@oogabooga/ponder'
 import { oogaBuck } from '@oogabooga/ponder/schema'
 import { desc, gt, sql, sum } from 'drizzle-orm'
-import type { Address } from 'viem'
+import type { Address, Hex } from 'viem'
 import type { TimeUnit } from '../types'
 import { getDateBucketSQL } from './helper'
 
@@ -25,10 +25,9 @@ export class OogaBucksAnalytics {
   }
 
   async getConvertTransactions() {
-    // Have to use `sql` to avoid TypeScript error for the time being
     return this.ponderDb
       .select({
-        // TODO: add txn hash when available
+        txHash: sql<Hex>`${oogaBuck.txnHash}`,
         address: sql<Address>`${oogaBuck.address}`,
         amount: sql<string>`${oogaBuck.amount}`,
         timestamp: sql<Date>`${oogaBuck.timestamp}`,
@@ -36,6 +35,19 @@ export class OogaBucksAnalytics {
       .from(sql`${oogaBuck}`)
       .orderBy(desc(sql`${oogaBuck.timestamp}`))
       .where(sql`${oogaBuck.action} = 'burn'`)
+  }
+
+  async getClaimTransactions() {
+    return this.ponderDb
+      .select({
+        txHash: sql<Hex>`${oogaBuck.txnHash}`,
+        address: sql<Address>`${oogaBuck.address}`,
+        amount: sql<string>`${oogaBuck.amount}`,
+        timestamp: sql<Date>`${oogaBuck.timestamp}`,
+      })
+      .from(sql`${oogaBuck}`)
+      .orderBy(desc(sql`${oogaBuck.timestamp}`))
+      .where(sql`${oogaBuck.action} = 'mint'`)
   }
 
   async getClaimVolume(interval: TimeUnit) {
