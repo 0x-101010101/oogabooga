@@ -38,7 +38,7 @@ export const swapController = new Elysia({
       routerProvider,
       error,
     }) => {
-      set.headers['cache-control'] = 's-maxage=2, stale-while-revalidate=28'
+      set.headers['cache-control'] = 's-maxage=1, stale-while-revalidate=6'
 
       const statistics = swapRequestStatistics.requestProcessingStart()
 
