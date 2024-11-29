@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@oogabooga/core": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",
     "@tanstack/react-query": "^5.31.0",
     "@vercel/analytics": "^1.2.2",
@@ -22,6 +22,7 @@
     "next": "14.2.15",
     "react": "^18",
     "react-dom": "^18",
+    "sharp": "0.33.5",
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7"
   },
