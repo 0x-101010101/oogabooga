@@ -14,19 +14,10 @@ export class BexCrocSwapRPool extends ConstantProductRPool {
     public readonly poolIdx: PoolIdx,
     public readonly beraCrocMultiSwap: Address,
   ) {
-    if (reserve0 === 0n || reserve1 === 0n) {
-      // Set both to 0n if any side is 0n
-      super(address, token0, token1, PoolIdxFeesMap[poolIdx], 0n, 0n)
-    } else {
-      super(
-        address,
-        token0,
-        token1,
-        PoolIdxFeesMap[poolIdx],
-        reserve0,
-        reserve1,
-      )
-    }
+    // assign both reserves to 0 if one of them is 0
+    reserve0 = reserve1 === 0n ? 0n : reserve0
+    reserve1 = reserve0 === 0n ? 0n : reserve1
+    super(address, token0, token1, PoolIdxFeesMap[poolIdx], reserve0, reserve1)
   }
 
   override uniqueID() {
