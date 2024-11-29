@@ -17,3 +17,4 @@ export {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
 } from './balancerV2'
+export { WeBeraPoolCode } from './WeBeraPool'

@@ -23,7 +23,6 @@ export abstract class BalancerV2PoolCode<
     return PoolCode.RouteProcessorAddress
   }
 
-  // eslint-disable-next-line unused-imports/no-unused-vars, no-unused-vars, @typescript-eslint/no-unused-vars
   getSwapCodeForRouteProcessor(): string {
     return 'unsupported'
   }

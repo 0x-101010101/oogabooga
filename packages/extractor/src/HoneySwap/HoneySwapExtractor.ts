@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import * as _ from 'radash'
+import { _ } from '@oogabooga/core/radash'
 import { HoneySwapPoolCode, type Token } from 'sushi'
 import type { LiquidityProviders } from 'sushi/router'
 import { HoneySwapRPool, type RToken } from 'sushi/tines'
@@ -471,7 +471,10 @@ export class HoneySwapExtractor {
   }
 
   getCurrentPoolCodes(): HoneySwapPoolCode[] {
-    return [...this.poolMap.values()].map((asset) => asset.poolCode)
+    return this.poolMap
+      .values()
+      .map((asset) => asset.poolCode)
+      .toArray()
   }
 
   getTokensPoolsQuantity(tokenMap: Map<Token, number>) {

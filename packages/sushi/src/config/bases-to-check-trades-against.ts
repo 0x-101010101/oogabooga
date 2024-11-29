@@ -27,6 +27,7 @@ import {
   USDC,
   USDT,
   WBTC,
+  WEHONEY,
   WETH,
   WETH9,
   WNATIVE,
@@ -564,6 +565,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     FBERA[ChainId.BERACHAIN_BARTIO],
     OOGA[ChainId.BERACHAIN_BARTIO],
     TOOGA[ChainId.BERACHAIN_BARTIO],
+    WEHONEY[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',

@@ -68,6 +68,7 @@ import {
   USD_PLUS_ADDRESS,
   WAVAX_ADDRESS,
   WBTC_ADDRESS,
+  WEHONEY_ADDRESS,
   WETH9_ADDRESS,
   WETH_ADDRESS,
   WNATIVE_ADDRESS,
@@ -413,6 +414,16 @@ export const TOOGA = addressMapToTokenMap(
   },
   TOOGA_ADDRESS,
 ) as Record<keyof typeof TOOGA_ADDRESS, Token>
+
+export const WEHONEY = addressMapToTokenMap(
+  {
+    symbol: 'weHONEY',
+    name: 'webera-vault-honey',
+    decimals: 18,
+    tokenURI: `${OB_STATIC_IMAGE_URL}/wehoney.png`,
+  },
+  WEHONEY_ADDRESS,
+) as Record<keyof typeof WEHONEY_ADDRESS, Token>
 
 export const UNI = addressMapToTokenMap(
   {

@@ -24,6 +24,7 @@ import {
   type LimitOrder,
   type RToken,
   UniV3Pool,
+  WeBeraRPool,
   createCurvePoolsForMultipool,
   isValidPoolIdx,
 } from '../tines/index.js'
@@ -43,6 +44,7 @@ import {
   NativeWrapBridgePoolCode,
   type PoolCode,
   UniV3PoolCode,
+  WeBeraPoolCode,
 } from './pool-codes/index.js'
 
 enum PoolTypeIndex {
@@ -59,6 +61,7 @@ enum PoolTypeIndex {
   HoneySwap = 11,
   Berp = 12,
   Marginal = 14,
+  WeBera = 15,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -284,6 +287,14 @@ export function serializePoolsBinary(
         p.core.weights.forEach((r) => {
           stream.bigUInt(r)
         })
+      } else if (pc instanceof WeBeraPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.WeBera)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -436,6 +447,9 @@ export function deserializePoolsBinary(
               liquidityProvider as LiquidityProviders,
             )
           })
+        break
+      case PoolTypeIndex.WeBera:
+        pools[i++] = new WeBeraPoolCode(readWeBeraRPool(stream, tokensArray))
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -753,6 +767,18 @@ function readBalV2WeightedPoolCore(
     reserves,
     weights,
   })
+}
+
+function readWeBeraRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): WeBeraRPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+
+  return new WeBeraRPool(token0, token1, reserve0, reserve1)
 }
 
 export function comparePoolArrays(

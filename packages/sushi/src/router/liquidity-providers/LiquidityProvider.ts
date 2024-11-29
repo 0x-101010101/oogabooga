@@ -21,6 +21,7 @@ export enum LiquidityProviders {
   Twin = 'Twin',
   BurrBearMultiStable = 'BurrBear Multi Stable',
   BurrBearGeneralized = 'BurrBear Generalized',
+  WeBera = 'WeBera',
 }
 
 export abstract class LiquidityProvider {
