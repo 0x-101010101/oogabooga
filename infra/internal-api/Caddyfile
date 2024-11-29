@@ -20,36 +20,48 @@
 		format console # set access log format to console mode
 	}
 
-	respond /health "ok"
+    respond /health "ok"
 
-	route {
-		header Access-Control-Allow-Origin "*"
+   route {
+    header {
+        Access-Control-Allow-Origin "*"
+    }
 
-		handle /route/* {
-			reverse_proxy {$ROUTER_HOST} # proxy all requests for /router/* to the backend, configure this variable in the service settings
-		}
+    @InfoPaths {
+        path /info/*
+        not method OPTIONS
+    }
 
-		handle /indexer/* {
-			reverse_proxy {$INDEXER_HOST}
-		}
+    @options {
+        method OPTIONS
+    }
 
-		handle /token-list/* {
-			reverse_proxy {$TOKEN_LIST_HOST}
-		}
+    handle @options {
+        header {
+            Access-Control-Allow-Origin "*"
+            Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+            Access-Control-Allow-Headers "*"
+            Access-Control-Max-Age "3600"
+        }
+        respond "" 204
+    }
 
-		handle /info/* {
-			reverse_proxy {$INFO_HOST}
-		}
-	}
+    handle /info/* {
+        reverse_proxy {$INFO_HOST} {
+            header_up Authorization {header.Authorization}
+        }
+    }
 
-	route {
-		header {
-			Access-Control-Allow-Origin "*"
-			# https://developers.cloudflare.com/cache/concepts/cache-control/
-			Cache-Control "public, max-age=86400"
-		}
+    handle /route/* {
+        reverse_proxy {$ROUTER_HOST}
+    }
 
-		# serve files inside the /static directory in static/* path
-		file_server /static/*
-	}
+    handle /indexer/* {
+        reverse_proxy {$INDEXER_HOST}
+    }
+
+    handle /token-list/* {
+        reverse_proxy {$TOKEN_LIST_HOST}
+    }
+}
 }
