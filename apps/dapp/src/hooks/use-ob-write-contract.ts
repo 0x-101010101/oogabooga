@@ -1,6 +1,11 @@
+import { CONFIG } from '@/config/env'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { useEffect, useMemo } from 'react'
-import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
+import {
+  useEstimateFeesPerGas,
+  useWaitForTransactionReceipt,
+  useWriteContract,
+} from 'wagmi'
 
 type useObWriteContractProps = {
   onSuccess?: () => void
@@ -13,10 +18,30 @@ export const useObWriteContract = ({
 }: useObWriteContractProps) => {
   const {
     data: hash,
-    writeContract,
+    writeContract: originalWriteContract,
     isPending: isWriteContractPending,
     error: writeContractError,
   } = useWriteContract()
+
+  const { data: priorityFees } = useEstimateFeesPerGas()
+
+  const writeContractWithPriority: typeof originalWriteContract = (
+    vars,
+    options,
+  ) => {
+    return originalWriteContract(
+      {
+        ...vars,
+        maxPriorityFeePerGas: priorityFees
+          ? (priorityFees.maxPriorityFeePerGas * 15n) / 10n
+          : undefined,
+        maxFeePerGas: priorityFees
+          ? (priorityFees.maxFeePerGas * 15n) / 10n
+          : undefined,
+      },
+      options,
+    )
+  }
 
   const {
     isLoading: isConfirming,
@@ -52,7 +77,9 @@ export const useObWriteContract = ({
   })
 
   return {
-    writeContract,
+    writeContract: CONFIG.IS_PRIORITY_TRANSACTIONS
+      ? writeContractWithPriority
+      : originalWriteContract,
     isPending,
     error,
   }

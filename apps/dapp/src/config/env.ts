@@ -17,6 +17,7 @@ type ConfigType = {
   OOGA_BUCKS_DISTRIBUTOR: Address
   OOGA_BUCKS_API: string
   IS_OOGA_BUCKS_ENABLED: boolean
+  IS_PRIORITY_TRANSACTIONS: boolean
 }
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
@@ -41,6 +42,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   OOGA_BUCKS_DISTRIBUTOR: '0x6a9f2bb576f58155908e73b459509b3c0d93fff2',
   OOGA_BUCKS_API: 'https://oogabucks-development-testnet.up.railway.app',
   IS_OOGA_BUCKS_ENABLED: true,
+  IS_PRIORITY_TRANSACTIONS: true,
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
@@ -61,6 +63,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   OOGA_BUCKS_DISTRIBUTOR: '0xb4911232b9594fceda7f01a0dbc6ffb3d252f6c4',
   OOGA_BUCKS_API: 'https://oogabuck.oogabooga.io',
   IS_OOGA_BUCKS_ENABLED: true,
+  IS_PRIORITY_TRANSACTIONS: true,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG
