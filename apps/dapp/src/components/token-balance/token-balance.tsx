@@ -6,7 +6,7 @@ import { useChainId } from 'wagmi'
 
 type TokenBalanceProps = {
   token: Token
-  balance?: string
+  balance?: number
 }
 
 const TokenBalance = ({ token, balance }: TokenBalanceProps) => {

@@ -31,7 +31,7 @@ type TokenAmountControlPops = {
   isPriceFetching?: boolean
   label: string
   type: StakedTokenAmountControlTypes
-  allocatedBalance?: string
+  allocatedBalance?: number
 }
 
 const StakedTokenAmountControl = ({

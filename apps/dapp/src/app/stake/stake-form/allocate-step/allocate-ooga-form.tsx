@@ -129,10 +129,7 @@ const AllocateOogaForm = ({
               sOogaBalance?.value ?? 0n,
               STAKED_OOGA_TOKEN_DETAILS.decimals,
             )
-          : formatUnits(
-              allocationData ?? 0n,
-              STAKED_OOGA_TOKEN_DETAILS.decimals,
-            ),
+          : allocationData.usersAllocation,
       )
 
   return (
@@ -145,10 +142,7 @@ const AllocateOogaForm = ({
         </p>
         <StakeFormFields
           type={type}
-          allocatedBalance={formatUnits(
-            allocationData ?? 0n,
-            STAKED_OOGA_TOKEN_DETAILS.decimals,
-          )}
+          allocatedBalance={allocationData.usersAllocation}
         />
       </div>
 

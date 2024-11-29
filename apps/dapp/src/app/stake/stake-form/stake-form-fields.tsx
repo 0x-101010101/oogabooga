@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 
 type StakeFormFieldsProps = {
   type: 'stake' | 'unstake' | 'allocate' | 'unAllocate'
-  allocatedBalance?: string
+  allocatedBalance?: number
 }
 
 const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {

@@ -9,7 +9,7 @@ type PercentSliderProps = {
   token: Token
   inputAmount: string
   setValue: (value: string) => void
-  tokenBalance?: string | undefined
+  tokenBalance?: number | undefined
 }
 
 const PercentSlider = ({
