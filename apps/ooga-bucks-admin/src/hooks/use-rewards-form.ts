@@ -6,18 +6,24 @@ export type RewardsFormFields = {
   apiKey: string
   code: string
   tweetLink: string
+  header: string
+  message: string
 }
 
 export const REWARDS_FORM_DEFAULT_VALUES: RewardsFormFields = {
   apiKey: '',
   code: '',
   tweetLink: '',
+  header: '',
+  message: '',
 }
 
 const schema = z.object({
   apiKey: z.string(),
   code: z.string(),
   tweetLink: z.string(),
+  header: z.string(),
+  message: z.string(),
 })
 
 export const useRewardsForm = () => {

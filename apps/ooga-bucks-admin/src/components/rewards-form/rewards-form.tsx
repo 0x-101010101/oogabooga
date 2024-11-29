@@ -1,5 +1,4 @@
 'use client'
-import ApiKeyField from '@/components/api-key-field/api-key-field'
 import GetCode from '@/components/get-code/get-code'
 import RegisterTweet from '@/components/register-tweet/register-tweet'
 import TriggerCronJobs from '@/components/trigger-cron-jobs/trigger-cron-jobs'
@@ -9,8 +8,6 @@ const RewardsForm = () => {
   const currentApiKey = useOBPersistedStore.use.apiKey()
   return (
     <div className="flex flex-col gap-2 justify-start items-start text-left">
-      <ApiKeyField />
-
       {currentApiKey.length > 0 && (
         <>
           <h4 className="text-white font-medium text-[18px] md:text-[20px] w-full mt-8 ">

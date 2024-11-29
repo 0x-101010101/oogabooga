@@ -1,5 +1,6 @@
 import cors from '@elysiajs/cors'
 import cron, { Patterns } from '@elysiajs/cron'
+import { auth } from '@oogabooga/auth'
 import { tAddress } from '@oogabooga/core'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { t } from '@oogabooga/core/elysia'
@@ -9,7 +10,7 @@ import {
   rewards,
 } from '@oogabooga/database/src/schema/main-schema'
 import { eq } from 'drizzle-orm'
-import { addRewardAuthorApiKey, auth } from './auth'
+import { addRewardAuthorApiKey } from './auth'
 import {
   IS_PROD,
   PORT,
@@ -61,7 +62,7 @@ export const app = createElysiaCore({
         },
         (app) =>
           app
-            .use(auth)
+            .use(auth(db))
             .post('/code', async ({ db }) => {
               return createCode(db)
             })
@@ -148,7 +149,7 @@ export const app = createElysiaCore({
     },
     (app) =>
       app
-        .use(auth)
+        .use(auth(db))
         .get(
           '/status',
           ({

@@ -1,6 +1,6 @@
+import AdminPage from '@/components/admin-page/admin-page'
 import ObWrapper from '@/components/ob-wrapper/ob-wrapper'
 import OpenAppButton from '@/components/open-app-button/open-app-button'
-import RewardsForm from '@/components/rewards-form/rewards-form'
 import { CONFIG } from '@/config/env'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -23,7 +23,7 @@ export default function Home() {
         <h4 className="text-white font-medium text-[21px] md:text-[26px] w-full text-center mb-10">
           Ooga Bucks admin for only Ooga Booga top level sers
         </h4>
-        <RewardsForm />
+        <AdminPage />
       </ObWrapper>
     </div>
   )

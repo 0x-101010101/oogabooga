@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@oogabooga/database": "workspace:*",
-    "@oogabooga/core": "workspace:*"
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/auth": "workspace:*"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
