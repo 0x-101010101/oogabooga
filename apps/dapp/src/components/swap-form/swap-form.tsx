@@ -161,9 +161,6 @@ const SwapForm = ({
                 isAllowanceFetching ||
                 isAskForAllowancePending ||
                 isPending ||
-                gasEstimation.isFetching ||
-                (!gasEstimation.isFetching &&
-                  !gasEstimation.estimatedGasAmount) ||
                 (isSwapPossible &&
                   (!!isTradeDataLoading ||
                     gasEstimation.isTransactionPreparing))
