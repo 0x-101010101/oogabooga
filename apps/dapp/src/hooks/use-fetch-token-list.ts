@@ -18,6 +18,8 @@ type useTokenListResult = {
 export const useFetchTokenList = (): useTokenListResult => {
   const setTokenList = useOBStore.use.setTokenList()
   const userTokens = useOBPersistedStore.use.userTokens()
+  const removeMainListDuplicates =
+    useOBPersistedStore.use.removeMainListDuplicates()
 
   const {
     data: fetchedTokens,
@@ -42,10 +44,18 @@ export const useFetchTokenList = (): useTokenListResult => {
   )
 
   // set final tokens list to store
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     setTokenList([...tokens, ...userTokens])
-  }, [tokens, setTokenList, userTokens])
+  }, [tokens, userTokens])
   // set final tokens list to store end
+
+  // remove duplicates from user tokens
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    removeMainListDuplicates(tokens)
+  }, [tokens])
+  // remove duplicates from user tokens
 
   const errors = useMemo(
     () => (getTokenListError === null ? [] : [getTokenListError]),

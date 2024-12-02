@@ -88,9 +88,10 @@ export const formatBigIntTokenAmount = (
 }
 
 export const getNumberFromBigIntTokenAmount = (
-  number: bigint,
+  number: bigint | undefined,
   tokenDecimals = 18,
-): number => Number.parseFloat(formatUnits(number ?? 0n, tokenDecimals ?? 18))
+): number =>
+  number ? Number.parseFloat(formatUnits(number ?? 0n, tokenDecimals ?? 18)) : 0
 
 export const formatPercent = (value?: number) =>
   value || value === 0 ? `${roundAmount(value * 100, 2)}%` : '-'

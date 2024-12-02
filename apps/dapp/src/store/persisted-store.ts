@@ -1,5 +1,6 @@
 import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
 import type { NotificationBannerType, PriceData } from '@/lib/types'
+import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -23,6 +24,7 @@ interface ObPersistedActions {
   ) => void
   setSankeyPalette: (palette: number) => void
   addUserToken: (token: Token & PriceData) => void
+  removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -42,6 +44,16 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
           )
             ? state.userTokens
             : state.userTokens.concat(token)
+
+          return { userTokens }
+        })
+      },
+      removeMainListDuplicates: (mainList) => {
+        set((state) => {
+          const userTokens = state.userTokens.filter(
+            (token) =>
+              !mainList.some((t) => isEqualAddress(t.address, token.address)),
+          )
 
           return { userTokens }
         })

@@ -67,7 +67,7 @@ const SwapForm = ({
   }, [fromToken.decimals, toToken.decimals, tradeData])
 
   const {
-    isSwapPossible,
+    isSufficientAllowance,
     handleSwap,
     isPending,
     disableSwapButton,
@@ -156,12 +156,16 @@ const SwapForm = ({
             {isHighPriceImpact && <HighPriceImpactAlert />}
             <SubmitSwapButton
               handleClick={handleSwap}
-              isSwapPossible={isSwapPossible}
+              isSwapPossible={isSufficientAllowance}
               isLoading={
                 isAllowanceFetching ||
                 isAskForAllowancePending ||
                 isPending ||
-                (isSwapPossible &&
+                (isSufficientAllowance &&
+                  (gasEstimation.isFetching ||
+                    (!gasEstimation.isFetching &&
+                      !gasEstimation.estimatedGasAmount))) ||
+                (isSufficientAllowance &&
                   (!!isTradeDataLoading ||
                     gasEstimation.isTransactionPreparing))
               }

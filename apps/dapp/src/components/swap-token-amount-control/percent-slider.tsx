@@ -1,7 +1,7 @@
 import type { Token } from '@/api/ob-api/types'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { BERA_EPSILON } from '@/lib/constants'
-import { formatBigIntTokenAmount } from '@/lib/utils'
+import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
 import { useEffect, useMemo, useState } from 'react'
 import { Slider } from '../ui/slider'
 
@@ -24,7 +24,7 @@ const PercentSlider = ({
     () =>
       tokenBalance
         ? tokenBalance
-        : Number(formatBigIntTokenAmount(data?.value, data?.decimals)),
+        : getNumberFromBigIntTokenAmount(data?.value, data?.decimals),
     [data?.value, data?.decimals, tokenBalance],
   )
 

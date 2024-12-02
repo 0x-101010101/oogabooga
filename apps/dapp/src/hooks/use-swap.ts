@@ -77,7 +77,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
 
   return {
     handleSwap,
-    isSwapPossible: isSufficientAllowance,
+    isSufficientAllowance,
     disableSwapButton,
     isPending,
     error,
