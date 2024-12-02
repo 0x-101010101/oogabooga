@@ -32,7 +32,7 @@ import {
 
 export const createCode = async (db: DB) => {
   // Rate limit check
-  if (await isUnderCodeCreationRateLimit(db)) {
+  if (!(await isUnderCodeCreationRateLimit(db))) {
     return safeErrorStr('Rate limit exceeded')
   }
   for (;;) {
