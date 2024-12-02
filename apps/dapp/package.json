@@ -48,7 +48,7 @@
     "moment-timezone": "^0.5.46",
     "next": "14.2.15",
     "pino": "9.5.0",
-    "pino-pretty": "^11.2.2",
+    "pino-pretty": "13.0.0",
     "posthog-js": "1.184.1",
     "react": "^18",
     "react-confetti": "^6.1.0",
