@@ -1,4 +1,4 @@
-import { tAddress, tBigIntInput, tHex } from '@oogabooga/core'
+import { safeTry, tAddress, tBigIntInput, tHex } from '@oogabooga/core'
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { HONEY_ADDRESS } from 'sushi'
 import { erc20Abi } from 'sushi/abi'
@@ -66,13 +66,18 @@ const app = new Elysia({
   )
   .get(
     '/allowance',
-    async ({ query: { token, from }, client }) => {
-      const allowance = await client.readContract({
-        abi: erc20Abi,
-        address: token,
-        functionName: 'allowance',
-        args: [from, ROUTER_ADDRESS],
-      })
+    async ({ query: { token, from }, client, error }) => {
+      const [err, allowance] = await safeTry(
+        client.readContract({
+          abi: erc20Abi,
+          address: token,
+          functionName: 'allowance',
+          args: [from, ROUTER_ADDRESS],
+        }),
+      )
+      if (err) {
+        return error(422, 'Invalid token address')
+      }
       return {
         allowance: allowance.toString(),
       }
@@ -90,6 +95,7 @@ const app = new Elysia({
             description: 'Allowance for the router',
           }),
         }),
+        422: t.String({ description: 'Error message' }),
       },
       detail: {
         summary: 'Token Allowance',
