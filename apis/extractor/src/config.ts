@@ -35,9 +35,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, createPublicClient } from 'viem'
-
-export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+import { http, createPublicClient, webSocket } from 'viem'
 
 function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -191,6 +189,10 @@ export function factoryWeBera(): FactoryWeBera {
   }
 }
 
+export const RPC_URL = getEnvOrThrow('RPC_URL')
+export const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
+export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -198,7 +200,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN_ARTIO]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN_ARTIO],
-      transport: http(getEnv('RPC_URL')),
+      transport: http(RPC_URL),
     }),
     factoriesV2: [
       henloDexFactory(ChainId.BERACHAIN_ARTIO),
@@ -216,7 +218,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN_BARTIO]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN_BARTIO],
-      transport: http(getEnv('RPC_URL')),
+      transport: IS_PROD ? http(RPC_URL) : webSocket(WS_RPC_URL),
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
@@ -239,14 +241,11 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
     factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
-    // TODO: add proper value when algebra deploys
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
     cacheDir: './cache',
     logDepth: 50,
   },
 }
-
-export const RPC_URL = getEnvOrThrow('RPC_URL')
 
 export const PORT = getEnv('PORT', '80')
 

@@ -246,6 +246,7 @@ export class LogFilter2 {
                 params: [{ blockHash: block.hash, topics: [this.topicsAll] }],
               })
               this.sortAndProcessLogs(block.hash, logs as Log[])
+              logger.info('Processed block', block.number)
             } catch (e) {
               if (this.debug)
                 logger.info('logs transport report fetch issues', e)
