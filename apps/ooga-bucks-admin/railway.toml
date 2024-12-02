@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apps/ooga-bucks-admin/Dockerfile"
+watchPatterns = ["apps/ooga-bucks-admin/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+
+[deploy]
+numReplicas = 1
+region = "europe-west4"
