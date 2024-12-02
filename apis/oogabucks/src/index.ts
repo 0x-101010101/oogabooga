@@ -63,8 +63,10 @@ export const app = createElysiaCore({
         (app) =>
           app
             .use(auth(db))
-            .post('/code', async ({ db }) => {
-              return createCode(db)
+            .post('/code', async ({ db, error }) => {
+              const [err, res] = await createCode(db)
+              if (err) return error(422, err)
+              return res
             })
             .post(
               '/register',

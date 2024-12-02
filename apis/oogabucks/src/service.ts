@@ -8,7 +8,7 @@ import {
   rewards,
 } from '@oogabooga/database/src/schema/main-schema'
 import bip39 from 'bip39'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import {
   type Address,
   type PrivateKeyAccount,
@@ -31,13 +31,34 @@ import {
 } from './type'
 
 export const createCode = async (db: DB) => {
+  // Rate limit check
+  if (await isUnderCodeCreationRateLimit(db)) {
+    return safeErrorStr('Rate limit exceeded')
+  }
   for (;;) {
     const newCode = Math.random().toString(36).substring(2, 10)
     if (!(await codeExists(db, newCode))) {
-      return newCode
+      return safeResult(newCode)
     }
     logger.info('Code already exists', newCode)
   }
+}
+
+const RATE_LIMIT_POST_CREATION = 15 * 1000 * 60
+
+export const isUnderCodeCreationRateLimit = async (db: DB) => {
+  const result = await db
+    .select()
+    .from(rewards)
+    .orderBy(desc(rewards.createdAt))
+    .offset(14)
+    .limit(1)
+  const timestamp = result[0]?.createdAt
+  if (!timestamp) {
+    logger.warning('Timestamp not found')
+    return true
+  }
+  return timestamp.getTime() < Date.now() - RATE_LIMIT_POST_CREATION
 }
 
 export const codeExists = async (db: DB, code: string) => {
