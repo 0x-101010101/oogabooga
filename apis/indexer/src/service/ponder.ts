@@ -88,12 +88,14 @@ export class OogaBucksAnalytics {
     return {
       totalBurnVolume: totalBurnVolume ?? '0',
       totalMintVolume: totalMintVolume ?? '0',
-      holdingAmount: Number(totalMintVolume) - Number(totalBurnVolume),
-      holdingRate:
-        totalMintVolume && totalBurnVolume
-          ? Number(totalMintVolume) /
-            (Number(totalBurnVolume) + Number(totalMintVolume))
-          : 0,
+      holdingAmount: (
+        BigInt(totalMintVolume) - BigInt(totalBurnVolume)
+      ).toString(),
+      holdingRate: (totalMintVolume && totalBurnVolume
+        ? Number(totalMintVolume) /
+          (Number(totalBurnVolume) + Number(totalMintVolume))
+        : 0
+      ).toString(),
     }
   }
 }
