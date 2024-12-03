@@ -83,6 +83,7 @@ export abstract class SwapService {
           executor: executorAddress,
           maxSlippage,
           referralCode,
+          competitors,
         }),
         routerAddress,
       )

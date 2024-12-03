@@ -1,8 +1,14 @@
+import { logger } from '@oogabooga/core/logger'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { type MultiRoute, type RouteLeg, RouteStatus } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
 import type { PoolCode } from './pool-codes/PoolCode.js'
+import {
+  Competitor,
+  type CompetitorOutcomes,
+  type MultiRouteOB,
+} from './router.js'
 import { TokenType, getTokenType } from './tines-to-route-processor-2.js'
 import { TinesToRouteProcessor4 } from './tines-to-route-processor-4.js'
 
@@ -15,23 +21,48 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     return pc
   }
 
-  private processBaseArgs(route: MultiRoute, feeCode: number): Hex {
+  private processBaseArgs(
+    route: MultiRoute,
+    feeCode: number,
+    competitorQuotes: CompetitorOutcomes,
+  ): Hex {
     const toToken = route.toToken.address || zeroAddress
-    const hex = new HEXer().address(toToken).uint8(feeCode)
+    const bexQuote = competitorQuotes.find(
+      (c) => c.source === Competitor.Bex,
+    )?.amountOut
+    const kodiakQuote = competitorQuotes.find(
+      (c) => c.source === Competitor.Kodiak,
+    )?.amountOut
+
+    if (bexQuote === undefined) {
+      logger.warning('No Bex quote found')
+    }
+    if (kodiakQuote === undefined) {
+      logger.warning('No Kodiak quote found')
+    }
+    logger.info(`${bexQuote}, ${kodiakQuote}`)
+
+    const hex = new HEXer()
+      .address(toToken)
+      .uint8(feeCode)
+      .uint(route.amountOutBI)
+      .uint(bexQuote ?? 0n)
+      .uint(kodiakQuote ?? 0n)
 
     return hex.toHexString()
   }
 
   getOBRouteProcessorCode(
-    route: MultiRoute,
+    route: MultiRouteOB,
     executor: Address,
     feeCode: number,
+    competitorQuotes: CompetitorOutcomes,
   ): Hex | '' {
     // 0. Check for no route
     if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
 
     this.calcTokenOutputLegs(route)
-    let res: Hex = this.processBaseArgs(route, feeCode)
+    let res: Hex = this.processBaseArgs(route, feeCode, competitorQuotes)
 
     const processedTokens = new Set<string | undefined>()
     route.legs.forEach((l) => {
@@ -64,10 +95,11 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
 }
 
 export function getRouteProcessorOBCode(
-  route: MultiRoute,
+  route: MultiRouteOB,
   executor: Address,
   pools: Map<string, PoolCode>,
   feeCode: number,
+  competitorQuotes: CompetitorOutcomes,
 ): string {
   // Use executor as base between swaps
   const rpc = new TinesToRouteProcessorOB(
@@ -76,5 +108,5 @@ export function getRouteProcessorOBCode(
     pools,
   )
   // Always send back to the executor to be processed internally
-  return rpc.getOBRouteProcessorCode(route, executor, feeCode)
+  return rpc.getOBRouteProcessorCode(route, executor, feeCode, competitorQuotes)
 }

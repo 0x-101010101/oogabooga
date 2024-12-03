@@ -118,6 +118,7 @@ type RouteProcessorOBParamsMapperParams = {
   executor: Address
   maxSlippage?: number | undefined
   referralCode?: number | undefined
+  competitors: CompetitorOutcomes
 }
 const FEE_THRESHOLD = BigInt(0.0015 * 1e18)
 const FEE_PERCENTAGE = 0.00069
@@ -132,11 +133,11 @@ export type MultiRouteOB = MultiRoute & {
 }
 
 export type CompetitorOutcomes = {
-  source: string
+  source: Competitor
   amountOut: bigint
 }[]
 
-enum Competitor {
+export enum Competitor {
   OogaBooga = 'OogaBooga',
   Bex = 'Bex',
   Kodiak = 'Kodiak',
@@ -528,6 +529,7 @@ export class Router {
     executor,
     maxSlippage = 0.005,
     referralCode = 1,
+    competitors,
   }: RouteProcessorOBParamsMapperParams): RPOBParams {
     const inputToken =
       fromToken instanceof Token ? (fromToken.address as Address) : zeroAddress
@@ -564,6 +566,7 @@ export class Router {
       executor,
       poolCodesMap,
       feeCode,
+      competitors,
     ) as Hex
     const data = encodeFunctionData({
       ...RPOBprocessRouteEncodeData,
