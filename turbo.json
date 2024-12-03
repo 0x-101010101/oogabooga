@@ -59,7 +59,6 @@
         "typechain",
         "migrations/**/*"
       ],
-      "env": ["PONDER_RPC_URL_42161"],
       "cache": false
     },
     "lint": {
@@ -80,6 +79,7 @@
         "TOKENS_API_V0_BASE_URL",
         "NEXT_PUBLIC_STRAPI_API_URL",
         "PONDER_RPC_URL_42161",
+        "PONDER_RPC_URL_80084",
         "NEXT_PUBLIC_ENV_VARIANT"
       ],
       "cache": false,
