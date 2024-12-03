@@ -24,7 +24,9 @@ export const getTokenPrices = async () => {
 
 export const getAnalytics = async () => {
   const generalAnalyticsResponse =
-    await indexerAPIClient.indexer.analytics.general.get({ $query: {} })
+    await indexerAPIClient.indexer.analytics.general['landing-page'].get({
+      $query: {},
+    })
 
   const { data: generalAnalyticsData, error: generalAnalyticsError } =
     generalAnalyticsResponse

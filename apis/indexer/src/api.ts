@@ -10,6 +10,7 @@ import {
 } from './schema'
 import {
   getGeneralStats,
+  getLandingPageStats,
   getNewUsers,
   getReturningUsers,
   getTotalPositiveSlippageOfKnownTokens,
@@ -145,6 +146,29 @@ export const index = new Elysia()
             .get('/general', async ({ OogaBucksAnalyticsService }) => ({
               holdingRate: await OogaBucksAnalyticsService.getHoldingStats(),
             })),
+      )
+      .get(
+        '/general/landing-page',
+        async ({ query: { currency = Currency.USD }, error, set }) => {
+          set.headers['cache-control'] =
+            's-maxage=900, stale-while-revalidate=86400'
+          const [generalStats, integrations] = await Promise.all([
+            getLandingPageStats(currency),
+            getIntegrations(),
+          ])
+
+          if (generalStats === null) {
+            return error(500, 'Analytics could not be calculated')
+          }
+
+          return {
+            ...generalStats,
+            integrations,
+          }
+        },
+        {
+          query: volumeAnalyticsSchema,
+        },
       )
       .get(
         '/general',

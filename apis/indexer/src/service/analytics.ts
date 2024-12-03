@@ -422,6 +422,90 @@ export const getReturningUsers = (interval: TimeUnit) => {
   return query.execute()
 }
 
+export const getLandingPageStats = async (currency: Currency) => {
+  const combinedUsers = getCombinedUsers()
+  const userQuery = analyticsDb
+    .with(combinedUsers)
+    .select({
+      totalUsers: countDistinct(combinedUsers.userAddress),
+    })
+    .from(combinedUsers)
+
+  const combinedTokenVolumes = getCombinedTokens()
+  const volumeQuery = analyticsDb
+    .with(combinedTokenVolumes)
+    .select({
+      token: combinedTokenVolumes.tokenOut,
+      totalVolume: sum(combinedTokenVolumes.volume),
+    })
+    .from(combinedTokenVolumes)
+    .groupBy(combinedTokenVolumes.tokenOut)
+
+  const [
+    tokenList,
+    { data: prices, error: pricesError },
+    [{ totalUsers }],
+    volumeStats,
+  ] = await Promise.all([
+    getTokenList(),
+    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+      $query: {
+        currency: currency,
+        oldPrices: false,
+      },
+    }),
+    userQuery.execute(),
+    volumeQuery.execute(),
+  ])
+
+  if (pricesError) {
+    logger.error('Error encountered while fetching prices', pricesError)
+    return null
+  }
+
+  if (!tokenList) {
+    logger.error('Token list is empty')
+    return null
+  }
+
+  const currencyVolumeStats = volumeStats
+    .map((entry) => {
+      const token = tokenList.find(
+        (t) => t.address.toLowerCase() === entry.token,
+      )
+      if (!entry.token || !token || entry.totalVolume === null) {
+        return null
+      }
+      const tokenAddress = entry.token as Address
+
+      const price = isNativeAddress(tokenAddress)
+        ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+        : prices[tokenAddress] || 0
+
+      if (!price) {
+        return null
+      }
+
+      return {
+        ...entry,
+        totalVolume: new BigNumber(price)
+          .multipliedBy(new BigNumber(entry.totalVolume))
+          .dividedBy(10 ** token.decimals),
+      }
+    })
+    .filter((e) => !!e)
+
+  return {
+    totalUsers,
+    ...currencyVolumeStats.reduce(
+      (agg, entry) => ({
+        totalVolume: agg.totalVolume.plus(new BigNumber(entry.totalVolume)),
+      }),
+      { totalVolume: new BigNumber(0) },
+    ),
+  }
+}
+
 export const getGeneralStats = async (currency: Currency) => {
   const combinedUsers = getCombinedUsers()
   const combinedTokenVolumes = getCombinedTokens()
