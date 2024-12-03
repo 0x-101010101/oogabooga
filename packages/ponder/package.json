@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "0.10.4",
-    "@ponder/core": "0.7.11",
-    "drizzle-orm": "0.36.3",
+    "@ponder/core": "0.7.12",
+    "drizzle-orm": "0.36.4",
     "viem": "2.21.35"
   },
   "devDependencies": {
@@ -19,6 +19,7 @@
   "exports": {
     ".": "./index.ts",
     "./config": "./ponder.config.ts",
-    "./schema": "./ponder.schema.ts"
+    "./schema": "./schema.ts",
+    "./ponder-schema": "./ponder.schema.ts"
   }
 }

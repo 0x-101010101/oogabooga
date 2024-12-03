@@ -1,5 +1,5 @@
 import { ponder } from '@/generated'
-import { oogaBuck } from '@oogabooga/ponder/schema'
+import { oogaBuck, swapFeeQuotes } from '@oogabooga/ponder/schema'
 import { zeroAddress } from 'viem'
 
 ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
@@ -27,4 +27,17 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
     // Usually impossible to happen
     throw new Error('Invalid OogaBucks:Transfer event')
   }
+})
+
+ponder.on('OBExecutor:Fee', async ({ event, context }) => {
+  await context.db.insert(swapFeeQuotes).values({
+    id: event.log.id,
+    fee: event.args.fee,
+    quote: event.args.quote,
+    bexQuote: event.args.bexQuote,
+    kodiakQuote: event.args.kodiakQuote,
+    blockNumber: Number(event.log.blockNumber),
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.log.transactionHash,
+  })
 })

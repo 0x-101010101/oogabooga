@@ -1,25 +1,23 @@
 import type { PonderDb } from '@oogabooga/ponder'
-import { oogaBuck } from '@oogabooga/ponder/schema'
-import { desc, gt, sql, sum } from 'drizzle-orm'
-import type { Address, Hex } from 'viem'
+import { burnAction, mintAction, oogaBuck } from '@oogabooga/ponder/schema'
+import { desc, eq, gt, sql, sum } from 'drizzle-orm'
 import type { TimeUnit } from '../types'
-import { getDateBucketSQL } from './helper'
+import { getDateBucketPonder } from './helper'
 
-// Have to use `sql` to avoid TypeScript error for the time being as drizzle versions are incompatible
 export class OogaBucksAnalytics {
   constructor(private readonly ponderDb: PonderDb) {}
 
   async getHolderAddresses() {
     const total = sum(
-      sql`case when ${oogaBuck.action} = 'mint' then ${oogaBuck.amount} else -${oogaBuck.amount} end`,
+      sql`case when ${eq(oogaBuck.action, mintAction)} then ${oogaBuck.amount} else -${oogaBuck.amount} end`,
     )
     return this.ponderDb
       .select({
         total,
-        address: sql<Address>`${oogaBuck.address}`,
+        address: oogaBuck.address,
       })
-      .from(sql`${oogaBuck}`)
-      .groupBy(sql`${oogaBuck.address}`)
+      .from(oogaBuck)
+      .groupBy(oogaBuck.address)
       .orderBy(desc(total))
       .having(({ total }) => gt(total, 0))
   }
@@ -27,53 +25,53 @@ export class OogaBucksAnalytics {
   async getConvertTransactions() {
     return this.ponderDb
       .select({
-        txHash: sql<Hex>`${oogaBuck.txnHash}`,
-        address: sql<Address>`${oogaBuck.address}`,
-        amount: sql<string>`${oogaBuck.amount}`,
-        timestamp: sql<Date>`${oogaBuck.timestamp}`,
+        txHash: oogaBuck.txnHash,
+        address: oogaBuck.address,
+        amount: oogaBuck.amount,
+        timestamp: oogaBuck.timestamp,
       })
-      .from(sql`${oogaBuck}`)
-      .orderBy(desc(sql`${oogaBuck.timestamp}`))
-      .where(sql`${oogaBuck.action} = 'burn'`)
+      .from(oogaBuck)
+      .orderBy(desc(oogaBuck.timestamp))
+      .where(eq(oogaBuck.action, burnAction))
   }
 
   async getClaimTransactions() {
     return this.ponderDb
       .select({
-        txHash: sql<Hex>`${oogaBuck.txnHash}`,
-        address: sql<Address>`${oogaBuck.address}`,
-        amount: sql<string>`${oogaBuck.amount}`,
-        timestamp: sql<Date>`${oogaBuck.timestamp}`,
+        txHash: oogaBuck.txnHash,
+        address: oogaBuck.address,
+        amount: oogaBuck.amount,
+        timestamp: oogaBuck.timestamp,
       })
-      .from(sql`${oogaBuck}`)
-      .orderBy(desc(sql`${oogaBuck.timestamp}`))
-      .where(sql`${oogaBuck.action} = 'mint'`)
+      .from(oogaBuck)
+      .orderBy(desc(oogaBuck.timestamp))
+      .where(eq(oogaBuck.action, mintAction))
   }
 
   async getClaimVolume(interval: TimeUnit) {
-    const dateBucketSql = getDateBucketSQL(interval, sql`${oogaBuck.timestamp}`)
+    const dateBucket = getDateBucketPonder(interval, oogaBuck.timestamp)
 
     return this.ponderDb
       .select({
-        dateBucket: dateBucketSql,
-        totalVolume: sql<string>`sum(${oogaBuck.amount})`,
+        dateBucket,
+        totalVolume: sum(oogaBuck.amount),
       })
-      .from(sql`${oogaBuck}`)
-      .where(sql`${oogaBuck.action} = 'mint'`)
-      .groupBy(dateBucketSql)
-      .orderBy(dateBucketSql)
+      .from(oogaBuck)
+      .where(eq(oogaBuck.action, mintAction))
+      .groupBy(dateBucket)
+      .orderBy(dateBucket)
   }
 
   async getConvertVolume(interval: TimeUnit) {
-    const dateBucketSql = getDateBucketSQL(interval, sql`${oogaBuck.timestamp}`)
+    const dateBucketSql = getDateBucketPonder(interval, oogaBuck.timestamp)
 
     return this.ponderDb
       .select({
         dateBucket: dateBucketSql,
-        totalVolume: sql<string>`sum(${oogaBuck.amount})`,
+        totalVolume: sum(oogaBuck.amount),
       })
-      .from(sql`${oogaBuck}`)
-      .where(sql`${oogaBuck.action} = 'burn'`)
+      .from(oogaBuck)
+      .where(eq(oogaBuck.action, burnAction))
       .groupBy(dateBucketSql)
       .orderBy(dateBucketSql)
   }
@@ -81,15 +79,19 @@ export class OogaBucksAnalytics {
   async getHoldingStats() {
     const [{ totalBurnVolume, totalMintVolume }] = await this.ponderDb
       .select({
-        totalMintVolume: sql<string>`sum(case when ${oogaBuck.action} = 'mint' then ${oogaBuck.amount} else 0 end)`,
-        totalBurnVolume: sql<string>`sum(case when ${oogaBuck.action} = 'burn' then ${oogaBuck.amount} else 0 end)`,
+        totalMintVolume: sum(
+          sql`case when ${eq(oogaBuck.action, mintAction)} then ${oogaBuck.amount} else 0 end`,
+        ),
+        totalBurnVolume: sum(
+          sql`case when ${eq(oogaBuck.action, burnAction)} then ${oogaBuck.amount} else 0 end`,
+        ),
       })
-      .from(sql`${oogaBuck}`)
+      .from(oogaBuck)
     return {
       totalBurnVolume: totalBurnVolume ?? '0',
       totalMintVolume: totalMintVolume ?? '0',
       holdingAmount: (
-        BigInt(totalMintVolume) - BigInt(totalBurnVolume)
+        BigInt(totalMintVolume ?? 0) - BigInt(totalBurnVolume ?? 0)
       ).toString(),
       holdingRate: (totalMintVolume && totalBurnVolume
         ? Number(totalMintVolume) /

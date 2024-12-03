@@ -40,7 +40,6 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     if (kodiakQuote === undefined) {
       logger.warning('No Kodiak quote found')
     }
-    logger.info(`${bexQuote}, ${kodiakQuote}`)
 
     const hex = new HEXer()
       .address(toToken)

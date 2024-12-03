@@ -10,6 +10,16 @@ export { Elysia }
 
 type SwaggerOptions = Parameters<typeof swagger>[0]
 
+// Automatically turn bigints to strings upon serializing
+declare global {
+  interface BigInt {
+    toJSON(): string
+  }
+}
+BigInt.prototype.toJSON = function () {
+  return this.toString()
+}
+
 export function createElysiaCore<T extends string>({
   port,
   isHealthy,

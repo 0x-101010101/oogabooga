@@ -1,4 +1,4 @@
-export const OogaBucks = [
+export const OogaBucksAbi = [
   {
     inputs: [{ internalType: 'address', name: '_owner', type: 'address' }],
     stateMutability: 'nonpayable',

@@ -16,7 +16,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "drizzle-orm": "0.36.3",
+    "drizzle-orm": "0.36.4",
     "luxon": "^3.5.0",
     "sushi": "workspace:*",
     "viem": "2.21.35"
