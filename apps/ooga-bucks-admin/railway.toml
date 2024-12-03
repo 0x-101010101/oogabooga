@@ -1,7 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./apps/ooga-bucks-admin/Dockerfile"
-watchPatterns = ["apps/ooga-bucks-admin/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+watchPatterns = ["apps/ooga-bucks-admin/**", "packages/**", "!/*.md", "bun.lockb", "package.json", "turbo.json"]
 
 [deploy]
 numReplicas = 1
