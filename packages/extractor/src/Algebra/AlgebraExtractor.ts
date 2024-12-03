@@ -8,27 +8,32 @@ import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/Algebr
 import { logger } from '@oogabooga/core/logger'
 import type { Abi } from 'abitype'
 import type { Token } from 'sushi/currency'
-import type { LiquidityProviders, PoolCode } from 'sushi/router'
+import { LiquidityProviders, type PoolCode } from 'sushi/router'
 import {
   type Address,
   type Hex,
   type Log,
   type PublicClient,
+  decodeEventLog,
   encodeAbiParameters,
   getAddress,
   keccak256,
 } from 'viem'
+import { Counter } from '../Counter.js'
+import type { LogFilter2 } from '../LogFilter2.js'
+import { MultiCallAggregator } from '../MulticallAggregator.js'
+import { PermanentCache } from '../PermanentCache.js'
+import { TokenManager } from '../TokenManager.js'
 import { AlgebraEventsAbi, AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
 import {
   AlgebraQualityChecker,
   PoolSyncState,
   type QualityCheckerCallBackArg,
 } from './AlgebraQualityChecker.js'
-import { Counter } from './Counter.js'
-import type { LogFilter2 } from './LogFilter2.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PermanentCache } from './PermanentCache.js'
-import { TokenManager } from './TokenManager.js'
+import {
+  BullFeePluginABI as BullaFeePluginABI,
+  BullaFeePluginEventsAbi,
+} from './BullaFeePlugin.abi.js'
 
 export function getAlgebraPoolAddress(
   PoolDeployerAddress: string,
@@ -199,6 +204,54 @@ export class AlgebraExtractor {
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }
     })
+    if (factories.some((f) => f.provider === LiquidityProviders.Bulla)) {
+      logFilter.addFilter(BullaFeePluginEventsAbi, (logs?: Log[]) => {
+        if (!logs) {
+          logger.extractorError('Algebra: Fee change log collecting failed')
+          return
+        }
+        logs.forEach(async (l) => {
+          const poolAddress: Address = await this.multiCallAggregator.callValue(
+            l.address,
+            BullaFeePluginABI,
+            'pool',
+          )
+          const log = decodeEventLog({
+            abi: BullaFeePluginEventsAbi,
+            data: l.data,
+            topics: l.topics,
+          })
+          switch (log.eventName) {
+            case 'FeesChanged':
+              {
+                const pool = this.poolMap.get(
+                  poolAddress.toLowerCase() as Address,
+                )
+                if (!pool?.state) {
+                  return logger.extractorError(
+                    `Pool ${poolAddress} not found for fee change ${l.address}`,
+                  )
+                }
+                if (log.args.newFeeOneToZero !== log.args.newFeeZeroToOne) {
+                  return logger.extractorWarning(
+                    `Different fees in pool ${poolAddress} ${l.address}`,
+                  )
+                }
+                if (pool.provider !== LiquidityProviders.Bulla) {
+                  return logger.extractorWarning(
+                    `Pool ${poolAddress} ${l.address} is not Bulla`,
+                  )
+                }
+                pool.state.fee = log.args.newFeeOneToZero
+              }
+              break
+            default:
+              logger.warning('Unknown BullaFeePlugin event')
+              break
+          }
+        })
+      })
+    }
   }
 
   // TODO: stop ?

@@ -11,9 +11,9 @@ import {
 } from 'sushi/router'
 import { type CLTick, UniV3Pool } from 'sushi/tines'
 import { type Log, decodeEventLog } from 'viem'
-import type { Counter } from './Counter.js'
-import type { MultiCallAggregator } from './MulticallAggregator.js'
-import { WordLoadManager } from './WordLoadManager.js'
+import type { Counter } from '../Counter.js'
+import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import { WordLoadManager } from '../WordLoadManager.js'
 
 interface PoolSelfState {
   blockNumber: number

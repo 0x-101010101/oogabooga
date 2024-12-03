@@ -2,8 +2,11 @@ import { logger } from '@oogabooga/core/logger'
 import type { Token } from 'sushi/currency'
 import { PoolCode } from 'sushi/router'
 import type { Address, PublicClient } from 'viem'
-import { AlgebraExtractor, type FactoryAlgebra } from './AlgebraExtractor.js'
-import { AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
+import {
+  AlgebraExtractor,
+  type FactoryAlgebra,
+} from './Algebra/AlgebraExtractor.js'
+import { AlgebraPoolWatcher } from './Algebra/AlgebraPoolWatcher.js'
 import { BalancerV2ExtractorComposableStablePool } from './BalancerV2/BalancerV2ExtractorComposableStablePool.js'
 import { BalancerV2ExtractorWeightedPool } from './BalancerV2/BalancerV2ExtractorWeightedPool.js'
 import type { FactoryBalancerV2 } from './BalancerV2/types.js'
