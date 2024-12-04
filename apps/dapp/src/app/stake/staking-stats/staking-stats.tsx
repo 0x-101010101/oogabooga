@@ -88,7 +88,11 @@ const StakingStats = () => {
     }
   }, [allocationData, tokenAmount, formType])
 
-  const isPercentageGrowPossible = !!(tokenAmount.length && address)
+  const isPercentageGrowPossible = !!(
+    tokenAmount.length &&
+    address &&
+    Number(tokenAmount) > 0
+  )
 
   return (
     <ObCard

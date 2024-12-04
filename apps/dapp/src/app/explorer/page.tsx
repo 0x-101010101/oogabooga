@@ -1,6 +1,6 @@
 'use client'
-import { HISTORY_TABLE_TABS } from '@/app/history/constant'
-import TxTable from '@/app/history/tx-table/tx-table'
+import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
+import TxTable from '@/app/explorer/tx-table/tx-table'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { Input } from '@/components/ui/input'
