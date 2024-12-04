@@ -1,6 +1,6 @@
 'use client'
-import { FIELD_NAMES } from '@/app/analytics/constant'
-import { AnalyticsItem } from '@/app/analytics/general-stats/highlights/analytics-item'
+import { AnalyticsItem } from '@/app/analytics/app-analytics/general-stats/highlights/analytics-item'
+import type { AnalyticsFieldFormat } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { usePageSize } from '@/hooks/use-page-size'
@@ -8,11 +8,15 @@ import { usePageSize } from '@/hooks/use-page-size'
 type AnalyticsHighlightsProps = {
   data: Record<string, number>
   isFetching: boolean
+  fieldNames?: Record<string, { label: string; format: AnalyticsFieldFormat }>
+  digits?: number
 }
 
 const AnalyticsHighlights = ({
   data,
   isFetching,
+  fieldNames,
+  digits = 2,
 }: AnalyticsHighlightsProps) => {
   const { isMobile } = usePageSize()
 
@@ -26,7 +30,7 @@ const AnalyticsHighlights = ({
         content={
           isFetching ? (
             <div className="min-h-[94px] pt-[20px] flex flex-row w-full h-full justify-center items-center">
-              <ObLoader horizontal />
+              <ObLoader />
             </div>
           ) : (
             <div
@@ -34,11 +38,12 @@ const AnalyticsHighlights = ({
             >
               {Object.keys(data).map((item) => (
                 <AnalyticsItem
-                  title={FIELD_NAMES[item].label}
+                  title={fieldNames ? fieldNames[item].label : item}
                   value={data[item as keyof typeof data]}
-                  format={FIELD_NAMES[item].format}
+                  format={fieldNames ? fieldNames[item].format : 'number'}
                   key={item}
                   isMobile={isMobile}
+                  digits={digits}
                 />
               ))}
             </div>
@@ -52,10 +57,11 @@ const AnalyticsHighlights = ({
     <div className="flex flex-row justify-between gap-4 flex-wrap">
       {Object.keys(data).map((item) => (
         <AnalyticsItem
-          title={FIELD_NAMES[item].label}
+          title={fieldNames ? fieldNames[item].label : item}
           value={data[item as keyof typeof data]}
-          format={FIELD_NAMES[item].format}
+          format={fieldNames ? fieldNames[item].format : 'number'}
           key={item}
+          digits={digits}
         />
       ))}
     </div>

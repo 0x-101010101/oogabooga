@@ -1,23 +1,29 @@
 'use client'
-import GeneralStats from '@/app/analytics/general-stats/general-stats'
-import TokenVolume from '@/app/analytics/token-volume/token-volume'
-import Transactions from '@/app/analytics/transactions/transactions'
-import Users from '@/app/analytics/users/users'
+import AppAnalytis from '@/app/analytics/app-analytics/app-analytis'
+import { ANALYTICS_PAGE_TABS } from '@/app/analytics/constant'
+import OogaBucksAnalytics from '@/app/analytics/oogabucks-analytics/ooga-bucks-analytics'
+import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
-import { usePageSize } from '@/hooks/use-page-size'
+import { useState } from 'react'
 
 const Page = () => {
-  const { isMobile } = usePageSize()
   useFetchTokenList()
+  const [currentTab, setCurrentTab] = useState(ANALYTICS_PAGE_TABS[0].value)
 
   return (
-    <div className="flex flex-col gap-4 py-12 max-w-[1280px] w-full px-4 lg:m-4 lg:px-0">
-      <GeneralStats />
-      {!isMobile && <TokenVolume />}
-      <div className={`flex ${isMobile ? 'flex-col' : 'flex-row'} gap-4`}>
-        <Transactions />
-        <Users />
+    <div className="flex flex-col gap-4 py-12 max-w-[1280px] w-full px-4 lg:m-4 lg:px-0 min-h-[75vh]">
+      <div className="flex flex-row justify-start">
+        <ObTabs
+          activeTab={currentTab}
+          tabs={ANALYTICS_PAGE_TABS}
+          handleTabChange={setCurrentTab}
+          containerClasses="border-none bg-black w-fit-content"
+          buttonClasses="min-h-[26px] text-[13px] leading-[26px]"
+          nameClasses="text-[13px] font-medium"
+        />
       </div>
+      {currentTab === ANALYTICS_PAGE_TABS[0].value && <AppAnalytis />}
+      {currentTab === ANALYTICS_PAGE_TABS[1].value && <OogaBucksAnalytics />}
     </div>
   )
 }

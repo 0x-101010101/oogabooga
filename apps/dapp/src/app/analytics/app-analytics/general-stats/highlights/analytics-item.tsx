@@ -1,11 +1,13 @@
 'use client'
+import type { AnalyticsFieldFormat } from '@/app/analytics/constant'
 import { formatUsd, formatWithSpaces } from '@/lib/utils'
 
 type AnalyticsItemProps = {
   title: string
   value: number
-  format: 'usd' | 'number'
+  format: AnalyticsFieldFormat
   isMobile?: boolean
+  digits?: number
 }
 
 export const AnalyticsItem = ({
@@ -13,6 +15,7 @@ export const AnalyticsItem = ({
   format,
   value,
   isMobile,
+  digits = 2,
 }: AnalyticsItemProps) => {
   return (
     <div
@@ -23,8 +26,10 @@ export const AnalyticsItem = ({
         className={`text-primary font-medium ${isMobile ? 'text-[13px] text-white' : 'text-[26px]'}`}
       >
         {format === 'usd'
-          ? formatUsd(value, 0)
-          : formatWithSpaces(value.toString())}
+          ? formatUsd(value, digits)
+          : format === 'percent'
+            ? `${(value * 100).toFixed(digits)}%`
+            : formatWithSpaces(value.toFixed(digits))}
       </p>
     </div>
   )

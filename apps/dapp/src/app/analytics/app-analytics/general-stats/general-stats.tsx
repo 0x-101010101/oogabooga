@@ -1,9 +1,10 @@
 'use client'
 
 import { getGeneralAnalytics } from '@/api/ob-api/ob-api'
-import AnalyticsHighlights from '@/app/analytics/general-stats/highlights/analytics-highlights'
-import TokenVolume from '@/app/analytics/general-stats/token-volume'
-import Volume from '@/app/analytics/volume/volume'
+import AnalyticsHighlights from '@/app/analytics/app-analytics/general-stats/highlights/analytics-highlights'
+import TokenVolume from '@/app/analytics/app-analytics/general-stats/token-volume'
+import Volume from '@/app/analytics/app-analytics/volume/volume'
+import { APP_ANALYTICS_FIELD_NAMES } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useQuery } from '@tanstack/react-query'
@@ -37,7 +38,12 @@ const GeneralStats = () => {
 
   return (
     <>
-      <AnalyticsHighlights data={highlightsData} isFetching={isLoading} />
+      <AnalyticsHighlights
+        data={highlightsData}
+        isFetching={isLoading}
+        fieldNames={APP_ANALYTICS_FIELD_NAMES}
+        digits={0}
+      />
       <div
         className={`flex flex-row ${isMobile ? 'gap-2 flex-col' : 'gap-4'} `}
       >

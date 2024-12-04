@@ -159,12 +159,15 @@ export const getExplorerLink = (
   address: Hash | Address | undefined,
   type: 'address' | 'hash',
   isArbitrum = false,
+  isArbTestnetNeeded = false,
 ): string => {
   if (!address) return '#'
 
   const explorerLink = isArbitrum
-    ? IS_DEV_ENV
-      ? arbitrumSepolia.blockExplorers.default.url
+    ? isArbTestnetNeeded
+      ? IS_DEV_ENV
+        ? arbitrumSepolia.blockExplorers.default.url
+        : arbitrum.blockExplorers.default.url
       : arbitrum.blockExplorers.default.url
     : berachainTestnetbArtio.blockExplorers.default.url
 
@@ -308,8 +311,11 @@ export type ExtractElysiaReturn<T extends (...args: any) => any> = NonNullable<
   Awaited<ReturnType<T>>
 >
 
-export const formatAddressString = (address: Hash | Address) => {
-  return `${address.slice(0, 4)}...${address.slice(-4)}`
+export const formatAddressString = (
+  address: Hash | Address,
+  visibleLength = 4,
+) => {
+  return `${address.slice(0, visibleLength)}...${address.slice(-visibleLength)}`
 }
 
 export const numberBigintStringValue = (value: string) =>

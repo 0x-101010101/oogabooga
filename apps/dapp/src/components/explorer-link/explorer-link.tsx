@@ -9,6 +9,8 @@ type ExplorerLinkProps = {
   iconSize?: number
   isAddress?: boolean
   isArbitrum?: boolean
+  textClasses?: string
+  isArbTestnetNeeded?: boolean
 }
 
 const ExplorerLink = ({
@@ -17,6 +19,8 @@ const ExplorerLink = ({
   iconSize,
   isAddress,
   isArbitrum,
+  textClasses,
+  isArbTestnetNeeded,
 }: ExplorerLinkProps) => {
   return (
     <Link
@@ -24,11 +28,12 @@ const ExplorerLink = ({
         address,
         isAddress ? 'address' : 'hash',
         isArbitrum,
+        isArbTestnetNeeded,
       )}
       target="_blank"
       className="flex flex-row gap-2 w-fit hover:opacity-60"
     >
-      {text && <p className="text-[10px]">{text}</p>}
+      {text && <p className={`text-[10px] ${textClasses}`}>{text}</p>}
       <Image
         src="/target-blank-sm.svg"
         alt="Target blank"
