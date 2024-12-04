@@ -1,7 +1,9 @@
 import { tAddress } from '@oogabooga/core'
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { Native, WNATIVE_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
+import { CHAIN_ID } from '~/config'
 import { priceProvider } from '~/providers'
 
 const priceApi = new Elysia({
@@ -16,13 +18,20 @@ const priceApi = new Elysia({
     async ({ query: { currency = 'USD' }, error, priceProvider }) => {
       try {
         const prices = priceProvider.prices[currency]
-        return Object.entries(prices).map<{
-          address: Address
-          price: number
-        }>(([address, price]) => ({
-          address: address as Address,
-          price,
-        }))
+
+        // Inject bera as zeroaddress on prices if it exists
+        const beraPrice =
+          prices[WNATIVE_ADDRESS[CHAIN_ID].toLowerCase() as Address]
+        const beraPriceEntry = beraPrice
+          ? ([[Native.onChain(CHAIN_ID).address, beraPrice]] as const)
+          : []
+
+        return [...beraPriceEntry, ...Object.entries(prices)].map(
+          ([address, price]) => ({
+            address: address as Address,
+            price,
+          }),
+        )
       } catch (e) {
         logger.error('Issues computing the price object', e)
         if (e instanceof Error) {
@@ -57,7 +66,8 @@ const priceApi = new Elysia({
       },
       detail: {
         summary: 'Token Prices',
-        description: 'Get the computed price of the whitelisted tokens',
+        description:
+          'Get the computed price of the whitelisted tokens, the native token BERA is represented as the zero address',
         tags: ['Price API'],
       },
     },
