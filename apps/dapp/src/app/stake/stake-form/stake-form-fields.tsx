@@ -59,7 +59,11 @@ const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
         price={23}
         usdPrice={230}
         isPriceFetching={false}
-        disabled={type === 'stake' || type === 'unstake'}
+        disabled={
+          type === 'stake' ||
+          type === 'unstake' ||
+          (type === 'unAllocate' && !allocatedBalance)
+        }
         label={
           type === 'stake' || type === 'unstake'
             ? 'For'
