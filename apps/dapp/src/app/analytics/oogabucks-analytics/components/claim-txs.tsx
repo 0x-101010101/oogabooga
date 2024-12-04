@@ -1,5 +1,5 @@
 import { getClaimTxn } from '@/api/ob-api/ob-api'
-import { formatTimestamp } from '@/app/history/utils'
+import { formatTimestamp } from '@/app/explorer/utils'
 import { OOGA_BUCKS_TOKEN_DETAILS } from '@/app/oogabucks/constant'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObCard from '@/components/ob-card/ob-card'
