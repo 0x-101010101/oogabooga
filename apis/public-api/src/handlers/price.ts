@@ -40,7 +40,7 @@ const priceApi = new Elysia({
               NATIVE: 'NATIVE',
             },
             {
-              examples: ['USD'],
+              example: 'USD',
               default: 'USD',
             },
           ),

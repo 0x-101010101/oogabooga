@@ -8,7 +8,7 @@ export const tAddress = (options?: TemplateLiteralOptions) => {
   const schema = t.TemplateLiteral('0x${string}', {
     description: 'EVM Address',
     title: 'EVM Address',
-    examples: ['0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B'],
+    example: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
     ...options,
   })
   return t
@@ -27,9 +27,8 @@ export const tHex = (options?: TemplateLiteralOptions) => {
   const schema = t.TemplateLiteral('0x${string}', {
     description: 'Hex',
     title: 'Hex',
-    examples: [
+    example:
       '0x095ea7b300000000000000000000000089fe079d1daea2db9cde973e5adaa8e2228938ea0000000000000000000000000000000000000000000000000000000000000001',
-    ],
     ...options,
   })
   return t

@@ -9,7 +9,6 @@ import { tBigIntAmount } from '~/utils'
 export const swapQuery = t.Object({
   tokenIn: tAddress({
     description: 'Input token address',
-    examples: ['0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B'],
     default: zeroAddress,
   }),
   tokenOut: tAddress({
@@ -29,7 +28,7 @@ export const swapQuery = t.Object({
   ),
   slippage: t.Optional(
     t.Number({
-      examples: [0.01],
+      example: 0.01,
       exclusiveMinimum: 0,
       maximum: 1,
       default: 0.02,
@@ -57,15 +56,15 @@ const routerParams = t.Object({
     inputAmount: tBigIntAmount(),
     outputToken: tAddress(),
     outputQuote: tBigIntAmount(),
-    outputMin: tBigIntAmount({ examples: ['900000000000000'] }),
+    outputMin: tBigIntAmount({ example: '900000000000000' }),
     outputReceiver: tAddress(),
   }),
   pathDefinition: t.String({
-    examples: ['0x7f746573743200'],
+    example: '0x7f746573743200',
   }),
   executor: tAddress(),
   referralCode: t.Numeric({
-    examples: [1],
+    example: 1,
   }),
   value: t.Optional(tBigIntAmount()),
 })
@@ -74,27 +73,27 @@ const routeResponse = t.Array(
   t.Object({
     poolAddress: tAddress(),
     poolType: t.String({
-      examples: ['Classic'],
+      example: 'Classic',
     }),
     poolName: t.String({
-      examples: ['KodiakV2 0.3%'],
+      example: 'KodiakV2 0.3%',
     }),
     liquiditySource: t.String({
-      examples: ['KodiakV2'],
+      example: 'KodiakV2',
     }),
     poolFee: t.Number({
-      examples: [0.003],
+      example: 0.003,
     }),
     tokenFrom: t.Number({
-      examples: [1],
+      example: 1,
       description: 'Token index from `tokens` array',
     }),
     tokenTo: t.Number({
-      examples: [2],
+      example: 2,
       description: 'Token index from `tokens` array',
     }),
     share: t.Number({
-      examples: [1],
+      example: 1,
     }),
     assumedAmountIn: tBigIntAmount(),
     assumedAmountOut: tBigIntAmount(),
@@ -103,9 +102,9 @@ const routeResponse = t.Array(
 
 const tokenResponse = t.Object({
   address: tAddress(),
-  name: t.String({ examples: ['HONEY'] }),
-  symbol: t.String({ examples: ['HONEY'] }),
-  decimals: t.Number({ examples: [18] }),
+  name: t.String({ example: 'HONEY' }),
+  symbol: t.String({ example: 'HONEY' }),
+  decimals: t.Number({ example: 18 }),
 })
 
 type ObjectOptions = Parameters<typeof t.Object>['1']
@@ -119,19 +118,19 @@ const tradeMetadata = (options?: ObjectOptions) =>
           t.Literal(RouteStatus.Partial, { title: 'Partial' }),
         ],
         {
-          examples: [RouteStatus.Success],
+          example: RouteStatus.Success,
         },
       ),
       tokenFrom: t.Number({
-        examples: [1],
+        example: 1,
         description: 'Token index from `tokens` array',
       }),
       tokenTo: t.Number({
-        examples: [2],
+        example: 2,
         description: 'Token index from `tokens` array',
       }),
-      price: t.Number({ examples: [280] }),
-      priceImpact: t.Number({ examples: [-0.025] }),
+      price: t.Number({ example: 280 }),
+      priceImpact: t.Number({ example: -0.025 }),
       tokens: t.Array(tokenResponse, {
         description: 'Array of tokens used in the swap route',
       }),
@@ -163,7 +162,7 @@ export const swapResponse = t.Union(
     }),
     t.Object(
       {
-        status: t.Literal(RouteStatus.NoWay, { examples: [RouteStatus.NoWay] }),
+        status: t.Literal(RouteStatus.NoWay, { example: RouteStatus.NoWay }),
       },
       {
         title: 'No Route Available',

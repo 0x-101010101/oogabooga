@@ -36,7 +36,7 @@ const app = new Elysia({
       query: t.Object({
         token: tAddress({
           description: 'Token to approve address',
-          examples: ['0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B'],
+          example: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
           default: HONEY_ADDRESS[CHAIN_ID],
         }),
         amount: t.Optional(

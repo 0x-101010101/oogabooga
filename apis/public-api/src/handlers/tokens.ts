@@ -9,18 +9,17 @@ const tokenListResponse = t.Array(
   t.Object(
     {
       address: tAddress({
-        examples: [HONEY_ADDRESS[CHAIN_ID]],
+        example: HONEY_ADDRESS[CHAIN_ID],
       }),
       name: t.String({
-        examples: ['Honey'],
+        example: 'Honey',
       }),
-      symbol: t.String({ examples: ['HONEY'] }),
-      decimals: t.Number({ examples: [18] }),
+      symbol: t.String({ example: 'HONEY' }),
+      decimals: t.Number({ example: 18 }),
       tokenURI: t.Optional(
         t.String({
-          examples: [
+          example:
             'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
-          ],
         }),
       ),
     },
