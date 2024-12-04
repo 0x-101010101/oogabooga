@@ -216,6 +216,7 @@ export class LogFilter2 {
   }
 
   addBlock(_block: Block, isGoal: boolean) {
+    const start = performance.now()
     const block = new BlockParams(_block)
     if (block.number === null || block.hash === null) {
       logger.extractorError(
@@ -246,7 +247,9 @@ export class LogFilter2 {
                 params: [{ blockHash: block.hash, topics: [this.topicsAll] }],
               })
               this.sortAndProcessLogs(block.hash, logs as Log[])
-              logger.info('Processed block', block.number)
+              logger.info(
+                `Processed block [${block.number}] (${Math.round(performance.now() - start)}ms)`,
+              )
             } catch (e) {
               if (this.debug)
                 logger.info('logs transport report fetch issues', e)
@@ -360,6 +363,6 @@ export class LogFilter2 {
   }
 
   consoleLog(log: string) {
-    logger.extractorInfo(`V2-${this.client.chain?.id}: ${log}`)
+    logger.extractorInfo(`LogFilter-${this.client.chain?.id}: ${log}`)
   }
 }
