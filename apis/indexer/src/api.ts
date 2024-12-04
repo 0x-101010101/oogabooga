@@ -1,5 +1,14 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { Currency } from '@oogabooga/router'
+import {
+  GENERAL_STATS_KEY,
+  LANDING_PAGE_STATS_KEY,
+  TOKEN_VOLUME_STATS_KEY,
+  USERS_NEW_KEY,
+  USERS_RETURNING_KEY,
+  USERS_TOTAL_KEY,
+  cacheService,
+} from './cache'
 import { STATS_CACHE_INTERVALS } from './config'
 import { ponderDb } from './db'
 import {
@@ -40,7 +49,10 @@ export const index = new Elysia()
             ({ query: { interval }, set }) => {
               set.headers['cache-control'] =
                 's-maxage=900, stale-while-revalidate=86400'
-              return getReturningUsers(interval)
+              return cacheService.get(
+                { baseKey: USERS_RETURNING_KEY, params: { interval } },
+                () => getReturningUsers(interval),
+              )
             },
             { query: timeBasedAnalyticsQuerySchema },
           )
@@ -49,7 +61,10 @@ export const index = new Elysia()
             ({ query: { interval }, set }) => {
               set.headers['cache-control'] =
                 's-maxage=900, stale-while-revalidate=86400'
-              return getNewUsers(interval)
+              return cacheService.get(
+                { baseKey: USERS_NEW_KEY, params: { interval } },
+                () => getNewUsers(interval),
+              )
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -60,7 +75,10 @@ export const index = new Elysia()
             ({ query: { interval }, set }) => {
               set.headers['cache-control'] =
                 's-maxage=900, stale-while-revalidate=86400'
-              return getTotalUsers(interval)
+              return cacheService.get(
+                { baseKey: USERS_TOTAL_KEY, params: { interval } },
+                () => getTotalUsers(interval),
+              )
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -76,7 +94,10 @@ export const index = new Elysia()
         }) => {
           set.headers['cache-control'] =
             's-maxage=900, stale-while-revalidate=86400'
-          const volumesByToken = await getTotalVolumeByToken(interval, currency)
+          const volumesByToken = await cacheService.get(
+            { baseKey: TOKEN_VOLUME_STATS_KEY, params: { interval, currency } },
+            () => getTotalVolumeByToken(interval, currency),
+          )
 
           if (volumesByToken === null) {
             return error(500, 'Analytics could not be calculated')
@@ -153,7 +174,9 @@ export const index = new Elysia()
           set.headers['cache-control'] =
             's-maxage=900, stale-while-revalidate=86400'
           const [generalStats, integrations] = await Promise.all([
-            getLandingPageStats(currency),
+            cacheService.get({ baseKey: LANDING_PAGE_STATS_KEY }, () =>
+              getLandingPageStats(currency),
+            ),
             getIntegrations(),
           ])
 
@@ -176,7 +199,9 @@ export const index = new Elysia()
           set.headers['cache-control'] =
             's-maxage=900, stale-while-revalidate=86400'
           const [generalStats, integrations] = await Promise.all([
-            getGeneralStats(currency),
+            cacheService.get({ baseKey: GENERAL_STATS_KEY }, () =>
+              getGeneralStats(currency),
+            ),
             getIntegrations(),
           ])
 
