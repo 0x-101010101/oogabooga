@@ -1,3 +1,4 @@
+import { createDummyAPIIfInPREnv } from '@oogabooga/core/dummyApi'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
@@ -7,56 +8,60 @@ logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { v1 } from '~/handlers'
 import { priceProvider, routerProvider } from '~/providers'
 
-await routerProvider.start()
-priceProvider.updatePriceForAllBase()
+async function start() {
+  await routerProvider.start()
+  priceProvider.updatePriceForAllBase()
 
-const app = createElysiaCore({
-  port: PORT,
-  logger,
-  isHealthy: () => routerProvider.ready,
-  swaggerOptions: {
-    path: 'docs',
-    exclude: ['/docs', '/docs/json', '/health'],
-    documentation: {
-      info: {
-        title: 'Ooga Booga Router V1 API Documentation',
-        description: 'API documentation for the Ooga Booga Router',
-        version: '1.0.0',
-        termsOfService: 'https://app.oogabooga.io/terms-of-use',
-      },
-      components: {
-        securitySchemes: {
-          bearer: {
-            type: 'http',
-            scheme: 'bearer',
+  return createElysiaCore({
+    port: PORT,
+    logger,
+    isHealthy: () => routerProvider.ready,
+    swaggerOptions: {
+      path: 'docs',
+      exclude: ['/docs', '/docs/json', '/health'],
+      documentation: {
+        info: {
+          title: 'Ooga Booga Router V1 API Documentation',
+          description: 'API documentation for the Ooga Booga Router',
+          version: '1.0.0',
+          termsOfService: 'https://app.oogabooga.io/terms-of-use',
+        },
+        components: {
+          securitySchemes: {
+            bearer: {
+              type: 'http',
+              scheme: 'bearer',
+            },
           },
         },
+        externalDocs: {
+          url: 'https://docs.oogabooga.io',
+          description: 'Ooga Booga Documentation',
+        },
+        tags: [
+          {
+            name: 'Tokens',
+          },
+          {
+            name: 'Approve',
+            description: 'Approve Router to spend tokens',
+          },
+          {
+            name: 'Swap API',
+          },
+          {
+            name: 'Price API',
+          },
+          {
+            name: 'Liquidity Sources',
+          },
+        ],
       },
-      externalDocs: {
-        url: 'https://docs.oogabooga.io',
-        description: 'Ooga Booga Documentation',
-      },
-      tags: [
-        {
-          name: 'Tokens',
-        },
-        {
-          name: 'Approve',
-          description: 'Approve Router to spend tokens',
-        },
-        {
-          name: 'Swap API',
-        },
-        {
-          name: 'Price API',
-        },
-        {
-          name: 'Liquidity Sources',
-        },
-      ],
     },
-  },
-  prefix: '',
-}).use(v1)
+    prefix: '',
+  }).use(v1)
+}
 
-export type App = typeof app
+createDummyAPIIfInPREnv(PORT, '', start)
+
+export type App = Awaited<ReturnType<typeof start>>

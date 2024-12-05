@@ -1,6 +1,6 @@
 import { tAddress, tHex } from '@oogabooga/core'
 import { t } from '@oogabooga/core/elysia'
-import { Currency } from '@oogabooga/router-api/src/handlers/price/schema'
+import { Currency } from '@oogabooga/router-api/types'
 import { TimeUnit } from './types'
 
 export const APYParamsSchema = t.Object({

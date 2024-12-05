@@ -1,7 +1,7 @@
 import { CONFIG } from '@/config/env'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { IndexerAPI } from '@oogabooga/indexer/types'
-import type { RouterAPI } from '@oogabooga/router-api/src/types'
+import type { RouterAPI } from '@oogabooga/router-api/types'
 
 const indexerAPIClient = edenTreaty<IndexerAPI>(CONFIG.OB_API_BASE_URL)
 const routerAPIClient = edenTreaty<RouterAPI>(CONFIG.OB_API_BASE_URL)

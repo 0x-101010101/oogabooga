@@ -6,8 +6,7 @@ import {
   obRouterStats,
   routerStats,
 } from '@oogabooga/database/src/schema/analytics-schema'
-import type { Currency } from '@oogabooga/router-api/src/handlers/price/schema'
-import type { RouterAPI } from '@oogabooga/router-api/src/types'
+import type { Currency, RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/src/types'
 import { BigNumber } from 'bignumber.js'
 import { and, count, countDistinct, desc, eq, gt, sql, sum } from 'drizzle-orm'

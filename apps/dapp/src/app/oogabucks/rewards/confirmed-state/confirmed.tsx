@@ -3,7 +3,7 @@ import SuccessfullyClaimed from '@/app/oogabucks/rewards/confirmed-state/success
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { CONFIG } from '@/config/env'
 import { OOGA_BUCK_DISTRIBUTOR_ABI } from '@/lib/abi/ooga-buck-distributor'
-import type { Signature } from '@oogabooga/oogabucks-api/src/type'
+import type { Signature } from '@oogabooga/oogabucks-api/types'
 import { stringToHex } from 'viem'
 import { useAccount, useReadContract } from 'wagmi'
 

@@ -1,7 +1,7 @@
 import { CONFIG } from '@/config/env'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { InfoApi } from '@oogabooga/info-api'
-import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/src/type'
+import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/types'
 
 const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
 const infoClient = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)

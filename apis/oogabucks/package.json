@@ -23,5 +23,8 @@
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
+  },
+  "exports": {
+    "./types": "./src/type.ts"
   }
 }

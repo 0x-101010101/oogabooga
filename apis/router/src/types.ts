@@ -1,5 +1,10 @@
 import type { Address } from 'viem'
-import type { app } from './index'
+import type { start } from './api'
+
+export type * from './handlers/price/schema'
+export type * from './handlers/swap/schema'
+
+export { Currency } from './handlers/price/schema'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',
@@ -57,4 +62,4 @@ export type FootLink = {
   link: string
 }
 
-export type RouterAPI = typeof app
+export type RouterAPI = Awaited<ReturnType<typeof start>>

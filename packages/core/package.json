@@ -35,6 +35,7 @@
     "./elysia": "./src/lib/elysia.ts",
     "./radash": "./src/lib/radash.ts",
     "./zod": "./src/lib/zod.ts",
+    "./dummyApi": "./src/lib/dummyApi.ts",
     "./logger": "./src/logger/index.ts"
   }
 }
