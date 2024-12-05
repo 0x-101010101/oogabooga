@@ -538,7 +538,7 @@ export class Router {
       toToken instanceof Token ? (toToken.address as Address) : zeroAddress
     const isWrapOrUnwap =
       isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
-    const outputQuote = route.amountOutBI
+    const outputQuote = isWrapOrUnwap ? route.amountInBI : route.amountOutBI
     const outputMin = isWrapOrUnwap
       ? outputQuote
       : (outputQuote * getBigInt((1 - maxSlippage) * 1_000_000)) / 1_000_000n
