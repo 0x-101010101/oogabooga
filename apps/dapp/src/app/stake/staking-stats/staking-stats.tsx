@@ -78,12 +78,12 @@ const StakingStats = () => {
     if (formType === 'stake') {
       return (
         allocationData.percentage +
-        Number(((currentAmount / totalAllocation) * 100).toFixed(2))
+        Number(((currentAmount / totalAllocation) * 100).toFixed(4))
       )
     } else {
       return (
         allocationData.percentage -
-        Number(((currentAmount / totalAllocation) * 100).toFixed(2))
+        Number(((currentAmount / totalAllocation) * 100).toFixed(4))
       )
     }
   }, [allocationData, tokenAmount, formType])
@@ -275,7 +275,7 @@ const StakingStats = () => {
               >
                 <div className="flex flex-row items-center! gap-1">
                   <p className="font-medium text-[10px] text-[#787878]">
-                    % Allocation{' '}
+                    % Allocation
                   </p>
                   <InfoTooltip
                     text="% of user allocated sOOGA to total allocated value"
@@ -297,7 +297,7 @@ const StakingStats = () => {
                   >
                     {percentage >= 0
                       ? percentage <= 100
-                        ? `${percentage.toFixed(2)}%`
+                        ? `${percentage.toFixed(4)}%`
                         : '100+%'
                       : '0%'}
                   </div>

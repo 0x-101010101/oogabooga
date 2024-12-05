@@ -1,7 +1,9 @@
 import { CONFIG } from '@/config/env'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
+import { isArbitrum } from '@/lib/utils'
 import { useEffect, useMemo } from 'react'
 import {
+  useAccount,
   useEstimateFeesPerGas,
   useWaitForTransactionReceipt,
   useWriteContract,
@@ -16,6 +18,8 @@ export const useObWriteContract = ({
   onSuccess,
   successMessage,
 }: useObWriteContractProps) => {
+  const { chainId } = useAccount()
+
   const {
     data: hash,
     writeContract: originalWriteContract,
@@ -77,9 +81,10 @@ export const useObWriteContract = ({
   })
 
   return {
-    writeContract: CONFIG.IS_PRIORITY_TRANSACTIONS
-      ? writeContractWithPriority
-      : originalWriteContract,
+    writeContract:
+      CONFIG.IS_PRIORITY_TRANSACTIONS && !isArbitrum(chainId)
+        ? writeContractWithPriority
+        : originalWriteContract,
     isPending,
     error,
   }
