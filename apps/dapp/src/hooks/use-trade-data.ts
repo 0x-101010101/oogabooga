@@ -2,10 +2,11 @@ import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
+import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { getErrorArray, isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
-import { type Hex, encodeFunctionData } from 'viem'
+import { encodeFunctionData } from 'viem'
 import { useAccount, useSimulateContract } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
 
@@ -25,30 +26,14 @@ export const useTradeData = () => {
   const { data: expectedOutput } = useSimulateContract(
     data?.hasExecutionArgs
       ? {
-          address: data?.routerAddr,
+          address: data.routerAddr,
           abi: ObRouterAbi,
           functionName: 'swap',
-          args:
-            data?.hasExecutionArgs && data.routerArgs
-              ? [
-                  {
-                    ...{
-                      ...data.routerArgs.swapTokenInfo,
-                      inputAmount: data.routerArgs.swapTokenInfo.inputAmount,
-                      outputQuote: data.routerArgs.swapTokenInfo.outputQuote,
-                    },
-                    // Get the values if there were no boundaries
-                    outputMin: 1n,
-                  },
-                  data.routerArgs.pathDefinition as Hex,
-                  data.routerArgs.executor,
-                  data.routerArgs.referralCode,
-                ]
-              : undefined,
-          value: data?.routerArgs?.value ?? 0n,
+          args: getTxnArgsWithMinOutput(data),
+          value: data.routerArgs.value ?? 0n,
           query: {
             enabled:
-              data?.status === 'Success' &&
+              data.status === 'Success' &&
               !!address &&
               isBerachain(chainId) &&
               !isFetching,
@@ -131,15 +116,7 @@ export const useTradeData = () => {
   )
   useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
-  const gasEstimation = useEstimateGasCost(
-    data?.hasExecutionArgs
-      ? {
-          to: data.routerAddr,
-          data: data.routerArgs.txdata,
-          value: data.routerArgs.value ?? 0n,
-        }
-      : undefined,
-  )
+  const gasEstimation = useEstimateGasCost(data)
 
   return {
     isLoading,
