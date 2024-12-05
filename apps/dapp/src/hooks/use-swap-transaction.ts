@@ -19,19 +19,24 @@ export const useSwapTransaction = ({
   const queryClient = useQueryClient()
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { playOogaBooga } = useObSound()
+  const fromToken = useOBStore.use.fromToken()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  const onSuccess = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['balance'] })
-    queryClient.invalidateQueries({ queryKey: ['TradeDataQueryKey'] })
-    queryClient.invalidateQueries({ queryKey: ['simulateContract'] })
-    refetchAllowance()
-    setConfettiVisible(true)
-    playOogaBooga()
-  }, [queryClient, playOogaBooga])
+  const onSuccess = useCallback(
+    (isNative: boolean) => {
+      queryClient.invalidateQueries({ queryKey: ['balance'] })
+      queryClient.invalidateQueries({ queryKey: ['TradeDataQueryKey'] })
+      if (!isNative) {
+        refetchAllowance()
+      }
+      setConfettiVisible(true)
+      playOogaBooga()
+    },
+    [queryClient, playOogaBooga],
+  )
 
   const { sendSwapTransaction, isPending, error } = useObSendTransaction({
-    onSuccess,
+    onSuccess: () => onSuccess(fromToken.isNative),
     isSwapTransaction: true,
   })
 
