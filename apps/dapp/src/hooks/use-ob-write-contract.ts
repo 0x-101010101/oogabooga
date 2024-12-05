@@ -53,6 +53,7 @@ export const useObWriteContract = ({
     error: waitForReceiptError,
   } = useWaitForTransactionReceipt({
     hash,
+    pollingInterval: 1000,
   })
 
   const isPending = useMemo(
