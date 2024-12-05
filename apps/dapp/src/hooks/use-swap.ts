@@ -35,6 +35,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     isSufficientAllowance,
     error: allowanceError,
     isAllowanceFetching,
+    refetchAllowance,
   } = useAllowance({
     token: fromToken,
     contractAddress: tradeData?.hasExecutionArgs
@@ -53,6 +54,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
   } = useSwapTransaction({
     tradeData,
     estimatedGasAmount,
+    refetchAllowance,
   })
 
   const disableSwapButton = useMemo(

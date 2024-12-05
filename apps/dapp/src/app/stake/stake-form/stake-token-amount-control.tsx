@@ -51,10 +51,13 @@ const StakedTokenAmountControl = ({
   const amount = stakeForm.watch(STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
 
   const setValue = (value: string) => {
-    stakeForm.setValue(STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], value)
+    stakeForm.setValue(STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], value, {
+      shouldDirty: true,
+    })
     stakeForm.setValue(
       STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
       formatWithSpaces(value),
+      { shouldDirty: true },
     )
   }
 

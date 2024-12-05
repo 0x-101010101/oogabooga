@@ -8,11 +8,13 @@ import type { TradeData } from './use-trade-data'
 type UseSwapProps = {
   tradeData?: TradeData
   estimatedGasAmount: bigint | undefined
+  refetchAllowance: () => void
 }
 
 export const useSwapTransaction = ({
   tradeData,
   estimatedGasAmount,
+  refetchAllowance,
 }: UseSwapProps) => {
   const queryClient = useQueryClient()
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
@@ -23,6 +25,7 @@ export const useSwapTransaction = ({
     queryClient.invalidateQueries({ queryKey: ['balance'] })
     queryClient.invalidateQueries({ queryKey: ['TradeDataQueryKey'] })
     queryClient.invalidateQueries({ queryKey: ['simulateContract'] })
+    refetchAllowance()
     setConfettiVisible(true)
     playOogaBooga()
   }, [queryClient, playOogaBooga])

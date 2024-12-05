@@ -72,5 +72,6 @@ export const useAllowance = ({
     requestAllowance,
     isPending,
     error,
+    refetchAllowance: refetch,
   }
 }
