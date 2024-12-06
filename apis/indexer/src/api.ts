@@ -142,6 +142,12 @@ export const index = new Elysia()
             .get('/holders', async ({ OogaBucksAnalyticsService }) =>
               OogaBucksAnalyticsService.getHolderAddresses(),
             )
+            .get(
+              '/holders/cumulative',
+              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
+                OogaBucksAnalyticsService.getHoldersCumulative(interval),
+              { query: timeBasedAnalyticsQuerySchema },
+            )
             .get('/convert/txn', async ({ OogaBucksAnalyticsService }) =>
               OogaBucksAnalyticsService.getConvertTransactions(),
             )
