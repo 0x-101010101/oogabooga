@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: 'Ooga Bucks',
   description: "Berachain's native liquidity aggregator.",
   metadataBase: new URL(CONFIG.OB_URL),
+  keywords: 'Ooga Bucks, airdrop, Berachain, rewards',
+  robots: 'index, follow',
   openGraph: {
     description: "Berachain's native liquidity aggregator.",
     title: 'Ooga Bucks',

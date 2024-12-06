@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: 'Ooga Booga',
   description: 'Berachain’s Native Liquidity Aggregator',
   metadataBase: new URL(CONFIG.OB_URL),
+  keywords: 'Berachain, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi',
+  robots: 'index, follow',
   openGraph: {
     description: 'Berachain’s Native Liquidity Aggregator',
     title: 'Ooga Booga',
@@ -28,8 +30,8 @@ export const metadata: Metadata = {
     url: CONFIG.OB_URL,
   },
   twitter: {
-    description: 'Berachain’s Native Liquidity Aggregator',
     title: 'Ooga Booga',
+    description: 'Berachain’s Native Liquidity Aggregator',
     images: ['/social-preview.png'],
   },
 }
