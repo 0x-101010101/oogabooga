@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apps/lp/Dockerfile"
+watchPatterns = ["apps/lp/**", "packages/**", "!/*.md", "bun.lockb", "package.json", "turbo.json"]
+
+[deploy]
+numReplicas = 1
+region = "europe-west4"
