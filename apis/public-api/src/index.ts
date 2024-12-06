@@ -1,7 +1,14 @@
 import { createDummyAPIIfInPREnv } from '@oogabooga/core/dummyApi'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
+import {
+  CHAIN_ID,
+  DEFAULT_PROD_DOMAIN,
+  IS_PROD,
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+} from './config.js'
 
 logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
@@ -34,6 +41,9 @@ async function start() {
             },
           },
         },
+        servers: IS_PROD
+          ? [{ url: DEFAULT_PROD_DOMAIN, description: 'bArtio API' }]
+          : [],
         externalDocs: {
           url: 'https://docs.oogabooga.io',
           description: 'Ooga Booga Documentation',

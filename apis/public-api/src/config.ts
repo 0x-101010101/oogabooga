@@ -46,8 +46,6 @@ if (CHAIN_ID !== 80084) {
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 
-// TODO: remove references to gasless forwarder
-export const GASLESS_FORWARDER_ADDRESS: Address =
-  '0x994A8e17040D74d1830e3E707850BcFf305c4A38'
+export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
-export const BUN_ENV = getEnv('BUN_ENV')
+export const DEFAULT_PROD_DOMAIN = 'https://bartio.api.oogabooga.io'

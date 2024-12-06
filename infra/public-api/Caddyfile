@@ -28,6 +28,13 @@
 			not path /docs/json
 		}
 
+		@FreeCORSPaths {
+			not method OPTIONS
+			not path /health
+			not path /docs
+		}
+
+
 		# Handle CORS preflight requests
 		@options {
 			method OPTIONS
@@ -41,7 +48,7 @@
 		}
 
 		# Set CORS headers for all non-OPTIONS responses
-		header @RestrictedPaths {
+		header @FreeCORSPaths {
 			Access-Control-Allow-Origin *
 		}
 
