@@ -16,7 +16,7 @@
     "@elysiajs/swagger": "1.1.6",
     "@sentry/bun": "8.41.0",
     "@sinclair/typebox": "0.32.34",
-    "elysia": "1.1.25",
+    "elysia": "1.1.26",
     "elysia-helmet": "^2.0.0",
     "pino": "9.5.0",
     "radash": "12.1.0",
