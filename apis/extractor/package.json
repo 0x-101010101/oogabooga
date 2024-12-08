@@ -27,7 +27,7 @@
     "@oogabooga/core": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
     "dotenv": "16.4.5",
-    "express": "4.21.1",
+    "express": "4.21.2",
     "sushi": "workspace:*",
     "viem": "2.21.35",
     "zod": "3.23.8"
