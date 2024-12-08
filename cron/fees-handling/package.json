@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "radash": "12.1.0",
-    "viem": "2.21.35",
+    "viem": "2.21.54",
     "sushi": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",

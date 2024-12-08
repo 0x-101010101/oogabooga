@@ -179,7 +179,7 @@
     "@types/numeral": "2.0.5",
     "@types/seedrandom": "3.0.8",
     "ts-node": "10.9.2",
-    "viem": "2.21.35",
+    "viem": "2.21.54",
     "vitest": "2.1.8",
     "zod": "3.23.8"
   },
