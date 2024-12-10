@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@oogabooga/database": "workspace:*",
-    "@oogabooga/core": "workspace:*"
+    "@oogabooga/core": "workspace:*",
+    "@elysiajs/bearer": "1.1.2",
+    "drizzle-orm": "0.36.4"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

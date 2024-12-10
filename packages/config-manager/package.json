@@ -10,7 +10,6 @@
     "@oogabooga/typescript-config": "workspace:*"
   },
   "dependencies": {
-    "radash": "^12.1.0",
     "viem": "2.21.54",
     "sushi": "workspace:*"
   }

@@ -7,7 +7,8 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "radash": "^12.1.0"
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/database": "workspace:*"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

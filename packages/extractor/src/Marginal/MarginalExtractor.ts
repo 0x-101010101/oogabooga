@@ -6,6 +6,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import type { EventType } from 'src/Bex'
 import { PermanentCache } from 'src/PermanentCache'
@@ -19,7 +20,6 @@ import {
   decodeEventLog,
   getAddress,
 } from 'viem'
-import z from 'zod'
 import type { LogFilter2 } from '../LogFilter2'
 import { MultiCallAggregator } from '../MulticallAggregator'
 import { TokenManager } from '../TokenManager'

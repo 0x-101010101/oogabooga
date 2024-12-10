@@ -1,8 +1,8 @@
 import { validateCode } from '@/app/oogabucks/utils'
 import { STAKE_FORM_STEPS, UN_STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
-import * as z from 'zod'
 
 export type StakeFormFields = {
   tokenAmount: string

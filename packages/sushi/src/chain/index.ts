@@ -1,8 +1,7 @@
 import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
-import { ChainId } from './constants.js'
-import raw from './generated.js'
+import type { ChainId } from './constants.js'
 
-const additional = [
+const RAW = [
   {
     chainId: 80085,
     explorers: [
@@ -40,15 +39,6 @@ const additional = [
     shortName: 'bera',
   },
 ] as const
-
-const RAW = [...raw, ...additional] as const
-
-const EIP3091_OVERRIDE = [
-  ChainId.OPTIMISM,
-  ChainId.BOBA,
-  ChainId.BASE,
-  ChainId.FILECOIN,
-] as number[]
 
 type Data = (typeof RAW)[number]
 
@@ -123,70 +113,10 @@ export class Chain implements Chain {
   public static tokenUrl(chainId: number, tokenAddress: string): string {
     return Chain.fromChainId(chainId)?.getTokenUrl(tokenAddress) ?? ''
   }
-  public static accountUrl(chainId: number, accountAddress: string): string {
-    return Chain.fromChainId(chainId)?.getAccountUrl(accountAddress) ?? ''
-  }
   constructor(data: Data) {
     Object.assign(this, data)
-
-    // process name overrides
-    const targets = ['Mainnet', 'Opera', 'Mainnet Shard 0']
-    for (const target of targets) {
-      if (data.name.includes(target)) {
-        this.name = data.name.replace(target, '').trim()
-      }
-    }
-
-    if (data.name === 'Boba Network') {
-      this.name = 'Boba Eth'
-    }
-
-    // process explorer overrides etc...
-    if (data.chainId === ChainId.SCROLL) {
-      this.explorers?.sort((explorer) =>
-        explorer.name === 'Scrollscan' ? -1 : 1,
-      )
-    } else if (data.chainId === ChainId.ARBITRUM_NOVA) {
-      this.explorers = [
-        {
-          name: 'Arbitrum Nova Explorer',
-          url: 'https://nova.arbiscan.io',
-          standard: 'EIP3091',
-        },
-        ...(this.explorers ?? []),
-      ]
-    } else if (data.chainId === ChainId.FILECOIN) {
-      this.name = 'Filecoin'
-      this.explorers?.sort((explorer) => (explorer.name === 'Filfox' ? -1 : 1))
-    } else if (data.chainId === ChainId.ZETACHAIN) {
-      this.name = 'ZetaChain'
-      this.explorers = [
-        {
-          name: 'ZetaChain Mainnet Explorer',
-          url: 'https://explorer.zetachain.com',
-          standard: 'EIP3091',
-        },
-      ]
-    } else if (data.chainId === ChainId.BLAST) {
-      this.explorers = [
-        {
-          name: 'Blast Explorer',
-          url: 'https://blastscan.io',
-          standard: 'EIP3091',
-        },
-      ]
-    }
   }
-  getTxUrl(txHash: string): string {
-    if (!this.explorers) return ''
-    for (const explorer of this.explorers) {
-      if (
-        explorer.standard === Standard.Eip3091 ||
-        EIP3091_OVERRIDE.includes(this.chainId)
-      ) {
-        return `${explorer.url}/tx/${txHash}`
-      }
-    }
+  getTxUrl(_txHash: string): string {
     return ''
   }
   getBlockUrl(blockHashOrHeight: string): string {
@@ -198,28 +128,7 @@ export class Chain implements Chain {
     }
     return ''
   }
-  getTokenUrl(tokenAddress: string): string {
-    if (!this.explorers) return ''
-    for (const explorer of this.explorers) {
-      if (
-        explorer.standard === Standard.Eip3091 ||
-        EIP3091_OVERRIDE.includes(this.chainId)
-      ) {
-        return `${explorer.url}/token/${tokenAddress}`
-      }
-    }
-    return ''
-  }
-  getAccountUrl(accountAddress: string): string {
-    if (!this.explorers) return ''
-    for (const explorer of this.explorers) {
-      if (
-        explorer.standard === Standard.Eip3091 ||
-        EIP3091_OVERRIDE.includes(this.chainId)
-      ) {
-        return `${explorer.url}/address/${accountAddress}`
-      }
-    }
+  getTokenUrl(_tokenAddress: string): string {
     return ''
   }
 }
@@ -234,13 +143,6 @@ export const natives = Object.fromEntries(
 // Chain Id => Chain mapping
 export const chains = Object.fromEntries(
   RAW.map((data): [ChainId, Chain] => [data.chainId, new Chain(data)]),
-)
-
-// Chain Id => Chain mapping
-export const chainsL2 = Object.fromEntries(
-  RAW.filter((data) => 'parent' in data && data.parent.type === Type.L2).map(
-    (data): [ChainId, Chain] => [data.chainId, new Chain(data)],
-  ),
 )
 
 // ChainId array
@@ -265,5 +167,3 @@ export const chainName = Object.fromEntries(
 )
 
 export * from './constants.js'
-
-export default chains

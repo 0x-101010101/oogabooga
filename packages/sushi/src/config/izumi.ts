@@ -1,6 +1,6 @@
 import { ChainId } from '../chain/index.js'
 
-export const IZUMI_SUPPORTED_CHAIN_IDS = [
+const IZUMI_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_ARTIO,
   ChainId.BERACHAIN_BARTIO,
 ] as const

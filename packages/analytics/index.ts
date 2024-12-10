@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import type { Db } from '@oogabooga/database'
 import { requestLogs } from '@oogabooga/database/src/schema/main-schema'
-import { debounce } from 'radash'
 
 type Usage = {
   clientIp?: string
@@ -20,7 +20,7 @@ export class Analytics {
   private db: Db
   readonly serviceId: string
   private logQueue: Usage[] = []
-  private debouncedSaveLogs: ReturnType<typeof debounce>
+  private debouncedSaveLogs: ReturnType<typeof _.debounce>
 
   constructor(serviceId: string, db: Db, batchCount = 1000) {
     if (batchCount < 1 || batchCount > this.MAX_QUEUE_SIZE) {
@@ -33,7 +33,7 @@ export class Analytics {
     this.db = db
     this.batchCount = batchCount
 
-    this.debouncedSaveLogs = debounce(
+    this.debouncedSaveLogs = _.debounce(
       { delay: 1000 * 15 },
       this.saveLogs.bind(this),
     )

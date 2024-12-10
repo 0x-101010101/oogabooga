@@ -46,7 +46,7 @@ function izumiFactory(chainId: IzumiChainId) {
 }
 
 // Honeypot
-export function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
+function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
   return {
     address: HENLO_DEX_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Honeypot,
@@ -56,7 +56,7 @@ export function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
 }
 
 // Kodiak V2
-export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
+function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
   return {
     address: KODIAK_V2_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.KodiakV2,
@@ -66,7 +66,7 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
 }
 
 // Memeswap
-export function memeswapFactory(): FactoryV2 {
+function memeswapFactory(): FactoryV2 {
   return {
     address: '0xF9Bd34d8e9927D8352e79DBee1992ff3e515D4D5',
     provider: LiquidityProviders.Memeswap,
@@ -76,7 +76,7 @@ export function memeswapFactory(): FactoryV2 {
   } as const
 }
 
-export function twinFactory(): FactoryV2 {
+function twinFactory(): FactoryV2 {
   return {
     address: '0x3feA614ccF55176dAa6c646F33A5992343f5126A',
     provider: LiquidityProviders.Twin,
@@ -86,7 +86,7 @@ export function twinFactory(): FactoryV2 {
   } as const
 }
 
-export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
+function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
   return {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.KodiakV3,
@@ -102,7 +102,7 @@ export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
 }
 
 // Algebra - frontend called Grizzly
-export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
+function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
   return {
     address: ALGEBRA_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Grizzly,
@@ -110,21 +110,21 @@ export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
 }
 
 // Uses Algebra
-export function bullaFactory(): FactoryAlgebra {
+function bullaFactory(): FactoryAlgebra {
   return {
     address: '0xC27DDd78FC49875Fe6F844B72bbf31DFBB099881',
     provider: LiquidityProviders.Bulla,
   } as const
 }
 
-export function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
+function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
   return {
     address: BERADROME_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Beradrome,
   }
 }
 
-export function factoryBex(): FactoryBex {
+function factoryBex(): FactoryBex {
   return {
     beraCrocMultiSwap: '0x21e2C0AFd058A89FCf7caf3aEA3cB84Ae977B73D',
     crocSwapDex: '0xAB827b1Cc3535A9e549EE387A6E9C3F02F481B49',
@@ -135,7 +135,7 @@ export function factoryBex(): FactoryBex {
   }
 }
 
-export function factoryBerp(): FactoryBerp {
+function factoryBerp(): FactoryBerp {
   return {
     vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
     assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
@@ -143,7 +143,7 @@ export function factoryBerp(): FactoryBerp {
   }
 }
 
-export function factoryHoneySwap(): FactoryHoneySwap {
+function factoryHoneySwap(): FactoryHoneySwap {
   return {
     honey: HONEY[ChainId.BERACHAIN_BARTIO].address,
     honeyFactory: '0xAd1782b2a7020631249031618fB1Bd09CD926b31',
@@ -151,7 +151,7 @@ export function factoryHoneySwap(): FactoryHoneySwap {
   }
 }
 
-export function factoryMarginal(): FactoryMarginal {
+function factoryMarginal(): FactoryMarginal {
   return {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clzskpdib2r6301oscaxh0lab/subgraphs/marginal-v1-bartio/1.0.2/gn',
@@ -160,7 +160,7 @@ export function factoryMarginal(): FactoryMarginal {
   }
 }
 
-export function factoryBurrBearMultiStable(): FactoryBalancerV2 {
+function factoryBurrBearMultiStable(): FactoryBalancerV2 {
   return {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
@@ -169,7 +169,7 @@ export function factoryBurrBearMultiStable(): FactoryBalancerV2 {
   }
 }
 
-export function factoryBurrBearGeneralized(): FactoryBalancerV2 {
+function factoryBurrBearGeneralized(): FactoryBalancerV2 {
   return {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
@@ -178,7 +178,7 @@ export function factoryBurrBearGeneralized(): FactoryBalancerV2 {
   }
 }
 
-export function factoryWeBera(): FactoryWeBera {
+function factoryWeBera(): FactoryWeBera {
   return {
     vaults: [
       {
@@ -189,9 +189,9 @@ export function factoryWeBera(): FactoryWeBera {
   }
 }
 
-export const RPC_URL = getEnvOrThrow('RPC_URL')
-export const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
-export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+const RPC_URL = getEnvOrThrow('RPC_URL')
+const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
+const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,

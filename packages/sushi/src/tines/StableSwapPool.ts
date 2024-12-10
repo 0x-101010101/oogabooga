@@ -1,19 +1,19 @@
 import type { Address } from 'viem'
-import { abs } from '../math/index.js'
+import { abs } from '../math'
 import { PoolType, RPool, type RToken } from './RPool.js'
 import { getBigInt } from './Utils.js'
 
-export interface Rebase {
+interface Rebase {
   elastic: bigint
   base: bigint
 }
 
-export function toAmountBI(share: bigint, total: Rebase) {
+function toAmountBI(share: bigint, total: Rebase) {
   if (total.base === 0n || total.elastic === 0n) return share
   return (share * total.elastic) / total.base
 }
 
-export function toShareBI(elastic: bigint, total: Rebase) {
+function toShareBI(elastic: bigint, total: Rebase) {
   if (total.base === 0n || total.elastic === 0n) return elastic
   return (elastic * total.base) / total.elastic
 }
@@ -49,7 +49,7 @@ export class RebaseInternal {
   }
 }
 
-export function realReservesToAdjusted(
+function realReservesToAdjusted(
   reserve: bigint,
   total: Rebase,
   decimals: number,
@@ -58,7 +58,7 @@ export function realReservesToAdjusted(
   return (amount * getBigInt(1e12)) / getBigInt(10 ** decimals)
 }
 
-export function adjustedReservesToReal(
+function adjustedReservesToReal(
   reserve: bigint,
   total: Rebase,
   decimals: number,

@@ -1,4 +1,3 @@
-import 'dotenv/config'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, PORT } from './config.js'
 
@@ -7,7 +6,6 @@ import express, {
   type Express,
   type Response,
 } from 'express'
-import { CPUUsageStatistics } from './cpu-usage-statistics.js'
 import extractor from './extractor.js'
 import integrations from './handlers/integrations/index.js'
 import poolCodesBetween from './handlers/pool-codes-between/index.js'
@@ -29,9 +27,6 @@ export const initApi = () => {
     logger.error('Failed to start extractor', err)
     return process.exit(1)
   })
-
-  const cpuUsageStatistics = new CPUUsageStatistics(60_000)
-  cpuUsageStatistics.start()
 
   app.set('json replacer', (_key: string, value: any) =>
     typeof value === 'bigint' ? value.toString() : value,

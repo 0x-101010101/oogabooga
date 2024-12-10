@@ -72,22 +72,6 @@ export const getLiquidityProvidersList = async () => {
   return data
 }
 
-export const getToken = async (address: string, chainId: number) => {
-  const { data, error } = await routerClient.route.token.v1[chainId][
-    address
-  ].get({})
-
-  if (error) {
-    throw error
-  }
-
-  if (!data) {
-    throw new Error('Token empty response')
-  }
-
-  return data
-}
-
 type SwapReturn = ExtractElysiaReturn<
   (typeof routerClient.route.swap.v1)[string]['get']
 >['data']

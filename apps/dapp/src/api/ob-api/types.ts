@@ -17,7 +17,7 @@ export type GetTradeDataParams = Static<typeof querySwapSchema>
 export type LiquidityProvidersType = Static<typeof liquidityProvidersSchema>
 export type LiquidityProvider = LiquidityProvidersType[number]
 export type TradeDataResult = Awaited<ReturnType<typeof getTradeData>>
-export type PartialSuccesfulTradeData = Extract<
+type PartialSuccesfulTradeData = Extract<
   TradeDataResult,
   { status: 'Success' | 'Partial' }
 >
@@ -29,9 +29,7 @@ type Tokens = ExtractElysiaReturn<typeof getTokenList>
 export type Token = Tokens[number]
 export type Tag = NonNullable<Token['tags']>[number]
 
-export type GeneralAnalyticsResult = ExtractElysiaReturn<
-  typeof getGeneralAnalytics
->
+type GeneralAnalyticsResult = ExtractElysiaReturn<typeof getGeneralAnalytics>
 export type VolumeData = GeneralAnalyticsResult['totalVolumesByToken']
 export type TransactionHistoryItem = {
   txHash: Hex

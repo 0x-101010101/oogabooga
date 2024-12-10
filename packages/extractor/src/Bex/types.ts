@@ -1,9 +1,9 @@
 import type { WebAddress } from '@oogabooga/core'
+import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import type { BexCrocSwapPoolCode, LiquidityProviders } from 'sushi'
 import type { PoolIdx } from 'sushi/tines'
 import type { Address } from 'viem'
-import z from 'zod'
 
 export type EventType =
   | 'eventKnown'

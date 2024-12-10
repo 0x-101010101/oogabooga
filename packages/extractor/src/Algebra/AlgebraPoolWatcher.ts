@@ -2,7 +2,6 @@ import { EventEmitter } from 'node:events'
 
 import { logger } from '@oogabooga/core/logger'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
-import { erc20Abi } from 'sushi/abi'
 import type { Token } from 'sushi/currency'
 import {
   type LiquidityProviders,
@@ -10,7 +9,7 @@ import {
   UniV3PoolCode,
 } from 'sushi/router'
 import { type CLTick, UniV3Pool } from 'sushi/tines'
-import { type Log, decodeEventLog } from 'viem'
+import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
@@ -87,7 +86,7 @@ export const AlgebraEventsAbi = [
   parseAbiItem('event Fee(uint16 fee)'),
 ]
 
-export enum AlgebraPoolWatcherStatus {
+enum AlgebraPoolWatcherStatus {
   Failed = 'Failed',
   Nothing = 'Nothing',
   Something = 'Something',

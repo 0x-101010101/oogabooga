@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import * as _ from 'radash'
+import { _ } from '@oogabooga/core/radash'
 import type { PublicClient } from 'viem'
 
 type State =

@@ -7,7 +7,7 @@ export interface BridgeState {
   allocPointIsPositive: boolean
 }
 
-export interface Fees {
+interface Fees {
   eqFee: bigint
   eqReward: bigint
   lpFee: bigint

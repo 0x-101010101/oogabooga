@@ -1,9 +1,8 @@
 import { safeTry, tAddress, tBigIntInput, tHex } from '@oogabooga/core'
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { HONEY_ADDRESS } from 'sushi'
-import { erc20Abi } from 'sushi/abi'
 
-import { encodeFunctionData, maxUint256 } from 'viem'
+import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
 import { CHAIN_ID, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
 import { tBigIntAmount } from '~/utils'

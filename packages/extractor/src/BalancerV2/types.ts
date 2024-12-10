@@ -88,20 +88,12 @@ export type EventHandlerMap<TAbi extends Abi> = {
   ) => void
 }
 
-export type EventInfo<
-  TAbi extends Abi,
-  TEventName extends EventNames<TAbi>,
-> = Extract<DecodeEventLogReturnType<TAbi>, { eventName: TEventName }>
+type EventInfo<TAbi extends Abi, TEventName extends EventNames<TAbi>> = Extract<
+  DecodeEventLogReturnType<TAbi>,
+  { eventName: TEventName }
+>
 
-export type EventNames<T extends Abi> = Extract<
-  T[number],
-  { type: 'event' }
->['name']
-
-export type CombinedAbi<TSpecificAbi extends Abi> = [
-  ...typeof BalancerV2EventAbiBase,
-  ...TSpecificAbi,
-]
+type EventNames<T extends Abi> = Extract<T[number], { type: 'event' }>['name']
 
 export type EventTypes<T extends Abi> = {
   [K in EventNames<T>]: EventInfo<T, K>

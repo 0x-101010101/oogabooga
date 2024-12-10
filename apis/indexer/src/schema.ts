@@ -3,10 +3,6 @@ import { t } from '@oogabooga/core/elysia'
 import { Currency } from '@oogabooga/router-api/types'
 import { TimeUnit } from './types'
 
-export const APYParamsSchema = t.Object({
-  address: tAddress(),
-})
-
 export const timeBasedVolumeAnalyticsQuerySchema = t.Object({
   interval: t.Enum(TimeUnit),
   currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),

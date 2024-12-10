@@ -16,7 +16,7 @@ export const PREPEND_PHRASE = 'ooga booga '
 
 export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
-export const SIGNER_PRIVATE_KEY = getEnvOrThrow('SIGNER_PRIVATE_KEY') as Hex
+const SIGNER_PRIVATE_KEY = getEnvOrThrow('SIGNER_PRIVATE_KEY') as Hex
 
 export const signerAccount = privateKeyToAccount(SIGNER_PRIVATE_KEY)
 

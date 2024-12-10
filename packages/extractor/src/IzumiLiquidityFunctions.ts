@@ -300,10 +300,7 @@ export const getLimitOrders = async (
   }
 }
 
-export const pointDeltaRoundingUp = (
-  point: number,
-  pointDelta: number,
-): number => {
+const pointDeltaRoundingUp = (point: number, pointDelta: number): number => {
   let mod = point % pointDelta
   if (mod < 0) {
     mod += pointDelta
@@ -315,10 +312,7 @@ export const pointDeltaRoundingUp = (
   }
 }
 
-export const pointDeltaRoundingDown = (
-  point: number,
-  pointDelta: number,
-): number => {
+const pointDeltaRoundingDown = (point: number, pointDelta: number): number => {
   let mod = point % pointDelta
   if (mod < 0) {
     mod += pointDelta

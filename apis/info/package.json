@@ -14,7 +14,8 @@
   "dependencies": {
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "@oogabooga/auth": "workspace:*"
+    "@oogabooga/auth": "workspace:*",
+    "drizzle-orm": "0.36.4"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

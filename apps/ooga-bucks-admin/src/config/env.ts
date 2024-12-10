@@ -16,7 +16,7 @@ type ConfigType = {
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_ENV_VARIANT ?? 'development'
 
-export const IS_DEV_ENV = VERCEL_ENV === 'development'
+const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',

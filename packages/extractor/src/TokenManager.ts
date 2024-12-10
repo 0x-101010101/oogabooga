@@ -1,8 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
-import { erc20Abi, erc20Abi_bytes32 } from 'sushi/abi'
-import { ChainId } from 'sushi/chain'
+import { erc20Abi_bytes32 } from 'sushi/abi'
+import type { ChainId } from 'sushi/chain'
 import { Token } from 'sushi/currency'
-import { type Address, type Hex, hexToString, trim } from 'viem'
+import { type Address, type Hex, erc20Abi, hexToString, trim } from 'viem'
 import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 
@@ -11,20 +11,6 @@ interface TokenCacheRecord {
   name: string
   symbol: string
   decimals: number
-}
-
-// For some tokens that are not 100% ERC-20:
-const SpecialTokens: Record<
-  typeof ChainId.ETHEREUM,
-  Record<string, Omit<TokenCacheRecord, 'address'>>
-> = {
-  [ChainId.ETHEREUM]: {
-    '0xE0B7927c4aF23765Cb51314A0E0521A9645F0E2A': {
-      name: 'DGD',
-      symbol: 'DGD',
-      decimals: 9,
-    },
-  },
 }
 
 export class TokenManager {
@@ -77,21 +63,6 @@ export class TokenManager {
     const addr = address.toLowerCase() as Address
     const cached = this.tokens.get(addr)
     if (cached !== undefined) return cached
-    const special =
-      SpecialTokens?.[this.client.chainId as keyof typeof SpecialTokens]?.[
-        address
-      ]
-    if (special) {
-      const newToken = new Token({
-        chainId: this.client.client.chain?.id as ChainId,
-        address: address,
-        decimals: special.decimals,
-        symbol: special.symbol,
-        name: special.name,
-      })
-      this.addToken(newToken)
-      return newToken
-    }
 
     try {
       const [decimalsR, symbolR, nameR] = await Promise.allSettled([

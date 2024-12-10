@@ -23,10 +23,6 @@ export interface IzumiPoolSelfState {
   sqrtPriceX96: bigint
 }
 
-// const MIN_POINT = -800000
-// const MAX_POINT = 800000
-export const Pow96 = BigInt('0x1000000000000000000000000')
-
 const slot0Abi: Abi = [
   {
     inputs: [],
@@ -96,7 +92,7 @@ export const IzumiEventsAbi = [
   ),
 ]
 
-export enum IzumiPoolWatcherStatus {
+enum IzumiPoolWatcherStatus {
   Nothing = 'Nothing',
   Something = 'Something',
   All = 'All',

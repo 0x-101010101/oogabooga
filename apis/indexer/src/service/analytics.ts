@@ -226,7 +226,7 @@ export const getTotalTransactions = (interval: TimeUnit) => {
   return query.execute()
 }
 
-export const getTokenPrices = async () => {
+const getTokenPrices = async () => {
   const [{ data: prices, error: pricesError }, tokenList] = await Promise.all([
     routerAPIClient.route.price.v1[CHAIN_ID]!.get({
       $query: {
@@ -258,7 +258,7 @@ export const getTokenPrices = async () => {
   return tokenPrices
 }
 
-export const getTokenWithPrice = (
+const getTokenWithPrice = (
   tokenPrices: Map<Address, { price: number; decimals: number }>,
   token: Address,
   amount: bigint,

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
-import * as z from 'zod'
 
 export type RewardsFormFields = {
   apiKey: string
@@ -10,7 +10,7 @@ export type RewardsFormFields = {
   message: string
 }
 
-export const REWARDS_FORM_DEFAULT_VALUES: RewardsFormFields = {
+const REWARDS_FORM_DEFAULT_VALUES: RewardsFormFields = {
   apiKey: '',
   code: '',
   tweetLink: '',

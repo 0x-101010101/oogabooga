@@ -3,8 +3,8 @@ import Toast from '@/components/toast/toast'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import ObLoader from '@oogabooga/dapp/src/components/ob-loader/ob-loader'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import ObLoader from '../ob-loader/ob-loader'
 
 const NotificationsList = () => {
   const currentApiKey = useOBPersistedStore.use.apiKey()

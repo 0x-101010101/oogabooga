@@ -1,6 +1,6 @@
 import { ChainId } from '../chain/index.js'
 
-export const KODIAK_V3_SUPPORTED_CHAIN_IDS = [
+const KODIAK_V3_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_ARTIO,
   ChainId.BERACHAIN_BARTIO,
 ] as const

@@ -264,25 +264,25 @@ class CurveMultitokenCoreSingle {
   }
 }
 
-export function createCurvePoolsSingleForMultipool(
-  address: string,
-  tokens: RToken[],
-  fee: number,
-  A: number,
-  reserves: bigint[],
-  rates?: number[],
-) {
-  const core = new CurveMultitokenCoreSingle(
-    address,
-    tokens,
-    fee,
-    A,
-    reserves,
-    rates,
-  )
-  const pools: CurveMultitokenPoolSingle[] = []
-  for (let i = 0; i < tokens.length; ++i)
-    for (let j = i + 1; j < tokens.length; ++j)
-      pools.push(new CurveMultitokenPoolSingle(core, i, j))
-  return pools
-}
+// function createCurvePoolsSingleForMultipool(
+//   address: string,
+//   tokens: RToken[],
+//   fee: number,
+//   A: number,
+//   reserves: bigint[],
+//   rates?: number[],
+// ) {
+//   const core = new CurveMultitokenCoreSingle(
+//     address,
+//     tokens,
+//     fee,
+//     A,
+//     reserves,
+//     rates,
+//   )
+//   const pools: CurveMultitokenPoolSingle[] = []
+//   for (let i = 0; i < tokens.length; ++i)
+//     for (let j = i + 1; j < tokens.length; ++j)
+//       pools.push(new CurveMultitokenPoolSingle(core, i, j))
+//   return pools
+// }

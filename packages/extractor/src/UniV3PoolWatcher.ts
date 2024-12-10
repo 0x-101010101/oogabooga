@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
-import { erc20Abi } from 'sushi/abi'
+import { slot0Abi } from 'sushi/abi'
 import type { Token } from 'sushi/currency'
 import {
   type LiquidityProviders,
@@ -9,7 +9,7 @@ import {
   UniV3PoolCode,
 } from 'sushi/router'
 import { type CLTick, UniV3Pool } from 'sushi/tines'
-import { type Log, decodeEventLog } from 'viem'
+import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from './Counter.js'
 import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { WordLoadManager } from './WordLoadManager.js'
@@ -22,32 +22,6 @@ interface UniV3PoolSelfState {
   liquidity: bigint
   sqrtPriceX96: bigint
 }
-
-const slot0Abi: Abi = [
-  {
-    inputs: [],
-    name: 'slot0',
-    outputs: [
-      { internalType: 'uint160', name: 'sqrtPriceX96', type: 'uint160' },
-      { internalType: 'int24', name: 'tick', type: 'int24' },
-      { internalType: 'uint16', name: 'observationIndex', type: 'uint16' },
-      {
-        internalType: 'uint16',
-        name: 'observationCardinality',
-        type: 'uint16',
-      },
-      {
-        internalType: 'uint16',
-        name: 'observationCardinalityNext',
-        type: 'uint16',
-      },
-      { internalType: 'uint8', name: 'feeProtocol', type: 'uint8' },
-      { internalType: 'bool', name: 'unlocked', type: 'bool' },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
 
 const liquidityAbi: Abi = [
   {
@@ -94,7 +68,7 @@ export const UniV3EventsAbi = [
   ),
 ]
 
-export enum UniV3PoolWatcherStatus {
+enum UniV3PoolWatcherStatus {
   Failed = 'Failed',
   Nothing = 'Nothing',
   Something = 'Something',

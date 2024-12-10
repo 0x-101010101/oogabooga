@@ -4,10 +4,7 @@ const DEFAULT_DELAY = 500
 
 type DebouncedValue<T> = T
 
-export const useDebouncedValue = <T>(
-  value: T,
-  delay?: number,
-): DebouncedValue<T> => {
+const useDebouncedValue = <T>(value: T, delay?: number): DebouncedValue<T> => {
   const [debouncedValue, setDebouncedValue] = useState<T>(value)
 
   useEffect(() => {

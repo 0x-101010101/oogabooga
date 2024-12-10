@@ -22,7 +22,7 @@ export type QualityCheckerCallBackArg = {
   status: PoolSyncState
 }
 
-export type QualityCheckerCallBack = (arg: QualityCheckerCallBackArg) => boolean
+type QualityCheckerCallBack = (arg: QualityCheckerCallBackArg) => boolean
 
 export class QualityChecker {
   readonly checkAfterLogsNumber: number

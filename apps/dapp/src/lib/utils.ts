@@ -9,7 +9,6 @@ import {
 } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
 import { toLowerCaseAddress } from '@oogabooga/core'
-import { z } from '@oogabooga/core/zod'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { readContracts } from '@wagmi/core'
@@ -263,26 +262,6 @@ export const convertBlobToDataURL = (blob: Blob): Promise<string> => {
     reader.readAsDataURL(blob)
   })
 }
-
-export const decodeSvgDataUri = (dataUri: string): string => {
-  const svgContent = dataUri.split(',')[1]
-  return decodeURIComponent(svgContent)
-}
-
-/**
- * Parses any value to bigInt
- * https://github.com/colinhacks/zod/discussions/1897
- */
-export const zBigInt = z
-  .any()
-  .transform((value) => {
-    try {
-      return BigInt(value)
-    } catch (_err) {
-      return value
-    }
-  })
-  .pipe(z.bigint())
 
 export const formatWithSpaces = (value: string | undefined): string => {
   if (!value) return ''

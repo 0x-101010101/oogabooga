@@ -25,7 +25,7 @@ export const getAPY = async () => {
   return calculateAPYFromTimeline(weeklyReturns)
 }
 
-export const calculateAPYFromTimeline = (weeklyReturns: number[]): number => {
+const calculateAPYFromTimeline = (weeklyReturns: number[]): number => {
   if (weeklyReturns.length === 0) return 0
 
   const avgWeeklyReturn =

@@ -4,7 +4,6 @@ import type {
   getLandingPageStats,
   getNewUsers,
   getReturningUsers,
-  getTotalTransactions,
   getTotalUsers,
   getTotalVolumeByToken,
 } from './service/analytics'
@@ -15,7 +14,6 @@ export const TOKEN_VOLUME_STATS_KEY = 'token_volume_stats' as const
 export const USERS_NEW_KEY = 'users_new' as const
 export const USERS_RETURNING_KEY = 'users_returning' as const
 export const USERS_TOTAL_KEY = 'users_total' as const
-export const TOTAL_TRANSACTIONS_KEY = 'total_transactions' as const
 
 type StatsKeys =
   | typeof GENERAL_STATS_KEY
@@ -24,7 +22,6 @@ type StatsKeys =
   | typeof USERS_NEW_KEY
   | typeof USERS_RETURNING_KEY
   | typeof USERS_TOTAL_KEY
-  | typeof TOTAL_TRANSACTIONS_KEY
 
 type StatsValues = {
   [GENERAL_STATS_KEY]: Awaited<ReturnType<typeof getGeneralStats>>
@@ -33,7 +30,6 @@ type StatsValues = {
   [USERS_NEW_KEY]: Awaited<ReturnType<typeof getNewUsers>>
   [USERS_RETURNING_KEY]: Awaited<ReturnType<typeof getReturningUsers>>
   [USERS_TOTAL_KEY]: Awaited<ReturnType<typeof getTotalUsers>>
-  [TOTAL_TRANSACTIONS_KEY]: Awaited<ReturnType<typeof getTotalTransactions>>
 }
 
 export const cacheService = new CacheService<StatsKeys, StatsValues>({
@@ -43,5 +39,4 @@ export const cacheService = new CacheService<StatsKeys, StatsValues>({
   [USERS_NEW_KEY]: { ttl: 60 * 60_000 },
   [USERS_RETURNING_KEY]: { ttl: 60 * 60_000 },
   [USERS_TOTAL_KEY]: { ttl: 60 * 60_000 },
-  [TOTAL_TRANSACTIONS_KEY]: { ttl: 60 * 60_000 },
 })

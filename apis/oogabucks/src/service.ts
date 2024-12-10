@@ -46,7 +46,7 @@ export const createCode = async (db: DB) => {
 
 const RATE_LIMIT_POST_CREATION = 15 * 1000 * 60
 
-export const isUnderCodeCreationRateLimit = async (db: DB) => {
+const isUnderCodeCreationRateLimit = async (db: DB) => {
   const result = await db
     .select()
     .from(rewards)
@@ -61,7 +61,7 @@ export const isUnderCodeCreationRateLimit = async (db: DB) => {
   return timestamp.getTime() < Date.now() - RATE_LIMIT_POST_CREATION
 }
 
-export const codeExists = async (db: DB, code: string) => {
+const codeExists = async (db: DB, code: string) => {
   const codes = await db
     .select()
     .from(rewards)
@@ -69,7 +69,7 @@ export const codeExists = async (db: DB, code: string) => {
   return codes.length > 0
 }
 
-export const codeConfirmed = async (db: DB, code: string) => {
+const codeConfirmed = async (db: DB, code: string) => {
   const codes = await db
     .select()
     .from(rewardConfirmations)
@@ -78,11 +78,7 @@ export const codeConfirmed = async (db: DB, code: string) => {
   return codes.length > 0
 }
 
-export const queryPassphrase = async (
-  db: DB,
-  code: string,
-  userAddress: Address,
-) => {
+const queryPassphrase = async (db: DB, code: string, userAddress: Address) => {
   const users = await db
     .select()
     .from(rewardPassphrase)
@@ -95,12 +91,12 @@ export const queryPassphrase = async (
   return users[0]
 }
 
-export const generatePassphrase = () => {
+const generatePassphrase = () => {
   const words = bip39.generateMnemonic().split(' ')
   return words.slice(0, 5).join(' ')
 }
 
-export const insertReward = async (
+const insertReward = async (
   db: DB,
   reward: {
     code: string
@@ -122,7 +118,7 @@ export const insertReward = async (
     },
   ])
 
-export const insertPassphrase = async (
+const insertPassphrase = async (
   db: DB,
   code: string,
   address: Address,
@@ -261,7 +257,7 @@ const tweetQuerySchema = z.object({
 
 type TweetQuery = z.infer<typeof tweetQuerySchema>
 
-export const queryTweets = async (
+const queryTweets = async (
   rewards: {
     code: string
     tweetId: string
@@ -354,7 +350,7 @@ export const queryTweets = async (
   return safeResult(rewardsConfirmed)
 }
 
-export const insertConfirmation = async (
+const insertConfirmation = async (
   db: DB,
   entries: { passphrase: string; rewardCode: string }[],
 ) => {

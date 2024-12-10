@@ -11,7 +11,6 @@
     "start:dev": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
     "@oogabooga/router": "workspace:*",
@@ -20,12 +19,10 @@
     "@oogabooga/core": "workspace:*",
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "0.36.4",
-    "luxon": "^3.5.0",
     "sushi": "workspace:*",
     "viem": "2.21.54"
   },
   "devDependencies": {
-    "@types/luxon": "3.4.2",
     "@oogabooga/typescript-config": "workspace:*"
   },
   "exports": {

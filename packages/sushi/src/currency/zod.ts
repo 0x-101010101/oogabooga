@@ -1,5 +1,5 @@
+import { z } from '@oogabooga/core/zod'
 import { zeroAddress } from 'viem'
-import z from 'zod'
 import { tags } from './Type'
 
 export const nativeSchema = z.object({

@@ -1,5 +1,3 @@
 export * from './LiquidityProvider.js'
 export * from './NativeWrapProvider.js'
-export * from './CurveProvider.js'
 export * from './StaticPools.js'
-export { NUMBER_OF_SURROUNDING_TICKS } from './UniswapV3Base.js'

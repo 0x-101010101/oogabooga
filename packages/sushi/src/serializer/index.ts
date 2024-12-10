@@ -1,8 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'bun'
 import serializer from 'serialijse'
-import type { ChainId } from 'sushi/chain'
 import { Native } from '../currency/index.js'
 import {
   BalancerV2ComposableStablePoolCode,
@@ -86,9 +82,7 @@ serializer.declarePersistable(BalV2WeightedRPool)
 serializer.declarePersistable(BalV2WeightedPoolCore)
 serializer.declarePersistable(BalancerV2WeightedPoolCode)
 
-export { serializer }
-
-export function makeSerializable(poolCodes: PoolCode[]) {
+function makeSerializable(poolCodes: PoolCode[]) {
   poolCodes.forEach(({ pool }) => {
     pool.reserve0 = String(pool.reserve0) as unknown as bigint
     pool.reserve1 = String(pool.reserve1) as unknown as bigint
@@ -184,7 +178,7 @@ export function makeSerializable(poolCodes: PoolCode[]) {
   })
 }
 
-export function restoreAfterSerialization(poolCodes: PoolCode[]) {
+function restoreAfterSerialization(poolCodes: PoolCode[]) {
   poolCodes.forEach(({ pool }) => {
     pool.reserve0 = BigInt(pool.reserve0)
     pool.reserve1 = BigInt(pool.reserve1)
@@ -274,48 +268,3 @@ export function deserializePoolCodesJSON(data: string): PoolCode[] {
 
 // default dir for pools snapshots
 // const snapshotDirDefault = path.resolve(__dirname, '../pool-snapshots/')
-
-export async function savePoolSnapshot(
-  poolCodes: PoolCode[],
-  chainId: ChainId,
-  blockNumber: number | undefined,
-  directory?: string,
-) {
-  // pools preparation for serialization
-  makeSerializable(poolCodes)
-  const data = serializer.serialize(poolCodes)
-  const obj = JSON.parse(data)
-  const humanReadableStr = JSON.stringify(obj, undefined, '  ')
-  restoreAfterSerialization(poolCodes)
-
-  directory =
-    directory ||
-    path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../pool-snapshots/',
-    )
-  if (!existsSync(directory)) mkdirSync(directory)
-  writeFileSync(
-    path.resolve(directory, `${chainId}-${blockNumber}`),
-    humanReadableStr,
-  )
-}
-
-export async function loadPoolSnapshot(
-  chainId: ChainId,
-  blockNumber: number | undefined,
-  directory?: string,
-) {
-  directory =
-    directory ||
-    path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../pool-snapshots/',
-    )
-  const fileName = path.resolve(directory, `${chainId}-${blockNumber}`)
-  if (!existsSync(fileName)) return undefined
-  const str = readFileSync(fileName, 'utf8')
-  const poolCodes = serializer.deserialize(str) as PoolCode[]
-  restoreAfterSerialization(poolCodes)
-  return poolCodes
-}

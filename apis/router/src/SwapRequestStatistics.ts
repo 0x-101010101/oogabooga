@@ -13,7 +13,7 @@ export enum ResponseRejectReason {
   PERMIT_DEADLINE_EXPIRED = 9,
 }
 
-export class SwapRequestStatistics {
+class SwapRequestStatistics {
   totalInterval: number
   lastInterval: number
 

@@ -1,9 +1,6 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from 'sushi/chain'
+import type { ChainId } from 'sushi/chain'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
-
-// If token is unknown - how much ms to wait it's pools from the extractor
-export const POOL_FETCH_TIMEOUT = 3_000
 
 // If extractor is not available - stop to provide routing after this time (ms)
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
@@ -31,11 +28,6 @@ export const EXTRACTOR_SERVER = getEnvOrThrow(
   `http://extractor-${CHAIN_ID}-service`,
 )
 
-export const RELAYER_SERVER = getEnvOrThrow(
-  'RELAYER_SERVER',
-  `http://relayer-${CHAIN_ID}-service`,
-)
-
 export const SENTRY_DSN = getEnvOrThrow<string>('SENTRY_DSN')
 export const SENTRY_ENVIRONMENT = getEnvOrThrow<string>('SENTRY_ENVIRONMENT')
 
@@ -44,8 +36,8 @@ if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
 }
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
-  [ChainId.BSC]: {
-    experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated
-    checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)
-  },
+  // [ChainId.BSC]: {
+  //   experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated
+  //   checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)
+  // },
 }

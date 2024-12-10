@@ -1,15 +1,11 @@
 import https from 'node:https'
-import { logger } from '@oogabooga/core/logger'
 import { zeroAddress } from 'viem'
-import { ChainId } from '../../chain/index.js'
-import { USDC, USDT } from '../../currency/index.js'
+import type { ChainId } from '../../chain/index.js'
 import type { Token, Type } from '../../currency/index.js'
 import type { MultiRoute } from '../../tines/index.js'
-import { DataFetcher } from '../data-fetcher.js'
+import type { DataFetcher } from '../data-fetcher.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { Router } from '../router.js'
-
-const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
 async function getAPIObject(
   url: string,
@@ -96,29 +92,6 @@ interface Environment {
   dataFetcher: DataFetcher
 }
 
-function getEnvironment(
-  chainId: ChainId,
-  lps: LiquidityProviders[],
-): Environment {
-  // let network
-  // switch (chainId) {
-  //   case ChainId.ETHEREUM:
-  //     network = 'mainnet'
-  //     break
-  //   case ChainId.POLYGON:
-  //     network = 'matic'
-  //     break
-  //   default:
-  // }
-  const dataFetcher = new DataFetcher(chainId)
-  dataFetcher.startDataFetching(lps)
-
-  return {
-    chainId,
-    dataFetcher,
-  }
-}
-
 async function route(
   env: Environment,
   from: Type,
@@ -196,30 +169,3 @@ export async function test(
   ])
   return [Number.parseInt(res2), res3.amountOut]
 }
-
-async function testTrident() {
-  try {
-    const chainId = ChainId.POLYGON
-    const from = USDT[chainId]
-    //const divisor = Math.pow(10, from.decimals)
-    const to = USDC[chainId]
-    //const gasPrice = 100e9
-    const env = getEnvironment(chainId, [])
-    await delay(5000)
-    env.dataFetcher.fetchPoolsForToken(from, to)
-    await delay(5000)
-    // for (let i = 6; i < 15; ++i) {
-    //   const amount = getBigInt(Math.pow(10, i)).toString()
-    //   //const res = await test(env, from, to, amount, gasPrice, providers)
-    //   // logger.info(
-    //   //   Math.pow(10, i) / divisor,
-    //   //   res.map((e) => e / divisor)
-    //   // )
-    // }
-    env.dataFetcher.stopDataFetching()
-  } catch (e) {
-    logger.info('Error', e)
-  }
-}
-
-testTrident()

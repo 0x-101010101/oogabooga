@@ -1,8 +1,8 @@
 import { CONFIG } from '@/config/env'
 import { VALIDATION_MESSAGES } from '@/lib/assets/validation-messages'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
-import * as z from 'zod'
 
 export type SwapFormFields = {
   fromTokenAmount?: string

@@ -1,10 +1,8 @@
 import { ChainId } from '../chain'
 
-export const OB_EXECUTOR_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN_BARTIO,
-] as const
+const OB_EXECUTOR_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN_BARTIO] as const
 
-export type OBExecutorChainId = (typeof OB_EXECUTOR_SUPPORTED_CHAIN_IDS)[number]
+type OBExecutorChainId = (typeof OB_EXECUTOR_SUPPORTED_CHAIN_IDS)[number]
 export const OB_EXECUTOR_ADDRESS: Record<OBExecutorChainId, `0x${string}`> = {
   [ChainId.BERACHAIN_BARTIO]: '0x16AF8dFE7584C94e04c764CA004B5D5feB72fA9f',
 } as const

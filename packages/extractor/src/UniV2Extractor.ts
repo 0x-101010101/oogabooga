@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { computeSushiSwapV2PoolAddress } from 'sushi'
-import { getReservesAbi, tridentConstantPoolAbi } from 'sushi/abi'
+import { uniswapV2PairAbi } from 'sushi/abi'
 import type { Token } from 'sushi/currency'
 import { ConstantProductPoolCode, type LiquidityProviders } from 'sushi/router'
 import { ConstantProductRPool, type RToken } from 'sushi/tines'
@@ -210,7 +210,7 @@ export class UniV2Extractor {
         try {
           const reserves = await this.multiCallAggregator.callValue(
             r.address,
-            getReservesAbi,
+            uniswapV2PairAbi,
             'getReserves',
           )
           const [reserve0, reserve1] = reserves as [bigint, bigint]
@@ -271,7 +271,7 @@ export class UniV2Extractor {
       const pool = poolState.poolCode.pool
       const reserves = await this.multiCallAggregator.callValue(
         pool.address as Address,
-        tridentConstantPoolAbi,
+        uniswapV2PairAbi,
         'getReserves',
       )
       if (poolState.status !== PoolStatus.UpdatingPool) {
@@ -358,7 +358,7 @@ export class UniV2Extractor {
     const startTime = performance.now()
     this.taskCounter.inc()
     const promise = this.multiCallAggregator
-      .callValue(addr, getReservesAbi, 'getReserves')
+      .callValue(addr, uniswapV2PairAbi, 'getReserves')
       .then(
         (reserves) => {
           this.taskCounter.dec()
@@ -432,7 +432,7 @@ export class UniV2Extractor {
                 return
             const reserves = await this.multiCallAggregator.callValue(
               addr as Address,
-              tridentConstantPoolAbi,
+              uniswapV2PairAbi,
               'getReserves',
             )
             const [res0, res1] = reserves as [bigint, bigint]
@@ -481,7 +481,7 @@ export class UniV2Extractor {
           factoryAddr = await repeat(2, () =>
             this.multiCallAggregator.callValue(
               addr,
-              tridentConstantPoolAbi,
+              uniswapV2PairAbi,
               'factory',
             ),
           )
@@ -501,16 +501,8 @@ export class UniV2Extractor {
       }
       const [token0Addr, token1Addr] = await repeat(2, () => {
         return Promise.all([
-          this.multiCallAggregator.callValue(
-            addr,
-            tridentConstantPoolAbi,
-            'token0',
-          ),
-          this.multiCallAggregator.callValue(
-            addr,
-            tridentConstantPoolAbi,
-            'token1',
-          ),
+          this.multiCallAggregator.callValue(addr, uniswapV2PairAbi, 'token0'),
+          this.multiCallAggregator.callValue(addr, uniswapV2PairAbi, 'token1'),
         ])
       })
       const tokens = await Promise.all([

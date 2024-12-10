@@ -2,11 +2,12 @@ import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'abitype'
 import { tickLensAbi } from 'sushi/abi'
-import { NUMBER_OF_SURROUNDING_TICKS } from 'sushi/router'
 import type { CLTick } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import type { Counter } from './Counter.js'
 import type { MultiCallAggregator } from './MulticallAggregator.js'
+
+const NUMBER_OF_SURROUNDING_TICKS = 10000 // 100% price impact
 
 interface WordState {
   blockNumber: number
