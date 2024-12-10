@@ -1,14 +1,10 @@
 import type { Request, Response } from 'express'
 import type { Address } from 'viem'
-import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
 
 async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=3600')
-  // logger.info('HTTP: GET /token/:chainId/:address')
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
+
   const address = req.params['address'] as Address
   const tokenManager = extractor.tokenManager
   let token = tokenManager.getKnownToken(address as Address)

@@ -7,7 +7,7 @@ import swapRequestStatistics, {
 } from '../../SwapRequestStatistics'
 import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config'
 import { routerProvider } from '../../services'
-import { paramSwapSchema, querySwapSchema } from './schema'
+import { querySwapSchema } from './schema'
 
 if (CHAIN_ID !== 80084) {
   throw new Error('CHAIN_ID is invalid for 80084')
@@ -23,9 +23,8 @@ export const swapController = new Elysia({
     routerProvider,
   })
   .get(
-    '/:chainId', // Dynamic path component
+    '/', // Dynamic path component
     async ({
-      params: { chainId },
       query: {
         amount,
         tokenIn: _tokenIn,
@@ -41,11 +40,6 @@ export const swapController = new Elysia({
       set.headers['cache-control'] = 's-maxage=1, stale-while-revalidate=6'
 
       const statistics = swapRequestStatistics.requestProcessingStart()
-
-      // Validate chainId
-      if (chainId !== CHAIN_ID) {
-        return error(400, `Invalid chainId: ${chainId}`)
-      }
 
       if (
         routerProvider.extractorClient.lastUpdatedTimestamp +
@@ -120,6 +114,5 @@ export const swapController = new Elysia({
     },
     {
       query: querySwapSchema,
-      params: paramSwapSchema,
     },
   )

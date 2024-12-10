@@ -228,7 +228,7 @@ export const getTotalTransactions = (interval: TimeUnit) => {
 
 const getTokenPrices = async () => {
   const [{ data: prices, error: pricesError }, tokenList] = await Promise.all([
-    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+    routerAPIClient.route.price.v1.index.get({
       $query: {
         currency: 'USD',
         oldPrices: false,
@@ -299,7 +299,7 @@ export const getTotalVolumeByToken = async (
 
   const [{ data: prices, error: pricesError }, tokenList, queryResults] =
     await Promise.all([
-      routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+      routerAPIClient.route.price.v1.index.get({
         $query: {
           currency: currency,
           oldPrices: false,
@@ -447,7 +447,7 @@ export const getLandingPageStats = async (currency: Currency) => {
     volumeStats,
   ] = await Promise.all([
     getTokenList(),
-    routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+    routerAPIClient.route.price.v1.index.get({
       $query: {
         currency: currency,
         oldPrices: false,
@@ -542,7 +542,7 @@ export const getGeneralStats = async (currency: Currency) => {
 
   const tokenList = await getTokenList()
   const { data: prices, error: pricesError } =
-    await routerAPIClient.route.price.v1[CHAIN_ID]!.get({
+    await routerAPIClient.route.price.v1.index.get({
       $query: {
         currency: currency,
         oldPrices: false,

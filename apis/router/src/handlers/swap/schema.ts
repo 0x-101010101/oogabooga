@@ -14,7 +14,3 @@ export const querySwapSchema = t.Object({
   maxSlippage: t.Numeric({ gt: 0, lte: 1, default: 0.02 }),
   liquidityProviders: t.Optional(liquidityProvidersSchema),
 })
-
-export const paramSwapSchema = t.Object({
-  chainId: t.Numeric({ default: 80084 }),
-})

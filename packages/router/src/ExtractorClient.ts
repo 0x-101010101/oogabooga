@@ -138,14 +138,10 @@ export class ExtractorClient {
     try {
       if (this.debugPrint)
         logger.info(
-          `${this.extractorServer}/pool-codes-between-bin/${
-            this.chainId
-          }/${tokenAddr(t0)}/${tokenAddr(t1)}`,
+          `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t0)}/${tokenAddr(t1)}`,
         )
       const resp = await fetch(
-        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(
-          t0,
-        )}/${tokenAddr(t1)}`,
+        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t1)}`,
       )
       this.fetchPoolsBetweenRequests.delete(id)
 
@@ -219,9 +215,7 @@ export class ExtractorClient {
       return allNewPools
     } catch (e) {
       logger.error(
-        `Error /pool-codes-between/${this.chainId}/${tokenAddr(t0)}/${tokenAddr(
-          t1,
-        )}: ${e}`,
+        `Error /pool-codes-between/${tokenAddr(t0)}/${tokenAddr(t1)}: ${e}`,
       )
       this.fetchPoolsBetweenRequests.delete(id)
       return
@@ -230,7 +224,7 @@ export class ExtractorClient {
 
   private async updatePools(): Promise<void> {
     try {
-      const url = `${this.extractorServer}/pool-codes-bin/${this.chainId}?stateId=${this.dataStateId}`
+      const url = `${this.extractorServer}/pool-codes-bin?stateId=${this.dataStateId}`
       if (DEBUG_PRINT) logger.info(url)
       const resp = await fetch(url)
       if (resp.status === 200) {
@@ -314,10 +308,8 @@ export class ExtractorClient {
   private async updateRequestedPairs(): Promise<void> {
     try {
       if (this.debugPrint)
-        logger.info(`${this.extractorServer}/requested-pairs/${this.chainId}`)
-      const resp = await fetch(
-        `${this.extractorServer}/requested-pairs/${this.chainId}`,
-      )
+        logger.info(`${this.extractorServer}/requested-pairs`)
+      const resp = await fetch(`${this.extractorServer}/requested-pairs`)
       if (resp.status === 200) {
         const data = (await resp.json()) as {
           tokens: string[]
@@ -348,15 +340,14 @@ export class ExtractorClient {
     // Schedule after this ends, better than setInterval
     setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
+
   async fetchTokenPools(t: string | Type) {
     const addr = typeof t === 'string' ? t : tokenAddr(t)
     try {
       if (this.debugPrint)
-        logger.info(
-          `${this.extractorServer}/pool-codes-for-token/${this.chainId}/${addr}`,
-        )
+        logger.info(`${this.extractorServer}/pool-codes-for-token/${addr}`)
       const resp = await fetch(
-        `${this.extractorServer}/pool-codes-for-token/${this.chainId}/${addr}`,
+        `${this.extractorServer}/pool-codes-for-token/${addr}`,
       )
       if (resp.status !== 200) {
         if (this.debugPrint) logger.info(`Responded: ${resp.status}`)
@@ -376,7 +367,7 @@ export class ExtractorClient {
         logger.info(`Fetch pool codes for token: ${pools.length} pools`)
       return pools
     } catch (e) {
-      logger.error(`Error /pool-codes-for-token/${this.chainId}/${addr}: ${e}`)
+      logger.error(`Error /pool-codes-for-token/${addr}: ${e}`)
       return
     }
   }
@@ -417,11 +408,8 @@ export class ExtractorClient {
 
   private async fetchToken(addr: string): Promise<Token | undefined> {
     try {
-      if (this.debugPrint)
-        logger.info(`${this.extractorServer}/token/${this.chainId}/${addr}`)
-      const resp = await fetch(
-        `${this.extractorServer}/token/${this.chainId}/${addr}`,
-      )
+      if (this.debugPrint) logger.info(`${this.extractorServer}/token/${addr}`)
+      const resp = await fetch(`${this.extractorServer}/token/${addr}`)
       if (resp.status === 422) return // token don't exist
       if (resp.status !== 200) {
         if (this.debugPrint) logger.info(`Responded: ${resp.status}`)
@@ -430,7 +418,7 @@ export class ExtractorClient {
       const data = (await resp.json()) as Token
       return new Token(data)
     } catch (e) {
-      logger.error(`Error /token/${this.chainId}/${addr}: ${e}`)
+      logger.error(`Error /token/${addr}: ${e}`)
       return
     }
   }

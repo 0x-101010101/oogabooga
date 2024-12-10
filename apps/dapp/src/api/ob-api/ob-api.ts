@@ -40,8 +40,8 @@ export const getAPY = async () => {
   return data.apy
 }
 
-export const getTokenPrices = async (chainId: number) => {
-  const { data, error } = await routerClient.route.price.v1[chainId]!.get({
+export const getTokenPrices = async (_chainId: number) => {
+  const { data, error } = await routerClient.route.price.v1.index.get({
     $query: {},
   })
 
@@ -73,12 +73,12 @@ export const getLiquidityProvidersList = async () => {
 }
 
 type SwapReturn = ExtractElysiaReturn<
-  (typeof routerClient.route.swap.v1)[string]['get']
+  (typeof routerClient.route.swap.v1.index)['get']
 >['data']
 
 // TODO: support multiple chains
 export const getTradeData = async (
-  chainId: number,
+  _chainId: number,
   {
     tokenIn,
     tokenOut,
@@ -101,7 +101,7 @@ export const getTradeData = async (
     params.append('liquidityProviders', lp)
   })
 
-  const url = `${CONFIG.OB_API_BASE_URL}/route/swap/v1/${chainId}/?${params}`
+  const url = `${CONFIG.OB_API_BASE_URL}/route/swap/v1/?${params}`
 
   const response = await fetch(url).then((res) => res.json())
 

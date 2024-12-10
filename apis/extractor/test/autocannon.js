@@ -1,6 +1,6 @@
 const autocannon = require('autocannon')
 
-// http://127.0.0.1:4504/pool-codes/1
+// http://127.0.0.1:4504/pool-codes
 const url = 'http://127.0.0.1:4504'
 
 const instance = autocannon(
@@ -10,7 +10,7 @@ const instance = autocannon(
     requests: [
       {
         method: 'GET',
-        path: '/pool-codes/1',
+        path: '/pool-codes',
       },
     ],
   },

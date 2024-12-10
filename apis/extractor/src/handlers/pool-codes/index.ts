@@ -7,15 +7,11 @@ import extractor from '../../extractor.js'
 let lastPools: object = {}
 let lastPoolsSerializationTime = 0
 
-async function handler(req: Request, res: Response) {
+async function handler(_req: Request, res: Response) {
   res.setHeader(
     'Cache-Control',
     'maxage=1, s-maxage=1, stale-while-revalidate=59',
   )
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
-
   if (
     Date.now() - lastPoolsSerializationTime >
     POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)

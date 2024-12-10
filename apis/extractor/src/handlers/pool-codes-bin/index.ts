@@ -23,15 +23,11 @@ const TEST_INCREMENTAL_MODE_CORRECTNESS =
 let lastPoolsBlob: Uint8Array = new Uint8Array(0)
 let lastPoolsSerializationTime = 0
 
-async function handlerAll(req: Request, res: Response) {
+async function handlerAll(_req: Request, res: Response) {
   res.setHeader(
     'Cache-Control',
     'maxage=1, s-maxage=1, stale-while-revalidate=59',
   )
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
-
   if (
     Date.now() - lastPoolsSerializationTime >
     POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)
@@ -164,10 +160,6 @@ async function handlerInc(req: Request, res: Response) {
     'Cache-Control',
     'maxage=1, s-maxage=1, stale-while-revalidate=59',
   )
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
-
   const { stateId } = querySchema.parse(req.query)
 
   const start = performance.now()

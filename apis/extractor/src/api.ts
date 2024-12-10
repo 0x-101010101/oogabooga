@@ -8,10 +8,8 @@ import express, {
 } from 'express'
 import extractor from './extractor.js'
 import integrations from './handlers/integrations/index.js'
-import poolCodesBetween from './handlers/pool-codes-between/index.js'
 import poolCodesBin from './handlers/pool-codes-bin/index.js'
 import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
-import poolCodes from './handlers/pool-codes/index.js'
 import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
 
@@ -39,14 +37,12 @@ export const initApi = () => {
     return res.status(extractor.isStarted() ? 200 : 503).send()
   })
 
-  app.get('/token/:chainId/:address', token)
-  app.get('/pool-codes/:chainId', poolCodes)
-  app.get('/pool-codes-bin/:chainId', poolCodesBin)
-  app.get('/pool-codes-for-token/:chainId/:address', poolCodesForToken)
-  app.get('/pool-codes-between/:chainId/:addr0/:addr1', poolCodesBetween)
+  app.get('/token/:address', token)
+  app.get('/pool-codes-bin', poolCodesBin)
+  app.get('/pool-codes-for-token/:address', poolCodesForToken)
   app.get('/pool-codes-between-bin/:addr0/:addr1', poolCodesBetweenBin)
-  app.get('/requested-pairs/:chainId', requestedPairs)
-  app.get('/integrations/:chainId', integrations)
+  app.get('/requested-pairs', requestedPairs)
+  app.get('/integrations', integrations)
 
   // The error handler must be registered before any other error middleware and after all controllers
 

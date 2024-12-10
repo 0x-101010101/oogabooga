@@ -1,9 +1,9 @@
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, EXTRACTOR_URL } from '../config'
+import { EXTRACTOR_URL } from '../config'
 
 // TODO once extractor is migrated to Elysia, implement using eden client
 export const getIntegrations = async (): Promise<string> => {
-  const response = await fetch(`${EXTRACTOR_URL}/integrations/${CHAIN_ID}`, {
+  const response = await fetch(`${EXTRACTOR_URL}/integrations`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',

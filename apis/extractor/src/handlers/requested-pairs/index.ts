@@ -9,12 +9,9 @@ import extractor from '../../extractor.js'
 let lastPairs: object = {}
 let lastPairsSerializationTime = 0
 
-async function handler(req: Request, res: Response) {
+async function handler(_req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
   // logger.info('HTTP: GET /requested-pairs/:chainId'
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
 
   if (
     Date.now() - lastPairsSerializationTime >

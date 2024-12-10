@@ -9,6 +9,7 @@ import { prices } from './handlers/price/index.js'
 import { swapController } from './handlers/swap'
 import { token } from './handlers/token'
 import { priceProvider, routerProvider } from './services'
+
 export async function start() {
   if (
     ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||

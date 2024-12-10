@@ -3,7 +3,6 @@ import { Elysia, t } from '@oogabooga/core/elysia'
 import type { Type } from 'sushi/currency'
 import { zeroAddress } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
-import { CHAIN_ID } from '../../config.js'
 import { routerProvider } from '../../services.js'
 
 const tokenStatistics = new RequestStatistics('Tokens', 60_000) // update log once per min
@@ -14,13 +13,9 @@ export const token = new Elysia()
     extractor: routerProvider.extractorClient,
   })
   .get(
-    `/token/v1/:chainId/:address`,
-    async ({ error, set, extractor, params: { address, chainId } }) => {
+    `/token/v1/:address`,
+    async ({ error, set, extractor, params: { address } }) => {
       set.headers['cache-control'] = 's-maxage=3600'
-
-      if (chainId !== CHAIN_ID) {
-        return error(400, `Invalid chainId: ${chainId}`)
-      }
 
       let token: Type | undefined | Promise<Type | undefined> =
         extractor.getToken(address)

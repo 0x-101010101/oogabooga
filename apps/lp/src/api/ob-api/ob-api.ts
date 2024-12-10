@@ -7,7 +7,7 @@ const indexerAPIClient = edenTreaty<IndexerAPI>(CONFIG.OB_API_BASE_URL)
 const routerAPIClient = edenTreaty<RouterAPI>(CONFIG.OB_API_BASE_URL)
 
 export const getTokenPrices = async () => {
-  const { data, error } = await routerAPIClient.route.price.v1['80084']!.get({
+  const { data, error } = await routerAPIClient.route.price.v1.index.get({
     $query: {},
   })
 

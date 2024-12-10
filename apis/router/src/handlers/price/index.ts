@@ -5,7 +5,6 @@ import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
 import { priceProvider, routerProvider } from '../../services.js'
-import { paramSwapSchema } from '../swap/schema.js'
 import {
   Currency,
   allPricesSchema,
@@ -22,22 +21,16 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     priceProvider,
   })
   .get(
-    '/:chainId',
+    '/',
     ({
       set,
       query: { currency = Currency.USD, oldPrices },
-      params: { chainId },
       routerProvider,
       priceProvider,
-      error,
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
-
-      if (chainId !== CHAIN_ID) {
-        return error(400, `Invalid chainId: ${chainId}`)
-      }
 
       if (
         ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
@@ -53,11 +46,10 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     },
     {
       query: allPricesSchema,
-      params: paramSwapSchema,
     },
   )
   .get(
-    '/:chainId/:address',
+    '/:address',
     ({
       set,
       routerProvider,

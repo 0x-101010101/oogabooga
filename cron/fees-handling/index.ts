@@ -192,17 +192,17 @@ const exchangeFeesToOogaToken = async (balances: [Address, bigint][]) => {
       continue
     }
     const routeAPIClient = edenTreaty<RouterAPI>(ROUTER_API_URL)
-    const { data: route, error } = await routeAPIClient.route.swap.v1[
-      CHAIN_ID
-    ]!.get({
-      $query: {
-        amount: balance,
-        tokenIn,
-        tokenOut: OOGA_ADDRESS[CHAIN_ID] as Address,
-        to: account.address,
-        maxSlippage: 0.1,
+    const { data: route, error } = await routeAPIClient.route.swap.v1.index.get(
+      {
+        $query: {
+          amount: balance,
+          tokenIn,
+          tokenOut: OOGA_ADDRESS[CHAIN_ID] as Address,
+          to: account.address,
+          maxSlippage: 0.1,
+        },
       },
-    })
+    )
 
     if (error) {
       logger.error('Error encountered while swapping for OOGA', error)

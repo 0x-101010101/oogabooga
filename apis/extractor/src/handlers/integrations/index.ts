@@ -3,13 +3,7 @@ import { getStaticProviderCount } from 'sushi'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
 
-async function handler(req: Request, res: Response) {
-  const { chainId } = req.params
-
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID) {
-    return res.status(400)
-  }
-
+async function handler(_req: Request, res: Response) {
   const providers = new Set(
     extractor
       .getCurrentPoolCodes()
