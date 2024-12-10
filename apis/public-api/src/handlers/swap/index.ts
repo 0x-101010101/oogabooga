@@ -17,7 +17,7 @@ const app = new Elysia({
     routerProvider,
   })
   .get(
-    '/',
+    '',
     async ({ query, error, routerProvider }) => {
       const amount = query.amount ?? 10n ** 18n
 

@@ -23,7 +23,7 @@ export const swapController = new Elysia({
     routerProvider,
   })
   .get(
-    '/', // Dynamic path component
+    '', // Dynamic path component
     async ({
       query: {
         amount,

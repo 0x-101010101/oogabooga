@@ -41,7 +41,7 @@ export const getAPY = async () => {
 }
 
 export const getTokenPrices = async (_chainId: number) => {
-  const { data, error } = await routerClient.route.price.v1.index.get({
+  const { data, error } = await routerClient.route.price.v1.get({
     $query: {},
   })
 

@@ -12,7 +12,7 @@ import { NODE_ENV } from '../config'
 const DEFAULT_CHAIN_ID = ChainId.BERACHAIN_BARTIO.toString()
 
 export const tokens = new Elysia()
-  .get('/', ({ set, error }) => {
+  .get('', ({ set, error }) => {
     set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
     const chainIdNumber = Number(DEFAULT_CHAIN_ID)
