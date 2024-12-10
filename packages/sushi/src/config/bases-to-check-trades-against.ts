@@ -255,7 +255,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x4630fEa3478d302dE8Fe41a04ef02198dE90fAc6',
+      address: '0x30516f19dfAA39D993bd0040731e305F09f3977E',
       decimals: 18,
       symbol: 'LUSD',
       name: 'LUSD (Curvance)',
@@ -263,10 +263,10 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xD8DAC522e727B4D9E2F536187dACd02A1C8B4860',
+      address: '0xEbC7B353006eaB5C2e4807bFE6d568E3e2D4fEF6',
       decimals: 18,
-      symbol: 'swETH',
-      name: 'swETH (Curvance)',
+      symbol: 'SWETH',
+      name: 'SWETH (Curvance)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/sweth.png`,
     }),
     new Token({
@@ -489,6 +489,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'G2',
       name: 'G2',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x9F43e40093327697Ff92d4b353D0A7B88b0DbBb6',
+      decimals: 18,
+      symbol: 'BUDS',
+      name: 'Buds',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/buds.png`,
     }),
   ],
 }

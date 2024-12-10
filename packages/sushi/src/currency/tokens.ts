@@ -255,6 +255,7 @@ export const MIM = addressMapToTokenMap(
     symbol: 'MIM',
     name: 'Magic Internet Money',
     tokenURI: `${OB_STATIC_IMAGE_URL}/magic_internet_money.png`,
+    tags: ['stablecoins'],
   },
   MIM_ADDRESS,
 ) as Record<keyof typeof MIM_ADDRESS, Token>
