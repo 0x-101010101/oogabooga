@@ -11,7 +11,7 @@ export const formatTimestamp = (timestamp: number): string => {
   return moment
     .unix(timestamp)
     .tz(moment.tz.guess())
-    .format('DD MMM YYYY HH:mm:ss z')
+    .format('DD MMM YYYY HH:mm:ss [(]z [UTC)]')
 }
 
 export async function fetchSwaps(
