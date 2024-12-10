@@ -27,8 +27,9 @@ export const app = createElysiaCore({
   .decorate({
     db,
   })
-  .get('/notifications', async ({ db }) => {
+  .get('/notifications', async ({ db, set }) => {
     try {
+      set.headers['cache-control'] = 'no-cache'
       const res = await db.query.notificationBanners.findMany()
 
       if (!res) {
