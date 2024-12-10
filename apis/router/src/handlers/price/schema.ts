@@ -20,6 +20,5 @@ export const singleAddressSchema = t.Object({
 })
 
 export const paramPriceSchema = t.Object({
-  chainId: t.Numeric({ default: 80084 }),
   address: tAddress(),
 })
