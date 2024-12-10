@@ -73,7 +73,7 @@ export const getLiquidityProvidersList = async () => {
 }
 
 type SwapReturn = ExtractElysiaReturn<
-  (typeof routerClient.route.swap.v1.index)['get']
+  (typeof routerClient.route.swap.v1)['get']
 >['data']
 
 // TODO: support multiple chains
