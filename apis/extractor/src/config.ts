@@ -191,7 +191,6 @@ function factoryWeBera(): FactoryWeBera {
 
 const RPC_URL = getEnvOrThrow('RPC_URL')
 const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
-const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
