@@ -43,4 +43,5 @@ export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 
 export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
-export const DEFAULT_PROD_DOMAIN = 'https://bartio.api.oogabooga.io'
+export const BARTIO_PROD_DOMAIN = 'https://bartio.api.oogabooga.io'
+export const CARTIO_PROD_DOMAIN = 'https://bootnet.api.oogabooga.io'
