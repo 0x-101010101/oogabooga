@@ -32,16 +32,42 @@ const berachainBartio = {
   },
 } satisfies Chain
 
+const berachainCArtio = {
+  id: ChainId.BERACHAIN_CARTIO,
+  name: 'Berachain cArtio',
+  testnet: true,
+  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rockbeard-eth-cartio.berachain.com'],
+    },
+    public: {
+      http: ['https://rockbeard-eth-cartio.berachain.com'],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io/' },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 121028,
+    },
+  },
+} satisfies Chain
+
 export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
 
 const publicTransports = {
   [ChainId.BERACHAIN_ARTIO]: http(berachainTestnet.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_BARTIO]: http(berachainBartio.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN_CARTIO]: http(berachainCArtio.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
   berachainTestnet,
   berachainBartio,
+  berachainCArtio,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -60,6 +86,10 @@ export const publicClientConfig = {
   [ChainId.BERACHAIN_BARTIO]: {
     chain: berachainBartio,
     transport: publicTransports[ChainId.BERACHAIN_BARTIO],
+  },
+  [ChainId.BERACHAIN_CARTIO]: {
+    chain: berachainCArtio,
+    transport: publicTransports[ChainId.BERACHAIN_CARTIO],
   },
 } as const satisfies Record<
   ChainId,

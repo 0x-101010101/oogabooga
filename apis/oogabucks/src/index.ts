@@ -135,9 +135,7 @@ export const app = createElysiaCore({
   .use(
     cron({
       name: 'syncConfirms',
-      pattern: IS_PROD
-        ? Patterns.EVERY_5_MINUTES
-        : Patterns.EVERY_DAY_AT_MIDNIGHT,
+      pattern: IS_PROD ? Patterns.EVERY_MINUTE : Patterns.EVERY_DAY_AT_MIDNIGHT,
       run: syncConfirmedTweets,
     }),
   )

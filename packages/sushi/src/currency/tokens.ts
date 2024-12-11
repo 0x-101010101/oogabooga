@@ -151,25 +151,16 @@ export const AWETH = addressMapToTokenMap(
   AWETH_ADDRESS,
 ) as Record<keyof typeof AWETH_ADDRESS, Token>
 
-export const WNATIVE = {
-  [ChainId.BERACHAIN_ARTIO]: new Token({
-    chainId: ChainId.BERACHAIN_ARTIO,
-    address: WNATIVE_ADDRESS[ChainId.BERACHAIN_ARTIO],
-    decimals: 18,
-    symbol: 'WBERA',
-    name: 'Wrapped Bera',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
-  }),
-  [ChainId.BERACHAIN_BARTIO]: new Token({
-    chainId: ChainId.BERACHAIN_BARTIO,
-    address: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
+export const WNATIVE = addressMapToTokenMap(
+  {
     decimals: 18,
     symbol: 'WBERA',
     name: 'Wrapped Bera',
     tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
     tags: ['bluechip'],
-  }),
-} as const
+  },
+  WNATIVE_ADDRESS,
+) as Record<keyof typeof WNATIVE_ADDRESS, Token>
 
 export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
   addressMapToTokenMap(

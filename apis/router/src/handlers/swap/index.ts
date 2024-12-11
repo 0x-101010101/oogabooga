@@ -9,10 +9,6 @@ import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config'
 import { routerProvider } from '../../services'
 import { querySwapSchema } from './schema'
 
-if (CHAIN_ID !== 80084) {
-  throw new Error('CHAIN_ID is invalid for 80084')
-}
-
 const routerAddress = OB_ROUTER_ADDRESS[CHAIN_ID]
 const executorAddress = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 

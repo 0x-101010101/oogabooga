@@ -160,6 +160,24 @@ function factoryMarginal(): FactoryMarginal {
   }
 }
 
+export function factoryBexV2Weighted(): FactoryBalancerV2 {
+  return {
+    // TODO: add subgraph when available
+    subgraphUrl: '',
+    vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
+    provider: LiquidityProviders.BexWeighted,
+  }
+}
+
+export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
+  return {
+    // TODO: add subgraph when available
+    subgraphUrl: '',
+    vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
+    provider: LiquidityProviders.BexComposableStable,
+  }
+}
+
 function factoryBurrBearMultiStable(): FactoryBalancerV2 {
   return {
     subgraphUrl:
@@ -241,6 +259,31 @@ export const EXTRACTOR_CONFIG: Record<
     factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
+    cacheDir: './cache',
+    logDepth: 50,
+  },
+  [ChainId.BERACHAIN_CARTIO]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.BERACHAIN_CARTIO],
+    }),
+    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_CARTIO)],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_CARTIO)],
+    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    // factoriesAlgebra: [
+    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
+    //   bullaFactory(),
+    // ],
+    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    // factoriesBex: [factoryBex()],
+    // factoriesBerp: [factoryBerp()],
+    // factoryHoneySwap: factoryHoneySwap(),
+    // factoryMarginal: factoryMarginal(),
+    // factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
+    // factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
+    // factoryWeBera: factoryWeBera(),
+    tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
+    // TODO: add once deployed
+    tickHelperContractAlgebra: '0x',
     cacheDir: './cache',
     logDepth: 50,
   },

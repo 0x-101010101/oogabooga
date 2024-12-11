@@ -1,6 +1,6 @@
 import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import type { ChainId } from 'sushi/chain'
-import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
+import { STABLES, isOBRouterSupportedChainId } from 'sushi/config'
 
 // If extractor is not available - stop to provide routing after this time (ms)
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
@@ -17,9 +17,14 @@ export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 // What port to listen
 export const PORT = getEnv('PORT', '80')
 
-export const CHAIN_ID = Number.parseInt(
-  getEnvOrThrow('CHAIN_ID'),
-) as ExtractorSupportedChainId
+export const CHAIN_ID = (() => {
+  const chainId = Number(getEnvOrThrow('CHAIN_ID'))
+  if (!isOBRouterSupportedChainId(chainId)) {
+    throw new Error('CHAIN_ID is invalid')
+  }
+
+  return chainId
+})()
 
 export const RPC_URL = getEnvOrThrow('RPC_URL')
 

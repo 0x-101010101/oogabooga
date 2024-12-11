@@ -499,4 +499,9 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI: `${OB_STATIC_IMAGE_URL}/buds.png`,
     }),
   ],
+  [ChainId.BERACHAIN_CARTIO]: [
+    WNATIVE[ChainId.BERACHAIN_CARTIO],
+    HONEY[ChainId.BERACHAIN_CARTIO],
+    MIM[ChainId.BERACHAIN_CARTIO],
+  ],
 }

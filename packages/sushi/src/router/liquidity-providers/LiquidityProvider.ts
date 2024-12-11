@@ -22,6 +22,8 @@ export enum LiquidityProviders {
   BurrBearMultiStable = 'BurrBear Multi Stable',
   BurrBearGeneralized = 'BurrBear Generalized',
   WeBera = 'WeBera',
+  BexWeighted = 'Bex Weighted',
+  BexComposableStable = 'Bex BexComposable Stable',
 }
 
 export abstract class LiquidityProvider {
