@@ -13,5 +13,9 @@ export const STABLES = {
     DAI[ChainId.BERACHAIN_BARTIO],
   ],
   // TODO: add remaining stables
-  [ChainId.BERACHAIN_CARTIO]: [HONEY[ChainId.BERACHAIN_CARTIO]],
+  [ChainId.BERACHAIN_CARTIO]: [
+    HONEY[ChainId.BERACHAIN_CARTIO],
+    USDC[ChainId.BERACHAIN_CARTIO],
+    USDT[ChainId.BERACHAIN_CARTIO],
+  ],
 } as const

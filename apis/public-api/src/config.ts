@@ -4,6 +4,7 @@ import {
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
   STABLES,
+  isOBRouterSupportedChainId,
 } from 'sushi/config'
 import type { Address } from 'viem'
 
@@ -33,7 +34,7 @@ if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
 }
 
-if (CHAIN_ID !== 80084) {
+if (!isOBRouterSupportedChainId(CHAIN_ID)) {
   throw new Error(`ChainId ${CHAIN_ID} has no OB_ROUTER_ADDRESS configured`)
 }
 

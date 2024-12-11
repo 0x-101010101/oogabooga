@@ -3,15 +3,15 @@ import type {
   ExtractorConfig,
   FactoryAlgebra,
   FactoryBalancerV2,
+  FactoryBeradrome,
+  FactoryBerp,
   FactoryBex,
+  FactoryHoneySwap,
   FactoryMarginal,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
 } from '@sushiswap/extractor'
-import type { FactoryBeradrome } from '@sushiswap/extractor/dist/BeradromeExtractor'
-import type { FactoryBerp } from '@sushiswap/extractor/dist/BerpExtractor'
-import type { FactoryHoneySwap } from '@sushiswap/extractor/dist/HoneySwap/HoneySwapExtractor'
 import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -22,7 +22,9 @@ import {
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
+  HONEYSWAP_FACTORY_ADDRESS,
   type HenloDexChainId,
+  type HoneySwapChainId,
   IZUMI_FACTORY_ADDRESS,
   IZUMI_INIT_CODE_HASH,
   type IzumiChainId,
@@ -143,10 +145,10 @@ function factoryBerp(): FactoryBerp {
   }
 }
 
-function factoryHoneySwap(): FactoryHoneySwap {
+function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   return {
-    honey: HONEY[ChainId.BERACHAIN_BARTIO].address,
-    honeyFactory: '0xAd1782b2a7020631249031618fB1Bd09CD926b31',
+    honey: HONEY[chainId].address,
+    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwap,
   }
 }
@@ -252,7 +254,7 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
-    factoryHoneySwap: factoryHoneySwap(),
+    factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
     factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
     factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
@@ -276,7 +278,7 @@ export const EXTRACTOR_CONFIG: Record<
     // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
-    // factoryHoneySwap: factoryHoneySwap(),
+    // factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_CARTIO),
     // factoryMarginal: factoryMarginal(),
     // factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
     // factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],

@@ -485,13 +485,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x754B8De5014138875a8432A2632f414C924Cf395',
-      decimals: 18,
-      symbol: 'G2',
-      name: 'G2',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x9F43e40093327697Ff92d4b353D0A7B88b0DbBb6',
       decimals: 18,
       symbol: 'BUDS',
@@ -503,5 +496,9 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.BERACHAIN_CARTIO],
     HONEY[ChainId.BERACHAIN_CARTIO],
     MIM[ChainId.BERACHAIN_CARTIO],
+    USDT[ChainId.BERACHAIN_CARTIO],
+    USDC[ChainId.BERACHAIN_CARTIO],
+    WETH[ChainId.BERACHAIN_CARTIO],
+    WBTC[ChainId.BERACHAIN_CARTIO],
   ],
 }

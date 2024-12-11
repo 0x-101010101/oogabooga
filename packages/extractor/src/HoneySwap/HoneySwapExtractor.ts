@@ -456,6 +456,8 @@ export class HoneySwapExtractor {
           honeySwapPool,
         )
       }
+
+      logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
     } catch (e) {
       logger.extractorError(
         `Honeyswap add pools from factory ${this.factory.honeyFactory}`,
