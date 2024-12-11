@@ -1,5 +1,7 @@
 import { getLiquidityProvidersList } from '@/api/ob-api/ob-api'
 import type { LiquidityProvider } from '@/api/ob-api/types'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -12,9 +14,10 @@ export const useFetchLiquidityProviders = () => {
   const setSelectedLiquidityProviders =
     useOBPersistedStore.use.setSelectedLiquidityProviders()
 
+  const { chainId } = useObConfig()
   const { data, error, isFetching } = useQuery({
     queryKey: ['liquidity-providers'],
-    queryFn: getLiquidityProvidersList,
+    queryFn: () => getLiquidityProvidersList(chainId ?? DEFAULT_CHAIN_ID),
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>

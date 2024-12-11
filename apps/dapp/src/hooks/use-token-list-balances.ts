@@ -1,7 +1,9 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
-import { DEFAULT_BALANCE_DATA, DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
+import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import { formatPriceData, getNonNativeTokenAddress } from '@/lib/utils'
@@ -10,10 +12,9 @@ import { useQuery } from '@tanstack/react-query'
 import { getBalance, readContracts } from '@wagmi/core'
 import { useState } from 'react'
 import { erc20Abi } from 'viem'
-import { useAccount } from 'wagmi'
 
 export const useTokenListBalances = () => {
-  const { address } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const tokenList = useOBStore.use.tokenList()
   const setTokenList = useOBStore.use.setTokenList()
@@ -29,7 +30,7 @@ export const useTokenListBalances = () => {
     isLoading: isUSDPriceLoading,
   } = useQuery({
     queryKey: ['getTokenPrices'],
-    queryFn: () => getTokenPrices(DEFAULT_CHAIN_ID),
+    queryFn: () => getTokenPrices(chainId ?? DEFAULT_CHAIN_ID),
     enabled: false,
   })
 

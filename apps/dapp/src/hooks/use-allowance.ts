@@ -1,4 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
@@ -9,7 +10,7 @@ import { type Address, erc20Abi } from 'viem'
 import { useAccount, useReadContract } from 'wagmi'
 
 type UseAllowanceParams = {
-  token: Token
+  token: Token | undefined
   amount: bigint
   contractAddress?: Address
   enabled?: boolean
@@ -23,6 +24,7 @@ export const useAllowance = ({
 }: UseAllowanceParams) => {
   const queryClient = useQueryClient()
   const { address } = useAccount()
+  const { showErrorToast } = useErrorToast()
 
   const {
     data: allowanceData,
@@ -30,12 +32,17 @@ export const useAllowance = ({
     refetch,
     error: readAllowanceError,
   } = useReadContract({
-    address: token.address,
+    address: token?.address,
     abi: erc20Abi,
     functionName: 'allowance',
     args: [address!, contractAddress!],
     query: {
-      enabled: !token.isNative && !!address && !!contractAddress && enabled,
+      enabled:
+        !token?.isNative &&
+        !!address &&
+        !!contractAddress &&
+        enabled &&
+        !!token,
     },
   })
 
@@ -54,17 +61,21 @@ export const useAllowance = ({
   })
 
   const requestAllowance = () => {
-    writeContract({
-      address: token.address,
-      abi: erc20Abi,
-      functionName: 'approve',
-      // uint256 max value - 1
-      args: [contractAddress ?? '0x', MAX_UINT256_MINUS_ONE],
-    })
+    if (token) {
+      writeContract({
+        address: token.address,
+        abi: erc20Abi,
+        functionName: 'approve',
+        // uint256 max value - 1
+        args: [contractAddress ?? '0x', MAX_UINT256_MINUS_ONE],
+      })
+    } else {
+      showErrorToast('Cannot approve allowance for an undefined token')
+    }
   }
 
   const isSufficientAllowance =
-    token.isNative || (allowanceData ?? Number.MAX_SAFE_INTEGER) >= amount
+    token?.isNative || (allowanceData ?? Number.MAX_SAFE_INTEGER) >= amount
 
   return {
     isSufficientAllowance,

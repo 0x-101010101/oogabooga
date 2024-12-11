@@ -4,13 +4,16 @@ import { OOGA_BUCKS_TOKEN_DETAILS } from '@/app/oogabucks/constant'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObCard from '@/components/ob-card/ob-card'
 import ObLoader from '@/components/ob-loader/ob-loader'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { formatAddressString, formatBigIntTokenAmount } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 
 const ClaimTxs = () => {
+  const { chainId } = useObConfig()
   const { data: convertTxn, isLoading } = useQuery({
     queryKey: ['getClaimTxn'],
-    queryFn: () => getClaimTxn(),
+    queryFn: () => getClaimTxn(chainId ?? DEFAULT_CHAIN_ID),
   })
 
   return (
@@ -25,56 +28,58 @@ const ClaimTxs = () => {
           </div>
         ) : (
           <div className="w-full overflow-y-scroll">
-            <table className="w-full text-[14px]">
-              <thead className="text-[12px] text-[#787878] font-normal mb-2">
-                <tr>
-                  <th className="text-left pb-2">Address</th>
-                  <th className="text-left pb-2">Tx hash</th>
-                  <th className="text-center pb-2">Amount</th>
-                  <th className="text-right pb-2">Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {convertTxn?.map((txn) =>
-                  txn ? (
-                    <tr key={txn.txHash + txn.address + txn.amount}>
-                      <td className="text-left pb-4">
-                        <ExplorerLink
-                          isAddress
-                          isArbitrum
-                          address={txn.address}
-                          iconSize={13}
-                          text={formatAddressString(txn.address)}
-                          textClasses="text-[14px] font-normal"
-                        />
-                      </td>
-                      <td className="text-left pb-4">
-                        <ExplorerLink
-                          address={txn.txHash}
-                          iconSize={13}
-                          text={formatAddressString(txn.txHash)}
-                          textClasses="text-[14px] font-normal"
-                          isArbitrum
-                        />
-                      </td>
-                      <td className="text-center pb-4">
-                        {txn.amount
-                          ? formatBigIntTokenAmount(
-                              BigInt(txn.amount),
-                              OOGA_BUCKS_TOKEN_DETAILS.decimals,
-                            )
-                          : '-'}
-                      </td>
-                      <td className="text-right whitespace-nowrap pb-4">
-                        {formatTimestamp(
-                          new Date(txn.timestamp).getTime() / 1000,
-                        )}
-                      </td>
-                    </tr>
-                  ) : null,
-                )}
-              </tbody>
-            </table>
+            {convertTxn && (
+              <table className="w-full text-[14px]">
+                <thead className="text-[12px] text-[#787878] font-normal mb-2">
+                  <tr>
+                    <th className="text-left pb-2">Address</th>
+                    <th className="text-left pb-2">Tx hash</th>
+                    <th className="text-center pb-2">Amount</th>
+                    <th className="text-right pb-2">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {convertTxn?.map((txn) =>
+                    txn ? (
+                      <tr key={txn.txHash + txn.address + txn.amount}>
+                        <td className="text-left pb-4">
+                          <ExplorerLink
+                            isAddress
+                            isArbitrum
+                            address={txn.address}
+                            iconSize={13}
+                            text={formatAddressString(txn.address)}
+                            textClasses="text-[14px] font-normal"
+                          />
+                        </td>
+                        <td className="text-left pb-4">
+                          <ExplorerLink
+                            address={txn.txHash}
+                            iconSize={13}
+                            text={formatAddressString(txn.txHash)}
+                            textClasses="text-[14px] font-normal"
+                            isArbitrum
+                          />
+                        </td>
+                        <td className="text-center pb-4">
+                          {txn.amount
+                            ? formatBigIntTokenAmount(
+                                BigInt(txn.amount),
+                                OOGA_BUCKS_TOKEN_DETAILS.decimals,
+                              )
+                            : '-'}
+                        </td>
+                        <td className="text-right whitespace-nowrap pb-4">
+                          {formatTimestamp(
+                            new Date(txn.timestamp).getTime() / 1000,
+                          )}
+                        </td>
+                      </tr>
+                    ) : null,
+                  )}
+                </tbody>
+              </table>
+            )}
           </div>
         )
       }

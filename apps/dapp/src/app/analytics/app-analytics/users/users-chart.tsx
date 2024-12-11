@@ -10,6 +10,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
@@ -35,9 +37,10 @@ type UsersChartProps = {
 }
 
 const UsersChart = ({ timeframe }: UsersChartProps) => {
+  const { chainId } = useObConfig()
   const { data, isFetching } = useQuery({
     queryKey: ['usersQuery', timeframe],
-    queryFn: () => getUsersStats(timeframe),
+    queryFn: () => getUsersStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
   const sortedData = useMemo(

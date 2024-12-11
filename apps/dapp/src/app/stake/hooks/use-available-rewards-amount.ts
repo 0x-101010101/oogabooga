@@ -1,9 +1,9 @@
-import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
 import { getErrorArray, isBerachain } from '@/lib/utils'
 import { useMemo } from 'react'
-import { useAccount, useChainId, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 
 type UseAvailableRewardsAmountProps = {
   refetchInterval?: number
@@ -12,8 +12,8 @@ type UseAvailableRewardsAmountProps = {
 export const useAvailableRewardsAmount = ({
   refetchInterval,
 }: UseAvailableRewardsAmountProps) => {
-  const { address } = useAccount()
-  const chainId = useChainId()
+  const { address, OOGA_REWARDS_ADDRESS, chainId, OOGA_TOKEN_ADDRESS } =
+    useObConfig()
 
   const {
     data: rewardsAmount,
@@ -21,12 +21,16 @@ export const useAvailableRewardsAmount = ({
     error: oogaBoogaTokenRewardsAmountError,
     isPending,
   } = useReadContract({
-    address: CONFIG.OOGA_REWARDS_ADDRESS,
+    address: OOGA_REWARDS_ADDRESS,
     abi: OOGA_REWARDS_ABI,
     functionName: 'pendingRewardsAmount',
-    args: [CONFIG.OOGA_TOKEN_ADDRESS, address!],
+    args: [OOGA_TOKEN_ADDRESS!, address!],
     query: {
-      enabled: !!address && isBerachain(chainId),
+      enabled:
+        !!address &&
+        isBerachain(chainId) &&
+        !!chainId &&
+        !!OOGA_REWARDS_ADDRESS,
       refetchInterval,
     },
   })

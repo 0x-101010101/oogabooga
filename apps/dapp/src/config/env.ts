@@ -1,15 +1,58 @@
 import type { Address } from 'viem'
+import { berachainTestnetbArtio } from 'viem/chains'
+
+const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
+export const IS_DEV_ENV = VERCEL_ENV === 'development'
+
+export const DEFAULT_CHAIN_ID = berachainTestnetbArtio.id
+
+type ChainConfig = {
+  OB_API_BASE_URL: string
+  OOGA_TOKEN_ADDRESS: Address
+  SOOGA_TOKEN_ADDRESS: Address
+  OOGA_REWARDS_ADDRESS: Address
+}
+
+const SUPPORTED_DEV_CHAINS = [berachainTestnetbArtio.id] as const
+const SUPPORTED_PROD_CHAINS = [berachainTestnetbArtio.id] as const
+
+export const isSupportedChainId = (
+  chainId: number | undefined,
+): chainId is SupportedChainIds => {
+  return (
+    SUPPORTED_DEV_CHAINS.includes(chainId as any) ||
+    SUPPORTED_PROD_CHAINS.includes(chainId as any)
+  )
+}
+
+export type SupportDevChainIds = (typeof SUPPORTED_DEV_CHAINS)[number]
+export type SupportProdChainIds = (typeof SUPPORTED_PROD_CHAINS)[number]
+export type SupportedChainIds = SupportDevChainIds | SupportProdChainIds
+
+export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
+  [berachainTestnetbArtio.id]: {
+    OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
+    SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
+    OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
+  },
+}
+
+export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
+  [berachainTestnetbArtio.id]: {
+    OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
+    OOGA_TOKEN_ADDRESS: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
+    SOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
+    OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
+  },
+}
 
 type ConfigType = {
   POSTHOG_HOST: string
-  OB_API_BASE_URL: string
   LP_URL: string
   IS_GASLESS_TX_ENABLED: boolean
   IS_CUSTOM_TOKENS_AVAILABLE: boolean
   OB_URL: string
-  OOGA_TOKEN_ADDRESS: Address
-  SOOGA_TOKEN_ADDRESS: Address
-  OOGA_REWARDS_ADDRESS: Address
   UNSTAKE_VESTING_BASE_UNIT: number // todo maybe change this in the future. It is not ideal
   OOGA_BUCK: Address
   OOGA_BUCK_CONVERTER: Address
@@ -18,22 +61,16 @@ type ConfigType = {
   OOGA_BUCKS_API: string
   IS_OOGA_BUCKS_ENABLED: boolean
   IS_PRIORITY_TRANSACTIONS: boolean
+  CHAIN_CONFIG: Record<SupportDevChainIds | SupportProdChainIds, ChainConfig>
+  OB_API_BASE_URL: string
 }
-
-const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
-
-export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
-  OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
   LP_URL: 'https://ooga-booga-dapp-lp.vercel.app/',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://oogabooga-dapp.vercel.app/',
-  OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
-  SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
-  OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
   // UNSTAKE_VESTING_BASE_UNIT: 60, // number of seconds in an hour - contract intervals are set to hours
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   OOGA_BUCK: '0x4cb3aec8c8027f7c5129108b261782185c0a1ce7',
@@ -43,18 +80,16 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   OOGA_BUCKS_API: 'https://oogabucks-development-testnet.up.railway.app',
   IS_OOGA_BUCKS_ENABLED: true,
   IS_PRIORITY_TRANSACTIONS: true,
+  CHAIN_CONFIG: DEV_CHAIN_CONFIG,
+  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
-  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
   LP_URL: 'https://oogabooga.io',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,
   OB_URL: 'https://app.oogabooga.io/',
-  OOGA_TOKEN_ADDRESS: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
-  SOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
-  OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   OOGA_BUCK: '0xbbe52eb5e079cd2e9b31ffd21d677cf24f7cb925',
   OOGA_BUCK_CONVERTER: '0x93412Da46AbfC6C09D87870DFab81Cb993372304',
@@ -64,6 +99,8 @@ const PRODUCTION_CONFIG: ConfigType = {
   OOGA_BUCKS_API: 'https://oogabuck.oogabooga.io',
   IS_OOGA_BUCKS_ENABLED: true,
   IS_PRIORITY_TRANSACTIONS: true,
+  CHAIN_CONFIG: PROD_CHAIN_CONFIG,
+  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG

@@ -1,14 +1,14 @@
-import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
 import { useMemo } from 'react'
-import { useAccount, useReadContract, useReadContracts } from 'wagmi'
+import { useReadContract, useReadContracts } from 'wagmi'
 
 type UseUserRedeemsProps = {
   refetchInterval?: number
 }
 
 export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
-  const { address } = useAccount()
+  const { address, SOOGA_TOKEN_ADDRESS } = useObConfig()
 
   const {
     data: redeemsLength,
@@ -16,21 +16,24 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
     isLoading: isRedeemsLengthLoading,
     error: redeemsLengthError,
   } = useReadContract({
-    address: CONFIG.SOOGA_TOKEN_ADDRESS,
+    address: SOOGA_TOKEN_ADDRESS,
     abi: SOOGA_ABI,
     functionName: 'getUserRedeemsLength',
     args: [address!],
     query: {
       refetchInterval,
       notifyOnChangeProps: 'all',
-      enabled: !!address,
+      enabled: !!address && !!SOOGA_TOKEN_ADDRESS,
     },
   })
 
-  const sOogaContract = {
-    address: CONFIG.SOOGA_TOKEN_ADDRESS,
-    abi: SOOGA_ABI,
-  } as const
+  const sOogaContract = useMemo(
+    () => ({
+      address: SOOGA_TOKEN_ADDRESS,
+      abi: SOOGA_ABI,
+    }),
+    [SOOGA_TOKEN_ADDRESS],
+  )
 
   const {
     data: redeemsData,

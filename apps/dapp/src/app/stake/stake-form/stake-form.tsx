@@ -6,12 +6,14 @@ import StakeOogaForm from '@/app/stake/stake-form/stake-step/stake-ooga-form'
 import SuccessMessage from '@/app/stake/success-message'
 import ObCard from '@/components/ob-card/ob-card'
 import Stepper from '@/components/stepper/stepper'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import { useEffect, useState } from 'react'
 
 const StakeForm = () => {
+  const { STAKED_OOGA_TOKEN_DETAILS } = useObConfig()
+
   const stakeForm = useStakeFormContext()
   const stakeFormStep = stakeForm.watch('stakeFormStep')
   const stakeFormSubStep = stakeForm.watch('stakeFormSubStep')

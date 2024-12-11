@@ -5,6 +5,8 @@ import CopyLabel from '@/components/copy-label/copy-label'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import ObLoader from '@/components/ob-loader/ob-loader'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { formatAddressString } from '@/lib/utils'
 import { useInfiniteQuery } from '@tanstack/react-query'
@@ -22,6 +24,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
   const { address } = useAccount()
 
   const { isMobile } = usePageSize()
+  const { chainId } = useObConfig()
 
   const {
     status,
@@ -34,6 +37,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
     queryKey: ['routes', currentTab, hash],
     queryFn: (ctx) =>
       fetchSwaps(
+        chainId ?? DEFAULT_CHAIN_ID,
         10,
         ctx.pageParam,
         currentTab === HISTORY_TABLE_TABS[1].value ? address : undefined,

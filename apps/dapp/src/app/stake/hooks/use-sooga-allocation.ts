@@ -1,10 +1,10 @@
-import { CONFIG } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
-import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import {
   formatBigIntTokenAmount,
   getErrorArray,
@@ -14,7 +14,7 @@ import {
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { useAccount, useChainId, useReadContracts } from 'wagmi'
+import { useReadContracts } from 'wagmi'
 
 type UseUsageAllocationParams = {
   isAllocation: boolean
@@ -25,8 +25,14 @@ export const useSoogaAllocation = ({
   isAllocation,
   onSuccess,
 }: UseUsageAllocationParams) => {
-  const { address } = useAccount()
-  const chainId = useChainId()
+  const {
+    address,
+    chainId,
+    OOGA_REWARDS_ADDRESS,
+    SOOGA_TOKEN_ADDRESS,
+    STAKED_OOGA_TOKEN_DETAILS,
+  } = useObConfig()
+  const { showErrorToast } = useErrorToast()
 
   const queryClient = useQueryClient()
 
@@ -34,8 +40,8 @@ export const useSoogaAllocation = ({
   const { playOogaBooga } = useObSound()
 
   const rewardsContract = useMemo(
-    () => ({ address: CONFIG.OOGA_REWARDS_ADDRESS, abi: OOGA_REWARDS_ABI }),
-    [],
+    () => ({ address: OOGA_REWARDS_ADDRESS, abi: OOGA_REWARDS_ABI }),
+    [OOGA_REWARDS_ADDRESS],
   )
 
   const {
@@ -63,7 +69,7 @@ export const useSoogaAllocation = ({
     const totalAllocation = Number(
       formatBigIntTokenAmount(
         rewardsData?.[0]?.result,
-        STAKED_OOGA_TOKEN_DETAILS.decimals,
+        STAKED_OOGA_TOKEN_DETAILS?.decimals,
         undefined,
         false,
         2,
@@ -73,7 +79,7 @@ export const useSoogaAllocation = ({
     const usersAllocation = Number(
       formatBigIntTokenAmount(
         rewardsData?.[1]?.result,
-        STAKED_OOGA_TOKEN_DETAILS.decimals,
+        STAKED_OOGA_TOKEN_DETAILS?.decimals,
         undefined,
         false,
         2,
@@ -87,7 +93,7 @@ export const useSoogaAllocation = ({
         ? roundAmount((usersAllocation / totalAllocation) * 100, 2)
         : 0,
     }
-  }, [rewardsData])
+  }, [rewardsData, STAKED_OOGA_TOKEN_DETAILS?.decimals])
 
   const errors = useMemo(
     () => getErrorArray(readAllocationError),
@@ -110,18 +116,26 @@ export const useSoogaAllocation = ({
   })
 
   const allocate = (amount: bigint) => {
-    if (!amount) return
+    if (!amount) {
+      showErrorToast('Amount should be greater than 0')
 
-    writeContract({
-      address: CONFIG.SOOGA_TOKEN_ADDRESS,
-      abi: SOOGA_ABI,
-      functionName: isAllocation ? 'allocate' : 'deallocate',
-      args: [
-        CONFIG.OOGA_REWARDS_ADDRESS,
-        amount,
-        '0x', // empty data
-      ],
-    })
+      return
+    }
+
+    if (SOOGA_TOKEN_ADDRESS && OOGA_REWARDS_ADDRESS) {
+      writeContract({
+        address: SOOGA_TOKEN_ADDRESS,
+        abi: SOOGA_ABI,
+        functionName: isAllocation ? 'allocate' : 'deallocate',
+        args: [
+          OOGA_REWARDS_ADDRESS,
+          amount,
+          '0x', // empty data
+        ],
+      })
+    } else {
+      showErrorToast('Cannot allocate rewards on this chain')
+    }
   }
 
   return { allocationData: formatedAllocationData, allocate, isPending, error }

@@ -1,5 +1,5 @@
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { ERC20_WITH_PERMIT_ABI } from '@/lib/abi/erc20WithPermitAbi'
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { signGaslessPermit } from '@/lib/permit/permit'
 import type { Eip2612Props } from '@/lib/types'
 import { useOBStore } from '@/store/store'

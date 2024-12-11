@@ -1,16 +1,16 @@
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { mapData } from '@/lib/swap'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { parseUnits } from 'viem'
-import { useAccount } from 'wagmi'
 
 const TRADE_DATA_POLLING_INTERVAL = 3000
 
@@ -19,7 +19,7 @@ export const useFetchTradeData = () => {
 
   const [isParamsChangedFetching, setIsParamsChangedFetching] = useState(false)
 
-  const { address } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -75,7 +75,7 @@ export const useFetchTradeData = () => {
 
   const { isFetching, error, data, isLoading } = useQuery({
     queryKey: ['TradeDataQueryKey'],
-    queryFn: () => getTradeData(DEFAULT_CHAIN_ID, params),
+    queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
     enabled,
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })

@@ -8,15 +8,11 @@ import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
-import { useConnectedAccount } from '@/hooks/use-connected-account'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import {
-  OOGA_TOKEN_DETAILS,
-  SECOND_TO_TIME_UNIT,
-  STAKED_OOGA_TOKEN_DETAILS,
-} from '@/lib/constants'
+import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
 import Image from 'next/image'
 import { useEffect, useMemo } from 'react'
 import { formatUnits, parseUnits } from 'viem'
@@ -27,7 +23,12 @@ type StakeFormContentProps = {
 }
 
 const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
-  const { isConnected } = useConnectedAccount()
+  const {
+    SOOGA_TOKEN_ADDRESS,
+    STAKED_OOGA_TOKEN_DETAILS,
+    isConnected,
+    OOGA_TOKEN_DETAILS,
+  } = useObConfig()
 
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('tokenAmount')
@@ -52,13 +53,13 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
           ? Number(
               formatUnits(
                 sOogaBalance?.value ?? 0n,
-                STAKED_OOGA_TOKEN_DETAILS.decimals,
+                STAKED_OOGA_TOKEN_DETAILS?.decimals ?? 18,
               ),
             )
           : Number(
               formatUnits(
                 oogaBalance?.value ?? 0n,
-                OOGA_TOKEN_DETAILS.decimals,
+                OOGA_TOKEN_DETAILS?.decimals ?? 18,
               ),
             ))
     )
@@ -68,13 +69,15 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
     oogaBalance,
     stakeForm?.formState?.errors?.duration?.message,
     sOogaBalance?.value,
+    STAKED_OOGA_TOKEN_DETAILS,
+    OOGA_TOKEN_DETAILS,
   ])
 
   const debouncedTokenAmount = useDebouncedValue(tokenAmount, 500)
 
   const bigIntTokenAmount = useMemo(
-    () => parseUnits(debouncedTokenAmount, OOGA_TOKEN_DETAILS.decimals),
-    [debouncedTokenAmount],
+    () => parseUnits(debouncedTokenAmount, OOGA_TOKEN_DETAILS?.decimals ?? 18),
+    [debouncedTokenAmount, OOGA_TOKEN_DETAILS],
   )
 
   const {
@@ -84,7 +87,7 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
   } = useAllowance({
     token: OOGA_TOKEN_DETAILS,
     amount: bigIntTokenAmount,
-    contractAddress: CONFIG.SOOGA_TOKEN_ADDRESS,
+    contractAddress: SOOGA_TOKEN_ADDRESS,
   })
 
   const {
@@ -94,7 +97,7 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
   } = useAllowance({
     token: STAKED_OOGA_TOKEN_DETAILS,
     amount: bigIntTokenAmount,
-    contractAddress: CONFIG.SOOGA_TOKEN_ADDRESS,
+    contractAddress: SOOGA_TOKEN_ADDRESS,
   })
 
   const { stake, isPending: isStakePending } = useOogaStake({ onSuccess })

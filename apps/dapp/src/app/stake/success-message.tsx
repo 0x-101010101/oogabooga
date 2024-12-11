@@ -1,7 +1,7 @@
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
-import { STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
+import { useObConfig } from '@/hooks/use-ob-config'
 import Image from 'next/image'
 import type React from 'react'
 
@@ -18,6 +18,8 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
   buttonText,
   successMessage,
 }) => {
+  const { STAKED_OOGA_TOKEN_DETAILS } = useObConfig()
+
   return (
     <div className="flex flex-col justify-center items-center min-h-[463px] gap-2">
       <Image
@@ -29,18 +31,20 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
       <p className="text-center"> {successMessage} </p>
       <div className="flex flex-row gap-2 items-center">
         <TokenAvatar
-          tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-          tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+          tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS?.tokenURI}
+          tokenName={STAKED_OOGA_TOKEN_DETAILS?.symbol}
           size={20}
         />
         <p className="text-[26px] font-medium">{tokenAmount} sOOGA</p>
-        <AddToWallet
-          address={STAKED_OOGA_TOKEN_DETAILS.address}
-          decimals={STAKED_OOGA_TOKEN_DETAILS.decimals}
-          symbol={STAKED_OOGA_TOKEN_DETAILS.symbol}
-          image={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-          size={20}
-        />
+        {STAKED_OOGA_TOKEN_DETAILS && (
+          <AddToWallet
+            address={STAKED_OOGA_TOKEN_DETAILS.address}
+            decimals={STAKED_OOGA_TOKEN_DETAILS.decimals}
+            symbol={STAKED_OOGA_TOKEN_DETAILS.symbol}
+            image={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
+            size={20}
+          />
+        )}
       </div>
       {onButtonClick && <Button onClick={onButtonClick}>{buttonText}</Button>}
     </div>

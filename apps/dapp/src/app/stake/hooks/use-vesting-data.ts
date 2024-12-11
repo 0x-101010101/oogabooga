@@ -1,14 +1,23 @@
-import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
+import { useMemo } from 'react'
 import { useReadContracts } from 'wagmi'
 
 export const useVestingData = () => {
-  const oogaRewardsContract = {
-    address: CONFIG.SOOGA_TOKEN_ADDRESS,
-    abi: SOOGA_ABI,
-  } as const
+  const { SOOGA_TOKEN_ADDRESS } = useObConfig()
+
+  const oogaRewardsContract = useMemo(
+    () => ({
+      address: SOOGA_TOKEN_ADDRESS,
+      abi: SOOGA_ABI,
+    }),
+    [SOOGA_TOKEN_ADDRESS],
+  )
 
   const { data } = useReadContracts({
+    query: {
+      enabled: !!SOOGA_TOKEN_ADDRESS,
+    },
     contracts: [
       {
         ...oogaRewardsContract,

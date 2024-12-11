@@ -1,4 +1,5 @@
-import { CONFIG } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
@@ -8,14 +9,15 @@ import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { type Address, erc20Abi } from 'viem'
-import { useAccount, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 
 type useFinalizeRedeemParams = {
   onSuccess?: () => void
 }
 
 export const useFinalizeRedeem = ({ onSuccess }: useFinalizeRedeemParams) => {
-  const { address } = useAccount()
+  const { address, SOOGA_TOKEN_ADDRESS, OOGA_TOKEN_ADDRESS } = useObConfig()
+  const { showErrorToast } = useErrorToast()
 
   const queryClient = useQueryClient()
 
@@ -31,10 +33,13 @@ export const useFinalizeRedeem = ({ onSuccess }: useFinalizeRedeemParams) => {
   }, [queryClient])
 
   const { data: oogaBalance, error: readOogaBalanceError } = useReadContract({
-    address: CONFIG.OOGA_TOKEN_ADDRESS,
+    address: OOGA_TOKEN_ADDRESS,
     abi: erc20Abi,
     functionName: 'balanceOf',
     args: [address!],
+    query: {
+      enabled: !!address && !!OOGA_TOKEN_ADDRESS,
+    },
   })
 
   const errors = useMemo(
@@ -49,12 +54,16 @@ export const useFinalizeRedeem = ({ onSuccess }: useFinalizeRedeemParams) => {
   })
 
   const claim = (index: number) => {
-    writeContract({
-      address: CONFIG.SOOGA_TOKEN_ADDRESS as Address,
-      abi: SOOGA_ABI,
-      functionName: 'finalizeRedeem',
-      args: [BigInt(index)],
-    })
+    if (SOOGA_TOKEN_ADDRESS) {
+      writeContract({
+        address: SOOGA_TOKEN_ADDRESS as Address,
+        abi: SOOGA_ABI,
+        functionName: 'finalizeRedeem',
+        args: [BigInt(index)],
+      })
+    } else {
+      showErrorToast('Can not claim sOoga token on this chain')
+    }
   }
 
   return { oogaBalance, claim, isPending, error }

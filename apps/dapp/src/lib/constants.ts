@@ -1,5 +1,4 @@
 import type { Token } from '@/api/ob-api/types'
-import { CONFIG } from '@/config/env'
 import {
   type ErrorType,
   type FootLink,
@@ -8,8 +7,6 @@ import {
   type TransactionStatus,
 } from '@/lib/types'
 import { zeroAddress } from 'viem'
-
-export const DEFAULT_CHAIN_ID = 80084
 
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
 
@@ -153,26 +150,6 @@ export const KODIAK_LIQUIDITY_PROVIDER = 'Kodiak'
 export const LIQUIDITY_PROVIDERS_LOGO: Record<string, string> = {
   [BEX_LIQUIDITY_PROVIDER]: '/logos/bex-logo.svg',
   [KODIAK_LIQUIDITY_PROVIDER]: '/logos/kodiak-logo.svg',
-}
-
-export const OOGA_TOKEN_DETAILS: Token = {
-  decimals: 18,
-  symbol: 'OOGA',
-  name: 'OOGA BOOGA',
-  isNative: false,
-  tokenURI: '/ooga-logo.png',
-  address: CONFIG.OOGA_TOKEN_ADDRESS,
-  tags: ['bluechip'],
-}
-
-export const STAKED_OOGA_TOKEN_DETAILS: Token = {
-  decimals: 18,
-  symbol: 'sOOGA',
-  name: 'staked OOGA BOOGA',
-  isNative: false,
-  tokenURI: '/sooga-logo.png',
-  address: CONFIG.SOOGA_TOKEN_ADDRESS,
-  tags: ['bluechip'],
 }
 
 export const SECOND_TO_TIME_UNIT = {

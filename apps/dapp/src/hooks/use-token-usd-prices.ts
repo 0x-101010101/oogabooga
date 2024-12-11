@@ -1,7 +1,7 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
@@ -14,9 +14,11 @@ type UseTokenPricesResult = {
 }
 
 export const useTokenUsdPrices = (tokens: Token[]): UseTokenPricesResult => {
+  const { chainId } = useObConfig()
   const { isFetching, error, data } = useQuery({
     queryKey: ['getTokenPrices'],
-    queryFn: () => getTokenPrices(DEFAULT_CHAIN_ID),
+    queryFn: () => getTokenPrices(chainId!),
+    enabled: !!chainId,
   })
 
   const prices = useMemo(() => {

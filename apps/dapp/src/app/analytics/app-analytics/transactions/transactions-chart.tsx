@@ -10,6 +10,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -44,10 +46,12 @@ const LEGEND_LABELS = {
 }
 
 const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+  const { chainId } = useObConfig()
   const { data: transactionsStats, isFetching: isTransactionsFetching } =
     useQuery({
       queryKey: ['transactionsStats', timeframe],
-      queryFn: () => getTransactionsStats(timeframe),
+      queryFn: () =>
+        getTransactionsStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
     })
 
   const transactionsData = useMemo(() => {

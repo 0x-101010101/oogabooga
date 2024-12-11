@@ -1,4 +1,5 @@
-import { CONFIG } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
@@ -8,12 +9,13 @@ import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { erc20Abi } from 'viem'
-import { useAccount, useChainId, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 
 export const useClaim = () => {
-  const { address } = useAccount()
-  const chainId = useChainId()
+  const { address, chainId, OOGA_TOKEN_ADDRESS, OOGA_REWARDS_ADDRESS } =
+    useObConfig()
   const queryClient = useQueryClient()
+  const { showErrorToast } = useErrorToast()
 
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { playOogaBooga } = useObSound()
@@ -23,7 +25,7 @@ export const useClaim = () => {
     refetch: refetchOogaBalance,
     error: readOogaBalanceError,
   } = useReadContract({
-    address: CONFIG.OOGA_TOKEN_ADDRESS,
+    address: OOGA_TOKEN_ADDRESS,
     abi: erc20Abi,
     functionName: 'balanceOf',
     args: [address!],
@@ -53,12 +55,16 @@ export const useClaim = () => {
   })
 
   const claim = () => {
-    writeContract({
-      address: CONFIG.OOGA_REWARDS_ADDRESS,
-      abi: OOGA_REWARDS_ABI,
-      functionName: 'harvestRewards',
-      args: [CONFIG.OOGA_TOKEN_ADDRESS],
-    })
+    if (OOGA_REWARDS_ADDRESS && OOGA_TOKEN_ADDRESS) {
+      writeContract({
+        address: OOGA_REWARDS_ADDRESS,
+        abi: OOGA_REWARDS_ABI,
+        functionName: 'harvestRewards',
+        args: [OOGA_TOKEN_ADDRESS],
+      })
+    } else {
+      showErrorToast('Cannot claim rewards on this chain')
+    }
   }
 
   return { oogaBalance, claim, isPending, error }

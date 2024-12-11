@@ -33,7 +33,7 @@ export type PriceData = {
 
 export type TransactionStatus = 'success' | 'error' | 'pending'
 
-export type ErrorType = 'apiError' | 'warning'
+export type ErrorType = 'apiError' | 'warning' | 'error'
 
 export type ToastType = TransactionStatus | ErrorType | 'notification'
 

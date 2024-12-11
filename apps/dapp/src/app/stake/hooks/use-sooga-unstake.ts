@@ -1,4 +1,5 @@
-import { CONFIG } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
@@ -14,6 +15,9 @@ type UseRedeemParams = {
 export const useSoogaUnstake = ({ onSuccess }: UseRedeemParams) => {
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { playOogaBooga } = useObSound()
+  const { showErrorToast } = useErrorToast()
+
+  const { SOOGA_TOKEN_ADDRESS } = useObConfig()
 
   const queryClient = useQueryClient()
 
@@ -32,12 +36,16 @@ export const useSoogaUnstake = ({ onSuccess }: UseRedeemParams) => {
   })
 
   const unStake = (amount: bigint, duration: number) => {
-    writeContract({
-      address: CONFIG.SOOGA_TOKEN_ADDRESS as Address,
-      abi: SOOGA_ABI,
-      functionName: 'redeem',
-      args: [amount, BigInt(duration)],
-    })
+    if (SOOGA_TOKEN_ADDRESS) {
+      writeContract({
+        address: SOOGA_TOKEN_ADDRESS as Address,
+        abi: SOOGA_ABI,
+        functionName: 'redeem',
+        args: [amount, BigInt(duration)],
+      })
+    } else {
+      showErrorToast('Can not claim sOoga token on this chain')
+    }
   }
 
   return { unStake, isPending, error }

@@ -4,17 +4,13 @@ import { useSoogaAllocation } from '@/app/stake/hooks/use-sooga-allocation'
 import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
-import { CONFIG } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
 import { useConnectedAccount } from '@/hooks/use-connected-account'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import {
-  MAX_UINT256_MINUS_ONE,
-  OOGA_TOKEN_DETAILS,
-  STAKED_OOGA_TOKEN_DETAILS,
-} from '@/lib/constants'
+import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
 import { useEffect, useMemo } from 'react'
 import { formatUnits, parseUnits } from 'viem'
 
@@ -27,6 +23,9 @@ const AllocateOogaForm = ({
   onSuccess,
   type,
 }: AllocateOogaFormContentProps) => {
+  const { STAKED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS, SOOGA_TOKEN_ADDRESS } =
+    useObConfig()
+
   const { isConnected } = useConnectedAccount()
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
@@ -38,8 +37,8 @@ const AllocateOogaForm = ({
   const debouncedTokenAmount = useDebouncedValue(tokenAmount, 500)
 
   const bigIntTokenAmount = useMemo(
-    () => parseUnits(debouncedTokenAmount, OOGA_TOKEN_DETAILS.decimals),
-    [debouncedTokenAmount],
+    () => parseUnits(debouncedTokenAmount, OOGA_TOKEN_DETAILS?.decimals ?? 18),
+    [debouncedTokenAmount, OOGA_TOKEN_DETAILS],
   )
 
   const {
@@ -49,7 +48,7 @@ const AllocateOogaForm = ({
   } = useAllowance({
     token: STAKED_OOGA_TOKEN_DETAILS,
     amount: bigIntTokenAmount,
-    contractAddress: CONFIG.SOOGA_TOKEN_ADDRESS,
+    contractAddress: SOOGA_TOKEN_ADDRESS,
   })
 
   const {
@@ -127,7 +126,7 @@ const AllocateOogaForm = ({
         type === 'allocate'
           ? formatUnits(
               sOogaBalance?.value ?? 0n,
-              STAKED_OOGA_TOKEN_DETAILS.decimals,
+              STAKED_OOGA_TOKEN_DETAILS?.decimals ?? 18,
             )
           : allocationData.usersAllocation,
       )

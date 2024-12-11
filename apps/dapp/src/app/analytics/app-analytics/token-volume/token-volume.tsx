@@ -5,6 +5,8 @@ import MultiLineChart from '@/app/analytics/app-analytics/token-volume/multi-lin
 import { TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -25,10 +27,11 @@ const transformData = (data: TokenVolumeStats) => {
 
 const TokenVolume = () => {
   const [timeframe, setTimeframe] = useState<TimeUnit>(TimeUnit.Day)
+  const { chainId } = useObConfig()
 
   const { data, isFetching } = useQuery({
     queryKey: ['getTransactionsStats', timeframe],
-    queryFn: () => getTokenVolumeStats(timeframe),
+    queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
   const transformedData = useMemo(() => {

@@ -1,8 +1,8 @@
 import SadBera from '@/components/sad-bera/sad-bera'
 import { SankeyChart } from '@/components/token-route/sankey/sankey-chart'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useSankeySize } from '@/hooks/use-sankey-size'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
 import { useAccount } from 'wagmi'
 

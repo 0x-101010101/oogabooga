@@ -1,5 +1,7 @@
 import { getTokenList } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
@@ -21,13 +23,14 @@ export const useFetchTokenList = (): useTokenListResult => {
   const removeMainListDuplicates =
     useOBPersistedStore.use.removeMainListDuplicates()
 
+  const { chainId } = useObConfig()
   const {
     data: fetchedTokens,
     isFetching,
     error: getTokenListError,
   } = useQuery({
     queryKey: ['getTokenList'],
-    queryFn: () => getTokenList(),
+    queryFn: () => getTokenList(chainId ?? DEFAULT_CHAIN_ID),
   })
 
   // filter duplicates

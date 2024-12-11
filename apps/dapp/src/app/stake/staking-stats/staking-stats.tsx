@@ -6,30 +6,27 @@ import ObCard from '@/components/ob-card/ob-card'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
-import { useConnectedAccount } from '@/hooks/use-connected-account'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
-import { OOGA_TOKEN_DETAILS, STAKED_OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import { formatBigIntTokenAmount, formatUsd, isBerachain } from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
-import { useAccount, useChainId } from 'wagmi'
 import { useAPY } from '../hooks/use-apy'
 
 const REWARDS_EPSILON = 1e-2
 
 const StakingStats = () => {
-  const { isConnected } = useConnectedAccount()
-  const { address } = useAccount()
+  const { address, STAKED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS, chainId } =
+    useObConfig()
 
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
   const formType = stakeForm.watch('formType')
 
   const { isMobile } = usePageSize()
-  const chainId = useChainId()
 
   const { data: oogaBalance } = useTokenBalance({
     token: OOGA_TOKEN_DETAILS,
@@ -43,7 +40,9 @@ const StakingStats = () => {
     refetchInterval: 2000,
   })
   const { claim, isPending } = useClaim()
-  const { prices } = useTokenUsdPrices([OOGA_TOKEN_DETAILS])
+  const { prices } = useTokenUsdPrices(
+    OOGA_TOKEN_DETAILS ? [OOGA_TOKEN_DETAILS] : [],
+  )
   const { allocationData } = useSoogaAllocation({ isAllocation: true })
 
   const { apy } = useAPY()
@@ -51,7 +50,7 @@ const StakingStats = () => {
   const numAmount = Number(
     formatBigIntTokenAmount(
       rewardsAmount,
-      OOGA_TOKEN_DETAILS.decimals,
+      OOGA_TOKEN_DETAILS?.decimals,
       undefined,
       false,
       6,
@@ -63,7 +62,7 @@ const StakingStats = () => {
 
   const soogaBalance = formatBigIntTokenAmount(
     sOogaBalance?.value,
-    OOGA_TOKEN_DETAILS.decimals,
+    OOGA_TOKEN_DETAILS?.decimals,
     undefined,
     false,
     2,
@@ -106,8 +105,8 @@ const StakingStats = () => {
               <div className="flex flex-col items-start">
                 <div className="flex flex-row gap-1 items-center">
                   <TokenAvatar
-                    tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
-                    tokenName={OOGA_TOKEN_DETAILS.symbol}
+                    tokenImageUrl={OOGA_TOKEN_DETAILS?.tokenURI}
+                    tokenName={OOGA_TOKEN_DETAILS?.symbol}
                     size={24}
                   />
                   <p className="text-[26px] font-semibold">
@@ -119,7 +118,7 @@ const StakingStats = () => {
                 </p>
               </div>
             </div>
-            {isConnected ? (
+            {chainId ? (
               <Button
                 className="h-[40px] p-0 leading-[40px] text-[13px] !px-3 lg:!px-[10px] lg:min-w-[159px] lg:max-w-[159px] font-medium"
                 disabled={Number(rewardsAmount) === 0}
@@ -176,14 +175,14 @@ const StakingStats = () => {
               </div>
               <div className="flex flex-row gap-1 items-center">
                 <TokenAvatar
-                  tokenImageUrl={OOGA_TOKEN_DETAILS.tokenURI}
-                  tokenName={OOGA_TOKEN_DETAILS.symbol}
+                  tokenImageUrl={OOGA_TOKEN_DETAILS?.tokenURI}
+                  tokenName={OOGA_TOKEN_DETAILS?.symbol}
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
                   {formatBigIntTokenAmount(
                     oogaBalance?.value,
-                    OOGA_TOKEN_DETAILS.decimals,
+                    OOGA_TOKEN_DETAILS?.decimals,
                     undefined,
                     false,
                     2,
@@ -205,8 +204,8 @@ const StakingStats = () => {
               </div>
               <div className="flex flex-row gap-2 items-center">
                 <TokenAvatar
-                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS?.tokenURI}
+                  tokenName={STAKED_OOGA_TOKEN_DETAILS?.symbol}
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">{soogaBalance}</div>
@@ -234,8 +233,8 @@ const StakingStats = () => {
               </div>
               <div className="flex flex-row gap-2 items-center justify-start">
                 <TokenAvatar
-                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS?.tokenURI}
+                  tokenName={STAKED_OOGA_TOKEN_DETAILS?.symbol}
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
@@ -259,8 +258,8 @@ const StakingStats = () => {
               </div>
               <div className="flex flex-row gap-1 items-center">
                 <TokenAvatar
-                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS.tokenURI}
-                  tokenName={STAKED_OOGA_TOKEN_DETAILS.symbol}
+                  tokenImageUrl={STAKED_OOGA_TOKEN_DETAILS?.tokenURI}
+                  tokenName={STAKED_OOGA_TOKEN_DETAILS?.symbol}
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">

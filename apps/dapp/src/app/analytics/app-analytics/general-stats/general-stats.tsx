@@ -6,14 +6,18 @@ import TokenVolume from '@/app/analytics/app-analytics/general-stats/token-volum
 import Volume from '@/app/analytics/app-analytics/volume/volume'
 import { APP_ANALYTICS_FIELD_NAMES } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useQuery } from '@tanstack/react-query'
 
 const GeneralStats = () => {
   const { isMobile } = usePageSize()
+  const { chainId } = useObConfig()
+
   const { data, isLoading } = useQuery({
     queryKey: ['getGeneralAnalytics'],
-    queryFn: () => getGeneralAnalytics(),
+    queryFn: () => getGeneralAnalytics(chainId ?? DEFAULT_CHAIN_ID),
   })
 
   const highlightsData = data

@@ -1,5 +1,11 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
-import { CONFIG } from '@/config/env'
+import {
+  CONFIG,
+  DEV_CHAIN_CONFIG,
+  IS_DEV_ENV,
+  PROD_CHAIN_CONFIG,
+  type SupportedChainIds,
+} from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
@@ -10,18 +16,48 @@ import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
 import type { Address, Hex } from 'viem'
 
-const client = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
-const tokenListClient = edenTreaty<TokenListAPI>(`${CONFIG.OB_API_BASE_URL}`)
-const indexerClient = edenTreaty<IndexerAPI>(`${CONFIG.OB_API_BASE_URL}`)
-const routerClient = edenTreaty<RouterAPI>(`${CONFIG.OB_API_BASE_URL}`)
 const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
 
-export const getTokenList = async () => {
+const getInfoClient = (chainId: SupportedChainIds) => {
+  const currentApiBaseUrl = IS_DEV_ENV
+    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+
+  return edenTreaty<InfoApi>(currentApiBaseUrl)
+}
+
+const getTokenListClient = (chainId: SupportedChainIds) => {
+  const currentApiBaseUrl = IS_DEV_ENV
+    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+
+  return edenTreaty<TokenListAPI>(currentApiBaseUrl)
+}
+
+const getIndexerClient = (chainId: SupportedChainIds) => {
+  const currentApiBaseUrl = IS_DEV_ENV
+    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+
+  return edenTreaty<IndexerAPI>(currentApiBaseUrl)
+}
+
+const getRouterClient = (chainId: SupportedChainIds) => {
+  const currentApiBaseUrl = IS_DEV_ENV
+    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+
+  return edenTreaty<RouterAPI>(currentApiBaseUrl)
+}
+
+export const getTokenList = async (chainId: SupportedChainIds) => {
+  const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get()
   return tokens.data
 }
 
-export const getNotificationBanners = async () => {
+export const getNotificationBanners = async (chainId: SupportedChainIds) => {
+  const client = getInfoClient(chainId)
   const notifications = await client.info.notifications.get()
 
   if (!notifications.data) {
@@ -31,8 +67,9 @@ export const getNotificationBanners = async () => {
   return notifications.data
 }
 
-export const getAPY = async () => {
-  const { data } = await indexerClient.indexer.apy.get()
+export const getAPY = async (chainId: SupportedChainIds) => {
+  const client = getIndexerClient(chainId)
+  const { data } = await client.indexer.apy.get()
   if (!data) {
     return 0
   }
@@ -40,7 +77,9 @@ export const getAPY = async () => {
   return data.apy
 }
 
-export const getTokenPrices = async (_chainId: number) => {
+export const getTokenPrices = async (chainId: SupportedChainIds) => {
+  const routerClient = getRouterClient(chainId)
+
   const { data, error } = await routerClient.route.price.v1.get({
     $query: {},
   })
@@ -56,10 +95,10 @@ export const getTokenPrices = async (_chainId: number) => {
   return data
 }
 
-export const getLiquidityProvidersList = async () => {
-  const { data, error } = await routerClient.route['liquidity-providers'].get(
-    {},
-  )
+export const getLiquidityProvidersList = async (chainId: SupportedChainIds) => {
+  const client = getRouterClient(chainId)
+
+  const { data, error } = await client.route['liquidity-providers'].get({})
 
   if (error) {
     throw error
@@ -72,13 +111,9 @@ export const getLiquidityProvidersList = async () => {
   return data
 }
 
-type SwapReturn = ExtractElysiaReturn<
-  (typeof routerClient.route.swap.v1)['get']
->['data']
-
 // TODO: support multiple chains
 export const getTradeData = async (
-  _chainId: number,
+  chainId: SupportedChainIds,
   {
     tokenIn,
     tokenOut,
@@ -88,6 +123,11 @@ export const getTradeData = async (
     liquidityProviders,
   }: GetTradeDataParams,
 ) => {
+  const routerClient = getRouterClient(chainId)
+  type SwapReturn = ExtractElysiaReturn<
+    (typeof routerClient.route.swap.v1)['get']
+  >['data']
+
   // Required
   const params = new URLSearchParams({
     tokenIn,
@@ -126,6 +166,7 @@ export const checkRewardStatus = async (address: Address, code: string) => {
 }
 
 export const getSwapEvents = async (
+  chainId: SupportedChainIds,
   page: number,
   size: number,
   address?: Address,
@@ -143,6 +184,9 @@ export const getSwapEvents = async (
   if (hash) {
     $query.hash = hash
   }
+
+  const indexerClient = getIndexerClient(chainId)
+
   const { data: txData, error: txError } =
     await indexerClient.indexer.analytics.transactions.history.get({
       $query,
@@ -165,16 +209,18 @@ export const getSwapEvents = async (
 }
 
 export const getUserSwapEvents = async (
+  chainId: SupportedChainIds,
   page: number,
   size: number,
   address: Address,
-) => getSwapEvents(page, size, toLowerCaseAddress(address))
+) => getSwapEvents(chainId, page, size, toLowerCaseAddress(address))
 
 export const getSwapEventByTxnHash = async (
+  chainId: SupportedChainIds,
   page: number,
   size: number,
   hash: Hex,
-) => getSwapEvents(page, size, undefined, hash)
+) => getSwapEvents(chainId, page, size, undefined, hash)
 
 export const checkAddress = async (address: Address) => {
   const res = await fetch(
@@ -208,7 +254,8 @@ export const checkAddress = async (address: Address) => {
 }
 
 // App analytics requests
-export const getGeneralAnalytics = async () => {
+export const getGeneralAnalytics = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } = await indexerClient.indexer.analytics.general.get({
     $query: {},
   })
@@ -224,7 +271,11 @@ export const getGeneralAnalytics = async () => {
   return data
 }
 
-export const getUsersStats = async (interval: TimeUnit) => {
+export const getUsersStats = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
   const [totalUsersResult, newUsersResult, returningUsersResult] =
     await Promise.all([
       indexerClient.indexer.analytics.users.total.get({
@@ -269,7 +320,11 @@ export const getUsersStats = async (interval: TimeUnit) => {
 
   return mergedData
 }
-export const getTransactionsStats = async (interval: TimeUnit) => {
+export const getTransactionsStats = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data: transactionsData, error: transactionsError } =
     await indexerClient.indexer.analytics['transactions'].get({
       $query: { interval },
@@ -286,7 +341,11 @@ export const getTransactionsStats = async (interval: TimeUnit) => {
   return transactionsData
 }
 
-export const getTokenVolumeStats = async (interval: TimeUnit) => {
+export const getTokenVolumeStats = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data: volumeData, error: volumeError } =
     await indexerClient.indexer.analytics['tokens-volume'].get({
       $query: { interval },
@@ -305,7 +364,8 @@ export const getTokenVolumeStats = async (interval: TimeUnit) => {
 // App analytics requests end
 
 // OogaBucks analytics requests
-export const getHolders = async () => {
+export const getHolders = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.holders.get()
 
@@ -316,7 +376,8 @@ export const getHolders = async () => {
   return data
 }
 
-export const getConvertTxn = async () => {
+export const getConvertTxn = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.convert.txn.get()
 
@@ -327,7 +388,11 @@ export const getConvertTxn = async () => {
   return data
 }
 
-export const getConvertVolume = async (interval: TimeUnit) => {
+export const getConvertVolume = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.convert.volume.get({
       $query: { interval },
@@ -340,7 +405,11 @@ export const getConvertVolume = async (interval: TimeUnit) => {
   return data
 }
 
-export const getClaimVolume = async (interval: TimeUnit) => {
+export const getClaimVolume = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.claim.volume.get({
       $query: { interval },
@@ -353,7 +422,8 @@ export const getClaimVolume = async (interval: TimeUnit) => {
   return data
 }
 
-export const getClaimTxn = async () => {
+export const getClaimTxn = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.claim.txn.get()
 
@@ -364,7 +434,8 @@ export const getClaimTxn = async () => {
   return data
 }
 
-export const getHoldingStats = async () => {
+export const getHoldingStats = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
   const { data, error } =
     await indexerClient.indexer.analytics.oogabucks.general.get()
 

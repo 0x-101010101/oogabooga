@@ -10,6 +10,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { numberBigintStringValue } from '@/lib/utils'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
@@ -45,9 +47,10 @@ type VolumeTransactionsChartProps = {
 }
 
 const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+  const { chainId } = useObConfig()
   const { data: volumeStats, isFetching: isVolumeFetching } = useQuery({
     queryKey: ['volumeStats', timeframe],
-    queryFn: () => getTokenVolumeStats(timeframe),
+    queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
   const volumeTransactionsData = useMemo(() => {
@@ -59,7 +62,10 @@ const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
         if (!acc[date]) {
           acc[date] = { date, volume: 0, cumulativeVolume: 0 }
         }
-        acc[date].volume += numberBigintStringValue(String(volume.totalVolume))
+        acc[date].volume += numberBigintStringValue(
+          // @ts-ignore
+          String(volume.totalVolume === 'NaN' ? 0 : volume.totalVolume),
+        )
         return acc
       },
       {} as {
@@ -73,7 +79,7 @@ const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
 
     let cumulativeVolume = 0
     Object.values(combined).forEach((entry) => {
-      cumulativeVolume += entry.volume
+      cumulativeVolume += Number.isNaN(entry.volume) ? 0 : entry.volume
       entry.cumulativeVolume = cumulativeVolume
     })
 

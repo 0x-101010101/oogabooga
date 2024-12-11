@@ -1,10 +1,7 @@
 import StakedTokenAmountControl from '@/app/stake/stake-form/stake-token-amount-control'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
-import {
-  OOGA_TOKEN_DETAILS,
-  STAKED_OOGA_TOKEN_DETAILS,
-  StakedTokenAmountControlTypes,
-} from '@/lib/constants'
+import { StakedTokenAmountControlTypes } from '@/lib/constants'
 import { formatWithSpaces } from '@/lib/utils'
 import { useEffect } from 'react'
 
@@ -14,6 +11,8 @@ type StakeFormFieldsProps = {
 }
 
 const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
+  const { STAKED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS } = useObConfig()
+
   const stakeForm = useStakeFormContext()
 
   const tokenAmount = stakeForm.watch('tokenAmount')

@@ -23,7 +23,7 @@ import { Controller } from 'react-hook-form'
 import { useAccount } from 'wagmi'
 
 type TokenAmountControlPops = {
-  token: Token
+  token: Token | undefined
   price: number | undefined
   usdPrice: number | undefined
   disabled?: boolean
@@ -76,21 +76,25 @@ const StakedTokenAmountControl = ({
       <div className="flex flex-row justify-between">
         <Label className="text-[10px] font-normal text-mainblack-foreground flex flex-row gap-2">
           <p> {label}</p>
-          <AddToWallet
-            size={15}
-            symbol={token.symbol}
-            address={token.address}
-            decimals={token.decimals}
-            image={token.tokenURI}
-          />
-          <LinkIcon
-            size={12}
-            link={`${BERA_CHAIN_EXPLORER}/address/${token.address}`}
-            tooltipText="View token on Explorer"
-          />
+          {token && (
+            <>
+              <AddToWallet
+                size={15}
+                symbol={token.symbol}
+                address={token.address}
+                decimals={token.decimals}
+                image={token.tokenURI}
+              />
+              <LinkIcon
+                size={12}
+                link={`${BERA_CHAIN_EXPLORER}/address/${token.address}`}
+                tooltipText="View token on Explorer"
+              />
+            </>
+          )}
         </Label>
 
-        <TokenBalance token={token} balance={allocatedBalance} />
+        {token && <TokenBalance token={token} balance={allocatedBalance} />}
       </div>
 
       <div
@@ -99,11 +103,11 @@ const StakedTokenAmountControl = ({
         <div className=" bg-input-bg  pl-3 w-[180px] flex flex-row justify-between items-center pr-2">
           <div className="flex flex-row space-x-1 items-center h-full">
             <TokenAvatar
-              tokenName={token.name}
-              tokenImageUrl={token.tokenURI}
+              tokenName={token?.name}
+              tokenImageUrl={token?.tokenURI}
               size={20}
             />
-            <p className="text-[13px]">{token.symbol}</p>
+            <p className="text-[13px]">{token?.symbol}</p>
           </div>
         </div>
 
@@ -126,7 +130,7 @@ const StakedTokenAmountControl = ({
           />
         </div>
       </div>
-      {address && isBerachain(chainId) && !disabled && (
+      {address && isBerachain(chainId) && !disabled && token && (
         <PercentSlider
           token={token}
           inputAmount={amount ?? '0'}

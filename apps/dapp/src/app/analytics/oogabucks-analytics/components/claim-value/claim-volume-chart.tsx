@@ -11,6 +11,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
@@ -46,9 +48,10 @@ type VolumeTransactionsChartProps = {
 }
 
 const ClaimVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+  const { chainId } = useObConfig()
   const { data: claimVolume, isFetching: isVolumeFetching } = useQuery({
     queryKey: ['getClaimVolume', timeframe],
-    queryFn: () => getClaimVolume(timeframe),
+    queryFn: () => getClaimVolume(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
   const claimVolumeData = useMemo(() => {

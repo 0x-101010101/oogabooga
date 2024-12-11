@@ -1,4 +1,4 @@
-import { DEFAULT_CHAIN_ID } from '@/lib/constants'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useAccount } from 'wagmi'
 
 export const useConnectedAccount = () => {

@@ -1,30 +1,38 @@
-import { CONFIG } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
-import { OOGA_TOKEN_DETAILS } from '@/lib/constants'
 import { useMemo } from 'react'
 import { parseUnits } from 'viem'
-import { useAccount, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 
 export const useApproveSoogaUsage = () => {
-  const { address } = useAccount()
+  const {
+    address,
+    chainId,
+    SOOGA_TOKEN_ADDRESS,
+    OOGA_REWARDS_ADDRESS,
+    OOGA_TOKEN_DETAILS,
+  } = useObConfig()
+
+  const { showErrorToast } = useErrorToast()
 
   const stakeForm = useStakeFormContext()
 
   const sOogaAmount = stakeForm.watch('stakedTokenAmount')
   const amount = useMemo(
-    () => parseUnits(sOogaAmount, OOGA_TOKEN_DETAILS.decimals),
-    [sOogaAmount],
+    () => parseUnits(sOogaAmount, OOGA_TOKEN_DETAILS?.decimals ?? 18),
+    [sOogaAmount, OOGA_TOKEN_DETAILS],
   )
 
   const { data: usageData, refetch } = useReadContract({
-    address: CONFIG.SOOGA_TOKEN_ADDRESS,
+    address: SOOGA_TOKEN_ADDRESS,
     abi: SOOGA_ABI,
     functionName: 'getUsageApproval',
-    args: [address!, CONFIG.OOGA_REWARDS_ADDRESS],
+    args: [address!, OOGA_REWARDS_ADDRESS!],
     query: {
-      enabled: !!address && !!CONFIG.OOGA_REWARDS_ADDRESS,
+      enabled: !!address && !!OOGA_REWARDS_ADDRESS && !!chainId,
     },
   })
 
@@ -34,12 +42,16 @@ export const useApproveSoogaUsage = () => {
   })
 
   const approveUsage = (amount: bigint) => {
-    writeContract({
-      address: CONFIG.SOOGA_TOKEN_ADDRESS,
-      abi: SOOGA_ABI,
-      functionName: 'approveUsage',
-      args: [CONFIG.OOGA_REWARDS_ADDRESS, amount],
-    })
+    if (SOOGA_TOKEN_ADDRESS && OOGA_REWARDS_ADDRESS) {
+      writeContract({
+        address: SOOGA_TOKEN_ADDRESS,
+        abi: SOOGA_ABI,
+        functionName: 'approveUsage',
+        args: [OOGA_REWARDS_ADDRESS, amount],
+      })
+    } else {
+      showErrorToast('Can not approve sOoga token on this chain')
+    }
   }
 
   const isSufficientUsageAllowance =
