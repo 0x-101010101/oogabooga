@@ -329,14 +329,18 @@ export const getTotalVolumeByToken = async (
         return null
       }
 
+      const price = isNativeAddress(entry.token)
+        ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
+        : prices[entry.token]
+
+      if (!price) {
+        return null
+      }
+
       return {
         token: entry.token,
         dateBucket: entry.dateBucket,
-        totalVolume: new BigNumber(
-          isNativeAddress(entry.token)
-            ? prices[toLowerCaseAddress(WETH_ADDRESS[CHAIN_ID])]
-            : prices[entry.token],
-        )
+        totalVolume: new BigNumber(price)
           .multipliedBy(new BigNumber(entry.totalVolume))
           .dividedBy(10 ** token.decimals),
       }
