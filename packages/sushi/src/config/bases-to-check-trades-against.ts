@@ -351,6 +351,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'NECT',
       name: 'NECTAR',
       tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
+      tags: ['stablecoins'],
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
