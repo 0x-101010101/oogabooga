@@ -7,6 +7,7 @@ import { TokenSelectButton } from '@/components/token-select/token-select-button
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import {
   DEFAULT_FROM_TOKEN,
@@ -19,13 +20,11 @@ import {
   formatTokenSymbol,
   formatWithSpaces,
   handleAmountInputChange,
-  isBerachain,
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { useAccount } from 'wagmi'
 
 type TokenAmountControlPops = {
   type: TokenAmountControlTypes
@@ -48,7 +47,7 @@ const SwapTokenAmountControl = ({
   errorMessage,
   isPriceFetching,
 }: TokenAmountControlPops) => {
-  const { address, chainId } = useAccount()
+  const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
   const styledTokenAmount = swapForm.watch(
     TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
@@ -129,15 +128,13 @@ const SwapTokenAmountControl = ({
         </div>
       </div>
       <div className={`flex flex-row justify-end items-center flex-wrap gap-2`}>
-        {type === TokenAmountControlTypes.Pay &&
-          address &&
-          isBerachain(chainId) && (
-            <PercentSlider
-              token={token}
-              inputAmount={inputAmount ?? '0'}
-              setValue={setValue}
-            />
-          )}
+        {type === TokenAmountControlTypes.Pay && address && chainId && (
+          <PercentSlider
+            token={token}
+            inputAmount={inputAmount ?? '0'}
+            setValue={setValue}
+          />
+        )}
 
         <TokenBalance token={token} />
       </div>

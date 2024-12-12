@@ -10,16 +10,14 @@ import StakeForm from '@/app/stake/stake-form/stake-form'
 import StakingStats from '@/app/stake/staking-stats/staking-stats'
 import UnstakeForm from '@/app/stake/unstake-form/unstake-form'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
-import { isBerachain } from '@/lib/utils'
 import { useEffect } from 'react'
-import { useChainId } from 'wagmi'
 
 const StakeTypeTabs = () => {
   const stakeForm = useStakeFormContext()
   const formType = stakeForm.watch('formType')
-  const chainId = useChainId()
-  const isBerachainId = isBerachain(chainId)
+  const { chainId } = useObConfig()
 
   const handleFormTypeChange = (formType: string) => {
     stakeForm.setValue('formType', formType)
@@ -39,7 +37,7 @@ const StakeTypeTabs = () => {
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {isBerachainId && (
+      {chainId && (
         <ObTabs
           activeTab={formType}
           tabs={STAKE_FORM_TABS}
@@ -52,7 +50,7 @@ const StakeTypeTabs = () => {
 
       <StakingStats />
 
-      {isBerachainId && (
+      {chainId && (
         <>
           {formType === STAKE_FORM_TABS[0].value && <StakeForm />}
 

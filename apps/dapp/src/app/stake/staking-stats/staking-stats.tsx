@@ -11,7 +11,7 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
-import { formatBigIntTokenAmount, formatUsd, isBerachain } from '@/lib/utils'
+import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
 import { useAPY } from '../hooks/use-apy'
@@ -30,11 +30,11 @@ const StakingStats = () => {
 
   const { data: oogaBalance } = useTokenBalance({
     token: OOGA_TOKEN_DETAILS,
-    enabled: isBerachain(chainId),
+    enabled: !!chainId,
   })
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
-    enabled: isBerachain(chainId),
+    enabled: !!chainId,
   })
   const { rewardsAmount } = useAvailableRewardsAmount({
     refetchInterval: 2000,

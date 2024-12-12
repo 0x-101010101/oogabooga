@@ -4,7 +4,7 @@ import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
-import { getErrorArray, isBerachain } from '@/lib/utils'
+import { getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
@@ -30,7 +30,7 @@ export const useClaim = () => {
     functionName: 'balanceOf',
     args: [address!],
     query: {
-      enabled: !!address && isBerachain(chainId),
+      enabled: !!address && !!chainId,
     },
   })
 

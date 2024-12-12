@@ -1,8 +1,8 @@
 import type { Token } from '@/api/ob-api/types'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { formatBigIntTokenAmount, isBerachain } from '@/lib/utils'
-import { useChainId } from 'wagmi'
+import { formatBigIntTokenAmount } from '@/lib/utils'
 
 type TokenBalanceProps = {
   token: Token
@@ -10,10 +10,10 @@ type TokenBalanceProps = {
 }
 
 const TokenBalance = ({ token, balance }: TokenBalanceProps) => {
-  const chainId = useChainId()
+  const { chainId } = useObConfig()
   const { data, isFetching, error } = useTokenBalance({
     token,
-    enabled: isBerachain(chainId),
+    enabled: !!chainId,
   })
 
   return (

@@ -1,7 +1,6 @@
 import { useAllowance } from '@/hooks/use-allowance'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
-import { isBerachain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
@@ -44,7 +43,7 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     amount: tradeData?.hasExecutionArgs
       ? (tradeData.routerArgs.swapTokenInfo.inputAmount ?? 0n)
       : 0n,
-    enabled: isBerachain(chainId),
+    enabled: !!chainId,
   })
 
   const {

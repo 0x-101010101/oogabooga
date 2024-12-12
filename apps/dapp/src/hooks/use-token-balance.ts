@@ -17,7 +17,7 @@ export const useTokenBalance = ({
 
   const { data, isFetching, error, isLoading } = useBalance({
     address,
-    ...(token
+    ...(token && enabled
       ? typeof token === 'string'
         ? { token }
         : token.isNative

@@ -6,6 +6,7 @@ import TokenAvatar from '@/components/token-avatar/token-avatar'
 import TokenBalance from '@/components/token-balance/token-balance'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import {
   BERA_CHAIN_EXPLORER,
@@ -13,14 +14,9 @@ import {
   STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type StakedTokenAmountControlTypes,
 } from '@/lib/constants'
-import {
-  formatWithSpaces,
-  handleAmountInputChange,
-  isBerachain,
-} from '@/lib/utils'
+import { formatWithSpaces, handleAmountInputChange } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { useAccount } from 'wagmi'
 
 type TokenAmountControlPops = {
   token: Token | undefined
@@ -42,7 +38,7 @@ const StakedTokenAmountControl = ({
   type,
   allocatedBalance,
 }: TokenAmountControlPops) => {
-  const { address, chainId } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const stakeForm = useStakeFormContext()
   const styledTokenAmount = stakeForm.watch(
@@ -130,7 +126,7 @@ const StakedTokenAmountControl = ({
           />
         </div>
       </div>
-      {address && isBerachain(chainId) && !disabled && token && (
+      {address && chainId && !disabled && token && (
         <PercentSlider
           token={token}
           inputAmount={amount ?? '0'}

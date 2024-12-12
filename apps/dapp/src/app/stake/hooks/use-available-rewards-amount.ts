@@ -1,7 +1,7 @@
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
-import { getErrorArray, isBerachain } from '@/lib/utils'
+import { getErrorArray } from '@/lib/utils'
 import { useMemo } from 'react'
 import { useReadContract } from 'wagmi'
 
@@ -26,11 +26,7 @@ export const useAvailableRewardsAmount = ({
     functionName: 'pendingRewardsAmount',
     args: [OOGA_TOKEN_ADDRESS!, address!],
     query: {
-      enabled:
-        !!address &&
-        isBerachain(chainId) &&
-        !!chainId &&
-        !!OOGA_REWARDS_ADDRESS,
+      enabled: !!address && !!chainId && !!OOGA_REWARDS_ADDRESS,
       refetchInterval,
     },
   })

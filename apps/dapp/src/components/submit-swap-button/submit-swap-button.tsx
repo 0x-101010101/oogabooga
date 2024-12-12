@@ -1,13 +1,13 @@
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { debounce } from 'lodash'
 import { useMemo } from 'react'
-import { useAccount } from 'wagmi'
 
 type SubmitSwapButtonProps = {
   handleClick: () => void
@@ -23,14 +23,14 @@ const SubmitSwapButton = ({
   disableSwapButton,
 }: SubmitSwapButtonProps) => {
   const swapForm = useSwapFormContext()
-  const { address, chainId } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const fromToken = useOBStore.use.fromToken()
 
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
   const toTokenAmount = swapForm.watch('toTokenAmount')
 
-  const { data } = useTokenBalance({ token: fromToken })
+  const { data } = useTokenBalance({ token: fromToken, enabled: !!chainId })
 
   const isEnoughBalance = useMemo(() => {
     if (!data) return false

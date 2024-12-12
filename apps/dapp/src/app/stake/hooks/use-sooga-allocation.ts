@@ -8,7 +8,6 @@ import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
 import {
   formatBigIntTokenAmount,
   getErrorArray,
-  isBerachain,
   roundAmount,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
@@ -61,7 +60,7 @@ export const useSoogaAllocation = ({
       },
     ],
     query: {
-      enabled: !!address && isBerachain(chainId),
+      enabled: !!address && !!chainId,
     },
   })
 

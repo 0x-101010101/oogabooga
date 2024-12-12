@@ -1,3 +1,4 @@
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { BERA_EPSILON } from '@/lib/constants'
 import { formatBigIntTokenAmount } from '@/lib/utils'
@@ -11,7 +12,8 @@ export const useFeeExceedsAmount = () => {
 
   const fromToken = useOBStore.use.fromToken()
 
-  const { data } = useTokenBalance({ token: fromToken })
+  const { chainId } = useObConfig()
+  const { data } = useTokenBalance({ token: fromToken, enabled: !!chainId })
 
   const isFeesExceedAmountError = useMemo(() => {
     if (

@@ -3,7 +3,7 @@ import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
-import { getErrorArray, isBerachain } from '@/lib/utils'
+import { getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
 import { encodeFunctionData } from 'viem'
@@ -35,7 +35,7 @@ export const useTradeData = () => {
             enabled:
               data.status === 'Success' &&
               !!address &&
-              isBerachain(chainId) &&
+              !!chainId &&
               !isFetching,
           },
         }
