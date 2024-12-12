@@ -164,8 +164,8 @@ function factoryMarginal(): FactoryMarginal {
 
 export function factoryBexV2Weighted(): FactoryBalancerV2 {
   return {
-    // TODO: add subgraph when available
-    subgraphUrl: '',
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
     provider: LiquidityProviders.BexWeighted,
   }
@@ -173,8 +173,8 @@ export function factoryBexV2Weighted(): FactoryBalancerV2 {
 
 export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
   return {
-    // TODO: add subgraph when available
-    subgraphUrl: '',
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
     provider: LiquidityProviders.BexComposableStable,
   }
@@ -280,8 +280,8 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesBerp: [factoryBerp()],
     // factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_CARTIO),
     // factoryMarginal: factoryMarginal(),
-    // factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
-    // factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
+    factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
+    factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
     // TODO: add once deployed

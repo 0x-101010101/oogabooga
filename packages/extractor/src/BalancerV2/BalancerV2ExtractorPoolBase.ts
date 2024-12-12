@@ -449,8 +449,8 @@ export abstract class BalancerV2ExtractorPoolBase<
     })
 
     this.poolPermanentCache.add({
-      address: poolAddress,
-      vault: factory.vault,
+      address: toLowerCaseAddress(poolAddress),
+      vault: toLowerCaseAddress(factory.vault),
       poolType,
     })
 
@@ -544,7 +544,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     return (
       !!cacheRecord.address &&
       !!cacheRecord.vault &&
-      this.factoryMap.has(cacheRecord.vault)
+      this.factoryMap.has(toLowerCaseAddress(cacheRecord.vault))
     )
   }
 
@@ -702,7 +702,10 @@ export abstract class BalancerV2ExtractorPoolBase<
         if (cachedPools.has(r.address.toLowerCase())) return
         cachedPools.add(r.address.toLowerCase())
         try {
-          await this.addPool(r, this.factoryMap.get(r.vault)!)
+          await this.addPool(
+            r,
+            this.factoryMap.get(toLowerCaseAddress(r.vault))!,
+          )
         } catch (e) {
           logger.extractorError(
             `${this.logPrefix}: Pool ${r.address} reading from cache failed`,
@@ -787,8 +790,8 @@ export abstract class BalancerV2ExtractorPoolBase<
       address: poolCoreMetadata.address,
     })
     this.poolPermanentCache.add({
-      vault: factory.vault,
-      address: poolCoreMetadata.address,
+      vault: toLowerCaseAddress(factory.vault),
+      address: toLowerCaseAddress(poolCoreMetadata.address),
       poolType: poolCoreMetadata.poolType,
     })
 
@@ -800,9 +803,6 @@ export abstract class BalancerV2ExtractorPoolBase<
   private async getFetchingPoolsForTokenPairs(
     tokenPairs: [Token, Token][],
   ): Promise<BalancerV2PoolCode<Pool>[]> {
-    logger.debug(
-      'BalancerV2 (ComposableStable): getFetchingPoolsForTokenPairs enter',
-    )
     const allPoolsMetadata = await Promise.all(
       this.factories.map(async (factory) => {
         const poolsMetadataResult = await this.queryPoolsMetadata(factory)
@@ -844,7 +844,7 @@ export abstract class BalancerV2ExtractorPoolBase<
             poolMetadata.tokens.some(
               ({ address }) => address === toLowerCaseAddress(token1.address),
             ) &&
-            this.factoryMap.has(factory.vault)
+            this.factoryMap.has(toLowerCaseAddress(factory.vault))
           ) {
             eligiblePoolsMetadata.push({
               poolMetadata,
@@ -912,8 +912,8 @@ export abstract class BalancerV2ExtractorPoolBase<
         this.poolMap.set(poolMetadata.address, poolTracker)
 
         this.poolPermanentCache.add({
-          address: poolMetadata.address,
-          vault: factory.vault,
+          address: toLowerCaseAddress(poolMetadata.address),
+          vault: toLowerCaseAddress(factory.vault),
           poolType: poolMetadata.poolType,
         })
         logger.extractorInfo(
