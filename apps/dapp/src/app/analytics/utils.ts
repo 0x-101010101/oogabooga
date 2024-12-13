@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 
 export const formatNumberTick = (value: number, isUSD?: boolean) => {
   const formattedValue =
-    value > 1000000
+    value > 1000
       ? formatLargeNumber(value)
       : value.toLocaleString('en-US').replace(/,/g, ' ')
 

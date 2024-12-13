@@ -115,7 +115,6 @@ export const getLiquidityProvidersList = async (chainId: SupportedChainIds) => {
   return data
 }
 
-// TODO: support multiple chains
 export const getTradeData = async (
   chainId: SupportedChainIds,
   {
@@ -392,6 +391,22 @@ export const getConvertTxn = async (chainId: SupportedChainIds) => {
   return data
 }
 
+export const getHoldersCumulative = async (
+  chainId: SupportedChainIds,
+  interval: TimeUnit,
+) => {
+  const indexerClient = getIndexerClient(chainId)
+  const { data, error } =
+    await indexerClient.indexer.analytics.oogabucks.holders.cumulative.get({
+      $query: { interval },
+    })
+
+  if (error) {
+    throw new Error('Wrong response')
+  }
+
+  return data
+}
 export const getConvertVolume = async (
   chainId: SupportedChainIds,
   interval: TimeUnit,

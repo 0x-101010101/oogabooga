@@ -28,12 +28,12 @@ import {
 } from 'recharts'
 
 const chartConfig = {
-  transactions: {
-    label: 'Transactions',
-    color: '#404040',
-  },
   volume: {
     label: 'Volume',
+    color: '#404040',
+  },
+  cumulativeVolume: {
+    label: 'Cumulative Volume',
     color: '#F5C142',
   },
 } satisfies ChartConfig
@@ -159,7 +159,7 @@ const ClaimVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
             dataKey="volume"
             onMouseEnter={handleClick}
             yAxisId="left"
-            fill="var(--color-transactions)"
+            fill="var(--color-volume)"
           >
             {claimVolumeData.map((_entry, index) => (
               <Cell
@@ -173,7 +173,7 @@ const ClaimVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
           <Line
             type="monotone"
             dataKey="cumulativeVolume"
-            stroke="var(--color-volume)"
+            stroke="var(--color-cumulativeVolume)"
             strokeWidth={2}
             yAxisId="right"
             dot={false}

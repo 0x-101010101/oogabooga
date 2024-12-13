@@ -1,7 +1,6 @@
 'use client'
-import { getConvertVolume } from '@/api/ob-api/ob-api'
+import { getHoldersCumulative } from '@/api/ob-api/ob-api'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
-import { OOGA_BUCKS_TOKEN_DETAILS } from '@/app/oogabucks/constant'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   type ChartConfig,
@@ -13,7 +12,6 @@ import {
 } from '@/components/ui/chart'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { formatBigIntTokenAmount } from '@/lib/utils'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -28,68 +26,46 @@ import {
 } from 'recharts'
 
 const chartConfig = {
-  transactions: {
-    label: 'Transactions',
+  holders: {
+    label: 'New holders',
     color: '#404040',
   },
-  volume: {
-    label: 'Volume',
+  cumulativeHolders: {
+    label: 'Total Holders',
     color: '#F5C142',
   },
 } satisfies ChartConfig
 
 const LEGEND_LABELS = {
-  volume: 'Volume',
-  cumulativeVolume: 'Cumulative Volume',
+  holders: 'Holders',
+  cumulativeHolders: 'Cumulative Holders',
 }
 
-type VolumeTransactionsChartProps = {
+type HoldersChartProps = {
   timeframe: TimeUnit
 }
 
-const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
+const HoldersChart = ({ timeframe }: HoldersChartProps) => {
   const { chainId } = useObConfig()
-  const { data: convertVolume, isFetching: isVolumeFetching } = useQuery({
-    queryKey: ['getConvertVolume', timeframe],
-    queryFn: () => getConvertVolume(chainId ?? DEFAULT_CHAIN_ID, timeframe),
+  const { data: holdersData, isFetching: isHoldersFetching } = useQuery({
+    queryKey: ['getHoldersCumulative', timeframe],
+    queryFn: () => getHoldersCumulative(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
-  const claimVolumeData = useMemo(() => {
-    if (!convertVolume) return []
+  const transformedHoldersData = useMemo(() => {
+    if (!holdersData) return []
 
-    const combined = convertVolume.reduce(
-      (acc, volume) => {
-        const date = volume.dateBucket.toString()
-        if (!acc[date]) {
-          acc[date] = { date, volume: 0, cumulativeVolume: 0 }
-        }
-        acc[date].volume += Number(
-          formatBigIntTokenAmount(
-            BigInt(volume.totalVolume ?? 0),
-            OOGA_BUCKS_TOKEN_DETAILS.decimals,
-          ),
-        )
-        return acc
-      },
-      {} as {
-        [key: string]: {
-          date: string
-          volume: number
-          cumulativeVolume: number
-        }
-      },
-    )
+    return holdersData?.map((data, index, array) => {
+      const previousCumulativeHolders = index > 0 ? array[index - 1].holders : 0
+      const holders = data.holders - previousCumulativeHolders
 
-    let cumulativeVolume = 0
-    Object.values(combined).forEach((entry) => {
-      cumulativeVolume += entry.volume
-      entry.cumulativeVolume = cumulativeVolume
+      return {
+        ...data,
+        holders,
+        cumulativeHolders: data.holders,
+      }
     })
-
-    return Object.values(combined).sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    )
-  }, [convertVolume])
+  }, [holdersData])
 
   const [hoveredBar, setHoveredBar] = useState<any>()
 
@@ -97,19 +73,19 @@ const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
     setHoveredBar(index)
   }
 
-  if (isVolumeFetching)
+  if (isHoldersFetching)
     return (
       <div className="flex flex-row w-full h-full justify-center items-center">
         <ObLoader horizontal />
       </div>
     )
 
-  if (!convertVolume) return null
+  if (!holdersData) return null
 
   return (
     <div className="flex flex-row w-full h-full justify-center items-center">
       <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-        <ComposedChart accessibilityLayer data={claimVolumeData}>
+        <ComposedChart accessibilityLayer data={transformedHoldersData}>
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="date"
@@ -122,14 +98,14 @@ const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
           <YAxis
             yAxisId="left"
             stroke="none"
-            tickFormatter={(value) => formatNumberTick(value, true)}
+            tickFormatter={(value) => formatNumberTick(value, false)}
             tick={{ fontSize: '10px', fontWeight: 500 }}
           />
           <YAxis
             yAxisId="right"
             orientation="right"
             stroke="none"
-            tickFormatter={(value) => formatNumberTick(value, true)}
+            tickFormatter={(value) => formatNumberTick(value, false)}
             tick={{ fontSize: '10px', fontWeight: 500 }}
           />
           <ChartTooltip
@@ -156,12 +132,12 @@ const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
             }
           />
           <Bar
-            dataKey="volume"
+            dataKey="holders"
             onMouseEnter={handleClick}
             yAxisId="left"
-            fill="var(--color-transactions)"
+            fill="var(--color-holders)"
           >
-            {claimVolumeData.map((_entry, index) => (
+            {transformedHoldersData.map((_entry, index) => (
               <Cell
                 cursor="pointer"
                 fill={index === hoveredBar ? '#787878' : '#404040'}
@@ -172,8 +148,8 @@ const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
           </Bar>
           <Line
             type="monotone"
-            dataKey="cumulativeVolume"
-            stroke="var(--color-volume)"
+            dataKey="cumulativeHolders"
+            stroke="var(--color-cumulativeHolders)"
             strokeWidth={2}
             yAxisId="right"
             dot={false}
@@ -184,4 +160,4 @@ const ConvertVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   )
 }
 
-export default ConvertVolumeChart
+export default HoldersChart
