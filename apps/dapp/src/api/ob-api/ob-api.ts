@@ -52,7 +52,11 @@ const getRouterClient = (chainId: SupportedChainIds) => {
 
 export const getTokenList = async (chainId: SupportedChainIds) => {
   const tokenListClient = getTokenListClient(chainId)
-  const tokens = await tokenListClient['token-list'].tokens.get()
+  const tokens = await tokenListClient['token-list'].tokens.get({
+    $query: {
+      chainId: chainId.toString(),
+    },
+  })
   return tokens.data
 }
 

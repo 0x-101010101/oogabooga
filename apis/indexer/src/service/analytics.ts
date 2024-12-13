@@ -153,7 +153,9 @@ const inMemoryCache: {
 
 const getTokenList = async () => {
   if (!inMemoryCache.tokenList) {
-    const { data, error } = await tokenListAPIClient['token-list'].tokens.get()
+    const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
+      $query: {},
+    })
 
     if (error) {
       logger.error('Error encountered while fetching token list', error)
