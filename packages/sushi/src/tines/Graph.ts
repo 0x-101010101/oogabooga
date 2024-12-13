@@ -1245,6 +1245,7 @@ export class Graph {
     } else {
       amountInBI = getBigInt(amountIn)
     }
+    const enlargedAmountIn = amountIn * 10
 
     let routeValues: number[] = []
     if (Array.isArray(mode)) {
@@ -1268,7 +1269,11 @@ export class Graph {
     let step
     for (step = 0; step < routeValues.length; ++step) {
       const routeValue = routeValues[step] as number
-      const p = this.findBestPathExactIn(from, to, amountIn * routeValue)
+      const p = this.findBestPathExactIn(
+        from,
+        to,
+        enlargedAmountIn * routeValue,
+      )
       if (!p) {
         break
       } else {
