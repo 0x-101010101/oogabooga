@@ -267,6 +267,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN_CARTIO]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN_CARTIO],
+      transport: http(RPC_URL),
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_CARTIO)],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_CARTIO)],
