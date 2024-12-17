@@ -22,3 +22,23 @@ export const swapFeeQuotes = onchainTable('swap_fee_quotes', (t) => ({
   timestamp: t.timestamp({ withTimezone: true }).notNull(),
   txnHash: t.hex().notNull(),
 }))
+
+export const obRouterSwap = onchainTable('ob_router_swap', (t) => ({
+  id: t.text().primaryKey(),
+  sender: t.hex().notNull(),
+  // Empty on OBRouterV0
+  to: t.hex(),
+  inputToken: t.hex().notNull(),
+  outputToken: t.hex().notNull(),
+  inputAmount: t.bigint().notNull(),
+  amountOut: t.bigint().notNull(),
+  // Empty on Router
+  slippage: t.bigint(),
+  // Empty on Router
+  referralCode: t.integer(),
+  chainId: t.integer().notNull(),
+  contract: t.hex().notNull(),
+  blockNumber: t.integer().notNull(),
+  timestamp: t.timestamp({ withTimezone: true }).notNull(),
+  txnHash: t.hex().notNull(),
+}))

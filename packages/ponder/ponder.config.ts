@@ -2,9 +2,20 @@ import { createConfig } from '@ponder/core'
 import { http } from 'viem'
 
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
+import { OBRouterV0Abi } from './abis/OBRouterV0Abi'
+import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
 import { OogaBucksAbi } from './abis/OogaBucksAbi'
+import { RouterAbi } from './abis/RouterAbi'
 
-export const getConfig = (arbRPC?: string, bArtioRPC?: string) =>
+export const getConfig = ({
+  arbRPC,
+  bArtioRPC,
+  cArtioRPC,
+}: {
+  arbRPC?: string
+  bArtioRPC?: string
+  cArtioRPC?: string
+}) =>
   createConfig({
     networks: {
       arbitrumOne: {
@@ -14,6 +25,10 @@ export const getConfig = (arbRPC?: string, bArtioRPC?: string) =>
       bArtioBerachain: {
         chainId: 80084,
         transport: http(bArtioRPC),
+      },
+      cArtioBerachain: {
+        chainId: 80000,
+        transport: http(cArtioRPC),
       },
     },
     contracts: {
@@ -28,6 +43,41 @@ export const getConfig = (arbRPC?: string, bArtioRPC?: string) =>
         abi: OBExecutorAbi,
         address: '0x16AF8dFE7584C94e04c764CA004B5D5feB72fA9f',
         startBlock: 7651849,
+      },
+      Router: {
+        network: 'bArtioBerachain',
+        abi: RouterAbi,
+        address: [
+          '0x3d58436B0341c8af14592A9fb86940a13EE2CE09',
+          '0x20e7a6ad9c2a63b00efad0afb9251477b8f95db6',
+        ],
+        startBlock: 622030,
+      },
+      OBRouterV0: {
+        network: 'bArtioBerachain',
+        abi: OBRouterV0Abi,
+        address: [
+          '0x014e37443C5112E4312F04Ce9eC60f600c46e71b',
+          '0x7bC98B68bCBb16cEC81EdDcEa1A3746Fdc5025A4',
+        ],
+        startBlock: 2437990,
+      },
+      OBRouterV1: {
+        network: {
+          bArtioBerachain: {
+            address: [
+              '0xFCc7bc3327250ca7e27a3b51ff1c38e2C2470AC7',
+              '0xA954f73434D48df52040eC85b30209C53b560B6B',
+              '0xF6eDCa3C79b4A3DFA82418e278a81604083b999D',
+            ],
+            startBlock: 3665189,
+          },
+          cArtioBerachain: {
+            address: '0xA2045789769A8fb42Fb0DCD81e6e0a3fE316143A',
+            startBlock: 1661467,
+          },
+        },
+        abi: OBRouterV1Abi,
       },
     },
   })
