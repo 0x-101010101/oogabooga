@@ -61,7 +61,7 @@
     "tailwindcss-animate": "^1.0.7",
     "date-fns": "4.1.0",
     "viem": "2.21.55",
-    "wagmi": "2.13.4",
+    "wagmi": "2.14.3",
     "zod": "3.23.8",
     "zustand": "4.5.5"
   },
