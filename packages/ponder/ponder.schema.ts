@@ -35,7 +35,7 @@ export const obRouterSwap = onchainTable('ob_router_swap', (t) => ({
   // Empty on Router
   slippage: t.bigint(),
   // Empty on Router
-  referralCode: t.integer(),
+  referralCode: t.int8({ mode: 'number' }),
   chainId: t.integer().notNull(),
   contract: t.hex().notNull(),
   blockNumber: t.integer().notNull(),
