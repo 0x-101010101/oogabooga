@@ -12,7 +12,11 @@ export const formatTimestamp = (timestamp: number): string => {
   return moment
     .unix(timestamp)
     .tz(moment.tz.guess())
-    .format('DD MMM YYYY HH:mm:ss [(]z [UTC)]')
+    .format('DD MMM YYYY HH:mm:ss')
+}
+
+export const getCurrentTimezoneString = (): string => {
+  return moment.tz(moment.tz.guess()).format(' [(]z [UTC)]')
 }
 
 export async function fetchSwaps(

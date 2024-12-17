@@ -1,6 +1,10 @@
 import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
 import { TokenAmount } from '@/app/explorer/tx-table/token-amount'
-import { fetchSwaps, formatTimestamp } from '@/app/explorer/utils'
+import {
+  fetchSwaps,
+  formatTimestamp,
+  getCurrentTimezoneString,
+} from '@/app/explorer/utils'
 import CopyLabel from '@/components/copy-label/copy-label'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
@@ -114,7 +118,9 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
               )}
               <div className="h-[20px] flex-1">From </div>
               <div className="h-[20px] flex-1">To </div>
-              <div className="h-[20px] flex-1 text-right !pr-[50px]">Date</div>
+              <div className="h-[20px] flex-1 text-right !pr-[50px]">
+                Date {getCurrentTimezoneString()}
+              </div>
             </div>
           )}
 

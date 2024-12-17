@@ -1,5 +1,5 @@
 import { getConvertTxn } from '@/api/ob-api/ob-api'
-import { formatTimestamp } from '@/app/explorer/utils'
+import { formatTimestamp, getCurrentTimezoneString } from '@/app/explorer/utils'
 import { OOGA_BUCKS_TOKEN_DETAILS } from '@/app/oogabucks/constant'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import ObCard from '@/components/ob-card/ob-card'
@@ -35,7 +35,9 @@ const ConvertTxn = () => {
                     <th className="text-left pb-2">Address</th>
                     <th className="text-left pb-2">Tx hash</th>
                     <th className="text-center pb-2">Amount</th>
-                    <th className="text-right pb-2">Date</th>
+                    <th className="text-right pb-2">
+                      Date {getCurrentTimezoneString()}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
