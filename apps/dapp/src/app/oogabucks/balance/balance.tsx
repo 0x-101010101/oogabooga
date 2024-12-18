@@ -4,13 +4,13 @@ import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import Confetti from '@/components/confeti/confetti'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONFIG } from '@/config/env'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import Image from 'next/image'
+import { useChainId } from 'wagmi'
 
 const Balance = () => {
-  const { chainId } = useObConfig()
+  const chainId = useChainId()
   const { data, isFetching } = useTokenBalance({
     token: CONFIG.OOGA_BUCK,
     enabled: !!chainId,
