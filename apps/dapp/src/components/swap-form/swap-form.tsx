@@ -111,6 +111,16 @@ const SwapForm = ({
 
   const { isFeesExceedAmountError } = useFeeExceedsAmount()
 
+  const isSwapButtonLoading =
+    isAllowanceFetching ||
+    isAskForAllowancePending ||
+    isPending ||
+    (isSufficientAllowance &&
+      (gasEstimation.isFetching ||
+        (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
+    (isSufficientAllowance &&
+      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing))
+
   return (
     <>
       <ObCard
@@ -157,18 +167,7 @@ const SwapForm = ({
             <SubmitSwapButton
               handleClick={handleSwap}
               isSwapPossible={isSufficientAllowance}
-              isLoading={
-                isAllowanceFetching ||
-                isAskForAllowancePending ||
-                isPending ||
-                (isSufficientAllowance &&
-                  (gasEstimation.isFetching ||
-                    (!gasEstimation.isFetching &&
-                      !gasEstimation.estimatedGasAmount))) ||
-                (isSufficientAllowance &&
-                  (!!isTradeDataLoading ||
-                    gasEstimation.isTransactionPreparing))
-              }
+              isLoading={isSwapButtonLoading}
               disableSwapButton={disableSwapButton}
             />
           </>

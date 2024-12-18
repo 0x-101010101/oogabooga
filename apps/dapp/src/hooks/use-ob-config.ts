@@ -38,11 +38,14 @@ export const useObConfig = () => {
     tags: ['bluechip'],
   } as Token
 
+  const isConnected = !!(account.chainId && account.address)
+
   return {
     ...account,
     ...currentChainConfig,
     OOGA_TOKEN_DETAILS,
     STAKED_OOGA_TOKEN_DETAILS,
     chainId: isSupportedChainId(account.chainId) ? account.chainId : undefined,
+    isConnected,
   }
 }

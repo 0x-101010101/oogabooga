@@ -11,7 +11,7 @@ type ConfigType = {
   OOGA_TOKEN_ADDRESS: Address
   SOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
-  UNSTAKE_VESTING_BASE_UNIT: number // todo maybe change this in the future. It is not ideal
+  UNSTAKE_VESTING_BASE_UNIT: number
   CHAIN_ID: number
 }
 

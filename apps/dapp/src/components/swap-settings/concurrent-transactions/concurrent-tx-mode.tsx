@@ -1,0 +1,29 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import { useOBPersistedStore } from '@/store/persisted-store'
+
+const ConcurrentTxMode = () => {
+  const isChecked = useOBPersistedStore.use.concurrentTransactionsMode()
+  const setConcurrentTransactionsMode =
+    useOBPersistedStore.use.setConcurrentTransactionsMode()
+  return (
+    <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
+      <p className="text-[14px] ">Transactions settings</p>
+      <div className="flex items-center mb-2">
+        <Checkbox
+          id="concurrent-mode"
+          checked={isChecked}
+          onCheckedChange={setConcurrentTransactionsMode}
+          className="form-checkbox h-5 w-5 text-blue-600 focus:ring-blue-500"
+        />
+        <label
+          htmlFor="concurrent-mode"
+          className="ml-2 text-[12px] cursor-pointer"
+        >
+          Concurrent transactions mode
+        </label>
+      </div>
+    </div>
+  )
+}
+
+export default ConcurrentTxMode

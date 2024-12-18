@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useSankeySize } from '@/hooks/use-sankey-size'
+import { useSankeySize } from '@/hooks/sankey/use-sankey-size'
 
 type TokenRouteDialogProps = {
   open: boolean

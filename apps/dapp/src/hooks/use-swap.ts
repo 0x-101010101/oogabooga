@@ -1,11 +1,12 @@
 import { useAllowance } from '@/hooks/use-allowance'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
-import { useSwapTransaction } from './use-swap-transaction'
+import { useSwapTransaction } from './swap/use-swap-transaction'
 import type { TradeData } from './use-trade-data'
 
 type UseSwapProps = {
@@ -15,6 +16,8 @@ type UseSwapProps = {
 
 export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
   const fromToken = useOBStore.use.fromToken()
+  const isConcurrentTransactionsMode =
+    useOBPersistedStore.use.concurrentTransactionsMode()
 
   const { chainId } = useAccount()
 
@@ -73,7 +76,9 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     }
   }
 
-  const isPending = isAskForAllowancePending || isSwapTransactionPending
+  const isPending =
+    isAskForAllowancePending ||
+    (!isConcurrentTransactionsMode && isSwapTransactionPending)
   const error = transactionError ?? allowanceError
 
   return {

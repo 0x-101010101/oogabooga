@@ -53,7 +53,7 @@ type ConfigType = {
   IS_GASLESS_TX_ENABLED: boolean
   IS_CUSTOM_TOKENS_AVAILABLE: boolean
   OB_URL: string
-  UNSTAKE_VESTING_BASE_UNIT: number // todo maybe change this in the future. It is not ideal
+  UNSTAKE_VESTING_BASE_UNIT: number
   OOGA_BUCK: Address
   OOGA_BUCK_CONVERTER: Address
   ARB_USDC_ADDRESS: Address
@@ -63,6 +63,7 @@ type ConfigType = {
   IS_PRIORITY_TRANSACTIONS: boolean
   CHAIN_CONFIG: Record<SupportDevChainIds | SupportProdChainIds, ChainConfig>
   OB_API_BASE_URL: string
+  IS_CONCURRENT_TRANSACTIONS: boolean
 }
 
 const DEVELOPMENT_CONFIG: ConfigType = {
@@ -82,6 +83,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
   OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
+  IS_CONCURRENT_TRANSACTIONS: true,
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
@@ -101,6 +103,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
   OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
+  IS_CONCURRENT_TRANSACTIONS: false,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG

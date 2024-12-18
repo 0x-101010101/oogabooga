@@ -2,6 +2,7 @@
 
 import LiquidityProviders from '@/components/liquidity-providers/liquidity-providers'
 import SlippageField from '@/components/slippage-field/slippage-field'
+import ConcurrentTxMode from '@/components/swap-settings/concurrent-transactions/concurrent-tx-mode'
 import { SLIPPAGE_TABS } from '@/components/swap-settings/constant'
 import GaslessSettings from '@/components/swap-settings/gasless-settings/gasless-settings'
 import SettingsTabs from '@/components/swap-settings/tabs/settings-tabs'
@@ -59,7 +60,6 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
           </DialogTitle>
         </DialogHeader>
         <div className="w-full border-b" />
-
         <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
           <p className="text-[14px] ">Slippage Tolerance (%)</p>
           <SettingsTabs
@@ -79,6 +79,8 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
         {CONFIG.IS_GASLESS_TX_ENABLED && <GaslessSettings />}
 
         <LiquidityProviders />
+
+        {CONFIG.IS_CONCURRENT_TRANSACTIONS && <ConcurrentTxMode />}
       </DialogContent>
     </Dialog>
   )

@@ -11,6 +11,7 @@ interface ObPersistedState {
   selectedLiquidityProviders: LiquidityProvidersType
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
+  concurrentTransactionsMode: boolean
 }
 
 interface ObPersistedActions {
@@ -20,6 +21,7 @@ interface ObPersistedActions {
   setSankeyPalette: (palette: number) => void
   addUserToken: (token: Token & PriceData) => void
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
+  setConcurrentTransactionsMode: (mode: boolean) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -30,6 +32,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       selectedLiquidityProviders: [],
       sankeyPalette: 0,
       userTokens: [],
+      concurrentTransactionsMode: false,
 
       addUserToken: (token) => {
         set((state) => {
@@ -42,6 +45,8 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
           return { userTokens }
         })
       },
+      setConcurrentTransactionsMode: (mode) =>
+        set({ concurrentTransactionsMode: mode }),
       removeMainListDuplicates: (mainList) => {
         set((state) => {
           const userTokens = state.userTokens.filter(

@@ -228,7 +228,6 @@ const ObConnectButton = ({
                       />
                     </div>
                   </div>
-                  {/*TODO native balance design*/}
                   {showNativeBalance && account.displayBalance
                     ? ` (${account.displayBalance})`
                     : ''}

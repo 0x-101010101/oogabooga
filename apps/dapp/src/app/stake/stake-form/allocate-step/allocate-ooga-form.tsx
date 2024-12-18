@@ -5,7 +5,6 @@ import StakeFormFields from '@/app/stake/stake-form/stake-form-fields'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { useAllowance } from '@/hooks/use-allowance'
-import { useConnectedAccount } from '@/hooks/use-connected-account'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
@@ -26,7 +25,7 @@ const AllocateOogaForm = ({
   const { STAKED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS, SOOGA_TOKEN_ADDRESS } =
     useObConfig()
 
-  const { isConnected } = useConnectedAccount()
+  const { isConnected } = useObConfig()
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
 

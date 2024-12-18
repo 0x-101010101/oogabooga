@@ -8,10 +8,7 @@ import {
   USER_REJECTED_ERROR_MESSAGE,
 } from '@/lib/constants'
 import { logger } from '@/lib/pino'
-import type { SwapReceipt } from '@/lib/types'
 import { isExcludedError } from '@/lib/utils'
-import { useOBStore } from '@/store/store'
-import { useAddRecentTransaction } from '@rainbow-me/rainbowkit'
 import type {
   SendTransactionErrorType,
   WaitForTransactionReceiptErrorType,
@@ -19,7 +16,7 @@ import type {
 } from '@wagmi/core'
 import { useEffect, useState } from 'react'
 import { arbitrum, arbitrumSepolia } from 'viem/chains'
-import { useAccount } from 'wagmi'
+import { useChainId } from 'wagmi'
 
 type UseTransactionToastParams = {
   isPending: boolean
@@ -33,7 +30,6 @@ type UseTransactionToastParams = {
   hash?: `0x${string}` | undefined
   isConfirmed?: boolean
   successMessage?: string
-  isSwapTransaction?: boolean
 }
 
 type ToastObj = {
@@ -48,14 +44,10 @@ export const useTransactionToast = ({
   hash,
   isConfirmed,
   successMessage,
-  isSwapTransaction,
 }: UseTransactionToastParams) => {
-  const addRecentTransaction = useAddRecentTransaction()
-
-  const toToken = useOBStore.use.toToken()
   const { toast } = useToast()
 
-  const { chainId } = useAccount()
+  const chainId = useChainId()
 
   const [currentToast, setCurrentToast] = useState<ToastObj | undefined>(
     undefined,
@@ -63,15 +55,6 @@ export const useTransactionToast = ({
   const [currentErrorToast, setCurrentErrorToast] = useState<
     ToastObj | undefined
   >(undefined)
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    if (hash && isSwapTransaction)
-      addRecentTransaction({
-        hash,
-        description: successMessage ?? TRANSACTION_ERROR_MESSAGE,
-      })
-  }, [hash, isSwapTransaction, successMessage])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -124,21 +107,6 @@ export const useTransactionToast = ({
     }
   }, [error])
 
-  const setSuccessModalVisible = useOBStore.use.setIsTradeAnalysisModalVisible()
-  const setCurrentSwapReceipt = useOBStore.use.setTradeAnalysisSwapReceipt()
-  const swapReceipts = useOBStore.use.swapReceipts()
-
-  const showTradeAnalysisPopup = () => {
-    const swapReceipt = swapReceipts.find(
-      (receipt) => receipt.hash === hash,
-    ) as SwapReceipt
-
-    if (swapReceipt) {
-      setCurrentSwapReceipt(swapReceipt)
-      setSuccessModalVisible(true)
-    }
-  }
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isConfirmed) {
@@ -150,12 +118,6 @@ export const useTransactionToast = ({
           hash,
           type: 'success',
           ...(successMessage && { headerMessage: successMessage }),
-          ...(isSwapTransaction && { tokenInfo: toToken }),
-          ...(isSwapTransaction && {
-            action: () => {
-              showTradeAnalysisPopup()
-            },
-          }),
         }),
         duration: MAX_LOADING_DURATION,
       })

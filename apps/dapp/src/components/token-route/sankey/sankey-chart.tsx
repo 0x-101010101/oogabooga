@@ -3,8 +3,8 @@ import { SankeyLinks } from '@/components/token-route/sankey/links/sankey-links'
 import { SankeyNodeLabels } from '@/components/token-route/sankey/nodes/sankey-node-labels'
 import { SankeyNodes } from '@/components/token-route/sankey/nodes/sankey-nodes'
 import Tooltip from '@/components/token-route/sankey/tooltip/tooltip'
-import { useSankey } from '@/hooks/use-sankey'
-import { useSankeyLinks } from '@/hooks/use-sankey-links'
+import { useSankey } from '@/hooks/sankey/use-sankey'
+import { useSankeyLinks } from '@/hooks/sankey/use-sankey-links'
 
 interface SankeyChartProps {
   width: number

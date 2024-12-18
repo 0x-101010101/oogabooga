@@ -1,5 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
-import type { Hex } from 'viem'
+import type { Hash, Hex } from 'viem'
 import type {
   arbitrum,
   arbitrumSepolia,
@@ -134,9 +134,11 @@ export type SwapReceipt = {
   fromTokenAmount?: bigint
   toToken?: Token
   toTokenAmount?: bigint
-  hash?: string
+  hash?: Hash
   screenshot?: string | undefined
   competitors?: Competitor[]
+  isPending?: boolean
+  isConfirmed?: boolean
 }
 
 export type PriceDiff = { source: string; usdPriceDiff: number }

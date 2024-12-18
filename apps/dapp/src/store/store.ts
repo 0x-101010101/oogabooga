@@ -10,9 +10,9 @@ import type {
 } from '@/lib/types'
 import { createSelectors } from '@/store/create-selectors'
 import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
+import type { Hash } from 'viem'
 import { create } from 'zustand'
 
-//todo split store to logical slices
 export type RouteData = {
   tokens: TradeToken[]
   route: Route[]
@@ -20,7 +20,6 @@ export type RouteData = {
 }
 
 interface OBState {
-  // TODO move form data to form context
   fromToken: Token
   toToken: Token
   amountControlType: TokenAmountControlTypes | undefined
@@ -53,6 +52,8 @@ type OBAction = {
   setTradeAnalysisSwapReceipt: (swapReceipt: SwapReceipt | undefined) => void
   addSwapReceipt: (swapReceipt: SwapReceipt) => void
   updateSwapReceipt: (swapReceipt: SwapReceipt) => void
+  toggleSwapReceiptPending: (hash: Hash) => void
+  toggleSwapReceiptConfirmed: (hash: Hash) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -111,6 +112,24 @@ export const useStore = create<OBState & OBAction>(
           )
           return { swapReceipts: updatedSwapReceipts }
         })
+      },
+      toggleSwapReceiptConfirmed: (hash: Hash) => {
+        set((state) => ({
+          swapReceipts: state.swapReceipts.map((receipt) =>
+            receipt.hash === hash
+              ? { ...receipt, isConfirmed: !receipt.isConfirmed }
+              : receipt,
+          ),
+        }))
+      },
+      toggleSwapReceiptPending: (hash: Hash) => {
+        set((state) => ({
+          swapReceipts: state.swapReceipts.map((receipt) =>
+            receipt.hash === hash
+              ? { ...receipt, isPending: !receipt.isPending }
+              : receipt,
+          ),
+        }))
       },
     }) as const,
 )
