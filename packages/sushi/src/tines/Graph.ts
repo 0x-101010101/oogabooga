@@ -1020,7 +1020,16 @@ export class Graph {
           } else if (_err instanceof BalancerV2Error) {
           } else {
             // This case is for unexpected errors. Otherwise should be caught like above
-            logger.error('calcOutput error', _err, e.pool.address)
+            logger.error('calcOutput error', _err, {
+              poolAddress: e.pool.address,
+              amountIn,
+              from: from.address,
+              to: to.address,
+              amountInPrevious: e.amountInPrevious,
+              amountOutPrevious: e.amountOutPrevious,
+              reserve0: e.pool.getReserve0().toString(),
+              reserve1: e.pool.getReserve1().toString(),
+            })
           }
           e.bestEdgeIncome = -1
           return
