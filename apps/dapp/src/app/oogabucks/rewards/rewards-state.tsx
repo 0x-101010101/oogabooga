@@ -2,10 +2,8 @@ import { OOGA_BUCKS_DESCRIPTION_LINK } from '@/app/oogabucks/constant'
 import VerificationCode from '@/app/oogabucks/rewards/verification-code'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
-import { IS_DEV_ENV } from '@/config/env'
 import Image from 'next/image'
 import Link from 'next/link'
-import { arbitrum, arbitrumSepolia } from 'viem/chains'
 
 type RewardsStateProps = {
   isConnected: boolean
@@ -75,9 +73,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
         <VerificationCode pathPhrase={passPhrase} />
       ) : (
         <div className="flex flex-col items-center gap-3">
-          <ObConnectButton
-            allowedChainID={IS_DEV_ENV ? arbitrumSepolia.id : arbitrum.id}
-          />
+          <ObConnectButton />
           <div className="flex flex-row gap-1 text-white items-center">
             <Image
               src="/logos/arbitrum.png"

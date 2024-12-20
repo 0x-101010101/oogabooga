@@ -1,3 +1,4 @@
+import { berachainTestnetcArtio } from '@/lib/constants'
 import type { Address } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 
@@ -5,16 +6,22 @@ const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 export const DEFAULT_CHAIN_ID = berachainTestnetbArtio.id
+export const DEFAULT_CHAIN = berachainTestnetbArtio
 
 type ChainConfig = {
   OB_API_BASE_URL: string
   OOGA_TOKEN_ADDRESS: Address
   SOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
+  CHAIN_NAME: string
+  HONEY_ADDRESS: Address
 }
 
-const SUPPORTED_DEV_CHAINS = [berachainTestnetbArtio.id] as const
-const SUPPORTED_PROD_CHAINS = [berachainTestnetbArtio.id] as const
+export const SUPPORTED_DEV_CHAINS = [
+  berachainTestnetbArtio.id,
+  berachainTestnetcArtio.id,
+] as const
+export const SUPPORTED_PROD_CHAINS = [berachainTestnetbArtio.id] as const
 
 export const isSupportedChainId = (
   chainId: number | undefined,
@@ -29,12 +36,42 @@ export type SupportDevChainIds = (typeof SUPPORTED_DEV_CHAINS)[number]
 export type SupportProdChainIds = (typeof SUPPORTED_PROD_CHAINS)[number]
 export type SupportedChainIds = SupportDevChainIds | SupportProdChainIds
 
+export const getChainIdConfig = (chainId: SupportedChainIds) => {
+  if (IS_DEV_ENV) {
+    if (SUPPORTED_DEV_CHAINS.includes(chainId as any)) {
+      // @ts-ignore
+      return DEV_CHAIN_CONFIG[chainId]
+    }
+  } else {
+    if (SUPPORTED_PROD_CHAINS.includes(chainId as any)) {
+      // @ts-ignore
+      return PROD_CHAIN_CONFIG[chainId]
+    }
+  }
+}
+
+export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
+  {
+    [berachainTestnetbArtio.id]: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
+    [berachainTestnetcArtio.id]: '0x6969696969696969696969696969696969696969',
+  }
+
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachainTestnetbArtio.id]: {
     OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
     SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
     OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
+    CHAIN_NAME: 'bArtio',
+    HONEY_ADDRESS: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+  },
+  [berachainTestnetcArtio.id]: {
+    OB_API_BASE_URL: 'https://internal-gateway-cartio-dev.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
+    SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
+    OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
+    CHAIN_NAME: 'cArtio',
+    HONEY_ADDRESS: '0xd137593CDB341CcC78426c54Fb98435C60Da193c',
   },
 }
 
@@ -44,6 +81,8 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     OOGA_TOKEN_ADDRESS: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
     SOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
     OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
+    CHAIN_NAME: 'bArtio',
+    HONEY_ADDRESS: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   },
 }
 
@@ -61,8 +100,9 @@ type ConfigType = {
   OOGA_BUCKS_API: string
   IS_OOGA_BUCKS_ENABLED: boolean
   IS_PRIORITY_TRANSACTIONS: boolean
-  CHAIN_CONFIG: Record<SupportDevChainIds | SupportProdChainIds, ChainConfig>
-  OB_API_BASE_URL: string
+  CHAIN_CONFIG:
+    | Record<SupportDevChainIds, ChainConfig>
+    | Record<SupportProdChainIds, ChainConfig>
   IS_CONCURRENT_TRANSACTIONS: boolean
 }
 
@@ -82,7 +122,6 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_OOGA_BUCKS_ENABLED: true,
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
-  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
   IS_CONCURRENT_TRANSACTIONS: true,
 }
 
@@ -102,7 +141,6 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_OOGA_BUCKS_ENABLED: true,
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
-  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
   IS_CONCURRENT_TRANSACTIONS: false,
 }
 

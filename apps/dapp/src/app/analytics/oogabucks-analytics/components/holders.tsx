@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 const Holders = () => {
   const { chainId } = useObConfig()
   const { data: holders, isLoading } = useQuery({
-    queryKey: ['getHolders'],
+    queryKey: ['getHolders', chainId],
     queryFn: () => getHolders(chainId ?? DEFAULT_CHAIN_ID),
   })
 

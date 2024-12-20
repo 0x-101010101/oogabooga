@@ -1,9 +1,10 @@
 import type { Token } from '@/api/ob-api/types'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
 import { useMemo } from 'react'
 import type { Address } from 'viem'
-import { useAccount, useBalance } from 'wagmi'
+import { useBalance } from 'wagmi'
 
 type useTokenBalanceParams = {
   token: Token | Address | undefined
@@ -13,7 +14,7 @@ export const useTokenBalance = ({
   token,
   enabled = true,
 }: useTokenBalanceParams) => {
-  const { address } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const { data, isFetching, error, isLoading } = useBalance({
     address,
@@ -24,6 +25,7 @@ export const useTokenBalance = ({
           ? {}
           : { token: token!.address }
       : undefined),
+    chainId,
     query: { enabled: !!address && enabled && !!token },
   })
 

@@ -16,20 +16,20 @@ type UseTokenPricesResult = {
 export const useTokenUsdPrices = (tokens: Token[]): UseTokenPricesResult => {
   const { chainId } = useObConfig()
   const { isFetching, error, data } = useQuery({
-    queryKey: ['getTokenPrices'],
+    queryKey: ['getTokenPrices', chainId],
     queryFn: () => getTokenPrices(chainId!),
     enabled: !!chainId,
   })
 
   const prices = useMemo(() => {
     const tokensNonNative = tokens.map((token) =>
-      toLowerCaseAddress(getNonNativeTokenAddress(token)),
+      toLowerCaseAddress(getNonNativeTokenAddress(token, chainId) ?? ''),
     )
 
     if (!data) return undefined
 
     return tokensNonNative.map<number | undefined>((token) => data[token])
-  }, [data, tokens])
+  }, [data, tokens, chainId])
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({ type: 'apiError', errors })

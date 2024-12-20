@@ -29,7 +29,7 @@ export const useTokenListBalances = () => {
     refetch: fetchTokenPrices,
     isLoading: isUSDPriceLoading,
   } = useQuery({
-    queryKey: ['getTokenPrices'],
+    queryKey: ['getTokenPrices', chainId],
     queryFn: () => getTokenPrices(chainId ?? DEFAULT_CHAIN_ID),
     enabled: false,
   })
@@ -72,7 +72,7 @@ export const useTokenListBalances = () => {
           nativeTokenBalance?.value,
           nativeTokenBalance?.decimals,
           tokenPrices,
-          getNonNativeTokenAddress(nativeTokenFromList),
+          getNonNativeTokenAddress(nativeTokenFromList, chainId),
         )
 
         currentNativeToken = {

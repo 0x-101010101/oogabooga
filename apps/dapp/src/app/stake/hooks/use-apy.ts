@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 export const useAPY = () => {
   const { chainId } = useObConfig()
   const { data, isFetching, error } = useQuery({
-    queryKey: ['getAPY'],
+    queryKey: ['getAPY', chainId],
     queryFn: () => getAPY(chainId!),
     enabled: !!chainId,
   })

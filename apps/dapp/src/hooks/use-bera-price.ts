@@ -1,7 +1,7 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
+import { WRAPPED_NATIVE_TOKEN_ADDRESS } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
-import { WRAPPED_NATIVE_TOKEN_ADDRESS } from '@/lib/constants'
 import { getErrorArray } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
@@ -10,7 +10,7 @@ import { useMemo } from 'react'
 export const useBeraPrice = () => {
   const { chainId } = useObConfig()
   const { data, isFetching, error } = useQuery({
-    queryKey: ['getTokenPrices'],
+    queryKey: ['getTokenPrices', chainId],
     queryFn: () => getTokenPrices(chainId!),
     enabled: !!chainId,
   })
@@ -20,8 +20,12 @@ export const useBeraPrice = () => {
 
   return {
     beraPrice: useMemo(
-      () => data?.[toLowerCaseAddress(WRAPPED_NATIVE_TOKEN_ADDRESS)],
-      [data],
+      () =>
+        chainId
+          ? // @ts-ignore
+            data?.[toLowerCaseAddress(WRAPPED_NATIVE_TOKEN_ADDRESS[chainId])]
+          : undefined,
+      [data, chainId],
     ),
     isFetching,
   }

@@ -1,14 +1,13 @@
 import SadBera from '@/components/sad-bera/sad-bera'
 import { SankeyChart } from '@/components/token-route/sankey/sankey-chart'
-import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useSankeySize } from '@/hooks/sankey/use-sankey-size'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useOBStore } from '@/store/store'
-import { useAccount } from 'wagmi'
 
 export const Sankey = () => {
   const routeData = useOBStore.use.routeData()
-  const { address, chainId } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const swapForm = useSwapFormContext()
   const { width, height, breakpoint } = useSankeySize()
@@ -24,7 +23,7 @@ export const Sankey = () => {
       />
     )
 
-  if (chainId !== DEFAULT_CHAIN_ID && address)
+  if (!chainId && address)
     return (
       <SadBera
         breakpoint={breakpoint}

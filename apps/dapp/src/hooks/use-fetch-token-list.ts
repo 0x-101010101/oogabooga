@@ -29,7 +29,7 @@ export const useFetchTokenList = (): useTokenListResult => {
     isFetching,
     error: getTokenListError,
   } = useQuery({
-    queryKey: ['getTokenList'],
+    queryKey: ['getTokenList', chainId],
     queryFn: () => getTokenList(chainId ?? DEFAULT_CHAIN_ID),
   })
 

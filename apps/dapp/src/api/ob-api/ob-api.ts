@@ -1,11 +1,5 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
-import {
-  CONFIG,
-  DEV_CHAIN_CONFIG,
-  IS_DEV_ENV,
-  PROD_CHAIN_CONFIG,
-  type SupportedChainIds,
-} from '@/config/env'
+import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
@@ -19,33 +13,25 @@ import type { Address, Hex } from 'viem'
 const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
 
 const getInfoClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = IS_DEV_ENV
-    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
-    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<InfoApi>(currentApiBaseUrl)
 }
 
 const getTokenListClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = IS_DEV_ENV
-    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
-    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<TokenListAPI>(currentApiBaseUrl)
 }
 
 const getIndexerClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = IS_DEV_ENV
-    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
-    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<IndexerAPI>(currentApiBaseUrl)
 }
 
 const getRouterClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = IS_DEV_ENV
-    ? DEV_CHAIN_CONFIG[chainId].OB_API_BASE_URL
-    : PROD_CHAIN_CONFIG[chainId].OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<RouterAPI>(currentApiBaseUrl)
 }
@@ -144,7 +130,7 @@ export const getTradeData = async (
     params.append('liquidityProviders', lp)
   })
 
-  const url = `${CONFIG.OB_API_BASE_URL}/route/swap/v1/?${params}`
+  const url = `${getChainIdConfig(chainId).OB_API_BASE_URL}/route/swap/v1/?${params}`
 
   const response = await fetch(url).then((res) => res.json())
 

@@ -1,8 +1,9 @@
 'use client'
-import { config } from '@/components/providers/providers'
+import { appChains, config } from '@/components/providers/providers'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { DEFAULT_CHAIN, DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { BERANAMES_ABI } from '@/lib/abi/beranames-abi'
 import { BERANAMES_DOMAIN_END } from '@/lib/constants'
 import { logger } from '@/lib/pino'
@@ -11,19 +12,18 @@ import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
-import { extractChain } from 'viem'
-import { arbitrum, arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
-import { useAccount, useReadContract } from 'wagmi'
+import { type Chain, extractChain } from 'viem'
+import { useReadContract } from 'wagmi'
 
 type ObConnectButtonProps = {
   showChainSelector?: boolean
   showNativeBalance?: boolean
   buttonClassName?: string
+  connectedButtonClasses?: string
   fullWidth?: boolean
   label?: string
   hideTextXs?: boolean
   wrongNetworkLabel?: string
-  allowedChainID?: AllowedChainID
 }
 
 const ObConnectButton = ({
@@ -33,10 +33,10 @@ const ObConnectButton = ({
   fullWidth,
   label,
   hideTextXs,
+  connectedButtonClasses,
   wrongNetworkLabel,
-  allowedChainID,
 }: ObConnectButtonProps) => {
-  const { address, chainId } = useAccount()
+  const { address, chainId, allowedChainIDs } = useObConfig()
 
   const beranamesDomains = useReadContract({
     abi: BERANAMES_ABI,
@@ -63,10 +63,13 @@ const ObConnectButton = ({
     }
   }, [accountModalOpen])
 
-  const allowedChain = extractChain({
-    chains: [berachainTestnetbArtio, arbitrumSepolia, arbitrum],
-    id: allowedChainID ?? DEFAULT_CHAIN_ID,
-  })
+  const allowedButtonChains =
+    (allowedChainIDs?.map((chainId: AllowedChainID) =>
+      extractChain({
+        chains: appChains,
+        id: chainId ?? DEFAULT_CHAIN_ID,
+      }),
+    ) as Chain[]) ?? []
 
   return (
     <ConnectButton.Custom>
@@ -87,8 +90,9 @@ const ObConnectButton = ({
           (!authenticationStatus || authenticationStatus === 'authenticated')
 
         const switchToDefaultChain = async () => {
+          const defaultChainId = allowedChainIDs[0] ?? DEFAULT_CHAIN_ID
           try {
-            await switchChain(config, { chainId: allowedChain.id })
+            await switchChain(config, { chainId: defaultChainId })
           } catch (error) {
             logger.error(error)
           }
@@ -144,7 +148,14 @@ const ObConnectButton = ({
                 )
               }
 
-              if (chain.unsupported || chain.id !== allowedChain.id) {
+              if (
+                chain?.unsupported ||
+                (allowedButtonChains?.length
+                  ? allowedButtonChains.find(
+                      (allowedChain) => chain?.id === allowedChain.id,
+                    ) === undefined
+                  : false)
+              ) {
                 return (
                   <Button
                     className={
@@ -156,7 +167,9 @@ const ObConnectButton = ({
                   >
                     {wrongNetworkLabel
                       ? wrongNetworkLabel
-                      : `Switch network to ${allowedChain.name}`}
+                      : `Switch network to ${
+                          allowedButtonChains[0]?.name ?? DEFAULT_CHAIN.name
+                        }`}
                   </Button>
                 )
               }
@@ -204,7 +217,7 @@ const ObConnectButton = ({
 
                   <div
                     onClick={openAccountModal}
-                    className="flex flex-row h-[40px] cursor-pointer text-center bg-card sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 justify-center items-center"
+                    className={`flex flex-row h-[40px] cursor-pointer text-center bg-card sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 justify-center items-center ${connectedButtonClasses}`}
                   >
                     {label && (
                       <p className="text-xs text-mainblack-foreground">

@@ -11,7 +11,7 @@ import { useMemo } from 'react'
 const GeneralStats = () => {
   const { chainId } = useObConfig()
   const { data: holdingStats, isLoading } = useQuery({
-    queryKey: ['getHoldingStats'],
+    queryKey: ['getHoldingStats', chainId],
     queryFn: () => getHoldingStats(chainId ?? DEFAULT_CHAIN_ID),
   })
 

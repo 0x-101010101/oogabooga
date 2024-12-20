@@ -30,7 +30,7 @@ const TokenVolume = () => {
   const { chainId } = useObConfig()
 
   const { data, isFetching } = useQuery({
-    queryKey: ['getTransactionsStats', timeframe],
+    queryKey: ['getTransactionsStats', timeframe, chainId],
     queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 

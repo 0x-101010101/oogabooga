@@ -49,7 +49,7 @@ const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   const { chainId } = useObConfig()
   const { data: transactionsStats, isFetching: isTransactionsFetching } =
     useQuery({
-      queryKey: ['transactionsStats', timeframe],
+      queryKey: ['transactionsStats', timeframe, chainId],
       queryFn: () =>
         getTransactionsStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
     })

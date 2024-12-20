@@ -2,10 +2,12 @@
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
+import { berachainTestnetcArtio } from '@/lib/constants'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
+import type { Chain } from 'viem'
 import {
   arbitrum,
   arbitrumSepolia,
@@ -15,10 +17,18 @@ import {
 import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
+export const appChains: [Chain, ...Chain[]] = [
+  berachainTestnetbArtio,
+  arbitrumSepolia,
+  arbitrum,
+  mainnet,
+  berachainTestnetcArtio,
+]
+
 export const config = getDefaultConfig({
   appName: 'Ooga Booga',
   projectId: WALLET_CONNECT_PROJECT_ID || '',
-  chains: [berachainTestnetbArtio, arbitrumSepolia, arbitrum, mainnet],
+  chains: appChains,
   ssr: true,
   batch: {
     multicall: true,

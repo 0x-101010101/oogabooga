@@ -1,0 +1,70 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { useOBStore } from '@/store/store'
+import Image from 'next/image'
+import { useEffect } from 'react'
+import { useSwitchChain } from 'wagmi'
+
+const ChainSelector = () => {
+  const { chainId } = useObConfig()
+  const { switchChain } = useSwitchChain()
+
+  const setFromToken = useOBStore.use.setFromToken()
+  const setToToken = useOBStore.use.setToToken()
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (chainId) {
+      setFromToken(DEFAULT_FROM_TOKEN)
+      setToToken({
+        ...DEFAULT_TO_TOKEN,
+        address: getChainIdConfig(chainId).HONEY_ADDRESS,
+      })
+    }
+  }, [chainId])
+
+  const chainIds = Object.keys(CONFIG.CHAIN_CONFIG).map<SupportedChainIds>(
+    (chainId) => Number(chainId) as SupportedChainIds,
+  )
+
+  const changeChain = (newChainId: string) => {
+    switchChain({ chainId: Number(newChainId) })
+  }
+
+  if (!chainId || chainIds.length <= 1) return null
+
+  return (
+    <Select defaultValue="bArtio" value={chainId} onValueChange={changeChain}>
+      <SelectTrigger className="w-[130px] ">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {chainIds
+          .sort((a, b) => b - a)
+          .map((curChainId) => (
+            // @ts-ignore
+            <SelectItem key={curChainId} value={curChainId}>
+              <Image
+                src="/logos/berachain.png"
+                alt="Berachain"
+                width={20}
+                height={20}
+                className="mr-2"
+              />
+              {getChainIdConfig(curChainId).CHAIN_NAME}
+            </SelectItem>
+          ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+export default ChainSelector

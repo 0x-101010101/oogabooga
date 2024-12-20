@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 const ConvertTxn = () => {
   const { chainId } = useObConfig()
   const { data: convertTxn, isLoading } = useQuery({
-    queryKey: ['getConvertTxn'],
+    queryKey: ['getConvertTxn', chainId],
     queryFn: () => getConvertTxn(chainId ?? DEFAULT_CHAIN_ID),
   })
 

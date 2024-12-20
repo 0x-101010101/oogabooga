@@ -48,7 +48,7 @@ type HoldersChartProps = {
 const HoldersChart = ({ timeframe }: HoldersChartProps) => {
   const { chainId } = useObConfig()
   const { data: holdersData, isFetching: isHoldersFetching } = useQuery({
-    queryKey: ['getHoldersCumulative', timeframe],
+    queryKey: ['getHoldersCumulative', timeframe, chainId],
     queryFn: () => getHoldersCumulative(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 

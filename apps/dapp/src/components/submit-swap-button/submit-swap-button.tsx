@@ -1,6 +1,5 @@
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
-import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
@@ -90,7 +89,7 @@ const SubmitSwapButton = ({
 
   const debouncedHandleClick = debounce(handleClick, 200)
 
-  if (!address || chainId !== DEFAULT_CHAIN_ID)
+  if (!address || !chainId)
     return <ObConnectButton buttonClassName="h-[46px]" fullWidth />
 
   return (

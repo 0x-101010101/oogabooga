@@ -1,15 +1,16 @@
 import { useBeraPrice } from '@/hooks/use-bera-price'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { type FormattedTradeData, getTxnDataWithMinMinOutput } from '@/lib/swap'
 import { decodeRouterError } from '@/lib/utils'
 import { useEffect, useMemo, useState } from 'react'
 import { EstimateGasExecutionError, type Hex, formatEther } from 'viem'
-import { useAccount, useEstimateGas, useGasPrice } from 'wagmi'
+import { useEstimateGas, useGasPrice } from 'wagmi'
 
 export const useEstimateGasCost = (tradeData: FormattedTradeData) => {
   const swapForm = useSwapFormContext()
   const slippage = swapForm.watch('slippage')
-  const { address } = useAccount()
+  const { address, chainId } = useObConfig()
 
   const [isHighFluctuation, setIsHighFluctuation] = useState(false)
 
@@ -20,6 +21,7 @@ export const useEstimateGasCost = (tradeData: FormattedTradeData) => {
   } = useEstimateGas({
     ...(tradeData?.hasExecutionArgs && getTxnDataWithMinMinOutput(tradeData)),
     account: address,
+    chainId,
     query: {
       enabled: !!address && !!tradeData,
     },

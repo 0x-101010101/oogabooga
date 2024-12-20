@@ -50,7 +50,7 @@ type VolumeTransactionsChartProps = {
 const ClaimVolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   const { chainId } = useObConfig()
   const { data: claimVolume, isFetching: isVolumeFetching } = useQuery({
-    queryKey: ['getClaimVolume', timeframe],
+    queryKey: ['getClaimVolume', timeframe, chainId],
     queryFn: () => getClaimVolume(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 

@@ -15,8 +15,9 @@ const NotificationBanner = () => {
   const { chainId } = useObConfig()
 
   const { data } = useQuery({
-    queryKey: ['notificationBanners'],
+    queryKey: ['notificationBanners', chainId],
     queryFn: () => getNotificationBanners(chainId ?? DEFAULT_CHAIN_ID),
+    enabled: !!chainId,
   })
 
   //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>

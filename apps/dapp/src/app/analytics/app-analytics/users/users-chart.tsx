@@ -39,7 +39,7 @@ type UsersChartProps = {
 const UsersChart = ({ timeframe }: UsersChartProps) => {
   const { chainId } = useObConfig()
   const { data, isFetching } = useQuery({
-    queryKey: ['usersQuery', timeframe],
+    queryKey: ['usersQuery', timeframe, chainId],
     queryFn: () => getUsersStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 

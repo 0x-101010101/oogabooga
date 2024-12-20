@@ -16,7 +16,7 @@ export const useFetchLiquidityProviders = () => {
 
   const { chainId } = useObConfig()
   const { data, error, isFetching } = useQuery({
-    queryKey: ['liquidity-providers'],
+    queryKey: ['liquidity-providers', chainId],
     queryFn: () => getLiquidityProvidersList(chainId ?? DEFAULT_CHAIN_ID),
   })
 

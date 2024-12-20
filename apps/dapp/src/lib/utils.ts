@@ -1,12 +1,12 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
-import { IS_DEV_ENV } from '@/config/env'
-import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import {
-  EPSILON,
-  EXCLUDED_ERROR_MESSAGES,
+  IS_DEV_ENV,
+  type SupportedChainIds,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
-} from '@/lib/constants'
+} from '@/config/env'
+import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
+import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
@@ -32,8 +32,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export const getNonNativeTokenAddress = (token: Token): Address => {
-  return token.isNative ? WRAPPED_NATIVE_TOKEN_ADDRESS : token.address
+export const getNonNativeTokenAddress = (
+  token: Token,
+  chainId: SupportedChainIds,
+): Address => {
+  return token.isNative ? WRAPPED_NATIVE_TOKEN_ADDRESS[chainId] : token.address
 }
 
 // rounds amount to integer, 2 decimals if its 123.123123 or - 123.123123, to significantFigures = 3 if its 0.000023423423 -> 0.0000234

@@ -74,9 +74,9 @@ export const useFetchTradeData = () => {
   )
 
   const { isFetching, error, data, isLoading } = useQuery({
-    queryKey: ['TradeDataQueryKey'],
+    queryKey: ['TradeDataQueryKey', chainId],
     queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
-    enabled,
+    enabled: enabled,
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })
 

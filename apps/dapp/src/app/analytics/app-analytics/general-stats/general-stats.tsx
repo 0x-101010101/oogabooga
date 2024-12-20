@@ -16,7 +16,7 @@ const GeneralStats = () => {
   const { chainId } = useObConfig()
 
   const { data, isLoading } = useQuery({
-    queryKey: ['getGeneralAnalytics'],
+    queryKey: ['getGeneralAnalytics', chainId],
     queryFn: () => getGeneralAnalytics(chainId ?? DEFAULT_CHAIN_ID),
   })
 
