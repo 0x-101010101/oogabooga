@@ -1,4 +1,4 @@
-import { onchainEnum, onchainTable } from '@ponder/core'
+import { onchainEnum, onchainTable } from 'ponder'
 
 export const oogaBuckAction = onchainEnum('ooga_bucks_action', ['mint', 'burn'])
 

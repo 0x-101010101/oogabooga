@@ -5,15 +5,8 @@ watchPatterns = ["apis/ponder/**", "packages/**", "!/*.md", "bun.lockb", "packag
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/health"
-sleepApplication = true
+healthcheckPath = "/ready"
+healthcheckTimeout = 86400
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
 region = "europe-west4"
-
-# # Disable in PR and development
-# [environments.pr.build]
-# dockerfilePath = "./infra/dummy/Dockerfile.cron"
-
-# [environments.development-testnet.build]
-# dockerfilePath = "./infra/dummy/Dockerfile.cron"

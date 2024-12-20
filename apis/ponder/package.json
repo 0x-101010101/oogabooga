@@ -11,11 +11,11 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "@ponder/core": "0.7.17",
-    "hono": "4.5.11",
-    "viem": "2.21.55",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/core": "workspace:*"
+    "hono": "4.5.11",
+    "ponder": "0.8.7",
+    "viem": "2.21.55"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

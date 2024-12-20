@@ -14,4 +14,6 @@ ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
 ARG PORT
 ENV PORT=$PORT
-CMD bun turbo start --filter @oogabooga/ponder-api -- --port $PORT
+ARG RAILWAY_DEPLOYMENT_ID
+ENV RAILWAY_DEPLOYMENT_ID=$RAILWAY_DEPLOYMENT_ID
+CMD bun turbo start --filter @oogabooga/ponder-api -- --port $PORT --schema $RAILWAY_DEPLOYMENT_ID

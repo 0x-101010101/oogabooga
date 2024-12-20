@@ -1,5 +1,5 @@
-import { ponder } from '@/generated'
-import { obRouterSwap, oogaBuck, swapFeeQuotes } from '@oogabooga/ponder/schema'
+import { ponder } from 'ponder:registry'
+import { obRouterSwap, oogaBuck, swapFeeQuotes } from 'ponder:schema'
 import { zeroAddress } from 'viem'
 
 ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
@@ -9,9 +9,9 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       address: event.args.to,
       amount: event.args.amount,
       id: event.log.id,
-      blockNumber: Number(event.log.blockNumber),
+      blockNumber: Number(event.block.number),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
-      txnHash: event.log.transactionHash,
+      txnHash: event.transaction.hash,
     })
   } else if (event.args.to === zeroAddress) {
     await context.db.insert(oogaBuck).values({
@@ -19,9 +19,9 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       address: event.args.from,
       amount: event.args.amount,
       id: event.log.id,
-      blockNumber: Number(event.log.blockNumber),
+      blockNumber: Number(event.block.number),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
-      txnHash: event.log.transactionHash,
+      txnHash: event.transaction.hash,
     })
   } else {
     // Usually impossible to happen
@@ -36,9 +36,9 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
     quote: event.args.quote,
     bexQuote: event.args.bexQuote,
     kodiakQuote: event.args.kodiakQuote,
-    blockNumber: Number(event.log.blockNumber),
+    blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
-    txnHash: event.log.transactionHash,
+    txnHash: event.transaction.hash,
   })
 })
 
@@ -55,9 +55,9 @@ ponder.on('Router:Route', async ({ event, context }) => {
     referralCode: undefined,
     chainId: context.network.chainId,
     contract: event.log.address,
-    blockNumber: Number(event.log.blockNumber),
+    blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
-    txnHash: event.log.transactionHash,
+    txnHash: event.transaction.hash,
   })
 })
 
@@ -74,9 +74,9 @@ ponder.on('OBRouterV0:Swap', async ({ event, context }) => {
     referralCode: event.args.referralCode,
     chainId: context.network.chainId,
     contract: event.log.address,
-    blockNumber: Number(event.log.blockNumber),
+    blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
-    txnHash: event.log.transactionHash,
+    txnHash: event.transaction.hash,
   })
 })
 
@@ -93,8 +93,8 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
     referralCode: event.args.referralCode,
     chainId: context.network.chainId,
     contract: event.log.address,
-    blockNumber: Number(event.log.blockNumber),
+    blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
-    txnHash: event.log.transactionHash,
+    txnHash: event.transaction.hash,
   })
 })
