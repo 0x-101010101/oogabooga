@@ -492,6 +492,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Buds',
       tokenURI: `${OB_STATIC_IMAGE_URL}/buds.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0x92abCCEdccC722D2a2c14fc602428983164f4735',
+      decimals: 18,
+      symbol: 'CANA',
+      name: 'Beracana Token',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/cana.png`,
+    }),
   ],
   [ChainId.BERACHAIN_CARTIO]: [
     WNATIVE[ChainId.BERACHAIN_CARTIO],
