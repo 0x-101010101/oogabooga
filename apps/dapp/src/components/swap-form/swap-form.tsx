@@ -100,7 +100,7 @@ const SwapForm = ({
   useEffect(() => {
     if (!fromTokenAmount || fromTokenAmount === '0') {
       swapForm.setValue('toTokenAmount', '')
-      swapForm.setValue('fromTokenStyledAmount', '')
+      swapForm.setValue('fromTokenStyledAmount', '0')
     }
   }, [fromTokenAmount])
 
