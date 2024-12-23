@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:best-practices"],
-  "schedule": ["every 2 week on weekend"],
+  "schedule": ["every weekend"],
   "pinDigest": {
     "enabled": false
   }
