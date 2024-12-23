@@ -12,6 +12,7 @@ interface ObPersistedState {
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
+  isAutoHideTxReceipt: boolean
 }
 
 interface ObPersistedActions {
@@ -22,6 +23,7 @@ interface ObPersistedActions {
   addUserToken: (token: Token & PriceData) => void
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
   setConcurrentTransactionsMode: (mode: boolean) => void
+  setIsAutoHideTxReceipt: (mode: boolean) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -32,7 +34,8 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       selectedLiquidityProviders: [],
       sankeyPalette: 0,
       userTokens: [],
-      concurrentTransactionsMode: false,
+      concurrentTransactionsMode: true,
+      isAutoHideTxReceipt: true,
 
       addUserToken: (token) => {
         set((state) => {
@@ -45,6 +48,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
           return { userTokens }
         })
       },
+      setIsAutoHideTxReceipt: (mode) => set({ isAutoHideTxReceipt: mode }),
       setConcurrentTransactionsMode: (mode) =>
         set({ concurrentTransactionsMode: mode }),
       removeMainListDuplicates: (mainList) => {

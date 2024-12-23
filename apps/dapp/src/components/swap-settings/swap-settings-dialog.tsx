@@ -6,6 +6,7 @@ import ConcurrentTxMode from '@/components/swap-settings/concurrent-transactions
 import { SLIPPAGE_TABS } from '@/components/swap-settings/constant'
 import GaslessSettings from '@/components/swap-settings/gasless-settings/gasless-settings'
 import SettingsTabs from '@/components/swap-settings/tabs/settings-tabs'
+import ToastSettings from '@/components/toasts-settings/toast-settings'
 import {
   Dialog,
   DialogContent,
@@ -81,6 +82,8 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
         <LiquidityProviders />
 
         {CONFIG.IS_CONCURRENT_TRANSACTIONS && <ConcurrentTxMode />}
+
+        <ToastSettings />
       </DialogContent>
     </Dialog>
   )

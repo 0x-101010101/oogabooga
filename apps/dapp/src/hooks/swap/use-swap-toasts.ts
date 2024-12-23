@@ -1,5 +1,6 @@
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
+import { useToastDuration } from '@/hooks/swap/use-toast-duration'
 import { MAX_LOADING_DURATION } from '@/lib/constants'
 import type { SwapReceipt } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
@@ -68,6 +69,7 @@ export const useSwapToasts = () => {
     }
   }, [swapReceipts])
 
+  const { duration } = useToastDuration()
   //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!confirmedReceipt) return
@@ -85,7 +87,7 @@ export const useSwapToasts = () => {
           setSuccessModalVisible(true)
         },
       }),
-      duration: MAX_LOADING_DURATION,
+      duration,
     })
   }, [confirmedReceipt])
 }

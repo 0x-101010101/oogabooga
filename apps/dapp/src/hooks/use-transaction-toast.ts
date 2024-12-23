@@ -1,6 +1,7 @@
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { IS_DEV_ENV } from '@/config/env'
+import { useToastDuration } from '@/hooks/swap/use-toast-duration'
 import {
   EXCLUDED_ERROR_MESSAGES,
   MAX_LOADING_DURATION,
@@ -46,6 +47,8 @@ export const useTransactionToast = ({
   successMessage,
 }: UseTransactionToastParams) => {
   const { toast } = useToast()
+
+  const { duration } = useToastDuration()
 
   const chainId = useChainId()
 
@@ -119,7 +122,7 @@ export const useTransactionToast = ({
           type: 'success',
           ...(successMessage && { headerMessage: successMessage }),
         }),
-        duration: MAX_LOADING_DURATION,
+        duration,
       })
     }
   }, [isConfirmed])
