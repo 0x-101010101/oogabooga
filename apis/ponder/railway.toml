@@ -6,7 +6,7 @@ watchPatterns = ["apis/ponder/**", "packages/**", "!/*.md", "bun.lockb", "packag
 [deploy]
 numReplicas = 1
 healthcheckPath = "/ready"
-healthcheckTimeout = 86400
+healthcheckTimeout = 172800
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
 region = "europe-west4"
