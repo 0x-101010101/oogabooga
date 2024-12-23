@@ -21,6 +21,8 @@ export const useWaitForSwapReceipt = ({
   const toggleIsPending = useOBStore.use.toggleSwapReceiptPending()
   const toggleIsConfirmed = useOBStore.use.toggleSwapReceiptConfirmed()
   const updateSwapReceipt = useOBStore.use.updateSwapReceipt()
+  const shownSwapReceiptIndex = useOBStore.use.shownSwapReceiptIndex()
+  const setShownSwapReceiptIndex = useOBStore.use.setShownSwapReceiptIndex()
 
   const { chainId } = useObConfig()
 
@@ -28,9 +30,15 @@ export const useWaitForSwapReceipt = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (swapReceipts.length === 0) return
+    const currentSwapReceiptIndex = swapReceipts.length - 1
+    if (
+      swapReceipts.length === 0 ||
+      shownSwapReceiptIndex === currentSwapReceiptIndex
+    )
+      return
 
-    const swapReceipt = swapReceipts[swapReceipts.length - 1]
+    const swapReceipt = swapReceipts[currentSwapReceiptIndex]
+    setShownSwapReceiptIndex(currentSwapReceiptIndex)
 
     if (swapReceipt.hash) {
       setIsTransactionPending(true)
@@ -68,7 +76,6 @@ export const useWaitForSwapReceipt = ({
 
           toggleIsConfirmed(hash)
           toggleIsPending(hash)
-
           onSuccess(!!swapReceipt.fromToken?.isNative)
           setIsTransactionPending(false)
         })

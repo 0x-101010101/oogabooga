@@ -33,6 +33,7 @@ interface OBState {
   isTradeAnalysisModalVisible: boolean
   tradeAnalysisSwapReceipt: SwapReceipt | undefined
   swapReceipts: SwapReceipt[]
+  shownSwapReceiptIndex: number
 }
 
 type OBAction = {
@@ -54,6 +55,7 @@ type OBAction = {
   updateSwapReceipt: (swapReceipt: SwapReceipt) => void
   toggleSwapReceiptPending: (hash: Hash) => void
   toggleSwapReceiptConfirmed: (hash: Hash) => void
+  setShownSwapReceiptIndex: (index: number) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -76,6 +78,7 @@ export const useStore = create<OBState & OBAction>(
       isTradeAnalysisModalVisible: false,
       tradeAnalysisSwapReceipt: undefined,
       swapReceipts: [],
+      shownSwapReceiptIndex: -1,
 
       setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
       setToToken: (toToken: Token) => set(() => ({ toToken })),
@@ -122,6 +125,8 @@ export const useStore = create<OBState & OBAction>(
           ),
         }))
       },
+      setShownSwapReceiptIndex: (shownSwapReceiptIndex: number) =>
+        set(() => ({ shownSwapReceiptIndex })),
       toggleSwapReceiptPending: (hash: Hash) => {
         set((state) => ({
           swapReceipts: state.swapReceipts.map((receipt) =>
