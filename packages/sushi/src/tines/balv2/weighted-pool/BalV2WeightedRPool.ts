@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { formatUnits } from 'viem'
+import { BalancerV2Error } from '../../../error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
@@ -9,6 +10,8 @@ import {
   BalV2PoolCore,
 } from '../BalV2PoolCore'
 import { BalV2RPool } from '../BalV2RPool'
+
+const MAX_IN_RATIO = BigInt(0.3e18)
 
 // Fee 0.001 = swapFeePercentage / 1e18
 // Math taken rom  https://github.com/balancer/balancer-sor/blob/master/src/pools/weightedPool/weightedMath.ts
@@ -40,6 +43,10 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
       const Bo = this.core.currentReserve(o)
       const Wi = this.core.weights[i]
       const Wo = this.core.weights[o]
+
+      if (amountIn > MathSol.mulDownFixed(Bi, MAX_IN_RATIO)) {
+        throw new BalancerV2Error(this.core.poolId, 'Maximum ratio exceeded')
+      }
       // Subtract by fees
       const Ai =
         BigInt(Math.round(amountIn)) -
