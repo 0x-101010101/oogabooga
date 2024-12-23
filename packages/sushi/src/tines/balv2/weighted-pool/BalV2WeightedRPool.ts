@@ -1,3 +1,4 @@
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { formatUnits } from 'viem'
 import LowLiquidityError from '../../../error/LowLiquidityError'
@@ -16,40 +17,57 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
-    const i = direction ? this.index0 : this.index1
-    const o = direction ? this.index1 : this.index0
+    let out = 0n
+    try {
+      const i = direction ? this.index0 : this.index1
+      const o = direction ? this.index1 : this.index0
 
-    const currentInputReserve = this.core.currentReserve(i)
-    const currentOutputReserve = this.core.currentReserve(o)
+      const currentInputReserve = this.core.currentReserve(i)
+      const currentOutputReserve = this.core.currentReserve(o)
 
-    if (!currentInputReserve || !currentOutputReserve) {
-      throw new LowLiquidityError(
-        this.uniqueID(),
-        `BalancerV2(Weighted): empty reserve input ${i} output ${o}`,
+      if (!currentInputReserve || !currentOutputReserve) {
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          `BalancerV2(Weighted): empty reserve input ${i} output ${o}`,
+        )
+      }
+
+      invariant(this.core.weights[i], 'Balv2Weighted calcOutByIn weights[i]')
+      invariant(this.core.weights[o], 'Balv2Weighted calcOutByIn weights[o]')
+
+      // Update Bi and Bo depending on previous flow
+      const Bi = this.core.currentReserve(i)
+      const Bo = this.core.currentReserve(o)
+      const Wi = this.core.weights[i]
+      const Wo = this.core.weights[o]
+      // Subtract by fees
+      const Ai =
+        BigInt(Math.round(amountIn)) -
+        MathSol.mulUpFixed(
+          BigInt(Math.round(amountIn)),
+          BigInt(this.core.fee * 1e18),
+        )
+
+      const exponent = MathSol.divDownFixed(Wi, Wo)
+      const denominator = MathSol.add(Bi, Ai)
+      const base = MathSol.divUpFixed(Bi, denominator)
+      const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
+      out = MathSol.mulDownFixed(Bo, MathSol.complementFixed(power))
+    } catch (e) {
+      logger.error(
+        'Encountered error during BalV2WeightedRPool calcOutByIn',
+        e,
+        [
+          this.core.currentReserves().map((r) => r.toString()),
+          this.core.currentFlow,
+          this.core.reserves.map((r) => r.toString()),
+          amountIn,
+          direction,
+          this.core.tokens.map((t) => t.address),
+        ],
       )
+      throw e
     }
-
-    invariant(this.core.weights[i], 'Balv2Weighted calcOutByIn weights[i]')
-    invariant(this.core.weights[o], 'Balv2Weighted calcOutByIn weights[o]')
-
-    // Update Bi and Bo depending on previous flow
-    const Bi = this.core.currentReserve(i)
-    const Bo = this.core.currentReserve(o)
-    const Wi = this.core.weights[i]
-    const Wo = this.core.weights[o]
-    // Subtract by fees
-    const Ai =
-      BigInt(Math.round(amountIn)) -
-      MathSol.mulUpFixed(
-        BigInt(Math.round(amountIn)),
-        BigInt(this.core.fee * 1e18),
-      )
-
-    const exponent = MathSol.divDownFixed(Wi, Wo)
-    const denominator = MathSol.add(Bi, Ai)
-    const base = MathSol.divUpFixed(Bi, denominator)
-    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
-    const out = MathSol.mulDownFixed(Bo, MathSol.complementFixed(power))
 
     return { out: Number(out), gasSpent: this.swapGasCost }
   }
@@ -58,42 +76,60 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
-    const i = direction ? this.index0 : this.index1
-    const o = direction ? this.index1 : this.index0
+    let inp = 0n
+    try {
+      const i = direction ? this.index0 : this.index1
+      const o = direction ? this.index1 : this.index0
 
-    // Update Bi and Bo depending on previous flow
-    const currentInputReserve = this.core.currentReserve(i)
-    const currentOutputReserve = this.core.currentReserve(o)
-    if (!currentInputReserve || !currentOutputReserve) {
-      return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+      // Update Bi and Bo depending on previous flow
+      const currentInputReserve = this.core.currentReserve(i)
+      const currentOutputReserve = this.core.currentReserve(o)
+      if (!currentInputReserve || !currentOutputReserve) {
+        return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+      }
+
+      invariant(
+        this.core.weights[i],
+        'BalV2Weighted calcInByOut: current reserve i',
+      )
+      invariant(
+        this.core.weights[o],
+        'BalV2Weighted calcInByOut: current reserve o',
+      )
+
+      const Bi = this.core.currentReserve(i)
+      const Bo = this.core.currentReserve(o)
+      const Wi = this.core.weights[i]
+      const Wo = this.core.weights[o]
+      const Ao = BigInt(Math.round(amountOut))
+
+      const base = MathSol.divUpFixed(Bo, Bo - Ao)
+      const exponent = MathSol.divUpFixed(Wo, Wi)
+      const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
+      const ratio = MathSol.sub(power, MathSol.ONE)
+      const amountIn = MathSol.mulUpFixed(Bi, ratio)
+
+      // Add fees
+      inp = MathSol.divUpFixed(
+        amountIn,
+        MathSol.complementFixed(BigInt(this.core.fee * 1e18)),
+      )
+    } catch (e) {
+      logger.error(
+        'Encountered error during BalV2WeightedRPool calcInByOut',
+        e,
+        [
+          this.core.currentReserves().map((r) => r.toString()),
+          this.core.currentFlow,
+          this.core.reserves.map((r) => r.toString()),
+          amountOut,
+          direction,
+          this.core.tokens.map((t) => t.address),
+        ],
+      )
+
+      throw e
     }
-
-    invariant(
-      this.core.weights[i],
-      'BalV2Weighted calcInByOut: current reserve i',
-    )
-    invariant(
-      this.core.weights[o],
-      'BalV2Weighted calcInByOut: current reserve o',
-    )
-
-    const Bi = this.core.currentReserve(i)
-    const Bo = this.core.currentReserve(o)
-    const Wi = this.core.weights[i]
-    const Wo = this.core.weights[o]
-    const Ao = BigInt(Math.round(amountOut))
-
-    const base = MathSol.divUpFixed(Bo, Bo - Ao)
-    const exponent = MathSol.divUpFixed(Wo, Wi)
-    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
-    const ratio = MathSol.sub(power, MathSol.ONE)
-    const amountIn = MathSol.mulUpFixed(Bi, ratio)
-
-    // Add fees
-    const inp = MathSol.divUpFixed(
-      amountIn,
-      MathSol.complementFixed(BigInt(this.core.fee * 1e18)),
-    )
 
     return { inp: Number(inp), gasSpent: this.swapGasCost }
   }
