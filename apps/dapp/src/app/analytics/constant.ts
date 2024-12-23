@@ -35,7 +35,6 @@ export const TIMEFRAME_OPTIONS: { name: string; value: TimeFrame }[] = [
   { name: '1D', value: 'day' },
   { name: '1W', value: 'week' },
   { name: '1M', value: 'month' },
-  { name: '3M', value: 'year' },
 ]
 
 export const USERS_LABELS = {
