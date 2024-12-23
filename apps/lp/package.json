@@ -25,7 +25,7 @@
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7",
     "posthog-js": "1.202.1",
-    "viem": "2.21.55"
+    "viem": "2.21.57"
   },
   "devDependencies": {
     "@types/node": "22.10.1",
