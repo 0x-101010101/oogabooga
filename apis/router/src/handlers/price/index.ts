@@ -48,7 +48,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       prices[Native.onChain(CHAIN_ID).address] =
         prices[WNATIVE_ADDRESS[CHAIN_ID].toLowerCase() as Address]
 
-      return priceProvider.prices[currency]
+      return prices
     },
     {
       query: allPricesSchema,
