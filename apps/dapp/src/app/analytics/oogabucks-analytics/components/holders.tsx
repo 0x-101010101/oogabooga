@@ -8,6 +8,7 @@ import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { formatAddressString, formatBigIntTokenAmount } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
+import { arbitrum } from 'viem/chains'
 
 const Holders = () => {
   const { chainId } = useObConfig()
@@ -44,7 +45,7 @@ const Holders = () => {
                   iconSize={13}
                   text={formatAddressString(holder.address)}
                   textClasses="text-[14px]"
-                  isArbitrum
+                  customChainId={arbitrum.id}
                 />
                 <div className="flex-1 text-right">
                   {holder.total

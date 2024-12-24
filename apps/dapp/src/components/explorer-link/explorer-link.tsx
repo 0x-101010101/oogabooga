@@ -1,3 +1,4 @@
+import { useObConfig } from '@/hooks/use-ob-config'
 import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -8,9 +9,8 @@ type ExplorerLinkProps = {
   text?: string
   iconSize?: number
   isAddress?: boolean
-  isArbitrum?: boolean
   textClasses?: string
-  isArbTestnetNeeded?: boolean
+  customChainId?: number
 }
 
 const ExplorerLink = ({
@@ -18,17 +18,16 @@ const ExplorerLink = ({
   text,
   iconSize,
   isAddress,
-  isArbitrum,
   textClasses,
-  isArbTestnetNeeded,
+  customChainId,
 }: ExplorerLinkProps) => {
+  const { chainId } = useObConfig()
   return (
     <Link
       href={getExplorerLink(
         address,
         isAddress ? 'address' : 'hash',
-        isArbitrum,
-        isArbTestnetNeeded,
+        customChainId ? customChainId : chainId,
       )}
       target="_blank"
       className="flex flex-row gap-2 w-fit hover:opacity-60"

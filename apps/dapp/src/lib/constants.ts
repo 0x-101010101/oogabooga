@@ -198,7 +198,7 @@ export const berachainTestnetcArtio = defineChain({
     },
   },
   blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io/' },
+    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io' },
   },
   testnet: true,
 })

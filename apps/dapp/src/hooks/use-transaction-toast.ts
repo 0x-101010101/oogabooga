@@ -1,6 +1,5 @@
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
-import { IS_DEV_ENV } from '@/config/env'
 import { useToastDuration } from '@/hooks/swap/use-toast-duration'
 import {
   EXCLUDED_ERROR_MESSAGES,
@@ -16,7 +15,6 @@ import type {
   WriteContractErrorType,
 } from '@wagmi/core'
 import { useEffect, useState } from 'react'
-import { arbitrum, arbitrumSepolia } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 type UseTransactionToastParams = {
@@ -50,7 +48,7 @@ export const useTransactionToast = ({
 
   const { duration } = useToastDuration()
 
-  const chainId = useChainId()
+  const _chainId = useChainId()
 
   const [currentToast, setCurrentToast] = useState<ToastObj | undefined>(
     undefined,
@@ -115,9 +113,6 @@ export const useTransactionToast = ({
     if (isConfirmed) {
       toast({
         description: Toast({
-          isArbitrum: IS_DEV_ENV
-            ? chainId === arbitrumSepolia.id
-            : chainId === arbitrum.id,
           hash,
           type: 'success',
           ...(successMessage && { headerMessage: successMessage }),

@@ -15,7 +15,7 @@ type ToastProps = {
   headerMessage?: string
   tokenInfo?: Token
   action?: () => void
-  isArbitrum?: boolean
+  customChainId?: number
 }
 
 const Toast = ({
@@ -25,7 +25,7 @@ const Toast = ({
   headerMessage,
   tokenInfo,
   action,
-  isArbitrum,
+  customChainId,
 }: ToastProps): ReactNode => {
   return (
     <div className="flex flex-row gap-2 justify-center">
@@ -91,7 +91,7 @@ const Toast = ({
           <ExplorerLink
             address={hash}
             text="View in explorer"
-            isArbitrum={isArbitrum}
+            customChainId={customChainId}
           />
         )}
       </div>

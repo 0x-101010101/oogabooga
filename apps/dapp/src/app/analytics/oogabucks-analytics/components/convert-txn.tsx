@@ -8,6 +8,7 @@ import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { formatAddressString, formatBigIntTokenAmount } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
+import { arbitrum } from 'viem/chains'
 
 const ConvertTxn = () => {
   const { chainId } = useObConfig()
@@ -46,7 +47,7 @@ const ConvertTxn = () => {
                       <td className="text-left pb-4">
                         <ExplorerLink
                           isAddress
-                          isArbitrum
+                          customChainId={arbitrum.id}
                           address={txn.address}
                           iconSize={13}
                           text={formatAddressString(txn.address)}
@@ -57,7 +58,7 @@ const ConvertTxn = () => {
                         <ExplorerLink
                           address={txn.txHash}
                           iconSize={13}
-                          isArbitrum
+                          customChainId={arbitrum.id}
                           text={formatAddressString(txn.txHash)}
                           textClasses="text-[14px] font-normal"
                         />

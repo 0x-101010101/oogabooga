@@ -6,7 +6,11 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
-import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
+import {
+  EPSILON,
+  EXCLUDED_ERROR_MESSAGES,
+  berachainTestnetcArtio,
+} from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
@@ -160,18 +164,23 @@ export const handleAmountInputChange = (
 export const getExplorerLink = (
   address: Hash | Address | undefined,
   type: 'address' | 'hash',
-  isArbitrum = false,
-  isArbTestnetNeeded = false,
+  chainId: SupportedChainIds | undefined,
 ): string => {
-  if (!address) return '#'
+  if (!address || !chainId) return '#'
 
-  const explorerLink = isArbitrum
-    ? isArbTestnetNeeded
-      ? IS_DEV_ENV
-        ? arbitrumSepolia.blockExplorers.default.url
-        : arbitrum.blockExplorers.default.url
-      : arbitrum.blockExplorers.default.url
-    : berachainTestnetbArtio.blockExplorers.default.url
+  let explorerLink = ''
+  const curChainId = Number(chainId)
+  if (curChainId === arbitrum.id) {
+    explorerLink = arbitrum.blockExplorers.default.url
+  } else if (curChainId === arbitrumSepolia.id) {
+    explorerLink = arbitrumSepolia.blockExplorers.default.url
+  } else if (curChainId === berachainTestnetbArtio.id) {
+    explorerLink = berachainTestnetbArtio.blockExplorers.default.url
+  } else if (curChainId === berachainTestnetcArtio.id) {
+    explorerLink = berachainTestnetcArtio.blockExplorers.default.url
+  } else {
+    return '#'
+  }
 
   if (type === 'address') {
     return `${explorerLink}/address/${address}`
