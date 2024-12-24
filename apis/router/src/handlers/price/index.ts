@@ -1,7 +1,8 @@
 import { Elysia } from '@oogabooga/core/elysia'
-import { USDC, USDT } from 'sushi'
+import { Native, USDC, USDT, WNATIVE_ADDRESS } from 'sushi'
 import { STABLES } from 'sushi/config'
 import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
+import type { Address } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
 import { priceProvider, routerProvider } from '../../services.js'
@@ -41,6 +42,11 @@ export const prices = new Elysia({ prefix: `/price/v1` })
           ? routerProvider.extractorClient.getPrices()
           : {}
       }
+
+      // Inject bera as zeroaddress on prices if it exists
+      const prices = { ...priceProvider.prices[currency] }
+      prices[Native.onChain(CHAIN_ID).address] =
+        prices[WNATIVE_ADDRESS[CHAIN_ID].toLowerCase() as Address]
 
       return priceProvider.prices[currency]
     },

@@ -3,11 +3,7 @@ import type { App } from './index.ts'
 
 export type SupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
 
-export enum TimeUnit {
-  Day = 'day',
-  Week = 'week',
-  Month = 'month',
-  Year = 'year',
-}
+export const timeUnit = ['day', 'week', 'month', 'year'] as const
+export type TimeUnit = (typeof timeUnit)[number]
 
 export type IndexerAPI = App

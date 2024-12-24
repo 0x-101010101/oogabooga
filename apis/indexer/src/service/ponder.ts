@@ -29,7 +29,7 @@ export class OogaBucksAnalytics {
     const transactions = await this.ponderDb
       .select({
         address: oogaBuck.address,
-        day: dateBucket.as('day'),
+        day: dateBucket,
         amount: sql<string>`sum(case when ${eq(oogaBuck.action, mintAction)} then ${oogaBuck.amount} else -${oogaBuck.amount} end)`,
       })
       .from(oogaBuck)

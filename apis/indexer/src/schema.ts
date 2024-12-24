@@ -1,19 +1,9 @@
 import { tAddress, tHex } from '@oogabooga/core'
 import { t } from '@oogabooga/core/elysia'
-import { Currency } from '@oogabooga/router-api/types'
-import { TimeUnit } from './types'
-
-export const timeBasedVolumeAnalyticsQuerySchema = t.Object({
-  interval: t.Enum(TimeUnit),
-  currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
-})
-
-export const volumeAnalyticsSchema = t.Object({
-  currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
-})
+import { timeUnit } from './types'
 
 export const timeBasedAnalyticsQuerySchema = t.Object({
-  interval: t.Enum(TimeUnit, { default: TimeUnit.Day }),
+  interval: t.UnionEnum(timeUnit, { default: 'day' }),
 })
 
 export const transactionHistoryQuerySchema = t.Object({

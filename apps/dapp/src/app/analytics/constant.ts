@@ -1,6 +1,6 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import type { TimeFrame } from '@/lib/types'
-import { TimeUnit } from '@oogabooga/indexer/types'
+import type { TimeUnit } from '@oogabooga/indexer/types'
 
 export const ANALYTICS_PAGE_TABS: TabItem[] = [
   { name: 'Aggregator', value: 'app' },
@@ -43,4 +43,4 @@ export const USERS_LABELS = {
   totalUsers: 'Total Users',
 }
 
-export const DEFAULT_TIMEFRAME = TimeUnit.Day
+export const DEFAULT_TIMEFRAME: TimeUnit = 'day'

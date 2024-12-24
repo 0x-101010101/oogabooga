@@ -8,7 +8,7 @@
     "dev": "bun run --hot src/index.ts",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
-    "start:dev": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
+    "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "@oogabooga/database": "workspace:*",

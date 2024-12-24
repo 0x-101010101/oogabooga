@@ -1,12 +1,5 @@
 import { CacheService } from '@oogabooga/core'
-import type {
-  getGeneralStats,
-  getLandingPageStats,
-  getNewUsers,
-  getReturningUsers,
-  getTotalUsers,
-  getTotalVolumeByToken,
-} from './service/analytics'
+import type { SwapAnalytics } from './service/analytics'
 
 export const GENERAL_STATS_KEY = 'general_stats' as const
 export const LANDING_PAGE_STATS_KEY = 'landing_page_stats' as const
@@ -24,12 +17,16 @@ type StatsKeys =
   | typeof USERS_TOTAL_KEY
 
 type StatsValues = {
-  [GENERAL_STATS_KEY]: Awaited<ReturnType<typeof getGeneralStats>>
-  [LANDING_PAGE_STATS_KEY]: Awaited<ReturnType<typeof getLandingPageStats>>
-  [TOKEN_VOLUME_STATS_KEY]: Awaited<ReturnType<typeof getTotalVolumeByToken>>
-  [USERS_NEW_KEY]: Awaited<ReturnType<typeof getNewUsers>>
-  [USERS_RETURNING_KEY]: Awaited<ReturnType<typeof getReturningUsers>>
-  [USERS_TOTAL_KEY]: Awaited<ReturnType<typeof getTotalUsers>>
+  [GENERAL_STATS_KEY]: Awaited<ReturnType<SwapAnalytics['getGeneralStats']>>
+  [LANDING_PAGE_STATS_KEY]: Awaited<
+    ReturnType<SwapAnalytics['getLandingPageStats']>
+  >
+  [TOKEN_VOLUME_STATS_KEY]: Awaited<
+    ReturnType<SwapAnalytics['getTotalVolumeByToken']>
+  >
+  [USERS_NEW_KEY]: Awaited<ReturnType<SwapAnalytics['getNewUsers']>>
+  [USERS_RETURNING_KEY]: Awaited<ReturnType<SwapAnalytics['getReturningUsers']>>
+  [USERS_TOTAL_KEY]: Awaited<ReturnType<SwapAnalytics['getTotalUsers']>>
 }
 
 export const cacheService = new CacheService<StatsKeys, StatsValues>({

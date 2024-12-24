@@ -36,7 +36,7 @@ export type TransactionHistoryItem = {
   amountOut: bigint
   inputAmount: bigint
   timestamp: number
-  blockNumber: string
+  blockNumber: number
   sender: Address
   inputToken: Address
   outputToken: Address

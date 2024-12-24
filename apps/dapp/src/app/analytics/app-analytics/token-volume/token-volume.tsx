@@ -7,7 +7,7 @@ import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { TimeUnit } from '@oogabooga/indexer/types'
+import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
@@ -26,7 +26,7 @@ const transformData = (data: TokenVolumeStats) => {
 }
 
 const TokenVolume = () => {
-  const [timeframe, setTimeframe] = useState<TimeUnit>(TimeUnit.Day)
+  const [timeframe, setTimeframe] = useState<TimeUnit>('day')
   const { chainId } = useObConfig()
 
   const { data, isFetching } = useQuery({
