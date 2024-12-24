@@ -1,7 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./apis/ponder/Dockerfile"
-watchPatterns = ["apis/ponder/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+watchPatterns = ["apis/ponder/**", "packages/ponder/**", "packages/core/**", "!/*.md", "package.json"]
 
 [deploy]
 numReplicas = 1
