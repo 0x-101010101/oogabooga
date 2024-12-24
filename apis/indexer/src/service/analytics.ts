@@ -343,7 +343,7 @@ export class SwapAnalytics {
     return {
       ...generalStats[0],
       totalVolume: _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
-      last24hrVolume: _.sum(currencyVolumeStats.map((x) => x.last24hVolume)),
+      last24hVolume: _.sum(currencyVolumeStats.map((x) => x.last24hVolume)),
       totalVolumesByToken: currencyVolumeStats,
     }
   }
