@@ -191,10 +191,10 @@ export const getSwapEvents = async (
 
   return txData.map((tx) => ({
     ...tx,
-    txHash: tx.txnHash,
+    txHash: tx.txHash,
     inputAmount: BigInt(tx.inputAmount),
     amountOut: BigInt(tx.amountOut),
-    timestamp: tx.timestamp.getTime(),
+    timestamp: new Date(tx.timestamp).getTime(),
   }))
 }
 
