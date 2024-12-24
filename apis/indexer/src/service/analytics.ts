@@ -170,7 +170,7 @@ export class SwapAnalytics {
         inputAmount: obRouterSwap.inputAmount,
         outputToken: token,
         amountOut: obRouterSwap.amountOut,
-        txnHash: obRouterSwap.txnHash,
+        txHash: obRouterSwap.txnHash,
         blockNumber: obRouterSwap.blockNumber,
         timestamp: obRouterSwap.timestamp,
       })
