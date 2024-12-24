@@ -19,7 +19,7 @@ import {
 } from 'drizzle-orm'
 import { Native } from 'sushi'
 import type { ExtractorSupportedChainId } from 'sushi/config'
-import type { Address, Hex } from 'viem'
+import { type Address, type Hex, zeroAddress } from 'viem'
 import {
   CHAIN_ID,
   ROUTER_URL,
@@ -36,6 +36,8 @@ const inMemoryCache: {
 } = {
   tokenList: null,
 }
+const OLD_NATIVE_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+const token = sql<Address>`CASE WHEN ${obRouterSwap.outputToken} = ${OLD_NATIVE_ADDRESS} THEN ${zeroAddress} ELSE ${obRouterSwap.outputToken} END`
 
 const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)
 const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
@@ -50,7 +52,7 @@ export class SwapAnalytics {
     const results = await this.ponderDb
       .select({
         total: sum(obRouterSwap.slippage),
-        token: obRouterSwap.outputToken,
+        token,
       })
       .from(obRouterSwap)
       .where(
@@ -71,8 +73,8 @@ export class SwapAnalytics {
         (result) =>
           this.getTokenWithPrice(
             tokenPrices,
-            result.token!,
-            BigInt(result.total!),
+            result.token,
+            BigInt(result.total ?? 0),
           ) ?? 0,
       ),
     )
@@ -82,13 +84,13 @@ export class SwapAnalytics {
     const results = await this.ponderDb
       .select({
         total: sum(obRouterSwap.amountOut),
-        token: obRouterSwap.outputToken,
+        token,
       })
       .from(obRouterSwap)
       .where(eq(obRouterSwap.chainId, this.chainId))
       .groupBy(obRouterSwap.outputToken)
 
-    const tokenPrices = await this.getTokenPrices()
+    const tokenPrices = await this.getTokenPrices('NATIVE')
     if (!tokenPrices) {
       return
     }
@@ -110,7 +112,7 @@ export class SwapAnalytics {
     const results = await this.ponderDb
       .select({
         dateBucket: dateBucketSql,
-        token: obRouterSwap.outputToken,
+        token,
         totalVolume: sum(obRouterSwap.amountOut),
       })
       .from(obRouterSwap)
@@ -166,7 +168,7 @@ export class SwapAnalytics {
         sender: obRouterSwap.sender,
         inputToken: obRouterSwap.inputToken,
         inputAmount: obRouterSwap.inputAmount,
-        outputToken: obRouterSwap.outputToken,
+        outputToken: token,
         amountOut: obRouterSwap.amountOut,
         txnHash: obRouterSwap.txnHash,
         blockNumber: obRouterSwap.blockNumber,
@@ -293,7 +295,7 @@ export class SwapAnalytics {
 
     const volumeQuery = this.ponderDb
       .select({
-        token: obRouterSwap.outputToken,
+        token,
         totalVolume: sum(obRouterSwap.amountOut),
         last24hVolume: sum(
           sql`CASE WHEN (${obRouterSwap.timestamp}) >= ${twentyFourHoursAgo} THEN ${obRouterSwap.amountOut} ELSE 0 END`,
@@ -309,15 +311,14 @@ export class SwapAnalytics {
       .groupBy(obRouterSwap.outputToken)
 
     const [tokenPrices, generalStats, volumeStats] = await Promise.all([
-      this.getTokenPrices(),
+      this.getTokenPrices('USD'),
       query.execute(),
       volumeQuery.execute(),
     ])
     if (!tokenPrices) {
       return null
     }
-
-    const currencyVolumeStats = volumeStats
+    let currencyVolumeStats = volumeStats
       .map((entry) => {
         const totalVolume = this.getTokenWithPrice(
           tokenPrices,
@@ -339,6 +340,23 @@ export class SwapAnalytics {
         }
       })
       .filter((x) => !!x)
+
+    // Combine multiple versions of the same native token
+    const nativeTokens = currencyVolumeStats.filter(
+      (x) => x.token === zeroAddress,
+    )
+    if (nativeTokens.length > 1) {
+      const totalVolume = _.sum(nativeTokens.map((x) => x.totalVolume))
+      const last24hVolume = _.sum(nativeTokens.map((x) => x.last24hVolume))
+      currencyVolumeStats = currencyVolumeStats.filter(
+        (x) => x.token !== zeroAddress,
+      )
+      currencyVolumeStats.push({
+        token: zeroAddress,
+        totalVolume,
+        last24hVolume,
+      })
+    }
 
     return {
       ...generalStats[0],
@@ -367,12 +385,12 @@ export class SwapAnalytics {
     return inMemoryCache.tokenList
   }
 
-  private async getTokenPrices() {
+  private async getTokenPrices(currency: 'USD' | 'NATIVE' = 'USD') {
     const [{ data: prices, error: pricesError }, tokenList] = await Promise.all(
       [
         routerAPIClient.route.price.v1.get({
           $query: {
-            currency: 'USD',
+            currency: currency,
             oldPrices: false,
           },
         }),
