@@ -253,11 +253,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     tokenAmountIn =
-      tokenAmountIn -
-      MathSol.mulUpFixed(
-        tokenAmountIn,
-        BigInt(BalV2PoolCore.scaleFee(this.core.fee)),
-      )
+      tokenAmountIn - MathSol.mulUpFixed(tokenAmountIn, BigInt(this.core.fee))
 
     const inv = this.core.calculateInvariant(balances)
 
@@ -334,7 +330,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
     amountIn = MathSol.divUpFixed(
       amountIn,
-      MathSol.complementFixed(BigInt(BalV2PoolCore.scaleFee(this.core.fee))),
+      MathSol.complementFixed(this.core.fee),
     )
 
     amountIn = this._scaleDown(amountIn, this.core.tokens[inputIndex].decimals)

@@ -6,7 +6,7 @@ export type BalV2PoolConstructorParams = {
   vault: Address
   tokens: RToken[]
   poolId: Hex
-  fee: number
+  fee: bigint
   reserves: bigint[]
 }
 
@@ -15,7 +15,7 @@ export abstract class BalV2PoolCore {
   readonly vault: Address
   tokens: RToken[]
   poolId: Hex
-  fee: number
+  fee: bigint
   reserves: bigint[]
 
   constructor(params: BalV2PoolConstructorParams) {
@@ -26,14 +26,6 @@ export abstract class BalV2PoolCore {
     this.poolId = params.poolId
 
     this.currentFlow = this.reserves.map(() => 0)
-  }
-
-  static downScaleFee(fee: number): number {
-    return fee / 10 ** 18
-  }
-
-  static scaleFee(fee: number): number {
-    return fee * 10 ** 18
   }
 
   static getPoolAddress(poolId: Hex): Address {
@@ -86,7 +78,7 @@ export abstract class BalV2PoolCore {
     this.fee = params.fee
   }
 
-  updateFee(fee: number) {
+  updateFee(fee: bigint) {
     this.fee = fee
   }
 

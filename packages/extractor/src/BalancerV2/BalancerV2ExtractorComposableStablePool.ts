@@ -20,7 +20,7 @@ import {
   BalV2ComposableStablePoolCore,
   type BalV2ComposableStablePoolCoreConstructorParams,
   BalV2ComposableStableRPool,
-  BalV2PoolCore,
+  type BalV2PoolCore,
 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -308,7 +308,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       vault: factory.vault,
       tokens: knownTokens,
       poolId: poolIdData.returnValue as Hex,
-      fee: Number(swapFeePercentage),
+      fee: swapFeePercentage,
       reserves: balances,
       ampPrecision: amplificationParameterPrecision,
       startAmplificationChangeTime: 0n,
@@ -343,7 +343,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
   protected createPoolCore(
     params: BalV2ComposableStablePoolCoreConstructorParams,
   ): BalV2PoolCore {
-    params.fee = BalV2PoolCore.downScaleFee(params.fee)
     return new BalV2ComposableStablePoolCore(params)
   }
 }

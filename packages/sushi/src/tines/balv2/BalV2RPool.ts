@@ -29,7 +29,7 @@ export abstract class BalV2RPool<T extends BalV2PoolCore> extends RPool {
       BalV2PoolCore.getPoolAddress(core.poolId),
       core.tokens[index0],
       core.tokens[index1],
-      core.fee,
+      Number(core.fee) / 1e18,
       core.reserves[index0],
       core.reserves[index1],
       undefined,

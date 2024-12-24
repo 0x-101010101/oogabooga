@@ -253,7 +253,7 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.uint32(p.core.fee * FEE_FRACTIONS)
+        stream.bigUInt(p.core.fee)
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
@@ -278,7 +278,7 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.uint32(p.core.fee * FEE_FRACTIONS)
+        stream.bigUInt(p.core.fee)
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
@@ -702,7 +702,7 @@ function readBalV2ComposableStablePoolCore(
   for (let i = 0; i < tokensLength; ++i) {
     tokens.push(tokensArray[stream.uint24()] as RToken)
   }
-  const fee = stream.uint32() / FEE_FRACTIONS
+  const fee = stream.bigUInt()
 
   const reservesLength = stream.uint24()
   const reserves: bigint[] = []
@@ -745,7 +745,7 @@ function readBalV2WeightedPoolCore(
     tokens.push(tokensArray[stream.uint24()] as RToken)
   }
 
-  const fee = stream.uint32() / FEE_FRACTIONS
+  const fee = stream.bigUInt()
 
   const reservesLength = stream.uint24()
   const reserves: bigint[] = []

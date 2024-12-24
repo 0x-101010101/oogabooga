@@ -17,7 +17,7 @@ import {
   isPromiseRejected,
 } from 'sushi'
 import {
-  BalV2PoolCore,
+  type BalV2PoolCore,
   BalV2WeightedPoolCore,
   type BalV2WeightedPoolCoreConstructorParams,
   BalV2WeightedRPool,
@@ -248,7 +248,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       vault: factory.vault,
       tokens: knownTokens,
       poolId: poolIdData.returnValue as Hex,
-      fee: Number(swapFeePercentage),
+      fee: swapFeePercentage,
       reserves: balances,
       blockNumber: Number(lastChangeBlock),
       weights: normalizedWeights,
@@ -275,7 +275,6 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
   protected createPoolCore(
     params: BalV2WeightedPoolCoreConstructorParams,
   ): BalV2PoolCore {
-    params.fee = BalV2PoolCore.downScaleFee(params.fee)
     return new BalV2WeightedPoolCore(params)
   }
 }

@@ -27,7 +27,7 @@ function createBalV2WeightedRPoolsForMultiPool(
     vault,
     tokens,
     poolId,
-    fee,
+    fee: BigInt(fee),
     reserves,
     weights,
   })
@@ -55,7 +55,7 @@ describe('BalV2WeightedRPool', () => {
         tokenBase('hETH', '0x501Dbf23C2b004D751496ADC073dA3727c5Fe80f'),
       ],
       '0x15204b95373bbbd3823a94d7e001c340b80c539b000100000000000000000008',
-      0.001,
+      0.001 * 1e18,
       [
         20000000000000000000000n,
         142085000000000000000n,

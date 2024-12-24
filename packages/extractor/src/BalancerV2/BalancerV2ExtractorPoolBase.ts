@@ -198,7 +198,6 @@ export abstract class BalancerV2ExtractorPoolBase<
   }
 
   private updatePool(core: BalV2PoolCore, poolData: ConstParams): void {
-    poolData.fee = BalV2PoolCore.downScaleFee(poolData.fee)
     core.updateCore(poolData)
   }
 
@@ -314,13 +313,11 @@ export abstract class BalancerV2ExtractorPoolBase<
     args: EventTypes<typeof BasePoolAbi>['SwapFeePercentageChanged']['args'],
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
-      poolTracker.fee = Number(args.swapFeePercentage)
+      poolTracker.fee = args.swapFeePercentage
       return
     }
 
-    poolTracker.core.updateFee(
-      BalV2PoolCore.downScaleFee(Number(args.swapFeePercentage)),
-    )
+    poolTracker.core.updateFee(args.swapFeePercentage)
   }
 
   processLog(log: Log): EventType {

@@ -35,7 +35,7 @@ type PoolTrackerAddingBase = {
   >[]
   address: Address
   factory: FactoryBalancerV2
-  fee?: number
+  fee?: bigint
   startAmpValue?: bigint
   endAmpValue?: bigint
   startAmpTime?: bigint
