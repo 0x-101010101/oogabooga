@@ -154,11 +154,11 @@ describe('BalV2ComposableStablePool', () => {
 
   it('should calc current price without fees USDC -> HONEY', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(0.998375)
+    expect(value).toBe(9.98375e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(1.0000002973647926)
+    expect(value).toBe(1000000297364.7926)
   })
 })

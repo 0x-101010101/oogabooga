@@ -380,7 +380,12 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       )
     const out = balances[outputIndex]! - finalBalanceOut - BigInt(1)
 
-    return Number(out) / Number(tokenAmountIn)
+    return (
+      (Number(out) / Number(tokenAmountIn)) *
+      10 **
+        (this.core.tokens[outputIndex].decimals -
+          this.core.tokens[inputIndex].decimals)
+    )
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
