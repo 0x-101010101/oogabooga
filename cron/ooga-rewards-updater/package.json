@@ -1,5 +1,5 @@
 {
-  "name": "@cron/ooga-rewards-manager",
+  "name": "@cron/ooga-rewards-updater",
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",
@@ -8,6 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "devDependencies": {
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/typescript-config": "workspace:*"
   },
   "type": "module",

@@ -2,8 +2,6 @@ import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
 import { getAccount, getPublicClient, getWalletClient } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { OOGA_ADDRESS, TOOGA_ADDRESS } from 'sushi'
-import type { Address } from 'viem'
 import {
   CHAIN_ID,
   NODE_ENV,
@@ -24,10 +22,26 @@ const updateRewardsInfo = async () => {
   const account = getAccount(PRIVATE_KEY)
   const walletClient = getWalletClient(CHAIN_ID, RPC_URL, PRIVATE_KEY)
   const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
-  const { oogaRewardsAddress } = getBaseConfig(CHAIN_ID, NODE_ENV)
-  const oogaTokenAddress = (
-    NODE_ENV === 'production' ? OOGA_ADDRESS[CHAIN_ID] : TOOGA_ADDRESS[CHAIN_ID]
-  ) as Address
+  const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
+    CHAIN_ID,
+    NODE_ENV,
+  )
+
+  const currentTimestamp = Math.floor(Date.now() / 1_000)
+
+  const [, , , , , lastUpdateTime] = await publicClient.readContract({
+    account,
+    address: oogaRewardsAddress,
+    abi: OOGA_REWARDS_ABI,
+    functionName: 'rewardsInfo',
+    args: [oogaTokenAddress],
+  })
+
+  if (currentTimestamp - Number(lastUpdateTime) <= 3_600n) {
+    logger.info('Skipping rewards timestamp update')
+
+    return
+  }
 
   const { request } = await publicClient.simulateContract({
     account,

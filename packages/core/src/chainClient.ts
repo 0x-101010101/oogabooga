@@ -3,10 +3,39 @@ import {
   type Hex,
   createPublicClient,
   createWalletClient,
+  defineChain,
   publicActions,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import * as chains from 'viem/chains'
+
+export const berachainTestnetcArtio = defineChain({
+  id: 80000,
+  name: 'Berachain cArtio',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'BERA Token',
+    symbol: 'BERA',
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 121028,
+    },
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://woodbeard-eth-cartio.berachain.com/'],
+    },
+    public: {
+      http: ['https://woodbeard-eth-cartio.berachain.com/'],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io/' },
+  },
+  testnet: true,
+})
 
 export const getAccount = (privateKey: Hex) => privateKeyToAccount(privateKey)
 
@@ -15,6 +44,8 @@ export const getChain = (chainId: number) => {
     if ('id' in chain) {
       if (chain.id === chainId) {
         return chain
+      } else if (chainId === berachainTestnetcArtio.id) {
+        return berachainTestnetcArtio
       }
     }
   }

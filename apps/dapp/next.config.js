@@ -19,6 +19,7 @@ const nextConfig = {
       },
     ],
   },
+  transpilePackages: ['@oogabooga/core'],
 }
 
 // Injected content via Sentry wizard below

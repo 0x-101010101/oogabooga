@@ -1,4 +1,4 @@
-import { berachainTestnetcArtio } from '@/lib/constants'
+import { berachainTestnetcArtio } from '@oogabooga/core'
 import type { Address } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 

@@ -6,7 +6,7 @@ import {
   TokenAmountControlTypes,
   type TransactionStatus,
 } from '@/lib/types'
-import { defineChain, zeroAddress } from 'viem'
+import { zeroAddress } from 'viem'
 
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
 
@@ -174,31 +174,3 @@ export const BERANAMES_DOMAIN_END = '.\u{1F43B}\u{26D3}'
 export const FEE_EXCEEDS_AMOUNT_MESSAGE = 'Not enough BERA to cover fees'
 
 export const OLD_BERA_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
-
-export const berachainTestnetcArtio = defineChain({
-  id: 80000,
-  name: 'Berachain cArtio',
-  nativeCurrency: {
-    decimals: 18,
-    name: 'BERA Token',
-    symbol: 'BERA',
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 121028,
-    },
-  },
-  rpcUrls: {
-    default: {
-      http: ['https://woodbeard-eth-cartio.berachain.com'],
-    },
-    public: {
-      http: ['https://woodbeard-eth-cartio.berachain.com'],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io' },
-  },
-  testnet: true,
-})

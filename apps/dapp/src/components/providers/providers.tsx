@@ -2,7 +2,7 @@
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
-import { berachainTestnetcArtio } from '@/lib/constants'
+import { berachainTestnetcArtio } from '@oogabooga/core'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'

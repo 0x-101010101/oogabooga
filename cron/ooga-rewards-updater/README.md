@@ -1,4 +1,4 @@
-# ooga-rewards-manager
+# ooga-rewards-updater
 
 To install dependencies:
 

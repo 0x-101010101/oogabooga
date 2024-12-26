@@ -1,4 +1,4 @@
-import { tAddress, tHex } from '@oogabooga/core'
+import { tAddress, tHex } from '@oogabooga/core/elysia'
 import { t } from '@oogabooga/core/elysia'
 import { timeUnit } from './types'
 

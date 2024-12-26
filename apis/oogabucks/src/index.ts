@@ -1,8 +1,7 @@
 import cors from '@elysiajs/cors'
 import cron, { Patterns } from '@elysiajs/cron'
 import { auth } from '@oogabooga/auth'
-import { tAddress } from '@oogabooga/core'
-import { createElysiaCore } from '@oogabooga/core/elysia'
+import { createElysiaCore, tAddress } from '@oogabooga/core/elysia'
 import { t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import {

@@ -12,10 +12,12 @@ export const baseConfigs: Record<
       oogaStakedTokenAddress: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
       oogaTokenAddress: TOOGA_ADDRESS[ChainId.BERACHAIN_BARTIO] as Address,
       obFeeVaultAddress: '0x9cbcf539445E1A7F2a34824E27185fF9FD52c4a0',
-      routerGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
-      obRouterGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-v4-berachain-bartio/1.4/gn',
+    },
+    [ChainId.BERACHAIN_CARTIO]: {
+      oogaRewardsAddress: '0x501aE839eA58D3B58761E017f87358117b7894D9',
+      oogaStakedTokenAddress: '0x5f1A9bfC9D249e60F244cDDde0B3FDd2d1575990',
+      oogaTokenAddress: TOOGA_ADDRESS[ChainId.BERACHAIN_CARTIO] as Address,
+      obFeeVaultAddress: '0x2284a905f4b022304f3f15da2a1360867bdc4f18',
     },
   },
   production: {
@@ -24,10 +26,12 @@ export const baseConfigs: Record<
       oogaStakedTokenAddress: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
       oogaTokenAddress: OOGA_ADDRESS[ChainId.BERACHAIN_BARTIO] as Address,
       obFeeVaultAddress: '0x9cbcf539445E1A7F2a34824E27185fF9FD52c4a0',
-      routerGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/router-berachain-bartio/1.1/gn',
-      obRouterGraphUrl:
-        'https://api.goldsky.com/api/public/project_cltj94owozxft01x1fmuj9avx/subgraphs/ob-router-stats-v4-berachain-bartio/1.4/gn',
+    },
+    [ChainId.BERACHAIN_CARTIO]: {
+      oogaRewardsAddress: '0x63DbDE9cc34D042259fBF47A85cf22dec1C2cfB1',
+      oogaStakedTokenAddress: '0x142aA49A22043960326b3422103C6a83812374F3',
+      oogaTokenAddress: OOGA_ADDRESS[ChainId.BERACHAIN_CARTIO] as Address,
+      obFeeVaultAddress: '0x2284a905f4b022304f3f15da2a1360867bdc4f18',
     },
   },
 }

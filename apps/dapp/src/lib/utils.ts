@@ -6,13 +6,9 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
-import {
-  EPSILON,
-  EXCLUDED_ERROR_MESSAGES,
-  berachainTestnetcArtio,
-} from '@/lib/constants'
+import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
-import { toLowerCaseAddress } from '@oogabooga/core'
+import { berachainTestnetcArtio, toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { readContracts } from '@wagmi/core'

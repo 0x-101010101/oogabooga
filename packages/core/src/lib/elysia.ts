@@ -8,6 +8,8 @@ import type { LoggerProvider } from '../logger'
 export { t } from 'elysia'
 export { Elysia }
 
+export * from './typebox'
+
 type SwaggerOptions = Parameters<typeof swagger>[0]
 
 // Automatically turn bigints to strings upon serializing
