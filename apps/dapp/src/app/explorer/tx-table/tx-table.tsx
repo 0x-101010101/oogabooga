@@ -288,7 +288,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                               Date
                             </p>
                           )}
-                          {formatTimestamp(route.timestamp)}
+                          {formatTimestamp(route.timestamp / 1000)}
                         </div>
                       </>
                     )}
