@@ -6,7 +6,7 @@ import type { RetryConfigParams } from './types'
 
 // Only check if run in bun
 invariant(
-  !process.versions.bun || fetch.length === 1,
+  !process.versions?.bun || fetch.length === 1,
   'fetch has been modified, please update this file',
 )
 
