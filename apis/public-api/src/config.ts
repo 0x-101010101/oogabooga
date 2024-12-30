@@ -13,7 +13,7 @@ export const CHAIN_ID: ExtractorSupportedChainId = Number(
 ) as ExtractorSupportedChainId
 
 // How often to update pools from extractor
-export const POOL_UPDATE_INTERVAL = 6_000
+export const POOL_UPDATE_INTERVAL = 3_000
 
 // How often to update gas prices from public client
 export const GAS_PRICE_UPDATE_INTERVAL = 6_000
