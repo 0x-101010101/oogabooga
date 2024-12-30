@@ -7,7 +7,7 @@ const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 
 const db = createDb(PROD_DATABASE_URL)
 
-const batch = 3
+const batch = 4
 const keysCount = 50
 
 const main = async () => {
