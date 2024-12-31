@@ -18,7 +18,17 @@ import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
 export const appChains: [Chain, ...Chain[]] = [
-  berachainTestnetbArtio,
+  {
+    ...berachainTestnetbArtio,
+    rpcUrls: {
+      default: {
+        http: ['https://bartio.drpc.org'],
+      },
+      public: {
+        http: ['https://bartio.drpc.org'],
+      },
+    },
+  },
   arbitrumSepolia,
   arbitrum,
   mainnet,
