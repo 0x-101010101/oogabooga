@@ -33,7 +33,7 @@ const LiquidityProviders = () => {
   return (
     <div>
       <div className="flex flex-row justify-between">
-        <p className="text-[14px] text-white mb-3">Liquidity sources</p>
+        <p className="text-[14px] text-white mb-3">Liquidity Sources</p>
         <a
           href="#"
           onClick={(e) => {

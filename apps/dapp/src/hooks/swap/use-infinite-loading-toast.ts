@@ -9,7 +9,7 @@ export const useInfiniteLoadingToast = () => {
     toast({
       description: Toast({
         headerMessage: 'Transaction status untraceable',
-        text: 'Please check the explorer for transaction status',
+        text: 'The Berachain RPC is experiencing high amounts of volume, and transactions may not be able to tracked in time. Please check the explorer for your transaction status.',
         hash,
         type: 'notification',
       }),

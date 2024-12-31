@@ -8,7 +8,7 @@ const ToastSettings = () => {
 
   return (
     <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
-      <p className="text-[14px] ">UX settings</p>
+      <p className="text-[14px] ">UX Settings</p>
       <div className="flex items-center mb-2">
         <Checkbox
           id="auto-hide-receipt"
@@ -20,7 +20,7 @@ const ToastSettings = () => {
           htmlFor="auto-hide-receipt"
           className="ml-2 text-[12px] cursor-pointer"
         >
-          Auto-hide transaction receipt
+          Auto-hide transaction receipts
         </label>
       </div>
     </div>

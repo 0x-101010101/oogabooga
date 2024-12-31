@@ -7,7 +7,7 @@ const ConcurrentTxMode = () => {
     useOBPersistedStore.use.setConcurrentTransactionsMode()
   return (
     <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
-      <p className="text-[14px] ">Transactions settings</p>
+      <p className="text-[14px] ">Transaction Settings</p>
       <div className="flex items-center mb-2">
         <Checkbox
           id="concurrent-mode"
