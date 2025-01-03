@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/button'
-import { IS_DEV_ENV } from '@/config/env'
 import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -28,13 +27,11 @@ const ErrorMessage = ({ error }: ErrorProps) => (
             again and contact us via Discord if the issue persists (best to copy
             details below).
           </p>
-          {IS_DEV_ENV && (
-            <textarea
-              readOnly
-              className="w-full p-2 mb-4 text-sm text-mainblack-foreground bg-gray-200 rounded min-h-[100px]"
-              value={`Error: ${error.message}\nStack: ${error.stack || 'N/A'}`}
-            />
-          )}
+          <textarea
+            readOnly
+            className="w-full p-2 mb-4 text-sm text-mainblack-foreground bg-gray-200 rounded min-h-[100px]"
+            value={`Error: ${error.message}\nStack: ${error.stack || 'N/A'}`}
+          />
           <div className="flex flex-col gap-2">
             <Button onClick={() => redirect('/')}>Try again</Button>
             <Link
