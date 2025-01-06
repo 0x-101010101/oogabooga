@@ -1,3 +1,4 @@
+'use client'
 import RoutesVsReceiptComparison from '@/components/trade-analysis-popup/routes-vs-receipt-comparison'
 import SwapResultCaption from '@/components/trade-analysis-popup/swap-result-caption'
 import { usePageSize } from '@/hooks/use-page-size'

@@ -5,6 +5,7 @@ import GoogleAnalytics from '@/components/google-analytics/google-analytics'
 import { Header } from '@/components/header/header'
 import NotificationBanner from '@/components/notification-banner/notification-banner'
 import { Providers } from '@/components/providers/providers'
+import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { Toaster } from '@/components/ui/toaster'
 import { CONFIG } from '@/config/env'
 import { Analytics } from '@vercel/analytics/next'
@@ -61,6 +62,7 @@ export default function RootLayout({
           </div>
           <Toaster />
           <NotificationBanner />
+          <TradeAnalysisPopup />
         </Providers>
         <Analytics />
       </body>
