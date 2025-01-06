@@ -8,6 +8,7 @@ import type {
   FactoryBex,
   FactoryHoneySwap,
   FactoryMarginal,
+  FactoryPanda,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
@@ -34,10 +35,13 @@ import {
   KODIAK_V3_INIT_CODE_HASH,
   type KodiakV2ChainId,
   type KodiakV3ChainId,
+  OB_EXECUTOR_ADDRESS,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, webSocket } from 'viem'
+
+const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
 function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -209,6 +213,12 @@ function factoryWeBera(): FactoryWeBera {
   }
 }
 
+function factoryPanda(): FactoryPanda {
+  return {
+    factory: '0x0920A64a6ae84E783AD8108883b6b0938A2de1E6',
+  }
+}
+
 const RPC_URL = getEnvOrThrow('RPC_URL')
 const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
 
@@ -231,6 +241,8 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_ARTIO)],
     tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
     tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
+    // Filler, not actually being used
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
     cacheDir: './cache',
     logDepth: 50,
   },
@@ -259,8 +271,10 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
     factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
     factoryWeBera: factoryWeBera(),
+    factoryPanda: !IS_PROD ? factoryPanda() : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
     cacheDir: './cache',
     logDepth: 50,
   },
@@ -285,6 +299,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
     // TODO: add once deployed
     tickHelperContractAlgebra: '0x',
     cacheDir: './cache',

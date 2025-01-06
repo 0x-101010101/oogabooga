@@ -24,6 +24,7 @@ export enum LiquidityProviders {
   WeBera = 'WeBera',
   BexWeighted = 'Bex Weighted',
   BexComposableStable = 'Bex Composable Stable',
+  KodiakPanda = 'Kodiak Panda',
 }
 
 export abstract class LiquidityProvider {

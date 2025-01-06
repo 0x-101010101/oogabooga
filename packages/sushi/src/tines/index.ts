@@ -22,5 +22,6 @@ export * from './HoneySwapPool.js'
 export * from './MarginalPool.js'
 export * from './balv2'
 export * from './webera'
+export * from './panda'
 
 export * from './functions/index.js'

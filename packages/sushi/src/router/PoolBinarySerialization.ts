@@ -22,6 +22,7 @@ import {
   HoneySwapRPool,
   IzumiPool,
   type LimitOrder,
+  PandaRPool,
   type RToken,
   UniV3Pool,
   WeBeraRPool,
@@ -42,6 +43,7 @@ import {
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
+  PandaPoolCode,
   type PoolCode,
   UniV3PoolCode,
   WeBeraPoolCode,
@@ -62,6 +64,7 @@ enum PoolTypeIndex {
   Berp = 12,
   Marginal = 14,
   WeBera = 15,
+  Panda = 16,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -295,6 +298,22 @@ export function serializePoolsBinary(
         stream.uint24(tokenIndex.get(p.token1.address) as number)
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
+      } else if (pc instanceof PandaPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Panda)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint24(p.buyFee * FEE_FRACTIONS)
+        stream.uint24(p.sellFee * FEE_FRACTIONS)
+        stream.bigUInt(p.liquidity)
+        stream.bigUInt(p.sqrtPa)
+        stream.bigUInt(p.sqrtPb)
+        stream.bigUInt(p.minTradeSize)
+        stream.bigUInt(p.totalRaise)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -450,6 +469,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.WeBera:
         pools[i++] = new WeBeraPoolCode(readWeBeraRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.Panda:
+        pools[i++] = new PandaPoolCode(readPandaRPool(stream, tokensArray))
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -779,6 +801,39 @@ function readWeBeraRPool(
   const reserve1 = stream.bigUInt()
 
   return new WeBeraRPool(token0, token1, reserve0, reserve1)
+}
+
+function readPandaRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): PandaRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const buyFee = stream.uint24() / FEE_FRACTIONS
+  const sellFee = stream.uint24() / FEE_FRACTIONS
+  const liquidity = stream.bigUInt()
+  const sqrtPa = stream.bigUInt()
+  const sqrtPb = stream.bigUInt()
+  const minTradeSize = stream.bigUInt()
+  const totalRaise = stream.bigUInt()
+
+  return new PandaRPool(
+    address,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    buyFee,
+    sellFee,
+    liquidity,
+    sqrtPa,
+    sqrtPb,
+    minTradeSize,
+    totalRaise,
+  )
 }
 
 export function comparePoolArrays(

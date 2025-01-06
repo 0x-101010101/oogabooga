@@ -191,7 +191,11 @@ export class Router {
       [Competitor.Bex, [LiquidityProviders.Bex]],
       [
         Competitor.Kodiak,
-        [LiquidityProviders.KodiakV2, LiquidityProviders.KodiakV3],
+        [
+          LiquidityProviders.KodiakV2,
+          LiquidityProviders.KodiakV3,
+          LiquidityProviders.KodiakPanda,
+        ],
       ],
     ]
 

@@ -18,3 +18,4 @@ export {
   BalancerV2WeightedPoolCode,
 } from './balancerV2'
 export { WeBeraPoolCode } from './WeBeraPool'
+export { PandaPoolCode } from './PandaPool'

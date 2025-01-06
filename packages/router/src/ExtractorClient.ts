@@ -1,7 +1,6 @@
 // import EventEmitter from 'node:events'
 import { combinePairs } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { sleep } from 'bun'
 import { IncrementalPricer } from 'sushi'
 import type { ChainId } from 'sushi/chain'
 import {
@@ -112,7 +111,9 @@ export class ExtractorClient {
       } catch (e) {
         logger.info(`Failed to connect to extractor: ${e}`)
       }
-      await sleep(STARTUP_RETRY_INTERVAL)
+      await new Promise((resolve) =>
+        setTimeout(resolve, STARTUP_RETRY_INTERVAL),
+      )
     }
 
     throw new Error('Failed to start with extractor server')

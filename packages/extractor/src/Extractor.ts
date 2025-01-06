@@ -25,6 +25,7 @@ import { IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator.js'
+import { type FactoryPanda, PandaExtractor } from './Panda/PandaExtractor'
 import { TokenManager } from './TokenManager.js'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
@@ -51,8 +52,10 @@ export type ExtractorConfig = {
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
   factoryWeBera?: FactoryWeBera
+  factoryPanda?: FactoryPanda
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
+  OBReader: Address
   cacheDir: string
   logType?: LogFilterType
   logDepth: number
@@ -86,6 +89,7 @@ export class Extractor {
   extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
   extractorWeBera?: WeBeraExtractor
+  extractorPanda?: PandaExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -247,6 +251,17 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryPanda) {
+      this.extractorPanda = new PandaExtractor(
+        this.client,
+        args.factoryPanda,
+        args.cacheDir,
+        this.logFilter,
+        args.OBReader,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -268,6 +283,7 @@ export class Extractor {
         this.extractorComposableStableBalancerV2?.start(),
         this.extractorWeightedBalancerV2?.start(),
         this.extractorWeBera?.start(),
+        this.extractorPanda?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -458,6 +474,7 @@ export class Extractor {
       // Berp no prefetch required
       // HoneySwap no prefetch required
       // WeBera no prefetch required
+      // Panda no prefetch required
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -610,6 +627,13 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorPanda) {
+        const { prefetched } = this.extractorPanda.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -685,6 +709,7 @@ export class Extractor {
       ? this.extractorWeightedBalancerV2.getCurrentPoolCodes()
       : []
     const poolsWeBera = this.extractorWeBera?.getCurrentPoolCodes() ?? []
+    const poolsPanda = this.extractorPanda?.getCurrentPoolCodes() ?? []
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
@@ -697,6 +722,7 @@ export class Extractor {
       .concat(poolComposableStableBalancerV2)
       .concat(poolsWeightedBalancerV2)
       .concat(poolsWeBera)
+      .concat(poolsPanda)
   }
 
   // side effect: updated pools list is cleared
@@ -713,6 +739,7 @@ export class Extractor {
     // TODO: add updated pool codes for ComposableStableBalancerV2
     // TODO: add updated pool codes for WeightedBalancerV2
     // TODO: add updated pool codes for WeBera
+    // TODO: add updated pool codes for Panda
     return pools2.concat(pools3).concat(poolsAlg)
   }
 
@@ -740,6 +767,7 @@ export class Extractor {
     )
       return false
     if (this.extractorWeBera && !this.extractorWeBera.isStarted) return false
+    if (this.extractorPanda && !this.extractorPanda.isStarted) return false
 
     return true
   }
