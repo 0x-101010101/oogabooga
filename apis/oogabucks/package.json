@@ -12,8 +12,8 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@elysiajs/cors": "1.1.1",
-    "@elysiajs/cron": "1.1.1",
+    "@elysiajs/cors": "1.2.0",
+    "@elysiajs/cron": "1.2.0",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/auth": "workspace:*",

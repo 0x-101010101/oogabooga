@@ -2,7 +2,6 @@ import { opentelemetry } from '@elysiajs/opentelemetry'
 import swagger from '@elysiajs/swagger'
 import { TypeBoxError } from '@sinclair/typebox'
 import Elysia from 'elysia'
-import { helmet } from 'elysia-helmet'
 import type { LoggerProvider } from '../logger'
 
 export { t } from 'elysia'
@@ -70,34 +69,12 @@ export function createElysiaCore<T extends string>({
             return 'Unknown error'
           }
           default: {
-            // Add special case here for oogabuck auth.ts derive error is not caught by Elysia properly
-            if (Number(error.code) === 401) {
-              return error.message
-            }
             logger.error('Unexpected error', error, code)
             return 'Unexpected error'
           }
         }
       })
       .use(opentelemetry())
-      .use(
-        // Updated this to make sure that docs are being displayed as expected
-        helmet({
-          contentSecurityPolicy: {
-            directives: {
-              defaultSrc: [`'self'`, 'unpkg.com', 'proxy.scalar.com'],
-              connectSrc: [`'self'`, 'proxy.scalar.com'],
-              scriptSrc: [
-                `'self'`,
-                `https: 'unsafe-inline'`,
-                `cdn.jsdelivr.net`,
-                `'unsafe-eval'`,
-                `proxy.scalar.com`,
-              ],
-            },
-          },
-        }),
-      )
       .use(
         swagger({
           path: '/docs',
