@@ -1,7 +1,14 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./apps/lp/Dockerfile"
-watchPatterns = ["apps/lp/**", "packages/**", "!/*.md", "bun.lockb", "package.json", "turbo.json"]
+watchPatterns = [
+    "apps/lp/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lock",
+    "package.json",
+    "turbo.json",
+]
 
 [deploy]
 numReplicas = 1

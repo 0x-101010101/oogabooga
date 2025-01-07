@@ -1,7 +1,13 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./apis/public-api/Dockerfile"
-watchPatterns = ["apis/public-api/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+watchPatterns = [
+    "apis/public-api/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lock",
+    "package.json",
+]
 
 [deploy]
 numReplicas = 1

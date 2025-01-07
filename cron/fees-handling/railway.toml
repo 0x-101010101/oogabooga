@@ -1,7 +1,13 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./cron/fees-handling/Dockerfile"
-watchPatterns = ["cron/fees-handling/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+watchPatterns = [
+    "cron/fees-handling/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lock",
+    "package.json",
+]
 
 [deploy]
 cronSchedule = "0 0 * * 0"
