@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DEFAULT_CHAIN, DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { BERANAMES_ABI } from '@/lib/abi/beranames-abi'
 import { BERANAMES_DOMAIN_END } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { AllowedChainID } from '@/lib/types'
@@ -13,7 +12,7 @@ import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { type Chain, extractChain } from 'viem'
-import { useReadContract } from 'wagmi'
+import { useEnsName } from 'wagmi'
 
 type ObConnectButtonProps = {
   showChainSelector?: boolean
@@ -36,32 +35,7 @@ const ObConnectButton = ({
   connectedButtonClasses,
   wrongNetworkLabel,
 }: ObConnectButtonProps) => {
-  const { address, chainId, allowedChainIDs } = useObConfig()
-
-  const beranamesDomains = useReadContract({
-    abi: BERANAMES_ABI,
-    address: '0xBB57539243c4D35265fBF4B2F17d67219200450F',
-    functionName: 'reverseLookup',
-    args: [address!],
-    query: {
-      enabled: !!address && chainId === DEFAULT_CHAIN_ID,
-    },
-  })
-
-  const domain = beranamesDomains?.data?.[0]
-  const beranamesDomain = domain?.join('') + BERANAMES_DOMAIN_END
-
-  const { accountModalOpen } = useAccountModal()
-
-  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    if (accountModalOpen) {
-      const profileTitleElement = document.getElementById('rk_profile_title')
-      if (profileTitleElement && domain) {
-        profileTitleElement.textContent = beranamesDomain
-      }
-    }
-  }, [accountModalOpen])
+  const { allowedChainIDs, address } = useObConfig()
 
   const allowedButtonChains =
     (allowedChainIDs?.map((chainId: AllowedChainID) =>
@@ -70,6 +44,24 @@ const ObConnectButton = ({
         id: chainId ?? DEFAULT_CHAIN_ID,
       }),
     ) as Chain[]) ?? []
+
+  const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({
+    address,
+  })
+
+  const beranamesDomain = ensName?.replace('.bera', BERANAMES_DOMAIN_END)
+
+  const { accountModalOpen } = useAccountModal()
+
+  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (accountModalOpen) {
+      const profileTitleElement = document.getElementById('rk_profile_title')
+      if (profileTitleElement && beranamesDomain) {
+        profileTitleElement.textContent = beranamesDomain
+      }
+    }
+  }, [accountModalOpen])
 
   return (
     <ConnectButton.Custom>
@@ -99,7 +91,9 @@ const ObConnectButton = ({
         }
 
         if (account) {
-          account.displayName = domain ? beranamesDomain : account.displayName
+          account.displayName = beranamesDomain
+            ? beranamesDomain
+            : account.displayName
         }
 
         return (
@@ -225,7 +219,7 @@ const ObConnectButton = ({
                       </p>
                     )}
                     <div className="flex flex-row gap-1">
-                      {beranamesDomains.isLoading ? (
+                      {isEnsNameFetching ? (
                         <Skeleton className="h-[23px] w-[100px]" />
                       ) : (
                         <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">

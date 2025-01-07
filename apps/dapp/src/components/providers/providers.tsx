@@ -20,6 +20,15 @@ import { structuralSharing } from 'wagmi/query'
 export const appChains: [Chain, ...Chain[]] = [
   {
     ...berachainTestnetbArtio,
+    contracts: {
+      ...berachainTestnetbArtio.contracts,
+      ensRegistry: {
+        address: '0xB0eef18971290b333450586D33dcA6cE122651D2',
+      },
+      ensUniversalResolver: {
+        address: '0x41692Ef1EA0C79E6b73077E4A67572D2BDbD7057',
+      },
+    },
     rpcUrls: {
       default: {
         http: ['https://bartio.drpc.org'],
