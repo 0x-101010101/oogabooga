@@ -8,8 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "@neondatabase/serverless": "0.10.4",
-    "ponder": "0.8.17",
+    "ponder": "0.8.21",
     "drizzle-orm": "0.36.4",
     "viem": "2.22.2"
   },

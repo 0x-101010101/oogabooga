@@ -13,8 +13,8 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "hono": "4.5.11",
-    "ponder": "0.8.17",
+    "hono": "4.6.16",
+    "ponder": "0.8.21",
     "viem": "2.22.2"
   },
   "devDependencies": {

@@ -97,8 +97,8 @@
       "dependencies": {
         "@oogabooga/core": "packages/core",
         "@oogabooga/ponder": "packages/ponder",
-        "hono": "4.5.11",
-        "ponder": "0.8.17",
+        "hono": "4.6.16",
+        "ponder": "0.8.21",
         "viem": "2.22.2",
       },
       "devDependencies": {
@@ -414,9 +414,8 @@
       "name": "@oogabooga/ponder",
       "version": "0.0.1",
       "dependencies": {
-        "@neondatabase/serverless": "0.10.4",
         "drizzle-orm": "0.36.4",
-        "ponder": "0.8.17",
+        "ponder": "0.8.21",
         "viem": "2.22.2",
       },
       "devDependencies": {
@@ -1059,9 +1058,9 @@
 
     "@oogabooga/oogabucks-api": ["@oogabooga/oogabucks-api@workspace:apis/oogabucks", { "dependencies": { "@elysiajs/cors": "1.2.0", "@elysiajs/cron": "1.2.0", "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "bip39": "3.1.0", "drizzle-orm": "0.36.4", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
-    "@oogabooga/ponder": ["@oogabooga/ponder@workspace:packages/ponder", { "dependencies": { "@neondatabase/serverless": "0.10.4", "drizzle-orm": "0.36.4", "ponder": "0.8.17", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/ponder": ["@oogabooga/ponder@workspace:packages/ponder", { "dependencies": { "drizzle-orm": "0.36.4", "ponder": "0.8.21", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
-    "@oogabooga/ponder-api": ["@oogabooga/ponder-api@workspace:apis/ponder", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/ponder": "packages/ponder", "hono": "4.5.11", "ponder": "0.8.17", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/ponder-api": ["@oogabooga/ponder-api@workspace:apis/ponder", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/ponder": "packages/ponder", "hono": "4.6.16", "ponder": "0.8.21", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
     "@oogabooga/public-api": ["@oogabooga/public-api@workspace:apis/public-api", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/router": "packages/router", "sushi": "packages/sushi", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
@@ -2825,7 +2824,7 @@
 
     "hoist-non-react-statics": ["hoist-non-react-statics@3.3.2", "", { "dependencies": { "react-is": "^16.7.0" } }, "sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw=="],
 
-    "hono": ["hono@4.5.11", "", {}, "sha512-62FcjLPtjAFwISVBUshryl+vbHOjg8rE4uIK/dxyR8GpLztunZpwFmfEvmJCUI7xoGh/Sr3CGCDPCmYxVw7wUQ=="],
+    "hono": ["hono@4.6.16", "", {}, "sha512-iE6xOPwDYlfnZFwk6BfIMMIH4WZm3pPhz6rc1uJM/OPew0pjG5K6p8WTLaMBY1/szF/T0TaEjprMpwn16BA0NQ=="],
 
     "hookable": ["hookable@5.5.3", "", {}, "sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ=="],
 
@@ -3485,7 +3484,7 @@
 
     "polite-json": ["polite-json@4.0.1", "", {}, "sha512-8LI5ZeCPBEb4uBbcYKNVwk4jgqNx1yHReWoW4H4uUihWlSqZsUDfSITrRhjliuPgxsNPFhNSudGO2Zu4cbWinQ=="],
 
-    "ponder": ["ponder@0.8.17", "", { "dependencies": { "@babel/code-frame": "^7.23.4", "@commander-js/extra-typings": "^12.0.1", "@electric-sql/pglite": "0.2.13", "@escape.tech/graphql-armor-max-aliases": "^2.3.0", "@escape.tech/graphql-armor-max-depth": "^2.2.0", "@escape.tech/graphql-armor-max-tokens": "^2.3.0", "@hono/node-server": "1.13.3", "@ponder/utils": "0.2.3", "abitype": "^0.10.2", "commander": "^12.0.0", "conf": "^12.0.0", "dataloader": "^2.2.2", "detect-package-manager": "^3.0.2", "dotenv": "^16.3.1", "drizzle-orm": "0.36.4", "glob": "^10.3.10", "graphql": "^16.8.1", "graphql-yoga": "^5.3.0", "http-terminator": "^3.2.0", "ink": "^4.4.1", "kysely": "^0.26.3", "kysely-pglite": "^0.6.0", "pg": "^8.11.3", "pg-connection-string": "^2.6.2", "picocolors": "^1.0.0", "pino": "^8.16.2", "prom-client": "^15.0.0", "react": "^18.2.0", "stacktrace-parser": "^0.1.10", "vite": "5.0.7", "vite-node": "1.0.2", "vite-tsconfig-paths": "4.3.1" }, "peerDependencies": { "hono": ">=4.5", "typescript": ">=5.0.4", "viem": ">=2" }, "optionalPeers": ["typescript"], "bin": { "ponder": "dist/bin/ponder.js" } }, "sha512-p0gvs0CJpdJ6sf5OOQYXaIfmIeUVoTMkCbPVAJ1jK1O2m62ZnTlxpnGrPp5ZAWYxdlCSQQCpZpNhdsYGejGK+g=="],
+    "ponder": ["ponder@0.8.21", "", { "dependencies": { "@babel/code-frame": "^7.23.4", "@commander-js/extra-typings": "^12.0.1", "@electric-sql/pglite": "0.2.13", "@escape.tech/graphql-armor-max-aliases": "^2.3.0", "@escape.tech/graphql-armor-max-depth": "^2.2.0", "@escape.tech/graphql-armor-max-tokens": "^2.3.0", "@hono/node-server": "1.13.3", "@ponder/utils": "0.2.3", "abitype": "^0.10.2", "commander": "^12.0.0", "conf": "^12.0.0", "dataloader": "^2.2.2", "detect-package-manager": "^3.0.2", "dotenv": "^16.3.1", "drizzle-orm": "0.36.4", "glob": "^10.3.10", "graphql": "^16.8.1", "graphql-yoga": "^5.3.0", "http-terminator": "^3.2.0", "ink": "^4.4.1", "kysely": "^0.26.3", "kysely-pglite": "^0.6.0", "pg": "^8.11.3", "pg-connection-string": "^2.6.2", "picocolors": "^1.0.0", "pino": "^8.16.2", "prom-client": "^15.0.0", "react": "^18.2.0", "stacktrace-parser": "^0.1.10", "vite": "5.0.7", "vite-node": "1.0.2", "vite-tsconfig-paths": "4.3.1" }, "peerDependencies": { "hono": ">=4.5", "typescript": ">=5.0.4", "viem": ">=2" }, "optionalPeers": ["typescript"], "bin": { "ponder": "dist/bin/ponder.js" } }, "sha512-ubFx177fvtSgbdxsksfk5QGkFcGaB2z183tu2Ht1F8z2tmEfB3Ts9LYLn2Bj6Hk68aH5517GWHcsUFTu+hevuw=="],
 
     "pony-cause": ["pony-cause@2.1.11", "", {}, "sha512-M7LhCsdNbNgiLYiP4WjsfLUuFmCfnjdF6jKe2R9NKl4WFN+HZPGHJZ9lnLP7f9ZnKe3U9nuWD0szirmj+migUg=="],
 
