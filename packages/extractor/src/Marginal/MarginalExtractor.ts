@@ -404,7 +404,7 @@ export class MarginalExtractor {
     }
     const factoryAddress = factory.returnValue as Address
 
-    if (factoryAddress.toLowerCase() !== this.factory.factory) {
+    if (factoryAddress.toLowerCase() !== this.factory.factory.toLowerCase()) {
       this.poolMap.set(poolAddress, {
         status: PoolStatus.IgnorePool,
       })
