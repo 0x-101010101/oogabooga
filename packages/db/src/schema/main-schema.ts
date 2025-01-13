@@ -60,7 +60,7 @@ export const numericInt = customType<{
   },
 })
 
-/* 
+/*
   This is used only to enforce typing on queries done on goldsky created tables.
  */
 export const goldskyNumericInt = customType<{
