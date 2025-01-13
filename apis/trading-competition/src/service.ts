@@ -21,22 +21,17 @@ export async function registerPlayer(
 ) {
   // Verify address on-chain if not registered
   if (await checkPlayerRegisteredOnChain(player)) {
-    // TODO improve error
-    return safeErrorStr('Twitter username already registered')
+    return safeErrorStr('Player address already registered')
   }
 
   // Check if twitter is valid
   if (!(await checkTwitterUsername(twitterUsername))) {
-    // TODO improve error
     return safeErrorStr('Invalid Twitter username')
   }
 
   if (!(await checkTwitterUsernameAlreadyRegistered(twitterUsername))) {
-    // TODO improve error
     return safeErrorStr('Twitter username already registered')
   }
-
-  // TODO check if twitter id has been registered
 
   // Return calldata for the player to submit
   return safeResult(

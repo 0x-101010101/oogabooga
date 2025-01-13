@@ -13,31 +13,23 @@ export const app = createElysiaCore({
   prefix: '',
 })
   .use(cors())
-  .group('rewards', (app) =>
-    app.guard(
-      {
-        tags: ['management'],
-      },
-      (app) =>
-        app.post(
-          '/register',
-          async ({ body: { twitterUsername, user }, error }) => {
-            const [e, calldata] = await registerPlayer(
-              signerAccount,
-              twitterUsername,
-              user,
-            )
-            if (e) {
-              return error(422, e)
-            }
-            return calldata
-          },
-          {
-            body: t.Object({
-              twitterUsername: t.String(),
-              user: tAddress(),
-            }),
-          },
-        ),
-    ),
+  .post(
+    '/register',
+    async ({ body: { twitterUsername, user }, error }) => {
+      const [e, calldata] = await registerPlayer(
+        signerAccount,
+        twitterUsername,
+        user,
+      )
+      if (e) {
+        return error(422, e)
+      }
+      return calldata
+    },
+    {
+      body: t.Object({
+        twitterUsername: t.String(),
+        user: tAddress(),
+      }),
+    },
   )
