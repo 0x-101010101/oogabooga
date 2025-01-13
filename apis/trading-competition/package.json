@@ -1,0 +1,23 @@
+{
+  "name": "@oogabooga/trading-competition-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build:bin": "bun build ./src/index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
+  },
+  "dependencies": {
+    "@elysiajs/cors": "1.2.0",
+    "@oogabooga/core": "workspace:*",
+    "drizzle-orm": "0.36.4",
+    "viem": "2.22.2"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}

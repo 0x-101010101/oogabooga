@@ -4,6 +4,7 @@ import { http } from 'viem'
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV0Abi } from './abis/OBRouterV0Abi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
+import { OBTradingLedgerAbi } from './abis/OBTradingLedgerAbi'
 import { OogaBucksAbi } from './abis/OogaBucksAbi'
 import { RouterAbi } from './abis/RouterAbi'
 
@@ -32,6 +33,12 @@ export const getConfig = ({
       },
     },
     contracts: {
+      OBTradingLedger: {
+        network: 'bArtioBerachain',
+        abi: OBTradingLedgerAbi,
+        address: '0x56C956CC9252e7c6e26Fb747527E550A10CD3312',
+        startBlock: 9271363,
+      },
       OogaBucks: {
         network: 'arbitrumOne',
         abi: OogaBucksAbi,

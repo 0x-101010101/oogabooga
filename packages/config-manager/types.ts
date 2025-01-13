@@ -12,6 +12,8 @@ export type BaseConfig = {
   oogaStakedTokenAddress: Address
   oogaTokenAddress: Address
   obFeeVaultAddress: Address
+  obFeeManager: Address
+  feeCollector: Address
 }
 
 export type NodeEnv = 'production' | 'development'
