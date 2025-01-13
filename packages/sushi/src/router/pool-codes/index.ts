@@ -11,7 +11,7 @@ export { BeradromePoolCode } from './BeradromePool.js'
 export { BeradromeRedeemPoolCode } from './BeradromeRedeemPool.js'
 export { BexCrocSwapPoolCode } from './BexCrocSwapPool.js'
 export { BerpPoolCode } from './BerpPool.js'
-export { HoneySwapPoolCode } from './HoneySwapPool.js'
+export { HoneySwapPoolCode } from './honeyswap/HoneySwapPool.js'
 export { MarginalPoolCode } from './MarginalPool.js'
 export {
   BalancerV2ComposableStablePoolCode,

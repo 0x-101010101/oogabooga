@@ -24,6 +24,7 @@ import {
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
+  // HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoneySwapChainId,
   IZUMI_FACTORY_ADDRESS,
@@ -39,7 +40,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, createPublicClient, webSocket } from 'viem'
+import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
 
 const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
@@ -156,6 +157,14 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
     provider: LiquidityProviders.HoneySwap,
   }
 }
+
+// function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
+//   return {
+//     honey: HONEY[chainId].address,
+//     honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
+//     provider: LiquidityProviders.HoneySwap,
+//   }
+// }
 
 function factoryMarginal(): FactoryMarginal {
   return {
@@ -283,8 +292,8 @@ export const EXTRACTOR_CONFIG: Record<
       ...publicClientConfig[ChainId.BERACHAIN_CARTIO],
       transport: http(RPC_URL),
     }),
-    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_CARTIO)],
-    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_CARTIO)],
+    // factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_CARTIO)],
+    // factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_CARTIO)],
     // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     // factoriesAlgebra: [
     //   algebraFactory(ChainId.BERACHAIN_BARTIO),
@@ -293,15 +302,15 @@ export const EXTRACTOR_CONFIG: Record<
     // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
-    // factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_CARTIO),
+    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
     // factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
-    factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
+    // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
     // TODO: add once deployed
-    tickHelperContractAlgebra: '0x',
+    tickHelperContractAlgebra: zeroAddress,
     cacheDir: './cache',
     logDepth: 50,
   },
