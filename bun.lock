@@ -151,9 +151,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@elysiajs/cors": "1.2.0",
-        "@oogabooga/auth": "packages/auth",
         "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
         "drizzle-orm": "0.36.4",
         "viem": "2.22.2",
       },
@@ -1085,7 +1083,7 @@
 
     "@oogabooga/token-list-api": ["@oogabooga/token-list-api@workspace:apis/token-list", { "dependencies": { "@oogabooga/core": "packages/core", "sushi": "packages/sushi", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
-    "@oogabooga/trading-competition-api": ["@oogabooga/trading-competition-api@workspace:apis/trading-competition", { "dependencies": { "@elysiajs/cors": "1.2.0", "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "drizzle-orm": "0.36.4", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/trading-competition-api": ["@oogabooga/trading-competition-api@workspace:apis/trading-competition", { "dependencies": { "@elysiajs/cors": "1.2.0", "@oogabooga/core": "packages/core", "drizzle-orm": "0.36.4", "viem": "2.22.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
     "@oogabooga/typescript-config": ["@oogabooga/typescript-config@workspace:config/typescript", {}],
 
