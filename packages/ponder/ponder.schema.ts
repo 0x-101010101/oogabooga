@@ -1,5 +1,33 @@
 import { onchainEnum, onchainTable } from 'ponder'
 
+export const obTradingLedgerSwap = onchainTable(
+  'ob_trading_ledger_swap',
+  (t) => ({
+    id: t.text().primaryKey(),
+    player: t.hex().notNull(),
+    inputToken: t.hex().notNull(),
+    inputTokenBalance: t.bigint().notNull(),
+    outputToken: t.hex().notNull(),
+    outputTokenBalance: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+  }),
+)
+
+export const obTradingLedgerRegistration = onchainTable(
+  'ob_trading_ledger_registration',
+  (t) => ({
+    id: t.text().primaryKey(),
+    player: t.hex().notNull(),
+    twitterUsername: t.text().notNull(),
+    startingAmount: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+  }),
+)
+
 export const oogaBuckAction = onchainEnum('ooga_bucks_action', ['mint', 'burn'])
 
 export const oogaBuck = onchainTable('ooga_buck', (t) => ({

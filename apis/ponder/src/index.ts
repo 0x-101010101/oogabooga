@@ -1,6 +1,36 @@
 import { ponder } from 'ponder:registry'
 import { obRouterSwap, oogaBuck, swapFeeQuotes } from 'ponder:schema'
 import { zeroAddress } from 'viem'
+import {
+  obTradingLedgerRegistration,
+  obTradingLedgerSwap,
+} from '../ponder.schema'
+
+ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
+  await context.db.insert(obTradingLedgerSwap).values({
+    id: event.log.id,
+    player: event.args.player,
+    inputToken: event.args.inputToken,
+    inputTokenBalance: event.args.inputTokenBalance,
+    outputToken: event.args.outputToken,
+    outputTokenBalance: event.args.outputTokenBalance,
+    blockNumber: Number(event.block.number),
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('OBTradingLedger:PlayerRegistered', async ({ event, context }) => {
+  await context.db.insert(obTradingLedgerRegistration).values({
+    id: event.log.id,
+    player: event.args.player,
+    twitterUsername: event.args.twitterUsername,
+    startingAmount: event.args.startingAmount,
+    blockNumber: Number(event.block.number),
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
+})
 
 ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
   if (event.args.from === zeroAddress) {
