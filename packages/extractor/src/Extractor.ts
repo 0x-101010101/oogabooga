@@ -52,7 +52,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
-  factoryHoneySwapv2?: FactoryHoneySwapV2
+  factoryHoneySwapV2?: FactoryHoneySwapV2
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
@@ -216,7 +216,7 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (args.factoryHoneySwapv2) {
+    if (args.factoryHoneySwapV2) {
       this.extractorHoneySwapV2 = new HoneySwapExtractorV2(
         this.client,
         args.factoryHoneySwapV2,
@@ -285,27 +285,28 @@ export class Extractor {
   async start(tokensBaseSet: Token[] = [], tokensAdditionalSet: Token[] = []) {
     this.logFilter.start()
     this.tokenManager.addTokens([...tokensBaseSet, ...tokensAdditionalSet])
+
     await Promise.all(
       [
-        this.extractorV2?.start(),
-        this.extractorV3?.start(),
-        this.extractorAlg?.start(),
-        this.extractorIz?.start(),
-        this.extractorBeradrome?.start(),
-        this.extractorBex?.start(),
-        this.extractorBerp?.start(),
+        // this.extractorV2?.start(),
+        // this.extractorV3?.start(),
+        // this.extractorAlg?.start(),
+        // this.extractorIz?.start(),
+        // this.extractorBeradrome?.start(),
+        // this.extractorBex?.start(),
+        // this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
         this.extractorHoneySwapV2?.start(),
-        this.extractorMarginal?.start(),
-        this.extractorComposableStableBalancerV2?.start(),
-        this.extractorWeightedBalancerV2?.start(),
-        this.extractorWeBera?.start(),
-        this.extractorPanda?.start(),
+        // this.extractorMarginal?.start(),
+        // this.extractorComposableStableBalancerV2?.start(),
+        // this.extractorWeightedBalancerV2?.start(),
+        // this.extractorWeBera?.start(),
+        // this.extractorPanda?.start(),
       ].filter((e) => e !== undefined),
     )
-    await this.prefetch(tokensBaseSet, tokensAdditionalSet)
+    // await this.prefetch(tokensBaseSet, tokensAdditionalSet)
 
-    this.reportRequestStatistics()
+    // this.reportRequestStatistics()
   }
 
   lastRequestStartedNum = 0

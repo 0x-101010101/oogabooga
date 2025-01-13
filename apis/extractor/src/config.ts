@@ -13,6 +13,7 @@ import type {
   FactoryV3,
   FactoryWeBera,
 } from '@sushiswap/extractor'
+import type { FactoryHoneySwapV2 } from '@sushiswap/extractor/dist/HoneySwap/HoneySwapExtractorV2'
 import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -24,7 +25,7 @@ import {
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
-  // HONEYSWAP_V2_FACTORY_ADDRESS,
+  HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoneySwapChainId,
   IZUMI_FACTORY_ADDRESS,
@@ -158,13 +159,13 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   }
 }
 
-// function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
-//   return {
-//     honey: HONEY[chainId].address,
-//     honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
-//     provider: LiquidityProviders.HoneySwap,
-//   }
-// }
+function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwapV2 {
+  return {
+    honey: HONEY[chainId].address,
+    honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoneySwapV2,
+  }
+}
 
 function factoryMarginal(): FactoryMarginal {
   return {
@@ -302,7 +303,7 @@ export const EXTRACTOR_CONFIG: Record<
     // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
-    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
+    factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
     factoryMarginal: factoryMarginal(),
     // factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
     // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],

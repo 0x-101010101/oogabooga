@@ -1,5 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import type { PoolMetadata } from 'src/Bex/types.js'
+import { PermanentCache } from 'src/PermanentCache.js'
 import { HoneySwapPoolCode, type Token } from 'sushi'
 import type { LiquidityProviders } from 'sushi/router'
 import { HoneySwapRPool, type RToken } from 'sushi/tines'
@@ -39,6 +41,7 @@ export class HoneySwapExtractorV2 {
   private readonly tokenManager: TokenManager
   private readonly factory: FactoryHoneySwapV2
   private readonly taskCounter: Counter
+  private readonly poolPermanentCache: PermanentCache<PoolMetadata>
 
   private started = false
 
@@ -52,9 +55,15 @@ export class HoneySwapExtractorV2 {
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
+    this.factory = factory
+
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
-    this.factory = factory
+
+    this.poolPermanentCache = new PermanentCache(
+      cacheDir,
+      `honeySwapV2-${this.multiCallAggregator.chainId}`,
+    )
 
     this.tokenManager =
       tokenManager ||
@@ -63,6 +72,7 @@ export class HoneySwapExtractorV2 {
         cacheDir,
         `honeySwapTokens-${this.multiCallAggregator.chainId}`,
       )
+
     this.taskCounter = new Counter(() => {
       // do nothing
     })
@@ -250,6 +260,30 @@ export class HoneySwapExtractorV2 {
     if (this.tokenManager.tokens.size === 0)
       await this.tokenManager.addCachedTokens()
 
+    // const cachedPools: Set<string> = new Set()
+    // const cachedRecords = await this.poolPermanentCache.getAllRecords()
+    // const promises = cachedRecords.map(async (r) => {
+    //   const token0 = this.tokenManager.getKnownToken(r.base)
+    //   const token1 = this.tokenManager.getKnownToken(r.quote)
+    //   if (token0 && token1 && r.address) {
+    //     if (cachedPools.has(r.address.toLowerCase())) return
+    //     cachedPools.add(r.address.toLowerCase())
+    //     // try {
+    //     //   await this.addPool(r.address.toLowerCase() as Address, token0, token1)
+    //     // } catch (e) {
+    //     //   logger.extractorError(
+    //     //     `HSV2 pool ${r.address} reading from cache failed`,
+    //     //     e,
+    //     //   )
+    //     //   return
+    //     // }
+    //   }
+    // })
+
+    // logger.extractorInfo(
+    //   `HSV2: ${cachedPools.size} pools were taken from cache`,
+    // )
+    // await Promise.allSettled(promises)
     await this.addPoolsFromFactory()
 
     this.consoleLog(
@@ -371,14 +405,14 @@ export class HoneySwapExtractorV2 {
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
           HoneyFactoryAbi,
-          assets.map((asset) => ['getMintRate', [asset]]),
+          assets.map((asset) => ['mintRates', [asset]]),
         )
 
       const { returnValues: redeemRates } =
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
           HoneyFactoryAbi,
-          assets.map((asset) => ['getRedeemRate', [asset]]),
+          assets.map((asset) => ['redeemRates', [asset]]),
         )
 
       const honeySwapPools = _.zip(
