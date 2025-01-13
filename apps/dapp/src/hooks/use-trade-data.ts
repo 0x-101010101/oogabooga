@@ -3,12 +3,13 @@ import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
-import { getErrorArray } from '@/lib/utils'
+import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
 import { encodeFunctionData } from 'viem'
 import { useAccount, useSimulateContract } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
+import { useTokenUsdPrices } from './use-token-usd-prices'
 
 export type TradeData = ReturnType<typeof useTradeData>['data']
 
@@ -21,6 +22,12 @@ export const useTradeData = () => {
 
   const { data, isFetching, error, isLoading, isParamsChangedFetching } =
     useFetchTradeData()
+  const fromToken = useOBStore.use.fromToken()
+  const toToken = useOBStore.use.toToken()
+
+  const {
+    prices: [fromTokenPrice, toTokenPrice] = [],
+  } = useTokenUsdPrices([fromToken, toToken] as const)
 
   // Simulate amount output
   const { data: expectedOutput } = useSimulateContract(
@@ -63,13 +70,41 @@ export const useTradeData = () => {
         data.routerArgs.swapTokenInfo.outputQuote ===
         data.routerArgs.swapTokenInfo.outputMin
           ? data.routerArgs.swapTokenInfo.outputMin
-          : ((expectedOutput?.result ?? 0n) *
+          : ((expectedOutput.result ?? 0n) *
               BigInt((100 - slippage) * 10_000)) /
             1_000_000n
+
+      let priceImpact = data.priceImpact
+      let amountOutFee = data.amountOutFee
+
+      if (expectedOutput.result !== data.assumedAmountOut) {
+        // Recalculate price impact if price changes
+        if (fromTokenPrice && toTokenPrice) {
+          const tokenInTotal =
+            Number(
+              formatBigIntTokenAmount(
+                data.routerArgs.swapTokenInfo.inputAmount,
+                fromToken.decimals,
+              ),
+            ) * fromTokenPrice
+          const tokenOutTotal =
+            Number(
+              formatBigIntTokenAmount(expectedOutput.result, toToken.decimals),
+            ) * toTokenPrice
+          priceImpact = (tokenInTotal - tokenOutTotal) / tokenOutTotal
+        }
+        // Recalculate fees based on initial ratio
+        if (data.amountOutFee > 0n) {
+          amountOutFee =
+            (expectedOutput.result * data.amountOutFee) / data.assumedAmountOut
+        }
+      }
 
       return {
         ...data,
         assumedAmountOut: expectedOutput.result,
+        amountOutFee,
+        priceImpact,
         routerArgs: {
           ...data?.routerArgs,
           swapTokenInfo: {
@@ -97,7 +132,15 @@ export const useTradeData = () => {
     }
 
     return data
-  }, [data, expectedOutput, slippage])
+  }, [
+    data,
+    expectedOutput,
+    slippage,
+    fromToken.decimals,
+    toToken.decimals,
+    fromTokenPrice,
+    toTokenPrice,
+  ])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
