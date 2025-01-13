@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { HoneySwapPoolCode, type Token } from 'sushi'
 import type { LiquidityProviders } from 'sushi/router'
-import { HoneySwapRPoolV2, type RToken } from 'sushi/tines'
+import { HoneySwapRPool, type RToken } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -17,7 +17,7 @@ import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { TokenManager } from '../TokenManager.js'
 
-export type FactoryHoneySwap = {
+export type FactoryHoneySwapV2 = {
   honeyFactory: Address
   honey: Address
   provider: LiquidityProviders
@@ -52,11 +52,11 @@ type HoneySwapPool = {
   latestReserveBlock: number
 }
 
-export class HoneySwapExtractor {
+export class HoneySwapExtractorV2 {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
 
-  readonly factory: FactoryHoneySwap
+  readonly factory: FactoryHoneySwapV2
   // asset -> pool
   readonly poolMap: Map<string, HoneySwapPool> = new Map()
 
@@ -68,7 +68,7 @@ export class HoneySwapExtractor {
   /// @param factories list of supported factories
   constructor(
     client: PublicClient,
-    factory: FactoryHoneySwap,
+    factory: FactoryHoneySwapV2,
     cacheDir: string,
     logFilter: LogFilter2,
     multiCallAggregator?: MultiCallAggregator,
@@ -432,13 +432,13 @@ export class HoneySwapExtractor {
             asset.decimals,
           )
 
-          const pool = new HoneySwapRPoolV2(
+          const pool = new HoneySwapRPool(
             this.factory.honeyFactory,
             asset?.toRToken,
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            false, // false for basket mode for now
+            // false, // false for basket mode for now
           )
 
           const poolCode = new HoneySwapPoolCode(pool, this.factory.provider)

@@ -20,6 +20,10 @@ import {
   type FactoryHoneySwap,
   HoneySwapExtractor,
 } from './HoneySwap/HoneySwapExtractor.js'
+import {
+  type FactoryHoneySwapV2,
+  HoneySwapExtractorV2,
+} from './HoneySwap/HoneySwapExtractorV2.js'
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
@@ -48,6 +52,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
+  factoryHoneySwapv2?: FactoryHoneySwapV2
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
@@ -85,6 +90,7 @@ export class Extractor {
   extractorBerp?: BerpExtractor
   extractorBex?: BexExtractor
   extractorHoneySwap?: HoneySwapExtractor
+  extractorHoneySwapV2?: HoneySwapExtractorV2
   extractorMarginal?: MarginalExtractor
   extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
@@ -210,6 +216,16 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryHoneySwapv2) {
+      this.extractorHoneySwapV2 = new HoneySwapExtractorV2(
+        this.client,
+        args.factoryHoneySwapV2,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
     if (args.factoryMarginal) {
       this.extractorMarginal = new MarginalExtractor(
         this.client,
@@ -279,6 +295,7 @@ export class Extractor {
         this.extractorBex?.start(),
         this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
+        this.extractorHoneySwapV2?.start(),
         this.extractorMarginal?.start(),
         this.extractorComposableStableBalancerV2?.start(),
         this.extractorWeightedBalancerV2?.start(),
@@ -593,6 +610,15 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
+      if (this.extractorHoneySwapV2) {
+        const { prefetched, fetching } =
+          this.extractorHoneySwapV2.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll = fetchingAll.concat(fetching)
+      }
       if (this.extractorMarginal) {
         const { prefetched, fetching } =
           this.extractorMarginal.getPoolsBetweenTokenSets(
@@ -698,6 +724,9 @@ export class Extractor {
     const poolsHoneySwap = this.extractorHoneySwap
       ? this.extractorHoneySwap.getCurrentPoolCodes()
       : []
+    const poolsHoneySwapV2 = this.extractorHoneySwapV2
+      ? this.extractorHoneySwapV2.getCurrentPoolCodes()
+      : []
     const poolsMarginal = this.extractorMarginal
       ? this.extractorMarginal.getCurrentPoolCodes()
       : []
@@ -718,6 +747,7 @@ export class Extractor {
       .concat(poolsBex)
       .concat(poolsBerp)
       .concat(poolsHoneySwap)
+      .concat(poolsHoneySwapV2)
       .concat(poolsMarginal)
       .concat(poolComposableStableBalancerV2)
       .concat(poolsWeightedBalancerV2)
@@ -730,6 +760,7 @@ export class Extractor {
     const pools2 = this.extractorV2?.getUpdatedPoolCodes() ?? []
     const pools3 = this.extractorV3?.getUpdatedPoolCodes() ?? []
     const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
+    // const poolsHoneySwapV2 = this.extractorHoneySwapV2?.getUpdatedPoolCodes() ?? []
     // TODO: add updated pool codes for Izumi
     // TODO: add updated pool codes for Beradrome
     // TODO: addd updated pool codes for Bex
@@ -753,6 +784,8 @@ export class Extractor {
     if (this.extractorBex && !this.extractorBex.isStarted) return false
     if (this.extractorBerp && !this.extractorBerp.isStarted) return false
     if (this.extractorHoneySwap && !this.extractorHoneySwap.isStarted)
+      return false
+    if (this.extractorHoneySwapV2 && !this.extractorHoneySwapV2.isStarted)
       return false
     if (this.extractorMarginal && !this.extractorMarginal.isStarted)
       return false
