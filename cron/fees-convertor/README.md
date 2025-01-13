@@ -1,4 +1,4 @@
-# fees-handling
+# fees-convertor
 
 To install dependencies:
 

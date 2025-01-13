@@ -1,0 +1,14 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./cron/fees-convertor/Dockerfile"
+watchPatterns = ["cron/fees-convertor/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
+
+[deploy]
+cronSchedule = "0 */4 * * *"
+region = "europe-west4"
+
+[environments.pr.deploy]
+cronSchedule = ""
+
+[environments.pr.build]
+dockerfilePath = "./infra/dummy/Dockerfile.cron"

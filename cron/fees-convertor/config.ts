@@ -1,19 +1,24 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager/types'
-import { getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from 'sushi'
+import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import type { Hex } from 'viem'
 
 export const INDEXER_API_URL = getEnvOrThrow('INDEXER_API_URL')
 export const ROUTER_API_URL = getEnvOrThrow('ROUTER_API_URL')
+export const TOKEN_LIST_API_URL = getEnvOrThrow('TOKEN_LIST_API_URL')
 export const PRIVATE_KEY = getEnvOrThrow<Hex>('PRIVATE_KEY')
 export const RPC_URL = getEnvOrThrow('RPC_URL')
 export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
 export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN')
 export const SENTRY_ENVIRONMENT = getEnvOrThrow('SENTRY_ENVIRONMENT')
+export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
+export const DRY_RUN = getEnv<string>('DRY_RUN', 'false') === 'true'
 export const CHAIN_ID = Number(
   getEnvOrThrow<string>('CHAIN_ID'),
 ) as SupportedChainId
-
-if (CHAIN_ID !== ChainId.BERACHAIN_BARTIO) {
-  throw new Error(`Unsupported chain ${CHAIN_ID}`)
+export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 100 // todo check me
+export const PRICE_IMPACT_THRESHOLD = -0.01
+export const OOGA_PERCENTAGE_SPLIT = 60n
+export const HONEY_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
+if (NODE_ENV !== 'production') {
+  throw new Error('Fee conversion can only run for production')
 }

@@ -10,10 +10,10 @@ ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
-RUN bun turbo build:bin --filter @cron/fees-handling
+RUN bun turbo build:bin --filter @cron/fees-convertor
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app
-COPY --from=build /app/cron/fees-handling/bin /app/bin
+COPY --from=build /app/cron/fees-convertor/bin /app/bin
 
 CMD [ "/app/bin" ]

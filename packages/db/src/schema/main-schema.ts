@@ -3,7 +3,9 @@ import {
   char,
   customType,
   integer,
+  pgEnum,
   pgTable,
+  real,
   serial,
   text,
   timestamp,
@@ -164,4 +166,19 @@ export const rewardAuthorApiKeys = pgTable('reward_author_api_keys', {
   })
     .references(() => oogaBuckApiKeys.hashedApiKey)
     .notNull(),
+})
+
+/* -------------------------------------------------------------------------- */
+/*                            FEES CONVERSION                                 */
+/* -------------------------------------------------------------------------- */
+
+const feeHolder = pgEnum('fee_holder', ['OB_ROUTER', 'OB_FEE_VAULT'])
+
+export const feesPriceEvolution = pgTable('fees_price_evolution', {
+  id: serial('id').primaryKey(),
+  tokenAddress: address('address').notNull(),
+  price: real().notNull(),
+  amountDelta: numericInt().notNull(),
+  decimals: integer().notNull(),
+  holder: feeHolder().notNull(),
 })
