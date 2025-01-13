@@ -10,12 +10,13 @@ import {
   type PublicClient,
   decodeEventLog,
   erc20Abi,
-  parseAbiItem,
 } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { TokenManager } from '../TokenManager.js'
+import { HoneyFactoryListeningEventsAbi } from './HoneySwapEvent.abi.js'
+import { HoneyFactoryAbi } from './HoneySwapFactoryV2.abi.js'
 
 export type FactoryHoneySwapV2 = {
   honeyFactory: Address
@@ -24,28 +25,6 @@ export type FactoryHoneySwapV2 = {
 }
 // HoneyV2Factory: 0xAd1782b2a7020631249031618fB1Bd09CD926b31
 
-const HoneyFactoryAbi = [
-  parseAbiItem('function registeredAssets(uint256 index) returns (address)'),
-  parseAbiItem('function numRegisteredAssets() returns (uint256)'),
-  parseAbiItem('function getMintRate(address asset) returns (uint256)'),
-  parseAbiItem('function getRedeemRate(address asset) returns (uint256)'),
-  parseAbiItem('function vaults(address asset) returns (address)'),
-]
-
-const HoneyFactoryListeningEventsAbi = [
-  parseAbiItem(
-    'event VaultCreated(address indexed vault, address indexed asset)',
-  ),
-  parseAbiItem(
-    'event HoneyMinted(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 mintAmount)',
-  ),
-  parseAbiItem(
-    'event HoneyRedeemed(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 redeemAmount)',
-  ),
-  parseAbiItem('event MintRateSet(address indexed asset, uint256 rate)'),
-  parseAbiItem('event RedeemRateSet(address indexed asset, uint256 rate)'),
-]
-
 type HoneySwapPool = {
   collateralVault: Address
   poolCode: HoneySwapPoolCode
@@ -53,16 +32,15 @@ type HoneySwapPool = {
 }
 
 export class HoneySwapExtractorV2 {
-  readonly multiCallAggregator: MultiCallAggregator
-  readonly tokenManager: TokenManager
+  public readonly logFilter: LogFilter2
+  public readonly poolMap: Map<string, HoneySwapPool> = new Map()
 
-  readonly factory: FactoryHoneySwapV2
-  // asset -> pool
-  readonly poolMap: Map<string, HoneySwapPool> = new Map()
+  private readonly multiCallAggregator: MultiCallAggregator
+  private readonly tokenManager: TokenManager
+  private readonly factory: FactoryHoneySwapV2
+  private readonly taskCounter: Counter
 
-  readonly logFilter: LogFilter2
-  readonly taskCounter: Counter
-  started = false
+  private started = false
 
   /// @param client
   /// @param factories list of supported factories
