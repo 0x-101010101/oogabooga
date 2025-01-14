@@ -1,7 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { HoneySwapPoolCodeV2, type Token } from 'sushi'
-import type { LiquidityProviders } from 'sushi/router'
 import { HoneySwapRPoolV2, type RToken } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -11,36 +10,25 @@ import {
   decodeEventLog,
   erc20Abi,
 } from 'viem'
-import { Counter } from '../Counter.js'
-import type { LogFilter2 } from '../LogFilter2.js'
-import { MultiCallAggregator } from '../MulticallAggregator.js'
-import { TokenManager } from '../TokenManager.js'
+import { Counter } from '../../Counter.js'
+import type { LogFilter2 } from '../../LogFilter2.js'
+import { MultiCallAggregator } from '../../MulticallAggregator.js'
+import { TokenManager } from '../../TokenManager.js'
+import type { FactoryHoneySwap, HoneySwapPoolV2 } from '../types.js'
 import {
-  HoneyEventsToAbiMap,
-  HoneyFactoryEvents,
-} from './HoneySwapEvent.abi.js'
-import { HoneyFactoryAbi } from './HoneySwapFactoryV2.abi.js'
-
-export type FactoryHoneySwapV2 = {
-  honeyFactory: Address
-  honey: Address
-  provider: LiquidityProviders
-}
-// HoneyV2Factory: 0xAd1782b2a7020631249031618fB1Bd09CD926b31
-
-type HoneySwapPool = {
-  collateralVault: Address
-  poolCode: HoneySwapPoolCodeV2
-  latestReserveBlock: number
-}
+  HoneyV2FactoryEvents,
+  HoneyV2FactoryFunctions,
+  honeyV2EventsAbi,
+  honeyV2FactoryAbi,
+} from './HoneySwapV2Events.abi.js'
 
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
-  public readonly poolMap: Map<string, HoneySwapPool> = new Map()
+  public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
 
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
-  private readonly factory: FactoryHoneySwapV2
+  private readonly factory: FactoryHoneySwap
   private readonly taskCounter: Counter
 
   private started = false
@@ -49,7 +37,7 @@ export class HoneySwapExtractorV2 {
   /// @param factories list of supported factories
   constructor(
     client: PublicClient,
-    factory: FactoryHoneySwapV2,
+    factory: FactoryHoneySwap,
     cacheDir: string,
     logFilter: LogFilter2,
     multiCallAggregator?: MultiCallAggregator,
@@ -72,9 +60,7 @@ export class HoneySwapExtractorV2 {
     })
 
     this.logFilter = logFilter
-    const honeyV2Events = Object.values(HoneyEventsToAbiMap)
-
-    logFilter.addFilter(honeyV2Events, (logs?: Log[]) => {
+    logFilter.addFilter(honeyV2EventsAbi, (logs?: Log[]) => {
       if (logs) {
         let eventKnown = 0
         let eventUnknown = 0
@@ -82,7 +68,7 @@ export class HoneySwapExtractorV2 {
         let eventRemoved = 0
         logs.forEach((l) => {
           const data = decodeEventLog({
-            abi: honeyV2Events,
+            abi: honeyV2EventsAbi,
             data: l.data,
             topics: l.topics,
           })
@@ -112,7 +98,7 @@ export class HoneySwapExtractorV2 {
 
           const addReserves = (
             isMint: boolean,
-            pool: HoneySwapPool,
+            pool: HoneySwapPoolV2,
             amount: bigint,
           ) => {
             const success = this.addPoolReserves(
@@ -125,7 +111,7 @@ export class HoneySwapExtractorV2 {
           }
 
           switch (data.eventName) {
-            case HoneyFactoryEvents.HONEY_MINTED: {
+            case HoneyV2FactoryEvents.HONEY_MINTED: {
               const honeySwapPool = this.getHoneySwapPool(data.args.asset)
 
               if (!honeySwapPool) {
@@ -138,7 +124,7 @@ export class HoneySwapExtractorV2 {
               logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
               break
             }
-            case HoneyFactoryEvents.HONEY_REDEEMED: {
+            case HoneyV2FactoryEvents.HONEY_REDEEMED: {
               const honeySwapPool = this.getHoneySwapPool(data.args.asset)
 
               if (!honeySwapPool) {
@@ -151,77 +137,77 @@ export class HoneySwapExtractorV2 {
               logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
               break
             }
-            case HoneyFactoryEvents.MINT_RATE_SET:
+            case HoneyV2FactoryEvents.MINT_RATE_SET:
               eventKnown++
               logger.extractorWarning(
                 `HoneySwapV2: MintRateSet updated${data.args.asset} ${data.args.rate}`,
               )
               break
-            case HoneyFactoryEvents.REDEEM_RATE_SET:
+            case HoneyV2FactoryEvents.REDEEM_RATE_SET:
               eventKnown++
               logger.extractorWarning(
                 `HoneySwapV2: MintRateSet updated${data.args.asset} ${data.args.rate}`,
               )
               break
-            case HoneyFactoryEvents.VAULT_CREATED:
+            case HoneyV2FactoryEvents.VAULT_CREATED:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: new vault created`)
               break
-            case HoneyFactoryEvents.BASKET_MODE_FORCED:
+            case HoneyV2FactoryEvents.BASKET_MODE_FORCED:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: basketmode setting updated`)
               break
-            case HoneyFactoryEvents.DEPEG_OFFSETS_SET:
+            case HoneyV2FactoryEvents.DEPEG_OFFSETS_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: depeg offsets updated`)
               break
-            case HoneyFactoryEvents.GLOBAL_CAP_SET:
+            case HoneyV2FactoryEvents.GLOBAL_CAP_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: global cap updated`)
               break
-            case HoneyFactoryEvents.LIQUIDATED:
+            case HoneyV2FactoryEvents.LIQUIDATED:
               eventUnknown++
               logger.extractorWarning(
                 `HoneySwapV2: liquidation event triggered`,
               )
               break
-            case HoneyFactoryEvents.LIQUIDATION_RATE_SET:
+            case HoneyV2FactoryEvents.LIQUIDATION_RATE_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: liquidation rate updated`)
               break
-            case HoneyFactoryEvents.LIQUIDATION_STATUS_SET:
+            case HoneyV2FactoryEvents.LIQUIDATION_STATUS_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: liquidation status updated`)
               break
-            case HoneyFactoryEvents.MAX_FEED_DELAY_SET:
+            case HoneyV2FactoryEvents.MAX_FEED_DELAY_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: max fee delay updated`)
               break
-            case HoneyFactoryEvents.MINT_SHARES_TO_RECAPITALIZE_SET:
+            case HoneyV2FactoryEvents.MINT_SHARES_TO_RECAPITALIZE_SET:
               eventUnknown++
               logger.extractorWarning(
                 `HoneySwapV2: mint shares to recapitalize updated`,
               )
               break
-            case HoneyFactoryEvents.RECAPITALIZED:
+            case HoneyV2FactoryEvents.RECAPITALIZED:
               eventUnknown++
               logger.extractorWarning(
                 `HoneySwapV2: recapilalise event triggered`,
               )
               break
-            case HoneyFactoryEvents.RECAPITALIZE_BALANCE_THRESHOLD_SET:
+            case HoneyV2FactoryEvents.RECAPITALIZE_BALANCE_THRESHOLD_SET:
               eventUnknown++
               logger.extractorWarning(
                 `HoneySwapV2: recapitalize balance thereshold updated`,
               )
               break
-            case HoneyFactoryEvents.REFERENCE_COLLATERAL_SET:
+            case HoneyV2FactoryEvents.REFERENCE_COLLATERAL_SET:
               eventUnknown++
               logger.extractorWarning(
                 `HoneySwapV2: reference collateral updated`,
               )
               break
-            case HoneyFactoryEvents.RELATIVE_CAP_SET:
+            case HoneyV2FactoryEvents.RELATIVE_CAP_SET:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: relative cap set`)
               break
@@ -255,7 +241,7 @@ export class HoneySwapExtractorV2 {
 
   // Returns whether operation is successful
   private addPoolReserves(
-    honeySwapPool: HoneySwapPool,
+    honeySwapPool: HoneySwapPoolV2,
     isMint: boolean,
     assetAmount: bigint,
     blockNumber: number,
@@ -285,7 +271,7 @@ export class HoneySwapExtractorV2 {
     return true
   }
 
-  async updateReserves(honeySwapPool: HoneySwapPool) {
+  async updateReserves(honeySwapPool: HoneySwapPoolV2) {
     this.taskCounter.inc()
     try {
       const { returnValue: assetReserves, blockNumber } =
@@ -382,7 +368,7 @@ export class HoneySwapExtractorV2 {
     }
   }
 
-  private getHoneySwapPool(asset: Address): HoneySwapPool | undefined {
+  private getHoneySwapPool(asset: Address): HoneySwapPoolV2 | undefined {
     return this.poolMap.get(asset.toLowerCase())
   }
 
@@ -409,16 +395,16 @@ export class HoneySwapExtractorV2 {
       const { returnValue: numAssets } =
         await this.multiCallAggregator.call<bigint>(
           this.factory.honeyFactory,
-          HoneyFactoryAbi,
-          'numRegisteredAssets',
+          honeyV2FactoryAbi,
+          HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS,
         )
 
       const { returnValues: registeredAssets } =
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
-          HoneyFactoryAbi,
+          honeyV2FactoryAbi,
           [...Array(Number(numAssets)).keys()].map((i) => [
-            'registeredAssets',
+            HoneyV2FactoryFunctions.REGISTERED_ASSETS,
             [i],
           ]),
         )
@@ -428,8 +414,8 @@ export class HoneySwapExtractorV2 {
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
-          HoneyFactoryAbi,
-          assets.map((asset) => ['vaults', [asset]]),
+          honeyV2FactoryAbi,
+          assets.map((asset) => [HoneyV2FactoryFunctions.VAULTS, [asset]]),
         )
       const vaults = vaultAddresses as Address[]
 
@@ -447,22 +433,25 @@ export class HoneySwapExtractorV2 {
       const { returnValues: mintRates } =
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
-          HoneyFactoryAbi,
-          assets.map((asset) => ['mintRates', [asset]]),
+          honeyV2FactoryAbi,
+          assets.map((asset) => [HoneyV2FactoryFunctions.MINT_RATES, [asset]]),
         )
 
       const { returnValues: redeemRates } =
         await this.multiCallAggregator.callContractSameBlock(
           this.factory.honeyFactory,
-          HoneyFactoryAbi,
-          assets.map((asset) => ['redeemRates', [asset]]),
+          honeyV2FactoryAbi,
+          assets.map((asset) => [
+            HoneyV2FactoryFunctions.REDEEM_RATES,
+            [asset],
+          ]),
         )
 
       const forcedBasketMode =
         await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
-          abi: HoneyFactoryAbi,
-          functionName: 'forcedBasketMode',
+          abi: honeyV2FactoryAbi,
+          functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
           args: [],
         })
 

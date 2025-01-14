@@ -16,14 +16,9 @@ import {
 } from './BeradromeExtractor.js'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
 import { BexExtractor, type FactoryBex } from './Bex'
-import {
-  type FactoryHoneySwap,
-  HoneySwapExtractor,
-} from './HoneySwap/HoneySwapExtractor.js'
-import {
-  type FactoryHoneySwapV2,
-  HoneySwapExtractorV2,
-} from './HoneySwap/HoneySwapExtractorV2.js'
+import type { FactoryHoneySwap } from './HoneySwap/types.js'
+import { HoneySwapExtractor } from './HoneySwap/v1/HoneySwapExtractor.js'
+import { HoneySwapExtractorV2 } from './HoneySwap/v2/HoneySwapExtractorV2.js'
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
@@ -52,7 +47,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
-  factoryHoneySwapV2?: FactoryHoneySwapV2
+  factoryHoneySwapV2?: FactoryHoneySwap
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
@@ -216,10 +211,10 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (args.factoryHoneySwapV2) {
+    if (args.factoryHoneySwap) {
       this.extractorHoneySwapV2 = new HoneySwapExtractorV2(
         this.client,
-        args.factoryHoneySwapV2,
+        args.factoryHoneySwap,
         args.cacheDir,
         this.logFilter,
         this.multiCallAggregator,

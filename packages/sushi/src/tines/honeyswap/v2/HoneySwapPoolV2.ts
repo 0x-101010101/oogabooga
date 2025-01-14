@@ -1,22 +1,21 @@
 import type { Address } from 'viem'
-import LowLiquidityError from '../../error/LowLiquidityError'
-import { BridgeUnlimited } from '../BridgeBidirectionalUnlimited'
-import { PoolType, type RToken } from '../RPool'
+import LowLiquidityError from '../../../error/LowLiquidityError'
+import { HoneySwapV2BridgeUnlimited } from '../../HoneySwapV2BridgeUnlimited'
+import { PoolType, type RToken } from '../../RPool'
 
 /**
  * Token0 is the asset, token1 is the honey
  */
-export class HoneySwapRPool extends BridgeUnlimited {
-  // Address is the factory, and is the same for all pools
+export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
   constructor(
     address: Address,
     token0: RToken,
     token1: RToken,
     fee: number,
     reserve0: bigint,
+    basketMode: boolean,
   ) {
-    super(address, token0, token1, fee, 150_000)
-    // Honey can mint infinite amount, so infinite supply
+    super(address, token0, token1, fee, basketMode, 150_000)
     this.reserve0 = reserve0
     this.reserve1 = -1n
   }
@@ -83,6 +82,6 @@ export class HoneySwapRPool extends BridgeUnlimited {
   }
 
   override uniqueID(): string {
-    return `HS:${this.address}-${this.token0.address}-${this.token1.address}`
+    return `HSV2:${this.address}-${this.token0.address}-${this.token1.address}`
   }
 }
