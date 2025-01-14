@@ -27,7 +27,7 @@
     "@oogabooga/core": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.22.2",
+    "viem": "2.22.8",
     "zod": "3.23.8"
   },
   "devDependencies": {

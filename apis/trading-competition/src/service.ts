@@ -29,7 +29,7 @@ export async function registerPlayer(
     return safeErrorStr('Invalid Twitter username')
   }
 
-  if (!(await checkTwitterUsernameAlreadyRegistered(twitterUsername))) {
+  if (await checkTwitterUsernameAlreadyRegistered(twitterUsername)) {
     return safeErrorStr('Twitter username already registered')
   }
 
