@@ -1,14 +1,14 @@
 import type {
-  HoneySwapRPoolV2,
+  HoneySwapRPool,
   MultiRoute,
   RouteLeg,
-} from '../../../tines/index.js'
-import { HEXer } from '../../HEXer.js'
-import type { LiquidityProviders } from '../../liquidity-providers/index.js'
-import { PoolCode } from '../PoolCode.js'
+} from '../../../../tines/index.js'
+import { HEXer } from '../../../HEXer.js'
+import type { LiquidityProviders } from '../../../liquidity-providers/index.js'
+import { PoolCode } from '../../PoolCode.js'
 
-export class HoneySwapPoolCodeV2 extends PoolCode<HoneySwapRPoolV2> {
-  constructor(pool: HoneySwapRPoolV2, liquidityProvider: LiquidityProviders) {
+export class HoneySwapPoolCode extends PoolCode<HoneySwapRPool> {
+  constructor(pool: HoneySwapRPool, liquidityProvider: LiquidityProviders) {
     super(
       pool,
       liquidityProvider,
@@ -35,7 +35,7 @@ export class HoneySwapPoolCodeV2 extends PoolCode<HoneySwapRPoolV2> {
     to: string,
   ): string {
     return new HEXer()
-      .uint8(17) // honey swap vault(pool)
+      .uint8(11) // honey swap vault(pool)
       .address(this.pool.address) // add honeyfactory
       .address(this.pool.token0.address)
       .address(to)
