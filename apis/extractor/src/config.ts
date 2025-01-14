@@ -6,14 +6,13 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
-  FactoryHoneySwap,
   FactoryMarginal,
   FactoryPanda,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
 } from '@sushiswap/extractor'
-import type { FactoryHoneySwapV2 } from '@sushiswap/extractor/dist/HoneySwap/HoneySwapExtractorV2'
+import type { FactoryHoneySwap } from '@sushiswap/extractor/dist/HoneySwap/types'
 import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -159,7 +158,7 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   }
 }
 
-function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwapV2 {
+function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
   return {
     honey: HONEY[chainId].address,
     honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
@@ -261,27 +260,27 @@ export const EXTRACTOR_CONFIG: Record<
       ...publicClientConfig[ChainId.BERACHAIN_BARTIO],
       transport: webSocket(WS_RPC_URL),
     }),
-    // factoriesV2: [
-    //   kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
-    //   henloDexFactory(ChainId.BERACHAIN_BARTIO),
-    //   memeswapFactory(),
-    //   twinFactory(),
-    // ],
-    // factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesAlgebra: [
-    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
-    //   bullaFactory(),
-    // ],
-    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
-    // factoriesBex: [factoryBex()],
-    // factoriesBerp: [factoryBerp()],
+    factoriesV2: [
+      kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
+      henloDexFactory(ChainId.BERACHAIN_BARTIO),
+      memeswapFactory(),
+      twinFactory(),
+    ],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
+    factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    factoriesAlgebra: [
+      algebraFactory(ChainId.BERACHAIN_BARTIO),
+      bullaFactory(),
+    ],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    factoriesBex: [factoryBex()],
+    factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
-    // factoryMarginal: factoryMarginal(),
-    // factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
-    // factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
-    // factoryWeBera: factoryWeBera(),
-    // factoryPanda: !IS_PROD ? factoryPanda() : undefined,
+    factoryMarginal: factoryMarginal(),
+    factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
+    factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
+    factoryWeBera: factoryWeBera(),
+    factoryPanda: !IS_PROD ? factoryPanda() : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],

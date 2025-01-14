@@ -1,9 +1,9 @@
+import type { Address } from 'abitype'
 import type {
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   LiquidityProviders,
 } from 'sushi'
-import type { Address } from 'viem'
 
 export type FactoryHoneySwap = {
   honeyFactory: Address
@@ -11,13 +11,11 @@ export type FactoryHoneySwap = {
   provider: LiquidityProviders
 }
 
-export type HoneySwapPoolV1 = {
+type HoneySwapPool<TVersion> = {
   collateralVault: Address
-  poolCode: HoneySwapPoolCode
+  poolCode: TVersion
   latestReserveBlock: number
 }
-export type HoneySwapPoolV2 = {
-  collateralVault: Address
-  poolCode: HoneySwapPoolCodeV2
-  latestReserveBlock: number
-}
+
+export type HoneySwapPoolV1 = HoneySwapPool<HoneySwapPoolCode>
+export type HoneySwapPoolV2 = HoneySwapPool<HoneySwapPoolCodeV2>
