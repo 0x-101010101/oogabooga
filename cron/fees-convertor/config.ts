@@ -17,7 +17,7 @@ export const CHAIN_ID = Number(
 ) as SupportedChainId
 export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 100 // todo check me
 export const PRICE_IMPACT_THRESHOLD = -0.01
-export const OOGA_PERCENTAGE_SPLIT = 60n
+export const OOGA_PERCENTAGE_SPLIT = 70n
 export const HONEY_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
 if (NODE_ENV !== 'production') {
   throw new Error('Fee conversion can only run for production')
