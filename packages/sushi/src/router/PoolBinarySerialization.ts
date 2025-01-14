@@ -1,6 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
@@ -728,17 +727,7 @@ function readHoneySwapV2RPool(
   const fee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
 
-  return new HoneySwapRPoolV2(
-    address,
-    token0,
-    token1,
-    fee,
-    reserve0,
-    false,
-    zeroAddress,
-    zeroAddress,
-    zeroAddress,
-  )
+  return new HoneySwapRPoolV2(address, token0, token1, fee, reserve0, false)
 }
 
 function readMarginalRPool(

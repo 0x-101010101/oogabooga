@@ -7,10 +7,6 @@ import { PoolType, type RToken } from '../RPool'
  * Token0 is the asset, token1 is the honey
  */
 export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
-  public readonly polFeeCollector: Address
-  public readonly pythOracle: Address
-  public readonly feeReciever: Address
-
   constructor(
     address: Address,
     token0: RToken,
@@ -18,14 +14,8 @@ export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
     fee: number,
     reserve0: bigint,
     basketMode: boolean,
-    polFeeCollector: Address,
-    pythOracle: Address,
-    feeReciever: Address,
   ) {
     super(address, token0, token1, fee, basketMode, 150_000)
-    this.polFeeCollector = polFeeCollector
-    this.feeReciever = feeReciever
-    this.pythOracle = pythOracle
     this.reserve0 = reserve0
     this.reserve1 = -1n
   }
@@ -94,8 +84,4 @@ export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
   override uniqueID(): string {
     return `HSV2:${this.address}-${this.token0.address}-${this.token1.address}`
   }
-
-  public getFeeReciever = (): Address => this.feeReciever
-  public getPolFeeCollector = (): Address => this.polFeeCollector
-  public getPythOracle = (): Address => this.pythOracle
 }

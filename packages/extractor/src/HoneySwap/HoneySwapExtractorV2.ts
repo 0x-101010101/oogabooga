@@ -35,7 +35,6 @@ type HoneySwapPool = {
 }
 
 export class HoneySwapExtractorV2 {
-  public client: PublicClient
   public readonly logFilter: LogFilter2
   public readonly poolMap: Map<string, HoneySwapPool> = new Map()
 
@@ -57,7 +56,6 @@ export class HoneySwapExtractorV2 {
     tokenManager?: TokenManager,
   ) {
     this.factory = factory
-    this.client = client
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
 
@@ -460,16 +458,13 @@ export class HoneySwapExtractorV2 {
           assets.map((asset) => ['redeemRates', [asset]]),
         )
 
-      const {
-        returnValues: [polFeeCollector, feeReceiver, priceOracle],
-      } = await this.multiCallAggregator.callContractSameBlock(
-        this.factory.honeyFactory,
-        HoneyFactoryAbi,
-        ['polFeeCollector', 'feeReceiver', 'priceOracle'].map((fnName) => [
-          fnName,
-          [],
-        ]),
-      )
+      const forcedBasketMode =
+        await this.multiCallAggregator.client.readContract({
+          address: this.factory.honeyFactory,
+          abi: HoneyFactoryAbi,
+          functionName: 'forcedBasketMode',
+          args: [],
+        })
 
       const honeySwapPools = _.zip(
         assets,
@@ -506,10 +501,7 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            false, // false for basket mode for now,
-            polFeeCollector as Address,
-            priceOracle as Address,
-            feeReceiver as Address,
+            forcedBasketMode[0] as boolean,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
