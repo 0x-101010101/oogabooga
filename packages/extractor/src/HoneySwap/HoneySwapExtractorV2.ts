@@ -501,7 +501,7 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            forcedBasketMode[0] as boolean,
+            forcedBasketMode as boolean,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
