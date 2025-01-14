@@ -19,7 +19,7 @@
     "@oogabooga/auth": "workspace:*",
     "bip39": "3.1.0",
     "drizzle-orm": "0.36.4",
-    "viem": "2.22.2"
+    "viem": "2.22.8"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

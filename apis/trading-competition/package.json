@@ -15,7 +15,7 @@
     "@elysiajs/cors": "1.2.0",
     "@oogabooga/core": "workspace:*",
     "drizzle-orm": "0.36.4",
-    "viem": "2.22.2"
+    "viem": "2.22.8"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

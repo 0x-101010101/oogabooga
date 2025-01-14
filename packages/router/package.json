@@ -15,7 +15,7 @@
     "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",
-    "viem": "2.22.2"
+    "viem": "2.22.8"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
