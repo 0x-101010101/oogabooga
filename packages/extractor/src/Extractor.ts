@@ -784,7 +784,6 @@ export class Extractor {
     const pools2 = this.extractorV2?.getUpdatedPoolCodes() ?? []
     const pools3 = this.extractorV3?.getUpdatedPoolCodes() ?? []
     const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
-    // const poolsHoneySwapV2 = this.extractorHoneySwapV2?.getUpdatedPoolCodes() ?? []
     // TODO: add updated pool codes for Izumi
     // TODO: add updated pool codes for Beradrome
     // TODO: addd updated pool codes for Bex
