@@ -19,6 +19,8 @@ async function handler(req: Request, res: Response) {
     token = await tokenManager.findToken(address as Address)
     if (token) tokenManager.addToken(token)
   }
+  // biome-ignore lint/suspicious/noConsole: <explanation>
+  console.log('yooooooooooooswhvx')
   if (token) {
     const common: Token[] = BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID] ?? []
     const additional: Token[] =

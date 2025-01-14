@@ -304,7 +304,7 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
-    factoryMarginal: factoryMarginal(),
+    // factoryMarginal: factoryMarginal(),
     // factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
     // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
     // factoryWeBera: factoryWeBera(),

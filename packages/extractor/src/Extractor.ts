@@ -236,7 +236,10 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (args.factoriesComposableStableBalancerV2) {
+    if (
+      args.factoriesComposableStableBalancerV2 &&
+      args.factoriesComposableStableBalancerV2.length > 0
+    ) {
       this.extractorComposableStableBalancerV2 =
         new BalancerV2ExtractorComposableStablePool(
           this.client,
@@ -247,7 +250,10 @@ export class Extractor {
           this.tokenManager,
         )
     }
-    if (args.factoriesWeightedBalancerV2) {
+    if (
+      args.factoriesWeightedBalancerV2 &&
+      args.factoriesWeightedBalancerV2.length > 0
+    ) {
       this.extractorWeightedBalancerV2 = new BalancerV2ExtractorWeightedPool(
         this.client,
         args.factoriesWeightedBalancerV2,
@@ -288,25 +294,25 @@ export class Extractor {
 
     await Promise.all(
       [
-        // this.extractorV2?.start(),
-        // this.extractorV3?.start(),
-        // this.extractorAlg?.start(),
-        // this.extractorIz?.start(),
-        // this.extractorBeradrome?.start(),
-        // this.extractorBex?.start(),
-        // this.extractorBerp?.start(),
+        this.extractorV2?.start(),
+        this.extractorV3?.start(),
+        this.extractorAlg?.start(),
+        this.extractorIz?.start(),
+        this.extractorBeradrome?.start(),
+        this.extractorBex?.start(),
+        this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
         this.extractorHoneySwapV2?.start(),
-        // this.extractorMarginal?.start(),
-        // this.extractorComposableStableBalancerV2?.start(),
-        // this.extractorWeightedBalancerV2?.start(),
-        // this.extractorWeBera?.start(),
-        // this.extractorPanda?.start(),
+        this.extractorMarginal?.start(),
+        this.extractorComposableStableBalancerV2?.start(),
+        this.extractorWeightedBalancerV2?.start(),
+        this.extractorWeBera?.start(),
+        this.extractorPanda?.start(),
       ].filter((e) => e !== undefined),
     )
-    // await this.prefetch(tokensBaseSet, tokensAdditionalSet)
+    await this.prefetch(tokensBaseSet, tokensAdditionalSet)
 
-    // this.reportRequestStatistics()
+    this.reportRequestStatistics()
   }
 
   lastRequestStartedNum = 0
@@ -462,6 +468,28 @@ export class Extractor {
         fetching.push(
           this.extractorMarginal.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
+        )
+      }
+      if (this.extractorHoneySwap) {
+        fetching.push(
+          this.extractorHoneySwap.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching.push(
+          this.extractorHoneySwap.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
+      if (this.extractorHoneySwapV2) {
+        fetching.push(
+          this.extractorHoneySwapV2.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching.push(
+          this.extractorHoneySwapV2.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
         )
       }
       if (this.extractorComposableStableBalancerV2) {
