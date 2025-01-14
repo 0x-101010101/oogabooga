@@ -24,7 +24,6 @@ import {
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
-  HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoneySwapChainId,
   IZUMI_FACTORY_ADDRESS,
@@ -161,7 +160,7 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
 function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
   return {
     honey: HONEY[chainId].address,
-    honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
+    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwapV2,
   }
 }
