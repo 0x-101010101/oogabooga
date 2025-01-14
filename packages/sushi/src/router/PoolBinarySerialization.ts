@@ -1,5 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
+import { zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
@@ -20,6 +21,7 @@ import {
   type CurveMultitokenCore,
   CurveMultitokenPool,
   HoneySwapRPool,
+  HoneySwapRPoolV2,
   IzumiPool,
   type LimitOrder,
   PandaRPool,
@@ -40,6 +42,7 @@ import {
   ConstantProductPoolCode,
   CurvePoolCode,
   HoneySwapPoolCode,
+  HoneySwapPoolCodeV2,
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
@@ -65,6 +68,7 @@ enum PoolTypeIndex {
   Marginal = 14,
   WeBera = 15,
   Panda = 16,
+  HoneySwapV2 = 17,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -228,6 +232,15 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.HoneySwap)
+        stream.address(p.address)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
+        stream.bigUInt(p.reserve0)
+      } else if (pc instanceof HoneySwapPoolCodeV2) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.HoneySwapV2)
         stream.address(p.address)
         stream.uint24(tokenIndex.get(p.token0.address) as number)
         stream.uint24(tokenIndex.get(p.token1.address) as number)
@@ -438,6 +451,12 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.HoneySwap:
         pools[i++] = new HoneySwapPoolCode(
           readHoneySwapRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      case PoolTypeIndex.HoneySwapV2:
+        pools[i++] = new HoneySwapPoolCodeV2(
+          readHoneySwapV2RPool(stream, tokensArray),
           liquidityProvider as LiquidityProviders,
         )
         break
@@ -697,6 +716,29 @@ function readHoneySwapRPool(
   const reserve0 = stream.bigUInt()
 
   return new HoneySwapRPool(address, token0, token1, fee, reserve0)
+}
+
+function readHoneySwapV2RPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): HoneySwapRPoolV2 {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const fee = stream.uint24() / FEE_FRACTIONS
+  const reserve0 = stream.bigUInt()
+
+  return new HoneySwapRPoolV2(
+    address,
+    token0,
+    token1,
+    fee,
+    reserve0,
+    false,
+    zeroAddress,
+    zeroAddress,
+    zeroAddress,
+  )
 }
 
 function readMarginalRPool(

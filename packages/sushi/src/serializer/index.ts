@@ -12,6 +12,7 @@ import {
   ConstantProductPoolCode,
   CurvePoolCode,
   HoneySwapPoolCode,
+  HoneySwapPoolCodeV2,
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
@@ -71,6 +72,7 @@ serializer.declarePersistable(BexCrocSwapPoolCode)
 serializer.declarePersistable(BexCrocSwapRPool)
 serializer.declarePersistable(HoneySwapRPool)
 serializer.declarePersistable(HoneySwapPoolCode)
+serializer.declarePersistable(HoneySwapPoolCodeV2)
 serializer.declarePersistable(MarginalRPool)
 serializer.declarePersistable(MarginalPoolCode)
 // BalancerV2
