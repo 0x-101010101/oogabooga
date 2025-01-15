@@ -45,14 +45,12 @@ const SubmitSwapButton = ({
   const isSwapButtonDisabled = useMemo(
     () =>
       !fromToken ||
-      !fromTokenAmount ||
       !isEnoughBalance ||
       !address ||
       isLoading ||
       disableSwapButton ||
-      fromTokenAmount === '0' ||
-      !toTokenAmount ||
-      toTokenAmount === '0',
+      !Number(fromTokenAmount) ||
+      !Number(toTokenAmount),
     [
       fromToken,
       fromTokenAmount,
@@ -69,7 +67,7 @@ const SubmitSwapButton = ({
 
     if (isEnoughBalance) {
       if (isSwapPossible) {
-        if (fromTokenAmount === '0' || !fromTokenAmount) {
+        if (!Number(fromTokenAmount)) {
           return 'Enter an amount'
         }
         return 'Swap'
