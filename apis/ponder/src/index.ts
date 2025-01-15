@@ -1,7 +1,10 @@
 import { ponder } from 'ponder:registry'
 import {
+  obRouterSwap,
   obTradingLedgerBalance,
   obTradingLedgerRegistration,
+  oogaBuck,
+  swapFeeQuotes,
 } from 'ponder:schema'
 import { zeroAddress } from 'viem'
 import { obTradingLedgerSwap } from '../ponder.schema'
