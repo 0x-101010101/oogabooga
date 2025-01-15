@@ -114,8 +114,9 @@ export class TradingCompetitionAnalytics {
     }
 
     return [
-      ...players.values().map((entry) => ({
+      ...players.entries().map(([player, entry]) => ({
         ...entry,
+        address: player,
         latestThreeSwaps: entry.latestThreeSwaps.sort(
           (a, b) => b.blockNumber - a.blockNumber,
         ),
