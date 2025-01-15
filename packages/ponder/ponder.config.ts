@@ -1,6 +1,5 @@
 import { createConfig } from 'ponder'
 import { http } from 'viem'
-
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV0Abi } from './abis/OBRouterV0Abi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
@@ -37,7 +36,7 @@ export const getConfig = ({
         network: 'bArtioBerachain',
         abi: OBTradingLedgerAbi,
         address: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
-        startBlock: 9271363,
+        startBlock: 9345080,
       },
       OogaBucks: {
         network: 'arbitrumOne',

@@ -1,15 +1,10 @@
 import { ponder } from 'ponder:registry'
 import {
-  obRouterSwap,
   obTradingLedgerBalance,
-  oogaBuck,
-  swapFeeQuotes,
+  obTradingLedgerRegistration,
 } from 'ponder:schema'
 import { zeroAddress } from 'viem'
-import {
-  obTradingLedgerRegistration,
-  obTradingLedgerSwap,
-} from '../ponder.schema'
+import { obTradingLedgerSwap } from '../ponder.schema'
 
 ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
   await context.db.insert(obTradingLedgerSwap).values({
@@ -39,11 +34,17 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
       contract: event.log.address,
     })
   await context.db
-    .update(obTradingLedgerBalance, {
+    .insert(obTradingLedgerBalance)
+    .values({
       player: event.args.player,
       token: event.args.outputToken,
+      balance: event.args.outputAmount,
+      blockNumberUpdated: Number(event.block.number),
+      timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
+      txnHashUpdated: event.transaction.hash,
+      contract: event.log.address,
     })
-    .set({
+    .onConflictDoUpdate({
       balance: event.args.outputAmount,
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
@@ -63,6 +64,7 @@ ponder.on('OBTradingLedger:PlayerRegistered', async ({ event, context }) => {
     txnHash: event.transaction.hash,
     contract: event.log.address,
   })
+
   await context.db
     .insert(obTradingLedgerBalance)
     .values({
