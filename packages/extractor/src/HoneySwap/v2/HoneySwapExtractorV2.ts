@@ -91,6 +91,7 @@ export class HoneySwapExtractorV2 {
             const honeySwapPool = this.getHoneySwapPool(asset)
 
             if (honeySwapPool) {
+              this.updateBasketMode(honeySwapPool)
               this.updateReserves(honeySwapPool)
               return
             }
@@ -121,6 +122,8 @@ export class HoneySwapExtractorV2 {
               }
 
               addReserves(true, honeySwapPool, data.args.assetAmount)
+              this.updateBasketMode(honeySwapPool)
+
               logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
               break
             }
@@ -134,7 +137,30 @@ export class HoneySwapExtractorV2 {
               }
 
               addReserves(false, honeySwapPool, data.args.assetAmount)
+              this.updateBasketMode(honeySwapPool)
+
               logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
+              break
+            }
+            case HoneyV2FactoryEvents.BASKET_MODE_FORCED: {
+              const honeySwapPool = this.getHoneySwapPool(
+                (data.args as any)?.asset,
+              )
+
+              if (!honeySwapPool) {
+                eventUnknown++
+                logger.warning(
+                  `HoneySwap: Pool not found ${(data.args as any)?.asset}`,
+                )
+                break
+              }
+
+              honeySwapPool.poolCode.pool.updateForcedBasketMode(
+                data.args.forced,
+              )
+              logger.extractorWarning(
+                `HoneySwapV2: forced basketmode setting updated`,
+              )
               break
             }
             case HoneyV2FactoryEvents.MINT_RATE_SET:
@@ -152,10 +178,6 @@ export class HoneySwapExtractorV2 {
             case HoneyV2FactoryEvents.VAULT_CREATED:
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: new vault created`)
-              break
-            case HoneyV2FactoryEvents.BASKET_MODE_FORCED:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: basketmode setting updated`)
               break
             case HoneyV2FactoryEvents.DEPEG_OFFSETS_SET:
               eventUnknown++
@@ -269,6 +291,31 @@ export class HoneySwapExtractorV2 {
 
     honeySwapPool.latestReserveBlock = blockNumber - 1
     return true
+  }
+
+  async updateBasketMode(honeySwapPool: HoneySwapPoolV2) {
+    this.taskCounter.inc()
+    try {
+      const {
+        returnValues: [basketModeMint, basketModeRedeem],
+      } = (await this.multiCallAggregator.callContractSameBlock(
+        this.factory.honeyFactory,
+        honeyV2FactoryAbi,
+        [true, false].map((isMint) => [
+          HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED,
+          [isMint],
+        ]),
+      )) as { blockNumber: number; returnValues: [boolean, boolean] }
+
+      honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
+      honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
+    } catch (e) {
+      logger.extractorWarning(
+        `HoneySwap: Update basketMode for mint and redeem failed ${honeySwapPool.poolCode.pool.token0.address}`,
+        e,
+      )
+    }
+    this.taskCounter.dec()
   }
 
   async updateReserves(honeySwapPool: HoneySwapPoolV2) {
@@ -451,7 +498,7 @@ export class HoneySwapExtractorV2 {
         await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
           abi: honeyV2FactoryAbi,
-          functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
+          functionName: 'forcedBasketMode',
           args: [],
         })
 

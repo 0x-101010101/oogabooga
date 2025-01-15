@@ -30,6 +30,7 @@ export enum HoneyV2FactoryFunctions {
   FEE_RECIEVER = 'feeReceiver',
   POL_FEE_COLLECTOR = 'polFeeCollector',
   PRICE_ORACLE = 'priceOracle',
+  IS_BASKET_MODE_ENABLED = 'isBasketModeEnabled',
 }
 
 export const HoneyV2EventsToAbiMap = {
@@ -113,6 +114,9 @@ export const HoneyV2FnsToAbiMap = {
   ),
   [HoneyV2FactoryFunctions.PRICE_ORACLE]: parseAbiItem(
     'function priceOracle() returns (address)',
+  ),
+  [HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED]: parseAbiItem(
+    'function isBasketModeEnabled(bool isMint) returns (bool basketMode)',
   ),
 }
 

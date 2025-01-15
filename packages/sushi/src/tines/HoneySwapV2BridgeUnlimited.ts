@@ -1,10 +1,13 @@
 import type { Address } from 'viem'
 
+import BasketModeError from '../error/BasketModeError.js'
 import { BridgeUnlimited } from './BridgeBidirectionalUnlimited.js'
 import type { RToken } from './RPool.js'
 
 export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
-  public basketModeEnabled: boolean
+  public forcedBasketMode: boolean
+  public basketModeMint: boolean
+  public basketModeRedeem: boolean
 
   constructor(
     address: Address,
@@ -15,7 +18,29 @@ export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
     swapGasCost = 150_000,
   ) {
     super(address as Address, token0, token1, fee, swapGasCost)
-    this.basketModeEnabled = basketModeEnabled
+    this.forcedBasketMode = basketModeEnabled
+
+    if (this.forcedBasketMode) {
+      this.basketModeMint = true
+      this.basketModeRedeem = true
+    } else {
+      this.basketModeMint = false
+      this.basketModeRedeem = false
+    }
+  }
+
+  public updateForcedBasketMode(forcedBasketMode: boolean): void {
+    this.forcedBasketMode = forcedBasketMode
+  }
+
+  public updateBasketModeMint(isBasketMode: boolean): void {
+    if (this.forcedBasketMode) this.basketModeMint = true
+    this.basketModeMint = isBasketMode
+  }
+
+  public updateBasketModeRedeem(isBasketMode: boolean): void {
+    if (this.forcedBasketMode) this.basketModeMint = true
+    this.basketModeMint = isBasketMode
   }
 
   override calcOutByIn(
@@ -25,12 +50,13 @@ export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
     if (this.token0.decimals === this.token1.decimals) {
       // for now just return same for basket mode
       // TO-D0 BASET MODE
-      if (this.basketModeEnabled) {
-        return {
-          out: Math.floor(amountIn * (1 - this.fee)),
-          gasSpent: this.swapGasCost,
-        }
+      if (this.basketModeMint) {
+        throw new BasketModeError(
+          this.uniqueID(),
+          `HoneySwap V2: Basket Mode Not Supported (Mint)`,
+        )
       }
+
       return {
         out: Math.floor(amountIn * (1 - this.fee)),
         gasSpent: this.swapGasCost,
@@ -45,11 +71,11 @@ export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
 
     // for now just return same for basket mode
     // TO-D0 BASET MODE
-    if (this.basketModeEnabled) {
-      return {
-        out: Math.floor(out * (1 - this.fee)),
-        gasSpent: this.swapGasCost,
-      }
+    if (this.basketModeMint) {
+      throw new BasketModeError(
+        this.uniqueID(),
+        `HoneySwap V2: Basket Mode Not Supported (Mint)`,
+      )
     }
     return { out: Math.floor(out * (1 - this.fee)), gasSpent: this.swapGasCost }
   }
@@ -61,11 +87,11 @@ export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
     if (this.token0.decimals === this.token1.decimals) {
       // for now just return same for basket mode
       // TO-D0 BASET MODE
-      if (this.basketModeEnabled) {
-        return {
-          inp: Math.floor(amountOut / (1 - this.fee)),
-          gasSpent: this.swapGasCost,
-        }
+      if (this.basketModeRedeem) {
+        throw new BasketModeError(
+          this.uniqueID(),
+          `HoneySwap V2: Basket Mode Not Supported (Redeem)`,
+        )
       }
       return {
         inp: Math.floor(amountOut / (1 - this.fee)),
@@ -81,11 +107,11 @@ export class HoneySwapV2BridgeUnlimited extends BridgeUnlimited {
 
     // for now just return same for basket mode
     // TO-D0 BASET MODE
-    if (this.basketModeEnabled) {
-      return {
-        inp: Math.floor(inp / (1 - this.fee)),
-        gasSpent: this.swapGasCost,
-      }
+    if (this.basketModeRedeem) {
+      throw new BasketModeError(
+        this.uniqueID(),
+        `HoneySwap V2: Basket Mode Not Supported (Redeem)`,
+      )
     }
 
     return { inp: Math.floor(inp / (1 - this.fee)), gasSpent: this.swapGasCost }

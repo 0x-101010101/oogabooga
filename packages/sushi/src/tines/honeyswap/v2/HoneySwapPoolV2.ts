@@ -31,6 +31,18 @@ export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
     return true
   }
 
+  override updateForcedBasketMode(isBasketMode: boolean): void {
+    super.updateForcedBasketMode(isBasketMode)
+  }
+
+  override updateBasketModeMint(isBasketMode: boolean): void {
+    super.updateBasketModeMint(isBasketMode)
+  }
+
+  override updateBasketModeRedeem(isBasketMode: boolean): void {
+    super.updateBasketModeRedeem(isBasketMode)
+  }
+
   override calcInByOut(
     amountOut: number,
     direction: boolean,
