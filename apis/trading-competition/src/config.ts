@@ -24,9 +24,9 @@ export const CONTRACT_DOMAIN: {
 } = IS_PROD
   ? {
       chainId: berachainTestnetbArtio.id,
-      contract: '0x56C956CC9252e7c6e26Fb747527E550A10CD3312',
+      contract: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
     }
   : {
       chainId: berachainTestnetbArtio.id,
-      contract: '0x56C956CC9252e7c6e26Fb747527E550A10CD3312',
+      contract: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
     }

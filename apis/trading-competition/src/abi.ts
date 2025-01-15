@@ -360,6 +360,12 @@ export const OBTradingLedger = [
         internalType: 'address',
       },
       {
+        name: 'inputAmount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+      {
         name: 'inputTokenBalance',
         type: 'uint256',
         indexed: false,
@@ -370,6 +376,12 @@ export const OBTradingLedger = [
         type: 'address',
         indexed: false,
         internalType: 'address',
+      },
+      {
+        name: 'outputAmount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
       },
       {
         name: 'outputTokenBalance',
