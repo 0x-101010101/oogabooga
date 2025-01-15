@@ -7,7 +7,7 @@ import { PoolType, RPool, type RToken } from '../../RPool'
  * Token0 is the asset, token1 is the honey
  */
 export class HoneySwapRPoolV2 extends RPool {
-  public forcedBasketMode: boolean
+  public forcedBasketMode: string
   public basketModeMint: boolean
   public basketModeRedeem: boolean
 
@@ -17,14 +17,14 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
-    forcedBasketMode: boolean,
+    forcedBasketMode: 'true' | 'false',
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
     this.reserve0 = reserve0
     this.reserve1 = -1n
 
-    if (this.forcedBasketMode) {
+    if (this.forcedBasketMode === 'true') {
       this.basketModeMint = true
       this.basketModeRedeem = true
     } else {
@@ -44,17 +44,17 @@ export class HoneySwapRPoolV2 extends RPool {
     return true
   }
 
-  public updateForcedBasketMode(forcedBasketMode: boolean): void {
+  public updateForcedBasketMode(forcedBasketMode: 'true' | 'false'): void {
     this.forcedBasketMode = forcedBasketMode
   }
 
   public updateBasketModeMint(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
+    if (this.forcedBasketMode === 'true') this.basketModeMint = true
     this.basketModeMint = isBasketMode
   }
 
   public updateBasketModeRedeem(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
+    if (this.forcedBasketMode === 'true') this.basketModeMint = true
     this.basketModeMint = isBasketMode
   }
 

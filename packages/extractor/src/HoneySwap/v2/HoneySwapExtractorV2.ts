@@ -156,7 +156,7 @@ export class HoneySwapExtractorV2 {
               }
 
               honeySwapPool.poolCode.pool.updateForcedBasketMode(
-                data.args.forced,
+                data.args.forced ? 'true' : 'false',
               )
               logger.extractorWarning(
                 `HoneySwapV2: forced basketmode setting updated`,
@@ -396,12 +396,12 @@ export class HoneySwapExtractorV2 {
         )
 
       const forcedBasketMode =
-        await this.multiCallAggregator.client.readContract({
+        (await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
           abi: honeyV2FactoryAbi,
           functionName: 'forcedBasketMode',
           args: [],
-        })
+        })) as boolean
 
       const honeySwapPools = _.zip(
         assets,
@@ -438,7 +438,7 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            forcedBasketMode as boolean,
+            forcedBasketMode ? 'true' : 'false',
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
