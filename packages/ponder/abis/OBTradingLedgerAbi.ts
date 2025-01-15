@@ -1,722 +1,448 @@
 export const OBTradingLedgerAbi = [
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_router',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'owner',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'nonpayable',
     type: 'constructor',
-  },
-  {
-    inputs: [],
-    name: 'AlreadyInitialized',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'NewOwnerIsZeroAddress',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'NoHandoverRequest',
-    type: 'error',
-  },
-  {
     inputs: [
-      {
-        internalType: 'address',
-        name: 'caller',
-        type: 'address',
-      },
+      { name: '_router', type: 'address', internalType: 'address' },
+      { name: 'owner', type: 'address', internalType: 'address' },
     ],
-    name: 'NotApprovedAddress',
-    type: 'error',
+    stateMutability: 'nonpayable',
   },
+  { type: 'receive', stateMutability: 'payable' },
   {
-    inputs: [],
-    name: 'Unauthorized',
-    type: 'error',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'account',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'bool',
-        name: 'approved',
-        type: 'bool',
-      },
-    ],
-    name: 'ApprovedUpdate',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'pendingOwner',
-        type: 'address',
-      },
-    ],
-    name: 'OwnershipHandoverCanceled',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'pendingOwner',
-        type: 'address',
-      },
-    ],
-    name: 'OwnershipHandoverRequested',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'oldOwner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'newOwner',
-        type: 'address',
-      },
-    ],
-    name: 'OwnershipTransferred',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'player',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'string',
-        name: 'twitterUsername',
-        type: 'string',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'startingAmount',
-        type: 'uint256',
-      },
-    ],
-    name: 'PlayerRegistered',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'player',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'inputToken',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'inputTokenBalance',
-        type: 'uint256',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'outputToken',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'outputTokenBalance',
-        type: 'uint256',
-      },
-    ],
-    name: 'PlayerSwap',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'player',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'PlayerTokenWithdraw',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'startTimestamp',
-        type: 'uint256',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'endTimestamp',
-        type: 'uint256',
-      },
-    ],
-    name: 'TradingWindowSet',
-    type: 'event',
-  },
-  {
-    inputs: [],
+    type: 'function',
     name: 'amountAvailable',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    type: 'function',
     name: 'approved',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    inputs: [{ name: '', type: 'address', internalType: 'address' }],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'user',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-    ],
+    type: 'function',
     name: 'balanceOf',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
+    inputs: [
+      { name: 'user', type: 'address', internalType: 'address' },
+      { name: 'token', type: 'address', internalType: 'address' },
     ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'cancelOwnershipHandover',
+    inputs: [],
     outputs: [],
     stateMutability: 'payable',
-    type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'pendingOwner',
-        type: 'address',
-      },
-    ],
+    type: 'function',
     name: 'completeOwnershipHandover',
+    inputs: [
+      { name: 'pendingOwner', type: 'address', internalType: 'address' },
+    ],
     outputs: [],
     stateMutability: 'payable',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'eip712Domain',
+    inputs: [],
     outputs: [
-      {
-        internalType: 'bytes1',
-        name: 'fields',
-        type: 'bytes1',
-      },
-      {
-        internalType: 'string',
-        name: 'name',
-        type: 'string',
-      },
-      {
-        internalType: 'string',
-        name: 'version',
-        type: 'string',
-      },
-      {
-        internalType: 'uint256',
-        name: 'chainId',
-        type: 'uint256',
-      },
-      {
-        internalType: 'address',
-        name: 'verifyingContract',
-        type: 'address',
-      },
-      {
-        internalType: 'bytes32',
-        name: 'salt',
-        type: 'bytes32',
-      },
-      {
-        internalType: 'uint256[]',
-        name: 'extensions',
-        type: 'uint256[]',
-      },
+      { name: 'fields', type: 'bytes1', internalType: 'bytes1' },
+      { name: 'name', type: 'string', internalType: 'string' },
+      { name: 'version', type: 'string', internalType: 'string' },
+      { name: 'chainId', type: 'uint256', internalType: 'uint256' },
+      { name: 'verifyingContract', type: 'address', internalType: 'address' },
+      { name: 'salt', type: 'bytes32', internalType: 'bytes32' },
+      { name: 'extensions', type: 'uint256[]', internalType: 'uint256[]' },
     ],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'endTradingTimestamp',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'player',
-        type: 'address',
-      },
-      {
-        internalType: 'bytes32',
-        name: 'hashedTwitterUsername',
-        type: 'bytes32',
-      },
-      {
-        internalType: 'uint256',
-        name: 'startingAmount',
-        type: 'uint256',
-      },
-    ],
+    type: 'function',
     name: 'getRegisterPlayerDigest',
-    outputs: [
-      {
-        internalType: 'bytes32',
-        name: '',
-        type: 'bytes32',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
     inputs: [
+      { name: 'player', type: 'address', internalType: 'address' },
       {
-        internalType: 'address',
-        name: 'player',
-        type: 'address',
-      },
-      {
-        internalType: 'bytes32',
         name: 'hashedTwitterUsername',
         type: 'bytes32',
+        internalType: 'bytes32',
       },
-      {
-        internalType: 'uint256',
-        name: 'startingAmount',
-        type: 'uint256',
-      },
-      {
-        internalType: 'bytes',
-        name: 'signature',
-        type: 'bytes',
-      },
+      { name: 'startingAmount', type: 'uint256', internalType: 'uint256' },
     ],
+    outputs: [{ name: '', type: 'bytes32', internalType: 'bytes32' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'getRegisterPlayerSigner',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [],
-    name: 'owner',
-    outputs: [
-      {
-        internalType: 'address',
-        name: 'result',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
     inputs: [
+      { name: 'player', type: 'address', internalType: 'address' },
       {
-        internalType: 'address',
-        name: 'pendingOwner',
-        type: 'address',
-      },
-    ],
-    name: 'ownershipHandoverExpiresAt',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: 'result',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    name: 'players',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: 'registered',
-        type: 'bool',
-      },
-      {
-        internalType: 'bytes32',
         name: 'hashedTwitterUsername',
         type: 'bytes32',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'string',
-        name: 'twitterUsername',
-        type: 'string',
-      },
-      {
-        internalType: 'uint256',
-        name: 'startingAmount',
-        type: 'uint256',
-      },
-      {
-        internalType: 'address',
-        name: 'signer',
-        type: 'address',
-      },
-      {
-        internalType: 'bytes',
-        name: 'signature',
-        type: 'bytes',
-      },
-    ],
-    name: 'registerPlayer',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
         internalType: 'bytes32',
-        name: '',
+      },
+      { name: 'startingAmount', type: 'uint256', internalType: 'uint256' },
+      { name: 'signature', type: 'bytes', internalType: 'bytes' },
+    ],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'owner',
+    inputs: [],
+    outputs: [{ name: 'result', type: 'address', internalType: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'ownershipHandoverExpiresAt',
+    inputs: [
+      { name: 'pendingOwner', type: 'address', internalType: 'address' },
+    ],
+    outputs: [{ name: 'result', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'players',
+    inputs: [{ name: '', type: 'address', internalType: 'address' }],
+    outputs: [
+      { name: 'registered', type: 'bool', internalType: 'bool' },
+      {
+        name: 'hashedTwitterUsername',
         type: 'bytes32',
+        internalType: 'bytes32',
       },
     ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'registerPlayer',
+    inputs: [
+      { name: 'twitterUsername', type: 'string', internalType: 'string' },
+      { name: 'startingAmount', type: 'uint256', internalType: 'uint256' },
+      { name: 'signer', type: 'address', internalType: 'address' },
+      { name: 'signature', type: 'bytes', internalType: 'bytes' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'registeredTwitterUsernames',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    inputs: [{ name: '', type: 'bytes32', internalType: 'bytes32' }],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
     stateMutability: 'view',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'renounceOwnership',
+    inputs: [],
     outputs: [],
     stateMutability: 'payable',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'requestOwnershipHandover',
+    inputs: [],
     outputs: [],
     stateMutability: 'payable',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'router',
-    outputs: [
-      {
-        internalType: 'contract IOBRouter',
-        name: '',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'account',
-        type: 'address',
-      },
-      {
-        internalType: 'bool',
-        name: '_approved',
-        type: 'bool',
-      },
-    ],
-    name: 'setApproved',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'startTimestamp',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'endTimestamp',
-        type: 'uint256',
-      },
-    ],
-    name: 'setTradingWindow',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'bool',
-        name: 'active',
-        type: 'bool',
-      },
-    ],
-    name: 'setWithdrawActive',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
     inputs: [],
-    name: 'startTradingTimestamp',
     outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
+      { name: '', type: 'address', internalType: 'contract IOBRouter' },
     ],
     stateMutability: 'view',
-    type: 'function',
   },
   {
+    type: 'function',
+    name: 'setApproved',
+    inputs: [
+      { name: 'account', type: 'address', internalType: 'address' },
+      { name: '_approved', type: 'bool', internalType: 'bool' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'setTradingWindow',
+    inputs: [
+      { name: 'startTimestamp', type: 'uint256', internalType: 'uint256' },
+      { name: 'endTimestamp', type: 'uint256', internalType: 'uint256' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'setWithdrawActive',
+    inputs: [{ name: 'active', type: 'bool', internalType: 'bool' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'startTradingTimestamp',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'swap',
     inputs: [
       {
-        components: [
-          {
-            internalType: 'address',
-            name: 'inputToken',
-            type: 'address',
-          },
-          {
-            internalType: 'uint256',
-            name: 'inputAmount',
-            type: 'uint256',
-          },
-          {
-            internalType: 'address',
-            name: 'outputToken',
-            type: 'address',
-          },
-          {
-            internalType: 'uint256',
-            name: 'outputQuote',
-            type: 'uint256',
-          },
-          {
-            internalType: 'uint256',
-            name: 'outputMin',
-            type: 'uint256',
-          },
-          {
-            internalType: 'address',
-            name: 'outputReceiver',
-            type: 'address',
-          },
-        ],
-        internalType: 'struct IOBRouter.swapTokenInfo',
         name: 'tokenInfo',
         type: 'tuple',
+        internalType: 'struct IOBRouter.swapTokenInfo',
+        components: [
+          { name: 'inputToken', type: 'address', internalType: 'address' },
+          { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
+          { name: 'outputToken', type: 'address', internalType: 'address' },
+          { name: 'outputQuote', type: 'uint256', internalType: 'uint256' },
+          { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
+          { name: 'outputReceiver', type: 'address', internalType: 'address' },
+        ],
       },
-      {
-        internalType: 'bytes',
-        name: 'pathDefinition',
-        type: 'bytes',
-      },
-      {
-        internalType: 'address',
-        name: 'executor',
-        type: 'address',
-      },
-      {
-        internalType: 'uint32',
-        name: 'referralCode',
-        type: 'uint32',
-      },
+      { name: 'pathDefinition', type: 'bytes', internalType: 'bytes' },
+      { name: 'executor', type: 'address', internalType: 'address' },
+      { name: 'referralCode', type: 'uint32', internalType: 'uint32' },
     ],
-    name: 'swap',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: 'amountOut',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ name: 'amountOut', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'nonpayable',
-    type: 'function',
   },
   {
-    inputs: [],
+    type: 'function',
     name: 'topUpAmountAvailable',
+    inputs: [],
     outputs: [],
     stateMutability: 'payable',
-    type: 'function',
   },
   {
+    type: 'function',
+    name: 'transferOwnership',
+    inputs: [{ name: 'newOwner', type: 'address', internalType: 'address' }],
+    outputs: [],
+    stateMutability: 'payable',
+  },
+  {
+    type: 'function',
+    name: 'withdrawActive',
+    inputs: [],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'withdrawTokens',
+    inputs: [{ name: 'tokens', type: 'address[]', internalType: 'address[]' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'event',
+    name: 'ApprovedUpdate',
     inputs: [
       {
+        name: 'account',
+        type: 'address',
+        indexed: false,
         internalType: 'address',
+      },
+      { name: 'approved', type: 'bool', indexed: false, internalType: 'bool' },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'OwnershipHandoverCanceled',
+    inputs: [
+      {
+        name: 'pendingOwner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'OwnershipHandoverRequested',
+    inputs: [
+      {
+        name: 'pendingOwner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'OwnershipTransferred',
+    inputs: [
+      {
+        name: 'oldOwner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+      {
         name: 'newOwner',
         type: 'address',
+        indexed: true,
+        internalType: 'address',
       },
     ],
-    name: 'transferOwnership',
-    outputs: [],
-    stateMutability: 'payable',
-    type: 'function',
+    anonymous: false,
   },
   {
-    inputs: [],
-    name: 'withdrawActive',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
+    type: 'event',
+    name: 'PlayerRegistered',
     inputs: [
       {
-        internalType: 'address[]',
-        name: 'tokens',
-        type: 'address[]',
+        name: 'player',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'twitterUsername',
+        type: 'string',
+        indexed: false,
+        internalType: 'string',
+      },
+      {
+        name: 'startingAmount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
       },
     ],
-    name: 'withdrawTokens',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
+    anonymous: false,
   },
   {
-    stateMutability: 'payable',
-    type: 'receive',
+    type: 'event',
+    name: 'PlayerSwap',
+    inputs: [
+      {
+        name: 'player',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'inputToken',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'inputAmount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+      {
+        name: 'inputTokenBalance',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+      {
+        name: 'outputToken',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'outputAmount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+      {
+        name: 'outputTokenBalance',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+    ],
+    anonymous: false,
   },
+  {
+    type: 'event',
+    name: 'PlayerTokenWithdraw',
+    inputs: [
+      {
+        name: 'player',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'token',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
+      },
+      {
+        name: 'amount',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'TradingWindowSet',
+    inputs: [
+      {
+        name: 'startTimestamp',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+      {
+        name: 'endTimestamp',
+        type: 'uint256',
+        indexed: false,
+        internalType: 'uint256',
+      },
+    ],
+    anonymous: false,
+  },
+  { type: 'error', name: 'AlreadyInitialized', inputs: [] },
+  { type: 'error', name: 'NewOwnerIsZeroAddress', inputs: [] },
+  { type: 'error', name: 'NoHandoverRequest', inputs: [] },
+  {
+    type: 'error',
+    name: 'NotApprovedAddress',
+    inputs: [{ name: 'caller', type: 'address', internalType: 'address' }],
+  },
+  { type: 'error', name: 'Unauthorized', inputs: [] },
 ] as const

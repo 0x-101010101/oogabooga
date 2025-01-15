@@ -1,5 +1,10 @@
 import { ponder } from 'ponder:registry'
-import { obRouterSwap, oogaBuck, swapFeeQuotes } from 'ponder:schema'
+import {
+  obRouterSwap,
+  obTradingLedgerBalance,
+  oogaBuck,
+  swapFeeQuotes,
+} from 'ponder:schema'
 import { zeroAddress } from 'viem'
 import {
   obTradingLedgerRegistration,
@@ -11,13 +16,40 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
     id: event.log.id,
     player: event.args.player,
     inputToken: event.args.inputToken,
+    inputAmount: event.args.inputAmount,
     inputTokenBalance: event.args.inputTokenBalance,
     outputToken: event.args.outputToken,
+    outputAmount: event.args.outputAmount,
     outputTokenBalance: event.args.outputTokenBalance,
     blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
+    contract: event.log.address,
   })
+  await context.db
+    .update(obTradingLedgerBalance, {
+      player: event.args.player,
+      token: event.args.inputToken,
+    })
+    .set({
+      balance: event.args.inputAmount,
+      blockNumberUpdated: Number(event.block.number),
+      timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
+      txnHashUpdated: event.transaction.hash,
+      contract: event.log.address,
+    })
+  await context.db
+    .update(obTradingLedgerBalance, {
+      player: event.args.player,
+      token: event.args.outputToken,
+    })
+    .set({
+      balance: event.args.outputAmount,
+      blockNumberUpdated: Number(event.block.number),
+      timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
+      txnHashUpdated: event.transaction.hash,
+      contract: event.log.address,
+    })
 })
 
 ponder.on('OBTradingLedger:PlayerRegistered', async ({ event, context }) => {
@@ -29,7 +61,21 @@ ponder.on('OBTradingLedger:PlayerRegistered', async ({ event, context }) => {
     blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
+    contract: event.log.address,
   })
+  await context.db
+    .insert(obTradingLedgerBalance)
+    .values({
+      player: event.args.player,
+      // Default to zero address balance
+      token: zeroAddress,
+      balance: event.args.startingAmount,
+      blockNumberUpdated: Number(event.block.number),
+      timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
+      txnHashUpdated: event.transaction.hash,
+      contract: event.log.address,
+    })
+    .onConflictDoNothing()
 })
 
 ponder.on('OogaBucks:Transfer', async ({ event, context }) => {

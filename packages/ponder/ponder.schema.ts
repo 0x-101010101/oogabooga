@@ -1,4 +1,18 @@
-import { onchainEnum, onchainTable } from 'ponder'
+import { onchainEnum, onchainTable, primaryKey } from 'ponder'
+
+export const obTradingLedgerBalance = onchainTable(
+  'ob_trading_ledger_balance',
+  (t) => ({
+    player: t.hex().notNull(),
+    token: t.hex().notNull(),
+    balance: t.bigint().notNull(),
+    blockNumberUpdated: t.integer().notNull(),
+    timestampUpdated: t.timestamp({ withTimezone: true }).notNull(),
+    txnHashUpdated: t.hex().notNull(),
+    contract: t.hex().notNull(),
+  }),
+  (table) => ({ pk: primaryKey({ columns: [table.player, table.token] }) }),
+)
 
 export const obTradingLedgerSwap = onchainTable(
   'ob_trading_ledger_swap',
@@ -6,12 +20,15 @@ export const obTradingLedgerSwap = onchainTable(
     id: t.text().primaryKey(),
     player: t.hex().notNull(),
     inputToken: t.hex().notNull(),
+    inputAmount: t.bigint().notNull(),
     inputTokenBalance: t.bigint().notNull(),
     outputToken: t.hex().notNull(),
+    outputAmount: t.bigint().notNull(),
     outputTokenBalance: t.bigint().notNull(),
     blockNumber: t.integer().notNull(),
     timestamp: t.timestamp({ withTimezone: true }).notNull(),
     txnHash: t.hex().notNull(),
+    contract: t.hex().notNull(),
   }),
 )
 
@@ -25,6 +42,7 @@ export const obTradingLedgerRegistration = onchainTable(
     blockNumber: t.integer().notNull(),
     timestamp: t.timestamp({ withTimezone: true }).notNull(),
     txnHash: t.hex().notNull(),
+    contract: t.hex().notNull(),
   }),
 )
 
