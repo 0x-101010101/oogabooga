@@ -125,7 +125,10 @@ export const handleAmountInputChange = (
 ) => {
   let inputValue = e.target.value
 
-  inputValue = inputValue.replace(/[^0-9.,]/g, '')
+  inputValue =
+    inputValue[0] === ' '
+      ? ` ${inputValue.replace(/[^0-9.,]/g, '')}`
+      : inputValue.replace(/[^0-9.,]/g, '')
 
   inputValue = inputValue.replace(',', '.')
   if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {

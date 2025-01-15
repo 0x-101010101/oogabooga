@@ -13,9 +13,9 @@ export const Sankey = () => {
   const { width, height, breakpoint } = useSankeySize()
 
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
-  const toTokenAmount = swapForm.watch('toTokenAmount')
+  const toTokenStyledAmount = swapForm.watch('toTokenStyledAmount')
 
-  if (routeData.route.length === 0 || !toTokenAmount)
+  if (routeData.route.length === 0 || !toTokenStyledAmount)
     return (
       <SadBera
         breakpoint={breakpoint}
@@ -31,7 +31,7 @@ export const Sankey = () => {
       />
     )
 
-  if (!fromTokenAmount || fromTokenAmount === '0')
+  if (!fromTokenAmount)
     return (
       <SadBera
         breakpoint={breakpoint}
