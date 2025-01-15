@@ -726,6 +726,7 @@ function readHoneySwapV2RPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
+  // const forcedBasketMode = stream.bool()
 
   return new HoneySwapRPoolV2(address, token0, token1, fee, reserve0, false)
 }

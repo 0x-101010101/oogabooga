@@ -1,23 +1,36 @@
 import type { Address } from 'viem'
+import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
-import { HoneySwapV2BridgeUnlimited } from '../../HoneySwapV2BridgeUnlimited'
-import { PoolType, type RToken } from '../../RPool'
+import { PoolType, RPool, type RToken } from '../../RPool'
 
 /**
  * Token0 is the asset, token1 is the honey
  */
-export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
+export class HoneySwapRPoolV2 extends RPool {
+  public forcedBasketMode: boolean
+  public basketModeMint: boolean
+  public basketModeRedeem: boolean
+
   constructor(
     address: Address,
     token0: RToken,
     token1: RToken,
     fee: number,
     reserve0: bigint,
-    basketMode: boolean,
+    forcedBasketMode: boolean,
   ) {
-    super(address, token0, token1, fee, basketMode, 150_000)
+    super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
+    this.forcedBasketMode = forcedBasketMode
     this.reserve0 = reserve0
     this.reserve1 = -1n
+
+    if (this.forcedBasketMode) {
+      this.basketModeMint = true
+      this.basketModeRedeem = true
+    } else {
+      this.basketModeMint = false
+      this.basketModeRedeem = false
+    }
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -31,57 +44,108 @@ export class HoneySwapRPoolV2 extends HoneySwapV2BridgeUnlimited {
     return true
   }
 
-  override updateForcedBasketMode(isBasketMode: boolean): void {
-    super.updateForcedBasketMode(isBasketMode)
+  public updateForcedBasketMode(forcedBasketMode: boolean): void {
+    this.forcedBasketMode = forcedBasketMode
   }
 
-  override updateBasketModeMint(isBasketMode: boolean): void {
-    super.updateBasketModeMint(isBasketMode)
+  public updateBasketModeMint(isBasketMode: boolean): void {
+    if (this.forcedBasketMode) this.basketModeMint = true
+    this.basketModeMint = isBasketMode
   }
 
-  override updateBasketModeRedeem(isBasketMode: boolean): void {
-    super.updateBasketModeRedeem(isBasketMode)
+  public updateBasketModeRedeem(isBasketMode: boolean): void {
+    if (this.forcedBasketMode) this.basketModeMint = true
+    this.basketModeMint = isBasketMode
   }
 
-  override calcInByOut(
-    amountOut: number,
-    direction: boolean,
-  ): { inp: number; gasSpent: number } {
-    if (direction) return super.calcInByOut(amountOut, true)
+  override calcInByOut(amountOut: number, direction: boolean) {
+    if (direction) return this._calcInByOut(amountOut, true)
+    this.checkLiquidity(amountOut)
+    return this._calcInByOut(amountOut, false)
+  }
 
-    // Check reserve
-    if (this.hasInsufficientLiquidity(amountOut)) {
-      throw new LowLiquidityError(
+  override calcOutByIn(amountIn: number, direction: boolean) {
+    if (direction) return this._calcOutByIn(amountIn, true)
+    const res = this._calcOutByIn(amountIn, false)
+    this.checkLiquidity(res.out)
+    return res
+  }
+
+  override calcOutByInReal(amountIn: number, direction: boolean): number {
+    const out = this._calcOutByIn(amountIn, direction).out
+    return Math.floor(out) // rounding of output
+  }
+
+  calcCurrentPriceWithoutFee(direction: boolean): number {
+    const exponent = direction
+      ? this.token1.decimals - this.token0.decimals
+      : this.token0.decimals - this.token1.decimals
+    return 10 ** exponent
+  }
+
+  private _calcOutByIn(amountIn: number, direction: boolean) {
+    const result = this.calcCommon(amountIn, direction, true)
+    return { out: result.value, gasSpent: result.gasSpent }
+  }
+
+  private _calcInByOut(amountOut: number, direction: boolean) {
+    const result = this.calcCommon(amountOut, direction, false)
+    return { inp: result.value, gasSpent: result.gasSpent }
+  }
+
+  private checkBasketMode(direction: boolean): void {
+    if (
+      (direction && this.basketModeMint) ||
+      (!direction && this.basketModeRedeem)
+    ) {
+      throw new BasketModeError(
         this.uniqueID(),
-        `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
+        `HoneySwap V2: Basket Mode Not Supported (${direction ? 'Mint' : 'Redeem'})`,
       )
     }
-
-    return super.calcInByOut(amountOut, false)
   }
 
-  override calcOutByIn(
-    amountIn: number,
-    direction: boolean,
-  ): { out: number; gasSpent: number } {
-    if (direction) return super.calcOutByIn(amountIn, true)
-
-    // Check reserve
-    const res = super.calcOutByIn(amountIn, false)
-    // Require to check output of calculation to estimate
-    if (this.hasInsufficientLiquidity(res.out)) {
+  private checkLiquidity(amountIn: number) {
+    if (this.hasInsufficientLiquidity(amountIn)) {
       throw new LowLiquidityError(
         this.uniqueID(),
         `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
       )
     }
-
-    return res
   }
 
-  override calcOutByInReal(amountIn: number, direction: boolean): number {
-    const out = super.calcOutByIn(amountIn, direction).out
-    return Math.floor(out) // rounding of output
+  private applyFee(amount: number): number {
+    return Math.floor(amount * (1 - this.fee))
+  }
+
+  private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
+    if (this.token0.decimals === this.token1.decimals) {
+      this.checkBasketMode(direction)
+
+      return {
+        value: isAmountIn
+          ? this.applyFee(amount)
+          : Math.floor(amount / (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
+    }
+
+    const exponent = direction
+      ? isAmountIn
+        ? this.token1.decimals - this.token0.decimals
+        : this.token0.decimals - this.token1.decimals
+      : isAmountIn
+        ? this.token0.decimals - this.token1.decimals
+        : this.token1.decimals - this.token0.decimals
+
+    this.checkBasketMode(direction)
+
+    const value = amount * 10 ** exponent
+    const returnValue = isAmountIn
+      ? this.applyFee(value)
+      : Math.floor(value / (1 - this.fee))
+
+    return { value: returnValue, gasSpent: this.swapGasCost }
   }
 
   // Currently ensures that the reserve0 is greater than the amount
