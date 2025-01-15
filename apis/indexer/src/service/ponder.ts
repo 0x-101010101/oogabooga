@@ -1,9 +1,306 @@
+import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import type { PonderDb } from '@oogabooga/ponder'
-import { burnAction, mintAction, oogaBuck } from '@oogabooga/ponder/schema'
-import { desc, eq, gt, sql, sum } from 'drizzle-orm'
-import type { Address } from 'viem'
+import {
+  burnAction,
+  mintAction,
+  obTradingLedgerBalance,
+  obTradingLedgerSwap,
+  oogaBuck,
+} from '@oogabooga/ponder/schema'
+import { and, desc, eq, gt, lte, sql, sum } from 'drizzle-orm'
+import { type Address, zeroAddress } from 'viem'
 import type { TimeUnit } from '../types'
+import { SwapAnalytics } from './analytics'
 import { getDateBucketPonder } from './helper'
+
+export class TradingCompetitionAnalytics {
+  constructor(private readonly ponderDb: PonderDb) {}
+
+  // TODO add support for different contracts prod and dev
+  async getUserStats(player: Address) {
+    const [beraBalance, totalVolumeUsd] = await Promise.all([
+      this.getUserBeraBalance(player),
+      this.getUserTotalUSDVolume(player),
+    ])
+    if (!beraBalance || !totalVolumeUsd) {
+      return
+    }
+    return {
+      beraBalance: beraBalance.balance,
+      position: Number(beraBalance.position),
+      totalVolumeUsd: totalVolumeUsd,
+    }
+  }
+
+  // TODO add support for different contracts prod and dev
+  async getLeaderboard() {
+    const [
+      beraBalance,
+      totalVolume = [],
+      totalUsdBalance = [],
+      latestThreeSwaps,
+    ] = await Promise.all([
+      this.getBERABalanceOfPlayers(),
+      this.getTotalUSDVolumeOfPlayers(),
+      this.getTotalUSDBalanceOfPlayers(),
+      this.getLatestThreeSwapsOfPlayers(),
+    ])
+    const players = new Map<
+      Address,
+      {
+        position?: number
+        beraBalance?: bigint
+        totalVolumeUsd?: number
+        totalBalanceUsd?: number
+        latestThreeSwaps: {
+          tokenIn: Address
+          tokenOut: Address
+          blockNumber: number
+          txnHash: string
+        }[]
+      }
+    >()
+
+    for (const { player, balance, position } of beraBalance) {
+      const x = players.get(player)
+      players.set(player, {
+        ...x,
+        latestThreeSwaps: [],
+        position: Number(position),
+        beraBalance: balance,
+      })
+    }
+
+    for (const { player, totalVolumeUsd } of totalVolume) {
+      if (player) {
+        const x = players.get(player)
+        players.set(player, {
+          ...x,
+          latestThreeSwaps: [],
+          totalVolumeUsd,
+        })
+      } else {
+        logger.warning('Player is undefined on totalVolumeUsd', {
+          player,
+          totalVolumeUsd,
+        })
+      }
+    }
+
+    for (const { player, totalBalanceUsd } of totalUsdBalance) {
+      if (player) {
+        const x = players.get(player)
+        players.set(player, {
+          ...x,
+          latestThreeSwaps: [],
+          totalBalanceUsd,
+        })
+      } else {
+        logger.warning('Player is undefined on totalBalanceUsd', {
+          player,
+          totalBalanceUsd,
+        })
+      }
+    }
+
+    for (const { player, ...args } of latestThreeSwaps) {
+      const entry = players.get(player)
+      if (entry) {
+        entry.latestThreeSwaps.push(args)
+      } else {
+        logger.warning('Player not found', { player, args })
+      }
+    }
+
+    return [
+      ...players.values().map((entry) => ({
+        ...entry,
+        latestThreeSwaps: entry.latestThreeSwaps.sort(
+          (a, b) => b.blockNumber - a.blockNumber,
+        ),
+      })),
+    ].sort((a, b) => b.position ?? 0 - (a.position ?? 0))
+  }
+
+  private async getUserBeraBalance(player: Address) {
+    const position =
+      sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`.as(
+        'position',
+      )
+    const res = await this.ponderDb
+      .select({
+        balance: obTradingLedgerBalance.balance,
+        position,
+      })
+      .from(obTradingLedgerBalance)
+      .where(
+        and(
+          eq(obTradingLedgerBalance.token, zeroAddress),
+          eq(obTradingLedgerBalance.player, player),
+        ),
+      )
+
+    if (!res[0]) {
+      return undefined
+    }
+
+    return res[0]
+  }
+
+  private async getUserTotalUSDVolume(player: Address) {
+    const tokenVolumes = await this.ponderDb
+      .select({
+        token: obTradingLedgerSwap.outputToken,
+        volume: sum(obTradingLedgerSwap.outputAmount),
+      })
+      .from(obTradingLedgerSwap)
+      .where(eq(obTradingLedgerSwap.player, player))
+      .groupBy(obTradingLedgerSwap.outputToken)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const tokenVolumesUsd = tokenVolumes.map((x) => {
+      const volumeUsd = SwapAnalytics.getTokenWithPrice(
+        tokenPrices,
+        x.token,
+        BigInt(x.volume ?? 0n),
+      )
+      return {
+        ...x,
+        volumeUsd,
+      }
+    })
+
+    return _.sum(tokenVolumesUsd.map(({ volumeUsd }) => volumeUsd ?? 0))
+  }
+
+  private async getBERABalanceOfPlayers() {
+    return this.ponderDb
+      .select({
+        player: obTradingLedgerBalance.player,
+        balance: obTradingLedgerBalance.balance,
+        position: sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`,
+      })
+      .from(obTradingLedgerBalance)
+      .where(eq(obTradingLedgerBalance.token, zeroAddress))
+      .orderBy(desc(obTradingLedgerBalance.balance))
+  }
+
+  private async getTotalUSDVolumeOfPlayers() {
+    const playerTokenVolumes = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        token: obTradingLedgerSwap.outputToken,
+        volume: sum(obTradingLedgerSwap.outputAmount),
+      })
+      .from(obTradingLedgerSwap)
+      .groupBy(obTradingLedgerSwap.player, obTradingLedgerSwap.outputToken)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const playerTokenVolumesUsd = playerTokenVolumes.map((x) => {
+      const volumeUsd = SwapAnalytics.getTokenWithPrice(
+        tokenPrices,
+        x.token,
+        BigInt(x.volume ?? 0n),
+      )
+      return {
+        ...x,
+        volumeUsd,
+      }
+    })
+
+    const groupByPlayerVolume = _.group(
+      playerTokenVolumesUsd,
+      ({ player }) => player,
+    )
+    return [
+      ...Object.values(groupByPlayerVolume).map((tokens) => ({
+        player: tokens?.at(0)?.player,
+        totalVolumeUsd: tokens ? _.sum(tokens.map((x) => x.volumeUsd ?? 0)) : 0,
+      })),
+    ]
+  }
+
+  private async getTotalUSDBalanceOfPlayers() {
+    const playerTokenBalances = await this.ponderDb
+      .select({
+        player: obTradingLedgerBalance.player,
+        token: obTradingLedgerBalance.token,
+        balance: sum(obTradingLedgerBalance.balance),
+      })
+      .from(obTradingLedgerBalance)
+      .groupBy(obTradingLedgerBalance.player, obTradingLedgerBalance.token)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const playerTokenBalancesUsd = playerTokenBalances.map((x) => {
+      const volumeUsd = SwapAnalytics.getTokenWithPrice(
+        tokenPrices,
+        x.token,
+        BigInt(x.balance ?? 0n),
+      )
+      return {
+        ...x,
+        volumeUsd,
+      }
+    })
+
+    const groupByPlayerTotalBalance = _.group(
+      playerTokenBalancesUsd,
+      ({ player }) => player,
+    )
+    return [
+      ...Object.values(groupByPlayerTotalBalance)
+        .map((tokens) => ({
+          player: tokens?.at(0)?.player,
+          totalBalanceUsd: tokens
+            ? _.sum(tokens.map((x) => x.volumeUsd ?? 0))
+            : 0,
+        }))
+        .values(),
+    ]
+  }
+
+  private async getLatestThreeSwapsOfPlayers() {
+    const rankedSwapsByBlockNumber = this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        tokenIn: obTradingLedgerSwap.inputToken,
+        tokenOut: obTradingLedgerSwap.outputToken,
+        txnHash: obTradingLedgerSwap.txnHash,
+        blockNumber: obTradingLedgerSwap.blockNumber,
+        swapRank:
+          sql`row_number() over (partition by ${obTradingLedgerSwap.player} order by ${obTradingLedgerSwap.blockNumber} desc)`.as(
+            'swapRank',
+          ),
+      })
+      .from(obTradingLedgerSwap)
+      .as('rankedSwapByBlockNumber')
+
+    return this.ponderDb
+      .select({
+        player: rankedSwapsByBlockNumber.player,
+        tokenIn: rankedSwapsByBlockNumber.tokenIn,
+        tokenOut: rankedSwapsByBlockNumber.tokenOut,
+        blockNumber: rankedSwapsByBlockNumber.blockNumber,
+        txnHash: rankedSwapsByBlockNumber.txnHash,
+      })
+      .from(rankedSwapsByBlockNumber)
+      .where(lte(rankedSwapsByBlockNumber.swapRank, 3))
+      .orderBy(rankedSwapsByBlockNumber.blockNumber)
+  }
+}
 
 export class OogaBucksAnalytics {
   constructor(private readonly ponderDb: PonderDb) {}

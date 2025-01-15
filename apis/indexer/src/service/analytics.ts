@@ -63,7 +63,7 @@ export class SwapAnalytics {
       )
       .groupBy(obRouterSwap.outputToken)
 
-    const tokenPrices = await this.getTokenPrices()
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
     if (!tokenPrices) {
       return
     }
@@ -71,7 +71,7 @@ export class SwapAnalytics {
     return _.sum(
       results.map(
         (result) =>
-          this.getTokenWithPrice(
+          SwapAnalytics.getTokenWithPrice(
             tokenPrices,
             result.token,
             BigInt(result.total ?? 0),
@@ -90,7 +90,7 @@ export class SwapAnalytics {
       .where(eq(obRouterSwap.chainId, this.chainId))
       .groupBy(obRouterSwap.outputToken)
 
-    const tokenPrices = await this.getTokenPrices('NATIVE')
+    const tokenPrices = await SwapAnalytics.getTokenPrices('NATIVE')
     if (!tokenPrices) {
       return
     }
@@ -98,7 +98,7 @@ export class SwapAnalytics {
     return _.sum(
       results.map(
         (result) =>
-          this.getTokenWithPrice(
+          SwapAnalytics.getTokenWithPrice(
             tokenPrices,
             result.token,
             BigInt(result.total ?? 0n),
@@ -125,7 +125,7 @@ export class SwapAnalytics {
       .groupBy(dateBucketSql, obRouterSwap.outputToken)
       .orderBy(dateBucketSql, obRouterSwap.outputToken)
 
-    const tokenPrices = await this.getTokenPrices()
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
     if (!tokenPrices) {
       return
     }
@@ -134,7 +134,7 @@ export class SwapAnalytics {
       .map((res) => ({
         ...res,
         totalVolume:
-          this.getTokenWithPrice(
+          SwapAnalytics.getTokenWithPrice(
             tokenPrices,
             res.token,
             BigInt(res.totalVolume ?? 0n),
@@ -311,7 +311,7 @@ export class SwapAnalytics {
       .groupBy(obRouterSwap.outputToken)
 
     const [tokenPrices, generalStats, volumeStats] = await Promise.all([
-      this.getTokenPrices('USD'),
+      SwapAnalytics.getTokenPrices('USD'),
       query.execute(),
       volumeQuery.execute(),
     ])
@@ -320,7 +320,7 @@ export class SwapAnalytics {
     }
     let currencyVolumeStats = volumeStats
       .map((entry) => {
-        const totalVolume = this.getTokenWithPrice(
+        const totalVolume = SwapAnalytics.getTokenWithPrice(
           tokenPrices,
           entry.token,
           BigInt(entry.totalVolume ?? 0),
@@ -332,7 +332,7 @@ export class SwapAnalytics {
           ...entry,
           totalVolume,
           last24hVolume:
-            this.getTokenWithPrice(
+            SwapAnalytics.getTokenWithPrice(
               tokenPrices,
               entry.token,
               BigInt(entry.last24hVolume ?? 0),
@@ -366,7 +366,7 @@ export class SwapAnalytics {
     }
   }
 
-  private async getTokenList() {
+  static async getTokenList() {
     if (!inMemoryCache.tokenList) {
       const { data, error } = await tokenListAPIClient['token-list'].tokens.get(
         {
@@ -387,7 +387,7 @@ export class SwapAnalytics {
     return inMemoryCache.tokenList
   }
 
-  private async getTokenPrices(currency: 'USD' | 'NATIVE' = 'USD') {
+  static async getTokenPrices(currency: 'USD' | 'NATIVE' = 'USD') {
     const [{ data: prices, error: pricesError }, tokenList] = await Promise.all(
       [
         routerAPIClient.route.price.v1.get({
@@ -422,7 +422,7 @@ export class SwapAnalytics {
     return tokenPrices
   }
 
-  private getTokenWithPrice(
+  static getTokenWithPrice(
     tokenPrices: Map<Address, { price: number; decimals: number }>,
     token: Address,
     amount: bigint,

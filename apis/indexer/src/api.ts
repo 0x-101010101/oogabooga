@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/core/elysia'
+import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import {
   GENERAL_STATS_KEY,
   LANDING_PAGE_STATS_KEY,
@@ -17,7 +17,10 @@ import {
 import { SwapAnalytics } from './service/analytics'
 import { getAPY } from './service/apy'
 import { getIntegrations } from './service/extractor'
-import { OogaBucksAnalytics } from './service/ponder'
+import {
+  OogaBucksAnalytics,
+  TradingCompetitionAnalytics,
+} from './service/ponder'
 
 export const index = new Elysia()
   .get('/apy', async ({ set }) => {
@@ -199,7 +202,31 @@ export const index = new Elysia()
         }
 
         return generalStats
-      }),
+      })
+      .group('trading', { tags: ['Trading-Competition'] }, (app) =>
+        app
+          .decorate({
+            tradingCompetition: new TradingCompetitionAnalytics(ponderDb),
+          })
+          .get(
+            'user',
+            async ({ tradingCompetition, query: { address }, error }) => {
+              const res = await tradingCompetition.getUserStats(address)
+              if (!res) {
+                return error(422, 'User not found')
+              }
+              return res
+            },
+            {
+              query: t.Object({
+                address: tAddress(),
+              }),
+            },
+          )
+          .get('leaderboard', async ({ tradingCompetition }) =>
+            tradingCompetition.getLeaderboard(),
+          ),
+      ),
   )
   .group('/admin', (app) =>
     app
