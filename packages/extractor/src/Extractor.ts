@@ -465,28 +465,6 @@ export class Extractor {
             .fetching,
         )
       }
-      if (this.extractorHoneySwap) {
-        fetching.push(
-          this.extractorHoneySwap.getPoolsForTokens(baseUnique).fetching,
-        )
-        fetching.push(
-          this.extractorHoneySwap.getPoolsBetweenTokenSets(
-            baseUnique,
-            addUnique,
-          ).fetching,
-        )
-      }
-      if (this.extractorHoneySwapV2) {
-        fetching.push(
-          this.extractorHoneySwapV2.getPoolsForTokens(baseUnique).fetching,
-        )
-        fetching.push(
-          this.extractorHoneySwapV2.getPoolsBetweenTokenSets(
-            baseUnique,
-            addUnique,
-          ).fetching,
-        )
-      }
       if (this.extractorComposableStableBalancerV2) {
         fetching.push(
           this.extractorComposableStableBalancerV2.getPoolsForTokens(baseUnique)
@@ -628,15 +606,6 @@ export class Extractor {
       if (this.extractorHoneySwap) {
         const { prefetched, fetching } =
           this.extractorHoneySwap.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-        fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorHoneySwapV2) {
-        const { prefetched, fetching } =
-          this.extractorHoneySwapV2.getPoolsBetweenTokenSets(
             tokens1Unique,
             tokens2Unique,
           )

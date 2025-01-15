@@ -370,51 +370,6 @@ export class HoneySwapExtractorV2 {
     this.started = true
   }
 
-  getPoolsForTokens(tokensUnique: Token[]): {
-    prefetched: HoneySwapPoolCodeV2[]
-    fetching: any
-  } {
-    const prefetched: HoneySwapPoolCodeV2[] = []
-    for (let i = 0; i < tokensUnique.length; ++i) {
-      const t0 = tokensUnique[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
-      for (let j = i + 1; j < tokensUnique.length; ++j) {
-        const t1 = tokensUnique[j]
-
-        const poolCode = this.getPoolForTokenPair(t0, t1)
-        if (poolCode) prefetched.push(poolCode)
-      }
-    }
-    return {
-      prefetched,
-      fetching: [],
-    }
-  }
-
-  getPoolsBetweenTokenSets(
-    tokensUnique1: Token[],
-    tokensUnique2: Token[],
-  ): {
-    prefetched: HoneySwapPoolCodeV2[]
-    fetching: any
-  } {
-    const prefetched: HoneySwapPoolCodeV2[] = []
-    for (let i = 0; i < tokensUnique1.length; ++i) {
-      const t0 = tokensUnique1[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
-      for (let j = 0; j < tokensUnique2.length; ++j) {
-        const t1 = tokensUnique2[j]
-
-        const poolCode = this.getPoolForTokenPair(t0, t1)
-        if (poolCode) prefetched.push(poolCode)
-      }
-    }
-    return {
-      prefetched,
-      fetching: [],
-    }
-  }
-
   private getHoneySwapPool(asset: Address): HoneySwapPoolV2 | undefined {
     return this.poolMap.get(asset.toLowerCase())
   }
