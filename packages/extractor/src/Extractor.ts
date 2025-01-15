@@ -231,10 +231,7 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (
-      args.factoriesComposableStableBalancerV2 &&
-      args.factoriesComposableStableBalancerV2.length > 0
-    ) {
+    if (args.factoriesComposableStableBalancerV2) {
       this.extractorComposableStableBalancerV2 =
         new BalancerV2ExtractorComposableStablePool(
           this.client,
@@ -245,10 +242,7 @@ export class Extractor {
           this.tokenManager,
         )
     }
-    if (
-      args.factoriesWeightedBalancerV2 &&
-      args.factoriesWeightedBalancerV2.length > 0
-    ) {
+    if (args.factoriesWeightedBalancerV2) {
       this.extractorWeightedBalancerV2 = new BalancerV2ExtractorWeightedPool(
         this.client,
         args.factoriesWeightedBalancerV2,
