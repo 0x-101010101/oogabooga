@@ -179,60 +179,6 @@ export class HoneySwapExtractorV2 {
               eventUnknown++
               logger.extractorWarning(`HoneySwapV2: new vault created`)
               break
-            case HoneyV2FactoryEvents.DEPEG_OFFSETS_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: depeg offsets updated`)
-              break
-            case HoneyV2FactoryEvents.GLOBAL_CAP_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: global cap updated`)
-              break
-            case HoneyV2FactoryEvents.LIQUIDATED:
-              eventUnknown++
-              logger.extractorWarning(
-                `HoneySwapV2: liquidation event triggered`,
-              )
-              break
-            case HoneyV2FactoryEvents.LIQUIDATION_RATE_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: liquidation rate updated`)
-              break
-            case HoneyV2FactoryEvents.LIQUIDATION_STATUS_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: liquidation status updated`)
-              break
-            case HoneyV2FactoryEvents.MAX_FEED_DELAY_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: max fee delay updated`)
-              break
-            case HoneyV2FactoryEvents.MINT_SHARES_TO_RECAPITALIZE_SET:
-              eventUnknown++
-              logger.extractorWarning(
-                `HoneySwapV2: mint shares to recapitalize updated`,
-              )
-              break
-            case HoneyV2FactoryEvents.RECAPITALIZED:
-              eventUnknown++
-              logger.extractorWarning(
-                `HoneySwapV2: recapilalise event triggered`,
-              )
-              break
-            case HoneyV2FactoryEvents.RECAPITALIZE_BALANCE_THRESHOLD_SET:
-              eventUnknown++
-              logger.extractorWarning(
-                `HoneySwapV2: recapitalize balance thereshold updated`,
-              )
-              break
-            case HoneyV2FactoryEvents.REFERENCE_COLLATERAL_SET:
-              eventUnknown++
-              logger.extractorWarning(
-                `HoneySwapV2: reference collateral updated`,
-              )
-              break
-            case HoneyV2FactoryEvents.RELATIVE_CAP_SET:
-              eventUnknown++
-              logger.extractorWarning(`HoneySwapV2: relative cap set`)
-              break
             default:
               logger.warning('HoneySwapV2: Unexpected event type')
           }

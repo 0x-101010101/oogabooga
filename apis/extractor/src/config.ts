@@ -161,7 +161,7 @@ function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
   return {
     honey: HONEY[chainId].address,
     honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.HoneySwapV2,
+    provider: LiquidityProviders.HoneySwap,
   }
 }
 
