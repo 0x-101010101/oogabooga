@@ -66,7 +66,8 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     HONEY_ADDRESS: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   },
   [berachainTestnetcArtio.id]: {
-    OB_API_BASE_URL: 'https://internal-gateway-cartio-dev.up.railway.app',
+    OB_API_BASE_URL:
+      'https://internal-gateway-cartio-dev-oogabooga-pr-1099.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
     SOOGA_TOKEN_ADDRESS: '0x5f1A9bfC9D249e60F244cDDde0B3FDd2d1575990',
     OOGA_REWARDS_ADDRESS: '0x501aE839eA58D3B58761E017f87358117b7894D9',
