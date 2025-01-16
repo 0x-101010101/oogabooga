@@ -10,6 +10,10 @@ export class HoneySwapRPoolV2 extends RPool {
   public forcedBasketMode: boolean
   public basketModeMint: boolean
   public basketModeRedeem: boolean
+  public readonly registeredAssets: Address[]
+  public lowerPegOffset = 0.002e18
+  public upperPegOffset = 0.02e18
+  public assetCollateralMap: Map<`0x${string}`, boolean>
 
   constructor(
     address: Address,
@@ -17,10 +21,14 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
+    assets: Address[],
+    assetCollateralMap: Map<`0x${string}`, boolean>,
     forcedBasketMode: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
+    this.assetCollateralMap = assetCollateralMap
+    this.registeredAssets = assets
     this.reserve0 = reserve0
     this.reserve1 = -1n
 
@@ -120,13 +128,30 @@ export class HoneySwapRPoolV2 extends RPool {
 
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
-      this.checkBasketMode(direction)
+      if (!this.isBasketModeEnabled(true)) {
+        return {
+          value: isAmountIn
+            ? this.applyFee(amount)
+            : Math.floor(amount / (1 - this.fee)),
+          gasSpent: this.swapGasCost,
+        }
+      } else {
+        const weights = this.getWeights(false, true)
+        const refAssetWeight = weights[this.lookupRegistrationIndex(asset)]
+        if (refAssetWeight === 0) {
+          throw new Error('Asset has 0 weight')
+        }
 
-      return {
-        value: isAmountIn
-          ? this.applyFee(amount)
-          : Math.floor(amount / (1 - this.fee)),
-        gasSpent: this.swapGasCost,
+        let honeyToMint = 0
+        for (let i = 0; i < this.registeredAssets.length; i++) {
+          honeyToMint += isAmountIn
+            ? this.applyFee(amount)
+            : Math.floor(amount / (1 - this.fee))
+        }
+        return {
+          value: honeyToMint,
+          gasSpent: this.swapGasCost,
+        }
       }
     }
 
@@ -146,6 +171,44 @@ export class HoneySwapRPoolV2 extends RPool {
       : Math.floor(value / (1 - this.fee))
 
     return { value: returnValue, gasSpent: this.swapGasCost }
+  }
+
+  private isBasketModeEnabled(isMint: boolean) {
+    if (this.forcedBasketMode) return true
+
+    for (let i = 0; i < this.registeredAssets.length; i++) {
+      const isPegged = this.isPegged(this.registeredAssets[i]!)
+
+      if (isMint) {
+        const badCollateral = !this.assetCollateralMap.get(
+          this.registeredAssets[i]!,
+        )
+        if (isPegged && !badCollateral) return false
+      } else if (!isPegged) {
+        const usedAsCollateral = false // from testing contract set to false for now need better way in future
+        if (!usedAsCollateral) continue
+        return true
+      }
+    }
+    return false
+  }
+
+  private isPegged(asset: Address) {
+    const price = this.reserve1 / this.reserve0
+    return (
+      1e18 - this.lowerPegOffset <= price && price <= 1e18 + this.upperPegOffset
+    )
+  }
+
+  private lookupRegistrationIndex(asset: Address): number {
+    return 0
+  }
+
+  private getWeights(
+    filterBadCollaterals: boolean,
+    filterPausedCollateral: boolean,
+  ): number[] {
+    return this.registeredAssets.map(() => 0)
   }
 
   // Currently ensures that the reserve0 is greater than the amount

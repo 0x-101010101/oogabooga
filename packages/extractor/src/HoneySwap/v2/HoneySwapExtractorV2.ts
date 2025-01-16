@@ -25,6 +25,7 @@ import {
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
+  public readonly assetCollateralMap: Map<Address, boolean> = new Map()
 
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
@@ -157,6 +158,28 @@ export class HoneySwapExtractorV2 {
 
               honeySwapPool.poolCode.pool.updateForcedBasketMode(
                 data.args.forced,
+              )
+              logger.extractorWarning(
+                `HoneySwapV2: forced basketmode setting updated`,
+              )
+              break
+            }
+            case HoneyV2FactoryEvents.COLLATERAL_ASSET_STATUS_SET: {
+              const honeySwapPool = this.getHoneySwapPool(
+                (data.args as any)?.asset,
+              )
+
+              if (!honeySwapPool) {
+                eventUnknown++
+                logger.warning(
+                  `HoneySwap: Pool not found ${(data.args as any)?.asset}`,
+                )
+                break
+              }
+
+              this.assetCollateralMap.set(
+                data.args.asset,
+                data.args.isBadCollateral,
               )
               logger.extractorWarning(
                 `HoneySwapV2: forced basketmode setting updated`,
@@ -395,6 +418,20 @@ export class HoneySwapExtractorV2 {
           ]),
         )
 
+      const { returnValues: assetCollateral } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          assets.map((asset) => [
+            HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET,
+            [asset],
+          ]),
+        )
+
+      assetCollateral.forEach((isBadCollateral, i) => {
+        this.assetCollateralMap.set(assets[i], isBadCollateral as boolean)
+      })
+
       const forcedBasketMode =
         (await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
@@ -438,7 +475,9 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            forcedBasketMode,
+            assets,
+            this.assetCollateralMap,
+            this.forcedBasketMode,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
