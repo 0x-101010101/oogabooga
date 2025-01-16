@@ -399,7 +399,7 @@ export class HoneySwapExtractorV2 {
         (await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
           abi: honeyV2FactoryAbi,
-          functionName: 'forcedBasketMode',
+          functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
           args: [],
         })) as boolean
 
