@@ -16,10 +16,9 @@ import {
 } from './BeradromeExtractor.js'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
 import { BexExtractor, type FactoryBex } from './Bex'
-import {
-  type FactoryHoneySwap,
-  HoneySwapExtractor,
-} from './HoneySwap/HoneySwapExtractor.js'
+import type { FactoryHoneySwap } from './HoneySwap/types.js'
+import { HoneySwapExtractor } from './HoneySwap/v1/HoneySwapExtractor.js'
+import { HoneySwapExtractorV2 } from './HoneySwap/v2/HoneySwapExtractorV2.js'
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
 import { IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
@@ -48,6 +47,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
+  factoryHoneySwapV2?: FactoryHoneySwap
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
@@ -85,6 +85,7 @@ export class Extractor {
   extractorBerp?: BerpExtractor
   extractorBex?: BexExtractor
   extractorHoneySwap?: HoneySwapExtractor
+  extractorHoneySwapV2?: HoneySwapExtractorV2
   extractorMarginal?: MarginalExtractor
   extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
@@ -210,6 +211,16 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryHoneySwapV2) {
+      this.extractorHoneySwapV2 = new HoneySwapExtractorV2(
+        this.client,
+        args.factoryHoneySwapV2,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
     if (args.factoryMarginal) {
       this.extractorMarginal = new MarginalExtractor(
         this.client,
@@ -269,6 +280,7 @@ export class Extractor {
   async start(tokensBaseSet: Token[] = [], tokensAdditionalSet: Token[] = []) {
     this.logFilter.start()
     this.tokenManager.addTokens([...tokensBaseSet, ...tokensAdditionalSet])
+
     await Promise.all(
       [
         this.extractorV2?.start(),
@@ -279,6 +291,7 @@ export class Extractor {
         this.extractorBex?.start(),
         this.extractorBerp?.start(),
         this.extractorHoneySwap?.start(),
+        this.extractorHoneySwapV2?.start(),
         this.extractorMarginal?.start(),
         this.extractorComposableStableBalancerV2?.start(),
         this.extractorWeightedBalancerV2?.start(),
@@ -698,6 +711,9 @@ export class Extractor {
     const poolsHoneySwap = this.extractorHoneySwap
       ? this.extractorHoneySwap.getCurrentPoolCodes()
       : []
+    const poolsHoneySwapV2 = this.extractorHoneySwapV2
+      ? this.extractorHoneySwapV2.getCurrentPoolCodes()
+      : []
     const poolsMarginal = this.extractorMarginal
       ? this.extractorMarginal.getCurrentPoolCodes()
       : []
@@ -718,6 +734,7 @@ export class Extractor {
       .concat(poolsBex)
       .concat(poolsBerp)
       .concat(poolsHoneySwap)
+      .concat(poolsHoneySwapV2)
       .concat(poolsMarginal)
       .concat(poolComposableStableBalancerV2)
       .concat(poolsWeightedBalancerV2)
@@ -753,6 +770,8 @@ export class Extractor {
     if (this.extractorBex && !this.extractorBex.isStarted) return false
     if (this.extractorBerp && !this.extractorBerp.isStarted) return false
     if (this.extractorHoneySwap && !this.extractorHoneySwap.isStarted)
+      return false
+    if (this.extractorHoneySwapV2 && !this.extractorHoneySwapV2.isStarted)
       return false
     if (this.extractorMarginal && !this.extractorMarginal.isStarted)
       return false

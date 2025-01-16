@@ -6,13 +6,13 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
-  FactoryHoneySwap,
   FactoryMarginal,
   FactoryPanda,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
 } from '@sushiswap/extractor'
+import type { FactoryHoneySwap } from '@sushiswap/extractor/dist/HoneySwap/types'
 import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -39,7 +39,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, createPublicClient, webSocket } from 'viem'
+import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
 
 const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
 
@@ -150,6 +150,14 @@ function factoryBerp(): FactoryBerp {
 }
 
 function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
+  return {
+    honey: HONEY[chainId].address,
+    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoneySwap,
+  }
+}
+
+function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
   return {
     honey: HONEY[chainId].address,
     honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
@@ -293,7 +301,7 @@ export const EXTRACTOR_CONFIG: Record<
     // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
-    // factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_CARTIO),
+    factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
     // factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
     factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
@@ -301,7 +309,7 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
     // TODO: add once deployed
-    tickHelperContractAlgebra: '0x',
+    tickHelperContractAlgebra: zeroAddress,
     cacheDir: './cache',
     logDepth: 50,
   },

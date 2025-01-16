@@ -1,0 +1,76 @@
+import { parseAbiItem } from 'viem'
+
+export enum HoneyV2FactoryEvents {
+  VAULT_CREATED = 'VaultCreated',
+  HONEY_MINTED = 'HoneyMinted',
+  HONEY_REDEEMED = 'HoneyRedeemed',
+  MINT_RATE_SET = 'MintRateSet',
+  REDEEM_RATE_SET = 'RedeemRateSet',
+  LIQUIDATED = 'Liquidated',
+  RECAPITALIZED = 'Recapitalized',
+  BASKET_MODE_FORCED = 'BasketModeForced',
+}
+
+export enum HoneyV2FactoryFunctions {
+  REGISTERED_ASSETS = 'registeredAssets',
+  NUM_REGISTERED_ASSETS = 'numRegisteredAssets',
+  MINT_RATES = 'mintRates',
+  REDEEM_RATES = 'redeemRates',
+  VAULTS = 'vaults',
+  FORCED_BASKET_MODE = 'forcedBasketMode',
+  IS_BASKET_MODE_ENABLED = 'isBasketModeEnabled',
+}
+
+export const HoneyV2EventsToAbiMap = {
+  [HoneyV2FactoryEvents.VAULT_CREATED]: parseAbiItem(
+    'event VaultCreated(address indexed vault, address indexed asset)',
+  ),
+  [HoneyV2FactoryEvents.HONEY_MINTED]: parseAbiItem(
+    'event HoneyMinted(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 mintAmount)',
+  ),
+  [HoneyV2FactoryEvents.HONEY_REDEEMED]: parseAbiItem(
+    'event HoneyRedeemed(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 redeemAmount)',
+  ),
+  [HoneyV2FactoryEvents.MINT_RATE_SET]: parseAbiItem(
+    'event MintRateSet(address indexed asset, uint256 rate)',
+  ),
+  [HoneyV2FactoryEvents.REDEEM_RATE_SET]: parseAbiItem(
+    'event RedeemRateSet(address indexed asset, uint256 rate)',
+  ),
+  [HoneyV2FactoryEvents.LIQUIDATED]: parseAbiItem(
+    'event Liquidated(address badAsset, address goodAsset, uint256 amount, address sender)',
+  ),
+  [HoneyV2FactoryEvents.RECAPITALIZED]: parseAbiItem(
+    'event Recapitalized(address asset, uint256 amount, address sender)',
+  ),
+  [HoneyV2FactoryEvents.BASKET_MODE_FORCED]: parseAbiItem(
+    'event BasketModeForced(bool forced)',
+  ),
+}
+
+export const HoneyV2FnsToAbiMap = {
+  [HoneyV2FactoryFunctions.REGISTERED_ASSETS]: parseAbiItem(
+    'function registeredAssets(uint256 index) returns (address)',
+  ),
+  [HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS]: parseAbiItem(
+    'function numRegisteredAssets() returns (uint256)',
+  ),
+  [HoneyV2FactoryFunctions.MINT_RATES]: parseAbiItem(
+    'function mintRates(address asset) returns (uint256)',
+  ),
+  [HoneyV2FactoryFunctions.REDEEM_RATES]: parseAbiItem(
+    'function redeemRates(address asset) returns (uint256)',
+  ),
+  [HoneyV2FactoryFunctions.VAULTS]: parseAbiItem(
+    'function vaults(address asset) returns (address)',
+  ),
+  [HoneyV2FactoryFunctions.FORCED_BASKET_MODE]: parseAbiItem(
+    'function forcedBasketMode() returns (bool)',
+  ),
+  [HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED]: parseAbiItem(
+    'function isBasketModeEnabled(bool isMint) returns (bool basketMode)',
+  ),
+}
+
+export const honeyV2FactoryAbi = Object.values(HoneyV2FnsToAbiMap)
+export const honeyV2EventsAbi = Object.values(HoneyV2EventsToAbiMap)
