@@ -241,7 +241,7 @@ export function serializePoolsBinary(
         stream.uint24(tokenIndex.get(p.token0.address) as number)
         stream.uint24(tokenIndex.get(p.token1.address) as number)
         stream.bigUInt(p.liquidity)
-        stream.bigUInt(p.sqrtPriceX96)
+        stream.bigUInt(p.sqrtPriceX96) // t
       } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
         const p = pc.pool
 
