@@ -1,9 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { MultiCallAggregator } from 'src/MulticallAggregator'
-import type { Abi, Address, PublicClient } from 'viem'
+import type { Abi, Address, Hex, PublicClient } from 'viem'
 import { HoneyV2FactoryFunctions } from '../HoneySwapV2.abi'
-import { AddressToPriceId } from './priceIds'
 
 const fetchParams = {
   method: 'GET',
@@ -47,14 +46,12 @@ export class PriceUpdater<TAbi extends Abi> {
     })
   }
 
-  public init = (registeredAssets: Address[]) => {
+  public init = (registeredAssets: Address[], ids: Hex[]) => {
     if (this.isInitialised) {
       throw new Error('Price Updater Already Initalised')
     }
     this.registeredAssets = registeredAssets
-    this.registeredAssets.forEach((a) => {
-      this.assetPriceMap.set(AddressToPriceId[a], { price: 0, weight: 0n })
-    })
+    ids.forEach((id) => this.assetPriceMap.set(id, { price: 0, weight: 0n }))
     this.isInitialised = true
   }
 

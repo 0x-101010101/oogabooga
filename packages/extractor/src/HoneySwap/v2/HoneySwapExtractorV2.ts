@@ -9,6 +9,7 @@ import { HoneySwapRPoolV2, type RToken } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
+  type Hex,
   type Log,
   type PublicClient,
   decodeEventLog,
@@ -21,6 +22,10 @@ import {
   honeyV2EventsAbi,
   honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
+import {
+  HoneyV2PriceFunctions,
+  honeyPriceFeedAbi,
+} from './PriceUpdater/PriceUpdater.abi.js'
 import { PriceUpdater } from './PriceUpdater/PriceUpdater.js'
 
 export class HoneySwapExtractorV2 {
@@ -392,7 +397,6 @@ export class HoneySwapExtractorV2 {
         )
 
       const assets = registeredAssets as Address[]
-      this.priceWatcher.init(assets)
 
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(
@@ -429,6 +433,15 @@ export class HoneySwapExtractorV2 {
             [asset],
           ]),
         )
+
+      const { returnValues: feedIds } =
+        await this.multiCallAggregator.callContractSameBlock(
+          '0xCc97228ce8bA50FDE0B8Ed3607d0bE8963bB4e5D',
+          honeyPriceFeedAbi,
+          assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
+        )
+
+      this.priceWatcher.init(assets, feedIds as Hex[])
 
       // // biome-ignore lint/suspicious/noConsole: <explanation>
       // console.log(assets)
