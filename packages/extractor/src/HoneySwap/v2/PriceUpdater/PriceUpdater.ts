@@ -2,14 +2,21 @@ import { logger } from '@oogabooga/core/logger'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { MultiCallAggregator } from 'src/MulticallAggregator'
 import type { Abi, Address, PublicClient } from 'viem'
+import { HoneyV2FactoryFunctions } from '../HoneySwapV2.abi'
 import { AddressToPriceId } from './priceIds'
 
+const fetchParams = {
+  method: 'GET',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+}
 export class PriceUpdater<TAbi extends Abi> {
   public client: PublicClient
   public multiCallAggregator: MultiCallAggregator
   public logFilter: LogFilter2
 
-  public assetPriceMap: Map<Address, number>
+  public assetPriceMap: Map<Address, { price: number; weight: bigint }>
   public contractAddress: Address
   public contractAbi: TAbi
   public streamUrl: string
@@ -46,36 +53,41 @@ export class PriceUpdater<TAbi extends Abi> {
     }
     this.registeredAssets = registeredAssets
     this.registeredAssets.forEach((a) => {
-      this.assetPriceMap.set(AddressToPriceId[a], 0)
+      this.assetPriceMap.set(AddressToPriceId[a], { price: 0, weight: 0n })
     })
     this.isInitialised = true
   }
 
   private generateStreamUrl = (): string => {
     const params = new URLSearchParams()
-
     this.assetPriceMap.forEach((_, asset) => {
       params.append('ids[]', asset)
     })
-
     return `${this.baseEndpoint}?${params.toString()}`
   }
 
   private streamAssetPrices = async () => {
+    if (!this.isInitialised) return
     try {
-      const fullUrl = this.generateStreamUrl()
-      const resp = await fetch(fullUrl, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      const [weights, resp] = await Promise.all([
+        this.multiCallAggregator.client.readContract({
+          address: this.contractAddress,
+          abi: this.contractAbi as any,
+          functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
+          args: [],
+        }) as Promise<bigint[]>,
+        fetch(this.generateStreamUrl(), fetchParams),
+      ])
+
       if (!resp.ok) throw new Error(`HTTP error! Status: ${resp.status}`)
       const prices = (await resp.json()) as any
 
-      prices.parsed.forEach((p: any) => {
-        this.assetPriceMap.set(`${'0x'}${p.id}`, p.price.price)
-        logger.info(`Updated Prices: ${`${'0x'}${p.id}`}: ${p.price.price}`)
+      prices.parsed.forEach((p: any, i: number) => {
+        const price = p.price.price
+        const weight = weights[i]
+
+        this.assetPriceMap.set(`${'0x'}${p.id}`, { price, weight })
+        logger.info(`Updated Prices: ${`${'0x'}${p.id}`}: ${price} ${weight}`)
       })
     } catch (_) {
       logger.extractorWarning('Updated Prices: Failed to query asset prices')
@@ -84,7 +96,7 @@ export class PriceUpdater<TAbi extends Abi> {
 
   public addRegisteredAsset = (asset: Address) => {
     if (!this.assetPriceMap.has(asset)) {
-      this.assetPriceMap.set(asset, 0)
+      this.assetPriceMap.set(asset, { price: 0, weight: 0n })
       this.streamUrl = this.generateStreamUrl()
     }
   }

@@ -21,6 +21,7 @@ export enum HoneyV2FactoryFunctions {
   FORCED_BASKET_MODE = 'forcedBasketMode',
   IS_BASKET_MODE_ENABLED = 'isBasketModeEnabled',
   IS_BAD_COLLATERAL_ASSET = 'isBadCollateralAsset',
+  GET_WEIGHTS = 'getWeights',
 }
 
 export const HoneyV2EventsToAbiMap = {
@@ -77,6 +78,9 @@ export const HoneyV2FnsToAbiMap = {
   ),
   [HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET]: parseAbiItem(
     'function isBadCollateralAsset(bool asset) returns (bool badCollateral)',
+  ),
+  [HoneyV2FactoryFunctions.GET_WEIGHTS]: parseAbiItem(
+    'function getWeights() returns (uint256[] memory w)',
   ),
 }
 
