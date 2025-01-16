@@ -1,6 +1,23 @@
 import { ChainId, OOGA_ADDRESS, TOOGA_ADDRESS } from 'sushi'
 import type { Address } from 'viem'
-import type { BaseConfig, NodeEnv, SupportedChainId } from '../types'
+import { berachainTestnetbArtio } from 'viem/chains'
+import type { NodeEnv } from '../env-vars'
+import type { BaseConfig, GlobalConfig, SupportedChainId } from '../types'
+
+export const globalConfigs: Record<NodeEnv, GlobalConfig> = {
+  development: {
+    tradingCompetitionContractDomain: {
+      chain: berachainTestnetbArtio,
+      contract: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
+    },
+  },
+  production: {
+    tradingCompetitionContractDomain: {
+      chain: berachainTestnetbArtio,
+      contract: '0xB2C89ea4020c239CbF0A4fFe39b900d36910E481',
+    },
+  },
+}
 
 export const baseConfigs: Record<
   NodeEnv,

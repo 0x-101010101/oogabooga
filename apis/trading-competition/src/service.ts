@@ -56,7 +56,7 @@ export const getSignature = async (
     domain: {
       name: 'OBTradingLedger',
       version: '1',
-      chainId: CONTRACT_DOMAIN.chainId,
+      chainId: CONTRACT_DOMAIN.chain.id,
       verifyingContract: CONTRACT_DOMAIN.contract,
     },
     types: {

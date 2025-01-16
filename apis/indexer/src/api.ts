@@ -8,7 +8,11 @@ import {
   USERS_TOTAL_KEY,
   cacheService,
 } from './cache'
-import { CHAIN_ID, STATS_CACHE_INTERVALS } from './config'
+import {
+  CHAIN_ID,
+  OB_TRADING_LEDGER_CONTRACT,
+  STATS_CACHE_INTERVALS,
+} from './config'
 import { ponderDb } from './db'
 import {
   timeBasedAnalyticsQuerySchema,
@@ -206,7 +210,10 @@ export const index = new Elysia()
       .group('trading', { tags: ['Trading-Competition'] }, (app) =>
         app
           .decorate({
-            tradingCompetition: new TradingCompetitionAnalytics(ponderDb),
+            tradingCompetition: new TradingCompetitionAnalytics(
+              ponderDb,
+              OB_TRADING_LEDGER_CONTRACT,
+            ),
           })
           .get(
             'user',

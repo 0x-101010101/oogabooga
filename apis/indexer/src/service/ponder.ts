@@ -15,7 +15,10 @@ import { SwapAnalytics } from './analytics'
 import { getDateBucketPonder } from './helper'
 
 export class TradingCompetitionAnalytics {
-  constructor(private readonly ponderDb: PonderDb) {}
+  constructor(
+    private readonly ponderDb: PonderDb,
+    private readonly contractFilter: Address,
+  ) {}
 
   // TODO add support for different contracts prod and dev
   async getUserStats(player: Address) {
@@ -139,6 +142,7 @@ export class TradingCompetitionAnalytics {
         and(
           eq(obTradingLedgerBalance.token, zeroAddress),
           eq(obTradingLedgerBalance.player, player),
+          eq(obTradingLedgerBalance.contract, this.contractFilter),
         ),
       )
 
@@ -156,7 +160,12 @@ export class TradingCompetitionAnalytics {
         volume: sum(obTradingLedgerSwap.outputAmount),
       })
       .from(obTradingLedgerSwap)
-      .where(eq(obTradingLedgerSwap.player, player))
+      .where(
+        and(
+          eq(obTradingLedgerSwap.player, player),
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+        ),
+      )
       .groupBy(obTradingLedgerSwap.outputToken)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
@@ -187,7 +196,12 @@ export class TradingCompetitionAnalytics {
         position: sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`,
       })
       .from(obTradingLedgerBalance)
-      .where(eq(obTradingLedgerBalance.token, zeroAddress))
+      .where(
+        and(
+          eq(obTradingLedgerBalance.token, zeroAddress),
+          eq(obTradingLedgerBalance.contract, this.contractFilter),
+        ),
+      )
       .orderBy(desc(obTradingLedgerBalance.balance))
   }
 
@@ -199,6 +213,7 @@ export class TradingCompetitionAnalytics {
         volume: sum(obTradingLedgerSwap.outputAmount),
       })
       .from(obTradingLedgerSwap)
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
       .groupBy(obTradingLedgerSwap.player, obTradingLedgerSwap.outputToken)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
@@ -238,6 +253,7 @@ export class TradingCompetitionAnalytics {
         balance: sum(obTradingLedgerBalance.balance),
       })
       .from(obTradingLedgerBalance)
+      .where(eq(obTradingLedgerBalance.contract, this.contractFilter))
       .groupBy(obTradingLedgerBalance.player, obTradingLedgerBalance.token)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
@@ -287,6 +303,7 @@ export class TradingCompetitionAnalytics {
           ),
       })
       .from(obTradingLedgerSwap)
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
       .as('rankedSwapByBlockNumber')
 
     return this.ponderDb

@@ -1,24 +1,38 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { globalConfigs } from '@oogabooga/config-manager/config'
+import { zNumericLiteral } from '@oogabooga/core'
+import { z } from '@oogabooga/core/zod'
 import { ChainId } from 'sushi'
-import type { SupportedChainId } from './types'
 
-export const PORT = getEnv<number>('PORT', 86)
-export const CHAIN_ID = Number(
-  getEnvOrThrow<string>('CHAIN_ID'),
-) as SupportedChainId
-export const ROUTER_URL = getEnvOrThrow<string>('ROUTER_URL')
-export const TOKENS_URL = getEnvOrThrow<string>('TOKENS_URL')
-export const EXTRACTOR_URL = getEnvOrThrow<string>('EXTRACTOR_URL')
-export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
-export const DATABASE_URL = getEnvOrThrow<string>('DATABASE_URL')
-export const PONDER_DATABASE_URL = getEnvOrThrow<string>('PONDER_DATABASE_URL')
+export const INDEXER_SUPPORTED_CHAIN_IDS = z.union([
+  zNumericLiteral(ChainId.BERACHAIN_BARTIO),
+  zNumericLiteral(ChainId.BERACHAIN_CARTIO),
+])
 
-export const STATS_CACHE_INTERVALS = 60 * 60
+export const {
+  CHAIN_ID,
+  DATABASE_URL,
+  EXTRACTOR_URL,
+  NODE_ENV,
+  PONDER_DATABASE_URL,
+  PORT,
+  ROUTER_URL,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  TOKENS_URL,
+} = getEnvVarsWithBase({
+  PORT: zPort(86),
+  ROUTER_URL: z.string().url(),
+  TOKENS_URL: z.string().url(),
+  EXTRACTOR_URL: z.string().url(),
+  DATABASE_URL: z.string().url(),
+  PONDER_DATABASE_URL: z.string().url(),
+  CHAIN_ID: INDEXER_SUPPORTED_CHAIN_IDS,
+})
 
-export const INDEXER_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN_BARTIO,
-  ChainId.BERACHAIN_CARTIO,
-] as const
+export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
 
 export const VOLUME_ANALYTICS_START_TIME = 1723852800 // 17th August 2024
+
+export const OB_TRADING_LEDGER_CONTRACT =
+  globalConfigs[NODE_ENV].tradingCompetitionContractDomain.contract

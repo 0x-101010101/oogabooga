@@ -1,5 +1,5 @@
 import { ChainId } from 'sushi'
-import type { Address } from 'viem'
+import type { Address, Chain } from 'viem'
 
 export const SUPPORTED_CHAINS = [
   ChainId.BERACHAIN_BARTIO,
@@ -16,4 +16,9 @@ export type BaseConfig = {
   feeCollector: Address
 }
 
-export type NodeEnv = 'production' | 'development'
+export type GlobalConfig = {
+  tradingCompetitionContractDomain: {
+    chain: Chain
+    contract: Address
+  }
+}

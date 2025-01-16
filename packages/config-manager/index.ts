@@ -1,5 +1,10 @@
 import { baseConfigs } from './config'
-import type { NodeEnv, SupportedChainId } from './types'
+import type { NodeEnv } from './env-vars'
+import type { SupportedChainId } from './types'
+
+export * from './env-vars'
+export * from './types'
+export * from './config'
 
 export const getBaseConfig = (
   chainId: SupportedChainId,
