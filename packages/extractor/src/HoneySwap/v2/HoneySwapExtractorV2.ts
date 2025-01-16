@@ -156,7 +156,7 @@ export class HoneySwapExtractorV2 {
               }
 
               honeySwapPool.poolCode.pool.updateForcedBasketMode(
-                data.args.forced ? 'true' : 'false',
+                data.args.forced,
               )
               logger.extractorWarning(
                 `HoneySwapV2: forced basketmode setting updated`,
@@ -438,7 +438,7 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            forcedBasketMode ? 'true' : 'false',
+            forcedBasketMode,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
