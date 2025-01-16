@@ -21,16 +21,19 @@ import {
   honeyV2EventsAbi,
   honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
+import { PriceUpdater } from './PriceUpdater/PriceUpdater.js'
 
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly assetCollateralMap: Map<Address, boolean> = new Map()
+  public readonly assetSharesWithoutFees: Map<Address, bigint> = new Map()
 
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
   private readonly factory: FactoryHoneySwap
   private readonly taskCounter: Counter
+  private priceWatcher: PriceUpdater<typeof honeyV2FactoryAbi>
 
   private started = false
 
@@ -56,11 +59,19 @@ export class HoneySwapExtractorV2 {
         `honeySwapTokens-${this.multiCallAggregator.chainId}`,
       )
 
+    this.logFilter = logFilter
     this.taskCounter = new Counter(() => {
       // do nothing
     })
 
-    this.logFilter = logFilter
+    this.priceWatcher = new PriceUpdater<typeof honeyV2FactoryAbi>(
+      this.multiCallAggregator.client,
+      this.logFilter,
+      this.multiCallAggregator,
+      this.factory.honeyFactory,
+      honeyV2FactoryAbi,
+    )
+
     logFilter.addFilter(honeyV2EventsAbi, (logs?: Log[]) => {
       if (logs) {
         let eventKnown = 0
@@ -381,6 +392,7 @@ export class HoneySwapExtractorV2 {
         )
 
       const assets = registeredAssets as Address[]
+      this.priceWatcher.init(assets)
 
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(
@@ -418,19 +430,27 @@ export class HoneySwapExtractorV2 {
           ]),
         )
 
-      const { returnValues: assetCollateral } =
-        await this.multiCallAggregator.callContractSameBlock(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          assets.map((asset) => [
-            HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET,
-            [asset],
-          ]),
-        )
+      // // biome-ignore lint/suspicious/noConsole: <explanation>
+      // console.log(assets)
+      // const { returnValues: assetCollateral } =
+      //   await this.multiCallAggregator.callContractSameBlock(
+      //     this.factory.honeyFactory,
+      //     honeyV2FactoryAbi,
+      //     assets.map((asset) => [
+      //       HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET,
+      //       [asset],
+      //     ]),
+      //   )
 
+      const assetCollateral = [false, false]
       assetCollateral.forEach((isBadCollateral, i) => {
         this.assetCollateralMap.set(assets[i], isBadCollateral as boolean)
       })
+
+      // assetReserves.forEach((assetReserve, i) => {
+      //   const reserveWithoutFee = assetReserve - this
+      //   this.assetCollateralMap.set(assets[i], isBadCollateral as boolean)
+      // })
 
       const forcedBasketMode =
         (await this.multiCallAggregator.client.readContract({
@@ -476,8 +496,9 @@ export class HoneySwapExtractorV2 {
             this.parseConversionRate(mintRate),
             normalizedReserves,
             assets,
-            this.assetCollateralMap,
-            this.forcedBasketMode,
+            // this.assetCollateralMap,
+            // assetR
+            forcedBasketMode,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)

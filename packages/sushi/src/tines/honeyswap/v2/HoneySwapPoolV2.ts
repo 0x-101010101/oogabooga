@@ -22,12 +22,12 @@ export class HoneySwapRPoolV2 extends RPool {
     fee: number,
     reserve0: bigint,
     assets: Address[],
-    assetCollateralMap: Map<`0x${string}`, boolean>,
+    // assetCollateralMap: Map<`0x${string}`, boolean>,
     forcedBasketMode: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
-    this.assetCollateralMap = assetCollateralMap
+    this.assetCollateralMap = new Map()
     this.registeredAssets = assets
     this.reserve0 = reserve0
     this.reserve1 = -1n
@@ -136,8 +136,10 @@ export class HoneySwapRPoolV2 extends RPool {
           gasSpent: this.swapGasCost,
         }
       } else {
+        const asset = this.token0.address as Address
         const weights = this.getWeights(false, true)
         const refAssetWeight = weights[this.lookupRegistrationIndex(asset)]
+
         if (refAssetWeight === 0) {
           throw new Error('Asset has 0 weight')
         }
@@ -193,20 +195,20 @@ export class HoneySwapRPoolV2 extends RPool {
     return false
   }
 
-  private isPegged(asset: Address) {
+  private isPegged(_asset: Address) {
     const price = this.reserve1 / this.reserve0
     return (
       1e18 - this.lowerPegOffset <= price && price <= 1e18 + this.upperPegOffset
     )
   }
 
-  private lookupRegistrationIndex(asset: Address): number {
+  private lookupRegistrationIndex(_asset: Address): number {
     return 0
   }
 
   private getWeights(
-    filterBadCollaterals: boolean,
-    filterPausedCollateral: boolean,
+    _filterBadCollaterals: boolean,
+    _filterPausedCollateral: boolean,
   ): number[] {
     return this.registeredAssets.map(() => 0)
   }
