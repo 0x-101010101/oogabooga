@@ -509,8 +509,8 @@ export class HoneySwapExtractorV2 {
             this.parseConversionRate(mintRate),
             normalizedReserves,
             assets,
-            // this.assetCollateralMap,
-            // assetR
+            this.assetCollateralMap,
+            this.priceWatcher.assetPriceMap,
             forcedBasketMode,
           )
 

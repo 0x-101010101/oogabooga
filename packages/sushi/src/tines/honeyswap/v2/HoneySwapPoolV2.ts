@@ -14,6 +14,7 @@ export class HoneySwapRPoolV2 extends RPool {
   public lowerPegOffset = 0.002e18
   public upperPegOffset = 0.02e18
   public assetCollateralMap: Map<`0x${string}`, boolean>
+  public assetPriceMap: Map<Address, { price: number; weight: bigint }>
 
   constructor(
     address: Address,
@@ -22,12 +23,14 @@ export class HoneySwapRPoolV2 extends RPool {
     fee: number,
     reserve0: bigint,
     assets: Address[],
-    // assetCollateralMap: Map<`0x${string}`, boolean>,
+    assetCollateralMap: Map<`0x${string}`, boolean>,
+    assetPriceMap: Map<Address, { price: number; weight: bigint }>,
     forcedBasketMode: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
-    this.assetCollateralMap = new Map()
+    this.assetCollateralMap = assetCollateralMap || new Map()
+    this.assetPriceMap = assetPriceMap || new Map()
     this.registeredAssets = assets
     this.reserve0 = reserve0
     this.reserve1 = -1n
@@ -138,14 +141,25 @@ export class HoneySwapRPoolV2 extends RPool {
       } else {
         const asset = this.token0.address as Address
         const weights = this.getWeights(false, true)
-        const refAssetWeight = weights[this.lookupRegistrationIndex(asset)]
+        const rIndex = this.lookupRegistrationIndex(asset)
 
-        if (refAssetWeight === 0) {
+        if (!rIndex) throw new Error('Asset not registered')
+
+        const refAssetWeight = weights[rIndex]
+
+        if (!refAssetWeight || refAssetWeight === 0) {
           throw new Error('Asset has 0 weight')
         }
 
+        const decimals = 6
+        let refAmount = this.changeDecimals(amount, decimals, 18)
+        refAmount = (refAmount * 1e18) / refAssetWeight
+
         let honeyToMint = 0
         for (let i = 0; i < this.registeredAssets.length; i++) {
+          amount = (refAmount * weights[i]!) / 1e18
+          amount = this.convertToAssets(amount)
+
           honeyToMint += isAmountIn
             ? this.applyFee(amount)
             : Math.floor(amount / (1 - this.fee))
@@ -180,30 +194,30 @@ export class HoneySwapRPoolV2 extends RPool {
 
     for (let i = 0; i < this.registeredAssets.length; i++) {
       const isPegged = this.isPegged(this.registeredAssets[i]!)
-
       if (isMint) {
         const badCollateral = !this.assetCollateralMap.get(
           this.registeredAssets[i]!,
         )
         if (isPegged && !badCollateral) return false
-      } else if (!isPegged) {
-        const usedAsCollateral = false // from testing contract set to false for now need better way in future
-        if (!usedAsCollateral) continue
-        return true
-      }
+      } else if (!isPegged) return true
     }
     return false
   }
 
   private isPegged(_asset: Address) {
-    const price = this.reserve1 / this.reserve0
-    return (
-      1e18 - this.lowerPegOffset <= price && price <= 1e18 + this.upperPegOffset
-    )
+    const price = this.assetPriceMap.get(_asset)?.price
+    if (!this.assetPriceMap.has(_asset) || !price) return false
+
+    const lowerPeg = this.lowerPegOffset
+    const upperPeg = this.upperPegOffset
+    return 1e18 - lowerPeg <= price && price <= 1e18 + upperPeg
   }
 
-  private lookupRegistrationIndex(_asset: Address): number {
-    return 0
+  private lookupRegistrationIndex(_asset: Address) {
+    for (let i = 0; i < this.registeredAssets.length; i++) {
+      if (this.registeredAssets[i] === _asset) return i
+    }
+    return undefined
   }
 
   private getWeights(
@@ -224,5 +238,32 @@ export class HoneySwapRPoolV2 extends RPool {
 
   override uniqueID(): string {
     return `HSV2:${this.address}-${this.token0.address}-${this.token1.address}`
+  }
+
+  private changeDecimals(amount: number, from: number, to: number): number {
+    if (from === to) {
+      return amount
+    }
+    if (from > to) {
+      return amount / 10 ** (from - to)
+    } else {
+      return amount * 10 ** (to - from)
+    }
+  }
+
+  private convertToAssets(shares: number): number {
+    const vaultDecimals = 18
+    const assetDecimals = 6
+    let exponent: number
+
+    if (vaultDecimals >= assetDecimals) {
+      exponent = vaultDecimals - assetDecimals
+      // biome-ignore lint/style/useExponentiationOperator: <explanation>
+      return shares / Math.pow(10, exponent)
+    } else {
+      exponent = assetDecimals - vaultDecimals
+      // biome-ignore lint/style/useExponentiationOperator: <explanation>
+      return shares * Math.pow(10, exponent)
+    }
   }
 }
