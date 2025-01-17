@@ -40,33 +40,21 @@ export class PriceUpdater<TAbi extends Abi> {
     this.streamUrl = this.generateStreamUrl()
   }
 
-  public init = (registeredAssets: Address[], ids: Hex[]) => {
+  public init = (assetIds?: Hex[]) => {
     if (this.isInitialised) {
-      throw new Error('Price Updater Already Initalised')
+      throw new Error('Already Initalised')
     }
-    this.registeredAssets = registeredAssets
-
-    ids.forEach((id: Address) => {
-      const value = { price: 0, weight: 0n }
-      this.assetPriceMap.set(id, value)
-    })
-
+    if (assetIds) {
+      assetIds.forEach((assetId) => {
+        const values = { price: 0, weight: 0n }
+        this.assetPriceMap.set(assetId, values)
+      })
+    }
     this.unWatchBlocks = this.logFilter.client.watchBlocks({
-      onBlock: async () => {
-        this.streamAssetPrices()
-      },
       includeTransactions: false,
+      onBlock: async () => this.streamAssetPrices(),
     })
     this.isInitialised = true
-  }
-
-  private generateStreamUrl = (): string => {
-    const params = new URLSearchParams()
-
-    this.assetPriceMap.forEach((_, asset) => {
-      params.append('ids[]', asset)
-    })
-    return `${this.baseEndpoint}?${params.toString()}`
   }
 
   private streamAssetPrices = async () => {
@@ -92,14 +80,22 @@ export class PriceUpdater<TAbi extends Abi> {
     }
   }
 
-  public addRegisteredAsset = (asset: Address) => {
+  private generateStreamUrl = (): string => {
+    const params = new URLSearchParams()
+    this.assetPriceMap.forEach((_, asset) => {
+      params.append('ids[]', asset)
+    })
+    return `${this.baseEndpoint}?${params.toString()}`
+  }
+
+  public addRegisteredAsset = (asset: Address | Hex) => {
     if (!this.assetPriceMap.has(asset)) {
       this.assetPriceMap.set(asset, { price: 0, weight: 0n })
       this.streamUrl = this.generateStreamUrl()
     }
   }
 
-  public removeRegisteredAsset = (asset: Address) => {
+  public removeRegisteredAsset = (asset: Address | Hex) => {
     if (this.assetPriceMap.has(asset)) {
       this.assetPriceMap.delete(asset)
       this.streamUrl = this.generateStreamUrl()

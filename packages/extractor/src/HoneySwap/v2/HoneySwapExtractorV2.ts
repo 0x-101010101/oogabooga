@@ -440,7 +440,7 @@ export class HoneySwapExtractorV2 {
           assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
         )
 
-      this.priceWatcher.init(assets, feedIds as Hex[])
+      this.priceWatcher.init(feedIds as Hex[])
 
       // // biome-ignore lint/suspicious/noConsole: <explanation>
       // console.log(assets)
