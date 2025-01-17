@@ -258,12 +258,10 @@ export class HoneySwapRPoolV2 extends RPool {
 
     if (vaultDecimals >= assetDecimals) {
       exponent = vaultDecimals - assetDecimals
-      // biome-ignore lint/style/useExponentiationOperator: <explanation>
-      return shares / Math.pow(10, exponent)
+      return shares / 10 ** exponent
     } else {
       exponent = assetDecimals - vaultDecimals
-      // biome-ignore lint/style/useExponentiationOperator: <explanation>
-      return shares * Math.pow(10, exponent)
+      return shares * 10 ** exponent
     }
   }
 }
