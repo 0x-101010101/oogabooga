@@ -12,7 +12,13 @@ import {
 } from 'viem'
 import { OBTradingLedger } from './abi'
 import { chainClient } from './chainClient'
-import { CONTRACT_DOMAIN, PLAYER_STARTING_VALUE, TWITTER_TOKEN } from './config'
+import {
+  CONTRACT_DOMAIN,
+  PLAYER_STARTING_VALUE,
+  TWITTER_TOKEN,
+  signerAccount,
+} from './config'
+import { oauth } from './oauth'
 
 export async function registerPlayer(
   signer: PrivateKeyAccount,
@@ -35,7 +41,7 @@ export async function registerPlayer(
 
   // Return calldata for the player to submit
   return safeResult(
-    getSignature(signer, player, twitterUsername, PLAYER_STARTING_VALUE),
+    await getSignature(signer, player, twitterUsername, PLAYER_STARTING_VALUE),
   )
 }
 
@@ -137,6 +143,55 @@ async function checkTwitterUsernameAlreadyRegistered(twitterUsername: string) {
   })
 }
 
-export function leaderboard() {
-  // Get leaderboard status
+export const requestTwitterAuth = async (callbackUrl: string) => {
+  const url = 'https://api.x.com/oauth/request_token'
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: oauth.toHeader(
+        oauth.authorize({
+          method: 'POST',
+          url,
+          data: {
+            oauth_callback: callbackUrl,
+          },
+        }),
+      ).Authorization,
+    },
+  })
+  const body = await res.text()
+  // Parsing through url search params
+  const data = new URLSearchParams(body).get('oauth_token')
+  return {
+    url: `https://api.x.com/oauth/authenticate?oauth_token=${data}`,
+  }
+}
+
+export const registerTwitterUser = async (
+  oauth_token: string,
+  oauth_verifier: string,
+  address: Address,
+) => {
+  const res = await fetch(
+    `https://api.x.com/oauth/access_token?oauth_token=${oauth_token}&oauth_verifier=${oauth_verifier}`,
+    {
+      method: 'POST',
+    },
+  )
+  if (!res.ok) {
+    return safeErrorStr('Invalid oauth token')
+  }
+  const body = await res.text()
+  const params = new URLSearchParams(body)
+  const username = params.get('screen_name')
+
+  if (!username) {
+    return safeErrorStr('Unexpected error: username not found')
+  }
+
+  const [e, calldata] = await registerPlayer(signerAccount, username, address)
+  if (e) {
+    return safeErrorStr(e)
+  }
+  return safeResult({ calldata, username })
 }
