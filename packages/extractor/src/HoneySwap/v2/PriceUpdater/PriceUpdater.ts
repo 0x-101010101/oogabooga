@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { MultiCallAggregator } from 'src/MulticallAggregator'
-import type { Abi, Address, Hex, WatchBlocksReturnType } from 'viem'
+import type { Abi, Address, Hex } from 'viem'
 import { HoneyV2FactoryFunctions } from '../HoneySwapV2.abi'
 import type { Asset, PythPriceResponse } from './types'
 
@@ -21,7 +21,7 @@ export class PriceUpdater<TAbi extends Abi> {
   public contractAbi: TAbi
   public streamUrl: string
   public registeredAssets: Address[]
-  public unWatchBlocks?: WatchBlocksReturnType
+  public unWatchBlocks?: () => void
   public baseEndpoint = 'https://hermes.pyth.network/v2/updates/price/latest'
   private isInitialised = false
 
@@ -50,11 +50,10 @@ export class PriceUpdater<TAbi extends Abi> {
         this.assetPriceMap.set(assetId, values)
       })
     }
-    this.unWatchBlocks = this.logFilter.client.watchBlocks({
-      includeTransactions: false,
-      onBlock: async () => this.streamAssetPrices(),
-    })
     this.isInitialised = true
+    this.unWatchBlocks = this.logFilter.addBlockFilter(async () => {
+      this.streamAssetPrices()
+    })
   }
 
   private streamAssetPrices = async () => {
