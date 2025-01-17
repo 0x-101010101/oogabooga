@@ -151,15 +151,18 @@ export class HoneySwapRPoolV2 extends RPool {
           throw new Error('Asset has 0 weight')
         }
 
-        const decimals = 6
+        const decimals = this.token0.decimals
         let refAmount = this.changeDecimals(amount, decimals, 18)
         refAmount = (refAmount * 1e18) / refAssetWeight
 
         let honeyToMint = 0
         for (let i = 0; i < this.registeredAssets.length; i++) {
           amount = (refAmount * weights[i]!) / 1e18
-          amount = this.convertToAssets(amount)
-
+          amount = this.convertToAssets(
+            amount,
+            this.token0.decimals,
+            this.token1.decimals,
+          )
           honeyToMint += isAmountIn
             ? this.applyFee(amount)
             : Math.floor(amount / (1 - this.fee))
@@ -251,11 +254,12 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private convertToAssets(shares: number): number {
-    const vaultDecimals = 18
-    const assetDecimals = 6
+  private convertToAssets(
+    shares: number,
+    vaultDecimals: number,
+    assetDecimals: number,
+  ): number {
     let exponent: number
-
     if (vaultDecimals >= assetDecimals) {
       exponent = vaultDecimals - assetDecimals
       return shares / 10 ** exponent

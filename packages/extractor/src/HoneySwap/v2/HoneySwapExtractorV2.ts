@@ -70,7 +70,6 @@ export class HoneySwapExtractorV2 {
     })
 
     this.priceWatcher = new PriceUpdater<typeof honeyV2FactoryAbi>(
-      this.multiCallAggregator.client,
       this.logFilter,
       this.multiCallAggregator,
       this.factory.honeyFactory,

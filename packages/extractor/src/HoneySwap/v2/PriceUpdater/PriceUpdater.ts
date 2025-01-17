@@ -1,8 +1,9 @@
 import { logger } from '@oogabooga/core/logger'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { MultiCallAggregator } from 'src/MulticallAggregator'
-import type { Abi, Address, Hex, PublicClient } from 'viem'
+import type { Abi, Address, Hex, WatchBlocksReturnType } from 'viem'
 import { HoneyV2FactoryFunctions } from '../HoneySwapV2.abi'
+import type { Asset, PythPriceResponse } from './types'
 
 const fetchParams = {
   method: 'GET',
@@ -10,8 +11,8 @@ const fetchParams = {
     'Content-Type': 'application/json',
   },
 }
+
 export class PriceUpdater<TAbi extends Abi> {
-  public client: PublicClient
   public multiCallAggregator: MultiCallAggregator
   public logFilter: LogFilter2
 
@@ -20,30 +21,23 @@ export class PriceUpdater<TAbi extends Abi> {
   public contractAbi: TAbi
   public streamUrl: string
   public registeredAssets: Address[]
+  public unWatchBlocks?: WatchBlocksReturnType
   public baseEndpoint = 'https://hermes.pyth.network/v2/updates/price/latest'
   private isInitialised = false
 
   constructor(
-    client: PublicClient,
     logFilter: LogFilter2,
     multiCallAggregator: MultiCallAggregator,
     contractAddress: Address,
     contractAbi: TAbi,
   ) {
-    this.client = client
     this.logFilter = logFilter
     this.multiCallAggregator = multiCallAggregator
     this.contractAddress = contractAddress
     this.contractAbi = contractAbi
     this.registeredAssets = []
     this.assetPriceMap = new Map()
-
     this.streamUrl = this.generateStreamUrl()
-    logFilter.client.watchBlocks({
-      onBlock: async () => {
-        this.streamAssetPrices()
-      },
-    })
   }
 
   public init = (registeredAssets: Address[], ids: Hex[]) => {
@@ -51,12 +45,24 @@ export class PriceUpdater<TAbi extends Abi> {
       throw new Error('Price Updater Already Initalised')
     }
     this.registeredAssets = registeredAssets
-    ids.forEach((id) => this.assetPriceMap.set(id, { price: 0, weight: 0n }))
+
+    ids.forEach((id: Address) => {
+      const value = { price: 0, weight: 0n }
+      this.assetPriceMap.set(id, value)
+    })
+
+    this.unWatchBlocks = this.logFilter.client.watchBlocks({
+      onBlock: async () => {
+        this.streamAssetPrices()
+      },
+      includeTransactions: false,
+    })
     this.isInitialised = true
   }
 
   private generateStreamUrl = (): string => {
     const params = new URLSearchParams()
+
     this.assetPriceMap.forEach((_, asset) => {
       params.append('ids[]', asset)
     })
@@ -64,30 +70,25 @@ export class PriceUpdater<TAbi extends Abi> {
   }
 
   private streamAssetPrices = async () => {
-    if (!this.isInitialised) return
     try {
-      const [weights, resp] = await Promise.all([
-        this.multiCallAggregator.client.readContract({
-          address: this.contractAddress,
-          abi: this.contractAbi as any,
-          functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
-          args: [],
-        }) as Promise<bigint[]>,
+      if (!this.isInitialised) {
+        throw new Error('price updater not initialized')
+      }
+      const [weights, priceResponse] = await Promise.all([
+        this.callMulticall<bigint[]>(HoneyV2FactoryFunctions.GET_WEIGHTS),
         fetch(this.generateStreamUrl(), fetchParams),
       ])
 
-      if (!resp.ok) throw new Error(`HTTP error! Status: ${resp.status}`)
-      const prices = (await resp.json()) as any
+      const prices = (await priceResponse.json()) as PythPriceResponse
+      prices.parsed.forEach((priceData: Asset, index: number) => {
+        const price = Number(priceData.price.price)
+        const weight = weights[index]
 
-      prices.parsed.forEach((p: any, i: number) => {
-        const price = p.price.price
-        const weight = weights[i]
-
-        this.assetPriceMap.set(`${'0x'}${p.id}`, { price, weight })
-        logger.info(`Updated Prices: ${`${'0x'}${p.id}`}: ${price} ${weight}`)
+        this.assetPriceMap.set(`${'0x'}${priceData.id}`, { price, weight })
+        logger.info(`Updated Prices: ${`${priceData.id}`}: ${price} ${weight}`)
       })
     } catch (_) {
-      logger.extractorWarning('Updated Prices: Failed to query asset prices')
+      logger.extractorWarning('Updated Prices: Failed')
     }
   }
 
@@ -103,5 +104,25 @@ export class PriceUpdater<TAbi extends Abi> {
       this.assetPriceMap.delete(asset)
       this.streamUrl = this.generateStreamUrl()
     }
+  }
+
+  public stopPriceWatcher = () => {
+    if (!this.isInitialised || !this.unWatchBlocks) {
+      throw new Error('Price watcher not running')
+    }
+    this.unWatchBlocks()
+    this.isInitialised = false
+  }
+
+  private callMulticall<TReturn>(
+    method: HoneyV2FactoryFunctions,
+    args?: any[],
+  ) {
+    return this.multiCallAggregator.client.readContract({
+      address: this.contractAddress,
+      abi: this.contractAbi as Abi,
+      functionName: method,
+      args,
+    }) as Promise<TReturn>
   }
 }
