@@ -129,7 +129,7 @@ export class TradingCompetitionAnalytics {
 
   private async getUserBeraBalance(player: Address) {
     const position =
-      sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`.as(
+      sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`.as(
         'position',
       )
     const subquery = this.ponderDb
@@ -202,7 +202,7 @@ export class TradingCompetitionAnalytics {
       .select({
         player: obTradingLedgerBalance.player,
         balance: obTradingLedgerBalance.balance,
-        position: sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`,
+        position: sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`,
       })
       .from(obTradingLedgerBalance)
       .where(
