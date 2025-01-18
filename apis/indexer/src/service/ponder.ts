@@ -132,19 +132,28 @@ export class TradingCompetitionAnalytics {
       sql<string>`rank() over (order by ${obTradingLedgerBalance.balance} desc)`.as(
         'position',
       )
-    const res = await this.ponderDb
+    const subquery = this.ponderDb
       .select({
         balance: obTradingLedgerBalance.balance,
         position,
+        player: obTradingLedgerBalance.player,
       })
       .from(obTradingLedgerBalance)
       .where(
         and(
           eq(obTradingLedgerBalance.token, zeroAddress),
-          eq(obTradingLedgerBalance.player, player),
           eq(obTradingLedgerBalance.contract, this.contractFilter),
         ),
       )
+      .as('ranking')
+
+    const res = await this.ponderDb
+      .select({
+        balance: subquery.balance,
+        position: subquery.position,
+      })
+      .from(subquery)
+      .where(eq(subquery.player, player))
 
     if (!res[0]) {
       return undefined
