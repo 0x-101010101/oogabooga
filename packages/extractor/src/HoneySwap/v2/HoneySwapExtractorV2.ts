@@ -8,7 +8,6 @@ import { HoneySwapPoolCodeV2, type Token } from 'sushi'
 import {
   HoneySwapRPoolV2,
   HoneyV2PriceFunctions,
-  PriceUpdater,
   type RToken,
   honeyPriceFeedAbi,
 } from 'sushi/tines'
@@ -21,21 +20,27 @@ import {
   decodeEventLog,
   erc20Abi,
 } from 'viem'
-import type { FactoryHoneySwap, HoneySwapPoolV2 } from '../types.js'
+import type {
+  FactoryHoneySwap,
+  HoneyFactoryState,
+  HoneySwapPoolV2,
+} from '../types.js'
 import {
   HoneyV2FactoryEvents,
   HoneyV2FactoryFunctions,
   honeyV2EventsAbi,
   honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
+import { PriceUpdater } from './PriceUpdater/PriceUpdater.js'
 
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly assetSharesWithoutFees: Map<Address, bigint> = new Map()
+  public readonly assetWeightMap: Map<Address, bigint> = new Map()
+  public readonly assetCollateralMap: Map<Address, boolean> = new Map()
 
-  public static assetWeightMap: Map<Address, bigint> = new Map()
-  public static registeredAssets: Address[] = []
+  public registeredAssets: Address[] = []
 
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
@@ -188,7 +193,7 @@ export class HoneySwapExtractorV2 {
                 break
               }
 
-              this.priceWatcher.assetCollateralMap.set(
+              this.updateAssetCollateral(
                 data.args.asset,
                 data.args.isBadCollateral,
               )
@@ -396,7 +401,7 @@ export class HoneySwapExtractorV2 {
         )
 
       const assets = registeredAssets as Address[]
-      HoneySwapExtractorV2.registeredAssets = assets
+      this.registeredAssets = assets
 
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(
@@ -480,13 +485,20 @@ export class HoneySwapExtractorV2 {
             asset.decimals,
           )
 
+          const factoryState: HoneyFactoryState = {
+            assets: this.registeredAssets,
+            collateral: this.assetCollateralMap,
+            weights: this.assetWeightMap,
+            prices: this.priceWatcher.assetPriceMap,
+          }
+
           const pool = new HoneySwapRPoolV2(
             this.factory.honeyFactory,
             asset?.toRToken,
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            this.priceWatcher,
+            factoryState,
             forcedBasketMode,
           )
 
@@ -526,8 +538,8 @@ export class HoneySwapExtractorV2 {
       })) as bigint[]
 
       weights.forEach((weight: bigint, i: number) => {
-        const assets = this.priceWatcher.registeredAssets
-        this.priceWatcher.assetWeightMap.set(assets[i], weight)
+        const assets = this.registeredAssets
+        this.updateAssetWeight(assets[i], weight)
         logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
       })
     } catch (_) {
@@ -556,6 +568,18 @@ export class HoneySwapExtractorV2 {
       add(asset.poolCode.pool.token0)
       add(asset.poolCode.pool.token1)
     })
+  }
+
+  public updateAssetCollateral = (asset: Address, collateral: boolean) => {
+    if (!this.assetCollateralMap.has(asset)) {
+      this.assetCollateralMap.set(asset, collateral)
+    }
+  }
+
+  public updateAssetWeight = (asset: Address, weight: bigint) => {
+    if (!this.assetWeightMap.has(asset)) {
+      this.assetWeightMap.set(asset, weight)
+    }
   }
 
   private consoleLog(log: string) {
