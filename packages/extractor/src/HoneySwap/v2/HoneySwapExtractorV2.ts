@@ -33,12 +33,15 @@ export class HoneySwapExtractorV2 {
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly assetCollateralMap: Map<Address, boolean> = new Map()
   public readonly assetSharesWithoutFees: Map<Address, bigint> = new Map()
+  public static assetWeightMap: Map<Address, bigint> = new Map()
+  public static registeredAssets: Address[] = []
 
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
   private readonly factory: FactoryHoneySwap
   private readonly taskCounter: Counter
-  private priceWatcher: PriceUpdater<typeof honeyV2FactoryAbi>
+  private static priceWatcher: PriceUpdater<typeof honeyV2FactoryAbi>
+  public unWatchBlocks?: () => void
 
   private started = false
 
@@ -69,7 +72,9 @@ export class HoneySwapExtractorV2 {
       // do nothing
     })
 
-    this.priceWatcher = new PriceUpdater<typeof honeyV2FactoryAbi>(
+    HoneySwapExtractorV2.priceWatcher = new PriceUpdater<
+      typeof honeyV2FactoryAbi
+    >(
       this.logFilter,
       this.multiCallAggregator,
       this.factory.honeyFactory,
@@ -396,6 +401,7 @@ export class HoneySwapExtractorV2 {
         )
 
       const assets = registeredAssets as Address[]
+      HoneySwapExtractorV2.registeredAssets = assets
 
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(
@@ -440,7 +446,7 @@ export class HoneySwapExtractorV2 {
           assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
         )
 
-      this.priceWatcher.init(feedIds as Hex[])
+      HoneySwapExtractorV2.priceWatcher.init(feedIds as Hex[])
 
       // // biome-ignore lint/suspicious/noConsole: <explanation>
       // console.log(assets)
@@ -507,9 +513,6 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
-            assets,
-            this.assetCollateralMap,
-            this.priceWatcher.assetPriceMap,
             forcedBasketMode,
           )
 
@@ -538,6 +541,36 @@ export class HoneySwapExtractorV2 {
       )
       return
     }
+  }
+
+  private updateAssetWeights = async () => {
+    try {
+      const weights = (await this.multiCallAggregator.client.readContract({
+        address: this.factory.honeyFactory,
+        abi: honeyV2FactoryAbi,
+        functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
+      })) as bigint[]
+
+      weights.forEach((weight: bigint, i: number) => {
+        const assets = HoneySwapExtractorV2.registeredAssets
+        HoneySwapExtractorV2.assetWeightMap.set(assets[i], weight)
+        logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
+      })
+    } catch (_) {
+      logger.extractorWarning('Updated Weights Failed')
+    }
+  }
+
+  public static getFactoryAssets = (): Address[] => {
+    return this.priceWatcher.registeredAssets
+  }
+
+  public static getFactoryWeights = (): Map<Address, bigint> => {
+    return this.priceWatcher.assetWeightMap
+  }
+
+  public static getFactoryAssetPrices = (): Map<Address, number> => {
+    return this.priceWatcher.assetPriceMap
   }
 
   private parseConversionRate(rate: bigint): number {

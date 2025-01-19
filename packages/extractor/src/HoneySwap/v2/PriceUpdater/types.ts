@@ -30,7 +30,7 @@ export interface Binary {
   data: string[]
 }
 
-export interface PythPriceResponse {
+export interface PriceRes {
   binary: Binary
   parsed: Asset[]
 }

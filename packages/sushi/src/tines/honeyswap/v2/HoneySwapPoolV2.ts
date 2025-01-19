@@ -10,11 +10,8 @@ export class HoneySwapRPoolV2 extends RPool {
   public forcedBasketMode: boolean
   public basketModeMint: boolean
   public basketModeRedeem: boolean
-  public readonly registeredAssets: Address[]
   public lowerPegOffset = 0.002e18
   public upperPegOffset = 0.02e18
-  public assetCollateralMap: Map<`0x${string}`, boolean>
-  public assetPriceMap: Map<Address, { price: number; weight: bigint }>
 
   constructor(
     address: Address,
@@ -22,16 +19,10 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
-    assets: Address[],
-    assetCollateralMap: Map<`0x${string}`, boolean>,
-    assetPriceMap: Map<Address, { price: number; weight: bigint }>,
     forcedBasketMode: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
-    this.assetCollateralMap = assetCollateralMap || new Map()
-    this.assetPriceMap = assetPriceMap || new Map()
-    this.registeredAssets = assets
     this.reserve0 = reserve0
     this.reserve1 = -1n
 
@@ -156,7 +147,8 @@ export class HoneySwapRPoolV2 extends RPool {
         refAmount = (refAmount * 1e18) / refAssetWeight
 
         let honeyToMint = 0
-        for (let i = 0; i < this.registeredAssets.length; i++) {
+        const assets = HoneySwapExtractorV2
+        for (let i = 0; i < HoneySwapRPoolV2.registeredAssets.length; i++) {
           amount = (refAmount * weights[i]!) / 1e18
           amount = this.convertToAssets(
             amount,
