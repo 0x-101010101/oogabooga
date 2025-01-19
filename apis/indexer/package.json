@@ -21,7 +21,7 @@
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "0.36.4",
     "sushi": "workspace:*",
-    "viem": "2.22.8"
+    "viem": "2.22.9"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

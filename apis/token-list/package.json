@@ -14,7 +14,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.22.8"
+    "viem": "2.22.9"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
