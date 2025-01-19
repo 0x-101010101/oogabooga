@@ -153,7 +153,6 @@
     "@ethersproject/address": "5.7.0",
     "@ethersproject/solidity": "5.7.0",
     "@oogabooga/core": "workspace:*",
-    "@sushiswap/extractor": "workspace:*",
     "@uniswap/v3-core": "1.0.1",
     "jsbi": "^4.3.0",
     "lodash.flatmap": "4.5.0",
@@ -170,7 +169,8 @@
     "vitest": "2.1.8"
   },
   "peerDependencies": {
-    "viem": "*"
+    "viem": "*",
+    "@sushiswap/extractor": "workspace:*"
   },
   "peerDependenciesMeta": {
     "viem": {
