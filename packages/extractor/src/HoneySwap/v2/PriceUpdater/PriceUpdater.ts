@@ -2,23 +2,25 @@ import { logger } from '@oogabooga/core/logger'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { MultiCallAggregator } from 'src/MulticallAggregator'
 import type { Abi, Address, Hex } from 'viem'
+import { get } from '../../../Utils'
 import { HoneyV2FactoryFunctions } from '../HoneySwapV2.abi'
-import { get } from '../network'
 import type { PriceRes } from './types'
 
-export class PriceUpdater<TAbi extends Abi> {
-  public multiCallAggregator: MultiCallAggregator
-  public logFilter: LogFilter2
+const PYTH_STREAM_URL = 'https://hermes.pyth.network/v2/updates/price'
 
-  public assetPriceMap: Map<Address, number>
-  public assetWeightMap: Map<Address, bigint>
-  public assetCollateralMap: Map<Address, boolean>
-  public contractAddress: Address
-  public contractAbi: TAbi
+export class PriceUpdater<TAbi extends Abi> {
+  public readonly assetPriceMap: Map<Address, number> = new Map()
+  public readonly assetWeightMap: Map<Address, bigint> = new Map()
+  public readonly assetCollateralMap: Map<Address, boolean> = new Map()
+  public readonly contractAddress: Address
+  public readonly contractAbi: TAbi
+
+  public multiCallAggregator: MultiCallAggregator
+  public registeredAssets: Address[] = []
+  public logFilter: LogFilter2
   public streamUrl: string
-  public registeredAssets: Address[]
   public unWatchBlocks?: () => void
-  public baseEndpoint = 'https://hermes.pyth.network/v2/updates/price/stream'
+
   private isInitialised = false
 
   constructor(
@@ -31,11 +33,6 @@ export class PriceUpdater<TAbi extends Abi> {
     this.multiCallAggregator = multiCallAggregator
     this.contractAddress = contractAddress
     this.contractAbi = contractAbi
-    this.registeredAssets = []
-    this.assetPriceMap = new Map()
-    this.assetWeightMap = new Map()
-    this.assetCollateralMap = new Map()
-
     this.streamUrl = this.generateStreamUrl()
   }
 
@@ -81,7 +78,7 @@ export class PriceUpdater<TAbi extends Abi> {
       if (!this.isInitialised) {
         throw new Error('price updater not initialized')
       }
-      const { response } = await get<PriceRes>(this.baseEndpoint)
+      const { response } = await get<PriceRes>(`${PYTH_STREAM_URL}/stream`)
       if (!response?.body?.getReader()) throw new Error('Err reading stream')
 
       const streamReader = response.body.getReader()
@@ -113,7 +110,7 @@ export class PriceUpdater<TAbi extends Abi> {
     this.assetPriceMap.forEach((_, asset) => {
       params.append('ids[]', asset)
     })
-    return `${this.baseEndpoint}?${params.toString()}`
+    return `${PYTH_STREAM_URL}/stream?${params.toString()}`
   }
 
   public updateAssetCollateral = (asset: Address, collateral: boolean) => {
@@ -125,6 +122,7 @@ export class PriceUpdater<TAbi extends Abi> {
   public addRegisteredAsset = (asset: Address | Hex) => {
     if (!this.assetPriceMap.has(asset)) {
       this.assetPriceMap.set(asset, 0)
+      this.registeredAssets.push(asset)
       this.assetCollateralMap.set(asset, false)
       this.streamUrl = this.generateStreamUrl()
     }
@@ -134,9 +132,14 @@ export class PriceUpdater<TAbi extends Abi> {
     if (this.assetPriceMap.has(asset)) {
       this.assetPriceMap.delete(asset)
       this.assetCollateralMap.delete(asset)
+      this.registeredAssets = this.registeredAssets.filter(
+        (item) => item !== asset,
+      )
       this.streamUrl = this.generateStreamUrl()
     }
   }
+
+  public getRegisteredAssets = () => this.registeredAssets
 
   public stopPriceWatcher = () => {
     if (!this.isInitialised || !this.unWatchBlocks) {
