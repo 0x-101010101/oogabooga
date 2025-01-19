@@ -1,6 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 
+export const DEFAULT_TIMEOUT = 30 * 1000
+
+export const DEFAULT_HEADERS = {
+  'Content-Type': 'application/json',
+}
+
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
     if (!f() && t) logger.error(t, new Error(t))
@@ -116,4 +122,83 @@ export function fastArrayMerge<T>(
     base.splice(low, 0, ins[i] as [number, T])
   }
   return base
+}
+
+export const fetchWithTimeout = async (
+  url: string,
+  options: RequestInit,
+  timeout: number,
+) => {
+  const controller = new AbortController()
+  const signal = controller.signal
+
+  const timeoutId = setTimeout(() => controller.abort(), timeout)
+
+  try {
+    const response = await fetch(url, { ...options, signal })
+    clearTimeout(timeoutId)
+    return response
+  } catch (error) {
+    clearTimeout(timeoutId)
+    throw error
+  }
+}
+
+export const get = async <T = unknown>(
+  url: string,
+  config?: RequestInit,
+): Promise<{ response: Response; result: T }> => {
+  try {
+    const response = await fetchWithTimeout(
+      url,
+      {
+        method: 'GET',
+        headers: {
+          ...DEFAULT_HEADERS,
+          ...config?.headers,
+        },
+        ...config,
+      },
+      DEFAULT_TIMEOUT,
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+
+    const result = (await response.json()) as T
+    return { response, result }
+  } catch (error: any) {
+    throw new Error(error)
+  }
+}
+
+export const post = async <T = unknown, D = any>(
+  url: string,
+  data?: D,
+  config?: RequestInit,
+): Promise<T> => {
+  try {
+    const response = await fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          ...DEFAULT_HEADERS,
+          ...config?.headers,
+        },
+        body: JSON.stringify(data),
+        ...config,
+      },
+      DEFAULT_TIMEOUT,
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+
+    return (await response.json()) as T
+  } catch (error: any) {
+    throw new Error(error)
+  }
 }

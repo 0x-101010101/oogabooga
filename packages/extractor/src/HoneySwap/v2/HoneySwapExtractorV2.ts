@@ -5,7 +5,13 @@ import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2, type Token } from 'sushi'
-import { HoneySwapRPoolV2, type RToken } from 'sushi/tines'
+import {
+  HoneySwapRPoolV2,
+  HoneyV2PriceFunctions,
+  PriceUpdater,
+  type RToken,
+  honeyPriceFeedAbi,
+} from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -22,17 +28,12 @@ import {
   honeyV2EventsAbi,
   honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
-import {
-  HoneyV2PriceFunctions,
-  honeyPriceFeedAbi,
-} from './PriceUpdater/PriceUpdater.abi.js'
-import { PriceUpdater } from './PriceUpdater/PriceUpdater.js'
 
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
-  public readonly assetCollateralMap: Map<Address, boolean> = new Map()
   public readonly assetSharesWithoutFees: Map<Address, bigint> = new Map()
+
   public static assetWeightMap: Map<Address, bigint> = new Map()
   public static registeredAssets: Address[] = []
 
@@ -40,7 +41,7 @@ export class HoneySwapExtractorV2 {
   private readonly tokenManager: TokenManager
   private readonly factory: FactoryHoneySwap
   private readonly taskCounter: Counter
-  private static priceWatcher: PriceUpdater<typeof honeyV2FactoryAbi>
+  private priceWatcher: PriceUpdater
   public unWatchBlocks?: () => void
 
   private started = false
@@ -68,18 +69,8 @@ export class HoneySwapExtractorV2 {
       )
 
     this.logFilter = logFilter
-    this.taskCounter = new Counter(() => {
-      // do nothing
-    })
-
-    HoneySwapExtractorV2.priceWatcher = new PriceUpdater<
-      typeof honeyV2FactoryAbi
-    >(
-      this.logFilter,
-      this.multiCallAggregator,
-      this.factory.honeyFactory,
-      honeyV2FactoryAbi,
-    )
+    this.taskCounter = new Counter(() => {})
+    this.priceWatcher = new PriceUpdater()
 
     logFilter.addFilter(honeyV2EventsAbi, (logs?: Log[]) => {
       if (logs) {
@@ -197,7 +188,7 @@ export class HoneySwapExtractorV2 {
                 break
               }
 
-              HoneySwapExtractorV2.priceWatcher.assetCollateralMap.set(
+              this.priceWatcher.assetCollateralMap.set(
                 data.args.asset,
                 data.args.isBadCollateral,
               )
@@ -351,6 +342,10 @@ export class HoneySwapExtractorV2 {
 
     await this.addPoolsFromFactory()
 
+    this.unWatchBlocks = this.logFilter.addBlockFilter(async () => {
+      this.updateAssetWeights()
+    })
+
     this.consoleLog(
       `HSExt is started and ready(${Math.round(
         performance.now() - startTime,
@@ -446,7 +441,7 @@ export class HoneySwapExtractorV2 {
           assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
         )
 
-      HoneySwapExtractorV2.priceWatcher.init(feedIds as Hex[])
+      this.priceWatcher.init(feedIds as Hex[])
 
       const forcedBasketMode =
         (await this.multiCallAggregator.client.readContract({
@@ -491,6 +486,7 @@ export class HoneySwapExtractorV2 {
             honey,
             this.parseConversionRate(mintRate),
             normalizedReserves,
+            this.priceWatcher,
             forcedBasketMode,
           )
 
@@ -521,7 +517,7 @@ export class HoneySwapExtractorV2 {
     }
   }
 
-  private updateAssetWeights = async (priceWatcher: PriceUpdater<any>) => {
+  private updateAssetWeights = async () => {
     try {
       const weights = (await this.multiCallAggregator.client.readContract({
         address: this.factory.honeyFactory,
@@ -530,29 +526,13 @@ export class HoneySwapExtractorV2 {
       })) as bigint[]
 
       weights.forEach((weight: bigint, i: number) => {
-        const assets = priceWatcher.registeredAssets
-        priceWatcher.assetWeightMap.set(assets[i], weight)
+        const assets = this.priceWatcher.registeredAssets
+        this.priceWatcher.assetWeightMap.set(assets[i], weight)
         logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
       })
     } catch (_) {
       logger.extractorWarning('Updated Weights Failed')
     }
-  }
-
-  public static getFactoryAssets = (): Address[] => {
-    return this.priceWatcher.registeredAssets
-  }
-
-  public static getFactoryWeights = (): Map<Address, bigint> => {
-    return this.priceWatcher.assetWeightMap
-  }
-
-  public static getFactoryAssetPrices = (): Map<Address, number> => {
-    return this.priceWatcher.assetPriceMap
-  }
-
-  public static getFactoryAssetCollateral = (): Map<Address, boolean> => {
-    return this.priceWatcher.assetCollateralMap
   }
 
   private parseConversionRate(rate: bigint): number {

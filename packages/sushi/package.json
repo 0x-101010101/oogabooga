@@ -169,8 +169,7 @@
     "vitest": "2.1.8"
   },
   "peerDependencies": {
-    "viem": "*",
-    "@sushiswap/extractor": "workspace:*"
+    "viem": "*"
   },
   "peerDependenciesMeta": {
     "viem": {

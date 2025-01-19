@@ -24,6 +24,7 @@ import {
   IzumiPool,
   type LimitOrder,
   PandaRPool,
+  PriceUpdater,
   type RToken,
   UniV3Pool,
   WeBeraRPool,
@@ -735,6 +736,7 @@ function readHoneySwapV2RPool(
     token1,
     fee,
     reserve0,
+    new PriceUpdater(),
     forcedBasketMode,
   )
 }

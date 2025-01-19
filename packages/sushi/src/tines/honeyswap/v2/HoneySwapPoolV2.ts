@@ -1,8 +1,8 @@
-import { HoneySwapExtractorV2 } from '@sushiswap/extractor'
 import type { Address } from 'viem'
 import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
+import type { PriceUpdater } from './PriceUpdater/PriceUpdater'
 
 /**
  * Token0 is the asset, token1 is the honey
@@ -11,8 +11,10 @@ export class HoneySwapRPoolV2 extends RPool {
   public forcedBasketMode: boolean
   public basketModeMint: boolean
   public basketModeRedeem: boolean
-  public lowerPegOffset = 0.002e18
-  public upperPegOffset = 0.02e18
+
+  private readonly priceUpdater: PriceUpdater
+  private readonly lowerPegOffset = 0.002e18
+  private readonly upperPegOffset = 0.02e18
 
   constructor(
     address: Address,
@@ -20,10 +22,12 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
+    priceUpdater: PriceUpdater,
     forcedBasketMode: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
+    this.priceUpdater = priceUpdater
     this.reserve0 = reserve0
     this.reserve1 = -1n
 
@@ -148,7 +152,8 @@ export class HoneySwapRPoolV2 extends RPool {
         refAmount = (refAmount * 1e18) / refAssetWeight
 
         let honeyToMint = 0
-        const assets = HoneySwapExtractorV2.getFactoryAssets()
+        const assets = this.priceUpdater.registeredAssets
+
         for (let i = 0; i < assets.length; i++) {
           amount = (refAmount * Number(weights[i])!) / 1e18
           amount = this.convertToAssets(
@@ -188,8 +193,8 @@ export class HoneySwapRPoolV2 extends RPool {
   private isBasketModeEnabled(isMint: boolean) {
     if (this.forcedBasketMode) return true
 
-    const assets = HoneySwapExtractorV2.getFactoryAssets()
-    const cMap = HoneySwapExtractorV2.getFactoryAssetCollateral()
+    const assets = this.priceUpdater.registeredAssets
+    const cMap = this.priceUpdater.assetCollateralMap
 
     for (let i = 0; i < assets.length; i++) {
       const isPegged = this.isPegged(assets[i]!)
@@ -202,7 +207,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private isPegged(_asset: Address) {
-    const priceMap = HoneySwapExtractorV2.getFactoryAssetPrices()
+    const priceMap = this.priceUpdater.assetPriceMap
     const price = priceMap.get(_asset)
     if (!priceMap.has(_asset) || !price) return false
 
@@ -212,7 +217,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private lookupRegistrationIndex(_asset: Address) {
-    const assets = HoneySwapExtractorV2.getFactoryAssets()
+    const assets = this.priceUpdater.registeredAssets
 
     for (let i = 0; i < assets.length; i++) {
       if (assets[i] === _asset) return i
@@ -224,7 +229,7 @@ export class HoneySwapRPoolV2 extends RPool {
     _filterBadCollaterals: boolean,
     _filterPausedCollateral: boolean,
   ): bigint[] {
-    const weights = HoneySwapExtractorV2.getFactoryWeights().values()
+    const weights = this.priceUpdater.assetWeightMap.values()
     return Array.from(weights)
   }
 
