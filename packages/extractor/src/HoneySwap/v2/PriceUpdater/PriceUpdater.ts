@@ -7,8 +7,6 @@ const PYTH_STREAM_URL = 'https://hermes.pyth.network/v2/updates/price'
 
 export class PriceUpdater {
   public readonly assetPriceMap: Map<Address, number> = new Map()
-  public readonly assetWeightMap: Map<Address, bigint> = new Map()
-  public readonly assetCollateralMap: Map<Address, boolean> = new Map()
 
   public registeredAssets: Address[] = []
   public streamUrl: string
@@ -73,39 +71,13 @@ export class PriceUpdater {
     return `${PYTH_STREAM_URL}/stream?${params.toString()}`
   }
 
-  public updateAssetCollateral = (asset: Address, collateral: boolean) => {
-    if (!this.assetCollateralMap.has(asset)) {
-      this.assetCollateralMap.set(asset, collateral)
-    }
-  }
-
-  public updateWeightCollateral = (asset: Address, weight: bigint) => {
-    if (!this.assetWeightMap.has(asset)) {
-      this.assetWeightMap.set(asset, weight)
-    }
-  }
-
   public addRegisteredAsset = (asset: Address | Hex) => {
     if (!this.assetPriceMap.has(asset)) {
       this.assetPriceMap.set(asset, 0)
       this.registeredAssets.push(asset)
-      this.assetCollateralMap.set(asset, false)
       this.streamUrl = this.generateStreamUrl()
     }
   }
-
-  public removeRegisteredAsset = (asset: Address | Hex) => {
-    if (this.assetPriceMap.has(asset)) {
-      this.assetPriceMap.delete(asset)
-      this.assetCollateralMap.delete(asset)
-      this.registeredAssets = this.registeredAssets.filter(
-        (item) => item !== asset,
-      )
-      this.streamUrl = this.generateStreamUrl()
-    }
-  }
-
-  public getRegisteredAssets = () => this.registeredAssets
 
   public stopPriceWatcher = () => {
     if (!this.isInitialised || !this.unWatchBlocks) {
@@ -114,4 +86,6 @@ export class PriceUpdater {
     this.unWatchBlocks()
     this.isInitialised = false
   }
+
+  public getRegisteredAssets = () => this.registeredAssets
 }
