@@ -197,7 +197,7 @@ export class HoneySwapExtractorV2 {
                 break
               }
 
-              this.assetCollateralMap.set(
+              HoneySwapExtractorV2.priceWatcher.assetCollateralMap.set(
                 data.args.asset,
                 data.args.isBadCollateral,
               )
@@ -448,28 +448,6 @@ export class HoneySwapExtractorV2 {
 
       HoneySwapExtractorV2.priceWatcher.init(feedIds as Hex[])
 
-      // // biome-ignore lint/suspicious/noConsole: <explanation>
-      // console.log(assets)
-      // const { returnValues: assetCollateral } =
-      //   await this.multiCallAggregator.callContractSameBlock(
-      //     this.factory.honeyFactory,
-      //     honeyV2FactoryAbi,
-      //     assets.map((asset) => [
-      //       HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET,
-      //       [asset],
-      //     ]),
-      //   )
-
-      const assetCollateral = [false, false]
-      assetCollateral.forEach((isBadCollateral, i) => {
-        this.assetCollateralMap.set(assets[i], isBadCollateral as boolean)
-      })
-
-      // assetReserves.forEach((assetReserve, i) => {
-      //   const reserveWithoutFee = assetReserve - this
-      //   this.assetCollateralMap.set(assets[i], isBadCollateral as boolean)
-      // })
-
       const forcedBasketMode =
         (await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
@@ -571,6 +549,10 @@ export class HoneySwapExtractorV2 {
 
   public static getFactoryAssetPrices = (): Map<Address, number> => {
     return this.priceWatcher.assetPriceMap
+  }
+
+  public static getFactoryAssetCollateral = (): Map<Address, boolean> => {
+    return this.priceWatcher.assetCollateralMap
   }
 
   private parseConversionRate(rate: bigint): number {

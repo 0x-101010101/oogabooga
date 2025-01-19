@@ -12,6 +12,7 @@ export class PriceUpdater<TAbi extends Abi> {
 
   public assetPriceMap: Map<Address, number>
   public assetWeightMap: Map<Address, bigint>
+  public assetCollateralMap: Map<Address, boolean>
   public contractAddress: Address
   public contractAbi: TAbi
   public streamUrl: string
@@ -33,6 +34,8 @@ export class PriceUpdater<TAbi extends Abi> {
     this.registeredAssets = []
     this.assetPriceMap = new Map()
     this.assetWeightMap = new Map()
+    this.assetCollateralMap = new Map()
+
     this.streamUrl = this.generateStreamUrl()
   }
 
@@ -113,9 +116,16 @@ export class PriceUpdater<TAbi extends Abi> {
     return `${this.baseEndpoint}?${params.toString()}`
   }
 
+  public updateAssetCollateral = (asset: Address, collateral: boolean) => {
+    if (!this.assetCollateralMap.has(asset)) {
+      this.assetCollateralMap.set(asset, collateral)
+    }
+  }
+
   public addRegisteredAsset = (asset: Address | Hex) => {
     if (!this.assetPriceMap.has(asset)) {
       this.assetPriceMap.set(asset, 0)
+      this.assetCollateralMap.set(asset, false)
       this.streamUrl = this.generateStreamUrl()
     }
   }
@@ -123,6 +133,7 @@ export class PriceUpdater<TAbi extends Abi> {
   public removeRegisteredAsset = (asset: Address | Hex) => {
     if (this.assetPriceMap.has(asset)) {
       this.assetPriceMap.delete(asset)
+      this.assetCollateralMap.delete(asset)
       this.streamUrl = this.generateStreamUrl()
     }
   }

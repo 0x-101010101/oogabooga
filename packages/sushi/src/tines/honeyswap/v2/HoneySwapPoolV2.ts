@@ -1,3 +1,4 @@
+import { HoneySwapExtractorV2 } from '@sushiswap/extractor'
 import type { Address } from 'viem'
 import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
@@ -136,7 +137,7 @@ export class HoneySwapRPoolV2 extends RPool {
 
         if (!rIndex) throw new Error('Asset not registered')
 
-        const refAssetWeight = weights[rIndex]
+        const refAssetWeight = Number(weights[rIndex])
 
         if (!refAssetWeight || refAssetWeight === 0) {
           throw new Error('Asset has 0 weight')
@@ -147,9 +148,9 @@ export class HoneySwapRPoolV2 extends RPool {
         refAmount = (refAmount * 1e18) / refAssetWeight
 
         let honeyToMint = 0
-        const assets = HoneySwapExtractorV2
-        for (let i = 0; i < HoneySwapRPoolV2.registeredAssets.length; i++) {
-          amount = (refAmount * weights[i]!) / 1e18
+        const assets = HoneySwapExtractorV2.getFactoryAssets()
+        for (let i = 0; i < assets.length; i++) {
+          amount = (refAmount * Number(weights[i])!) / 1e18
           amount = this.convertToAssets(
             amount,
             this.token0.decimals,
@@ -187,12 +188,13 @@ export class HoneySwapRPoolV2 extends RPool {
   private isBasketModeEnabled(isMint: boolean) {
     if (this.forcedBasketMode) return true
 
-    for (let i = 0; i < this.registeredAssets.length; i++) {
-      const isPegged = this.isPegged(this.registeredAssets[i]!)
+    const assets = HoneySwapExtractorV2.getFactoryAssets()
+    const cMap = HoneySwapExtractorV2.getFactoryAssetCollateral()
+
+    for (let i = 0; i < assets.length; i++) {
+      const isPegged = this.isPegged(assets[i]!)
       if (isMint) {
-        const badCollateral = !this.assetCollateralMap.get(
-          this.registeredAssets[i]!,
-        )
+        const badCollateral = !cMap.get(assets[i]!)
         if (isPegged && !badCollateral) return false
       } else if (!isPegged) return true
     }
@@ -200,8 +202,9 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private isPegged(_asset: Address) {
-    const price = this.assetPriceMap.get(_asset)?.price
-    if (!this.assetPriceMap.has(_asset) || !price) return false
+    const priceMap = HoneySwapExtractorV2.getFactoryAssetPrices()
+    const price = priceMap.get(_asset)
+    if (!priceMap.has(_asset) || !price) return false
 
     const lowerPeg = this.lowerPegOffset
     const upperPeg = this.upperPegOffset
@@ -209,8 +212,10 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private lookupRegistrationIndex(_asset: Address) {
-    for (let i = 0; i < this.registeredAssets.length; i++) {
-      if (this.registeredAssets[i] === _asset) return i
+    const assets = HoneySwapExtractorV2.getFactoryAssets()
+
+    for (let i = 0; i < assets.length; i++) {
+      if (assets[i] === _asset) return i
     }
     return undefined
   }
@@ -218,8 +223,9 @@ export class HoneySwapRPoolV2 extends RPool {
   private getWeights(
     _filterBadCollaterals: boolean,
     _filterPausedCollateral: boolean,
-  ): number[] {
-    return this.registeredAssets.map(() => 0)
+  ): bigint[] {
+    const weights = HoneySwapExtractorV2.getFactoryWeights().values()
+    return Array.from(weights)
   }
 
   // Currently ensures that the reserve0 is greater than the amount
