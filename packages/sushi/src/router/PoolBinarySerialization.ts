@@ -735,9 +735,6 @@ function readHoneySwapV2RPool(
     token1,
     fee,
     reserve0,
-    ['0x'],
-    new Map(),
-    new Map(),
     forcedBasketMode,
   )
 }
