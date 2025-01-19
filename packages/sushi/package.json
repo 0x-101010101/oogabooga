@@ -160,7 +160,7 @@
     "seedrandom": "3.0.5",
     "serialijse": "0.3.0",
     "tiny-invariant": "1.3.3",
-    "viem": "2.22.8"
+    "viem": "2.22.9"
   },
   "devDependencies": {
     "@tsconfig/node18": "18.2.4",

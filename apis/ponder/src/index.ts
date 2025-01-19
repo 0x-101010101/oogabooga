@@ -25,12 +25,18 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
     contract: event.log.address,
   })
   await context.db
-    .update(obTradingLedgerBalance, {
+    .insert(obTradingLedgerBalance)
+    .values({
       player: event.args.player,
-      token: event.args.inputToken,
+      token: event.args.outputToken,
+      balance: event.args.inputTokenBalance,
+      blockNumberUpdated: Number(event.block.number),
+      timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
+      txnHashUpdated: event.transaction.hash,
+      contract: event.log.address,
     })
-    .set({
-      balance: event.args.inputAmount,
+    .onConflictDoUpdate({
+      balance: event.args.inputTokenBalance,
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
       txnHashUpdated: event.transaction.hash,
@@ -41,14 +47,14 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
     .values({
       player: event.args.player,
       token: event.args.outputToken,
-      balance: event.args.outputAmount,
+      balance: event.args.outputTokenBalance,
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
       txnHashUpdated: event.transaction.hash,
       contract: event.log.address,
     })
     .onConflictDoUpdate({
-      balance: event.args.outputAmount,
+      balance: event.args.outputTokenBalance,
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
       txnHashUpdated: event.transaction.hash,

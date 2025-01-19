@@ -1,4 +1,4 @@
-import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager/types'
+import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
 import { getEnvOrThrow } from '@oogabooga/core'
 import { ChainId } from 'sushi'
 

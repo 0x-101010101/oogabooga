@@ -35,7 +35,10 @@ export const getConfig = ({
       OBTradingLedger: {
         network: 'bArtioBerachain',
         abi: OBTradingLedgerAbi,
-        address: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
+        address: [
+          '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
+          '0xB2C89ea4020c239CbF0A4fFe39b900d36910E481',
+        ],
         startBlock: 9345080,
       },
       OogaBucks: {

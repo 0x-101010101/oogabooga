@@ -91,7 +91,7 @@ export const useTradeData = () => {
             Number(
               formatBigIntTokenAmount(expectedOutput.result, toToken.decimals),
             ) * toTokenPrice
-          priceImpact = (tokenInTotal - tokenOutTotal) / tokenOutTotal
+          priceImpact = (tokenInTotal - tokenOutTotal) / tokenInTotal
         }
         // Recalculate fees based on initial ratio
         if (data.amountOutFee > 0n) {
