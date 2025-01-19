@@ -8,7 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "ponder": "0.8.24",
+    "ponder": "0.8.29",
     "drizzle-orm": "0.36.4",
     "viem": "2.22.8"
   },
