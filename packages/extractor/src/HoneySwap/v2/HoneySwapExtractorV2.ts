@@ -521,7 +521,7 @@ export class HoneySwapExtractorV2 {
     }
   }
 
-  private updateAssetWeights = async () => {
+  private updateAssetWeights = async (priceWatcher: PriceUpdater<any>) => {
     try {
       const weights = (await this.multiCallAggregator.client.readContract({
         address: this.factory.honeyFactory,
@@ -530,8 +530,8 @@ export class HoneySwapExtractorV2 {
       })) as bigint[]
 
       weights.forEach((weight: bigint, i: number) => {
-        const assets = HoneySwapExtractorV2.registeredAssets
-        HoneySwapExtractorV2.assetWeightMap.set(assets[i], weight)
+        const assets = priceWatcher.registeredAssets
+        priceWatcher.assetWeightMap.set(assets[i], weight)
         logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
       })
     } catch (_) {
