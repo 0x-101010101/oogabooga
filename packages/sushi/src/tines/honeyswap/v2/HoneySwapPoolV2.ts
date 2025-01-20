@@ -198,7 +198,7 @@ export class HoneySwapRPoolV2 extends RPool {
     return { value: returnValue, gasSpent: this.swapGasCost }
   }
 
-  private redeem(amount: number, direction: boolean, isAmountIn: boolean) {
+  public redeem(amount: number, direction: boolean, isAmountIn: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
       if (!this.isBasketModeEnabled(false)) {
         return {
