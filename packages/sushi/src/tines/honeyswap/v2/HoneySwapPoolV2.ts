@@ -1,5 +1,4 @@
 import type { Address, Hex } from 'viem'
-import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
 
@@ -8,8 +7,6 @@ import { PoolType, RPool, type RToken } from '../../RPool'
  */
 export class HoneySwapRPoolV2 extends RPool {
   public forcedBasketMode: boolean
-  public basketModeMint: boolean
-  public basketModeRedeem: boolean
 
   public readonly collateral: Map<Address, boolean>
   public readonly weights: Map<Address, bigint>
@@ -38,14 +35,6 @@ export class HoneySwapRPoolV2 extends RPool {
     this.weights = new Map()
     this.prices = new Map()
     this.feedIds = new Map()
-
-    if (this.forcedBasketMode) {
-      this.basketModeMint = true
-      this.basketModeRedeem = true
-    } else {
-      this.basketModeMint = false
-      this.basketModeRedeem = false
-    }
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -63,27 +52,167 @@ export class HoneySwapRPoolV2 extends RPool {
     this.forcedBasketMode = forcedBasketMode
   }
 
-  public updateBasketModeMint(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
-    this.basketModeMint = isBasketMode
-  }
+  override calcInByOut(
+    amountOut: number,
+    direction: boolean,
+  ): { inp: number; gasSpent: number } {
+    if (!this.isBasketModeEnabled(true)) {
+      if (direction) return this._calcInByOut(amountOut, true)
 
-  public updateBasketModeRedeem(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
-    this.basketModeMint = isBasketMode
-  }
+      // Check reserve
+      if (this.hasInsufficientLiquidity(amountOut)) {
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
+        )
+      }
 
-  override calcInByOut(amountOut: number, direction: boolean) {
-    if (direction) return this._calcInByOut(amountOut, true)
-    this.checkLiquidity(amountOut)
+      return this._calcInByOut(amountOut, false)
+    }
+    if (direction) return this._calcInByOutBasketMode(amountOut, true)
+
+    if (this.hasInsufficientLiquidity(amountOut)) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `HS: InsufficientAssetReserves out:${amountOut} < res:${this.reserve0}`,
+      )
+    }
+
     return this._calcInByOut(amountOut, false)
   }
 
-  override calcOutByIn(amountIn: number, direction: boolean) {
-    if (direction) return this._calcOutByIn(amountIn, true)
-    const res = this._calcOutByIn(amountIn, false)
-    this.checkLiquidity(res.out)
+  override calcOutByIn(
+    amountIn: number,
+    direction: boolean,
+  ): { out: number; gasSpent: number } {
+    if (!this.isBasketModeEnabled(false)) {
+      if (direction) return this._calcOutByIn(amountIn, true)
+
+      const res = this._calcOutByIn(amountIn, false)
+      if (this.hasInsufficientLiquidity(res.out)) {
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
+        )
+      }
+      return res
+    }
+    if (direction) return this._calcOutByInBasketMode(amountIn, true)
+
+    const res = this._calcOutByInBasketMode(amountIn, false)
+    if (this.hasInsufficientLiquidity(res.out)) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
+      )
+    }
     return res
+  }
+
+  _calcOutByIn(
+    amountIn: number,
+    direction: boolean,
+  ): { out: number; gasSpent: number } {
+    if (this.token0.decimals === this.token1.decimals) {
+      return {
+        out: Math.floor(amountIn * (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
+    }
+
+    const exponent = direction
+      ? this.token1.decimals - this.token0.decimals
+      : this.token0.decimals - this.token1.decimals
+
+    const out = amountIn * 10 ** exponent
+
+    return { out: Math.floor(out * (1 - this.fee)), gasSpent: this.swapGasCost }
+  }
+
+  _calcInByOut(
+    amountOut: number,
+    direction: boolean,
+  ): { inp: number; gasSpent: number } {
+    if (this.token0.decimals === this.token1.decimals) {
+      return {
+        inp: Math.floor(amountOut / (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
+    }
+
+    const exponent = !direction
+      ? this.token1.decimals - this.token0.decimals
+      : this.token0.decimals - this.token1.decimals
+    const inp = amountOut * 10 ** exponent
+
+    return { inp: Math.floor(inp / (1 - this.fee)), gasSpent: this.swapGasCost }
+  }
+
+  _calcInByOutBasketMode(amount: number, _direction: boolean) {
+    const asset = this.token0.address as Address
+    const weights = this.getWeights(false, true)
+    const rIndex = this.lookupRegistrationIndex(asset)
+
+    if (!rIndex) throw new Error('Asset not registered')
+
+    const refAssetWeight = Number(weights[rIndex])
+
+    if (!refAssetWeight || refAssetWeight === 0) {
+      throw new Error('Asset has 0 weight')
+    }
+
+    const decimals = this.token0.decimals
+    let refAmount = this.changeDecimals(amount, decimals, 18)
+    refAmount = (refAmount * 1e18) / refAssetWeight
+
+    let honeyToMint = 0
+    const assets = this.assets
+
+    for (let i = 0; i < assets.length; i++) {
+      amount = (refAmount * Number(weights[i])!) / 1e18
+
+      amount = this.convertToAssets(
+        amount,
+        this.token0.decimals,
+        this.token1.decimals,
+      )
+      honeyToMint += this.applyFee(amount)
+    }
+    return {
+      inp: honeyToMint,
+      gasSpent: this.swapGasCost,
+    }
+  }
+
+  public _calcOutByInBasketMode(amount: number, direction: boolean) {
+    if (this.token0.decimals === this.token1.decimals) {
+      if (!this.isBasketModeEnabled(false)) {
+        return {
+          out: Math.floor(amount / (1 - this.fee)),
+          gasSpent: this.swapGasCost,
+        }
+      } else {
+        const weights = this.getWeights(false, true)
+        const assets = this.assets
+
+        let honeyToRedeem = 0
+        for (let i = 0; i < assets.length; i++) {
+          amount = (amount * Number(weights[i])!) / 1e18
+          honeyToRedeem += Math.floor(amount / (1 - this.fee))
+        }
+        return {
+          out: honeyToRedeem,
+          gasSpent: this.swapGasCost,
+        }
+      }
+    }
+    const exponent = direction
+      ? this.token0.decimals - this.token1.decimals
+      : this.token1.decimals - this.token0.decimals
+
+    const value = amount * 10 ** exponent
+    const returnValue = Math.floor(value / (1 - this.fee))
+    return { out: returnValue, gasSpent: this.swapGasCost }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -96,151 +225,6 @@ export class HoneySwapRPoolV2 extends RPool {
       ? this.token1.decimals - this.token0.decimals
       : this.token0.decimals - this.token1.decimals
     return 10 ** exponent
-  }
-
-  private _calcOutByIn(amountIn: number, direction: boolean) {
-    const result = this.calcCommon(amountIn, direction, true)
-    return { out: result.value, gasSpent: result.gasSpent }
-  }
-
-  private _calcInByOut(amountOut: number, direction: boolean) {
-    const result = this.calcCommon(amountOut, direction, false)
-    return { inp: result.value, gasSpent: result.gasSpent }
-  }
-
-  private checkBasketMode(direction: boolean): void {
-    if (
-      (direction && this.basketModeMint) ||
-      (!direction && this.basketModeRedeem)
-    ) {
-      throw new BasketModeError(
-        this.uniqueID(),
-        `HoneySwap V2: Basket Mode Not Supported (${direction ? 'Mint' : 'Redeem'})`,
-      )
-    }
-  }
-
-  private checkLiquidity(amountIn: number) {
-    if (this.hasInsufficientLiquidity(amountIn)) {
-      throw new LowLiquidityError(
-        this.uniqueID(),
-        `InsufficientAssetReserves in:${amountIn} < res:${this.reserve0}`,
-      )
-    }
-  }
-
-  private applyFee(amount: number): number {
-    return Math.floor(amount * (1 - this.fee))
-  }
-
-  private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
-    if (this.token0.decimals === this.token1.decimals) {
-      if (!this.isBasketModeEnabled(true)) {
-        return {
-          value: isAmountIn
-            ? this.applyFee(amount)
-            : Math.floor(amount / (1 - this.fee)),
-          gasSpent: this.swapGasCost,
-        }
-      } else {
-        const asset = this.token0.address as Address
-        const weights = this.getWeights(false, true)
-        const rIndex = this.lookupRegistrationIndex(asset)
-
-        if (!rIndex) throw new Error('Asset not registered')
-
-        const refAssetWeight = Number(weights[rIndex])
-
-        if (!refAssetWeight || refAssetWeight === 0) {
-          throw new Error('Asset has 0 weight')
-        }
-
-        const decimals = this.token0.decimals
-        let refAmount = this.changeDecimals(amount, decimals, 18)
-        refAmount = (refAmount * 1e18) / refAssetWeight
-
-        let honeyToMint = 0
-        const assets = this.assets
-
-        for (let i = 0; i < assets.length; i++) {
-          amount = (refAmount * Number(weights[i])!) / 1e18
-          amount = this.convertToAssets(
-            amount,
-            this.token0.decimals,
-            this.token1.decimals,
-          )
-          honeyToMint += isAmountIn
-            ? this.applyFee(amount)
-            : Math.floor(amount / (1 - this.fee))
-        }
-        return {
-          value: honeyToMint,
-          gasSpent: this.swapGasCost,
-        }
-      }
-    }
-
-    const exponent = direction
-      ? isAmountIn
-        ? this.token1.decimals - this.token0.decimals
-        : this.token0.decimals - this.token1.decimals
-      : isAmountIn
-        ? this.token0.decimals - this.token1.decimals
-        : this.token1.decimals - this.token0.decimals
-
-    this.checkBasketMode(direction)
-
-    const value = amount * 10 ** exponent
-    const returnValue = isAmountIn
-      ? this.applyFee(value)
-      : Math.floor(value / (1 - this.fee))
-
-    return { value: returnValue, gasSpent: this.swapGasCost }
-  }
-
-  public redeem(amount: number, direction: boolean, isAmountIn: boolean) {
-    if (this.token0.decimals === this.token1.decimals) {
-      if (!this.isBasketModeEnabled(false)) {
-        return {
-          value: isAmountIn
-            ? this.applyFee(amount)
-            : Math.floor(amount / (1 - this.fee)),
-          gasSpent: this.swapGasCost,
-        }
-      } else {
-        const weights = this.getWeights(false, true)
-        const assets = this.assets
-
-        let honeyToRedeem = 0
-        for (let i = 0; i < assets.length; i++) {
-          amount = (amount * Number(weights[i])!) / 1e18
-          honeyToRedeem += isAmountIn
-            ? this.applyFee(amount)
-            : Math.floor(amount / (1 - this.fee))
-        }
-        return {
-          value: honeyToRedeem,
-          gasSpent: this.swapGasCost,
-        }
-      }
-    }
-
-    const exponent = direction
-      ? isAmountIn
-        ? this.token1.decimals - this.token0.decimals
-        : this.token0.decimals - this.token1.decimals
-      : isAmountIn
-        ? this.token0.decimals - this.token1.decimals
-        : this.token1.decimals - this.token0.decimals
-
-    this.checkBasketMode(direction)
-
-    const value = amount * 10 ** exponent
-    const returnValue = isAmountIn
-      ? this.applyFee(value)
-      : Math.floor(value / (1 - this.fee))
-
-    return { value: returnValue, gasSpent: this.swapGasCost }
   }
 
   private isBasketModeEnabled(isMint: boolean) {
@@ -285,6 +269,9 @@ export class HoneySwapRPoolV2 extends RPool {
     return Array.from(weights)
   }
 
+  private applyFee(amount: number): number {
+    return Math.floor(amount * (1 - this.fee))
+  }
   // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
     return this.reserve0 < BigInt(Math.round(amount)) * 10n
