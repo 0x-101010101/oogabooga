@@ -198,6 +198,51 @@ export class HoneySwapRPoolV2 extends RPool {
     return { value: returnValue, gasSpent: this.swapGasCost }
   }
 
+  private redeem(amount: number, direction: boolean, isAmountIn: boolean) {
+    if (this.token0.decimals === this.token1.decimals) {
+      if (!this.isBasketModeEnabled(false)) {
+        return {
+          value: isAmountIn
+            ? this.applyFee(amount)
+            : Math.floor(amount / (1 - this.fee)),
+          gasSpent: this.swapGasCost,
+        }
+      } else {
+        const weights = this.getWeights(false, true)
+        const assets = this.assets
+
+        let honeyToRedeem = 0
+        for (let i = 0; i < assets.length; i++) {
+          amount = (amount * Number(weights[i])!) / 1e18
+          honeyToRedeem += isAmountIn
+            ? this.applyFee(amount)
+            : Math.floor(amount / (1 - this.fee))
+        }
+        return {
+          value: honeyToRedeem,
+          gasSpent: this.swapGasCost,
+        }
+      }
+    }
+
+    const exponent = direction
+      ? isAmountIn
+        ? this.token1.decimals - this.token0.decimals
+        : this.token0.decimals - this.token1.decimals
+      : isAmountIn
+        ? this.token0.decimals - this.token1.decimals
+        : this.token1.decimals - this.token0.decimals
+
+    this.checkBasketMode(direction)
+
+    const value = amount * 10 ** exponent
+    const returnValue = isAmountIn
+      ? this.applyFee(value)
+      : Math.floor(value / (1 - this.fee))
+
+    return { value: returnValue, gasSpent: this.swapGasCost }
+  }
+
   private isBasketModeEnabled(isMint: boolean) {
     if (this.forcedBasketMode) return true
 
