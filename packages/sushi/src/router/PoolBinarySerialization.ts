@@ -9,6 +9,7 @@ import {
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
   BalV2ComposableStablePoolCore,
+  BalV2FXPoolCore,
   BalV2WeightedPoolCore,
   BeradromeRPool,
   BeradromeRedeemRPool,
@@ -32,6 +33,7 @@ import {
 } from '../tines/index.js'
 import type { LiquidityProviders } from './liquidity-providers/index.js'
 import {
+  BalV2FxPoolPoolCode,
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
   BeradromePoolCode,
@@ -62,6 +64,7 @@ enum PoolTypeIndex {
   Bex = 7,
   BalancerV2ComposableStable = 91,
   BalancerV2Weighted = 92,
+  BalancerV2Fx = 93,
   HoneySwap = 11,
   Berp = 12,
   Marginal = 14,
@@ -279,6 +282,40 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.endAmplificationValue)
         stream.bigUInt(p.core.startAmplificationChangeTime)
         stream.bigUInt(p.core.endAmplificationChangeTime)
+      } else if (pc instanceof BalV2FxPoolPoolCode) {
+        const p = pc.pool
+
+        if (BalV2CoreSerialized.has(p.core.poolId)) return
+        BalV2CoreSerialized.add(p.core.poolId)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BalancerV2Fx)
+        stream.address(p.core.vault)
+        stream.bytes32(p.core.poolId)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(tokenIndex.get(t.address) as number)
+        })
+        stream.bigUInt(p.core.fee)
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+
+        stream.bigUInt(p.core.alpha)
+        stream.bigUInt(p.core.beta)
+        stream.bigUInt(p.core.lambda)
+        stream.bigUInt(p.core.delta)
+        stream.bigUInt(p.core.epsilon)
+
+        stream.uint24(p.core.tokenFxOracleDecimals.length)
+        p.core.tokenFxOracleDecimals.forEach((d) => {
+          stream.uint8(d)
+        })
+        stream.uint24(p.core.tokenLatestFxPrices.length)
+        p.core.tokenLatestFxPrices.forEach((p) => {
+          stream.bigUInt(p)
+        })
       } else if (pc instanceof BalancerV2WeightedPoolCode) {
         const p = pc.pool
 
@@ -471,6 +508,16 @@ export function deserializePoolsBinary(
           .createRPool()
           .forEach((p) => {
             pools[i++] = new BalancerV2ComposableStablePoolCode(
+              p,
+              liquidityProvider as LiquidityProviders,
+            )
+          })
+        break
+      case PoolTypeIndex.BalancerV2Fx:
+        readBalV2FxPoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new BalV2FxPoolPoolCode(
               p,
               liquidityProvider as LiquidityProviders,
             )
@@ -789,6 +836,62 @@ function readBalV2ComposableStablePoolCore(
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+  })
+
+  return core
+}
+
+function readBalV2FxPoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV2FXPoolCore {
+  const vault = stream.address()
+  const poolId = stream.bytes32()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+  const fee = stream.bigUInt()
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const alpha = stream.bigUInt()
+  const beta = stream.bigUInt()
+  const lambda = stream.bigUInt()
+  const delta = stream.bigUInt()
+  const epsilon = stream.bigUInt()
+
+  const tokenFxOracleDecimalsLength = stream.uint24()
+  const tokenFxOracleDecimals: number[] = []
+  for (let i = 0; i < tokenFxOracleDecimalsLength; ++i) {
+    tokenFxOracleDecimals.push(stream.uint8())
+  }
+
+  const tokenLatestFxPricesLength = stream.uint24()
+  const tokenLatestFxPrices: bigint[] = []
+  for (let i = 0; i < tokenLatestFxPricesLength; ++i) {
+    tokenLatestFxPrices.push(stream.bigUInt())
+  }
+
+  const core = new BalV2FXPoolCore({
+    vault,
+    tokens,
+    fee,
+    poolId,
+    reserves,
+    alpha,
+    beta,
+    lambda,
+    delta,
+    epsilon,
+    tokenFxOracleDecimals,
+    tokenLatestFxPrices,
   })
 
   return core

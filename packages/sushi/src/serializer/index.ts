@@ -1,6 +1,7 @@
 import serializer from 'serialijse'
 import { Native } from '../currency/index.js'
 import {
+  BalV2FxPoolPoolCode,
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
   BentoBridgePoolCode,
@@ -23,6 +24,8 @@ import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
   BalV2ComposableStablePoolCore,
   BalV2ComposableStableRPool,
+  BalV2FXPoolCore,
+  BalV2FXRPool,
   BalV2WeightedPoolCore,
   BalV2WeightedRPool,
   BeradromeRPool,
@@ -83,6 +86,10 @@ serializer.declarePersistable(BalV2ComposableStablePoolCore)
 serializer.declarePersistable(BalV2WeightedRPool)
 serializer.declarePersistable(BalV2WeightedPoolCore)
 serializer.declarePersistable(BalancerV2WeightedPoolCode)
+
+serializer.declarePersistable(BalV2FXRPool)
+serializer.declarePersistable(BalV2FXPoolCore)
+serializer.declarePersistable(BalV2FxPoolPoolCode)
 
 function makeSerializable(poolCodes: PoolCode[]) {
   poolCodes.forEach(({ pool }) => {
@@ -176,6 +183,18 @@ function makeSerializable(poolCodes: PoolCode[]) {
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
       core.weights = core.weights.map((w) => String(w) as unknown as bigint)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
+    } else if (pool instanceof BalV2FXRPool) {
+      const core = pool.core
+      core.alpha = String(core.alpha) as unknown as bigint
+      core.beta = String(core.beta) as unknown as bigint
+      core.lambda = String(core.lambda) as unknown as bigint
+      core.delta = String(core.delta) as unknown as bigint
+      core.epsilon = String(core.epsilon) as unknown as bigint
+      core.tokenLatestFxPrices = core.tokenLatestFxPrices.map(
+        (p) => String(p) as unknown as bigint,
+      )
+      core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
+      core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
     }
   })
 }
@@ -248,6 +267,15 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => BigInt(r))
       core.weights = core.weights.map((w) => BigInt(w))
+    } else if (pool instanceof BalV2FXRPool) {
+      const core = pool.core
+      core.alpha = BigInt(core.alpha)
+      core.beta = BigInt(core.beta)
+      core.lambda = BigInt(core.lambda)
+      core.delta = BigInt(core.delta)
+      core.epsilon = BigInt(core.epsilon)
+      core.tokenLatestFxPrices = core.tokenLatestFxPrices.map((p) => BigInt(p))
+      core.reserves = core.reserves.map((r) => BigInt(r))
     }
   })
 }

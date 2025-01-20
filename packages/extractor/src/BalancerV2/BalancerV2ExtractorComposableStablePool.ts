@@ -36,6 +36,7 @@ import { COMPOSABLE_STABLE_POOL_ABI } from './abi/BalancerV2ComposableStablePool
 import { ComposableStablePoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import {
+  type ComposableStableAddingFields,
   type EventHandlerMap,
   type EventTypes,
   type FactoryBalancerV2,
@@ -47,9 +48,13 @@ import {
 export class BalancerV2ExtractorComposableStablePool extends BalancerV2ExtractorPoolBase<
   typeof ComposableStablePoolAbi,
   BalV2ComposableStablePoolCoreConstructorParams,
-  BalV2ComposableStableRPool
+  BalV2ComposableStableRPool,
+  ComposableStableAddingFields
 > {
-  protected _specificHandlers: EventHandlerMap<typeof ComposableStablePoolAbi>
+  protected _specificHandlers: EventHandlerMap<
+    typeof ComposableStablePoolAbi,
+    ComposableStableAddingFields
+  >
   protected poolType = SupportedPoolTypes.ComposableStable
   constructor(
     client: PublicClient,
@@ -91,7 +96,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       } satisfies Record<EventType, number>
 
       for (const log of logs) {
-        const eventType = this.processLog(log)
+        const eventType = this.processSpecificLog(log)
         eventTypeCount[eventType] += 1
       }
 
@@ -155,7 +160,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
   }
 
   handleAmpUpdateStarted(
-    poolTracker: ValidOrUpdatingOrAddingPoolTracker,
+    poolTracker: ValidOrUpdatingOrAddingPoolTracker<ComposableStableAddingFields>,
     args: EventTypes<
       typeof ComposableStablePoolAbi
     >['AmpUpdateStarted']['args'],
@@ -180,7 +185,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
   }
 
   handleAmpUpdateStopped(
-    poolTracker: ValidOrUpdatingOrAddingPoolTracker,
+    poolTracker: ValidOrUpdatingOrAddingPoolTracker<ComposableStableAddingFields>,
     args: EventTypes<
       typeof ComposableStablePoolAbi
     >['AmpUpdateStopped']['args'],

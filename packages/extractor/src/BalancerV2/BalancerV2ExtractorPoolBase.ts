@@ -54,6 +54,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   TSpecificAbi extends Abi,
   ConstParams extends BalV2PoolConstructorParams,
   Pool extends BalV2RPool<BalV2PoolCore>,
+  TCustomFields = Record<never, never>,
 > {
   private readonly factories: FactoryBalancerV2[]
   private readonly factoryMap: Map<Address, FactoryBalancerV2> = new Map()
@@ -61,12 +62,16 @@ export abstract class BalancerV2ExtractorPoolBase<
   private readonly _baseHandlers: EventHandlerMap<typeof BalancerV2EventAbiBase>
   private started = false
   protected readonly logPrefix: string
-  protected readonly poolMap: Map<Address, PoolTracker> = new Map()
+  protected readonly poolMap: Map<Address, PoolTracker<TCustomFields>> =
+    new Map()
   protected readonly logFilter: LogFilter2
   protected readonly tokenManager: TokenManager
   protected readonly multiCallAggregator: MultiCallAggregator
 
-  protected abstract _specificHandlers: EventHandlerMap<TSpecificAbi>
+  protected abstract _specificHandlers: EventHandlerMap<
+    TSpecificAbi,
+    TCustomFields
+  >
   protected abstract poolType: SupportedPoolTypes
   protected abstract queryOnChainData(
     poolAddress: Address,
@@ -391,6 +396,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       })
       return
     }
+
+    this.poolMap.set(poolAddress, {
+      status: PoolStatus.IgnorePool,
+    })
 
     this.poolMap.set(poolAddress, {
       status: PoolStatus.AddingPool,
@@ -873,6 +882,10 @@ export abstract class BalancerV2ExtractorPoolBase<
           factory,
         )
         if (err || !poolData) {
+          logger.warning(
+            `${this.logPrefix}: Pool error-${poolMetadata.address} on getFetchingPoolsForTokenPairs`,
+            err,
+          )
           this.poolMap.set(poolMetadata.address, {
             status: PoolStatus.NoPool,
           })

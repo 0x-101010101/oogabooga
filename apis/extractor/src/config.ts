@@ -210,6 +210,15 @@ function factoryBurrBearGeneralized(): FactoryBalancerV2 {
   }
 }
 
+function factoryBurrBearFx(): FactoryBalancerV2 {
+  return {
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
+    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    provider: LiquidityProviders.BurrBearFx,
+  }
+}
+
 function factoryWeBera(): FactoryWeBera {
   return {
     vaults: [
@@ -277,6 +286,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
     factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
+    factoriesFxBalancerV2: [factoryBurrBearFx()],
     factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
     factoryWeBera: factoryWeBera(),
     factoryPanda: !IS_PROD ? factoryPanda() : undefined,
