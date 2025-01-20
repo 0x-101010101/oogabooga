@@ -14,6 +14,7 @@ import { type Address, zeroAddress } from 'viem'
 import type { TimeUnit } from '../types'
 import { SwapAnalytics } from './analytics'
 import { getDateBucketPonder } from './helper'
+import { getTwitterProfilePicturesCached } from './twitter'
 
 export class TradingCompetitionAnalytics {
   constructor(
@@ -58,6 +59,7 @@ export class TradingCompetitionAnalytics {
         totalVolumeUsd?: number
         totalBalanceUsd?: number
         username?: string
+        profileImageUrl?: string
         latestThreeSwaps: {
           tokenIn: Address
           tokenOut: Address
@@ -119,10 +121,18 @@ export class TradingCompetitionAnalytics {
       }
     }
 
+    // Populate profile images
+    const usernames = Array.from(players.values())
+      .map((x) => x.username)
+      .filter((x) => x !== undefined)
+    const twitterProfileUrls = await getTwitterProfilePicturesCached(usernames)
+
     return [
       ...players.entries().map(([player, entry]) => ({
         ...entry,
         address: player,
+        profileImageUrl:
+          entry.username && twitterProfileUrls.get(entry.username),
         latestThreeSwaps: entry.latestThreeSwaps.sort(
           (a, b) => b.blockNumber - a.blockNumber,
         ),
