@@ -286,32 +286,6 @@ export class HoneySwapExtractorV2 {
     }
   }
 
-  async updateBasketMode(honeySwapPool: HoneySwapPoolV2) {
-    this.taskCounter.inc()
-    try {
-      const {
-        // biome-ignore lint/correctness/noUnusedVariables: <explanation>
-        returnValues: [basketModeMint, basketModeRedeem],
-      } = (await this.multiCallAggregator.callContractSameBlock(
-        this.factory.honeyFactory,
-        honeyV2FactoryAbi,
-        [true, false].map((isMint) => [
-          HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED,
-          [isMint],
-        ]),
-      )) as { blockNumber: number; returnValues: [boolean, boolean] }
-
-      // honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
-      // honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
-    } catch (e) {
-      logger.extractorWarning(
-        `HoneySwap: Update basketMode for mint and redeem failed ${honeySwapPool.poolCode.pool.token0.address}`,
-        e,
-      )
-    }
-    this.taskCounter.dec()
-  }
-
   private updateReserves = async (honeySwapPool: HoneySwapPoolV2) => {
     this.taskCounter.inc()
     try {
@@ -401,7 +375,6 @@ export class HoneySwapExtractorV2 {
       const honeySwapPool = this.getHoneySwapPool(log.address)
 
       if (honeySwapPool) {
-        this.updateBasketMode(honeySwapPool)
         this.updateReserves(honeySwapPool)
         return ['eventRemoved']
       }
@@ -426,7 +399,6 @@ export class HoneySwapExtractorV2 {
         }
 
         addReserves(true, honeySwapPool, args.assetAmount)
-        this.updateBasketMode(honeySwapPool)
 
         logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return ['eventKnown', eventName]
@@ -440,7 +412,6 @@ export class HoneySwapExtractorV2 {
         }
 
         addReserves(false, honeySwapPool, args.assetAmount)
-        this.updateBasketMode(honeySwapPool)
 
         logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return ['eventKnown', eventName]
