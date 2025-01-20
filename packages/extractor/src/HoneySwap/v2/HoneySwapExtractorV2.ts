@@ -6,6 +6,7 @@ import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2 } from 'sushi'
+import { PYTH_ORACLE_ADDRESS } from 'sushi/config'
 import { HoneySwapRPoolV2 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -36,15 +37,15 @@ export class HoneySwapExtractorV2 {
   public readonly assetWeightMap: Map<Address, bigint> = new Map()
   public readonly assetCollateralMap: Map<Address, boolean> = new Map()
 
-  public registeredAssets: Address[] = []
-
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
   private readonly factory: FactoryHoneySwap
   private readonly taskCounter: Counter
-  private priceWatcher: PriceUpdater
-  public unWatchBlocks?: () => void
 
+  public unWatchBlocks?: () => void
+  public registeredAssets: Address[] = []
+
+  private priceWatcher: PriceUpdater
   private started = false
 
   /// @param client
@@ -58,6 +59,10 @@ export class HoneySwapExtractorV2 {
     tokenManager?: TokenManager,
   ) {
     this.factory = factory
+    this.logFilter = logFilter
+    this.taskCounter = new Counter(() => {})
+    this.priceWatcher = new PriceUpdater()
+
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
 
@@ -68,10 +73,6 @@ export class HoneySwapExtractorV2 {
         cacheDir,
         `honeySwapTokens-${this.multiCallAggregator.chainId}`,
       )
-
-    this.logFilter = logFilter
-    this.taskCounter = new Counter(() => {})
-    this.priceWatcher = new PriceUpdater()
 
     logFilter.addFilter(honeyV2EventsAbi, (logs) => {
       if (!logs) {
@@ -91,13 +92,14 @@ export class HoneySwapExtractorV2 {
         eventTypeCount[eventType] += 1
         if (eventType === 'eventKnown') eventNames.push(eventName)
       }
-
       const blockNumber =
         logs.length > 0
           ? Number(logs[logs.length - 1].blockNumber || 0)
           : '<undefined>'
+
       const { eventKnown, eventIgnore, eventUnknown, eventRemoved } =
         eventTypeCount
+
       const eventInfo = [
         eventKnown > 0 ? `${eventKnown} known` : '',
         eventIgnore > 0 ? `${eventIgnore} ignore` : '',
@@ -116,9 +118,278 @@ export class HoneySwapExtractorV2 {
     })
   }
 
-  private processLog(
+  public start = async () => {
+    const startTime = performance.now()
+    if (this.tokenManager.tokens.size === 0) {
+      await this.tokenManager.addCachedTokens()
+    }
+
+    await this.addPoolsFromFactory()
+    this.unWatchBlocks = this.logFilter.addBlockFilter(async () => {
+      this.updateAssetWeights()
+    })
+
+    logger.info(
+      `HSExt is started and ready(${Math.round(
+        performance.now() - startTime,
+      )}ms) ${this.poolMap.size} pools`,
+    )
+    this.started = true
+  }
+
+  public addPoolsFromFactory = async () => {
+    try {
+      const honey = this.tokenManager.getKnownToken(
+        this.factory.honey,
+      )?.toRToken
+      if (!honey) throw new Error(`Honey token not found ${this.factory.honey}`)
+
+      const { returnValue: numAssets } =
+        await this.multiCallAggregator.call<bigint>(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS,
+        )
+
+      const { returnValues: registeredAssets } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          [...Array(Number(numAssets)).keys()].map((i) => [
+            HoneyV2FactoryFunctions.REGISTERED_ASSETS,
+            [i],
+          ]),
+        )
+
+      const assets = registeredAssets as Address[]
+
+      const { returnValues: vaultAddresses } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          assets.map((asset) => [HoneyV2FactoryFunctions.VAULTS, [asset]]),
+        )
+
+      const vaults = vaultAddresses as Address[]
+      const { returnValues: assetReserves, blockNumber: latestReserveBlock } =
+        await this.multiCallAggregator.callSameBlock(
+          vaults.map((vault) => ({
+            abi: erc20Abi,
+            address: vault,
+            functionName: 'balanceOf',
+            args: [this.factory.honeyFactory],
+          })),
+        )
+
+      const { returnValues: mintRates } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          assets.map((asset) => [HoneyV2FactoryFunctions.MINT_RATES, [asset]]),
+        )
+
+      const { returnValues: redeemRates } =
+        await this.multiCallAggregator.callContractSameBlock(
+          this.factory.honeyFactory,
+          honeyV2FactoryAbi,
+          assets.map((asset) => [
+            HoneyV2FactoryFunctions.REDEEM_RATES,
+            [asset],
+          ]),
+        )
+
+      const { returnValues: feedIds } =
+        await this.multiCallAggregator.callContractSameBlock(
+          PYTH_ORACLE_ADDRESS[80000],
+          honeyPriceFeedAbi,
+          assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
+        )
+
+      const forcedBasketMode =
+        (await this.multiCallAggregator.client.readContract({
+          address: this.factory.honeyFactory,
+          abi: honeyV2FactoryAbi,
+          functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
+          args: [],
+        })) as boolean
+
+      const honeySwapPools = _.zip(
+        assets,
+        vaults,
+        assetReserves as bigint[],
+        mintRates as bigint[],
+        redeemRates as bigint[],
+      )
+        .map(([assetAddress, vault, assetReserve, mintRate, redeemRate]) => {
+          const asset = this.tokenManager.getKnownToken(assetAddress)
+
+          if (!asset) {
+            logger.extractorWarning(
+              `Honeyswap: Asset not found on tokenlist ${assetAddress}`,
+            )
+            return
+          }
+
+          if (mintRate !== redeemRate) {
+            logger.extractorWarning(
+              `Honeyswap: mintRate(${mintRate}) != redeemRate(${redeemRate}) for ${assetAddress}`,
+            )
+            return
+          }
+
+          const normalizedReserves = this.normalizeReserves(
+            assetReserve,
+            asset.decimals,
+          )
+
+          const pool = new HoneySwapRPoolV2(
+            this.factory.honeyFactory,
+            asset?.toRToken,
+            honey,
+            this.parseConversionRate(mintRate),
+            normalizedReserves,
+            forcedBasketMode,
+          )
+
+          assets.forEach((a: Address, index: number) => {
+            const asset = a.toLowerCase() as Address
+            pool.addRegisteredAsset(asset, feedIds[index] as Hex)
+          })
+
+          const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
+          return {
+            collateralVault: vault,
+            poolCode,
+            latestReserveBlock,
+          }
+        })
+        .filter((x) => !!x)
+
+      honeySwapPools.forEach((pool, i: number) => {
+        const asset = pool.poolCode.pool.token0.address.toLowerCase()
+        const feedId = feedIds[i] as Hex
+
+        this.poolMap.set(asset, pool)
+        pool.poolCode.pool.addRegisteredAsset(asset as Address, feedId)
+        this.priceWatcher.addFactoryPool(asset as Address, pool, feedId)
+      })
+
+      this.priceWatcher.init(feedIds as Hex[])
+
+      logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
+    } catch (e) {
+      logger.extractorError(
+        `Honeyswap add pools from factory ${this.factory.honeyFactory}`,
+        e,
+      )
+      return
+    }
+  }
+
+  async updateBasketMode(honeySwapPool: HoneySwapPoolV2) {
+    this.taskCounter.inc()
+    try {
+      const {
+        returnValues: [basketModeMint, basketModeRedeem],
+      } = (await this.multiCallAggregator.callContractSameBlock(
+        this.factory.honeyFactory,
+        honeyV2FactoryAbi,
+        [true, false].map((isMint) => [
+          HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED,
+          [isMint],
+        ]),
+      )) as { blockNumber: number; returnValues: [boolean, boolean] }
+
+      honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
+      honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
+    } catch (e) {
+      logger.extractorWarning(
+        `HoneySwap: Update basketMode for mint and redeem failed ${honeySwapPool.poolCode.pool.token0.address}`,
+        e,
+      )
+    }
+    this.taskCounter.dec()
+  }
+
+  private updateReserves = async (honeySwapPool: HoneySwapPoolV2) => {
+    this.taskCounter.inc()
+    try {
+      const { returnValue: assetReserves, blockNumber } =
+        await this.multiCallAggregator.call<bigint>(
+          honeySwapPool.collateralVault,
+          erc20Abi,
+          'balanceOf',
+          [this.factory.honeyFactory],
+        )
+
+      const normalizedReserves = this.normalizeReserves(
+        assetReserves,
+        honeySwapPool.poolCode.pool.token0.decimals,
+      )
+
+      honeySwapPool.poolCode.pool.updateAssetReserves(normalizedReserves)
+      honeySwapPool.latestReserveBlock = blockNumber
+    } catch (e) {
+      logger.extractorWarning(
+        `HoneySwap: Update reserves failed ${honeySwapPool.poolCode.pool.token0.address}`,
+        e,
+      )
+    }
+    this.taskCounter.dec()
+  }
+
+  private updateAssetWeights = async () => {
+    try {
+      const weights = (await this.multiCallAggregator.client.readContract({
+        address: this.factory.honeyFactory,
+        abi: honeyV2FactoryAbi,
+        functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
+      })) as bigint[]
+
+      this.poolMap.forEach((pool: HoneySwapPoolV2) => {
+        weights.forEach((weight: bigint, i: number) => {
+          const assets = this.registeredAssets
+          pool.poolCode.pool.updateFactoryWeights(assets[i], weight)
+          logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
+        })
+      })
+    } catch (_) {
+      logger.extractorWarning('Updated Weights Failed')
+    }
+  }
+
+  private addPoolReserves(
+    honeySwapPool: HoneySwapPoolV2,
+    isMint: boolean,
+    assetAmount: bigint,
+    blockNumber: number,
+  ): boolean {
+    if (blockNumber < honeySwapPool.latestReserveBlock) {
+      logger.extractorInfo(
+        `HoneySwap: Block already seen ${blockNumber} ${honeySwapPool.latestReserveBlock}`,
+      )
+      return false
+    }
+
+    const success = honeySwapPool.poolCode.pool.addAssetReserves(
+      assetAmount * (isMint ? 1n : -1n),
+    )
+
+    if (!success) {
+      logger.extractorWarning(
+        `HoneySwap: update reserves failed ${assetAmount} ${blockNumber} ${isMint}`,
+      )
+      this.updateReserves(honeySwapPool)
+      return true
+    }
+
+    honeySwapPool.latestReserveBlock = blockNumber - 1
+    return true
+  }
+
+  private processLog = (
     log: Log,
-  ): [Exclude<EventType, 'eventKnown'>] | ['eventKnown', string] {
+  ): [Exclude<EventType, 'eventKnown'>] | ['eventKnown', string] => {
     const { args, eventName } = decodeEventLog({
       abi: honeyV2EventsAbi,
       data: log.data,
@@ -218,115 +489,14 @@ export class HoneySwapExtractorV2 {
       }
       case HoneyV2FactoryEvents.VAULT_CREATED: {
         this.poolMap.forEach((pool: HoneySwapPoolV2) => {
-          pool.poolCode.pool.addRegisteredAsset(args.asset, '0x')
+          const asset = args.asset.toLowerCase() as Address
+          pool.poolCode.pool.addRegisteredAsset(asset, '0x')
         })
         logger.extractorWarning(`HoneySwapV2: new vault created`)
         return ['eventKnown', eventName]
       }
     }
     return ['eventUnknown']
-  }
-
-  // Returns whether operation is successful
-  private addPoolReserves(
-    honeySwapPool: HoneySwapPoolV2,
-    isMint: boolean,
-    assetAmount: bigint,
-    blockNumber: number,
-  ): boolean {
-    if (blockNumber < honeySwapPool.latestReserveBlock) {
-      logger.extractorInfo(
-        `HoneySwap: Block already seen ${blockNumber} ${honeySwapPool.latestReserveBlock}`,
-      )
-      return false
-    }
-
-    const success = honeySwapPool.poolCode.pool.addAssetReserves(
-      assetAmount * (isMint ? 1n : -1n),
-    )
-
-    if (!success) {
-      logger.extractorWarning(
-        `HoneySwap: update reserves failed ${assetAmount} ${blockNumber} ${isMint}`,
-      )
-      this.updateReserves(honeySwapPool)
-      return true
-    }
-
-    honeySwapPool.latestReserveBlock = blockNumber - 1
-    return true
-  }
-
-  async updateBasketMode(honeySwapPool: HoneySwapPoolV2) {
-    this.taskCounter.inc()
-    try {
-      const {
-        returnValues: [basketModeMint, basketModeRedeem],
-      } = (await this.multiCallAggregator.callContractSameBlock(
-        this.factory.honeyFactory,
-        honeyV2FactoryAbi,
-        [true, false].map((isMint) => [
-          HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED,
-          [isMint],
-        ]),
-      )) as { blockNumber: number; returnValues: [boolean, boolean] }
-
-      honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
-      honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
-    } catch (e) {
-      logger.extractorWarning(
-        `HoneySwap: Update basketMode for mint and redeem failed ${honeySwapPool.poolCode.pool.token0.address}`,
-        e,
-      )
-    }
-    this.taskCounter.dec()
-  }
-
-  async updateReserves(honeySwapPool: HoneySwapPoolV2) {
-    this.taskCounter.inc()
-    try {
-      const { returnValue: assetReserves, blockNumber } =
-        await this.multiCallAggregator.call<bigint>(
-          honeySwapPool.collateralVault,
-          erc20Abi,
-          'balanceOf',
-          [this.factory.honeyFactory],
-        )
-
-      const normalizedReserves = this.normalizeReserves(
-        assetReserves,
-        honeySwapPool.poolCode.pool.token0.decimals,
-      )
-
-      honeySwapPool.poolCode.pool.updateAssetReserves(normalizedReserves)
-      honeySwapPool.latestReserveBlock = blockNumber
-    } catch (e) {
-      logger.extractorWarning(
-        `HoneySwap: Update reserves failed ${honeySwapPool.poolCode.pool.token0.address}`,
-        e,
-      )
-    }
-    this.taskCounter.dec()
-  }
-
-  private updateAssetWeights = async () => {
-    try {
-      const weights = (await this.multiCallAggregator.client.readContract({
-        address: this.factory.honeyFactory,
-        abi: honeyV2FactoryAbi,
-        functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
-      })) as bigint[]
-
-      this.poolMap.forEach((pool: HoneySwapPoolV2) => {
-        weights.forEach((weight: bigint, i: number) => {
-          const assets = this.registeredAssets
-          pool.poolCode.pool.updateFactoryWeights(assets[i], weight)
-          logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
-        })
-      })
-    } catch (_) {
-      logger.extractorWarning('Updated Weights Failed')
-    }
   }
 
   private normalizeReserves(reserves: bigint, decimals: number): bigint {
@@ -339,175 +509,8 @@ export class HoneySwapExtractorV2 {
     throw new Error(`HoneySwap: Asset decimals > 18 ${decimals}`)
   }
 
-  async start() {
-    const startTime = performance.now()
-    if (this.tokenManager.tokens.size === 0)
-      await this.tokenManager.addCachedTokens()
-
-    await this.addPoolsFromFactory()
-
-    this.unWatchBlocks = this.logFilter.addBlockFilter(async () => {
-      this.updateAssetWeights()
-    })
-
-    logger.info(
-      `HSExt is started and ready(${Math.round(
-        performance.now() - startTime,
-      )}ms) ${this.poolMap.size} pools`,
-    )
-    this.started = true
-  }
-
   private getHoneySwapPool(asset: Address): HoneySwapPoolV2 | undefined {
     return this.poolMap.get(asset.toLowerCase())
-  }
-
-  private async addPoolsFromFactory() {
-    try {
-      const honey = this.tokenManager.getKnownToken(
-        this.factory.honey,
-      )?.toRToken
-      if (!honey) throw new Error(`Honey token not found ${this.factory.honey}`)
-
-      const { returnValue: numAssets } =
-        await this.multiCallAggregator.call<bigint>(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS,
-        )
-
-      const { returnValues: registeredAssets } =
-        await this.multiCallAggregator.callContractSameBlock(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          [...Array(Number(numAssets)).keys()].map((i) => [
-            HoneyV2FactoryFunctions.REGISTERED_ASSETS,
-            [i],
-          ]),
-        )
-
-      const assets = registeredAssets as Address[]
-
-      const { returnValues: vaultAddresses } =
-        await this.multiCallAggregator.callContractSameBlock(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          assets.map((asset) => [HoneyV2FactoryFunctions.VAULTS, [asset]]),
-        )
-
-      const vaults = vaultAddresses as Address[]
-      const { returnValues: assetReserves, blockNumber: latestReserveBlock } =
-        await this.multiCallAggregator.callSameBlock(
-          vaults.map((vault) => ({
-            abi: erc20Abi,
-            address: vault,
-            functionName: 'balanceOf',
-            args: [this.factory.honeyFactory],
-          })),
-        )
-
-      const { returnValues: mintRates } =
-        await this.multiCallAggregator.callContractSameBlock(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          assets.map((asset) => [HoneyV2FactoryFunctions.MINT_RATES, [asset]]),
-        )
-
-      const { returnValues: redeemRates } =
-        await this.multiCallAggregator.callContractSameBlock(
-          this.factory.honeyFactory,
-          honeyV2FactoryAbi,
-          assets.map((asset) => [
-            HoneyV2FactoryFunctions.REDEEM_RATES,
-            [asset],
-          ]),
-        )
-
-      const { returnValues: feedIds } =
-        await this.multiCallAggregator.callContractSameBlock(
-          '0xCc97228ce8bA50FDE0B8Ed3607d0bE8963bB4e5D',
-          honeyPriceFeedAbi,
-          assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
-        )
-
-      const forcedBasketMode =
-        (await this.multiCallAggregator.client.readContract({
-          address: this.factory.honeyFactory,
-          abi: honeyV2FactoryAbi,
-          functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
-          args: [],
-        })) as boolean
-
-      const honeySwapPools = _.zip(
-        assets,
-        vaults,
-        assetReserves as bigint[],
-        mintRates as bigint[],
-        redeemRates as bigint[],
-      )
-        .map(([assetAddress, vault, assetReserve, mintRate, redeemRate]) => {
-          const asset = this.tokenManager.getKnownToken(assetAddress)
-
-          if (!asset) {
-            logger.extractorWarning(
-              `Honeyswap: Asset not found on tokenlist ${assetAddress}`,
-            )
-            return
-          }
-
-          if (mintRate !== redeemRate) {
-            logger.extractorWarning(
-              `Honeyswap: mintRate(${mintRate}) != redeemRate(${redeemRate}) for ${assetAddress}`,
-            )
-            return
-          }
-
-          const normalizedReserves = this.normalizeReserves(
-            assetReserve,
-            asset.decimals,
-          )
-
-          const pool = new HoneySwapRPoolV2(
-            this.factory.honeyFactory,
-            asset?.toRToken,
-            honey,
-            this.parseConversionRate(mintRate),
-            normalizedReserves,
-            forcedBasketMode,
-          )
-
-          assets.forEach((asset: Address, index: number) => {
-            pool.addRegisteredAsset(asset, feedIds[index] as Hex)
-          })
-
-          const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
-          return {
-            collateralVault: vault,
-            poolCode,
-            latestReserveBlock,
-          }
-        })
-        .filter((x) => !!x)
-
-      honeySwapPools.forEach((pool, i: number) => {
-        const asset = pool.poolCode.pool.token0.address.toLowerCase()
-        const feedId = feedIds[i] as Hex
-
-        pool.poolCode.pool.addRegisteredAsset(asset as Address, feedId)
-        this.poolMap.set(asset, pool)
-        this.priceWatcher.addFactoryPool(asset as Address, pool, feedId)
-      })
-
-      this.priceWatcher.init(feedIds as Hex[])
-
-      logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
-    } catch (e) {
-      logger.extractorError(
-        `Honeyswap add pools from factory ${this.factory.honeyFactory}`,
-        e,
-      )
-      return
-    }
   }
 
   private parseConversionRate(rate: bigint): number {
