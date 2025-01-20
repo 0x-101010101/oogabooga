@@ -17,6 +17,7 @@ export { MarginalPoolCode } from './MarginalPool.js'
 export {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
+  BalV2FxPoolPoolCode,
 } from './balancerV2'
 export { WeBeraPoolCode } from './WeBeraPool'
 export { PandaPoolCode } from './PandaPool'

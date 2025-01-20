@@ -39,14 +39,19 @@ import {
   type FactoryBalancerV2,
   PoolStatus,
   SupportedPoolTypes,
+  type WeightedAddingFields,
 } from './types'
 
 export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase<
   typeof WeightedPoolAbi,
   BalV2WeightedPoolCoreConstructorParams,
-  BalV2WeightedRPool
+  BalV2WeightedRPool,
+  WeightedAddingFields
 > {
-  protected _specificHandlers: EventHandlerMap<typeof WeightedPoolAbi>
+  protected _specificHandlers: EventHandlerMap<
+    typeof WeightedPoolAbi,
+    WeightedAddingFields
+  >
   protected poolType = SupportedPoolTypes.Weighted
   constructor(
     client: PublicClient,
@@ -86,7 +91,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       } satisfies Record<EventType, number>
 
       for (const log of logs) {
-        const eventType = this.processLog(log)
+        const eventType = this.processSpecificLog(log) // todo this might be a problem
         eventTypeCount[eventType] += 1
       }
 

@@ -1789,4 +1789,43 @@ export class Graph {
     invariant(true, 'Internal Error 612')
     return { status: 1, vertices: [] }
   }
+
+  printGraph() {
+    const formatAddress = (address: string) =>
+      `${address.slice(0, 6)}...${address.slice(-4)}`
+
+    // Print overall statistics
+    // biome-ignore lint/suspicious/noConsole: <explanation>
+    console.log('\n=== Graph Statistics ===')
+    // biome-ignore lint/suspicious/noConsole: <explanation>
+    console.table({
+      'Total Tokens': this.vertices.length,
+      'Total Pools': this.edges.length,
+    })
+
+    // For each vertex, create a table of its edges
+    this.vertices.forEach((vertex) => {
+      // biome-ignore lint/suspicious/noConsole: <explanation>
+      console.log(
+        `\n=== Token: ${vertex.token.symbol} (${formatAddress(vertex.token.address)}) ===`,
+      )
+
+      if (vertex.edges.length === 0) {
+        // biome-ignore lint/suspicious/noConsole: <explanation>
+        console.log('No connections')
+        return
+      }
+
+      // Create table data for edges
+      const edgesData = vertex.edges.map((edge) => ({
+        From: edge.vert0.token.symbol,
+        To: edge.vert1.token.symbol,
+        'Pool Address': edge.pool.address,
+        'Pool Type': edge.pool.poolType(),
+      }))
+
+      // biome-ignore lint/suspicious/noConsole: <explanation>
+      console.table(edgesData)
+    })
+  }
 }

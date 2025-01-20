@@ -20,6 +20,7 @@ export enum LiquidityProviders {
   Memeswap = 'Memeswap',
   Twin = 'Twin',
   BurrBearMultiStable = 'BurrBear Multi Stable',
+  BurrBearFx = 'BurrBear FX',
   BurrBearGeneralized = 'BurrBear Generalized',
   WeBera = 'WeBera',
   BexWeighted = 'Bex Weighted',

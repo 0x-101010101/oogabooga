@@ -26,3 +26,24 @@ export const WeightedPoolAbi = [
   ...BasePoolAbi,
   // Weighted Pool
 ]
+
+export const FxPoolAbi = [
+  // Fx Pool
+  /*
+    IMPORTANT:
+    This does not implement the FX pool as a stand alone pool type. 
+    It implements it in the context of BalancerV2 usage.
+  */
+
+  // emitted by pool
+  parseAbiItem(
+    'event ParametersSet(uint256 alpha, uint256 beta, uint256 delta, uint256 epsilon, uint256 lambda)',
+  ),
+  // emitted by oracle's aggregator
+]
+
+export const FxAggregatorAbi = [
+  parseAbiItem(
+    'event AnswerUpdated(int256 indexed current, uint256 indexed roundId, uint256 timestamp)',
+  ),
+]

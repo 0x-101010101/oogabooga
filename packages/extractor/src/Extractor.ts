@@ -8,6 +8,7 @@ import {
 } from './Algebra/AlgebraExtractor.js'
 import { AlgebraPoolWatcher } from './Algebra/AlgebraPoolWatcher.js'
 import { BalancerV2ExtractorComposableStablePool } from './BalancerV2/BalancerV2ExtractorComposableStablePool.js'
+import { BalancerV2ExtractorFxPool } from './BalancerV2/BalancerV2ExtractorFxPool.js'
 import { BalancerV2ExtractorWeightedPool } from './BalancerV2/BalancerV2ExtractorWeightedPool.js'
 import type { FactoryBalancerV2 } from './BalancerV2/types.js'
 import {
@@ -50,6 +51,7 @@ export type ExtractorConfig = {
   factoryHoneySwapV2?: FactoryHoneySwap
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
+  factoriesFxBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
   factoryWeBera?: FactoryWeBera
   factoryPanda?: FactoryPanda
@@ -88,6 +90,7 @@ export class Extractor {
   extractorHoneySwapV2?: HoneySwapExtractorV2
   extractorMarginal?: MarginalExtractor
   extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
+  extractorFxPoolBalancerV2?: BalancerV2ExtractorFxPool
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
   extractorWeBera?: WeBeraExtractor
   extractorPanda?: PandaExtractor
@@ -242,6 +245,16 @@ export class Extractor {
           this.tokenManager,
         )
     }
+    if (args.factoriesFxBalancerV2) {
+      this.extractorFxPoolBalancerV2 = new BalancerV2ExtractorFxPool(
+        this.client,
+        args.factoriesFxBalancerV2,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
     if (args.factoriesWeightedBalancerV2) {
       this.extractorWeightedBalancerV2 = new BalancerV2ExtractorWeightedPool(
         this.client,
@@ -294,6 +307,7 @@ export class Extractor {
         this.extractorHoneySwapV2?.start(),
         this.extractorMarginal?.start(),
         this.extractorComposableStableBalancerV2?.start(),
+        this.extractorFxPoolBalancerV2?.start(),
         this.extractorWeightedBalancerV2?.start(),
         this.extractorWeBera?.start(),
         this.extractorPanda?.start(),
@@ -471,6 +485,17 @@ export class Extractor {
           ).fetching,
         )
       }
+      if (this.extractorFxPoolBalancerV2) {
+        fetching.push(
+          this.extractorFxPoolBalancerV2.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching.push(
+          this.extractorFxPoolBalancerV2.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
       if (this.extractorWeightedBalancerV2) {
         fetching.push(
           this.extractorWeightedBalancerV2.getPoolsForTokens(baseUnique)
@@ -624,6 +649,15 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll.push(fetching)
       }
+      if (this.extractorFxPoolBalancerV2) {
+        const { prefetched, fetching } =
+          this.extractorFxPoolBalancerV2.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
       if (this.extractorWeightedBalancerV2) {
         const { prefetched, fetching } =
           this.extractorWeightedBalancerV2.getPoolsBetweenTokenSets(
@@ -721,6 +755,9 @@ export class Extractor {
       .extractorComposableStableBalancerV2
       ? this.extractorComposableStableBalancerV2.getCurrentPoolCodes()
       : []
+    const poolFxBalancerV2 = this.extractorFxPoolBalancerV2
+      ? this.extractorFxPoolBalancerV2.getCurrentPoolCodes()
+      : []
     const poolsWeightedBalancerV2 = this.extractorWeightedBalancerV2
       ? this.extractorWeightedBalancerV2.getCurrentPoolCodes()
       : []
@@ -737,6 +774,7 @@ export class Extractor {
       .concat(poolsHoneySwapV2)
       .concat(poolsMarginal)
       .concat(poolComposableStableBalancerV2)
+      .concat(poolFxBalancerV2)
       .concat(poolsWeightedBalancerV2)
       .concat(poolsWeBera)
       .concat(poolsPanda)
@@ -754,6 +792,7 @@ export class Extractor {
     // TODO: add updated pool codes for HoneySwap
     // TODO: add updated pool codes for Marginal
     // TODO: add updated pool codes for ComposableStableBalancerV2
+    // TODO: add updated pool codes for FxBalancerV2
     // TODO: add updated pool codes for WeightedBalancerV2
     // TODO: add updated pool codes for WeBera
     // TODO: add updated pool codes for Panda
@@ -778,6 +817,11 @@ export class Extractor {
     if (
       this.extractorComposableStableBalancerV2 &&
       !this.extractorComposableStableBalancerV2.isStarted
+    )
+      return false
+    if (
+      this.extractorFxPoolBalancerV2 &&
+      !this.extractorFxPoolBalancerV2.isStarted
     )
       return false
     if (

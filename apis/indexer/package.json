@@ -11,15 +11,16 @@
     "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "@oogabooga/config-manager": "workspace:*",
-    "@oogabooga/core": "workspace:*",
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "0.36.4",
+    "node-cache": "5.1.2",
     "sushi": "workspace:*",
     "viem": "2.22.9"
   },

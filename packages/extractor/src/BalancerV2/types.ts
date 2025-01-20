@@ -8,6 +8,7 @@ import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
 export enum SupportedPoolTypes {
   ComposableStable = 'ComposableStable',
   Weighted = 'Weighted',
+  FX = 'FX',
 }
 
 export type PoolSubgraphData = {
@@ -25,7 +26,7 @@ export enum PoolStatus {
   UpdatingPool = 'UpdatingPool',
 }
 
-type PoolTrackerAddingBase = {
+type BaseAddingFields = {
   status: PoolStatus.AddingPool
   deltas: bigint[]
   tokens: Address[]
@@ -36,17 +37,32 @@ type PoolTrackerAddingBase = {
   address: Address
   factory: FactoryBalancerV2
   fee?: bigint
-  startAmpValue?: bigint
-  endAmpValue?: bigint
-  startAmpTime?: bigint
-  endAmpTime?: bigint
-  weights?: bigint[]
 }
 
-export type PoolTracker =
+export type ComposableStableAddingFields = {
+  startAmpValue: bigint
+  endAmpValue: bigint
+  startAmpTime: bigint
+  endAmpTime: bigint
+}
+
+export type WeightedAddingFields = {
+  weights: bigint[]
+}
+
+export type FXAddingFields = {
+  alpha: bigint
+  beta: bigint
+  delta: bigint
+  epsilon: bigint
+  lambda: bigint
+  fxOraclePrice: bigint[]
+}
+
+export type PoolTracker<TCustomFields = Record<never, never>> =
   | { status: PoolStatus.NoPool }
   | { status: PoolStatus.IgnorePool }
-  | PoolTrackerAddingBase
+  | (BaseAddingFields & Omit<TCustomFields, 'status'>)
   | {
       core: BalV2PoolCore
       address: Address
@@ -60,8 +76,10 @@ export type ValidOrUpdatingPoolTracker = Extract<
   { status: PoolStatus.UpdatingPool | PoolStatus.ValidPool }
 >
 
-export type ValidOrUpdatingOrAddingPoolTracker = Extract<
-  PoolTracker,
+export type ValidOrUpdatingOrAddingPoolTracker<
+  TCustomFields = Record<never, never>,
+> = Extract<
+  PoolTracker<TCustomFields>,
   {
     status:
       | PoolStatus.UpdatingPool
@@ -81,9 +99,12 @@ export type FactoryBalancerV2 = {
   vault: Address
 }
 
-export type EventHandlerMap<TAbi extends Abi> = {
+export type EventHandlerMap<
+  TAbi extends Abi,
+  TCustomFields = Record<never, never>,
+> = {
   [K in EventNames<TAbi>]: (
-    poolTracker: ValidOrUpdatingOrAddingPoolTracker,
+    poolTracker: ValidOrUpdatingOrAddingPoolTracker<TCustomFields>,
     args: EventInfo<TAbi, K>['args'],
   ) => void
 }

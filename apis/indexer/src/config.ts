@@ -20,6 +20,7 @@ export const {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   TOKENS_URL,
+  TWITTER_TOKEN,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
   ROUTER_URL: z.string().url(),
@@ -28,6 +29,7 @@ export const {
   DATABASE_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
   CHAIN_ID: INDEXER_SUPPORTED_CHAIN_IDS,
+  TWITTER_TOKEN: z.string(),
 })
 
 export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
