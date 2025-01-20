@@ -4,7 +4,6 @@ import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
 
 type HoneyFactoryState = {
-  assets: Address[]
   collateral: Map<Address, boolean>
   weights: Map<Address, bigint>
   prices: Map<Address, number>
@@ -18,7 +17,9 @@ export class HoneySwapRPoolV2 extends RPool {
   public basketModeMint: boolean
   public basketModeRedeem: boolean
 
-  private readonly factoryState: HoneyFactoryState
+  public readonly factoryState: HoneyFactoryState
+  public readonly assets: Address[]
+
   private readonly lowerPegOffset = 0.002e18
   private readonly upperPegOffset = 0.02e18
 
@@ -28,12 +29,13 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
-    factoryState: HoneyFactoryState,
     forcedBasketMode: boolean,
+    factoryState: HoneyFactoryState,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
     this.factoryState = factoryState
+    this.assets = Array.from(Object.values(factoryState.collateral))
     this.reserve0 = reserve0
     this.reserve1 = -1n
 
@@ -158,7 +160,7 @@ export class HoneySwapRPoolV2 extends RPool {
         refAmount = (refAmount * 1e18) / refAssetWeight
 
         let honeyToMint = 0
-        const assets = this.factoryState.assets
+        const assets = this.assets
 
         for (let i = 0; i < assets.length; i++) {
           amount = (refAmount * Number(weights[i])!) / 1e18
@@ -199,7 +201,7 @@ export class HoneySwapRPoolV2 extends RPool {
   private isBasketModeEnabled(isMint: boolean) {
     if (this.forcedBasketMode) return true
 
-    const assets = this.factoryState.assets
+    const assets = this.assets
     const cMap = this.factoryState.collateral
 
     for (let i = 0; i < assets.length; i++) {
@@ -223,8 +225,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private lookupRegistrationIndex(_asset: Address) {
-    const assets = this.factoryState.assets
-
+    const assets = this.assets
     for (let i = 0; i < assets.length; i++) {
       if (assets[i] === _asset) return i
     }
