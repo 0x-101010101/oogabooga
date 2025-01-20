@@ -290,6 +290,7 @@ export class HoneySwapExtractorV2 {
     this.taskCounter.inc()
     try {
       const {
+        // biome-ignore lint/correctness/noUnusedVariables: <explanation>
         returnValues: [basketModeMint, basketModeRedeem],
       } = (await this.multiCallAggregator.callContractSameBlock(
         this.factory.honeyFactory,
@@ -300,8 +301,8 @@ export class HoneySwapExtractorV2 {
         ]),
       )) as { blockNumber: number; returnValues: [boolean, boolean] }
 
-      honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
-      honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
+      // honeySwapPool.poolCode.pool.updateBasketModeMint(basketModeMint)
+      // honeySwapPool.poolCode.pool.updateBasketModeRedeem(basketModeRedeem)
     } catch (e) {
       logger.extractorWarning(
         `HoneySwap: Update basketMode for mint and redeem failed ${honeySwapPool.poolCode.pool.token0.address}`,
