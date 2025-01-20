@@ -1,11 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import type { EventType } from 'src/Bex/types.js'
 import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
-import { HoneySwapPoolCodeV2, type Token } from 'sushi'
-import { HoneySwapRPoolV2, type RToken } from 'sushi/tines'
+import { HoneySwapPoolCodeV2 } from 'sushi'
+import { HoneySwapRPoolV2 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -72,178 +73,158 @@ export class HoneySwapExtractorV2 {
     this.taskCounter = new Counter(() => {})
     this.priceWatcher = new PriceUpdater()
 
-    logFilter.addFilter(honeyV2EventsAbi, (logs?: Log[]) => {
-      if (logs) {
-        let eventKnown = 0
-        let eventUnknown = 0
-        let eventIgnore = 0
-        let eventRemoved = 0
-        logs.forEach((l) => {
-          const data = decodeEventLog({
-            abi: honeyV2EventsAbi,
-            data: l.data,
-            topics: l.topics,
-          })
+    logFilter.addFilter(honeyV2EventsAbi, (logs) => {
+      if (!logs) {
+        logger.warning('HoneySwapV2: Log collecting failed. Pools refetching')
+        return this.addPoolsFromFactory()
+      }
+      const eventTypeCount = {
+        eventKnown: 0,
+        eventUnknown: 0,
+        eventIgnore: 0,
+        eventRemoved: 0,
+      } satisfies Record<EventType, number>
+      const eventNames = []
 
-          if (l.blockNumber === null) {
-            logger.extractorWarning('HoneySwap: Log blockNumber is null', { l })
-            return 'eventUnknown'
-          }
+      for (const log of logs) {
+        const [eventType, eventName] = this.processLog(log)
+        eventTypeCount[eventType] += 1
+        if (eventType === 'eventKnown') eventNames.push(eventName)
+      }
 
-          if (
-            this.factory.honeyFactory.toLowerCase() !== l.address.toLowerCase()
-          ) {
-            eventUnknown++
-            return
-          }
+      const blockNumber =
+        logs.length > 0
+          ? Number(logs[logs.length - 1].blockNumber || 0)
+          : '<undefined>'
+      const { eventKnown, eventIgnore, eventUnknown, eventRemoved } =
+        eventTypeCount
+      const eventInfo = [
+        eventKnown > 0 ? `${eventKnown} known` : '',
+        eventIgnore > 0 ? `${eventIgnore} ignore` : '',
+        eventUnknown > 0 ? `${eventUnknown} unknown` : '',
+        eventRemoved > 0 ? `${eventRemoved} removed` : '',
+      ]
+        .filter((e) => e !== '')
+        .join(', ')
 
-          if (l.removed) {
-            eventRemoved++
-            const asset = (data.args as any)?.asset
-            const honeySwapPool = this.getHoneySwapPool(asset)
+      logger.info(
+        `HoneySwapV2: Block ${blockNumber} ${logs.length} logs (${_.listify(
+          _.counting(eventNames, (x) => x),
+          (eventName, count) => `${eventName}: ${count}`,
+        ).join(',')}) (${eventInfo})`,
+      )
+    })
+  }
 
-            if (honeySwapPool) {
-              this.updateBasketMode(honeySwapPool)
-              this.updateReserves(honeySwapPool)
-              return
-            }
-          }
+  private processLog(
+    log: Log,
+  ): [Exclude<EventType, 'eventKnown'>] | ['eventKnown', string] {
+    const { args, eventName } = decodeEventLog({
+      abi: honeyV2EventsAbi,
+      data: log.data,
+      topics: log.topics,
+    })
 
-          const addReserves = (
-            isMint: boolean,
-            pool: HoneySwapPoolV2,
-            amount: bigint,
-          ) => {
-            const success = this.addPoolReserves(
-              pool,
-              isMint,
-              amount,
-              Number(l.blockNumber),
-            )
-            success ? eventKnown++ : eventIgnore++
-          }
+    if (log.removed) {
+      const honeySwapPool = this.getHoneySwapPool(log.address)
 
-          switch (data.eventName) {
-            case HoneyV2FactoryEvents.HONEY_MINTED: {
-              const honeySwapPool = this.getHoneySwapPool(data.args.asset)
+      if (honeySwapPool) {
+        this.updateBasketMode(honeySwapPool)
+        this.updateReserves(honeySwapPool)
+        return ['eventRemoved']
+      }
+      return ['eventRemoved']
+    }
 
-              if (!honeySwapPool) {
-                eventUnknown++
-                logger.warning(`HoneySwap: Pool not found ${data.args.asset}`)
-                break
-              }
+    const addReserves = (
+      isMint: boolean,
+      pool: HoneySwapPoolV2,
+      amount: bigint,
+    ) => {
+      this.addPoolReserves(pool, isMint, amount, Number(log.blockNumber))
+    }
 
-              addReserves(true, honeySwapPool, data.args.assetAmount)
-              this.updateBasketMode(honeySwapPool)
+    switch (eventName) {
+      case HoneyV2FactoryEvents.HONEY_MINTED: {
+        const honeySwapPool = this.getHoneySwapPool(args.asset)
 
-              logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
-              break
-            }
-            case HoneyV2FactoryEvents.HONEY_REDEEMED: {
-              const honeySwapPool = this.getHoneySwapPool(data.args.asset)
+        if (!honeySwapPool) {
+          logger.warning(`HoneySwap: Pool not found ${args.asset}`)
+          return ['eventIgnore']
+        }
 
-              if (!honeySwapPool) {
-                eventUnknown++
-                logger.warning(`HoneySwap: Pool not found ${data.args.asset}`)
-                break
-              }
+        addReserves(true, honeySwapPool, args.assetAmount)
+        this.updateBasketMode(honeySwapPool)
 
-              addReserves(false, honeySwapPool, data.args.assetAmount)
-              this.updateBasketMode(honeySwapPool)
+        logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
+        return ['eventKnown', eventName]
+      }
+      case HoneyV2FactoryEvents.HONEY_REDEEMED: {
+        const honeySwapPool = this.getHoneySwapPool(args.asset)
 
-              logger.info(`HoneySwapV2: Honey minted ${data.args.assetAmount}`)
-              break
-            }
-            case HoneyV2FactoryEvents.BASKET_MODE_FORCED: {
-              const honeySwapPool = this.getHoneySwapPool(
-                (data.args as any)?.asset,
-              )
+        if (!honeySwapPool) {
+          logger.warning(`HoneySwap: Pool not found ${args.asset}`)
+          return ['eventIgnore']
+        }
 
-              if (!honeySwapPool) {
-                eventUnknown++
-                logger.warning(
-                  `HoneySwap: Pool not found ${(data.args as any)?.asset}`,
-                )
-                break
-              }
+        addReserves(false, honeySwapPool, args.assetAmount)
+        this.updateBasketMode(honeySwapPool)
 
-              honeySwapPool.poolCode.pool.updateForcedBasketMode(
-                data.args.forced,
-              )
-              logger.extractorWarning(
-                `HoneySwapV2: forced basketmode setting updated`,
-              )
-              break
-            }
-            case HoneyV2FactoryEvents.COLLATERAL_ASSET_STATUS_SET: {
-              const honeySwapPool = this.getHoneySwapPool(data.args.asset)
+        logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
+        return ['eventKnown', eventName]
+      }
+      case HoneyV2FactoryEvents.BASKET_MODE_FORCED: {
+        const honeySwapPool = this.getHoneySwapPool((args as any)?.asset)
 
-              if (!honeySwapPool) {
-                eventUnknown++
-                logger.warning(`HoneySwap: Pool not found ${data.args.asset}`)
-                break
-              }
+        if (!honeySwapPool) {
+          logger.warning(`HoneySwap: Pool not found ${(args as any)?.asset}`)
+          return ['eventUnknown']
+        }
 
-              const { asset, isBadCollateral } = data.args
+        honeySwapPool.poolCode.pool.updateForcedBasketMode(args.forced)
+        logger.extractorWarning(
+          `HoneySwapV2: forced basketmode setting updated`,
+        )
+        return ['eventKnown', eventName]
+      }
+      case HoneyV2FactoryEvents.COLLATERAL_ASSET_STATUS_SET: {
+        const honeySwapPool = this.getHoneySwapPool(args.asset)
 
-              this.poolMap.forEach((pool: HoneySwapPoolV2) => {
-                pool.poolCode.pool.updateFactoryCollateral(
-                  asset,
-                  isBadCollateral,
-                )
-              })
+        if (!honeySwapPool) {
+          logger.warning(`HoneySwap: Pool not found ${args.asset}`)
+          return ['eventUnknown']
+        }
 
-              logger.extractorWarning(
-                `HoneySwapV2: forced basketmode setting updated`,
-              )
-              break
-            }
-            case HoneyV2FactoryEvents.MINT_RATE_SET:
-              eventKnown++
-              logger.extractorWarning(
-                `HoneySwapV2: MintRateSet updated${data.args.asset} ${data.args.rate}`,
-              )
-              break
-            case HoneyV2FactoryEvents.REDEEM_RATE_SET:
-              eventKnown++
-              logger.extractorWarning(
-                `HoneySwapV2: MintRateSet updated${data.args.asset} ${data.args.rate}`,
-              )
-              break
-            case HoneyV2FactoryEvents.VAULT_CREATED:
-              eventUnknown++
-
-              this.poolMap.forEach((pool: HoneySwapPoolV2) => {
-                pool.poolCode.pool.addRegisteredAsset(data.args.asset, '0x')
-              })
-              logger.extractorWarning(`HoneySwapV2: new vault created`)
-              break
-            default:
-              logger.warning('HoneySwapV2: Unexpected event type')
-          }
+        const { asset, isBadCollateral } = args
+        this.poolMap.forEach((pool: HoneySwapPoolV2) => {
+          pool.poolCode.pool.updateFactoryCollateral(asset, isBadCollateral)
         })
 
-        const recentBlock = Number(logs[logs.length - 1].blockNumber)
-        const blockNumber = logs.length > 0 ? recentBlock || 0 : '<undefined>'
-
-        const eventInfo = [
-          eventKnown > 0 ? `${eventKnown} known` : '',
-          eventIgnore > 0 ? `${eventIgnore} ignore` : '',
-          eventUnknown > 0 ? `${eventUnknown} unknown` : '',
-          eventRemoved > 0 ? `${eventRemoved} removed` : '',
-        ]
-          .filter((e) => e !== '')
-          .join(', ')
-
-        this.consoleLog(
-          `Block ${blockNumber} ${logs.length} logs (${eventInfo}), jobs: ${this.taskCounter.counter}`,
-        )
-      } else {
         logger.extractorWarning(
-          'HoneySwap: Log collecting failed. Pools refetching',
+          `HoneySwapV2: forced basketmode setting updated`,
         )
+        return ['eventKnown', eventName]
       }
-    })
+      case HoneyV2FactoryEvents.MINT_RATE_SET:
+        logger.extractorWarning(
+          `HoneySwapV2: MintRateSet updated${args.asset} ${args.rate}`,
+        )
+        return ['eventIgnore']
+      case HoneyV2FactoryEvents.REDEEM_RATE_SET: {
+        logger.extractorWarning(
+          `HoneySwapV2: MintRateSet updated${args.asset} ${args.rate}`,
+        )
+        return ['eventIgnore']
+      }
+      case HoneyV2FactoryEvents.VAULT_CREATED: {
+        this.poolMap.forEach((pool: HoneySwapPoolV2) => {
+          pool.poolCode.pool.addRegisteredAsset(args.asset, '0x')
+        })
+        logger.extractorWarning(`HoneySwapV2: new vault created`)
+        return ['eventKnown', eventName]
+      }
+    }
+    return ['eventUnknown']
   }
 
   // Returns whether operation is successful
@@ -253,7 +234,6 @@ export class HoneySwapExtractorV2 {
     assetAmount: bigint,
     blockNumber: number,
   ): boolean {
-    // Don't apply change if block has already been seen
     if (blockNumber < honeySwapPool.latestReserveBlock) {
       logger.extractorInfo(
         `HoneySwap: Block already seen ${blockNumber} ${honeySwapPool.latestReserveBlock}`,
@@ -261,7 +241,6 @@ export class HoneySwapExtractorV2 {
       return false
     }
 
-    // Inc reserves to the pool if minting otherwise decreases
     const success = honeySwapPool.poolCode.pool.addAssetReserves(
       assetAmount * (isMint ? 1n : -1n),
     )
@@ -330,6 +309,26 @@ export class HoneySwapExtractorV2 {
     this.taskCounter.dec()
   }
 
+  private updateAssetWeights = async () => {
+    try {
+      const weights = (await this.multiCallAggregator.client.readContract({
+        address: this.factory.honeyFactory,
+        abi: honeyV2FactoryAbi,
+        functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
+      })) as bigint[]
+
+      this.poolMap.forEach((pool: HoneySwapPoolV2) => {
+        weights.forEach((weight: bigint, i: number) => {
+          const assets = this.registeredAssets
+          pool.poolCode.pool.updateFactoryWeights(assets[i], weight)
+          logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
+        })
+      })
+    } catch (_) {
+      logger.extractorWarning('Updated Weights Failed')
+    }
+  }
+
   private normalizeReserves(reserves: bigint, decimals: number): bigint {
     if (decimals === 18) {
       return reserves
@@ -351,7 +350,7 @@ export class HoneySwapExtractorV2 {
       this.updateAssetWeights()
     })
 
-    this.consoleLog(
+    logger.info(
       `HSExt is started and ready(${Math.round(
         performance.now() - startTime,
       )}ms) ${this.poolMap.size} pools`,
@@ -363,20 +362,7 @@ export class HoneySwapExtractorV2 {
     return this.poolMap.get(asset.toLowerCase())
   }
 
-  getPoolForTokenPair(
-    token0: Token,
-    token1: Token,
-  ): HoneySwapPoolCodeV2 | undefined {
-    if (token0.address.toLowerCase() === this.factory.honey.toLowerCase()) {
-      return this.getHoneySwapPool(token1.address)?.poolCode
-    }
-    if (token1.address.toLowerCase() === this.factory.honey.toLowerCase()) {
-      return this.getHoneySwapPool(token0.address)?.poolCode
-    }
-  }
-
   private async addPoolsFromFactory() {
-    // Get all assets and vaults from factory
     try {
       const honey = this.tokenManager.getKnownToken(
         this.factory.honey,
@@ -408,9 +394,8 @@ export class HoneySwapExtractorV2 {
           honeyV2FactoryAbi,
           assets.map((asset) => [HoneyV2FactoryFunctions.VAULTS, [asset]]),
         )
-      const vaults = vaultAddresses as Address[]
 
-      // This is the number to use
+      const vaults = vaultAddresses as Address[]
       const { returnValues: assetReserves, blockNumber: latestReserveBlock } =
         await this.multiCallAggregator.callSameBlock(
           vaults.map((vault) => ({
@@ -504,7 +489,6 @@ export class HoneySwapExtractorV2 {
         })
         .filter((x) => !!x)
 
-      // Update poolMap with new pool
       honeySwapPools.forEach((pool, i: number) => {
         const asset = pool.poolCode.pool.token0.address.toLowerCase()
         const feedId = feedIds[i] as Hex
@@ -526,26 +510,6 @@ export class HoneySwapExtractorV2 {
     }
   }
 
-  private updateAssetWeights = async () => {
-    try {
-      const weights = (await this.multiCallAggregator.client.readContract({
-        address: this.factory.honeyFactory,
-        abi: honeyV2FactoryAbi,
-        functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
-      })) as bigint[]
-
-      this.poolMap.forEach((pool: HoneySwapPoolV2) => {
-        weights.forEach((weight: bigint, i: number) => {
-          const assets = this.registeredAssets
-          pool.poolCode.pool.updateFactoryWeights(assets[i], weight)
-          logger.info(`Updated Weights: ${assets[i]}: ${weight}`)
-        })
-      })
-    } catch (_) {
-      logger.extractorWarning('Updated Weights Failed')
-    }
-  }
-
   private parseConversionRate(rate: bigint): number {
     invariant(rate >= 0n, 'Honeyswap Conversion rate is negative')
     return Number(10n ** 18n - rate) / 1e18
@@ -558,17 +522,6 @@ export class HoneySwapExtractorV2 {
       .toArray()
   }
 
-  getTokensPoolsQuantity(tokenMap: Map<Token, number>) {
-    const add = (token: RToken) => {
-      const num = tokenMap.get(token as Token) || 0
-      tokenMap.set(token as Token, num + 1)
-    }
-    Array.from(this.poolMap.values()).forEach((asset) => {
-      add(asset.poolCode.pool.token0)
-      add(asset.poolCode.pool.token1)
-    })
-  }
-
   public updateAssetCollateral = (asset: Address, collateral: boolean) => {
     if (!this.assetCollateralMap.has(asset)) {
       this.assetCollateralMap.set(asset, collateral)
@@ -579,12 +532,6 @@ export class HoneySwapExtractorV2 {
     if (!this.assetWeightMap.has(asset)) {
       this.assetWeightMap.set(asset, weight)
     }
-  }
-
-  private consoleLog(log: string) {
-    logger.extractorInfo(
-      `HoneySwap-${this.multiCallAggregator.chainId}: ${log}`,
-    )
   }
 
   isStarted() {
