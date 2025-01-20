@@ -1,13 +1,7 @@
-import type { Address } from 'viem'
+import type { Address, Hex } from 'viem'
 import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
-
-type HoneyFactoryState = {
-  collateral: Map<Address, boolean>
-  weights: Map<Address, bigint>
-  prices: Map<Address, number>
-}
 
 /**
  * Token0 is the asset, token1 is the honey
@@ -17,7 +11,10 @@ export class HoneySwapRPoolV2 extends RPool {
   public basketModeMint: boolean
   public basketModeRedeem: boolean
 
-  public readonly factoryState: HoneyFactoryState
+  public readonly collateral: Map<Address, boolean>
+  public readonly weights: Map<Address, bigint>
+  public readonly prices: Map<Address, number>
+  public readonly feedIds: Map<Address, Hex>
   public readonly assets: Address[]
 
   private readonly lowerPegOffset = 0.002e18
@@ -30,14 +27,17 @@ export class HoneySwapRPoolV2 extends RPool {
     fee: number,
     reserve0: bigint,
     forcedBasketMode: boolean,
-    factoryState: HoneyFactoryState,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
-    this.factoryState = factoryState
-    this.assets = Array.from(Object.values(factoryState.collateral))
     this.reserve0 = reserve0
     this.reserve1 = -1n
+
+    this.assets = []
+    this.collateral = new Map()
+    this.weights = new Map()
+    this.prices = new Map()
+    this.feedIds = new Map()
 
     if (this.forcedBasketMode) {
       this.basketModeMint = true
@@ -202,7 +202,7 @@ export class HoneySwapRPoolV2 extends RPool {
     if (this.forcedBasketMode) return true
 
     const assets = this.assets
-    const cMap = this.factoryState.collateral
+    const cMap = this.collateral
 
     for (let i = 0; i < assets.length; i++) {
       const isPegged = this.isPegged(assets[i]!)
@@ -215,7 +215,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private isPegged(_asset: Address) {
-    const priceMap = this.factoryState.prices
+    const priceMap = this.prices
     const price = priceMap.get(_asset)
     if (!priceMap.has(_asset) || !price) return false
 
@@ -236,7 +236,7 @@ export class HoneySwapRPoolV2 extends RPool {
     _filterBadCollaterals: boolean,
     _filterPausedCollateral: boolean,
   ): bigint[] {
-    const weights = this.factoryState.weights.values()
+    const weights = this.weights.values()
     return Array.from(weights)
   }
 
@@ -276,6 +276,32 @@ export class HoneySwapRPoolV2 extends RPool {
     } else {
       exponent = assetDecimals - vaultDecimals
       return shares * 10 ** exponent
+    }
+  }
+
+  public addRegisteredAsset = (asset: Address, feedId: Hex) => {
+    if (!this.prices.has(asset)) {
+      this.feedIds.set(asset, feedId)
+      this.prices.set(asset, 0)
+      this.assets.push(asset)
+    }
+  }
+
+  public updateFactoryPrices = (asset: Address, price: number) => {
+    if (this.prices.has(asset)) {
+      this.prices.set(asset, price)
+    }
+  }
+
+  public updateFactoryWeights = (asset: Address, weight: bigint) => {
+    if (this.weights.has(asset)) {
+      this.weights.set(asset, weight)
+    }
+  }
+
+  public updateFactoryCollateral = (asset: Address, collateral: boolean) => {
+    if (this.collateral.has(asset)) {
+      this.collateral.set(asset, collateral)
     }
   }
 }

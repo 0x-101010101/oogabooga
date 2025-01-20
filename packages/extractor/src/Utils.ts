@@ -93,6 +93,31 @@ export const get = async <T = unknown>(
   }
 }
 
+export const stream = async (url: string, config?: RequestInit) => {
+  try {
+    const response = await fetchWithTimeout(
+      url,
+      {
+        method: 'GET',
+        headers: {
+          ...DEFAULT_HEADERS,
+          ...config?.headers,
+        },
+        ...config,
+      },
+      DEFAULT_TIMEOUT,
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+
+    return response
+  } catch (error: any) {
+    throw new Error(error)
+  }
+}
+
 export const post = async <T = unknown, D = any>(
   url: string,
   data?: D,
