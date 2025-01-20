@@ -5,6 +5,7 @@ import {
   burnAction,
   mintAction,
   obTradingLedgerBalance,
+  obTradingLedgerRegistration,
   obTradingLedgerSwap,
   oogaBuck,
 } from '@oogabooga/ponder/schema'
@@ -56,6 +57,7 @@ export class TradingCompetitionAnalytics {
         beraBalance?: bigint
         totalVolumeUsd?: number
         totalBalanceUsd?: number
+        username?: string
         latestThreeSwaps: {
           tokenIn: Address
           tokenOut: Address
@@ -65,13 +67,14 @@ export class TradingCompetitionAnalytics {
       }
     >()
 
-    for (const { player, balance, position } of beraBalance) {
+    for (const { player, balance, position, username } of beraBalance) {
       const x = players.get(player)
       players.set(player, {
         ...x,
         latestThreeSwaps: [],
         position: Number(position),
         beraBalance: balance,
+        username,
       })
     }
 
@@ -203,8 +206,13 @@ export class TradingCompetitionAnalytics {
         player: obTradingLedgerBalance.player,
         balance: obTradingLedgerBalance.balance,
         position: sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`,
+        username: obTradingLedgerRegistration.twitterUsername,
       })
       .from(obTradingLedgerBalance)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerBalance.player, obTradingLedgerRegistration.player),
+      )
       .where(
         and(
           eq(obTradingLedgerBalance.token, zeroAddress),
