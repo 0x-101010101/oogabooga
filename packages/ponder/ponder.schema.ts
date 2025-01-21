@@ -11,7 +11,9 @@ export const obTradingLedgerBalance = onchainTable(
     txnHashUpdated: t.hex().notNull(),
     contract: t.hex().notNull(),
   }),
-  (table) => ({ pk: primaryKey({ columns: [table.player, table.token] }) }),
+  (table) => ({
+    pk: primaryKey({ columns: [table.player, table.token, table.contract] }),
+  }),
 )
 
 export const obTradingLedgerSwap = onchainTable(
