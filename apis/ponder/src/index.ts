@@ -28,7 +28,7 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
     .insert(obTradingLedgerBalance)
     .values({
       player: event.args.player,
-      token: event.args.outputToken,
+      token: event.args.inputToken,
       balance: event.args.inputTokenBalance,
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),

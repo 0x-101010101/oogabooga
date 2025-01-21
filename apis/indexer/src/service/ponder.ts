@@ -227,6 +227,7 @@ export class TradingCompetitionAnalytics {
         and(
           eq(obTradingLedgerBalance.token, zeroAddress),
           eq(obTradingLedgerBalance.contract, this.contractFilter),
+          eq(obTradingLedgerRegistration.contract, this.contractFilter),
         ),
       )
       .orderBy(desc(obTradingLedgerBalance.balance))
