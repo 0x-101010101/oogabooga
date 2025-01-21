@@ -1,4 +1,4 @@
-import type { Address, Hex } from 'viem'
+import type { Address } from 'viem'
 import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
@@ -10,12 +10,6 @@ export class HoneySwapRPoolV2 extends RPool {
   public forcedBasketMode: boolean
   public isBasketModeMint: boolean
   public isBasketModeRedeem: boolean
-
-  public readonly collateral: Map<Address, boolean>
-  public readonly weights: Map<Address, bigint>
-  public readonly prices: Map<Address, number>
-  public readonly feedIds: Map<Address, Hex>
-  public readonly assets: Address[]
 
   constructor(
     address: Address,
@@ -33,12 +27,6 @@ export class HoneySwapRPoolV2 extends RPool {
     this.isBasketModeRedeem = isBasketModeRedeem
     this.reserve0 = reserve0
     this.reserve1 = -1n
-
-    this.assets = []
-    this.collateral = new Map()
-    this.weights = new Map()
-    this.prices = new Map()
-    this.feedIds = new Map()
   }
 
   updateAssetReserves(assetReserve: bigint): void {
