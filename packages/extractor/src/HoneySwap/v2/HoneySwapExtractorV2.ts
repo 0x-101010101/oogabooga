@@ -162,6 +162,7 @@ export class HoneySwapExtractorV2 {
         )
 
       const assets = registeredAssets as Address[]
+      this.registeredAssets = assets
 
       const { returnValues: vaultAddresses } =
         await this.multiCallAggregator.callContractSameBlock(

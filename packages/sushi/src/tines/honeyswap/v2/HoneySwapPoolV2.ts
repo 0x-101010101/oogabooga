@@ -25,7 +25,7 @@ export class HoneySwapRPoolV2 extends RPool {
     reserve0: bigint,
     forcedBasketMode: boolean,
   ) {
-    super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
+    super(address, token0, token1, fee, reserve0, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
     this.reserve0 = reserve0
     this.reserve1 = -1n
@@ -50,6 +50,40 @@ export class HoneySwapRPoolV2 extends RPool {
 
   public updateForcedBasketMode(forcedBasketMode: boolean): void {
     this.forcedBasketMode = forcedBasketMode
+  }
+
+  public addRegisteredAsset = (asset: Address, feedId: Hex) => {
+    if (!this.prices.has(asset)) {
+      this.feedIds.set(asset, feedId)
+      this.prices.set(asset, 0)
+      this.assets.push(asset)
+    }
+  }
+
+  public updateFactoryPrices = (asset: Address, price: number) => {
+    if (this.prices.has(asset)) {
+      this.prices.set(asset, price)
+    }
+  }
+
+  public updateFactoryWeights = (asset: Address, weight: bigint) => {
+    this.weights.set(asset, weight)
+  }
+
+  public updateFactoryCollateral = (asset: Address, collateral: boolean) => {
+    this.collateral.set(asset, collateral)
+  }
+
+  override calcOutByInReal(amountIn: number, direction: boolean): number {
+    const out = this._calcOutByIn(amountIn, direction).out
+    return Math.floor(out) // rounding of output
+  }
+
+  public calcCurrentPriceWithoutFee(direction: boolean): number {
+    const exponent = direction
+      ? this.token1.decimals - this.token0.decimals
+      : this.token0.decimals - this.token1.decimals
+    return 10 ** exponent
   }
 
   override calcInByOut(
@@ -109,7 +143,7 @@ export class HoneySwapRPoolV2 extends RPool {
     return res
   }
 
-  _calcOutByIn(
+  private _calcOutByIn(
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
@@ -129,7 +163,7 @@ export class HoneySwapRPoolV2 extends RPool {
     return { out: Math.floor(out * (1 - this.fee)), gasSpent: this.swapGasCost }
   }
 
-  _calcInByOut(
+  private _calcInByOut(
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
@@ -148,12 +182,12 @@ export class HoneySwapRPoolV2 extends RPool {
     return { inp: Math.floor(inp / (1 - this.fee)), gasSpent: this.swapGasCost }
   }
 
-  _calcInByOutBasketMode(amount: number, _direction: boolean) {
+  private _calcInByOutBasketMode(amount: number, _direction: boolean) {
     const asset = this.token0.address as Address
     const weights = this.getWeights(false, true)
     const rIndex = this.lookupRegistrationIndex(asset)
 
-    if (!rIndex) throw new Error('Asset not registered')
+    if (rIndex === undefined) throw new Error('Asset not registered')
 
     const refAssetWeight = Number(weights[rIndex])
 
@@ -169,62 +203,67 @@ export class HoneySwapRPoolV2 extends RPool {
     const assets = this.assets
 
     for (let i = 0; i < assets.length; i++) {
-      amount = (refAmount * Number(weights[i])!) / 1e18
+      let adjustedAmount = (refAmount * Number(weights[i])!) / 1e18
 
-      amount = this.convertToAssets(
-        amount,
-        this.token0.decimals,
-        this.token1.decimals,
-      )
-      honeyToMint += this.applyFee(amount)
+      if (_direction) {
+        adjustedAmount = this.convertToAssets(
+          adjustedAmount,
+          this.token0.decimals,
+          this.token1.decimals,
+        )
+      } else {
+        adjustedAmount = this.convertToAssets(
+          adjustedAmount,
+          this.token1.decimals,
+          this.token0.decimals,
+        )
+      }
+
+      honeyToMint += this.applyFee(adjustedAmount)
     }
+
     return {
       inp: honeyToMint,
       gasSpent: this.swapGasCost,
     }
   }
 
-  public _calcOutByInBasketMode(amount: number, direction: boolean) {
+  private _calcOutByInBasketMode(amount: number, direction: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
-      if (!this.isBasketModeEnabled(false)) {
-        return {
-          out: Math.floor(amount / (1 - this.fee)),
-          gasSpent: this.swapGasCost,
-        }
-      } else {
-        const weights = this.getWeights(false, true)
-        const assets = this.assets
+      return {
+        out: Math.floor(amount * (1 - this.fee)),
+        gasSpent: this.swapGasCost,
+      }
+    } else {
+      const weights = this.getWeights(false, true)
+      const assets = this.assets
 
-        let honeyToRedeem = 0
-        for (let i = 0; i < assets.length; i++) {
-          amount = (amount * Number(weights[i])!) / 1e18
-          honeyToRedeem += Math.floor(amount / (1 - this.fee))
+      let honeyToRedeem = 0
+      for (let i = 0; i < assets.length; i++) {
+        let adjustedAmount = (amount * Number(weights[i])!) / 1e18
+
+        if (direction) {
+          adjustedAmount = this.convertToAssets(
+            adjustedAmount,
+            this.token0.decimals,
+            this.token1.decimals,
+          )
+        } else {
+          adjustedAmount = this.convertToAssets(
+            adjustedAmount,
+            this.token1.decimals,
+            this.token0.decimals,
+          )
         }
-        return {
-          out: honeyToRedeem,
-          gasSpent: this.swapGasCost,
-        }
+
+        honeyToRedeem += Math.floor(adjustedAmount * (1 - this.fee))
+      }
+
+      return {
+        out: honeyToRedeem,
+        gasSpent: this.swapGasCost,
       }
     }
-    const exponent = direction
-      ? this.token0.decimals - this.token1.decimals
-      : this.token1.decimals - this.token0.decimals
-
-    const value = amount * 10 ** exponent
-    const returnValue = Math.floor(value / (1 - this.fee))
-    return { out: returnValue, gasSpent: this.swapGasCost }
-  }
-
-  override calcOutByInReal(amountIn: number, direction: boolean): number {
-    const out = this._calcOutByIn(amountIn, direction).out
-    return Math.floor(out) // rounding of output
-  }
-
-  calcCurrentPriceWithoutFee(direction: boolean): number {
-    const exponent = direction
-      ? this.token1.decimals - this.token0.decimals
-      : this.token0.decimals - this.token1.decimals
-    return 10 ** exponent
   }
 
   private isBasketModeEnabled(isMint: boolean) {
@@ -308,32 +347,6 @@ export class HoneySwapRPoolV2 extends RPool {
     } else {
       exponent = assetDecimals - vaultDecimals
       return shares * 10 ** exponent
-    }
-  }
-
-  public addRegisteredAsset = (asset: Address, feedId: Hex) => {
-    if (!this.prices.has(asset)) {
-      this.feedIds.set(asset, feedId)
-      this.prices.set(asset, 0)
-      this.assets.push(asset)
-    }
-  }
-
-  public updateFactoryPrices = (asset: Address, price: number) => {
-    if (this.prices.has(asset)) {
-      this.prices.set(asset, price)
-    }
-  }
-
-  public updateFactoryWeights = (asset: Address, weight: bigint) => {
-    if (this.weights.has(asset)) {
-      this.weights.set(asset, weight)
-    }
-  }
-
-  public updateFactoryCollateral = (asset: Address, collateral: boolean) => {
-    if (this.collateral.has(asset)) {
-      this.collateral.set(asset, collateral)
     }
   }
 }
