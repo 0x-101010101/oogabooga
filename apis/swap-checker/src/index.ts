@@ -1,4 +1,4 @@
-import { createElysiaCore } from '@oogabooga/core/elysia'
+import { createElysiaCore, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { testSwap } from './checker'
 import {
@@ -21,15 +21,29 @@ createElysiaCore({
   logger,
   port: PORT,
   prefix: '',
-}).get('swap', async ({ error }) => {
-  const res = await Promise.all(
-    TRADES.map((trade) =>
-      testSwap(trade.tokenIn, trade.tokenOut, trade.amount, ACCOUNT),
-    ),
-  )
-  if (res.every((x) => x)) {
-    return 'All swaps successful'
-  } else {
-    return error(400, 'Some failed')
-  }
-})
+}).get(
+  'swap',
+  async ({ error, query }) => {
+    const res = await Promise.all(
+      TRADES.map((trade) =>
+        testSwap(
+          trade.tokenIn,
+          trade.tokenOut,
+          trade.amount,
+          ACCOUNT,
+          query.env === 'production',
+        ),
+      ),
+    )
+    if (res.every((x) => x)) {
+      return 'All swaps successful'
+    } else {
+      return error(400, 'Some failed')
+    }
+  },
+  {
+    query: t.Object({
+      env: t.UnionEnum(['production', 'development']),
+    }),
+  },
+)

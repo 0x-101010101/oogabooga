@@ -17,12 +17,13 @@ export const testSwap = async (
   tokenOut: TradeToken,
   amount: bigint,
   account: Address,
+  isProd: boolean,
 ): Promise<boolean> => {
   logger.info(
     `Testing ${formatUnits(amount, tokenOut.decimals)} ${tokenIn.symbol} => ${tokenOut.symbol}`,
   )
   const queryStart = performance.now()
-  const swapQuery = await routerAPIClient.route.swap.v1.get({
+  const swapQuery = await routerAPIClient(isProd).route.swap.v1.get({
     $query: {
       amount: BigInt(amount),
       tokenIn: tokenIn.address,
