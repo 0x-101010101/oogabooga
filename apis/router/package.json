@@ -21,7 +21,7 @@
     "@oogabooga/router": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.22.9"
+    "viem": "2.22.10"
   },
   "devDependencies": {
     "artillery": "2.0.21",
