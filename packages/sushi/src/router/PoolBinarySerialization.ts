@@ -1,6 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
@@ -250,17 +249,6 @@ export function serializePoolsBinary(
         stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0)
         stream.uint8(p.forcedBasketMode ? 1 : 0)
-        // stream.uint16(Object.keys(p.factoryState).length) // write factory global state maps
-
-        // for (const [mapKey, mapping] of Object.entries(p.factoryState)) {
-        //   stream.str16UTF8(mapKey)
-        //   stream.uint16(Object.keys(mapping).length)
-
-        //   for (const [key, value] of Object.entries(mapping)) {
-        //     stream.str16UTF8(key)
-        //     stream.bigInt(value)
-        //   }
-        // }
       } else if (pc instanceof MarginalPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -788,24 +776,6 @@ function readHoneySwapV2RPool(
   const reserve0 = stream.bigUInt()
   const forcedBasketMode = stream.uint8() > 0
 
-  const numMappings = stream.uint16()
-  const factoryState: Record<Address, Record<Address, any>> = {}
-
-  for (let i = 0; i < numMappings; ++i) {
-    const mapKey = stream.str16UTF8() as Address
-
-    const numKeyValuePairs = stream.uint16()
-    const stateMapping: Record<string, bigint> = {}
-
-    for (let j = 0; j < numKeyValuePairs; ++j) {
-      const key = stream.str16UTF8() as Address
-      const value = stream.bigInt()
-      stateMapping[key] = value
-    }
-
-    factoryState[mapKey] = stateMapping
-  }
-
   return new HoneySwapRPoolV2(
     address,
     token0,
@@ -813,7 +783,6 @@ function readHoneySwapV2RPool(
     fee,
     reserve0,
     forcedBasketMode,
-    // factoryState as any,
   )
 }
 

@@ -93,7 +93,10 @@ export const get = async <T = unknown>(
   }
 }
 
-export const stream = async (url: string, config?: RequestInit) => {
+export const stream = async (
+  url: string,
+  config?: RequestInit,
+): Promise<ReadableStreamDefaultReader<any>> => {
   try {
     const response = await fetchWithTimeout(
       url,
@@ -112,7 +115,12 @@ export const stream = async (url: string, config?: RequestInit) => {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
 
-    return response
+    if (!response?.body || typeof response.body.getReader !== 'function') {
+      throw new Error(
+        'Response body is not streamable or getReader is not available',
+      )
+    }
+    return response.body.getReader() as ReadableStreamDefaultReader<any>
   } catch (error: any) {
     throw new Error(error)
   }

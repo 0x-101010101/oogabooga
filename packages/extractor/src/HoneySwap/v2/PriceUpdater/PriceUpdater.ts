@@ -15,15 +15,19 @@ export class PriceUpdater {
   public streamUrl: string
   public unWatchBlocks?: () => void
 
-  private isInitialised = false
+  private isInitialised: boolean
+  private streamReader: ReadableStreamDefaultReader<any> | null = null
+  private isStreaming: boolean
 
   constructor() {
+    this.isInitialised = false
+    this.isStreaming = false
     this.streamUrl = this.generateStreamUrl()
   }
 
   public init = (assetIds?: Hex[]) => {
     if (this.isInitialised) {
-      throw new Error('Already Initalised')
+      throw new Error('Already Initialised')
     }
     if (assetIds) {
       assetIds.forEach((assetId) => {
@@ -37,22 +41,22 @@ export class PriceUpdater {
   private streamAssetPrices = async () => {
     try {
       if (!this.isInitialised) {
-        throw new Error('price updater not initialized')
+        throw new Error('Price updater not initialized')
       }
-      const response = await stream(this.generateStreamUrl())
-      const streamReader = response?.body?.getReader?.()
 
       const decoder = new TextDecoder()
-      let streamFinished = false
+      this.streamReader = await stream(this.generateStreamUrl())
 
-      while (!streamFinished) {
-        const { value, done } = await streamReader?.read()!
+      let streamFinished = false
+      this.isStreaming = true
+
+      while (!streamFinished && this.isStreaming) {
+        const { value, done } = await this.streamReader?.read()!
         streamFinished = done
 
         if (!value) continue
         const decodedStream = decoder.decode(value, { stream: true })
         const stream = decodedStream.slice(5, decodedStream.length - 1)
-
         try {
           const data = JSON.parse(stream) as PriceRes
           for (const { id, price } of data.parsed) {
@@ -71,6 +75,8 @@ export class PriceUpdater {
       }
     } catch (error) {
       logger.extractorWarning(`Updated Prices: Failed ${error}`)
+    } finally {
+      this.isStreaming = false
     }
   }
 
@@ -103,10 +109,14 @@ export class PriceUpdater {
   }
 
   public stopPriceWatcher = () => {
-    if (!this.isInitialised || !this.unWatchBlocks) {
-      throw new Error('Price watcher not running')
+    if (!this.isInitialised || !this.isStreaming) {
+      throw new Error('Price watcher not running or already stopped')
     }
-    this.unWatchBlocks()
+    this.isStreaming = false
+    if (this.streamReader) {
+      this.streamReader.cancel()
+    }
+
     this.isInitialised = false
   }
 

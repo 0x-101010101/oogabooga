@@ -25,7 +25,7 @@ export class HoneySwapRPoolV2 extends RPool {
     reserve0: bigint,
     forcedBasketMode: boolean,
   ) {
-    super(address, token0, token1, fee, reserve0, -1n, 0, 150_000)
+    super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
     this.forcedBasketMode = forcedBasketMode
     this.reserve0 = reserve0
     this.reserve1 = -1n
