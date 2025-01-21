@@ -77,7 +77,7 @@ export const HoneyV2FnsToAbiMap = {
     'function isBasketModeEnabled(bool isMint) returns (bool basketMode)',
   ),
   [HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET]: parseAbiItem(
-    'function isBadCollateralAsset(bool asset) returns (bool badCollateral)',
+    'function isBadCollateralAsset(address asset) returns (bool badCollateral)',
   ),
   [HoneyV2FactoryFunctions.GET_WEIGHTS]: parseAbiItem(
     'function getWeights() returns (uint256[] memory w)',

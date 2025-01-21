@@ -25,7 +25,7 @@ export class PriceUpdater {
     this.streamUrl = this.generateStreamUrl()
   }
 
-  public init = (assetIds?: Hex[]) => {
+  public init = (assetIds?: Hex[], cb?: () => void) => {
     if (this.isInitialised) {
       throw new Error('Already Initialised')
     }
@@ -35,10 +35,10 @@ export class PriceUpdater {
       })
     }
     this.isInitialised = true
-    this.streamAssetPrices()
+    this.streamAssetPrices(cb)
   }
 
-  private streamAssetPrices = async () => {
+  private streamAssetPrices = async (callBack?: () => void) => {
     try {
       if (!this.isInitialised) {
         throw new Error('Price updater not initialized')
@@ -65,12 +65,8 @@ export class PriceUpdater {
             const pool = this.poolMap.get(asset as Address)
 
             if (!pool || !asset) continue
-
-            pool?.poolCode.pool.updateFactoryPrices(
-              asset as Address,
-              Number(price.price),
-            )
             this.assetPriceMap.set(`${'0x'}${id}`, Number(price.price))
+            callBack?.()
           }
         } catch (_: any) {}
       }
