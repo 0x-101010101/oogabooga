@@ -248,7 +248,6 @@ export function serializePoolsBinary(
         stream.uint24(tokenIndex.get(p.token1.address) as number)
         stream.uint24(p.fee * FEE_FRACTIONS) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0)
-        stream.uint8(p.forcedBasketMode ? 1 : 0)
         stream.uint8(p.isBasketModeMint ? 1 : 0)
         stream.uint8(p.isBasketModeRedeem ? 1 : 0)
       } else if (pc instanceof MarginalPoolCode) {
@@ -776,7 +775,6 @@ function readHoneySwapV2RPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
-  const forcedBasketMode = stream.uint8() > 0
   const isBasketModeMint = stream.uint8() > 0
   const isBasketModeRedeem = stream.uint8() > 0
 
@@ -786,7 +784,6 @@ function readHoneySwapV2RPool(
     token1,
     fee,
     reserve0,
-    forcedBasketMode,
     isBasketModeMint,
     isBasketModeRedeem,
   )

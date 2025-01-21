@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
+import { PYTH_ORACLE_ENDPOINT } from 'sushi/config'
 import type { Token } from 'sushi/currency'
 import { PoolCode } from 'sushi/router'
 import type { Address, PublicClient } from 'viem'
@@ -220,6 +221,7 @@ export class Extractor {
         args.factoryHoneySwapV2,
         args.cacheDir,
         this.logFilter,
+        PYTH_ORACLE_ENDPOINT,
         this.multiCallAggregator,
         this.tokenManager,
       )

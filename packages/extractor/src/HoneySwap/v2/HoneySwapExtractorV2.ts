@@ -6,7 +6,7 @@ import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2 } from 'sushi'
-import { PYTH_ORACLE_ADDRESS } from 'sushi/config'
+import { PYTH_ORACLE_ADDRESS, type PythChainId } from 'sushi/config'
 import { HoneySwapRPoolV2 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -49,6 +49,7 @@ export class HoneySwapExtractorV2 {
   public isBasketModeMint = false
   public isBasketModeRedeem = false
   public registeredAssets: Address[] = []
+  public priceWatcherEndpoint: string
 
   private priceWatcher: PriceUpdater
   private started = false
@@ -60,13 +61,15 @@ export class HoneySwapExtractorV2 {
     factory: FactoryHoneySwap,
     cacheDir: string,
     logFilter: LogFilter2,
+    priceWatcherEndpoint: string,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
     this.factory = factory
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
-    this.priceWatcher = new PriceUpdater()
+    this.priceWatcherEndpoint = priceWatcherEndpoint
+    this.priceWatcher = new PriceUpdater(this.priceWatcherEndpoint)
 
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
@@ -210,18 +213,18 @@ export class HoneySwapExtractorV2 {
           ]),
         )
 
-      assetCollateral.forEach((colateral, i) =>
-        this.updateFactoryCollateral(assets[i], colateral as boolean),
+      assetCollateral.forEach((collateral, i) =>
+        this.updateFactoryCollateral(assets[i], collateral as boolean),
       )
 
       const { returnValues: feedIds } =
         await this.multiCallAggregator.callContractSameBlock(
-          PYTH_ORACLE_ADDRESS[this.multiCallAggregator.chainId],
+          PYTH_ORACLE_ADDRESS[this.multiCallAggregator.chainId as PythChainId],
           honeyPriceFeedAbi,
           assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
         )
 
-      const forcedBasketMode =
+      this.forcedBasketMode =
         (await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
           abi: honeyV2FactoryAbi,
@@ -263,8 +266,7 @@ export class HoneySwapExtractorV2 {
             asset?.toRToken,
             honey,
             this.parseConversionRate(mintRate),
-            normalizedReserves,
-            forcedBasketMode,
+            normalizedReserves ?? -1n,
             this.isBasketModeMint,
             this.isBasketModeRedeem,
           )
@@ -321,6 +323,8 @@ export class HoneySwapExtractorV2 {
         assetReserves,
         honeySwapPool.poolCode.pool.token0.decimals,
       )
+
+      if (!normalizedReserves) return
 
       honeySwapPool.poolCode.pool.updateAssetReserves(normalizedReserves)
       honeySwapPool.latestReserveBlock = blockNumber
@@ -463,14 +467,14 @@ export class HoneySwapExtractorV2 {
 
   private isBasketModeEnabled(isMint: boolean) {
     if (this.forcedBasketMode) return true
-
     const assets = this.registeredAssets
-    const cMap = this.collateral
 
     for (let i = 0; i < assets.length; i++) {
       const isPegged = this.isPegged(assets[i]!)
+
       if (isMint) {
-        const badCollateral = !cMap.get(assets[i]!)
+        const badCollateral = !this.collateral.get(assets[i]!)
+
         if (isPegged && !badCollateral) return false
       } else if (!isPegged) return true
     }
@@ -509,14 +513,18 @@ export class HoneySwapExtractorV2 {
     return this.poolMap.get(asset.toLowerCase())
   }
 
-  private normalizeReserves(reserves: bigint, decimals: number): bigint {
+  private normalizeReserves(
+    reserves: bigint,
+    decimals: number,
+  ): bigint | undefined {
     if (decimals === 18) {
       return reserves
     } else if (decimals < 18) {
       return reserves / 10n ** (18n - BigInt(decimals))
     }
 
-    throw new Error(`HoneySwap: Asset decimals > 18 ${decimals}`)
+    logger.extractorWarning(`HoneySwap: Asset decimals > 18 ${decimals}`)
+    return undefined
   }
 
   private parseConversionRate(rate: bigint): number {

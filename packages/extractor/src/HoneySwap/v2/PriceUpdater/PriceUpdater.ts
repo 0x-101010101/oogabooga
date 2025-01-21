@@ -4,12 +4,11 @@ import type { Address, Hex } from 'viem'
 import { stream } from '../../../Utils'
 import type { PriceRes } from './types'
 
-const PYTH_STREAM_URL = 'https://hermes.pyth.network/v2/updates/price/stream'
-
 export class PriceUpdater {
   public readonly assetPriceMap: Map<Address, number> = new Map()
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly poolToFeedIdMap: Map<Hex, Address> = new Map()
+  public readonly pythBaseEndpoint: string
 
   public streamUrl: string
 
@@ -17,9 +16,10 @@ export class PriceUpdater {
   private streamReader: ReadableStreamDefaultReader<any> | null = null
   private isStreaming: boolean
 
-  constructor() {
+  constructor(pythBaseEndpoint: string) {
     this.isInitialised = false
     this.isStreaming = false
+    this.pythBaseEndpoint = pythBaseEndpoint
     this.streamUrl = this.generateStreamUrl()
   }
 
@@ -106,6 +106,6 @@ export class PriceUpdater {
     this.poolToFeedIdMap.forEach((_, feedId) => {
       params.append('ids[]', feedId)
     })
-    return `${PYTH_STREAM_URL}?${params.toString()}`
+    return `${this.pythBaseEndpoint}?${params.toString()}`
   }
 }
