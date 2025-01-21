@@ -28,7 +28,7 @@ export class TradingCompetitionAnalytics {
       this.getUserBeraBalance(player),
       this.getUserTotalUSDVolume(player),
     ])
-    if (!beraBalance || !totalVolumeUsd) {
+    if (beraBalance === undefined || totalVolumeUsd === undefined) {
       return
     }
     return {
