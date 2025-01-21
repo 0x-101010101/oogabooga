@@ -40,7 +40,6 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
       txnHashUpdated: event.transaction.hash,
-      contract: event.log.address,
     })
   await context.db
     .insert(obTradingLedgerBalance)
@@ -58,7 +57,6 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
       blockNumberUpdated: Number(event.block.number),
       timestampUpdated: new Date(Number(event.block.timestamp) * 1000),
       txnHashUpdated: event.transaction.hash,
-      contract: event.log.address,
     })
 })
 

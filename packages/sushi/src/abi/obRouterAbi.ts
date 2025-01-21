@@ -1,7 +1,10 @@
 export const OBRouterAbi = [
   {
     type: 'constructor',
-    inputs: [{ name: '_owner', type: 'address', internalType: 'address' }],
+    inputs: [
+      { name: '_owner', type: 'address', internalType: 'address' },
+      { name: '_weth', type: 'address', internalType: 'address' },
+    ],
     stateMutability: 'nonpayable',
   },
   { type: 'receive', stateMutability: 'payable' },
@@ -17,6 +20,27 @@ export const OBRouterAbi = [
     name: 'REFERRAL_WITH_FEE_THRESHOLD',
     inputs: [],
     outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'WETH',
+    inputs: [],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'addApprovedAddress',
+    inputs: [{ name: '_address', type: 'address', internalType: 'address' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'isApproved',
+    inputs: [{ name: '_address', type: 'address', internalType: 'address' }],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
     stateMutability: 'view',
   },
   {
@@ -64,6 +88,13 @@ export const OBRouterAbi = [
   },
   {
     type: 'function',
+    name: 'removeApprovedAddress',
+    inputs: [{ name: '_address', type: 'address', internalType: 'address' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'renounceOwnership',
     inputs: [],
     outputs: [],
@@ -78,12 +109,36 @@ export const OBRouterAbi = [
         type: 'tuple',
         internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
-          { name: 'inputToken', type: 'address', internalType: 'address' },
-          { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputToken', type: 'address', internalType: 'address' },
-          { name: 'outputQuote', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputReceiver', type: 'address', internalType: 'address' },
+          {
+            name: 'inputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'inputAmount',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'outputQuote',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputMin',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputReceiver',
+            type: 'address',
+            internalType: 'address',
+          },
         ],
       },
       { name: 'pathDefinition', type: 'bytes', internalType: 'bytes' },
@@ -95,42 +150,6 @@ export const OBRouterAbi = [
   },
   {
     type: 'function',
-    name: 'swapERC20Permit',
-    inputs: [
-      {
-        name: 'permit',
-        type: 'tuple',
-        internalType: 'struct IOBRouter.erc20PermitInfo',
-        components: [
-          { name: 'value', type: 'uint256', internalType: 'uint256' },
-          { name: 'deadline', type: 'uint256', internalType: 'uint256' },
-          { name: 'v', type: 'uint8', internalType: 'uint8' },
-          { name: 'r', type: 'bytes32', internalType: 'bytes32' },
-          { name: 's', type: 'bytes32', internalType: 'bytes32' },
-        ],
-      },
-      {
-        name: 'tokenInfo',
-        type: 'tuple',
-        internalType: 'struct IOBRouter.swapTokenInfo',
-        components: [
-          { name: 'inputToken', type: 'address', internalType: 'address' },
-          { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputToken', type: 'address', internalType: 'address' },
-          { name: 'outputQuote', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputReceiver', type: 'address', internalType: 'address' },
-        ],
-      },
-      { name: 'pathDefinition', type: 'bytes', internalType: 'bytes' },
-      { name: 'executor', type: 'address', internalType: 'address' },
-      { name: 'referralCode', type: 'uint32', internalType: 'uint32' },
-    ],
-    outputs: [{ name: 'amountOut', type: 'uint256', internalType: 'uint256' }],
-    stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
     name: 'swapPermit2',
     inputs: [
       {
@@ -138,9 +157,17 @@ export const OBRouterAbi = [
         type: 'tuple',
         internalType: 'struct IOBRouter.permit2Info',
         components: [
-          { name: 'contractAddress', type: 'address', internalType: 'address' },
+          {
+            name: 'contractAddress',
+            type: 'address',
+            internalType: 'address',
+          },
           { name: 'nonce', type: 'uint256', internalType: 'uint256' },
-          { name: 'deadline', type: 'uint256', internalType: 'uint256' },
+          {
+            name: 'deadline',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
           { name: 'signature', type: 'bytes', internalType: 'bytes' },
         ],
       },
@@ -149,12 +176,36 @@ export const OBRouterAbi = [
         type: 'tuple',
         internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
-          { name: 'inputToken', type: 'address', internalType: 'address' },
-          { name: 'inputAmount', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputToken', type: 'address', internalType: 'address' },
-          { name: 'outputQuote', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputMin', type: 'uint256', internalType: 'uint256' },
-          { name: 'outputReceiver', type: 'address', internalType: 'address' },
+          {
+            name: 'inputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'inputAmount',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'outputQuote',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputMin',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputReceiver',
+            type: 'address',
+            internalType: 'address',
+          },
         ],
       },
       { name: 'pathDefinition', type: 'bytes', internalType: 'bytes' },
@@ -228,7 +279,7 @@ export const OBRouterAbi = [
       {
         name: 'sender',
         type: 'address',
-        indexed: false,
+        indexed: true,
         internalType: 'address',
       },
       {
@@ -240,7 +291,7 @@ export const OBRouterAbi = [
       {
         name: 'inputToken',
         type: 'address',
-        indexed: false,
+        indexed: true,
         internalType: 'address',
       },
       {
@@ -252,7 +303,7 @@ export const OBRouterAbi = [
       {
         name: 'outputToken',
         type: 'address',
-        indexed: false,
+        indexed: true,
         internalType: 'address',
       },
       {
@@ -266,6 +317,12 @@ export const OBRouterAbi = [
         type: 'uint32',
         indexed: false,
         internalType: 'uint32',
+      },
+      {
+        name: 'to',
+        type: 'address',
+        indexed: false,
+        internalType: 'address',
       },
     ],
     anonymous: false,
@@ -324,6 +381,11 @@ export const OBRouterAbi = [
       { name: 'expected', type: 'uint256', internalType: 'uint256' },
       { name: 'received', type: 'uint256', internalType: 'uint256' },
     ],
+  },
+  {
+    type: 'error',
+    name: 'NotApprovedAddress',
+    inputs: [{ name: 'caller', type: 'address', internalType: 'address' }],
   },
   { type: 'error', name: 'NullBeneficiary', inputs: [] },
   {

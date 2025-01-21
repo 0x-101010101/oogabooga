@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/indexer/**",
     "packages/**",
     "!/*.md",
-    "bun.lock",
+    "bun.lockb",
     "package.json",
 ]
 

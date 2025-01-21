@@ -8,7 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "viem": "2.22.9",
+    "viem": "2.22.10",
     "sushi": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",

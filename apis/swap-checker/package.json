@@ -1,0 +1,24 @@
+{
+  "name": "@oogabooga/swap-checker-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build:bin": "bun build ./src/index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
+  },
+  "dependencies": {
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*",
+    "sushi": "workspace:*",
+    "viem": "^2.22.8"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*",
+    "@oogabooga/router-api": "workspace:*"
+  }
+}
