@@ -217,7 +217,9 @@ export const index = new Elysia()
           })
           .get(
             'user',
-            async ({ tradingCompetition, query: { address }, error }) => {
+            async ({ tradingCompetition, query: { address }, error, set }) => {
+              set.headers['cache-control'] =
+                's-maxage=3, stale-while-revalidate=3'
               const res = await tradingCompetition.getUserStats(address)
               if (!res) {
                 return error(422, 'User not found')
@@ -230,9 +232,11 @@ export const index = new Elysia()
               }),
             },
           )
-          .get('leaderboard', async ({ tradingCompetition }) =>
-            tradingCompetition.getLeaderboard(),
-          ),
+          .get('leaderboard', async ({ tradingCompetition, set }) => {
+            set.headers['cache-control'] =
+              's-maxage=3, stale-while-revalidate=3'
+            return tradingCompetition.getLeaderboard()
+          }),
       ),
   )
   .group('/admin', (app) =>
