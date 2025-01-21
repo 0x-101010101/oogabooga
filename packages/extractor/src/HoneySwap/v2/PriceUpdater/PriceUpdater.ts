@@ -43,7 +43,6 @@ export class PriceUpdater {
       if (!this.isInitialised) {
         throw new Error('Price updater not initialized')
       }
-
       const decoder = new TextDecoder()
       this.streamReader = await stream(this.generateStreamUrl())
 
