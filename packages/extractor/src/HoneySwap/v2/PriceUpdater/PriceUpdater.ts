@@ -52,9 +52,10 @@ export class PriceUpdater {
 
       while (!streamFinished && this.isStreaming) {
         const { value, done } = await this.streamReader?.read()!
-        streamFinished = done
 
+        streamFinished = done
         if (!value) continue
+
         const decodedStream = decoder.decode(value, { stream: true })
         const stream = decodedStream.slice(5, decodedStream.length - 1)
         try {
