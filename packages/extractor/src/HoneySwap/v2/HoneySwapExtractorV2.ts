@@ -28,7 +28,7 @@ import {
   HoneyV2PriceFunctions,
   honeyPriceFeedAbi,
 } from './PriceUpdater/PriceUpdater.abi.js'
-import { PriceUpdater } from './PriceUpdater/PriceUpdater.js'
+import { PythPriceWatcher } from './PriceUpdater/PriceUpdater.js'
 
 export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
@@ -51,7 +51,7 @@ export class HoneySwapExtractorV2 {
   public registeredAssets: Address[] = []
   public priceWatcherEndpoint: string
 
-  private priceWatcher: PriceUpdater
+  private priceWatcher: PythPriceWatcher
   private started = false
 
   /// @param client
@@ -69,7 +69,7 @@ export class HoneySwapExtractorV2 {
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
     this.priceWatcherEndpoint = priceWatcherEndpoint
-    this.priceWatcher = new PriceUpdater(this.priceWatcherEndpoint)
+    this.priceWatcher = new PythPriceWatcher(this.priceWatcherEndpoint)
 
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)

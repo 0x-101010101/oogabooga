@@ -4,7 +4,7 @@ import type { Address, Hex } from 'viem'
 import { stream } from '../../../Utils'
 import type { PriceRes } from './types'
 
-export class PriceUpdater {
+export class PythPriceWatcher {
   public readonly assetPriceMap: Map<Address, number> = new Map()
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly poolToFeedIdMap: Map<Hex, Address> = new Map()
