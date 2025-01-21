@@ -19,10 +19,3 @@ type HoneySwapPool<TVersion> = {
 
 export type HoneySwapPoolV1 = HoneySwapPool<HoneySwapPoolCode>
 export type HoneySwapPoolV2 = HoneySwapPool<HoneySwapPoolCodeV2>
-
-export type HoneyFactoryState = {
-  assets: Address[]
-  collateral: Map<Address, boolean>
-  weights: Map<Address, bigint>
-  prices: Map<Address, number>
-}
