@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/router/**",
     "packages/**",
     "!/*.md",
-    "bun.lock",
+    "bun.lockb",
     "package.json",
 ]
 

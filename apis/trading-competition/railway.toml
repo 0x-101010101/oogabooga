@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/trading-competition/**",
     "packages/**",
     "!/*.md",
-    "bun.lock",
+    "bun.lockb",
     "package.json",
 ]
 

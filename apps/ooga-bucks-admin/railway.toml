@@ -5,7 +5,7 @@ watchPatterns = [
     "apps/ooga-bucks-admin/**",
     "packages/**",
     "!/*.md",
-    "bun.lock",
+    "bun.lockb",
     "package.json",
     "turbo.json",
 ]
