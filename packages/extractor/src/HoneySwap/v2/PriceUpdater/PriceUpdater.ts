@@ -11,9 +11,7 @@ export class PriceUpdater {
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
   public readonly poolToFeedIdMap: Map<Hex, Address> = new Map()
 
-  public registeredAssets: Address[] = []
   public streamUrl: string
-  public unWatchBlocks?: () => void
 
   private isInitialised: boolean
   private streamReader: ReadableStreamDefaultReader<any> | null = null
@@ -76,27 +74,14 @@ export class PriceUpdater {
     }
   }
 
-  private generateStreamUrl = (): string => {
-    const params = new URLSearchParams()
-    this.poolToFeedIdMap.forEach((_, feedId) => {
-      params.append('ids[]', feedId)
-    })
-    return `${PYTH_STREAM_URL}?${params.toString()}`
-  }
-
   public addRegisteredAsset = (asset: Address | Hex) => {
     if (!this.assetPriceMap.has(asset)) {
       this.assetPriceMap.set(asset, 0)
-      this.registeredAssets.push(asset)
       this.streamUrl = this.generateStreamUrl()
     }
   }
 
-  public addFactoryPool = (
-    asset: Address | Hex,
-    pool: HoneySwapPoolV2,
-    id: Hex,
-  ) => {
+  public addFactoryPool = (asset: Address, pool: HoneySwapPoolV2, id: Hex) => {
     if (!this.poolMap.has(asset)) {
       this.poolMap.set(asset, pool)
       this.poolToFeedIdMap.set(id, asset)
@@ -116,5 +101,11 @@ export class PriceUpdater {
     this.isInitialised = false
   }
 
-  public getRegisteredAssets = () => this.registeredAssets
+  private generateStreamUrl = (): string => {
+    const params = new URLSearchParams()
+    this.poolToFeedIdMap.forEach((_, feedId) => {
+      params.append('ids[]', feedId)
+    })
+    return `${PYTH_STREAM_URL}?${params.toString()}`
+  }
 }
