@@ -201,7 +201,7 @@ export class HoneySwapExtractorV2 {
 
       const { returnValues: feedIds } =
         await this.multiCallAggregator.callContractSameBlock(
-          PYTH_ORACLE_ADDRESS[80000],
+          PYTH_ORACLE_ADDRESS[this.multiCallAggregator.chainId],
           honeyPriceFeedAbi,
           assets.map((asset) => [HoneyV2PriceFunctions.FEEDS, [asset]]),
         )
