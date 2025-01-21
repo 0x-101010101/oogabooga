@@ -293,7 +293,7 @@ export class HoneySwapExtractorV2 {
 
       this.priceWatcher.init(feedIds as Hex[], () => {
         this.isBasketModeMint = this.isBasketModeEnabled(true)
-        this.isBasketModeRedeem = this.isBasketModeEnabled(true)
+        this.isBasketModeRedeem = this.isBasketModeEnabled(false)
       })
 
       logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
