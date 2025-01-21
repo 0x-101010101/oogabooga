@@ -1,0 +1,24 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apis/swap-checker/Dockerfile"
+watchPatterns = [
+    "apis/swap-checker/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lockb",
+    "package.json",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/swap-checker/health"
+sleepApplication = true
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"
+
+[environments.pr.deploy]
+sleepApplication = true
+
+[environments.production-testnet.deploy]
+sleepApplication = false
