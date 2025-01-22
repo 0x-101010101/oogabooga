@@ -207,7 +207,7 @@ export const index = new Elysia()
 
         return generalStats
       })
-      .group('trading', { tags: ['Trading-Competition'] }, (app) =>
+      .group('/trading', { tags: ['Trading-Competition'] }, (app) =>
         app
           .decorate({
             tradingCompetition: new TradingCompetitionAnalytics(
@@ -216,7 +216,7 @@ export const index = new Elysia()
             ),
           })
           .get(
-            'user',
+            '/user',
             async ({ tradingCompetition, query: { address }, error, set }) => {
               set.headers['cache-control'] =
                 's-maxage=3, stale-while-revalidate=3'
@@ -232,7 +232,7 @@ export const index = new Elysia()
               }),
             },
           )
-          .get('leaderboard', async ({ tradingCompetition, set }) => {
+          .get('/leaderboard', async ({ tradingCompetition, set }) => {
             set.headers['cache-control'] =
               's-maxage=3, stale-while-revalidate=3'
             return tradingCompetition.getLeaderboard()

@@ -1,7 +1,11 @@
 'use client'
 
-import { HEADER_NAVIGATION_LINKS } from '@/components/header/navigation/constant'
+import {
+  HEADER_NAVIGATION_LINKS,
+  NavigationLabels,
+} from '@/components/header/navigation/constant'
 import SocialButtons from '@/components/social-buttons/social-buttons'
+import SoundButton from '@/components/sound-button/sound-button'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import Image from 'next/image'
@@ -23,7 +27,7 @@ const MobileNavigation = () => {
   }, [showMenu])
 
   return (
-    <div className="flex md:hidden">
+    <div className="flex lg:hidden">
       <Button
         variant="ghost"
         size="sm"
@@ -41,15 +45,21 @@ const MobileNavigation = () => {
         className={`${showMenu ? 'flex' : 'hidden'} p-[25px] flex-col justify-between bg-mainblack min-h-[calc(100vh-66px)] w-full absolute top-[66px] left-0 border-t`}
       >
         <div className="flex flex-col gap-2">
-          {HEADER_NAVIGATION_LINKS.filter((item) =>
-            CONFIG.IS_OOGA_BUCKS_ENABLED ? true : item.label !== 'Ooga Bucks',
+          {HEADER_NAVIGATION_LINKS.filter(
+            (item) =>
+              (CONFIG.IS_OOGA_BUCKS_ENABLED
+                ? true
+                : item.label !== NavigationLabels.OogaBucks) &&
+              (CONFIG.IS_TRADING_COMPETITION_ENABLED
+                ? true
+                : item.label !== NavigationLabels.TradeAThon),
           ).map((link, i) => (
             <Link
               key={i}
               href={link.address}
               onClick={() => setShowMenu(false)}
             >
-              <Button className="w-full">
+              <p className="text-white text-[24px] leading-[48px]">
                 {link.label}
                 {link.imgSrc && (
                   <Image
@@ -60,12 +70,15 @@ const MobileNavigation = () => {
                     className="ml-1"
                   />
                 )}
-              </Button>
+              </p>
             </Link>
           ))}
         </div>
-        <div className="flex flex-row justify-center">
-          <SocialButtons />
+        <div className="flex flex-col gap-6 justify-center items-center">
+          <SoundButton />
+          <div className="flex flex-row justify-center">
+            <SocialButtons />
+          </div>
         </div>
       </div>
     </div>

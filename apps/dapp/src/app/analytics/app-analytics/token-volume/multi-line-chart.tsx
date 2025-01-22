@@ -13,9 +13,10 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts'
 import type { Address } from 'viem'
 
@@ -36,6 +37,16 @@ const MultiLineChart = ({
 
   const [hiddenTokens, setHiddenTokens] = useState<string[]>([])
   const [hoveredToken, setHoveredToken] = useState<string>('')
+
+  useEffect(() => {
+    setHiddenTokens(
+      tokens.filter(
+        (token) =>
+          !isEqualAddress(token as Address, DEFAULT_TO_TOKEN.address) &&
+          !isEqualAddress(token as Address, DEFAULT_FROM_TOKEN.address),
+      ),
+    )
+  }, [tokens])
 
   const handleLegendClick = (token: string) => {
     setHiddenTokens((prev) =>

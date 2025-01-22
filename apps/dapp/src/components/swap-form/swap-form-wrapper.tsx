@@ -14,7 +14,7 @@ const SwapFormWrapper = () => {
     isLoading,
     isParamsChangedFetching,
     gasEstimation,
-  } = useTradeData()
+  } = useTradeData({})
 
   useFetchLiquidityProviders()
   useFetchTokenList()

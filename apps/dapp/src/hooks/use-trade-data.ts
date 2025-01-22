@@ -2,6 +2,7 @@ import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
+import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
@@ -13,7 +14,11 @@ import { useTokenUsdPrices } from './use-token-usd-prices'
 
 export type TradeData = ReturnType<typeof useTradeData>['data']
 
-export const useTradeData = () => {
+type UseTradeDataParams = {
+  isTradingCompetition?: boolean
+}
+
+export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
   const { address, chainId } = useAccount()
   const setRouteData = useOBStore.use.setRouteData()
 
@@ -21,7 +26,8 @@ export const useTradeData = () => {
   const slippage = swapForm.watch('slippage')
 
   const { data, isFetching, error, isLoading, isParamsChangedFetching } =
-    useFetchTradeData()
+    useFetchTradeData({ isTradingCompetition })
+
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 
@@ -29,8 +35,8 @@ export const useTradeData = () => {
     prices: [fromTokenPrice, toTokenPrice] = [],
   } = useTokenUsdPrices([fromToken, toToken] as const)
 
-  // Simulate amount output
-  const { data: expectedOutput } = useSimulateContract(
+  // Simulate amount output non competition
+  const { data: nonCompetitionExpectedOutput } = useSimulateContract(
     data?.hasExecutionArgs
       ? {
           address: data.routerAddr,
@@ -43,11 +49,36 @@ export const useTradeData = () => {
               data.status === 'Success' &&
               !!address &&
               !!chainId &&
-              !isFetching,
+              !isFetching &&
+              !isTradingCompetition,
           },
         }
       : {},
   )
+
+  // Simulate amount output competition
+  const { data: competitionExpectedOutput } = useSimulateContract(
+    data?.hasExecutionArgs
+      ? {
+          address: data.routerAddr,
+          abi: TRADING_LEDGER_ABI,
+          functionName: 'swap',
+          args: getTxnArgsWithMinOutput(data),
+          query: {
+            enabled:
+              data.status === 'Success' &&
+              !!address &&
+              !!chainId &&
+              !isFetching &&
+              isTradingCompetition,
+          },
+        }
+      : {},
+  )
+
+  const expectedOutput = isTradingCompetition
+    ? competitionExpectedOutput
+    : nonCompetitionExpectedOutput
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({
@@ -113,7 +144,7 @@ export const useTradeData = () => {
             outputQuote: expectedOutput.result,
           },
           txdata: encodeFunctionData({
-            abi: ObRouterAbi,
+            abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
             functionName: 'swap',
             args: [
               {
@@ -136,6 +167,7 @@ export const useTradeData = () => {
     data,
     expectedOutput,
     slippage,
+    isTradingCompetition,
     fromToken.decimals,
     toToken.decimals,
     fromTokenPrice,
@@ -159,7 +191,7 @@ export const useTradeData = () => {
   )
   useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
-  const gasEstimation = useEstimateGasCost(data)
+  const gasEstimation = useEstimateGasCost(data, isTradingCompetition)
 
   return {
     isLoading,

@@ -1,5 +1,7 @@
 import type { TradeDataResult } from '@/api/ob-api/types'
+import { CONFIG } from '@/config/env'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
+import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
 import { type Hex, encodeFunctionData } from 'viem'
 
 export const mapData = (rawData: TradeDataResult | undefined) => {
@@ -76,14 +78,29 @@ export const getTxnArgsWithMinOutput = (
 
 export const getTxnDataWithMinMinOutput = (
   tradeData: FormattedTradeDataWithExecutionArgs,
+  isTradingCompetition?: boolean,
 ) => {
-  return {
-    to: tradeData.routerAddr,
-    value: tradeData.routerArgs.value ?? 0n,
-    data: encodeFunctionData({
-      abi: ObRouterAbi,
-      functionName: 'swap',
-      args: getTxnArgsWithMinOutput(tradeData),
-    }),
+  if (isTradingCompetition) {
+    return {
+      to: isTradingCompetition
+        ? CONFIG.TRADING_LEDGER_CONTRACT
+        : tradeData.routerAddr,
+      value: 0n,
+      data: encodeFunctionData({
+        abi: TRADING_LEDGER_ABI,
+        functionName: 'swap',
+        args: getTxnArgsWithMinOutput(tradeData),
+      }),
+    }
+  } else {
+    return {
+      to: tradeData.routerAddr,
+      value: tradeData.routerArgs.value ?? 0n,
+      data: encodeFunctionData({
+        abi: ObRouterAbi,
+        functionName: 'swap',
+        args: getTxnArgsWithMinOutput(tradeData),
+      }),
+    }
   }
 }

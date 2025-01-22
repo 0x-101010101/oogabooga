@@ -10,6 +10,7 @@ type PercentSliderProps = {
   inputAmount: string
   setValue: (value: string) => void
   tokenBalance?: number | undefined
+  isTradingCompetition?: boolean
 }
 
 const PercentSlider = ({
@@ -17,8 +18,9 @@ const PercentSlider = ({
   inputAmount,
   setValue,
   tokenBalance,
+  isTradingCompetition,
 }: PercentSliderProps) => {
-  const { data } = useTokenBalance({ token })
+  const { data } = useTokenBalance({ token, isTradingCompetition })
 
   const balance = useMemo(
     () =>

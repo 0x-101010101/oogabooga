@@ -7,13 +7,19 @@ import { formatBigIntTokenAmount } from '@/lib/utils'
 type TokenBalanceProps = {
   token: Token
   balance?: number
+  isTradingCompetition?: boolean
 }
 
-const TokenBalance = ({ token, balance }: TokenBalanceProps) => {
+const TokenBalance = ({
+  token,
+  balance,
+  isTradingCompetition,
+}: TokenBalanceProps) => {
   const { chainId } = useObConfig()
   const { data, isFetching, error } = useTokenBalance({
     token,
     enabled: !!chainId,
+    isTradingCompetition,
   })
 
   return (
@@ -24,12 +30,12 @@ const TokenBalance = ({ token, balance }: TokenBalanceProps) => {
         <>
           {isFetching ? (
             <Skeleton className="h-3 w-28" />
-          ) : !data || error ? null : (
+          ) : error ? null : (
             <small>
               Balance:{' '}
               {formatBigIntTokenAmount(
-                data.value,
-                data.decimals,
+                data?.value,
+                data?.decimals,
                 undefined,
                 true,
               )}

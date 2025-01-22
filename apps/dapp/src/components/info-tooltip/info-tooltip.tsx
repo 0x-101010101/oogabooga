@@ -15,6 +15,7 @@ type InfoTooltipProps = {
   textClasses?: string
   imgClasses?: string
   header?: string
+  isWhite?: boolean
 }
 
 const InfoTooltip = ({
@@ -24,6 +25,7 @@ const InfoTooltip = ({
   textClasses,
   imgClasses,
   header,
+  isWhite,
 }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
@@ -49,7 +51,7 @@ const InfoTooltip = ({
           className={imgClasses}
         >
           <Image
-            src="/icons/info.svg"
+            src={isWhite ? '/icons/info-white.svg' : '/icons/info.svg'}
             alt="info"
             width={size ?? 20}
             height={size ?? 20}

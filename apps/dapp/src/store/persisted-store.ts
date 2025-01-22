@@ -13,6 +13,7 @@ interface ObPersistedState {
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
+  isShowCompetitionBanner: boolean
 }
 
 interface ObPersistedActions {
@@ -24,6 +25,7 @@ interface ObPersistedActions {
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
+  setIsShowCompetitionBanner: (mode: boolean) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -36,7 +38,10 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       userTokens: [],
       concurrentTransactionsMode: true,
       isAutoHideTxReceipt: true,
+      isShowCompetitionBanner: true,
 
+      setIsShowCompetitionBanner: (mode) =>
+        set({ isShowCompetitionBanner: mode }),
       addUserToken: (token) => {
         set((state) => {
           const userTokens = state.userTokens.some(

@@ -1,3 +1,4 @@
+import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
@@ -19,7 +20,12 @@ const ConcurrentTxMode = () => {
           htmlFor="concurrent-mode"
           className="ml-2 text-[12px] cursor-pointer"
         >
-          Concurrent transactions mode
+          Concurrent Transactions Mode{' '}
+          <InfoTooltip
+            isWhite
+            size={12}
+            text="Sends transactions one after another without waiting for the previous one to finish."
+          />
         </label>
       </div>
     </div>

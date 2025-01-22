@@ -20,7 +20,7 @@ const ToastSettings = () => {
           htmlFor="auto-hide-receipt"
           className="ml-2 text-[12px] cursor-pointer"
         >
-          Auto-hide transaction receipts
+          Auto-Hide Transaction Receipts
         </label>
       </div>
     </div>

@@ -10,10 +10,12 @@ export const useErrorToast = () => {
     errorMessage: string,
     type?: 'error' | 'warning',
     hash?: Hash,
+    headerMessage?: string,
   ) => {
     toast({
       variant: 'destructive',
       description: Toast({
+        headerMessage: headerMessage,
         text: errorMessage,
         hash,
         type: type ?? 'error',

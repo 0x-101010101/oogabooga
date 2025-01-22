@@ -337,3 +337,10 @@ export const fetchTokenData = (address: Address) => {
     ],
   })
 }
+
+export const getTwitterUsername = (twitterLink: string): string | null => {
+  const regex =
+    /(?:https?:\/\/)?(?:www\.)?(?:twitter\.com|x\.com)\/([a-zA-Z0-9_]+)/
+  const match = twitterLink.match(regex)
+  return match ? match[1] : null
+}

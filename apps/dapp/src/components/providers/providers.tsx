@@ -31,10 +31,10 @@ export const appChains: [Chain, ...Chain[]] = [
     },
     rpcUrls: {
       default: {
-        http: ['https://bartio.drpc.org'],
+        http: ['https://bartio.rpc.berachain.com'],
       },
       public: {
-        http: ['https://bartio.drpc.org'],
+        http: ['https://bartio.rpc.berachain.com'],
       },
     },
   },

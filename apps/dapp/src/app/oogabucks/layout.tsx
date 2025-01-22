@@ -1,3 +1,4 @@
+import PatternLayout from '@/components/layouts/pattern-layout'
 import { CONFIG } from '@/config/env'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -33,5 +34,5 @@ export default function OogaBucksLayout({
 }: Readonly<{
   children: ReactNode
 }>) {
-  return <>{children}</>
+  return <PatternLayout>{children}</PatternLayout>
 }

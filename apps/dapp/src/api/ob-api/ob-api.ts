@@ -8,6 +8,7 @@ import type { InfoApi } from '@oogabooga/info-api'
 import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api'
+import type { CompetitionApi } from '@oogabooga/trading-competition-api'
 import type { Address, Hex } from 'viem'
 
 const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
@@ -34,6 +35,71 @@ const getRouterClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<RouterAPI>(currentApiBaseUrl)
+}
+
+const getCompetitionClient = () => {
+  return edenTreaty<CompetitionApi>(CONFIG.TRADING_COMPETITION_API_URL)
+}
+
+export const getTCLeaderboard = async (chainId: SupportedChainIds) => {
+  const indexerClient = getIndexerClient(chainId)
+  const data = await indexerClient.indexer.analytics.trading.leaderboard.get()
+
+  return data?.data
+}
+
+export const getUserTCanalytics = async (
+  chainId: SupportedChainIds,
+  address: Address,
+) => {
+  const indexerClient = getIndexerClient(chainId)
+  const data = await indexerClient.indexer.analytics.trading.user.get({
+    $query: {
+      address,
+    },
+  })
+
+  return data?.data
+}
+
+export const signUpForCompetition = async (
+  address: Address,
+  twitterUsername: string | null,
+) => {
+  if (!twitterUsername) return null
+
+  const competitionClient = getCompetitionClient()
+  const data = await competitionClient.register.post({
+    user: address,
+    twitterUsername,
+  })
+
+  return data.data
+}
+
+export const getSignupToken = async () => {
+  const competitionClient = getCompetitionClient()
+  const res = await competitionClient.twitter.request.post({
+    callbackUrl: `${CONFIG.OB_URL}competition`,
+  })
+  return res.data?.url
+}
+
+export const registerCompetition = async (
+  oAuthToken: string,
+  oAuthVerifier: string,
+  address: Address,
+) => {
+  const competitionClient = getCompetitionClient()
+  const res = await competitionClient.twitter.register.post({
+    oauth_token: oAuthToken,
+    oauth_verifier: oAuthVerifier,
+    address,
+  })
+  if (res.error) {
+    throw new Error(res.error.message)
+  }
+  return res.data
 }
 
 export const getTokenList = async (chainId: SupportedChainIds) => {

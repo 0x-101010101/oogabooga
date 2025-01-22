@@ -1,7 +1,7 @@
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
-import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { CONFIG, DEFAULT_CHAIN_ID } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
@@ -14,7 +14,13 @@ import { parseUnits } from 'viem'
 
 const TRADE_DATA_POLLING_INTERVAL = 3000
 
-export const useFetchTradeData = () => {
+type UseFetchTradeDataParams = {
+  isTradingCompetition?: boolean
+}
+
+export const useFetchTradeData = ({
+  isTradingCompetition,
+}: UseFetchTradeDataParams) => {
   const swapForm = useSwapFormContext()
 
   const [isParamsChangedFetching, setIsParamsChangedFetching] = useState(false)
@@ -44,7 +50,7 @@ export const useFetchTradeData = () => {
         parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals),
       ),
       maxSlippage: debouncedSlippage / 100,
-      to: address,
+      to: isTradingCompetition ? CONFIG.TRADING_LEDGER_CONTRACT : address,
       liquidityProviders:
         debouncedLiquidityProviders.length === allLiquidityProviders.length
           ? undefined
@@ -59,6 +65,7 @@ export const useFetchTradeData = () => {
       address,
       debouncedLiquidityProviders,
       allLiquidityProviders.length,
+      isTradingCompetition,
     ],
   )
 

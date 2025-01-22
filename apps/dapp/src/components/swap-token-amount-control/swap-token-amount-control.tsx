@@ -35,6 +35,7 @@ type TokenAmountControlPops = {
   disabled?: boolean
   errorMessage?: string
   isPriceFetching?: boolean
+  isTradingCompetition?: boolean
 }
 
 const SwapTokenAmountControl = ({
@@ -46,6 +47,7 @@ const SwapTokenAmountControl = ({
   disabled,
   errorMessage,
   isPriceFetching,
+  isTradingCompetition,
 }: TokenAmountControlPops) => {
   const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
@@ -133,10 +135,14 @@ const SwapTokenAmountControl = ({
             token={token}
             inputAmount={tokenAmount ?? '0'}
             setValue={setValue}
+            isTradingCompetition={isTradingCompetition}
           />
         )}
 
-        <TokenBalance token={token} />
+        <TokenBalance
+          token={token}
+          isTradingCompetition={isTradingCompetition}
+        />
       </div>
       {errorMessage && <p className="text-error text-[10px]">{errorMessage}</p>}
     </div>

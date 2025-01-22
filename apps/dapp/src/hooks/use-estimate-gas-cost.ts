@@ -7,7 +7,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { EstimateGasExecutionError, type Hex, formatEther } from 'viem'
 import { useEstimateGas, useGasPrice } from 'wagmi'
 
-export const useEstimateGasCost = (tradeData: FormattedTradeData) => {
+export const useEstimateGasCost = (
+  tradeData: FormattedTradeData,
+  isTradingCompetition?: boolean,
+) => {
   const swapForm = useSwapFormContext()
   const slippage = swapForm.watch('slippage')
   const { address, chainId } = useObConfig()
@@ -19,7 +22,8 @@ export const useEstimateGasCost = (tradeData: FormattedTradeData) => {
     isFetching: isEstimatedGasAmountFetching,
     error: estimateGasError,
   } = useEstimateGas({
-    ...(tradeData?.hasExecutionArgs && getTxnDataWithMinMinOutput(tradeData)),
+    ...(tradeData?.hasExecutionArgs &&
+      getTxnDataWithMinMinOutput(tradeData, isTradingCompetition)),
     account: address,
     chainId,
     query: {

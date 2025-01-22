@@ -104,6 +104,9 @@ type ConfigType = {
     | Record<SupportDevChainIds, ChainConfig>
     | Record<SupportProdChainIds, ChainConfig>
   IS_CONCURRENT_TRANSACTIONS: boolean
+  TRADING_LEDGER_CONTRACT: Address
+  TRADING_COMPETITION_API_URL: string
+  IS_TRADING_COMPETITION_ENABLED?: boolean
 }
 
 const DEVELOPMENT_CONFIG: ConfigType = {
@@ -112,7 +115,6 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://oogabooga-dapp.vercel.app/',
-  // UNSTAKE_VESTING_BASE_UNIT: 60, // number of seconds in an hour - contract intervals are set to hours
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   OOGA_BUCK: '0x4cb3aec8c8027f7c5129108b261782185c0a1ce7',
   OOGA_BUCK_CONVERTER: '0x66f6bf27119e73a9ca92ae039b6b9b3c1fe58c25',
@@ -123,6 +125,10 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
+  TRADING_LEDGER_CONTRACT: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
+  TRADING_COMPETITION_API_URL:
+    'https://trading-competition-development-testnet.up.railway.app',
+  IS_TRADING_COMPETITION_ENABLED: true,
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
@@ -134,7 +140,6 @@ const PRODUCTION_CONFIG: ConfigType = {
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   OOGA_BUCK: '0xbbe52eb5e079cd2e9b31ffd21d677cf24f7cb925',
   OOGA_BUCK_CONVERTER: '0x93412Da46AbfC6C09D87870DFab81Cb993372304',
-  // ARB_USDC_ADDRESS: '0x17b6b6f0af12dcb06384a710834fa8d90ec9089a',
   ARB_USDC_ADDRESS: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
   OOGA_BUCKS_DISTRIBUTOR: '0xb4911232b9594fceda7f01a0dbc6ffb3d252f6c4',
   OOGA_BUCKS_API: 'https://oogabuck.oogabooga.io',
@@ -142,6 +147,9 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
+  TRADING_LEDGER_CONTRACT: '0xB2C89ea4020c239CbF0A4fFe39b900d36910E481',
+  TRADING_COMPETITION_API_URL: 'https://competition.oogabooga.io',
+  IS_TRADING_COMPETITION_ENABLED: true,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG

@@ -13,6 +13,7 @@ type SubmitSwapButtonProps = {
   isSwapPossible: boolean
   isLoading: boolean
   disableSwapButton: boolean
+  isTradingCompetition?: boolean
 }
 
 const SubmitSwapButton = ({
@@ -20,6 +21,7 @@ const SubmitSwapButton = ({
   isLoading,
   isSwapPossible,
   disableSwapButton,
+  isTradingCompetition,
 }: SubmitSwapButtonProps) => {
   const swapForm = useSwapFormContext()
   const { address, chainId } = useObConfig()
@@ -29,7 +31,11 @@ const SubmitSwapButton = ({
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
   const toTokenAmount = swapForm.watch('toTokenAmount')
 
-  const { data } = useTokenBalance({ token: fromToken, enabled: !!chainId })
+  const { data } = useTokenBalance({
+    token: fromToken,
+    enabled: !!chainId,
+    isTradingCompetition,
+  })
 
   const isEnoughBalance = useMemo(() => {
     if (!data) return false

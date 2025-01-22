@@ -38,12 +38,14 @@ type SwapFormProps = {
     isHighFluctuation: boolean
     isTransactionPreparing: boolean
   }
+  isTradingCompetition?: boolean
 }
 
 const SwapForm = ({
   tradeData,
   isTradeDataLoading,
   gasEstimation,
+  isTradingCompetition,
 }: SwapFormProps) => {
   const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
@@ -76,6 +78,7 @@ const SwapForm = ({
   } = useSwap({
     tradeData,
     estimatedGasAmount: gasEstimation.estimatedGasAmount,
+    isTradingCompetition,
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -142,6 +145,7 @@ const SwapForm = ({
                   : swapForm.formState.errors.fromTokenAmount?.message
               }
               isPriceFetching={isTradeDataLoading}
+              isTradingCompetition={isTradingCompetition}
             />
             <ReverseSwapDirection />
             <SwapTokenAmountControl
@@ -153,6 +157,7 @@ const SwapForm = ({
               pairToken={fromToken}
               errorMessage={swapForm.formState.errors.toTokenAmount?.message}
               isPriceFetching={isTradeDataLoading}
+              isTradingCompetition={isTradingCompetition}
             />
           </div>
         }
@@ -169,11 +174,12 @@ const SwapForm = ({
               isSwapPossible={isSufficientAllowance}
               isLoading={isSwapButtonLoading}
               disableSwapButton={disableSwapButton}
+              isTradingCompetition={isTradingCompetition}
             />
           </>
         }
       />
-      <TokenSelectDialog />
+      <TokenSelectDialog isTradingCompetition={isTradingCompetition} />
     </>
   )
 }

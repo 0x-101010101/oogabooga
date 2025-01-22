@@ -15,7 +15,13 @@ import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
 
-const TokenSelectDialog = () => {
+type TokenSelectDialogProps = {
+  isTradingCompetition?: boolean
+}
+
+const TokenSelectDialog = ({
+  isTradingCompetition,
+}: TokenSelectDialogProps) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
 
@@ -36,7 +42,7 @@ const TokenSelectDialog = () => {
     fetchTokenListBalances,
     isFetching: isBalanceFetching,
     isLoading: isBalanceLoading,
-  } = useTokenListBalances()
+  } = useTokenListBalances({ isTradingCompetition })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {

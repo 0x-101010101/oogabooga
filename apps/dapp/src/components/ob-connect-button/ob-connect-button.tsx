@@ -12,6 +12,7 @@ import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { type Chain, extractChain } from 'viem'
+import { berachainTestnetbArtio } from 'viem/chains'
 import { useEnsName } from 'wagmi'
 
 type ObConnectButtonProps = {
@@ -23,6 +24,7 @@ type ObConnectButtonProps = {
   label?: string
   hideTextXs?: boolean
   wrongNetworkLabel?: string
+  customChainIds?: AllowedChainID[]
 }
 
 const ObConnectButton = ({
@@ -34,19 +36,22 @@ const ObConnectButton = ({
   hideTextXs,
   connectedButtonClasses,
   wrongNetworkLabel,
+  customChainIds,
 }: ObConnectButtonProps) => {
   const { allowedChainIDs, address } = useObConfig()
 
   const allowedButtonChains =
-    (allowedChainIDs?.map((chainId: AllowedChainID) =>
-      extractChain({
-        chains: appChains,
-        id: chainId ?? DEFAULT_CHAIN_ID,
-      }),
+    ((customChainIds ? customChainIds : allowedChainIDs)?.map(
+      (chainId: AllowedChainID) =>
+        extractChain({
+          chains: appChains,
+          id: chainId ?? DEFAULT_CHAIN_ID,
+        }),
     ) as Chain[]) ?? []
 
   const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({
     address,
+    chainId: berachainTestnetbArtio.id,
   })
 
   const beranamesDomain = ensName?.replace('.bera', BERANAMES_DOMAIN_END)
@@ -133,9 +138,9 @@ const ObConnectButton = ({
                       height={20}
                       src="/icons/wallet.svg"
                       alt="Funny bear"
-                      className="sm:mr-2"
+                      className="xl:mr-2"
                     />
-                    <span className={hideTextXs ? `hidden sm:inline` : ''}>
+                    <span className={hideTextXs ? `hidden xl:inline` : ''}>
                       Connect wallet
                     </span>
                   </Button>
@@ -181,7 +186,7 @@ const ObConnectButton = ({
                           ? `w-full ${buttonClassName ?? ''}`
                           : (buttonClassName ??
                             '' +
-                              'h-[40px] text-white bg-card sm:bg-transparent border-0 sm:border sm:!border-mainblack-foreground ')
+                              'h-[40px] text-white bg-card xl:bg-transparent border-0 xl:border xl:!border-mainblack-foreground ')
                       }
                     >
                       {chain.hasIcon && (
@@ -211,7 +216,7 @@ const ObConnectButton = ({
 
                   <div
                     onClick={openAccountModal}
-                    className={`flex flex-row h-[40px] cursor-pointer text-center bg-card sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 justify-center items-center ${connectedButtonClasses}`}
+                    className={`flex flex-row h-[40px] cursor-pointer text-center bg-card xl:bg-transparent rounded-lg xl:rounded-none px-3 xl:px-0 justify-center items-center ${connectedButtonClasses}`}
                   >
                     {label && (
                       <p className="text-xs text-mainblack-foreground">
@@ -222,7 +227,7 @@ const ObConnectButton = ({
                       {isEnsNameFetching ? (
                         <Skeleton className="h-[23px] w-[100px]" />
                       ) : (
-                        <p className="font-medium text-[13px] sm:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
+                        <p className="font-medium text-[13px] xl:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
                           {account.displayName}{' '}
                         </p>
                       )}{' '}
@@ -231,7 +236,7 @@ const ObConnectButton = ({
                         height={20}
                         src="/icons/dropdown-icon.svg"
                         alt="Success"
-                        className="hidden sm:flex"
+                        className="hidden xl:flex"
                       />
                     </div>
                   </div>

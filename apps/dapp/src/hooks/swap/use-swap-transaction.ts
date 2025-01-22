@@ -1,3 +1,4 @@
+import { CONFIG } from '@/config/env'
 import { useSendSwapTransaction } from '@/hooks/swap/use-send-swap-transaction'
 import { useSwapErrorToast } from '@/hooks/swap/use-swap-error-toast'
 import { useObSound } from '@/hooks/use-ob-sound'
@@ -55,15 +56,20 @@ export const useSwapTransaction = ({
     }
   }, [error])
 
-  const swap = () => {
+  const swap = (isTradingCompetition: boolean) => {
     if (estimatedGasAmount && tradeData?.hasExecutionArgs) {
       // Add extra 10% of gas to the transaction to prevent it from failing
       // Odd behaviour not sure why gas deviates on berachain
       sendSwapTransaction(
         {
-          to: tradeData.routerAddr,
+          to: isTradingCompetition
+            ? CONFIG.TRADING_LEDGER_CONTRACT
+            : tradeData.routerAddr,
           data: tradeData.routerArgs?.txdata,
-          value: tradeData.routerArgs?.value ?? 0n,
+          // Value needs to be set to 0 for competition mode
+          value: isTradingCompetition
+            ? 0n
+            : (tradeData.routerArgs?.value ?? 0n),
           gas: estimatedGasAmount,
         },
         tradeData?.competitors,

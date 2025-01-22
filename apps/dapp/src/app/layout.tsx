@@ -52,12 +52,7 @@ export default function RootLayout({
         <Providers>
           <div className="flex flex-col min-h-screen min-w-[320px] bg-[#151515]">
             <Header />
-            <div
-              className="flex flex-1 justify-center items-center"
-              style={{ background: `url('/pattern.png') repeat black` }}
-            >
-              {children}
-            </div>
+            {children}
             <Footer />
           </div>
           <Toaster />
