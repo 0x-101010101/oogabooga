@@ -17,7 +17,7 @@ import {
 } from './BeradromeExtractor.js'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
 import { BexExtractor, type FactoryBex } from './Bex'
-import type { FactoryHoneySwap } from './HoneySwap/types.js'
+import type { FactoryHoneySwap, FactoryHoneySwapV2 } from './HoneySwap/types.js'
 import { HoneySwapExtractor } from './HoneySwap/v1/HoneySwapExtractor.js'
 import { HoneySwapExtractorV2 } from './HoneySwap/v2/HoneySwapExtractorV2.js'
 import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
@@ -48,7 +48,7 @@ export type ExtractorConfig = {
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
-  factoryHoneySwapV2?: FactoryHoneySwap
+  factoryHoneySwapV2?: FactoryHoneySwapV2
   factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesFxBalancerV2?: FactoryBalancerV2[]

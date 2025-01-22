@@ -12,7 +12,10 @@ import type {
   FactoryV3,
   FactoryWeBera,
 } from '@sushiswap/extractor'
-import type { FactoryHoneySwap } from '@sushiswap/extractor/dist/HoneySwap/types'
+import type {
+  FactoryHoneySwap,
+  FactoryHoneySwapV2,
+} from '@sushiswap/extractor/dist/HoneySwap/types'
 import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
@@ -36,6 +39,7 @@ import {
   type KodiakV2ChainId,
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
+  PYTH_ORACLE_ENDPOINT,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
@@ -157,11 +161,12 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   }
 }
 
-function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwap {
+function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwapV2 {
   return {
     honey: HONEY[chainId].address,
     honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwap,
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
   }
 }
 

@@ -6,11 +6,7 @@ import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2 } from 'sushi'
-import {
-  PYTH_ORACLE_ADDRESS,
-  PYTH_ORACLE_ENDPOINT,
-  type PythChainId,
-} from 'sushi/config'
+import { PYTH_ORACLE_ADDRESS, type PythChainId } from 'sushi/config'
 import { HoneySwapRPoolV2 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -21,7 +17,7 @@ import {
   decodeEventLog,
   erc20Abi,
 } from 'viem'
-import type { FactoryHoneySwap, HoneySwapPoolV2 } from '../types.js'
+import type { FactoryHoneySwapV2, HoneySwapPoolV2 } from '../types.js'
 import {
   HoneyV2FactoryEvents,
   HoneyV2FactoryFunctions,
@@ -38,7 +34,7 @@ export class HoneySwapExtractorV2 {
   public readonly logFilter: LogFilter2
   private readonly multiCallAggregator: MultiCallAggregator
   private readonly tokenManager: TokenManager
-  private readonly factory: FactoryHoneySwap
+  private readonly factory: FactoryHoneySwapV2
   private readonly taskCounter: Counter
 
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
@@ -61,7 +57,7 @@ export class HoneySwapExtractorV2 {
   /// @param factories list of supported factories
   constructor(
     client: PublicClient,
-    factory: FactoryHoneySwap,
+    factory: FactoryHoneySwapV2,
     cacheDir: string,
     logFilter: LogFilter2,
     multiCallAggregator?: MultiCallAggregator,
@@ -70,7 +66,7 @@ export class HoneySwapExtractorV2 {
     this.factory = factory
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
-    this.priceWatcher = new PythPriceWatcher(PYTH_ORACLE_ENDPOINT)
+    this.priceWatcher = new PythPriceWatcher(factory.pythBaseEndpoint)
 
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
