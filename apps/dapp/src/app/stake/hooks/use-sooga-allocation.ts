@@ -71,7 +71,7 @@ export const useSoogaAllocation = ({
         STAKED_OOGA_TOKEN_DETAILS?.decimals,
         undefined,
         false,
-        2,
+        6,
       ),
     )
 
@@ -81,7 +81,7 @@ export const useSoogaAllocation = ({
         STAKED_OOGA_TOKEN_DETAILS?.decimals,
         undefined,
         false,
-        2,
+        6,
       ),
     )
 
