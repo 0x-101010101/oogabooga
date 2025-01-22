@@ -32,6 +32,7 @@ createElysiaCore({
           trade.amount,
           ACCOUNT,
           query.env === 'production',
+          query.slippage,
         ),
       ),
     )
@@ -44,6 +45,9 @@ createElysiaCore({
   {
     query: t.Object({
       env: t.UnionEnum(['production', 'development']),
+      slippage: t.Optional(
+        t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
+      ),
     }),
   },
 )

@@ -18,6 +18,7 @@ export const testSwap = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
+  maxSlippage = 0.001,
 ): Promise<boolean> => {
   logger.info(
     `Testing ${formatUnits(amount, tokenOut.decimals)} ${tokenIn.symbol} => ${tokenOut.symbol}`,
@@ -29,7 +30,7 @@ export const testSwap = async (
       tokenIn: tokenIn.address,
       tokenOut: tokenOut.address,
       to: account,
-      maxSlippage: 0.001,
+      maxSlippage,
     },
   })
   const queryTime = performance.now() - queryStart
