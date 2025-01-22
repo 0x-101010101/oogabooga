@@ -5,9 +5,6 @@ import type { SafePromise } from './safe'
 import type { RetryConfigParams } from './types'
 
 const DEFAULT_FETCH_TIMEOUT = 5000
-const DEFAULT_HEADERS = {
-  'Content-Type': 'application/json',
-}
 
 // Only check if run in bun
 invariant(
@@ -41,93 +38,8 @@ const fetchWithTimeout = async (
 export async function reliableFetch(
   request: Request,
   retryOptions?: RetryConfigParams,
+  timeout = DEFAULT_FETCH_TIMEOUT,
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
-  return _.try(() => {
-    return _.retry(retryOptions ?? {}, async () =>
-      fetch(request).then((res) => {
-        return res.ok
-          ? res
-          : res.text().then((text) => {
-              throw new Error(text)
-            })
-      }),
-    )
-  })()
-}
-
-/**
- * GET Wrapper around native fetch API GET that retries up to 3 times
- */
-export async function reliableGet<T = any>(
-  url: string,
-  config: { fetchConfig: RequestInit; retryOptions?: RetryConfigParams },
-  timeout = DEFAULT_FETCH_TIMEOUT,
-): SafePromise<T> {
-  return _.try(() => {
-    return _.retry(config.retryOptions ?? {}, async () => {
-      const response = await fetchWithTimeout(
-        url,
-        {
-          method: 'GET',
-          headers: {
-            ...DEFAULT_HEADERS,
-            ...config?.fetchConfig?.headers,
-          },
-          ...config?.fetchConfig,
-        },
-        timeout,
-      )
-      if (!response.ok) {
-        const text = await response.text()
-        throw new Error(text)
-      }
-      return response.json() as T
-    })
-  })()
-}
-
-/**
- * POST Wrapper around native fetch API POST that retries up to 3 times
- */
-export async function reliablePost<T = any, D = any>(
-  url: string,
-  data: D,
-  config: { fetchConfig: RequestInit; retryOptions?: RetryConfigParams },
-  timeout = DEFAULT_FETCH_TIMEOUT,
-): SafePromise<T> {
-  return _.try(() => {
-    return _.retry(config.retryOptions ?? {}, async () => {
-      const response = await fetchWithTimeout(
-        url,
-        {
-          method: 'POST',
-          headers: {
-            ...DEFAULT_HEADERS,
-            ...config?.fetchConfig?.headers,
-          },
-          body: JSON.stringify(data),
-          ...config?.fetchConfig,
-        },
-        timeout,
-      )
-      if (!response.ok) {
-        const text = await response.text()
-        throw new Error(text)
-      }
-      return response.json() as T
-    })
-  })()
-}
-
-/**
- * STREAM Wrapper around native fetch API READABLE STREAM that retries up to 3 times
- * and returns a readable stream's reader.
- */
-export async function reliableStream<T = ReadableStreamDefaultReader<any>>(
-  request: Request,
-  retryOptions?: RetryConfigParams,
-  timeout = DEFAULT_FETCH_TIMEOUT,
-): SafePromise<T> {
   return _.try(() => {
     return _.retry(retryOptions ?? {}, async () => {
       const response = await fetchWithTimeout(
@@ -144,14 +56,7 @@ export async function reliableStream<T = ReadableStreamDefaultReader<any>>(
         const text = await response.text()
         throw new Error(text)
       }
-
-      if (!response?.body || typeof response.body.getReader !== 'function') {
-        throw new Error(
-          'Response body is not streamable or getReader is not available',
-        )
-      }
-
-      return response.body.getReader() as T
+      return response
     })
   })()
 }
