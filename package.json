@@ -24,6 +24,7 @@
     "lint:fix": "biome check . --write",
     "extractor:dev": "turbo watch dev --filter=@oogabooga/extractor-api",
     "router:dev": "turbo watch dev --filter=@oogabooga/router-api",
+    "historical-pricing:dev": "turbo watch dev --filter=@oogabooga/historical-pricing",
     "test": "turbo run test --parallel",
     "prepare": "lefthook install",
     "drizzle-studio": "cd ./packages/db && bun drizzle-kit studio"
