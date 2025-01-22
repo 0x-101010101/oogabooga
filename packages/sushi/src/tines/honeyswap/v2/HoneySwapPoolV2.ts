@@ -81,13 +81,17 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private checkBasketMode(direction: boolean): void {
-    if (
-      (direction && this.isBasketModeMint) ||
-      (!direction && this.isBasketModeRedeem)
-    ) {
+    if (direction && this.isBasketModeMint) {
       throw new BasketModeError(
         this.uniqueID(),
-        `HoneySwap V2: Basket Mode Not Supported (${direction ? 'Mint' : 'Redeem'})`,
+        `HoneySwap V2: Basket Mode Not Supported (Mint)`,
+      )
+    }
+
+    if (!direction && this.isBasketModeRedeem) {
+      throw new BasketModeError(
+        this.uniqueID(),
+        `HoneySwap V2: Basket Mode Not Supported (Redeem)`,
       )
     }
   }

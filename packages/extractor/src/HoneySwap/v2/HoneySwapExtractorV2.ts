@@ -6,7 +6,11 @@ import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2 } from 'sushi'
-import { PYTH_ORACLE_ADDRESS, type PythChainId } from 'sushi/config'
+import {
+  PYTH_ORACLE_ADDRESS,
+  PYTH_ORACLE_ENDPOINT,
+  type PythChainId,
+} from 'sushi/config'
 import { HoneySwapRPoolV2 } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -49,7 +53,6 @@ export class HoneySwapExtractorV2 {
   public isBasketModeMint = false
   public isBasketModeRedeem = false
   public registeredAssets: Address[] = []
-  public priceWatcherEndpoint: string
 
   private priceWatcher: PythPriceWatcher
   private started = false
@@ -61,15 +64,13 @@ export class HoneySwapExtractorV2 {
     factory: FactoryHoneySwap,
     cacheDir: string,
     logFilter: LogFilter2,
-    priceWatcherEndpoint: string,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
     this.factory = factory
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
-    this.priceWatcherEndpoint = priceWatcherEndpoint
-    this.priceWatcher = new PythPriceWatcher(this.priceWatcherEndpoint)
+    this.priceWatcher = new PythPriceWatcher(PYTH_ORACLE_ENDPOINT)
 
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
