@@ -238,7 +238,7 @@ const StakingStats = () => {
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {allocationData.usersAllocation}
+                  {allocationData.usersAllocation.toFixed(2)}
                 </div>
               </div>
             </div>
@@ -263,7 +263,7 @@ const StakingStats = () => {
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {allocationData.totalAllocation}
+                  {allocationData.totalAllocation.toFixed(2)}
                 </div>
               </div>
             </div>
