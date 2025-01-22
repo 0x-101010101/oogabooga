@@ -24,11 +24,12 @@ const fetchWithTimeout = async (
 
   try {
     const response = await fetch(url, { ...options, signal })
-    clearTimeout(timeoutId)
     return response
   } catch (error) {
-    clearTimeout(timeoutId)
+    // biome-ignore lint/complexity/noUselessCatch: <explanation>
     throw error
+  } finally {
+    clearTimeout(timeoutId)
   }
 }
 
