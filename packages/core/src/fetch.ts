@@ -23,11 +23,7 @@ const fetchWithTimeout = async (
   const timeoutId = setTimeout(() => controller.abort(), timeout)
 
   try {
-    const response = await fetch(url, { ...options, signal })
-    return response
-  } catch (error) {
-    // biome-ignore lint/complexity/noUselessCatch: <explanation>
-    throw error
+    return await fetch(url, { ...options, signal })
   } finally {
     clearTimeout(timeoutId)
   }
