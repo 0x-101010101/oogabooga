@@ -37,6 +37,7 @@ const DesktopLeaderboardRow = ({
         <LeaderboardBadge
           rank={trader.position ?? 4}
           profileImageUrl={trader.profileImageUrl}
+          username={trader.username}
         />
       </td>
       <td className={`text-left border border-r-0 border-l-0 ${borderColor}`}>

@@ -55,6 +55,7 @@ const MobileLbRow = ({
             )}
             <LeaderboardBadge
               rank={trader.position ?? 4}
+              username={trader.username}
               profileImageUrl={trader.profileImageUrl}
             />
           </div>
