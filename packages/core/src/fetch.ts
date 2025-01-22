@@ -4,29 +4,57 @@ import type z from 'zod'
 import type { SafePromise } from './safe'
 import type { RetryConfigParams } from './types'
 
+const DEFAULT_FETCH_TIMEOUT = 5000
+
 // Only check if run in bun
 invariant(
   !process.versions?.bun || fetch.length === 1,
   'fetch has been modified, please update this file',
 )
 
+const fetchWithTimeout = async (
+  url: string,
+  options: RequestInit,
+  timeout: number,
+): Promise<Response> => {
+  const controller = new AbortController()
+  const signal = controller.signal
+
+  const timeoutId = setTimeout(() => controller.abort(), timeout)
+
+  try {
+    return await fetch(url, { ...options, signal })
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 /**
- * Wrapper around native fetch API that retries up to 3 times
+ * Generic Wrapper around native fetch API that retries up to 3 times
  */
 export async function reliableFetch(
   request: Request,
   retryOptions?: RetryConfigParams,
+  timeout = DEFAULT_FETCH_TIMEOUT,
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
   return _.try(() => {
-    return _.retry(retryOptions ?? {}, async () =>
-      fetch(request).then((res) => {
-        return res.ok
-          ? res
-          : res.text().then((text) => {
-              throw new Error(text)
-            })
-      }),
-    )
+    return _.retry(retryOptions ?? {}, async () => {
+      const response = await fetchWithTimeout(
+        request.url,
+        {
+          method: request.method,
+          headers: request.headers,
+          body: request.body,
+        },
+        timeout,
+      )
+
+      if (!response.ok) {
+        const text = await response.text()
+        throw new Error(text)
+      }
+      return response
+    })
   })()
 }
 
