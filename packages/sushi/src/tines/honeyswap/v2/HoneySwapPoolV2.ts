@@ -7,9 +7,8 @@ import { PoolType, RPool, type RToken } from '../../RPool'
  * Token0 is the asset, token1 is the honey
  */
 export class HoneySwapRPoolV2 extends RPool {
-  public forcedBasketMode: boolean
-  public basketModeMint: boolean
-  public basketModeRedeem: boolean
+  public isBasketModeMint: boolean
+  public isBasketModeRedeem: boolean
 
   constructor(
     address: Address,
@@ -17,20 +16,14 @@ export class HoneySwapRPoolV2 extends RPool {
     token1: RToken,
     fee: number,
     reserve0: bigint,
-    forcedBasketMode: boolean,
+    isBasketModeMint: boolean,
+    isBasketModeRedeem: boolean,
   ) {
     super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
-    this.forcedBasketMode = forcedBasketMode
+    this.isBasketModeMint = isBasketModeMint
+    this.isBasketModeRedeem = isBasketModeRedeem
     this.reserve0 = reserve0
     this.reserve1 = -1n
-
-    if (this.forcedBasketMode) {
-      this.basketModeMint = true
-      this.basketModeRedeem = true
-    } else {
-      this.basketModeMint = false
-      this.basketModeRedeem = false
-    }
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -44,18 +37,12 @@ export class HoneySwapRPoolV2 extends RPool {
     return true
   }
 
-  public updateForcedBasketMode(forcedBasketMode: boolean): void {
-    this.forcedBasketMode = forcedBasketMode
-  }
-
   public updateBasketModeMint(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
-    this.basketModeMint = isBasketMode
+    this.isBasketModeMint = isBasketMode
   }
 
   public updateBasketModeRedeem(isBasketMode: boolean): void {
-    if (this.forcedBasketMode) this.basketModeMint = true
-    this.basketModeMint = isBasketMode
+    this.isBasketModeRedeem = isBasketMode
   }
 
   override calcInByOut(amountOut: number, direction: boolean) {
@@ -94,13 +81,17 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private checkBasketMode(direction: boolean): void {
-    if (
-      (direction && this.basketModeMint) ||
-      (!direction && this.basketModeRedeem)
-    ) {
+    if (direction && this.isBasketModeMint) {
       throw new BasketModeError(
         this.uniqueID(),
-        `HoneySwap V2: Basket Mode Not Supported (${direction ? 'Mint' : 'Redeem'})`,
+        `HoneySwap V2: Basket Mode Not Supported (Mint)`,
+      )
+    }
+
+    if (!direction && this.isBasketModeRedeem) {
+      throw new BasketModeError(
+        this.uniqueID(),
+        `HoneySwap V2: Basket Mode Not Supported (Redeem)`,
       )
     }
   }

@@ -341,4 +341,157 @@ describe('Binary Serialization', () => {
       console.log(`Deserialization address x${SAMPLES} timing = ${timeDes} ms`)
     })
   })
+
+  describe('Serialize & deserialize fixed-length object mappings', () => {
+    it('should serialize and deserialize an object with fixed-length mappings', () => {
+      const obj = {
+        map1: {
+          key1: 123n,
+          key2: 456n,
+          key3: 789n,
+        },
+        map2: {
+          keyA: 1000n,
+          keyB: 2000n,
+        },
+      }
+
+      const stream = new BinWriteStream()
+      stream.uint16(Object.keys(obj).length)
+
+      for (const [mapKey, mapping] of Object.entries(obj)) {
+        stream.str16UTF8(mapKey)
+        stream.uint16(Object.keys(mapping).length)
+
+        for (const [key, value] of Object.entries(mapping)) {
+          stream.str16UTF8(key)
+          stream.bigInt(value)
+        }
+      }
+
+      const serializedData = stream.getSerializedData()
+      const stream2 = new BinReadStream(serializedData)
+
+      const numMappings = stream2.uint16()
+      const deserializedObj: Record<string, Record<string, bigint>> = {}
+
+      for (let i = 0; i < numMappings; ++i) {
+        const mapKey = stream2.str16UTF8()
+
+        const numKeyValuePairs = stream2.uint16()
+        const deserializedMapping: Record<string, bigint> = {}
+
+        for (let j = 0; j < numKeyValuePairs; ++j) {
+          const key = stream2.str16UTF8()
+          const value = stream2.bigInt()
+          deserializedMapping[key] = value
+        }
+
+        deserializedObj[mapKey] = deserializedMapping
+      }
+
+      const expectedObj = {
+        map1: {
+          key1: 123n,
+          key2: 456n,
+          key3: 789n,
+        },
+        map2: {
+          keyA: 1000n,
+          keyB: 2000n,
+        },
+      }
+
+      expect(deserializedObj).toEqual(expectedObj)
+    })
+
+    it('should handle empty mappings correctly', () => {
+      const obj = {
+        map1: {},
+        map2: {},
+      }
+
+      const stream = new BinWriteStream()
+      stream.uint16(Object.keys(obj).length)
+
+      for (const [mapKey, mapping] of Object.entries(obj)) {
+        stream.str16UTF8(mapKey)
+        stream.uint16(Object.keys(mapping).length)
+      }
+
+      const serializedData = stream.getSerializedData()
+      const stream2 = new BinReadStream(serializedData)
+
+      const numMappings = stream2.uint16()
+      const deserializedObj: Record<string, Record<string, bigint>> = {}
+
+      for (let i = 0; i < numMappings; ++i) {
+        const mapKey = stream2.str16UTF8()
+        const numKeyValuePairs = stream2.uint16()
+        const deserializedMapping: Record<string, bigint> = {}
+
+        for (let j = 0; j < numKeyValuePairs; ++j) {
+          const key = stream2.str16UTF8()
+          const value = stream2.bigInt()
+          deserializedMapping[key] = value
+        }
+
+        deserializedObj[mapKey] = deserializedMapping
+      }
+
+      const expectedObj = {
+        map1: {},
+        map2: {},
+      }
+
+      expect(deserializedObj).toEqual(expectedObj)
+    })
+
+    it('should handle single entry mappings correctly', () => {
+      const obj = {
+        map1: { key1: 123n },
+        map2: { keyA: 1000n },
+      }
+
+      const stream = new BinWriteStream()
+      stream.uint16(Object.keys(obj).length)
+
+      for (const [mapKey, mapping] of Object.entries(obj)) {
+        stream.str16UTF8(mapKey)
+        stream.uint16(Object.keys(mapping).length)
+
+        for (const [key, value] of Object.entries(mapping)) {
+          stream.str16UTF8(key)
+          stream.bigInt(value)
+        }
+      }
+
+      const serializedData = stream.getSerializedData()
+      const stream2 = new BinReadStream(serializedData)
+
+      const numMappings = stream2.uint16()
+      const deserializedObj: Record<string, Record<string, bigint>> = {}
+
+      for (let i = 0; i < numMappings; ++i) {
+        const mapKey = stream2.str16UTF8()
+        const numKeyValuePairs = stream2.uint16()
+        const deserializedMapping: Record<string, bigint> = {}
+
+        for (let j = 0; j < numKeyValuePairs; ++j) {
+          const key = stream2.str16UTF8()
+          const value = stream2.bigInt()
+          deserializedMapping[key] = value
+        }
+
+        deserializedObj[mapKey] = deserializedMapping
+      }
+
+      const expectedObj = {
+        map1: { key1: 123n },
+        map2: { keyA: 1000n },
+      }
+
+      expect(deserializedObj).toEqual(expectedObj)
+    })
+  })
 })

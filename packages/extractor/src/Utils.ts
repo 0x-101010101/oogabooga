@@ -1,5 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 
+export const DEFAULT_TIMEOUT = 30 * 1000
+
+export const DEFAULT_HEADERS = {
+  'Content-Type': 'application/json',
+}
+
 export const delay = async (ms: number) =>
   new Promise((res) => setTimeout(res, ms))
 
