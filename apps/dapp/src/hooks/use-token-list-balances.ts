@@ -98,7 +98,6 @@ export const useTokenListBalances = ({
               ...(isTradingCompetition
                 ? [{ ...nativeTokenFromList, address: zeroAddress }]
                 : []),
-              undefined,
               ...nonNativeTokensFromList,
             ].map((token) => ({
               address: CONFIG.TRADING_LEDGER_CONTRACT,

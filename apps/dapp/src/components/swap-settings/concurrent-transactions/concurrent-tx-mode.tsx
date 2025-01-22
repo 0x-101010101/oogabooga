@@ -20,7 +20,7 @@ const ConcurrentTxMode = () => {
           htmlFor="concurrent-mode"
           className="ml-2 text-[12px] cursor-pointer"
         >
-          Concurrent Transactions Mode{' '}
+          Concurrent Transaction Mode{' '}
           <InfoTooltip
             isWhite
             size={12}
