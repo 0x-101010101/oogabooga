@@ -12,7 +12,7 @@ import type {
   getTokenPrices,
   getTokenVolumeStats,
   getTradeData,
-  signUpForCompetition,
+  registerCompetition,
 } from './ob-api'
 
 export type GetTradeDataParams = Static<typeof querySwapSchema>
@@ -44,7 +44,7 @@ export type TransactionHistoryItem = {
   outputToken: Address
 }
 
-export type CallData = Awaited<ReturnType<typeof signUpForCompetition>>
+export type CallData = Awaited<ReturnType<typeof registerCompetition>>
 export type TCLeaderBoard = Awaited<ReturnType<typeof getTCLeaderboard>>
 export type TCLeaderBoardItem = NonNullable<TCLeaderBoard>[number]
 

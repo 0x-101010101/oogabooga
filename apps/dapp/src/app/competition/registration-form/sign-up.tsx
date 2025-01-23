@@ -9,7 +9,9 @@ type SignUpProps = {
 }
 
 const SignUp = ({ refetchRegistered }: SignUpProps) => {
-  const [registerCallData, setRegisterCallData] = useState<CallData>(null)
+  const [registerCallData, setRegisterCallData] = useState<CallData | null>(
+    null,
+  )
 
   return (
     <div className="flex flex-row gap-4 w-fit pt-0 !mt-0 mx-2 pr-1">

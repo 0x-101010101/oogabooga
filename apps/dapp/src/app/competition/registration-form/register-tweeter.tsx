@@ -13,7 +13,7 @@ import { Controller } from 'react-hook-form'
 
 type RegisterTweeterProps = {
   setRegisterCallData: (data: CallData) => void
-  calldata: CallData
+  calldata: CallData | null
 }
 
 const RegisterTweeter = ({
@@ -41,7 +41,7 @@ const RegisterTweeter = ({
     onSettled: () => router.replace('/competition'),
     onError: (e) => showErrorToast(e.message),
     onSuccess: (data) => {
-      data && setRegisterCallData(data.calldata)
+      data && setRegisterCallData(data)
       data && competitionForm.setValue('tweeterLink', data.username)
     },
   })
