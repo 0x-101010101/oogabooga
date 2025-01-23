@@ -6,7 +6,7 @@ import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import {
   formatAddressString,
   formatBigIntTokenAmount,
-  formatUsd,
+  formatLargeNumber,
 } from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
@@ -73,12 +73,16 @@ const MobileLbRow = ({
               height={17}
             />
             <span className="ml-2">
-              {formatBigIntTokenAmount(
-                trader.beraBalance,
-                18,
-                undefined,
-                true,
-                2,
+              {formatLargeNumber(
+                Number(
+                  formatBigIntTokenAmount(
+                    trader.beraBalance,
+                    18,
+                    undefined,
+                    false,
+                    2,
+                  ),
+                ),
               )}
             </span>
           </div>
@@ -86,14 +90,14 @@ const MobileLbRow = ({
         <div className="flex flex-col items-center">
           <p className="text-[#787878] text-[10px]">Bera Balance</p>
           <div className="mt-1">
-            {formatUsd(Number(trader.totalVolumeUsd ?? 0))}
+            ${formatLargeNumber(Number(trader.totalVolumeUsd ?? 0))}
           </div>
         </div>
         <div className="flex flex-col items-end">
           <p className="text-[#787878] text-[10px]">Value Swapped</p>
           <div className="mt-1">
             {beraPrice ? '$' : ''}
-            {(
+            {formatLargeNumber(
               Number(
                 formatBigIntTokenAmount(
                   trader.beraBalance,
@@ -102,8 +106,8 @@ const MobileLbRow = ({
                   false,
                   2,
                 ),
-              ) * (beraPrice ?? 1)
-            ).toFixed(2)}
+              ) * (beraPrice ?? 1),
+            )}
           </div>
         </div>
       </div>

@@ -74,7 +74,7 @@ const DesktopLeaderboardRow = ({
                 trader.beraBalance,
                 18,
                 undefined,
-                true,
+                false,
                 2,
               ),
             ),
