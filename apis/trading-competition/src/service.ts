@@ -1,6 +1,4 @@
-import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
-import { logger } from '@oogabooga/core/logger'
-import { z } from '@oogabooga/core/zod'
+import { safeErrorStr, safeResult } from '@oogabooga/core'
 import {
   type Address,
   type Hex,
@@ -14,12 +12,7 @@ import {
 } from 'viem'
 import { OBTradingLedger } from './abi'
 import { chainClient } from './chainClient'
-import {
-  CONTRACT_DOMAIN,
-  STARTING_BALANCE,
-  TWITTER_TOKEN,
-  signerAccount,
-} from './config'
+import { CONTRACT_DOMAIN, STARTING_BALANCE, signerAccount } from './config'
 import { oauth } from './oauth'
 
 export async function registerPlayer(
@@ -30,11 +23,6 @@ export async function registerPlayer(
   // Verify address on-chain if not registered
   if (await checkPlayerRegisteredOnChain(player)) {
     return safeErrorStr('Player address already registered')
-  }
-
-  // Check if twitter is valid
-  if (!(await checkTwitterUsername(twitterUsername))) {
-    return safeErrorStr('Invalid Twitter username')
   }
 
   if (await checkTwitterUsernameAlreadyRegistered(twitterUsername)) {
@@ -136,30 +124,30 @@ export const getSignature = async (
   }
 }
 
-async function checkTwitterUsername(twitterUsername: string) {
-  // Query tweet details
-  const [err, res] = await reliableFetchJson(
-    z.object({
-      data: z.object({
-        id: z.string(),
-        name: z.string(),
-        username: z.string(),
-      }),
-    }),
-    new Request(
-      `https://api.twitter.com/2/users/by/username/${twitterUsername}`,
-      {
-        headers: {
-          Authorization: `Bearer ${TWITTER_TOKEN}`,
-        },
-      },
-    ),
-  )
-  if (err) {
-    logger.error('Error checking twitter username', err)
-  }
-  return !!res?.data.username
-}
+// async function checkTwitterUsername(twitterUsername: string) {
+//   // Query tweet details
+//   const [err, res] = await reliableFetchJson(
+//     z.object({
+//       data: z.object({
+//         id: z.string(),
+//         name: z.string(),
+//         username: z.string(),
+//       }),
+//     }),
+//     new Request(
+//       `https://api.twitter.com/2/users/by/username/${twitterUsername}`,
+//       {
+//         headers: {
+//           Authorization: `Bearer ${TWITTER_TOKEN}`,
+//         },
+//       },
+//     ),
+//   )
+//   if (err) {
+//     logger.error('Error checking twitter username', err)
+//   }
+//   return !!res?.data.username
+// }
 
 async function checkPlayerRegisteredOnChain(player: Address) {
   const [registered] = await chainClient.readContract({
