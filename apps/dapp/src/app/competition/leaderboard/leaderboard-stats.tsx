@@ -101,7 +101,7 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
                         data?.beraBalance,
                         18,
                         undefined,
-                        true,
+                        false,
                         2,
                       ),
                     ),

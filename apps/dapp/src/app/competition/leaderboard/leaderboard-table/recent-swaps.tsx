@@ -1,4 +1,5 @@
 import type { Swap } from '@/api/ob-api/types'
+import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { getExplorerLink, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
@@ -30,30 +31,14 @@ const RecentSwaps = ({ swaps }: RecentSwapsProps) => {
             target="_blank"
           >
             <div className="flex flex-row w-[75px] h-[30px] rounded-md border border-[#404040] gap-2 justify-center items-center hover:border-white cursor-pointer">
-              {fromToken?.tokenURI && (
-                <Image
-                  src={fromToken.tokenURI}
-                  width={17}
-                  height={17}
-                  alt="token"
-                  className="rounded-full"
-                />
-              )}
+              <TokenAvatar tokenImageUrl={fromToken?.tokenURI} size={17} />
               <Image
                 src="/icons/competition/arrow-right.svg"
                 alt="arrow"
                 width={7}
                 height={5}
               />
-              {toToken?.tokenURI && (
-                <Image
-                  src={toToken.tokenURI}
-                  width={17}
-                  height={17}
-                  alt="token"
-                  className="rounded-full"
-                />
-              )}
+              <TokenAvatar tokenImageUrl={toToken?.tokenURI} size={17} />
             </div>
           </Link>
         )
