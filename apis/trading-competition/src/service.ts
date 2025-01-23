@@ -1,4 +1,5 @@
 import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import {
   type Address,
@@ -137,7 +138,7 @@ export const getSignature = async (
 
 async function checkTwitterUsername(twitterUsername: string) {
   // Query tweet details
-  const [_, res] = await reliableFetchJson(
+  const [err, res] = await reliableFetchJson(
     z.object({
       data: z.object({
         id: z.string(),
@@ -154,6 +155,9 @@ async function checkTwitterUsername(twitterUsername: string) {
       },
     ),
   )
+  if (err) {
+    logger.error('Error checking twitter username', err)
+  }
   return !!res?.data.username
 }
 
