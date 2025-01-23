@@ -8,6 +8,12 @@ import { isEqualAddress } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import MobileLbTable from './mobile-lb-table'
 
+const hiddenAddresses = [
+  '0x8c2d66577e7cc4cf06c65f14724ee27afb6f7376',
+  '0xf1abbeb5001d02f7f850eefd3c77aefb247ebba9',
+  '0x24acd39c91ef16fa810d20883d80078fec969e4b',
+]
+
 const LeaderboardTable = () => {
   const { isMobile } = usePageSize()
   const { chainId, address } = useObConfig()
@@ -17,9 +23,11 @@ const LeaderboardTable = () => {
     enabled: !!chainId,
   })
 
-  const leaderBoardData = data?.sort(
-    (a, b) => (a.position ?? 0) - (b.position ?? 0),
-  )
+  const leaderBoardData = data
+    ?.filter(
+      (trader) => !hiddenAddresses.includes(trader.address.toLowerCase()),
+    )
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
 
   const userLeaderBoardData = data?.find((trader) =>
     isEqualAddress(trader.address, address),
