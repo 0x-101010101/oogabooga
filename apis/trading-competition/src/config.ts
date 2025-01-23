@@ -35,7 +35,10 @@ const globalConfig = globalConfigs[NODE_ENV]
 
 export const CONTRACT_DOMAIN = globalConfig.tradingCompetitionContractDomain
 
-const testAddresses = ['0xD8bA85b492dFb47Ec74985D8328976cd7681Ce5B']
+const testAddresses = [
+  '0xD8bA85b492dFb47Ec74985D8328976cd7681Ce5B',
+  '0x4b741204257ED68A7E0a8542eC1eA1Ac1Db829d7',
+]
 
 export const STARTING_BALANCE = {
   Default: {
@@ -43,10 +46,10 @@ export const STARTING_BALANCE = {
   },
   GudBera: {
     amount: globalConfig.tradingCompetitionStartingBalance['GudBera'],
-    addresses: [...GudBeraList, IS_PROD ? [] : testAddresses],
+    addresses: [...GudBeraList, ...(IS_PROD ? [] : testAddresses)],
   },
   SuperBera: {
     amount: globalConfig.tradingCompetitionStartingBalance['SuperBera'],
-    addresses: [...SuperBeraList, IS_PROD ? [] : testAddresses],
+    addresses: [...SuperBeraList, ...(IS_PROD ? [] : testAddresses)],
   },
 } as const

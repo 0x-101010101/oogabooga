@@ -42,37 +42,40 @@ export async function registerPlayer(
 
   // Check if superbera
   if (STARTING_BALANCE.SuperBera.addresses.includes(getAddress(player))) {
-    return safeResult(
-      await getSignature(
+    return safeResult({
+      signature: await getSignature(
         signer,
         player,
         twitterUsername,
         STARTING_BALANCE.SuperBera.amount,
       ),
-    )
+      startingBalance: STARTING_BALANCE.SuperBera.amount,
+    })
   }
 
   // Check if gudbera
   if (STARTING_BALANCE.GudBera.addresses.includes(getAddress(player))) {
-    return safeResult(
-      await getSignature(
+    return safeResult({
+      signature: await getSignature(
         signer,
         player,
         twitterUsername,
         STARTING_BALANCE.GudBera.amount,
       ),
-    )
+      startingBalance: STARTING_BALANCE.GudBera.amount,
+    })
   }
 
   // Return default amount
-  return safeResult(
-    await getSignature(
+  return safeResult({
+    signature: await getSignature(
       signer,
       player,
       twitterUsername,
       STARTING_BALANCE.Default.amount,
     ),
-  )
+    startingBalance: STARTING_BALANCE.Default.amount,
+  })
 }
 
 export type Signature = {
@@ -223,5 +226,9 @@ export const registerTwitterUser = async (
   if (e) {
     return safeErrorStr(e)
   }
-  return safeResult({ calldata, username })
+  return safeResult({
+    calldata: calldata.signature,
+    username,
+    startingBalance: calldata.startingBalance,
+  })
 }
