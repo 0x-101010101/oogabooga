@@ -1,12 +1,7 @@
-import { toLowerCaseAddress } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
-import {
-  BASES_TO_CHECK_TRADES_AGAINST,
-  OB_EXECUTOR_ADDRESS,
-  OB_ROUTER_ADDRESS,
-} from 'sushi/config'
+import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics'
@@ -66,26 +61,6 @@ export const swapController = new Elysia({
         return error(
           422,
           `Unknown token ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
-        )
-      }
-
-      if (
-        !BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID].find(
-          ({ address }) =>
-            toLowerCaseAddress(address) === toLowerCaseAddress(tokenIn.address),
-        ) ||
-        !BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID].find(
-          ({ address }) =>
-            toLowerCaseAddress(address) ===
-            toLowerCaseAddress(tokenOut.address),
-        )
-      ) {
-        swapRequestStatistics.requestRejected(
-          ResponseRejectReason.UNSUPPORTED_TOKENS,
-        )
-        return error(
-          422,
-          `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
         )
       }
 
