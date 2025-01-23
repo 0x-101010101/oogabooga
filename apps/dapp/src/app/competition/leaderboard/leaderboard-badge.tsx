@@ -35,7 +35,7 @@ const LeaderboardBadge = ({
             alt={`Rank ${rank} badge`}
             width={15}
             height={15}
-            className="absolute right-[17px] top-[-3px]"
+            className="absolute right-[-4px] top-[-3px]"
           />
         </div>
       </Link>
