@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { privateKeyToAccount } from 'viem/accounts'
-import { getGudBeraList, getSuperBeraList } from './bonus-list/bonusList'
+import { GudBeraList, SuperBeraList } from './bonus-list/lists'
 
 export const {
   PORT,
@@ -43,10 +43,10 @@ export const STARTING_BALANCE = {
   },
   GudBera: {
     amount: globalConfig.tradingCompetitionStartingBalance['GudBera'],
-    addresses: [...(await getGudBeraList()), IS_PROD ? [] : testAddresses],
+    addresses: [...GudBeraList, IS_PROD ? [] : testAddresses],
   },
   SuperBera: {
     amount: globalConfig.tradingCompetitionStartingBalance['SuperBera'],
-    addresses: [...(await getSuperBeraList()), IS_PROD ? [] : testAddresses],
+    addresses: [...SuperBeraList, IS_PROD ? [] : testAddresses],
   },
 } as const
