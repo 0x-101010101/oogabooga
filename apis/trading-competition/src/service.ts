@@ -6,6 +6,7 @@ import {
   type PrivateKeyAccount,
   encodeFunctionData,
   encodePacked,
+  getAddress,
   hashTypedData,
   keccak256,
   parseAbiItem,
@@ -14,7 +15,7 @@ import { OBTradingLedger } from './abi'
 import { chainClient } from './chainClient'
 import {
   CONTRACT_DOMAIN,
-  PLAYER_STARTING_VALUE,
+  STARTING_BALANCE,
   TWITTER_TOKEN,
   signerAccount,
 } from './config'
@@ -39,9 +40,38 @@ export async function registerPlayer(
     return safeErrorStr('Twitter username already registered')
   }
 
-  // Return calldata for the player to submit
+  // Check if superbera
+  if (STARTING_BALANCE.SuperBera.addresses.includes(getAddress(player))) {
+    return safeResult(
+      await getSignature(
+        signer,
+        player,
+        twitterUsername,
+        STARTING_BALANCE.SuperBera.amount,
+      ),
+    )
+  }
+
+  // Check if gudbera
+  if (STARTING_BALANCE.GudBera.addresses.includes(getAddress(player))) {
+    return safeResult(
+      await getSignature(
+        signer,
+        player,
+        twitterUsername,
+        STARTING_BALANCE.GudBera.amount,
+      ),
+    )
+  }
+
+  // Return default amount
   return safeResult(
-    await getSignature(signer, player, twitterUsername, PLAYER_STARTING_VALUE),
+    await getSignature(
+      signer,
+      player,
+      twitterUsername,
+      STARTING_BALANCE.Default.amount,
+    ),
   )
 }
 

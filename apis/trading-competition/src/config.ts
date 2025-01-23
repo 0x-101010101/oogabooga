@@ -5,8 +5,8 @@ import {
   zPort,
 } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
-import { parseEther } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
+import { getGudBeraList, getSuperBeraList } from './bonus-list/bonusList'
 
 export const {
   PORT,
@@ -29,9 +29,24 @@ export const {
 
 export const IS_PROD = NODE_ENV === 'production'
 
-export const PLAYER_STARTING_VALUE = parseEther('1')
-
 export const signerAccount = privateKeyToAccount(SIGNER_PRIVATE_KEY)
 
-export const CONTRACT_DOMAIN =
-  globalConfigs[NODE_ENV].tradingCompetitionContractDomain
+const globalConfig = globalConfigs[NODE_ENV]
+
+export const CONTRACT_DOMAIN = globalConfig.tradingCompetitionContractDomain
+
+const testAddresses = ['0xD8bA85b492dFb47Ec74985D8328976cd7681Ce5B']
+
+export const STARTING_BALANCE = {
+  Default: {
+    amount: globalConfig.tradingCompetitionStartingBalance['Default'],
+  },
+  GudBera: {
+    amount: globalConfig.tradingCompetitionStartingBalance['GudBera'],
+    addresses: [...(await getGudBeraList()), IS_PROD ? [] : testAddresses],
+  },
+  SuperBera: {
+    amount: globalConfig.tradingCompetitionStartingBalance['SuperBera'],
+    addresses: [...(await getSuperBeraList()), IS_PROD ? [] : testAddresses],
+  },
+} as const

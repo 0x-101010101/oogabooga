@@ -1,5 +1,5 @@
 import { ChainId, OOGA_ADDRESS, TOOGA_ADDRESS } from 'sushi'
-import type { Address } from 'viem'
+import { type Address, parseEther } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 import type { NodeEnv } from '../env-vars'
 import type { BaseConfig, GlobalConfig, SupportedChainId } from '../types'
@@ -10,11 +10,21 @@ export const globalConfigs: Record<NodeEnv, GlobalConfig> = {
       chain: berachainTestnetbArtio,
       contract: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
     },
+    tradingCompetitionStartingBalance: {
+      Default: parseEther('1'),
+      GudBera: parseEther('2'),
+      SuperBera: parseEther('5'),
+    },
   },
   production: {
     tradingCompetitionContractDomain: {
       chain: berachainTestnetbArtio,
       contract: '0xB2C89ea4020c239CbF0A4fFe39b900d36910E481',
+    },
+    tradingCompetitionStartingBalance: {
+      Default: parseEther('1'),
+      GudBera: parseEther('2'),
+      SuperBera: parseEther('5'),
     },
   },
 }
