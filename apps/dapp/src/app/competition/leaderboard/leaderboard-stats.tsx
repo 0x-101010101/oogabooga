@@ -14,7 +14,7 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import {
   formatBigIntTokenAmount,
-  formatUsd,
+  formatLargeNumber,
   getExplorerLink,
 } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
@@ -95,12 +95,16 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
                   height={25}
                 />
                 <p className="text-[20px] md:text-[32px] font-medium">
-                  {formatBigIntTokenAmount(
-                    data?.beraBalance,
-                    18,
-                    undefined,
-                    true,
-                    2,
+                  {formatLargeNumber(
+                    Number(
+                      formatBigIntTokenAmount(
+                        data?.beraBalance,
+                        18,
+                        undefined,
+                        true,
+                        2,
+                      ),
+                    ),
                   )}
                 </p>
               </div>
@@ -112,7 +116,7 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
               <Skeleton className="w-[50px] h-[35px]" />
             ) : (
               <p className="text-[20px] md:text-[32px] font-medium">
-                {formatUsd(Number(data?.totalVolumeUsd ?? 0))}
+                ${formatLargeNumber(Number(data?.totalVolumeUsd ?? 0))}
               </p>
             )}
           </div>

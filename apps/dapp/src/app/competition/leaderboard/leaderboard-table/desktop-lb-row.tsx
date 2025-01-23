@@ -4,7 +4,7 @@ import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import {
   formatAddressString,
   formatBigIntTokenAmount,
-  formatUsd,
+  formatLargeNumber,
 } from '@/lib/utils'
 import Image from 'next/image'
 import LeaderboardBadge from '../leaderboard-badge'
@@ -66,19 +66,29 @@ const DesktopLeaderboardRow = ({
             width={17}
             height={17}
           />{' '}
-          {formatBigIntTokenAmount(trader.beraBalance, 18, undefined, true, 2)}
+          {formatLargeNumber(
+            Number(
+              formatBigIntTokenAmount(
+                trader.beraBalance,
+                18,
+                undefined,
+                true,
+                2,
+              ),
+            ),
+          )}
         </div>
       </td>
       <td
         className={`text-left leading-[38px] border border-r-0 border-l-0 ${borderColor}`}
       >
-        {formatUsd(Number(trader.totalVolumeUsd ?? 0))}
+        ${formatLargeNumber(Number(trader.totalVolumeUsd ?? 0))}
       </td>
       <td
         className={`text-left leading-[38px] border border-r-0 border-l-0 ${borderColor}`}
       >
         {beraPrice ? '$' : ''}
-        {(
+        {formatLargeNumber(
           Number(
             formatBigIntTokenAmount(
               trader.beraBalance,
@@ -87,8 +97,8 @@ const DesktopLeaderboardRow = ({
               false,
               2,
             ),
-          ) * (beraPrice ?? 1)
-        ).toFixed(2)}
+          ) * (beraPrice ?? 1),
+        )}
       </td>
       <td
         className={`max-w-[180px] text-right rounded-r-lg  border-l-0 border pr-2 ${borderColor}`}
