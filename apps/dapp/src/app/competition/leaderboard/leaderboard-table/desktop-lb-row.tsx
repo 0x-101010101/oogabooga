@@ -9,6 +9,7 @@ import {
 import Image from 'next/image'
 import LeaderboardBadge from '../leaderboard-badge'
 import RecentSwaps from './recent-swaps'
+import UserStatusBadge from './user-status-badge'
 import { getBorderColor } from './utils'
 
 type LeaderboardRowProps = {
@@ -54,6 +55,7 @@ const DesktopLeaderboardRow = ({
               YOU
             </p>
           )}
+          <UserStatusBadge status={trader.status} size={20} />
         </div>
       </td>
       <td

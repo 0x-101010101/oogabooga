@@ -47,6 +47,7 @@ export type TransactionHistoryItem = {
 export type CallData = Awaited<ReturnType<typeof registerCompetition>>
 export type TCLeaderBoard = Awaited<ReturnType<typeof getTCLeaderboard>>
 export type TCLeaderBoardItem = NonNullable<TCLeaderBoard>[number]
+export type OBTradingStatus = TCLeaderBoardItem['status']
 
 export type Swap = {
   tokenIn: Address

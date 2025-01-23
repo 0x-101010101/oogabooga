@@ -11,6 +11,7 @@ import {
 import Image from 'next/image'
 import { useMemo } from 'react'
 import LeaderboardBadge from '../leaderboard-badge'
+import UserStatusBadge from './user-status-badge'
 
 type MobileLeaderboardRowProps = {
   trader: TCLeaderBoardItem
@@ -36,8 +37,8 @@ const MobileLbRow = ({
       className={`${isLast ? '' : 'border-b'}  gap-2 ${Number(trader.position) < 4 ? `border rounded-md ${borderColor}` : ''} p-[10px]`}
     >
       <div className="flex items-center justify-between">
-        <div className="flex flex-row justify-between w-full">
-          <div className="flex flex-row items-center">
+        <div className="flex flex-row justify-between w-full items-center">
+          <div className="flex flex-row items-center gap-1">
             <p className="mr-2 text-[12px] text-[#787878]">{trader.position}</p>
             <ExplorerLink
               isAddress
@@ -46,6 +47,7 @@ const MobileLbRow = ({
               text={formatAddressString(trader.address, 6)}
               textClasses="text-[14px] font-normal ml-2"
             />
+            <UserStatusBadge status={trader.status} size={20} />
           </div>
           <div className="flex flex-row gap-2 items-center">
             {isCurrentTraderAddress && (
