@@ -7,8 +7,7 @@ import { STABLES, isOBRouterSupportedChainId } from 'sushi/config'
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 
 // How often to update pools from extractor
-export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) =>
-  NODE_ENV === 'production' ? 3_000 : 1_000
+export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 1_000
 
 // How often to update gas prices from public client
 export const GAS_PRICE_UPDATE_INTERVAL = 6_000
