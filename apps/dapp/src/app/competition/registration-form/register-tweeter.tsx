@@ -13,7 +13,7 @@ import { Controller } from 'react-hook-form'
 
 type RegisterTweeterProps = {
   setRegisterCallData: (data: CallData) => void
-  calldata: CallData
+  calldata: CallData | null
 }
 
 const RegisterTweeter = ({
@@ -41,7 +41,7 @@ const RegisterTweeter = ({
     onSettled: () => router.replace('/competition'),
     onError: (e) => showErrorToast(e.message),
     onSuccess: (data) => {
-      data && setRegisterCallData(data.calldata)
+      data && setRegisterCallData(data)
       data && competitionForm.setValue('tweeterLink', data.username)
     },
   })
@@ -66,7 +66,7 @@ const RegisterTweeter = ({
           profile
         </p>
         <p className="text-[#787878] text-[13px]">
-          Please enter a link to your profile for verification purposes
+          Sign in with X for verification purposes
         </p>
       </div>
       <div className="flex flex-col md:flex-row gap-2 w-full md:min-w-[150px]">
@@ -104,7 +104,7 @@ const RegisterTweeter = ({
           disabled={!!calldata}
           className="h-[50px] w-full md:w-[180px]"
         >
-          Sign in With Twitter
+          Sign in With X
         </Button>
       </div>
     </div>

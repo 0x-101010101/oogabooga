@@ -10,13 +10,12 @@ import type {
   FactoryPanda,
   FactoryV2,
   FactoryV3,
-  FactoryWeBera,
 } from '@sushiswap/extractor'
 import type {
   FactoryHoneySwap,
   FactoryHoneySwapV2,
 } from '@sushiswap/extractor/dist/HoneySwap/types'
-import { HONEY, WEHONEY } from 'sushi'
+import { HONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -224,16 +223,16 @@ function factoryBurrBearFx(): FactoryBalancerV2 {
   }
 }
 
-function factoryWeBera(): FactoryWeBera {
-  return {
-    vaults: [
-      {
-        vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
-        asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
-      },
-    ],
-  }
-}
+// function factoryWeBera(): FactoryWeBera {
+//   return {
+//     vaults: [
+//       {
+//         vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
+//         asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
+//       },
+//     ],
+//   }
+// }
 
 function factoryPanda(): FactoryPanda {
   return {
@@ -293,7 +292,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
     factoriesFxBalancerV2: [factoryBurrBearFx()],
     factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
-    factoryWeBera: factoryWeBera(),
+    // factoryWeBera: factoryWeBera(),
     factoryPanda: !IS_PROD ? factoryPanda() : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',

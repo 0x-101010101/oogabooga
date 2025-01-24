@@ -6,7 +6,7 @@ import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import {
   formatAddressString,
   formatBigIntTokenAmount,
-  formatUsd,
+  formatLargeNumber,
 } from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
@@ -36,8 +36,8 @@ const MobileLbRow = ({
       className={`${isLast ? '' : 'border-b'}  gap-2 ${Number(trader.position) < 4 ? `border rounded-md ${borderColor}` : ''} p-[10px]`}
     >
       <div className="flex items-center justify-between">
-        <div className="flex flex-row justify-between w-full">
-          <div className="flex flex-row items-center">
+        <div className="flex flex-row justify-between w-full items-center">
+          <div className="flex flex-row items-center gap-1">
             <p className="mr-2 text-[12px] text-[#787878]">{trader.position}</p>
             <ExplorerLink
               isAddress
@@ -46,6 +46,7 @@ const MobileLbRow = ({
               text={formatAddressString(trader.address, 6)}
               textClasses="text-[14px] font-normal ml-2"
             />
+            {/* <UserStatusBadge status={trader.status} size={20} /> */}
           </div>
           <div className="flex flex-row gap-2 items-center">
             {isCurrentTraderAddress && (
@@ -55,6 +56,7 @@ const MobileLbRow = ({
             )}
             <LeaderboardBadge
               rank={trader.position ?? 4}
+              username={trader.username}
               profileImageUrl={trader.profileImageUrl}
             />
           </div>
@@ -71,12 +73,16 @@ const MobileLbRow = ({
               height={17}
             />
             <span className="ml-2">
-              {formatBigIntTokenAmount(
-                trader.beraBalance,
-                18,
-                undefined,
-                true,
-                2,
+              {formatLargeNumber(
+                Number(
+                  formatBigIntTokenAmount(
+                    trader.beraBalance,
+                    18,
+                    undefined,
+                    false,
+                    2,
+                  ),
+                ),
               )}
             </span>
           </div>
@@ -84,14 +90,14 @@ const MobileLbRow = ({
         <div className="flex flex-col items-center">
           <p className="text-[#787878] text-[10px]">Bera Balance</p>
           <div className="mt-1">
-            {formatUsd(Number(trader.totalVolumeUsd ?? 0))}
+            ${formatLargeNumber(Number(trader.totalVolumeUsd ?? 0))}
           </div>
         </div>
         <div className="flex flex-col items-end">
           <p className="text-[#787878] text-[10px]">Value Swapped</p>
           <div className="mt-1">
             {beraPrice ? '$' : ''}
-            {(
+            {formatLargeNumber(
               Number(
                 formatBigIntTokenAmount(
                   trader.beraBalance,
@@ -100,8 +106,8 @@ const MobileLbRow = ({
                   false,
                   2,
                 ),
-              ) * (beraPrice ?? 1)
-            ).toFixed(2)}
+              ) * (beraPrice ?? 1),
+            )}
           </div>
         </div>
       </div>

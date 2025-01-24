@@ -38,3 +38,6 @@ export const VOLUME_ANALYTICS_START_TIME = 1723852800 // 17th August 2024
 
 export const OB_TRADING_LEDGER_CONTRACT =
   globalConfigs[NODE_ENV].tradingCompetitionContractDomain.contract
+
+export const OB_TRADING_DISTRIBUTION_AMOUNT =
+  globalConfigs[NODE_ENV].tradingCompetitionStartingBalance

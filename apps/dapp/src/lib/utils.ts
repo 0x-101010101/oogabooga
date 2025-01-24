@@ -196,7 +196,7 @@ export const formatLargeNumber = (number: number, threshold = 1000): string => {
   const absoluteNumber = Math.abs(number)
 
   if (absoluteNumber < threshold) {
-    return number.toString()
+    return number.toFixed(2)
   }
 
   let suffixIndex = Math.floor((Math.log10(absoluteNumber) - 3) / 3)

@@ -1,23 +1,18 @@
-import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
-import { z } from '@oogabooga/core/zod'
+import { safeErrorStr, safeResult } from '@oogabooga/core'
 import {
   type Address,
   type Hex,
   type PrivateKeyAccount,
   encodeFunctionData,
   encodePacked,
+  getAddress,
   hashTypedData,
   keccak256,
   parseAbiItem,
 } from 'viem'
 import { OBTradingLedger } from './abi'
 import { chainClient } from './chainClient'
-import {
-  CONTRACT_DOMAIN,
-  PLAYER_STARTING_VALUE,
-  TWITTER_TOKEN,
-  signerAccount,
-} from './config'
+import { CONTRACT_DOMAIN, STARTING_BALANCE, signerAccount } from './config'
 import { oauth } from './oauth'
 
 export async function registerPlayer(
@@ -30,19 +25,46 @@ export async function registerPlayer(
     return safeErrorStr('Player address already registered')
   }
 
-  // Check if twitter is valid
-  if (!(await checkTwitterUsername(twitterUsername))) {
-    return safeErrorStr('Invalid Twitter username')
-  }
-
   if (await checkTwitterUsernameAlreadyRegistered(twitterUsername)) {
     return safeErrorStr('Twitter username already registered')
   }
 
-  // Return calldata for the player to submit
-  return safeResult(
-    await getSignature(signer, player, twitterUsername, PLAYER_STARTING_VALUE),
-  )
+  // Check if superbera
+  if (STARTING_BALANCE.SuperBera.addresses.includes(getAddress(player))) {
+    return safeResult({
+      signature: await getSignature(
+        signer,
+        player,
+        twitterUsername,
+        STARTING_BALANCE.SuperBera.amount,
+      ),
+      startingBalance: STARTING_BALANCE.SuperBera.amount,
+    })
+  }
+
+  // Check if gudbera
+  if (STARTING_BALANCE.GudBera.addresses.includes(getAddress(player))) {
+    return safeResult({
+      signature: await getSignature(
+        signer,
+        player,
+        twitterUsername,
+        STARTING_BALANCE.GudBera.amount,
+      ),
+      startingBalance: STARTING_BALANCE.GudBera.amount,
+    })
+  }
+
+  // Return default amount
+  return safeResult({
+    signature: await getSignature(
+      signer,
+      player,
+      twitterUsername,
+      STARTING_BALANCE.Default.amount,
+    ),
+    startingBalance: STARTING_BALANCE.Default.amount,
+  })
 }
 
 export type Signature = {
@@ -102,27 +124,30 @@ export const getSignature = async (
   }
 }
 
-async function checkTwitterUsername(twitterUsername: string) {
-  // Query tweet details
-  const [_, res] = await reliableFetchJson(
-    z.object({
-      data: z.object({
-        id: z.string(),
-        name: z.string(),
-        username: z.string(),
-      }),
-    }),
-    new Request(
-      `https://api.twitter.com/2/users/by/username/${twitterUsername}`,
-      {
-        headers: {
-          Authorization: `Bearer ${TWITTER_TOKEN}`,
-        },
-      },
-    ),
-  )
-  return !!res?.data.username
-}
+// async function checkTwitterUsername(twitterUsername: string) {
+//   // Query tweet details
+//   const [err, res] = await reliableFetchJson(
+//     z.object({
+//       data: z.object({
+//         id: z.string(),
+//         name: z.string(),
+//         username: z.string(),
+//       }),
+//     }),
+//     new Request(
+//       `https://api.twitter.com/2/users/by/username/${twitterUsername}`,
+//       {
+//         headers: {
+//           Authorization: `Bearer ${TWITTER_TOKEN}`,
+//         },
+//       },
+//     ),
+//   )
+//   if (err) {
+//     logger.error('Error checking twitter username', err)
+//   }
+//   return !!res?.data.username
+// }
 
 async function checkPlayerRegisteredOnChain(player: Address) {
   const [registered] = await chainClient.readContract({
@@ -193,5 +218,9 @@ export const registerTwitterUser = async (
   if (e) {
     return safeErrorStr(e)
   }
-  return safeResult({ calldata, username })
+  return safeResult({
+    calldata: calldata.signature,
+    username,
+    startingBalance: calldata.startingBalance,
+  })
 }

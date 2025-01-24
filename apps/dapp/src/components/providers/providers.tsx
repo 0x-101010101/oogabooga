@@ -8,12 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import type { Chain } from 'viem'
-import {
-  arbitrum,
-  arbitrumSepolia,
-  berachainTestnetbArtio,
-  mainnet,
-} from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
 import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
@@ -40,7 +35,6 @@ export const appChains: [Chain, ...Chain[]] = [
   },
   arbitrumSepolia,
   arbitrum,
-  mainnet,
   berachainTestnetcArtio,
 ]
 

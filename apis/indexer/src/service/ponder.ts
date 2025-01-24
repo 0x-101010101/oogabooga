@@ -11,10 +11,13 @@ import {
 } from '@oogabooga/ponder/schema'
 import { and, desc, eq, gt, lte, sql, sum } from 'drizzle-orm'
 import { type Address, zeroAddress } from 'viem'
+import { OB_TRADING_DISTRIBUTION_AMOUNT } from '../config'
 import type { TimeUnit } from '../types'
 import { SwapAnalytics } from './analytics'
 import { getDateBucketPonder } from './helper'
 import { getTwitterProfilePicturesCached } from './twitter'
+
+type OBTradingStatus = 'Super Bera' | 'Gud Bera' | 'None'
 
 export class TradingCompetitionAnalytics {
   constructor(
@@ -59,6 +62,7 @@ export class TradingCompetitionAnalytics {
         totalVolumeUsd?: number
         totalBalanceUsd?: number
         username?: string
+        status?: OBTradingStatus
         profileImageUrl?: string
         latestThreeSwaps: {
           tokenIn: Address
@@ -69,12 +73,29 @@ export class TradingCompetitionAnalytics {
       }
     >()
 
-    for (const { player, balance, position, username } of beraBalance) {
+    for (const {
+      player,
+      balance,
+      position,
+      username,
+      startingBalance,
+    } of beraBalance) {
       const x = players.get(player)
+      const status: OBTradingStatus = (() => {
+        switch (startingBalance) {
+          case OB_TRADING_DISTRIBUTION_AMOUNT['SuperBera']:
+            return 'Super Bera'
+          case OB_TRADING_DISTRIBUTION_AMOUNT['GudBera']:
+            return 'Gud Bera'
+          default:
+            return 'None'
+        }
+      })()
       players.set(player, {
         ...x,
         latestThreeSwaps: [],
         position: Number(position),
+        status,
         beraBalance: balance,
         username,
       })
@@ -217,6 +238,7 @@ export class TradingCompetitionAnalytics {
         balance: obTradingLedgerBalance.balance,
         position: sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`,
         username: obTradingLedgerRegistration.twitterUsername,
+        startingBalance: obTradingLedgerRegistration.startingAmount,
       })
       .from(obTradingLedgerBalance)
       .innerJoin(

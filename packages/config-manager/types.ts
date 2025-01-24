@@ -21,4 +21,8 @@ export type GlobalConfig = {
     chain: Chain
     contract: Address
   }
+  tradingCompetitionStartingBalance: Record<
+    'Default' | 'GudBera' | 'SuperBera',
+    bigint
+  >
 }

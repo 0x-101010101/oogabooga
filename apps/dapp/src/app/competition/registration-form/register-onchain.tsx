@@ -9,7 +9,7 @@ import { useOBStore } from '@/store/store'
 import { useCallback } from 'react'
 
 type RegisterOnchainProps = {
-  registerCallData: CallData
+  registerCallData: CallData | null
   refetchRegistered: () => void
 }
 
@@ -35,8 +35,8 @@ const RegisterOnchain = ({
     if (!registerCallData) return
 
     sendTransaction({
-      to: registerCallData.to,
-      data: registerCallData.calldata,
+      to: registerCallData.calldata.to,
+      data: registerCallData.calldata.calldata,
     })
   }, [registerCallData, sendTransaction])
 

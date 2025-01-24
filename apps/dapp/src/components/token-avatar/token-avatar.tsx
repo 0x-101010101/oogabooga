@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 type TokenAvatarProps = {
   tokenImageUrl: string | undefined
-  tokenName: string | undefined
+  tokenName?: string | undefined
   size: number
 }
 
@@ -22,7 +22,7 @@ const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
           setStatus(status)
         }}
         src={tokenImageUrl}
-        alt={tokenName}
+        alt={tokenName ?? 'token'}
         width={`${size}px`}
         height={`${size}px`}
         style={{ width: `${size}px`, height: `${size}px` }}
