@@ -64,7 +64,7 @@ const MobileLbRow = ({
       </div>
       <div className="flex flex-row justify-between mt-2">
         <div className="flex flex-col items-start">
-          <p className="text-[#787878] text-[10px]">Address</p>
+          <p className="text-[#787878] text-[10px]">Bera balance</p>
           <div className="flex items-center">
             <Image
               src={DEFAULT_FROM_TOKEN.tokenURI}
@@ -88,13 +88,13 @@ const MobileLbRow = ({
           </div>
         </div>
         <div className="flex flex-col items-center">
-          <p className="text-[#787878] text-[10px]">Bera Balance</p>
+          <p className="text-[#787878] text-[10px]">Volume swapped</p>
           <div className="mt-1">
             ${formatLargeNumber(Number(trader.totalVolumeUsd ?? 0))}
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <p className="text-[#787878] text-[10px]">Value Swapped</p>
+          <p className="text-[#787878] text-[10px]">Balance</p>
           <div className="mt-1">
             {beraPrice ? '$' : ''}
             {formatLargeNumber(
