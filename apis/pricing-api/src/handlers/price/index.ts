@@ -5,7 +5,7 @@ import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
 import type { Address } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
-import { historicalPriceprovider } from '../../services.js'
+import { historicalPriceprovider, priceProvider } from '../../services.js'
 import {
   Currency,
   allPricesSchema,
@@ -28,7 +28,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       historicalPriceprovider,
     }) => {
       set.headers['cache-control'] =
-        `maxage=${historicalPriceprovider.priceProvider.priceUpdateInterval}`
+        `maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
 
       if (
@@ -43,7 +43,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
 
       // Inject bera as zeroaddress on prices if it exists
       const prices = {
-        ...historicalPriceprovider.priceProvider.prices[currency],
+        ...priceProvider.prices[currency],
       }
       prices[Native.onChain(CHAIN_ID).address] =
         prices[WNATIVE_ADDRESS[CHAIN_ID].toLowerCase() as Address]
@@ -63,7 +63,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       query: { currency = Currency.USD, oldPrices, reasoning },
     }) => {
       set.headers['cache-control'] =
-        `maxage=${historicalPriceprovider.priceProvider.priceUpdateInterval}`
+        `maxage=${priceProvider.priceUpdateInterval}`
       if (
         ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
           true &&
@@ -103,16 +103,14 @@ export const prices = new Elysia({ prefix: `/price/v1` })
           )
         }
         if (
-          historicalPriceprovider.priceProvider.prices[currency] ===
-            undefined ||
-          historicalPriceprovider.priceProvider.prices[currency][address] ===
-            undefined
+          priceProvider.prices[currency] === undefined ||
+          priceProvider.prices[currency][address] === undefined
         ) {
           priceStatistics.addUnKnownRequest()
           return
         }
         priceStatistics.addKnownRequest()
-        return historicalPriceprovider.priceProvider.prices[currency][address]
+        return priceProvider.prices[currency][address]
       }
     },
     {

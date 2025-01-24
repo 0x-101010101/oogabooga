@@ -199,8 +199,8 @@ export class IncrementalPricer {
           direction = false
         }
         const p = bestEdge.pool.calcCurrentPriceWithoutFee(!direction)
-        logger.debug(
-          `Pricing: + Token ${vTo.token.symbol} price=${
+        logger.info(
+          `Incremental Pricer: Pricing: + Token ${vTo.token.symbol} price=${
             p * vTo.decExp * (vFrom.price as number)
           }` +
             ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${bestEdge.poolLiquidity}`,

@@ -1,3 +1,4 @@
+import {} from '@sushiswap/extractor'
 import { ChainId } from 'sushi'
 import {
   type PublicClientConfigChainIds,
@@ -5,7 +6,6 @@ import {
 } from 'sushi/config'
 import { http, type PublicClient, createPublicClient } from 'viem'
 import { PriceExtractorClient } from './PriceExtractorClient'
-import { PriceProvider } from './PriceProvider'
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
   [ChainId.BERACHAIN_ARTIO]: {
@@ -24,7 +24,6 @@ export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
 
 export class HistoricalPriceProvider {
   public readonly extractorClient: PriceExtractorClient
-  public readonly priceProvider: PriceProvider
   public readonly publicClient: PublicClient
 
   constructor(
@@ -34,21 +33,17 @@ export class HistoricalPriceProvider {
     requestedPairsUpdateInterval: number,
     rpcUrl: string,
   ) {
-    this.extractorClient = new PriceExtractorClient(
-      chainId,
-      extractorServer,
-      poolUpdateInterval,
-      requestedPairsUpdateInterval,
-    )
-
     this.publicClient = createPublicClient({
       ...publicClientConfig[chainId],
       transport: http(rpcUrl),
     })
 
-    this.priceProvider = new PriceProvider(
-      this.extractorClient,
-      ROUTER_CONFIG[chainId],
+    this.extractorClient = new PriceExtractorClient(
+      chainId,
+      extractorServer,
+      this.publicClient,
+      poolUpdateInterval,
+      requestedPairsUpdateInterval,
     )
   }
 

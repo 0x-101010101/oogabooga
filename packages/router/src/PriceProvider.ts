@@ -23,7 +23,7 @@ export class PriceProvider {
   config: Record<string, any> | undefined
   extractorClient: ExtractorClient
   chainId: ExtractorSupportedChainId
-  priceUpdateInterval = 30 // SECONDS
+  priceUpdateInterval = 5 // SECONDS
   prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},

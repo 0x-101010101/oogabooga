@@ -16,7 +16,7 @@ import {
   getStaticPoolCodes,
 } from 'sushi/router'
 import { deserializePoolCodesJSON } from 'sushi/serializer'
-import { type Address, zeroAddress } from 'viem'
+import { type Address, type PublicClient, zeroAddress } from 'viem'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -40,6 +40,7 @@ function tokenPairId(t0: string | Type, t1: string | Type) {
 
 export class PriceExtractorClient {
   chainId: ChainId
+  client: PublicClient
   extractorServer: string
   poolUpdateInterval: number
   requestedPairsUpdateInterval: number
@@ -57,12 +58,14 @@ export class PriceExtractorClient {
   constructor(
     chainId: ChainId,
     extractorServer: string,
+    client: PublicClient,
     poolUpdateInterval: number,
     requestedPairsUpdateInterval: number,
     debugPrint = false,
   ) {
     this.chainId = chainId
     this.extractorServer = extractorServer
+    this.client = client
     this.poolUpdateInterval = poolUpdateInterval
     this.requestedPairsUpdateInterval = requestedPairsUpdateInterval
     this.pricer = new IncrementalPricer(
@@ -93,9 +96,15 @@ export class PriceExtractorClient {
   async start() {
     // extractor can sometimes take a while to start up and start serving requests
     await this.waitExtractorInit()
+    // this.updatePools()
+    // this.updateRequestedPairs()
     // Constantly looping functions
-    this.updatePools()
-    this.updateRequestedPairs()
+    this.client.watchBlocks({
+      onBlock: (_block) => {
+        this.updatePools()
+        this.updateRequestedPairs()
+      },
+    })
   }
 
   private async waitExtractorInit(): Promise<void> {
@@ -228,12 +237,15 @@ export class PriceExtractorClient {
       const url = `${this.extractorServer}/pool-codes-bin?stateId=${this.dataStateId}`
       if (DEBUG_PRINT) logger.info(url)
       const resp = await fetch(url)
+
       if (resp.status === 200) {
-        const data = new Uint8Array(await resp.arrayBuffer())
         const start = performance.now()
+        const data = new Uint8Array(await resp.arrayBuffer())
+
         let pos = 0
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
+
         while (pos < data.byteLength) {
           const {
             pools,
@@ -245,7 +257,6 @@ export class PriceExtractorClient {
           pos = finish
           if (prevStateId === 0) {
             this.poolCodesMap.clear()
-            // this.tokenMap.clear()
             this.totalPoolNumber = 0
           } else if (prevStateId !== this.dataStateId) {
             logger.extractorError(
@@ -303,7 +314,7 @@ export class PriceExtractorClient {
       logger.extractorError(`Pool download failed`, e)
     }
     // Schedule after this ends, better than setInterval
-    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    // setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   private async updateRequestedPairs(): Promise<void> {
@@ -339,7 +350,7 @@ export class PriceExtractorClient {
       logger.error(`Pool download failed requestedPairs, ${e}`)
     }
     // Schedule after this ends, better than setInterval
-    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    // setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   async fetchTokenPools(t: string | Type) {
