@@ -88,7 +88,7 @@ export const testSwap = async (
     })
     if (res.errorName === 'SlippageExceeded') {
       logger.info(
-        `🚫 Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`,
+        `🚫 ${isProd ? 'prod' : 'dev'} Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`,
       )
       return false
     }
