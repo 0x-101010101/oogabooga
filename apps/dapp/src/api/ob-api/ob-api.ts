@@ -43,7 +43,9 @@ const getCompetitionClient = () => {
 
 export const getTCLeaderboard = async (chainId: SupportedChainIds) => {
   const indexerClient = getIndexerClient(chainId)
-  const data = await indexerClient.indexer.analytics.trading.leaderboard.get()
+  const data = await indexerClient.indexer.analytics.trading.leaderboard.get({
+    $query: {},
+  })
 
   return data?.data
 }

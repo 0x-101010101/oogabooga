@@ -9,7 +9,7 @@ import {
   obTradingLedgerSwap,
   oogaBuck,
 } from '@oogabooga/ponder/schema'
-import { and, desc, eq, gt, lte, sql, sum } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, lte, sql, sum } from 'drizzle-orm'
 import { type Address, zeroAddress } from 'viem'
 import { OB_TRADING_DISTRIBUTION_AMOUNT } from '../config'
 import type { TimeUnit } from '../types'
@@ -42,18 +42,17 @@ export class TradingCompetitionAnalytics {
   }
 
   // TODO add support for different contracts prod and dev
-  async getLeaderboard() {
-    const [
-      beraBalance,
-      totalVolume = [],
-      totalUsdBalance = [],
-      latestThreeSwaps,
-    ] = await Promise.all([
-      this.getBERABalanceOfPlayers(),
-      this.getTotalUSDVolumeOfPlayers(),
-      this.getTotalUSDBalanceOfPlayers(),
-      this.getLatestThreeSwapsOfPlayers(),
-    ])
+  async getLeaderboard(page = 0, size = 50) {
+    const items = await this.getBERABalanceOfPlayers(page, size)
+
+    const playersAddresses = items.map(({ player }) => player)
+
+    const [totalVolume = [], totalUsdBalance = [], latestThreeSwaps] =
+      await Promise.all([
+        this.getTotalUSDVolumeOfPlayers(playersAddresses),
+        this.getTotalUSDBalanceOfPlayers(playersAddresses),
+        this.getLatestThreeSwapsOfPlayers(playersAddresses),
+      ])
     const players = new Map<
       Address,
       {
@@ -79,7 +78,7 @@ export class TradingCompetitionAnalytics {
       position,
       username,
       startingBalance,
-    } of beraBalance) {
+    } of items) {
       const x = players.get(player)
       const status: OBTradingStatus = (() => {
         switch (startingBalance) {
@@ -231,7 +230,7 @@ export class TradingCompetitionAnalytics {
     return _.sum(tokenVolumesUsd.map(({ volumeUsd }) => volumeUsd ?? 0))
   }
 
-  private async getBERABalanceOfPlayers() {
+  private async getBERABalanceOfPlayers(page: number, pageSize: number) {
     return this.ponderDb
       .select({
         player: obTradingLedgerBalance.player,
@@ -253,9 +252,11 @@ export class TradingCompetitionAnalytics {
         ),
       )
       .orderBy(desc(obTradingLedgerBalance.balance))
+      .limit(pageSize)
+      .offset(page * pageSize)
   }
 
-  private async getTotalUSDVolumeOfPlayers() {
+  private async getTotalUSDVolumeOfPlayers(players: Address[]) {
     const playerTokenVolumes = await this.ponderDb
       .select({
         player: obTradingLedgerSwap.player,
@@ -263,7 +264,12 @@ export class TradingCompetitionAnalytics {
         volume: sum(obTradingLedgerSwap.outputAmount),
       })
       .from(obTradingLedgerSwap)
-      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .where(
+        and(
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+          inArray(obTradingLedgerSwap.player, players),
+        ),
+      )
       .groupBy(obTradingLedgerSwap.player, obTradingLedgerSwap.outputToken)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
@@ -295,7 +301,7 @@ export class TradingCompetitionAnalytics {
     ]
   }
 
-  private async getTotalUSDBalanceOfPlayers() {
+  private async getTotalUSDBalanceOfPlayers(players: Address[]) {
     const playerTokenBalances = await this.ponderDb
       .select({
         player: obTradingLedgerBalance.player,
@@ -303,7 +309,12 @@ export class TradingCompetitionAnalytics {
         balance: sum(obTradingLedgerBalance.balance),
       })
       .from(obTradingLedgerBalance)
-      .where(eq(obTradingLedgerBalance.contract, this.contractFilter))
+      .where(
+        and(
+          eq(obTradingLedgerBalance.contract, this.contractFilter),
+          inArray(obTradingLedgerBalance.player, players),
+        ),
+      )
       .groupBy(obTradingLedgerBalance.player, obTradingLedgerBalance.token)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
@@ -339,7 +350,7 @@ export class TradingCompetitionAnalytics {
     ]
   }
 
-  private async getLatestThreeSwapsOfPlayers() {
+  private async getLatestThreeSwapsOfPlayers(players: Address[]) {
     const rankedSwapsByBlockNumber = this.ponderDb
       .select({
         player: obTradingLedgerSwap.player,
@@ -353,7 +364,12 @@ export class TradingCompetitionAnalytics {
           ),
       })
       .from(obTradingLedgerSwap)
-      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .where(
+        and(
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+          inArray(obTradingLedgerSwap.player, players),
+        ),
+      )
       .as('rankedSwapByBlockNumber')
 
     return this.ponderDb
