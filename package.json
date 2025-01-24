@@ -22,7 +22,7 @@
     "generate": "turbo run generate --cache:local:r,remote:r --parallel --continue",
     "lint": "biome check .",
     "lint:fix": "biome check . --write",
-    "historical-pricing:dev": "turbo watch start --filter=@oogabooga/historical-pricing",
+    "historical-pricing:dev": "turbo watch start --filter=@oogabooga/pricing-api",
     "extractor:dev": "turbo watch start --filter=@oogabooga/extractor-api",
     "router:dev": "turbo watch start --filter=@oogabooga/router-api",
     "dapp:dev": "turbo watch start --filter=@oogabooga/dapp",

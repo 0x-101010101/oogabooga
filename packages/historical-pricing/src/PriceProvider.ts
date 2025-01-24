@@ -1,12 +1,12 @@
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
+import type { PriceExtractorClient } from './PriceExtractorClient'
 
 export const Currency = {
   USD: 'USD',
@@ -21,7 +21,7 @@ export type PriceRouterResponse = {
 
 export class PriceProvider {
   config: Record<string, any> | undefined
-  extractorClient: ExtractorClient
+  extractorClient: PriceExtractorClient
   chainId: ExtractorSupportedChainId
   priceUpdateInterval = 30 // SECONDS
   prices: Record<Currency, PriceRouterResponse> = {
@@ -31,7 +31,7 @@ export class PriceProvider {
   hasPrice = (input: number | undefined): input is number => input !== undefined
 
   constructor(
-    extractorClient: ExtractorClient,
+    extractorClient: PriceExtractorClient,
     priceConfig?: Record<string, any>,
   ) {
     this.extractorClient = extractorClient

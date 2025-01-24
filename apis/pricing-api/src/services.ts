@@ -1,0 +1,19 @@
+import {} from '@oogabooga/router'
+import type { PublicClientConfigChainIds } from 'sushi/config'
+
+import { HistoricalPriceProvider } from '@oogabooga/historical-pricing'
+import {
+  CHAIN_ID,
+  EXTRACTOR_SERVER,
+  POOL_UPDATE_INTERVAL,
+  REQUESTED_PAIRS_UPDATE_INTERVAL,
+  RPC_URL,
+} from './config'
+
+export const historicalPriceprovider = new HistoricalPriceProvider(
+  CHAIN_ID as PublicClientConfigChainIds,
+  EXTRACTOR_SERVER as string,
+  POOL_UPDATE_INTERVAL(CHAIN_ID),
+  REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID),
+  RPC_URL,
+)
