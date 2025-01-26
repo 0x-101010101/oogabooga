@@ -5,25 +5,15 @@ import type { Address } from 'viem'
 import { logger } from '@oogabooga/core/logger'
 import { type PoolEdge, type TokenVert, makePoolTokenGraph } from 'sushi'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
-
-// for debugging
-const DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES = false
-const DEBUG_PARTIAL_UPDATE_AFTER_FULL_RECALC_CHECK = 0 // 0% pools for update - no check
-const DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES = false
-
-const FULL_RECALC_INTERVAL = 6 * 3600 * 1000
-const MIN_PRICABLE_LIQUIDITY = 0.8
-const MIN_VALUABLE_PRICE_CHANGE = 1.001 // don't recalc prices if change is lesser than 0.1%
-
-function makePricesRecalcForPool(
-  oldPoolPrice: number,
-  newPoolPrice: number,
-  sensability = MIN_VALUABLE_PRICE_CHANGE,
-): boolean {
-  if (oldPoolPrice === 0) return newPoolPrice !== 0
-  const diff = newPoolPrice / oldPoolPrice
-  return diff > sensability || diff < 1 / sensability
-}
+import { makePricesRecalcForPool } from './Utils'
+import {
+  DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES,
+  DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES,
+  DEBUG_PARTIAL_UPDATE_AFTER_FULL_RECALC_CHECK,
+  FULL_RECALC_INTERVAL,
+  MIN_PRICABLE_LIQUIDITY,
+  MIN_VALUABLE_PRICE_CHANGE,
+} from './constants'
 
 class TokenInfo {
   address: Address
