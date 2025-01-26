@@ -4,17 +4,10 @@ import type { Address } from 'viem'
 
 import { logger } from '@oogabooga/core/logger'
 import { type PoolEdge, type TokenVert, makePoolTokenGraph } from 'sushi'
-import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
+import type { RPool, RToken } from 'sushi/tines'
+import { makePricesRecalcForPool } from '../Utils'
 import {
-  checkEqual,
-  checkNotEqual,
-  comparePrices,
-  makePricesRecalcForPool,
-} from '../Utils'
-import {
-  DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES,
   DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES,
-  DEBUG_PARTIAL_UPDATE_AFTER_FULL_RECALC_CHECK,
   FULL_RECALC_INTERVAL,
   MIN_PRICABLE_LIQUIDITY,
   MIN_VALUABLE_PRICE_CHANGE,
@@ -52,37 +45,6 @@ export class PoolPriceUpdater {
         updatedPools,
         DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES ? 0.9 : undefined,
       )
-      if (DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES) {
-        const baseToken = this.baseTokens.find(
-          (b) => this.prices[b.address] === 1,
-        ) as TokenPriceInfo
-        checkNotEqual(
-          baseToken,
-          undefined,
-          'Prices partial upd error: no basetoken found',
-        )
-        const tinesPrices = calcTokenAddressPrices(
-          allPoolsOnDemand(),
-          baseToken.token,
-          this.minLiquidity * baseToken.decExp,
-        )
-        comparePrices(
-          'Prices partial upd',
-          this.prices,
-          this.pricesSize,
-          tinesPrices,
-        )
-        // const common = compareCommonPrices(
-        //   'Prices partial upd',
-        //   this.prices,
-        //   tinesPrices,
-        // )
-        // checkEqual(
-        //   Object.keys(tinesPrices).length,
-        //   common,
-        //   'Prices partial upd num',
-        // )
-      }
       return res
     }
   }
@@ -128,7 +90,7 @@ export class PoolPriceUpdater {
       this.baseTokens.map((t) => t.address),
     )
     const sortedBaseVerts = this._sortBaseVerts(baseVerts)
-    sortedBaseVerts.forEach(([baseVert, baseIndex], i) => {
+    sortedBaseVerts.forEach(([baseVert, baseIndex]) => {
       if (this.prices[baseVert.address] !== undefined) return // the token is already priced
 
       const baseToken = this.baseTokens[baseIndex] as TokenPriceInfo
@@ -173,46 +135,17 @@ export class PoolPriceUpdater {
           vTo.obj as TokenPriceInfo,
         )
         this._addVertice(nextEdges, vTo, p * (vFrom.price as number))
-        // logger.info(
-        //   `Pool create ${bestEdge.pool.address} token ${vTo.address} price=${
-        //     p * (vFrom.price as number) * vTo.decExp
-        //   } liquidity=${bestEdge.poolLiquidity}`,
-        // )
+        logger.info(
+          `Pool create ${bestEdge.pool.address} token ${vTo.address} price=${
+            p * (vFrom.price as number) * vTo.decExp
+          } liquidity=${bestEdge.poolLiquidity}`,
+        )
       }
 
       this._updateTotalSuccessor(baseToken)
       this.lastfullPricesRecalcDate = Date.now()
       this.fullPricesRecalcFlag = false
-
-      if (DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES && i === 0) {
-        const tinesPrices = calcTokenAddressPrices(
-          pools,
-          baseToken.token,
-          this.minLiquidity * baseToken.decExp,
-        )
-        comparePrices(
-          'Prices full recalc',
-          this.prices,
-          this.pricesSize,
-          tinesPrices,
-        )
-      }
     })
-
-    if (DEBUG_PARTIAL_UPDATE_AFTER_FULL_RECALC_CHECK) {
-      const pricesBefore = { ...this.prices }
-      const pricesSizeBefore = this.pricesSize
-      const pn = Math.round(
-        (pools.length * DEBUG_PARTIAL_UPDATE_AFTER_FULL_RECALC_CHECK) / 100,
-      )
-      const newPools = pools.slice(0, pn)
-      const updatePrices = this._updatePricesForPools(newPools, 0.9) // sensability <1 means update prices for all pools
-      checkNotEqual(updatePrices, 0, 'Prices upd check error')
-      checkEqual(pricesSizeBefore, this.pricesSize)
-      comparePrices('Prices upd', pricesBefore, pricesSizeBefore, this.prices)
-      this.prices = pricesBefore
-      this.pricesSize = pricesSizeBefore
-    }
 
     return this.pricesSize
   }
@@ -320,11 +253,11 @@ export class PoolPriceUpdater {
           ) {
             tokens[i] = token
             token.changedPoolIndex = i
-            // logger.info(
-            //   `Pool update ${
-            //     pool.address
-            //   } price=${newPoolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
-            // )
+            logger.info(
+              `Pool update ${
+                pool.address
+              } price=${newPoolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
+            )
           }
         }
       } else if (this._checkAndAddNewToken(pool) !== undefined) {
@@ -407,13 +340,13 @@ export class PoolPriceUpdater {
       ? 1
       : MIN_PRICABLE_LIQUIDITY
     if (liquidity < this.minLiquidity * minLiquidityK) {
-      // logger.info(
-      //   `Pool ${pool.address} is not pricable (price: ${
-      //     tokenInfo.poolPrice
-      //   } => ${pool.calcCurrentPriceWithoutFee(
-      //     !tokenInfo.direction,
-      //   )}), r0=${pool.getReserve0()}, r1=${pool.getReserve1()} ${liquidity}`,
-      // )
+      logger.info(
+        `Pool ${pool.address} is not pricable (price: ${
+          tokenInfo.poolPrice
+        } => ${pool.calcCurrentPriceWithoutFee(
+          !tokenInfo.direction,
+        )}), r0=${pool.getReserve0()}, r1=${pool.getReserve1()} ${liquidity}`,
+      )
       return false
     }
     return true
@@ -463,11 +396,11 @@ export class PoolPriceUpdater {
     this.prices[tokenTo.address as Address] =
       (priceFrom / tokenFromInfo.decExp) * poolPrice * tokenToInfo.decExp
     ++this.pricesSize
-    // logger.info(
-    //   `Pool added ${
-    //     pool.address
-    //   } price=${poolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
-    // )
+    logger.info(
+      `Pool added ${
+        pool.address
+      } price=${poolPrice} r0=${pool.getReserve0()} r1=${pool.getReserve1()}`,
+    )
     return tokenToInfo
   }
 
