@@ -15,6 +15,7 @@ import {
 } from './config'
 import { ponderDb } from './db'
 import {
+  queryLeaderBoardSchema,
   timeBasedAnalyticsQuerySchema,
   transactionHistoryQuerySchema,
 } from './schema'
@@ -232,11 +233,17 @@ export const index = new Elysia()
               }),
             },
           )
-          .get('/leaderboard', async ({ tradingCompetition, set }) => {
-            set.headers['cache-control'] =
-              's-maxage=3, stale-while-revalidate=3'
-            return tradingCompetition.getLeaderboard()
-          }),
+          .get(
+            '/leaderboard',
+            async ({ tradingCompetition, set, query: { page, size } }) => {
+              set.headers['cache-control'] =
+                's-maxage=3, stale-while-revalidate=3'
+              return tradingCompetition.getLeaderboard(page, size)
+            },
+            {
+              query: queryLeaderBoardSchema,
+            },
+          ),
       ),
   )
   .group('/admin', (app) =>
