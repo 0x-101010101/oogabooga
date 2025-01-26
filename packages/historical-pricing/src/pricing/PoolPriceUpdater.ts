@@ -5,7 +5,12 @@ import type { Address } from 'viem'
 import { logger } from '@oogabooga/core/logger'
 import { type PoolEdge, type TokenVert, makePoolTokenGraph } from 'sushi'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
-import { makePricesRecalcForPool } from './Utils'
+import {
+  checkEqual,
+  checkNotEqual,
+  comparePrices,
+  makePricesRecalcForPool,
+} from '../Utils'
 import {
   DEBUG_COMPARE_FULL_RECALC_WITH_TINES_PRICES,
   DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES,
@@ -13,49 +18,17 @@ import {
   FULL_RECALC_INTERVAL,
   MIN_PRICABLE_LIQUIDITY,
   MIN_VALUABLE_PRICE_CHANGE,
-} from './constants'
-
-class TokenInfo {
-  address: Address
-  decExp: number
-  token: RToken
-  parent: TokenInfo | undefined
-  children: TokenInfo[] = []
-  direction: boolean
-  poolPrice: number
-  poolAddress?: Address | undefined
-  poolLiquidity?: number | undefined
-  totalSuccessors = 0
-  changedPoolIndex?: number
-
-  constructor(
-    token: RToken,
-    direction: boolean,
-    poolPrice: number,
-    parent?: TokenInfo,
-    poolAddress?: Address,
-    poolLiquidity?: number,
-  ) {
-    this.token = token
-    this.address = token.address as Address
-    this.decExp = 10 ** token.decimals
-    this.direction = direction
-    this.poolPrice = poolPrice
-    this.parent = parent
-    if (parent) parent.children.push(this)
-    this.poolAddress = poolAddress
-    this.poolLiquidity = poolLiquidity
-  }
-}
+} from '../constants'
+import { TokenPriceInfo } from './TokenPriceInfo'
 
 // Calculates prices. 2 modes: full recalculate and incremental recalculating having only changed pools
 export class PoolPriceUpdater {
-  readonly baseTokens: TokenInfo[] // pricing start
+  readonly baseTokens: TokenPriceInfo[] // pricing start
   readonly baseTokenPrices: number[] // prices of baseTokens
   readonly minLiquidity: number // min liquidity pool should have to be used in pricing
 
-  readonly poolTokenMap: Map<string, TokenInfo> = new Map() // pool.uniqueID() => TokenInfo
-  readonly tokenMap: Map<Address, TokenInfo> = new Map() // token.address => TokenInfo
+  readonly poolTokenMap: Map<string, TokenPriceInfo> = new Map() // pool.uniqueID() => TokenPriceInfo
+  readonly tokenMap: Map<Address, TokenPriceInfo> = new Map() // token.address => TokenPriceInfo
   prices: Record<string, number> = {} // calculated prices token.address => <token price>
   pricesSize = 0 // the number of calculated prices
 
@@ -66,7 +39,7 @@ export class PoolPriceUpdater {
     this.baseTokens = new Array(baseTokens.length)
     this.baseTokenPrices = prices.slice()
     baseTokens.forEach((t, i) => {
-      this.baseTokens[i] = new TokenInfo(t as RToken, true, 1)
+      this.baseTokens[i] = new TokenPriceInfo(t as RToken, true, 1)
     })
     this.minLiquidity = minLiquidity
   }
@@ -82,7 +55,7 @@ export class PoolPriceUpdater {
       if (DEBUG_COMPARE_PARTIAL_UPDATE_WITH_TINES_PRICES) {
         const baseToken = this.baseTokens.find(
           (b) => this.prices[b.address] === 1,
-        ) as TokenInfo
+        ) as TokenPriceInfo
         checkNotEqual(
           baseToken,
           undefined,
@@ -158,7 +131,7 @@ export class PoolPriceUpdater {
     sortedBaseVerts.forEach(([baseVert, baseIndex], i) => {
       if (this.prices[baseVert.address] !== undefined) return // the token is already priced
 
-      const baseToken = this.baseTokens[baseIndex] as TokenInfo
+      const baseToken = this.baseTokens[baseIndex] as TokenPriceInfo
       const baseTokenPrice = this.baseTokenPrices[baseIndex] as number
 
       const nextEdges: PoolEdge[] = []
@@ -187,15 +160,18 @@ export class PoolPriceUpdater {
           }` +
             ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${bestEdge.poolLiquidity}`,
         )
-        vTo.obj = new TokenInfo(
+        vTo.obj = new TokenPriceInfo(
           vTo.token,
           direction,
           p,
-          vFrom.obj as TokenInfo,
+          vFrom.obj as TokenPriceInfo,
           bestEdge.pool.address,
           bestEdge.poolLiquidity,
         )
-        this.poolTokenMap.set(bestEdge.pool.uniqueID(), vTo.obj as TokenInfo)
+        this.poolTokenMap.set(
+          bestEdge.pool.uniqueID(),
+          vTo.obj as TokenPriceInfo,
+        )
         this._addVertice(nextEdges, vTo, p * (vFrom.price as number))
         // logger.info(
         //   `Pool create ${bestEdge.pool.address} token ${vTo.address} price=${
@@ -263,17 +239,17 @@ export class PoolPriceUpdater {
     return tmp.sort((a, b) => b[0] - a[0]).map((a) => a[1])
   }
 
-  private _updateTotalSuccessor(token: TokenInfo): number {
+  private _updateTotalSuccessor(token: TokenPriceInfo): number {
     let count = 0
     for (let i = token.children.length - 1; i >= 0; --i)
-      count += this._updateTotalSuccessor(token.children[i] as TokenInfo)
+      count += this._updateTotalSuccessor(token.children[i] as TokenPriceInfo)
     token.totalSuccessors = count
     return count + 1
   }
 
   private _addVertice(nextEdges: PoolEdge[], v: TokenVert, price: number) {
     v.price = price
-    this.tokenMap.set(v.address, v.obj as TokenInfo)
+    this.tokenMap.set(v.address, v.obj as TokenPriceInfo)
     this.prices[v.address] = price * v.decExp
     ++this.pricesSize
     // if (nextEdges.length === 0) {
@@ -321,7 +297,7 @@ export class PoolPriceUpdater {
     sensability = MIN_VALUABLE_PRICE_CHANGE,
   ) {
     // Auxiliary
-    const tokens: (TokenInfo | undefined)[] = new Array(pools.length)
+    const tokens: (TokenPriceInfo | undefined)[] = new Array(pools.length)
     let changedPrices = 0
 
     // set changedPoolIndex for all tokens with changed price + create new priced tokens
@@ -361,9 +337,9 @@ export class PoolPriceUpdater {
       if (tokens[i] === undefined) continue // just for optimization
 
       // finding firstChangedToken
-      let firstChangedToken: TokenInfo | undefined = undefined
+      let firstChangedToken: TokenPriceInfo | undefined = undefined
       for (
-        let token: TokenInfo | undefined = tokens[i];
+        let token: TokenPriceInfo | undefined = tokens[i];
         token !== undefined;
         token = token.parent
       ) {
@@ -382,10 +358,10 @@ export class PoolPriceUpdater {
 
   // recursive function for token and subtokens prices updating
   private _updatePricesForToken(
-    token: TokenInfo,
+    token: TokenPriceInfo,
     priceMultiplicator: number,
     pools: RPool[],
-    tokens: (TokenInfo | undefined)[],
+    tokens: (TokenPriceInfo | undefined)[],
   ) {
     const poolIndex = token.changedPoolIndex
     if (poolIndex !== undefined) {
@@ -407,14 +383,14 @@ export class PoolPriceUpdater {
 
     for (let i = token.children.length - 1; i >= 0; --i)
       this._updatePricesForToken(
-        token.children[i] as TokenInfo,
+        token.children[i] as TokenPriceInfo,
         priceMultiplicator,
         pools,
         tokens,
       )
   }
 
-  private _isPoolStillPricable(pool: RPool, tokenInfo: TokenInfo) {
+  private _isPoolStillPricable(pool: RPool, tokenInfo: TokenPriceInfo) {
     let token
     let reserve
     if (tokenInfo.direction) {
@@ -443,7 +419,7 @@ export class PoolPriceUpdater {
     return true
   }
 
-  private _checkAndAddNewToken(pool: RPool): TokenInfo | undefined {
+  private _checkAndAddNewToken(pool: RPool): TokenPriceInfo | undefined {
     const price0 = this.prices[pool.token0.address]
     const price1 = this.prices[pool.token1.address]
     if (price1 === undefined) {
@@ -466,15 +442,15 @@ export class PoolPriceUpdater {
     direction: boolean,
     priceFrom: number,
     liquidity: number,
-  ): TokenInfo {
+  ): TokenPriceInfo {
     const [tokenFrom, tokenTo] = direction
       ? [pool.token0, pool.token1]
       : [pool.token1, pool.token0]
     const tokenFromInfo = this.tokenMap.get(
       tokenFrom.address as Address,
-    ) as TokenInfo
+    ) as TokenPriceInfo
     const poolPrice = pool.calcCurrentPriceWithoutFee(!direction)
-    const tokenToInfo: TokenInfo = new TokenInfo(
+    const tokenToInfo: TokenPriceInfo = new TokenPriceInfo(
       tokenTo,
       direction,
       poolPrice,
@@ -495,7 +471,7 @@ export class PoolPriceUpdater {
     return tokenToInfo
   }
 
-  private _deleteChildlessToken(pool: RPool, token: TokenInfo) {
+  private _deleteChildlessToken(pool: RPool, token: TokenPriceInfo) {
     this.poolTokenMap.delete(pool.uniqueID())
     this.tokenMap.delete(token.address)
     delete this.prices[token.address]
@@ -505,62 +481,4 @@ export class PoolPriceUpdater {
       token.parent?.children.splice(place, 1)
     token.parent = undefined
   }
-}
-
-function comparePrices(
-  errMsg: string,
-  prices0: Record<string, number>,
-  prices0Length: number,
-  prices1: Record<string, number>,
-  precision = 1e-10,
-) {
-  const tokens0 = Object.keys(prices0)
-  checkEqual(tokens0.length, prices0Length, errMsg, 'pricesSize is incorrect')
-  tokens0.forEach((t) => {
-    const price0 = prices0?.[t] as number
-    const price1 = prices1?.[t]
-    if (
-      price1 === undefined ||
-      (price0 === 0 && price1 !== 0) ||
-      Math.abs(price1 / price0 - 1) > precision
-    )
-      logger.error(`${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`)
-  })
-  Object.keys(prices1).forEach((t) => {
-    if (prices0[t] === undefined) {
-      logger.error(
-        `${errMsg}: token ${t} wrong prices: ${prices0[t]} != ${prices1[t]}`,
-      )
-    }
-  })
-}
-
-export function compareCommonPrices(
-  errMsg: string,
-  prices0: Record<string, number>,
-  prices1: Record<string, number>,
-  precision = 1e-10,
-): number {
-  const tokens0 = Object.keys(prices0)
-  let quantity = 0
-  tokens0.forEach((t) => {
-    if (prices1[t] === undefined) return
-    ++quantity
-    const price0 = prices0?.[t] as number
-    const price1 = prices1?.[t] as number
-    if (
-      (price0 === 0 && price1 !== 0) ||
-      Math.abs(price1 / price0 - 1) > precision
-    )
-      logger.error(`${errMsg}: token ${t} wrong prices: ${price0} != ${price1}`)
-  })
-  return quantity
-}
-
-function checkEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
-  if (v0 !== v1) logger.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
-}
-
-function checkNotEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
-  if (v0 === v1) logger.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
 }
