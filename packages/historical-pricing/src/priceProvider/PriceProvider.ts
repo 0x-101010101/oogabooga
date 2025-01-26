@@ -5,8 +5,8 @@ import { WNATIVE } from 'sushi/currency'
 import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import type { Address } from 'viem'
+import { Currency, type PriceRouterResponse } from '../types'
 import type { PriceExtractorClient } from './PriceExtractorClient'
-import { Currency, type PriceRouterResponse } from './types'
 
 export class PriceProvider {
   config: Record<string, any> | undefined
