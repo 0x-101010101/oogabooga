@@ -107,3 +107,11 @@ export function checkEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
 export function checkNotEqual<T>(v0: T, v1: T, ...errMsg: string[]) {
   if (v0 === v1) logger.error(`${errMsg.join(': ')}: ${v0} != ${v1}`)
 }
+
+export const chunks = <T>(array: T[], chunkSize: number): T[][] => {
+  const chunks: T[][] = []
+  for (let i = 0; i < array.length; i += chunkSize) {
+    chunks.push(array.slice(i, i + chunkSize))
+  }
+  return chunks
+}

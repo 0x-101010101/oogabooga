@@ -12,6 +12,7 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
+    "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "sushi": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
