@@ -9,7 +9,6 @@ export async function start() {
     ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
     ROUTER_CONFIG[CHAIN_ID]?.['checkPricesIncrementalModeCorrectness'] === true
   ) {
-    console.log('price ppp')
     priceProvider.updatePriceForAllBase()
   }
   await historicalPriceprovider.start()

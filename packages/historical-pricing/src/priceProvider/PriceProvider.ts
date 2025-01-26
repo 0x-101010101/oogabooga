@@ -131,6 +131,7 @@ export class PriceProvider {
         )}ms cpu time)`,
       )
     }
+    // console.log(prices)
     return prices
   }
 }

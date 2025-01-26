@@ -1,7 +1,6 @@
 // import EventEmitter from 'node:events'
 import { combinePairs } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { IncrementalPricer } from 'sushi'
 import type { ChainId } from 'sushi/chain'
 import {
   ADDITIONAL_BASES,
@@ -17,6 +16,7 @@ import {
 } from 'sushi/router'
 import { deserializePoolCodesJSON } from 'sushi/serializer'
 import { type Address, type PublicClient, zeroAddress } from 'viem'
+import { PoolPriceUpdater } from '../pricing/PoolPriceUpdater'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -52,7 +52,7 @@ export class PriceExtractorClient {
   requestedPairs: Map<string, Set<string>> = new Map()
   fetchPoolsBetweenRequests: Set<string> = new Set()
   dataStateId = 0
-  pricer: IncrementalPricer
+  pricer: PoolPriceUpdater
   debugPrint = false
 
   constructor(
@@ -68,7 +68,7 @@ export class PriceExtractorClient {
     this.client = client
     this.poolUpdateInterval = poolUpdateInterval
     this.requestedPairsUpdateInterval = requestedPairsUpdateInterval
-    this.pricer = new IncrementalPricer(
+    this.pricer = new PoolPriceUpdater(
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],
       STABLES[chainId as keyof typeof STABLES].map((_) => 1),
       1000,
@@ -241,7 +241,6 @@ export class PriceExtractorClient {
       if (resp.status === 200) {
         const start = performance.now()
         const data = new Uint8Array(await resp.arrayBuffer())
-
         let pos = 0
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
