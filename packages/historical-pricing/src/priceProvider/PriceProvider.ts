@@ -30,9 +30,13 @@ export class PriceProvider {
   }
 
   updatePriceForAllBase() {
-    for (const currency in this.prices) {
-      this.updatePrices(currency as Currency)
-    }
+    this.extractorClient.client.watchBlocks({
+      onBlock: (_block) => {
+        for (const currency in this.prices) {
+          this.updatePrices(currency as Currency)
+        }
+      },
+    })
   }
 
   updatePrices(currency: Currency) {
@@ -47,11 +51,6 @@ export class PriceProvider {
       } else {
         logger.error('updatePrices error', e)
       }
-    } finally {
-      setTimeout(
-        () => this.updatePrices(currency),
-        this.priceUpdateInterval * 1_000,
-      )
     }
   }
 
@@ -131,7 +130,7 @@ export class PriceProvider {
         )}ms cpu time)`,
       )
     }
-    // console.log(prices)
+    console.log(prices)
     return prices
   }
 }

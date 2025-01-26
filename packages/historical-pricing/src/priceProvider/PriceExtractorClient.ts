@@ -96,15 +96,15 @@ export class PriceExtractorClient {
   async start() {
     // extractor can sometimes take a while to start up and start serving requests
     await this.waitExtractorInit()
-    // this.updatePools()
-    // this.updateRequestedPairs()
+    this.updatePools()
+    this.updateRequestedPairs()
     // Constantly looping functions
-    this.client.watchBlocks({
-      onBlock: (_block) => {
-        this.updatePools()
-        this.updateRequestedPairs()
-      },
-    })
+    // this.client.watchBlocks({
+    //   onBlock: (_block) => {
+    //     this.updatePools()
+    //     this.updateRequestedPairs()
+    //   },
+    // })
   }
 
   private async waitExtractorInit(): Promise<void> {
@@ -313,7 +313,7 @@ export class PriceExtractorClient {
       logger.extractorError(`Pool download failed`, e)
     }
     // Schedule after this ends, better than setInterval
-    // setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   private async updateRequestedPairs(): Promise<void> {
@@ -349,7 +349,7 @@ export class PriceExtractorClient {
       logger.error(`Pool download failed requestedPairs, ${e}`)
     }
     // Schedule after this ends, better than setInterval
-    // setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   async fetchTokenPools(t: string | Type) {
