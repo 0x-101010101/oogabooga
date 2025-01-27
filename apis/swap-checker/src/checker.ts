@@ -51,7 +51,7 @@ export const testSwap = async (
   }
 
   if (!tradeData.hasExecutionArgs) {
-    logger.error('Unexecpted no execution args')
+    logger.error('Unexecpted no execution args', tradeData)
     return false
   }
 
