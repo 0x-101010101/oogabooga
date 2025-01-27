@@ -120,9 +120,18 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private applyFee(amount: number, direction: boolean): number {
+  private applyFee(
+    amount: number,
+    direction: boolean,
+    isAmountIn: boolean,
+  ): number {
+    if (isAmountIn) {
+      return Math.floor(
+        amount * (1 - (direction ? this.mintFee : this.redeemFee)),
+      )
+    }
     return Math.floor(
-      amount * (1 - (direction ? this.mintFee : this.redeemFee)),
+      amount / (1 - (direction ? this.mintFee : this.redeemFee)),
     )
   }
 
@@ -132,10 +141,8 @@ export class HoneySwapRPoolV2 extends RPool {
 
       return {
         value: isAmountIn
-          ? this.applyFee(amount, direction)
-          : Math.floor(
-              amount / (1 - (direction ? this.mintFee : this.redeemFee)),
-            ),
+          ? this.applyFee(amount, direction, true)
+          : this.applyFee(amount, direction, false),
         gasSpent: this.swapGasCost,
       }
     }
@@ -152,8 +159,8 @@ export class HoneySwapRPoolV2 extends RPool {
 
     const value = amount * 10 ** exponent
     const returnValue = isAmountIn
-      ? this.applyFee(value, direction)
-      : Math.floor(value / (1 - (direction ? this.mintFee : this.redeemFee)))
+      ? this.applyFee(value, direction, true)
+      : this.applyFee(value, direction, false)
 
     return { value: returnValue, gasSpent: this.swapGasCost }
   }
