@@ -272,22 +272,6 @@ export function calcTokenAddressPrices(
   return res
 }
 
-export function calcTokenPricesForAllPools(
-  pools: RPool[],
-): Record<string, { token0Price: number; token1Price: number }> {
-  const res = {} as any
-
-  pools.forEach((p) => {
-    res[p.address] = {
-      token0Address: p.token0.address,
-      token1Address: p.token1.address,
-      token0Price: p.calcCurrentPriceWithoutFee(true),
-      token1Price: p.calcCurrentPriceWithoutFee(false),
-    }
-  })
-  return res
-}
-
 // Checks correctness of ChainId of each token in each network
 // Could be avoided for speed of work, but helps to find out difficult to catch bugs
 function checkChainId(
