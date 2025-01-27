@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/neon-serverless'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as historicalPricingSchema from './schema/historical-pricing-schema'
@@ -16,4 +17,4 @@ function createHistoricalPricingDb(databaseUrl: string) {
 }
 
 type Db = ReturnType<typeof createDb>
-export { createDb, createHistoricalPricingDb, createAnalyticsDb, type Db }
+export { createDb, createHistoricalPricingDb, createAnalyticsDb, eq, type Db }

@@ -1,8 +1,9 @@
-import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
+import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { address, blockNumber, numericInt } from './main-schema'
 
 export const pools = pgTable('pools', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').primaryKey().defaultRandom(),
   name: text('name'),
   address: address('address').notNull().unique(),
   symbol: text('symbol').notNull(),
@@ -11,7 +12,7 @@ export const pools = pgTable('pools', {
 })
 
 export const priceData = pgTable('price_data', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').primaryKey().defaultRandom(),
   pool_id: numericInt('pool_id')
     .references(() => pools.id)
     .notNull(),
@@ -20,3 +21,6 @@ export const priceData = pgTable('price_data', {
   timestamp: timestamp('timestamp').notNull(),
   created_at: timestamp('created_at'),
 })
+
+export type PoolData = InferSelectModel<typeof pools>
+export type PriceDataEntry = InferInsertModel<typeof priceData>

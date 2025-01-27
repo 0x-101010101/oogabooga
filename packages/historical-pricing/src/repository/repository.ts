@@ -1,56 +1,107 @@
 import { logger } from '@oogabooga/core/logger'
-import type { Db } from '@oogabooga/database'
+import { type Db, createHistoricalPricingDb, eq } from '@oogabooga/database'
+import {
+  type PoolData,
+  type PriceDataEntry,
+  pools,
+  priceData,
+} from '@oogabooga/database/src/schema/historical-pricing-schema'
 import type { Address } from 'viem'
-import { chunks } from '../Utils'
 
 export class PriceHistoryRepository {
-  private readonly db: Db
+  private readonly db: ReturnType<typeof createHistoricalPricingDb>
 
-  constructor(db: Db) {
-    this.db = db
+  constructor(dbUrl: string) {
+    this.db = createHistoricalPricingDb(dbUrl)
   }
 
   // Adds multiple price records for an asset
-  public addMany = async (assetAddress: Address, priceHistoryData: any[]) => {
-    if (priceHistoryData.length === 0) {
-      logger.error('[PriceHistoryRepository] [addMany] No price history to add')
-      throw new Error('No price history to add')
-    }
+  public addMultipleTablesData = async (dataForTables: {
+    pools: PoolData[]
+    priceData: PriceDataEntry[]
+  }) => {
+    try {
+      await this.db.transaction(async (tx) => {
+        const poolInsertPromises = dataForTables.pools.map((poolData) =>
+          tx.insert(pools).values(poolData),
+        )
+        const priceDataInsertPromises = dataForTables.priceData.map(
+          (priceDataEntry) => tx.insert(priceData).values(priceDataEntry),
+        )
 
-    const model = this.getModel(assetAddress)
-    for (const chunk of chunks(priceHistoryData, 100)) {
-      try {
-        // Using Drizzle's bulk insert method for adding records
-        const result = await model.insertMany(chunk)
-        logger.debug(
-          `[PriceHistoryRepository] [addMany] Inserted ${result?.length} price records`,
+        const allInsertPromises = [
+          ...poolInsertPromises,
+          ...priceDataInsertPromises,
+        ]
+        await Promise.all(allInsertPromises)
+
+        logger.info(
+          '[PriceHistoryRepository] [addMany]: Successfully inserted data into multiple tables.',
         )
-      } catch (error) {
-        logger.error(
-          `[PriceHistoryRepository] [addMany] Error inserting price records for : [${assetAddress}] -> ${error}`,
-        )
-      }
+      })
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [addMany]: Transaction failed, tx rolled back: => ${error}`,
+      )
     }
   }
 
-  // Adds a single price record for an asset
-  public addOne = async (assetAddress: Address, priceHistoryData: any) => {
-    if (!priceHistoryData) {
-      logger.error('[PriceHistoryRepository] [addOne] No price history to add')
-      throw new Error('No price history to add')
-    }
-
+  public addPoolAndPriceData = async (pool: PoolData, data: PriceDataEntry) => {
     try {
-      const model = this.getModel(assetAddress)
-      await model.create(priceHistoryData) // Using Drizzle's `create` method
-      logger.debug(
-        `[PriceHistoryRepository] [addOne] Inserted price record for ${assetAddress}`,
-      )
+      await this.db.transaction(async (tx) => {
+        const insertPoolResult = await tx
+          .insert(pools)
+          .values(pool)
+          .returning({ id: pools.id })
+
+        const poolId = insertPoolResult[0]?.['id']
+
+        if (!poolId) {
+          throw new Error('Failed to insert pool')
+        }
+
+        const priceDataWithPoolId = { ...data, id: poolId }
+        await tx.insert(priceData).values(priceDataWithPoolId)
+        logger.info(
+          '[PriceHistoryRepository] [addPool]: Successfully added pool and price data.',
+        )
+      })
     } catch (error) {
       logger.error(
-        `[PriceHistoryRepository] [addOne] Error inserting price record for : [${assetAddress}] -> ${error}`,
+        `[PriceHistoryRepository] [addPool]: Error inserting pool and price data, tx rolled back: => ${error}`,
       )
-      throw new Error(`Error inserting price history for ${assetAddress}`)
+    }
+  }
+
+  public addPriceDataToExistingPool = async (
+    id: Address,
+    data: PriceDataEntry,
+  ) => {
+    try {
+      await this.db.transaction(async (tx) => {
+        const pool = await tx
+          .select()
+          .from(pools)
+          .where(eq(pools.address, id))
+          .limit(1)
+
+        if (pool.length === 0) {
+          throw new Error(`Pool with address ${id} not found`)
+        }
+
+        const poolId = pool[0]?.['id']
+        const priceDataWithPoolId = { ...data, id: poolId }
+        await tx.insert(priceData).values(priceDataWithPoolId)
+
+        logger.info(
+          `[PriceHistoryRepository] [addPrice]: Successfully added price data for pool ${id}`,
+        )
+      })
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [addPrice]: Error inserting price data for pool ${id}, -> ${error}:`,
+        error,
+      )
     }
   }
 

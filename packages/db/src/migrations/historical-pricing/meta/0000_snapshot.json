@@ -1,5 +1,5 @@
 {
-  "id": "2c10b7a2-7fab-4cbe-a3d8-8dc65e9d65f3",
+  "id": "8911f3ae-c4bc-4b26-8a0e-69a8e55abe09",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -10,9 +10,10 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "uuid",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
         "name": {
           "name": "name",
@@ -52,7 +53,9 @@
         "pools_address_unique": {
           "name": "pools_address_unique",
           "nullsNotDistinct": false,
-          "columns": ["address"]
+          "columns": [
+            "address"
+          ]
         }
       },
       "policies": {},
@@ -65,9 +68,10 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "uuid",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
         "pool_id": {
           "name": "pool_id",
@@ -106,8 +110,12 @@
           "name": "price_data_pool_id_pools_id_fk",
           "tableFrom": "price_data",
           "tableTo": "pools",
-          "columnsFrom": ["pool_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "pool_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

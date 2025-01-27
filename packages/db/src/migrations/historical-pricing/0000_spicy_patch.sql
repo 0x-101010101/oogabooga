@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS "pools" (
-	"id" serial PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text,
 	"address" varchar(42) NOT NULL,
 	"symbol" text NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS "pools" (
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "price_data" (
-	"id" serial PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"pool_id" numeric(78, 0) NOT NULL,
 	"block_number" bigint NOT NULL,
 	"price" numeric(78, 0) NOT NULL,

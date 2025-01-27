@@ -1,10 +1,7 @@
-import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
-import { WNATIVE } from 'sushi/currency'
+import type { ExtractorSupportedChainId } from 'sushi/config'
 import { BalancerV2Error } from 'sushi/error'
-import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
-import type { Address } from 'viem'
+import { type RPool, calcTokenPricesForAllPools } from 'sushi/tines'
 import { Currency, type PriceRouterResponse } from '../types'
 import type { PriceExtractorClient } from './PriceExtractorClient'
 
@@ -32,20 +29,18 @@ export class PriceProvider {
   updatePriceForAllBase() {
     this.extractorClient.client.watchBlocks({
       onBlock: (_block) => {
-        for (const currency in this.prices) {
-          this.updatePrices(currency as Currency)
-        }
+        this.updatePrices()
       },
     })
   }
 
-  updatePrices(currency: Currency) {
+  updatePrices() {
     try {
       const pools = this.extractorClient
         .getCurrentPoolCodes()
         .map((pc) => pc.pool)
 
-      this.getPrices(this.chainId, currency, pools)
+      this.getPrices(pools)
     } catch (e) {
       if (e instanceof BalancerV2Error) {
       } else {
@@ -54,83 +49,13 @@ export class PriceProvider {
     }
   }
 
-  getPrices(
-    chainId: ExtractorSupportedChainId,
-    currency: Currency,
-    pools: RPool[],
-  ) {
-    const bases =
-      currency === Currency.USD
-        ? (STABLES[chainId] as unknown as RToken[])
-        : [WNATIVE[chainId] as RToken]
-
-    const minimumLiquidity = currency === Currency.USD ? 1000 : 1
-    return this.calculateTokenPrices(bases, pools, minimumLiquidity)
+  getPrices(pools: RPool[]) {
+    return this.calculateTokenPrices(pools)
   }
 
-  calculateTokenPrices(
-    bases: RToken[],
-    pools: RPool[],
-    minimumLiquidity: number,
-  ) {
-    const start = performance.now()
-    const currentPricesMap = new Map<Address, number>()
-    const prices: Map<Address, Map<Address, number>> = new Map()
-    const allTokens: Set<Address> = new Set()
-
-    for (const base of bases) {
-      const baseAddress = toLowerCaseAddress(base.address as Address)
-      if (allTokens.has(baseAddress)) {
-        try {
-          const anotherBase = Array.from(prices.keys()).find(
-            (b) => prices.get(b)?.get(baseAddress) !== undefined,
-          )
-          if (anotherBase) {
-            const currentBasePrice = prices.get(anotherBase)?.get(baseAddress)
-
-            if (currentBasePrice !== undefined && currentBasePrice > 1e-100) {
-              const priceMap = prices.get(anotherBase)
-
-              if (priceMap) {
-                const currentPrices: [Address, number][] = Array.from(
-                  priceMap.entries(),
-                ).map(([tokenAddr, tokenPrice]) => [
-                  tokenAddr,
-                  tokenPrice / currentBasePrice,
-                ])
-                prices.set(baseAddress, new Map(currentPrices))
-
-                logger.info(
-                  `Historical Pricing: updatePrices(${base.name}): ${pools.length} pools (${Math.round(
-                    performance.now() - start,
-                  )}ms cpu time)`,
-                )
-
-                return
-              }
-            }
-          }
-        } catch (_e) {} // just in case
-      }
-      const currentPrices = calcTokenAddressPrices(
-        pools,
-        base,
-        minimumLiquidity * 0 ** base.decimals,
-      )
-      Object.entries(currentPrices).forEach(([address, price]) => {
-        const currentPriceAddress = toLowerCaseAddress(address as Address)
-        currentPricesMap.set(currentPriceAddress, price)
-        allTokens.add(currentPriceAddress)
-      })
-      prices.set(baseAddress, currentPricesMap)
-
-      logger.info(
-        `Historical Pricing: updatePrices(${base.name}): ${pools.length} pools (${Math.round(
-          performance.now() - start,
-        )}ms cpu time)`,
-      )
-    }
-    console.log(prices)
+  calculateTokenPrices(pools: RPool[]) {
+    const prices = calcTokenPricesForAllPools(pools)
+    // console.log(prices)
     return prices
   }
 }
