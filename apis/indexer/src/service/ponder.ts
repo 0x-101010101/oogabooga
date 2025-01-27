@@ -43,6 +43,7 @@ export class TradingCompetitionAnalytics {
 
   // TODO add support for different contracts prod and dev
   async getLeaderboard(page = 0, size = 50) {
+    size = 15_000 // todo remove this hardcoded value once pagination works
     const items = await this.getBERABalanceOfPlayers(page, size)
 
     const playersAddresses = items.map(({ player }) => player)
