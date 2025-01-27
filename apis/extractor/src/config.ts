@@ -372,8 +372,7 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
-    // TODO: add deployments here
-    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     // TODO: add once deployed
     tickHelperContractAlgebra: zeroAddress,
     cacheDir: './cache',
