@@ -17,7 +17,7 @@ const SwapFormWrapper = () => {
   } = useTradeData({})
 
   useFetchLiquidityProviders()
-  useFetchTokenList()
+  useFetchTokenList({})
 
   return (
     <div

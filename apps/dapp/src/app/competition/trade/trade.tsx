@@ -5,6 +5,7 @@ import TokenRoutes from '@/components/token-route/token-routes'
 import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useTradeData } from '@/hooks/use-trade-data'
+import { ClientService } from '@oogabooga/token-list-api/types'
 import Image from 'next/image'
 
 const Trade = () => {
@@ -16,7 +17,7 @@ const Trade = () => {
   } = useTradeData({ isTradingCompetition: true })
 
   useFetchLiquidityProviders()
-  useFetchTokenList()
+  useFetchTokenList({ client: ClientService.TRADE_A_THON })
 
   return (
     <>

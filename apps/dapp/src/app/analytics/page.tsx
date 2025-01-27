@@ -8,7 +8,7 @@ import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useState } from 'react'
 
 const Page = () => {
-  useFetchTokenList()
+  useFetchTokenList({})
   const [currentTab, setCurrentTab] = useState(ANALYTICS_PAGE_TABS[0].value)
 
   return (

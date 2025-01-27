@@ -4,7 +4,7 @@ import { _ } from '@oogabooga/core/radash'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import type { TokenListAPI } from '@oogabooga/token-list-api/src/types'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { BigNumber } from 'bignumber.js'
 import {
   and,

@@ -8,6 +8,7 @@ import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
+import { ClientService } from '@oogabooga/token-list-api/types'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 
@@ -17,7 +18,9 @@ type useTokenListResult = {
   errors: Error[] | null
 }
 
-export const useFetchTokenList = (): useTokenListResult => {
+export const useFetchTokenList = ({
+  client = ClientService.SWAP,
+}: { client?: ClientService }): useTokenListResult => {
   const setTokenList = useOBStore.use.setTokenList()
   const userTokens = useOBPersistedStore.use.userTokens()
   const removeMainListDuplicates =
@@ -29,8 +32,8 @@ export const useFetchTokenList = (): useTokenListResult => {
     isFetching,
     error: getTokenListError,
   } = useQuery({
-    queryKey: ['getTokenList', chainId],
-    queryFn: () => getTokenList(chainId ?? DEFAULT_CHAIN_ID),
+    queryKey: ['getTokenList', chainId, client],
+    queryFn: () => getTokenList(chainId ?? DEFAULT_CHAIN_ID, client),
   })
 
   // filter duplicates
