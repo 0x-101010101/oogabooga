@@ -165,7 +165,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WBTC[ChainId.BERACHAIN_BARTIO],
     WETH[ChainId.BERACHAIN_BARTIO],
     OOGA[ChainId.BERACHAIN_BARTIO],
-    MIM[ChainId.BERACHAIN_BARTIO],
+    // MIM[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xfd27998fa0eaB1A6372Db14Afd4bF7c4a58C5364',
@@ -201,15 +201,15 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
       tags: ['memecoins'],
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xB5A27c33bA2ADEcee8CdBE94cEF5576E2F364A8f',
-      decimals: 18,
-      symbol: 'BERO',
-      name: 'Beradrome',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
-    }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0xB5A27c33bA2ADEcee8CdBE94cEF5576E2F364A8f',
+    //   decimals: 18,
+    //   symbol: 'BERO',
+    //   name: 'Beradrome',
+    //   tokenURI:
+    //     'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+    // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x7629668774f918c00Eb4b03AdF5C4e2E53d45f0b',
@@ -219,22 +219,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI:
         'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FoBERO.png&w=96&q=75',
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x8e337e095F31071F24bF408241629adb29Bb6ee2',
-      decimals: 18,
-      symbol: 'ARBERA',
-      name: 'Arbera Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/arbera.png`,
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x13E971F11B34ef541606a7A8062EDA32F75C0078',
-      decimals: 18,
-      symbol: 'BURA',
-      name: 'BURA token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/bura.png`,
-    }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0x8e337e095F31071F24bF408241629adb29Bb6ee2',
+    //   decimals: 18,
+    //   symbol: 'ARBERA',
+    //   name: 'Arbera Token',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/arbera.png`,
+    // }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0x13E971F11B34ef541606a7A8062EDA32F75C0078',
+    //   decimals: 18,
+    //   symbol: 'BURA',
+    //   name: 'BURA token',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/bura.png`,
+    // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x94911C98beBA5A08fc6D0428D13c19219Cd868ff',
@@ -251,14 +251,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Dirac Finance Token',
       tokenURI: 'https://static.kodiak.finance/tokens/dirac.png',
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xa0525273423537BC76825B4389F3bAeC1968f83F',
-      decimals: 18,
-      symbol: 'JNKY',
-      name: 'Junky Ursas LFG:',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/junky.png`,
-    }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0xa0525273423537BC76825B4389F3bAeC1968f83F',
+    //   decimals: 18,
+    //   symbol: 'JNKY',
+    //   name: 'Junky Ursas LFG:',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/junky.png`,
+    // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xBd6f6BD4a9463625452d19455fFbe11D7F018772',
@@ -277,14 +277,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       tokenURI: `${OB_STATIC_IMAGE_URL}/hpot.png`,
       tags: ['bluechip'],
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xa591eef221369321De76d958dC023936Fb39B26A',
-      decimals: 18,
-      symbol: 'POLLEN',
-      name: 'Pollen Governance (POLLEN)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/pollen.png`,
-    }),
+    // new Token({
+    //   chainId: ChainId.BERACHAIN_BARTIO,
+    //   address: '0xa591eef221369321De76d958dC023936Fb39B26A',
+    //   decimals: 18,
+    //   symbol: 'POLLEN',
+    //   name: 'Pollen Governance (POLLEN)',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/pollen.png`,
+    // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x32Cf940DB5d7ea3e95e799A805B1471341241264',
