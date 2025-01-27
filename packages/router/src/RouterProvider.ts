@@ -17,6 +17,7 @@ export class RouterProvider {
     poolUpdateInterval: number,
     requestedPairsUpdateInterval: number,
     rpcUrl: string,
+    rpcAuthToken: string,
     gasPriceUpdateInterval?: number,
   ) {
     this.extractorClient = new ExtractorClient(
@@ -28,7 +29,17 @@ export class RouterProvider {
 
     this.publicClient = createPublicClient({
       ...publicClientConfig[chainId],
-      transport: http(rpcUrl),
+      transport: http(rpcUrl, {
+        fetchOptions: {
+          headers:
+            // Only add if mainnet for now
+            chainId === 80094
+              ? {
+                  Authorization: `Bearer ${rpcAuthToken}`,
+                }
+              : {},
+        },
+      }),
     })
 
     this.gasPriceProvider = new GasPriceProvider(

@@ -6,6 +6,7 @@ import {
   POOL_UPDATE_INTERVAL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   RPC_URL,
+  RPC_URL_KEY,
 } from './config'
 
 const routerProvider = new RouterProvider(
@@ -14,6 +15,7 @@ const routerProvider = new RouterProvider(
   POOL_UPDATE_INTERVAL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   RPC_URL,
+  RPC_URL_KEY,
   GAS_PRICE_UPDATE_INTERVAL,
 )
 

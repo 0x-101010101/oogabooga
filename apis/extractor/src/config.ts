@@ -1,4 +1,6 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { getEnvOrThrow } from '@oogabooga/core'
+import { z } from '@oogabooga/core/zod'
 import type {
   ExtractorConfig,
   FactoryAlgebra,
@@ -26,8 +28,10 @@ import {
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
+  HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoneySwapChainId,
+  type HoneySwapV2ChainId,
   IZUMI_FACTORY_ADDRESS,
   IZUMI_INIT_CODE_HASH,
   type IzumiChainId,
@@ -39,12 +43,26 @@ import {
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
+  isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
 
-const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+export const {
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  CHAIN_ID,
+  RPC_URL_KEY,
+  NODE_ENV,
+} = getEnvVarsWithBase({
+  PORT: zPort(80),
+  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
+  RPC_URL_KEY: z.string(),
+})
+
+const IS_PROD = NODE_ENV === 'production'
 
 function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -160,10 +178,10 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   }
 }
 
-function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwapV2 {
+function factoryHoneySwapV2(chainId: HoneySwapV2ChainId): FactoryHoneySwapV2 {
   return {
     honey: HONEY[chainId].address,
-    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
+    honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwap,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
   }
@@ -327,19 +345,40 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
   },
-}
-
-export const PORT = getEnv('PORT', '80')
-
-export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
-
-export const CHAIN_ID = Number(
-  getEnvOrThrow('CHAIN_ID'),
-) as keyof typeof EXTRACTOR_CONFIG
-
-if (!(CHAIN_ID in EXTRACTOR_CONFIG)) {
-  throw new Error(`EXTRACTOR_CONFIG is not set for CHAIN_ID=${CHAIN_ID}`)
+  [ChainId.BERACHAIN]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.BERACHAIN],
+      transport: http(RPC_URL, {
+        fetchOptions: {
+          headers: {
+            Authorization: `Bearer ${RPC_URL_KEY}`,
+          },
+        },
+      }),
+    }),
+    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
+    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    // factoriesAlgebra: [
+    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
+    //   bullaFactory(),
+    // ],
+    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    // factoriesBex: [factoryBex()],
+    // factoriesBerp: [factoryBerp()],
+    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
+    // factoryMarginal: factoryMarginal(),
+    // factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
+    // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
+    // factoryWeBera: factoryWeBera(),
+    tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
+    // TODO: add deployments here
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
+    // TODO: add once deployed
+    tickHelperContractAlgebra: zeroAddress,
+    cacheDir: './cache',
+    logDepth: 50,
+  },
 }
 
 export const POOLS_SERIALIZATION_INTERVAL = (_chainId: ChainId) => 4_000

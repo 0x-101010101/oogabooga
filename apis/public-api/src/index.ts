@@ -2,18 +2,15 @@ import { createDummyAPIIfInPREnv } from '@oogabooga/core/dummyApi'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import {
-  BARTIO_PROD_DOMAIN,
-  CARTIO_PROD_DOMAIN,
   CHAIN_ID,
   IS_PROD,
   PORT,
+  PROD_DOMAIN,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
 } from './config.js'
 
 logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
-
-import { ChainId } from 'sushi'
 import { v1 } from '~/handlers'
 import { priceProvider, routerProvider } from '~/providers'
 
@@ -43,16 +40,7 @@ async function start() {
             },
           },
         },
-        servers: IS_PROD
-          ? CHAIN_ID === ChainId.BERACHAIN_CARTIO
-            ? [
-                {
-                  url: CARTIO_PROD_DOMAIN,
-                  description: 'cArtio API',
-                },
-              ]
-            : [{ url: BARTIO_PROD_DOMAIN, description: 'bArtio API' }]
-          : [],
+        servers: IS_PROD ? [PROD_DOMAIN[CHAIN_ID]] : [],
         externalDocs: {
           url: 'https://docs.oogabooga.io',
           description: 'Ooga Booga Documentation',

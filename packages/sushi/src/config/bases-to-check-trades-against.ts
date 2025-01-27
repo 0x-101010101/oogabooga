@@ -1,11 +1,13 @@
 import { ChainId } from '../chain/index.js'
 import {
+  BYUSD,
   HONEY,
   MIM,
   OOGA,
   Token,
   USDC,
   USDT,
+  USDT0,
   WBTC,
   WETH,
   WNATIVE,
@@ -511,5 +513,36 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     USDC[ChainId.BERACHAIN_CARTIO],
     WETH[ChainId.BERACHAIN_CARTIO],
     WBTC[ChainId.BERACHAIN_CARTIO],
+  ],
+  [ChainId.BERACHAIN]: [
+    WNATIVE[ChainId.BERACHAIN],
+    HONEY[ChainId.BERACHAIN],
+    USDC[ChainId.BERACHAIN],
+    WETH[ChainId.BERACHAIN],
+    USDT0[ChainId.BERACHAIN],
+    BYUSD[ChainId.BERACHAIN],
+    // WBTC[ChainId.BERACHAIN],
+    // KDK Test only tokens
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xa04bdb9a37b9037a54ace80bf75f53622440ae9e',
+      decimals: 18,
+      symbol: 'kUSD',
+      name: 'TEST USD',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xd84cd6e1565aad9c012acde8d1c27384f4c3cc1f',
+      decimals: 18,
+      symbol: 'kETH',
+      name: 'TEST ETH',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x3ee588a996e4092e9856da062537c805df295200',
+      decimals: 8,
+      symbol: 'kBTC',
+      name: 'TEST BTC',
+    }),
   ],
 }

@@ -1,16 +1,13 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { z } from '@oogabooga/core/zod'
+import { ChainId } from 'sushi'
 import {
   type ExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
-  STABLES,
   isOBRouterSupportedChainId,
 } from 'sushi/config'
 import type { Address } from 'viem'
-
-export const CHAIN_ID: ExtractorSupportedChainId = Number(
-  getEnvOrThrow('CHAIN_ID'),
-) as ExtractorSupportedChainId
 
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = 3_000
@@ -21,27 +18,43 @@ export const GAS_PRICE_UPDATE_INTERVAL = 6_000
 // How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = 120_000
 
-/// What port to listen
-export const PORT = getEnv<number>('PORT', 83)
-
-export const EXTRACTOR_SERVER = getEnvOrThrow('EXTRACTOR_SERVER')
-export const RPC_URL = getEnvOrThrow('RPC_URL')
-
-export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
-
-if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
-  throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
-}
-
-if (!isOBRouterSupportedChainId(CHAIN_ID)) {
-  throw new Error(`ChainId ${CHAIN_ID} has no OB_ROUTER_ADDRESS configured`)
-}
+export const {
+  PORT,
+  NODE_ENV,
+  CHAIN_ID,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  RPC_URL,
+  EXTRACTOR_SERVER,
+  RPC_URL_KEY,
+} = getEnvVarsWithBase({
+  PORT: zPort(83),
+  CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
+  RPC_URL: z.string().url(),
+  EXTRACTOR_SERVER: z.string().url(),
+  RPC_URL_KEY: z.string(),
+})
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 
-export const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+export const IS_PROD = NODE_ENV === 'production'
 
-export const BARTIO_PROD_DOMAIN = 'https://bartio.api.oogabooga.io'
-export const CARTIO_PROD_DOMAIN = 'https://bootnet.api.oogabooga.io'
+export const PROD_DOMAIN: Record<
+  ExtractorSupportedChainId,
+  { url: string; description: string }
+> = {
+  [ChainId.BERACHAIN_ARTIO]: { url: '', description: '' },
+  [ChainId.BERACHAIN]: {
+    url: 'https://mainnet.api.oogabooga.io',
+    description: 'Mainnet API',
+  },
+  [ChainId.BERACHAIN_BARTIO]: {
+    url: 'https://bartio.api.oogabooga.io',
+    description: 'bArtio API',
+  },
+  [ChainId.BERACHAIN_CARTIO]: {
+    url: 'https://cartio.api.oogabooga.io',
+    description: 'cArtio API',
+  },
+}

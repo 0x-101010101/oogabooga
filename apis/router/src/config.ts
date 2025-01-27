@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import type { ChainId } from 'sushi/chain'
-import { STABLES, isOBRouterSupportedChainId } from 'sushi/config'
+import { isOBRouterSupportedChainId } from 'sushi/config'
 
 // If extractor is not available - stop to provide routing after this time (ms)
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
@@ -23,16 +23,14 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL,
   EXTRACTOR_SERVER,
+  RPC_URL_KEY,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
+  RPC_URL_KEY: z.string(),
 })
-
-if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
-  throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
-}
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
   // [ChainId.BSC]: {
