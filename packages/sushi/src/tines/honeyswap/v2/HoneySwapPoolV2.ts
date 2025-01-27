@@ -3,6 +3,10 @@ import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType, RPool, type RToken } from '../../RPool'
 
+export enum RateType {
+  MINT = 'MINT',
+  REDEEM = 'REDEEM',
+}
 /**
  * Token0 is the asset, token1 is the honey
  */
@@ -10,18 +14,24 @@ export class HoneySwapRPoolV2 extends RPool {
   public isBasketModeMint: boolean
   public isBasketModeRedeem: boolean
 
+  public mintFee: number
+  public redeemFee: number
+
   constructor(
     address: Address,
     token0: RToken,
     token1: RToken,
-    fee: number,
+    mintFee: number,
+    redeemFee: number,
     reserve0: bigint,
     isBasketModeMint: boolean,
     isBasketModeRedeem: boolean,
   ) {
-    super(address, token0, token1, fee, -1n, -1n, 0, 150_000)
+    super(address, token0, token1, 0, -1n, -1n, 0, 150_000)
     this.isBasketModeMint = isBasketModeMint
     this.isBasketModeRedeem = isBasketModeRedeem
+    this.mintFee = mintFee
+    this.redeemFee = redeemFee
     this.reserve0 = reserve0
     this.reserve1 = -1n
   }
@@ -35,6 +45,11 @@ export class HoneySwapRPoolV2 extends RPool {
 
     this.reserve0 += assetReserveDelta
     return true
+  }
+
+  public updateRate(rate: number, rateType: RateType): void {
+    if (rateType === RateType.MINT) this.mintFee = rate
+    this.redeemFee = rate
   }
 
   public updateBasketModeMint(isBasketMode: boolean): void {
@@ -105,8 +120,19 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private applyFee(amount: number): number {
-    return Math.floor(amount * (1 - this.fee))
+  private applyFee(
+    amount: number,
+    direction: boolean,
+    isAmountIn: boolean,
+  ): number {
+    if (isAmountIn) {
+      return Math.floor(
+        amount * (1 - (direction ? this.mintFee : this.redeemFee)),
+      )
+    }
+    return Math.floor(
+      amount / (1 - (direction ? this.mintFee : this.redeemFee)),
+    )
   }
 
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
@@ -115,8 +141,8 @@ export class HoneySwapRPoolV2 extends RPool {
 
       return {
         value: isAmountIn
-          ? this.applyFee(amount)
-          : Math.floor(amount / (1 - this.fee)),
+          ? this.applyFee(amount, direction, true)
+          : this.applyFee(amount, direction, false),
         gasSpent: this.swapGasCost,
       }
     }
@@ -133,8 +159,8 @@ export class HoneySwapRPoolV2 extends RPool {
 
     const value = amount * 10 ** exponent
     const returnValue = isAmountIn
-      ? this.applyFee(value)
-      : Math.floor(value / (1 - this.fee))
+      ? this.applyFee(value, direction, true)
+      : this.applyFee(value, direction, false)
 
     return { value: returnValue, gasSpent: this.swapGasCost }
   }

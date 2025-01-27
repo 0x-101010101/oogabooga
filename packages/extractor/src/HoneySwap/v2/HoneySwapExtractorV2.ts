@@ -7,7 +7,7 @@ import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
 import { HoneySwapPoolCodeV2 } from 'sushi'
 import { PYTH_ORACLE_ADDRESS, type PythChainId } from 'sushi/config'
-import { HoneySwapRPoolV2 } from 'sushi/tines'
+import { HoneySwapRPoolV2, RateType } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -246,23 +246,20 @@ export class HoneySwapExtractorV2 {
             return
           }
 
-          if (mintRate !== redeemRate) {
-            logger.extractorWarning(
-              `Honeyswap: mintRate(${mintRate}) != redeemRate(${redeemRate}) for ${assetAddress}`,
-            )
-            return
-          }
-
           const normalizedReserves = this.normalizeReserves(
             assetReserve,
             asset.decimals,
           )
 
+          const mintFee = this.parseConversionRates(mintRate)
+          const redeemFee = this.parseConversionRates(redeemRate)
+
           const pool = new HoneySwapRPoolV2(
             this.factory.honeyFactory,
             asset?.toRToken,
             honey,
-            this.parseConversionRate(mintRate),
+            mintFee,
+            redeemFee,
             normalizedReserves ?? -1n,
             this.isBasketModeMint,
             this.isBasketModeRedeem,
@@ -445,17 +442,26 @@ export class HoneySwapExtractorV2 {
       }
 
       case HoneyV2FactoryEvents.MINT_RATE_SET: {
-        logger.extractorWarning(
-          `HoneySwapV2: MintRateSet updated ${args.asset} ${args.rate}`,
-        )
-        return ['eventIgnore']
+        const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
+        if (!honeySwapPool) return ['eventIgnore']
+
+        honeySwapPool.poolCode.pool.updateRate(Number(args.rate), RateType.MINT)
+        logger.info(`HoneySwapV2: MintRate set ${args.asset}  ${args.rate}`)
+
+        return ['eventKnown', eventName]
       }
 
       case HoneyV2FactoryEvents.REDEEM_RATE_SET: {
-        logger.extractorWarning(
-          `HoneySwapV2: RedeemRateSet updated ${args.asset} ${args.rate}`,
+        const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
+        if (!honeySwapPool) return ['eventIgnore']
+
+        honeySwapPool.poolCode.pool.updateRate(
+          Number(args.rate),
+          RateType.REDEEM,
         )
-        return ['eventIgnore']
+        logger.info(`HoneySwapV2: RedeemRate set ${args.asset}  ${args.rate}`)
+
+        return ['eventKnown', eventName]
       }
     }
 
@@ -524,7 +530,7 @@ export class HoneySwapExtractorV2 {
     return undefined
   }
 
-  private parseConversionRate(rate: bigint): number {
+  private parseConversionRates(rate: bigint): number {
     invariant(rate >= 0n, 'Honeyswap Conversion rate is negative')
     return Number(10n ** 18n - rate) / 1e18
   }
