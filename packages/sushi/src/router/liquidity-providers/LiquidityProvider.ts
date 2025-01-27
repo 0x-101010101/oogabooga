@@ -23,8 +23,8 @@ export enum LiquidityProviders {
   BurrBearFx = 'BurrBear FX',
   BurrBearGeneralized = 'BurrBear Generalized',
   WeBera = 'WeBera',
-  BexWeighted = 'Bex Weighted',
-  BexComposableStable = 'Bex Composable Stable',
+  BerachainSwapWeighted = 'Berachain Swap Weighted',
+  BerachainSwapComposableStable = 'Berachain Swap Composable Stable',
   KodiakPanda = 'Kodiak Panda',
 }
 

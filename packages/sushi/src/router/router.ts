@@ -192,8 +192,8 @@ export class Router {
         Competitor.Bex,
         [
           LiquidityProviders.Bex,
-          LiquidityProviders.BexComposableStable,
-          LiquidityProviders.BexWeighted,
+          LiquidityProviders.BerachainSwapComposableStable,
+          LiquidityProviders.BerachainSwapWeighted,
         ],
       ],
       [

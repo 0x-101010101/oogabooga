@@ -201,7 +201,7 @@ export function factoryBexV2Weighted(): FactoryBalancerV2 {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
-    provider: LiquidityProviders.BexWeighted,
+    provider: LiquidityProviders.BerachainSwapWeighted,
   }
 }
 
@@ -210,7 +210,7 @@ export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
-    provider: LiquidityProviders.BexComposableStable,
+    provider: LiquidityProviders.BerachainSwapComposableStable,
   }
 }
 
