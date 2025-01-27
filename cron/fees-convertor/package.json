@@ -5,7 +5,8 @@
     "start": "bun run index.ts",
     "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
-    "clean": "rm -rf .turbo && rm -rf node_modules"
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "withdraw:feeVault": "bun run scripts/convert-fee-vault-tokens.ts"
   },
   "dependencies": {
     "viem": "2.22.10",

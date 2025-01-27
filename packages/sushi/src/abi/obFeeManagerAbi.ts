@@ -20,6 +20,11 @@ export const OBFeeManagerAbi = [
         type: 'address',
         internalType: 'address',
       },
+      {
+        name: '_feeCollector',
+        type: 'address',
+        internalType: 'address',
+      },
       { name: '_weth', type: 'address', internalType: 'address' },
     ],
     stateMutability: 'nonpayable',
@@ -40,15 +45,64 @@ export const OBFeeManagerAbi = [
   },
   {
     type: 'function',
-    name: 'convertToken',
+    name: 'convertFeeVaultToken',
     inputs: [
       { name: '_token', type: 'address', internalType: 'address' },
       { name: '_amount', type: 'uint256', internalType: 'uint256' },
       {
-        name: '_feeHolder',
-        type: 'uint8',
-        internalType: 'enum OBFeeManager.FeeHolder',
+        name: '_tokenInfo',
+        type: 'tuple[]',
+        internalType: 'struct IOBRouter.swapTokenInfo[]',
+        components: [
+          {
+            name: 'inputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'inputAmount',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputToken',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'outputQuote',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputMin',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'outputReceiver',
+            type: 'address',
+            internalType: 'address',
+          },
+        ],
       },
+      {
+        name: '_pathDefinition',
+        type: 'bytes[]',
+        internalType: 'bytes[]',
+      },
+      { name: 'executor', type: 'address', internalType: 'address' },
+      { name: 'referralCode', type: 'uint32', internalType: 'uint32' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'convertRouterToken',
+    inputs: [
+      { name: '_token', type: 'address', internalType: 'address' },
+      { name: '_amount', type: 'uint256', internalType: 'uint256' },
       {
         name: '_tokenInfo',
         type: 'tuple[]',
@@ -235,7 +289,6 @@ export const OBFeeManagerAbi = [
     anonymous: false,
   },
   { type: 'error', name: 'InvalidSwapInput', inputs: [] },
-  { type: 'error', name: 'InvalidRouterFundsTransfer', inputs: [] },
   {
     type: 'error',
     name: 'NotApprovedAddress',
@@ -263,219 +316,5 @@ export const OBFeeManagerAbi = [
       { name: 'receiver', type: 'address', internalType: 'address' },
       { name: 'token', type: 'address', internalType: 'address' },
     ],
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint8',
-        name: 'commandCode',
-        type: 'uint8',
-      },
-    ],
-    name: 'UnknownCommandCode',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint8',
-        name: 'poolType',
-        type: 'uint8',
-      },
-    ],
-    name: 'UnknownPoolType',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'actual',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'expected',
-        type: 'address',
-      },
-    ],
-    name: 'CallbackFromUnknownSource',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'int256',
-        name: 'amountDelta',
-        type: 'int256',
-      },
-    ],
-    name: 'InvalidDeltaAmount',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'CallbackFromSwapNotTriggerred',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'to',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'NativeTokenTransferFailed',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'amountZero',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amountOne',
-        type: 'uint256',
-      },
-    ],
-    name: 'InvalidPoolReserves',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint8',
-        name: 'feeCode',
-        type: 'uint8',
-      },
-    ],
-    name: 'InvalidFeeCode',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'expected',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'received',
-        type: 'uint256',
-      },
-    ],
-    name: 'NativeDepositValueMismatch',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'outputMin',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'outputQuote',
-        type: 'uint256',
-      },
-    ],
-    name: 'MinimumOutputGreaterThanQuote',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'MinimumOutputIsZero',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-    ],
-    name: 'SameTokenInAndOut',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'amountOut',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'outputMin',
-        type: 'uint256',
-      },
-    ],
-    name: 'SlippageExceeded',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint32',
-        name: 'referralCode',
-        type: 'uint32',
-      },
-    ],
-    name: 'ReferralCodeInUse',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint64',
-        name: 'fee',
-        type: 'uint64',
-      },
-    ],
-    name: 'FeeTooHigh',
-    type: 'error',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint64',
-        name: 'fee',
-        type: 'uint64',
-      },
-    ],
-    name: 'InvalidFeeForCode',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'NullBeneficiary',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'InvalidRouterFundsTransfer',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'InvalidNativeValueDepositOnERC20Swap',
-    type: 'error',
-  },
-  {
-    inputs: [],
-    name: 'InvalidNativeTransfer',
-    type: 'error',
   },
 ] as const

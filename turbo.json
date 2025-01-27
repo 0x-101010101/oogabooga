@@ -124,6 +124,9 @@
     "db:migrate": {
       "cache": true,
       "env": ["DATABASE_URL"]
+    },
+    "withdraw:feeVault": {
+      "cache": false
     }
   }
 }

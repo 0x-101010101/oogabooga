@@ -19,6 +19,7 @@ export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 100 // todo check me
 export const PRICE_IMPACT_THRESHOLD = -0.01
 export const OOGA_PERCENTAGE_SPLIT = 70n
 export const HONEY_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
+export const MAX_SLIPPAGE = 0.01
 if (NODE_ENV !== 'production') {
   throw new Error('Fee conversion can only run for production')
 }
