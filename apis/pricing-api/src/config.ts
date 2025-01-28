@@ -23,11 +23,13 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL,
   EXTRACTOR_SERVER,
+  PRICING_DATABASE_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
+  PRICING_DATABASE_URL: z.string(),
 })
 
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {

@@ -1,51 +1,57 @@
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
-import type { Address } from 'viem'
+import type { Address, Block, PublicClient } from 'viem'
+import { formatPrice } from '../Utils'
+import { PriceHistoryRepository } from '../repository/repository'
 import { Currency, type PriceRouterResponse } from '../types'
-import type { PriceExtractorClient } from './PriceExtractorClient'
 
 export class PriceProvider {
-  config: Record<string, any> | undefined
-  unwatchBlocks?: () => void
-  extractorClient: PriceExtractorClient
-  chainId: ExtractorSupportedChainId
-  priceUpdateInterval = 2 // SECONDS
-  prices: Record<Currency, PriceRouterResponse> = {
+  public unwatchBlocks?: () => void
+  public hasPrice = (input: number | undefined): input is number =>
+    input !== undefined
+
+  private readonly extractorClient: ExtractorClient
+  private readonly publicClient: PublicClient
+  private readonly chainId: ExtractorSupportedChainId
+
+  private priceRepository: PriceHistoryRepository
+  private prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},
   }
-  hasPrice = (input: number | undefined): input is number => input !== undefined
-
   constructor(
-    extractorClient: PriceExtractorClient,
-    priceConfig?: Record<string, any>,
+    extractorClient: ExtractorClient,
+    publicClient: PublicClient,
+    pricingDbUrl: string,
   ) {
+    this.priceRepository = new PriceHistoryRepository(pricingDbUrl)
     this.extractorClient = extractorClient
-    this.config = priceConfig
-    this.chainId = extractorClient.chainId as ExtractorSupportedChainId
+    this.publicClient = publicClient
+    this.chainId = extractorClient.chainId
   }
 
   updatePriceForAllBase() {
-    this.extractorClient.client.watchBlocks({
-      onBlock: (_block) => {
+    this.publicClient.watchBlocks({
+      onBlock: async (block) => {
         for (const currency in this.prices) {
-          this.updatePrices(currency as Currency)
+          await this.updatePrices(currency as Currency, block)
         }
       },
     })
   }
 
-  updatePrices(currency: Currency) {
+  async updatePrices(currency: Currency, block: Block) {
     try {
       const pools = this.extractorClient
         .getCurrentPoolCodes()
         .map((pc) => pc.pool)
 
-      this.getPrices(this.chainId, currency, pools)
+      await this.getPrices(this.chainId, currency, pools, block)
     } catch (e) {
       if (e instanceof BalancerV2Error) {
       } else {
@@ -54,10 +60,11 @@ export class PriceProvider {
     }
   }
 
-  getPrices(
+  async getPrices(
     chainId: ExtractorSupportedChainId,
     currency: Currency,
     pools: RPool[],
+    block: Block,
   ) {
     const bases =
       currency === Currency.USD
@@ -65,13 +72,19 @@ export class PriceProvider {
         : [WNATIVE[chainId] as RToken]
 
     const minimumLiquidity = currency === Currency.USD ? 1000 : 1
-    return this.calculateTokenPrices(bases, pools, minimumLiquidity)
+    return await this.calculateTokenPrices(
+      bases,
+      pools,
+      minimumLiquidity,
+      block,
+    )
   }
 
-  calculateTokenPrices(
+  async calculateTokenPrices(
     bases: RToken[],
     pools: RPool[],
     minimumLiquidity: number,
+    block: Block,
   ) {
     const start = performance.now()
     const currentPricesMap = new Map<Address, number>()
@@ -130,7 +143,37 @@ export class PriceProvider {
         )}ms cpu time)`,
       )
     }
-    // console.log(prices)
+
+    const priceEntries = Array.from(currentPricesMap.entries())
+      .map(([address, price]) => {
+        if (!block?.number || !price) return null
+        return {
+          address: address as Address,
+          block_number: Number(block.number),
+          price: formatPrice(Number(price)),
+          timestamp: new Date(),
+          created_at: new Date(),
+        }
+      })
+      .filter((entry) => entry !== null) as any
+
+    const batchSize = 50
+    const totalOperations = priceEntries.length
+    try {
+      for (
+        let startIndex = 0;
+        startIndex < totalOperations;
+        startIndex += batchSize
+      ) {
+        const endIndex = Math.min(startIndex + batchSize, totalOperations)
+        const batchedEntries = priceEntries.slice(startIndex, endIndex)
+
+        await this.priceRepository.addTablesData(batchedEntries)
+      }
+    } catch (error) {
+      logger.error('error', error)
+    }
+
     return prices
   }
 }

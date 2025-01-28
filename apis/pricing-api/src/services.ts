@@ -9,8 +9,8 @@ import {
   CHAIN_ID,
   EXTRACTOR_SERVER,
   POOL_UPDATE_INTERVAL,
+  PRICING_DATABASE_URL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
-  ROUTER_CONFIG,
   RPC_URL,
 } from './config'
 
@@ -24,5 +24,6 @@ export const historicalPriceprovider = new HistoricalPriceProvider(
 
 export const priceProvider = new PriceProvider(
   historicalPriceprovider.extractorClient,
-  ROUTER_CONFIG[CHAIN_ID],
+  historicalPriceprovider.publicClient,
+  PRICING_DATABASE_URL,
 )

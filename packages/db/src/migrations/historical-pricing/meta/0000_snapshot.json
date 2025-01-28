@@ -1,5 +1,5 @@
 {
-  "id": "b845f8cb-7d23-4194-921f-190d593c305e",
+  "id": "dd93d355-33cc-4250-9b01-3a8fc35a9c91",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -35,9 +35,7 @@
         "asset_data_address_unique": {
           "name": "asset_data_address_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "address"
-          ]
+          "columns": ["address"]
         }
       },
       "policies": {},
@@ -68,7 +66,7 @@
         },
         "price": {
           "name": "price",
-          "type": "numeric(78, 0)",
+          "type": "numeric",
           "primaryKey": false,
           "notNull": true
         },
@@ -92,24 +90,18 @@
           "name": "price_data_address_asset_data_address_fk",
           "tableFrom": "price_data",
           "tableTo": "asset_data",
-          "columnsFrom": [
-            "address"
-          ],
-          "columnsTo": [
-            "address"
-          ],
+          "columnsFrom": ["address"],
+          "columnsTo": ["address"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "price_data_block_number_unique": {
-          "name": "price_data_block_number_unique",
+        "uniqueBlockNumber": {
+          "name": "uniqueBlockNumber",
           "nullsNotDistinct": false,
-          "columns": [
-            "block_number"
-          ]
+          "columns": ["block_number", "address"]
         }
       },
       "policies": {},

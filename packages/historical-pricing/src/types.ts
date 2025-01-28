@@ -13,8 +13,8 @@ export type PriceRouterResponse = {
 
 export type PriceDataEntry = {
   address: `0x${string}`
-  block_number: number
-  price: bigint
+  block_number: string
+  price: string
   timestamp: Date
   id?: number | undefined
   created_at?: Date | null | undefined

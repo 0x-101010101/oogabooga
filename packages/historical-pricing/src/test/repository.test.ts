@@ -13,7 +13,7 @@ const priceDataEntries: PriceDataEntry[] = [
   {
     address: zeroAddress,
     block_number: '12345789108',
-    price: 2001n,
+    price: '2001',
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -23,14 +23,14 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
   {
     address: '0x',
     block_number: '12345789109',
-    price: 2001n,
+    price: '2001',
     timestamp: new Date(),
     created_at: new Date(),
   },
   {
     address: '0xAddress5',
     block_number: '123457891010',
-    price: 3001n,
+    price: '3001',
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -40,14 +40,14 @@ const priceDataSameBlockNumber: PriceDataEntry[] = [
   {
     address: '0xAddress3',
     block_number: '12345789108', // Same block number as the first entry
-    price: 5001n,
+    price: '5001',
     timestamp: new Date(),
     created_at: new Date(),
   },
   {
     address: '0xAddress4',
     block_number: '12345789108', // Same block number as the first entry
-    price: 6001n,
+    price: '6001',
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -81,7 +81,7 @@ describe('PriceHistoryRepository Integration Tests', () => {
   })
 
   it('should insert a single price entry correctly', async () => {
-    await repo.addTablesData([priceDataEntries[0]])
+    await repo.addTablesData([priceDataEntries[0]] as any)
 
     const insertedData = await repo.db
       .select()
@@ -89,12 +89,12 @@ describe('PriceHistoryRepository Integration Tests', () => {
       .where(eq(priceData.address, zeroAddress))
 
     expect(insertedData.length).toBe(1)
-    expect(insertedData[0].price).toBe(2001n)
+    expect(insertedData[0].price.toString()).toBe('2001')
     expect(insertedData[0].block_number).toBe('12345789108')
   })
 
   it('should insert multiple price entries correctly', async () => {
-    await repo.addTablesData(priceDataMultipleEntries)
+    await repo.addTablesData(priceDataMultipleEntries as any)
 
     const insertedData = await repo.db
       .select()
@@ -108,20 +108,18 @@ describe('PriceHistoryRepository Integration Tests', () => {
         (data) => data.block_number === entry.block_number.toString(),
       )
       expect(foundEntry).toBeDefined()
-      expect(foundEntry?.price).toBe(BigInt(entry.price))
+      expect(foundEntry?.price.toString()).toBe(entry.price.toString())
     })
   })
 
   it('should handle duplicate block numbers by inserting correctly', async () => {
-    await repo.addTablesData(priceDataSameBlockNumber)
-    // await sleep(2000)
-
+    await repo.addTablesData(priceDataSameBlockNumber as any)
     const insertedData = await repo.db
       .select()
       .from(priceData)
       .where(inArray(priceData.block_number, ['12345789108']))
 
-    expect(insertedData.length).toBe(1)
+    expect(insertedData.length).toBe(2)
     expect(insertedData[0].block_number).toBe('12345789108')
   })
 
@@ -129,7 +127,7 @@ describe('PriceHistoryRepository Integration Tests', () => {
     const newPriceData: PriceDataEntry = {
       address: '0xNewAddress',
       block_number: '12345789110',
-      price: 7001n,
+      price: '7001',
       timestamp: new Date(),
       created_at: new Date(),
     }
@@ -140,7 +138,7 @@ describe('PriceHistoryRepository Integration Tests', () => {
       .where(eq(assets.address, '0xNewAddress'))
     expect(existingAssetsBefore.length).toBe(0)
 
-    await repo.addTablesData([newPriceData])
+    await repo.addTablesData([newPriceData] as any)
     const existingAssetsAfter = await repo.db
       .select()
       .from(assets)
@@ -153,6 +151,6 @@ describe('PriceHistoryRepository Integration Tests', () => {
       .where(eq(priceData.address, '0xNewAddress'))
 
     expect(insertedPriceData.length).toBe(1)
-    expect(insertedPriceData[0].price).toBe(7001n)
+    expect(insertedPriceData[0].price.toString()).toBe(7001n.toString())
   })
 })

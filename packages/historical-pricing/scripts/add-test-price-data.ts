@@ -1,24 +1,17 @@
 import { logger } from '@oogabooga/core/logger'
-import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
 import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
+import type { PriceDataEntry } from '../src/types'
 
 logger.init('auth-api', 'N/A', '', '')
 
 const priceDataMultipleEntries: PriceDataEntry[] = [
   {
-    address: '0x',
-    block_number: '123457891080',
-    price: 2001n,
-    timestamp: new Date(),
-    created_at: new Date(),
-  },
-  {
-    address: '0xAddress5',
-    block_number: '123457891090',
-    price: 3001n,
-    timestamp: new Date(),
-    created_at: new Date(),
+    address: '0x7507c1dc16935b82698e4c63f2746a2fcf994df8',
+    block_number: '98698091',
+    price: '1.000000000000',
+    timestamp: new Date('2025-01-28T13:25:34.226Z'),
+    created_at: new Date('2025-01-28T13:25:34.226Z'),
   },
 ]
 

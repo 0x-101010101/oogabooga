@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb, eq } from '@oogabooga/database'
+import { createHistoricalPricingDb, eq, inArray } from '@oogabooga/database'
 import {
   assets,
   priceData,
 } from '@oogabooga/database/src/schema/historical-pricing-schema'
+import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
 import type { Address } from 'viem'
-import type { PriceDataEntry } from '../types'
 
 export class PriceHistoryRepository {
   public readonly db: ReturnType<typeof createHistoricalPricingDb>
@@ -29,27 +29,35 @@ export class PriceHistoryRepository {
 
   private addBatchPriceData = async (data: PriceDataEntry[]) => {
     try {
-      const insertPromises = []
+      await this.db.transaction(async (tx) => {
+        const addressesToInsert = data
+          .map((priceDataEntry) => priceDataEntry.address)
+          .filter((address, index, self) => self.indexOf(address) === index)
 
-      for (const priceDataEntry of data) {
-        const existingAsset = await this.db
+        const existingAssets = await tx
           .select()
           .from(assets)
-          .where(eq(assets.address, priceDataEntry.address))
-          .limit(1)
+          .where(inArray(assets.address, addressesToInsert))
 
-        if (existingAsset.length === 0) {
-          insertPromises.push(
-            this.db.insert(assets).values({ address: priceDataEntry.address }),
-          )
+        const existingAddresses = new Set(
+          existingAssets.map((asset) => asset.address),
+        )
+
+        const missingAddresses = addressesToInsert.filter(
+          (address) => !existingAddresses.has(address),
+        )
+
+        if (missingAddresses.length > 0) {
+          await tx
+            .insert(assets)
+            .values(missingAddresses.map((address) => ({ address })))
         }
-        insertPromises.push(this.db.insert(priceData).values(priceDataEntry))
-      }
-      await Promise.all(insertPromises)
+        await tx.insert(priceData).values(data)
 
-      logger.info(
-        '[PriceHistoryRepository] [addMany]: Successfully added/updated price data.',
-      )
+        logger.info(
+          '[PriceHistoryRepository] [addMany]: Successfully added/updated price data.',
+        )
+      })
     } catch (error) {
       logger.error(
         `[PriceHistoryRepository] [addBatchPriceData]: Error during batch insert/update: ${error}`,
