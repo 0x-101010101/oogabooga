@@ -68,10 +68,6 @@ interface FilterMy {
   onNewLogs: (arg?: Log[]) => void // undefined if LogFilter is stopped
 }
 
-interface BlockFilter {
-  onNewLogs: (arg?: Log[]) => void // undefined if LogFilter is stopped
-}
-
 class BlockParams {
   hash: Address | null
   number: number | null
@@ -94,7 +90,6 @@ export class LogFilter2 {
   eventsAll: AbiEvent[] = []
   topicsAll: string[] = []
   filters: FilterMy[] = []
-  blockFilters: BlockFilter[] = []
   blockProcessing = false
   filter: Filter | undefined
   debug: boolean
@@ -128,11 +123,6 @@ export class LogFilter2 {
     this.filters.push({ topics, onNewLogs })
   }
 
-  addBlockFilter(onNewLogs: (arg?: Log[]) => void) {
-    this.blockFilters.push({ onNewLogs })
-    return () => {}
-  }
-
   start() {
     if (this.unWatchBlocks) return // have been started
     if (this.logType === LogFilterType.Native) {
@@ -155,7 +145,6 @@ export class LogFilter2 {
                   )
                   if (logsFiltered.length > 0) f.onNewLogs(logsFiltered)
                 })
-                this.blockFilters.forEach((f) => f.onNewLogs())
               } catch (e) {
                 logger.extractorError(`LogFilter ${this.filter.id} error`, e)
                 this.restart()
@@ -190,7 +179,6 @@ export class LogFilter2 {
     this.blockFrame.deleteFrame()
     this.filter = undefined
     if (signalStopping) this.filters.forEach((f) => f.onNewLogs()) // Signal about stopping
-    if (signalStopping) this.blockFilters.forEach((f) => f.onNewLogs()) // Signal about stopping
   }
 
   restart(signalStopping = true) {
@@ -372,8 +360,6 @@ export class LogFilter2 {
       )
       if (logsFiltered.length > 0) f.onNewLogs(logsFiltered)
     })
-
-    this.blockFilters.forEach((f) => f.onNewLogs())
   }
 
   consoleLog(log: string) {
