@@ -1,5 +1,5 @@
 // import EventEmitter from 'node:events'
-import { combinePairs } from '@oogabooga/core'
+import { combinePairs, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { IncrementalPricer } from 'sushi'
 import type { ChainId } from 'sushi/chain'
@@ -36,6 +36,11 @@ function tokenPairId(t0: string | Type, t1: string | Type) {
   const id0 = tokenId(t0)
   const id1 = tokenId(t1)
   return id0 < id1 ? id0 + id1 : id1 + id0
+}
+
+export type PoolFetcherConfig = {
+  customBases?: Type[]
+  excludedTokens?: Address[]
 }
 
 export class ExtractorClient {
@@ -376,9 +381,10 @@ export class ExtractorClient {
   async getKnownPoolsForTokens(
     t0: Type,
     t1: Type,
+    config?: PoolFetcherConfig,
   ): Promise<Map<string, PoolCode>> {
     await this.fetchPoolsBetweenBin(t0, t1)
-    const tokens = this._getTokenListSorted(t0, t1)
+    const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
     for (const [t0, t1] of combinePairs(tokens)) {
       const tokenId = tokenPairId(t0, t1)
@@ -424,25 +430,43 @@ export class ExtractorClient {
     }
   }
 
-  private _getTokenListSorted(t0: Type, t1: Type): Type[] {
-    const common = BASES_TO_CHECK_TRADES_AGAINST[this.chainId] ?? []
+  private _getTokenListSorted(
+    t0: Type,
+    t1: Type,
+    config?: PoolFetcherConfig,
+  ): Type[] {
+    const common =
+      config?.customBases || BASES_TO_CHECK_TRADES_AGAINST[this.chainId] || []
     const additionalA =
       ADDITIONAL_BASES[this.chainId]?.[t0.wrapped.address] ?? []
     const additionalB =
       ADDITIONAL_BASES[this.chainId]?.[t1.wrapped.address] ?? []
 
-    const tokensSorted = [
+    const excludeSet = new Set<Address>(
+      (config?.excludedTokens || []).map(toLowerCaseAddress),
+    )
+
+    const initialTokens = [
       Native.onChain(this.chainId),
       t0.wrapped,
       t1.wrapped,
       ...common,
       ...additionalA,
       ...additionalB,
-    ].sort((t0, t1) => (tokenId(t0) < tokenId(t1) ? -1 : 1))
+    ]
+
+    const filteredTokens = initialTokens.filter(
+      (token) => !excludeSet.has(tokenId(token) as Address),
+    )
+
+    // Sort and deduplicate as before
+    const tokensSorted = filteredTokens.sort((t0, t1) =>
+      tokenId(t0) < tokenId(t1) ? -1 : 1,
+    )
+
     const tokensUnique: Type[] = []
     tokensSorted.forEach((t) => {
       if (tokensUnique.length === 0) tokensUnique.push(t)
-      // @ts-ignore
       else if (tokenId(tokensUnique[tokensUnique.length - 1]) !== tokenId(t))
         tokensUnique.push(t)
     })

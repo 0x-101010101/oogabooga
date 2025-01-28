@@ -8,9 +8,9 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "ponder": "0.8.29",
+    "ponder": "0.8.33",
     "drizzle-orm": "0.36.4",
-    "viem": "2.22.10"
+    "viem": "2.22.15"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

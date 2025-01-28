@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { isHash } from 'viem'
 
 const Page = () => {
-  useFetchTokenList()
+  useFetchTokenList({})
 
   const [currentTab, setCurrentTab] = useState(HISTORY_TABLE_TABS[0].value)
 

@@ -2,6 +2,7 @@ export const ChainId = {
   BERACHAIN_ARTIO: 80085,
   BERACHAIN_BARTIO: 80084,
   BERACHAIN_CARTIO: 80000,
+  BERACHAIN: 80094,
 } as const
 export type ChainId = (typeof ChainId)[keyof typeof ChainId]
 

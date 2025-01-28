@@ -13,13 +13,11 @@ import { getBorderColor } from './utils'
 
 type LeaderboardRowProps = {
   trader: TCLeaderBoardItem
-  beraPrice: number | undefined
   isCurrentTraderAddress?: boolean
 }
 
 const DesktopLeaderboardRow = ({
   trader,
-  beraPrice,
   isCurrentTraderAddress,
 }: LeaderboardRowProps) => {
   const borderColor = getBorderColor(trader.position)
@@ -89,18 +87,7 @@ const DesktopLeaderboardRow = ({
       <td
         className={`text-left leading-[38px] border border-r-0 border-l-0 ${borderColor}`}
       >
-        {beraPrice ? '$' : ''}
-        {formatLargeNumber(
-          Number(
-            formatBigIntTokenAmount(
-              trader.beraBalance,
-              18,
-              undefined,
-              false,
-              2,
-            ),
-          ) * (beraPrice ?? 1),
-        )}
+        ${formatLargeNumber(Number(trader.totalBalanceUsd ?? 0))}
       </td>
       <td
         className={`max-w-[180px] text-right rounded-r-lg  border-l-0 border pr-2 ${borderColor}`}

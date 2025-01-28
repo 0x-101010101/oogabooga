@@ -14,8 +14,8 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
     "hono": "4.6.16",
-    "ponder": "0.8.29",
-    "viem": "2.22.10"
+    "ponder": "0.8.33",
+    "viem": "2.22.15"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

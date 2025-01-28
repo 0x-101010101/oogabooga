@@ -17,14 +17,16 @@ import {
 } from '@/lib/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
 import {
+  formatBigIntTokenAmount,
   formatTokenSymbol,
   formatWithSpaces,
   handleAmountInputChange,
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlPops = {
   type: TokenAmountControlTypes
@@ -35,7 +37,7 @@ type TokenAmountControlPops = {
   disabled?: boolean
   errorMessage?: string
   isPriceFetching?: boolean
-  isTradingCompetition?: boolean
+  tokenBalance?: GetBalanceData
 }
 
 const SwapTokenAmountControl = ({
@@ -47,7 +49,7 @@ const SwapTokenAmountControl = ({
   disabled,
   errorMessage,
   isPriceFetching,
-  isTradingCompetition,
+  tokenBalance,
 }: TokenAmountControlPops) => {
   const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
@@ -75,6 +77,20 @@ const SwapTokenAmountControl = ({
   }, [styledTokenAmount])
 
   const [isFocused, setIsFocused] = useState<boolean>(false)
+
+  const balance = useMemo(
+    () =>
+      Number(
+        formatBigIntTokenAmount(
+          tokenBalance?.value,
+          token.decimals,
+          undefined,
+          false,
+          token.decimals,
+        ),
+      ),
+    [tokenBalance?.value, token.decimals],
+  )
 
   return (
     <div className="flex flex-col space-y-1.5 w-full">
@@ -135,14 +151,11 @@ const SwapTokenAmountControl = ({
             token={token}
             inputAmount={tokenAmount ?? '0'}
             setValue={setValue}
-            isTradingCompetition={isTradingCompetition}
+            balance={balance}
           />
         )}
 
-        <TokenBalance
-          token={token}
-          isTradingCompetition={isTradingCompetition}
-        />
+        <TokenBalance balance={balance} />
       </div>
       {errorMessage && <p className="text-error text-[10px]">{errorMessage}</p>}
     </div>

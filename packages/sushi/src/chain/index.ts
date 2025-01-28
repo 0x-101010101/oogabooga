@@ -50,6 +50,24 @@ const RAW = [
     name: 'Berachain',
     shortName: 'bera',
   },
+  {
+    chainId: 80094,
+    explorers: [
+      {
+        name: 'Beratrail',
+        url: 'https://80094.routescan.io',
+        standard: 'EIP3091',
+      },
+    ],
+    nativeCurrency: {
+      decimals: 18,
+      name: 'BERA Token',
+      symbol: 'BERA',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bera.png`,
+    },
+    name: 'Berachain',
+    shortName: 'bera',
+  },
 ] as const
 
 type Data = (typeof RAW)[number]

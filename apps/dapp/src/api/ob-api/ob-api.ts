@@ -7,7 +7,10 @@ import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import type { TokenListAPI } from '@oogabooga/token-list-api'
+import type {
+  ClientService,
+  TokenListAPI,
+} from '@oogabooga/token-list-api/types'
 import type { CompetitionApi } from '@oogabooga/trading-competition-api'
 import type { Address, Hex } from 'viem'
 
@@ -41,10 +44,20 @@ const getCompetitionClient = () => {
   return edenTreaty<CompetitionApi>(CONFIG.TRADING_COMPETITION_API_URL)
 }
 
-export const getTCLeaderboard = async (chainId: SupportedChainIds) => {
+export const getTCLeaderboard = async (
+  chainId: SupportedChainIds,
+  page: number,
+  size: number,
+  user: Address,
+) => {
   const indexerClient = getIndexerClient(chainId)
+
   const data = await indexerClient.indexer.analytics.trading.leaderboard.get({
-    $query: {},
+    $query: {
+      page,
+      size,
+      user,
+    },
   })
 
   return data?.data
@@ -104,11 +117,15 @@ export const registerCompetition = async (
   return res.data
 }
 
-export const getTokenList = async (chainId: SupportedChainIds) => {
+export const getTokenList = async (
+  chainId: SupportedChainIds,
+  client: ClientService,
+) => {
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
     $query: {
       chainId: chainId.toString(),
+      client,
     },
   })
   return tokens.data

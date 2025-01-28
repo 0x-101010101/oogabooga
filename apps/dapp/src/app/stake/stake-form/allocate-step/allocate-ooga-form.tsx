@@ -29,6 +29,7 @@ const AllocateOogaForm = ({
   const stakeForm = useStakeFormContext()
   const tokenAmount = stakeForm.watch('stakedTokenAmount')
 
+  const { data: oogaBalance } = useTokenBalance({ token: OOGA_TOKEN_DETAILS })
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
   })
@@ -141,6 +142,8 @@ const AllocateOogaForm = ({
         <StakeFormFields
           type={type}
           allocatedBalance={allocationData.usersAllocation}
+          oogaBalance={oogaBalance}
+          soogaBalance={sOogaBalance}
         />
       </div>
 

@@ -56,18 +56,47 @@ const berachainCArtio = {
   },
 } satisfies Chain
 
+const berachainMainnet = {
+  id: ChainId.BERACHAIN,
+  name: 'Berachain Mainnet',
+  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: [
+        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+      ],
+    },
+    public: {
+      http: [
+        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+      ],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'BeraTrail', url: 'https://80094.routescan.io/' },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 0,
+    },
+  },
+} satisfies Chain
+
 export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
 
 const publicTransports = {
   [ChainId.BERACHAIN_ARTIO]: http(berachainTestnet.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_BARTIO]: http(berachainBartio.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_CARTIO]: http(berachainCArtio.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN]: http(berachainCArtio.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
   berachainTestnet,
   berachainBartio,
   berachainCArtio,
+  berachainMainnet,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -90,6 +119,10 @@ export const publicClientConfig = {
   [ChainId.BERACHAIN_CARTIO]: {
     chain: berachainCArtio,
     transport: publicTransports[ChainId.BERACHAIN_CARTIO],
+  },
+  [ChainId.BERACHAIN]: {
+    chain: berachainMainnet,
+    transport: publicTransports[ChainId.BERACHAIN],
   },
 } as const satisfies Record<
   ChainId,

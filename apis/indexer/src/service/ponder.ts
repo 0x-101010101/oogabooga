@@ -1,3 +1,4 @@
+import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import type { PonderDb } from '@oogabooga/ponder'
@@ -9,7 +10,18 @@ import {
   obTradingLedgerSwap,
   oogaBuck,
 } from '@oogabooga/ponder/schema'
-import { and, desc, eq, gt, inArray, lte, sql, sum } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  lte,
+  ne,
+  sql,
+  sum,
+} from 'drizzle-orm'
 import { type Address, zeroAddress } from 'viem'
 import { OB_TRADING_DISTRIBUTION_AMOUNT } from '../config'
 import type { TimeUnit } from '../types'
@@ -42,8 +54,14 @@ export class TradingCompetitionAnalytics {
   }
 
   // TODO add support for different contracts prod and dev
-  async getLeaderboard(page = 0, size = 50) {
-    const items = await this.getBERABalanceOfPlayers(page, size)
+  async getLeaderboard(facusPlayer: Address, page = 0, size = 50) {
+    const focusPlayerAddress = toLowerCaseAddress(facusPlayer)
+
+    const { items, count } = await this.getBERABalanceOfPlayers(
+      page,
+      size,
+      focusPlayerAddress,
+    )
 
     const playersAddresses = items.map(({ player }) => player)
 
@@ -147,17 +165,21 @@ export class TradingCompetitionAnalytics {
       .filter((x) => x !== undefined)
     const twitterProfileUrls = await getTwitterProfilePicturesCached(usernames)
 
-    return [
-      ...players.entries().map(([player, entry]) => ({
-        ...entry,
-        address: player,
-        profileImageUrl:
-          entry.username && twitterProfileUrls.get(entry.username),
-        latestThreeSwaps: entry.latestThreeSwaps.sort(
-          (a, b) => b.blockNumber - a.blockNumber,
-        ),
-      })),
-    ].sort((a, b) => b.position ?? 0 - (a.position ?? 0))
+    return {
+      results: [
+        ...players.entries().map(([player, entry]) => ({
+          ...entry,
+          address: player,
+          profileImageUrl:
+            entry.username && twitterProfileUrls.get(entry.username),
+          latestThreeSwaps: entry.latestThreeSwaps.sort(
+            (a, b) => b.blockNumber - a.blockNumber,
+          ),
+          isFocusedPlayer: facusPlayer && player === focusPlayerAddress,
+        })),
+      ],
+      count,
+    }
   }
 
   private async getUserBeraBalance(player: Address) {
@@ -230,12 +252,25 @@ export class TradingCompetitionAnalytics {
     return _.sum(tokenVolumesUsd.map(({ volumeUsd }) => volumeUsd ?? 0))
   }
 
-  private async getBERABalanceOfPlayers(page: number, pageSize: number) {
-    return this.ponderDb
+  private async getBERABalanceOfPlayers(
+    page: number,
+    pageSize: number,
+    focusPlayer?: Address,
+  ) {
+    const where = [
+      eq(obTradingLedgerBalance.token, zeroAddress),
+      eq(obTradingLedgerBalance.contract, this.contractFilter),
+      eq(obTradingLedgerRegistration.contract, this.contractFilter),
+    ]
+
+    const rankedPlayersQuery = this.ponderDb
       .select({
         player: obTradingLedgerBalance.player,
         balance: obTradingLedgerBalance.balance,
-        position: sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`,
+        position:
+          sql<string>`rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc)`.as(
+            'position',
+          ),
         username: obTradingLedgerRegistration.twitterUsername,
         startingBalance: obTradingLedgerRegistration.startingAmount,
       })
@@ -244,16 +279,58 @@ export class TradingCompetitionAnalytics {
         obTradingLedgerRegistration,
         eq(obTradingLedgerBalance.player, obTradingLedgerRegistration.player),
       )
-      .where(
-        and(
-          eq(obTradingLedgerBalance.token, zeroAddress),
-          eq(obTradingLedgerBalance.contract, this.contractFilter),
-          eq(obTradingLedgerRegistration.contract, this.contractFilter),
-        ),
-      )
-      .orderBy(desc(obTradingLedgerBalance.balance))
-      .limit(pageSize)
-      .offset(page * pageSize)
+      .where(and(...where))
+      .as('ranked_players')
+
+    let query
+    let focusPlayerEntry = null
+
+    if (!focusPlayer) {
+      // If no focus player, simple pagination
+      query = this.ponderDb
+        .select()
+        .from(rankedPlayersQuery)
+        .orderBy(desc(rankedPlayersQuery.balance))
+        .limit(pageSize)
+        .offset(page * pageSize)
+    } else {
+      // Get focus player entry with correct global position
+      focusPlayerEntry = (
+        await this.ponderDb
+          .select()
+          .from(rankedPlayersQuery)
+          .where(eq(rankedPlayersQuery.player, focusPlayer))
+      )[0]
+
+      const adaptedPageSize = focusPlayerEntry ? pageSize - 1 : pageSize
+
+      // Get paginated results excluding focus player
+      query = this.ponderDb
+        .select()
+        .from(rankedPlayersQuery)
+        .where(ne(rankedPlayersQuery.player, focusPlayer))
+        .orderBy(desc(rankedPlayersQuery.balance))
+        .limit(adaptedPageSize)
+        .offset(page * adaptedPageSize)
+    }
+
+    const [paginatedResults, totalCount] = await Promise.all([
+      query,
+      this.ponderDb
+        .select({ count: count() })
+        .from(obTradingLedgerRegistration)
+        .where(eq(obTradingLedgerRegistration.contract, this.contractFilter)),
+    ])
+
+    // Map results, maintaining the position from the rank() window function
+    const items = focusPlayerEntry
+      ? [focusPlayerEntry, ...paginatedResults]
+      : paginatedResults
+
+    return {
+      items,
+      count: totalCount[0].count,
+    }
   }
 
   private async getTotalUSDVolumeOfPlayers(players: Address[]) {

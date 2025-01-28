@@ -1,17 +1,19 @@
 import type { TCLeaderBoardItem } from '@/api/ob-api/types'
 import DesktopLeaderboardRow from '@/app/competition/leaderboard/leaderboard-table/desktop-lb-row'
+import { PAGE_SIZE } from '@/app/competition/leaderboard/leaderboard-table/leaderboard-table'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
+import { Skeleton } from '@/components/ui/skeleton'
 
 type DesktopLeaderboardTableProps = {
   userLeaderBoardData: TCLeaderBoardItem | undefined
   leaderBoardData: TCLeaderBoardItem[]
-  beraPrice: number | undefined
+  isFetching: boolean
 }
 
 const DesktopLbTable = ({
   userLeaderBoardData,
   leaderBoardData,
-  beraPrice,
+  isFetching,
 }: DesktopLeaderboardTableProps) => (
   <table
     className="w-full text-[14px] "
@@ -47,20 +49,29 @@ const DesktopLbTable = ({
       </tr>
     </thead>
     <tbody>
-      {userLeaderBoardData && (
-        <DesktopLeaderboardRow
-          trader={userLeaderBoardData}
-          beraPrice={beraPrice}
-          isCurrentTraderAddress
-        />
+      {isFetching ? (
+        <>
+          {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+            <tr key={index}>
+              <td colSpan={7} className="text-center">
+                <Skeleton className="w-full h-[25px] my-[6px]" />
+              </td>
+            </tr>
+          ))}
+        </>
+      ) : (
+        <>
+          {userLeaderBoardData && (
+            <DesktopLeaderboardRow
+              trader={userLeaderBoardData}
+              isCurrentTraderAddress
+            />
+          )}
+          {leaderBoardData?.map((trader) => (
+            <DesktopLeaderboardRow key={trader.address} trader={trader} />
+          ))}
+        </>
       )}
-      {leaderBoardData?.map((trader) => (
-        <DesktopLeaderboardRow
-          key={trader.address}
-          trader={trader}
-          beraPrice={beraPrice}
-        />
-      ))}
     </tbody>
   </table>
 )

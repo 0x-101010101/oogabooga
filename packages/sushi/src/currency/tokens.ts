@@ -7,14 +7,17 @@ import {
   AWBTC_ADDRESS,
   AWETH_ADDRESS,
   BHONEY_ADDRESS,
+  BYUSD_ADDRESS,
   DAI_ADDRESS,
   FBERA_ADDRESS,
   HONEY_ADDRESS,
   MIM_ADDRESS,
+  NECT_ADDRESS,
   OOGA_ADDRESS,
   STDYDX_ADDRESS,
   TOOGA_ADDRESS,
   USDC_ADDRESS,
+  USDT0_ADDRESS,
   USDT_ADDRESS,
   WBTC_ADDRESS,
   WEHONEY_ADDRESS,
@@ -229,6 +232,31 @@ export const USDT: Record<keyof typeof USDT_ADDRESS, Token> =
     USDT_ADDRESS,
   ) as Record<keyof typeof USDT_ADDRESS, Token>
 
+export const USDT0: Record<keyof typeof USDT0_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 6,
+      symbol: 'USDT',
+      name: 'Tether USD',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
+      tags: ['stablecoins'],
+    },
+    USDT0_ADDRESS,
+  ) as Record<keyof typeof USDT0_ADDRESS, Token>
+
+export const BYUSD: Record<keyof typeof BYUSD_ADDRESS, Token> =
+  addressMapToTokenMap(
+    {
+      decimals: 6,
+      symbol: 'BYUSD',
+      name: 'BYUSD',
+      // TODO: add image when ready
+      // tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
+      tags: ['stablecoins'],
+    },
+    BYUSD_ADDRESS,
+  ) as Record<keyof typeof BYUSD_ADDRESS, Token>
+
 export const DAI = addressMapToTokenMap(
   {
     decimals: 18,
@@ -250,3 +278,14 @@ export const MIM = addressMapToTokenMap(
   },
   MIM_ADDRESS,
 ) as Record<keyof typeof MIM_ADDRESS, Token>
+
+export const NECT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'NECT',
+    name: 'NECTAR',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
+    tags: ['stablecoins'],
+  },
+  NECT_ADDRESS,
+) as Record<keyof typeof NECT_ADDRESS, Token>

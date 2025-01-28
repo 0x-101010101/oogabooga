@@ -1,4 +1,5 @@
 import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
+import type { HeaderBanners } from '@/components/header/constant'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
@@ -13,7 +14,7 @@ interface ObPersistedState {
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
-  isShowCompetitionBanner: boolean
+  isShowBanner: Record<HeaderBanners, boolean>
 }
 
 interface ObPersistedActions {
@@ -25,7 +26,7 @@ interface ObPersistedActions {
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
-  setIsShowCompetitionBanner: (mode: boolean) => void
+  setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -39,9 +40,18 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       concurrentTransactionsMode: true,
       isAutoHideTxReceipt: true,
       isShowCompetitionBanner: true,
+      isShowBanner: {
+        tradathon: true,
+        staking: true,
+      },
 
-      setIsShowCompetitionBanner: (mode) =>
-        set({ isShowCompetitionBanner: mode }),
+      setIsShowBanner: (bannerType, mode) => {
+        set((state) => {
+          const isShowBanner = { ...state.isShowBanner }
+          isShowBanner[bannerType] = mode
+          return { isShowBanner }
+        })
+      },
       addUserToken: (token) => {
         set((state) => {
           const userTokens = state.userTokens.some(

@@ -12,6 +12,7 @@ describe('HoneySwapV2Rpool', () => {
       { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
       0,
+      0,
       BigInt(100e18),
       false,
       false,
@@ -50,6 +51,7 @@ describe('HoneySwapV2Rpool', () => {
       zeroAddress,
       { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
+      0,
       0,
       BigInt(100e18),
       true,
@@ -90,6 +92,7 @@ describe('HoneySwapV2Rpool', () => {
       { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
       0.005,
+      0.005,
       BigInt(100e18),
       true,
       true,
@@ -128,6 +131,7 @@ describe('HoneySwapV2Rpool', () => {
       { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
       0.005,
+      0.005,
       BigInt(100e18),
       false,
       true,
@@ -165,6 +169,7 @@ describe('HoneySwapV2Rpool', () => {
       zeroAddress,
       { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
+      0.005,
       0.005,
       BigInt(100e18),
       false,
@@ -205,11 +210,58 @@ describe('HoneySwapV2Rpool', () => {
     })
   })
 
+  describe('different decimals with fees', () => {
+    const pool = new HoneySwapRPoolV2(
+      zeroAddress,
+      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
+      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
+      0.005,
+      0.002,
+      BigInt(100e18),
+      false,
+      false,
+    )
+
+    it('calcOutByIn zeroToOne', () => {
+      const inAmount = 1.235e6
+      const outAmountMint = 1.235e18 * 0.995
+
+      const { out, gasSpent } = pool.calcOutByIn(inAmount, true)
+      expect(out).toBe(outAmountMint)
+      expect(gasSpent).toBe(pool.swapGasCost)
+    })
+
+    it('calcOutByIn oneToZero', () => {
+      const inAmount = 1.235e18
+      const outAmountRedeem = 1.235e6 * 0.998
+      const { out, gasSpent } = pool.calcOutByIn(inAmount, false)
+      expect(out).toBe(outAmountRedeem)
+      expect(gasSpent).toBe(pool.swapGasCost)
+    })
+
+    it('calcInByOut zeroToOne', () => {
+      const inAmount = 1.235e6
+      const outAmountMint = 1.235e18 * 0.995
+      const { inp, gasSpent } = pool.calcInByOut(outAmountMint, true)
+      expect(inp).toBe(inAmount)
+      expect(gasSpent).toBe(pool.swapGasCost)
+    })
+
+    it('calcInByOut oneToZero', () => {
+      const inAmount = 1.235e18
+      const outAmountRedeem = 1.235e6 * 0.998
+      const { inp, gasSpent } = pool.calcInByOut(outAmountRedeem, false)
+      expect(inp).toBe(inAmount)
+      expect(gasSpent).toBe(pool.swapGasCost)
+    })
+  })
+
   describe('different decimals without fees', () => {
     const pool = new HoneySwapRPoolV2(
       zeroAddress,
       { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
       { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
+      0,
       0,
       BigInt(100e18),
       false,

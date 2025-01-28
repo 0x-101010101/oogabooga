@@ -1,4 +1,6 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { getEnvOrThrow } from '@oogabooga/core'
+import { z } from '@oogabooga/core/zod'
 import type {
   ExtractorConfig,
   FactoryAlgebra,
@@ -22,13 +24,18 @@ import {
   ALGEBRA_FACTORY_ADDRESS,
   type AlgebraChainId,
   BERADROME_FACTORY_ADDRESS,
+  BURR_BEAR_SUBGRAPH,
+  BURR_BEAR_VAULT,
   type BeradromeChainId,
+  type BurrBearSupportedChainIds,
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
+  HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoneySwapChainId,
+  type HoneySwapV2ChainId,
   IZUMI_FACTORY_ADDRESS,
   IZUMI_INIT_CODE_HASH,
   type IzumiChainId,
@@ -40,12 +47,26 @@ import {
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
+  isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
 
-const IS_PROD = getEnvOrThrow('NODE_ENV') === 'production'
+export const {
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  CHAIN_ID,
+  RPC_URL_KEY,
+  NODE_ENV,
+} = getEnvVarsWithBase({
+  PORT: zPort(80),
+  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
+  RPC_URL_KEY: z.string(),
+})
+
+const IS_PROD = NODE_ENV === 'production'
 
 function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -161,10 +182,10 @@ function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
   }
 }
 
-function factoryHoneySwapV2(chainId: HoneySwapChainId): FactoryHoneySwapV2 {
+function factoryHoneySwapV2(chainId: HoneySwapV2ChainId): FactoryHoneySwapV2 {
   return {
     honey: HONEY[chainId].address,
-    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
+    honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwap,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
   }
@@ -184,7 +205,7 @@ export function factoryBexV2Weighted(): FactoryBalancerV2 {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
-    provider: LiquidityProviders.BexWeighted,
+    provider: LiquidityProviders.BerachainSwapWeighted,
   }
 }
 
@@ -193,33 +214,36 @@ export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
     vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
-    provider: LiquidityProviders.BexComposableStable,
+    provider: LiquidityProviders.BerachainSwapComposableStable,
   }
 }
 
-function factoryBurrBearMultiStable(): FactoryBalancerV2 {
+function factoryBurrBearMultiStable(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearMultiStable,
   }
 }
 
-function factoryBurrBearGeneralized(): FactoryBalancerV2 {
+function factoryBurrBearGeneralized(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearGeneralized,
   }
 }
 
-function factoryBurrBearFx(): FactoryBalancerV2 {
+function factoryBurrBearFx(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearFx,
   }
 }
@@ -290,10 +314,14 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
     factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
-    factoriesFxBalancerV2: [factoryBurrBearFx()],
-    factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
-    // factoryWeBera: factoryWeBera(),
+    factoriesWeightedBalancerV2: [
+      factoryBurrBearGeneralized(ChainId.BERACHAIN_BARTIO),
+    ],
+    factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN_BARTIO)],
+    factoriesComposableStableBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
+    ],
+    factoryWeBera: factoryWeBera(),
     factoryPanda: !IS_PROD ? factoryPanda() : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
@@ -328,21 +356,46 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
   },
+  [ChainId.BERACHAIN]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.BERACHAIN],
+      transport: http(RPC_URL, {
+        fetchOptions: {
+          headers: {
+            Authorization: `Bearer ${RPC_URL_KEY}`,
+          },
+        },
+      }),
+    }),
+    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
+    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    // factoriesAlgebra: [
+    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
+    //   bullaFactory(),
+    // ],
+    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    // factoriesBex: [factoryBex()],
+    // factoriesBerp: [factoryBerp()],
+    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
+    // factoryMarginal: factoryMarginal(),
+    factoriesWeightedBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+    ],
+    factoriesComposableStableBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+    ],
+    factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
+    // factoryWeBera: factoryWeBera(),
+    tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
+    // TODO: add once deployed
+    tickHelperContractAlgebra: zeroAddress,
+    cacheDir: './cache',
+    logDepth: 50,
+  },
 }
 
-export const PORT = getEnv('PORT', '80')
-
-export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
-
-export const CHAIN_ID = Number(
-  getEnvOrThrow('CHAIN_ID'),
-) as keyof typeof EXTRACTOR_CONFIG
-
-if (!(CHAIN_ID in EXTRACTOR_CONFIG)) {
-  throw new Error(`EXTRACTOR_CONFIG is not set for CHAIN_ID=${CHAIN_ID}`)
-}
-
-export const POOLS_SERIALIZATION_INTERVAL = (_chainId: ChainId) => 4_000
+export const POOLS_SERIALIZATION_INTERVAL = (_chainId: ChainId) => 1_000
 export const REQUESTED_PAIRS_SERIALIZATION_INTERVAL = (_chainId: ChainId) =>
   120_000

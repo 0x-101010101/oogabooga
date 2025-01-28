@@ -14,14 +14,12 @@ import LeaderboardBadge from '../leaderboard-badge'
 
 type MobileLeaderboardRowProps = {
   trader: TCLeaderBoardItem
-  beraPrice: number | undefined
   isLast: boolean
   isCurrentTraderAddress?: boolean
 }
 
 const MobileLbRow = ({
   trader,
-  beraPrice,
   isLast,
   isCurrentTraderAddress,
 }: MobileLeaderboardRowProps) => {
@@ -96,18 +94,7 @@ const MobileLbRow = ({
         <div className="flex flex-col items-end">
           <p className="text-[#787878] text-[10px]">Balance</p>
           <div className="mt-1">
-            {beraPrice ? '$' : ''}
-            {formatLargeNumber(
-              Number(
-                formatBigIntTokenAmount(
-                  trader.beraBalance,
-                  18,
-                  undefined,
-                  false,
-                  2,
-                ),
-              ) * (beraPrice ?? 1),
-            )}
+            ${formatLargeNumber(Number(trader.totalBalanceUsd ?? 0))}
           </div>
         </div>
       </div>

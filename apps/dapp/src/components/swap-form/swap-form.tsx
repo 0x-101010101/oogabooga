@@ -10,8 +10,10 @@ import { TokenSelectDialog } from '@/components/token-select/token-select-dialog
 import TradeInfo from '@/components/trade-info/trade-info'
 import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwap } from '@/hooks/use-swap'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import type { TradeData } from '@/hooks/use-trade-data'
 import {
@@ -50,6 +52,8 @@ const SwapForm = ({
   const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
 
+  const { chainId } = useObConfig()
+
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
 
   const fromToken = useOBStore.use.fromToken()
@@ -57,6 +61,17 @@ const SwapForm = ({
 
   const { prices: usdPrices } = useTokenUsdPrices([fromToken, toToken])
   const [fromTokenUsdPrice, toTokenUsdPrice] = [usdPrices?.[0], usdPrices?.[1]]
+
+  const { data: fromTokenBalance } = useTokenBalance({
+    token: fromToken,
+    enabled: !!chainId,
+    isTradingCompetition,
+  })
+  const { data: toTokenBalance } = useTokenBalance({
+    token: toToken,
+    enabled: !!chainId,
+    isTradingCompetition,
+  })
 
   const [fromTokenConversionRate, toTokenConversionRate] = useMemo(() => {
     if (!tradeData) return [undefined, undefined]
@@ -112,7 +127,10 @@ const SwapForm = ({
     [tradeData],
   )
 
-  const { isFeesExceedAmountError } = useFeeExceedsAmount()
+  const { isFeesExceedAmountError } = useFeeExceedsAmount({
+    tokenBalance: fromTokenBalance,
+    isTradingCompetition,
+  })
 
   const isSwapButtonLoading =
     isAllowanceFetching ||
@@ -145,7 +163,7 @@ const SwapForm = ({
                   : swapForm.formState.errors.fromTokenAmount?.message
               }
               isPriceFetching={isTradeDataLoading}
-              isTradingCompetition={isTradingCompetition}
+              tokenBalance={fromTokenBalance}
             />
             <ReverseSwapDirection />
             <SwapTokenAmountControl
@@ -157,7 +175,7 @@ const SwapForm = ({
               pairToken={fromToken}
               errorMessage={swapForm.formState.errors.toTokenAmount?.message}
               isPriceFetching={isTradeDataLoading}
-              isTradingCompetition={isTradingCompetition}
+              tokenBalance={toTokenBalance}
             />
           </div>
         }
@@ -174,7 +192,7 @@ const SwapForm = ({
               isSwapPossible={isSufficientAllowance}
               isLoading={isSwapButtonLoading}
               disableSwapButton={disableSwapButton}
-              isTradingCompetition={isTradingCompetition}
+              fromTokenBalance={fromTokenBalance}
             />
           </>
         }

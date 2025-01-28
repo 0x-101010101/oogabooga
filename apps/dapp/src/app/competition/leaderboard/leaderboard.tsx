@@ -1,5 +1,5 @@
 import LeaderboardStats from '@/app/competition/leaderboard/leaderboard-stats'
-import LeaderboardTable from '@/app/competition/leaderboard/leaderboard-table/leaderboard-table'
+import LeaderboardTable from './leaderboard-table/leaderboard-table'
 
 type LeaderboardProps = {
   setCurrentTab: (tab: string) => void

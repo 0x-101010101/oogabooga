@@ -11,6 +11,7 @@ import {
 } from 'sushi'
 import type { ExtractorSupportedChainId } from 'sushi/config'
 import type { Address } from 'viem'
+import type { PoolFetcherConfig } from './ExtractorClient'
 import type { RouterProvider } from './RouterProvider'
 
 export abstract class SwapService {
@@ -26,6 +27,7 @@ export abstract class SwapService {
     referralCode,
     to,
     liquidityProviders,
+    config,
   }: {
     chainId: ExtractorSupportedChainId
     routerProvider: RouterProvider
@@ -38,13 +40,15 @@ export abstract class SwapService {
     referralCode: number
     to?: Address | undefined
     liquidityProviders?: LiquidityProviders[] | undefined
+    config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
     const { extractorClient, gasPriceProvider } = routerProvider
 
     const poolCodesMap = await extractorClient.getKnownPoolsForTokens(
       tokenIn,
       tokenOut,
-    )
+      config,
+    ) // needs to be changed
 
     const nativeProvider = new NativeWrapProvider(
       chainId,

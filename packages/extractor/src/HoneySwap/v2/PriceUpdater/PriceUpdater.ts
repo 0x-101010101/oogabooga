@@ -85,7 +85,7 @@ export class PythPriceWatcher {
         } catch (_: any) {}
       }
     } catch (error) {
-      logger.extractorWarning(`Updated Prices: Failed ${error}`)
+      logger.extractorWarning(`HSV2: Updated Prices: Failed ${error}`)
     } finally {
       this.isStreaming = false
     }

@@ -6,9 +6,11 @@ import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
+import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import { encodeFunctionData } from 'viem'
-import { useAccount, useSimulateContract } from 'wagmi'
+import { encodeFunctionData, hexToBigInt } from 'viem'
+import { useAccount, usePublicClient } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
 import { useTokenUsdPrices } from './use-token-usd-prices'
 
@@ -30,55 +32,56 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
+  const client = usePublicClient()
 
   const {
     prices: [fromTokenPrice, toTokenPrice] = [],
   } = useTokenUsdPrices([fromToken, toToken] as const)
 
-  // Simulate amount output non competition
-  const { data: nonCompetitionExpectedOutput } = useSimulateContract(
-    data?.hasExecutionArgs
-      ? {
-          address: data.routerAddr,
-          abi: ObRouterAbi,
-          functionName: 'swap',
-          args: getTxnArgsWithMinOutput(data),
-          value: data.routerArgs.value ?? 0n,
-          query: {
-            enabled:
-              data.status === 'Success' &&
-              !!address &&
-              !!chainId &&
-              !isFetching &&
-              !isTradingCompetition,
+  const { data: simulationResult } = useQuery({
+    queryFn: async (): Promise<
+      { expectedOutput: bigint; gasUsed: bigint } | undefined
+    > => {
+      if (!data?.hasExecutionArgs || !address) {
+        return
+      }
+      const res = await client?.simulate({
+        blocks: [
+          {
+            calls: [
+              {
+                to: data.routerAddr,
+                abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
+                functionName: 'swap',
+                args: getTxnArgsWithMinOutput(data),
+                value: data.routerArgs.value ?? 0n,
+                from: address,
+              },
+            ],
+            stateOverrides: getUnlimitedBalanceStateOverrides(
+              address,
+              data.routerArgs.swapTokenInfo.inputToken,
+              data.routerAddr,
+            ),
           },
-        }
-      : {},
-  )
-
-  // Simulate amount output competition
-  const { data: competitionExpectedOutput } = useSimulateContract(
-    data?.hasExecutionArgs
-      ? {
-          address: data.routerAddr,
-          abi: TRADING_LEDGER_ABI,
-          functionName: 'swap',
-          args: getTxnArgsWithMinOutput(data),
-          query: {
-            enabled:
-              data.status === 'Success' &&
-              !!address &&
-              !!chainId &&
-              !isFetching &&
-              isTradingCompetition,
-          },
-        }
-      : {},
-  )
-
-  const expectedOutput = isTradingCompetition
-    ? competitionExpectedOutput
-    : nonCompetitionExpectedOutput
+        ],
+      })
+      if (!res) {
+        return
+      }
+      const { data: expectedOutput, gasUsed, status } = res[0].calls[0]
+      if (status === 'success') {
+        return { expectedOutput: hexToBigInt(expectedOutput), gasUsed }
+      }
+    },
+    queryKey: [
+      'TradeDataGasCost',
+      data?.assumedAmountOut.toString(),
+      isTradingCompetition,
+    ],
+    enabled:
+      data?.status === 'Success' && !!address && !!chainId && !isFetching,
+  })
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({
@@ -88,7 +91,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
 
   const tradeData = useMemo(() => {
     if (
-      expectedOutput?.result &&
+      simulationResult?.expectedOutput &&
       data?.status === 'Success' &&
       data.hasExecutionArgs
     ) {
@@ -101,14 +104,14 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
         data.routerArgs.swapTokenInfo.outputQuote ===
         data.routerArgs.swapTokenInfo.outputMin
           ? data.routerArgs.swapTokenInfo.outputMin
-          : ((expectedOutput.result ?? 0n) *
+          : ((simulationResult.expectedOutput ?? 0n) *
               BigInt((100 - slippage) * 10_000)) /
             1_000_000n
 
       let priceImpact = data.priceImpact
       let amountOutFee = data.amountOutFee
 
-      if (expectedOutput.result !== data.assumedAmountOut) {
+      if (simulationResult.expectedOutput !== data.assumedAmountOut) {
         // Recalculate price impact if price changes
         if (fromTokenPrice && toTokenPrice) {
           const tokenInTotal =
@@ -120,20 +123,24 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
             ) * fromTokenPrice
           const tokenOutTotal =
             Number(
-              formatBigIntTokenAmount(expectedOutput.result, toToken.decimals),
+              formatBigIntTokenAmount(
+                simulationResult.expectedOutput,
+                toToken.decimals,
+              ),
             ) * toTokenPrice
           priceImpact = (tokenInTotal - tokenOutTotal) / tokenInTotal
         }
         // Recalculate fees based on initial ratio
         if (data.amountOutFee > 0n) {
           amountOutFee =
-            (expectedOutput.result * data.amountOutFee) / data.assumedAmountOut
+            (simulationResult.expectedOutput * data.amountOutFee) /
+            data.assumedAmountOut
         }
       }
 
       return {
         ...data,
-        assumedAmountOut: expectedOutput.result,
+        assumedAmountOut: simulationResult.expectedOutput,
         amountOutFee,
         priceImpact,
         routerArgs: {
@@ -141,7 +148,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
           swapTokenInfo: {
             ...data.routerArgs.swapTokenInfo,
             outputMin: amountOutMin,
-            outputQuote: expectedOutput.result,
+            outputQuote: simulationResult.expectedOutput,
           },
           txdata: encodeFunctionData({
             abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
@@ -151,7 +158,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
                 ...data.routerArgs.swapTokenInfo,
                 inputAmount: data.routerArgs.swapTokenInfo.inputAmount,
                 outputMin: amountOutMin,
-                outputQuote: expectedOutput.result,
+                outputQuote: simulationResult.expectedOutput,
               },
               data.routerArgs.pathDefinition,
               data.routerArgs.executor,
@@ -165,7 +172,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
     return data
   }, [
     data,
-    expectedOutput,
+    simulationResult?.expectedOutput,
     slippage,
     isTradingCompetition,
     fromToken.decimals,
@@ -191,7 +198,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
   )
   useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
-  const gasEstimation = useEstimateGasCost(data, isTradingCompetition)
+  const gasEstimation = useEstimateGasCost(data, simulationResult?.gasUsed)
 
   return {
     isLoading,

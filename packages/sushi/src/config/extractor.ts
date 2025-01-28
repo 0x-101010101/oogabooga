@@ -4,6 +4,7 @@ export const EXTRACTOR_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_ARTIO,
   ChainId.BERACHAIN_BARTIO,
   ChainId.BERACHAIN_CARTIO,
+  ChainId.BERACHAIN,
 ] as const
 
 export type ExtractorSupportedChainId =

@@ -9,6 +9,7 @@ import {
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   ROUTER_CONFIG,
   RPC_URL,
+  RPC_URL_KEY,
 } from './config'
 
 export const routerProvider = new RouterProvider(
@@ -17,8 +18,10 @@ export const routerProvider = new RouterProvider(
   POOL_UPDATE_INTERVAL(CHAIN_ID),
   REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID),
   RPC_URL,
+  RPC_URL_KEY,
   GAS_PRICE_UPDATE_INTERVAL,
 )
+
 export const priceProvider = new PriceProvider(
   routerProvider.extractorClient,
   ROUTER_CONFIG[CHAIN_ID],

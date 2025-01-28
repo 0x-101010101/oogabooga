@@ -192,7 +192,11 @@ const StakeOogaForm = ({ type, onSuccess }: StakeFormContentProps) => {
         ) : (
           <p className="font-semibold text-[15px] pb-6">Unstake your sOOGA</p>
         )}
-        <StakeFormFields type={type} />
+        <StakeFormFields
+          type={type}
+          oogaBalance={oogaBalance}
+          soogaBalance={sOogaBalance}
+        />
       </div>
 
       {type !== 'unstake' && (

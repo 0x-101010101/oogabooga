@@ -3,7 +3,7 @@ import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
-import { getErrorArray } from '@/lib/utils'
+import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
 import type { Address } from 'viem'
@@ -67,12 +67,14 @@ export const useTokenBalance = ({
   useToastMessages({ type: 'apiError', errors })
 
   if (isTradingCompetition) {
+    const decimals = typeof token === 'string' ? 18 : (token?.decimals ?? 18)
+    const symbol = typeof token === 'string' ? '' : (token?.symbol ?? '')
     return {
       data: tcBalance
         ? {
-            decimals: typeof token === 'string' ? 18 : (token?.decimals ?? 18),
-            formatted: undefined,
-            symbol: undefined,
+            decimals,
+            formatted: formatBigIntTokenAmount(tcBalance, decimals),
+            symbol,
             value: tcBalance as bigint,
           }
         : undefined,

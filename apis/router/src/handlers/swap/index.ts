@@ -1,9 +1,10 @@
-import { toLowerCaseAddress } from '@oogabooga/core'
+import { globalConfigs } from '@oogabooga/config-manager'
+import { isSameAddress, toLowerCaseAddress } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
 import {
-  BASES_TO_CHECK_TRADES_AGAINST,
+  BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET,
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
 } from 'sushi/config'
@@ -11,7 +12,11 @@ import { zeroAddress } from 'viem'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics'
-import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config'
+import {
+  CHAIN_ID,
+  MAX_TIME_WITHOUT_NETWORK_UPDATE,
+  NODE_ENV,
+} from '../../config'
 import { routerProvider } from '../../services'
 import { querySwapSchema } from './schema'
 
@@ -70,31 +75,41 @@ export const swapController = new Elysia({
         )
       }
 
-      const allowedTokenAddresses = [
-        zeroAddress,
-        ...BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID].map(
-          ({ address }) => address,
-        ),
-      ]
-
-      if (
-        !allowedTokenAddresses.find(
-          (address) =>
-            toLowerCaseAddress(address) === toLowerCaseAddress(tokenIn.address),
-        ) ||
-        !allowedTokenAddresses.find(
-          (address) =>
-            toLowerCaseAddress(address) ===
-            toLowerCaseAddress(tokenOut.address),
+      const isTradingCompetition =
+        to &&
+        globalConfigs[NODE_ENV].tradingCompetitionContractDomain.chain.id ===
+          CHAIN_ID &&
+        isSameAddress(
+          to,
+          globalConfigs[NODE_ENV].tradingCompetitionContractDomain.contract,
         )
-      ) {
-        swapRequestStatistics.requestRejected(
-          ResponseRejectReason.UNSUPPORTED_TOKENS,
-        )
-        return error(
-          422,
-          `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
-        )
+      if (isTradingCompetition) {
+        const allowedTokenAddresses = [
+          zeroAddress,
+          ...BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
+            CHAIN_ID
+          ].map(({ address }) => address),
+        ]
+        if (
+          !allowedTokenAddresses.find(
+            (address) =>
+              toLowerCaseAddress(address) ===
+              toLowerCaseAddress(tokenIn.address),
+          ) ||
+          !allowedTokenAddresses.find(
+            (address) =>
+              toLowerCaseAddress(address) ===
+              toLowerCaseAddress(tokenOut.address),
+          )
+        ) {
+          swapRequestStatistics.requestRejected(
+            ResponseRejectReason.UNSUPPORTED_TOKENS,
+          )
+          return error(
+            422,
+            `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
+          )
+        }
       }
 
       try {
@@ -110,6 +125,14 @@ export const swapController = new Elysia({
           maxSlippage: maxSlippage ?? 0.02,
           referralCode: 1,
           liquidityProviders,
+          config: isTradingCompetition
+            ? {
+                customBases:
+                  BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
+                    CHAIN_ID
+                  ],
+              }
+            : undefined,
         })
 
         swapRequestStatistics.requestWasProcessed(statistics, true)

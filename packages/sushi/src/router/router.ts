@@ -188,7 +188,14 @@ export class Router {
     }
 
     const competitors: [Competitor, LiquidityProviders[]][] = [
-      [Competitor.Bex, [LiquidityProviders.Bex]],
+      [
+        Competitor.Bex,
+        [
+          LiquidityProviders.Bex,
+          LiquidityProviders.BerachainSwapComposableStable,
+          LiquidityProviders.BerachainSwapWeighted,
+        ],
+      ],
       [
         Competitor.Kodiak,
         [
