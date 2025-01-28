@@ -1,10 +1,17 @@
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb, eq, inArray } from '@oogabooga/database'
+import {
+  createHistoricalPricingDb,
+  eq,
+  gte,
+  inArray,
+  lt,
+} from '@oogabooga/database'
 import {
   assets,
   priceData,
 } from '@oogabooga/database/src/schema/historical-pricing-schema'
 import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
+import type { Address } from 'viem'
 
 export class PriceHistoryRepository {
   public readonly db: ReturnType<typeof createHistoricalPricingDb>
@@ -57,7 +64,7 @@ export class PriceHistoryRepository {
               ),
           )
           .catch((error) => {
-            logger.error(
+            throw new Error(
               `[PriceHistoryRepository] [addBatchPriceData]: Transaction failed, tx rolled back: => ${error}`,
             )
           })
@@ -81,8 +88,8 @@ export class PriceHistoryRepository {
           .from(assets)
           .where(inArray(assets.address, addressesToInsert1))
           .catch((error) => {
-            logger.error(
-              `[PriceHistoryRepository] [addBatchPriceData]: Transaction failed, tx rolled back: => ${error}`,
+            throw new Error(
+              `[PriceHistoryRepository] [addBatchPriceData]: Transaction selection failed, tx rolled back: => ${error}`,
             )
           })
 
@@ -111,7 +118,6 @@ export class PriceHistoryRepository {
       logger.error(
         `[PriceHistoryRepository] [addBatchPriceData]: Error during batch insert/update: ${error}`,
       )
-      throw error
     }
   }
 
@@ -133,7 +139,9 @@ export class PriceHistoryRepository {
           .returning({ id: priceData.id })
 
         if (!insertResult[0]?.['id']) {
-          throw new Error('Failed to insert price data')
+          throw new Error(
+            '[PriceHistoryRepository] [addPoolSinglePriceData]: Failed to insert price data',
+          )
         }
         logger.info(
           '[PriceHistoryRepository] [addPoolSinglePriceData]: Successfully added or updated price data.',
@@ -141,62 +149,112 @@ export class PriceHistoryRepository {
       })
     } catch (error) {
       logger.error(
-        `[PriceHistoryRepository] [addPoolSinglePriceData]: Error inserting/updating pool and price data, tx rolled back: => ${error}`,
+        `[PriceHistoryRepository] [addPoolSinglePriceData]: => ${error}`,
       )
     }
   }
 
-  //   // Retrieves a specific price record by timestamp
-  //   public get = async (
-  //     assetAddress: Address,
-  //     timestamp: number,
-  //   ): Promise<any | null> => {
-  //     try {
-  //       const model = this.getModel(assetAddress)
-  //       return await model.findOne({ timestamp }) // Assuming Drizzle's `findOne` works similarly to Mongoose
-  //     } catch (error) {
-  //       logger.error(
-  //         `[PriceHistoryRepository] [get] Error getting price history for : [${assetAddress}] - [${error}]`,
-  //       )
-  //       throw new Error(`Error getting price history for ${assetAddress}`)
-  //     }
-  //   }
+  // Retrieves the price data for a specific asset address at a specific block number.
+  public get = async (
+    assetAddress: Address,
+    blockNumber: string,
+  ): Promise<any | null> => {
+    try {
+      const exactPrice = await this.db
+        .select()
+        .from(priceData)
+        .where(
+          eq(priceData.address, assetAddress) &&
+            eq(priceData.block_number, blockNumber),
+        )
+        .limit(1)
+        .catch((error) => {
+          throw new Error(
+            `[PriceHistoryRepository] [get]: Transaction selection failed, tx rolled back: => ${error}`,
+          )
+        })
 
-  //   // Retrieves the latest price record for an asset
-  //   public getLatest = async (assetAddress: Address): Promise<any | null> => {
-  //     try {
-  //       const model = this.getModel(assetAddress)
-  //       // Assuming Drizzle's `findOne().sort().limit()` chain works similarly
-  //       return await model.findOne().sort({ timestamp: -1 }).limit(1)
-  //     } catch (error) {
-  //       logger.error(
-  //         `[PriceHistoryRepository] [getLatest] Error getting latest price history for : [${assetAddress}] - [${error}]`,
-  //       )
-  //       throw new Error(`Error getting latest price history for ${assetAddress}`)
-  //     }
-  //   }
+      if (exactPrice.length > 0) {
+        return exactPrice[0]
+      }
 
-  //   // Retrieves price records within a given timestamp range
-  //   public getByRange = async (
-  //     assetAddress: Address,
-  //     startTimestamp: number,
-  //     endTimestamp: number,
-  //   ): Promise<any[]> => {
-  //     try {
-  //       const model = this.getModel(assetAddress)
-  //       return await model.find({
-  //         timestamp: {
-  //           $gte: startTimestamp,
-  //           $lte: endTimestamp,
-  //         },
-  //       }) // Similar query structure assuming Drizzle supports it
-  //     } catch (error) {
-  //       logger.error(
-  //         `[PriceHistoryRepository] [getByRange] Error getting price history for : [${assetAddress}] - [${error}]`,
-  //       )
-  //       throw new Error(`Error getting price history for ${assetAddress}`)
-  //     }
-  //   }
+      const closestPrice = await this.db
+        .select()
+        .from(priceData)
+        .where(
+          eq(priceData.address, assetAddress) &&
+            lt(priceData.block_number, blockNumber),
+        )
+        .orderBy(priceData.block_number)
+        .limit(1)
+        .catch((error) => {
+          throw new Error(
+            `[PriceHistoryRepository] [get]: Transaction selection failed, tx rolled back: => ${error}`,
+          )
+        })
+
+      return closestPrice.length > 0 ? closestPrice[0] : null
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [get]: Error retrieving price for ${assetAddress} at block ${blockNumber}: ${error}`,
+      )
+      return null
+    }
+  }
+
+  public getLatest = async (assetAddress: Address): Promise<any | null> => {
+    try {
+      const latestPrice = await this.db
+        .select()
+        .from(priceData)
+        .where(eq(priceData.address, assetAddress))
+        .orderBy(priceData.block_number)
+        .limit(1)
+        .catch((error) => {
+          throw new Error(
+            `[PriceHistoryRepository] [getLatest]: Transaction selection failed, tx rolled back: => ${error}`,
+          )
+        })
+
+      return latestPrice.length > 0 ? latestPrice[0] : null
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [getLatest]: Error retrieving latest price for ${assetAddress}: ${error}`,
+      )
+      return null
+    }
+  }
+
+  public getByRange = async (
+    assetAddress: Address,
+    startBlock: string,
+    endBlock: string,
+  ): Promise<any[]> => {
+    try {
+      const priceEntries = await this.db
+        .select()
+        .from(priceData)
+        .where(
+          eq(priceData.address, assetAddress) &&
+            gte(priceData.block_number, startBlock) &&
+            lt(priceData.block_number, endBlock),
+        )
+        .orderBy(priceData.block_number)
+        .limit(1000)
+        .catch((error) => {
+          throw new Error(
+            `[PriceHistoryRepository] [getByRange]: Transaction selection failed, tx rolled back: => ${error}`,
+          )
+        })
+
+      return priceEntries
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [getByRange]: Error retrieving price range for ${assetAddress}: ${error}`,
+      )
+      return []
+    }
+  }
 
   // Returns the current connection to the database (Drizzle instance)
   public getConnection = () => this.db
