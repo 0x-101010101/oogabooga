@@ -66,30 +66,16 @@ export class PriceProvider {
     pools: RPool[],
     block: Block,
   ) {
+    const start = performance.now()
     const bases =
       currency === Currency.USD
         ? (STABLES[chainId] as unknown as RToken[])
         : [WNATIVE[chainId] as RToken]
 
     const minimumLiquidity = currency === Currency.USD ? 1000 : 1
-    return await this.calculateTokenPrices(
-      bases,
-      pools,
-      minimumLiquidity,
-      block,
-    )
-  }
-
-  async calculateTokenPrices(
-    bases: RToken[],
-    pools: RPool[],
-    minimumLiquidity: number,
-    block: Block,
-  ) {
-    const start = performance.now()
-    const currentPricesMap = new Map<Address, number>()
     const prices: Map<Address, Map<Address, number>> = new Map()
     const allTokens: Set<Address> = new Set()
+    const bestPrices: Map<Address, number> = new Map()
 
     for (const base of bases) {
       const baseAddress = toLowerCaseAddress(base.address as Address)
@@ -118,33 +104,70 @@ export class PriceProvider {
                     performance.now() - start,
                   )}ms cpu time)`,
                 )
-
                 return
               }
             }
           }
-        } catch (_e) {} // just in case
+        } catch (error) {
+          logger.warning(
+            `Historical Pricing: error caught while handling price updates`,
+            error,
+          )
+        }
       }
       const currentPrices = calcTokenAddressPrices(
         pools,
         base,
         minimumLiquidity * 0 ** base.decimals,
       )
+      const currentPricesMap = new Map<Address, number>()
+
       Object.entries(currentPrices).forEach(([address, price]) => {
         const currentPriceAddress = toLowerCaseAddress(address as Address)
         currentPricesMap.set(currentPriceAddress, price)
         allTokens.add(currentPriceAddress)
       })
+
       prices.set(baseAddress, currentPricesMap)
 
-      logger.info(
-        `Historical Pricing: updatePrices(${base.name}): ${pools.length} pools (${Math.round(
-          performance.now() - start,
-        )}ms cpu time)`,
-      )
-    }
+      for (const token of allTokens) {
+        const tokenPrices = Array.from(prices.keys())
+          .map((t) => prices.get(t))
+          .map((t) => t?.get(token))
+          .filter(this.hasPrice)
+        let price
+        if (tokenPrices.length === 0) {
+          price = 0
+        } else if (tokenPrices.length === 1) {
+          const single = tokenPrices[0]
+          price = single
+        } else if (
+          tokenPrices.length === 2 &&
+          tokenPrices[0] &&
+          tokenPrices[1]
+        ) {
+          const price1 = tokenPrices[0]
+          const price2 = tokenPrices[1]
+          const average = (price1 + price2) / 2
+          price = average
+        } else {
+          const sortedPrices = tokenPrices.sort()
+          const midIndex = Math.floor(sortedPrices.length / 2)
+          const median1 = sortedPrices[midIndex - 1]
+          const median2 = sortedPrices[midIndex]
 
-    const priceEntries = Array.from(currentPricesMap.entries())
+          if (sortedPrices.length % 2 === 0 && median1 && median2) {
+            const medianAverage = (median1 + median2) / 2
+            price = medianAverage
+          } else {
+            const median = sortedPrices[midIndex]
+            price = median
+          }
+        }
+        if (price) bestPrices.set(token, price)
+      }
+    }
+    const priceEntries = Array.from(bestPrices.entries())
       .map(([address, price]) => {
         if (!block?.number || !price) return null
         return {
@@ -173,7 +196,5 @@ export class PriceProvider {
     } catch (error) {
       logger.error('error', error)
     }
-
-    return prices
   }
 }
