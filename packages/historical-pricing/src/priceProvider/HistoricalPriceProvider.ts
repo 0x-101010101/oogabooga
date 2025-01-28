@@ -4,7 +4,7 @@ import {
   type PublicClientConfigChainIds,
   publicClientConfig,
 } from 'sushi/config'
-import { http, type PublicClient, createPublicClient } from 'viem'
+import { type PublicClient, createPublicClient, webSocket } from 'viem'
 
 export class HistoricalPriceProvider {
   public readonly extractorClient: ExtractorClient
@@ -19,7 +19,7 @@ export class HistoricalPriceProvider {
   ) {
     this.publicClient = createPublicClient({
       ...publicClientConfig[chainId],
-      transport: http(rpcUrl),
+      transport: webSocket(rpcUrl),
     })
 
     this.extractorClient = new ExtractorClient(

@@ -11,7 +11,7 @@ import {
   POOL_UPDATE_INTERVAL,
   PRICING_DATABASE_URL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
-  RPC_URL,
+  WS_RPC_URL,
 } from './config'
 
 export const historicalPriceprovider = new HistoricalPriceProvider(
@@ -19,7 +19,7 @@ export const historicalPriceprovider = new HistoricalPriceProvider(
   EXTRACTOR_SERVER as string,
   POOL_UPDATE_INTERVAL(CHAIN_ID),
   REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID),
-  RPC_URL,
+  WS_RPC_URL,
 )
 
 export const priceProvider = new PriceProvider(

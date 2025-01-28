@@ -3,27 +3,27 @@ import { logger } from '@oogabooga/core/logger'
 import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
-import { BalancerV2Error } from 'sushi/error'
-import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
+import { type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import type { Address, Block, PublicClient } from 'viem'
 import { formatPrice } from '../Utils'
 import { PriceHistoryRepository } from '../repository/repository'
 import { Currency, type PriceRouterResponse } from '../types'
 
 export class PriceProvider {
-  public unwatchBlocks?: () => void
   public hasPrice = (input: number | undefined): input is number =>
     input !== undefined
 
   private readonly extractorClient: ExtractorClient
   private readonly publicClient: PublicClient
   private readonly chainId: ExtractorSupportedChainId
-
   private priceRepository: PriceHistoryRepository
   private prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},
   }
+
+  private blockQueue: Map<number, any[]> = new Map()
+
   constructor(
     extractorClient: ExtractorClient,
     publicClient: PublicClient,
@@ -39,38 +39,39 @@ export class PriceProvider {
     this.publicClient.watchBlocks({
       onBlock: async (block) => {
         for (const currency in this.prices) {
-          await this.updatePrices(currency as Currency, block)
+          this.enqueueBlock(currency as Currency, block)
+          await this.processQueue()
         }
       },
     })
   }
 
-  async updatePrices(currency: Currency, block: Block) {
-    try {
-      const pools = this.extractorClient
-        .getCurrentPoolCodes()
-        .map((pc) => pc.pool)
+  private enqueueBlock(currency: Currency, block: Block) {
+    const blockNumber = Number(block.number)
+    const priceData = this.getPriceDataForBlock(currency, block)
+    this.blockQueue.set(blockNumber, priceData as any)
+  }
 
-      await this.getPrices(this.chainId, currency, pools, block)
-    } catch (e) {
-      if (e instanceof BalancerV2Error) {
-      } else {
-        logger.error('updatePrices error', e)
+  private async processQueue() {
+    if (this.blockQueue.size === 0) return
+    const sortedBlockNumbers = Array.from(this.blockQueue.keys()).sort()
+
+    for (const blockNumber of sortedBlockNumbers) {
+      const priceData = this.blockQueue.get(blockNumber)
+      if (priceData) {
+        await this.updateDbWithPriceData(blockNumber, priceData)
+        this.blockQueue.delete(blockNumber)
       }
+      this.blockQueue.delete(blockNumber)
     }
   }
 
-  async getPrices(
-    chainId: ExtractorSupportedChainId,
-    currency: Currency,
-    pools: RPool[],
-    block: Block,
-  ) {
+  private getPriceDataForBlock(currency: Currency, block: Block) {
     const start = performance.now()
     const bases =
       currency === Currency.USD
-        ? (STABLES[chainId] as unknown as RToken[])
-        : [WNATIVE[chainId] as RToken]
+        ? (STABLES[this.chainId] as unknown as RToken[])
+        : [WNATIVE[this.chainId] as RToken]
 
     const minimumLiquidity = currency === Currency.USD ? 1000 : 1
     const prices: Map<Address, Map<Address, number>> = new Map()
@@ -79,42 +80,39 @@ export class PriceProvider {
 
     for (const base of bases) {
       const baseAddress = toLowerCaseAddress(base.address as Address)
+
       if (allTokens.has(baseAddress)) {
-        try {
-          const anotherBase = Array.from(prices.keys()).find(
-            (b) => prices.get(b)?.get(baseAddress) !== undefined,
-          )
-          if (anotherBase) {
-            const currentBasePrice = prices.get(anotherBase)?.get(baseAddress)
+        const anotherBase = Array.from(prices.keys()).find(
+          (b) => prices.get(b)?.get(baseAddress) !== undefined,
+        )
+        if (anotherBase) {
+          const currentBasePrice = prices.get(anotherBase)?.get(baseAddress)
 
-            if (currentBasePrice !== undefined && currentBasePrice > 1e-100) {
-              const priceMap = prices.get(anotherBase)
+          if (currentBasePrice !== undefined && currentBasePrice > 1e-100) {
+            const priceMap = prices.get(anotherBase)
 
-              if (priceMap) {
-                const currentPrices: [Address, number][] = Array.from(
-                  priceMap.entries(),
-                ).map(([tokenAddr, tokenPrice]) => [
-                  tokenAddr,
-                  tokenPrice / currentBasePrice,
-                ])
-                prices.set(baseAddress, new Map(currentPrices))
+            if (priceMap) {
+              const currentPrices: [Address, number][] = Array.from(
+                priceMap.entries(),
+              ).map(([tokenAddr, tokenPrice]) => [
+                tokenAddr,
+                tokenPrice / currentBasePrice,
+              ])
+              prices.set(baseAddress, new Map(currentPrices))
 
-                logger.info(
-                  `Historical Pricing: updatePrices(${base.name}): ${pools.length} pools (${Math.round(
-                    performance.now() - start,
-                  )}ms cpu time)`,
-                )
-                return
-              }
+              logger.info(
+                `Historical Pricing: updatePrices(${base.name}): ${Math.round(
+                  performance.now() - start,
+                )}ms cpu time`,
+              )
+              return
             }
           }
-        } catch (error) {
-          logger.warning(
-            `Historical Pricing: error caught while handling price updates`,
-            error,
-          )
         }
       }
+      const pools = this.extractorClient
+        .getCurrentPoolCodes()
+        .map((pc) => pc.pool)
       const currentPrices = calcTokenAddressPrices(
         pools,
         base,
@@ -129,59 +127,22 @@ export class PriceProvider {
       })
 
       prices.set(baseAddress, currentPricesMap)
-
-      for (const token of allTokens) {
-        const tokenPrices = Array.from(prices.keys())
-          .map((t) => prices.get(t))
-          .map((t) => t?.get(token))
-          .filter(this.hasPrice)
-        let price
-        if (tokenPrices.length === 0) {
-          price = 0
-        } else if (tokenPrices.length === 1) {
-          const single = tokenPrices[0]
-          price = single
-        } else if (
-          tokenPrices.length === 2 &&
-          tokenPrices[0] &&
-          tokenPrices[1]
-        ) {
-          const price1 = tokenPrices[0]
-          const price2 = tokenPrices[1]
-          const average = (price1 + price2) / 2
-          price = average
-        } else {
-          const sortedPrices = tokenPrices.sort()
-          const midIndex = Math.floor(sortedPrices.length / 2)
-          const median1 = sortedPrices[midIndex - 1]
-          const median2 = sortedPrices[midIndex]
-
-          if (sortedPrices.length % 2 === 0 && median1 && median2) {
-            const medianAverage = (median1 + median2) / 2
-            price = medianAverage
-          } else {
-            const median = sortedPrices[midIndex]
-            price = median
-          }
-        }
-        if (price) bestPrices.set(token, price)
-      }
+      this.calculateBestPrices(prices, allTokens, bestPrices)
     }
-    const priceEntries = Array.from(bestPrices.entries())
-      .map(([address, price]) => {
-        if (!block?.number || !price) return null
-        return {
-          address: address as Address,
-          block_number: Number(block.number),
-          price: formatPrice(Number(price)),
-          timestamp: new Date(),
-          created_at: new Date(),
-        }
-      })
-      .filter((entry) => entry !== null) as any
 
-    const batchSize = 50
-    const totalOperations = priceEntries.length
+    return Array.from(bestPrices.entries()).map(([address, price]) => ({
+      address: address as Address,
+      block_number: Number(block.number),
+      price: formatPrice(Number(price)),
+      timestamp: new Date(),
+      created_at: new Date(),
+    }))
+  }
+
+  private async updateDbWithPriceData(blockNumber: number, priceData: any[]) {
+    const batchSize = 100
+    const totalOperations = priceData.length
+
     try {
       for (
         let startIndex = 0;
@@ -189,12 +150,52 @@ export class PriceProvider {
         startIndex += batchSize
       ) {
         const endIndex = Math.min(startIndex + batchSize, totalOperations)
-        const batchedEntries = priceEntries.slice(startIndex, endIndex)
+        const batchedEntries = priceData.slice(startIndex, endIndex)
 
         await this.priceRepository.addTablesData(batchedEntries)
       }
+      logger.info(`Successfully updated price data for block ${blockNumber}`)
     } catch (error) {
-      logger.error('error', error)
+      logger.error('Error updating DB with price data', error)
+    }
+  }
+
+  private calculateBestPrices(
+    prices: Map<Address, Map<Address, number>>,
+    allTokens: Set<Address>,
+    bestPrices: Map<Address, number>,
+  ) {
+    for (const token of allTokens) {
+      const tokenPrices = Array.from(prices.keys())
+        .map((t) => prices.get(t))
+        .map((t) => t?.get(token))
+        .filter(this.hasPrice)
+      let price
+      if (tokenPrices.length === 0) {
+        price = 0
+      } else if (tokenPrices.length === 1) {
+        const single = tokenPrices[0]
+        price = single
+      } else if (tokenPrices.length === 2 && tokenPrices[0] && tokenPrices[1]) {
+        const price1 = tokenPrices[0]
+        const price2 = tokenPrices[1]
+        const average = (price1 + price2) / 2
+        price = average
+      } else {
+        const sortedPrices = tokenPrices.sort()
+        const midIndex = Math.floor(sortedPrices.length / 2)
+        const median1 = sortedPrices[midIndex - 1]
+        const median2 = sortedPrices[midIndex]
+
+        if (sortedPrices.length % 2 === 0 && median1 && median2) {
+          const medianAverage = (median1 + median2) / 2
+          price = medianAverage
+        } else {
+          const median = sortedPrices[midIndex]
+          price = median
+        }
+      }
+      if (price) bestPrices.set(token, price)
     }
   }
 }
