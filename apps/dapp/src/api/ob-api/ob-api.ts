@@ -46,19 +46,21 @@ const getCompetitionClient = () => {
 
 export const getTCLeaderboard = async (
   chainId: SupportedChainIds,
+  page: number,
+  size: number,
   user: Address,
 ) => {
   const indexerClient = getIndexerClient(chainId)
 
   const data = await indexerClient.indexer.analytics.trading.leaderboard.get({
     $query: {
+      page,
+      size,
       user,
-      page: 0,
-      size: 15_000, // todo remove once pagination is implemented
     },
   })
 
-  return data?.data?.results
+  return data?.data
 }
 
 export const getUserTCanalytics = async (
