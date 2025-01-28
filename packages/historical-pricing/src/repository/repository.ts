@@ -1,11 +1,14 @@
 import { logger } from '@oogabooga/core/logger'
 import { createHistoricalPricingDb, eq } from '@oogabooga/database'
-import { priceData } from '@oogabooga/database/src/schema/historical-pricing-schema'
+import {
+  assets,
+  priceData,
+} from '@oogabooga/database/src/schema/historical-pricing-schema'
 import type { Address } from 'viem'
 import type { PriceDataEntry } from '../types'
 
 export class PriceHistoryRepository {
-  private readonly db: ReturnType<typeof createHistoricalPricingDb>
+  public readonly db: ReturnType<typeof createHistoricalPricingDb>
   constructor(dbUrl: string) {
     this.db = createHistoricalPricingDb(dbUrl)
   }
@@ -13,7 +16,7 @@ export class PriceHistoryRepository {
   public addTablesData = async (data: PriceDataEntry[]) => {
     try {
       if (data.length === 1) {
-        await this.addPoolSinglePriceData(data[0])
+        await this.addSinglePriceData(data[0])
       } else {
         await this.addBatchPriceData(data)
       }
@@ -26,26 +29,22 @@ export class PriceHistoryRepository {
 
   private addBatchPriceData = async (data: PriceDataEntry[]) => {
     try {
-      const updatePromises = []
       const insertPromises = []
 
       for (const priceDataEntry of data) {
-        const existingEntry = await this.db
+        const existingAsset = await this.db
           .select()
-          .from(priceData)
-          .where(eq(priceData.address, priceDataEntry.address))
+          .from(assets)
+          .where(eq(assets.address, priceDataEntry.address))
           .limit(1)
 
-        if (existingEntry.length > 0) {
-          updatePromises.push(
-            this.updatePriceData(existingEntry[0].id, priceDataEntry),
+        if (existingAsset.length === 0) {
+          insertPromises.push(
+            this.db.insert(assets).values({ address: priceDataEntry.address }),
           )
-        } else {
-          insertPromises.push(this.db.insert(priceData).values(priceDataEntry))
         }
+        insertPromises.push(this.db.insert(priceData).values(priceDataEntry))
       }
-
-      await Promise.all(updatePromises)
       await Promise.all(insertPromises)
 
       logger.info(
@@ -59,7 +58,7 @@ export class PriceHistoryRepository {
     }
   }
 
-  private updatePriceData = async (id: string, data: PriceDataEntry) => {
+  private updatePriceData = async (id: number, data: PriceDataEntry) => {
     try {
       await this.db
         .update(priceData)
@@ -80,28 +79,26 @@ export class PriceHistoryRepository {
     }
   }
 
-  private addPoolSinglePriceData = async (data: PriceDataEntry) => {
+  private addSinglePriceData = async (data: PriceDataEntry) => {
     try {
       await this.db.transaction(async (tx) => {
-        const existingEntry = await tx
+        const existingAsset = await tx
           .select()
-          .from(priceData)
-          .where(eq(priceData.address, data.address))
+          .from(assets)
+          .where(eq(assets.address, data.address))
           .limit(1)
 
-        if (existingEntry.length > 0) {
-          await this.updatePriceData(existingEntry[0].id, data)
-        } else {
-          const insertResult = await tx
-            .insert(priceData)
-            .values(data)
-            .returning({ id: priceData.id })
-
-          if (!insertResult[0]?.['id']) {
-            throw new Error('Failed to insert price data')
-          }
+        if (existingAsset.length === 0) {
+          await tx.insert(assets).values({ address: data.address })
         }
+        const insertResult = await tx
+          .insert(priceData)
+          .values(data)
+          .returning({ id: priceData.id })
 
+        if (!insertResult[0]?.['id']) {
+          throw new Error('Failed to insert price data')
+        }
         logger.info(
           '[PriceHistoryRepository] [addPoolSinglePriceData]: Successfully added or updated price data.',
         )
@@ -114,18 +111,28 @@ export class PriceHistoryRepository {
   }
 
   public addPriceDataToExistingPool = async (
-    id: Address,
+    address: Address,
     data: PriceDataEntry,
   ) => {
     try {
       await this.db.transaction(async (tx) => {
-        const existingEntry = await tx
+        const existingAsset = await tx
           .select()
-          .from(priceData)
-          .where(eq(priceData.address, id))
+          .from(assets)
+          .where(eq(assets.address, address))
           .limit(1)
 
-        if (existingEntry.length === 0) {
+        if (existingAsset.length === 0) {
+          await tx.insert(assets).values({ address })
+        }
+
+        const existingPriceData = await tx
+          .select()
+          .from(priceData)
+          .where(eq(priceData.address, address))
+          .limit(1)
+
+        if (existingPriceData.length === 0) {
           const insertResult = await tx
             .insert(priceData)
             .values(data)
@@ -135,16 +142,16 @@ export class PriceHistoryRepository {
             throw new Error('Failed to insert price data')
           }
         } else {
-          await this.updatePriceData(existingEntry[0].id, data)
+          await this.updatePriceData(existingPriceData[0].id, data)
         }
 
         logger.info(
-          `[PriceHistoryRepository] [addPriceDataToExistingPool]: Successfully added or updated price data for pool ${id}`,
+          `[PriceHistoryRepository] [addPriceDataToExistingPool]: Successfully added or updated price data for pool ${address}`,
         )
       })
     } catch (error) {
       logger.error(
-        `[PriceHistoryRepository] [addPriceDataToExistingPool]: Error inserting/updating price data for pool ${id}, -> ${error}`,
+        `[PriceHistoryRepository] [addPriceDataToExistingPool]: Error inserting/updating price data for pool ${address}, -> ${error}`,
       )
     }
   }

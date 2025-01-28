@@ -9,7 +9,10 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "tsc -w",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "test": "vitest run -c ./vitest.config.ts",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism run -c ./vitest.config.ts",
+    "test:watch": "vitest dev -c ./vitest.config.ts"
   },
   "dependencies": {
     "@oogabooga/database": "workspace:*",

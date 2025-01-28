@@ -1,26 +1,35 @@
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb } from '@oogabooga/database'
 import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
-import { priceData } from '@oogabooga/database/src/schema/historical-pricing-schema'
-import { zeroAddress } from 'viem'
+import appConfig from '../src/config/config'
+import { PriceHistoryRepository } from '../src/repository/repository'
 
-const priceDataEntries: PriceDataEntry[] = [
+logger.init('auth-api', 'N/A', '', '')
+
+const priceDataMultipleEntries: PriceDataEntry[] = [
   {
-    address: `${zeroAddress}`,
-    block_number: 123456,
-    price: 2000n,
+    address: '0x',
+    block_number: '123457891080',
+    price: 2001n,
     timestamp: new Date(),
+    created_at: new Date(),
+  },
+  {
+    address: '0xAddress5',
+    block_number: '123457891090',
+    price: 3001n,
+    timestamp: new Date(),
+    created_at: new Date(),
   },
 ]
 
 async function insertBatch(databaseUrl: string) {
   try {
-    const db = createHistoricalPricingDb(databaseUrl)
-    await db.insert(priceData).values(priceDataEntries)
+    const repo = new PriceHistoryRepository(databaseUrl)
+    await repo.addTablesData(priceDataMultipleEntries)
     logger.info('[PriceRepository]: Batch insert successful')
   } catch (error) {
-    logger.error('[PriceRepository]: Error during batch insert:', error)
+    logger.info('[PriceRepository]: Error during batch insert:', error)
   }
 }
 
-insertBatch()
+insertBatch(appConfig.pricingDbUrl)
