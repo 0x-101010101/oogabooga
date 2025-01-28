@@ -235,10 +235,14 @@ export const index = new Elysia()
           )
           .get(
             '/leaderboard',
-            async ({ tradingCompetition, set, query: { page, size } }) => {
+            async ({
+              tradingCompetition,
+              set,
+              query: { page, size, user },
+            }) => {
               set.headers['cache-control'] =
                 's-maxage=3, stale-while-revalidate=3'
-              return tradingCompetition.getLeaderboard(page, size)
+              return tradingCompetition.getLeaderboard(user, page, size)
             },
             {
               query: queryLeaderBoardSchema,

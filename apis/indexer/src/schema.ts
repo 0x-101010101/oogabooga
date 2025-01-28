@@ -16,4 +16,5 @@ export const transactionHistoryQuerySchema = t.Object({
 export const queryLeaderBoardSchema = t.Object({
   size: t.Optional(t.Number({ default: 50 })),
   page: t.Optional(t.Number({ default: 0 })),
+  user: tAddress(),
 })

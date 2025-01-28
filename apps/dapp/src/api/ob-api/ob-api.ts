@@ -44,13 +44,21 @@ const getCompetitionClient = () => {
   return edenTreaty<CompetitionApi>(CONFIG.TRADING_COMPETITION_API_URL)
 }
 
-export const getTCLeaderboard = async (chainId: SupportedChainIds) => {
+export const getTCLeaderboard = async (
+  chainId: SupportedChainIds,
+  user: Address,
+) => {
   const indexerClient = getIndexerClient(chainId)
+
   const data = await indexerClient.indexer.analytics.trading.leaderboard.get({
-    $query: {},
+    $query: {
+      user,
+      page: 0,
+      size: 15_000, // todo remove once pagination is implemented
+    },
   })
 
-  return data?.data
+  return data?.data?.results
 }
 
 export const getUserTCanalytics = async (

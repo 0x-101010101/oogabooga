@@ -19,7 +19,7 @@ const LeaderboardTable = () => {
   const { chainId, address } = useObConfig()
   const { data } = useQuery({
     queryKey: ['getTCLeaderboard'],
-    queryFn: () => getTCLeaderboard(chainId),
+    queryFn: () => getTCLeaderboard(chainId, address),
     enabled: !!chainId,
   })
 
