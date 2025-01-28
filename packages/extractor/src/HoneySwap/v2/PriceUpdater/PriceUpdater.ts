@@ -108,7 +108,7 @@ export class PythPriceWatcher {
 
   public stopPriceWatcher = () => {
     if (!this.isInitialised || !this.isStreaming) {
-      throw new Error('Price watcher not running or already stopped')
+      throw new Error('Price watcher not running or already stopped.')
     }
     this.isStreaming = false
     if (this.streamReader) {
