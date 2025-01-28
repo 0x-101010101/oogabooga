@@ -646,8 +646,8 @@ export class Graph {
       const p = bestEdge.pool.calcCurrentPriceWithoutFee(
         vFrom === bestEdge.vert1,
       )
-      logger.info(
-        `Graph: Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
+      logger.debug(
+        `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
           ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
       )
       addVertice(vTo, vFrom.price * p)

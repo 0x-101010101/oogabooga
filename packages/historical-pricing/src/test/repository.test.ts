@@ -39,14 +39,14 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
 const priceDataSameBlockNumber: PriceDataEntry[] = [
   {
     address: '0xAddress3',
-    block_number: '12345789108', // Same block number as the first entry
+    block_number: '12345789108',
     price: '5001',
     timestamp: new Date(),
     created_at: new Date(),
   },
   {
     address: '0xAddress4',
-    block_number: '12345789108', // Same block number as the first entry
+    block_number: '12345789108',
     price: '6001',
     timestamp: new Date(),
     created_at: new Date(),

@@ -155,7 +155,6 @@ export class PriceHistoryRepository {
     }
   }
 
-  // Retrieves the price data for a specific asset address at a specific block number.
   public get = async (
     assetAddress: Address,
     blockNumber: string,
