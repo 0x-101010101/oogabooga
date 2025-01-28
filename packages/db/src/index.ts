@@ -1,4 +1,4 @@
-import { eq, gt, gte, inArray, lt, lte } from 'drizzle-orm'
+import { asc, desc, eq, gt, gte, inArray, lt, lte } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/neon-serverless'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as historicalPricingSchema from './schema/historical-pricing-schema'
@@ -27,5 +27,7 @@ export {
   lte,
   lt,
   gt,
+  desc,
+  asc,
   type Db,
 }

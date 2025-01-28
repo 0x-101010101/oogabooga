@@ -1,10 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 import {
   createHistoricalPricingDb,
+  desc,
   eq,
-  gte,
   inArray,
   lt,
+  //   asc
 } from '@oogabooga/database'
 import {
   assets,
@@ -208,7 +209,7 @@ export class PriceHistoryRepository {
         .select()
         .from(priceData)
         .where(eq(priceData.address, assetAddress))
-        .orderBy(priceData.block_number)
+        .orderBy(desc(priceData.block_number))
         .limit(1)
         .catch((error) => {
           throw new Error(
@@ -231,23 +232,31 @@ export class PriceHistoryRepository {
     endBlock: string,
   ): Promise<any[]> => {
     try {
-      const priceEntries = await this.db
+      const allPriceEntries = await this.db
         .select()
         .from(priceData)
-        .where(
-          eq(priceData.address, assetAddress) &&
-            gte(priceData.block_number, startBlock) &&
-            lt(priceData.block_number, endBlock),
-        )
-        .orderBy(priceData.block_number)
-        .limit(1000)
+        .where(eq(priceData.address, assetAddress))
         .catch((error) => {
           throw new Error(
-            `[PriceHistoryRepository] [getByRange]: Transaction selection failed, tx rolled back: => ${error}`,
+            `[PriceHistoryRepository] [getByRange]: Error retrieving all price entries for ${assetAddress}: ${error}`,
           )
         })
 
-      return priceEntries
+      const filteredPriceEntries = allPriceEntries.filter(
+        (entry) =>
+          Number.parseInt(entry.block_number, 10) >=
+            Number.parseInt(startBlock, 10) &&
+          Number.parseInt(entry.block_number, 10) <=
+            Number.parseInt(endBlock, 10),
+      )
+
+      filteredPriceEntries.sort(
+        (a, b) =>
+          Number.parseInt(a.block_number, 10) -
+          Number.parseInt(b.block_number, 10),
+      )
+
+      return filteredPriceEntries
     } catch (error) {
       logger.error(
         `[PriceHistoryRepository] [getByRange]: Error retrieving price range for ${assetAddress}: ${error}`,
