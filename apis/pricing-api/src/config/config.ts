@@ -3,16 +3,9 @@ import { z } from '@oogabooga/core/zod'
 import type { ChainId } from 'sushi/chain'
 import { STABLES, isOBRouterSupportedChainId } from 'sushi/config'
 
-// If extractor is not available - stop to provide routing after this time (ms)
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
-
-// How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 2_000
-
-// How often to update gas prices from public client
 export const GAS_PRICE_UPDATE_INTERVAL = 6_000
-
-// How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 
 export const {
@@ -36,11 +29,4 @@ export const {
 
 if (!Array.isArray(STABLES[CHAIN_ID]) || !STABLES[CHAIN_ID].length) {
   throw new Error(`ChainId ${CHAIN_ID} has no stables configured`)
-}
-
-export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
-  // [ChainId.BSC]: {
-  //   experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated
-  //   checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)
-  // },
 }

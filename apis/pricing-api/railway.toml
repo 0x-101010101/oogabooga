@@ -1,6 +1,6 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apis/router/Dockerfile"
+dockerfilePath = "./apis/pricing-api/Dockerfile"
 watchPatterns = [
     "apis/pricing-api/**",
     "packages/**",
@@ -11,7 +11,7 @@ watchPatterns = [
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/route/health"
+healthcheckPath = "/historical-pricing/health"
 sleepApplication = true
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10

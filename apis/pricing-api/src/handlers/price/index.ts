@@ -1,131 +1,105 @@
-import { Elysia } from '@oogabooga/core/elysia'
-import { Native, USDC, USDT, WNATIVE_ADDRESS } from 'sushi'
-import { STABLES } from 'sushi/config'
-import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
-import type { Address } from 'viem'
-import { RequestStatistics } from '../../RequestStatistics.js'
-import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
-import { historicalPriceprovider, priceProvider } from '../../services.js'
+import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
+import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository/repository'
 import {
-  Currency,
-  allPricesSchema,
-  paramPriceSchema,
-  singleAddressSchema,
-} from './schema.js'
+  CHAIN_ID,
+  PRICING_DATABASE_URL,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+} from '../../config/config'
+import { RequestStatistics } from '../../services/RequestStatistics'
+import { priceProvider } from '../../services/services'
 
+logger.init('pricing-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
+
+const repo = new PriceHistoryRepository(PRICING_DATABASE_URL)
 const priceStatistics = new RequestStatistics('Prices', 60_000) // update log once per min
 priceStatistics.start()
 
 export const prices = new Elysia({ prefix: `/price/v1` })
   .decorate({
-    historicalPriceprovider,
+    repo,
+    priceProvider,
   })
   .get(
-    '',
-    ({
-      set,
-      query: { currency = Currency.USD, oldPrices },
-      historicalPriceprovider,
-    }) => {
-      set.headers['cache-control'] =
-        `maxage=${priceProvider.priceUpdateInterval}`
+    '/range',
+    async ({ query: { assetAddress, startBlock, endBlock }, set }) => {
+      set.headers['cache-control'] = 'public, max-age=60' // Adjust cache headers as needed
       priceStatistics.addAllRequest()
 
-      if (
-        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
-          true &&
-        oldPrices !== true
-      ) {
-        return currency === Currency.USD
-          ? historicalPriceprovider.extractorClient.getPrices()
-          : {}
+      if (!assetAddress || !startBlock || !endBlock) {
+        return { error: 'Missing required query parameters' }
       }
 
-      // Inject bera as zeroaddress on prices if it exists
-      const prices = {
-        ...priceProvider.prices[currency],
+      try {
+        const results = await repo.getByRange(
+          assetAddress,
+          startBlock,
+          endBlock,
+        )
+        return results
+      } catch (error) {
+        logger.error('[PriceRepository]: Error during getByRange:', error)
+        return { error: 'Error fetching price by range' }
       }
-      prices[Native.onChain(CHAIN_ID).address] =
-        prices[WNATIVE_ADDRESS[CHAIN_ID].toLowerCase() as Address]
-
-      return prices
     },
     {
-      query: allPricesSchema,
+      query: t.Object({
+        assetAddress: tAddress(),
+        startBlock: t.String(),
+        endBlock: t.String(),
+      }),
     },
   )
   .get(
-    '/:address',
-    ({
-      set,
-      historicalPriceprovider,
-      params: { address },
-      query: { currency = Currency.USD, oldPrices, reasoning },
-    }) => {
-      set.headers['cache-control'] =
-        `maxage=${priceProvider.priceUpdateInterval}`
-      if (
-        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
-          true &&
-        oldPrices !== true
-      ) {
-        if (reasoning) {
-          return makeHTMLReasoning(
-            historicalPriceprovider.extractorClient.getPriceReasoning(
-              address,
-            ) ?? ['Internal Error'],
-          )
-        }
-        if (currency === Currency.USD) {
-          const price =
-            historicalPriceprovider.extractorClient.getPrice(address)
-          if (price !== undefined) {
-            priceStatistics.addKnownRequest()
-            return price
-          } else {
-            priceStatistics.addUnKnownRequest()
-            return
-          }
-        } else return
-      } else {
-        if (reasoning) {
-          return makeHTMLReasoning(
-            getTokenPriceReasoning(
-              historicalPriceprovider.extractorClient
-                .getCurrentPoolCodes()
-                .map((p) => p.pool) as RPool[],
-              (USDT[CHAIN_ID as keyof typeof USDT] ??
-                USDC[CHAIN_ID as keyof typeof USDC] ??
-                STABLES[CHAIN_ID][0]) as RToken,
-              address,
-              1000,
-            ),
-          )
-        }
-        if (
-          priceProvider.prices[currency] === undefined ||
-          priceProvider.prices[currency][address] === undefined
-        ) {
-          priceStatistics.addUnKnownRequest()
-          return
-        }
-        priceStatistics.addKnownRequest()
-        return priceProvider.prices[currency][address]
+    '/block',
+    async ({ query: { assetAddress, blockNumber }, set }) => {
+      set.headers['cache-control'] = 'public, max-age=60'
+      priceStatistics.addAllRequest()
+
+      if (!assetAddress || !blockNumber) {
+        return { error: 'Missing required query parameters' }
+      }
+
+      try {
+        const results = await repo.get(assetAddress, blockNumber)
+        return results
+      } catch (error) {
+        logger.error('[PriceRepository]: Error during getByBlock:', error)
+        return { error: 'Error fetching price by block' }
       }
     },
     {
-      params: paramPriceSchema,
-      query: singleAddressSchema,
+      query: t.Object({
+        assetAddress: tAddress(),
+        blockNumber: t.String(),
+      }),
     },
   )
+  .get(
+    '/latest',
+    async ({ query: { assetAddress }, set }) => {
+      set.headers['cache-control'] = 'public, max-age=60' // Adjust cache headers as needed
+      priceStatistics.addAllRequest()
 
-function makeHTMLReasoning(reasoning: string[]) {
-  return `<html>
-    <head/>
-    <body>
-      <font face="Courier">
-      ${reasoning.map((r) => `<p>${r}</p>`).join('\n')}
-      </font>
-    </body>
-</html`.replace(/[^ ]*\$/g, (s) => `<b>${s}</b>`)
-}
+      if (!assetAddress) {
+        return { error: 'Missing required query parameter: assetAddress' }
+      }
+
+      try {
+        const results = await repo.getLatest(assetAddress)
+        return results
+      } catch (error) {
+        logger.error('[PriceRepository]: Error during getLatest:', error)
+        return { error: 'Error fetching latest price' }
+      }
+    },
+    {
+      query: t.Object({
+        assetAddress: tAddress(),
+      }),
+    },
+  )
+  .listen(3000, () => {
+    logger.info('Price API is running at http://localhost:3000')
+  })

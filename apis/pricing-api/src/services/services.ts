@@ -12,7 +12,7 @@ import {
   PRICING_DATABASE_URL,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   WS_RPC_URL,
-} from './config'
+} from '../config/config'
 
 export const historicalPriceprovider = new HistoricalPriceProvider(
   CHAIN_ID as PublicClientConfigChainIds,

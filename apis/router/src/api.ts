@@ -14,9 +14,8 @@ export async function start() {
   if (
     ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
     ROUTER_CONFIG[CHAIN_ID]?.['checkPricesIncrementalModeCorrectness'] === true
-  ) {
+  )
     priceProvider.updatePriceForAllBase()
-  }
 
   routerProvider.start()
   swapRequestStatistics.start()
