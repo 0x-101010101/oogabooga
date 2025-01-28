@@ -22,6 +22,7 @@ export class PriceProvider {
     [Currency.NATIVE]: {},
   }
 
+  private lastBlock?: bigint
   private blockQueue: Map<number, any[]> = new Map()
 
   constructor(
@@ -38,9 +39,12 @@ export class PriceProvider {
   updatePriceForAllBase() {
     this.publicClient.watchBlocks({
       onBlock: async (block) => {
+        if (this.lastBlock === block.number) return
+
         for (const currency in this.prices) {
           this.enqueueBlock(currency as Currency, block)
           await this.processQueue()
+          this.lastBlock = block.number
         }
       },
     })
