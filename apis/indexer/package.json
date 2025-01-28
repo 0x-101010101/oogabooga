@@ -22,7 +22,7 @@
     "drizzle-orm": "0.36.4",
     "node-cache": "5.1.2",
     "sushi": "workspace:*",
-    "viem": "2.22.10"
+    "viem": "2.22.15"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
