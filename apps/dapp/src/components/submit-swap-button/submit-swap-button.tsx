@@ -2,18 +2,18 @@ import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { useTokenBalance } from '@/hooks/use-token-balance'
 import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { debounce } from 'lodash'
 import { useMemo } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 
 type SubmitSwapButtonProps = {
   handleClick: () => void
   isSwapPossible: boolean
   isLoading: boolean
   disableSwapButton: boolean
-  isTradingCompetition?: boolean
+  fromTokenBalance: GetBalanceData | undefined
 }
 
 const SubmitSwapButton = ({
@@ -21,7 +21,7 @@ const SubmitSwapButton = ({
   isLoading,
   isSwapPossible,
   disableSwapButton,
-  isTradingCompetition,
+  fromTokenBalance,
 }: SubmitSwapButtonProps) => {
   const swapForm = useSwapFormContext()
   const { address, chainId } = useObConfig()
@@ -31,22 +31,16 @@ const SubmitSwapButton = ({
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
   const toTokenAmount = swapForm.watch('toTokenAmount')
 
-  const { data } = useTokenBalance({
-    token: fromToken,
-    enabled: !!chainId,
-    isTradingCompetition,
-  })
-
   const isEnoughBalance = useMemo(() => {
-    if (!data) return false
+    if (!fromTokenBalance) return false
     if (!fromTokenAmount) return true
 
-    const fromTokenBalance = getNumberFromBigIntTokenAmount(
-      data.value,
-      data.decimals,
+    const numBalance = getNumberFromBigIntTokenAmount(
+      fromTokenBalance.value,
+      fromTokenBalance.decimals,
     )
-    return fromTokenBalance >= Number(fromTokenAmount)
-  }, [data, fromTokenAmount])
+    return numBalance >= Number(fromTokenAmount)
+  }, [fromTokenBalance, fromTokenAmount])
 
   const isSwapButtonDisabled = useMemo(
     () =>

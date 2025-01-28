@@ -1,41 +1,27 @@
 import type { Token } from '@/api/ob-api/types'
-import { useTokenBalance } from '@/hooks/use-token-balance'
 import { BERA_EPSILON } from '@/lib/constants'
-import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {
   token: Token
   inputAmount: string
   setValue: (value: string) => void
-  tokenBalance?: number | undefined
-  isTradingCompetition?: boolean
+  balance?: number
 }
 
 const PercentSlider = ({
   token,
   inputAmount,
   setValue,
-  tokenBalance,
-  isTradingCompetition,
+  balance,
 }: PercentSliderProps) => {
-  const { data } = useTokenBalance({ token, isTradingCompetition })
-
-  const balance = useMemo(
-    () =>
-      tokenBalance
-        ? tokenBalance
-        : getNumberFromBigIntTokenAmount(data?.value, data?.decimals),
-    [data?.value, data?.decimals, tokenBalance],
-  )
-
   const handleSliderMove = (percent: number) => {
     if (percent === 0) {
       setValue('')
     }
 
-    if (!data && !tokenBalance) return
+    if (!balance) return
 
     let amount = Number(balance) * (percent / 100)
     let amountString = (
@@ -111,7 +97,7 @@ const PercentSlider = ({
                 <div
                   onClick={() => handleSliderMove(value)}
                   key={index}
-                  className={`hover:!text-white cursor-pointer mt-[-20px] h-[40px] pt-[18px] text-[10px] px-1 w-[50px] ${index === 0 ? 'pr-[0px]' : index === 1 ? 'pl-[8px]' : index === 3 ? 'pl-[28px]' : index === 4 ? 'pl-0 text-right' : 'pl-[16px]'} 
+                  className={`hover:!text-white cursor-pointer mt-[-20px] h-[40px] pt-[18px] text-[10px] px-1 w-[50px] ${index === 0 ? 'pr-[0px]' : index === 1 ? 'pl-[8px]' : index === 3 ? 'pl-[28px]' : index === 4 ? 'pl-0 text-right' : 'pl-[16px]'}
                         ${
                           sliderValue[0] === value
                             ? 'text-white'

@@ -4,13 +4,21 @@ import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { StakedTokenAmountControlTypes } from '@/lib/constants'
 import { formatWithSpaces } from '@/lib/utils'
 import { useEffect } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 
 type StakeFormFieldsProps = {
   type: 'stake' | 'unstake' | 'allocate' | 'unAllocate'
   allocatedBalance?: number
+  oogaBalance?: GetBalanceData
+  soogaBalance?: GetBalanceData
 }
 
-const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
+const StakeFormFields = ({
+  type,
+  allocatedBalance,
+  oogaBalance,
+  soogaBalance,
+}: StakeFormFieldsProps) => {
   const { STAKED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS } = useObConfig()
 
   const stakeForm = useStakeFormContext()
@@ -43,6 +51,7 @@ const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
           token={
             type === 'unstake' ? STAKED_OOGA_TOKEN_DETAILS : OOGA_TOKEN_DETAILS
           }
+          balance={type === 'unstake' ? soogaBalance : oogaBalance}
           price={23}
           usdPrice={230}
           isPriceFetching={false}
@@ -54,6 +63,13 @@ const StakeFormFields = ({ type, allocatedBalance }: StakeFormFieldsProps) => {
       <StakedTokenAmountControl
         token={
           type === 'unstake' ? OOGA_TOKEN_DETAILS : STAKED_OOGA_TOKEN_DETAILS
+        }
+        balance={
+          type === 'allocate'
+            ? soogaBalance
+            : type === 'unstake'
+              ? oogaBalance
+              : soogaBalance
         }
         price={23}
         usdPrice={230}

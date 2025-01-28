@@ -14,9 +14,14 @@ import {
   STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type StakedTokenAmountControlTypes,
 } from '@/lib/constants'
-import { formatWithSpaces, handleAmountInputChange } from '@/lib/utils'
+import {
+  formatBigIntTokenAmount,
+  formatWithSpaces,
+  handleAmountInputChange,
+} from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlPops = {
   token: Token | undefined
@@ -28,6 +33,7 @@ type TokenAmountControlPops = {
   label: string
   type: StakedTokenAmountControlTypes
   allocatedBalance?: number
+  balance?: GetBalanceData
 }
 
 const StakedTokenAmountControl = ({
@@ -37,6 +43,7 @@ const StakedTokenAmountControl = ({
   label,
   type,
   allocatedBalance,
+  balance,
 }: TokenAmountControlPops) => {
   const { address, chainId } = useObConfig()
 
@@ -67,6 +74,10 @@ const StakedTokenAmountControl = ({
 
   const [isFocused, setIsFocused] = useState<boolean>(false)
 
+  const tokenBalance = Number(
+    formatBigIntTokenAmount(balance?.value, balance?.decimals ?? 18),
+  )
+
   return (
     <div className="flex flex-col space-y-1.5 w-full">
       <div className="flex flex-row justify-between">
@@ -90,7 +101,7 @@ const StakedTokenAmountControl = ({
           )}
         </Label>
 
-        {token && <TokenBalance token={token} balance={allocatedBalance} />}
+        {token && <TokenBalance balance={allocatedBalance ?? tokenBalance} />}
       </div>
 
       <div
@@ -131,7 +142,7 @@ const StakedTokenAmountControl = ({
           token={token}
           inputAmount={amount ?? '0'}
           setValue={setValue}
-          tokenBalance={allocatedBalance}
+          balance={allocatedBalance ?? tokenBalance}
         />
       )}
       <div
