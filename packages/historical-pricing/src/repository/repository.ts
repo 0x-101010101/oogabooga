@@ -6,7 +6,6 @@ import type { PriceDataEntry } from '../types'
 
 export class PriceHistoryRepository {
   private readonly db: ReturnType<typeof createHistoricalPricingDb>
-
   constructor(dbUrl: string) {
     this.db = createHistoricalPricingDb(dbUrl)
   }
