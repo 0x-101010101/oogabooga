@@ -12,18 +12,22 @@ import type {
   FactoryPanda,
   FactoryV2,
   FactoryV3,
+  FactoryWeBera,
 } from '@sushiswap/extractor'
 import type {
   FactoryHoneySwap,
   FactoryHoneySwapV2,
 } from '@sushiswap/extractor/dist/HoneySwap/types'
-import { HONEY } from 'sushi'
+import { HONEY, WEHONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
   type AlgebraChainId,
   BERADROME_FACTORY_ADDRESS,
+  BURR_BEAR_SUBGRAPH,
+  BURR_BEAR_VAULT,
   type BeradromeChainId,
+  type BurrBearSupportedChainIds,
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
@@ -214,43 +218,46 @@ export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
   }
 }
 
-function factoryBurrBearMultiStable(): FactoryBalancerV2 {
+function factoryBurrBearMultiStable(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearMultiStable,
   }
 }
 
-function factoryBurrBearGeneralized(): FactoryBalancerV2 {
+function factoryBurrBearGeneralized(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearGeneralized,
   }
 }
 
-function factoryBurrBearFx(): FactoryBalancerV2 {
+function factoryBurrBearFx(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/0.0.2/gn',
-    vault: '0xfdb2925ae2d3e2eacfe927611305e5e56aa5f832',
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
     provider: LiquidityProviders.BurrBearFx,
   }
 }
 
-// function factoryWeBera(): FactoryWeBera {
-//   return {
-//     vaults: [
-//       {
-//         vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
-//         asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
-//       },
-//     ],
-//   }
-// }
+function factoryWeBera(): FactoryWeBera {
+  return {
+    vaults: [
+      {
+        vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
+        asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
+      },
+    ],
+  }
+}
 
 function factoryPanda(): FactoryPanda {
   return {
@@ -307,10 +314,14 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
     factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [factoryBurrBearGeneralized()],
-    factoriesFxBalancerV2: [factoryBurrBearFx()],
-    factoriesComposableStableBalancerV2: [factoryBurrBearMultiStable()],
-    // factoryWeBera: factoryWeBera(),
+    factoriesWeightedBalancerV2: [
+      factoryBurrBearGeneralized(ChainId.BERACHAIN_BARTIO),
+    ],
+    factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN_BARTIO)],
+    factoriesComposableStableBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
+    ],
+    factoryWeBera: factoryWeBera(),
     factoryPanda: !IS_PROD ? factoryPanda() : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
@@ -368,8 +379,13 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesBerp: [factoryBerp()],
     // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
     // factoryMarginal: factoryMarginal(),
-    // factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
-    // factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
+    factoriesWeightedBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+    ],
+    factoriesComposableStableBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+    ],
+    factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
@@ -380,6 +396,6 @@ export const EXTRACTOR_CONFIG: Record<
   },
 }
 
-export const POOLS_SERIALIZATION_INTERVAL = (_chainId: ChainId) => 4_000
+export const POOLS_SERIALIZATION_INTERVAL = (_chainId: ChainId) => 1_000
 export const REQUESTED_PAIRS_SERIALIZATION_INTERVAL = (_chainId: ChainId) =>
   120_000

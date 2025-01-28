@@ -12,6 +12,7 @@ import {
   FBERA_ADDRESS,
   HONEY_ADDRESS,
   MIM_ADDRESS,
+  NECT_ADDRESS,
   OOGA_ADDRESS,
   STDYDX_ADDRESS,
   TOOGA_ADDRESS,
@@ -277,3 +278,14 @@ export const MIM = addressMapToTokenMap(
   },
   MIM_ADDRESS,
 ) as Record<keyof typeof MIM_ADDRESS, Token>
+
+export const NECT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'NECT',
+    name: 'NECTAR',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
+    tags: ['stablecoins'],
+  },
+  NECT_ADDRESS,
+) as Record<keyof typeof NECT_ADDRESS, Token>

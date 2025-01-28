@@ -9,6 +9,7 @@ import {
   FBERA,
   HONEY,
   MIM,
+  NECT,
   OOGA,
   STDYDX,
   TOOGA,
@@ -389,15 +390,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'mPumpBTC',
       tokenURI: `${OB_STATIC_IMAGE_URL}/pumpBTC.png`,
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0xf5AFCF50006944d17226978e594D4D25f4f92B40',
-      decimals: 18,
-      symbol: 'NECT',
-      name: 'NECTAR',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/nectar.png`,
-      tags: ['stablecoins'],
-    }),
+    NECT[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x86056CDB2bF09c540B63F5a0bC054c840cB0De6c',
@@ -414,7 +407,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'UNO',
       tokenURI: `${OB_STATIC_IMAGE_URL}/uno.png`,
     }),
-
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0xB43fd1dC4f02d81f962E98203b2cc4FD9E342964',
@@ -529,6 +521,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WETH[ChainId.BERACHAIN],
     USDT0[ChainId.BERACHAIN],
     BYUSD[ChainId.BERACHAIN],
+    NECT[ChainId.BERACHAIN],
     // WBTC[ChainId.BERACHAIN],
     // KDK Test only tokens
     new Token({
