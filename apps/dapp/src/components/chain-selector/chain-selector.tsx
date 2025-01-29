@@ -52,14 +52,18 @@ const ChainSelector = () => {
           .map((curChainId) => (
             // @ts-ignore
             <SelectItem key={curChainId} value={curChainId}>
-              <Image
-                src="/logos/berachain.png"
-                alt="Berachain"
-                width={20}
-                height={20}
-                className="mr-2"
-              />
-              {getChainIdConfig(curChainId).CHAIN_NAME}
+              <div className="flex flex-row">
+                <Image
+                  src="/logos/berachain.png"
+                  alt="Berachain"
+                  width={30}
+                  height={30}
+                  className="mr-2"
+                />
+                <p className="leading-[30px] m-0">
+                  {getChainIdConfig(curChainId).CHAIN_NAME}
+                </p>
+              </div>
             </SelectItem>
           ))}
       </SelectContent>

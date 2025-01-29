@@ -1,12 +1,43 @@
 import { berachainTestnetcArtio } from '@oogabooga/core'
-import type { Address } from 'viem'
+import type { Address, Chain } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
-export const DEFAULT_CHAIN_ID = berachainTestnetbArtio.id
-export const DEFAULT_CHAIN = berachainTestnetbArtio
+export const berachainMainnet = {
+  id: 80094,
+  name: 'Berachain Mainnet',
+  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: [
+        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+      ],
+    },
+    public: {
+      http: [
+        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+      ],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'BeraTrail', url: 'https://80094.routescan.io/' },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 0,
+    },
+  },
+} satisfies Chain
+
+export const DEFAULT_CHAIN_ID = IS_DEV_ENV
+  ? berachainMainnet.id
+  : berachainTestnetbArtio.id
+export const DEFAULT_CHAIN = IS_DEV_ENV
+  ? berachainMainnet
+  : berachainTestnetbArtio
 
 type ChainConfig = {
   OB_API_BASE_URL: string
@@ -18,6 +49,7 @@ type ChainConfig = {
 }
 
 export const SUPPORTED_DEV_CHAINS = [
+  berachainMainnet.id,
   berachainTestnetbArtio.id,
   berachainTestnetcArtio.id,
 ] as const
@@ -54,9 +86,19 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
   {
     [berachainTestnetbArtio.id]: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
     [berachainTestnetcArtio.id]: '0x6969696969696969696969696969696969696969',
+    [berachainMainnet.id]: '0x6969696969696969696969696969696969696969', //todo
   }
 
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
+  [berachainMainnet.id]: {
+    //todo
+    OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
+    SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
+    OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
+    CHAIN_NAME: 'Berachain',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+  },
   [berachainTestnetbArtio.id]: {
     OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
