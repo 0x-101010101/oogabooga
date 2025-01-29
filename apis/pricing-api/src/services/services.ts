@@ -6,6 +6,7 @@ import {
   PriceProvider,
 } from '@oogabooga/historical-pricing'
 import {
+  BLOCK_PRCOCESS_INTERVAL,
   CHAIN_ID,
   EXTRACTOR_SERVER,
   POOL_UPDATE_INTERVAL,
@@ -24,6 +25,7 @@ export const historicalPriceprovider = new HistoricalPriceProvider(
 
 export const priceProvider = new PriceProvider(
   historicalPriceprovider.extractorClient,
-  historicalPriceprovider.publicClient,
+  historicalPriceprovider.logFilter,
   PRICING_DATABASE_URL,
+  BLOCK_PRCOCESS_INTERVAL(CHAIN_ID),
 )

@@ -84,6 +84,18 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       query: getLatestSchema,
     },
   )
+  .get('/assets', async (set) => {
+    set.headers['cache-control'] = 'public, max-age=60'
+    priceStatistics.addAllRequest()
+
+    try {
+      const results = await repo.getUniqueAssets()
+      return results
+    } catch (error) {
+      logger.error('[Historical Price API]: Error during getAssets:', error)
+      return { error }
+    }
+  })
   .listen(3000, () => {
     logger.info('[Historical Price API]: running at http://localhost:3000')
   })

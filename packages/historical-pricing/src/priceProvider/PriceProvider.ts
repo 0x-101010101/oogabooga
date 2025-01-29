@@ -1,10 +1,11 @@
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { ExtractorClient } from '@oogabooga/router'
+import type { LogFilter2 } from '@sushiswap/extractor'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { type RToken, calcTokenAddressPrices } from 'sushi/tines'
-import type { Address, Block, PublicClient } from 'viem'
+import type { Address } from 'viem'
 import { formatPrice } from '../Utils'
 import { PriceHistoryRepository } from '../repository/repository'
 import { Currency, type PriceRouterResponse } from '../types'
@@ -14,45 +15,51 @@ export class PriceProvider {
     input !== undefined
 
   private readonly extractorClient: ExtractorClient
-  private readonly publicClient: PublicClient
+  private readonly logFilter: LogFilter2
   private readonly chainId: ExtractorSupportedChainId
+  private readonly priceUpdateInterval: number
   private priceRepository: PriceHistoryRepository
 
   private prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},
   }
-  private lastBlock?: bigint
   private blockQueue: Map<number, any[]> = new Map()
 
   constructor(
     extractorClient: ExtractorClient,
-    publicClient: PublicClient,
+    logFilter: LogFilter2,
     pricingDbUrl: string,
+    priceUpdateInterval: number,
   ) {
     this.priceRepository = new PriceHistoryRepository(pricingDbUrl)
+    this.priceUpdateInterval = priceUpdateInterval
     this.extractorClient = extractorClient
-    this.publicClient = publicClient
+    this.logFilter = logFilter
     this.chainId = extractorClient.chainId
   }
 
   updatePriceForAllBase() {
-    this.publicClient.watchBlocks({
-      onBlock: async (block) => {
-        if (this.lastBlock === block.number) return
-
-        for (const currency in this.prices) {
-          this.enqueueBlock(currency as Currency, block)
-          await this.processQueue()
-          this.lastBlock = block.number
-        }
-      },
-    })
+    this.logFilter.start()
+    for (const currency in this.prices) {
+      this.processBlock(currency as Currency)
+    }
   }
 
-  private enqueueBlock(currency: Currency, block: Block) {
-    const blockNumber = Number(block.number)
-    const priceData = this.getPriceDataForBlock(currency, block)
+  private processBlock(currency: Currency) {
+    try {
+      const block = this.logFilter.lastProcessedBlock
+      if (!block?.number) return
+
+      this.enqueueBlock(currency as Currency, block.number)
+      this.processQueue()
+    } finally {
+      setTimeout(() => this.processBlock(currency), this.priceUpdateInterval)
+    }
+  }
+
+  private enqueueBlock(currency: Currency, blockNumber: number) {
+    const priceData = this.getPriceDataForBlock(currency, blockNumber)
     this.blockQueue.set(blockNumber, priceData as any)
   }
 
@@ -69,7 +76,7 @@ export class PriceProvider {
     }
   }
 
-  private getPriceDataForBlock(currency: Currency, block: Block) {
+  private getPriceDataForBlock(currency: Currency, blockNumber: number) {
     const start = performance.now()
     const bases =
       currency === Currency.USD
@@ -135,7 +142,7 @@ export class PriceProvider {
 
     return Array.from(bestPrices.entries()).map(([address, price]) => ({
       address: address as Address,
-      block_number: Number(block.number),
+      block_number: blockNumber,
       price: formatPrice(Number(price)),
       timestamp: new Date(),
       created_at: new Date(),

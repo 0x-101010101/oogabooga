@@ -264,6 +264,25 @@ export class PriceHistoryRepository {
     }
   }
 
+  public getUniqueAssets = async (): Promise<Address[]> => {
+    try {
+      const uniqueAssets = await this.db
+        .select()
+        .from(assets)
+        .catch((error) => {
+          throw new Error(
+            `[PriceHistoryRepository] [getUniqueAssets]: Error retrieving unique asset addresses: => ${error}`,
+          )
+        })
+
+      return uniqueAssets.map((asset) => asset.address)
+    } catch (error) {
+      logger.error(
+        `[PriceHistoryRepository] [getUniqueAssets]: Error retrieving unique assets: ${error}`,
+      )
+      return []
+    }
+  }
   // Returns the current connection to the database (Drizzle instance)
   public getConnection = () => this.db
 }

@@ -1,5 +1,5 @@
 import { ExtractorClient } from '@oogabooga/router'
-import {} from '@sushiswap/extractor'
+import { LogFilter2, LogFilterType } from '@sushiswap/extractor'
 import {
   type PublicClientConfigChainIds,
   publicClientConfig,
@@ -9,6 +9,7 @@ import { type PublicClient, createPublicClient, webSocket } from 'viem'
 export class HistoricalPriceProvider {
   public readonly extractorClient: ExtractorClient
   public readonly publicClient: PublicClient
+  public readonly logFilter: LogFilter2
 
   constructor(
     chainId: PublicClientConfigChainIds,
@@ -20,8 +21,14 @@ export class HistoricalPriceProvider {
     this.publicClient = createPublicClient({
       ...publicClientConfig[chainId],
       transport: webSocket(rpcUrl),
-    } as any)
+    } as any) as PublicClient
 
+    this.logFilter = new LogFilter2(
+      this.publicClient as any,
+      50,
+      LogFilterType.OneCall,
+      false,
+    )
     this.extractorClient = new ExtractorClient(
       chainId,
       extractorServer,
