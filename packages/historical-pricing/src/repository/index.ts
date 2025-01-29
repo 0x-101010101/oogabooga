@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 import {
+  type HistoricalPricingDb,
   createHistoricalPricingDb,
   desc,
   eq,
   inArray,
   lt,
-  //   asc
 } from '@oogabooga/database'
 import {
   assets,
@@ -17,7 +17,7 @@ import type { Address } from 'viem'
 
 export class PriceHistoryRepository {
   public readonly chainId: string
-  public readonly db: ReturnType<typeof createHistoricalPricingDb>
+  public readonly db: HistoricalPricingDb
 
   constructor(dbUrl: string, chainId: ChainId) {
     this.chainId = chainId.toString()
@@ -164,10 +164,7 @@ export class PriceHistoryRepository {
     }
   }
 
-  public get = async (
-    assetAddress: Address,
-    blockNumber: string,
-  ): Promise<any | null> => {
+  public get = async (assetAddress: Address, blockNumber: string) => {
     try {
       const exactPrice = await this.db
         .select()

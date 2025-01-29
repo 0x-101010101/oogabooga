@@ -17,7 +17,11 @@ function createHistoricalPricingDb(databaseUrl: string) {
 }
 
 type Db = ReturnType<typeof createDb>
+type HistoricalPricingDb = ReturnType<typeof createHistoricalPricingDb>
+
 export {
+  analyticsSchema,
+  historicalPricingSchema,
   createDb,
   createHistoricalPricingDb,
   createAnalyticsDb,
@@ -30,4 +34,5 @@ export {
   desc,
   asc,
   type Db,
+  type HistoricalPricingDb,
 }

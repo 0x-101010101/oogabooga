@@ -1,5 +1,5 @@
 {
-  "id": "ca237ad3-cf7a-4bb7-8156-463a744ee6cd",
+  "id": "330bba5a-3bb5-4e2a-943d-170a4fc9200d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -70,6 +70,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "chain_id": {
+          "name": "chain_id",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
         "price": {
           "name": "price",
           "type": "numeric",
@@ -107,7 +113,7 @@
         "uniqueBlockNumber": {
           "name": "uniqueBlockNumber",
           "nullsNotDistinct": false,
-          "columns": ["block_number", "address"]
+          "columns": ["block_number", "address", "chain_id"]
         }
       },
       "policies": {},

@@ -6,8 +6,8 @@ import {
 import { ChainId } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import appConfig from '../config/config'
-import { PriceHistoryRepository } from '../repository/repository'
+import appConfig from '../config'
+import { PriceHistoryRepository } from '../repository'
 import type { PriceDataEntry } from '../types'
 
 const priceDataEntries: PriceDataEntry[] = [
@@ -15,6 +15,7 @@ const priceDataEntries: PriceDataEntry[] = [
     address: zeroAddress,
     block_number: '12345789108',
     price: '2001',
+    chain_id: ChainId.BERACHAIN_BARTIO.toString(),
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -25,6 +26,7 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
     address: '0x',
     block_number: '12345789109',
     price: '2001',
+    chain_id: ChainId.BERACHAIN_BARTIO.toString(),
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -32,6 +34,7 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
     address: '0xAddress5',
     block_number: '123457891010',
     price: '3001',
+    chain_id: ChainId.BERACHAIN_BARTIO.toString(),
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -42,6 +45,7 @@ const priceDataSameBlockNumber: PriceDataEntry[] = [
     address: '0xAddress3',
     block_number: '12345789108',
     price: '5001',
+    chain_id: ChainId.BERACHAIN_BARTIO.toString(),
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -49,6 +53,7 @@ const priceDataSameBlockNumber: PriceDataEntry[] = [
     address: '0xAddress4',
     block_number: '12345789108',
     price: '6001',
+    chain_id: ChainId.BERACHAIN_BARTIO.toString(),
     timestamp: new Date(),
     created_at: new Date(),
   },
@@ -133,6 +138,7 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
       address: '0xNewAddress',
       block_number: '12345789110',
       price: '7001',
+      chain_id: ChainId.BERACHAIN_BARTIO.toString(),
       timestamp: new Date(),
       created_at: new Date(),
     }

@@ -8,7 +8,7 @@
     "check": "tsc --pretty --noEmit && bun run db:check",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "db:check": "drizzle-kit check --config ./drizzle.config.ts",
-    "db:check:pricing": "drizzle-kit check --config ./drizzle-pricing.ts",
+    "db:check:pricing": "drizzle-kit check --config ./drizzle-pricing.config.ts",
     "db:migrate": "drizzle-kit migrate --config ./drizzle.config.ts",
     "db:migrate:pricing": "drizzle-kit migrate --config ./drizzle-pricing.config.ts",
     "db:seed": "bun run ./src/seed.ts",

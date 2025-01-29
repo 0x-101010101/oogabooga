@@ -1,6 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository/repository'
+import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository'
 import {
   CHAIN_ID,
   PRICING_DATABASE_URL,
@@ -19,6 +19,7 @@ logger.init('pricing-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 const repo = new PriceHistoryRepository(PRICING_DATABASE_URL, CHAIN_ID)
 const priceStatistics = new RequestStatistics('PricesV2', 60_000)
+
 priceStatistics.start()
 
 export const prices = new Elysia({ prefix: `/price/v2` })
@@ -32,17 +33,8 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
-      try {
-        const results = await repo.getByRange(
-          assetAddress,
-          startBlock,
-          endBlock,
-        )
-        return results
-      } catch (error) {
-        logger.error('[Historical Price API]: Error during getByRange:', error)
-        return { error }
-      }
+      const results = await repo.getByRange(assetAddress, startBlock, endBlock)
+      return results
     },
     {
       query: getByRangeSchema,
@@ -54,13 +46,8 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
-      try {
-        const results = await repo.get(assetAddress, blockNumber)
-        return results
-      } catch (error) {
-        logger.error('[Historical Price API]: Error during getByBlock:', error)
-        return { error }
-      }
+      const results = await repo.get(assetAddress, blockNumber)
+      return results
     },
     {
       query: getByBlockSchema,
@@ -72,13 +59,8 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
-      try {
-        const results = await repo.getLatest(assetAddress)
-        return results
-      } catch (error) {
-        logger.error('[Historical Price API]: Error during getLatest:', error)
-        return { error }
-      }
+      const results = await repo.getLatest(assetAddress)
+      return results
     },
     {
       query: getLatestSchema,
@@ -88,13 +70,8 @@ export const prices = new Elysia({ prefix: `/price/v2` })
     set.headers['cache-control'] = 'public, max-age=60'
     priceStatistics.addAllRequest()
 
-    try {
-      const results = await repo.getUniqueAssets()
-      return results
-    } catch (error) {
-      logger.error('[Historical Price API]: Error during getAssets:', error)
-      return { error }
-    }
+    const results = await repo.getUniqueAssets()
+    return results
   })
   .listen(3000, () => {
     logger.info('[Historical Price API]: running at http://localhost:3000')

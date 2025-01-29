@@ -16,6 +16,7 @@ export type PriceDataEntry = {
   block_number: string
   price: string
   timestamp: Date
+  chain_id: string
   id?: number | undefined
   created_at?: Date | null | undefined
 }

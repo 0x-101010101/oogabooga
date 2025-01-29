@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from 'sushi'
-import appConfig from '../src/config/config'
-import { PriceHistoryRepository } from '../src/repository/repository'
+import appConfig from '../src/config'
+import { PriceHistoryRepository } from '../src/repository'
 
 logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
 

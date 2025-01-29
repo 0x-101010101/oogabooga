@@ -8,7 +8,7 @@ import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
 import type { Address, Block } from 'viem'
 import { formatPrice } from '../Utils'
-import { PriceHistoryRepository } from '../repository/repository'
+import { PriceHistoryRepository } from '../repository'
 import { Currency, type PriceRouterResponse } from '../types'
 
 export class PriceProvider {
@@ -135,46 +135,10 @@ export class PriceProvider {
         currentPricesMap.set(currentPriceAddress, price)
         allTokens.add(currentPriceAddress)
       })
-
       prices.set(baseAddress, currentPricesMap)
-
-      for (const token of allTokens) {
-        const tokenPrices = Array.from(prices.keys())
-          .map((t) => prices.get(t))
-          .map((t) => t?.get(token))
-          .filter(this.hasPrice)
-        let price
-        if (tokenPrices.length === 0) {
-          price = 0
-        } else if (tokenPrices.length === 1) {
-          const single = tokenPrices[0]
-          price = single
-        } else if (
-          tokenPrices.length === 2 &&
-          tokenPrices[0] &&
-          tokenPrices[1]
-        ) {
-          const price1 = tokenPrices[0]
-          const price2 = tokenPrices[1]
-          const average = (price1 + price2) / 2
-          price = average
-        } else {
-          const sortedPrices = tokenPrices.sort()
-          const midIndex = Math.floor(sortedPrices.length / 2)
-          const median1 = sortedPrices[midIndex - 1]
-          const median2 = sortedPrices[midIndex]
-
-          if (sortedPrices.length % 2 === 0 && median1 && median2) {
-            const medianAverage = (median1 + median2) / 2
-            price = medianAverage
-          } else {
-            const median = sortedPrices[midIndex]
-            price = median
-          }
-        }
-        if (price) bestPrices.set(token, price)
-      }
+      this.updateBestPrices(prices, allTokens, bestPrices)
     }
+
     const priceEntries = Array.from(bestPrices.entries())
       .map(([address, price]) => {
         if (!block?.number || !price) return null
@@ -182,14 +146,19 @@ export class PriceProvider {
           address: address as Address,
           block_number: Number(block.number),
           price: formatPrice(Number(price)),
+          chain_id: this.chainId.toString(),
           timestamp: new Date(),
           created_at: new Date(),
         }
       })
       .filter((entry) => entry !== null) as any
 
-    const batchSize = 150
-    const totalOperations = priceEntries.length
+    await this.updateDbWithPriceData(Number(block?.number), priceEntries)
+  }
+
+  private async updateDbWithPriceData(blockNumber: number, priceData: any[]) {
+    const batchSize = 100
+    const totalOperations = priceData.length
     try {
       for (
         let startIndex = 0;
@@ -197,12 +166,52 @@ export class PriceProvider {
         startIndex += batchSize
       ) {
         const endIndex = Math.min(startIndex + batchSize, totalOperations)
-        const batchedEntries = priceEntries.slice(startIndex, endIndex)
+        const batchedEntries = priceData.slice(startIndex, endIndex)
 
         await this.priceRepository.addTablesData(batchedEntries)
       }
+      logger.info(`Successfully updated price data for block ${blockNumber}`)
     } catch (error) {
-      logger.error('error', error)
+      logger.error('Error updating DB with price data', error)
+    }
+  }
+
+  private updateBestPrices(
+    prices: Map<Address, Map<Address, number>>,
+    allTokens: Set<Address>,
+    bestPrices: Map<Address, number>,
+  ) {
+    for (const token of allTokens) {
+      const tokenPrices = Array.from(prices.keys())
+        .map((t) => prices.get(t))
+        .map((t) => t?.get(token))
+        .filter(this.hasPrice)
+      let price
+      if (tokenPrices.length === 0) {
+        price = 0
+      } else if (tokenPrices.length === 1) {
+        const single = tokenPrices[0]
+        price = single
+      } else if (tokenPrices.length === 2 && tokenPrices[0] && tokenPrices[1]) {
+        const price1 = tokenPrices[0]
+        const price2 = tokenPrices[1]
+        const average = (price1 + price2) / 2
+        price = average
+      } else {
+        const sortedPrices = tokenPrices.sort()
+        const midIndex = Math.floor(sortedPrices.length / 2)
+        const median1 = sortedPrices[midIndex - 1]
+        const median2 = sortedPrices[midIndex]
+
+        if (sortedPrices.length % 2 === 0 && median1 && median2) {
+          const medianAverage = (median1 + median2) / 2
+          price = medianAverage
+        } else {
+          const median = sortedPrices[midIndex]
+          price = median
+        }
+      }
+      if (price) bestPrices.set(token, price)
     }
   }
 }

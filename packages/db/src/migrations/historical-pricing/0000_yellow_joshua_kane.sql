@@ -10,10 +10,11 @@ CREATE TABLE IF NOT EXISTS "price_data" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"address" varchar(42) NOT NULL,
 	"block_number" numeric NOT NULL,
+	"chain_id" numeric NOT NULL,
 	"price" numeric NOT NULL,
 	"timestamp" timestamp NOT NULL,
 	"created_at" timestamp DEFAULT now(),
-	CONSTRAINT "uniqueBlockNumber" UNIQUE("block_number","address")
+	CONSTRAINT "uniqueBlockNumber" UNIQUE("block_number","address","chain_id")
 );
 --> statement-breakpoint
 DO $$ BEGIN

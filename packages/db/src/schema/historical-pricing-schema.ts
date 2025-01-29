@@ -24,6 +24,7 @@ export const priceData = pgTable(
       .references(() => assets.address)
       .notNull(),
     block_number: numeric('block_number').notNull(),
+    chain_id: numeric('chain_id').notNull(),
     price: decimal('price').notNull(),
     timestamp: timestamp('timestamp').notNull(),
     created_at: timestamp('created_at').defaultNow(),
@@ -33,6 +34,7 @@ export const priceData = pgTable(
       unique_block_number: unique('uniqueBlockNumber').on(
         table.block_number,
         table.address,
+        table.chain_id,
       ),
     }
   },

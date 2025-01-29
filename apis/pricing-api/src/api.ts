@@ -12,6 +12,6 @@ export async function start() {
     port: PORT,
     logger,
     isHealthy: () => historicalPriceprovider.ready,
-    prefix: '/historical-pricing',
+    prefix: '',
   }).use(prices)
 }
