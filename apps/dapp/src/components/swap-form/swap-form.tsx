@@ -41,6 +41,7 @@ type SwapFormProps = {
     isTransactionPreparing: boolean
   }
   isTradingCompetition?: boolean
+  isFetching: boolean
 }
 
 const SwapForm = ({
@@ -48,6 +49,7 @@ const SwapForm = ({
   isTradeDataLoading,
   gasEstimation,
   isTradingCompetition,
+  isFetching,
 }: SwapFormProps) => {
   const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
@@ -132,15 +134,8 @@ const SwapForm = ({
     isTradingCompetition,
   })
 
-  const isSwapButtonLoading =
-    isAllowanceFetching ||
-    isAskForAllowancePending ||
-    isPending ||
-    (isSufficientAllowance &&
-      (gasEstimation.isFetching ||
-        (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
-    (isSufficientAllowance &&
-      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing))
+  const isTradingDataLoading =
+    isAllowanceFetching || isAskForAllowancePending || isPending || isFetching
 
   return (
     <>
@@ -185,12 +180,13 @@ const SwapForm = ({
               tradeData={tradeData}
               estimatedGasCost={gasEstimation.estimatedGasCost}
               isHighFluctuation={gasEstimation.isHighFluctuation}
+              isLoading={isFetching}
             />
             {isHighPriceImpact && <HighPriceImpactAlert />}
             <SubmitSwapButton
               handleClick={handleSwap}
               isSwapPossible={isSufficientAllowance}
-              isLoading={isSwapButtonLoading}
+              isLoading={isTradingDataLoading}
               disableSwapButton={disableSwapButton}
               fromTokenBalance={fromTokenBalance}
             />

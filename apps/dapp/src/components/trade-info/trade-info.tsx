@@ -11,17 +11,20 @@ import {
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
+import { Skeleton } from '../ui/skeleton'
 
 type TradeInfoProps = {
   tradeData?: TradeData
   estimatedGasCost: number | undefined
   isHighFluctuation: boolean
+  isLoading: boolean
 }
 
 const TradeInfo = ({
   tradeData,
   isHighFluctuation,
   estimatedGasCost,
+  isLoading,
 }: TradeInfoProps) => {
   const swapForm = useSwapFormContext()
 
@@ -52,7 +55,11 @@ const TradeInfo = ({
           <p>Price impact</p>{' '}
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.PRICE_IMPACT} size={12} />
         </div>
-        <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
+        {isLoading ? (
+          <Skeleton className="w-[40px] h-[15px]" />
+        ) : (
+          <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
+        )}
       </div>
       {slippage && (
         <div className="flex justify-between">
@@ -73,30 +80,43 @@ const TradeInfo = ({
           <p>Min. amount out</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.MIN_AMOUNT_OUT} size={12} />
         </div>
-        <p>
-          {minAmountOut
-            ? formatBigIntTokenAmount(
-                minAmountOut,
-                toToken.decimals,
-                toToken.symbol,
-                true,
-              )
-            : '-'}
-        </p>
+
+        {isLoading ? (
+          <Skeleton className="w-[40px] h-[15px]" />
+        ) : (
+          <p>
+            {minAmountOut
+              ? formatBigIntTokenAmount(
+                  minAmountOut,
+                  toToken.decimals,
+                  toToken.symbol,
+                  true,
+                )
+              : '-'}
+          </p>
+        )}
       </div>
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Gas fee</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.GAS_FEES} size={12} />
         </div>
-        <p>{estimatedGasCost ? `$${roundAmount(estimatedGasCost)}` : '-'}</p>
+        {isLoading ? (
+          <Skeleton className="w-[40px] h-[15px]" />
+        ) : (
+          <p>{estimatedGasCost ? `$${roundAmount(estimatedGasCost)}` : '-'}</p>
+        )}
       </div>
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
           <p>Fee</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.FEES} size={12} />
         </div>
-        <p>{formatUsd(feeAmount)}</p>
+        {isLoading ? (
+          <Skeleton className="w-[40px] h-[15px]" />
+        ) : (
+          <p>{formatUsd(feeAmount)}</p>
+        )}
       </div>
       {isHighFluctuation && (
         <div className="text-red-500 text-[10px]">
