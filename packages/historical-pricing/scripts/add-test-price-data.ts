@@ -3,7 +3,7 @@ import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
 import type { PriceDataEntry } from '../src/types'
 
-logger.init('auth-api', 'N/A', '', '')
+logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
 
 const priceDataMultipleEntries: PriceDataEntry[] = [
   {

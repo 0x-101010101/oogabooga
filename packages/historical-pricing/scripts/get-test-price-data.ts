@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
 
-logger.init('auth-api', 'N/A', '', '')
+logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
 
 async function getByRange(databaseUrl: string) {
   try {

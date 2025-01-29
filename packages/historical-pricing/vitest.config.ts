@@ -9,10 +9,8 @@ export default defineConfig({
     },
     benchmark: {
       outputFile: './bench/report.json',
-      // reporters: process.env.CI ? ['json'] : ['verbose'],
     },
     coverage: {
-      // reporter: process.env.CI ? ['lcov'] : ['text', 'json', 'html'],
       exclude: [
         '**/errors/utils.ts',
         '**/_cjs/**',

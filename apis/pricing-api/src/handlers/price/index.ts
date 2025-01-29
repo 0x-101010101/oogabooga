@@ -1,4 +1,4 @@
-import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
+import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository/repository'
 import {
@@ -7,16 +7,21 @@ import {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
 } from '../../config/config'
+import {
+  getByBlockSchema,
+  getByRangeSchema,
+  getLatestSchema,
+} from '../../config/schema'
 import { RequestStatistics } from '../../services/RequestStatistics'
 import { priceProvider } from '../../services/services'
 
 logger.init('pricing-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 const repo = new PriceHistoryRepository(PRICING_DATABASE_URL)
-const priceStatistics = new RequestStatistics('Prices', 60_000) // update log once per min
+const priceStatistics = new RequestStatistics('PricesV2', 60_000)
 priceStatistics.start()
 
-export const prices = new Elysia({ prefix: `/price/v1` })
+export const prices = new Elysia({ prefix: `/price/v2` })
   .decorate({
     repo,
     priceProvider,
@@ -24,7 +29,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
   .get(
     '/range',
     async ({ query: { assetAddress, startBlock, endBlock }, set }) => {
-      set.headers['cache-control'] = 'public, max-age=60' // Adjust cache headers as needed
+      set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
       if (!assetAddress || !startBlock || !endBlock) {
@@ -39,16 +44,12 @@ export const prices = new Elysia({ prefix: `/price/v1` })
         )
         return results
       } catch (error) {
-        logger.error('[PriceRepository]: Error during getByRange:', error)
-        return { error: 'Error fetching price by range' }
+        logger.error('[Historical Price API]: Error during getByRange:', error)
+        return { error }
       }
     },
     {
-      query: t.Object({
-        assetAddress: tAddress(),
-        startBlock: t.String(),
-        endBlock: t.String(),
-      }),
+      query: getByRangeSchema,
     },
   )
   .get(
@@ -58,48 +59,48 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       priceStatistics.addAllRequest()
 
       if (!assetAddress || !blockNumber) {
-        return { error: 'Missing required query parameters' }
+        return {
+          error: '[Historical Price API]: Missing required query parameters',
+        }
       }
 
       try {
         const results = await repo.get(assetAddress, blockNumber)
         return results
       } catch (error) {
-        logger.error('[PriceRepository]: Error during getByBlock:', error)
-        return { error: 'Error fetching price by block' }
+        logger.error('[Historical Price API]: Error during getByBlock:', error)
+        return { error }
       }
     },
     {
-      query: t.Object({
-        assetAddress: tAddress(),
-        blockNumber: t.String(),
-      }),
+      query: getByBlockSchema,
     },
   )
   .get(
     '/latest',
     async ({ query: { assetAddress }, set }) => {
-      set.headers['cache-control'] = 'public, max-age=60' // Adjust cache headers as needed
+      set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
       if (!assetAddress) {
-        return { error: 'Missing required query parameter: assetAddress' }
+        return {
+          error:
+            '[Historical Price API]: Missing required query parameter: assetAddress',
+        }
       }
 
       try {
         const results = await repo.getLatest(assetAddress)
         return results
       } catch (error) {
-        logger.error('[PriceRepository]: Error during getLatest:', error)
-        return { error: 'Error fetching latest price' }
+        logger.error('[Historical Price API]: Error during getLatest:', error)
+        return { error }
       }
     },
     {
-      query: t.Object({
-        assetAddress: tAddress(),
-      }),
+      query: getLatestSchema,
     },
   )
   .listen(3000, () => {
-    logger.info('Price API is running at http://localhost:3000')
+    logger.info('[Historical Price API]: running at http://localhost:3000')
   })

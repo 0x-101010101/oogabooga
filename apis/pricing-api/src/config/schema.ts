@@ -1,23 +1,16 @@
 import { t, tAddress } from '@oogabooga/core/elysia'
 
-export const Currency = {
-  USD: 'USD',
-  NATIVE: 'NATIVE',
-} as const
-
-export type Currency = (typeof Currency)[keyof typeof Currency]
-
-export const allPricesSchema = t.Object({
-  currency: t.Optional(t.Enum(Currency, { default: 'USD' })),
-  oldPrices: t.Optional(t.Boolean({ default: false })),
+export const getByRangeSchema = t.Object({
+  assetAddress: tAddress(),
+  startBlock: t.String(),
+  endBlock: t.String(),
 })
 
-export const singleAddressSchema = t.Object({
-  currency: t.Optional(t.Enum(Currency, { default: Currency.USD })),
-  oldPrices: t.Boolean({ default: false }),
-  reasoning: t.Boolean({ default: false }),
+export const getByBlockSchema = t.Object({
+  assetAddress: tAddress(),
+  blockNumber: t.String(),
 })
 
-export const paramPriceSchema = t.Object({
-  address: tAddress(),
+export const getLatestSchema = t.Object({
+  assetAddress: tAddress(),
 })

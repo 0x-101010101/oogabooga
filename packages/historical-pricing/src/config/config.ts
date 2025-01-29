@@ -2,8 +2,8 @@ import { logger } from '@oogabooga/core/logger'
 import { config } from 'dotenv'
 import * as z from 'zod'
 
+logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
 config()
-logger.init('auth-api', 'N/A', '', '')
 
 const envsSchema = z.object({
   NODE_ENV: z.enum(['production', 'development', 'test']),
@@ -13,12 +13,24 @@ const envsSchema = z.object({
       required_error: 'PriceHistory db url is required',
     })
     .nonempty(),
+  SENTRY_DSN: z
+    .string({
+      required_error: 'Sentry dsn url is required',
+    })
+    .nonempty(),
+  SENTRY_ENVIRONMENT: z
+    .string({
+      required_error: 'Sentry Env is required',
+    })
+    .nonempty(),
 })
 
 const envVars = {
   NODE_ENV: process.env.NODE_ENV,
   LOG_LEVEL: process.env['LOG_LEVEL']!,
   PRICING_DATABASE_URL: process.env['PRICING_DATABASE_URL']!,
+  SENTRY_DSN: process.env['SENTRY_DSN']!,
+  SENTRY_ENVIRONMENT: process.env['SENTRY_ENVIRONMENT']!,
 }
 
 try {
@@ -32,12 +44,16 @@ type EnvConfig = {
   env: string | undefined
   logLevel: string | undefined
   pricingDbUrl: string
+  sentryDsn: string
+  sentryEnv: string
 }
 
 const appConfig: EnvConfig = {
   env: envVars.NODE_ENV,
   logLevel: envVars.LOG_LEVEL,
   pricingDbUrl: envVars.PRICING_DATABASE_URL,
+  sentryDsn: envVars.SENTRY_DSN,
+  sentryEnv: envVars.SENTRY_ENVIRONMENT,
 }
 
 export default appConfig

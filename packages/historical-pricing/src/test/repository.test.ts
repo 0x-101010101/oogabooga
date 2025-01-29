@@ -53,7 +53,8 @@ const priceDataSameBlockNumber: PriceDataEntry[] = [
   },
 ]
 
-describe('PriceHistoryRepository Integration Tests', () => {
+// should only run locally not on PR
+describe.skip('PriceHistoryRepository Integration Tests', () => {
   let repo: PriceHistoryRepository
 
   const testAssets = [

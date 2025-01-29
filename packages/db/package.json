@@ -13,7 +13,9 @@
     "db:migrate:pricing": "drizzle-kit migrate --config ./drizzle-pricing.config.ts",
     "db:seed": "bun run ./src/seed.ts",
     "generate": "drizzle-kit generate --config ./drizzle.config.ts",
-    "generate:pricing": "drizzle-kit generate --config ./drizzle-pricing.config.ts"
+    "generate:pricing": "drizzle-kit generate --config ./drizzle-pricing.config.ts",
+    "drop": "drizzle-kit drop --config ./drizzle.config.ts",
+    "drop:pricing": "drizzle-kit drop --config ./drizzle-pricing.config.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "0.10.4",
