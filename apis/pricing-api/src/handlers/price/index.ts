@@ -32,10 +32,6 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
-      if (!assetAddress || !startBlock || !endBlock) {
-        return { error: 'Missing required query parameters' }
-      }
-
       try {
         const results = await repo.getByRange(
           assetAddress,
@@ -58,12 +54,6 @@ export const prices = new Elysia({ prefix: `/price/v2` })
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
 
-      if (!assetAddress || !blockNumber) {
-        return {
-          error: '[Historical Price API]: Missing required query parameters',
-        }
-      }
-
       try {
         const results = await repo.get(assetAddress, blockNumber)
         return results
@@ -81,13 +71,6 @@ export const prices = new Elysia({ prefix: `/price/v2` })
     async ({ query: { assetAddress }, set }) => {
       set.headers['cache-control'] = 'public, max-age=60'
       priceStatistics.addAllRequest()
-
-      if (!assetAddress) {
-        return {
-          error:
-            '[Historical Price API]: Missing required query parameter: assetAddress',
-        }
-      }
 
       try {
         const results = await repo.getLatest(assetAddress)
