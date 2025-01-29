@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
+import { ChainId } from 'sushi'
 import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
 
@@ -6,7 +7,10 @@ logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
 
 async function getByRange(databaseUrl: string) {
   try {
-    const repo = new PriceHistoryRepository(databaseUrl)
+    const repo = new PriceHistoryRepository(
+      databaseUrl,
+      ChainId.BERACHAIN_BARTIO,
+    )
     const results = await repo.getByRange(
       '0x2577d24a26f8fa19c1058a8b0106e2c7303454a4',
       '9876326',
@@ -21,7 +25,10 @@ async function getByRange(databaseUrl: string) {
 
 async function getByBlock(databaseUrl: string) {
   try {
-    const repo = new PriceHistoryRepository(databaseUrl)
+    const repo = new PriceHistoryRepository(
+      databaseUrl,
+      ChainId.BERACHAIN_BARTIO,
+    )
     const results = await repo.get(
       '0x2577d24a26f8fa19c1058a8b0106e2c7303454a4',
       '9876326',
@@ -35,7 +42,10 @@ async function getByBlock(databaseUrl: string) {
 
 async function getLatest(databaseUrl: string) {
   try {
-    const repo = new PriceHistoryRepository(databaseUrl)
+    const repo = new PriceHistoryRepository(
+      databaseUrl,
+      ChainId.BERACHAIN_BARTIO,
+    )
     const results = await repo.getLatest(
       '0x2577d24a26f8fa19c1058a8b0106e2c7303454a4',
     )

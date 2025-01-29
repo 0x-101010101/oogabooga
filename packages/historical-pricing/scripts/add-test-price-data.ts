@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
+import { ChainId } from 'sushi'
 import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
 import type { PriceDataEntry } from '../src/types'
@@ -17,7 +18,10 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
 
 async function insertBatch(databaseUrl: string) {
   try {
-    const repo = new PriceHistoryRepository(databaseUrl)
+    const repo = new PriceHistoryRepository(
+      databaseUrl,
+      ChainId.BERACHAIN_BARTIO,
+    )
     await repo.addTablesData(priceDataMultipleEntries)
     logger.info('[PriceRepository]: Batch insert successful')
   } catch (error) {
