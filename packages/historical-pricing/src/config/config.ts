@@ -12,7 +12,8 @@ const envsSchema = z.object({
     .string({
       required_error: 'PriceHistory db url is required',
     })
-    .nonempty(),
+    .nonempty()
+    .default(''),
   SENTRY_DSN: z
     .string({
       required_error: 'Sentry dsn url is required',
