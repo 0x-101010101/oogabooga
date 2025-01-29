@@ -20,7 +20,7 @@ export class HistoricalPriceProvider {
     this.publicClient = createPublicClient({
       ...publicClientConfig[chainId],
       transport: webSocket(rpcUrl),
-    })
+    } as any)
 
     this.extractorClient = new ExtractorClient(
       chainId,
