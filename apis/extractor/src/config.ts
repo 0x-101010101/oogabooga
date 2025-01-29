@@ -51,7 +51,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
+import { http, createPublicClient, zeroAddress } from 'viem'
 
 export const {
   PORT,
@@ -266,7 +266,6 @@ function factoryPanda(): FactoryPanda {
 }
 
 const RPC_URL = getEnvOrThrow('RPC_URL')
-const WS_RPC_URL = getEnvOrThrow('WS_RPC_URL')
 
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
@@ -295,7 +294,8 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN_BARTIO]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN_BARTIO],
-      transport: webSocket(WS_RPC_URL),
+      transport: http(RPC_URL),
+      pollingInterval: 1_000,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
