@@ -316,6 +316,7 @@ export class Extractor {
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
 
     this.reportRequestStatistics()
+    logger.info('✅Extractor started successfully')
   }
 
   lastRequestStartedNum = 0
