@@ -17,11 +17,11 @@ export class PriceProvider {
   private readonly publicClient: PublicClient
   private readonly chainId: ExtractorSupportedChainId
   private priceRepository: PriceHistoryRepository
+
   private prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},
   }
-
   private lastBlock?: bigint
   private blockQueue: Map<number, any[]> = new Map()
 
