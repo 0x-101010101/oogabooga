@@ -17,7 +17,7 @@ import { priceProvider } from '../../services/services'
 
 logger.init('pricing-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-const repo = new PriceHistoryRepository(PRICING_DATABASE_URL)
+const repo = new PriceHistoryRepository(PRICING_DATABASE_URL, CHAIN_ID)
 const priceStatistics = new RequestStatistics('PricesV2', 60_000)
 priceStatistics.start()
 

@@ -1,5 +1,5 @@
 {
-  "id": "12fc2339-d2a4-4ddb-9593-e5dbd522189f",
+  "id": "ca237ad3-cf7a-4bb7-8156-463a744ee6cd",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -17,6 +17,12 @@
         "address": {
           "name": "address",
           "type": "varchar(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chain_id": {
+          "name": "chain_id",
+          "type": "numeric",
           "primaryKey": false,
           "notNull": true
         },

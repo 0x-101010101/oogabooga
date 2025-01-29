@@ -12,11 +12,15 @@ import {
   priceData,
 } from '@oogabooga/database/src/schema/historical-pricing-schema'
 import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
+import type { ChainId } from 'sushi'
 import type { Address } from 'viem'
 
 export class PriceHistoryRepository {
+  public readonly chainId: string
   public readonly db: ReturnType<typeof createHistoricalPricingDb>
-  constructor(dbUrl: string) {
+
+  constructor(dbUrl: string, chainId: ChainId) {
+    this.chainId = chainId.toString()
     this.db = createHistoricalPricingDb(dbUrl)
   }
 
@@ -103,9 +107,12 @@ export class PriceHistoryRepository {
         )
 
         if (missingAddresses.length > 0) {
-          await tx
-            .insert(assets)
-            .values(missingAddresses.map((address) => ({ address })))
+          await tx.insert(assets).values(
+            missingAddresses.map((address) => ({
+              address,
+              chain_id: this.chainId,
+            })),
+          )
         }
         if (filteredData.length > 0) {
           await tx.insert(priceData).values(filteredData)
@@ -132,7 +139,9 @@ export class PriceHistoryRepository {
           .limit(1)
 
         if (existingAsset.length === 0) {
-          await tx.insert(assets).values({ address: data.address })
+          await tx
+            .insert(assets)
+            .values({ address: data.address, chain_id: this.chainId })
         }
         const insertResult = await tx
           .insert(priceData)

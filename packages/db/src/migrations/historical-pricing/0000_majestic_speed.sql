@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS "asset_data" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"address" varchar(42) NOT NULL,
+	"chain_id" numeric NOT NULL,
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "asset_data_address_unique" UNIQUE("address")
 );

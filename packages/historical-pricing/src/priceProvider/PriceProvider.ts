@@ -32,11 +32,14 @@ export class PriceProvider {
     pricingDbUrl: string,
     priceUpdateInterval: number,
   ) {
-    this.priceRepository = new PriceHistoryRepository(pricingDbUrl)
+    this.chainId = extractorClient.chainId
+    this.priceRepository = new PriceHistoryRepository(
+      pricingDbUrl,
+      this.chainId,
+    )
     this.priceUpdateInterval = priceUpdateInterval
     this.extractorClient = extractorClient
     this.logFilter = logFilter
-    this.chainId = extractorClient.chainId
   }
 
   updatePriceForAllBase() {

@@ -12,6 +12,7 @@ import { address } from './main-schema'
 export const assets = pgTable('asset_data', {
   id: serial('id').primaryKey(),
   address: address('address').notNull().unique(),
+  chain_id: numeric('chain_id').notNull(),
   created_at: timestamp('created_at').defaultNow(),
 })
 

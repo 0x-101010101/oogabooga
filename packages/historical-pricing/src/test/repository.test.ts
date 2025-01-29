@@ -3,6 +3,7 @@ import {
   assets,
   priceData,
 } from '@oogabooga/database/src/schema/historical-pricing-schema'
+import { ChainId } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import appConfig from '../config/config'
@@ -69,7 +70,10 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
   ]
 
   beforeAll(async () => {
-    repo = new PriceHistoryRepository(appConfig.pricingDbUrl)
+    repo = new PriceHistoryRepository(
+      appConfig.pricingDbUrl,
+      ChainId.BERACHAIN_BARTIO,
+    )
   })
 
   afterEach(async () => {
