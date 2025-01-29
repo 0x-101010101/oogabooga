@@ -1,6 +1,7 @@
 'use client'
 
 import Confetti from '@/components/confeti/confetti'
+import TestnetBanner from '@/components/testbet-banner/testnet-banner'
 import TokenRoutes from '@/components/token-route/token-routes'
 import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
@@ -34,14 +35,17 @@ const SwapFormWrapper = () => {
             unoptimized
           />
         ) : (
-          <>
-            <SwapForm
-              tradeData={tradeData}
-              isTradeDataLoading={isParamsChangedFetching}
-              gasEstimation={gasEstimation}
-            />
-            <TokenRoutes />
-          </>
+          <div className="flex flex-col gap-1">
+            <TestnetBanner />
+            <div className="flex flex-col lg:flex-row gap-1">
+              <SwapForm
+                tradeData={tradeData}
+                isTradeDataLoading={isParamsChangedFetching}
+                gasEstimation={gasEstimation}
+              />
+              <TokenRoutes />
+            </div>
+          </div>
         )}
       </div>
       <Confetti />
