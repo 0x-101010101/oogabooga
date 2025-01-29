@@ -5,7 +5,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
+import {
+  CONFIG,
+  type SupportedChainIds,
+  berachainMainnet,
+  getChainIdConfig,
+} from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
@@ -54,10 +59,10 @@ const ChainSelector = () => {
             <SelectItem key={curChainId} value={curChainId}>
               <div className="flex flex-row">
                 <Image
-                  src="/logos/berachain.png"
+                  src={`/logos/berachain.${curChainId === berachainMainnet.id ? 'png' : 'svg'}`}
                   alt="Berachain"
-                  width={30}
-                  height={30}
+                  width={curChainId === berachainMainnet.id ? 30 : 23}
+                  height={curChainId === berachainMainnet.id ? 30 : 23}
                   className="mr-2"
                 />
                 <p className="leading-[30px] m-0">
