@@ -92,7 +92,7 @@ export const testSwap = async (
       )
       return false
     }
-    logger.info(`👎 Failed for unexpected: ${res.errorName}`)
+    logger.error(`👎 Failed for unexpected: ${res.errorName}`, res)
     return false
   }
 
