@@ -64,7 +64,6 @@ export class PriceProvider {
       const priceData = this.blockQueue.get(blockNumber)
       if (priceData) {
         await this.updateDbWithPriceData(blockNumber, priceData)
-        this.blockQueue.delete(blockNumber)
       }
       this.blockQueue.delete(blockNumber)
     }
