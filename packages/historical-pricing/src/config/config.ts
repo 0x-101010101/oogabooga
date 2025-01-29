@@ -17,12 +17,14 @@ const envsSchema = z.object({
     .string({
       required_error: 'Sentry dsn url is required',
     })
-    .nonempty(),
+    .nonempty()
+    .default(''),
   SENTRY_ENVIRONMENT: z
     .string({
       required_error: 'Sentry Env is required',
     })
-    .nonempty(),
+    .nonempty()
+    .default(''),
 })
 
 const envVars = {
