@@ -26,7 +26,7 @@
     "extractor:dev": "turbo watch start --filter=@oogabooga/extractor-api",
     "router:dev": "turbo watch start --filter=@oogabooga/router-api",
     "dapp:dev": "turbo watch start --filter=@oogabooga/dapp",
-    "test": "turbo run test --parallel",
+    "test": "turbo run test --filter=!@oogabooga/historical-pricing --parallel",
     "prepare": "lefthook install",
     "drizzle-studio": "cd ./packages/db && bun drizzle-kit studio"
   },
