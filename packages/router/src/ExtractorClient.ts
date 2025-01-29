@@ -67,6 +67,7 @@ export class ExtractorClient {
     debugPrint = false,
   ) {
     this.chainId = chainId
+
     this.extractorServer = extractorServer
     this.poolUpdateInterval = poolUpdateInterval
     this.requestedPairsUpdateInterval = requestedPairsUpdateInterval
