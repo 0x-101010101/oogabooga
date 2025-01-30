@@ -158,7 +158,7 @@ export class PriceProvider {
   }
 
   private async updateDbWithPriceData(blockNumber: number, priceData: any[]) {
-    const batchSize = 100
+    const batchSize = 200
     const totalOperations = priceData.length
     try {
       for (

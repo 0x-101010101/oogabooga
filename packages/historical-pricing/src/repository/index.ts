@@ -34,10 +34,12 @@ export class PriceHistoryRepository {
           const addDataRes = await tx
             .insert(priceData)
             .values(data)
+            .onConflictDoNothing()
             .returning({ ids: priceData.address })
 
           if (addDataRes.length === 0) {
-            throw new Error('Error adding priceData batch update/insert')
+            logger.info('[addBatchPriceData]: No entries added!')
+            return
           }
         }
         logger.info('[addBatchPriceData]: Batch Update Success!')
