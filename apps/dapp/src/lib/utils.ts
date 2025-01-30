@@ -5,6 +5,7 @@ import {
   IS_DEV_ENV,
   type SupportedChainIds,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
+  berachainMainnet,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
@@ -347,3 +348,6 @@ export const getTwitterUsername = (twitterLink: string): string | null => {
   const match = twitterLink.match(regex)
   return match ? match[1] : null
 }
+
+export const isBerachainMainnet = (chainId: number | undefined) =>
+  chainId === berachainMainnet.id

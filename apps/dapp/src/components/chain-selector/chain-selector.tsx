@@ -5,14 +5,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  CONFIG,
-  type SupportedChainIds,
-  berachainMainnet,
-  getChainIdConfig,
-} from '@/config/env'
+import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { isBerachainMainnet } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -48,7 +44,9 @@ const ChainSelector = () => {
 
   return (
     <Select defaultValue="bArtio" value={chainId} onValueChange={changeChain}>
-      <SelectTrigger className="w-[130px] ">
+      <SelectTrigger
+        className={`${isBerachainMainnet(chainId) ? 'w-[150px]' : 'w-[130px]'} `}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -59,10 +57,10 @@ const ChainSelector = () => {
             <SelectItem key={curChainId} value={curChainId}>
               <div className="flex flex-row">
                 <Image
-                  src={`/logos/berachain.${curChainId === berachainMainnet.id ? 'png' : 'svg'}`}
+                  src={`/logos/berachain.${isBerachainMainnet(curChainId) ? 'png' : 'svg'}`}
                   alt="Berachain"
-                  width={curChainId === berachainMainnet.id ? 30 : 23}
-                  height={curChainId === berachainMainnet.id ? 30 : 23}
+                  width={isBerachainMainnet(curChainId) ? 30 : 23}
+                  height={isBerachainMainnet(curChainId) ? 30 : 23}
                   className="mr-2"
                 />
                 <p className="leading-[30px] m-0">

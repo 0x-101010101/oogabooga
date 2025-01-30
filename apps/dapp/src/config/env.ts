@@ -12,12 +12,12 @@ export const berachainMainnet = {
   rpcUrls: {
     default: {
       http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
       ],
     },
     public: {
       http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
       ],
     },
   },
@@ -32,12 +32,8 @@ export const berachainMainnet = {
   },
 } satisfies Chain
 
-export const DEFAULT_CHAIN_ID = IS_DEV_ENV
-  ? berachainMainnet.id
-  : berachainTestnetbArtio.id
-export const DEFAULT_CHAIN = IS_DEV_ENV
-  ? berachainMainnet
-  : berachainTestnetbArtio
+export const DEFAULT_CHAIN_ID = berachainMainnet.id
+export const DEFAULT_CHAIN = berachainMainnet
 
 type ChainConfig = {
   OB_API_BASE_URL: string
@@ -92,7 +88,8 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachainMainnet.id]: {
     //todo
-    OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
+    OB_API_BASE_URL:
+      'https://internal-gateway-mainnet-development-testnet.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
     SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
     OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',

@@ -9,7 +9,7 @@ const TestnetBanner = () => {
 
   const { isMobile } = usePageSize()
 
-  if (!chainId && chainId === berachainMainnet.id) return null
+  if (!chainId || chainId === berachainMainnet.id) return null
 
   return (
     <div className="flex flex-row w-fit lg:mx-[10px] mt-2 max-w-[410px] lg:max-w-full ml-[5px]">
