@@ -177,6 +177,8 @@ export class PriceProvider {
     }
   }
 
+  // this code is ported from the original Price Provider
+  // from the router package
   private updateBestPrices(
     prices: Map<Address, Map<Address, number>>,
     allTokens: Set<Address>,
