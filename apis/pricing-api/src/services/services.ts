@@ -17,7 +17,7 @@ import {
 
 export const historicalPriceprovider = new HistoricalPriceProvider(
   CHAIN_ID as PublicClientConfigChainIds,
-  `https://${EXTRACTOR_SERVER}` as string,
+  EXTRACTOR_SERVER as string,
   POOL_UPDATE_INTERVAL(CHAIN_ID),
   REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID),
   RPC_URL,
