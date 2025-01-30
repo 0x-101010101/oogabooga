@@ -1,13 +1,23 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { globalConfigs } from '@oogabooga/config-manager/config'
-import { zNumericLiteral } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from 'sushi'
 
-export const INDEXER_SUPPORTED_CHAIN_IDS = z.union([
-  zNumericLiteral(ChainId.BERACHAIN_BARTIO),
-  zNumericLiteral(ChainId.BERACHAIN_CARTIO),
-])
+export const INDEXER_SUPPORTED_CHAIN_IDS = [
+  ChainId.BERACHAIN_BARTIO,
+  ChainId.BERACHAIN_CARTIO,
+  ChainId.BERACHAIN,
+] as const
+
+type IndexerSupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
+
+function isIndexerSupportedChainId(
+  chainId: number,
+): chainId is (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number] {
+  return INDEXER_SUPPORTED_CHAIN_IDS.includes(
+    chainId as IndexerSupportedChainId,
+  )
+}
 
 export const {
   CHAIN_ID,
@@ -28,7 +38,7 @@ export const {
   EXTRACTOR_URL: z.string().url(),
   DATABASE_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
-  CHAIN_ID: INDEXER_SUPPORTED_CHAIN_IDS,
+  CHAIN_ID: z.coerce.number().refine(isIndexerSupportedChainId),
   TWITTER_TOKEN: z.string(),
 })
 

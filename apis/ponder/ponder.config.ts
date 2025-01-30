@@ -1,5 +1,5 @@
 import { z } from '@oogabooga/core/zod'
-import { getConfig } from '@oogabooga/ponder/config'
+import { getConfig } from '@oogabooga/ponder/config/testnet'
 
 const { PONDER_RPC_URL_42161, PONDER_RPC_URL_80084, PONDER_RPC_URL_80000 } = z
   .object({

@@ -51,6 +51,7 @@
     },
     "dev": {
       "dependsOn": ["^build", "generate"],
+      "env": ["PONDER_RPC_API_KEY_80094", "PONDER_RPC_URL_80094"],
       "cache": false,
       "persistent": true
     },
@@ -88,7 +89,9 @@
         "NEXT_PUBLIC_ENV_VARIANT",
         "NEXT_PUBLIC_VERCEL_ENV",
         "NEXT_PUBLIC_POSTHOG_KEY",
-        "NEXT_PUBLIC_GOOGLE_ANALYTICS"
+        "NEXT_PUBLIC_GOOGLE_ANALYTICS",
+        "PONDER_RPC_API_KEY_80094",
+        "PONDER_RPC_URL_80094"
       ],
       "cache": false,
       "persistent": true
