@@ -5,6 +5,7 @@ import { CONFIG, DEFAULT_CHAIN_ID } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { mapData } from '@/lib/swap'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
@@ -50,7 +51,9 @@ export const useFetchTradeData = ({
         parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals),
       ),
       maxSlippage: debouncedSlippage / 100,
-      to: isTradingCompetition ? CONFIG.TRADING_LEDGER_CONTRACT : address,
+      to: isTradingCompetition
+        ? CONFIG.TRADING_LEDGER_CONTRACT
+        : (address ?? DEFAULT_SIMULATION_ADDRESS),
       liquidityProviders:
         debouncedLiquidityProviders.length === allLiquidityProviders.length
           ? undefined

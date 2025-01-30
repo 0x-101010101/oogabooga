@@ -143,10 +143,15 @@ export function getUnlimitedBalanceStateOverrides(
           slot: getSlotForOZERC20Allowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),
         },
-        {
-          slot: getSlotForOZERC20Balance(owner),
-          value: numberToHex(balance, { size: 32 }),
-        },
+        // Edge case for dirac token on bArtio
+        ...(token === '0x277aaDBd9ea3dB8Fe9eA40eA6E09F6203724BdaE'
+          ? []
+          : [
+              {
+                slot: getSlotForOZERC20Balance(owner),
+                value: numberToHex(balance, { size: 32 }),
+              },
+            ]),
         {
           slot: getSlotForOZUpERC20Allowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),

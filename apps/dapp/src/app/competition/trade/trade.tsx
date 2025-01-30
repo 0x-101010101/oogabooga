@@ -14,6 +14,7 @@ const Trade = () => {
     isLoading,
     isParamsChangedFetching,
     gasEstimation,
+    isFetching,
   } = useTradeData({ isTradingCompetition: true })
 
   useFetchLiquidityProviders()
@@ -37,6 +38,7 @@ const Trade = () => {
               isTradeDataLoading={isParamsChangedFetching}
               gasEstimation={gasEstimation}
               isTradingCompetition={true}
+              isFetching={isFetching}
             />
             <TokenRoutes />
           </>
