@@ -11,7 +11,6 @@ watchPatterns = [
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/health"
 sleepApplication = true
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
