@@ -4,7 +4,7 @@ import { ChainId } from 'sushi'
 import { PriceHistoryRepository } from '../src/repository'
 import type { PriceDataEntry } from '../src/types'
 
-logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
+logger.init('historical-pricing', 'N/A', '', '')
 
 const PRICING_DB_URL = '' // add to test
 

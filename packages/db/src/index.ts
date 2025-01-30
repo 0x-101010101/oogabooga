@@ -1,15 +1,16 @@
 import { asc, desc, eq, gt, gte, inArray, lt, lte } from 'drizzle-orm'
-import { drizzle } from 'drizzle-orm/neon-serverless'
+import { drizzle as neonDrizzle } from 'drizzle-orm/neon-serverless'
+import { drizzle } from 'drizzle-orm/postgres-js'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as historicalPricingSchema from './schema/historical-pricing-schema'
 import * as mainSchema from './schema/main-schema'
 
 function createDb(databaseUrl: string) {
-  return drizzle(databaseUrl, { schema: mainSchema })
+  return neonDrizzle(databaseUrl, { schema: mainSchema })
 }
 
 function createAnalyticsDb(databaseUrl: string) {
-  return drizzle(databaseUrl, { schema: analyticsSchema })
+  return neonDrizzle(databaseUrl, { schema: analyticsSchema })
 }
 
 function createHistoricalPricingDb(databaseUrl: string) {

@@ -3,7 +3,7 @@ import { createHistoricalPricingDb } from '@oogabooga/database'
 import { ChainId } from 'sushi'
 import { PriceHistoryRepository } from '../src/repository'
 
-logger.init('historical-pricing', 'N/A', 'N/A', 'N/A')
+logger.init('historical-pricing', 'N/A', '', '')
 
 const PRICING_DB_URL = '' // add to test
 
