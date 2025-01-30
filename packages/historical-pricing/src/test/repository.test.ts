@@ -1,4 +1,4 @@
-import { eq, inArray } from '@oogabooga/database'
+import { createHistoricalPricingDb, eq, inArray } from '@oogabooga/database'
 import {
   assets,
   priceData,
@@ -6,7 +6,6 @@ import {
 import { ChainId } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import appConfig from '../config'
 import { PriceHistoryRepository } from '../repository'
 import type { PriceDataEntry } from '../types'
 
@@ -76,7 +75,7 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
 
   beforeAll(async () => {
     repo = new PriceHistoryRepository(
-      appConfig.pricingDbUrl,
+      createHistoricalPricingDb(''),
       ChainId.BERACHAIN_BARTIO,
     )
   })
