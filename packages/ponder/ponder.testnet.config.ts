@@ -50,7 +50,10 @@ export const getConfig = ({
       OBExecutor: {
         network: 'bArtioBerachain',
         abi: OBExecutorAbi,
-        address: '0x16AF8dFE7584C94e04c764CA004B5D5feB72fA9f',
+        address: [
+          '0x16AF8dFE7584C94e04c764CA004B5D5feB72fA9f',
+          '0x92bfc41b2980131386629e67253387cdc5754c04',
+        ],
         startBlock: 7651849,
       },
       Router: {

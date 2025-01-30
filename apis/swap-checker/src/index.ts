@@ -1,53 +1,92 @@
-import { createElysiaCore, t } from '@oogabooga/core/elysia'
+import {
+  createElysiaCore,
+  t,
+  tAddress,
+  tBigIntInput,
+} from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { testSwap } from './checker'
+import { testSwap, testSwapSingle } from './checker'
 import {
   ACCOUNT,
+  CONFIG,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  TRADES,
-  client,
+  getRouterAPIClient,
 } from './config'
 
-logger.init(
-  'swap-checker-api',
-  client.chain.id.toString(),
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-)
+logger.init('swap-checker-api', 'n/a', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 createElysiaCore({
   logger,
   port: PORT,
   prefix: '',
-}).get(
-  'swap',
-  async ({ error, query }) => {
-    const res = await Promise.all(
-      TRADES.map((trade) =>
-        testSwap(
-          trade.tokenIn,
-          trade.tokenOut,
-          trade.amount,
-          ACCOUNT,
-          query.env === 'production',
-          query.slippage,
+})
+  .get(
+    'swap',
+    async ({ error, query }) => {
+      const config = CONFIG[query.chainId]
+      const router = getRouterAPIClient(
+        query.env === 'production' ? config.prodRouter : config.devRouter,
+      )
+      const res = await Promise.all(
+        config.trades.map((trade) =>
+          testSwap(
+            config.client,
+            router,
+            trade.tokenIn,
+            trade.tokenOut,
+            trade.amount,
+            ACCOUNT,
+            query.env === 'production',
+            query.slippage,
+          ),
         ),
-      ),
-    )
-    if (res.every((x) => x)) {
-      return 'All swaps successful'
-    } else {
-      return error(400, 'Some failed')
-    }
-  },
-  {
-    query: t.Object({
-      env: t.UnionEnum(['production', 'development']),
-      slippage: t.Optional(
-        t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
-      ),
-    }),
-  },
-)
+      )
+      if (res.every((x) => x)) {
+        return 'All swaps successful'
+      } else {
+        return error(400, 'Some failed')
+      }
+    },
+    {
+      query: t.Object({
+        env: t.UnionEnum(['production', 'development']),
+        chainId: t.UnionEnum(['80084']),
+        slippage: t.Optional(
+          t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
+        ),
+      }),
+    },
+  )
+  .get(
+    'swap/single',
+    async ({ error, query }) => {
+      const config = CONFIG[query.chainId]
+      const router = getRouterAPIClient(
+        query.env === 'production' ? config.prodRouter : config.devRouter,
+      )
+      const res = await testSwapSingle(
+        config.client,
+        router,
+        query.tokenIn,
+        query.tokenOut,
+        query.amount,
+        query.sender ?? ACCOUNT,
+        query.env === 'production',
+        query.slippage,
+      )
+      return res ? 'Swap successful' : error(400, 'Swap failed')
+    },
+    {
+      query: t.Object({
+        env: t.UnionEnum(['production', 'development']),
+        chainId: t.UnionEnum(['80084']),
+        slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
+        tokenIn: tAddress(),
+        tokenOut: tAddress(),
+        amount: tBigIntInput(),
+        sender: t.Optional(tAddress()),
+      }),
+    },
+  )

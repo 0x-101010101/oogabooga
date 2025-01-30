@@ -1,5 +1,9 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
-import { WRAPPED_NATIVE_TOKEN_ADDRESS } from '@/config/env'
+import {
+  DEFAULT_CHAIN_ID,
+  type SupportedChainIds,
+  WRAPPED_NATIVE_TOKEN_ADDRESS,
+} from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
@@ -9,23 +13,26 @@ import { useMemo } from 'react'
 
 export const useBeraPrice = () => {
   const { chainId } = useObConfig()
+
+  const currentChainId = (chainId ?? DEFAULT_CHAIN_ID) as SupportedChainIds
   const { data, isFetching, error } = useQuery({
     queryKey: ['getTokenPrices', chainId],
-    queryFn: () => getTokenPrices(chainId!),
-    enabled: !!chainId,
+    queryFn: () => getTokenPrices(currentChainId),
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({ type: 'apiError', errors })
 
+  const currentBeraAddress = toLowerCaseAddress(
+    WRAPPED_NATIVE_TOKEN_ADDRESS[currentChainId],
+  )
+
   return {
     beraPrice: useMemo(
       () =>
-        chainId
-          ? // @ts-ignore
-            data?.[toLowerCaseAddress(WRAPPED_NATIVE_TOKEN_ADDRESS[chainId])]
-          : undefined,
-      [data, chainId],
+        // @ts-ignore
+        currentBeraAddress ? data?.[currentBeraAddress] : undefined,
+      [data, currentBeraAddress],
     ),
     isFetching,
   }

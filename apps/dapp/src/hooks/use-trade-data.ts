@@ -3,6 +3,7 @@ import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
+import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
@@ -21,7 +22,7 @@ type UseTradeDataParams = {
 }
 
 export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
-  const { address, chainId } = useAccount()
+  const { address } = useAccount()
   const setRouteData = useOBStore.use.setRouteData()
 
   const swapForm = useSwapFormContext()
@@ -42,7 +43,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
     queryFn: async (): Promise<
       { expectedOutput: bigint; gasUsed: bigint } | undefined
     > => {
-      if (!data?.hasExecutionArgs || !address) {
+      if (!data?.hasExecutionArgs) {
         return
       }
       const res = await client?.simulate({
@@ -55,11 +56,11 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
                 functionName: 'swap',
                 args: getTxnArgsWithMinOutput(data),
                 value: data.routerArgs.value ?? 0n,
-                from: address,
+                from: address ?? DEFAULT_SIMULATION_ADDRESS,
               },
             ],
             stateOverrides: getUnlimitedBalanceStateOverrides(
-              address,
+              address ?? DEFAULT_SIMULATION_ADDRESS,
               data.routerArgs.swapTokenInfo.inputToken,
               data.routerAddr,
             ),
@@ -79,8 +80,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
       data?.assumedAmountOut.toString(),
       isTradingCompetition,
     ],
-    enabled:
-      data?.status === 'Success' && !!address && !!chainId && !isFetching,
+    enabled: data?.status === 'Success' && !isFetching,
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])

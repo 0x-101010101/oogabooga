@@ -1,6 +1,7 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
 import {
+  DEFAULT_CHAIN_ID,
   IS_DEV_ENV,
   type SupportedChainIds,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
@@ -36,7 +37,9 @@ export const getNonNativeTokenAddress = (
   token: Token,
   chainId: SupportedChainIds,
 ): Address => {
-  return token.isNative ? WRAPPED_NATIVE_TOKEN_ADDRESS[chainId] : token.address
+  return token.isNative
+    ? WRAPPED_NATIVE_TOKEN_ADDRESS[chainId ?? DEFAULT_CHAIN_ID]
+    : token.address
 }
 
 // rounds amount to integer, 2 decimals if its 123.123123 or - 123.123123, to significantFigures = 3 if its 0.000023423423 -> 0.0000234

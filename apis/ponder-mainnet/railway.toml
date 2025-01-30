@@ -1,0 +1,18 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apis/ponder-mainnet/Dockerfile"
+watchPatterns = [
+    "apis/ponder-mainnet/**",
+    "packages/ponder/**",
+    "packages/core/**",
+    "!/*.md",
+    "package.json",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/ready"
+healthcheckTimeout = 172800
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"

@@ -17,7 +17,8 @@
   },
   "exports": {
     ".": "./index.ts",
-    "./config": "./ponder.config.ts",
+    "./config/mainnet": "./ponder.mainnet.config.ts",
+    "./config/testnet": "./ponder.testnet.config.ts",
     "./schema": "./schema.ts",
     "./ponder-schema": "./ponder.schema.ts"
   }
