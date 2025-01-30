@@ -41,8 +41,10 @@ export class PriceHistoryRepository {
             logger.info('[addBatchPriceData]: No entries added!')
             return
           }
+          logger.info(
+            `[addBatchPriceData]: Success! Updated ${addDataRes.length} entries`,
+          )
         }
-        logger.info('[addBatchPriceData]: Batch Update Success!')
       })
     } catch (error) {
       logger.error(`[PriceHistoryRepository] [addBatchPriceData]: ${error}`)
