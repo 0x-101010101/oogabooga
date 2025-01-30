@@ -1,5 +1,6 @@
 import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { LiquidityProviders } from 'sushi'
 import { OBRouterAbi } from 'sushi/abi'
 import { RouteStatus } from 'sushi/tines'
 import {
@@ -23,17 +24,21 @@ export const testSwapSingle = async (
   account: Address,
   isProd: boolean,
   maxSlippage = 0.001,
+  liquidityProviders?: LiquidityProviders[] | undefined,
 ): Promise<boolean> => {
   const queryStart = performance.now()
+
   const swapQuery = await router.route.swap.v1.get({
-    $query: {
+    query: {
+      tokenIn,
+      tokenOut,
       amount,
-      tokenIn: tokenIn,
-      tokenOut: tokenOut,
       to: account,
       maxSlippage,
+      liquidityProviders,
     },
   })
+
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
     logger.warning('Swap request failed', {
@@ -127,7 +132,7 @@ export const testSwapSingle = async (
   }
 
   logger.info(
-    `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)}`,
+    `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : 'All liquidity providers'}`,
   )
   return true
 }
@@ -147,7 +152,7 @@ export const testSwap = async (
   )
   const queryStart = performance.now()
   const swapQuery = await router.route.swap.v1.get({
-    $query: {
+    query: {
       amount: BigInt(amount),
       tokenIn: tokenIn.address,
       tokenOut: tokenOut.address,

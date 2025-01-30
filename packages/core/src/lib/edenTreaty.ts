@@ -1,1 +1,1 @@
-export { edenTreaty } from '@elysiajs/eden'
+export { edenTreaty, treaty } from '@elysiajs/eden'

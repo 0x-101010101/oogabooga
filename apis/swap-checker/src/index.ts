@@ -5,6 +5,7 @@ import {
   tBigIntInput,
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { LiquidityProviders } from 'sushi/router'
 import { testSwap, testSwapSingle } from './checker'
 import {
   ACCOUNT,
@@ -75,6 +76,7 @@ createElysiaCore({
         query.sender ?? ACCOUNT,
         query.env === 'production',
         query.slippage,
+        query.liquidityProviders,
       )
       return res ? 'Swap successful' : error(400, 'Swap failed')
     },
@@ -87,6 +89,7 @@ createElysiaCore({
         tokenOut: tAddress(),
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
+        liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
       }),
     },
   )

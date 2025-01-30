@@ -1,5 +1,5 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import { ChainId } from 'sushi'
@@ -94,6 +94,6 @@ export const CONFIG = {
   // [ChainId.BERACHAIN_CARTIO]: {},
 } satisfies Record<SupportedChainId, Config>
 
-export const getRouterAPIClient = (url: string) => edenTreaty<RouterAPI>(url)
+export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
 
 export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
