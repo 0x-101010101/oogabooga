@@ -135,7 +135,14 @@ const SwapForm = ({
   })
 
   const isTradingDataLoading =
-    isAllowanceFetching || isAskForAllowancePending || isPending || isFetching
+    isAllowanceFetching ||
+    isAskForAllowancePending ||
+    isPending ||
+    (isSufficientAllowance &&
+      (gasEstimation.isFetching ||
+        (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
+    (isSufficientAllowance &&
+      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing))
 
   return (
     <>
