@@ -86,6 +86,7 @@ export class PythPriceWatcher {
       }
     } catch (error) {
       logger.extractorWarning(`HSV2: Updated Prices: Failed ${error}`)
+      setTimeout(() => this.streamAssetPrices(callBack), 5000)
     } finally {
       this.isStreaming = false
     }
