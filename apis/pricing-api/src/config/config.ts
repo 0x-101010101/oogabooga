@@ -21,7 +21,7 @@ export const {
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
-  EXTRACTOR_SERVER: z.string().url(),
+  EXTRACTOR_SERVER: z.string(),
   PRICING_DATABASE_URL: z.string(),
 })
 
