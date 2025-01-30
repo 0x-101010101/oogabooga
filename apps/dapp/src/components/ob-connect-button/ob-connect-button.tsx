@@ -12,7 +12,6 @@ import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { type Chain, extractChain } from 'viem'
-import { berachainTestnetbArtio } from 'viem/chains'
 import { useEnsName } from 'wagmi'
 
 type ObConnectButtonProps = {
@@ -38,7 +37,7 @@ const ObConnectButton = ({
   wrongNetworkLabel,
   customChainIds,
 }: ObConnectButtonProps) => {
-  const { allowedChainIDs, address } = useObConfig()
+  const { allowedChainIDs, address, chainId } = useObConfig()
 
   const allowedButtonChains =
     ((customChainIds ? customChainIds : allowedChainIDs)?.map(
@@ -51,7 +50,7 @@ const ObConnectButton = ({
 
   const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({
     address,
-    chainId: berachainTestnetbArtio.id,
+    chainId: chainId,
   })
 
   const beranamesDomain = ensName?.replace('.bera', BERANAMES_DOMAIN_END)
