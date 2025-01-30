@@ -28,7 +28,8 @@ export const useObConfig = () => {
     tokenURI: '/ooga-logo.png',
     address: currentChainConfig
       ? currentChainConfig.OOGA_TOKEN_ADDRESS
-      : CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
+      : //@ts-ignore
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
 
@@ -40,7 +41,8 @@ export const useObConfig = () => {
     tokenURI: '/sooga-logo.png',
     address: currentChainConfig
       ? currentChainConfig.SOOGA_TOKEN_ADDRESS
-      : CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].SOOGA_TOKEN_ADDRESS,
+      : //@ts-ignore
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].SOOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
 

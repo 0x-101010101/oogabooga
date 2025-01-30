@@ -18,11 +18,13 @@ import { useReadContracts } from 'wagmi'
 type UseUsageAllocationParams = {
   isAllocation: boolean
   onSuccess?: () => void
+  enabled?: boolean
 }
 
 export const useSoogaAllocation = ({
   isAllocation,
   onSuccess,
+  enabled,
 }: UseUsageAllocationParams) => {
   const {
     address,
@@ -60,7 +62,7 @@ export const useSoogaAllocation = ({
       },
     ],
     query: {
-      enabled: !!address && !!chainId,
+      enabled: !!address && !!chainId && enabled,
     },
   })
 

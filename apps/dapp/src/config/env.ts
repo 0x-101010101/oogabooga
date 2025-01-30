@@ -6,7 +6,7 @@ const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 export const berachainMainnet = {
-  id: 80094,
+  id: 80094 as 8094,
   name: 'Berachain Mainnet',
   nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
   rpcUrls: {
@@ -82,17 +82,16 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
   {
     [berachainTestnetbArtio.id]: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
     [berachainTestnetcArtio.id]: '0x6969696969696969696969696969696969696969',
-    [berachainMainnet.id]: '0x6969696969696969696969696969696969696969', //todo
+    [berachainMainnet.id]: '0x6969696969696969696969696969696969696969',
   }
 
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachainMainnet.id]: {
-    //todo
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-development-testnet.up.railway.app',
-    OOGA_TOKEN_ADDRESS: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
-    SOOGA_TOKEN_ADDRESS: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
-    OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
+    OOGA_TOKEN_ADDRESS: '0x',
+    SOOGA_TOKEN_ADDRESS: '0x',
+    OOGA_REWARDS_ADDRESS: '0x',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
   },

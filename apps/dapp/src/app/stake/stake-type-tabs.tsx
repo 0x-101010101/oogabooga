@@ -9,9 +9,11 @@ import Cooldowns from '@/app/stake/cooldowns/cooldowns'
 import StakeForm from '@/app/stake/stake-form/stake-form'
 import StakingStats from '@/app/stake/staking-stats/staking-stats'
 import UnstakeForm from '@/app/stake/unstake-form/unstake-form'
+import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
+import { isBerachainMainnet } from '@/lib/utils'
 import { useEffect } from 'react'
 
 const StakeTypeTabs = () => {
@@ -37,7 +39,22 @@ const StakeTypeTabs = () => {
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {chainId && (
+      {isBerachainMainnet(chainId) && (
+        <ObCard
+          containerClasses="lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[463px] m-0"
+          contentClasses="pb-2 border-none"
+          content={
+            <div>
+              <p className="text-[22px]">Prepare to stake – launching soon!</p>
+              <p className="text-[13px] text-[#787878]">
+                You'll be able to stake your tokens after TGE
+              </p>
+            </div>
+          }
+        />
+      )}
+
+      {chainId && !isBerachainMainnet(chainId) && (
         <ObTabs
           activeTab={formType}
           tabs={STAKE_FORM_TABS}
@@ -50,7 +67,7 @@ const StakeTypeTabs = () => {
 
       <StakingStats />
 
-      {chainId && (
+      {chainId && !isBerachainMainnet(chainId) && (
         <>
           {formType === STAKE_FORM_TABS[0].value && <StakeForm />}
 
