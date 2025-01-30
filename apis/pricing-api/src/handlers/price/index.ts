@@ -1,5 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { createHistoricalPricingDb } from '@oogabooga/database'
 import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository'
 import {
   CHAIN_ID,
@@ -17,7 +18,8 @@ import { priceProvider } from '../../services/services'
 
 logger.init('pricing-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-const repo = new PriceHistoryRepository(PRICING_DATABASE_URL, CHAIN_ID)
+const db = createHistoricalPricingDb(PRICING_DATABASE_URL)
+const repo = new PriceHistoryRepository(db, CHAIN_ID)
 const priceStatistics = new RequestStatistics('PricesV2', 60_000)
 
 priceStatistics.start()
