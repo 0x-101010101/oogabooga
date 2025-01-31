@@ -131,6 +131,25 @@ describe('Binary Serialization', () => {
       expect(i).equals(testValues.length)
     })
 
+    it('uint64 Fail', () => {
+      const testValues = [0x10000000000000000, -1]
+      const expectedValues = [0, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.uint64(val)
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint64()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
+    })
+
     it('float64', () => {
       const testValues = float64TestValues
       const serializer = new BinWriteStream()
