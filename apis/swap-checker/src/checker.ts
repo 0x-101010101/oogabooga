@@ -25,7 +25,7 @@ export const testSwapSingle = async (
   isProd: boolean,
   maxSlippage = 0.001,
   liquidityProviders?: LiquidityProviders[] | undefined,
-): Promise<boolean> => {
+): Promise<[boolean, string]> => {
   const queryStart = performance.now()
 
   const swapQuery = await router.route.swap.v1.get({
@@ -41,24 +41,26 @@ export const testSwapSingle = async (
 
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
-    logger.warning('Swap request failed', {
+    const res = 'Swap request failed'
+    logger.warning(res, {
       tokenIn,
       tokenOut,
       amount,
       account,
     })
-    return false
+    return [false, res]
   }
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    logger.info('🚫 No way')
-    return false
+    const res = '🚫 No way'
+    logger.info(res)
+    return [false, res]
   }
 
   if (!tradeData.hasExecutionArgs) {
-    logger.error('Unexecpted no execution args', tradeData)
-    return false
+    logger.error('Unexpected no execution args', tradeData)
+    return [false, `Unexpected no execution args ${tradeData}`]
   }
 
   const stateOverrides = getUnlimitedBalanceStateOverrides(
@@ -122,19 +124,18 @@ export const testSwapSingle = async (
       abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
     })
     if (res.errorName === 'SlippageExceeded') {
-      logger.info(
-        `🚫 ${isProd ? 'PROD' : 'DEV'} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`,
-      )
-      return false
+      const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+      logger.info(desc)
+      return [false, desc]
     }
-    logger.error(`👎 Failed for unexpected: ${res.errorName}`, res)
-    return false
+    const desc = `👎 Failed for unexpected: ${res.errorName}`
+    logger.error(desc, res)
+    return [false, desc]
   }
 
-  logger.info(
-    `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : 'All liquidity providers'}`,
-  )
-  return true
+  const desc = `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
+  logger.info(desc)
+  return [true, desc]
 }
 
 export const testSwap = async (
@@ -146,10 +147,7 @@ export const testSwap = async (
   account: Address,
   isProd: boolean,
   maxSlippage = 0.001,
-): Promise<boolean> => {
-  logger.info(
-    `Testing ${formatUnits(amount, tokenOut.decimals)} ${tokenIn.symbol} => ${tokenOut.symbol}`,
-  )
+): Promise<[boolean, string]> => {
   const queryStart = performance.now()
   const swapQuery = await router.route.swap.v1.get({
     query: {
@@ -162,24 +160,26 @@ export const testSwap = async (
   })
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
-    logger.warning('Swap request failed', {
+    const res = 'Swap request failed'
+    logger.warning(res, {
       tokenIn,
       tokenOut,
       amount,
       account,
     })
-    return false
+    return [false, res]
   }
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    logger.info('🚫 No way')
-    return false
+    const res = '🚫 No way'
+    logger.info(res)
+    return [false, res]
   }
 
   if (!tradeData.hasExecutionArgs) {
-    logger.error('Unexecpted no execution args', tradeData)
-    return false
+    logger.error('Unexpected no execution args', tradeData)
+    return [false, `Unexpected no execution args ${tradeData}`]
   }
 
   const stateOverrides = getUnlimitedBalanceStateOverrides(
@@ -214,17 +214,16 @@ export const testSwap = async (
       abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
     })
     if (res.errorName === 'SlippageExceeded') {
-      logger.info(
-        `🚫 ${isProd ? 'prod' : 'dev'} Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`,
-      )
-      return false
+      const desc = `🚫 ${isProd ? 'prod' : 'dev'} Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+      logger.info(desc)
+      return [false, desc]
     }
-    logger.error(`👎 Failed for unexpected: ${res.errorName}`, res)
-    return false
+    const desc = `👎 Failed for unexpected: ${res.errorName}`
+    logger.error(desc, res)
+    return [false, desc]
   }
 
-  logger.info(
-    `✅ Success: ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOut.decimals)}`,
-  )
-  return true
+  const desc = `✅ Success: ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOut.decimals)}`
+  logger.info(desc)
+  return [true, desc]
 }
