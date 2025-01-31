@@ -66,7 +66,7 @@ const app = new Elysia({
           ) {
             return error(
               422,
-              `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
+              `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? query.tokenIn : query.tokenOut}`,
             )
           }
         }
