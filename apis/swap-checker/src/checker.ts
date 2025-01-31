@@ -53,7 +53,7 @@ export const testSwapSingle = async (
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = '🚫 No way'
+    const res = `🚫 No way ${amount} ${tokenIn} -> ${tokenOut}`
     logger.info(res)
     return [false, res]
   }
@@ -172,7 +172,7 @@ export const testSwap = async (
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = '🚫 No way'
+    const res = `🚫 No way ${amount} ${tokenIn.symbol} -> ${tokenOut.symbol}`
     logger.info(res)
     return [false, res]
   }
