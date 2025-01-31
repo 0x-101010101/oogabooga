@@ -129,11 +129,11 @@ export const testSwapSingle = async (
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${res.errorName}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${e}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e}`
       logger.error(desc, e)
       return [false, desc]
     }
@@ -225,11 +225,11 @@ export const testSwap = async (
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${res.errorName}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${res.errorName}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${e}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${e}`
       logger.error(desc, e)
       return [false, desc]
     }
