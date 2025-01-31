@@ -65,6 +65,21 @@ describe('Binary Serialization', () => {
       expect(i).equals(testValues.length)
     })
 
+    it('uint8 Fail', () => {
+      const testValues = [104857674635353, -1]
+      const expectedValues = [89, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint8(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint8()
+        expect(val).equals(expectedValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
     it('uint16', () => {
       const testValues = [0, 5, 256, 1 << 15]
       const serializer = new BinWriteStream()
@@ -74,6 +89,21 @@ describe('Binary Serialization', () => {
       for (; deserializer.restBytes() > 0; ++i) {
         const val = deserializer.uint16()
         expect(val).equals(testValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
+    it('uint16 Fail', () => {
+      const testValues = [104857674635353, -1]
+      const expectedValues = [55385, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint16(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint16()
+        expect(val).equals(expectedValues[i])
       }
       expect(i).equals(testValues.length)
     })
@@ -104,6 +134,21 @@ describe('Binary Serialization', () => {
       expect(i).equals(testValues.length)
     })
 
+    it('uint24 Fail', () => {
+      const testValues = [104857674635353, -1]
+      const expectedValues = [7526489, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint24(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint24()
+        expect(val).equals(expectedValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
     it('uint32', () => {
       const testValues = uint32TestValues
       const serializer = new BinWriteStream()
@@ -113,6 +158,21 @@ describe('Binary Serialization', () => {
       for (; deserializer.restBytes() > 0; ++i) {
         const val = deserializer.uint32()
         expect(val).equals(testValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
+    it('uint32 Fail', () => {
+      const testValues = [17364537372826363722n, -1]
+      const expectedValues = [1146054656, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint32(Number(val)))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint32()
+        expect(val).equals(expectedValues[i])
       }
       expect(i).equals(testValues.length)
     })
@@ -128,6 +188,28 @@ describe('Binary Serialization', () => {
         expect(val).equals(testValues[i])
       }
       expect(i).equals(testValues.length)
+    })
+
+    it('float64 Fail', () => {
+      const testValues = [
+        0x2a3b49876543210c5d,
+        1234567890123456789012345678901234567890n,
+      ]
+      const expectedValues = [779035345686326400000, 1.2345678901234568e39]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.float64(Number(val))
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.float64()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
     })
 
     it('float64 not 8-aligned position', () => {
@@ -197,6 +279,31 @@ describe('Binary Serialization', () => {
       expect(i).equals(testValues.length)
     })
 
+    it('str16UTF8 Fail', () => {
+      const testValues = [
+        0x2a3b49876543210c5d,
+        1234567890123456789012345678901234567890n,
+      ]
+      const expectedValues = [
+        '779035345686326400000',
+        '1234567890123456789012345678901234567890',
+      ]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.str16UTF8(val.toString())
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.str16UTF8()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
+    })
+
     it('str16UTF16', () => {
       const testValues = stringTestValues
       const serializer = new BinWriteStream()
@@ -210,6 +317,31 @@ describe('Binary Serialization', () => {
       expect(i).equals(testValues.length)
     })
 
+    it('str16UTF16 Fail', () => {
+      const testValues = [
+        0x2a3b49876543210c5d,
+        1234567890123456789012345678901234567890n,
+      ]
+      const expectedValues = [
+        '779035345686326400000',
+        '1234567890123456789012345678901234567890',
+      ]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.str16UTF16(val.toString())
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.str16UTF16()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
+    })
+
     it('address', () => {
       const testValues = addressTestValues
       const serializer = new BinWriteStream()
@@ -221,6 +353,31 @@ describe('Binary Serialization', () => {
         expect(val).equals(testValues[i])
       }
       expect(i).equals(testValues.length)
+    })
+
+    it('address Fail', () => {
+      const testValues = [
+        0x2a3b49876543210c5d,
+        1234567890123456789012345678901234567890n,
+      ]
+      const expectedValues = [
+        '0x0000000000000000000009035345686326400000',
+        '0x0034567890123456789012345678901234567890',
+      ]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.address(val.toString())
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.address()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
     })
 
     it.skip('uint32 timing', () => {
