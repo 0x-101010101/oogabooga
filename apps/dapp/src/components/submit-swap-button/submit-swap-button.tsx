@@ -95,7 +95,7 @@ const SubmitSwapButton = ({
       onClick={debouncedHandleClick}
       disabled={isSwapButtonDisabled}
       className="w-full text-accent-foreground"
-      isLoading={isLoading && isEnoughBalance}
+      isLoading={isLoading && isEnoughBalance && !!toTokenAmount}
     >
       {swapButtonText}
     </Button>
