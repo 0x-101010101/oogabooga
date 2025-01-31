@@ -47,6 +47,7 @@ import {
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
+  PYTH_RETRY_INTERVAL,
   isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
@@ -188,6 +189,7 @@ function factoryHoneySwapV2(chainId: HoneySwapV2ChainId): FactoryHoneySwapV2 {
     honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoneySwap,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
   }
 }
 
