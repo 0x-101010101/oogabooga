@@ -34,11 +34,17 @@ async function handlerAll(_req: Request, res: Response) {
   ) {
     const start = performance.now()
     const poolCodes = extractor.getCurrentPoolCodes()
-    lastPoolsBlob = serializePoolsBinary(poolCodes, {
-      stateId: 1,
-      prevStateId: 0,
-      blockNumber: extractor.logFilter.lastProcessedBlock,
-    })
+    const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+
+    lastPoolsBlob = serializePoolsBinary(
+      poolCodes,
+      blockNumber as number | undefined,
+      {
+        stateId: 1,
+        prevStateId: 0,
+        blockNumber: extractor.logFilter.lastProcessedBlock,
+      },
+    )
     lastPoolsSerializationTime = Date.now()
     logger.info(
       `Pools binary serialization: ${poolCodes.length} pools ${Math.round(
@@ -70,7 +76,7 @@ function updateLastState(force = false): number {
     return lastStateId // updated recently
   if (newStateId === lastStateId) ++newStateId // can be equal theoretically
   const newPools = extractor.getCurrentPoolCodesUpdate()
-  const diff = serializePoolsBinary(newPools, {
+  const diff = serializePoolsBinary(newPools, undefined, {
     stateId: newStateId,
     prevStateId: lastStateId,
   })
@@ -85,7 +91,7 @@ function updateLastState(force = false): number {
 
 function makeNewAllPoolsBin(newstateId: number) {
   const pools = extractor.getCurrentPoolCodes()
-  const diff = serializePoolsBinary(pools, {
+  const diff = serializePoolsBinary(pools, undefined, {
     stateId: newstateId,
     prevStateId: 0,
   })

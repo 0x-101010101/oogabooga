@@ -51,7 +51,7 @@ export class PriceProvider {
 
   async updatePrices(currency: Currency) {
     try {
-      const blockNumber = this.extractorClient.lastProcessedBlock
+      const blockNumber = this.extractorClient.lastProcessedBlock?.toString()
       if (!blockNumber) return
 
       const pools = this.extractorClient
