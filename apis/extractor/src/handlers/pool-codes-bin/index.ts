@@ -37,6 +37,7 @@ async function handlerAll(_req: Request, res: Response) {
     lastPoolsBlob = serializePoolsBinary(poolCodes, {
       stateId: 1,
       prevStateId: 0,
+      blockNumber: extractor.logFilter.lastProcessedBlock,
     })
     lastPoolsSerializationTime = Date.now()
     logger.info(
