@@ -44,10 +44,10 @@ createElysiaCore({
           ),
         ),
       )
-      if (res.every((x) => x)) {
+      if (res.every(([success]) => success)) {
         return 'All swaps successful'
       } else {
-        return error(400, 'Some failed')
+        return error(400, ['Some failed', res])
       }
     },
     {
@@ -67,7 +67,7 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const res = await testSwapSingle(
+      const [success, res] = await testSwapSingle(
         config.client,
         router,
         query.tokenIn,
@@ -78,7 +78,9 @@ createElysiaCore({
         query.slippage,
         query.liquidityProviders,
       )
-      return res ? 'Swap successful' : error(400, 'Swap failed')
+      return success
+        ? ['Swap successful', res]
+        : error(400, ['Swap failed', res])
     },
     {
       query: t.Object({
