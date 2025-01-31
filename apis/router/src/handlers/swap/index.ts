@@ -94,11 +94,6 @@ export const swapController = new Elysia({
           !allowedTokenAddresses.find(
             (address) =>
               toLowerCaseAddress(address) ===
-              toLowerCaseAddress(tokenIn.address),
-          ) ||
-          !allowedTokenAddresses.find(
-            (address) =>
-              toLowerCaseAddress(address) ===
               toLowerCaseAddress(tokenOut.address),
           )
         ) {
@@ -125,14 +120,6 @@ export const swapController = new Elysia({
           maxSlippage: maxSlippage ?? 0.02,
           referralCode: 1,
           liquidityProviders,
-          config: isTradingCompetition
-            ? {
-                customBases:
-                  BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
-                    CHAIN_ID
-                  ],
-              }
-            : undefined,
         })
 
         swapRequestStatistics.requestWasProcessed(statistics, true)
