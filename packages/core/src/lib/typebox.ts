@@ -1,6 +1,7 @@
 import { Value } from '@sinclair/typebox/value'
-import { ValidationError, t } from 'elysia'
+import { t } from 'elysia'
 import { isAddress, isHex, maxUint256 } from 'viem'
+import { ValidationError } from './validationError'
 
 type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
 
