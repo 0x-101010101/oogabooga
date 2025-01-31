@@ -5,6 +5,7 @@ import {
   BinWriteStream,
 } from '../src/serializer/BinarySerialization'
 
+const uint64TestValues = [0, 256, 0x2a3b4c5d6c]
 const uint32TestValues = [0, 256, 0x2a3b4c5d]
 const uint24TestValues = [0, 256, 0x2a3b4c]
 const int24TestValues = [0, 256, 0x2a3b4c, -1, -256, 1 << (23 - 1), -(1 << 23)]
@@ -112,6 +113,19 @@ describe('Binary Serialization', () => {
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
         const val = deserializer.uint32()
+        expect(val).equals(testValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
+    it('uint64', () => {
+      const testValues = uint64TestValues
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint64(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint64()
         expect(val).equals(testValues[i])
       }
       expect(i).equals(testValues.length)

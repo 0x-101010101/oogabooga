@@ -46,7 +46,7 @@ export class PriceProvider {
 
   async updatePrices(currency: Currency) {
     try {
-      const blockNumber = this.extractorClient.lastProcessedBlock?.toString()
+      const blockNumber = this.extractorClient.lastProcessedBlock
       if (!blockNumber) return
 
       const pools = this.extractorClient
@@ -68,7 +68,7 @@ export class PriceProvider {
     chainId: ExtractorSupportedChainId,
     currency: Currency,
     pools: RPool[],
-    blockNumber: string,
+    blockNumber: number,
   ) {
     const start = performance.now()
     const bases =
@@ -152,7 +152,7 @@ export class PriceProvider {
     await this.updateDbWithPriceData(blockNumber, priceEntries)
   }
 
-  private async updateDbWithPriceData(blockNumber: string, priceData: any[]) {
+  private async updateDbWithPriceData(blockNumber: number, priceData: any[]) {
     const batchSize = 200
     const totalOperations = priceData.length
     try {

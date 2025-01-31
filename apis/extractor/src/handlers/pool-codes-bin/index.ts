@@ -34,17 +34,14 @@ async function handlerAll(_req: Request, res: Response) {
   ) {
     const start = performance.now()
     const poolCodes = extractor.getCurrentPoolCodes()
-    const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+    const blockNumber =
+      extractor.logFilter.lastProcessedBlock?.number ?? undefined
 
-    lastPoolsBlob = serializePoolsBinary(
-      poolCodes,
-      blockNumber as number | undefined,
-      {
-        stateId: 1,
-        prevStateId: 0,
-        blockNumber: extractor.logFilter.lastProcessedBlock,
-      },
-    )
+    lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, {
+      stateId: 1,
+      prevStateId: 0,
+      blockNumber: extractor.logFilter.lastProcessedBlock,
+    })
     lastPoolsSerializationTime = Date.now()
     logger.info(
       `Pools binary serialization: ${poolCodes.length} pools ${Math.round(

@@ -390,6 +390,8 @@ export function deserializePoolsBinary(
   existedTokens?: (a: string) => Token | undefined,
 ): {
   pools: PoolCode[]
+  // newTokens: Token[]
+  // existedTokensNumber: number
   blockNumber: number
   extraData: any
   finish: number
