@@ -250,10 +250,9 @@ export class ExtractorClient {
             return this.tokenMap.get(addr.toLowerCase())
           })
 
-          if (this.lastProcessedBlock !== blockNumber) {
-            this.lastProcessedBlock = blockNumber
-          }
           pos = finish
+          this.lastProcessedBlock = blockNumber
+
           if (prevStateId === 0) {
             this.poolCodesMap.clear()
             // this.tokenMap.clear()
