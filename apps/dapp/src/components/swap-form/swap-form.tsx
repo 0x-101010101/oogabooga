@@ -166,8 +166,9 @@ const SwapForm = ({
               }
               isPriceFetching={isTradeDataLoading}
               tokenBalance={fromTokenBalance}
+              isShowDisabledTokens={isTradingCompetition}
             />
-            <ReverseSwapDirection />
+            <ReverseSwapDirection isTradingCompetition={isTradingCompetition} />
             <SwapTokenAmountControl
               price={toTokenConversionRate}
               usdPrice={toTokenUsdPrice}
