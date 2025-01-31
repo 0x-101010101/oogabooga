@@ -1,0 +1,3 @@
+{
+  "extends": "@oogabooga/typescript-config/base.json"
+}

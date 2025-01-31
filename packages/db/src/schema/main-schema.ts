@@ -32,7 +32,7 @@ export const requestLogs = pgTable('request_logs', {
   time: timestamp('time'),
 })
 
-const blockNumber = (columnName: string) =>
+export const blockNumber = (columnName: string) =>
   bigint(columnName, { mode: 'number' })
 
 export const address = customType<{ data: Address; driverData: string }>({
