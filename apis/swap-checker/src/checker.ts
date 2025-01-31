@@ -119,18 +119,24 @@ export const testSwapSingle = async (
   const tokenOutDecimals = Number(result[0].calls[4].result)
 
   if (out.status === 'failure') {
-    const res = decodeErrorResult({
-      data: out.data,
-      abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
-    })
-    if (res.errorName === 'SlippageExceeded') {
-      const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
-      logger.info(desc)
+    try {
+      const res = decodeErrorResult({
+        data: out.data,
+        abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
+      })
+      if (res.errorName === 'SlippageExceeded') {
+        const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+        logger.info(desc)
+        return [false, desc]
+      }
+      const desc = `👎 Failed for unexpected: ${res.errorName}`
+      logger.error(desc, res)
+      return [false, desc]
+    } catch (e) {
+      const desc = `👎 Failed for unexpected: ${e}`
+      logger.error(desc, e)
       return [false, desc]
     }
-    const desc = `👎 Failed for unexpected: ${res.errorName}`
-    logger.error(desc, res)
-    return [false, desc]
   }
 
   const desc = `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
@@ -209,18 +215,24 @@ export const testSwap = async (
     `Gas: ${result[0].calls[0].gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
   )
   if (out.status === 'failure') {
-    const res = decodeErrorResult({
-      data: out.data,
-      abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
-    })
-    if (res.errorName === 'SlippageExceeded') {
-      const desc = `🚫 ${isProd ? 'prod' : 'dev'} Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
-      logger.info(desc)
+    try {
+      const res = decodeErrorResult({
+        data: out.data,
+        abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
+      })
+      if (res.errorName === 'SlippageExceeded') {
+        const desc = `🚫 ${isProd ? 'prod' : 'dev'} Failed due to slippage ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOut.decimals)} Actual: ${formatUnits(res.args[0], tokenOut.decimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+        logger.info(desc)
+        return [false, desc]
+      }
+      const desc = `👎 Failed for unexpected: ${res.errorName}`
+      logger.error(desc, res)
+      return [false, desc]
+    } catch (e) {
+      const desc = `👎 Failed for unexpected: ${e}`
+      logger.error(desc, e)
       return [false, desc]
     }
-    const desc = `👎 Failed for unexpected: ${res.errorName}`
-    logger.error(desc, res)
-    return [false, desc]
   }
 
   const desc = `✅ Success: ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOut.decimals)}`
