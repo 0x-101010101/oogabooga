@@ -25,7 +25,6 @@ export const historicalPriceprovider = new HistoricalPriceProvider(
 
 export const priceProvider = new PriceProvider(
   historicalPriceprovider.extractorClient,
-  historicalPriceprovider.logFilter,
   PRICING_DATABASE_URL,
   BLOCK_PRCOCESS_INTERVAL(CHAIN_ID),
 )

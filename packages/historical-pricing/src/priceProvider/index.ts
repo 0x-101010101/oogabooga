@@ -2,7 +2,6 @@ import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { createHistoricalPricingDb } from '@oogabooga/database'
 import type { ExtractorClient } from '@oogabooga/router'
-import type { LogFilter2 } from '@sushiswap/extractor'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { BalancerV2Error } from 'sushi/error'
@@ -17,7 +16,6 @@ export class PriceProvider {
     input !== undefined
 
   private readonly extractorClient: ExtractorClient
-  private readonly logFilter: LogFilter2
   private readonly chainId: ExtractorSupportedChainId
   private readonly priceUpdateInterval: number
   private priceRepository: PriceHistoryRepository
@@ -29,7 +27,6 @@ export class PriceProvider {
 
   constructor(
     extractorClient: ExtractorClient,
-    logFilter: LogFilter2,
     pricingDbUrl: string,
     priceUpdateInterval: number,
   ) {
@@ -40,10 +37,8 @@ export class PriceProvider {
     )
     this.priceUpdateInterval = priceUpdateInterval
     this.extractorClient = extractorClient
-    this.logFilter = logFilter
   }
   updatePriceForAllBase() {
-    this.logFilter.start()
     for (const currency in this.prices) {
       this.updatePrices(currency as Currency)
     }

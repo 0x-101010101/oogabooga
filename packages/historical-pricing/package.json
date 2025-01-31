@@ -18,7 +18,6 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
-    "@sushiswap/extractor": "workspace:*",
     "dotenv": "^16.4.7",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",
