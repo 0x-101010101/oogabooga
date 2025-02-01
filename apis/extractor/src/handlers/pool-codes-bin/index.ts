@@ -23,18 +23,6 @@ const TEST_INCREMENTAL_MODE_CORRECTNESS =
 let lastPoolsBlob: Uint8Array = new Uint8Array(0)
 let lastPoolsSerializationTime = 0
 
-// this fn will only call client if extractors lastProcessedblock
-// is still undefined on extractor start by the time these pool bin handlers are called
-// which can be possible. the client call would only be ever called max one times until
-// logFilter.lastProcessedBlock gets initally set
-export const safeGetBlockNumber = async () => {
-  if (!extractor.logFilter.lastProcessedBlock?.number) {
-    const blockNumberRes = await extractor.client.getBlockNumber()
-    return Number(blockNumberRes)
-  }
-  return extractor.logFilter.lastProcessedBlock.number
-}
-
 async function handlerAll(_req: Request, res: Response) {
   res.setHeader(
     'Cache-Control',
@@ -47,7 +35,8 @@ async function handlerAll(_req: Request, res: Response) {
     const start = performance.now()
     const poolCodes = extractor.getCurrentPoolCodes()
 
-    const blockNumber = await safeGetBlockNumber()
+    const blockNumber =
+      extractor.logFilter.lastProcessedBlock?.number ?? undefined
     lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, {
       stateId: 1,
       prevStateId: 0,
@@ -76,7 +65,7 @@ interface State {
 const states: State[] = []
 let AllPoolsState: State | undefined = undefined
 
-function updateLastState(blockNumber: number, force = false): number {
+function updateLastState(force = false): number {
   let newStateId = Date.now()
   const lastStateId =
     states.length > 0 ? (states[states.length - 1]?.id as number) : 0
@@ -85,6 +74,8 @@ function updateLastState(blockNumber: number, force = false): number {
   if (newStateId === lastStateId) ++newStateId // can be equal theoretically
   const newPools = extractor.getCurrentPoolCodesUpdate()
 
+  const blockNumber =
+    extractor.logFilter.lastProcessedBlock?.number ?? undefined
   const diff = serializePoolsBinary(newPools, blockNumber, {
     stateId: newStateId,
     prevStateId: lastStateId,
@@ -94,12 +85,14 @@ function updateLastState(blockNumber: number, force = false): number {
     diff,
     poolNum: newPools.length,
   })
-  if (TEST_INCREMENTAL_MODE_CORRECTNESS) testClient.updateAndCheck(blockNumber)
+  if (TEST_INCREMENTAL_MODE_CORRECTNESS) testClient.updateAndCheck()
   return newStateId
 }
 
-function makeNewAllPoolsBin(newstateId: number, blockNumber: number) {
+function makeNewAllPoolsBin(newstateId: number) {
   const pools = extractor.getCurrentPoolCodes()
+  const blockNumber =
+    extractor.logFilter.lastProcessedBlock?.number ?? undefined
   const diff = serializePoolsBinary(pools, blockNumber, {
     stateId: newstateId,
     prevStateId: 0,
@@ -149,11 +142,11 @@ function binarySearchState(stateId: number): number {
   return -1
 }
 
-function getStateList(stateId: number, blockNumber: number): State[] {
+function getStateList(stateId: number): State[] {
   const from = binarySearchState(stateId)
   if (from >= 0) {
     // state was found in the history
-    updateLastState(blockNumber)
+    updateLastState()
     return states.slice(from + 1)
   }
   // unknown state
@@ -161,13 +154,13 @@ function getStateList(stateId: number, blockNumber: number): State[] {
     const from = binarySearchState(AllPoolsState.id)
     if (from >= 0) {
       // AllPoolsState is not stale
-      updateLastState(blockNumber)
+      updateLastState()
       return [AllPoolsState, ...states.slice(from + 1)]
     }
   }
   // make new allPoolsBin
-  const newstateId = updateLastState(blockNumber, true)
-  makeNewAllPoolsBin(newstateId, blockNumber)
+  const newstateId = updateLastState(true)
+  makeNewAllPoolsBin(newstateId)
   return [AllPoolsState as State]
 }
 
@@ -179,8 +172,7 @@ async function handlerInc(req: Request, res: Response) {
   const { stateId } = querySchema.parse(req.query)
 
   const start = performance.now()
-  const blockNumber = await safeGetBlockNumber()
-  const stateList = getStateList(stateId ?? 0, blockNumber)
+  const stateList = getStateList(stateId ?? 0)
   const data = concatUint8Arrays(stateList.map((s) => s.diff))
   const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
   const timing = Math.round(performance.now() - start)
@@ -198,10 +190,10 @@ class TestClient {
   chainId?: number | string | undefined
   checking = false
 
-  updateAndCheck(blockNumber: number) {
+  updateAndCheck() {
     if (this.checking) return
     this.checking = true
-    const states = getStateList(this.state, blockNumber)
+    const states = getStateList(this.state)
     for (let i = 0; i < states.length; ++i) {
       const {
         pools,

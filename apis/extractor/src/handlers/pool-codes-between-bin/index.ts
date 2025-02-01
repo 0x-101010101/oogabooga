@@ -6,7 +6,6 @@ import type { Token } from 'sushi/currency'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
-import { safeGetBlockNumber } from '../pool-codes-bin/index.js'
 
 async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
@@ -30,7 +29,8 @@ async function handler(req: Request, res: Response) {
     [token1, ...additional1],
   )
 
-  const blockNumber = await safeGetBlockNumber()
+  const blockNumber =
+    extractor.logFilter.lastProcessedBlock?.number ?? undefined
   const serializedPools = serializePoolsBinary(poolCodes, blockNumber)
 
   logger.info(
