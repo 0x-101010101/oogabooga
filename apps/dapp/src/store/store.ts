@@ -28,12 +28,14 @@ interface OBState {
   permit: PermitData | undefined
   routeData: RouteData
   tokenList: (Token & PriceData)[]
+  disabledCompetitionTokenList: (Token & PriceData)[]
   isConfettiVisible: boolean
   maxPathLength: number
   isTradeAnalysisModalVisible: boolean
   tradeAnalysisSwapReceipt: SwapReceipt | undefined
   swapReceipts: SwapReceipt[]
   shownSwapReceiptIndex: number
+  isShowDisabledTokens: boolean
 }
 
 type OBAction = {
@@ -56,6 +58,8 @@ type OBAction = {
   toggleSwapReceiptPending: (hash: Hash) => void
   toggleSwapReceiptConfirmed: (hash: Hash) => void
   setShownSwapReceiptIndex: (index: number) => void
+  setDisabledCompetitionTokenList: (tokenList: (Token & PriceData)[]) => void
+  setIsShowDisabledTokens: (show: boolean) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -79,7 +83,14 @@ export const useStore = create<OBState & OBAction>(
       tradeAnalysisSwapReceipt: undefined,
       swapReceipts: [],
       shownSwapReceiptIndex: -1,
+      disabledCompetitionTokenList: [],
+      isShowDisabledTokens: false,
 
+      setIsShowDisabledTokens: (show: boolean) =>
+        set(() => ({ isShowDisabledTokens: show })),
+      setDisabledCompetitionTokenList: (
+        tokenList: OBState['disabledCompetitionTokenList'],
+      ) => set(() => ({ disabledCompetitionTokenList: tokenList })),
       setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
       setToToken: (toToken: Token) => set(() => ({ toToken })),
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>

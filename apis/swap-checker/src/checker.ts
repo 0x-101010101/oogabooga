@@ -129,11 +129,11 @@ export const testSwapSingle = async (
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')} `
       logger.error(desc, e)
       return [false, desc]
     }
@@ -225,11 +225,11 @@ export const testSwap = async (
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${res.errorName}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${e}`
+      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenIn.decimals)} ${tokenIn.symbol} ${tokenOut.symbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
       logger.error(desc, e)
       return [false, desc]
     }
