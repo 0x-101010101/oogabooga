@@ -1,7 +1,7 @@
 # Ooga Historical Pricing Service
 
 ## Overview
-This is the main backend service for populating and storing asset price data into our DB which can then be externally accessed from out `pricing api`. This service uses Drizsle-Orm with postgres for storing asset prices. It also interacts with the OB Router packasge's extractor client for monitoring asset pool on set intervals. Asset Prices are initially calculated and updated in the Router packakge via its Extractor client. This service bootstraps of of this and uses a drizzle wrapper for batch updating asst prices to the database. Price data is updated via queing mechanism so that prices are added into the database in the correct order (via blockNumber)
+This is the main backend service for populating and storing asset price data into our DB which can then be externally accessed from out `pricing api`. This service uses Drizsle-Orm with postgres for storing asset prices. It also interacts with the OB Router packasge's extractor client for monitoring asset pool on set intervals. Asset Prices are initially calculated and updated in the Router packakge via its Extractor client. This service bootstraps of of this and uses a drizzle wrapper for batch updating asst prices to the database. Price data is updated via listening to the current blockNumber that is exposed from the Extractor package.
 
 ## Usage
 to this this service there is a script that you can run from the root package.json of this monorepo. Note that this service also depends on the Extractor API. This needs to be started first in order run this suervice. To run run the following commands seperatly. The extractor api is the service that updates the prices from calculating them from the different pool supported by Ooga Booga. 
@@ -42,7 +42,7 @@ const historicalPriceprovider = new HistoricalPriceProvider(
 ```
 
 ### Price Provider
-The `PriceProvider` is  the other main entry point for the historical pricing service. The Priceprovider listens to updates from the `HistoricalPriceClient` and on new data, sorts it and determines the best asset prices. Once this is determined it interacts with a drizzle-wrapper for batch updating entries into our DB. The price Price Provider runs on a queueing system. Since it has to support 100s of assets, each having new price updates every couple of seconds, a queueing mechanism enures that updates are correctly added in the right order to our database.
+The `PriceProvider` is  the other main entry point for the historical pricing service. The Priceprovider listens to updates from the `HistoricalPriceClient` and on new data, sorts it and determines the best asset prices. Once this is determined it interacts with a drizzle-wrapper for batch updating entries into our DB. The PriceProvider uses a rough estimation for the blockNumber assocated with the caclulated asset prices by listening to the main block and event filter that runs in the extractor package. Although not perfect, the lastProcessed block stored in the Extractor is a good enough representation of the blovkNumber which represents the given asset price
 
 ```ts
 import {} from '@oogabooga/router'
