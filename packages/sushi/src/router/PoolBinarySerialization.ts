@@ -78,20 +78,12 @@ const FEE_FRACTIONS = 10_000_000
 // Serialization of constructor params
 export function serializePoolsBinary(
   pools: PoolCode[],
-  blockNumber: number | undefined,
+  blockNumber: number,
   extraData?: any,
 ): Uint8Array {
   const stream = new BinWriteStream()
   stream.str16(JSON.stringify(extraData ?? {}))
-
-  // to know on the deserialisation side if the blovknumber is
-  // included in the stream we add a deterministic flag. if this flag
-  // is 1 it means the blovknumber is included in the stream else its no.
-  // we need this flag for the deserialisation side to know whether to try
-  // deserialising the blocknumber or to skip onto the next part of the steam
-  stream.uint8(blockNumber ? 1 : 0)
-  if (blockNumber) stream.uint64(blockNumber)
-
+  stream.uint64(blockNumber)
   stream.float64(Number(pools[0]?.pool.token0.chainId ?? 0))
   const CurveCoreSerialized = new Set<string>()
   const BalV2CoreSerialized = new Set<string>()
@@ -407,10 +399,7 @@ export function deserializePoolsBinary(
   const stream = new BinReadStream(data)
   stream.skip(start)
   const extraData = JSON.parse(stream.str16())
-  const blockNumberPresent = stream.uint8()
-
-  let blockNumber: number | undefined = undefined
-  if (blockNumberPresent === 1) blockNumber = stream.uint64() // only stream if flag is 1
+  const blockNumber = stream.uint64()
 
   const chainId = stream.float64() as ChainId
   const tokensNum = stream.uint24()

@@ -10,7 +10,13 @@ import extractor from '../../extractor.js'
 async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
   const start = performance.now()
+  const blockNumber = extractor.logFilter.lastProcessedBlock?.number
 
+  if (!blockNumber) {
+    return res.status(400).json({
+      error: 'Block number is undefined. Cannot serialize pools.',
+    })
+  }
   const addr0 = req.params['addr0'] as Address
   const addr1 = req.params['addr1'] as Address
   const tokenManager = extractor.tokenManager
@@ -28,9 +34,6 @@ async function handler(req: Request, res: Response) {
     [token0, ...additional0],
     [token1, ...additional1],
   )
-
-  const blockNumber =
-    extractor.logFilter.lastProcessedBlock?.number ?? undefined
   const serializedPools = serializePoolsBinary(poolCodes, blockNumber)
 
   logger.info(
