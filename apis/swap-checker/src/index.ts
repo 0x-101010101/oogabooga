@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { LiquidityProviders } from 'sushi/router'
-import { testSwap, testSwapSingle } from './checker'
+import { testSwapSingle } from './checker'
 import {
   ACCOUNT,
   CONFIG,
@@ -32,7 +32,7 @@ createElysiaCore({
       )
       const res = await Promise.all(
         config.trades.map((trade) =>
-          testSwap(
+          testSwapSingle(
             config.client,
             router,
             trade.tokenIn,
@@ -41,6 +41,7 @@ createElysiaCore({
             ACCOUNT,
             query.env === 'production',
             query.slippage,
+            [],
           ),
         ),
       )
@@ -53,7 +54,11 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(['80084']),
+        chainId: t.UnionEnum([
+          // '80000',
+          '80084',
+          '80094',
+        ]),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
@@ -85,7 +90,11 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(['80084']),
+        chainId: t.UnionEnum([
+          // '80000',
+          '80084',
+          '80094',
+        ]),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
         tokenOut: tAddress(),
