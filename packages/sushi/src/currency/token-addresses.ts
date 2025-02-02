@@ -74,29 +74,30 @@ export const MIM_ADDRESS = {
 
 export const STDYDX_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x355bb949d80331516Fc7F4CF81229021187d67d2',
-}
+} as const
 
 export const FBERA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0xdfdaeca74bb2d37204171ce05fe6ba6ae970d844',
-}
+} as const
 
 export const OOGA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
   [ChainId.BERACHAIN_CARTIO]: '0x56517D01C9AC374500523F19cBD91A751f8d009a',
-}
+} as const
+
 /*
  * Meant only for internal testing purposes
  * */
 export const TOOGA_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x64BF836dB68476dFD3D6Cb086a9A674E8D25009a',
   [ChainId.BERACHAIN_CARTIO]: '0x55812Bd8683EC95374E42ECfbbc5fb965B3D009a',
-}
+} as const
 
 export const WEHONEY_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0x556b758AcCe5c4F2E1B57821E2dd797711E790F4',
-}
+} as const
 
 export const NECT_ADDRESS = {
   [ChainId.BERACHAIN_BARTIO]: '0xf5AFCF50006944d17226978e594D4D25f4f92B40',
   [ChainId.BERACHAIN]: '0x1cE0a25D13CE4d52071aE7e02Cf1F6606F4C79d3',
-}
+} as const
