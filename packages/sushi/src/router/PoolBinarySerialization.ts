@@ -392,7 +392,7 @@ export function deserializePoolsBinary(
   pools: PoolCode[]
   // newTokens: Token[]
   // existedTokensNumber: number
-  blockNumber: number | undefined
+  blockNumber: number
   extraData: any
   finish: number
 } {
