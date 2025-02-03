@@ -20,9 +20,11 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "dotenv": "^16.4.7",
+    "ethers": "^6.13.5",
     "sushi": "workspace:*",
     "tiny-invariant": "^1.3.3",
     "viem": "2.22.17",
+    "web3": "^4.16.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
