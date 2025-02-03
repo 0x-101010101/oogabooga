@@ -15,10 +15,7 @@ export class RpcCaller {
     this.rpc = rpcUrl
   }
 
-  public async makeRpcCall<R>({
-    method,
-    params,
-  }: MakeRpcCallInput): Promise<R> {
+  public async call<R>({ method, params }: MakeRpcCallInput): Promise<R> {
     const body = {
       method,
       id: 1337,

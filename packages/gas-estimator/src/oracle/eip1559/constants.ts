@@ -30,6 +30,37 @@ const BG_ZERO = new BigNumber(0)
 const PERCENT_MULTIPLIER = 100
 const DEFAULT_BLOCK_DURATION = 10
 
+export enum RPC_METHODS {
+  ETH_BLOCK_NUMBER = 'eth_blockNumber',
+  ETH_FEE_HISTORY = 'eth_feeHistory',
+  ETH_MAX_PRIORITY_FEE = 'eth_maxPriorityFeePerGas',
+}
+
+export interface RPC_PARAMS {
+  [RPC_METHODS.ETH_BLOCK_NUMBER]: [string, boolean]
+  [RPC_METHODS.ETH_FEE_HISTORY]: [string, string, number[]]
+  [RPC_METHODS.ETH_MAX_PRIORITY_FEE]: undefined
+}
+
+export const getRpcParams = {
+  [RPC_METHODS.ETH_BLOCK_NUMBER]: (
+    args: RPC_PARAMS[RPC_METHODS.ETH_BLOCK_NUMBER],
+  ) => ({
+    method: RPC_METHODS.ETH_BLOCK_NUMBER,
+    params: args,
+  }),
+  [RPC_METHODS.ETH_FEE_HISTORY]: (
+    args: RPC_PARAMS[RPC_METHODS.ETH_FEE_HISTORY],
+  ) => ({
+    method: RPC_METHODS.ETH_FEE_HISTORY,
+    params: args,
+  }),
+  [RPC_METHODS.ETH_MAX_PRIORITY_FEE]: () => ({
+    method: RPC_METHODS.ETH_MAX_PRIORITY_FEE,
+    params: [],
+  }),
+}
+
 export {
   DEFAULT_BASE_FEE,
   FALLBACK_ESTIMATE,

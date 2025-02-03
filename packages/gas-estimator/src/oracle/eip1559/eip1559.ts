@@ -1,10 +1,15 @@
 import BigNumber from 'bignumber.js'
 
-import type { Block, FeeHistory } from 'viem'
+import { type Block, type FeeHistory, formatUnits, toHex } from 'viem'
 
-import { findMax, fromNumberToHex, fromWeiToGwei, getMedian } from '../../Utils'
+import { findMax, getMedian } from '../../Utils'
 import type { RpcCaller } from '../../rpc'
-import { BG_ZERO, PERCENT_MULTIPLIER } from './constants'
+import {
+  BG_ZERO,
+  PERCENT_MULTIPLIER,
+  RPC_METHODS,
+  getRpcParams,
+} from './constants'
 
 import { logger } from '@oogabooga/core/logger'
 import { NETWORKS } from '../../config'
@@ -28,16 +33,15 @@ export class Eip1559GasEstimator {
     this.configuration = { ...options, minPriority: DEFAULT_PRIORITY_FEE }
   }
 
-  public async estimateFees(
-    fallbackGasPrices?: EstimatedGasPrice,
-  ): Promise<EstimatedGasPrice> {
+  public async estimateFees(): Promise<EstimatedGasPrice> {
     try {
-      const { result: latestBlock } = await this.fetcher.makeRpcCall<{
+      const blockNumParams = getRpcParams[RPC_METHODS.ETH_BLOCK_NUMBER]([
+        'latest',
+        false,
+      ])
+      const { result: latestBlock } = await this.fetcher.call<{
         result: Block
-      }>({
-        method: 'eth_getBlockByNumber',
-        params: ['latest', false],
-      })
+      }>(blockNumParams)
 
       if (!latestBlock.baseFeePerGas) {
         throw new Error(
@@ -45,24 +49,22 @@ export class Eip1559GasEstimator {
         )
       }
 
-      const baseFee = fromWeiToGwei(latestBlock.baseFeePerGas.toString())
-
-      const blockCount = fromNumberToHex(this.configuration.blocksCount)
+      const blockCount = toHex(this.configuration.blocksCount)
+      const baseFee = new BigNumber(formatUnits(latestBlock.baseFeePerGas, 9))
       const rewardPercentiles: number[] = [this.configuration.percentile]
 
-      const { result } = await this.fetcher.makeRpcCall<{ result: FeeHistory }>(
-        {
-          method: 'eth_feeHistory',
-          params: [blockCount, 'latest', rewardPercentiles],
-        },
-      )
+      const feeHistoryParams = getRpcParams[RPC_METHODS.ETH_FEE_HISTORY]([
+        blockCount,
+        'latest',
+        rewardPercentiles,
+      ])
 
+      const { result } = await this.fetcher.call<{ result: FeeHistory }>(
+        feeHistoryParams,
+      )
       const fees = await this.calculateFees({ baseFee, feeHistory: result })
       return fees
     } catch (err) {
-      if (fallbackGasPrices) {
-        return fallbackGasPrices
-      }
       if (this.configuration.fallbackGasPrices) {
         return this.configuration.fallbackGasPrices
       }
@@ -76,15 +78,12 @@ export class Eip1559GasEstimator {
     }
 
     const rewards = feeHistory.reward
-      ?.map((r) => fromWeiToGwei(r[0].toString()))
+      ?.map((r) => new BigNumber(formatUnits(r[0], 9)))
       .filter((r) => r.isGreaterThan(0))
       .sort()
 
-    if (!rewards) {
-      return null
-    }
+    if (!rewards) return null
 
-    // Calculate percentage increases from between ordered list of fees
     const percentageIncreases = rewards.reduce<BigNumber[]>(
       (acc, curr, i, arr) => {
         if (i !== arr.length - 1) {
@@ -95,7 +94,6 @@ export class Eip1559GasEstimator {
             .multipliedBy(PERCENT_MULTIPLIER)
           acc.push(percentageIncrease)
         }
-
         return acc
       },
       [],
@@ -113,12 +111,9 @@ export class Eip1559GasEstimator {
 
   private async getPriorityFromChain(feeHistory?: FeeHistory) {
     try {
-      const { result } = await this.fetcher.makeRpcCall<{ result: string }>({
-        method: 'eth_maxPriorityFeePerGas',
-        params: [],
-      })
-
-      return fromWeiToGwei(result)
+      const params = getRpcParams[RPC_METHODS.ETH_MAX_PRIORITY_FEE]()
+      const { result } = await this.fetcher.call<{ result: string }>(params)
+      return new BigNumber(formatUnits(BigInt(result), 9))
     } catch (err) {
       logger.warning('Warning', err)
       return this.calculatePriorityFeeEstimate(feeHistory)
