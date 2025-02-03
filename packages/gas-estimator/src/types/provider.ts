@@ -46,7 +46,7 @@ export type GasPriceWithEstimate = {
   estimate: EstimatedGasPrice
 }
 
-export interface OracleProvider {
+export interface IGasProvider {
   eip1559: EstimateOracle
   fetcher: RpcCaller
   gasPrices: (payload: GetGasPriceInput) => Promise<EstimatedGasPrice>

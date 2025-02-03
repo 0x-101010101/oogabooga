@@ -10,10 +10,10 @@ import type {
   GetGasPriceInput,
   GetTxGasParamsInput,
   GetTxGasParamsRes,
-  OracleProvider,
+  IGasProvider,
 } from '../types/provider'
 
-export class GasEstimatorProvider implements OracleProvider {
+export class GasEstimatorProvider implements IGasProvider {
   public eip1559: EstimateOracle
   public fetcher: RpcCaller
   private chainId: ChainId
