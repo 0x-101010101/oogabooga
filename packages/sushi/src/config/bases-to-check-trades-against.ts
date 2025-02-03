@@ -321,8 +321,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BEARTIC',
       name: 'Beartic Token',
-      tokenURI:
-        'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmdeiJH4m9nWDLWPDhtPHFEVTPDTSJ6dK5odfDKBTG2iJZ',
+      tokenURI: '',
       tags: ['bluechip', 'featured'],
     }),
     new Token({
