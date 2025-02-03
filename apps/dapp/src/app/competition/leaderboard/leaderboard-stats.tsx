@@ -37,9 +37,9 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
   const { isMobile } = usePageSize()
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 max-w-[1280px] w-full pt-0 !mt-2 px-2 pr-1">
+    <div className="flex flex-col md:flex-row gap-4 max-w-[1280px] w-full pt-0 mt-2! px-2 pr-1">
       <ObWrapper
-        className="w-full flex-col md:flex-row !gap-4 items-start md:items-center justify-between text-white md:bg-[url('/c-gem.png')] md:bg-no-repeat  md:bg-bottom"
+        className="w-full flex-col md:flex-row gap-4! items-start md:items-center justify-between text-white md:bg-[url('/c-gem.png')] md:bg-no-repeat  md:bg-bottom"
         style={{ backgroundSize: 200 }}
       >
         <div className="flex flex-col gap-2 md:border-r border-[#404040] pr-8 items-start">

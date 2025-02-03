@@ -7,7 +7,7 @@ import Link from 'next/link'
 const Footer = () => {
   return (
     <footer className="sm:border-t p-4 sm:py-4 2xl:px-20 flex flex-row items-center header-shadow bg-mainblack z-20 justify-center">
-      <div className="w-full max-w-screen-xl flex flex-col sm:flex-row justify-between gap-4">
+      <div className="w-full max-w-(--breakpoint-xl) flex flex-col sm:flex-row justify-between gap-4">
         <div>
           <div className="flex flex-row gap-6 sm:gap-12 mb-2 flex-wrap items-center">
             {FOOTER_LINKS.map((link, index) => (
@@ -33,7 +33,7 @@ const Footer = () => {
               PRIVACY POLICY
             </Link>
 
-            <SocialButtons size={20} containerClasses="!gap-1" />
+            <SocialButtons size={20} containerClasses="gap-1!" />
           </div>
         </div>
 

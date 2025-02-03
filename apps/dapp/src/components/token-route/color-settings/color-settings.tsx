@@ -14,7 +14,7 @@ const ColorSettings = () => {
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="!mt-0 p-0 h-[32px] w-[32px] min-w-0 xl:h-[40px] xl:w-[40px]"
+        className="mt-0! p-0 h-[32px] w-[32px] min-w-0 xl:h-[40px] xl:w-[40px]"
       >
         <Image
           src="icons/color-pick.svg"

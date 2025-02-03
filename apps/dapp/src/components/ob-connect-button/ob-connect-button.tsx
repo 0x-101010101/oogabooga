@@ -186,7 +186,7 @@ const ObConnectButton = ({
                           ? `w-full ${buttonClassName ?? ''}`
                           : (buttonClassName ??
                             '' +
-                              'h-[40px] text-white bg-card xl:bg-transparent border-0 xl:border xl:!border-mainblack-foreground ')
+                              'h-[40px] text-white bg-card xl:bg-transparent border-0 xl:border xl:border-mainblack-foreground! ')
                       }
                     >
                       {chain.hasIcon && (

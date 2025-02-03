@@ -14,8 +14,8 @@ const SignUp = ({ refetchRegistered }: SignUpProps) => {
   )
 
   return (
-    <div className="flex flex-row gap-4 w-fit pt-0 !mt-0 mx-2 pr-1">
-      <ObWrapper className="w-full flex-col md:flex-row !gap-4 items-start md:items-center">
+    <div className="flex flex-row gap-4 w-fit pt-0 mt-0! mx-2 pr-1">
+      <ObWrapper className="w-full flex-col md:flex-row gap-4! items-start md:items-center">
         <RegisterTweeter
           setRegisterCallData={setRegisterCallData}
           calldata={registerCallData}

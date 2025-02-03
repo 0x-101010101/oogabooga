@@ -3,7 +3,7 @@ import ObWrapper from './ob-wrapper'
 
 const Info = () => {
   return (
-    <ObWrapper className=" max-w-[560px] flex !flex-col !gap-4">
+    <ObWrapper className=" max-w-[560px] flex flex-col! gap-4!">
       <div className="flex flex-col gap-[20px] ">
         <div className="flex flex-row gap-2 items-center">
           <h1 className="text-white font-medium text-[26px]">
@@ -20,7 +20,7 @@ const Info = () => {
           <p className="text-white text-[13px] font-normal">
             1. Mention Ooga Booga in any post on X
           </p>
-          <p className="text-[13px] text-textSecondary">
+          <p className="text-[13px] text-[#787878]">
             To be "scoutable", your post must contain the words "Ooga Booga" or
             discuss Ooga Booga in any capacity.
           </p>
@@ -29,7 +29,7 @@ const Info = () => {
           <p className="text-white text-[13px] font-normal">
             2. Get scouted by the official Ooga Booga account
           </p>
-          <p className="text-[13px] text-textSecondary">
+          <p className="text-[13px] text-[#787878]">
             If your post is scouted, you will receive a link to redeem the
             rewards underneath your post.
           </p>
@@ -38,7 +38,7 @@ const Info = () => {
           <p className="text-white text-[13px] font-normal">
             3. Connect your wallet to redeem
           </p>
-          <p className="text-[13px] text-textSecondary">
+          <p className="text-[13px] text-[#787878]">
             Click the link, connect your wallet, and follow instructions to
             redeem Ooga Bucks.
           </p>

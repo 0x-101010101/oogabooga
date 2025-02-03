@@ -25,7 +25,7 @@ const Stepper = ({
               className={`z-40 flex text-[13px] text-[#4e3c27] items-center justify-center w-[30px] h-[30px] rounded-full border-1 ${
                 index <= activeStep
                   ? 'bg-primary border-primary'
-                  : 'bg-[#404040] text-[#7d7d7d] border-gray-300'
+                  : 'bg-[#404040] !text-[#7d7d7d] border-[#404040]'
               } ${onStepClick && index < steps.length - 1 ? 'cursor-pointer' : 'cursor-default'}`}
               style={{
                 marginRight: index < steps.length - 1 ? '-1px' : '0',

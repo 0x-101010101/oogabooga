@@ -81,9 +81,7 @@ const RewardsState = ({ isConnected, passPhrase }: RewardsStateProps) => {
               width={20}
               height={20}
             />
-            <p className="text-[13px] text-textSecondary font-medium">
-              Arbitrum
-            </p>
+            <p className="text-[13px] text-[#787878] font-medium">Arbitrum</p>
             <InfoTooltip
               text="Ooga Bucks is live on Arbitrum"
               textClasses="text-[#787878] text-[13px] mb-[4px]"

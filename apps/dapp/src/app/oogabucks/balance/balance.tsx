@@ -17,7 +17,7 @@ const Balance = () => {
   })
 
   return (
-    <ObWrapper className="w-full md:w-[560px] flex !flex-col !gap-4">
+    <ObWrapper className="w-full md:w-[560px] flex flex-col! gap-4!">
       <h4 className="text-white font-medium text-[21px] md:text-[26px] w-full text-center">
         Convert Ooga Bucks 1:1 for USDC {'  '}
         <Image

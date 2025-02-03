@@ -20,7 +20,7 @@ const LargeSlider = React.forwardRef<
     )}
     {...props}
   >
-    <SliderPrimitive.Track className="relative h-[20px] w-full grow overflow-hidden rounded-full bg-secondary !bg-[#404040]">
+    <SliderPrimitive.Track className="relative h-[20px] w-full grow overflow-hidden rounded-full bg-secondary bg-[#404040]!">
       <div className="absolute flex justify-between w-full top-[40%]">
         {stepDots.map((_, index) => (
           <div
@@ -31,7 +31,7 @@ const LargeSlider = React.forwardRef<
       </div>
       <SliderPrimitive.Range className="absolute h-full bg-primary" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-[30px] w-[40px] text-center leading-[30px] text-[#030303] text-[10px] shadow-slider rounded-full bg-primary ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-0  focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50">
+    <SliderPrimitive.Thumb className="block h-[30px] w-[40px] text-center leading-[30px] text-[#030303] text-[10px] shadow-slider rounded-full bg-primary ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-0  focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50">
       {thumbText}
     </SliderPrimitive.Thumb>
   </SliderPrimitive.Root>
