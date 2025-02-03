@@ -1,6 +1,7 @@
 import type { ChainId } from 'sushi'
 import type { RpcCaller } from '../rpc'
 import type { EstimateOracle, EstimatedGasPrice } from './eip1559'
+import type { GasPrice } from './legacyTypes'
 
 export type GetTxGasParamsInput = GetGasPriceInput & {
   bumpPercent?: number
@@ -43,12 +44,15 @@ export type GasOracleOptions = {
 }
 
 export type GasPriceWithEstimate = {
+  gasPrices: GasPrice
   estimate: EstimatedGasPrice
 }
 
 export interface IGasProvider {
   eip1559: EstimateOracle
   fetcher: RpcCaller
-  gasPrices: (payload: GetGasPriceInput) => Promise<EstimatedGasPrice>
+  gasPrices: (
+    payload: GetGasPriceInput,
+  ) => Promise<EstimatedGasPrice | GasPrice>
   getTxGasParams: (payload: GetTxGasParamsInput) => Promise<GetTxGasParamsRes>
 }
