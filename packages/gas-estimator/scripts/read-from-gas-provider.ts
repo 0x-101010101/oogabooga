@@ -1,7 +1,7 @@
 import { GasEstimatorProvider } from '../src/provider'
-import type { GasOracleOptions } from '../src/types/provider'
+import type { GasProviderOptions } from '../src/types/provider'
 
-const options: GasOracleOptions = {
+const options: GasProviderOptions = {
   chainId: 80084,
   percentile: 5,
   blocksCount: 10,

@@ -1,7 +1,5 @@
 import BigNumber from 'bignumber.js'
 import { ethers } from 'ethers'
-import type { IGasFee } from './types'
-import type { GasFee, GasFeeTracker } from './types'
 
 import {
   BG_ZERO,
@@ -9,6 +7,20 @@ import {
   GWEI_PRECISION,
   PERCENT_MULTIPLIER,
 } from './config/constants'
+
+export interface IGasFee {
+  maxFee: string
+  maxPriorityFee: string
+}
+
+export interface IGasFeeTracker {
+  slow: IGasFee
+  average: IGasFee
+  fast: IGasFee
+}
+
+export type GasFee = IGasFee | bigint | undefined
+export type GasFeeTracker = IGasFeeTracker | undefined
 
 export async function gasFee(
   provider: ethers.JsonRpcProvider,

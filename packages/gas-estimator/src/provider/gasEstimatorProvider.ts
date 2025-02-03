@@ -8,9 +8,9 @@ import { RpcCaller } from '../rpc'
 import type { EstimateOracle, EstimatedGasPrice } from '../types/eip1559'
 import type { GasPrice } from '../types/legacyTypes'
 import type {
-  GasOracleOptions,
   GasPriceWithEstimate,
   GasPricesWithEstimateInput,
+  GasProviderOptions,
   GetGasPriceInput,
   GetTxGasParamsInput,
   GetTxGasParamsRes,
@@ -23,7 +23,7 @@ export class GasEstimatorProvider implements IGasProvider {
   public fetcher: RpcCaller
   private chainId: ChainId
 
-  public constructor(options: GasOracleOptions) {
+  public constructor(options: GasProviderOptions) {
     this.chainId = options.chainId || ChainId.BERACHAIN_BARTIO
     const defaultRpc =
       options?.defaultRpc ||

@@ -1,5 +1,5 @@
 import { ChainId } from 'sushi'
-import type { NetworksConfig } from '../types/config'
+import type { NetworksConfig } from '../types/provider'
 
 export const NETWORKS: Record<number, Omit<NetworksConfig, 'rpcUrl'>> = {
   [ChainId.BERACHAIN_ARTIO]: {

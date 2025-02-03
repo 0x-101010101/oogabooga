@@ -3,6 +3,13 @@ import type { RpcCaller } from '../rpc'
 import type { EstimateOracle, EstimatedGasPrice } from './eip1559'
 import type { GasPrice } from './legacyTypes'
 
+export type NetworksConfig = {
+  rpcUrl: string
+  defaultGasPrice: number
+  maxGasPrice: number
+  blocksCount: number
+  percentile: number
+}
 export type GetTxGasParamsInput = GetGasPriceInput & {
   bumpPercent?: number
 }
@@ -31,7 +38,7 @@ export type GasPricesWithEstimateInput = {
   fallbackGasPrices?: FallbackGasPrices
 }
 
-export type GasOracleOptions = {
+export type GasProviderOptions = {
   chainId?: ChainId
   timeout?: number
   defaultRpc?: string
