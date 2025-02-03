@@ -8,7 +8,7 @@ const RPC_URL = ''
 const main = async (rpcUrl: string) => {
   try {
     const fetcher = new RpcCaller(rpcUrl)
-    const result = await fetcher.makeRpcCall<{ result: FeeHistory }>({
+    const result = await fetcher.call<{ result: FeeHistory }>({
       method: 'eth_feeHistory',
       params: [10, 'latest', [5]],
     })

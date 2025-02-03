@@ -2,7 +2,7 @@ import { ChainId } from 'sushi'
 import { formatUnits, toHex } from 'viem'
 import { bumpOnPercent } from '../Utils'
 import { getNetworkConfig } from '../config'
-import { Eip1559GasEstimator } from '../oracle/eip1559'
+import { Eip1559GasEstimator } from '../gasEstimators/eip1559GasEstimator'
 import { RpcCaller } from '../rpc'
 import type { EstimateOracle, EstimatedGasPrice } from '../types/eip1559'
 import type {

@@ -1,4 +1,5 @@
-import type { EstimatedGasPrice } from '../../types/eip1559'
+import BigNumber from 'bignumber.js'
+import type { EstimatedGasPrice } from '../types/eip1559'
 
 const FEE_HISTORY_BLOCKS = 10
 const FEE_HISTORY_PERCENTILE = 5
@@ -15,8 +16,6 @@ const FALLBACK_ESTIMATE: EstimatedGasPrice = {
     .toNumber(),
 }
 
-import BigNumber from 'bignumber.js'
-
 const GWEI = 1e9
 const DEFAULT_TIMEOUT = 10000
 
@@ -31,7 +30,7 @@ const PERCENT_MULTIPLIER = 100
 const DEFAULT_BLOCK_DURATION = 10
 
 export enum RPC_METHODS {
-  ETH_BLOCK_NUMBER = 'eth_blockNumber',
+  ETH_BLOCK_NUMBER = 'eth_getBlockByNumber',
   ETH_FEE_HISTORY = 'eth_feeHistory',
   ETH_MAX_PRIORITY_FEE = 'eth_maxPriorityFeePerGas',
 }

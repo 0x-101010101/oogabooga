@@ -2,27 +2,27 @@ import BigNumber from 'bignumber.js'
 
 import { type Block, type FeeHistory, formatUnits, toHex } from 'viem'
 
-import { findMax, getMedian } from '../../Utils'
-import type { RpcCaller } from '../../rpc'
+import { findMax, fromWeiToGwei, getMedian } from '../../Utils'
 import {
   BG_ZERO,
   PERCENT_MULTIPLIER,
   RPC_METHODS,
   getRpcParams,
-} from './constants'
+} from '../../config/constants'
+import type { RpcCaller } from '../../rpc'
 
 import { logger } from '@oogabooga/core/logger'
 import { NETWORKS } from '../../config'
+import {
+  DEFAULT_PRIORITY_FEE,
+  PRIORITY_FEE_INCREASE_BOUNDARY,
+} from '../../config/constants'
 import type {
   CalculateFeesParams,
   Config,
   EstimatedGasPrice,
   GasEstimationOptionsPayload,
 } from '../../types/eip1559'
-import {
-  DEFAULT_PRIORITY_FEE,
-  PRIORITY_FEE_INCREASE_BOUNDARY,
-} from './constants'
 
 export class Eip1559GasEstimator {
   public readonly configuration: Config
@@ -50,7 +50,7 @@ export class Eip1559GasEstimator {
       }
 
       const blockCount = toHex(this.configuration.blocksCount)
-      const baseFee = new BigNumber(formatUnits(latestBlock.baseFeePerGas, 9))
+      const baseFee = fromWeiToGwei(latestBlock.baseFeePerGas.toString())
       const rewardPercentiles: number[] = [this.configuration.percentile]
 
       const feeHistoryParams = getRpcParams[RPC_METHODS.ETH_FEE_HISTORY]([
@@ -113,7 +113,7 @@ export class Eip1559GasEstimator {
     try {
       const params = getRpcParams[RPC_METHODS.ETH_MAX_PRIORITY_FEE]()
       const { result } = await this.fetcher.call<{ result: string }>(params)
-      return new BigNumber(formatUnits(BigInt(result), 9))
+      return fromWeiToGwei(result.toString())
     } catch (err) {
       logger.warning('Warning', err)
       return this.calculatePriorityFeeEstimate(feeHistory)
