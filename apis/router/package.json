@@ -22,7 +22,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.22.15"
+    "viem": "2.22.17"
   },
   "devDependencies": {
     "artillery": "2.0.21",

@@ -22,7 +22,7 @@
     "react-dom": "^18",
     "react-hook-form": "^7.53.1",
     "sharp": "^0.33.5",
-    "tailwind-merge": "^2.3.0",
+    "tailwind-merge": "^3.0.0",
     "tailwindcss-animate": "^1.0.7",
     "zustand": "^5.0.0"
   },

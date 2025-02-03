@@ -54,7 +54,7 @@ const GeneralStats = () => {
         <ObCard
           header="Total Volume"
           containerClasses="flex flex-col flex-1 lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[1200px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
-          contentClasses="flex flex-col justify-center items-center !p-2 border-none flex-grow min-h-[400px] max-h-[380px]"
+          contentClasses="flex flex-col justify-center items-center p-2! border-none grow min-h-[400px] max-h-[380px]"
           content={
             <TokenVolume
               data={data?.totalVolumesByToken}

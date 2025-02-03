@@ -118,7 +118,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
               )}
               <div className="h-[20px] flex-1">From </div>
               <div className="h-[20px] flex-1">To </div>
-              <div className="h-[20px] flex-1 text-right !pr-[50px]">
+              <div className="h-[20px] flex-1 text-right pr-[50px]!">
                 Date {getCurrentTimezoneString()}
               </div>
             </div>

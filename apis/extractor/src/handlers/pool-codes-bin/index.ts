@@ -34,9 +34,19 @@ async function handlerAll(_req: Request, res: Response) {
   ) {
     const start = performance.now()
     const poolCodes = extractor.getCurrentPoolCodes()
-    lastPoolsBlob = serializePoolsBinary(poolCodes, {
+
+    const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+
+    if (!blockNumber) {
+      return res.status(400).json({
+        error: 'Block number is undefined. Cannot serialize pools.',
+      })
+    }
+
+    lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, {
       stateId: 1,
       prevStateId: 0,
+      blockNumber: extractor.logFilter.lastProcessedBlock,
     })
     lastPoolsSerializationTime = Date.now()
     logger.info(
@@ -61,7 +71,7 @@ interface State {
 const states: State[] = []
 let AllPoolsState: State | undefined = undefined
 
-function updateLastState(force = false): number {
+function updateLastState(blockNumber: number, force = false): number {
   let newStateId = Date.now()
   const lastStateId =
     states.length > 0 ? (states[states.length - 1]?.id as number) : 0
@@ -69,7 +79,8 @@ function updateLastState(force = false): number {
     return lastStateId // updated recently
   if (newStateId === lastStateId) ++newStateId // can be equal theoretically
   const newPools = extractor.getCurrentPoolCodesUpdate()
-  const diff = serializePoolsBinary(newPools, {
+
+  const diff = serializePoolsBinary(newPools, blockNumber, {
     stateId: newStateId,
     prevStateId: lastStateId,
   })
@@ -82,9 +93,9 @@ function updateLastState(force = false): number {
   return newStateId
 }
 
-function makeNewAllPoolsBin(newstateId: number) {
+function makeNewAllPoolsBin(blockNumber: number, newstateId: number) {
   const pools = extractor.getCurrentPoolCodes()
-  const diff = serializePoolsBinary(pools, {
+  const diff = serializePoolsBinary(pools, blockNumber, {
     stateId: newstateId,
     prevStateId: 0,
   })
@@ -133,11 +144,11 @@ function binarySearchState(stateId: number): number {
   return -1
 }
 
-function getStateList(stateId: number): State[] {
+function getStateList(blockNumber: number, stateId: number): State[] {
   const from = binarySearchState(stateId)
   if (from >= 0) {
     // state was found in the history
-    updateLastState()
+    updateLastState(blockNumber)
     return states.slice(from + 1)
   }
   // unknown state
@@ -145,13 +156,13 @@ function getStateList(stateId: number): State[] {
     const from = binarySearchState(AllPoolsState.id)
     if (from >= 0) {
       // AllPoolsState is not stale
-      updateLastState()
+      updateLastState(blockNumber)
       return [AllPoolsState, ...states.slice(from + 1)]
     }
   }
   // make new allPoolsBin
-  const newstateId = updateLastState(true)
-  makeNewAllPoolsBin(newstateId)
+  const newstateId = updateLastState(blockNumber, true)
+  makeNewAllPoolsBin(blockNumber, newstateId)
   return [AllPoolsState as State]
 }
 
@@ -161,9 +172,15 @@ async function handlerInc(req: Request, res: Response) {
     'maxage=1, s-maxage=1, stale-while-revalidate=59',
   )
   const { stateId } = querySchema.parse(req.query)
+  const blockNumber = extractor.logFilter.lastProcessedBlock?.number
 
+  if (!blockNumber) {
+    return res.status(400).json({
+      error: 'Block number is undefined. Cannot serialize pools.',
+    })
+  }
   const start = performance.now()
-  const stateList = getStateList(stateId ?? 0)
+  const stateList = getStateList(blockNumber, stateId ?? 0)
   const data = concatUint8Arrays(stateList.map((s) => s.diff))
   const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
   const timing = Math.round(performance.now() - start)
@@ -183,8 +200,12 @@ class TestClient {
 
   updateAndCheck() {
     if (this.checking) return
+
+    const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+
+    if (!blockNumber) return
     this.checking = true
-    const states = getStateList(this.state)
+    const states = getStateList(blockNumber, this.state)
     for (let i = 0; i < states.length; ++i) {
       const {
         pools,

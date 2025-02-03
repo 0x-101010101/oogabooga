@@ -97,7 +97,7 @@ const PercentSlider = ({
                 <div
                   onClick={() => handleSliderMove(value)}
                   key={index}
-                  className={`hover:!text-white cursor-pointer mt-[-20px] h-[40px] pt-[18px] text-[10px] px-1 w-[50px] ${index === 0 ? 'pr-[0px]' : index === 1 ? 'pl-[8px]' : index === 3 ? 'pl-[28px]' : index === 4 ? 'pl-0 text-right' : 'pl-[16px]'}
+                  className={`hover:text-white! cursor-pointer mt-[-20px] h-[40px] pt-[18px] text-[10px] px-1 w-[50px] ${index === 0 ? 'pr-[0px]' : index === 1 ? 'pl-[8px]' : index === 3 ? 'pl-[28px]' : index === 4 ? 'pl-0 text-right' : 'pl-[16px]'}
                         ${
                           sliderValue[0] === value
                             ? 'text-white'

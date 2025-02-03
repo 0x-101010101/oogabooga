@@ -1,5 +1,4 @@
-# oven/bun images dont work, have to have node underneath to build
-FROM oven/bun:1.1.42 as build
+FROM oven/bun:1.2.2 as build
 
 WORKDIR /app
 COPY . .

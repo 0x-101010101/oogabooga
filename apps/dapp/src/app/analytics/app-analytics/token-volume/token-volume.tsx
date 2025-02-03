@@ -47,7 +47,7 @@ const TokenVolume = () => {
     <ObCard
       header="Tokens Volume"
       containerClasses="flex flex-col flex-1 lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[1280px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
-      contentClasses="flex !p-2 border-none flex-grow min-h-[400px]"
+      contentClasses="flex p-2! border-none grow min-h-[400px]"
       content={
         <MultiLineChart
           isFetching={isFetching}

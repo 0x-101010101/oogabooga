@@ -3,8 +3,8 @@ import Image from 'next/image'
 
 const HoldBlock = () => {
   return (
-    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 !mt-0 md:w-[560px]">
-      <ObWrapper className="w-full !flex-row !gap-4 !items-center">
+    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 mt-0! md:w-[560px]">
+      <ObWrapper className="w-full flex-row! gap-4! items-center!">
         <Image
           src="/icons/rounded-info-gray.svg"
           alt="icon"
@@ -15,7 +15,7 @@ const HoldBlock = () => {
           <p className="text-[15px] font-medium text-white">
             Hold your Ooga Bucks until $OOGA TGE
           </p>
-          <p className="text-[13px] font-normal text-textSecondary mb-[10px]">
+          <p className="text-[13px] font-normal text-[#787878] mb-[10px]">
             Your wallet will be automatically airdropped the equivalent $OOGA at
             10m FDV upon TGE with no vesting.
             <br />
@@ -24,7 +24,7 @@ const HoldBlock = () => {
           <p className="text-[15px] font-medium text-white">
             Redeem your Ooga Bucks 1:1 for USDC
           </p>
-          <p className="text-[13px] font-normal text-textSecondary">
+          <p className="text-[13px] font-normal text-[#787878]">
             This is an irreversible action.
           </p>
         </div>

@@ -1,16 +1,16 @@
+import { CONFIG } from '@/config/env'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
-import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import { encodeFunctionData, hexToBigInt } from 'viem'
+import { encodeFunctionData, hexToBigInt, zeroAddress } from 'viem'
 import { useAccount, usePublicClient } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
 import { useTokenUsdPrices } from './use-token-usd-prices'
@@ -51,16 +51,20 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
           {
             calls: [
               {
-                to: data.routerAddr,
+                to: isTradingCompetition
+                  ? CONFIG.TRADING_LEDGER_CONTRACT
+                  : data.routerAddr,
                 abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
                 functionName: 'swap',
                 args: getTxnArgsWithMinOutput(data),
-                value: data.routerArgs.value ?? 0n,
-                from: address ?? DEFAULT_SIMULATION_ADDRESS,
+                value: isTradingCompetition
+                  ? 0n
+                  : (data.routerArgs.value ?? 0n),
+                from: address ?? zeroAddress,
               },
             ],
             stateOverrides: getUnlimitedBalanceStateOverrides(
-              address ?? DEFAULT_SIMULATION_ADDRESS,
+              address ?? zeroAddress,
               data.routerArgs.swapTokenInfo.inputToken,
               data.routerAddr,
             ),

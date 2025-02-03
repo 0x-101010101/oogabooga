@@ -36,7 +36,7 @@ const CooldownTable = () => {
         className={`flex flex-col min-h-80 overflow-y-auto ${!redeems?.length ? 'justify-center' : 'justify-start'}`}
       >
         {isPending ? (
-          <div className="flex flex-col flex-grow">
+          <div className="flex flex-col grow">
             <ContentLoader />
           </div>
         ) : !redeems?.length ? (

@@ -89,7 +89,7 @@ const TokenListItem = ({
                 <CopyLabel
                   labelText={token.address}
                   contentToCopy={token.address}
-                  labelTextClasses="!text-[10px] text-white"
+                  labelTextClasses="text-[10px]! text-white"
                   copyIconSize={8}
                   successMessage="Address copied to clipboard"
                 />

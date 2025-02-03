@@ -58,6 +58,7 @@ export class ExtractorClient {
   dataStateId = 0
   pricer: IncrementalPricer
   debugPrint = false
+  public lastProcessedBlock?: number
 
   constructor(
     chainId: ChainId,
@@ -242,12 +243,16 @@ export class ExtractorClient {
         while (pos < data.byteLength) {
           const {
             pools,
+            blockNumber,
             extraData: { stateId, prevStateId },
             finish,
           } = deserializePoolsBinary(data, pos, (addr: string) => {
             return this.tokenMap.get(addr.toLowerCase())
           })
+
           pos = finish
+          this.lastProcessedBlock = blockNumber
+
           if (prevStateId === 0) {
             this.poolCodesMap.clear()
             // this.tokenMap.clear()

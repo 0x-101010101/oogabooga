@@ -13,12 +13,12 @@ const CompetitionMessage = () => {
   const { chainId } = useObConfig()
   return (
     <div className="flex flex-row w-full lg:mx-[15px]">
-      <ObWrapper className="w-full flex-col justify-start items-start !gap-0 !p-2 !px-3  rounded-lg relative">
+      <ObWrapper className="w-full flex-col justify-start items-start gap-0! p-2! px-3!  rounded-lg relative">
         <p className="text-[15px] font-medium mb-1 text-[#F5C142]">
           Trade-A-Thon Only Trading{' '}
           <Image src="/icons/star.svg" alt="icon" width={20} height={20} />
         </p>
-        <p className="text-[13px] font-normal text-textSecondary max-w-[650px]">
+        <p className="text-[13px] font-normal text-[#787878] max-w-[650px]">
           All trades are for Trade-A-Thon purposes only and use tokens accounted
           for on the{' '}
           <Link

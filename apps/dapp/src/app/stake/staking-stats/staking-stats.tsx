@@ -105,7 +105,7 @@ const StakingStats = () => {
   return (
     <ObCard
       containerClasses="lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[463px] m-0"
-      contentClasses="!p-[8px] lg:!p-[16px] border-none"
+      contentClasses="p-[8px]! lg:p-[16px]! border-none"
       content={
         <div className="flex flex-col w-full items-left gap-2 justify-between">
           <div className="bg-[#404040] rounded-lg p-[8px] lg:p-[16px] flex flex-row justify-between items-center flex-wrap">
@@ -129,8 +129,8 @@ const StakingStats = () => {
             </div>
             {chainId ? (
               <Button
-                className="h-[40px] p-0 leading-[40px] text-[13px] !px-3 lg:!px-[10px] lg:min-w-[159px] lg:max-w-[159px] font-medium"
-                disabled={Number(formattedRewardsAmount) === 0}
+                className="h-[40px] p-0 leading-[40px] text-[13px] px-3! lg:px-[10px]! lg:min-w-[159px] lg:max-w-[159px] font-medium"
+                disabled={Number(rewardsAmount) === 0}
                 onClick={claim}
                 isLoading={isPending}
                 loaderSize={20}

@@ -2,8 +2,12 @@ import { Elysia, t } from '@oogabooga/core/elysia'
 import { SwapService } from '@oogabooga/router'
 import { RouteStatus } from 'sushi/tines'
 
+import { globalConfigs } from '@oogabooga/config-manager'
+import { isSameAddress, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, EXECUTOR_ADDRESS, ROUTER_ADDRESS } from '~/config'
+import { BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET } from 'sushi/config'
+import { zeroAddress } from 'viem'
+import { CHAIN_ID, EXECUTOR_ADDRESS, NODE_ENV, ROUTER_ADDRESS } from '~/config'
 import { routerProvider } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
 
@@ -36,6 +40,35 @@ const app = new Elysia({
               tokenIn === undefined ? query.tokenIn : query.tokenOut
             }`,
           )
+        }
+
+        const isTradingCompetition =
+          query.to &&
+          globalConfigs[NODE_ENV].tradingCompetitionContractDomain.chain.id ===
+            CHAIN_ID &&
+          isSameAddress(
+            query.to,
+            globalConfigs[NODE_ENV].tradingCompetitionContractDomain.contract,
+          )
+        if (isTradingCompetition) {
+          const allowedTokenAddresses = [
+            zeroAddress,
+            ...BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
+              CHAIN_ID
+            ].map(({ address }) => address),
+          ]
+          if (
+            !allowedTokenAddresses.find(
+              (address) =>
+                toLowerCaseAddress(address) ===
+                toLowerCaseAddress(tokenOut.address),
+            )
+          ) {
+            return error(
+              422,
+              `Token is not supported due to Trade-A-Thon period ${tokenIn === undefined ? query.tokenIn : query.tokenOut}`,
+            )
+          }
         }
 
         const swapInfo = await SwapService.swap({
