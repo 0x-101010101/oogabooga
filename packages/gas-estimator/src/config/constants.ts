@@ -29,6 +29,16 @@ const BG_ZERO = new BigNumber(0)
 const PERCENT_MULTIPLIER = 100
 const DEFAULT_BLOCK_DURATION = 10
 
+// legacy
+const DEFAULT_GAS_PRICE = { instant: 0, fast: 0, standard: 0, low: 0 }
+
+const MULTIPLIERS = {
+  instant: 1.3,
+  fast: 1.2,
+  standard: 1.1,
+  low: 1,
+}
+
 export enum RPC_METHODS {
   ETH_BLOCK_NUMBER = 'eth_getBlockByNumber',
   ETH_FEE_HISTORY = 'eth_feeHistory',
@@ -77,4 +87,6 @@ export {
   BG_ZERO,
   PERCENT_MULTIPLIER,
   DEFAULT_BLOCK_DURATION,
+  DEFAULT_GAS_PRICE,
+  MULTIPLIERS,
 }
