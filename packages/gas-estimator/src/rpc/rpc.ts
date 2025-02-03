@@ -16,7 +16,6 @@ export class RpcCaller {
   }
 
   public async makeRpcCall<R>({
-    rpc,
     method,
     params,
   }: MakeRpcCallInput): Promise<R> {
@@ -27,8 +26,7 @@ export class RpcCaller {
       params: params,
     }
 
-    const url = rpc || this.rpc
-    const request = new Request(url, {
+    const request = new Request(this.rpc, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -39,10 +37,10 @@ export class RpcCaller {
       request,
     )
 
-    if (error) {
+    if (error !== undefined) {
       throw new Error(`RPC call failed: ${error.message}`)
     }
 
-    return response.result as R
+    return response as R
   }
 }
