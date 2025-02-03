@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import { ChainId } from '../chain/index.js'
 
+export const PYTH_RETRY_INTERVAL = 5_000
 export const PYTH_ORACLE_ENDPOINT =
   'https://hermes.pyth.network/v2/updates/price/stream'
 
