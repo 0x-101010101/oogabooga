@@ -24,7 +24,7 @@ const TestnetBanner = () => {
           <p className="text-[15px] font-medium mb-1 text-white">
             Testnet Environment
           </p>
-          <p className="text-[13px] font-normal text-textSecondary max-w-[650px] lg:mr-[100px]">
+          <p className="text-[13px] font-normal text-[#787878] max-w-[650px] lg:mr-[100px]">
             You are currently on the Testnet! Use this environment for testing
             purposes only.
           </p>
