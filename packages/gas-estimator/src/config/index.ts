@@ -4,7 +4,7 @@ import type { NetworksConfig } from '../types/config'
 export const NETWORKS: Record<number, Omit<NetworksConfig, 'rpcUrl'>> = {
   [ChainId.BERACHAIN_ARTIO]: {
     defaultGasPrice: 22,
-    maxGasPrice: 1500,
+    maxGasPrice: 200,
     blocksCount: 10,
     percentile: 5,
   },
