@@ -2,12 +2,11 @@ import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { createHistoricalPricingDb } from '@oogabooga/database'
 import type { ExtractorClient } from '@oogabooga/router'
-import type { LogFilter2 } from '@sushiswap/extractor'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
 import { BalancerV2Error } from 'sushi/error'
 import { type RPool, type RToken, calcTokenAddressPrices } from 'sushi/tines'
-import type { Address, Block } from 'viem'
+import type { Address } from 'viem'
 import { formatPrice } from '../Utils'
 import { PriceHistoryRepository } from '../repository'
 import { Currency, type PriceRouterResponse } from '../types'
@@ -17,7 +16,6 @@ export class PriceProvider {
     input !== undefined
 
   private readonly extractorClient: ExtractorClient
-  private readonly logFilter: LogFilter2
   private readonly chainId: ExtractorSupportedChainId
   private readonly priceUpdateInterval: number
   private priceRepository: PriceHistoryRepository
@@ -29,7 +27,6 @@ export class PriceProvider {
 
   constructor(
     extractorClient: ExtractorClient,
-    logFilter: LogFilter2,
     pricingDbUrl: string,
     priceUpdateInterval: number,
   ) {
@@ -40,10 +37,8 @@ export class PriceProvider {
     )
     this.priceUpdateInterval = priceUpdateInterval
     this.extractorClient = extractorClient
-    this.logFilter = logFilter
   }
   updatePriceForAllBase() {
-    this.logFilter.start()
     for (const currency in this.prices) {
       this.updatePrices(currency as Currency)
     }
@@ -51,14 +46,14 @@ export class PriceProvider {
 
   async updatePrices(currency: Currency) {
     try {
-      const block = this.logFilter.lastProcessedBlock
-      if (!block?.number) return
+      const blockNumber = this.extractorClient.lastProcessedBlock
+      if (!blockNumber) return
 
       const pools = this.extractorClient
         .getCurrentPoolCodes()
         .map((pc) => pc.pool)
 
-      await this.getPrices(this.chainId, currency, pools, block as any)
+      await this.getPrices(this.chainId, currency, pools, blockNumber)
     } catch (e) {
       if (e instanceof BalancerV2Error) {
       } else {
@@ -73,7 +68,7 @@ export class PriceProvider {
     chainId: ExtractorSupportedChainId,
     currency: Currency,
     pools: RPool[],
-    block: Block,
+    blockNumber: number,
   ) {
     const start = performance.now()
     const bases =
@@ -142,10 +137,10 @@ export class PriceProvider {
 
     const priceEntries = Array.from(bestPrices.entries())
       .map(([address, price]) => {
-        if (!block?.number || !price) return null
+        if (!price) return null
         return {
           address: address as Address,
-          block_number: Number(block.number),
+          block_number: Number(blockNumber),
           price: formatPrice(Number(price)),
           chain_id: this.chainId.toString(),
           timestamp: new Date(),
@@ -154,7 +149,7 @@ export class PriceProvider {
       })
       .filter((entry) => entry !== null) as any
 
-    await this.updateDbWithPriceData(Number(block?.number), priceEntries)
+    await this.updateDbWithPriceData(blockNumber, priceEntries)
   }
 
   private async updateDbWithPriceData(blockNumber: number, priceData: any[]) {

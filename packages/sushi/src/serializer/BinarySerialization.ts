@@ -6,6 +6,8 @@ import { type Address, type Hex, hexToBigInt } from 'viem'
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
 const MAX_BYTE4_VALUE = 2 ** 32 - 1
+const MAX_BYTE8_VALUE = 2 ** 64 - 1
+
 const INT24_SHIFT = 1 << 23
 const TWO64 = 2n ** 64n
 const MAX_BYTES32_BIGINT = 2n ** 256n - 1n
@@ -73,6 +75,19 @@ export class BinWriteStream {
       logger.error(`uint32 serialization error ${num}`)
     this.ensurePlace(4)
     for (let i = 0; i < 4; ++i) {
+      this.data[this.position++] = num % 256
+      num /= 256
+    }
+  }
+
+  uint64(num: number) {
+    if (num < 0 || num > MAX_BYTE8_VALUE || !Number.isInteger(num))
+      logger.error(`uint64 serialization error ${num}`)
+
+    this.ensurePlace(8)
+
+    // Serializing the number into 8 bytes
+    for (let i = 0; i < 8; ++i) {
       this.data[this.position++] = num % 256
       num /= 256
     }
@@ -291,6 +306,17 @@ export class BinReadStream {
     const byte2 = this.data[this.position++] as number
     const byte3 = this.data[this.position++] as number
     return byte0 + 256 * (byte1 + 256 * (byte2 + 256 * byte3))
+  }
+
+  uint64(): number {
+    this.ensurePlace(8)
+
+    let result = 0
+    for (let i = 0; i < 8; ++i) {
+      result += (this.data[this.position++] as number) * 256 ** i
+    }
+
+    return result
   }
 
   float64(): number {

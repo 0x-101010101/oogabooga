@@ -5,6 +5,7 @@ import {
   BinWriteStream,
 } from '../src/serializer/BinarySerialization'
 
+const uint64TestValues = [0, 256, 0x2a3b4c5d6c]
 const uint32TestValues = [0, 256, 0x2a3b4c5d]
 const uint24TestValues = [0, 256, 0x2a3b4c]
 const int24TestValues = [0, 256, 0x2a3b4c, -1, -256, 1 << (23 - 1), -(1 << 23)]
@@ -175,6 +176,38 @@ describe('Binary Serialization', () => {
         expect(val).equals(expectedValues[i])
       }
       expect(i).equals(testValues.length)
+    })
+
+    it('uint64', () => {
+      const testValues = uint64TestValues
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => serializer.uint64(val))
+      const deserializer = new BinReadStream(serializer.getSerializedData())
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint64()
+        expect(val).equals(testValues[i])
+      }
+      expect(i).equals(testValues.length)
+    })
+
+    it('uint64 Fail', () => {
+      const testValues = [0x10000000000000000, -1]
+      const expectedValues = [0, 255]
+
+      const serializer = new BinWriteStream()
+      testValues.forEach((val) => {
+        serializer.uint64(val)
+      })
+      const serializedData = serializer.getSerializedData()
+      const deserializer = new BinReadStream(serializedData)
+
+      let i = 0
+      for (; deserializer.restBytes() > 0; ++i) {
+        const val = deserializer.uint64()
+        expect(val).toEqual(expectedValues[i])
+      }
+      expect(i).toEqual(testValues.length)
     })
 
     it('float64', () => {
