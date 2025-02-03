@@ -1,0 +1,31 @@
+{
+  "name": "@oogabooga/gas-estimator",
+  "version": "0.0.1",
+  "description": "Oogabooga Gas Estimation Service",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "dev": "tsc -w",
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
+    "prepublishOnly": "bun run build",
+    "test": "vitest run -c ./vitest.config.ts",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism run -c ./vitest.config.ts",
+    "test:watch": "vitest dev -c ./vitest.config.ts"
+  },
+  "dependencies": {
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/router": "workspace:*",
+    "dotenv": "^16.4.7",
+    "sushi": "workspace:*",
+    "tiny-invariant": "^1.3.3",
+    "viem": "2.22.17",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}
