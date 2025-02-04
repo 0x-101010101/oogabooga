@@ -1,4 +1,4 @@
-import { onchainEnum, onchainTable, primaryKey } from 'ponder'
+import { onchainEnum, onchainTable, primaryKey, relations } from 'ponder'
 
 export const obTradingLedgerBalance = onchainTable(
   'ob_trading_ledger_balance',
@@ -90,3 +90,46 @@ export const obRouterSwap = onchainTable('ob_router_swap', (t) => ({
   timestamp: t.timestamp({ withTimezone: true }).notNull(),
   txnHash: t.hex().notNull(),
 }))
+
+export enum BalancerPoolType {
+  ComposableStable = 'ComposableStable',
+  Weighted = 'Weighted',
+}
+
+export const balancerPoolType = onchainEnum(
+  'balancer_pool_type',
+  Object.values(BalancerPoolType) as [string, ...string[]],
+)
+
+export const balancerFactoryPoolCreation = onchainTable(
+  'balancer_factory_pool_creation',
+  (t) => ({
+    id: t.text().primaryKey(),
+    factory: t.hex().notNull(),
+    address: t.hex().notNull(),
+    poolType: balancerPoolType().notNull(),
+  }),
+)
+
+export const balancerPoolToken = onchainTable('balancer_pool_token', (t) => ({
+  id: t.text().primaryKey(),
+  pool: t.hex().notNull(),
+  address: t.hex().notNull(),
+}))
+
+export const balancerFactoryPoolCreationRelations = relations(
+  balancerFactoryPoolCreation,
+  ({ many }) => ({
+    balancerPoolTokens: many(balancerPoolToken),
+  }),
+)
+
+export const balancerPoolTokensRelations = relations(
+  balancerPoolToken,
+  ({ one }) => ({
+    pool: one(balancerFactoryPoolCreation, {
+      fields: [balancerPoolToken.pool],
+      references: [balancerFactoryPoolCreation.address],
+    }),
+  }),
+)

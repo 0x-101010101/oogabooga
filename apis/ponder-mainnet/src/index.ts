@@ -1,5 +1,13 @@
 import { ponder } from 'ponder:registry'
-import { obRouterSwap, swapFeeQuotes } from 'ponder:schema'
+import {
+  BalancerPoolType,
+  balancerFactoryPoolCreation,
+  balancerPoolToken,
+  obRouterSwap,
+  swapFeeQuotes,
+} from 'ponder:schema'
+import { BalancerVaultAbi } from '@oogabooga/ponder/abis'
+import type { Address } from 'viem'
 
 ponder.on('OBExecutor:Fee', async ({ event, context }) => {
   await context.db.insert(swapFeeQuotes).values({
@@ -31,4 +39,42 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
   })
+})
+
+ponder.on(
+  'ComposableStablePoolFactory:PoolCreated',
+  async ({ event, context }) => {
+    await context.db.insert(balancerFactoryPoolCreation).values({
+      id: event.log.id,
+      address: event.args.pool,
+      factory: event.log.address,
+      poolType: BalancerPoolType.ComposableStable,
+    })
+  },
+)
+
+ponder.on('WeightedPoolFactory:PoolCreated', async ({ event, context }) => {
+  await context.db.insert(balancerFactoryPoolCreation).values({
+    id: event.log.id,
+    address: event.args.pool,
+    factory: event.log.address,
+    poolType: BalancerPoolType.Weighted,
+  })
+})
+
+ponder.on('Vault:PoolRegistered', async ({ event, context }) => {
+  const [poolTokens] = (await context.client.readContract({
+    abi: BalancerVaultAbi,
+    functionName: 'getPoolTokens',
+    args: [event.args.poolId],
+    address: event.log.address,
+  })) as [Address[], bigint[], bigint]
+
+  await context.db.insert(balancerPoolToken).values(
+    poolTokens.map((address) => ({
+      address,
+      pool: event.args.poolAddress,
+      id: `${event.args.poolId}-${address}`,
+    })),
+  )
 })
