@@ -7,6 +7,7 @@ import express, {
   type Response,
 } from 'express'
 import extractor from './extractor.js'
+import extractorInsights from './handlers/extractor-insights/index.js'
 import integrations from './handlers/integrations/index.js'
 import poolCodesBin from './handlers/pool-codes-bin/index.js'
 import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
@@ -43,6 +44,7 @@ export const initApi = () => {
   app.get('/pool-codes-between-bin/:addr0/:addr1', poolCodesBetweenBin)
   app.get('/requested-pairs', requestedPairs)
   app.get('/integrations', integrations)
+  app.get('/extractor-insights', extractorInsights)
 
   // The error handler must be registered before any other error middleware and after all controllers
 
