@@ -232,6 +232,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
+      address: '0xAB5E604ec509D123003ebC023EBF17Abe7354c9E',
+      decimals: 18,
+      symbol: 'BERO.test',
+      name: 'Beradrome',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x7629668774f918c00Eb4b03AdF5C4e2E53d45f0b',
       decimals: 18,
       symbol: 'oBERO',

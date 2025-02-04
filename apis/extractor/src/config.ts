@@ -151,7 +151,9 @@ function bullaFactory(): FactoryAlgebra {
 
 function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
   return {
-    address: BERADROME_FACTORY_ADDRESS[chainId],
+    address: IS_PROD
+      ? BERADROME_FACTORY_ADDRESS[chainId]
+      : '0xAB5E604ec509D123003ebC023EBF17Abe7354c9E',
     provider: LiquidityProviders.Beradrome,
   }
 }
