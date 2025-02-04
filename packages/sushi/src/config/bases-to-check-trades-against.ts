@@ -110,7 +110,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'YEET',
       name: 'YEET',
-      tokenURI: 'https://www.yeetit.xyz/yeetie.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -118,8 +118,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome [BD]',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -229,8 +228,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -238,8 +236,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'oBERO',
       name: 'Beradrome Call Option',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FoBERO.png&w=96&q=75',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/obero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -271,7 +268,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'DIRAC',
       name: 'Dirac Finance Token',
-      tokenURI: 'https://static.kodiak.finance/tokens/dirac.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/dirac.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -362,8 +359,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'CRACK',
       name: 'Crack',
-      tokenURI:
-        'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmQcziZoLJ7GBeLHUA1oeZVn7z5YCw7u2jVLfLHxn69f9e',
+      tokenURI: '',
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -633,7 +629,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
       decimals: 18,
       symbol: 'YEET',
       name: 'YEET',
-      tokenURI: 'https://www.yeetit.xyz/yeetie.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -641,8 +637,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome [BD]',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_ARTIO,
@@ -742,8 +737,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
     //   decimals: 18,
     //   symbol: 'BERO',
     //   name: 'Beradrome',
-    //   tokenURI:
-    //     'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FhiBERO.png&w=96&q=75',
+    //   tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     // }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -751,8 +745,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
       decimals: 18,
       symbol: 'oBERO',
       name: 'Beradrome Call Option',
-      tokenURI:
-        'https://beradrome-frontend-v1.vercel.app/_next/image?url=%2Fimages%2Ftokens%2FoBERO.png&w=96&q=75',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/obero.png`,
     }),
     // new Token({
     //   chainId: ChainId.BERACHAIN_BARTIO,
@@ -784,7 +777,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
       decimals: 18,
       symbol: 'DIRAC',
       name: 'Dirac Finance Token',
-      tokenURI: 'https://static.kodiak.finance/tokens/dirac.png',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/dirac.png`,
     }),
     // new Token({
     //   chainId: ChainId.BERACHAIN_BARTIO,
@@ -834,8 +827,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
       decimals: 18,
       symbol: 'BEARTIC',
       name: 'Beartic Token',
-      tokenURI:
-        'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmdeiJH4m9nWDLWPDhtPHFEVTPDTSJ6dK5odfDKBTG2iJZ',
+      tokenURI: '',
       tags: ['bluechip', 'featured'],
     }),
 
@@ -888,7 +880,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET: {
     //   symbol: 'CRACK',
     //   name: 'Crack',
     //   tokenURI:
-    //     'https://bronze-worldwide-lizard-998.mypinata.cloud/ipfs/QmQcziZoLJ7GBeLHUA1oeZVn7z5YCw7u2jVLfLHxn69f9e',
+    //     '',
     // }),
     // new Token({
     //   chainId: ChainId.BERACHAIN_BARTIO,
