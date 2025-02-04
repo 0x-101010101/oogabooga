@@ -1,6 +1,6 @@
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb } from '@oogabooga/database'
+import type { HistoricalPricingDb } from '@oogabooga/database'
 import type { ExtractorClient } from '@oogabooga/router'
 import { type ExtractorSupportedChainId, STABLES } from 'sushi/config'
 import { WNATIVE } from 'sushi/currency'
@@ -27,14 +27,11 @@ export class PriceProvider {
 
   constructor(
     extractorClient: ExtractorClient,
-    pricingDbUrl: string,
+    pricingDb: HistoricalPricingDb,
     priceUpdateInterval: number,
   ) {
     this.chainId = extractorClient.chainId
-    this.priceRepository = new PriceHistoryRepository(
-      createHistoricalPricingDb(pricingDbUrl),
-      this.chainId,
-    )
+    this.priceRepository = new PriceHistoryRepository(pricingDb, this.chainId)
     this.priceUpdateInterval = priceUpdateInterval
     this.extractorClient = extractorClient
   }

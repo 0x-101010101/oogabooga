@@ -6,8 +6,8 @@ import {
 import { ChainId } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { PriceHistoryRepository } from '../repository'
-import type { PriceDataEntry } from '../types'
+import { PriceHistoryRepository } from '../src/repository'
+import type { PriceDataEntry } from '../src/types'
 
 const priceDataEntries: PriceDataEntry[] = [
   {

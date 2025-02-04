@@ -6,6 +6,10 @@ export const ChainId = {
 } as const
 export type ChainId = (typeof ChainId)[keyof typeof ChainId]
 
+export const isSupportedChainId = (chainId: number): chainId is ChainId => {
+  return Object.values(ChainId).includes(chainId as ChainId)
+}
+
 export const TESTNET_CHAIN_IDS = [
   // ChainId.BERACHAIN_ARTIO,
   // ChainId.BERACHAIN_BARTIO,
