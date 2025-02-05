@@ -1,13 +1,11 @@
-import type { EstimatedGasPrice } from '../types/eip1559'
-
-export const FEE_HISTORY_BLOCKS = 10
-export const FEE_HISTORY_PERCENTILE = [25, 50, 75]
+export const FEE_HISTORY_BLOCKS = 100
+export const FEE_HISTORY_PERCENTILE = [1, 20, 40]
 
 export const DEFAULT_BASE_FEE = 20
 export const DEFAULT_PRIORITY_FEE = 0.001
 export const PRIORITY_FEE_INCREASE_BOUNDARY = 200 // %
 
-export const FALLBACK_ESTIMATE: EstimatedGasPrice = {
+export const FALLBACK_ESTIMATE = {
   baseFee: DEFAULT_BASE_FEE,
   maxPriorityFeePerGas: DEFAULT_PRIORITY_FEE,
   maxFeePerGas: DEFAULT_PRIORITY_FEE + DEFAULT_BASE_FEE,

@@ -2,10 +2,17 @@ import type { ChainId } from 'sushi'
 
 import type { FeeHistory } from 'viem'
 
+export interface IGasFee {
+  maxFee: number
+  maxPriorityFee: number
+}
 export type EstimatedGasPrice = {
   maxFeePerGas: number
-  baseFee: number
-  maxPriorityFeePerGas: number
+  gasPrices: {
+    slow: IGasFee
+    average: IGasFee
+    fast: IGasFee
+  }
 }
 
 export type EstimateFeesParams = {

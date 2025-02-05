@@ -1,4 +1,4 @@
-import type { FeeHistory } from 'viem'
+import type { IGasFee } from './types/eip1559'
 
 const findMax = (
   values: number[],
@@ -21,33 +21,35 @@ const findMax = (
     },
   )
 }
-
-export const formatFeeHistory = (
-  result: FeeHistory,
-  includePending: boolean,
-) => {
-  let blockNum = result.oldestBlock
+export const formatFeeHistory = (result: any, numberOfBlocks: number) => {
+  let blockNum = Number.parseInt(result.oldestBlock)
   let index = 0
   const blocks = []
-  while (blockNum < Number(result.oldestBlock) + 10) {
+  while (blockNum < Number.parseInt(result.oldestBlock) + numberOfBlocks) {
     blocks.push({
       number: blockNum,
-      baseFeePerGas: Number(result.baseFeePerGas[index]),
+      baseFeePerGas: BigInt(result.baseFeePerGas[index]),
       gasUsedRatio: Number(result.gasUsedRatio[index]),
-      priorityFeePerGas: result.reward?.[index].map((x) => Number(x)),
+      priorityFeePerGas: result.reward[index].map((x: bigint) => x),
     })
-    blockNum += 1n
+    blockNum += 1
     index += 1
   }
-  if (includePending) {
-    blocks.push({
-      number: 'pending',
-      baseFeePerGas: Number(result.baseFeePerGas[10]),
-      gasUsedRatio: Number.NaN,
-      priorityFeePerGas: [],
-    })
-  }
   return blocks
+}
+
+export const getEIP1559GasFee = (
+  baseFee: bigint,
+  maxPriorityFee: bigint,
+  priorityFeeBufferPercent = 0,
+): IGasFee => {
+  const buffer = Math.round(Number(maxPriorityFee) * priorityFeeBufferPercent)
+  maxPriorityFee = maxPriorityFee + BigInt(buffer)
+  const maxFee = baseFee + maxPriorityFee
+  return {
+    maxFee: fromWeiToGwei(maxFee),
+    maxPriorityFee: fromWeiToGwei(maxPriorityFee),
+  }
 }
 
 const getMedian = <T>(arr: T[]): number => {
@@ -56,6 +58,11 @@ const getMedian = <T>(arr: T[]): number => {
 
 const fromWeiToGwei = (amount: bigint) => {
   return Number((Number(amount) / 1e9).toFixed(9))
+}
+
+export const avg = (arr: number[]) => {
+  const sum = arr.reduce((a, v) => a + v)
+  return Math.round(sum / arr.length)
 }
 
 export { fromWeiToGwei, findMax, getMedian }

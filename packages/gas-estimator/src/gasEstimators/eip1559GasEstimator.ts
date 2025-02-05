@@ -6,7 +6,13 @@ import {
   formatUnits,
 } from 'viem'
 
-import { findMax, fromWeiToGwei, getMedian } from '../Utils'
+import {
+  avg,
+  findMax,
+  fromWeiToGwei,
+  getEIP1559GasFee,
+  getMedian,
+} from '../Utils'
 
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from 'sushi'
@@ -76,6 +82,71 @@ export class Eip1559GasEstimator {
     }
   }
 
+  private async calculateFees({
+    baseFee,
+    feeHistory,
+  }: CalculateFeesParams): Promise<EstimatedGasPrice> {
+    const block = await this.client.getBlock()
+    const estimatedPriorityFee = await this.getPriorityFromChain(feeHistory)
+
+    const { highest: maxPriorityFeePerGas } = findMax([
+      Number(estimatedPriorityFee) ?? 0,
+      this.configuration.feeHistoryOptions.minPriority,
+    ])
+    const maxFeePerGas = baseFee + maxPriorityFeePerGas
+    const historyFormatted = this.formatFeeHistory(feeHistory)
+
+    const slowPriorityFee = BigInt(
+      avg(
+        historyFormatted.map((b: any) =>
+          Number.parseInt(b.priorityFeePerGas[0]),
+        ),
+      ),
+    )
+    const averagePriorityFee = BigInt(
+      avg(
+        historyFormatted.map((b: any) =>
+          Number.parseInt(b.priorityFeePerGas[1]),
+        ),
+      ),
+    )
+    const fastPriorityFee = BigInt(
+      avg(
+        historyFormatted.map((b: any) =>
+          Number.parseInt(b.priorityFeePerGas[2]),
+        ),
+      ),
+    )
+    const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
+    const average = getEIP1559GasFee(block?.baseFeePerGas!, averagePriorityFee)
+    const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
+
+    return {
+      maxFeePerGas: maxFeePerGas,
+      gasPrices: {
+        slow,
+        average,
+        fast,
+      },
+    }
+  }
+
+  private async getPriorityFromChain(feeHistory: FeeHistory) {
+    try {
+      const result = this.calculatePriorityFeeEstimate(feeHistory)
+      if (!result) {
+        throw new Error('[Eip1559GasEstimator]: MaxPriorityFee fee calc error')
+      }
+      return result
+    } catch (err) {
+      logger.error(
+        `[Eip1559GasEstimator]: error reading maxPriorityFeePerGas`,
+        err,
+      )
+      throw err
+    }
+  }
+
   private calculatePriorityFeeEstimate(feeHistory: FeeHistory) {
     const rewards = feeHistory.reward
       ?.map((r) => Number(formatUnits(r[0], 9)))
@@ -104,39 +175,25 @@ export class Eip1559GasEstimator {
     return values[getMedian(values)]
   }
 
-  private async getPriorityFromChain(feeHistory: FeeHistory) {
-    try {
-      const result = this.calculatePriorityFeeEstimate(feeHistory)
-      if (!result) {
-        throw new Error('[Eip1559GasEstimator]: MaxPriorityFee fee calc error')
-      }
-      return result
-    } catch (err) {
-      logger.error(
-        `[Eip1559GasEstimator]: error reading maxPriorityFeePerGas`,
-        err,
-      )
-      throw err
+  private formatFeeHistory = (feeHistory: FeeHistory) => {
+    let blockNum = Number.parseInt(feeHistory.oldestBlock.toString())
+    let index = 0
+    const blocks = []
+    while (
+      blockNum <
+      Number.parseInt(feeHistory.oldestBlock.toString()) +
+        this.configuration.feeHistoryOptions.blocksCount
+    ) {
+      blocks.push({
+        number: blockNum,
+        baseFeePerGas: BigInt(feeHistory.baseFeePerGas[index]),
+        gasUsedRatio: Number(feeHistory.gasUsedRatio[index]),
+        priorityFeePerGas: feeHistory.reward?.[index].map((x: bigint) => x),
+      })
+      blockNum += 1
+      index += 1
     }
-  }
-
-  private async calculateFees({
-    baseFee,
-    feeHistory,
-  }: CalculateFeesParams): Promise<any> {
-    const estimatedPriorityFee = await this.getPriorityFromChain(feeHistory)
-
-    const { highest: maxPriorityFeePerGas } = findMax([
-      Number(estimatedPriorityFee) ?? 0,
-      this.configuration.feeHistoryOptions.minPriority,
-    ])
-    const maxFeePerGas = baseFee + maxPriorityFeePerGas
-
-    return {
-      baseFee: baseFee,
-      maxFeePerGas: maxFeePerGas,
-      maxPriorityFeePerGas: maxPriorityFeePerGas,
-    }
+    return blocks
   }
 
   private getCongestionLevel = async (): Promise<number> => {
