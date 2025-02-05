@@ -2,6 +2,7 @@ import CooldownItem from '@/app/stake/cooldowns/cooldown-item'
 import { useUserRedeems } from '@/app/stake/hooks/use-user-redeems'
 import ContentLoader from '@/components/ob-loader/content-loader'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { formatDuration, intervalToDuration } from 'date-fns'
 
 const CooldownTable = () => {
   const { isConnected } = useObConfig()
@@ -13,17 +14,27 @@ const CooldownTable = () => {
     Number.parseInt(endTime.toString()) * 1000 - Date.now() < 0
 
   const humanizeRemainingTime = (endTime: bigint) => {
-    const diffMs = Number.parseInt(endTime.toString()) * 1000 - Date.now()
-    const diffSeconds = Math.floor(diffMs / 1000)
-    const diffMinutes = Math.floor(diffSeconds / 60)
-    const diffHours = Math.floor(diffMinutes / 60)
-    const diffDays = Math.floor(diffHours / 24)
-
-    if (diffDays > 0)
-      return `${diffDays}d ${Math.floor((diffHours % 24) / 10)}h`
-    if (diffMinutes > 0 || diffHours > 0)
-      return `${diffHours}h ${diffMinutes % 60}m`
-    if (diffSeconds > 0) return `${diffSeconds}s`
+    const endDate = new Date(Number(endTime) * 1000)
+    const duration = intervalToDuration({ start: new Date(), end: endDate })
+    return formatDuration(duration, {
+      format: ['days', 'hours', 'minutes'],
+      delimiter: ' ',
+      zero: false,
+      locale: {
+        formatDistance: (token, count) => {
+          switch (token) {
+            case 'xDays':
+              return `${count}d`
+            case 'xHours':
+              return `${count}h`
+            case 'xMinutes':
+              return `${count}m`
+            default:
+              return ''
+          }
+        },
+      },
+    })
   }
 
   return (
