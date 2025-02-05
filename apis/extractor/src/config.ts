@@ -23,9 +23,12 @@ import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
   type AlgebraChainId,
+  BERACHAIN_SWAP_SUBGRAPH,
+  BERACHAIN_SWAP_VAULT,
   BERADROME_FACTORY_ADDRESS,
   BURR_BEAR_SUBGRAPH,
   BURR_BEAR_VAULT,
+  type BerachainSwapSupportedChainIds,
   type BeradromeChainId,
   type BurrBearSupportedChainIds,
   type ExtractorSupportedChainId,
@@ -202,20 +205,22 @@ function factoryMarginal(): FactoryMarginal {
   }
 }
 
-export function factoryBexV2Weighted(): FactoryBalancerV2 {
+export function factoryBexV2Weighted(
+  chainId: BerachainSwapSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
-    vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
+    subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
+    vault: BERACHAIN_SWAP_VAULT[chainId],
     provider: LiquidityProviders.BerachainSwapWeighted,
   }
 }
 
-export function factoryBexV2ComposableStable(): FactoryBalancerV2 {
+export function factoryBexV2ComposableStable(
+  chainId: BerachainSwapSupportedChainIds,
+): FactoryBalancerV2 {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/cartio-v0.0.3/gn',
-    vault: '0x9C8a5c82e797e074Fe3f121B326b140CEC4bcb33',
+    subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
+    vault: BERACHAIN_SWAP_VAULT[chainId],
     provider: LiquidityProviders.BerachainSwapComposableStable,
   }
 }
@@ -348,8 +353,12 @@ export const EXTRACTOR_CONFIG: Record<
     // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
     // factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [factoryBexV2Weighted()],
-    factoriesComposableStableBalancerV2: [factoryBexV2ComposableStable()],
+    factoriesWeightedBalancerV2: [
+      factoryBexV2Weighted(ChainId.BERACHAIN_CARTIO),
+    ],
+    factoriesComposableStableBalancerV2: [
+      factoryBexV2ComposableStable(ChainId.BERACHAIN_CARTIO),
+    ],
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
@@ -383,9 +392,11 @@ export const EXTRACTOR_CONFIG: Record<
     // factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [
       factoryBurrBearMultiStable(ChainId.BERACHAIN),
+      factoryBexV2Weighted(ChainId.BERACHAIN),
     ],
     factoriesComposableStableBalancerV2: [
       factoryBurrBearMultiStable(ChainId.BERACHAIN),
+      factoryBexV2ComposableStable(ChainId.BERACHAIN),
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
     // factoryWeBera: factoryWeBera(),

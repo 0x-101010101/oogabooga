@@ -2,7 +2,7 @@ import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import type { LiquidityProviders } from 'sushi'
 import type { BalV2PoolCore } from 'sushi/tines'
-import type { Abi, Address, DecodeEventLogReturnType, Hex } from 'viem'
+import type { Abi, Address, DecodeEventLogReturnType } from 'viem'
 import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
 
 export enum SupportedPoolTypes {
@@ -12,7 +12,7 @@ export enum SupportedPoolTypes {
 }
 
 export type PoolSubgraphData = {
-  id: Hex
+  id: string
   address: Address
   poolType: SupportedPoolTypes
   tokens: Array<{ address: Address }>
@@ -133,5 +133,30 @@ export const poolSubgraphDataResponseSchema = z.object({
         ),
       }),
     ),
+  }),
+})
+
+export const poolSubgraphBerachainSwapResponseSchema = z.object({
+  data: z.object({
+    balancerFactoryPoolCreations: z.object({
+      items: z.array(
+        z.object({
+          id: z.string(),
+          address: zAddress,
+          poolType: z.string(),
+          balancerPoolTokens: z.object({
+            items: z.array(
+              z.object({
+                address: zAddress,
+              }),
+            ),
+          }),
+        }),
+      ),
+      pageInfo: z.object({
+        hasNextPage: z.boolean(),
+        endCursor: z.string().nullable(),
+      }),
+    }),
   }),
 })

@@ -13,7 +13,7 @@ import type { LogFilter2 } from 'src/LogFilter2'
 import { MultiCallAggregator } from 'src/MulticallAggregator'
 import { PermanentCache } from 'src/PermanentCache'
 import { TokenManager } from 'src/TokenManager'
-import type { LiquidityProviders, Token } from 'sushi'
+import { ChainId, LiquidityProviders, type Token } from 'sushi'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
@@ -38,6 +38,7 @@ import {
   type SupportedPoolTypes,
   type ValidOrUpdatingOrAddingPoolTracker,
   type ValidOrUpdatingPoolTracker,
+  poolSubgraphBerachainSwapResponseSchema,
   poolSubgraphDataResponseSchema,
 } from './types'
 
@@ -460,27 +461,31 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
   }
 
-  private async fetchPoolType(
+  private async fetchBerachainSwapPoolType(
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): Promise<SupportedPoolTypes | undefined> {
     const [err, res] = await reliableFetchJson(
-      poolSubgraphDataResponseSchema,
+      poolSubgraphBerachainSwapResponseSchema,
       new Request(factory.subgraphUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          query: `{
-            pools(where: {address: "${toLowerCaseAddress(poolAddress)}"}) {
-              id
-              address
-              poolType
-              tokens {
-                address
-              }
-            }
+          query: `{ 
+            balancerFactoryPoolCreations(where: {address: "${toLowerCaseAddress(poolAddress)}"}) { 
+              items { 
+                id
+                poolType 
+                address 
+                balancerPoolTokens { 
+                  items { 
+                    address 
+                  } 
+                } 
+              } 
+            } 
           }`,
         }),
       }),
@@ -494,12 +499,70 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    if (!res.data.pools.length) {
-      logger.warning('BalancerV2: No pool found with address ${poolAddress}')
+    return res.data.balancerFactoryPoolCreations.items[0]
+      .poolType as SupportedPoolTypes
+  }
+
+  private async fetchBalancerGraphPoolType(
+    poolAddress: Address,
+    factory: FactoryBalancerV2,
+  ): Promise<SupportedPoolTypes | undefined> {
+    const [err, res] = await reliableFetchJson(
+      poolSubgraphDataResponseSchema,
+      new Request(factory.subgraphUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: `{
+              pools(where: {address: "${toLowerCaseAddress(poolAddress)}"}) {
+                id
+                address
+                poolType
+                tokens {
+                  address
+                }
+              }
+            }`,
+        }),
+      }),
+    )
+
+    if (err) {
+      logger.error(
+        `BalancerV2: Failed to fetch pool type for ${poolAddress}`,
+        err,
+      )
       return
     }
 
     return res.data.pools[0].poolType as SupportedPoolTypes
+  }
+
+  private async fetchPoolType(
+    poolAddress: Address,
+    factory: FactoryBalancerV2,
+  ): Promise<SupportedPoolTypes | undefined> {
+    let poolType: SupportedPoolTypes | undefined
+
+    // temporary fix for self hosted Berachain Swap subgraph in ponder
+    if (
+      this.multiCallAggregator.chainId === ChainId.BERACHAIN &&
+      (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
+        factory.provider === LiquidityProviders.BerachainSwapWeighted)
+    ) {
+      poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
+    } else {
+      poolType = await this.fetchBalancerGraphPoolType(poolAddress, factory)
+    }
+
+    if (!poolType) {
+      logger.warning(`BalancerV@: No pool found with address ${poolAddress}`)
+      return
+    }
+
+    return poolType
   }
 
   private patchOnChainData(
@@ -619,34 +682,93 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
   }
 
-  private async queryPoolsMetadata(
+  private async queryBerachainSwapPoolsMetadata(
+    factory: FactoryBalancerV2,
+  ): SafePromise<PoolSubgraphData[]> {
+    const pools: PoolSubgraphData[] = []
+    let hasNextPage = true
+    let endCursor: string | null = null
+    while (hasNextPage) {
+      const queryString = `{
+        balancerFactoryPoolCreations(
+          limit: 1000,
+          ${endCursor ? `after: "${endCursor}",` : ''}
+          where: { poolType: ${this.poolType} }
+        ) { 
+          items { 
+            id
+            poolType 
+            address 
+            balancerPoolTokens { 
+              items { 
+                address 
+              } 
+            } 
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
+          }   
+        } 
+      }`
+
+      const request: Request = new Request(factory.subgraphUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: queryString,
+        }),
+      })
+
+      const [err, res] = await reliableFetchJson(
+        poolSubgraphBerachainSwapResponseSchema,
+        request,
+      )
+
+      if (err) return safeError(err)
+
+      pools.push(
+        ...res.data.balancerFactoryPoolCreations.items.map((poolMetadata) => ({
+          address: poolMetadata.address,
+          poolType: poolMetadata.poolType as SupportedPoolTypes,
+          id: poolMetadata.id,
+          tokens: poolMetadata.balancerPoolTokens.items,
+        })),
+      )
+
+      endCursor = res.data.balancerFactoryPoolCreations.pageInfo.endCursor
+      hasNextPage = res.data.balancerFactoryPoolCreations.pageInfo.hasNextPage
+    }
+
+    return safeResult(pools)
+  }
+
+  private async queryBalancerGraphPoolsMetadata(
     factory: FactoryBalancerV2,
   ): SafePromise<PoolSubgraphData[]> {
     const pools: PoolSubgraphData[] = []
     let curr = 0
 
     while (true) {
-      // Create query string
-      const query = {
-        query: `{
-          pools(first: 1000, skip: ${curr}, where: {poolType: "${this.poolType}"}) {
-            id
-            address
-            poolType
-            tokens {
-              address
-            }
-          }
-        }`,
-      }
-
-      // Create new Request object for each iteration
       const request = new Request(factory.subgraphUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(query),
+        body: JSON.stringify({
+          query: `{
+            pools(first: 1000, skip: ${curr}, where: {poolType: "${this.poolType}"}) {
+              id
+              address
+              poolType
+              tokens {
+                address
+              }
+            }
+          }`,
+        }),
       })
 
       const [err, res] = await reliableFetchJson(
@@ -662,12 +784,40 @@ export abstract class BalancerV2ExtractorPoolBase<
           id: parseHex(poolMetadata.id),
         })),
       )
-
       if (res.data.pools.length < 1000) {
         break
-      } else {
-        curr += 1000
       }
+
+      curr += 1000
+    }
+
+    return safeResult(pools)
+  }
+
+  private async queryPoolsMetadata(
+    factory: FactoryBalancerV2,
+  ): SafePromise<PoolSubgraphData[]> {
+    let pools: PoolSubgraphData[] = []
+
+    // temporary fix for self hosted Berachain Swap subgraph in ponder
+    if (
+      this.multiCallAggregator.chainId === ChainId.BERACHAIN &&
+      (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
+        factory.provider === LiquidityProviders.BerachainSwapWeighted)
+    ) {
+      const [err, poolsData] =
+        await this.queryBerachainSwapPoolsMetadata(factory)
+
+      if (err) return safeError(err)
+
+      pools = poolsData
+    } else {
+      const [err, poolsData] =
+        await this.queryBalancerGraphPoolsMetadata(factory)
+
+      if (err) return safeError(err)
+
+      pools = poolsData
     }
 
     return safeResult(pools)
