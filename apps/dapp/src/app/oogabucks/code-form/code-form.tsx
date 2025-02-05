@@ -18,8 +18,8 @@ const CodeForm = () => {
   const isValidCode = useMemo(() => validateCode(code), [code])
 
   return (
-    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 !mt-0 md:w-[560px]">
-      <ObWrapper className="w-full !flex-col !items-center !gap-1 py-16">
+    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 mt-0! md:w-[560px]">
+      <ObWrapper className="w-full flex-col! items-center! gap-1! py-16">
         <h4 className="text-white font-medium text-[21px] md:text-[35px] w-full text-center mb-3">
           Claim your Ooga Bucks {'  '}
           <Image

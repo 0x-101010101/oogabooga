@@ -39,8 +39,8 @@ const LeaderboardTable = () => {
   )
 
   return (
-    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 !mt-2 px-2 pr-1">
-      <ObWrapper className="w-full !flex-col !gap-4 !items-start justify-between text-white !px-[10px] md:!px-[20px]">
+    <div className="flex flex-row gap-4 max-w-[1280px] w-full pt-0 mt-2! px-2 pr-1">
+      <ObWrapper className="w-full flex-col! gap-4! items-start! justify-between text-white px-[10px]! md:px-[20px]!">
         <h1 className="text-[26px] font-medium">Leaderboard</h1>
         <div className="w-full">
           {isMobile ? (

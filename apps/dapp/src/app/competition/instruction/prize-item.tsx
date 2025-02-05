@@ -14,7 +14,7 @@ const PrizeItem = ({ place, prize }: { place: string; prize: string }) => {
           {place}
         </p>
       </div>
-      <div className="flex flex-row gap-1 flex-shrink-0 items-center justify-center">
+      <div className="flex flex-row gap-1 shrink-0 items-center justify-center">
         <Image
           src={DEFAULT_TO_TOKEN.tokenURI}
           alt="bear"

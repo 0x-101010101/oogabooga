@@ -14,7 +14,7 @@ const SoundButton = () => {
       onCheckedChange={toggleSound}
       checked={isSound}
     >
-      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow transform transition-transform data-[state=checked]:translate-x-6" />
+      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow-sm transform transition-transform data-[state=checked]:translate-x-6" />
       <div
         className={`absolute top-0 left-0 flex items-center ${isSound ? 'justify-start' : 'justify-end'} w-full h-full pointer-events-none px-3`}
       >

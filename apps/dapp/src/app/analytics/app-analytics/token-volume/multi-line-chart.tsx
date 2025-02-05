@@ -72,7 +72,7 @@ const MultiLineChart = ({
   }
 
   return (
-    <div className="flex flex-row w-full h-full justify-center items-center flex-grow max-h-[400px]">
+    <div className="flex flex-row w-full h-full justify-center items-center grow max-h-[400px]">
       <ChartContainer config={chartConfig} className=" max-h-[400px] w-full">
         <ComposedChart accessibilityLayer data={data}>
           <CartesianGrid vertical={false} />

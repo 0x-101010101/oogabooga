@@ -53,7 +53,7 @@ export const testSwapSingle = async (
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = `🚫 No way ${amount} ${tokenIn} -> ${tokenOut}`
+    const res = `🚫 No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
     logger.info(res)
     return [false, res]
   }
@@ -125,15 +125,15 @@ export const testSwapSingle = async (
         abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
       })
       if (res.errorName === 'SlippageExceeded') {
-        const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+        const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+      const desc = `👎 Failed for unexpected: ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')} `
+      const desc = `👎 Failed for unexpected: ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')} `
       logger.error(desc, e)
       return [false, desc]
     }

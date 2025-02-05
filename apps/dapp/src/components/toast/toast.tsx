@@ -66,7 +66,7 @@ const Toast = ({
             />
           )}
           <p
-            className={`!pb-0 sankey-scrollbar ${action ? 'min-w-[250px] max-w-[250px]' : 'min-w-[310px] max-w-[310px]'} font-medium ${type === 'notification' || !headerMessage ? 'text-[15px]' : 'text-[12px]'}`}
+            className={`pb-0! sankey-scrollbar ${action ? 'min-w-[250px] max-w-[250px]' : 'min-w-[310px] max-w-[310px]'} font-medium ${type === 'notification' || !headerMessage ? 'text-[15px]' : 'text-[12px]'}`}
           >
             {headerMessage ? headerMessage : TOAST_LABELS[type]}
           </p>

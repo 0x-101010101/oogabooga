@@ -25,7 +25,6 @@
     "historical-pricing:dev": "turbo watch start --filter=@oogabooga/pricing-api",
     "extractor:dev": "turbo watch start --filter=@oogabooga/extractor-api",
     "router:dev": "turbo watch start --filter=@oogabooga/router-api",
-    "gas-estimator:dev": "turbo watch start --filter=@oogabooga/gas-estimator",
     "dapp:dev": "turbo watch start --filter=@oogabooga/dapp",
     "test": "turbo run test --filter=!@oogabooga/historical-pricing --parallel",
     "prepare": "lefthook install",

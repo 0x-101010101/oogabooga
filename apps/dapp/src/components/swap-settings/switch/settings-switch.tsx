@@ -15,7 +15,7 @@ export const SettingsSwitch = ({
       onCheckedChange={onCheckedChange}
       checked={checked}
     >
-      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow transform transition-transform data-[state=checked]:translate-x-6" />
+      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow-sm transform transition-transform data-[state=checked]:translate-x-6" />
     </Switch.Root>
   )
 }

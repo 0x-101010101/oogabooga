@@ -19,17 +19,17 @@ export function Header() {
     <>
       <HeaderBanner />
       <header className="lg:border-b px-4 py-2 lg:py-8 2xl:px-20 flex flex-row items-center bg-mainblack z-30 justify-center">
-        <div className="w-full max-w-screen-xl flex flex-row justify-between items-center">
+        <div className="w-full max-w-(--breakpoint-xl) flex flex-row justify-between items-center">
           <div className="h-[50px] rounded-lg lg:border justify-start items-center lg:p-2 flex">
             <div className="items-center">
-              <div className="hover:brightness-[10]">
+              <div className="hover:opacity-80">
                 <Link href={CONFIG.LP_URL ?? '/'}>
                   <Image
                     width={25}
                     height={30}
                     src="/logo.svg"
                     alt="Ooga booga"
-                    className="ml-1 hover:text-white cursor-pointer"
+                    className="ml-1 cursor-pointer"
                   />
                 </Link>
               </div>

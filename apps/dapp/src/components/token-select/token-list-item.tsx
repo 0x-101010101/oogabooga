@@ -51,6 +51,8 @@ const TokenListItem = ({
     setIsSelectTokenDialogOpen(false)
   }
 
+  const tokenBalance = roundAmount(token.balance, 6)
+
   return (
     <div
       className={`py-2 px-3 flex flex-row justify-between ${disabled ? ' cursor-default opacity-40 ' : ' cursor-pointer hover:bg-[#595959] '} text-white border rounded-lg `}
@@ -89,7 +91,7 @@ const TokenListItem = ({
                 <CopyLabel
                   labelText={token.address}
                   contentToCopy={token.address}
-                  labelTextClasses="!text-[10px] text-white"
+                  labelTextClasses="text-[10px]! text-white"
                   copyIconSize={8}
                   successMessage="Address copied to clipboard"
                 />
@@ -103,7 +105,11 @@ const TokenListItem = ({
           <Skeleton className="h-[10px] w-[50px]" />
         ) : (
           <div className="text-right flex flex-col">
-            <small>{formatTokenBalance(roundAmount(token.balance, 6))}</small>
+            <small>
+              {tokenBalance > 100_000
+                ? formatLargeNumber(tokenBalance)
+                : formatTokenBalance(tokenBalance)}
+            </small>
             {!!token?.usdBalance && (
               <small className="text-[10px]  opacity-60">
                 ${formatLargeNumber(token.usdBalance)}

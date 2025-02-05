@@ -38,9 +38,9 @@ const Rewards = ({ code }: RewardsProps) => {
 
   return (
     <div className="flex flex-col gap-4 w-full justify-center items-center pb-12">
-      <div className="flex flex-row gap-4 py-12 max-w-[1280px] w-full px-4 lg:m-4 lg:px-0 pb-0 !mb-0 justify-center items-center">
+      <div className="flex flex-row gap-4 py-12 max-w-[1280px] w-full px-4 lg:m-4 lg:px-0 pb-0 mb-0! justify-center items-center">
         <ObWrapper className="flex flex-col justify-between w-full md:w-[560px] md:h-[400px] py-[40px] md:py-[20px]">
-          <div className="flex flex-col justify-center items-center flex-grow gap-4">
+          <div className="flex flex-col justify-center items-center grow gap-4">
             {error || !isValidCode ? (
               <ErrorState />
             ) : isFetching ? (

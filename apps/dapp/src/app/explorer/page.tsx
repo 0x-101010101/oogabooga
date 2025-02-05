@@ -54,7 +54,7 @@ const Page = () => {
         </div>
         <ObCard
           containerClasses="lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[1200px] m-0 max-h-[60vh] h-[60vh] overflow-y-auto sankey-scrollbar"
-          contentClasses="pb-2 border-none h-full !pr-2"
+          contentClasses="pb-2 border-none h-full pr-2!"
           content={
             <TxTable
               currentTab={currentTab}

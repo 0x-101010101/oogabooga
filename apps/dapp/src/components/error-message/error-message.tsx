@@ -16,8 +16,8 @@ const ErrorMessage = ({ error }: ErrorProps) => (
       backgroundSize: `cover`,
     }}
   >
-    <div className="flex flex-grow flex-col">
-      <div className="flex flex-row justify-center items-center h-full text-center flex-grow">
+    <div className="flex grow flex-col">
+      <div className="flex flex-row justify-center items-center h-full text-center grow">
         <div className="border bg-mainblack rounded-lg p-6 max-w-[450px] z-20">
           <h1 className="font-semibold text-2xl text-white mb-4">
             Oops! Something went wrong.

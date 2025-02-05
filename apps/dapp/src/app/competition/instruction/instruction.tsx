@@ -136,8 +136,8 @@ const Instruction = ({ setCurrentTab }: InstructionProps) => {
   const { chainId } = useObConfig()
   return (
     <div className="mx-4 lg:mx-0 relative">
-      <div className="flex flex-row gap-4 max-w-[1280px] pt-0 !mt-2 mx-2 pr-1">
-        <ObWrapper className="w-full !flex-col !gap-4 !items-center">
+      <div className="flex flex-row gap-4 max-w-[1280px] pt-0 mt-2! mx-2 pr-1">
+        <ObWrapper className="w-full flex-col! gap-4! items-center!">
           <div className="flex flex-col lg:flex-row justify-between items-start w-full pt-7">
             <div className="flex flex-col gap-4">
               <h1 className="text-white font-medium text-[26px] md:text-[35px] leading-[29px] md:leading-[38px]">

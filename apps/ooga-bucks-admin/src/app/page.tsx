@@ -19,7 +19,7 @@ export default function Home() {
         </Link>
       </div>
 
-      <ObWrapper className="w-full  flex !flex-col !gap-4 text-white">
+      <ObWrapper className="w-full  flex flex-col! gap-4! text-white">
         <h4 className="text-white font-medium text-[21px] md:text-[26px] w-full text-center mb-10">
           Ooga Bucks admin for only Ooga Booga top level sers
         </h4>

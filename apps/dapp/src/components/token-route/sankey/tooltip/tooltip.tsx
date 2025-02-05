@@ -48,7 +48,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
     <>
       <g transform={`translate(${tooltipPosition.x}, ${tooltipPosition.y})`}>
         <defs>
-          <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <filter id="shadow-sm" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur in="SourceAlpha" stdDeviation="5" />
             <feOffset dx="0" dy="5" result="offsetblur" />
             <feFlood floodColor="rgba(0,0,0,0.5)" />
@@ -68,7 +68,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
           rx="10"
           ry="10"
           fill="#262626"
-          filter="url(#shadow)"
+          filter="url(#shadow-sm)"
         />
         <path
           d="M0,10 A10,10 0 0,1 10,0 L230,0 M230,0 A10,10 0 0,1 240,10 A10,10 0 0,0 230,1 L10,1 A10,10 0 0,0 0,10 Z"

@@ -6,7 +6,7 @@ import ObLoader from '@/components/ob-loader/ob-loader'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -15,7 +15,7 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border !border-mainblack-foreground border-input bg-transparent hover:!border-[#FFD366] px-3',
+          'border border-mainblack-foreground! border-input bg-transparent hover:border-[#FFD366]! px-3',
         secondary:
           'bg-[#404040] text-white hover:bg-secondary/80 px-3 hover:bg-[#404040]/80',
         ghost:

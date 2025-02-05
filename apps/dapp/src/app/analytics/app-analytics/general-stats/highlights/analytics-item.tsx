@@ -19,7 +19,7 @@ export const AnalyticsItem = ({
 }: AnalyticsItemProps) => {
   return (
     <div
-      className={`bg-[#262626] p-4 rounded-lg min-w-fit flex-grow ${isMobile ? '!p-0' : ''}`}
+      className={`bg-[#262626] p-4 rounded-lg min-w-fit grow ${isMobile ? 'p-0!' : ''}`}
     >
       <p className="font-medium text-[10px] text-[#787878]">{title}</p>
       <p

@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
-import type { ChainId } from 'sushi/chain'
-import { STABLES, isOBRouterSupportedChainId } from 'sushi/config'
+import { type ChainId, isSupportedChainId } from 'sushi/chain'
+import { STABLES } from 'sushi/config'
 
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 1_000
@@ -14,13 +14,11 @@ export const {
   CHAIN_ID,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  RPC_URL,
   EXTRACTOR_SERVER,
   PRICING_DATABASE_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
-  CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
-  RPC_URL: z.string().url(),
+  CHAIN_ID: z.coerce.number().refine(isSupportedChainId),
   EXTRACTOR_SERVER: z.string(),
   PRICING_DATABASE_URL: z.string(),
 })

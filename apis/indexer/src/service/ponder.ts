@@ -12,18 +12,29 @@ import {
 } from '@oogabooga/ponder/schema'
 import {
   and,
+  asc,
   count,
+  countDistinct,
   desc,
   eq,
   gt,
+  gte,
   inArray,
+  isNotNull,
+  lt,
   lte,
+  min,
   ne,
   sql,
   sum,
 } from 'drizzle-orm'
+import { isPromiseRejected } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
-import { OB_TRADING_DISTRIBUTION_AMOUNT } from '../config'
+import {
+  COMPETITION_END_TIME,
+  OB_TRADING_DISTRIBUTION_AMOUNT,
+  POWER_HOUR_START_TIME,
+} from '../config'
 import type { TimeUnit } from '../types'
 import { SwapAnalytics } from './analytics'
 import { getDateBucketPonder } from './helper'
@@ -460,6 +471,500 @@ export class TradingCompetitionAnalytics {
       .from(rankedSwapsByBlockNumber)
       .where(lte(rankedSwapsByBlockNumber.swapRank, 3))
       .orderBy(rankedSwapsByBlockNumber.blockNumber)
+  }
+
+  private async getBotTrader() {
+    const consecutiveTradesQuery = this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        timestamp: obTradingLedgerSwap.timestamp,
+        nextTimestamp:
+          sql<bigint>`LEAD(${obTradingLedgerSwap.timestamp}) OVER (PARTITION BY ${obTradingLedgerSwap.player} ORDER BY ${obTradingLedgerSwap.timestamp})`.as(
+            'next_timestamp',
+          ),
+        username: obTradingLedgerRegistration.twitterUsername,
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .as('consecutive_trades')
+
+    const result = await this.ponderDb
+      .select({
+        player: consecutiveTradesQuery.player,
+        username: consecutiveTradesQuery.username,
+        streakCount: sql<number>`COUNT(*)`.as('streak_count'),
+      })
+      .from(consecutiveTradesQuery)
+      .where(
+        and(
+          isNotNull(consecutiveTradesQuery.nextTimestamp),
+          lte(
+            sql`${consecutiveTradesQuery.nextTimestamp} - ${consecutiveTradesQuery.timestamp}`,
+            60n,
+          ),
+        ),
+      )
+      .groupBy(consecutiveTradesQuery.player, consecutiveTradesQuery.username)
+      .orderBy(desc(sql`COUNT(*)`))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async first69696Trades() {
+    const firstTo100Query = this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        tradeNumber:
+          sql`ROW_NUMBER() OVER (PARTITION BY ${obTradingLedgerSwap.player} ORDER BY ${obTradingLedgerSwap.timestamp})`.as(
+            'trade_number',
+          ),
+        timestamp: obTradingLedgerSwap.timestamp,
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .as('numbered_trades')
+
+    const result = await this.ponderDb
+      .select()
+      .from(firstTo100Query)
+      .where(gte(firstTo100Query.tradeNumber, 69696))
+      .orderBy(asc(firstTo100Query.timestamp))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async largestTotalTradingVolume() {
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const whenClauses = Array.from(tokenPrices.entries()).map(
+      ([token, { price, decimals }]) =>
+        sql` WHEN ${obTradingLedgerSwap.outputToken} = ${token} THEN CAST(${obTradingLedgerSwap.outputAmount} AS DECIMAL) / POWER(10, ${decimals}) * ${price}`,
+    )
+    // // Build the complete volume calculation using proper concatenation
+    const volumeCalculation = sql`SUM(`
+      .append(sql`CASE`)
+      .append(sql.join(whenClauses))
+      .append(sql` ELSE 0 END)`)
+
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        totalVolumeUsd: volumeCalculation.as('total_volume_usd'),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(and(eq(obTradingLedgerSwap.contract, this.contractFilter)))
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .orderBy(desc(sql`total_volume_usd`))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async randomDrawFromNonTop50() {
+    const rankedPlayersQuery = this.ponderDb
+      .select({
+        player: obTradingLedgerBalance.player,
+        position:
+          sql<number>`CAST(rank() over (order by (${obTradingLedgerBalance.balance}, ${obTradingLedgerBalance.blockNumberUpdated}) desc) AS INTEGER)`.as(
+            'position',
+          ),
+        username: obTradingLedgerRegistration.twitterUsername,
+      })
+      .from(obTradingLedgerBalance)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerBalance.player, obTradingLedgerRegistration.player),
+      )
+      .where(
+        and(
+          eq(obTradingLedgerBalance.token, zeroAddress),
+          eq(obTradingLedgerBalance.contract, this.contractFilter),
+        ),
+      )
+      .as('ranked_players')
+
+    return this.ponderDb
+      .select({
+        player: rankedPlayersQuery.player,
+        username: rankedPlayersQuery.username,
+        position: rankedPlayersQuery.position,
+      })
+      .from(rankedPlayersQuery)
+      .where(gt(rankedPlayersQuery.position, 50))
+      .orderBy(sql`RANDOM()`)
+      .limit(4)
+  }
+
+  private async earlyBirdParticipant() {
+    const firstTradePerPlayerQuery = this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        firstTradeTime: min(obTradingLedgerSwap.timestamp).as(
+          'first_trade_time',
+        ),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .orderBy(asc(sql`first_trade_time`))
+      .limit(100)
+      .as('first_trades')
+
+    const result = await this.ponderDb
+      .select()
+      .from(firstTradePerPlayerQuery)
+      .orderBy(sql`RANDOM()`)
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async onePairWarrior() {
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        balance: obTradingLedgerBalance.balance,
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .innerJoin(
+        obTradingLedgerBalance,
+        and(
+          eq(obTradingLedgerSwap.player, obTradingLedgerBalance.player),
+          eq(obTradingLedgerBalance.token, zeroAddress),
+        ),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+        obTradingLedgerBalance.balance,
+      )
+      .having(
+        eq(
+          countDistinct(
+            sql`CASE 
+              WHEN ${obTradingLedgerSwap.inputToken} < ${obTradingLedgerSwap.outputToken} 
+              THEN CONCAT(${obTradingLedgerSwap.inputToken}, '-', ${obTradingLedgerSwap.outputToken})
+              ELSE CONCAT(${obTradingLedgerSwap.outputToken}, '-', ${obTradingLedgerSwap.inputToken})
+            END`,
+          ),
+          1,
+        ),
+      )
+      .orderBy(desc(obTradingLedgerBalance.balance))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async volumePowerHourChampion() {
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const POWER_HOUR_END_TIME = POWER_HOUR_START_TIME + 60 * 60
+
+    const powerHourStart = new Date(POWER_HOUR_START_TIME * 1000)
+    const powerHourEnd = new Date(POWER_HOUR_END_TIME * 1000)
+
+    const whenClauses = Array.from(tokenPrices.entries()).map(
+      ([token, { price, decimals }]) =>
+        sql` WHEN ${obTradingLedgerSwap.outputToken} = ${token} THEN CAST(${obTradingLedgerSwap.outputAmount} AS DECIMAL) / POWER(10, ${decimals}) * ${price}`,
+    )
+
+    const volumeCalculation = sql`SUM(`
+      .append(sql`CASE`)
+      .append(sql.join(whenClauses))
+      .append(sql` ELSE 0 END)`)
+
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        totalVolumeUsd: volumeCalculation.as('total_volume_usd'),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(
+        and(
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+          gte(obTradingLedgerSwap.timestamp, powerHourStart),
+          lt(obTradingLedgerSwap.timestamp, powerHourEnd),
+        ),
+      )
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .orderBy(desc(sql`total_volume_usd`))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async lateGameHustler() {
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    const oneDay = 24 * 60 * 60
+    const final24HoursStart = new Date((COMPETITION_END_TIME - oneDay) * 1000)
+    const competitionEnd = new Date(COMPETITION_END_TIME * 1000)
+
+    const whenClauses = Array.from(tokenPrices.entries()).map(
+      ([token, { price, decimals }]) =>
+        sql` WHEN ${obTradingLedgerSwap.outputToken} = ${token} THEN CAST(${obTradingLedgerSwap.outputAmount} AS DECIMAL) / POWER(10, ${decimals}) * ${price}`,
+    )
+    // // Build the complete volume calculation using proper concatenation
+    const volumeCalculation = sql`SUM(`
+      .append(sql`CASE`)
+      .append(sql.join(whenClauses))
+      .append(sql` ELSE 0 END)`)
+
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        totalVolumeUsd: volumeCalculation.as('total_volume_usd'),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(
+        and(
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+          gte(obTradingLedgerSwap.timestamp, final24HoursStart),
+          lt(obTradingLedgerSwap.timestamp, competitionEnd),
+        ),
+      )
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .orderBy(desc(sql`total_volume_usd`))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async mostTradesExecuted() {
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        tradeCount: count(obTradingLedgerSwap.txnHash),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .orderBy(desc(count(obTradingLedgerSwap.txnHash)))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async luckyTrader() {
+    const randomTrade = await this.ponderDb
+      .select({
+        timestamp: obTradingLedgerSwap.timestamp,
+      })
+      .from(obTradingLedgerSwap)
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .orderBy(sql`RANDOM()`)
+      .limit(1)
+
+    if (!randomTrade[0]?.timestamp) {
+      throw new Error('Could not select random trade timestamp')
+    }
+
+    const targetDate = randomTrade[0].timestamp
+
+    const result = await this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        timestamp: obTradingLedgerSwap.timestamp,
+        targetMinute: sql<Date>`${targetDate}`.as('target_minute'),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(
+        and(
+          eq(obTradingLedgerSwap.contract, this.contractFilter),
+          gte(obTradingLedgerSwap.timestamp, targetDate),
+          lt(
+            obTradingLedgerSwap.timestamp,
+            new Date(targetDate.getTime() + 60 * 1000),
+          ),
+        ),
+      )
+      .orderBy(asc(obTradingLedgerSwap.timestamp))
+      .limit(1)
+
+    return result[0]
+  }
+
+  private async trader69() {
+    const firstTradePerPlayerQuery = this.ponderDb
+      .select({
+        player: obTradingLedgerSwap.player,
+        username: obTradingLedgerRegistration.twitterUsername,
+        traderRank:
+          sql<number>`ROW_NUMBER() OVER (ORDER BY MIN(${obTradingLedgerSwap.timestamp}))`.as(
+            'trader_rank',
+          ),
+      })
+      .from(obTradingLedgerSwap)
+      .innerJoin(
+        obTradingLedgerRegistration,
+        eq(obTradingLedgerSwap.player, obTradingLedgerRegistration.player),
+      )
+      .where(eq(obTradingLedgerSwap.contract, this.contractFilter))
+      .groupBy(
+        obTradingLedgerSwap.player,
+        obTradingLedgerRegistration.twitterUsername,
+      )
+      .as('trader_ranks')
+
+    const result = await this.ponderDb
+      .select({
+        player: firstTradePerPlayerQuery.player,
+        username: firstTradePerPlayerQuery.username,
+      })
+      .from(firstTradePerPlayerQuery)
+      .where(eq(firstTradePerPlayerQuery.traderRank, 69))
+
+    return result[0]
+  }
+
+  public async getStats() {
+    const results = await Promise.allSettled([
+      this.getBotTrader(),
+      this.first69696Trades(),
+      this.randomDrawFromNonTop50(),
+      this.earlyBirdParticipant(),
+      this.onePairWarrior(),
+      this.mostTradesExecuted(),
+      this.trader69(),
+      this.lateGameHustler(),
+      this.luckyTrader(),
+      this.largestTotalTradingVolume(),
+      this.volumePowerHourChampion(),
+    ])
+
+    const successfulResults = results.map((p) => {
+      if (isPromiseRejected(p)) {
+        logger.error('Query failed with the following reason: ', p.reason)
+        return null
+      }
+      return p.value
+    })
+
+    const [
+      botTrader,
+      firstTo69696Trades,
+      randomDrawfromNotTop50,
+      earlyBirdParticipant,
+      onePairWarrior,
+      mostTradesExecuted,
+      trader69,
+      lateGameHustler,
+      luckyTrader,
+      largestTotalTradingVolume,
+      volumePowerHourChampion,
+    ] = await Promise.all(
+      successfulResults.map(async (r) => {
+        if (!r) {
+          return null
+        }
+
+        if (!Array.isArray(r)) {
+          const twitterProfileUrls = await getTwitterProfilePicturesCached([
+            r.username,
+          ])
+
+          return {
+            ...r,
+            profileImageUrl: twitterProfileUrls.get(r.username),
+          }
+        } else {
+          const twitterProfileUrls = await getTwitterProfilePicturesCached(
+            r.map(({ username }) => username),
+          )
+
+          return r.map((e) => ({
+            ...e,
+            profileImageUrl: twitterProfileUrls.get(e.username),
+          }))
+        }
+      }),
+    )
+
+    return {
+      botTrader,
+      firstTo69696Trades,
+      randomDrawfromNotTop50,
+      earlyBirdParticipant,
+      onePairWarrior,
+      mostTradesExecuted,
+      trader69,
+      lateGameHustler,
+      luckyTrader,
+      largestTotalTradingVolume,
+      volumePowerHourChampion,
+    }
   }
 }
 

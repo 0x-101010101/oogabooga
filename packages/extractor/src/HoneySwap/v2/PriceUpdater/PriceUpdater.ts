@@ -12,11 +12,13 @@ export class PythPriceWatcher {
 
   public streamUrl: string
 
+  private retryInterval: number
   private isInitialised: boolean
   private streamReader: ReadableStreamDefaultReader<any> | null = null
   private isStreaming: boolean
 
-  constructor(pythBaseEndpoint: string) {
+  constructor(pythBaseEndpoint: string, retryInterval: number) {
+    this.retryInterval = retryInterval
     this.isInitialised = false
     this.isStreaming = false
     this.pythBaseEndpoint = pythBaseEndpoint
@@ -86,6 +88,7 @@ export class PythPriceWatcher {
       }
     } catch (error) {
       logger.extractorWarning(`HSV2: Updated Prices: Failed ${error}`)
+      setTimeout(() => this.streamAssetPrices(callBack), this.retryInterval)
     } finally {
       this.isStreaming = false
     }
@@ -116,6 +119,10 @@ export class PythPriceWatcher {
     }
 
     this.isInitialised = false
+  }
+
+  public setRetryInterval = (retryInterval: number) => {
+    this.retryInterval = retryInterval
   }
 
   private generateStreamUrl = (): string => {

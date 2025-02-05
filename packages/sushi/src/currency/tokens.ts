@@ -7,6 +7,7 @@ import {
   AWBTC_ADDRESS,
   AWETH_ADDRESS,
   BHONEY_ADDRESS,
+  BURR_ADDRESS,
   BYUSD_ADDRESS,
   DAI_ADDRESS,
   FBERA_ADDRESS,
@@ -289,3 +290,13 @@ export const NECT = addressMapToTokenMap(
   },
   NECT_ADDRESS,
 ) as Record<keyof typeof NECT_ADDRESS, Token>
+
+export const BURR = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'NECT',
+    name: 'NECTAR',
+    tokenURI: `${OB_STATIC_IMAGE_URL}/burr.png`,
+  },
+  BURR_ADDRESS,
+) as Record<keyof typeof BURR_ADDRESS, Token>
