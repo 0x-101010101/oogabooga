@@ -12,13 +12,7 @@ import { isAddress } from 'viem'
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
 
-type UseTokenListSearchProps = {
-  isTradingCompetition?: boolean
-}
-
-export const useTokenListSearch = ({
-  isTradingCompetition,
-}: UseTokenListSearchProps) => {
+export const useTokenListSearch = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const tokens = useOBStore.use.tokenList()
   const setUserToken = useOBPersistedStore.use.addUserToken()
@@ -50,8 +44,7 @@ export const useTokenListSearch = ({
     if (
       filteredTokens.length === 0 &&
       isAddress(debouncedSearchQuery) &&
-      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE &&
-      !isTradingCompetition
+      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE
     ) {
       fetchTokenData(debouncedSearchQuery).then((tokenData) => {
         if (

@@ -8,20 +8,13 @@ import Image from 'next/image'
 type TokenSelectButtonProps = {
   token: Token
   type: TokenAmountControlTypes
-  isShowDisabledTokens?: boolean
 }
 
-const TokenSelectButton = ({
-  token,
-  type,
-  isShowDisabledTokens,
-}: TokenSelectButtonProps) => {
+const TokenSelectButton = ({ token, type }: TokenSelectButtonProps) => {
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
   const setAmountControlType = useOBStore.use.setAmountControlType()
-  const setShowDisabledTokens = useOBStore.use.setIsShowDisabledTokens()
 
   const handleTokenSelectButtonClick = () => {
-    setShowDisabledTokens(!!isShowDisabledTokens)
     setAmountControlType(type)
     setIsSelectTokenDialogOpen(true)
   }

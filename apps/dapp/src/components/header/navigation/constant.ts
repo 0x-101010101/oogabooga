@@ -3,6 +3,4 @@ export enum NavigationLabels {
   Stake = 'Stake',
   Explorer = 'Explorer',
   Analytics = 'Analytics',
-  OogaBucks = 'Ooga Bucks',
-  TradeAThon = 'Trade-A-Thon',
 }

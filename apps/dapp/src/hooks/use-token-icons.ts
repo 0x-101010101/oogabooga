@@ -3,12 +3,10 @@ import { useMemo } from 'react'
 
 export const useTokenIcons = () => {
   const tokensData = useOBStore.use.tokenList()
-  const disabledCompetitionTokenList =
-    useOBStore.use.disabledCompetitionTokenList()
 
   const data = useMemo(
     () =>
-      [...tokensData, ...disabledCompetitionTokenList]
+      [...tokensData]
         ?.filter((token) => token.tokenURI)
         .map((token) => ({
           name: token.name,
@@ -16,7 +14,7 @@ export const useTokenIcons = () => {
           iconUrl: token.tokenURI,
           address: token.address,
         })) ?? [],
-    [tokensData, disabledCompetitionTokenList],
+    [tokensData],
   )
 
   return { data }

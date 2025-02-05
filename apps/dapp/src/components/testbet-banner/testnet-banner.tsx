@@ -1,4 +1,4 @@
-import ObWrapper from '@/app/oogabucks/ob-wrapper'
+import ObWrapper from '@/components/ob-wrapper/ob-wrapper'
 import { berachainMainnet } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'

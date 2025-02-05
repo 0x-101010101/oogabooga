@@ -11,22 +11,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
-import { isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
 
-type TokenSelectDialogProps = {
-  isTradingCompetition?: boolean
-}
-
-const TokenSelectDialog = ({
-  isTradingCompetition,
-}: TokenSelectDialogProps) => {
+const TokenSelectDialog = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
-  const userTokens = useOBPersistedStore.use.userTokens()
+  const _userTokens = useOBPersistedStore.use.userTokens()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -39,13 +32,13 @@ const TokenSelectDialog = ({
     tags,
     activeCategory,
     setActiveCategory,
-  } = useTokenListSearch({ isTradingCompetition })
+  } = useTokenListSearch()
 
   const {
     fetchTokenListBalances,
     isFetching: isBalanceFetching,
     isLoading: isBalanceLoading,
-  } = useTokenListBalances({ isTradingCompetition })
+  } = useTokenListBalances()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -58,14 +51,9 @@ const TokenSelectDialog = ({
     token.tags?.includes('featured'),
   )
 
-  const filteredSearchTokens = searchTokens.filter((token) => {
-    const isNotFeatured = !token.tags?.includes('featured')
-    const isNotUserTokenOnTc = !(
-      isTradingCompetition &&
-      userTokens.some((t) => isEqualAddress(t.address, token.address))
-    )
-    return isNotFeatured && isNotUserTokenOnTc
-  })
+  const filteredSearchTokens = searchTokens.filter(
+    (token) => !token.tags?.includes('featured'),
+  )
 
   return (
     <Dialog

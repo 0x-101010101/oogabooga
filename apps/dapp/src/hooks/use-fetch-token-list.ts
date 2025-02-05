@@ -25,8 +25,6 @@ export const useFetchTokenList = ({
   const userTokens = useOBPersistedStore.use.userTokens()
   const removeMainListDuplicates =
     useOBPersistedStore.use.removeMainListDuplicates()
-  const setDisabledCompetitionTokenList =
-    useOBStore.use.setDisabledCompetitionTokenList()
 
   const { chainId } = useObConfig()
   const {
@@ -37,35 +35,6 @@ export const useFetchTokenList = ({
     queryKey: ['getTokenList', chainId, client],
     queryFn: () => getTokenList(chainId ?? DEFAULT_CHAIN_ID, client),
   })
-
-  const { data: fullTokenList, isFetching: isFullTokenListFetching } = useQuery(
-    {
-      queryKey: ['getFullTokenListForTC', chainId, client],
-      queryFn: () =>
-        getTokenList(chainId ?? DEFAULT_CHAIN_ID, ClientService.SWAP),
-      enabled: client === ClientService.TRADE_A_THON,
-    },
-  )
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    if (
-      fullTokenList &&
-      client === ClientService.TRADE_A_THON &&
-      fetchedTokens
-    ) {
-      const disabledCompetitionTokenList = (
-        fullTokenList.filter(
-          (token) =>
-            !fetchedTokens.find((t) =>
-              isEqualAddress(t.address, token.address),
-            ),
-        ) ?? []
-      ).map((token) => ({ ...token, ...DEFAULT_BALANCE_DATA }))
-
-      setDisabledCompetitionTokenList(disabledCompetitionTokenList)
-    }
-  }, [fullTokenList, client, fetchedTokens])
 
   // filter duplicates
   const tokens = useMemo(
@@ -106,7 +75,7 @@ export const useFetchTokenList = ({
 
   return {
     tokens,
-    isFetching: isFetching || isFullTokenListFetching,
+    isFetching: isFetching,
     errors,
   }
 }

@@ -11,8 +11,6 @@ import {
   isSupportedChainId,
 } from '@/config/env'
 import { isBerachainMainnet } from '@/lib/utils'
-import { usePathname } from 'next/navigation'
-import { arbitrum, arbitrumSepolia } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
 interface UseObConfigReturnType {
@@ -68,14 +66,9 @@ export const useObConfig = (): UseObConfigReturnType => {
 
   const isConnected = !!(account.chainId && account.address)
 
-  const pathname = usePathname()
-  const allowedChainIDs = pathname.includes('oogabucks')
-    ? IS_DEV_ENV
-      ? [arbitrumSepolia.id]
-      : [arbitrum.id]
-    : IS_DEV_ENV
-      ? [...SUPPORTED_DEV_CHAINS]
-      : [...SUPPORTED_PROD_CHAINS]
+  const allowedChainIDs = IS_DEV_ENV
+    ? [...SUPPORTED_DEV_CHAINS]
+    : [...SUPPORTED_PROD_CHAINS]
 
   const chainId = isSupportedChainId(account.chainId)
     ? account.chainId
@@ -98,16 +91,6 @@ export const useObConfig = (): UseObConfigReturnType => {
         { label: NavigationLabels.Stake, address: '/stake' },
         { label: NavigationLabels.Explorer, address: '/explorer' },
         { label: NavigationLabels.Analytics, address: '/analytics' },
-        {
-          label: NavigationLabels.OogaBucks,
-          address: '/oogabucks',
-          imgSrc: '/token-logos/oogabucks.png',
-        },
-        {
-          label: NavigationLabels.TradeAThon,
-          address: '/competition',
-          imgSrc: '/icons/competition/competition-logo.svg',
-        },
       ]
 
   return {

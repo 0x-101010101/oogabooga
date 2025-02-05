@@ -1,4 +1,3 @@
-import { validateCode } from '@/app/oogabucks/utils'
 import { STAKE_FORM_STEPS, UN_STAKE_FORM_STEPS } from '@/app/stake/constant'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
@@ -19,8 +18,6 @@ export type StakeFormFields = {
   cooldownRatio: number
   maxDuration: number
   minDuration: number
-  redeemOogaBucksAmount: string
-  oogaBucksCode: string
 }
 
 export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
@@ -38,8 +35,6 @@ export const STAKE_FORM_DEFAULT_VALUES: StakeFormFields = {
   durationInSeconds: 600,
   maxDuration: 0,
   minDuration: 0,
-  redeemOogaBucksAmount: '',
-  oogaBucksCode: '',
 }
 
 const schema = z
@@ -56,9 +51,6 @@ const schema = z
     cooldownRatio: z.number(),
     maxDuration: z.number(),
     minDuration: z.number(),
-    oogaBucksCode: z.string().refine(validateCode, {
-      message: 'Invalid OogaBucks code format',
-    }),
   })
   .superRefine((data, ctx) => {
     const { redeemFormStep, formType, duration, maxDuration, minDuration } =
