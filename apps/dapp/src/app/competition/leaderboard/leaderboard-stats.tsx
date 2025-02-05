@@ -20,6 +20,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import Image from 'next/image'
 import Link from 'next/link'
+import { berachainTestnetbArtio } from 'viem/chains'
 
 type LeaderboardStatsProps = {
   setCurrentTab: (tab: string) => void
@@ -30,7 +31,8 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
 
   const { data, isFetching } = useQuery({
     queryKey: ['balance', address],
-    queryFn: () => getUserTCanalytics(chainId, address),
+    queryFn: () =>
+      getUserTCanalytics(chainId ?? berachainTestnetbArtio.id, address),
     enabled: !!chainId && !!address,
   })
 

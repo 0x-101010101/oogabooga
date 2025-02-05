@@ -40,12 +40,11 @@ const ObConnectButton = ({
   const { allowedChainIDs, address, chainId } = useObConfig()
 
   const allowedButtonChains =
-    ((customChainIds ? customChainIds : allowedChainIDs)?.map(
-      (chainId: AllowedChainID) =>
-        extractChain({
-          chains: appChains,
-          id: chainId ?? DEFAULT_CHAIN_ID,
-        }),
+    ((customChainIds ? customChainIds : allowedChainIDs)?.map((chainId) =>
+      extractChain({
+        chains: appChains,
+        id: chainId ?? DEFAULT_CHAIN_ID,
+      }),
     ) as Chain[]) ?? []
 
   const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({

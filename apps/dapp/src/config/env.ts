@@ -52,7 +52,10 @@ export const SUPPORTED_DEV_CHAINS = [
   berachainTestnetbArtio.id,
   berachainTestnetcArtio.id,
 ] as const
-export const SUPPORTED_PROD_CHAINS = [berachainTestnetbArtio.id] as const
+export const SUPPORTED_PROD_CHAINS = [
+  berachainMainnet.id,
+  berachainTestnetbArtio.id,
+] as const
 
 export const isSupportedChainId = (
   chainId: number | undefined,
@@ -124,6 +127,14 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
     CHAIN_NAME: 'bArtio',
     HONEY_ADDRESS: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+  },
+  [berachainMainnet.id]: {
+    OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
+    OOGA_TOKEN_ADDRESS: '0x',
+    SOOGA_TOKEN_ADDRESS: '0x',
+    OOGA_REWARDS_ADDRESS: '0x',
+    CHAIN_NAME: 'Berachain',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
   },
 }
 

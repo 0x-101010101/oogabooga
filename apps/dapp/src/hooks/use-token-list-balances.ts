@@ -108,7 +108,10 @@ export const useTokenListBalances = ({
           nativeTokenBalance?.value,
           nativeTokenBalance?.decimals,
           tokenPrices,
-          getNonNativeTokenAddress(nativeTokenFromList, chainId),
+          getNonNativeTokenAddress(
+            nativeTokenFromList,
+            chainId ?? DEFAULT_CHAIN_ID,
+          ),
         )
 
         currentNativeToken = {

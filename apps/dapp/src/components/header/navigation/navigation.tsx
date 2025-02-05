@@ -1,15 +1,14 @@
 'use client'
 
 import NavigationLink from '@/components/header/navigation-link'
-import {
-  HEADER_NAVIGATION_LINKS,
-  NavigationLabels,
-} from '@/components/header/navigation/constant'
+import { NavigationLabels } from '@/components/header/navigation/constant'
 import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { usePathname } from 'next/navigation'
 
 export function Navigation() {
   const path = usePathname()
+  const { HEADER_NAVIGATION_LINKS } = useObConfig()
 
   return (
     <div className="hidden lg:flex flex-row gap-0">

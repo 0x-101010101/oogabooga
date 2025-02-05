@@ -1,13 +1,11 @@
 'use client'
 
-import {
-  HEADER_NAVIGATION_LINKS,
-  NavigationLabels,
-} from '@/components/header/navigation/constant'
+import { NavigationLabels } from '@/components/header/navigation/constant'
 import SocialButtons from '@/components/social-buttons/social-buttons'
 import SoundButton from '@/components/sound-button/sound-button'
 import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -25,6 +23,8 @@ const MobileNavigation = () => {
       document.body.style.overflow = 'auto'
     }
   }, [showMenu])
+
+  const { HEADER_NAVIGATION_LINKS } = useObConfig()
 
   return (
     <div className="flex lg:hidden">

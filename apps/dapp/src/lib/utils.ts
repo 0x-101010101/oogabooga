@@ -167,7 +167,7 @@ export const handleAmountInputChange = (
 export const getExplorerLink = (
   address: Hash | Address | undefined,
   type: 'address' | 'hash',
-  chainId: SupportedChainIds | undefined,
+  chainId: number | undefined,
 ): string => {
   if (!address || !chainId) return '#'
 

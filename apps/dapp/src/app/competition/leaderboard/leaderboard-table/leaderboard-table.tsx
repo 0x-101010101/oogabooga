@@ -6,6 +6,7 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { isEqualAddress } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { berachainTestnetbArtio } from 'viem/chains'
 import MobileLbTable from './mobile-lb-table'
 import Pagination from './pagination'
 
@@ -24,7 +25,13 @@ const LeaderboardTable = () => {
   const [size, _setSize] = useState(PAGE_SIZE)
   const { data, isFetching } = useQuery({
     queryKey: ['getTCLeaderboard', page],
-    queryFn: () => getTCLeaderboard(chainId, page, size, address),
+    queryFn: () =>
+      getTCLeaderboard(
+        chainId ?? berachainTestnetbArtio.id,
+        page,
+        size,
+        address,
+      ),
     enabled: !!chainId,
   })
 

@@ -1,4 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
+import { NavigationLabels } from '@/components/header/navigation/constant'
 import {
   CONFIG,
   DEFAULT_CHAIN_ID,
@@ -9,11 +10,28 @@ import {
   getChainIdConfig,
   isSupportedChainId,
 } from '@/config/env'
+import { isBerachainMainnet } from '@/lib/utils'
 import { usePathname } from 'next/navigation'
 import { arbitrum, arbitrumSepolia } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
-export const useObConfig = () => {
+interface UseObConfigReturnType {
+  OOGA_TOKEN_DETAILS: Token
+  STAKED_OOGA_TOKEN_DETAILS: Token
+  chainId: SupportedChainIds | undefined
+  isChainSelector: boolean
+  isConnected: boolean
+  allowedChainIDs: number[]
+  HEADER_NAVIGATION_LINKS: {
+    label: NavigationLabels
+    address: string
+    imgSrc?: string
+  }[]
+  // Include other properties from account and currentChainConfig if needed
+  [key: string]: any
+}
+
+export const useObConfig = (): UseObConfigReturnType => {
   const account = useAccount()
 
   const currentChainConfig = getChainIdConfig(
@@ -59,14 +77,48 @@ export const useObConfig = () => {
       ? [...SUPPORTED_DEV_CHAINS]
       : [...SUPPORTED_PROD_CHAINS]
 
+  const chainId = isSupportedChainId(account.chainId)
+    ? account.chainId
+    : undefined
+
+  const isMainnet = isBerachainMainnet(chainId)
+
+  const HEADER_NAVIGATION_LINKS: {
+    label: NavigationLabels
+    address: string
+    imgSrc?: string
+  }[] = isMainnet
+    ? [
+        { label: NavigationLabels.Trade, address: '/' },
+        { label: NavigationLabels.Explorer, address: '/explorer' },
+        { label: NavigationLabels.Analytics, address: '/analytics' },
+      ]
+    : [
+        { label: NavigationLabels.Trade, address: '/' },
+        { label: NavigationLabels.Stake, address: '/stake' },
+        { label: NavigationLabels.Explorer, address: '/explorer' },
+        { label: NavigationLabels.Analytics, address: '/analytics' },
+        {
+          label: NavigationLabels.OogaBucks,
+          address: '/oogabucks',
+          imgSrc: '/token-logos/oogabucks.png',
+        },
+        {
+          label: NavigationLabels.TradeAThon,
+          address: '/competition',
+          imgSrc: '/icons/competition/competition-logo.svg',
+        },
+      ]
+
   return {
     ...account,
     ...currentChainConfig,
     OOGA_TOKEN_DETAILS,
     STAKED_OOGA_TOKEN_DETAILS,
-    chainId: isSupportedChainId(account.chainId) ? account.chainId : undefined,
+    chainId,
     isChainSelector,
     isConnected,
     allowedChainIDs,
+    HEADER_NAVIGATION_LINKS,
   }
 }
