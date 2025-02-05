@@ -66,7 +66,10 @@ export class HoneySwapExtractorV2 {
     this.factory = factory
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
-    this.priceWatcher = new PythPriceWatcher(factory.pythBaseEndpoint)
+    this.priceWatcher = new PythPriceWatcher(
+      factory.pythBaseEndpoint,
+      factory.pythRetryInterval,
+    )
 
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)

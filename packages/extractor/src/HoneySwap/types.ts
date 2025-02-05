@@ -15,7 +15,7 @@ export type FactoryHoneySwapV2 = {
   honeyFactory: Address
   honey: Address
   provider: LiquidityProviders
-} & { pythBaseEndpoint: string }
+} & { pythBaseEndpoint: string; pythRetryInterval: number }
 
 type HoneySwapPool<TVersion> = {
   collateralVault: Address

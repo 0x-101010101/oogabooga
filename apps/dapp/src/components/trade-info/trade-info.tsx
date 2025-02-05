@@ -20,6 +20,8 @@ type TradeInfoProps = {
   isLoading: boolean
 }
 
+const MIN_GAS_COST = 0.00001
+
 const TradeInfo = ({
   tradeData,
   isHighFluctuation,
@@ -47,6 +49,12 @@ const TradeInfo = ({
   const { feeAmount } = useFeeAmount({
     amountOutFee: tradeData?.amountOutFee ?? 0n,
   })
+
+  const gasCost = estimatedGasCost
+    ? estimatedGasCost > MIN_GAS_COST
+      ? roundAmount(estimatedGasCost)
+      : `${`<${MIN_GAS_COST}`}`
+    : '-'
 
   return (
     <div className="py-2 w-full text-[10px] text-mainblack-foreground flex flex-col gap-2 mb-3">
@@ -104,7 +112,7 @@ const TradeInfo = ({
         {isLoading ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
-          <p>{estimatedGasCost ? `$${roundAmount(estimatedGasCost)}` : '-'}</p>
+          <p>{gasCost}</p>
         )}
       </div>
       <div className="flex justify-between">

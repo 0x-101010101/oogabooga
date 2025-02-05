@@ -46,6 +46,12 @@ export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
 
 export const VOLUME_ANALYTICS_START_TIME = 1723852800 // 17th August 2024
 
+export const COMPETITION_END_TIME = 1738074922
+
+export const LUCKY_TRADER_TIMESTAMP = 1737815722
+
+export const POWER_HOUR_START_TIME = 1737830707
+
 export const OB_TRADING_LEDGER_CONTRACT =
   globalConfigs[NODE_ENV].tradingCompetitionContractDomain.contract
 

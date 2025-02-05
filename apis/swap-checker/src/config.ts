@@ -13,9 +13,6 @@ import {
 } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 
-const kUSD = '0xa04bdb9a37b9037a54ace80bf75f53622440ae9e'
-const kETH = '0xd84cd6e1565aad9c012acde8d1c27384f4c3cc1f'
-
 export const {
   PORT,
   SENTRY_DSN,
@@ -113,15 +110,15 @@ export const CONFIG = {
   [ChainId.BERACHAIN]: {
     trades: [
       {
-        tokenIn: kUSD,
-        tokenOut: kETH,
+        tokenIn: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+        tokenOut: HONEY_ADDRESS[ChainId.BERACHAIN],
         amount: parseEther('1'),
       },
-      // {
-      //   tokenIn: kETH,
-      //   tokenOut: kUSD,
-      //   amount: parseEther('1'),
-      // },
+      {
+        tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN],
+        tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+        amount: parseEther('1'),
+      },
     ],
     client: createPublicClient({
       transport: http(RPC_URL_MAINNET, {

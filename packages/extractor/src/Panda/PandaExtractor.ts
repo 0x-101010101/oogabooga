@@ -47,9 +47,6 @@ const PandaPoolEventsAbi = [
   ),
 ]
 
-// TODO move somewhere else
-const OBReader = '0x92Bfc41b2980131386629E67253387cDc5754c04'
-
 export class PandaExtractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
@@ -284,7 +281,7 @@ export class PandaExtractor {
       const skip = BigInt(i)
       const limit = BigIntMath.min(BigInt(batchSize), poolLength - skip)
       const pools = await this.multiCallAggregator.callValue<PandaPoolInfo[]>(
-        OBReader,
+        this.OBReader,
         OBReaderAbi,
         'getPandaPools',
         [this.factory.factory, skip, limit],

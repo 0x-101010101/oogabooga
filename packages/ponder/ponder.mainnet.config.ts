@@ -1,7 +1,10 @@
 import { createConfig } from 'ponder'
 import type { HttpTransport } from 'viem'
+import { BalancerVaultAbi } from './abis/BalancerVaultAbi'
+import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFactory'
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
+import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
 
 export const getConfig = ({
   beraRPC,
@@ -27,6 +30,24 @@ export const getConfig = ({
         abi: OBRouterV1Abi,
         address: '0xFd88aD4849BA0F729D6fF4bC27Ff948Ab1Ac3dE7',
         startBlock: 324008,
+      },
+      ComposableStablePoolFactory: {
+        network: 'berachain',
+        abi: ComposableStablePoolFactoryAbi,
+        address: '0xDfA30BDa0375d4763711AB0CC8D91B20bfCC87E1',
+        startBlock: 9464,
+      },
+      WeightedPoolFactory: {
+        network: 'berachain',
+        abi: WeightedPoolFactoryAbi,
+        address: '0xa966fA8F2d5B087FFFA499C0C1240589371Af409',
+        startBlock: 9449,
+      },
+      Vault: {
+        network: 'berachain',
+        abi: BalancerVaultAbi,
+        address: '0x4Be03f781C497A489E3cB0287833452cA9B9E80B',
+        startBlock: 9384,
       },
     },
   })

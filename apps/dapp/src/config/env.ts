@@ -176,7 +176,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
   LP_URL: 'https://oogabooga.io',
   IS_GASLESS_TX_ENABLED: false,
-  IS_CUSTOM_TOKENS_AVAILABLE: false,
+  IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://app.oogabooga.io/',
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   OOGA_BUCK: '0xbbe52eb5e079cd2e9b31ffd21d677cf24f7cb925',

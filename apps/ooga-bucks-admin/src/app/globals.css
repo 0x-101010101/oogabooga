@@ -1,9 +1,108 @@
-@import url("https://fonts.googleapis.com/css2?family=Audiowide&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&display=swap")
+  layer(base);
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap")
+  layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-text-secondary: var(--text-secondary);
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-maingray: hsl(var(--main-gray));
+  --color-maingray-foreground: hsl(var(--main-gray-foreground));
+
+  --color-mainblack: hsl(var(--main-black));
+  --color-mainblack-foreground: hsl(var(--main-black-foreground));
+
+  --color-input-bg: hsl(var(--input-bg));
+  --color-input-bg-foreground: hsl(var(--input-bg-foreground));
+
+  --color-error: hsl(var(--error));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  --shadow-slider: -4px 0px 12px 0px rgba(0, 0, 0, 0.1);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
 @layer base {
   img {
     @apply inline-block;
@@ -109,122 +208,124 @@
   }
 }
 
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
+@layer utilities {
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
-  100% {
-    transform: rotate(360deg);
+
+  .loader {
+    animation: spin 1s linear infinite;
+    border-top-color: white;
+    border-left-color: #808080ff;
   }
-}
 
-.loader {
-  animation: spin 1s linear infinite;
-  border-top-color: white;
-  border-left-color: #808080ff;
-}
-
-.audiowide-regular {
-  font-family: "Audiowide", sans-serif !important;
-  font-weight: 400;
-  font-style: normal;
-}
-
-body {
-  font-family: "Rubik", sans-serif !important;
-}
-
-div[role="dialog"] button.absolute.right-4.top-4.rounded-sm {
-  color: white;
-  scale: 1.4;
-  top: 33px;
-  right: 30px;
-}
-
-div[role="dialog"] button.absolute.right-4.top-4.rounded-sm:focus {
-  outline: none !important;
-  box-shadow: none;
-}
-
-li[role="status"] {
-  right: 20px;
-  width: 407px;
-  padding: 10px;
-  height: fit-content;
-}
-
-li[role="status"] button,
-li[role="status"] button:hover {
-  color: white;
-}
-li[role="status"] div {
-  width: 380px;
-  overflow: hidden;
-}
-
-.button-clicked {
-  transform: scale(0.9);
-  transition: transform 0.1s ease-in-out;
-}
-
-.sankey-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sankey-scrollbar::-webkit-scrollbar-track {
-  background: #191919;
-}
-
-.sankey-scrollbar::-webkit-scrollbar-thumb {
-  background: #fdd677;
-}
-
-.sankey-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #555555;
-}
-
-.sankey-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #fdd677 #191919;
-  padding-bottom: 10px;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(0);
-    opacity: 1;
+  .audiowide-regular {
+    font-family: "Audiowide", sans-serif !important;
+    font-weight: 400;
+    font-style: normal;
   }
-  to {
-    transform: translateY(-100%);
-    opacity: 0;
+
+  body {
+    font-family: "Rubik", sans-serif !important;
   }
-}
 
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
+  div[role="dialog"] button.absolute.right-4.top-4.rounded-sm {
+    color: white;
+    scale: 1.4;
+    top: 33px;
+    right: 30px;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  div[role="dialog"] button.absolute.right-4.top-4.rounded-sm:focus {
+    outline: none !important;
+    box-shadow: none;
   }
-}
 
-.banner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-}
+  li[role="status"] {
+    right: 20px;
+    width: 407px;
+    padding: 10px;
+    height: fit-content;
+  }
 
-.banner-slide-up {
-  animation: slideUp 0.5s forwards;
-}
+  li[role="status"] button,
+  li[role="status"] button:hover {
+    color: white;
+  }
+  li[role="status"] div {
+    width: 380px;
+    overflow: hidden;
+  }
 
-.banner-slide-down {
-  animation: slideDown 0.5s forwards;
+  .button-clicked {
+    transform: scale(0.9);
+    transition: transform 0.1s ease-in-out;
+  }
+
+  .sankey-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .sankey-scrollbar::-webkit-scrollbar-track {
+    background: #191919;
+  }
+
+  .sankey-scrollbar::-webkit-scrollbar-thumb {
+    background: #fdd677;
+  }
+
+  .sankey-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555555;
+  }
+
+  .sankey-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #fdd677 #191919;
+    padding-bottom: 10px;
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+  }
+
+  .banner-slide-up {
+    animation: slideUp 0.5s forwards;
+  }
+
+  .banner-slide-down {
+    animation: slideDown 0.5s forwards;
+  }
 }
 
 @layer base {
@@ -256,4 +357,8 @@ li[role="status"] div {
   100% {
     background-size: 110%;
   }
+}
+
+button {
+  cursor: pointer;
 }
