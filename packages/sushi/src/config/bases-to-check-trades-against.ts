@@ -4,6 +4,7 @@ import {
   AWBTC,
   AWETH,
   BHONEY,
+  BURR,
   BYUSD,
   DAI,
   FBERA,
@@ -475,14 +476,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berally Token',
       tokenURI: `${OB_STATIC_IMAGE_URL}/berally.png`,
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN_BARTIO,
-      address: '0x1Bc1A92fcDf8Df49d6E2B62f62a7ccf665c9d9A7',
-      decimals: 18,
-      symbol: 'BURR',
-      name: 'BurrBear Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/burr.png`,
-    }),
+    BURR[ChainId.BERACHAIN_BARTIO],
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
       address: '0x9F43e40093327697Ff92d4b353D0A7B88b0DbBb6',
@@ -518,6 +512,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     BYUSD[ChainId.BERACHAIN],
     NECT[ChainId.BERACHAIN],
     WBTC[ChainId.BERACHAIN],
+    BURR[ChainId.BERACHAIN],
   ],
 }
 
