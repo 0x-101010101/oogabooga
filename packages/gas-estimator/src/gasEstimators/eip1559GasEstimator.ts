@@ -18,8 +18,8 @@ import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from 'sushi'
 import { publicClientConfig } from 'sushi/config'
 import {
-  DEFAULT_FEE_HISTORY_OPTONS,
   PRIORITY_FEE_INCREASE_BOUNDARY,
+  getDefaultChainOps,
 } from '../config/constants'
 import type {
   CalculateFeesParams,
@@ -39,10 +39,8 @@ export class Eip1559GasEstimator {
         feeHistoryOptions: options.feeHistoryOptions,
       }
     } else {
-      this.configuration = {
-        ...options,
-        feeHistoryOptions: DEFAULT_FEE_HISTORY_OPTONS,
-      }
+      const feeHistoryOptions = getDefaultChainOps(options.chainId)
+      this.configuration = { ...options, feeHistoryOptions }
     }
 
     this.client = createPublicClient({

@@ -1,7 +1,7 @@
-import { describe } from 'vitest'
+import { describe, it } from 'vitest'
 
 describe('Gas Estimator', () => {
-  describe('test placeholder', () => {
-    console.log('success')
+  describe('Eip1559 Tests', () => {
+    it('test', () => console.log('success'))
   })
 })

@@ -1,3 +1,5 @@
+import { ChainId } from 'sushi'
+
 export const FEE_HISTORY_BLOCKS = 100
 export const FEE_HISTORY_PERCENTILE = [1, 20, 40]
 
@@ -11,8 +13,15 @@ export const FALLBACK_ESTIMATE = {
   maxFeePerGas: DEFAULT_PRIORITY_FEE + DEFAULT_BASE_FEE,
 }
 
-export const DEFAULT_FEE_HISTORY_OPTONS = {
-  blocksCount: FEE_HISTORY_BLOCKS,
-  percentile: FEE_HISTORY_PERCENTILE,
-  minPriority: DEFAULT_PRIORITY_FEE,
+export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
+  [ChainId.BERACHAIN_ARTIO]: [1, 20, 90],
+  [ChainId.BERACHAIN_BARTIO]: [1, 20, 90],
+  [ChainId.BERACHAIN_CARTIO]: [25, 70, 95],
+  [ChainId.BERACHAIN]: [1, 20, 90],
 }
+
+export const getDefaultChainOps = (chainId: ChainId) => ({
+  blocksCount: FEE_HISTORY_BLOCKS,
+  percentile: DEAFULT_PERCENTILES[chainId],
+  minPriority: DEFAULT_PRIORITY_FEE,
+})
