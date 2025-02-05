@@ -51,26 +51,20 @@ export class Eip1559GasEstimator {
     })
   }
 
-  public async estimateFees(): Promise<EstimatedGasPrice> {
+  public async estimateFees(): Promise<EstimatedGasPrice | undefined> {
     try {
       const latestBlock = await this.client.getBlock()
       if (!latestBlock.baseFeePerGas) {
         throw new Error('[Eip1559GasEstimator]: error fetching Basefee fee')
       }
       const blockCount = this.configuration.feeHistoryOptions.blocksCount
-      const baseFee = fromWeiToGwei(latestBlock.baseFeePerGas)
       const rewardPercentiles = this.configuration.feeHistoryOptions.percentile
 
       const result = await this.client.getFeeHistory({
         blockCount,
         rewardPercentiles,
       })
-
-      if (!latestBlock.baseFeePerGas) {
-        throw new Error('[Eip1559GasEstimator]: error fetching FeeHistory fee')
-      }
-
-      return await this.calculateFees({ baseFee, feeHistory: result })
+      return this.calculateFees({ block: latestBlock, feeHistory: result })
     } catch (err) {
       logger.warning(`[Eip1559GasEstimator]: estimateFees error`, err)
 
@@ -82,56 +76,65 @@ export class Eip1559GasEstimator {
     }
   }
 
-  private async calculateFees({
-    baseFee,
+  private calculateFees({
+    block,
     feeHistory,
-  }: CalculateFeesParams): Promise<EstimatedGasPrice> {
-    const block = await this.client.getBlock()
-    const estimatedPriorityFee = await this.getPriorityFromChain(feeHistory)
+  }: CalculateFeesParams): EstimatedGasPrice | undefined {
+    try {
+      const estimatedPriorityFee = this.getPriorityFromChain(feeHistory)
 
-    const { highest: maxPriorityFeePerGas } = findMax([
-      Number(estimatedPriorityFee) ?? 0,
-      this.configuration.feeHistoryOptions.minPriority,
-    ])
-    const maxFeePerGas = baseFee + maxPriorityFeePerGas
-    const historyFormatted = this.formatFeeHistory(feeHistory)
+      if (!estimatedPriorityFee) {
+        throw new Error('[Eip1559GasEstimator]: uanble to get MaxPriorityFee')
+      }
+      const { highest: maxPriorityFeePerGas } = findMax([
+        Number(estimatedPriorityFee) ?? 0,
+        this.configuration.feeHistoryOptions.minPriority,
+      ])
 
-    const slowPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[0]),
-        ),
-      ),
-    )
-    const averagePriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[1]),
-        ),
-      ),
-    )
-    const fastPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[2]),
-        ),
-      ),
-    )
-    const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
-    const average = getEIP1559GasFee(block?.baseFeePerGas!, averagePriorityFee)
-    const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
+      const baseFee = fromWeiToGwei(block.baseFeePerGas!)
+      const maxFeePerGas = baseFee + maxPriorityFeePerGas
+      const historyFormatted = this.formatFeeHistory(feeHistory)
 
-    return {
-      maxFeePerGas: maxFeePerGas,
-      gasPrices: {
-        slow,
-        average,
-        fast,
-      },
+      const slowPriorityFee = BigInt(
+        avgerage(
+          historyFormatted.map((b: any) =>
+            Number.parseInt(b.priorityFeePerGas[0]),
+          ),
+        ),
+      )
+      const avgPriorityFee = BigInt(
+        avgerage(
+          historyFormatted.map((b: any) =>
+            Number.parseInt(b.priorityFeePerGas[1]),
+          ),
+        ),
+      )
+      const fastPriorityFee = BigInt(
+        avgerage(
+          historyFormatted.map((b: any) =>
+            Number.parseInt(b.priorityFeePerGas[2]),
+          ),
+        ),
+      )
+      const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
+      const average = getEIP1559GasFee(block?.baseFeePerGas!, avgPriorityFee)
+      const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
+
+      return {
+        maxFeePerGas: maxFeePerGas,
+        gasPrices: {
+          slow,
+          average,
+          fast,
+        },
+      }
+    } catch (error) {
+      logger.warning(`[Eip1559GasEstimator]: failed to calc gasFees`, error)
+      return undefined // return undefined in err case
     }
   }
 
-  private async getPriorityFromChain(feeHistory: FeeHistory) {
+  private getPriorityFromChain(feeHistory: FeeHistory) {
     try {
       const result = this.calculatePriorityFeeEstimate(feeHistory)
       if (!result) {

@@ -1,6 +1,6 @@
 import type { ChainId } from 'sushi'
 
-import type { FeeHistory } from 'viem'
+import type { Block, FeeHistory } from 'viem'
 
 export interface IGasFee {
   maxFee: number
@@ -21,7 +21,7 @@ export type EstimateFeesParams = {
 }
 
 export type CalculateFeesParams = {
-  baseFee: number
+  block: Block
   feeHistory: FeeHistory
 }
 

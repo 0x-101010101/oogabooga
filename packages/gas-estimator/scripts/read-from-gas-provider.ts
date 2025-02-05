@@ -7,8 +7,8 @@ logger.init('test-gas-logger', 'N/A', '', '')
 const options: GasEstimatorOptions = {
   chainId: 1 as any,
   feeHistoryOptions: {
-    percentile: [1, 20, 40],
-    blocksCount: 100,
+    percentile: [1, 20, 30],
+    blocksCount: 10,
     minPriority: 0.001,
   },
   rpcUrl: 'https://eth.llamarpc.com',
