@@ -5,6 +5,7 @@ import { berachainTestnetbArtio } from 'viem/chains'
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
+//todo rpc urls
 export const berachainMainnet = {
   id: 80094 as 8094,
   name: 'Berachain Mainnet',
@@ -13,11 +14,13 @@ export const berachainMainnet = {
     default: {
       http: [
         'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
+        // 'https://rpc.berachain.com'
       ],
     },
     public: {
       http: [
         'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
+        // 'https://rpc.berachain.com'
       ],
     },
   },
