@@ -52,10 +52,8 @@ export class Eip1559GasEstimator {
         throw new Error('[Eip1559GasEstimator]: error fetching Basefee fee')
       }
       const blockCount = this.configuration.feeHistoryOptions.blocksCount
-      const baseFee = fromWeiToGwei(latestBlock.baseFeePerGas.toString())
-      const rewardPercentiles: number[] = [
-        this.configuration.feeHistoryOptions.percentile,
-      ]
+      const baseFee = fromWeiToGwei(latestBlock.baseFeePerGas)
+      const rewardPercentiles = this.configuration.feeHistoryOptions.percentile
 
       const result = await this.client.getFeeHistory({
         blockCount,
@@ -132,7 +130,7 @@ export class Eip1559GasEstimator {
       Number(estimatedPriorityFee) ?? 0,
       this.configuration.feeHistoryOptions.minPriority,
     ])
-    const maxFeePerGas = Number(baseFee) + maxPriorityFeePerGas
+    const maxFeePerGas = baseFee + maxPriorityFeePerGas
 
     return {
       baseFee: baseFee,

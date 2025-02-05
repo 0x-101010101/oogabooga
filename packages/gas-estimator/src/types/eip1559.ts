@@ -1,4 +1,3 @@
-import type BigNumber from 'bignumber.js'
 import type { ChainId } from 'sushi'
 
 import type { FeeHistory } from 'viem'
@@ -15,13 +14,13 @@ export type EstimateFeesParams = {
 }
 
 export type CalculateFeesParams = {
-  baseFee: BigNumber
+  baseFee: number
   feeHistory: FeeHistory
 }
 
 export type FeeHistoryOps = {
   blocksCount: number
-  percentile: number
+  percentile: number[]
   minPriority: number
 }
 
