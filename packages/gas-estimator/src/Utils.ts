@@ -21,22 +21,6 @@ const findMax = (
     },
   )
 }
-export const formatFeeHistory = (result: any, numberOfBlocks: number) => {
-  let blockNum = Number.parseInt(result.oldestBlock)
-  let index = 0
-  const blocks = []
-  while (blockNum < Number.parseInt(result.oldestBlock) + numberOfBlocks) {
-    blocks.push({
-      number: blockNum,
-      baseFeePerGas: BigInt(result.baseFeePerGas[index]),
-      gasUsedRatio: Number(result.gasUsedRatio[index]),
-      priorityFeePerGas: result.reward[index].map((x: bigint) => x),
-    })
-    blockNum += 1
-    index += 1
-  }
-  return blocks
-}
 
 export const getEIP1559GasFee = (
   baseFee: bigint,
@@ -60,7 +44,7 @@ const fromWeiToGwei = (amount: bigint) => {
   return Number((Number(amount) / 1e9).toFixed(9))
 }
 
-export const avg = (arr: number[]) => {
+export const avgerage = (arr: number[]) => {
   const sum = arr.reduce((a, v) => a + v)
   return Math.round(sum / arr.length)
 }

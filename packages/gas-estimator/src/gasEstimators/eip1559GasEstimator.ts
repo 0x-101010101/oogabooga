@@ -7,7 +7,7 @@ import {
 } from 'viem'
 
 import {
-  avg,
+  avgerage,
   findMax,
   fromWeiToGwei,
   getEIP1559GasFee,
@@ -97,21 +97,21 @@ export class Eip1559GasEstimator {
     const historyFormatted = this.formatFeeHistory(feeHistory)
 
     const slowPriorityFee = BigInt(
-      avg(
+      avgerage(
         historyFormatted.map((b: any) =>
           Number.parseInt(b.priorityFeePerGas[0]),
         ),
       ),
     )
     const averagePriorityFee = BigInt(
-      avg(
+      avgerage(
         historyFormatted.map((b: any) =>
           Number.parseInt(b.priorityFeePerGas[1]),
         ),
       ),
     )
     const fastPriorityFee = BigInt(
-      avg(
+      avgerage(
         historyFormatted.map((b: any) =>
           Number.parseInt(b.priorityFeePerGas[2]),
         ),
@@ -194,41 +194,5 @@ export class Eip1559GasEstimator {
       index += 1
     }
     return blocks
-  }
-
-  private getCongestionLevel = async (): Promise<number> => {
-    try {
-      const latestBlock = await this.client.getBlock()
-      if (!latestBlock) {
-        throw new Error('[Eip1559GasEstimator]: error reading latest block')
-      }
-      const blockGasLimit = latestBlock.gasLimit
-      const mempoolSize = await this.client.getBlockTransactionCount()
-
-      if (!latestBlock) {
-        throw new Error(
-          '[Eip1559GasEstimator]: error reading transaction count',
-        )
-      }
-      return (mempoolSize / Number(blockGasLimit)) * 100
-    } catch (error) {
-      logger.error(
-        `[Eip1559GasEstimator]: error calculating network congestion`,
-        error,
-      )
-      return 1 // safe default to prevent throw
-    }
-  }
-
-  private calculateDelta = (
-    congestionLevel: number,
-    maxPriorityFeePerGas: bigint,
-    multiplier: number,
-  ): bigint => {
-    return BigInt(
-      Math.round(
-        (congestionLevel * Number(maxPriorityFeePerGas) * multiplier) / 100,
-      ),
-    )
   }
 }
