@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
+import { isEqualAddress } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -24,6 +26,7 @@ const TokenSelectDialog = ({
 }: TokenSelectDialogProps) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
+  const userTokens = useOBPersistedStore.use.userTokens()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -36,7 +39,7 @@ const TokenSelectDialog = ({
     tags,
     activeCategory,
     setActiveCategory,
-  } = useTokenListSearch()
+  } = useTokenListSearch({ isTradingCompetition })
 
   const {
     fetchTokenListBalances,
@@ -54,6 +57,15 @@ const TokenSelectDialog = ({
   const featuredTokens = searchTokens?.filter((token) =>
     token.tags?.includes('featured'),
   )
+
+  const filteredSearchTokens = searchTokens.filter((token) => {
+    const isNotFeatured = !token.tags?.includes('featured')
+    const isNotUserTokenOnTc = !(
+      isTradingCompetition &&
+      userTokens.some((t) => isEqualAddress(t.address, token.address))
+    )
+    return isNotFeatured && isNotUserTokenOnTc
+  })
 
   return (
     <Dialog
@@ -154,20 +166,18 @@ const TokenSelectDialog = ({
                 <h3 className="mt-2 text-white opacity-60 text-[13px] font-medium">
                   All tokens{' '}
                 </h3>
-                {searchTokens
-                  .filter((token) => !token.tags?.includes('featured'))
-                  .map((token) => (
-                    <TokenListItem
-                      isBalanceFetching={isBalanceFetching}
-                      key={token.address}
-                      token={token}
-                      disabled={
-                        amountControlType === TokenAmountControlTypes.Pay
-                          ? fromToken.address === token.address
-                          : toToken.address === token.address
-                      }
-                    />
-                  ))}
+                {filteredSearchTokens.map((token) => (
+                  <TokenListItem
+                    isBalanceFetching={isBalanceFetching}
+                    key={token.address}
+                    token={token}
+                    disabled={
+                      amountControlType === TokenAmountControlTypes.Pay
+                        ? fromToken.address === token.address
+                        : toToken.address === token.address
+                    }
+                  />
+                ))}
               </div>
             </ScrollArea>
           )}

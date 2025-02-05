@@ -1,16 +1,27 @@
 import type { Tag, Token } from '@/api/ob-api/types'
+import { CONFIG } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
+import { fetchTokenData } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
+import { isAddress } from 'viem'
 
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
 
-export const useTokenListSearch = () => {
+type UseTokenListSearchProps = {
+  isTradingCompetition?: boolean
+}
+
+export const useTokenListSearch = ({
+  isTradingCompetition,
+}: UseTokenListSearchProps) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const tokens = useOBStore.use.tokenList()
-  // const setUserToken = useOBPersistedStore.use.addUserToken()
+  const setUserToken = useOBPersistedStore.use.addUserToken()
 
   const [searchTokenQuery, setSearchTokenQuery] = useState('')
   const debouncedSearchQuery = useDebouncedValue(searchTokenQuery)
@@ -36,33 +47,34 @@ export const useTokenListSearch = () => {
       return matchesQuery && matchesTag
     })
 
-    // if (
-    //   filteredTokens.length === 0 &&
-    //   isAddress(debouncedSearchQuery) &&
-    //   CONFIG.IS_CUSTOM_TOKENS_AVAILABLE &&
-    // ) {
-    //   fetchTokenData(debouncedSearchQuery).then((tokenData) => {
-    //     if (
-    //       tokenData?.[0].result &&
-    //       tokenData[1].result &&
-    //       tokenData[2].result
-    //     ) {
-    //       const token: Token & PriceData = {
-    //         name: tokenData[0].result,
-    //         symbol: tokenData[1].result,
-    //         address: debouncedSearchQuery,
-    //         decimals: tokenData[2].result ?? 18,
-    //         isNative: false,
-    //         tags: ['custom'],
-    //         tokenURI: undefined,
-    //         ...DEFAULT_BALANCE_DATA,
-    //       }
+    if (
+      filteredTokens.length === 0 &&
+      isAddress(debouncedSearchQuery) &&
+      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE &&
+      !isTradingCompetition
+    ) {
+      fetchTokenData(debouncedSearchQuery).then((tokenData) => {
+        if (
+          tokenData?.[0].result &&
+          tokenData[1].result &&
+          tokenData[2].result
+        ) {
+          const token: Token & PriceData = {
+            name: tokenData[0].result,
+            symbol: tokenData[1].result,
+            address: debouncedSearchQuery,
+            decimals: tokenData[2].result ?? 18,
+            isNative: false,
+            tags: ['custom'],
+            tokenURI: undefined,
+            ...DEFAULT_BALANCE_DATA,
+          }
 
-    //       setUserToken(token)
-    //       setSearchTokens([token])
-    //     }
-    //   })
-    // }
+          setUserToken(token)
+          setSearchTokens([token])
+        }
+      })
+    }
 
     setSearchTokens(filteredTokens)
   }, [tokens, debouncedSearchQuery, activeTag])
