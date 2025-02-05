@@ -247,7 +247,12 @@ export const index = new Elysia()
             {
               query: queryLeaderBoardSchema,
             },
-          ),
+          )
+          .get('/stats', async ({ tradingCompetition, set }) => {
+            set.headers['cache-control'] =
+              's-maxage=3, stale-while-revalidate=3'
+            return tradingCompetition.getStats()
+          }),
       ),
   )
   .group('/admin', (app) =>
