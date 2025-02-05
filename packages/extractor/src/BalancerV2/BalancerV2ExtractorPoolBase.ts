@@ -239,10 +239,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
 
     if (tokenInIndex === -1 || tokenOutIndex === -1) {
-      logger.warning(
-        `[handleSwap] Marking poolTracker ${poolTracker.address} as ignored`,
-        [tokens, args],
-      )
       this.poolMap.set(poolTracker.address, {
         status: PoolStatus.IgnorePool,
       })
@@ -302,10 +298,6 @@ export abstract class BalancerV2ExtractorPoolBase<
       .filter((i) => i !== -1)
 
     if (tokenIndexes.length !== tokens.length) {
-      logger.warning(
-        `[handlePoolBalanceChanged] Marking poolTracker ${poolTracker.address} as ignored`,
-        [tokens, args, tokenIndexes],
-      )
       this.poolMap.set(poolTracker.address, {
         status: PoolStatus.IgnorePool,
       })
@@ -398,10 +390,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
 
     if (poolType !== this.poolType) {
-      logger.warning(
-        `[addPoolByLog] Marking poolTracker ${poolAddress} as ignored`,
-        [poolAddress, factory, poolType],
-      )
       this.poolMap.set(poolAddress, {
         status: PoolStatus.IgnorePool,
       })
@@ -438,10 +426,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     logger.debug(`Patched data on chain: ${err} ${data}`)
 
     if (!patchedData) {
-      logger.warning(
-        `[addPoolByLog] Marking poolTracker ${poolTracker.address} as ignored`,
-        [patchedData, data, poolTracker],
-      )
       this.poolMap.set(poolAddress, {
         status: PoolStatus.IgnorePool,
       })
@@ -451,10 +435,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     const poolCore = this.createPoolCore(patchedData)
 
     if (!poolCore) {
-      logger.warning(
-        `[addPoolByLoh] Marking poolTracker ${poolTracker.address} as ignored`,
-        [poolCore, patchedData, data, poolTracker],
-      )
       this.poolMap.set(poolAddress, {
         status: PoolStatus.IgnorePool,
       })
@@ -515,7 +495,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     if (!res.data.pools.length) {
-      logger.warning('BalancerV@: No pool found with address ${poolAddress}')
+      logger.warning('BalancerV2: No pool found with address ${poolAddress}')
       return
     }
 
