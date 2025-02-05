@@ -120,10 +120,7 @@ export class Eip1559GasEstimator {
         ),
       ),
     )
-    const slow = getEIP1559GasFee(
-      Number.POSITIVE_INFINITY as any,
-      slowPriorityFee,
-    )
+    const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
     const average = getEIP1559GasFee(block?.baseFeePerGas!, avgPriorityFee)
     const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
 
