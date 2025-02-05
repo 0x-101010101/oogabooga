@@ -1,21 +1,14 @@
 import BigNumber from 'bignumber.js'
 
-import {
-  BG_ZERO,
-  GWEI,
-  GWEI_PRECISION,
-  PERCENT_MULTIPLIER,
-} from './config/constants'
-
-type FindMaxRes = {
-  highest: BigNumber
+const findMax = (
+  values: number[],
+): {
+  highest: number
   index: number
-}
-
-const findMax = (values: BigNumber[]): FindMaxRes => {
+} => {
   return values.reduce(
     (acc, curr, index) => {
-      const isGreaterThanAcc = curr.isGreaterThan(acc.highest)
+      const isGreaterThanAcc = curr > acc.highest
       if (isGreaterThanAcc) {
         acc.highest = curr
         acc.index = index
@@ -23,7 +16,7 @@ const findMax = (values: BigNumber[]): FindMaxRes => {
       return acc
     },
     {
-      highest: BG_ZERO,
+      highest: 0,
       index: 0,
     },
   )
@@ -33,34 +26,8 @@ const getMedian = <T>(arr: T[]): number => {
   return Math.floor(arr.length / 2)
 }
 
-const bumpOnPercent = (value: number, bumpPercent: number): number => {
-  return value + (value * bumpPercent) / PERCENT_MULTIPLIER
-}
-
-const toGwei = (amount: number | string | BigNumber): BigNumber => {
-  return new BigNumber(amount).multipliedBy(GWEI).decimalPlaces(GWEI_PRECISION)
-}
-
 const fromWeiToGwei = (amount: number | string | BigNumber): BigNumber => {
-  return new BigNumber(amount).dividedBy(GWEI).decimalPlaces(GWEI_PRECISION)
+  return new BigNumber(amount).dividedBy(1e9).decimalPlaces(9)
 }
 
-const fromNumberToHex = (amount: number | string | BigNumber): string => {
-  return `0x${new BigNumber(amount).toString(16)}`
-}
-
-const fromGweiToWeiHex = (value: number): string => {
-  return fromNumberToHex(
-    new BigNumber(value).multipliedBy(GWEI).decimalPlaces(0),
-  )
-}
-
-export {
-  toGwei,
-  fromWeiToGwei,
-  fromGweiToWeiHex,
-  fromNumberToHex,
-  findMax,
-  getMedian,
-  bumpOnPercent,
-}
+export { fromWeiToGwei, findMax, getMedian }

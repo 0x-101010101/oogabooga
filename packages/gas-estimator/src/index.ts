@@ -1,2 +1,1 @@
-// biome-ignore lint/suspicious/noConsole: <explanation>
-console.log('gas estimation service')
+export { Eip1559GasEstimator } from './gasEstimators/eip1559GasEstimator'

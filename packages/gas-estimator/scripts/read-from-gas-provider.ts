@@ -1,15 +1,18 @@
-import { GasEstimatorProvider } from '../src/provider'
-import type { GasProviderOptions } from '../src/types/provider'
+import { logger } from '@oogabooga/core/logger'
+import { Eip1559GasEstimator } from '../src/gasEstimators/eip1559GasEstimator'
+import type { GasEstimatorOptions } from '../src/types/eip1559'
 
-const options: GasProviderOptions = {
-  chainId: 80084,
-  percentile: 5,
-  blocksCount: 10,
-  defaultRpc: '',
-  blockTime: 10,
-  shouldCache: false,
-  timeout: 10000000,
+logger.init('test-gas-logger', 'N/A', '', '')
+
+const options: GasEstimatorOptions = {
+  chainId: 1 as any,
+  feeHistoryOptions: {
+    percentile: 5,
+    blocksCount: 10,
+    minPriority: 0.001,
+  },
+  rpcUrl: 'https://eth.llamarpc.com',
 }
-const oracle = new GasEstimatorProvider(options)
+const oracle = new Eip1559GasEstimator(options as any)
 
-oracle.eip1559.estimateFees().then((gasPrices) => console.log(gasPrices))
+oracle.estimateFees().then((gasPrices) => console.log(gasPrices))
