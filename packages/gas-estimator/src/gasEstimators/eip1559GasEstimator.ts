@@ -54,6 +54,7 @@ export class Eip1559GasEstimator {
   public async estimateFees(): Promise<EstimatedGasPrice | undefined> {
     try {
       const latestBlock = await this.client.getBlock()
+
       if (!latestBlock.baseFeePerGas) {
         throw new Error('[Eip1559GasEstimator]: error fetching Basefee fee')
       }
@@ -64,6 +65,10 @@ export class Eip1559GasEstimator {
         blockCount,
         rewardPercentiles,
       })
+      if (!result) {
+        throw new Error('[Eip1559GasEstimator]: error fetching fee history')
+      }
+
       return this.calculateFees({ block: latestBlock, feeHistory: result })
     } catch (err: any) {
       logger.warning(`[Eip1559GasEstimator]: estimate Fees error`, err?.message)
