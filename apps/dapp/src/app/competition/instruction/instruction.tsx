@@ -1,14 +1,10 @@
-import {
-  COMPETITION_TABS,
-  OB_LEDGER_DESCRIPTION,
-} from '@/app/competition/constant'
+import { OB_LEDGER_DESCRIPTION } from '@/app/competition/constant'
 import PrizeItem from '@/app/competition/instruction/prize-item'
 import TradeInstrItem from '@/app/competition/instruction/trade-instr-item'
 import LeaderboardBadge from '@/app/competition/leaderboard/leaderboard-badge'
 import ObWrapper from '@/app/oogabucks/ob-wrapper'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
-import { Button } from '@/components/ui/button'
 import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
@@ -16,10 +12,6 @@ import { DEFAULT_TO_TOKEN } from '@/lib/constants'
 import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
-
-type InstructionProps = {
-  setCurrentTab: (tab: string) => void
-}
 
 const REWARDS = [
   { place: '1st', prize: '3,000' },
@@ -131,7 +123,7 @@ const ADDITIONAL_REWARDS = [
   },
 ]
 
-const Instruction = ({ setCurrentTab }: InstructionProps) => {
+const Instruction = () => {
   const { isMobile } = usePageSize()
   const { chainId } = useObConfig()
   return (
@@ -154,12 +146,6 @@ const Instruction = ({ setCurrentTab }: InstructionProps) => {
                   imgClasses="ml-2"
                 />
               </p>
-              <Button
-                className="w-fit mt-4"
-                onClick={() => setCurrentTab(COMPETITION_TABS[0].value)}
-              >
-                Trade Now!
-              </Button>
             </div>
             <div className="flex flex-row justify-between">
               <PrizeItem place="1st" prize="3,000" />

@@ -4,11 +4,11 @@ import ConnectWallet from '@/app/competition/connect-wallet'
 import Instruction from '@/app/competition/instruction/instruction'
 import Leaderboard from '@/app/competition/leaderboard/leaderboard'
 import SignUp from '@/app/competition/registration-form/sign-up'
-import CompetitionMessage from '@/app/competition/trade/competition-message'
-import Trade from '@/app/competition/trade/trade'
 import ContentLoader from '@/components/ob-loader/content-loader'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
+import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { ClientService } from '@oogabooga/token-list-api/types'
 import { useState } from 'react'
 import { berachainTestnetbArtio } from 'viem/chains'
 import { COMPETITION_TABS } from './constant'
@@ -26,6 +26,8 @@ const CompetitionTabs = ({
 }: CompetitionTabsProps) => {
   const { chainId } = useObConfig()
   const [currentTab, setCurrentTab] = useState(COMPETITION_TABS[0].value)
+
+  useFetchTokenList({ client: ClientService.TRADE_A_THON })
 
   if (chainId !== berachainTestnetbArtio.id) return <ConnectWallet />
 
@@ -46,19 +48,12 @@ const CompetitionTabs = ({
             nameClasses="text-[13px] font-medium"
           />
         </div>
-        {currentTab === COMPETITION_TABS[0].value && <CompetitionMessage />}
       </div>
 
       <>
-        {currentTab === COMPETITION_TABS[0].value && <Trade />}
+        {currentTab === COMPETITION_TABS[0].value && <Instruction />}
 
-        {currentTab === COMPETITION_TABS[1].value && (
-          <Instruction setCurrentTab={setCurrentTab} />
-        )}
-
-        {currentTab === COMPETITION_TABS[2].value && (
-          <Leaderboard setCurrentTab={setCurrentTab} />
-        )}
+        {currentTab === COMPETITION_TABS[1].value && <Leaderboard />}
       </>
     </div>
   )
