@@ -1,12 +1,8 @@
 import { getUserTCanalytics } from '@/api/ob-api/ob-api'
-import {
-  COMPETITION_TABS,
-  OB_LEDGER_DESCRIPTION,
-} from '@/app/competition/constant'
+import { OB_LEDGER_DESCRIPTION } from '@/app/competition/constant'
 import LeaderboardBadge from '@/app/competition/leaderboard/leaderboard-badge'
 import ObWrapper from '@/app/oogabucks/ob-wrapper'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
@@ -21,11 +17,7 @@ import { useQuery } from '@tanstack/react-query'
 import Image from 'next/image'
 import Link from 'next/link'
 
-type LeaderboardStatsProps = {
-  setCurrentTab: (tab: string) => void
-}
-
-const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
+const LeaderboardStats = () => {
   const { address, chainId } = useObConfig()
 
   const { data, isFetching } = useQuery({
@@ -65,20 +57,6 @@ const LeaderboardStats = ({ setCurrentTab }: LeaderboardStatsProps) => {
               Transactions outside the router are not valid for the competition
               and will not go through.
             </p>
-          )}
-          {!isMobile && (
-            <Button
-              className="w-fit mt-4"
-              onClick={() => setCurrentTab(COMPETITION_TABS[0].value)}
-            >
-              Trade{'   '}
-              <Image
-                src="/icons/button-arrow-right.svg"
-                alt="trade"
-                width={20}
-                height={20}
-              />
-            </Button>
           )}
         </div>
         <div className="flex flex-col md:flex-row gap-4 w-full md:w-fit md:gap-8">

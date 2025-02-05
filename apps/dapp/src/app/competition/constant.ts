@@ -1,7 +1,6 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 
 export const COMPETITION_TABS: TabItem[] = [
-  { name: 'Trade', value: 'trade' },
   { name: 'How it works', value: 'instruction' },
   { name: 'Leaderboard', value: 'leaderboard' },
 ]
