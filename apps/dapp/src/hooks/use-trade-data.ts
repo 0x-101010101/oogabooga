@@ -1,9 +1,15 @@
+import { IS_DEV_ENV } from '@/config/env'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
-import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
+import {
+  formatBigIntTokenAmount,
+  getErrorArray,
+  isBerachainMainnet,
+} from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
@@ -17,6 +23,7 @@ export type TradeData = ReturnType<typeof useTradeData>['data']
 
 export const useTradeData = () => {
   const { address } = useAccount()
+  const { chainId } = useObConfig()
   const setRouteData = useOBStore.use.setRouteData()
 
   const swapForm = useSwapFormContext()
@@ -70,7 +77,10 @@ export const useTradeData = () => {
       }
     },
     queryKey: ['TradeDataGasCost', data?.assumedAmountOut.toString()],
-    enabled: data?.status === 'Success' && !isFetching,
+    enabled:
+      data?.status === 'Success' && !isFetching && !!chainId && IS_DEV_ENV
+        ? true
+        : isBerachainMainnet(chainId),
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])

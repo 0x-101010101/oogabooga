@@ -5,8 +5,12 @@ import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import { TokenManager } from 'src/TokenManager.js'
-import { HoneySwapPoolCodeV2 } from 'sushi'
-import { PYTH_ORACLE_ADDRESS, type PythChainId } from 'sushi/config'
+import { ChainId, HoneySwapPoolCodeV2 } from 'sushi'
+import {
+  PYTH_ORACLE_ADDRESS,
+  PYTH_PRICE_FEEDS,
+  type PythChainId,
+} from 'sushi/config'
 import { HoneySwapRPoolV2, RateType } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -42,6 +46,7 @@ export class HoneySwapExtractorV2 {
   public readonly prices: Map<Address, number> = new Map()
   public readonly feedIds: Map<Address, Hex> = new Map()
 
+  public client: PublicClient
   private readonly lowerPegOffset = 0.002e18
   private readonly upperPegOffset = 0.02e18
 
@@ -64,6 +69,7 @@ export class HoneySwapExtractorV2 {
     tokenManager?: TokenManager,
   ) {
     this.factory = factory
+    this.client = client
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
     this.priceWatcher = new PythPriceWatcher(
@@ -283,11 +289,18 @@ export class HoneySwapExtractorV2 {
         .filter((x) => !!x)
 
       honeySwapPools.forEach((pool, i: number) => {
-        const asset = pool.poolCode.pool.token0.address.toLowerCase()
-        const feedId = feedIds[i] as Hex
+        const asset = pool.poolCode.pool.token0.address
+        const assetFormatted = asset.toLowerCase() as Address
+        const chainId = this.client.chain?.id
 
-        this.poolMap.set(asset, pool)
-        this.priceWatcher.addFactoryPool(asset as Address, pool, feedId)
+        const feedId = (
+          chainId === ChainId.BERACHAIN
+            ? PYTH_PRICE_FEEDS[chainId][asset]
+            : feedIds[i]
+        ) as Hex
+
+        this.poolMap.set(assetFormatted, pool)
+        this.priceWatcher.addFactoryPool(assetFormatted, pool, feedId as any)
       })
 
       this.priceWatcher.init(feedIds as Hex[], () => {

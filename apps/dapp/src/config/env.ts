@@ -5,27 +5,21 @@ import { berachainTestnetbArtio } from 'viem/chains'
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
-//todo rpc urls
 export const berachainMainnet = {
   id: 80094 as const,
   name: 'Berachain Mainnet',
   nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
   rpcUrls: {
     default: {
-      http: [
-        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
-        // 'https://rpc.berachain.com'
-      ],
+      http: ['https://rpc.berachain.com'],
     },
     public: {
-      http: [
-        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
-        // 'https://rpc.berachain.com'
-      ],
+      http: ['https://rpc.berachain.com'],
+      //        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
     },
   },
   blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80094.routescan.io/' },
+    default: { name: 'BeraTrail', url: 'https://berascan.com' },
   },
   contracts: {
     multicall3: {
