@@ -7,6 +7,7 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { BERANAMES_DOMAIN_END } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { AllowedChainID } from '@/lib/types'
+import { isBerachainMainnet } from '@/lib/utils'
 import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
@@ -50,6 +51,9 @@ const ObConnectButton = ({
   const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({
     address,
     chainId: chainId,
+    query: {
+      enabled: !isBerachainMainnet(chainId) && !!chainId,
+    },
   })
 
   const beranamesDomain = ensName?.replace('.bera', BERANAMES_DOMAIN_END)
