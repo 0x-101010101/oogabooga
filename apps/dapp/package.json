@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
+    "@oogabooga/gas-estimator": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/info-api": "workspace:*",
