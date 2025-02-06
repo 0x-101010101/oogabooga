@@ -25,3 +25,8 @@ export const DEPRECATED_NATIVE_TOKEN_ADDRESS =
   '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' satisfies Address
 export const NATIVE_TOKEN_ADDRESS =
   '0x0000000000000000000000000000000000000000' satisfies Address
+
+export const nativeTokens = [
+  DEPRECATED_NATIVE_TOKEN_ADDRESS.toLowerCase(),
+  NATIVE_TOKEN_ADDRESS.toLowerCase(),
+]
