@@ -204,8 +204,8 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
   ...(addressMapToTokenMap(
     {
       decimals: 6,
-      symbol: 'USDC',
-      name: 'USD Coin',
+      symbol: 'USDC.e',
+      name: 'Bridged USDC (Stargate)',
       tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
       tags: ['stablecoins'],
     },
@@ -237,8 +237,8 @@ export const USDT0: Record<keyof typeof USDT0_ADDRESS, Token> =
   addressMapToTokenMap(
     {
       decimals: 6,
-      symbol: 'USDT',
-      name: 'Tether USD',
+      symbol: 'USD₮0',
+      name: 'USD₮0',
       tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
       tags: ['stablecoins'],
     },
