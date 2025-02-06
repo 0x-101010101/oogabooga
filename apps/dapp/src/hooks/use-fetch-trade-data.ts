@@ -1,12 +1,13 @@
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
-import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { DEFAULT_CHAIN_ID, IS_DEV_ENV } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { mapData } from '@/lib/swap'
+import { isBerachainMainnet } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
@@ -77,7 +78,7 @@ export const useFetchTradeData = () => {
   const { isFetching, error, data, isLoading } = useQuery({
     queryKey: ['TradeDataQueryKey', chainId],
     queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
-    enabled: enabled,
+    enabled: IS_DEV_ENV ? enabled : isBerachainMainnet(chainId) && enabled,
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })
 
