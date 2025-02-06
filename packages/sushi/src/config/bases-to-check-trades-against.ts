@@ -721,6 +721,38 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rsETH.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x34A31c8c9cf59d411B30445e62231c352E639750',
+      name: 'Couch Bera',
+      symbol: 'COUCH',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/couch.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x66A501076865a2b21Df9dBd51FA931317188418B',
+      name: 'Beratardio',
+      symbol: 'BERATARDIO ',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beratardio.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x11909A68AE60903c96C35C059fcf262e54Df29d5',
+      name: 'Bong Bears',
+      symbol: 'BONGA',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/bonga.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xb749584F9fC418Cf905d54f462fdbFdC7462011b',
+      name: 'bm',
+      symbol: 'bm',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/bm.png`,
+    }),
   ],
 }
 
