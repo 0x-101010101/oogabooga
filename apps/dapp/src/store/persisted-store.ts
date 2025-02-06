@@ -15,6 +15,7 @@ interface ObPersistedState {
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
+  gasSpeed: 'slow' | 'average' | 'fast'
 }
 
 interface ObPersistedActions {
@@ -27,6 +28,7 @@ interface ObPersistedActions {
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
+  setGasSpeed: (speed: 'slow' | 'average' | 'fast') => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -42,7 +44,9 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       isShowBanner: {
         staking: true,
       },
+      gasSpeed: 'average',
 
+      setGasSpeed: (speed) => set({ gasSpeed: speed }),
       setIsShowBanner: (bannerType, mode) => {
         set((state) => {
           const isShowBanner = { ...state.isShowBanner }

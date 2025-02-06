@@ -2,8 +2,8 @@ import { berachainTestnetcArtio } from '@oogabooga/core'
 import type { Address, Chain } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 
-const _VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
-export const IS_DEV_ENV = false
+const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
+export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 //todo rpc urls
 export const berachainMainnet = {

@@ -2,10 +2,13 @@ import type { Token } from '@/api/ob-api/types'
 import { takeSvgScreenShot } from '@/components/token-route/sankey/sankey-helpers'
 import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
 import { useWaitForSwapReceipt } from '@/hooks/swap/use-wait-for-swap-receipt'
+import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useEstimateFeesPerGas, useSendTransaction } from 'wagmi'
+import { parseUnits } from 'viem'
+import { useSendTransaction } from 'wagmi'
 
 type SendSwapTransactionParams = {
   onSuccess: (isNative: boolean) => void
@@ -18,7 +21,11 @@ export const useSendSwapTransaction = ({
 
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
-  const { data: priorityFees } = useEstimateFeesPerGas()
+
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
+  const gasFees = useOBStore.use.gasFees()
+
+  const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
 
   const sendSwapTransaction: (
     vars: Parameters<typeof sendTransaction>[0],
@@ -45,11 +52,14 @@ export const useSendSwapTransaction = ({
       const hash = await sendTransactionAsync(
         {
           ...vars,
-          maxPriorityFeePerGas: priorityFees
-            ? (priorityFees.maxPriorityFeePerGas * 15n) / 10n
+          maxPriorityFeePerGas: usersFees?.maxPriorityFee
+            ? parseUnits(
+                String(usersFees.maxPriorityFee),
+                DEFAULT_FROM_TOKEN.decimals,
+              )
             : undefined,
-          maxFeePerGas: priorityFees
-            ? (priorityFees.maxFeePerGas * 15n) / 10n
+          maxFeePerGas: usersFees?.maxFee
+            ? parseUnits(String(usersFees.maxFee), DEFAULT_FROM_TOKEN.decimals)
             : undefined,
         },
         options,

@@ -1,4 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
+import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import {
   type ErrorType,
   type FootLink,
@@ -178,3 +179,9 @@ export const OLD_BERA_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
 
 export const DEFAULT_SIMULATION_ADDRESS =
   '0x590e3fa454Ae07A3cA7aC37383dcd459Dd0B20D8'
+
+export const TX_SPEED_TABS: TabItem[] = [
+  { name: 'Low', value: 'low' },
+  { name: 'Mid', value: 'mid' },
+  { name: 'High', value: 'high' },
+]

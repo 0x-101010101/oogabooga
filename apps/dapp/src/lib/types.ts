@@ -36,6 +36,8 @@ export type ToastType = TransactionStatus | ErrorType | 'notification'
 
 export type SocialMedia = 'twitter' | 'discord' | 'github'
 
+export type TxSpeed = 'slow' | 'average' | 'fast'
+
 export type Signature = {
   //// r,s,v the components of the EIP-712 signature that proves the owner’s consent
   r: Hex
