@@ -51,8 +51,10 @@ import {
   type KodiakV2ChainId,
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
+  PANDA_FACTORY_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
+  type PandaSupportedChainId,
   isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
@@ -268,9 +270,9 @@ function factoryWeBera(): FactoryWeBera {
   }
 }
 
-function factoryPanda(): FactoryPanda {
+function factoryPanda(chainId: PandaSupportedChainId): FactoryPanda {
   return {
-    factory: '0x0920A64a6ae84E783AD8108883b6b0938A2de1E6',
+    factory: PANDA_FACTORY_ADDRESS[chainId],
   }
 }
 
@@ -331,7 +333,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
     ],
     factoryWeBera: factoryWeBera(),
-    factoryPanda: !IS_PROD ? factoryPanda() : undefined,
+    factoryPanda: !IS_PROD ? factoryPanda(ChainId.BERACHAIN_BARTIO) : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
@@ -404,6 +406,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
     // factoryWeBera: factoryWeBera(),
+    factoryPanda: factoryPanda(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
