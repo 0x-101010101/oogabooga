@@ -8,8 +8,9 @@ import { persist } from 'zustand/middleware'
 
 interface ObPersistedState {
   isSound: boolean
-  liquidityProviders: LiquidityProvidersType[]
-  selectedLiquidityProviders: LiquidityProvidersType[]
+  liquidityProviders: LiquidityProvidersType
+  selectedLiquidityProviders: LiquidityProvidersType
+
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
@@ -20,8 +21,8 @@ interface ObPersistedState {
 
 interface ObPersistedActions {
   toggleSound: () => void
-  setLiquidityProviders: (providers: LiquidityProvidersType[]) => void
-  setSelectedLiquidityProviders: (providers: LiquidityProvidersType[]) => void
+  setLiquidityProviders: (providers: LiquidityProvidersType) => void
+  setSelectedLiquidityProviders: (providers: LiquidityProvidersType) => void
   setSankeyPalette: (palette: number) => void
   addUserToken: (token: Token & PriceData) => void
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
