@@ -11,7 +11,6 @@ import {
   isBerachainMainnet,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { encodeFunctionData, hexToBigInt, zeroAddress } from 'viem'
@@ -60,11 +59,11 @@ export const useTradeData = () => {
                 from: address ?? zeroAddress,
               },
             ],
-            stateOverrides: getUnlimitedBalanceStateOverrides(
-              address ?? zeroAddress,
-              data.routerArgs.swapTokenInfo.inputToken,
-              data.routerAddr,
-            ),
+            // stateOverrides: getUnlimitedBalanceStateOverrides(
+            //   address ?? zeroAddress,
+            //   data.routerArgs.swapTokenInfo.inputToken,
+            //   data.routerAddr,
+            // ),
           },
         ],
       })
