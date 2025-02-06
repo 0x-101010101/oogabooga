@@ -1,6 +1,5 @@
-import type { ChainId } from 'sushi'
-
 import type { Block, FeeHistory } from 'viem'
+import type { ChainId } from '../config/constants'
 
 export interface IGasFee {
   maxFee: number

@@ -1,7 +1,14 @@
 import { berachainTestnetcArtio } from '@oogabooga/core'
-import { ChainId } from 'sushi'
 import { berachainTestnet, berachainTestnetbArtio } from 'viem/chains'
 import type { Config } from '../types/eip1559'
+
+export const ChainId = {
+  BERACHAIN_ARTIO: 80085,
+  BERACHAIN_BARTIO: 80084,
+  BERACHAIN_CARTIO: 80000,
+  BERACHAIN: 80094,
+} as const
+export type ChainId = (typeof ChainId)[keyof typeof ChainId]
 
 export const FEE_HISTORY_BLOCKS = 10
 export const FEE_HISTORY_PERCENTILE = [1, 20, 40]
@@ -19,7 +26,7 @@ export const FALLBACK_ESTIMATE = {
 export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN_ARTIO]: [1, 20, 90],
   [ChainId.BERACHAIN_BARTIO]: [1, 20, 65],
-  [ChainId.BERACHAIN_CARTIO]: [25, 70, 95],
+  [ChainId.BERACHAIN_CARTIO]: [1, 20, 95],
   [ChainId.BERACHAIN]: [1, 5, 10],
 }
 
@@ -62,7 +69,7 @@ export const PUBLIC_NODES: { [chain in ChainId]: string } = {
   [ChainId.BERACHAIN_ARTIO]: berachainTestnet.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_BARTIO]: berachainTestnetbArtio.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_CARTIO]: berachainTestnetcArtio.rpcUrls.default.http[0],
-  [ChainId.BERACHAIN]: berachainTestnetcArtio.rpcUrls.default.http[0],
+  [ChainId.BERACHAIN]: berachainTestnetbArtio.rpcUrls.default.http[0],
 }
 export const getDefaultChainOps = (chainId: ChainId) => ({
   ...FEE_HISTORY_DEFAULTS[chainId],
