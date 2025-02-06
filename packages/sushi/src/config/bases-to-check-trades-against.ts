@@ -626,7 +626,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'uniBTC',
       symbol: 'uniBTC',
       decimals: 8,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/uniBTC.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/yluniBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
