@@ -117,7 +117,7 @@ export const CONFIG = {
       {
         tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN],
         tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN],
-        amount: parseEther('1'),
+        amount: parseEther('2'),
       },
     ],
     client: createPublicClient({
