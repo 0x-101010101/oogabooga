@@ -65,14 +65,10 @@ export const berachainMainnet = {
   nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
   rpcUrls: {
     default: {
-      http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
-      ],
+      http: ['https://rpc.berachain.com'],
     },
     public: {
-      http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
-      ],
+      http: ['https://rpc.berachain.com'],
     },
   },
   blockExplorers: {
