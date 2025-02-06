@@ -26,10 +26,12 @@ import {
   BERACHAIN_SWAP_SUBGRAPH,
   BERACHAIN_SWAP_VAULT,
   BERADROME_FACTORY_ADDRESS,
+  BULLA_FACTORY_ADDRESS,
   BURR_BEAR_SUBGRAPH,
   BURR_BEAR_VAULT,
   type BerachainSwapSupportedChainIds,
   type BeradromeChainId,
+  type BullaSupportedChainId,
   type BurrBearSupportedChainIds,
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
@@ -145,9 +147,9 @@ function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
 }
 
 // Uses Algebra
-function bullaFactory(): FactoryAlgebra {
+function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
   return {
-    address: '0xC27DDd78FC49875Fe6F844B72bbf31DFBB099881',
+    address: BULLA_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Bulla,
   } as const
 }
@@ -314,7 +316,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     factoriesAlgebra: [
       algebraFactory(ChainId.BERACHAIN_BARTIO),
-      bullaFactory(),
+      bullaFactory(ChainId.BERACHAIN_BARTIO),
     ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
@@ -381,10 +383,10 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
     // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesAlgebra: [
-    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
-    //   bullaFactory(),
-    // ],
+    factoriesAlgebra: [
+      // algebraFactory(ChainId.BERACHAIN_BARTIO),
+      bullaFactory(ChainId.BERACHAIN),
+    ],
     // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
@@ -404,8 +406,7 @@ export const EXTRACTOR_CONFIG: Record<
     // factoryWeBera: factoryWeBera(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
-    // TODO: add once deployed
-    tickHelperContractAlgebra: zeroAddress,
+    tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
     cacheDir: './cache',
     logDepth: 50,
   },
