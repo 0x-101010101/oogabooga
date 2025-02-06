@@ -519,6 +519,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Solv BTC',
       symbol: 'SolvBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/solvfinance.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -526,6 +527,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'SolvBTC Babylon',
       symbol: 'SolvBTC.BBN',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/solvbtcbbn.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -540,6 +542,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Ether',
       symbol: 'STONE',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/STONE.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -554,6 +557,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDa',
       symbol: 'USDa',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/usda.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -561,6 +565,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDa saving token',
       symbol: 'sUSDa',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/susda.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -575,6 +580,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDe',
       symbol: 'USDe',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/usde.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -582,6 +588,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Staked USDe',
       symbol: 'sUSDe',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/sUSDe.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -589,6 +596,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped eETH',
       symbol: 'weETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/weETH.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -596,6 +604,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lorenzo stBTC',
       symbol: 'stBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -617,6 +626,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'uniBTC',
       symbol: 'uniBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/uniBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -624,6 +634,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lombard Staked Bitcoin',
       symbol: 'LBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/lbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -645,6 +656,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'CIAN yield layer pumpBTC',
       symbol: 'ylpumpBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/pumpbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -659,6 +671,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'CIAN yield layer uniBTC',
       symbol: 'yluniBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/yluniBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -666,6 +679,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'CIAN yield layer stETH',
       symbol: 'ylstETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/ylstETH.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -673,6 +687,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Magic Internet Money',
       symbol: 'MIM',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/mim.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -680,6 +695,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'rswETH',
       symbol: 'rswETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rsweth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -687,6 +703,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'KelpDao Restaked ETH',
       symbol: 'rsETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rsETH.png`,
     }),
   ],
 }
