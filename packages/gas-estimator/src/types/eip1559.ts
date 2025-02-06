@@ -23,6 +23,8 @@ export type EstimateFeesParams = {
 export type CalculateFeesParams = {
   block: Block
   feeHistory: FeeHistory
+  minPriority: number
+  blockCount: number
 }
 
 export type FeeHistoryOps = {
@@ -33,14 +35,12 @@ export type FeeHistoryOps = {
 
 export type GasEstimatorOptions = {
   chainId: ChainId
-  rpcUrl: string
   feeHistoryOptions?: FeeHistoryOps
   fallbackGasPrices?: EstimatedGasPrice
 }
 
 export type Config = {
   chainId: ChainId
-  rpcUrl: string
   feeHistoryOptions: FeeHistoryOps
   fallbackGasPrices?: EstimatedGasPrice
 }
