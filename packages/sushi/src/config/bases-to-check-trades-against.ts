@@ -513,7 +513,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     BYUSD[ChainId.BERACHAIN],
     NECT[ChainId.BERACHAIN],
     WBTC[ChainId.BERACHAIN],
-    BURR[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x541FD749419CA806a8bc7da8ac23D346f2dF8B77',
