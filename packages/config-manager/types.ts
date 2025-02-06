@@ -4,6 +4,7 @@ import type { Address, Chain } from 'viem'
 export const SUPPORTED_CHAINS = [
   ChainId.BERACHAIN_BARTIO,
   ChainId.BERACHAIN_CARTIO,
+  ChainId.BERACHAIN,
 ] as const
 export type SupportedChainId = (typeof SUPPORTED_CHAINS)[number]
 
