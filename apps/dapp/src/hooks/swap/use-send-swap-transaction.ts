@@ -22,7 +22,6 @@ export const useSendSwapTransaction = ({
 
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
-
   const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   const gasFees = useOBStore.use.gasFees()
 
