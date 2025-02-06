@@ -69,7 +69,8 @@ export const PUBLIC_NODES: { [chain in ChainId]: string } = {
   [ChainId.BERACHAIN_ARTIO]: berachainTestnet.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_BARTIO]: berachainTestnetbArtio.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_CARTIO]: berachainTestnetcArtio.rpcUrls.default.http[0],
-  [ChainId.BERACHAIN]: berachainTestnetbArtio.rpcUrls.default.http[0],
+  [ChainId.BERACHAIN]:
+    'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
 }
 export const getDefaultChainOps = (chainId: ChainId) => ({
   ...FEE_HISTORY_DEFAULTS[chainId],

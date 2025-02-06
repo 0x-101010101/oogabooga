@@ -11,7 +11,7 @@ import {
 import { berachainTestnet } from 'viem/chains'
 import { ChainId } from '../config/constants'
 
-const berachainBartio = {
+export const berachainBartio = {
   id: ChainId.BERACHAIN_BARTIO,
   name: 'Berachain Bartio',
   testnet: true,
@@ -35,7 +35,7 @@ const berachainBartio = {
   },
 } satisfies Chain
 
-const berachainCArtio = {
+export const berachainCArtio = {
   id: ChainId.BERACHAIN_CARTIO,
   name: 'Berachain cArtio',
   testnet: true,
@@ -59,7 +59,7 @@ const berachainCArtio = {
   },
 } satisfies Chain
 
-const berachainMainnet = {
+export const berachainMainnet = {
   id: ChainId.BERACHAIN,
   name: 'Berachain Mainnet',
   nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
