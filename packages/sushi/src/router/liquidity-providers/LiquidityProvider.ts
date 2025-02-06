@@ -19,13 +19,13 @@ export enum LiquidityProviders {
   Marginal = 'Marginal',
   Memeswap = 'Memeswap',
   Twin = 'Twin',
-  BurrBearMultiStable = 'BurrBear Multi Stable',
-  BurrBearFx = 'BurrBear FX',
-  BurrBearGeneralized = 'BurrBear Generalized',
+  BurrBearMultiStable = 'BurrBearMultiStable',
+  BurrBearFx = 'BurrBearFX',
+  BurrBearGeneralized = 'BurrBearGeneralized',
   WeBera = 'WeBera',
-  BerachainSwapWeighted = 'Berachain Swap Weighted',
-  BerachainSwapComposableStable = 'Berachain Swap Composable Stable',
-  KodiakPanda = 'Kodiak Panda',
+  BerachainSwapWeighted = 'BeraSwapWeighted',
+  BerachainSwapComposableStable = 'BeraSwapComposableStable',
+  KodiakPanda = 'KodiakPanda',
 }
 
 export abstract class LiquidityProvider {
