@@ -80,18 +80,19 @@ export const useObConfig = (): UseObConfigReturnType => {
     label: NavigationLabels
     address: string
     imgSrc?: string
-  }[] = isMainnet
-    ? [
-        { label: NavigationLabels.Trade, address: '/' },
-        { label: NavigationLabels.Explorer, address: '/explorer' },
-        { label: NavigationLabels.Analytics, address: '/analytics' },
-      ]
-    : [
-        { label: NavigationLabels.Trade, address: '/' },
-        { label: NavigationLabels.Stake, address: '/stake' },
-        { label: NavigationLabels.Explorer, address: '/explorer' },
-        { label: NavigationLabels.Analytics, address: '/analytics' },
-      ]
+  }[] =
+    isMainnet || !chainId
+      ? [
+          { label: NavigationLabels.Trade, address: '/' },
+          { label: NavigationLabels.Explorer, address: '/explorer' },
+          { label: NavigationLabels.Analytics, address: '/analytics' },
+        ]
+      : [
+          { label: NavigationLabels.Trade, address: '/' },
+          { label: NavigationLabels.Stake, address: '/stake' },
+          { label: NavigationLabels.Explorer, address: '/explorer' },
+          { label: NavigationLabels.Analytics, address: '/analytics' },
+        ]
 
   return {
     ...account,
