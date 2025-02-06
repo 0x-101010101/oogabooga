@@ -25,7 +25,7 @@ export const FALLBACK_ESTIMATE = {
 
 export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN_ARTIO]: [1, 20, 90],
-  [ChainId.BERACHAIN_BARTIO]: [1, 20, 65],
+  [ChainId.BERACHAIN_BARTIO]: [1, 20, 75],
   [ChainId.BERACHAIN_CARTIO]: [1, 20, 95],
   [ChainId.BERACHAIN]: [1, 5, 10],
 }
