@@ -50,6 +50,14 @@ export const baseConfigs: Record<
       obFeeManager: '0xd9Ab9feA3CCb79CbbFb876711D3EE99C8ce270E6',
       feeCollector: '0x6C95A0EE4Cb66B36a27D08d3Ba18C133D821D816',
     },
+    [ChainId.BERACHAIN]: {
+      oogaRewardsAddress: '0x0', // todo replace once available
+      oogaStakedTokenAddress: '0x0', // todo replace once available
+      oogaTokenAddress: '0x0', // todo replace once available
+      obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x0', // todo replace once available
+      feeCollector: '0x0', // todo replace once available,
+    },
   },
   production: {
     [ChainId.BERACHAIN_BARTIO]: {
@@ -67,6 +75,14 @@ export const baseConfigs: Record<
       obFeeVaultAddress: '0x2284a905f4b022304f3f15da2a1360867bdc4f18',
       obFeeManager: '0xd9Ab9feA3CCb79CbbFb876711D3EE99C8ce270E6',
       feeCollector: '0x6C95A0EE4Cb66B36a27D08d3Ba18C133D821D816',
+    },
+    [ChainId.BERACHAIN]: {
+      oogaRewardsAddress: '0x0', // todo replace once available
+      oogaStakedTokenAddress: '0x0', // todo replace once available
+      oogaTokenAddress: '0x0', // todo replace once available
+      obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x3F88DBD020A321e82B79CBc3c01DDB5c7c8DaB49',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e', // todo replace once available,
     },
   },
 }
