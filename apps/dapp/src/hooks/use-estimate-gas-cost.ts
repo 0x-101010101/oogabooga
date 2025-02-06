@@ -1,6 +1,7 @@
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
 import { useQuery } from '@tanstack/react-query'
 import { useBlock, useChainId } from 'wagmi'
+import type { ChainId } from '../../../../packages/sushi/dist/chain/constants'
 
 const useEstimateGasFees = () => {
   const chainId = useChainId()
@@ -13,15 +14,13 @@ const useEstimateGasFees = () => {
     ],
     queryFn: async () => {
       try {
-        const gasPrices = await Eip1559GasEstimator.estimateFees(chainId)
-        if (!gasPrices) {
-          throw new Error('[useEstimateGasFees]: Erro fetching gas fees')
-        }
-        return gasPrices
+        return await Eip1559GasEstimator.estimateFees({
+          chainId: chainId as ChainId,
+        })
       } catch (error) {
         // biome-ignore lint/suspicious/noConsole: <explanation>
-        console.error('Error fetching gas prices:', error)
-        throw error
+        console.warn('[useEstimateGasFees]: Error fetching gas prices:', error)
+        return undefined
       }
     },
     enabled: Boolean(chainId && block?.data?.number),
