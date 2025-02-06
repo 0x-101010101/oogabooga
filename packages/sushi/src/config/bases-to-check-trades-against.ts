@@ -515,6 +515,22 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WBTC[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
+      address: '0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b',
+      decimals: 18,
+      symbol: 'iBGT',
+      name: 'Infrared BGT',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/ibgt.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5',
+      decimals: 18,
+      symbol: 'iBERA',
+      name: 'Infrared BERA',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/ibera.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
       address: '0x541FD749419CA806a8bc7da8ac23D346f2dF8B77',
       name: 'Solv BTC',
       symbol: 'SolvBTC',
