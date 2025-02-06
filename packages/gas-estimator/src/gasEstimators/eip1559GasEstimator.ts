@@ -7,8 +7,6 @@ import {
   getEIP1559GasFee,
   getMedian,
 } from '../Utils'
-
-import { logger } from '@oogabooga/core/logger'
 import { getPublicClient } from '../client'
 import {
   PRIORITY_FEE_INCREASE_BOUNDARY,
@@ -56,9 +54,7 @@ export class Eip1559GasEstimator {
         minPriority,
         blockCount,
       })
-    } catch (err: any) {
-      logger.warning(`[Eip1559GasEstimator]: estimate Fees error`, err?.message)
-
+    } catch (_) {
       // allow developer to set optional fallback option
       if (options?.fallbackGasPrices) {
         return options.fallbackGasPrices
@@ -129,12 +125,8 @@ export class Eip1559GasEstimator {
         throw new Error('[Eip1559GasEstimator]: MaxPriorityFee fee calc error')
       }
       return result
-    } catch (err) {
-      logger.error(
-        `[Eip1559GasEstimator]: error reading maxPriorityFeePerGas`,
-        err,
-      )
-      throw err
+    } catch (err: any) {
+      throw new Error(err)
     }
   }
 
