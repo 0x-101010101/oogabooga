@@ -551,6 +551,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Bitcoin',
       symbol: 'SBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stakeStoneBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -566,6 +567,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berachain Staked ETH',
       symbol: 'beraETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraETH.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -589,6 +591,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Reservoir Stablecoin',
       symbol: 'rUSD',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rUSD.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -620,7 +623,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lorenzo stBTC',
       symbol: 'stBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stBTC.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -628,6 +631,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped aBTC',
       symbol: 'waBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/waBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -635,6 +639,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'pumpBTC.bera',
       symbol: 'pumpBTC.bera',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/pumpbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -658,6 +663,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Fire Bitcoin',
       symbol: 'FBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/fbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
