@@ -15,7 +15,6 @@ export const berachainMainnet = {
     },
     public: {
       http: ['https://rpc.berachain.com'],
-      //        'https://ancient-newest-dawn.furtim-network.quiknode.pro/016ae318779164b2eed6eb72fbf7d07e23564d56',
     },
   },
   blockExplorers: {
