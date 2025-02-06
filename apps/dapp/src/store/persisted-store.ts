@@ -8,27 +8,27 @@ import { persist } from 'zustand/middleware'
 
 interface ObPersistedState {
   isSound: boolean
-  liquidityProviders: LiquidityProvidersType
-  selectedLiquidityProviders: LiquidityProvidersType
+  liquidityProviders: LiquidityProvidersType[]
+  selectedLiquidityProviders: LiquidityProvidersType[]
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
-  gasSpeed: 'slow' | 'average' | 'fast'
+  gasSpeed: string
 }
 
 interface ObPersistedActions {
   toggleSound: () => void
-  setLiquidityProviders: (providers: LiquidityProvidersType) => void
-  setSelectedLiquidityProviders: (providers: LiquidityProvidersType) => void
+  setLiquidityProviders: (providers: LiquidityProvidersType[]) => void
+  setSelectedLiquidityProviders: (providers: LiquidityProvidersType[]) => void
   setSankeyPalette: (palette: number) => void
   addUserToken: (token: Token & PriceData) => void
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
-  setGasSpeed: (speed: 'slow' | 'average' | 'fast') => void
+  setGasSpeed: (speed: string) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -44,7 +44,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       isShowBanner: {
         staking: true,
       },
-      gasSpeed: 'average',
+      gasSpeed: 'mid',
 
       setGasSpeed: (speed) => set({ gasSpeed: speed }),
       setIsShowBanner: (bannerType, mode) => {

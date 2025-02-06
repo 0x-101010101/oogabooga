@@ -19,7 +19,7 @@ const GasSpeedSettings = () => {
   const gasFees = useOBStore.use.gasFees()
 
   const handleSlippageTabChange = (txSpeed: string) => {
-    setUserGasSpeed(txSpeed as TxSpeed)
+    setUserGasSpeed(txSpeed)
   }
 
   const curTabs = useMemo(
