@@ -63,7 +63,7 @@ export class Eip1559GasEstimator {
       if (options?.fallbackGasPrices) {
         return options.fallbackGasPrices
       }
-      return undefined // return undefined so ser can handle error gracefully
+      return undefined // return undefined so user can handle error gracefully
     }
   }
 
