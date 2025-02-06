@@ -181,6 +181,8 @@ export const getExplorerLink = (
     explorerLink = berachainTestnetbArtio.blockExplorers.default.url
   } else if (curChainId === berachainTestnetcArtio.id) {
     explorerLink = berachainTestnetcArtio.blockExplorers.default.url
+  } else if (curChainId === berachainMainnet.id) {
+    explorerLink = berachainMainnet.blockExplorers.default.url
   } else {
     return '#'
   }
