@@ -1,14 +1,5 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import {
-  GENERAL_STATS_KEY,
-  LANDING_PAGE_STATS_KEY,
-  TOKEN_VOLUME_STATS_KEY,
-  USERS_NEW_KEY,
-  USERS_RETURNING_KEY,
-  USERS_TOTAL_KEY,
-  cacheService,
-} from './cache'
-import {
   CHAIN_ID,
   OB_TRADING_LEDGER_CONTRACT,
   STATS_CACHE_INTERVALS,
@@ -45,11 +36,8 @@ export const index = new Elysia()
             '/returning',
             ({ query: { interval }, set, swapAnalytics }) => {
               set.headers['cache-control'] =
-                's-maxage=900, stale-while-revalidate=86400'
-              return cacheService.get(
-                { baseKey: USERS_RETURNING_KEY, params: { interval } },
-                () => swapAnalytics.getReturningUsers(interval),
-              )
+                's-maxage=300, stale-while-revalidate=86400'
+              return swapAnalytics.getReturningUsers(interval)
             },
             { query: timeBasedAnalyticsQuerySchema },
           )
@@ -57,11 +45,8 @@ export const index = new Elysia()
             '/new',
             ({ query: { interval }, set, swapAnalytics }) => {
               set.headers['cache-control'] =
-                's-maxage=900, stale-while-revalidate=86400'
-              return cacheService.get(
-                { baseKey: USERS_NEW_KEY, params: { interval } },
-                () => swapAnalytics.getNewUsers(interval),
-              )
+                's-maxage=300, stale-while-revalidate=86400'
+              return swapAnalytics.getNewUsers(interval)
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -71,11 +56,8 @@ export const index = new Elysia()
             '/total',
             ({ query: { interval }, set, swapAnalytics }) => {
               set.headers['cache-control'] =
-                's-maxage=900, stale-while-revalidate=86400'
-              return cacheService.get(
-                { baseKey: USERS_TOTAL_KEY, params: { interval } },
-                () => swapAnalytics.getTotalUsers(interval),
-              )
+                's-maxage=300, stale-while-revalidate=86400'
+              return swapAnalytics.getTotalUsers(interval)
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -86,11 +68,9 @@ export const index = new Elysia()
         '/tokens-volume',
         async ({ query: { interval }, error, set, swapAnalytics }) => {
           set.headers['cache-control'] =
-            's-maxage=900, stale-while-revalidate=86400'
-          const volumesByToken = await cacheService.get(
-            { baseKey: TOKEN_VOLUME_STATS_KEY, params: { interval } },
-            () => swapAnalytics.getTotalVolumeByToken(interval),
-          )
+            's-maxage=300, stale-while-revalidate=86400'
+          const volumesByToken =
+            await swapAnalytics.getTotalVolumeByToken(interval)
 
           if (volumesByToken === null) {
             return error(500, 'Analytics could not be calculated')
@@ -106,7 +86,7 @@ export const index = new Elysia()
             '',
             ({ query: { interval }, set, swapAnalytics }) => {
               set.headers['cache-control'] =
-                's-maxage=900, stale-while-revalidate=86400'
+                's-maxage=300, stale-while-revalidate=86400'
               return swapAnalytics.getTransactionCount(interval)
             },
             {
@@ -177,11 +157,9 @@ export const index = new Elysia()
       )
       .get('/general/landing-page', async ({ error, set, swapAnalytics }) => {
         set.headers['cache-control'] =
-          's-maxage=900, stale-while-revalidate=86400'
+          's-maxage=300, stale-while-revalidate=86400'
         const [generalStats, integrations] = await Promise.all([
-          cacheService.get({ baseKey: LANDING_PAGE_STATS_KEY }, () =>
-            swapAnalytics.getLandingPageStats(),
-          ),
+          swapAnalytics.getLandingPageStats(),
           getIntegrations(),
         ])
 
@@ -196,11 +174,8 @@ export const index = new Elysia()
       })
       .get('/general', async ({ error, set, swapAnalytics }) => {
         set.headers['cache-control'] =
-          's-maxage=900, stale-while-revalidate=86400'
-        const generalStats = await cacheService.get(
-          { baseKey: GENERAL_STATS_KEY },
-          () => swapAnalytics.getGeneralStats(),
-        )
+          's-maxage=300, stale-while-revalidate=86400'
+        const generalStats = await swapAnalytics.getGeneralStats()
 
         if (generalStats === null) {
           return error(500, 'Analytics could not be calculated')
