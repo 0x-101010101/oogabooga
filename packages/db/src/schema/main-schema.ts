@@ -181,4 +181,5 @@ export const feesPriceEvolution = pgTable('fees_price_evolution', {
   amountDelta: numericInt().notNull(),
   decimals: integer().notNull(),
   holder: feeHolder().notNull(),
+  chainId: integer().notNull(),
 })

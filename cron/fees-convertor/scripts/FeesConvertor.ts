@@ -284,7 +284,9 @@ export class FeesConvertor {
     const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKEN_LIST_API_URL)
 
     const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
-      $query: {},
+      $query: {
+        chainId: this.chainId.toString(),
+      },
     })
 
     if (error) {
@@ -334,6 +336,7 @@ export class FeesConvertor {
           and(
             eq(feesPriceEvolution.tokenAddress, balance.token),
             eq(feesPriceEvolution.holder, balance.feeHolder),
+            eq(feesPriceEvolution.chainId, this.chainId),
           ),
         )
         .execute()
@@ -352,6 +355,7 @@ export class FeesConvertor {
           amountDelta,
           holder: balance.feeHolder,
           decimals: tokenInfo.decimals,
+          chainId: this.chainId,
         })
       } else if (amountDelta < 0) {
         /*
@@ -370,6 +374,7 @@ export class FeesConvertor {
             and(
               eq(feesPriceEvolution.tokenAddress, balance.token),
               eq(feesPriceEvolution.holder, balance.feeHolder),
+              eq(feesPriceEvolution.chainId, this.chainId),
             ),
           )
         entries.push({
@@ -378,6 +383,7 @@ export class FeesConvertor {
           amountDelta: currentAmount,
           holder: balance.feeHolder,
           decimals: tokenInfo.decimals,
+          chainId: this.chainId,
         })
       }
     }
@@ -409,6 +415,7 @@ export class FeesConvertor {
         balance: sum(feesPriceEvolution.amountDelta),
       })
       .from(feesPriceEvolution)
+      .where(eq(feesPriceEvolution.chainId, this.chainId))
       .groupBy(
         feesPriceEvolution.tokenAddress,
         feesPriceEvolution.holder,
@@ -681,6 +688,7 @@ export class FeesConvertor {
                   and(
                     eq(feesPriceEvolution.tokenAddress, tokenInfo.token),
                     eq(feesPriceEvolution.holder, tokenInfo.feeHolder),
+                    eq(feesPriceEvolution.chainId, this.chainId),
                   ),
                 )
 
