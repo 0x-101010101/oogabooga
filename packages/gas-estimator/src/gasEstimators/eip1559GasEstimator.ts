@@ -1,10 +1,4 @@
-import {
-  http,
-  type FeeHistory,
-  type PublicClient,
-  createPublicClient,
-  formatUnits,
-} from 'viem'
+import { type FeeHistory, formatUnits } from 'viem'
 
 import {
   avgerage,
@@ -15,51 +9,40 @@ import {
 } from '../Utils'
 
 import { logger } from '@oogabooga/core/logger'
-import type { ChainId } from 'sushi'
-import { publicClientConfig } from 'sushi/config'
+import { getPublicClient } from '../client'
 import {
   PRIORITY_FEE_INCREASE_BOUNDARY,
   getDefaultChainOps,
 } from '../config/constants'
 import type {
   CalculateFeesParams,
-  Config,
   EstimatedGasPrice,
   GasEstimatorOptions,
 } from '../types/eip1559'
 
 export class Eip1559GasEstimator {
-  public readonly configuration: Config
-  private readonly client: PublicClient
+  public static async estimateFees({
+    ...options
+  }: GasEstimatorOptions | undefined): Promise<EstimatedGasPrice | undefined> {
+    const chainId = options.chainId
 
-  constructor({ ...options }: GasEstimatorOptions) {
-    if (options.feeHistoryOptions) {
-      this.configuration = {
-        ...options,
-        feeHistoryOptions: options.feeHistoryOptions,
-      }
-    } else {
-      const feeHistoryOptions = getDefaultChainOps(options.chainId)
-      this.configuration = { ...options, feeHistoryOptions }
-    }
+    const client = getPublicClient(chainId)
+    const defaultOptions = getDefaultChainOps(chainId)
 
-    this.client = createPublicClient({
-      ...publicClientConfig[options.chainId as ChainId],
-      transport: http(options.rpcUrl),
-    })
-  }
+    const feeHistoryOptions =
+      options?.feeHistoryOptions ?? defaultOptions.feeHistoryOptions
 
-  public async estimateFees(): Promise<EstimatedGasPrice | undefined> {
     try {
-      const latestBlock = await this.client.getBlock()
+      const latestBlock = await client.getBlock()
 
       if (!latestBlock.baseFeePerGas) {
         throw new Error('[Eip1559GasEstimator]: error fetching Basefee fee')
       }
-      const blockCount = this.configuration.feeHistoryOptions.blocksCount
-      const rewardPercentiles = this.configuration.feeHistoryOptions.percentile
+      const blockCount = feeHistoryOptions.blocksCount
+      const minPriority = feeHistoryOptions.minPriority
+      const rewardPercentiles = feeHistoryOptions.percentile
 
-      const result = await this.client.getFeeHistory({
+      const result = await client.getFeeHistory({
         blockCount,
         rewardPercentiles,
       })
@@ -67,21 +50,28 @@ export class Eip1559GasEstimator {
         throw new Error('[Eip1559GasEstimator]: error fetching fee history')
       }
 
-      return this.calculateFees({ block: latestBlock, feeHistory: result })
+      return this.calculateFees({
+        block: latestBlock,
+        feeHistory: result,
+        minPriority,
+        blockCount,
+      })
     } catch (err: any) {
       logger.warning(`[Eip1559GasEstimator]: estimate Fees error`, err?.message)
 
       // allow developer to set optional fallback option
-      if (this.configuration.fallbackGasPrices) {
-        return this.configuration.fallbackGasPrices
+      if (options?.fallbackGasPrices) {
+        return options.fallbackGasPrices
       }
       return undefined // return undefined so ser can handle error gracefully
     }
   }
 
-  private calculateFees({
+  private static calculateFees({
     block,
     feeHistory,
+    minPriority,
+    blockCount,
   }: CalculateFeesParams): EstimatedGasPrice | undefined {
     const estimatedPriorityFee = this.getPriorityFromChain(feeHistory)
 
@@ -90,12 +80,12 @@ export class Eip1559GasEstimator {
     }
     const { highest: maxPriorityFeePerGas } = findMax([
       Number(estimatedPriorityFee) ?? 0,
-      this.configuration.feeHistoryOptions.minPriority,
+      minPriority,
     ])
 
     const baseFee = fromWeiToGwei(block.baseFeePerGas!)
     const maxFeePerGas = baseFee + maxPriorityFeePerGas
-    const historyFormatted = this.formatFeeHistory(feeHistory)
+    const historyFormatted = this.formatFeeHistory(feeHistory, blockCount)
 
     const slowPriorityFee = BigInt(
       avgerage(
@@ -132,7 +122,7 @@ export class Eip1559GasEstimator {
     }
   }
 
-  private getPriorityFromChain(feeHistory: FeeHistory) {
+  private static getPriorityFromChain(feeHistory: FeeHistory) {
     try {
       const result = this.calculatePriorityFeeEstimate(feeHistory)
       if (!result) {
@@ -148,7 +138,7 @@ export class Eip1559GasEstimator {
     }
   }
 
-  private calculatePriorityFeeEstimate(feeHistory: FeeHistory) {
+  private static calculatePriorityFeeEstimate(feeHistory: FeeHistory) {
     const rewards = feeHistory.reward
       ?.map((r) => Number(formatUnits(r[0], 9)))
       .filter((r) => r > 0)
@@ -176,14 +166,16 @@ export class Eip1559GasEstimator {
     return values[getMedian(values)]
   }
 
-  private formatFeeHistory = (feeHistory: FeeHistory) => {
+  private static formatFeeHistory = (
+    feeHistory: FeeHistory,
+    blocksCount: number,
+  ) => {
     let blockNum = Number.parseInt(feeHistory.oldestBlock.toString())
     let index = 0
     const blocks = []
     while (
       blockNum <
-      Number.parseInt(feeHistory.oldestBlock.toString()) +
-        this.configuration.feeHistoryOptions.blocksCount
+      Number.parseInt(feeHistory.oldestBlock.toString()) + blocksCount
     ) {
       blocks.push({
         number: blockNum,
