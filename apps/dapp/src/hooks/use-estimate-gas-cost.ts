@@ -7,7 +7,10 @@ const useEstimateGasFees = () => {
   const block = useBlock()
 
   const query = useQuery({
-    queryKey: ['use-estimate-gas-fees', { blockNumber: block.data?.number }],
+    queryKey: [
+      'use-estimate-gas-fees',
+      { blockNumber: block.data?.number.toString() },
+    ],
     queryFn: async () => {
       try {
         const gasPrices = await Eip1559GasEstimator.estimateFees(chainId)
