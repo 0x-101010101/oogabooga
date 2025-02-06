@@ -4,7 +4,7 @@ import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
 import { useWaitForSwapReceipt } from '@/hooks/swap/use-wait-for-swap-receipt'
 import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import { logger } from '@/lib/pino'
-import type { Competitor, SwapReceipt } from '@/lib/types'
+import type { Competitor, SwapReceipt, TxSpeed } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useCallback } from 'react'
@@ -26,7 +26,7 @@ export const useSendSwapTransaction = ({
   const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   const gasFees = useOBStore.use.gasFees()
 
-  const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
+  const usersFees = gasFees ? gasFees[usersGasSpeed as TxSpeed] : undefined
 
   const sendSwapTransaction = useCallback(
     async (
