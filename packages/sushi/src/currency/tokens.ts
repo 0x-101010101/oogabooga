@@ -252,7 +252,7 @@ export const BYUSD: Record<keyof typeof BYUSD_ADDRESS, Token> =
       symbol: 'BYUSD',
       name: 'BYUSD',
       // TODO: add image when ready
-      // tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/byusd.png`,
       tags: ['stablecoins'],
     },
     BYUSD_ADDRESS,
