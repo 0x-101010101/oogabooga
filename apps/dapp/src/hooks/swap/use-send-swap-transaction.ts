@@ -7,6 +7,7 @@ import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
+import { useCallback } from 'react'
 import { parseUnits } from 'viem'
 import { useSendTransaction } from 'wagmi'
 
@@ -27,54 +28,52 @@ export const useSendSwapTransaction = ({
 
   const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
 
-  const sendSwapTransaction: (
-    vars: Parameters<typeof sendTransaction>[0],
-    competitors: Competitor[] | undefined,
-    fromToken: Token,
-    toToken: Token,
-    options: Parameters<typeof sendTransaction>[1],
-  ) => Promise<void> = async (
-    vars,
-    competitors,
-    fromToken,
-    toToken,
-    options,
-  ) => {
-    try {
-      const swapReceipt: SwapReceipt = { competitors }
+  const sendSwapTransaction = useCallback(
+    async (
+      vars: Parameters<typeof sendTransaction>[0],
+      competitors: Competitor[] | undefined,
+      fromToken: Token,
+      toToken: Token,
+      options: Parameters<typeof sendTransaction>[1],
+    ) => {
+      try {
+        const swapReceipt: SwapReceipt = { competitors }
+        const chartElement = document.getElementById(
+          'sankey-chart-route',
+        ) as HTMLDivElement | null
+        swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
 
-      const chartElement = document.getElementById(
-        'sankey-chart-route',
-      ) as HTMLDivElement | null
+        const hash = await sendTransactionAsync(
+          {
+            ...vars,
+            maxPriorityFeePerGas: usersFees?.maxPriorityFee
+              ? parseUnits(
+                  String(usersFees.maxPriorityFee),
+                  DEFAULT_FROM_TOKEN.decimals,
+                )
+              : undefined,
+            maxFeePerGas: usersFees?.maxFee
+              ? parseUnits(
+                  String(usersFees.maxFee),
+                  DEFAULT_FROM_TOKEN.decimals,
+                )
+              : undefined,
+          },
+          options,
+        )
 
-      swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
-
-      const hash = await sendTransactionAsync(
-        {
-          ...vars,
-          maxPriorityFeePerGas: usersFees?.maxPriorityFee
-            ? parseUnits(
-                String(usersFees.maxPriorityFee),
-                DEFAULT_FROM_TOKEN.decimals,
-              )
-            : undefined,
-          maxFeePerGas: usersFees?.maxFee
-            ? parseUnits(String(usersFees.maxFee), DEFAULT_FROM_TOKEN.decimals)
-            : undefined,
-        },
-        options,
-      )
-
-      if (hash) {
-        swapReceipt.hash = hash
-        swapReceipt.toToken = toToken
-        swapReceipt.fromToken = fromToken
-        addSwapReceipt(swapReceipt)
+        if (hash) {
+          swapReceipt.hash = hash
+          swapReceipt.toToken = toToken
+          swapReceipt.fromToken = fromToken
+          addSwapReceipt(swapReceipt)
+        }
+      } catch (error) {
+        logger.error('Error sending transaction ', error)
       }
-    } catch (error) {
-      logger.error('Error sending transaction ', error)
-    }
-  }
+    },
+    [sendTransactionAsync, usersFees, addSwapReceipt],
+  )
 
   const { isTransactionPending } = useWaitForSwapReceipt({ onSuccess })
   useSwapToasts()
