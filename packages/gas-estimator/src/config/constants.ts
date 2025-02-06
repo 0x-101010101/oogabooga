@@ -1,6 +1,5 @@
-import { berachainTestnetcArtio } from '@oogabooga/core'
+import { berachainMainnet, berachainTestnetcArtio } from '@oogabooga/core'
 import { berachainTestnet, berachainTestnetbArtio } from 'viem/chains'
-import { berachainMainnet } from '../client/client'
 import type { Config } from '../types/eip1559'
 
 export const ChainId = {
@@ -28,7 +27,7 @@ export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN_ARTIO]: [1, 20, 90],
   [ChainId.BERACHAIN_BARTIO]: [1, 20, 75],
   [ChainId.BERACHAIN_CARTIO]: [1, 20, 95],
-  [ChainId.BERACHAIN]: [1, 5, 10],
+  [ChainId.BERACHAIN]: [1, 15, 60],
 }
 
 export const FEE_HISTORY_DEFAULTS: { [chain in ChainId]: Config } = {
