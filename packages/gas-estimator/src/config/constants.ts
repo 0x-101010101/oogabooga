@@ -1,4 +1,4 @@
-import { berachainTestnetcArtio } from '@oogabooga/core'
+import { berachainMainnet, berachainTestnetcArtio } from '@oogabooga/core'
 import { berachainTestnet, berachainTestnetbArtio } from 'viem/chains'
 import type { Config } from '../types/eip1559'
 
@@ -27,7 +27,7 @@ export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN_ARTIO]: [1, 20, 90],
   [ChainId.BERACHAIN_BARTIO]: [1, 20, 75],
   [ChainId.BERACHAIN_CARTIO]: [1, 20, 95],
-  [ChainId.BERACHAIN]: [1, 5, 10],
+  [ChainId.BERACHAIN]: [1, 15, 60],
 }
 
 export const FEE_HISTORY_DEFAULTS: { [chain in ChainId]: Config } = {
@@ -69,8 +69,7 @@ export const PUBLIC_NODES: { [chain in ChainId]: string } = {
   [ChainId.BERACHAIN_ARTIO]: berachainTestnet.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_BARTIO]: berachainTestnetbArtio.rpcUrls.default.http[0],
   [ChainId.BERACHAIN_CARTIO]: berachainTestnetcArtio.rpcUrls.default.http[0],
-  [ChainId.BERACHAIN]:
-    'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
+  [ChainId.BERACHAIN]: berachainMainnet.rpcUrls.default.http[0],
 }
 export const getDefaultChainOps = (chainId: ChainId) => ({
   ...FEE_HISTORY_DEFAULTS[chainId],
