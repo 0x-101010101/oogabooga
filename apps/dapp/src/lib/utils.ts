@@ -353,3 +353,9 @@ export const getTwitterUsername = (twitterLink: string): string | null => {
 
 export const isBerachainMainnet = (chainId: number | undefined) =>
   chainId === berachainMainnet.id
+
+export const formatSourceName = (source: string) => {
+  if (source === 'Bex') return 'Bera Swap'
+
+  return source
+}
