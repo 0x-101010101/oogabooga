@@ -294,8 +294,8 @@ export const NECT = addressMapToTokenMap(
 export const BURR = addressMapToTokenMap(
   {
     decimals: 18,
-    symbol: 'NECT',
-    name: 'NECTAR',
+    symbol: 'BURR',
+    name: 'BURR',
     tokenURI: `${OB_STATIC_IMAGE_URL}/burr.png`,
   },
   BURR_ADDRESS,
