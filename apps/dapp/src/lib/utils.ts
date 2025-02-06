@@ -5,6 +5,7 @@ import {
   IS_DEV_ENV,
   type SupportedChainIds,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
+  berachainMainnet,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
@@ -166,7 +167,7 @@ export const handleAmountInputChange = (
 export const getExplorerLink = (
   address: Hash | Address | undefined,
   type: 'address' | 'hash',
-  chainId: SupportedChainIds | undefined,
+  chainId: number | undefined,
 ): string => {
   if (!address || !chainId) return '#'
 
@@ -180,6 +181,8 @@ export const getExplorerLink = (
     explorerLink = berachainTestnetbArtio.blockExplorers.default.url
   } else if (curChainId === berachainTestnetcArtio.id) {
     explorerLink = berachainTestnetcArtio.blockExplorers.default.url
+  } else if (curChainId === berachainMainnet.id) {
+    explorerLink = berachainMainnet.blockExplorers.default.url
   } else {
     return '#'
   }
@@ -346,4 +349,13 @@ export const getTwitterUsername = (twitterLink: string): string | null => {
     /(?:https?:\/\/)?(?:www\.)?(?:twitter\.com|x\.com)\/([a-zA-Z0-9_]+)/
   const match = twitterLink.match(regex)
   return match ? match[1] : null
+}
+
+export const isBerachainMainnet = (chainId: number | undefined) =>
+  chainId === berachainMainnet.id
+
+export const formatSourceName = (source: string) => {
+  if (source === 'Bex') return 'Bera Swap'
+
+  return source
 }

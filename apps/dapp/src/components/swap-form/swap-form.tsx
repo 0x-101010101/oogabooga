@@ -40,7 +40,6 @@ type SwapFormProps = {
     isHighFluctuation: boolean
     isTransactionPreparing: boolean
   }
-  isTradingCompetition?: boolean
   isFetching: boolean
 }
 
@@ -48,7 +47,6 @@ const SwapForm = ({
   tradeData,
   isTradeDataLoading,
   gasEstimation,
-  isTradingCompetition,
   isFetching,
 }: SwapFormProps) => {
   const swapForm = useSwapFormContext()
@@ -67,12 +65,10 @@ const SwapForm = ({
   const { data: fromTokenBalance } = useTokenBalance({
     token: fromToken,
     enabled: !!chainId,
-    isTradingCompetition,
   })
   const { data: toTokenBalance } = useTokenBalance({
     token: toToken,
     enabled: !!chainId,
-    isTradingCompetition,
   })
 
   const [fromTokenConversionRate, toTokenConversionRate] = useMemo(() => {
@@ -95,7 +91,6 @@ const SwapForm = ({
   } = useSwap({
     tradeData,
     estimatedGasAmount: gasEstimation.estimatedGasAmount,
-    isTradingCompetition,
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -131,7 +126,6 @@ const SwapForm = ({
 
   const { isFeesExceedAmountError } = useFeeExceedsAmount({
     tokenBalance: fromTokenBalance,
-    isTradingCompetition,
   })
 
   const isTradingDataLoading =
@@ -166,9 +160,8 @@ const SwapForm = ({
               }
               isPriceFetching={isTradeDataLoading}
               tokenBalance={fromTokenBalance}
-              isShowDisabledTokens={isTradingCompetition}
             />
-            <ReverseSwapDirection isTradingCompetition={isTradingCompetition} />
+            <ReverseSwapDirection />
             <SwapTokenAmountControl
               price={toTokenConversionRate}
               usdPrice={toTokenUsdPrice}
@@ -201,7 +194,7 @@ const SwapForm = ({
           </>
         }
       />
-      <TokenSelectDialog isTradingCompetition={isTradingCompetition} />
+      <TokenSelectDialog />
     </>
   )
 }

@@ -12,14 +12,9 @@ import type { TradeData } from './use-trade-data'
 type UseSwapProps = {
   tradeData?: TradeData
   estimatedGasAmount: bigint | undefined
-  isTradingCompetition?: boolean
 }
 
-export const useSwap = ({
-  tradeData,
-  estimatedGasAmount,
-  isTradingCompetition,
-}: UseSwapProps) => {
+export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
   const fromToken = useOBStore.use.fromToken()
   const isConcurrentTransactionsMode =
     useOBPersistedStore.use.concurrentTransactionsMode()
@@ -72,11 +67,10 @@ export const useSwap = ({
   const handleSwap = async () => {
     if (
       isSufficientAllowance ||
-      isTradingCompetition ||
       (tradeData?.hasExecutionArgs &&
         tradeData.routerArgs?.swapTokenInfo?.inputToken === zeroAddress)
     ) {
-      swap(!!isTradingCompetition)
+      swap()
     } else {
       requestAllowance()
     }
@@ -89,7 +83,7 @@ export const useSwap = ({
 
   return {
     handleSwap,
-    isSufficientAllowance: isTradingCompetition ? true : isSufficientAllowance,
+    isSufficientAllowance,
     disableSwapButton,
     isPending,
     error,

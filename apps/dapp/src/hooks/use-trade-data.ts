@@ -1,9 +1,7 @@
-import { CONFIG } from '@/config/env'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import { formatBigIntTokenAmount, getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
@@ -17,11 +15,7 @@ import { useTokenUsdPrices } from './use-token-usd-prices'
 
 export type TradeData = ReturnType<typeof useTradeData>['data']
 
-type UseTradeDataParams = {
-  isTradingCompetition?: boolean
-}
-
-export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
+export const useTradeData = () => {
   const { address } = useAccount()
   const setRouteData = useOBStore.use.setRouteData()
 
@@ -29,7 +23,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
   const slippage = swapForm.watch('slippage')
 
   const { data, isFetching, error, isLoading, isParamsChangedFetching } =
-    useFetchTradeData({ isTradingCompetition })
+    useFetchTradeData()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -51,15 +45,11 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
           {
             calls: [
               {
-                to: isTradingCompetition
-                  ? CONFIG.TRADING_LEDGER_CONTRACT
-                  : data.routerAddr,
-                abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
+                to: data.routerAddr,
+                abi: ObRouterAbi,
                 functionName: 'swap',
                 args: getTxnArgsWithMinOutput(data),
-                value: isTradingCompetition
-                  ? 0n
-                  : (data.routerArgs.value ?? 0n),
+                value: data.routerArgs.value ?? 0n,
                 from: address ?? zeroAddress,
               },
             ],
@@ -79,11 +69,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
         return { expectedOutput: hexToBigInt(expectedOutput), gasUsed }
       }
     },
-    queryKey: [
-      'TradeDataGasCost',
-      data?.assumedAmountOut.toString(),
-      isTradingCompetition,
-    ],
+    queryKey: ['TradeDataGasCost', data?.assumedAmountOut.toString()],
     enabled: data?.status === 'Success' && !isFetching,
   })
 
@@ -155,7 +141,7 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
             outputQuote: simulationResult.expectedOutput,
           },
           txdata: encodeFunctionData({
-            abi: isTradingCompetition ? TRADING_LEDGER_ABI : ObRouterAbi,
+            abi: ObRouterAbi,
             functionName: 'swap',
             args: [
               {
@@ -178,7 +164,6 @@ export const useTradeData = ({ isTradingCompetition }: UseTradeDataParams) => {
     data,
     simulationResult?.expectedOutput,
     slippage,
-    isTradingCompetition,
     fromToken.decimals,
     toToken.decimals,
     fromTokenPrice,

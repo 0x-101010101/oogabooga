@@ -1,5 +1,6 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray, getNonNativeTokenAddress } from '@/lib/utils'
@@ -28,7 +29,12 @@ export const useTokenUsdPrices = <T extends Token[]>(tokens: T) => {
     [K in keyof T]: number | undefined
   } {
     return arr.map(
-      (x) => prices[toLowerCaseAddress(getNonNativeTokenAddress(x, chainId))],
+      (x) =>
+        prices[
+          toLowerCaseAddress(
+            getNonNativeTokenAddress(x, chainId ?? DEFAULT_CHAIN_ID),
+          )
+        ],
     ) as {
       [K in keyof T]: number | undefined
     }

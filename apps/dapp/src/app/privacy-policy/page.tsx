@@ -7,10 +7,10 @@ const Page = () => {
       <div className=" text-gray-200 p-5 md:p-10">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-5xl font-bold mb-6">PRIVACY POLICY</h1>
-          <p className="mb-4">Kuno Development Ltd. Privacy Policy</p>
-          <p className="mb-4">Last update: July 15, 2024</p>
+          <p className="mb-4">Booga Operations IBC Privacy Policy</p>
+          <p className="mb-4">Last update: Feb 6, 2025</p>
           <p className="mb-4">
-            At Kuno Development Ltd. (hereafter &quot;Kuno Development&quot;,
+            At Booga Operations IBC (hereafter &quot;Kuno Development&quot;,
             &quot;we&quot;, &quot;us&quot;, &quot;our&quot;), protecting the
             privacy of our users is a top priority. This Privacy Policy explains
             how we collect, use, and share information when you use our product,
@@ -42,7 +42,7 @@ const Page = () => {
             1. Identity of the Data Controller
           </h2>
           <p className="mb-4">
-            We, Kuno Development Ltd., act as the data controller of your
+            We, Booga Operations IBC, act as the data controller of your
             personal data. This means we decide &quot;why&quot; and
             &quot;how&quot; your personal data is processed in connection with
             the Interface and in line with this Policy.

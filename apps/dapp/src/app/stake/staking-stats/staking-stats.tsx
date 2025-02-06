@@ -11,7 +11,11 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
-import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
+import {
+  formatBigIntTokenAmount,
+  formatUsd,
+  isBerachainMainnet,
+} from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
 import { useAPY } from '../hooks/use-apy'
@@ -30,20 +34,25 @@ const StakingStats = () => {
 
   const { data: oogaBalance } = useTokenBalance({
     token: OOGA_TOKEN_DETAILS,
-    enabled: !!chainId,
+    enabled: !!chainId && !isBerachainMainnet(chainId),
   })
+
   const { data: sOogaBalance } = useTokenBalance({
     token: STAKED_OOGA_TOKEN_DETAILS,
-    enabled: !!chainId,
+    enabled: !!chainId && !isBerachainMainnet(chainId),
   })
   const { rewardsAmount } = useAvailableRewardsAmount({
     refetchInterval: 2000,
+    enabled: !!chainId && !isBerachainMainnet(chainId),
   })
   const { claim, isPending } = useClaim()
   const { prices } = useTokenUsdPrices(
     OOGA_TOKEN_DETAILS ? [OOGA_TOKEN_DETAILS] : [],
   )
-  const { allocationData } = useSoogaAllocation({ isAllocation: true })
+  const { allocationData } = useSoogaAllocation({
+    isAllocation: true,
+    enabled: !!chainId && !isBerachainMainnet(chainId),
+  })
 
   const { apy } = useAPY()
 
@@ -263,7 +272,7 @@ const StakingStats = () => {
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {allocationData.totalAllocation.toFixed(2)}
+                  {allocationData?.totalAllocation?.toFixed(2)}
                 </div>
               </div>
             </div>

@@ -7,10 +7,12 @@ import { useReadContract } from 'wagmi'
 
 type UseAvailableRewardsAmountProps = {
   refetchInterval?: number
+  enabled: boolean
 }
 
 export const useAvailableRewardsAmount = ({
   refetchInterval,
+  enabled,
 }: UseAvailableRewardsAmountProps) => {
   const { address, OOGA_REWARDS_ADDRESS, chainId, OOGA_TOKEN_ADDRESS } =
     useObConfig()
@@ -26,7 +28,7 @@ export const useAvailableRewardsAmount = ({
     functionName: 'pendingRewardsAmount',
     args: [OOGA_TOKEN_ADDRESS!, address!],
     query: {
-      enabled: !!address && !!chainId && !!OOGA_REWARDS_ADDRESS,
+      enabled: !!address && !!chainId && !!OOGA_REWARDS_ADDRESS && enabled,
       refetchInterval,
     },
   })

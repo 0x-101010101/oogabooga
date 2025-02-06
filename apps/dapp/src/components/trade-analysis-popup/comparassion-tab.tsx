@@ -1,6 +1,6 @@
 import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
 import type { PriceDiff } from '@/lib/types'
-import { formatUsd } from '@/lib/utils'
+import { formatSourceName, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
 
 type ComparisonTabProps = {
@@ -20,7 +20,7 @@ const ComparisonTab = ({
       className={`${priceDiff.source === curPriceDiff.source ? 'bg-[#595959]' : ''} gap-1 min-w-[110px] text-white py-[8px] px-[12px]  flex flex-row justify-between hover:bg-[#595959] cursor-pointer`}
     >
       <div>
-        <p className="text-[10px]">vs. {priceDiff.source}</p>
+        <p className="text-[10px]">vs. {formatSourceName(priceDiff.source)}</p>
         <p className="text-[15px] ">{formatUsd(priceDiff.usdPriceDiff)}</p>
       </div>
       <Image

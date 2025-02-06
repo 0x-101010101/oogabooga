@@ -1,5 +1,5 @@
 import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
-import { formatUsd } from '@/lib/utils'
+import { formatSourceName, formatUsd } from '@/lib/utils'
 import Image from 'next/image'
 
 type ComparisonItemProps = {
@@ -20,7 +20,7 @@ const ComparisonItem = ({
           width={20}
           height={20}
         />
-        <p className="text-[12px]">vs. {liquidityProvider}</p>
+        <p className="text-[12px]">vs. {formatSourceName(liquidityProvider)}</p>
       </div>
       <Image
         src={`/success-bera-${liquidityProvider.toLowerCase()}.png`}

@@ -1,20 +1,16 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
-import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
+import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
-import type { OogaBucksAPI } from '@oogabooga/oogabucks-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type {
   ClientService,
   TokenListAPI,
 } from '@oogabooga/token-list-api/types'
-import type { CompetitionApi } from '@oogabooga/trading-competition-api'
 import type { Address, Hex } from 'viem'
-
-const oogaBucksClient = edenTreaty<OogaBucksAPI>(`${CONFIG.OOGA_BUCKS_API}`)
 
 const getInfoClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
@@ -38,83 +34,6 @@ const getRouterClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<RouterAPI>(currentApiBaseUrl)
-}
-
-const getCompetitionClient = () => {
-  return edenTreaty<CompetitionApi>(CONFIG.TRADING_COMPETITION_API_URL)
-}
-
-export const getTCLeaderboard = async (
-  chainId: SupportedChainIds,
-  page: number,
-  size: number,
-  user: Address,
-) => {
-  const indexerClient = getIndexerClient(chainId)
-
-  const data = await indexerClient.indexer.analytics.trading.leaderboard.get({
-    $query: {
-      page,
-      size,
-      user,
-    },
-  })
-
-  return data?.data
-}
-
-export const getUserTCanalytics = async (
-  chainId: SupportedChainIds,
-  address: Address,
-) => {
-  const indexerClient = getIndexerClient(chainId)
-  const data = await indexerClient.indexer.analytics.trading.user.get({
-    $query: {
-      address,
-    },
-  })
-
-  return data?.data
-}
-
-export const signUpForCompetition = async (
-  address: Address,
-  twitterUsername: string | null,
-) => {
-  if (!twitterUsername) return null
-
-  const competitionClient = getCompetitionClient()
-  const data = await competitionClient.register.post({
-    user: address,
-    twitterUsername,
-  })
-
-  return data.data
-}
-
-export const getSignupToken = async () => {
-  const competitionClient = getCompetitionClient()
-  const res = await competitionClient.twitter.request.post({
-    callbackUrl: `${CONFIG.OB_URL}competition`,
-  })
-  return res.data?.url
-}
-
-export const registerCompetition = async (
-  oAuthToken: string,
-  oAuthVerifier: string,
-  address: Address,
-) => {
-  const competitionClient = getCompetitionClient()
-  const res = await competitionClient.twitter.register.post({
-    oauth_token: oAuthToken,
-    oauth_verifier: oAuthVerifier,
-    address,
-  })
-  if (res.error) {
-    throw new Error(res.error.message)
-  }
-  return res.data
 }
 
 export const getTokenList = async (
@@ -220,23 +139,6 @@ export const getTradeData = async (
   const response = await fetch(url).then((res) => res.json())
 
   return response as SwapReturn
-}
-
-export const checkRewardStatus = async (address: Address, code: string) => {
-  const result = await oogaBucksClient.rewards.status.put({
-    address,
-    code,
-  })
-
-  if (result.error) {
-    throw new Error('Volume checkObCodeResult response')
-  }
-
-  if (!result.data) {
-    throw new Error('Empty checkObCodeResult response')
-  }
-
-  return result.data
 }
 
 export const getSwapEvents = async (
@@ -437,104 +339,3 @@ export const getTokenVolumeStats = async (
   return volumeData
 }
 // App analytics requests end
-
-// OogaBucks analytics requests
-export const getHolders = async (chainId: SupportedChainIds) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.holders.get()
-
-  if (error) {
-    throw new Error('Wrong  response')
-  }
-
-  return data
-}
-
-export const getConvertTxn = async (chainId: SupportedChainIds) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.convert.txn.get()
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-
-export const getHoldersCumulative = async (
-  chainId: SupportedChainIds,
-  interval: TimeUnit,
-) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.holders.cumulative.get({
-      $query: { interval },
-    })
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-export const getConvertVolume = async (
-  chainId: SupportedChainIds,
-  interval: TimeUnit,
-) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.convert.volume.get({
-      $query: { interval },
-    })
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-
-export const getClaimVolume = async (
-  chainId: SupportedChainIds,
-  interval: TimeUnit,
-) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.claim.volume.get({
-      $query: { interval },
-    })
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-
-export const getClaimTxn = async (chainId: SupportedChainIds) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.claim.txn.get()
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-
-export const getHoldingStats = async (chainId: SupportedChainIds) => {
-  const indexerClient = getIndexerClient(chainId)
-  const { data, error } =
-    await indexerClient.indexer.analytics.oogabucks.general.get()
-
-  if (error) {
-    throw new Error('Wrong response')
-  }
-
-  return data
-}
-
-// OogaBucks analytics requests end

@@ -1,9 +1,8 @@
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
-import { CONFIG, DEFAULT_CHAIN_ID } from '@/config/env'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { TRADING_LEDGER_ABI } from '@/lib/abi/trading-ledger-abi'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
@@ -16,21 +15,13 @@ import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { getBalance, readContracts } from '@wagmi/core'
 import { useState } from 'react'
-import { erc20Abi, zeroAddress } from 'viem'
+import { erc20Abi } from 'viem'
 
-type UseTokenListBalancesParams = {
-  isTradingCompetition?: boolean
-}
-
-export const useTokenListBalances = ({
-  isTradingCompetition,
-}: UseTokenListBalancesParams) => {
+export const useTokenListBalances = () => {
   const { address, chainId } = useObConfig()
 
   const tokenList = useOBStore.use.tokenList()
   const setTokenList = useOBStore.use.setTokenList()
-  const disabledTokenList = useOBStore.use.disabledCompetitionTokenList()
-  const isShowDisabledTokenList = useOBStore.use.isShowDisabledTokens()
 
   const [isFetching, setIsFetching] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -53,29 +44,7 @@ export const useTokenListBalances = ({
       setIsLoading(true)
       setIsLoaded(true)
     }
-    let currentTokensList = tokens || tokenList
-    const isNeedToAddDisabledTokens =
-      isTradingCompetition &&
-      isShowDisabledTokenList &&
-      !currentTokensList.some((token: Token & PriceData) =>
-        isEqualAddress(token.address, disabledTokenList[0].address),
-      )
-    const isNeedToRemoveDisabledTokens =
-      isTradingCompetition && !isShowDisabledTokenList
-
-    if (isNeedToRemoveDisabledTokens) {
-      currentTokensList = currentTokensList.filter(
-        (token) =>
-          !disabledTokenList.some((disabledToken) =>
-            isEqualAddress(token.address, disabledToken.address),
-          ),
-      )
-    }
-
-    const listOfTokensToUpdate = [
-      ...currentTokensList,
-      ...(isNeedToAddDisabledTokens ? disabledTokenList : []),
-    ]
+    const listOfTokensToUpdate = tokens || tokenList
 
     if (!listOfTokensToUpdate.length || !address) {
       setIsFetching(false)
@@ -100,7 +69,7 @@ export const useTokenListBalances = ({
     }
 
     try {
-      if (nativeTokenFromList && !isTradingCompetition) {
+      if (nativeTokenFromList) {
         const nativeTokenBalance = await getBalance(config, {
           address,
         })
@@ -108,7 +77,10 @@ export const useTokenListBalances = ({
           nativeTokenBalance?.value,
           nativeTokenBalance?.decimals,
           tokenPrices,
-          getNonNativeTokenAddress(nativeTokenFromList, chainId),
+          getNonNativeTokenAddress(
+            nativeTokenFromList,
+            chainId ?? DEFAULT_CHAIN_ID,
+          ),
         )
 
         currentNativeToken = {
@@ -120,40 +92,20 @@ export const useTokenListBalances = ({
       //END if we have native token in list => update it's balance separately
 
       //START update non-native tokens balances
-      let contracts = undefined
-      if (isTradingCompetition) {
-        contracts = [
-          ...(isTradingCompetition
-            ? [{ ...nativeTokenFromList, address: zeroAddress }]
-            : []),
-          ...nonNativeTokensFromList,
-        ].map((token) => ({
-          address: CONFIG.TRADING_LEDGER_CONTRACT,
-          abi: TRADING_LEDGER_ABI,
-          functionName: 'balanceOf',
-          args: [address, token?.address],
-        }))
-      } else {
-        contracts = nonNativeTokensFromList.map((token) => ({
-          address: token.address,
-          abi: erc20Abi,
-          functionName: 'balanceOf',
-          args: [address],
-        }))
-      }
+      const contracts = nonNativeTokensFromList.map((token) => ({
+        address: token.address,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [address],
+      }))
 
       const nonNativeTokenBalances = await readContracts(config, {
         //@ts-ignore
         contracts,
       })
 
-      const updatedNonNativeTokenList = [
-        ...(isTradingCompetition && nativeTokenFromList
-          ? [{ ...nativeTokenFromList, address: zeroAddress }]
-          : []),
-        ...nonNativeTokensFromList,
-      ]
-        .map((token, i) => ({
+      const updatedNonNativeTokenList = [...nonNativeTokensFromList].map(
+        (token, i) => ({
           ...token,
           ...formatPriceData(
             // @ts-ignore
@@ -162,22 +114,12 @@ export const useTokenListBalances = ({
             tokenPrices,
             token.address,
           ),
-        }))
-        .filter((token) => {
-          if (isTradingCompetition) {
-            const isDisabled = disabledTokenList.some((disabledToken) => {
-              return isEqualAddress(token.address, disabledToken.address)
-            })
-            return !isDisabled || (isDisabled && token.usdBalance)
-          }
-          return true
-        })
+        }),
+      )
 
       setTokenList(
         [
-          ...(nativeTokenFromList && !isTradingCompetition
-            ? [currentNativeToken]
-            : []),
+          ...(nativeTokenFromList ? [currentNativeToken] : []),
           ...updatedNonNativeTokenList,
         ]
           .filter(

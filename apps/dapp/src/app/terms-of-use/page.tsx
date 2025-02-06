@@ -11,7 +11,7 @@ const Page = () => {
           <p className="mb-4">
             These Terms of Use, together with any documents and additional terms
             they, by reference, expressly incorporated (collectively, these
-            &quot;Terms&quot;), are entered into between Kuno Development Ltd..
+            &quot;Terms&quot;), are entered into between Booga Operations IBC.
             (hereinafter referred to as &quot;OogaBooga&quot;, &quot;we&quot;,
             &quot;our&quot; or &quot;us&quot;) and the person making use of
             OogaBooga’s services, including, but not limited to, the use of this
@@ -972,7 +972,7 @@ const Page = () => {
           </h3>
           <p className="mb-4">
             These Terms shall be governed by, and construed in accordance with,
-            the laws of the Republic of Seychelles.
+            the laws of England & Wales.
           </p>
           <p className="mb-4">
             We will use our best efforts to resolve potential disputes through
@@ -990,13 +990,12 @@ const Page = () => {
             process below.
           </p>
           <p className="mb-4">
-            This arbitration agreement shall be governed by the laws of the
-            Republic of Seychelles; All disputes arising out of or in connection
-            with this Agreement shall be finally settled under the Rules of
-            Arbitration of the International Chamber of Commerce by one or more
-            arbitrators appointed in accordance with the aforementioned Rules.
-            No award or procedural order made in the arbitration shall be
-            published.
+            This arbitration agreement shall be governed by the laws of England
+            & Wales; All disputes arising out of or in connection with this
+            Agreement shall be finally settled under the Rules of Arbitration of
+            the International Chamber of Commerce by one or more arbitrators
+            appointed in accordance with the aforementioned Rules. No award or
+            procedural order made in the arbitration shall be published.
           </p>
           <p className="mb-4">
             The language of the arbitration shall be English.

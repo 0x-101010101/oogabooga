@@ -15,7 +15,6 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/info-api": "workspace:*",
-    "@oogabooga/oogabucks-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@radix-ui/react-avatar": "^1.0.4",

@@ -7,12 +7,10 @@ import { useSwapFormContext } from './use-swap-form-context'
 
 type UseFeeExceedsAmountParams = {
   tokenBalance: GetBalanceData | undefined
-  isTradingCompetition?: boolean
 }
 
 export const useFeeExceedsAmount = ({
   tokenBalance,
-  isTradingCompetition,
 }: UseFeeExceedsAmountParams) => {
   const swapForm = useSwapFormContext()
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
@@ -21,7 +19,6 @@ export const useFeeExceedsAmount = ({
 
   const isFeesExceedAmountError = useMemo(() => {
     if (
-      isTradingCompetition ||
       !tokenBalance ||
       !fromTokenAmount ||
       fromTokenAmount === '' ||
@@ -39,7 +36,7 @@ export const useFeeExceedsAmount = ({
       Number(fromTokenAmount) + BERA_EPSILON > Number(balance) &&
       !(Number(fromTokenAmount) > Number(balance))
     )
-  }, [fromTokenAmount, tokenBalance, fromToken.isNative, isTradingCompetition])
+  }, [fromTokenAmount, tokenBalance, fromToken.isNative])
 
   return { isFeesExceedAmountError }
 }

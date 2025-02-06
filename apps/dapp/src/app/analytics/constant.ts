@@ -1,11 +1,5 @@
-import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import type { TimeFrame } from '@/lib/types'
 import type { TimeUnit } from '@oogabooga/indexer/types'
-
-export const ANALYTICS_PAGE_TABS: TabItem[] = [
-  { name: 'Aggregator', value: 'app' },
-  { name: 'Ooga Bucks', value: 'oogabucks' },
-]
 
 export type AnalyticsFieldFormat = 'number' | 'usd' | 'percent'
 
@@ -19,16 +13,6 @@ export const APP_ANALYTICS_FIELD_NAMES: Record<
   totalTransactions: { label: 'Total Transactions', format: 'number' },
   totalUsers: { label: 'Total Users', format: 'number' },
   totalVolume: { label: 'Total Volume', format: 'usd' },
-}
-
-export const OB_ANALYTICS_FIELD_NAMES: Record<
-  string,
-  { label: string; format: AnalyticsFieldFormat }
-> = {
-  holdingAmount: { label: 'Total Held', format: 'number' },
-  holdingRate: { label: 'Hold Rate', format: 'percent' },
-  totalBurnVolume: { label: 'Total Redemptions', format: 'number' },
-  totalMintVolume: { label: 'Total Minted', format: 'number' },
 }
 
 export const TIMEFRAME_OPTIONS: { name: string; value: TimeFrame }[] = [

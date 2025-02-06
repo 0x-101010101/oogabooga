@@ -1,4 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
+import { NavigationLabels } from '@/components/header/navigation/constant'
 import {
   CONFIG,
   DEFAULT_CHAIN_ID,
@@ -9,11 +10,26 @@ import {
   getChainIdConfig,
   isSupportedChainId,
 } from '@/config/env'
-import { usePathname } from 'next/navigation'
-import { arbitrum, arbitrumSepolia } from 'viem/chains'
+import { isBerachainMainnet } from '@/lib/utils'
 import { useAccount } from 'wagmi'
 
-export const useObConfig = () => {
+interface UseObConfigReturnType {
+  OOGA_TOKEN_DETAILS: Token
+  STAKED_OOGA_TOKEN_DETAILS: Token
+  chainId: SupportedChainIds | undefined
+  isChainSelector: boolean
+  isConnected: boolean
+  allowedChainIDs: number[]
+  HEADER_NAVIGATION_LINKS: {
+    label: NavigationLabels
+    address: string
+    imgSrc?: string
+  }[]
+  // Include other properties from account and currentChainConfig if needed
+  [key: string]: any
+}
+
+export const useObConfig = (): UseObConfigReturnType => {
   const account = useAccount()
 
   const currentChainConfig = getChainIdConfig(
@@ -28,7 +44,8 @@ export const useObConfig = () => {
     tokenURI: '/ooga-logo.png',
     address: currentChainConfig
       ? currentChainConfig.OOGA_TOKEN_ADDRESS
-      : CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
+      : //@ts-ignore
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
 
@@ -40,7 +57,8 @@ export const useObConfig = () => {
     tokenURI: '/sooga-logo.png',
     address: currentChainConfig
       ? currentChainConfig.SOOGA_TOKEN_ADDRESS
-      : CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].SOOGA_TOKEN_ADDRESS,
+      : //@ts-ignore
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].SOOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
 
@@ -48,23 +66,43 @@ export const useObConfig = () => {
 
   const isConnected = !!(account.chainId && account.address)
 
-  const pathname = usePathname()
-  const allowedChainIDs = pathname.includes('oogabucks')
-    ? IS_DEV_ENV
-      ? [arbitrumSepolia.id]
-      : [arbitrum.id]
-    : IS_DEV_ENV
-      ? [...SUPPORTED_DEV_CHAINS]
-      : [...SUPPORTED_PROD_CHAINS]
+  const allowedChainIDs = IS_DEV_ENV
+    ? [...SUPPORTED_DEV_CHAINS]
+    : [...SUPPORTED_PROD_CHAINS]
+
+  const chainId = isSupportedChainId(account.chainId)
+    ? account.chainId
+    : undefined
+
+  const isMainnet = isBerachainMainnet(chainId)
+
+  const HEADER_NAVIGATION_LINKS: {
+    label: NavigationLabels
+    address: string
+    imgSrc?: string
+  }[] =
+    isMainnet || !chainId
+      ? [
+          { label: NavigationLabels.Trade, address: '/' },
+          { label: NavigationLabels.Explorer, address: '/explorer' },
+          { label: NavigationLabels.Analytics, address: '/analytics' },
+        ]
+      : [
+          { label: NavigationLabels.Trade, address: '/' },
+          { label: NavigationLabels.Stake, address: '/stake' },
+          { label: NavigationLabels.Explorer, address: '/explorer' },
+          { label: NavigationLabels.Analytics, address: '/analytics' },
+        ]
 
   return {
     ...account,
     ...currentChainConfig,
     OOGA_TOKEN_DETAILS,
     STAKED_OOGA_TOKEN_DETAILS,
-    chainId: isSupportedChainId(account.chainId) ? account.chainId : undefined,
+    chainId,
     isChainSelector,
     isConnected,
     allowedChainIDs,
+    HEADER_NAVIGATION_LINKS,
   }
 }

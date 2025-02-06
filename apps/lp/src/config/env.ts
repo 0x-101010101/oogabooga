@@ -21,7 +21,8 @@ const IS_DEV_ENV = VERCEL_ENV === 'development'
 
 const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
-  OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
+  OB_API_BASE_URL:
+    'https://internal-gateway-mainnet-development-testnet.up.railway.app',
   LP_URL: 'https://ooga-booga-dapp-lp.vercel.app/',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,
@@ -36,7 +37,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
 
 const PRODUCTION_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
-  OB_API_BASE_URL: 'https://bartio.internal.oogabooga.io',
+  OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
   LP_URL: 'https://oogabooga.io',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,

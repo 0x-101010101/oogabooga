@@ -1,32 +1,17 @@
 'use client'
 
 import NavigationLink from '@/components/header/navigation-link'
-import {
-  HEADER_NAVIGATION_LINKS,
-  NavigationLabels,
-} from '@/components/header/navigation/constant'
-import { CONFIG } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { usePathname } from 'next/navigation'
 
 export function Navigation() {
   const path = usePathname()
+  const { HEADER_NAVIGATION_LINKS } = useObConfig()
 
   return (
     <div className="hidden lg:flex flex-row gap-0">
-      {HEADER_NAVIGATION_LINKS.filter(
-        (item) =>
-          (CONFIG.IS_OOGA_BUCKS_ENABLED
-            ? true
-            : item.label !== NavigationLabels.OogaBucks) &&
-          (CONFIG.IS_TRADING_COMPETITION_ENABLED
-            ? true
-            : item.label !== NavigationLabels.TradeAThon),
-      ).map((link, i) => {
-        const isActive =
-          path === link.address ||
-          (path.includes('oogabucks') &&
-            path.includes(link.address.substring(1)) &&
-            link.address.substring(1) !== '')
+      {HEADER_NAVIGATION_LINKS.map((link, i) => {
+        const isActive = path === link.address
 
         return (
           <NavigationLink

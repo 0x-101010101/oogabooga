@@ -7,12 +7,10 @@ import type { Static } from 'elysia'
 import type { Address, Hex } from 'viem'
 import type {
   getGeneralAnalytics,
-  getTCLeaderboard,
   getTokenList,
   getTokenPrices,
   getTokenVolumeStats,
   getTradeData,
-  registerCompetition,
 } from './ob-api'
 
 export type GetTradeDataParams = Static<typeof querySwapSchema>
@@ -43,11 +41,6 @@ export type TransactionHistoryItem = {
   inputToken: Address
   outputToken: Address
 }
-
-export type CallData = Awaited<ReturnType<typeof registerCompetition>>
-export type TCLeaderBoard = Awaited<ReturnType<typeof getTCLeaderboard>>
-export type TCLeaderBoardItem = NonNullable<TCLeaderBoard>['results'][number]
-export type OBTradingStatus = TCLeaderBoardItem['status']
 
 export type Swap = {
   tokenIn: Address

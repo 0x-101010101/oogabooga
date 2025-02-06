@@ -39,9 +39,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       userTokens: [],
       concurrentTransactionsMode: true,
       isAutoHideTxReceipt: true,
-      isShowCompetitionBanner: true,
       isShowBanner: {
-        tradathon: true,
         staking: true,
       },
 
