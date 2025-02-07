@@ -20,6 +20,13 @@ export type RouteData = {
   competitors: Competitor[]
 }
 
+export type GasFees = {
+  slow: IGasFee
+  standard: IGasFee
+  fast: IGasFee
+  rapid: IGasFee
+}
+
 interface OBState {
   fromToken: Token
   toToken: Token
@@ -35,9 +42,7 @@ interface OBState {
   tradeAnalysisSwapReceipt: SwapReceipt | undefined
   swapReceipts: SwapReceipt[]
   shownSwapReceiptIndex: number
-  gasFees:
-    | { slow: IGasFee; standard: IGasFee; fast: IGasFee; rapid: IGasFee }
-    | undefined
+  gasFees: GasFees | undefined
 }
 
 type OBAction = {
