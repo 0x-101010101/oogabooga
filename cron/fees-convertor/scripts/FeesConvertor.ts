@@ -72,7 +72,7 @@ export class FeesConvertor {
     privateKey: Hex,
   ) {
     this.db = db
-    this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
+    this.walletClient = getWalletClient(chainId, privateKey, rpcUrl)
     this.publicClient = getPublicClient(chainId, rpcUrl)
     if (chainId === ChainId.BERACHAIN) {
       this.oogaTokenAddress = '0x0' // todo remove once OOGA token is deployed

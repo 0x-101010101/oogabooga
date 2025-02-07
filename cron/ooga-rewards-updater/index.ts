@@ -20,7 +20,7 @@ logger.init(
 
 const updateRewardsInfo = async () => {
   const account = getAccount(PRIVATE_KEY)
-  const walletClient = getWalletClient(CHAIN_ID, RPC_URL, PRIVATE_KEY)
+  const walletClient = getWalletClient(CHAIN_ID, PRIVATE_KEY, RPC_URL)
   const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
   const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
     CHAIN_ID,
