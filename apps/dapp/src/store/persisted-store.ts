@@ -3,6 +3,7 @@ import type { HeaderBanners } from '@/components/header/constant'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
+import { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config/constants'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -10,11 +11,13 @@ interface ObPersistedState {
   isSound: boolean
   liquidityProviders: LiquidityProvidersType
   selectedLiquidityProviders: LiquidityProvidersType
+
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
+  gasSpeed: keyof typeof GAS_FEE_TIERS
 }
 
 interface ObPersistedActions {
@@ -27,6 +30,7 @@ interface ObPersistedActions {
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
+  setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -42,7 +46,9 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       isShowBanner: {
         staking: true,
       },
+      gasSpeed: GAS_FEE_TIERS.standard,
 
+      setGasSpeed: (speed) => set({ gasSpeed: speed }),
       setIsShowBanner: (bannerType, mode) => {
         set((state) => {
           const isShowBanner = { ...state.isShowBanner }

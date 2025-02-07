@@ -3,6 +3,7 @@
 import Confetti from '@/components/confeti/confetti'
 import TestnetBanner from '@/components/testbet-banner/testnet-banner'
 import TokenRoutes from '@/components/token-route/token-routes'
+import useEstimateGasFees from '@/hooks/use-estimate-gas-prices'
 import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useTradeData } from '@/hooks/use-trade-data'
@@ -20,6 +21,7 @@ const SwapFormWrapper = () => {
 
   useFetchLiquidityProviders()
   useFetchTokenList({})
+  useEstimateGasFees()
 
   return (
     <div

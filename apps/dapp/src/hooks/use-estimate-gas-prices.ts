@@ -1,11 +1,15 @@
+import { useOBStore } from '@/store/store'
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
 import { useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { useBlock, useChainId } from 'wagmi'
 import type { ChainId } from '../../../../packages/sushi/dist/chain/constants'
 
 const useEstimateGasFees = () => {
   const chainId = useChainId()
   const block = useBlock()
+
+  const setGasFees = useOBStore.use.setGasFees()
 
   const query = useQuery({
     queryKey: [
@@ -26,9 +30,17 @@ const useEstimateGasFees = () => {
     enabled: Boolean(chainId && block?.data?.number),
     refetchOnWindowFocus: false,
     retry: 3,
+    refetchInterval: 6000,
   })
 
-  return query
+  const { data } = query
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (!data) return
+
+    setGasFees(data.gasPrices)
+  }, [data])
 }
 
 export default useEstimateGasFees
