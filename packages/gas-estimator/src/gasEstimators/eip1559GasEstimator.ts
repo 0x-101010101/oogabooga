@@ -121,16 +121,16 @@ export class Eip1559GasEstimator {
     const rapid = getEIP1559GasFee(block?.baseFeePerGas!, rapidPriorityFee)
 
     switch (gasSpeed) {
-      case GAS_FEE_TIERS.SLOW: {
+      case GAS_FEE_TIERS.slow: {
         return this.formateReturnValue(maxFeePerGas, { slow })
       }
-      case GAS_FEE_TIERS.STANDARD: {
+      case GAS_FEE_TIERS.standard: {
         return this.formateReturnValue(maxFeePerGas, { standard })
       }
-      case GAS_FEE_TIERS.FAST: {
+      case GAS_FEE_TIERS.fast: {
         return this.formateReturnValue(maxFeePerGas, { fast })
       }
-      case GAS_FEE_TIERS.RAPID: {
+      case GAS_FEE_TIERS.rapid: {
         return this.formateReturnValue(maxFeePerGas, { rapid })
       }
       default: {

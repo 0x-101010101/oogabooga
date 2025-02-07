@@ -31,10 +31,10 @@ export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
 }
 
 export enum GAS_FEE_TIERS {
-  SLOW = 'slow',
-  STANDARD = 'standard',
-  FAST = 'fast',
-  RAPID = 'rapid',
+  slow = 'slow',
+  standard = 'standard',
+  fast = 'fast',
+  rapid = 'rapid',
 }
 
 export const FEE_HISTORY_DEFAULTS: { [chain in ChainId]: Config } = {

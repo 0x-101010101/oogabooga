@@ -29,7 +29,6 @@ export const useTradeData = () => {
   const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   const gasFees = useOBStore.use.gasFees()
 
-  // @ts-ignore
   const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
 
   const swapForm = useSwapFormContext()

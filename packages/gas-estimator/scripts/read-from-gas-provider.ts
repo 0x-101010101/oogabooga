@@ -4,7 +4,7 @@ import type { GasEstimatorOptions } from '../src/types/eip1559'
 
 const options: GasEstimatorOptions = {
   chainId: ChainId.BERACHAIN,
-  speed: GAS_FEE_TIERS.SLOW,
+  speed: GAS_FEE_TIERS.slow,
 }
 
 Eip1559GasEstimator.estimateFees(options).then((gasPrices) =>

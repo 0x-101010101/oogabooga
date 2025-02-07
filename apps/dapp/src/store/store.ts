@@ -35,7 +35,9 @@ interface OBState {
   tradeAnalysisSwapReceipt: SwapReceipt | undefined
   swapReceipts: SwapReceipt[]
   shownSwapReceiptIndex: number
-  gasFees: { slow: IGasFee; average: IGasFee; fast: IGasFee } | undefined
+  gasFees:
+    | { slow: IGasFee; standard: IGasFee; fast: IGasFee; rapid: IGasFee }
+    | undefined
 }
 
 type OBAction = {

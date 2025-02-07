@@ -6,17 +6,22 @@ export interface IGasFee {
   maxPriorityFee: number
 }
 export type EstimatedGasPrice<T extends GAS_FEE_TIERS = GAS_FEE_TIERS> =
-  T extends GAS_FEE_TIERS.SLOW
+  T extends GAS_FEE_TIERS.slow
     ? { maxFeePerGas: number; gasPrices: { slow: IGasFee } }
-    : T extends GAS_FEE_TIERS.FAST
+    : T extends GAS_FEE_TIERS.fast
       ? { maxFeePerGas: number; gasPrices: { fast: IGasFee } }
-      : T extends GAS_FEE_TIERS.RAPID
+      : T extends GAS_FEE_TIERS.rapid
         ? { maxFeePerGas: number; gasPrices: { rapid: IGasFee } }
-        : T extends GAS_FEE_TIERS.STANDARD
+        : T extends GAS_FEE_TIERS.standard
           ? { maxFeePerGas: number; gasPrices: { average: IGasFee } }
           : {
               maxFeePerGas: number
-              gasPrices: { slow: IGasFee; average: IGasFee; fast: IGasFee }
+              gasPrices: {
+                slow: IGasFee
+                average: IGasFee
+                fast: IGasFee
+                rapid: IGasFee
+              }
             }
 
 export type EstimateFeesParams = {
