@@ -357,3 +357,7 @@ export const formatSourceName = (source: string) => {
 
   return source
 }
+
+export const pascalToNormalWithSpaces = (input: string): string => {
+  return input.replace(/([A-Z])/g, ' $1').trim()
+}

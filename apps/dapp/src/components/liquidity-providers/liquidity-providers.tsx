@@ -1,5 +1,6 @@
 import type { LiquidityProvider } from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
+import { pascalToNormalWithSpaces } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 const LiquidityProviders = () => {
@@ -60,7 +61,7 @@ const LiquidityProviders = () => {
               htmlFor={provider}
               className="ml-2 text-[12px] cursor-pointer whitespace-nowrap"
             >
-              {provider}
+              {pascalToNormalWithSpaces(provider)}
             </label>
           </div>
         ))}
