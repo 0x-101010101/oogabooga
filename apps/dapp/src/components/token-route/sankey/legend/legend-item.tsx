@@ -1,4 +1,4 @@
-import { formatLPLegend } from '@/components/token-route/sankey/legend/helper'
+import { formatPascal } from '@/lib/utils'
 
 type LegendItemProps = {
   legend: { liquidityProvider: string; color?: string }
@@ -22,7 +22,7 @@ const LegendItem = ({
         //@ts-ignore
         style={{ backgroundColor: `${legend.color}` }}
       />
-      <p className="text-[11px]">{formatLPLegend(legend.liquidityProvider)}</p>
+      <p className="text-[11px]">{formatPascal(legend.liquidityProvider)}</p>
     </div>
   )
 }

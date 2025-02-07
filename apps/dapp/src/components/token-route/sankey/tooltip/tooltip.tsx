@@ -44,6 +44,15 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   const targetX = 140
   const arrowX = 90
 
+  // @ts-ignore
+  const sourceSymbol = source?.source.symbol ?? ''
+  const sourceText =
+    sourceSymbol.length > 8 ? `${sourceSymbol.slice(0, 8)}...` : sourceSymbol
+  // @ts-ignore
+  const targetSymbol = target?.target.symbol ?? ''
+  const targetText =
+    targetSymbol.length > 8 ? `${targetSymbol.slice(0, 8)}...` : targetSymbol
+
   return (
     <>
       <g transform={`translate(${tooltipPosition.x}, ${tooltipPosition.y})`}>
@@ -79,7 +88,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
 
         <text x={sourceX} y="24" fill="#FFF" fontFamily="Rubik" fontSize="12px">
           {/*@ts-ignore*/}
-          {source?.source.symbol}
+          {sourceText}
         </text>
 
         <g transform={`translate(${arrowX}, 10)`}>
@@ -92,7 +101,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
         <TokenIcon url={targetImg} width={20} height={20} x={115} y={10} />
         <text x={targetX} y="25" fill="#FFF" fontFamily="Rubik" fontSize="12px">
           {/*@ts-ignore*/}
-          {target?.target.symbol}
+          {targetText}
         </text>
 
         <text
