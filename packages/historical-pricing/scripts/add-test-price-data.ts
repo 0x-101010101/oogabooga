@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from 'sushi'
 import { PriceHistoryRepository } from '../src/repository'
 import type { PriceDataEntry } from '../src/types'
@@ -22,7 +22,7 @@ const priceDataMultipleEntries: PriceDataEntry[] = [
 async function insertBatch(databaseUrl: string) {
   try {
     const repo = new PriceHistoryRepository(
-      createHistoricalPricingDb(databaseUrl),
+      createCoreDb(databaseUrl),
       ChainId.BERACHAIN_BARTIO,
     )
     await repo.addTablesData(priceDataMultipleEntries)

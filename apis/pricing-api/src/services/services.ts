@@ -1,6 +1,6 @@
 import { ExtractorClient } from '@oogabooga/router'
 
-import { createHistoricalPricingDb } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import { PriceProvider } from '@oogabooga/historical-pricing'
 import { PriceHistoryRepository } from '@oogabooga/historical-pricing/src/repository'
 import {
@@ -19,7 +19,7 @@ export const extractorClient = new ExtractorClient(
   POOL_UPDATE_INTERVAL(CHAIN_ID),
   REQUESTED_PAIRS_UPDATE_INTERVAL(CHAIN_ID),
 )
-export const pricingDb = createHistoricalPricingDb(PRICING_DATABASE_URL)
+export const pricingDb = createCoreDb(PRICING_DATABASE_URL)
 
 export const priceProvider = new PriceProvider(
   extractorClient,

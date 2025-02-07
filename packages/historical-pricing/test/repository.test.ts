@@ -1,8 +1,4 @@
-import { createHistoricalPricingDb, eq, inArray } from '@oogabooga/database'
-import {
-  assets,
-  priceData,
-} from '@oogabooga/database/src/schema/historical-pricing-schema'
+import { coreSchema, createCoreDb, eq, inArray } from '@oogabooga/database'
 import { ChainId } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -75,18 +71,18 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
 
   beforeAll(async () => {
     repo = new PriceHistoryRepository(
-      createHistoricalPricingDb(''),
+      createCoreDb(''),
       ChainId.BERACHAIN_BARTIO,
     )
   })
 
   afterEach(async () => {
     await repo.db
-      .delete(priceData)
-      .where(inArray(priceData.address, testAssets as Address[]))
+      .delete(coreSchema.priceData)
+      .where(inArray(coreSchema.priceData.address, testAssets as Address[]))
     await repo.db
-      .delete(assets)
-      .where(inArray(assets.address, testAssets as Address[]))
+      .delete(coreSchema.assets)
+      .where(inArray(coreSchema.assets.address, testAssets as Address[]))
   })
 
   it('should insert a single price entry correctly', async () => {
@@ -94,8 +90,8 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
 
     const insertedData = await repo.db
       .select()
-      .from(priceData)
-      .where(eq(priceData.address, zeroAddress))
+      .from(coreSchema.priceData)
+      .where(eq(coreSchema.priceData.address, zeroAddress))
 
     expect(insertedData.length).toBe(1)
     expect(insertedData[0].price.toString()).toBe('2001')
@@ -107,8 +103,13 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
 
     const insertedData = await repo.db
       .select()
-      .from(priceData)
-      .where(inArray(priceData.block_number, ['12345789109', '123457891010']))
+      .from(coreSchema.priceData)
+      .where(
+        inArray(coreSchema.priceData.block_number, [
+          '12345789109',
+          '123457891010',
+        ]),
+      )
 
     expect(insertedData.length).toBe(priceDataMultipleEntries.length)
 
@@ -125,8 +126,8 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
     await repo.addTablesData(priceDataSameBlockNumber as any)
     const insertedData = await repo.db
       .select()
-      .from(priceData)
-      .where(inArray(priceData.block_number, ['12345789108']))
+      .from(coreSchema.priceData)
+      .where(inArray(coreSchema.priceData.block_number, ['12345789108']))
 
     expect(insertedData.length).toBe(2)
     expect(insertedData[0].block_number).toBe('12345789108')
@@ -144,21 +145,21 @@ describe.skip('PriceHistoryRepository Integration Tests', () => {
 
     const existingAssetsBefore = await repo.db
       .select()
-      .from(assets)
-      .where(eq(assets.address, '0xNewAddress'))
+      .from(coreSchema.assets)
+      .where(eq(coreSchema.assets.address, '0xNewAddress'))
     expect(existingAssetsBefore.length).toBe(0)
 
     await repo.addTablesData([newPriceData] as any)
     const existingAssetsAfter = await repo.db
       .select()
-      .from(assets)
-      .where(eq(assets.address, '0xNewAddress'))
+      .from(coreSchema.assets)
+      .where(eq(coreSchema.assets.address, '0xNewAddress'))
     expect(existingAssetsAfter.length).toBe(1)
 
     const insertedPriceData = await repo.db
       .select()
-      .from(priceData)
-      .where(eq(priceData.address, '0xNewAddress'))
+      .from(coreSchema.priceData)
+      .where(eq(coreSchema.priceData.address, '0xNewAddress'))
 
     expect(insertedPriceData.length).toBe(1)
     expect(insertedPriceData[0].price.toString()).toBe(7001n.toString())

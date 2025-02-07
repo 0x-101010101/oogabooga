@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { createHistoricalPricingDb } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from 'sushi'
 import { PriceHistoryRepository } from '../src/repository'
 
@@ -10,7 +10,7 @@ const PRICING_DB_URL = '' // add to test
 async function getByRange(databaseUrl: string) {
   try {
     const repo = new PriceHistoryRepository(
-      createHistoricalPricingDb(databaseUrl),
+      createCoreDb(databaseUrl),
       ChainId.BERACHAIN_BARTIO,
     )
     const results = await repo.getByRange(
@@ -28,7 +28,7 @@ async function getByRange(databaseUrl: string) {
 async function getByBlock(databaseUrl: string) {
   try {
     const repo = new PriceHistoryRepository(
-      createHistoricalPricingDb(databaseUrl),
+      createCoreDb(databaseUrl),
       ChainId.BERACHAIN_BARTIO,
     )
     const results = await repo.get(
@@ -45,7 +45,7 @@ async function getByBlock(databaseUrl: string) {
 async function getLatest(databaseUrl: string) {
   try {
     const repo = new PriceHistoryRepository(
-      createHistoricalPricingDb(databaseUrl),
+      createCoreDb(databaseUrl),
       ChainId.BERACHAIN_BARTIO,
     )
     const results = await repo.getLatest(
