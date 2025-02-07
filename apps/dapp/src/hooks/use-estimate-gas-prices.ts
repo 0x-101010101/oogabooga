@@ -1,4 +1,4 @@
-import { useOBStore } from '@/store/store'
+import { type GasFees, useOBStore } from '@/store/store'
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -39,7 +39,7 @@ const useEstimateGasFees = () => {
   useEffect(() => {
     if (!data) return
 
-    setGasFees(data.gasPrices)
+    setGasFees(data.gasPrices as GasFees)
   }, [data])
 }
 

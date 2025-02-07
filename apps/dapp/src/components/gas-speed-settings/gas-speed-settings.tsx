@@ -1,16 +1,16 @@
 import SettingsTabs from '@/components/swap-settings/tabs/settings-tabs'
 import { TX_SPEED_TABS } from '@/lib/constants'
-import type { TxSpeed } from '@/lib/types'
+import { roundAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
+import type { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config'
 import { useEffect, useMemo } from 'react'
 
-const formatGasPriceOption = (option: string) => {
-  if (option === 'Low') return 'slow'
-  if (option === 'Mid') return 'average'
-  if (option === 'High') return 'fast'
-
-  return 'average'
+const getGasFeeSpeed = (name: string) => {
+  const tab = TX_SPEED_TABS.find((tab) => tab.name === name)
+  return (
+    tab ? tab.value : TX_SPEED_TABS[2].value
+  ) as keyof typeof GAS_FEE_TIERS
 }
 
 const GasSpeedSettings = () => {
@@ -19,20 +19,21 @@ const GasSpeedSettings = () => {
   const gasFees = useOBStore.use.gasFees()
 
   const handleSlippageTabChange = (txSpeed: string) => {
-    setUserGasSpeed(txSpeed)
+    setUserGasSpeed(txSpeed as keyof typeof GAS_FEE_TIERS)
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const curTabs = useMemo(
     () =>
       gasFees
-        ? [...TX_SPEED_TABS].map((x) => ({
+        ? TX_SPEED_TABS.map((x) => ({
             ...x,
             name: String(
-              gasFees[formatGasPriceOption(x.name) as TxSpeed]?.maxFee,
+              roundAmount(gasFees[getGasFeeSpeed(x.name)].maxFee, 3),
             ),
           }))
         : TX_SPEED_TABS,
-    [gasFees],
+    [gasFees, userGasSpeed],
   )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -45,6 +46,7 @@ const GasSpeedSettings = () => {
       <p className="text-[14px] ">Gas Speed Settings</p>
 
       <SettingsTabs
+        columns={4}
         tabs={curTabs}
         measure="%"
         handleChange={handleSlippageTabChange}

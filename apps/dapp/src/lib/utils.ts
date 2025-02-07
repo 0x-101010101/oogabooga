@@ -361,3 +361,7 @@ export const formatSourceName = (source: string) => {
 export const formatPascal = (input: string): string => {
   return input.replace(/([A-Z])/g, ' $1').trim()
 }
+
+export const capitalizeFirstLetter = (value: string): string => {
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}

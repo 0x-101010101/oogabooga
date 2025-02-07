@@ -1,3 +1,4 @@
+import { capitalizeFirstLetter } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
 type CustomFieldProps = {
@@ -21,7 +22,9 @@ const Value = ({
     <p
       className={`text-[13px] ${isActive ? 'text-primary-foreground' : 'text-white'}`}
     >
-      {typeof tab === 'string' ? (measure ?? '') : tab.value}
+      {typeof tab === 'string'
+        ? (measure ?? '')
+        : capitalizeFirstLetter(tab.value)}{' '}
     </p>
   )
 }
