@@ -670,6 +670,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'CIAN yield layer rsETH',
       symbol: 'ylrsETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraeth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
