@@ -76,7 +76,7 @@ export class PandaExtractor {
       new TokenManager(
         this.multiCallAggregator,
         cacheDir,
-        `weBeraTokens-${this.multiCallAggregator.chainId}`,
+        `pandaTokens-${this.multiCallAggregator.chainId}`,
       )
 
     this.logFilter = logFilter
