@@ -5,7 +5,6 @@ export interface IGasFee {
   maxFee: number
   maxPriorityFee: number
 }
-// Define a union type for gasPrices based on gasSpeed
 export type EstimatedGasPrice<T extends GAS_FEE_TIERS = GAS_FEE_TIERS> =
   T extends GAS_FEE_TIERS.SLOW
     ? { maxFeePerGas: number; gasPrices: { slow: IGasFee } }
