@@ -758,6 +758,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/bm.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xb7E448E5677D212B8C8Da7D6312E8Afc49800466',
+      name: 'Locks',
+      symbol: 'LOCKS',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/locks.png`,
+    }),
   ],
 }
 
