@@ -24,7 +24,6 @@ export const {
   ROUTER_URL_MAINNET_PROD,
   ROUTER_URL_MAINNET_DEV,
   RPC_URL_MAINNET,
-  RPC_URL_KEY_MAINNET,
 } = getEnvVarsWithBase({
   PORT: zPort(95),
   ROUTER_URL_BARTIO_PROD: z.string().url(),
@@ -34,7 +33,6 @@ export const {
   ROUTER_URL_MAINNET_PROD: z.string().url(),
   ROUTER_URL_MAINNET_DEV: z.string().url(),
   RPC_URL_MAINNET: z.string().url(),
-  RPC_URL_KEY_MAINNET: z.string(),
 })
 
 // PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548
@@ -121,13 +119,7 @@ export const CONFIG = {
       },
     ],
     client: createPublicClient({
-      transport: http(RPC_URL_MAINNET, {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${RPC_URL_KEY_MAINNET}`,
-          },
-        },
-      }),
+      transport: http(RPC_URL_MAINNET),
       batch: {
         multicall: true,
       },

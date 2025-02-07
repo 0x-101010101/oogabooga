@@ -1,5 +1,6 @@
 import type { LiquidityProvider } from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
+import { formatPascal } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 const LiquidityProviders = () => {
@@ -47,7 +48,7 @@ const LiquidityProviders = () => {
             : 'Select All'}
         </a>
       </div>
-      <div className="text-white grid grid-cols-2 gap-1">
+      <div className="text-white grid grid-cols-2 gap-1 gap-x-14">
         {liquidityProviders.map((provider) => (
           <div key={provider} className="flex items-center mb-2">
             <Checkbox
@@ -58,9 +59,9 @@ const LiquidityProviders = () => {
             />
             <label
               htmlFor={provider}
-              className="ml-2 text-[12px] cursor-pointer"
+              className="ml-2 text-[12px] cursor-pointer whitespace-nowrap"
             >
-              {provider}
+              {formatPascal(provider)}
             </label>
           </div>
         ))}

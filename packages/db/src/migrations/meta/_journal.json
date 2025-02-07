@@ -57,6 +57,13 @@
       "when": 1735739541119,
       "tag": "0007_gray_ma_gnuci",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1738854627902,
+      "tag": "0008_large_juggernaut",
+      "breakpoints": true
     }
   ]
 }

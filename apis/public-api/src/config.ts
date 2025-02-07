@@ -26,13 +26,11 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL,
   EXTRACTOR_SERVER,
-  RPC_URL_KEY,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
-  RPC_URL_KEY: z.string(),
 })
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]

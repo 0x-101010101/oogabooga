@@ -80,7 +80,7 @@ export class SwapAnalytics {
     )
   }
 
-  async getTotalVolumeOfKnownTokens() {
+  async getTotalVolumeOfKnownTokens(currency: 'USD' | 'NATIVE' = 'NATIVE') {
     const results = await this.ponderDb
       .select({
         total: sum(obRouterSwap.amountOut),
@@ -90,7 +90,7 @@ export class SwapAnalytics {
       .where(eq(obRouterSwap.chainId, this.chainId))
       .groupBy(obRouterSwap.outputToken)
 
-    const tokenPrices = await SwapAnalytics.getTokenPrices('NATIVE')
+    const tokenPrices = await SwapAnalytics.getTokenPrices(currency)
     if (!tokenPrices) {
       return
     }
@@ -197,7 +197,7 @@ export class SwapAnalytics {
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
-      this.getTotalVolumeOfKnownTokens(),
+      this.getTotalVolumeOfKnownTokens('USD'),
     ])
 
     if (!totalVolume) {

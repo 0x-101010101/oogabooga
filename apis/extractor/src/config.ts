@@ -26,10 +26,12 @@ import {
   BERACHAIN_SWAP_SUBGRAPH,
   BERACHAIN_SWAP_VAULT,
   BERADROME_FACTORY_ADDRESS,
+  BULLA_FACTORY_ADDRESS,
   BURR_BEAR_SUBGRAPH,
   BURR_BEAR_VAULT,
   type BerachainSwapSupportedChainIds,
   type BeradromeChainId,
+  type BullaSupportedChainId,
   type BurrBearSupportedChainIds,
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
@@ -49,26 +51,21 @@ import {
   type KodiakV2ChainId,
   type KodiakV3ChainId,
   OB_EXECUTOR_ADDRESS,
+  PANDA_FACTORY_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
+  type PandaSupportedChainId,
   isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, zeroAddress } from 'viem'
 
-export const {
-  PORT,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-  CHAIN_ID,
-  RPC_URL_KEY,
-  NODE_ENV,
-} = getEnvVarsWithBase({
-  PORT: zPort(80),
-  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
-  RPC_URL_KEY: z.string(),
-})
+export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CHAIN_ID, NODE_ENV } =
+  getEnvVarsWithBase({
+    PORT: zPort(80),
+    CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
+  })
 
 const IS_PROD = NODE_ENV === 'production'
 
@@ -145,9 +142,9 @@ function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
 }
 
 // Uses Algebra
-function bullaFactory(): FactoryAlgebra {
+function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
   return {
-    address: '0xC27DDd78FC49875Fe6F844B72bbf31DFBB099881',
+    address: BULLA_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Bulla,
   } as const
 }
@@ -266,9 +263,9 @@ function factoryWeBera(): FactoryWeBera {
   }
 }
 
-function factoryPanda(): FactoryPanda {
+function factoryPanda(chainId: PandaSupportedChainId): FactoryPanda {
   return {
-    factory: '0x0920A64a6ae84E783AD8108883b6b0938A2de1E6',
+    factory: PANDA_FACTORY_ADDRESS[chainId],
   }
 }
 
@@ -314,7 +311,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     factoriesAlgebra: [
       algebraFactory(ChainId.BERACHAIN_BARTIO),
-      bullaFactory(),
+      bullaFactory(ChainId.BERACHAIN_BARTIO),
     ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     factoriesBex: [factoryBex()],
@@ -329,7 +326,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
     ],
     factoryWeBera: factoryWeBera(),
-    factoryPanda: !IS_PROD ? factoryPanda() : undefined,
+    factoryPanda: !IS_PROD ? factoryPanda(ChainId.BERACHAIN_BARTIO) : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
@@ -370,22 +367,16 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: http(RPC_URL, {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${RPC_URL_KEY}`,
-          },
-        },
-      }),
+      transport: http(RPC_URL),
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
     // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesAlgebra: [
-    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
-    //   bullaFactory(),
-    // ],
-    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    factoriesAlgebra: [
+      // algebraFactory(ChainId.BERACHAIN_BARTIO),
+      bullaFactory(ChainId.BERACHAIN),
+    ],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
@@ -400,10 +391,10 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
     // factoryWeBera: factoryWeBera(),
+    factoryPanda: factoryPanda(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
-    // TODO: add once deployed
-    tickHelperContractAlgebra: zeroAddress,
+    tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
     cacheDir: './cache',
     logDepth: 50,
   },

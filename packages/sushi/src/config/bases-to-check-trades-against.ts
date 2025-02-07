@@ -503,7 +503,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WETH[ChainId.BERACHAIN_CARTIO],
     WBTC[ChainId.BERACHAIN_CARTIO],
   ],
-
   [ChainId.BERACHAIN]: [
     WNATIVE[ChainId.BERACHAIN],
     HONEY[ChainId.BERACHAIN],
@@ -551,6 +550,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Bitcoin',
       symbol: 'SBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stakeStoneBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -566,6 +566,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berachain Staked ETH',
       symbol: 'beraETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraeth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -589,6 +590,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Reservoir Stablecoin',
       symbol: 'rUSD',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rUSD.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -620,7 +622,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lorenzo stBTC',
       symbol: 'stBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stBTC.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -628,6 +630,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped aBTC',
       symbol: 'waBTC',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/waBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -635,6 +638,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'pumpBTC.bera',
       symbol: 'pumpBTC.bera',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/pumpbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -658,6 +662,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Fire Bitcoin',
       symbol: 'FBTC',
       decimals: 8,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/fbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -665,6 +670,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'CIAN yield layer rsETH',
       symbol: 'ylrsETH',
       decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraeth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -720,6 +726,54 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'rsETH',
       decimals: 18,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rsETH.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x34A31c8c9cf59d411B30445e62231c352E639750',
+      name: 'Couch Bera',
+      symbol: 'COUCH',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/couch.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x66A501076865a2b21Df9dBd51FA931317188418B',
+      name: 'Beratardio',
+      symbol: 'BERATARDIO ',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beratardio.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x11909A68AE60903c96C35C059fcf262e54Df29d5',
+      name: 'Bong Bears',
+      symbol: 'BONGA',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/bonga.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xb749584F9fC418Cf905d54f462fdbFdC7462011b',
+      name: 'bm',
+      symbol: 'bm',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/bm.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xb7E448E5677D212B8C8Da7D6312E8Afc49800466',
+      name: 'Locks',
+      symbol: 'LOCKS',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/locks.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x5C43a5fEf2b056934478373A53d1cb08030fd382',
+      name: 'Berally Token',
+      symbol: 'BRLY',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/berally.png`,
     }),
   ],
 }

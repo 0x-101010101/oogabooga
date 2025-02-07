@@ -88,7 +88,7 @@ export const formatBigIntTokenAmount = (
   )
 
   if (spaces) formattedNumber = formatWithSpaces(formattedNumber)
-  if (symbol) formattedNumber += ` ${symbol}`
+  if (symbol) formattedNumber += ` ${symbol.toUpperCase()}`
 
   return formattedNumber
 }
@@ -169,8 +169,6 @@ export const getExplorerLink = (
   type: 'address' | 'hash',
   chainId: number | undefined,
 ): string => {
-  if (!address || !chainId) return '#'
-
   let explorerLink = ''
   const curChainId = Number(chainId)
   if (curChainId === arbitrum.id) {
@@ -184,7 +182,7 @@ export const getExplorerLink = (
   } else if (curChainId === berachainMainnet.id) {
     explorerLink = berachainMainnet.blockExplorers.default.url
   } else {
-    return '#'
+    explorerLink = berachainMainnet.blockExplorers.default.url
   }
 
   if (type === 'address') {
@@ -358,4 +356,8 @@ export const formatSourceName = (source: string) => {
   if (source === 'Bex') return 'Bera Swap'
 
   return source
+}
+
+export const formatPascal = (input: string): string => {
+  return input.replace(/([A-Z])/g, ' $1').trim()
 }

@@ -2,8 +2,10 @@ import { asc, desc, eq, gt, gte, inArray, lt, lte } from 'drizzle-orm'
 import { drizzle as neonDrizzle } from 'drizzle-orm/neon-serverless'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import * as analyticsSchema from './schema/analytics-schema'
-import * as historicalPricingSchema from './schema/historical-pricing-schema'
+import * as coreSchema from './schema/core-schema'
 import * as mainSchema from './schema/main-schema'
+
+export type * from './schema/core-schema'
 
 function createDb(databaseUrl: string) {
   return neonDrizzle(databaseUrl, { schema: mainSchema })
@@ -13,18 +15,18 @@ function createAnalyticsDb(databaseUrl: string) {
   return neonDrizzle(databaseUrl, { schema: analyticsSchema })
 }
 
-function createHistoricalPricingDb(databaseUrl: string) {
-  return drizzle(databaseUrl, { schema: historicalPricingSchema })
+function createCoreDb(databaseUrl: string) {
+  return drizzle(databaseUrl, { schema: coreSchema })
 }
 
 type Db = ReturnType<typeof createDb>
-type HistoricalPricingDb = ReturnType<typeof createHistoricalPricingDb>
+type CoreDb = ReturnType<typeof createCoreDb>
 
 export {
   analyticsSchema,
-  historicalPricingSchema,
+  coreSchema,
   createDb,
-  createHistoricalPricingDb,
+  createCoreDb,
   createAnalyticsDb,
   eq,
   inArray,
@@ -35,5 +37,5 @@ export {
   desc,
   asc,
   type Db,
-  type HistoricalPricingDb,
+  type CoreDb,
 }

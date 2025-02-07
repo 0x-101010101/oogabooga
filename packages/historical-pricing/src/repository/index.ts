@@ -1,18 +1,20 @@
 import { logger } from '@oogabooga/core/logger'
-import { type HistoricalPricingDb, desc, eq, lt } from '@oogabooga/database'
 import {
-  assets,
-  priceData,
-} from '@oogabooga/database/src/schema/historical-pricing-schema'
-import type { PriceDataEntry } from '@oogabooga/database/src/schema/historical-pricing-schema'
+  type CoreDb,
+  type PriceDataEntry,
+  coreSchema,
+  desc,
+  eq,
+  lt,
+} from '@oogabooga/database'
 import type { ChainId } from 'sushi'
 import type { Address } from 'viem'
 
 export class PriceHistoryRepository {
   public readonly chainId: string
-  public readonly db: HistoricalPricingDb
+  public readonly db: CoreDb
 
-  constructor(db: HistoricalPricingDb, chainId: ChainId) {
+  constructor(db: CoreDb, chainId: ChainId) {
     this.chainId = chainId.toString()
     this.db = db
   }
@@ -22,20 +24,20 @@ export class PriceHistoryRepository {
       await this.db.transaction(async (tx) => {
         if (data.length > 0) {
           await tx
-            .insert(assets)
+            .insert(coreSchema.assets)
             .values(
               data.map((dataEntry) => ({
                 address: dataEntry.address,
                 chain_id: this.chainId,
               })),
             )
-            .onConflictDoNothing({ target: assets.address })
+            .onConflictDoNothing({ target: coreSchema.assets.address })
 
           const addDataRes = await tx
-            .insert(priceData)
+            .insert(coreSchema.priceData)
             .values(data)
             .onConflictDoNothing()
-            .returning({ ids: priceData.address })
+            .returning({ ids: coreSchema.priceData.address })
 
           if (addDataRes.length === 0) {
             logger.info('[addBatchPriceData]: No entries added!')
@@ -55,10 +57,10 @@ export class PriceHistoryRepository {
     try {
       const exactPrice = await this.db
         .select()
-        .from(priceData)
+        .from(coreSchema.priceData)
         .where(
-          eq(priceData.address, assetAddress) &&
-            eq(priceData.block_number, blockNumber),
+          eq(coreSchema.priceData.address, assetAddress) &&
+            eq(coreSchema.priceData.block_number, blockNumber),
         )
         .limit(1)
 
@@ -68,12 +70,12 @@ export class PriceHistoryRepository {
 
       const closestPrice = await this.db
         .select()
-        .from(priceData)
+        .from(coreSchema.priceData)
         .where(
-          eq(priceData.address, assetAddress) &&
-            lt(priceData.block_number, blockNumber),
+          eq(coreSchema.priceData.address, assetAddress) &&
+            lt(coreSchema.priceData.block_number, blockNumber),
         )
-        .orderBy(priceData.block_number)
+        .orderBy(coreSchema.priceData.block_number)
         .limit(1)
 
       return closestPrice.length > 0 ? closestPrice[0] : null
@@ -89,9 +91,9 @@ export class PriceHistoryRepository {
     try {
       const latestPrice = await this.db
         .select()
-        .from(priceData)
-        .where(eq(priceData.address, assetAddress))
-        .orderBy(desc(priceData.block_number))
+        .from(coreSchema.priceData)
+        .where(eq(coreSchema.priceData.address, assetAddress))
+        .orderBy(desc(coreSchema.priceData.block_number))
         .limit(1)
 
       return latestPrice.length > 0 ? latestPrice[0] : null
@@ -111,8 +113,8 @@ export class PriceHistoryRepository {
     try {
       const allPriceEntries = await this.db
         .select()
-        .from(priceData)
-        .where(eq(priceData.address, assetAddress))
+        .from(coreSchema.priceData)
+        .where(eq(coreSchema.priceData.address, assetAddress))
 
       const filteredPriceEntries = allPriceEntries.filter(
         (entry) =>
@@ -139,7 +141,7 @@ export class PriceHistoryRepository {
 
   public getUniqueAssets = async (): Promise<Address[]> => {
     try {
-      const uniqueAssets = await this.db.select().from(assets)
+      const uniqueAssets = await this.db.select().from(coreSchema.assets)
 
       return uniqueAssets.map((asset) => asset.address)
     } catch (error) {
