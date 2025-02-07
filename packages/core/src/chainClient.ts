@@ -79,25 +79,25 @@ export const getChain = (chainId: number) => {
   throw new Error(`Chain with id ${chainId} not found`)
 }
 
-export const getPublicClient = (chainId: number, rpcUrl: string) =>
+export const getPublicClient = (chainId: number, rpcUrl?: string) =>
   createPublicClient({
     batch: {
       multicall: true,
     },
-    transport: http(rpcUrl),
+    transport: http(rpcUrl ?? getChain(chainId).rpcUrls.default.http[0]),
     chain: getChain(chainId),
   })
 
 export const getWalletClient = (
   chainId: number,
-  rpcUrl: string,
   privateKey: Hex,
+  rpcUrl?: string,
 ) => {
   const account = getAccount(privateKey)
 
   return createWalletClient({
     account,
-    transport: http(rpcUrl),
+    transport: http(rpcUrl ?? getChain(chainId).rpcUrls.default.http[0]),
     chain: getChain(chainId),
   }).extend(publicActions)
 }
