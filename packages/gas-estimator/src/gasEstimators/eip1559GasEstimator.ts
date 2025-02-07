@@ -72,7 +72,7 @@ export class Eip1559GasEstimator {
     minPriority,
     blockCount,
     gasSpeed,
-  }: CalculateFeesParams<T>): EstimatedGasPrice<T> | undefined {
+  }: CalculateFeesParams<T>): EstimatedGasPrice<T> {
     const estimatedPriorityFee = this.getPriorityFromChain(feeHistory)
 
     if (!estimatedPriorityFee) {
