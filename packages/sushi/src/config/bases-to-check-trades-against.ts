@@ -766,6 +766,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/locks.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x5C43a5fEf2b056934478373A53d1cb08030fd382',
+      name: 'Berally Token',
+      symbol: 'BRLY',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/brly.png`,
+    }),
   ],
 }
 
