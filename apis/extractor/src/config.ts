@@ -61,18 +61,11 @@ import {
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, zeroAddress } from 'viem'
 
-export const {
-  PORT,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-  CHAIN_ID,
-  RPC_URL_KEY,
-  NODE_ENV,
-} = getEnvVarsWithBase({
-  PORT: zPort(80),
-  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
-  RPC_URL_KEY: z.string(),
-})
+export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CHAIN_ID, NODE_ENV } =
+  getEnvVarsWithBase({
+    PORT: zPort(80),
+    CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
+  })
 
 const IS_PROD = NODE_ENV === 'production'
 
@@ -374,13 +367,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: http(RPC_URL, {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${RPC_URL_KEY}`,
-          },
-        },
-      }),
+      transport: http(RPC_URL),
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
@@ -389,7 +376,7 @@ export const EXTRACTOR_CONFIG: Record<
       // algebraFactory(ChainId.BERACHAIN_BARTIO),
       bullaFactory(ChainId.BERACHAIN),
     ],
-    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
