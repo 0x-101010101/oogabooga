@@ -9,6 +9,7 @@ import {
 } from '../Utils'
 import { getPublicClient } from '../client'
 import {
+  GAS_FEE_TIERS,
   PRIORITY_FEE_INCREASE_BOUNDARY,
   getDefaultChainOps,
 } from '../config/constants'
@@ -16,6 +17,7 @@ import type {
   CalculateFeesParams,
   EstimatedGasPrice,
   GasEstimatorOptions,
+  IGasFee,
 } from '../types/eip1559'
 
 export class Eip1559GasEstimator {
@@ -23,7 +25,7 @@ export class Eip1559GasEstimator {
     ...options
   }: GasEstimatorOptions | undefined): Promise<EstimatedGasPrice | undefined> {
     const chainId = options.chainId
-
+    const gasSpeed = options?.speed
     const client = getPublicClient(chainId)
     const defaultOptions = getDefaultChainOps(chainId)
 
@@ -53,6 +55,7 @@ export class Eip1559GasEstimator {
         feeHistory: result,
         minPriority,
         blockCount,
+        gasSpeed,
       })
     } catch (_) {
       // allow developer to set optional fallback option
@@ -63,16 +66,17 @@ export class Eip1559GasEstimator {
     }
   }
 
-  private static calculateFees({
+  private static calculateFees<T extends GAS_FEE_TIERS>({
     block,
     feeHistory,
     minPriority,
     blockCount,
-  }: CalculateFeesParams): EstimatedGasPrice | undefined {
+    gasSpeed,
+  }: CalculateFeesParams<T>): EstimatedGasPrice<T> {
     const estimatedPriorityFee = this.getPriorityFromChain(feeHistory)
 
     if (!estimatedPriorityFee) {
-      throw new Error('[Eip1559GasEstimator]: uanble to get MaxPriorityFee')
+      throw new Error('[Eip1559GasEstimator]: unable to get MaxPriorityFee')
     }
     const { highest: maxPriorityFeePerGas } = findMax([
       Number(estimatedPriorityFee) ?? 0,
@@ -104,17 +108,39 @@ export class Eip1559GasEstimator {
         ),
       ),
     )
+    const rapidPriorityFee = BigInt(
+      avgerage(
+        historyFormatted.map((b: any) =>
+          Number.parseInt(b.priorityFeePerGas[3]),
+        ),
+      ),
+    )
     const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
-    const average = getEIP1559GasFee(block?.baseFeePerGas!, avgPriorityFee)
+    const standard = getEIP1559GasFee(block?.baseFeePerGas!, avgPriorityFee)
     const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
+    const rapid = getEIP1559GasFee(block?.baseFeePerGas!, rapidPriorityFee)
 
-    return {
-      maxFeePerGas: maxFeePerGas,
-      gasPrices: {
-        slow,
-        average,
-        fast,
-      },
+    switch (gasSpeed) {
+      case GAS_FEE_TIERS.SLOW: {
+        return this.formateReturnValue(maxFeePerGas, { slow })
+      }
+      case GAS_FEE_TIERS.STANDARD: {
+        return this.formateReturnValue(maxFeePerGas, { standard })
+      }
+      case GAS_FEE_TIERS.FAST: {
+        return this.formateReturnValue(maxFeePerGas, { fast })
+      }
+      case GAS_FEE_TIERS.RAPID: {
+        return this.formateReturnValue(maxFeePerGas, { rapid })
+      }
+      default: {
+        return this.formateReturnValue(maxFeePerGas, {
+          slow,
+          standard,
+          fast,
+          rapid,
+        })
+      }
     }
   }
 
@@ -179,5 +205,20 @@ export class Eip1559GasEstimator {
       index += 1
     }
     return blocks
+  }
+
+  public static formateReturnValue = <T extends GAS_FEE_TIERS>(
+    maxFeePerGas: number,
+    gasPrices: {
+      slow?: IGasFee
+      standard?: IGasFee
+      fast?: IGasFee
+      rapid?: IGasFee
+    },
+  ): EstimatedGasPrice<T> => {
+    return {
+      maxFeePerGas: maxFeePerGas,
+      gasPrices,
+    } as EstimatedGasPrice<T>
   }
 }

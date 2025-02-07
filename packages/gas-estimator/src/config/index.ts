@@ -7,4 +7,5 @@ export {
   getDefaultChainOps,
   PRIORITY_FEE_INCREASE_BOUNDARY,
   DEAFULT_PERCENTILES,
+  GAS_FEE_TIERS,
 } from './constants'
