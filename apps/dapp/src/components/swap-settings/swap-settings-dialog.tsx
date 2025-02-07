@@ -1,5 +1,6 @@
 'use client'
 
+import GasSpeedSettings from '@/components/gas-speed-settings/gas-speed-settings'
 import LiquidityProviders from '@/components/liquidity-providers/liquidity-providers'
 import SlippageField from '@/components/slippage-field/slippage-field'
 import ConcurrentTxMode from '@/components/swap-settings/concurrent-transactions/concurrent-tx-mode'
@@ -61,6 +62,9 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
           </DialogTitle>
         </DialogHeader>
         <div className="w-full border-b" />
+
+        <GasSpeedSettings />
+
         <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
           <p className="text-[14px] ">Slippage Tolerance (%)</p>
           <SettingsTabs

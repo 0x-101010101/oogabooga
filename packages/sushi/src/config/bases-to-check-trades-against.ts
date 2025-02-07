@@ -566,7 +566,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berachain Staked ETH',
       symbol: 'beraETH',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraETH.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraeth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -773,7 +773,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berally Token',
       symbol: 'BRLY',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/brly.png`,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/berally.png`,
     }),
   ],
 }
