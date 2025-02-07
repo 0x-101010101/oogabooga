@@ -775,6 +775,14 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/berally.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x85468a0cb26b5fc1f2b7b7ba3aee07f073dff709',
+      name: 'Grand Conquest Gold',
+      symbol: 'GODL',
+      decimals: 18,
+      tokenURI: 'https://www.grandconquest.com/game/conquest/icons/gold.svg',
+    }),
   ],
 }
 
