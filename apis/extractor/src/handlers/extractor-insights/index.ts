@@ -15,6 +15,10 @@ async function handler(_: Request, res: Response) {
       extractor.extractorWeightedBalancerV2?.poolMap || [],
       ([address, poolTracker]) => ({ address, poolTracker }),
     ),
+    panda: Array.from(
+      extractor.extractorPanda?.poolMap || [],
+      ([address, poolTracker]) => ({ address, poolTracker }),
+    ),
   })
 }
 
