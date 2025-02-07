@@ -996,9 +996,7 @@ export class Graph {
         // different paths => in one route). It is not better then use one pool (For curve at least)
         // and it is calculated wrong (with no flow applying)
         if (
-          e.pool
-            .uniqueID()
-            .includes('HSV2') && // ignore this ofr Honeyswap multiToken pools
+          !e.pool.uniqueID().includes('HSV2') && // ignore this ofr Honeyswap multiToken pools
           e.pool.address === (closestVert as Vertice).bestSource?.pool.address
         )
           return
