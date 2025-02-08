@@ -798,17 +798,17 @@ export class FeesConvertor {
                 `Conversion txn ${hash} for ${tokenInfo.token} has been successful`,
               )
 
-              await this.db
-                .delete(feesPriceEvolution)
-                .where(
-                  and(
-                    eq(feesPriceEvolution.tokenAddress, tokenInfo.token),
-                    eq(feesPriceEvolution.holder, tokenInfo.feeHolder),
-                    eq(feesPriceEvolution.chainId, this.chainId),
-                  ),
-                )
+              // await this.db
+              //   .delete(feesPriceEvolution)
+              //   .where(
+              //     and(
+              //       eq(feesPriceEvolution.tokenAddress, tokenInfo.token),
+              //       eq(feesPriceEvolution.holder, tokenInfo.feeHolder),
+              //       eq(feesPriceEvolution.chainId, this.chainId),
+              //     ),
+              //   )
 
-              logger.info(`Successfully erased ${tokenInfo.token} entries`)
+              // logger.info(`Successfully erased ${tokenInfo.token} entries`)
             } else {
               logger.error(
                 `Conversion txn ${hash} for ${tokenInfo.token} has failed`,
