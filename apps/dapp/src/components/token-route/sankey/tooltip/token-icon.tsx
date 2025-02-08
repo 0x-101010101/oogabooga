@@ -12,7 +12,15 @@ type TokenIconProps = {
 
 const fetchImageData = async (url: string): Promise<string> => {
   const response = await fetch(url)
+
+  if (!response.ok) {
+    const defaultpic = await fetch('/icons/default-token-pic.svg')
+    const blob = await defaultpic.blob()
+    return convertBlobToDataURL(blob)
+  }
+
   const blob = await response.blob()
+
   return convertBlobToDataURL(blob)
 }
 
@@ -20,7 +28,6 @@ const TokenIcon = ({ url, width, height, y, x }: TokenIconProps) => {
   const { data, error } = useQuery({
     queryKey: [`fetchImage${url}`],
     queryFn: () => fetchImageData(url!),
-    enabled: !!url,
   })
 
   const clipPathId = `clip-circle-${x}-${y}`
