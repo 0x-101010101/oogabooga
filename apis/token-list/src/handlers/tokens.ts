@@ -1,7 +1,6 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,
-  BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET,
   isExtractorSupportedChainId,
 } from 'sushi/config'
 import { Native } from 'sushi/currency'
@@ -27,7 +26,7 @@ const tokenListQuerySchema = t.Object({
 export const tokens = new Elysia()
   .get(
     '',
-    ({ set, error, query: { chainId, client } }) => {
+    ({ set, error, query: { chainId } }) => {
       set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
       const chainIdNumber = Number(chainId)
@@ -35,12 +34,7 @@ export const tokens = new Elysia()
         return error(422, 'Unsupported chainId')
       }
 
-      const tradeBases =
-        client && client === ClientService.TRADE_A_THON
-          ? BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
-              chainIdNumber
-            ]
-          : BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
+      const tradeBases = BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
 
       return [
         Native.onChain(chainIdNumber),
@@ -53,7 +47,7 @@ export const tokens = new Elysia()
   )
   .get(
     '/tokens',
-    ({ set, error, query: { chainId, client } }) => {
+    ({ set, error, query: { chainId } }) => {
       set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
       const chainIdNumber = Number(chainId)
@@ -61,12 +55,7 @@ export const tokens = new Elysia()
         return error(422, 'Unsupported chainId')
       }
 
-      const tradeBases =
-        client && client === ClientService.TRADE_A_THON
-          ? BASES_TO_CHECK_TRADES_AGAINST_TRADING_COMPETITION_SUBSET[
-              chainIdNumber
-            ]
-          : BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
+      const tradeBases = BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
 
       const tokens = [
         Native.onChain(chainIdNumber),
