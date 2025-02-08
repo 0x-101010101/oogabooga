@@ -16,6 +16,7 @@ export const APP_ANALYTICS_FIELD_NAMES: Record<
 }
 
 export const TIMEFRAME_OPTIONS: { name: string; value: TimeFrame }[] = [
+  { name: '1H', value: 'hour' },
   { name: '1D', value: 'day' },
   { name: '1W', value: 'week' },
   { name: '1M', value: 'month' },
