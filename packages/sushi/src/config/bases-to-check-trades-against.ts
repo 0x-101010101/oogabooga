@@ -783,5 +783,13 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: 'https://www.grandconquest.com/game/conquest/icons/gold.svg',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xFF0a636Dfc44Bb0129b631cDd38D21B613290c98',
+      name: 'Holdstation',
+      symbol: 'HOLD',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/hold.png`,
+    }),
   ],
 }

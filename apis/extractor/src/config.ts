@@ -36,9 +36,12 @@ import {
   type ExtractorSupportedChainId,
   HENLO_DEX_FACTORY_ADDRESS,
   HENLO_DEX_INIT_CODE_HASH,
+  HOLD_STATION_FACTORY_ADDRESS,
+  HOLD_STATION_INIT_HASH,
   HONEYSWAP_FACTORY_ADDRESS,
   HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
+  type HoldStationSupportedChainId,
   type HoneySwapChainId,
   type HoneySwapV2ChainId,
   IZUMI_FACTORY_ADDRESS,
@@ -50,6 +53,9 @@ import {
   KODIAK_V3_INIT_CODE_HASH,
   type KodiakV2ChainId,
   type KodiakV3ChainId,
+  MEMESWAP_FACTORY_ADDRESS,
+  MEMESWAP_INIT_HASH,
+  type MemeSwapSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   PANDA_FACTORY_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
@@ -98,13 +104,12 @@ function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
 }
 
 // Memeswap
-function memeswapFactory(): FactoryV2 {
+function memeswapFactory(chainId: MemeSwapSupportedChainId): FactoryV2 {
   return {
-    address: '0xF9Bd34d8e9927D8352e79DBee1992ff3e515D4D5',
+    address: MEMESWAP_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Memeswap,
     fee: 0.01,
-    initCodeHash:
-      '0xfc50e21a00706a804d873a16e8f0cad87e64b8dcbfc54ac74208bb0d9c16b100',
+    initCodeHash: MEMESWAP_INIT_HASH[chainId],
   } as const
 }
 
@@ -130,6 +135,14 @@ function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
       10_000: 200,
       20_000: 400,
     },
+  } as const
+}
+
+function holdStationFactory(chainId: HoldStationSupportedChainId): FactoryV3 {
+  return {
+    address: HOLD_STATION_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoldStation,
+    initCodeHash: HOLD_STATION_INIT_HASH[chainId],
   } as const
 }
 
@@ -304,7 +317,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
       henloDexFactory(ChainId.BERACHAIN_BARTIO),
-      memeswapFactory(),
+      memeswapFactory(ChainId.BERACHAIN_BARTIO),
       twinFactory(),
     ],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
@@ -369,9 +382,15 @@ export const EXTRACTOR_CONFIG: Record<
       ...publicClientConfig[ChainId.BERACHAIN],
       transport: http(RPC_URL),
     }),
-    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN)],
-    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN)],
-    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    factoriesV2: [
+      kodiakV2Factory(ChainId.BERACHAIN),
+      memeswapFactory(ChainId.BERACHAIN),
+    ],
+    factoriesV3: [
+      kodiakV3Factory(ChainId.BERACHAIN),
+      holdStationFactory(ChainId.BERACHAIN),
+    ],
+    // // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     factoriesAlgebra: [
       // algebraFactory(ChainId.BERACHAIN_BARTIO),
       bullaFactory(ChainId.BERACHAIN),
