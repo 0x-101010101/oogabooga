@@ -165,6 +165,4 @@ export class PriceHistoryRepository {
       return []
     }
   }
-  // Returns the current connection to the database (Drizzle instance)
-  public getConnection = () => this.db
 }
