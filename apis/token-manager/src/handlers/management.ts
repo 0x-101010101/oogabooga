@@ -1,5 +1,5 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
-import sharp from 'sharp'
+import { Jimp } from 'jimp'
 import { chainClient, db, s3 } from '../config'
 import { TokenService } from '../service'
 
@@ -62,10 +62,12 @@ export const management = new Elysia()
     'image',
     async ({ body }) => {
       const name = body.image.name.replaceAll(' ', '')
-
-      const image = await sharp(await body.image.arrayBuffer())
-        .resize(256)
-        .toBuffer()
+      const image = await (await Jimp.read(await body.image.arrayBuffer()))
+        .resize({
+          h: 256,
+          w: 256,
+        })
+        .getBuffer('image/png')
 
       await s3.file(name).write(image)
 
@@ -76,5 +78,6 @@ export const management = new Elysia()
       body: t.Object({
         image: t.File(),
       }),
+      tags: ['image'],
     },
   )
