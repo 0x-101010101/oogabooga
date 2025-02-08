@@ -1,15 +1,15 @@
 import ObWrapper from '@/components/ob-wrapper/ob-wrapper'
-import { berachainMainnet } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import Image from 'next/image'
+import { berachain } from 'viem/chains'
 
 const TestnetBanner = () => {
   const { chainId } = useObConfig()
 
   const { isMobile } = usePageSize()
 
-  if (!chainId || chainId === berachainMainnet.id) return null
+  if (!chainId || chainId === berachain.id) return null
 
   return (
     <div className="flex flex-row w-fit lg:mx-[10px] mt-2 max-w-[410px] lg:max-w-full ml-[5px]">

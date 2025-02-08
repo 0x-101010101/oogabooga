@@ -1,6 +1,5 @@
 import {
   http,
-  type Chain,
   type Hex,
   createPublicClient,
   createWalletClient,
@@ -38,29 +37,6 @@ export const berachainTestnetcArtio = defineChain({
   testnet: true,
 })
 
-export const berachainMainnet = {
-  id: 80094,
-  name: 'Berachain Mainnet',
-  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: ['https://rpc.berachain.com'],
-    },
-    public: {
-      http: ['https://rpc.berachain.com'],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80094.routescan.io/' },
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 0,
-    },
-  },
-} satisfies Chain
-
 export const getAccount = (privateKey: Hex) => privateKeyToAccount(privateKey)
 
 export const getChain = (chainId: number) => {
@@ -70,8 +46,8 @@ export const getChain = (chainId: number) => {
         return chain
       } else if (chainId === berachainTestnetcArtio.id) {
         return berachainTestnetcArtio
-      } else if (chainId === berachainMainnet.id) {
-        return berachainMainnet
+      } else if (chainId === chains.berachain.id) {
+        return chains.berachain
       }
     }
   }

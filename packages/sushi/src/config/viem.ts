@@ -5,7 +5,7 @@ import {
   type PublicClientConfig,
   type Transport,
 } from 'viem'
-import { berachainTestnet } from 'viem/chains'
+import { berachain, berachainTestnet } from 'viem/chains'
 import { ChainId, type TestnetChainId } from '../chain/index.js'
 
 const berachainBartio = {
@@ -56,33 +56,6 @@ const berachainCArtio = {
   },
 } satisfies Chain
 
-const berachainMainnet = {
-  id: ChainId.BERACHAIN,
-  name: 'Berachain Mainnet',
-  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
-      ],
-    },
-    public: {
-      http: [
-        'https://autumn-dawn-asphalt.furtim-network.quiknode.pro/96f406388726dece280c766ea6dcda3a44348767',
-      ],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80094.routescan.io/' },
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 0,
-    },
-  },
-} satisfies Chain
-
 export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
 
 const publicTransports = {
@@ -96,7 +69,7 @@ export const publicChains = [
   berachainTestnet,
   berachainBartio,
   berachainCArtio,
-  berachainMainnet,
+  berachain,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -121,7 +94,7 @@ export const publicClientConfig = {
     transport: publicTransports[ChainId.BERACHAIN_CARTIO],
   },
   [ChainId.BERACHAIN]: {
-    chain: berachainMainnet,
+    chain: berachain,
     transport: publicTransports[ChainId.BERACHAIN],
   },
 } as const satisfies Record<

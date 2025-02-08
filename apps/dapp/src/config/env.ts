@@ -1,35 +1,12 @@
 import { berachainTestnetcArtio } from '@oogabooga/core'
-import type { Address, Chain } from 'viem'
-import { berachainTestnetbArtio } from 'viem/chains'
+import type { Address } from 'viem'
+import { berachain, berachainTestnetbArtio } from 'viem/chains'
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 
-export const berachainMainnet = {
-  id: 80094 as const,
-  name: 'Berachain Mainnet',
-  nativeCurrency: { name: 'BERA', symbol: 'BERA', decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: ['https://rpc.berachain.com'],
-    },
-    public: {
-      http: ['https://rpc.berachain.com'],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://berascan.com' },
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 0,
-    },
-  },
-} satisfies Chain
-
-export const DEFAULT_CHAIN_ID = berachainMainnet.id
-export const DEFAULT_CHAIN = berachainMainnet
+export const DEFAULT_CHAIN_ID = berachain.id
+export const DEFAULT_CHAIN = berachain
 
 type ChainConfig = {
   OB_API_BASE_URL: string
@@ -41,11 +18,11 @@ type ChainConfig = {
 }
 
 export const SUPPORTED_DEV_CHAINS = [
-  berachainMainnet.id,
+  berachain.id,
   berachainTestnetbArtio.id,
   berachainTestnetcArtio.id,
 ] as const
-export const SUPPORTED_PROD_CHAINS = [berachainMainnet.id] as const
+export const SUPPORTED_PROD_CHAINS = [berachain.id] as const
 
 export const isSupportedChainId = (
   chainId: number | undefined,
@@ -78,11 +55,11 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
   {
     [berachainTestnetbArtio.id]: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
     [berachainTestnetcArtio.id]: '0x6969696969696969696969696969696969696969',
-    [berachainMainnet.id]: '0x6969696969696969696969696969696969696969',
+    [berachain.id]: '0x6969696969696969696969696969696969696969',
   }
 
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
-  [berachainMainnet.id]: {
+  [berachain.id]: {
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-development-testnet.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x',
@@ -110,7 +87,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
 }
 
 export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
-  [berachainMainnet.id]: {
+  [berachain.id]: {
     OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
     OOGA_TOKEN_ADDRESS: '0x',
     SOOGA_TOKEN_ADDRESS: '0x',

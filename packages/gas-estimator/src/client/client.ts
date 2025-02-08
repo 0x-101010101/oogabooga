@@ -1,6 +1,6 @@
 import { PUBLIC_NODES } from '../config/constants'
 
-import { berachainMainnet, berachainTestnetcArtio } from '@oogabooga/core'
+import { berachainTestnetcArtio } from '@oogabooga/core'
 import {
   http,
   type Address,
@@ -9,7 +9,11 @@ import {
   type Transport,
   createPublicClient,
 } from 'viem'
-import { berachainTestnet, berachainTestnetbArtio } from 'viem/chains'
+import {
+  berachain,
+  berachainTestnet,
+  berachainTestnetbArtio,
+} from 'viem/chains'
 import { ChainId } from '../config/constants'
 
 const publicTransports = {
@@ -20,14 +24,14 @@ const publicTransports = {
   [ChainId.BERACHAIN_CARTIO]: http(
     berachainTestnetcArtio.rpcUrls.default.http[0],
   ),
-  [ChainId.BERACHAIN]: http(berachainMainnet.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN]: http(berachain.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
   berachainTestnet,
   berachainTestnetbArtio,
   berachainTestnetcArtio,
-  berachainMainnet,
+  berachain,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -52,7 +56,7 @@ export const publicClientConfig = {
     transport: publicTransports[ChainId.BERACHAIN_CARTIO],
   },
   [ChainId.BERACHAIN]: {
-    chain: berachainMainnet,
+    chain: berachain,
     transport: publicTransports[ChainId.BERACHAIN],
   },
 } as const satisfies Record<
