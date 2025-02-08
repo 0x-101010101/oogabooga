@@ -230,7 +230,9 @@ export class Router {
         amountIn,
         toToken,
         gasPrice,
-        liquidityProviders,
+        liquidityProviders.filter((provider) =>
+          providers ? providers.includes(provider) : true,
+        ),
         poolFilter,
       )
 
