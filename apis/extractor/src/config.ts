@@ -379,7 +379,9 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
-    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
+    factoryHoneySwapV2: IS_PROD
+      ? undefined
+      : factoryHoneySwapV2(ChainId.BERACHAIN),
     // factoryMarginal: factoryMarginal(),
     factoriesWeightedBalancerV2: [
       factoryBurrBearMultiStable(ChainId.BERACHAIN),
