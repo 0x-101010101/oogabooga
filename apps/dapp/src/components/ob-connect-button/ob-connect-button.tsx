@@ -143,7 +143,7 @@ const ObConnectButton = ({
                       className="xl:mr-2"
                     />
                     <span className={hideTextXs ? `hidden xl:inline` : ''}>
-                      Connect wallet
+                      Connect Wallet
                     </span>
                   </Button>
                 )

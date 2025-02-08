@@ -65,7 +65,7 @@ export const baseConfigs: Record<
       oogaStakedTokenAddress: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
       oogaTokenAddress: OOGA_ADDRESS[ChainId.BERACHAIN_BARTIO] as Address,
       obFeeVaultAddress: '0x9cbcf539445E1A7F2a34824E27185fF9FD52c4a0',
-      obFeeManager: '0x03F22386Fd072C5020424812A277593F28B706Ab',
+      obFeeManager: '0xd5FE24b70d2651F10e3381BaC4b89B2766042908',
       feeCollector: '0x6C95A0EE4Cb66B36a27D08d3Ba18C133D821D816',
     },
     [ChainId.BERACHAIN_CARTIO]: {
@@ -81,7 +81,7 @@ export const baseConfigs: Record<
       oogaStakedTokenAddress: '0x0', // todo replace once available
       oogaTokenAddress: '0x0', // todo replace once available
       obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0x3F88DBD020A321e82B79CBc3c01DDB5c7c8DaB49',
+      obFeeManager: '0x55CF74c79A45F0Aa8Cd802d5F9f5D23c001d1EAc',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e', // todo replace once available,
     },
   },

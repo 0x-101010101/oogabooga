@@ -1,0 +1,143 @@
+import {
+  type CoreDb,
+  and,
+  coreSchema as cs,
+  eq,
+  sql,
+} from '@oogabooga/database'
+import { type Address, type PublicClient, erc20Abi } from 'viem'
+
+export class TokenService {
+  constructor(
+    readonly db: CoreDb,
+    readonly client: PublicClient,
+  ) {}
+
+  async getTokens() {
+    // fetch tokens from database
+    return this.db
+      .select({
+        id: cs.tokens.id,
+        address: cs.tokens.address,
+        chainId: cs.tokens.chainId,
+        decimals: cs.tokens.decimals,
+        symbol: cs.tokens.symbol,
+        name: cs.tokens.name,
+        tokenURI: cs.tokens.tokenURI,
+        tags: sql<string[]>`ARRAY_AGG(${cs.tags.label})`,
+      })
+      .from(cs.tokens)
+      .innerJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
+      .innerJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
+      .groupBy(cs.tokens.id)
+  }
+
+  async getToken(address: Address) {
+    // fetch tokens from database
+    return this.db
+      .select({
+        id: cs.tokens.id,
+        address: cs.tokens.address,
+        chainId: cs.tokens.chainId,
+        decimals: cs.tokens.decimals,
+        symbol: cs.tokens.symbol,
+        name: cs.tokens.name,
+        tokenURI: cs.tokens.tokenURI,
+        tags: sql<string[]>`ARRAY_AGG(${cs.tags.label})`,
+      })
+      .from(cs.tokens)
+      .where(eq(cs.tokens.address, address))
+      .innerJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
+      .innerJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
+      .groupBy(cs.tokens.id)
+  }
+
+  async addToken(address: Address, tokenURI: string) {
+    const [decimals, symbol, name] = await Promise.all([
+      this.client.readContract({
+        abi: erc20Abi,
+        functionName: 'decimals',
+        address: address,
+      }),
+      this.client.readContract({
+        abi: erc20Abi,
+        functionName: 'symbol',
+        address: address,
+      }),
+      this.client.readContract({
+        abi: erc20Abi,
+        functionName: 'name',
+        address: address,
+      }),
+    ])
+
+    return this.db.insert(cs.tokens).values({
+      chainId: 80094,
+      address: address,
+      decimals: decimals,
+      symbol: symbol,
+      name: name,
+      tokenURI,
+    })
+  }
+
+  async removeToken(address: Address) {
+    return this.db
+      .delete(cs.tokens)
+      .where(and(eq(cs.tokens.address, address), eq(cs.tokens.chainId, 80094)))
+      .returning()
+  }
+
+  async addTokenTag(address: Address, label: string) {
+    const [{ id: tokenId }] = await this.db
+      .select({ id: cs.tokens.id })
+      .from(cs.tokens)
+      .where(and(eq(cs.tokens.address, address), eq(cs.tokens.chainId, 80094)))
+    const [{ id: tagId }] = await this.db
+      .select({ id: cs.tags.id })
+      .from(cs.tags)
+      .where(eq(cs.tags.label, label))
+
+    return this.db.insert(cs.tokenTags).values({ tokenId, tagId }).returning()
+  }
+
+  async removeTokenTag(address: Address, label: string) {
+    const [{ id: tokenId }] = await this.db
+      .select({ id: cs.tokens.id })
+      .from(cs.tokens)
+      .where(and(eq(cs.tokens.address, address), eq(cs.tokens.chainId, 80094)))
+    const [{ id: tagId }] = await this.db
+      .select({ id: cs.tags.id })
+      .from(cs.tags)
+      .where(eq(cs.tags.label, label))
+
+    return this.db.insert(cs.tokenTags).values({ tokenId, tagId }).returning()
+  }
+
+  async getTags() {
+    return this.db.select().from(cs.tags)
+  }
+
+  async addTag(label: string) {
+    return this.db.insert(cs.tags).values({ label }).returning()
+  }
+
+  async renameTag(label: string, newLabel: string) {
+    const [{ id: tagId }] = await this.db
+      .select({ id: cs.tags.id })
+      .from(cs.tags)
+      .where(eq(cs.tags.label, label))
+
+    return this.db
+      .update(cs.tags)
+      .set({
+        label: newLabel,
+      })
+      .where(eq(cs.tags.id, tagId))
+      .returning()
+  }
+
+  async removeTag(label: string) {
+    return this.db.delete(cs.tags).where(eq(cs.tags.label, label)).returning()
+  }
+}

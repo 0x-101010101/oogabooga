@@ -4,7 +4,7 @@ dockerfilePath = "./cron/fees-convertor/Dockerfile"
 watchPatterns = ["cron/fees-convertor/**", "packages/**", "!/*.md", "bun.lockb", "package.json"]
 
 [deploy]
-cronSchedule = "*/30 * * * *"
+cronSchedule = "*/15 * * * *"
 region = "europe-west4"
 
 [environments.pr.deploy]

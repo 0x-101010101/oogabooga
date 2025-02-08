@@ -112,7 +112,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
         <div className="flex flex-col">
           {!isMobile && (
             <div className="flex flex-row justify-between text-[12px] border-none h-[20px] text-[#787878] font-medium">
-              <div className="h-[20px] flex-1">Latest swaps</div>
+              <div className="h-[20px] flex-1">Hash</div>
               {(!address || currentTab === HISTORY_TABLE_TABS[0].value) && (
                 <div className="h-[20px] flex-1">From address</div>
               )}

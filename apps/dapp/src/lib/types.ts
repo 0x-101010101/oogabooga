@@ -8,7 +8,7 @@ export enum TokenAmountControlTypes {
   Receive = 'receive',
 }
 
-export type TimeFrame = 'day' | 'week' | 'month' | 'year'
+export type TimeFrame = 'hour' | 'day' | 'week' | 'month' | 'year'
 
 export type Route = {
   poolAddress: string

@@ -49,7 +49,7 @@ const GeneralStats = () => {
         digits={0}
       />
       <div
-        className={`flex flex-row ${isMobile ? 'gap-2 flex-col' : 'gap-4'} `}
+        className={`flex flex-row ${isMobile ? 'gap-4 flex-col!' : 'gap-4'} `}
       >
         <ObCard
           header="Total Volume"

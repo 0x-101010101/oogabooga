@@ -59,7 +59,7 @@ const LiquidityProviders = () => {
             />
             <label
               htmlFor={provider}
-              className="ml-2 text-[12px] cursor-pointer whitespace-nowrap"
+              className="ml-2 text-[12px] cursor-pointer "
             >
               {formatPascal(provider)}
             </label>

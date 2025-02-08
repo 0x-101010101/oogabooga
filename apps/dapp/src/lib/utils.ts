@@ -357,7 +357,7 @@ export const isBerachainMainnet = (chainId: number | undefined) =>
   chainId === berachain.id
 
 export const formatSourceName = (source: string) => {
-  if (source === 'Bex') return 'Bera Swap'
+  if (source === 'Bex') return 'BeraSwap'
 
   return source
 }

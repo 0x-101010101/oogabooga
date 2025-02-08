@@ -11,7 +11,6 @@ export type TokenSwapInfo = {
   token: Address
   balance: bigint
   feeHolder: FeeHolderValues
-  netValue: bigint
   decimals: number
 }
 

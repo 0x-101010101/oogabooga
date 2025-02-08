@@ -1,5 +1,4 @@
 import { isSameAddress } from '@oogabooga/core'
-import { HONEY_ADDRESS } from 'sushi'
 import type { TokenSwapInfo } from '../types'
 import { FeesConvertor } from './FeesConvertor'
 
@@ -16,7 +15,7 @@ export class OnlyStableFeesConvertor extends FeesConvertor {
   > {
     const { balance, token } = tokenInfo
 
-    if (isSameAddress(token, HONEY_ADDRESS[this.chainId])) {
+    if (isSameAddress(token, this.stableToken)) {
       return [] // directly transfer stable token
     }
     {
@@ -24,7 +23,7 @@ export class OnlyStableFeesConvertor extends FeesConvertor {
       const route = await this.getSwapRoutes(
         token,
         balance,
-        HONEY_ADDRESS[this.chainId],
+        this.stableToken,
         this.feeCollector,
       )
 
