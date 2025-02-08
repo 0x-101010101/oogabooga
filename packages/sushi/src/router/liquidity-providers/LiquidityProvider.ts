@@ -26,6 +26,7 @@ export enum LiquidityProviders {
   BerachainSwapWeighted = 'BeraswapWeighted',
   BerachainSwapComposableStable = 'BeraswapComposableStable',
   KodiakPanda = 'KodiakPanda',
+  HoldStation = 'HoldStation',
 }
 
 export abstract class LiquidityProvider {

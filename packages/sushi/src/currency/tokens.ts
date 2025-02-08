@@ -237,8 +237,8 @@ export const USDT0: Record<keyof typeof USDT0_ADDRESS, Token> =
   addressMapToTokenMap(
     {
       decimals: 6,
-      symbol: 'USD₮0',
-      name: 'USD₮0',
+      symbol: 'USDT0',
+      name: 'USDT0',
       tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
       tags: ['stablecoins'],
     },

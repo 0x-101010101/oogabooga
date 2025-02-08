@@ -60,7 +60,7 @@
     "siwe": "^2.3.2",
     "tailwind-merge": "^3.0.0",
     "tailwindcss-animate": "^1.0.7",
-    "viem": "2.22.17",
+    "viem": "2.22.23",
     "wagmi": "2.14.9",
     "zod": "3.24.1",
     "zustand": "4.5.5"

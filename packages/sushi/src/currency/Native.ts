@@ -1,6 +1,7 @@
 import invariant from 'tiny-invariant'
 import { zeroAddress } from 'viem'
 import { natives } from '../chain/index.js'
+import type { RToken } from '../tines/RPool.js'
 import { Currency } from './Currency.js'
 import type { Token } from './Token.js'
 import type { TokenTag, Type } from './Type.js'
@@ -96,5 +97,17 @@ export class Native extends Currency {
 
   public static deserialize(native: SerializedNative): Native {
     return Native.onChain(native.chainId)
+  }
+
+  public get toRToken(): RToken {
+    return {
+      // Some tokens have no name
+      name: this.name ?? '',
+      address: this.address,
+      // Some tokens may not have a symbol
+      symbol: this.symbol ?? '',
+      decimals: this.decimals,
+      chainId: this.chainId,
+    }
   }
 }

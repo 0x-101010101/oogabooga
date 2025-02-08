@@ -1,4 +1,3 @@
-import SettingsTabs from '@/components/swap-settings/tabs/settings-tabs'
 import { TX_SPEED_TABS } from '@/lib/constants'
 import { roundAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -41,19 +40,18 @@ const GasSpeedSettings = () => {
     handleSlippageTabChange(userGasSpeed)
   }, [curTabs])
 
-  return (
-    <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
-      <p className="text-[14px] ">Gas Speed Settings</p>
-
-      <SettingsTabs
-        columns={4}
-        tabs={curTabs}
-        measure="%"
-        handleChange={handleSlippageTabChange}
-        defaultValue={userGasSpeed}
-      />
-    </div>
-  )
+  return null
+  // <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
+  //   <p className="text-[14px] ">Gas Speed Settings</p>
+  //
+  //   <SettingsTabs
+  //     columns={4}
+  //     tabs={curTabs}
+  //     measure="%"
+  //     handleChange={handleSlippageTabChange}
+  //     defaultValue={userGasSpeed}
+  //   />
+  // </div>
 }
 
 export default GasSpeedSettings

@@ -484,7 +484,11 @@ export abstract class BalancerV2ExtractorPoolBase<
                     address 
                   } 
                 } 
-              } 
+              }
+              pageInfo {
+                hasNextPage
+                endCursor
+              }    
             } 
           }`,
         }),

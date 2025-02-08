@@ -4,7 +4,6 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
 import { getTxnArgsWithMinOutput } from '@/lib/swap'
 import {
   formatBigIntTokenAmount,
@@ -15,7 +14,7 @@ import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import { encodeFunctionData, hexToBigInt, parseUnits, zeroAddress } from 'viem'
+import { encodeFunctionData, hexToBigInt, zeroAddress } from 'viem'
 import { useAccount, usePublicClient } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
 import { useTokenUsdPrices } from './use-token-usd-prices'
@@ -29,7 +28,7 @@ export const useTradeData = () => {
   const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   const gasFees = useOBStore.use.gasFees()
 
-  const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
+  const _usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
 
   const swapForm = useSwapFormContext()
   const slippage = swapForm.watch('slippage')
@@ -63,18 +62,18 @@ export const useTradeData = () => {
                 args: getTxnArgsWithMinOutput(data),
                 value: data.routerArgs.value ?? 0n,
                 from: address ?? zeroAddress,
-                maxPriorityFeePerGas: usersFees?.maxPriorityFee
-                  ? parseUnits(
-                      String(usersFees.maxPriorityFee),
-                      DEFAULT_FROM_TOKEN.decimals,
-                    )
-                  : undefined,
-                maxFeePerGas: usersFees?.maxFee
-                  ? parseUnits(
-                      String(usersFees.maxFee),
-                      DEFAULT_FROM_TOKEN.decimals,
-                    )
-                  : undefined,
+                // maxPriorityFeePerGas: usersFees?.maxPriorityFee
+                //   ? parseUnits(
+                //       String(usersFees.maxPriorityFee),
+                //       DEFAULT_FROM_TOKEN.decimals,
+                //     )
+                //   : undefined,
+                // maxFeePerGas: usersFees?.maxFee
+                //   ? parseUnits(
+                //       String(usersFees.maxFee),
+                //       DEFAULT_FROM_TOKEN.decimals,
+                //     )
+                //   : undefined,
               },
             ],
             // stateOverrides: getUnlimitedBalanceStateOverrides(

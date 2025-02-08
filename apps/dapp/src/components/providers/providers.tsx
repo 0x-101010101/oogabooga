@@ -1,19 +1,19 @@
 'use client'
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
-import {
-  CONFIG,
-  POSTHOG_KEY,
-  WALLET_CONNECT_PROJECT_ID,
-  berachainMainnet,
-} from '@/config/env'
+import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
 import { berachainTestnetcArtio } from '@oogabooga/core'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import type { Chain } from 'viem'
-import { arbitrum, arbitrumSepolia, berachainTestnetbArtio } from 'viem/chains'
+import {
+  arbitrum,
+  arbitrumSepolia,
+  berachain,
+  berachainTestnetbArtio,
+} from 'viem/chains'
 import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
@@ -41,7 +41,7 @@ export const appChains: [Chain, ...Chain[]] = [
   arbitrumSepolia,
   arbitrum,
   berachainTestnetcArtio,
-  berachainMainnet,
+  berachain,
 ]
 
 export const config = getDefaultConfig({
