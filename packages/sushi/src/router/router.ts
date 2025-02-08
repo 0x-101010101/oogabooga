@@ -16,6 +16,7 @@ import { Token, type Type } from '../currency/index.js'
 import {
   type MultiRoute,
   type NetworkInfo,
+  NoWayMultiRoute,
   type RPool,
   type RToken,
   findMultiRouteExactIn,
@@ -223,6 +224,18 @@ export class Router {
     }
 
     const competitorRoutes = competitors.map(([source, liquidityProviders]) => {
+      const lps = liquidityProviders.filter((provider) =>
+        providers?.length ? providers.includes(provider) : true,
+      )
+
+      if (lps.length === 0) {
+        return {
+          source,
+          liquidityProviders: [],
+          route: NoWayMultiRoute(fromToken.toRToken, toToken.toRToken),
+        }
+      }
+
       const route = this.findBestRoute(
         poolCodes,
         chainId,
@@ -230,9 +243,7 @@ export class Router {
         amountIn,
         toToken,
         gasPrice,
-        liquidityProviders.filter((provider) =>
-          providers ? providers.includes(provider) : true,
-        ),
+        lps,
         poolFilter,
       )
 
@@ -260,7 +271,7 @@ export class Router {
 
     // Should not usually happen, but if it does then give it to the competitor
     if (bestRoute.source !== Competitor.OogaBooga) {
-      logger.info('Ooga booga is not the best route', { allRoutesOrdered })
+      // logger.info('Ooga booga is not the best route', { allRoutesOrdered })
 
       // Only use the routes that satisfy providers filter
       const approvedRoutes = providers
