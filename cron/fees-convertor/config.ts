@@ -17,10 +17,11 @@ export const ONLY_STABLE = getEnv<string>('ONLY_STABLE', 'false') === 'true'
 export const CHAIN_ID = Number(
   getEnvOrThrow<string>('CHAIN_ID'),
 ) as SupportedChainId
-export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 100 // todo check me
+export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 0.5
+export const MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE = 500
 export const PRICE_IMPACT_THRESHOLD = -0.01
 export const OOGA_PERCENTAGE_SPLIT = 70n
-export const HONEY_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
+export const STABLE_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
 export const MAX_SLIPPAGE = 0.01
 if (NODE_ENV !== 'production') {
   throw new Error('Fee conversion can only run for production')

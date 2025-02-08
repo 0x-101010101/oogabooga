@@ -1,5 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { createDb } from '@oogabooga/database'
+import { USDC_ADDRESS } from 'sushi'
 import {
   CHAIN_ID,
   DATABASE_URL,
@@ -28,9 +29,16 @@ if (ONLY_STABLE) {
     CHAIN_ID,
     RPC_URL,
     PRIVATE_KEY,
+    USDC_ADDRESS[CHAIN_ID],
   )
 } else {
-  feesConvertor = new FeesConvertor(db, CHAIN_ID, RPC_URL, PRIVATE_KEY)
+  feesConvertor = new FeesConvertor(
+    db,
+    CHAIN_ID,
+    RPC_URL,
+    PRIVATE_KEY,
+    USDC_ADDRESS[CHAIN_ID],
+  )
 }
 
 feesConvertor.start()

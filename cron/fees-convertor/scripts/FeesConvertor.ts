@@ -13,7 +13,7 @@ import type { IndexerAPI } from '@oogabooga/indexer/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { and, eq, sql, sum } from 'drizzle-orm'
-import { ChainId, HONEY_ADDRESS, OOGA_ADDRESS, WNATIVE_ADDRESS } from 'sushi'
+import { ChainId, OOGA_ADDRESS, WNATIVE_ADDRESS } from 'sushi'
 import { OBFeeManagerAbi } from 'sushi/abi'
 import { OB_ROUTER_ADDRESS } from 'sushi/config'
 import {
@@ -26,14 +26,15 @@ import {
 } from 'viem'
 import {
   DRY_RUN,
-  HONEY_PERCENTAGE_SPLIT,
   INDEXER_API_URL,
+  MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   MAX_SLIPPAGE,
   MINIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   NODE_ENV,
   OOGA_PERCENTAGE_SPLIT,
   PRICE_IMPACT_THRESHOLD,
   ROUTER_API_URL,
+  STABLE_PERCENTAGE_SPLIT,
   TOKEN_LIST_API_URL,
 } from '../config'
 import {
@@ -64,14 +65,17 @@ export class FeesConvertor {
   obFeeVaultAddress: Address
   obFeeManager: Address
   feeCollector: Address
+  stableToken: Address
 
   constructor(
     db: Db,
     protected chainId: SupportedChainId,
     rpcUrl: string,
     privateKey: Hex,
+    stableToken: Address,
   ) {
     this.db = db
+    this.stableToken = stableToken
     this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
     this.publicClient = getPublicClient(chainId, rpcUrl)
     if (chainId === ChainId.BERACHAIN) {
@@ -168,7 +172,7 @@ export class FeesConvertor {
 
   async start() {
     try {
-      await this.convertFees()
+      await this.instantFeesConversion()
       logger.info('Fees conversion cron job has finished successfully')
     } catch (err) {
       logger.error(
@@ -227,6 +231,119 @@ export class FeesConvertor {
     logger.info(
       `Swap stats: successful: ${successful}, priceImpactTooHigh: ${priceImpactTooHigh}, slippageExceeded: ${slippageExceeded}`,
     )
+  }
+
+  /* Entry point */
+  async instantFeesConversion() {
+    logger.debug('Starting fee conversion cron job')
+    if (DRY_RUN) {
+      logger.debug('Dry run mode is enabled')
+    }
+
+    const [totalVolumesByToken, prices, tokenList] = await Promise.all([
+      this.getTradingVolumes(),
+      this.getTokenPrices(),
+      this.getTokenList(),
+    ])
+
+    if (!totalVolumesByToken || !prices || !tokenList) {
+      logger.error('Failed to fetch required data')
+      return
+    }
+
+    logger.debug('Succesfully fetched required data')
+
+    const tokenMap = tokenList.reduce<{ [x: Address]: { decimals: number } }>(
+      (acc, { address, decimals }) => {
+        acc[toLowerCaseAddress(address)] = { decimals }
+        return acc
+      },
+      {},
+    )
+
+    const erc20Tokens = totalVolumesByToken
+      .map((volume) => volume.token)
+      .filter((token) => !!token && !nativeTokens.includes(token.toLowerCase()))
+
+    const feeBalances = await this.fetchCollectedTokens(
+      erc20Tokens,
+      OB_ROUTER_ADDRESS[ChainId.BERACHAIN_BARTIO],
+      this.obFeeVaultAddress,
+    )
+    logger.debug('Successfully fetched fee balances')
+
+    const tokensToBeSwapped = this.instantSwapBalancesPreparation(
+      feeBalances,
+      tokenMap,
+      prices,
+    )
+
+    logger.debug(
+      `Found ${tokensToBeSwapped.length} tokens that need to be swapped`,
+    )
+
+    await this.processTokenSwaps(tokensToBeSwapped)
+
+    const { successful, slippageExceeded, priceImpactTooHigh } = this.swapStats
+    logger.info(
+      `Swap stats: successful: ${successful}, priceImpactTooHigh: ${priceImpactTooHigh}, slippageExceeded: ${slippageExceeded}`,
+    )
+  }
+
+  instantSwapBalancesPreparation(
+    feeBalances: FeeHolderTokenBalance[],
+    tokenMap: { [x: Address]: { decimals: number } },
+    prices: { [x: `0x${string}`]: number },
+  ): TokenSwapInfo[] {
+    return feeBalances
+      .map((feeBalance) => {
+        const tokenInfo = tokenMap[feeBalance.token]
+        const price = prices[feeBalance.token]
+        if (!tokenInfo) {
+          logger.warning('Token info could not be found', [feeBalance])
+
+          return null
+        }
+
+        if (!tokenInfo) {
+          logger.warning('Price could not be found', [feeBalance])
+
+          return null
+        }
+
+        const netValue =
+          (Number(feeBalance.balance) / 10 ** tokenInfo.decimals) * price
+        logger.debug(
+          `Net value for token ${feeBalance.token}  in ${feeBalance.feeHolder} is ${netValue}`,
+        )
+
+        if (netValue < MINIMUM_VALUE_FOR_TOKEN_EXCHANGE) {
+          return null
+        }
+
+        if (netValue > MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE) {
+          const adjustedAmount =
+            (BigInt(MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE) * feeBalance.balance) /
+            BigInt(Math.floor(netValue))
+          logger.debug(
+            `Adjusted balance to be withdrawn for ${feeBalance.token} is ${adjustedAmount}. Previous ${feeBalance.balance}`,
+          )
+          return {
+            token: feeBalance.token,
+            balance: adjustedAmount,
+            decimals: tokenInfo.decimals,
+            feeHolder: feeBalance.feeHolder,
+          }
+        }
+
+        return {
+          token: feeBalance.token,
+          balance: feeBalance.balance,
+          decimals: tokenInfo.decimals,
+          feeHolder: feeBalance.feeHolder,
+        }
+      })
+      .filter((tsi) => !!tsi)
   }
 
   /**
@@ -435,7 +552,6 @@ export class FeesConvertor {
         balance: BigInt(r.balance || '0'),
         decimals: r.decimals,
         feeHolder: r.holder,
-        netValue: BigInt(Math.floor(r.totalValue || 0)),
       })),
     )
   }
@@ -559,29 +675,29 @@ export class FeesConvertor {
     const { balance, feeHolder, token } = tokenInfo
 
     if (feeHolder === FeeHolder.OB_ROUTER) {
-      if (isSameAddress(token, HONEY_ADDRESS[this.chainId])) return []
+      if (isSameAddress(token, this.stableToken)) return []
 
       const route = await this.getSwapRoutes(
         tokenInfo.token,
         balance,
-        HONEY_ADDRESS[this.chainId],
+        this.stableToken,
         this.feeCollector,
       )
 
       if (route) return [route]
     } else if (feeHolder === FeeHolder.OB_FEE_VAULT) {
       if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
-        // Swap 40% to HONEY
-        const amount = (balance * HONEY_PERCENTAGE_SPLIT) / 100n
+        // Swap 40% to stable
+        const amount = (balance * STABLE_PERCENTAGE_SPLIT) / 100n
         const route = await this.getSwapRoutes(
           tokenInfo.token,
           amount,
-          HONEY_ADDRESS[this.chainId],
+          this.stableToken,
           this.feeCollector,
         )
 
         if (route) return [route]
-      } else if (isSameAddress(tokenInfo.token, HONEY_ADDRESS[this.chainId])) {
+      } else if (isSameAddress(tokenInfo.token, this.stableToken)) {
         // Swap 60% to OOGA
         const amount = (balance * OOGA_PERCENTAGE_SPLIT) / 100n
         const route = await this.getSwapRoutes(
@@ -592,14 +708,14 @@ export class FeesConvertor {
         )
         if (route) return [route]
       } else {
-        // Split 40/60 between HONEY and OOGA
-        const honeyAmount = (balance * HONEY_PERCENTAGE_SPLIT) / 100n
-        const oogaAmount = balance - honeyAmount
+        // Split 40/60 between stable and OOGA
+        const stableAmount = (balance * STABLE_PERCENTAGE_SPLIT) / 100n
+        const oogaAmount = balance - stableAmount
 
-        const honeyRoute = await this.getSwapRoutes(
+        const stableRoute = await this.getSwapRoutes(
           tokenInfo.token,
-          honeyAmount,
-          HONEY_ADDRESS[this.chainId],
+          stableAmount,
+          this.stableToken,
           this.feeCollector,
         )
         const oogaRoute = await this.getSwapRoutes(
@@ -609,7 +725,7 @@ export class FeesConvertor {
           this.obFeeManager,
         )
 
-        if (honeyRoute && oogaRoute) return [honeyRoute, oogaRoute]
+        if (stableRoute && oogaRoute) return [stableRoute, oogaRoute]
       }
     }
 
