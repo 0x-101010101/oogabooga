@@ -815,5 +815,13 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       tokenURI: `https://images.oogabooga.io/wifsock.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x467aA1bFa3dCC714f7c16B3D779200431f6A833B',
+      name: 'Three Beras Capital',
+      symbol: '3BC',
+      decimals: 18,
+      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/3bc.png`,
+    }),
   ],
 }
