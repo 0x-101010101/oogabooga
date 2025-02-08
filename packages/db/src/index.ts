@@ -1,9 +1,9 @@
-import { asc, desc, eq, gt, gte, inArray, lt, lte } from 'drizzle-orm'
 import { drizzle as neonDrizzle } from 'drizzle-orm/neon-serverless'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as coreSchema from './schema/core-schema'
 import * as mainSchema from './schema/main-schema'
+export * from 'drizzle-orm'
 
 export type * from './schema/core-schema'
 
@@ -28,14 +28,6 @@ export {
   createDb,
   createCoreDb,
   createAnalyticsDb,
-  eq,
-  inArray,
-  gte,
-  lte,
-  lt,
-  gt,
-  desc,
-  asc,
   type Db,
   type CoreDb,
 }

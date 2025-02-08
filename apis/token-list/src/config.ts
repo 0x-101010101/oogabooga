@@ -1,9 +1,14 @@
-import { getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from 'sushi'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { z } from '@oogabooga/core/zod'
+import { createCoreDb } from '@oogabooga/database'
+import { berachain } from 'viem/chains'
 
-export const PORT = getEnvOrThrow('PORT', '82')
-export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnvOrThrow('SENTRY_ENVIRONMENT') as string
-export const NODE_ENV = getEnvOrThrow('NODE_ENV') as string // TODO improvements on typing for NODE_ENV env var processing
+export const { NODE_ENV, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CORE_DB_URL } =
+  getEnvVarsWithBase({
+    CORE_DB_URL: z.string().url(),
+    PORT: zPort(82),
+  })
 
-export const DEFAULT_CHAIN_ID = ChainId.BERACHAIN_BARTIO.toString()
+export const DEFAULT_CHAIN_ID = berachain.id.toString()
+
+export const db = createCoreDb(CORE_DB_URL)
