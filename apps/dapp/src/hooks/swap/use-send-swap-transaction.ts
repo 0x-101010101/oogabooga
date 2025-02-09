@@ -1,9 +1,12 @@
 import type { Token } from '@/api/ob-api/types'
 import { takeSvgScreenShot } from '@/components/token-route/sankey/sankey-helpers'
+import { IS_DEV_ENV } from '@/config/env'
 import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
 import { useWaitForSwapReceipt } from '@/hooks/swap/use-wait-for-swap-receipt'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
+import { isBerachainMainnet } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useCallback } from 'react'
 import { useEstimateFeesPerGas, useSendTransaction } from 'wagmi'
@@ -16,6 +19,7 @@ export const useSendSwapTransaction = ({
   onSuccess,
 }: SendSwapTransactionParams) => {
   const addSwapReceipt = useOBStore.use.addSwapReceipt()
+  const { chainId } = useObConfig()
 
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
@@ -23,7 +27,9 @@ export const useSendSwapTransaction = ({
   // const gasFees = useOBStore.use.gasFees()
 
   // const _usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
-  const { data: priorityFees } = useEstimateFeesPerGas()
+  const { data: priorityFees } = useEstimateFeesPerGas({
+    query: { enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId) },
+  })
 
   const sendSwapTransaction = useCallback(
     async (

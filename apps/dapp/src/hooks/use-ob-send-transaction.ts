@@ -1,6 +1,8 @@
+import { IS_DEV_ENV } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { logger } from '@/lib/pino'
-import { isExcludedError } from '@/lib/utils'
+import { isBerachainMainnet, isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect, useMemo } from 'react'
 import {
@@ -18,6 +20,7 @@ export const useObSendTransaction = ({
   onSuccess,
   successMessage,
 }: UseObSendTransactionProps) => {
+  const { chainId } = useObConfig()
   const {
     data: hash,
     isPending: isSendTransactionPending,
@@ -26,7 +29,9 @@ export const useObSendTransaction = ({
     error: sendTransactionError,
   } = useSendTransaction()
 
-  const { data: priorityFees } = useEstimateFeesPerGas()
+  const { data: priorityFees } = useEstimateFeesPerGas({
+    query: { enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId) },
+  })
 
   const sendObTransaction: (
     vars: Parameters<typeof sendTransaction>[0],

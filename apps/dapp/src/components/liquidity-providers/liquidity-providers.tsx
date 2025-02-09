@@ -1,6 +1,6 @@
 import type { LiquidityProvider } from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatPascal } from '@/lib/utils'
+import { formatLPName } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 const LiquidityProviders = () => {
@@ -61,7 +61,7 @@ const LiquidityProviders = () => {
               htmlFor={provider}
               className="ml-2 text-[12px] cursor-pointer "
             >
-              {formatPascal(provider)}
+              {formatLPName(provider)}
             </label>
           </div>
         ))}

@@ -18,7 +18,7 @@ const TokenInfo = ({ address }: TokenInfoProps) => {
 
   return (
     <Link
-      href={token?.symbol ? buildLink(token.symbol) : ''}
+      href={token?.address ? buildLink(token.address) : ''}
       className="hover:opacity-80"
     >
       <div className="flex flex-row gap-2">

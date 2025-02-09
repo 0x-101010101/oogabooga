@@ -10,8 +10,11 @@ import {
   formatTokenSymbol,
   roundAmount,
 } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
+import Image from 'next/image'
 import { useState } from 'react'
+import type { Address } from 'viem'
 
 type TokenItemProps = {
   token: Token & PriceData
@@ -32,6 +35,7 @@ const TokenListItem = ({
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
   const setFromToken = useOBStore.use.setFromToken()
   const setToToken = useOBStore.use.setToToken()
+  const deleteUserToken = useOBPersistedStore.use.deleteUserToken()
 
   const [isHovered, setIsHovered] = useState(false)
 
@@ -53,6 +57,14 @@ const TokenListItem = ({
 
   const tokenBalance = roundAmount(token.balance, 6)
 
+  const removeToken = (
+    e: React.MouseEvent<HTMLImageElement>,
+    address: Address,
+  ) => {
+    e.stopPropagation()
+    deleteUserToken(address)
+  }
+
   return (
     <div
       className={`py-2 px-3 flex flex-row justify-between ${disabled ? ' cursor-default opacity-40 ' : ' cursor-pointer hover:bg-[#595959] '} text-white border rounded-lg `}
@@ -66,9 +78,21 @@ const TokenListItem = ({
         />
 
         <div>
-          <p className="font-bold text-[15px] ">
-            {formatTokenSymbol(token.symbol)}
-          </p>
+          <div className="flex flex-row gap-2 items-center">
+            <p className="font-bold text-[15px] ">
+              {formatTokenSymbol(token.symbol)}
+            </p>
+            {token.tags?.includes('custom') && (
+              <Image
+                className="cursor-pointer hover:opacity-80 mt-[-3px]"
+                src="/icons/delete.svg"
+                alt="delete"
+                width={10}
+                height={25}
+                onClick={(e) => removeToken(e, token.address)}
+              />
+            )}
+          </div>
 
           <div
             onMouseEnter={() => !token.isNative && setIsHovered(true)}

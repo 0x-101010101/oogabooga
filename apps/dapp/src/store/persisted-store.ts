@@ -4,6 +4,7 @@ import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
 import { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config/constants'
+import type { Address } from 'viem'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -11,7 +12,6 @@ interface ObPersistedState {
   isSound: boolean
   liquidityProviders: LiquidityProvidersType
   selectedLiquidityProviders: LiquidityProvidersType
-
   sankeyPalette: number
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
@@ -31,6 +31,7 @@ interface ObPersistedActions {
   setIsAutoHideTxReceipt: (mode: boolean) => void
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
   setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
+  deleteUserToken: (address: Address) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -48,6 +49,13 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       },
       gasSpeed: GAS_FEE_TIERS.standard,
 
+      deleteUserToken: (address) => {
+        set((state) => ({
+          userTokens: state.userTokens.filter(
+            (token) => !isEqualAddress(token.address, address),
+          ),
+        }))
+      },
       setGasSpeed: (speed) => set({ gasSpeed: speed }),
       setIsShowBanner: (bannerType, mode) => {
         set((state) => {

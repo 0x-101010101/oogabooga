@@ -1,9 +1,9 @@
-import { CONFIG } from '@/config/env'
+import { CONFIG, IS_DEV_ENV } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
-import { isArbitrum } from '@/lib/utils'
+import { isArbitrum, isBerachainMainnet } from '@/lib/utils'
 import { useEffect, useMemo } from 'react'
 import {
-  useAccount,
   useEstimateFeesPerGas,
   useWaitForTransactionReceipt,
   useWriteContract,
@@ -18,7 +18,7 @@ export const useObWriteContract = ({
   onSuccess,
   successMessage,
 }: useObWriteContractProps) => {
-  const { chainId } = useAccount()
+  const { chainId } = useObConfig()
 
   const {
     data: hash,
@@ -27,7 +27,9 @@ export const useObWriteContract = ({
     error: writeContractError,
   } = useWriteContract()
 
-  const { data: priorityFees } = useEstimateFeesPerGas()
+  const { data: priorityFees } = useEstimateFeesPerGas({
+    query: { enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId) },
+  })
 
   const writeContractWithPriority: typeof originalWriteContract = (
     vars,

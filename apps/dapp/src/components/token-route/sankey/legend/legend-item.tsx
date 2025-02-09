@@ -1,4 +1,4 @@
-import { formatPascal } from '@/lib/utils'
+import { formatLPName } from '@/lib/utils'
 
 type LegendItemProps = {
   legend: { liquidityProvider: string; color?: string }
@@ -22,7 +22,7 @@ const LegendItem = ({
         //@ts-ignore
         style={{ backgroundColor: `${legend.color}` }}
       />
-      <p className="text-[11px]">{formatPascal(legend.liquidityProvider)}</p>
+      <p className="text-[11px]">{formatLPName(legend.liquidityProvider)}</p>
     </div>
   )
 }

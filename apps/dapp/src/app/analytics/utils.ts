@@ -1,5 +1,6 @@
 import { formatLargeNumber } from '@/lib/utils'
 import { format } from 'date-fns'
+import { type Address, zeroAddress } from 'viem'
 
 export const formatNumberTick = (value: number, isUSD?: boolean) => {
   const formattedValue =
@@ -39,8 +40,8 @@ export const colorPalette = [
   '#7D7D36',
 ]
 
-export const buildLink = (toToken: string) => {
-  return `/?fromToken=BERA&toToken=${toToken}&amount=1`
+export const buildLink = (toToken: Address) => {
+  return `/?fromToken=${zeroAddress}&toToken=${toToken}&amount=1`
 }
 
 export const getRgbaColor = (hex: string, alpha: number): string => {

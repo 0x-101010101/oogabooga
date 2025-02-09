@@ -11,7 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
-import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -19,7 +18,6 @@ import { useEffect } from 'react'
 const TokenSelectDialog = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
-  const _userTokens = useOBPersistedStore.use.userTokens()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
