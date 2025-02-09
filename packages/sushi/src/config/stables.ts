@@ -1,5 +1,5 @@
 import { ChainId } from '../chain/index.js'
-import { BYUSD, DAI, HONEY, USDC, USDT, USDT0 } from '../currency/index.js'
+import { DAI, HONEY, USDC, USDT, USDT0 } from '../currency/index.js'
 
 export const STABLES = {
   [ChainId.BERACHAIN_ARTIO]: [
@@ -22,6 +22,6 @@ export const STABLES = {
     HONEY[ChainId.BERACHAIN],
     USDC[ChainId.BERACHAIN],
     USDT0[ChainId.BERACHAIN],
-    BYUSD[ChainId.BERACHAIN],
+    // BYUSD[ChainId.BERACHAIN],
   ],
 } as const
