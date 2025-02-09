@@ -19,6 +19,10 @@ async function handler(_: Request, res: Response) {
       extractor.extractorPanda?.poolMap || [],
       ([address, poolTracker]) => ({ address, poolTracker }),
     ),
+    honeySwapV2: Array.from(
+      extractor.extractorHoneySwapV2?.poolMap || [],
+      ([address, poolTracker]) => ({ address, poolTracker }),
+    ),
   })
 }
 

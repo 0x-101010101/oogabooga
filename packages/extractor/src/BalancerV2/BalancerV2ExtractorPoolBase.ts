@@ -239,15 +239,13 @@ export abstract class BalancerV2ExtractorPoolBase<
         toLowerCaseAddress(args.tokenOut as Address),
     )
 
-    if (tokenInIndex === -1 || tokenOutIndex === -1) {
-      this.poolMap.set(poolTracker.address, {
-        status: PoolStatus.IgnorePool,
-      })
-      return
+    if (tokenInIndex !== -1) {
+      poolTracker.core.applyReserveDelta(tokenInIndex, args.amountIn)
     }
 
-    poolTracker.core.applyReserveDelta(tokenInIndex, args.amountIn)
-    poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
+    if (tokenOutIndex !== -1) {
+      poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
+    }
   }
 
   private handlePoolBalanceChanged(
