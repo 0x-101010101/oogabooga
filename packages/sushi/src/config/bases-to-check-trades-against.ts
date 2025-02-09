@@ -773,7 +773,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berally Token',
       symbol: 'BRLY',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/berally.png`,
+      tokenURI: `https://images.oogabooga.io/brly.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
