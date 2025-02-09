@@ -4,7 +4,7 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray, isBerachainMainnet } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { hexToBigInt } from 'viem'
 import { useAccount, usePublicClient } from 'wagmi'
@@ -16,6 +16,8 @@ export const useTradeData = () => {
   const { address } = useAccount()
   const { chainId } = useObConfig()
   const setRouteData = useOBStore.use.setRouteData()
+  const queryClient = useQueryClient()
+
   // const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   // const gasFees = useOBStore.use.gasFees()
 
@@ -82,7 +84,12 @@ export const useTradeData = () => {
         return
       }
       const { data: expectedOutput, gasUsed, status } = res[0].calls[0]
-      if (status === 'success') {
+      if (status === 'failure') {
+        // Refresh again if the simulation fails
+        queryClient.invalidateQueries({
+          queryKey: ['TradeDataQueryKey'],
+        })
+      } else {
         return { expectedOutput: hexToBigInt(expectedOutput), gasUsed }
       }
     },
