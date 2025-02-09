@@ -408,7 +408,7 @@ export const EXTRACTOR_CONFIG: Record<
       // algebraFactory(ChainId.BERACHAIN_BARTIO),
       bullaFactory(ChainId.BERACHAIN),
     ],
-    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
+    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
