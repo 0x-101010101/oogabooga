@@ -665,5 +665,13 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 8,
       tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/fbtc.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x7838CEc5B11298Ff6a9513Fa385621B765C74174',
+      decimals: 18,
+      symbol: 'BERO',
+      name: 'Beradrome [BD]',
+      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
+    }),
   ],
 }
