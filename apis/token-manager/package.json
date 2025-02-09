@@ -9,12 +9,13 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "bun run --hot src/index.ts | bunx pino-pretty",
-    "start": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
+    "@oogabooga/tokens": "workspace:*",
     "sushi": "workspace:*",
     "jimp": "1.6.0",
     "viem": "2.22.23"

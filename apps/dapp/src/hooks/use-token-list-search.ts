@@ -22,8 +22,10 @@ export const useTokenListSearch = () => {
 
   const [searchTokens, setSearchTokens] = useState<(Token & PriceData)[]>([])
 
-  const [tags, setTags] = useState<(Tag | DefaultTag)[]>([])
-  const [activeTag, setActiveTag] = useState<Tag | DefaultTag>(DEFAULT_TAG)
+  const [tags, setTags] = useState<(Tag | DefaultTag | string)[]>([])
+  const [activeTag, setActiveTag] = useState<Tag | DefaultTag | string>(
+    DEFAULT_TAG,
+  )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -37,7 +39,9 @@ export const useTokenListSearch = () => {
               (query.length > 20 && address.toLowerCase().includes(query)),
           )
         : true
-      const matchesTag = activeTag === DEFAULT_TAG || tags?.includes(activeTag)
+      // ok to apply `as`, since it is inside an includes check
+      const matchesTag =
+        activeTag === DEFAULT_TAG || tags?.includes(activeTag as Tag)
       return matchesQuery && matchesTag
     })
 
@@ -81,9 +85,10 @@ export const useTokenListSearch = () => {
   useEffect(() => {
     if (tokens.length === 0) return
 
-    const tags: Tag[] = tokens
+    const tags: (Tag | string)[] = tokens
       .flatMap((token) => token.tags)
-      .filter((tag) => tag !== undefined && tag !== 'featured')
+      .filter((tag) => tag !== undefined)
+      .filter((tag) => tag !== 'featured')
 
     setTags([...new Set([DEFAULT_TAG, ...tags])])
   }, [tokens])

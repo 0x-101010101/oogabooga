@@ -26,6 +26,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
     "sushi": "workspace:*",
     "viem": "2.22.23"

@@ -8,12 +8,9 @@ import {
 import { type Address, type PublicClient, erc20Abi } from 'viem'
 
 export class TokenService {
-  constructor(
-    readonly db: CoreDb,
-    readonly client: PublicClient,
-  ) {}
+  constructor(readonly db: CoreDb) {}
 
-  async getTokens() {
+  async getTokens(chainId = 80094) {
     // fetch tokens from database
     return this.db
       .select({
@@ -27,9 +24,16 @@ export class TokenService {
         tags: sql<string[]>`ARRAY_AGG(${cs.tags.label})`,
       })
       .from(cs.tokens)
-      .innerJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
-      .innerJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
+      .where(eq(cs.tokens.chainId, chainId))
+      .leftJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
+      .leftJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
       .groupBy(cs.tokens.id)
+      .then((tokens) =>
+        tokens.map((token) => ({
+          ...token,
+          tags: token.tags.filter((x) => x !== 'NULL'),
+        })),
+      )
   }
 
   async getToken(address: Address) {
@@ -47,38 +51,60 @@ export class TokenService {
       })
       .from(cs.tokens)
       .where(eq(cs.tokens.address, address))
-      .innerJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
-      .innerJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
+      .leftJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
+      .leftJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
       .groupBy(cs.tokens.id)
+      .then((tokens) =>
+        tokens.map((token) => ({
+          ...token,
+          tags: token.tags.filter((x) => x !== 'NULL'),
+        })),
+      )
   }
 
-  async addToken(address: Address, tokenURI: string) {
+  async addTokenWithTags(
+    client: PublicClient,
+    address: Address,
+    tokenURI: string,
+    tags: string[],
+  ) {
+    await this.addToken(client, address, tokenURI)
+    for (const tag of tags) {
+      await this.addTokenTag(address, tag)
+    }
+    return this.getToken(address)
+  }
+
+  async addToken(client: PublicClient, address: Address, tokenURI: string) {
     const [decimals, symbol, name] = await Promise.all([
-      this.client.readContract({
+      client.readContract({
         abi: erc20Abi,
         functionName: 'decimals',
         address: address,
       }),
-      this.client.readContract({
+      client.readContract({
         abi: erc20Abi,
         functionName: 'symbol',
         address: address,
       }),
-      this.client.readContract({
+      client.readContract({
         abi: erc20Abi,
         functionName: 'name',
         address: address,
       }),
     ])
 
-    return this.db.insert(cs.tokens).values({
-      chainId: 80094,
-      address: address,
-      decimals: decimals,
-      symbol: symbol,
-      name: name,
-      tokenURI,
-    })
+    return this.db
+      .insert(cs.tokens)
+      .values({
+        chainId: 80094,
+        address: address,
+        decimals: decimals,
+        symbol: symbol,
+        name: name,
+        tokenURI,
+      })
+      .onConflictDoNothing()
   }
 
   async removeToken(address: Address) {
@@ -98,7 +124,11 @@ export class TokenService {
       .from(cs.tags)
       .where(eq(cs.tags.label, label))
 
-    return this.db.insert(cs.tokenTags).values({ tokenId, tagId }).returning()
+    return this.db
+      .insert(cs.tokenTags)
+      .values({ tokenId, tagId })
+      .onConflictDoNothing()
+      .returning()
   }
 
   async removeTokenTag(address: Address, label: string) {

@@ -15,6 +15,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
+    "@oogabooga/tokens": "workspace:*",
     "sushi": "workspace:*",
     "viem": "2.22.23"
   },

@@ -27,7 +27,15 @@ export type TokenVolumeStats = ExtractElysiaReturn<typeof getTokenVolumeStats>
 
 type Tokens = ExtractElysiaReturn<typeof getTokenList>
 export type Token = Tokens[number]
-export type Tag = NonNullable<Token['tags']>[number]
+export const tags = [
+  'featured',
+  'memecoins',
+  'stablecoins',
+  'rebase',
+  'bluechip',
+  'custom',
+] as const
+export type Tag = (typeof tags)[number]
 
 type GeneralAnalyticsResult = ExtractElysiaReturn<typeof getGeneralAnalytics>
 export type VolumeData = GeneralAnalyticsResult['totalVolumesByToken']

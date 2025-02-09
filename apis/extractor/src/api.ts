@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, PORT } from './config.js'
+import { CHAIN_ID, PORT, tokenListApi } from './config.js'
 
 import express, {
   type ErrorRequestHandler,
@@ -9,20 +9,26 @@ import express, {
 import extractor from './extractor.js'
 import extractorInsights from './handlers/extractor-insights/index.js'
 import integrations from './handlers/integrations/index.js'
+import poolCodesBetweenBin from './handlers/pool-codes-between-bin/index.js'
 import poolCodesBin from './handlers/pool-codes-bin/index.js'
 import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
 import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
-
-import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
-import poolCodesBetweenBin from './handlers/pool-codes-between-bin/index.js'
 import requestStatistics from './request-statistics.js'
+import { getTokens } from './tokens.js'
 
-export const initApi = () => {
+export const initApi = async () => {
   const app: Express = express()
 
+  const [err, tokens] = await getTokens(tokenListApi, CHAIN_ID)
   // Explicit fail, if start fails
-  extractor.start(BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID]).catch((err) => {
+  if (err) {
+    logger.error('Failed to fetch tokens', err)
+    return process.exit(1)
+  }
+
+  // Explicit fail, if start fails
+  extractor.start(tokens).catch((err) => {
     logger.error('Failed to start extractor', err)
     return process.exit(1)
   })

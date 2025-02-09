@@ -32,6 +32,7 @@
       "dependencies": {
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
         "@sushiswap/extractor": "workspace:*",
         "sushi": "workspace:*",
         "viem": "2.22.23",
@@ -146,6 +147,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/router": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
         "sushi": "workspace:*",
         "viem": "2.22.23",
       },
@@ -191,6 +193,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",
+        "@oogabooga/tokens": "workspace:*",
         "sushi": "workspace:*",
         "viem": "2.22.23",
       },
@@ -205,6 +208,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",
+        "@oogabooga/tokens": "workspace:*",
         "jimp": "1.6.0",
         "sushi": "workspace:*",
         "viem": "2.22.23",
@@ -571,6 +575,18 @@
         "@types/lodash.flatmap": "4.5.9",
         "@types/seedrandom": "3.0.8",
         "vitest": "2.1.9",
+      },
+    },
+    "packages/tokens": {
+      "name": "@oogabooga/tokens",
+      "version": "0.0.1",
+      "dependencies": {
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "viem": "2.22.23",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
   },
@@ -1243,6 +1259,8 @@
     "@oogabooga/token-list-api": ["@oogabooga/token-list-api@workspace:apis/token-list"],
 
     "@oogabooga/token-manager-api": ["@oogabooga/token-manager-api@workspace:apis/token-manager"],
+
+    "@oogabooga/tokens": ["@oogabooga/tokens@workspace:packages/tokens"],
 
     "@oogabooga/trading-competition-api": ["@oogabooga/trading-competition-api@workspace:apis/trading-competition"],
 

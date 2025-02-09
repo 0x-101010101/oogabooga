@@ -1,11 +1,12 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
+import { _ } from '@oogabooga/core/radash'
+import { Native } from 'sushi'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,
   isExtractorSupportedChainId,
 } from 'sushi/config'
-import { Native } from 'sushi/currency'
-import { getAddress } from 'viem'
-import { DEFAULT_CHAIN_ID, NODE_ENV } from '../config'
+import { getAddress, zeroAddress } from 'viem'
+import { DEFAULT_CHAIN_ID, tokenService } from '../config'
 import { ClientService } from '../types'
 
 const tokenListQuerySchema = t.Object({
@@ -23,56 +24,39 @@ const tokenListQuerySchema = t.Object({
   ),
 })
 
-export const tokens = new Elysia()
-  .get(
-    '',
-    ({ set, error, query: { chainId } }) => {
-      set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
+export const tokens = new Elysia().get(
+  '/tokens',
+  async ({ set, error, query: { chainId } }) => {
+    set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
 
-      const chainIdNumber = Number(chainId)
-      if (!isExtractorSupportedChainId(chainIdNumber)) {
-        return error(422, 'Unsupported chainId')
-      }
+    const chainIdNumber = Number(chainId)
+    if (!isExtractorSupportedChainId(chainIdNumber)) {
+      return error(422, 'Unsupported chainId')
+    }
 
-      const tradeBases = BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
+    const tradeBases = [
+      { ...Native.onChain(chainIdNumber), address: zeroAddress },
+      ...BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber],
+    ]
 
-      return [
-        Native.onChain(chainIdNumber),
-        ...(NODE_ENV === 'production'
-          ? tradeBases.filter((token) => token.symbol !== 'TOOGA')
-          : tradeBases),
-      ]
-    },
-    { query: tokenListQuerySchema },
-  )
-  .get(
-    '/tokens',
-    ({ set, error, query: { chainId } }) => {
-      set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
+    const tokens = await tokenService
+      .getTokens(chainIdNumber)
+      .then((tokens) => tokens.map((t) => ({ ...t, isNative: false })))
 
-      const chainIdNumber = Number(chainId)
-      if (!isExtractorSupportedChainId(chainIdNumber)) {
-        return error(422, 'Unsupported chainId')
-      }
+    const combinedTokens = _.unique(
+      [...tradeBases, ...tokens],
+      (t) => t.address,
+    )
 
-      const tradeBases = BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber]
-
-      const tokens = [
-        Native.onChain(chainIdNumber),
-        ...(NODE_ENV === 'production'
-          ? tradeBases.filter((token) => token.symbol !== 'TOOGA')
-          : tradeBases),
-      ]
-
-      return tokens.map((token) => ({
-        decimals: token.decimals,
-        symbol: token.symbol,
-        name: token.name,
-        isNative: token.isNative,
-        tokenURI: token.tokenURI,
-        address: getAddress(token.address),
-        tags: token.tags,
-      }))
-    },
-    { query: tokenListQuerySchema },
-  )
+    return combinedTokens.map((token) => ({
+      decimals: token.decimals,
+      symbol: token.symbol,
+      name: token.name,
+      isNative: token.isNative,
+      tokenURI: token.tokenURI,
+      address: getAddress(token.address),
+      tags: token.tags,
+    }))
+  },
+  { query: tokenListQuerySchema },
+)

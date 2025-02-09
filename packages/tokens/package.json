@@ -1,0 +1,19 @@
+{
+  "name": "@oogabooga/tokens",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "viem": "2.22.23"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}

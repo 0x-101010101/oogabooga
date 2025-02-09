@@ -1,5 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { ChainId } from 'sushi'
 import {
   type ExtractorSupportedChainId,
@@ -26,11 +28,13 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL,
   EXTRACTOR_SERVER,
+  TOKEN_LIST_API,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
+  TOKEN_LIST_API: z.string().url(),
 })
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
@@ -56,3 +60,5 @@ export const PROD_DOMAIN: Record<
     description: 'cArtio API',
   },
 }
+
+export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)

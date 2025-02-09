@@ -1,11 +1,12 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
+import { TokenService } from '@oogabooga/tokens'
 import { Jimp } from 'jimp'
 import { chainClient, db, s3 } from '../config'
-import { TokenService } from '../service'
 
 export const management = new Elysia()
   .decorate({
-    ts: new TokenService(db, chainClient),
+    ts: new TokenService(db),
+    client: chainClient,
   })
   .group('tags', { tags: ['tags'] }, (app) =>
     app
@@ -13,6 +14,20 @@ export const management = new Elysia()
       .post('/:label', ({ ts, params: { label } }) => ts.addTag(label), {
         params: t.Object({ label: t.String() }),
       })
+      .post(
+        '/:label/:token',
+        ({ ts, params: { label, token } }) => ts.addTokenTag(token, label),
+        {
+          params: t.Object({ label: t.String(), token: tAddress() }),
+        },
+      )
+      .delete(
+        '/:label/:token',
+        ({ ts, params: { label, token } }) => ts.removeTokenTag(token, label),
+        {
+          params: t.Object({ label: t.String(), token: tAddress() }),
+        },
+      )
       .patch(
         '/:label',
         ({ ts, params: { label }, body: { newLabel } }) =>
@@ -28,18 +43,14 @@ export const management = new Elysia()
   )
   .group('tokens', { tags: ['tokens'] }, (app) =>
     app
-      .get('/', ({ ts }) => {
-        return ts.getTokens()
+      .get('/', async ({ ts }) => {
+        const res = await ts.getTokens()
+        return res
       })
       .post(
         '/',
-        async ({ ts, body: { address, tokenURI, tags } }) => {
-          await ts.addToken(address, tokenURI)
-          for (const tag of tags) {
-            await ts.addTokenTag(address, tag)
-          }
-          return ts.getToken(address)
-        },
+        async ({ ts, client, body: { address, tokenURI, tags } }) =>
+          ts.addTokenWithTags(client, address, tokenURI, tags),
         {
           body: t.Object({
             address: tAddress(),

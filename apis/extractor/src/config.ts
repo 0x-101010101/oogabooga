@@ -1,6 +1,9 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { getEnvOrThrow } from '@oogabooga/core'
+import '@oogabooga/core/elysia'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import type {
   ExtractorConfig,
   FactoryAlgebra,
@@ -67,11 +70,21 @@ import {
 import { LiquidityProviders } from 'sushi/router'
 import { http, createPublicClient, zeroAddress } from 'viem'
 
-export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CHAIN_ID, NODE_ENV } =
-  getEnvVarsWithBase({
-    PORT: zPort(80),
-    CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
-  })
+export const {
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  CHAIN_ID,
+  NODE_ENV,
+  TOKEN_LIST_API,
+} = getEnvVarsWithBase({
+  PORT: zPort(80),
+  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
+  TOKEN_LIST_API: z.string().url(),
+})
+
+export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
+export type TokenApi = typeof tokenListApi
 
 const IS_PROD = NODE_ENV === 'production'
 
