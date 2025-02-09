@@ -15,7 +15,6 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/router": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "bignumber.js": "^9.1.2",

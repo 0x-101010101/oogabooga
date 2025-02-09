@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/token-manager/**",
     "packages/**",
     "!/*.md",
-    "bun.lockb",
+    "bun.lock",
     "package.json",
 ]
 

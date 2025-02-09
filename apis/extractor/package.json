@@ -28,8 +28,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@sushiswap/extractor": "workspace:*",
     "sushi": "workspace:*",
-    "viem": "2.22.23",
-    "zod": "3.24.1"
+    "viem": "2.22.23"
   },
   "devDependencies": {
     "@types/express": "4.17.21",

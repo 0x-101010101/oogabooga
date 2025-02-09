@@ -1,13 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./cron/apy/Dockerfile"
-watchPatterns = [
-    "cron/**",
-    "packages/**",
-    "!/*.md",
-    "bun.lockb",
-    "package.json",
-]
+watchPatterns = ["cron/**", "packages/**", "!/*.md", "bun.lock", "package.json"]
 
 [deploy]
 cronSchedule = "0 * * * *"

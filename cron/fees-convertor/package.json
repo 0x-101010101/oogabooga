@@ -11,9 +11,12 @@
   "dependencies": {
     "viem": "2.22.23",
     "sushi": "workspace:*",
+    "drizzle-orm": "0.36.4",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/config-manager": "workspace:*"
   },
   "devDependencies": {

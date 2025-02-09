@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/swap-checker/**",
     "packages/**",
     "!/*.md",
-    "bun.lockb",
+    "bun.lock",
     "package.json",
 ]
 

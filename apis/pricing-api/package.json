@@ -21,8 +21,9 @@
     "@oogabooga/historical-pricing": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
-    "sushi": "workspace:*",
-    "viem": "2.22.23"
+    "@oogabooga/router": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "sushi": "workspace:*"
   },
   "devDependencies": {
     "artillery": "2.0.21",

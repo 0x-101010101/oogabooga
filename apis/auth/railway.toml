@@ -5,7 +5,7 @@ watchPatterns = [
     "apis/auth/**",
     "packages/**",
     "!/*.md",
-    "bun.lockb",
+    "bun.lock",
     "package.json",
 ]
 
