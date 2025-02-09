@@ -1,11 +1,14 @@
 import { logger } from '@oogabooga/core/logger'
 import {
+  type AssetDataEntry,
   type CoreDb,
   type PriceDataEntry,
+  and,
   coreSchema,
   desc,
   eq,
   lt,
+  sql,
 } from '@oogabooga/database'
 import type { ChainId } from 'sushi'
 import type { Address } from 'viem'
@@ -53,41 +56,52 @@ export class PriceHistoryRepository {
     }
   }
 
-  public get = async (assetAddress: Address, blockNumber: string) => {
+  public get = async (
+    assetAddress: Address,
+    blockNumber: string,
+  ): Promise<{ result: PriceDataEntry | null }> => {
     try {
       const exactPrice = await this.db
         .select()
         .from(coreSchema.priceData)
         .where(
-          eq(coreSchema.priceData.address, assetAddress) &&
+          and(
+            eq(coreSchema.priceData.address, assetAddress),
             eq(coreSchema.priceData.block_number, blockNumber),
+          ),
         )
         .limit(1)
 
       if (exactPrice.length > 0) {
-        return exactPrice[0]
+        return { result: exactPrice[0] }
       }
 
       const closestPrice = await this.db
         .select()
         .from(coreSchema.priceData)
         .where(
-          eq(coreSchema.priceData.address, assetAddress) &&
+          and(
+            eq(coreSchema.priceData.address, assetAddress),
             lt(coreSchema.priceData.block_number, blockNumber),
+          ),
         )
-        .orderBy(coreSchema.priceData.block_number)
+        .orderBy(
+          sql`abs(${coreSchema.priceData.block_number} - ${blockNumber})`,
+        )
         .limit(1)
 
-      return closestPrice.length > 0 ? closestPrice[0] : null
+      return { result: closestPrice.length > 0 ? closestPrice[0] : null }
     } catch (error) {
       logger.error(
         `[PriceHistoryRepository] [get]: Error retrieving price for ${assetAddress} at block ${blockNumber}: ${error}`,
       )
-      return null
+      return { result: null }
     }
   }
 
-  public getLatest = async (assetAddress: Address): Promise<any | null> => {
+  public getLatest = async (
+    assetAddress: Address,
+  ): Promise<{ result: PriceDataEntry | null }> => {
     try {
       const latestPrice = await this.db
         .select()
@@ -96,12 +110,12 @@ export class PriceHistoryRepository {
         .orderBy(desc(coreSchema.priceData.block_number))
         .limit(1)
 
-      return latestPrice.length > 0 ? latestPrice[0] : null
+      return { result: latestPrice.length > 0 ? latestPrice[0] : null }
     } catch (error) {
       logger.error(
         `[PriceHistoryRepository] [getLatest]: Error retrieving latest price for ${assetAddress}: ${error}`,
       )
-      return null
+      return { result: null }
     }
   }
 
@@ -109,7 +123,7 @@ export class PriceHistoryRepository {
     assetAddress: Address,
     startBlock: string,
     endBlock: string,
-  ): Promise<any[]> => {
+  ): Promise<{ result: AssetDataEntry[] }> => {
     try {
       const allPriceEntries = await this.db
         .select()
@@ -130,12 +144,12 @@ export class PriceHistoryRepository {
           Number.parseInt(b.block_number, 10),
       )
 
-      return filteredPriceEntries
+      return { result: filteredPriceEntries }
     } catch (error) {
       logger.error(
         `[PriceHistoryRepository] [getByRange]: Error retrieving price range for ${assetAddress}: ${error}`,
       )
-      return []
+      return { result: [] }
     }
   }
 
@@ -151,6 +165,4 @@ export class PriceHistoryRepository {
       return []
     }
   }
-  // Returns the current connection to the database (Drizzle instance)
-  public getConnection = () => this.db
 }
