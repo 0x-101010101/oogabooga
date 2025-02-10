@@ -101,7 +101,7 @@ export class FeesConvertor {
   ): Promise<TokenBalance[]> {
     return Promise.all(
       tokens.map(async (token) => {
-        const balance = await this.walletClient.readContract({
+        const balance = await this.publicClient.readContract({
           address: token,
           abi: erc20Abi,
           functionName: 'balanceOf',
@@ -216,7 +216,7 @@ export class FeesConvertor {
 
     const feeBalances = await this.fetchCollectedTokens(
       erc20Tokens,
-      OB_ROUTER_ADDRESS[ChainId.BERACHAIN_BARTIO],
+      OB_ROUTER_ADDRESS[this.chainId],
       this.obFeeVaultAddress,
     )
     logger.debug('Successfully fetched fee balances')
@@ -267,7 +267,7 @@ export class FeesConvertor {
 
     const feeBalances = await this.fetchCollectedTokens(
       erc20Tokens,
-      OB_ROUTER_ADDRESS[ChainId.BERACHAIN_BARTIO],
+      OB_ROUTER_ADDRESS[this.chainId],
       this.obFeeVaultAddress,
     )
     logger.debug('Successfully fetched fee balances')
@@ -478,7 +478,7 @@ export class FeesConvertor {
         /*
           There are less tokens
           They have either been manually subtracted (should never happen)
-          The cron job has failed to delete the entries after it swapped the token 
+          The cron job has failed to delete the entries after it swapped the token
          */
 
         // remove all previous entries
