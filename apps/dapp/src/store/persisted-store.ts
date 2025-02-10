@@ -42,7 +42,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       selectedLiquidityProviders: [],
       sankeyPalette: 0,
       userTokens: [],
-      concurrentTransactionsMode: true,
+      concurrentTransactionsMode: false,
       isAutoHideTxReceipt: true,
       isShowBanner: {
         staking: true,
