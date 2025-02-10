@@ -531,6 +531,13 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
+      address: '0x6C9dD9d1431E8aD2aA0b99002F0019Fb5D0880e5',
+      decimals: 18,
+      symbol: 'HOLD',
+      name: 'Holdstation',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
       address: '0x541FD749419CA806a8bc7da8ac23D346f2dF8B77',
       name: 'Solv BTC',
       symbol: 'SolvBTC',
