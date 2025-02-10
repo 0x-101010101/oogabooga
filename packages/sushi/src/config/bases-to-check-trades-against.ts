@@ -531,7 +531,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
-      address: '0x6C9dD9d1431E8aD2aA0b99002F0019Fb5D0880e5',
+      address: '0xFF0a636Dfc44Bb0129b631cDd38D21B613290c98',
       decimals: 18,
       symbol: 'HOLD',
       name: 'Holdstation',
