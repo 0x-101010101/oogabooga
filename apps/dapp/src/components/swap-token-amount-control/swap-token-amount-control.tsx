@@ -38,6 +38,7 @@ type TokenAmountControlPops = {
   errorMessage?: string
   isPriceFetching?: boolean
   tokenBalance?: GetBalanceData
+  tokenSelectDisabled?: boolean
 }
 
 const SwapTokenAmountControl = ({
@@ -50,6 +51,7 @@ const SwapTokenAmountControl = ({
   errorMessage,
   isPriceFetching,
   tokenBalance,
+  tokenSelectDisabled,
 }: TokenAmountControlPops) => {
   const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
@@ -122,7 +124,11 @@ const SwapTokenAmountControl = ({
       <div
         className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden ${errorMessage ? 'border-error' : ''}`}
       >
-        <TokenSelectButton token={token} type={type} />
+        <TokenSelectButton
+          token={token}
+          type={type}
+          disabled={tokenSelectDisabled}
+        />
         <div className="flex flex-row w-full">
           <Controller
             name={TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type]}

@@ -59,6 +59,8 @@ const SwapForm = ({
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 
+  const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
+
   const { prices: usdPrices } = useTokenUsdPrices([fromToken, toToken])
   const [fromTokenUsdPrice, toTokenUsdPrice] = [usdPrices?.[0], usdPrices?.[1]]
 
@@ -160,6 +162,8 @@ const SwapForm = ({
               }
               isPriceFetching={isTradeDataLoading}
               tokenBalance={fromTokenBalance}
+              disabled={isFrozenTradeData}
+              tokenSelectDisabled={isFrozenTradeData}
             />
             <ReverseSwapDirection />
             <SwapTokenAmountControl
@@ -172,6 +176,7 @@ const SwapForm = ({
               errorMessage={swapForm.formState.errors.toTokenAmount?.message}
               isPriceFetching={isTradeDataLoading}
               tokenBalance={toTokenBalance}
+              tokenSelectDisabled={isFrozenTradeData}
             />
           </div>
         }

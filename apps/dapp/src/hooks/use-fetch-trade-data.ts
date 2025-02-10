@@ -38,6 +38,8 @@ export const useFetchTradeData = () => {
   const debouncedSlippage = useDebouncedValue(slippage)
   const debouncedLiquidityProviders = useDebouncedValue(liquidityProviders)
 
+  const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
+
   const params: GetTradeDataParams = useMemo(
     () => ({
       tokenIn: fromTokenAddress,
@@ -78,9 +80,11 @@ export const useFetchTradeData = () => {
   const { isFetching, error, data, isLoading } = useQuery({
     queryKey: ['TradeDataQueryKey', chainId],
     queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
-    enabled: IS_DEV_ENV
-      ? enabled
-      : (isBerachainMainnet(chainId) || !chainId) && enabled,
+    enabled:
+      (IS_DEV_ENV
+        ? enabled
+        : (isBerachainMainnet(chainId) || !chainId) && enabled) &&
+      !isFrozenTradeData,
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })
 

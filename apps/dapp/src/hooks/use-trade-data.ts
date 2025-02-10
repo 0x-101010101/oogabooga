@@ -17,6 +17,7 @@ export const useTradeData = () => {
   const { chainId } = useObConfig()
   const setRouteData = useOBStore.use.setRouteData()
   const queryClient = useQueryClient()
+  const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
   // const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
   // const gasFees = useOBStore.use.gasFees()
@@ -95,7 +96,11 @@ export const useTradeData = () => {
     },
     queryKey: ['TradeDataGasCost', data?.assumedAmountOut.toString()],
     enabled:
-      data?.status === 'Success' && !isFetching && !!chainId && IS_DEV_ENV
+      !isFrozenTradeData &&
+      data?.status === 'Success' &&
+      !isFetching &&
+      !!chainId &&
+      IS_DEV_ENV
         ? true
         : isBerachainMainnet(chainId),
   })

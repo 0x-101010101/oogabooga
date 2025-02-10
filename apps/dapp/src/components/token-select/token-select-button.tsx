@@ -8,13 +8,20 @@ import Image from 'next/image'
 type TokenSelectButtonProps = {
   token: Token
   type: TokenAmountControlTypes
+  disabled?: boolean
 }
 
-const TokenSelectButton = ({ token, type }: TokenSelectButtonProps) => {
+const TokenSelectButton = ({
+  token,
+  type,
+  disabled,
+}: TokenSelectButtonProps) => {
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
   const setAmountControlType = useOBStore.use.setAmountControlType()
 
   const handleTokenSelectButtonClick = () => {
+    if (disabled) return
+
     setAmountControlType(type)
     setIsSelectTokenDialogOpen(true)
   }
@@ -22,7 +29,7 @@ const TokenSelectButton = ({ token, type }: TokenSelectButtonProps) => {
   return (
     <div
       onClick={handleTokenSelectButtonClick}
-      className="cursor-pointer bg-input-bg  pl-3 w-[180px] flex flex-row justify-between items-center pr-2"
+      className={`${disabled ? '' : 'cursor-pointer'} bg-input-bg  pl-3 w-[180px] flex flex-row justify-between items-center pr-2`}
     >
       <div className="flex flex-row space-x-1 items-center h-full">
         <TokenAvatar

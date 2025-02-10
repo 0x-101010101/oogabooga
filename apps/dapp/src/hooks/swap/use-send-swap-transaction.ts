@@ -8,7 +8,7 @@ import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
 import { isBerachainMainnet } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useEstimateFeesPerGas, useSendTransaction } from 'wagmi'
 
 type SendSwapTransactionParams = {
@@ -20,6 +20,8 @@ export const useSendSwapTransaction = ({
 }: SendSwapTransactionParams) => {
   const addSwapReceipt = useOBStore.use.addSwapReceipt()
   const { chainId } = useObConfig()
+
+  const setIsFrozenTradeData = useOBStore.use.setIsFrozenTradeData()
 
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
@@ -83,6 +85,11 @@ export const useSendSwapTransaction = ({
     },
     [sendTransactionAsync, priorityFees, addSwapReceipt],
   )
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    setIsFrozenTradeData(isPending)
+  }, [isPending])
 
   const { isTransactionPending } = useWaitForSwapReceipt({ onSuccess })
   useSwapToasts()
