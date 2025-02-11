@@ -60,7 +60,11 @@
 		}
 
 		handle_path /* {
-			reverse_proxy {$PUBLIC_API_HOST}
+			reverse_proxy {$PUBLIC_API_HOST} {
+    			transport http {
+    				response_header_timeout 10s
+    			}
+            }
 		}
 	}
 }
