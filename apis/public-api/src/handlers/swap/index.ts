@@ -2,7 +2,13 @@ import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
 import { RouteStatus } from 'sushi/tines'
-import { CHAIN_ID, EXECUTOR_ADDRESS, ROUTER_ADDRESS } from '~/config'
+import {
+  CHAIN_ID,
+  ENABLE_CACHE,
+  EXECUTOR_ADDRESS,
+  ROUTER_ADDRESS,
+  redis,
+} from '~/config'
 import { routerProvider } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
 
@@ -14,10 +20,11 @@ const app = new Elysia({
 })
   .decorate({
     routerProvider,
+    swapService: new SwapService(routerProvider, redis, CHAIN_ID, ENABLE_CACHE),
   })
   .get(
     '',
-    async ({ query, error, routerProvider }) => {
+    async ({ query, error, routerProvider, swapService }) => {
       const amount = query.amount ?? 10n ** 18n
 
       try {
@@ -37,9 +44,7 @@ const app = new Elysia({
           )
         }
 
-        const swapInfo = await SwapService.swap({
-          chainId: CHAIN_ID,
-          routerProvider: routerProvider,
+        const swapInfo = await swapService.swap({
           tokenIn: tokenIn,
           tokenOut: tokenOut,
           amountIn: amount,

@@ -1,16 +1,19 @@
+import { z } from '@oogabooga/core/zod'
 import type { Address } from 'viem'
 
 export const TYPICAL_SWAP_GAS_COST = 60_000
 export const TYPICAL_MINIMAL_LIQUIDITY = 1000
 
-export interface RToken {
-  name: string
-  symbol: string
-  address: string
-  decimals: number
-  chainId?: number | string | undefined
-  tokenId?: string | undefined // if tokens' ids are equal then tokens are the same
-}
+export const rTokenSchema = z.object({
+  name: z.string(),
+  symbol: z.string(),
+  address: z.string(),
+  decimals: z.number(),
+  chainId: z.union([z.number(), z.string(), z.undefined()]),
+  tokenId: z.string().optional(),
+})
+
+export type RToken = z.infer<typeof rTokenSchema>
 
 export function setTokenId(...tokens: RToken[]) {
   tokens.forEach((t) => {

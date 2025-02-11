@@ -5,7 +5,12 @@ import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
 import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics'
-import { CHAIN_ID, MAX_TIME_WITHOUT_NETWORK_UPDATE } from '../../config'
+import {
+  CHAIN_ID,
+  ENABLE_CACHE,
+  MAX_TIME_WITHOUT_NETWORK_UPDATE,
+  redis,
+} from '../../config'
 import { routerProvider } from '../../services'
 import { querySwapSchema } from './schema'
 
@@ -17,6 +22,7 @@ export const swapController = new Elysia({
 })
   .decorate({
     routerProvider,
+    swapService: new SwapService(routerProvider, redis, CHAIN_ID, ENABLE_CACHE),
   })
   .get(
     '', // Dynamic path component
@@ -31,6 +37,7 @@ export const swapController = new Elysia({
       },
       set,
       routerProvider,
+      swapService,
       error,
     }) => {
       set.headers['cache-control'] = 's-maxage=1, stale-while-revalidate=6'
@@ -65,9 +72,7 @@ export const swapController = new Elysia({
       }
 
       try {
-        const swapResult = await SwapService.swap({
-          chainId: CHAIN_ID,
-          routerProvider,
+        const swapResult = await swapService.swap({
           tokenIn,
           tokenOut,
           amountIn: amount,

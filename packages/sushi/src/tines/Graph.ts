@@ -1,11 +1,19 @@
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
+import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { BalancerV2Error } from '../error'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
-import { type PoolType, type RPool, type RToken, setTokenId } from './RPool.js'
+import {
+  PoolType,
+  type RPool,
+  type RToken,
+  rTokenSchema,
+  setTokenId,
+} from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
 import {
   ASSERT,
@@ -18,22 +26,39 @@ import { BalV2WeightedRPool } from './balv2'
 
 const ROUTER_DISTRIBUTION_PORTION = 65535
 
+export const routeLegSchema = z.object({
+  poolType: z.nativeEnum(PoolType),
+  poolAddress: zAddress,
+  uniqueId: z.string(),
+  poolFee: z.number(),
+
+  tokenFrom: rTokenSchema,
+  tokenTo: rTokenSchema,
+
+  assumedAmountIn: z.number(),
+  assumedAmountOut: z.number(),
+
+  swapPortion: z.number(),
+  absolutePortion: z.number(),
+})
+
 // Routing info about each one swap
-export interface RouteLeg {
-  poolType: PoolType
-  poolAddress: Address // which pool use for swap
-  uniqueId: string // pool.uniqueId
-  poolFee: number
+export type RouteLeg = z.infer<typeof routeLegSchema>
+// {
+//   poolType: PoolType
+//   poolAddress: Address // which pool use for swap
+//   uniqueId: string // pool.uniqueId
+//   poolFee: number
 
-  tokenFrom: RToken // from what token to swap
-  tokenTo: RToken // to what token
+//   tokenFrom: RToken // from what token to swap
+//   tokenTo: RToken // to what token
 
-  assumedAmountIn: number // assumed number of input token for swapping
-  assumedAmountOut: number // assumed number of output token after swapping
+//   assumedAmountIn: number // assumed number of input token for swapping
+//   assumedAmountOut: number // assumed number of output token after swapping
 
-  swapPortion: number // for router contract
-  absolutePortion: number // to depict at webpage for user
-}
+//   swapPortion: number // for router contract
+//   absolutePortion: number // to depict at webpage for user
+// }
 
 export enum RouteStatus {
   Success = 'Success',
@@ -41,23 +66,25 @@ export enum RouteStatus {
   Partial = 'Partial',
 }
 
-export interface MultiRoute {
-  status: RouteStatus
-  fromToken: RToken
-  toToken: RToken
-  primaryPrice: number | undefined
-  swapPrice: number | undefined
-  priceImpact: number | undefined
-  amountIn: number
-  amountInBI: bigint
-  amountOut: number
-  amountOutBI: bigint
-  legs: RouteLeg[]
-  gasSpent: number
-  totalAmountOut: number
-  totalAmountOutBI: bigint
-  flow: number
-}
+export const multiRouteSchema = z.object({
+  status: z.nativeEnum(RouteStatus),
+  fromToken: rTokenSchema,
+  toToken: rTokenSchema,
+  primaryPrice: z.number().optional(),
+  swapPrice: z.number().optional(),
+  priceImpact: z.number().optional(),
+  amountIn: z.number(),
+  amountInBI: z.coerce.bigint(),
+  amountOut: z.number(),
+  amountOutBI: z.coerce.bigint(),
+  legs: z.array(routeLegSchema),
+  gasSpent: z.number(),
+  totalAmountOut: z.number(),
+  totalAmountOutBI: z.coerce.bigint(),
+  flow: z.number(),
+})
+
+export type MultiRoute = z.infer<typeof multiRouteSchema>
 
 export function NoWayMultiRoute(from: RToken, to: RToken) {
   return {

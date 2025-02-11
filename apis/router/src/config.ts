@@ -1,5 +1,6 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
+import { ioredis } from '@oogabooga/router'
 import type { ChainId } from 'sushi/chain'
 import { isOBRouterSupportedChainId } from 'sushi/config'
 
@@ -23,11 +24,15 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL,
   EXTRACTOR_SERVER,
+  REDIS_URL,
+  ENABLE_CACHE,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
+  REDIS_URL: z.string().url(),
+  ENABLE_CACHE: z.boolean().default(true),
 })
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
@@ -36,3 +41,5 @@ export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
   //   checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)
   // },
 }
+
+export const redis = new ioredis.Redis(REDIS_URL)

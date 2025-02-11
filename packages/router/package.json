@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@oogabooga/core": "workspace:*",
+    "ioredis": "5.5.0",
     "sushi": "workspace:*",
     "tiny-invariant": "1.3.3",
     "viem": "2.22.23"

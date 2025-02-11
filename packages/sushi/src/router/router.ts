@@ -1,4 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -21,6 +22,7 @@ import {
   type RToken,
   findMultiRouteExactIn,
   getBigInt,
+  multiRouteSchema,
 } from '../tines/index.js'
 import { LiquidityProviders } from './liquidity-providers/index.js'
 import type { PoolCode } from './pool-codes/index.js'
@@ -128,21 +130,27 @@ const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
 const FEE_CODE = 1
 
-export type MultiRouteOB = MultiRoute & {
-  amountOutFee: bigint
-  feePercentage: number
-}
-
-export type CompetitorOutcomes = {
-  source: Competitor
-  amountOut: bigint
-}[]
+export const multiRouteOBSchema = multiRouteSchema.merge(
+  z.object({
+    amountOutFee: z.coerce.bigint(),
+    feePercentage: z.number(),
+  }),
+)
+export type MultiRouteOB = z.infer<typeof multiRouteOBSchema>
 
 export enum Competitor {
   OogaBooga = 'OogaBooga',
   Bex = 'Bex',
   Kodiak = 'Kodiak',
 }
+
+export const competitorOutcomesSchema = z.array(
+  z.object({
+    source: z.nativeEnum(Competitor),
+    amountOut: z.coerce.bigint(),
+  }),
+)
+export type CompetitorOutcomes = z.infer<typeof competitorOutcomesSchema>
 
 type CompetitorRoute = {
   source: Competitor
