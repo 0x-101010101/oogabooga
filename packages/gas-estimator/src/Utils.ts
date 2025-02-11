@@ -31,8 +31,8 @@ export const getEIP1559GasFee = (
   maxPriorityFee = maxPriorityFee + BigInt(buffer)
   const maxFee = baseFee + maxPriorityFee
   return {
-    maxFee: fromWeiToGwei(maxFee),
-    maxPriorityFee: fromWeiToGwei(maxPriorityFee),
+    maxFee: maxFee,
+    maxPriorityFee: maxPriorityFee,
   }
 }
 

@@ -2,8 +2,8 @@ import type { Block, FeeHistory } from 'viem'
 import type { ChainId, GAS_FEE_TIERS } from '../config/constants'
 
 export interface IGasFee {
-  maxFee: number
-  maxPriorityFee: number
+  maxFee: bigint
+  maxPriorityFee: bigint
 }
 export type EstimatedGasPrice<T extends GAS_FEE_TIERS = GAS_FEE_TIERS> =
   T extends GAS_FEE_TIERS.slow

@@ -2,8 +2,10 @@ import { TX_SPEED_TABS } from '@/lib/constants'
 import { roundAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
+import { fromWeiToGwei } from '@oogabooga/gas-estimator/src/Utils'
 import type { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config'
 import { useEffect, useMemo } from 'react'
+import SettingsTabs from '../swap-settings/tabs/settings-tabs'
 
 const getGasFeeSpeed = (name: string) => {
   const tab = TX_SPEED_TABS.find((tab) => tab.name === name)
@@ -28,7 +30,10 @@ const GasSpeedSettings = () => {
         ? TX_SPEED_TABS.map((x) => ({
             ...x,
             name: String(
-              roundAmount(gasFees[getGasFeeSpeed(x.name)].maxFee, 3),
+              roundAmount(
+                fromWeiToGwei(gasFees[getGasFeeSpeed(x.name)].maxFee),
+                4,
+              ),
             ),
           }))
         : TX_SPEED_TABS,
@@ -40,18 +45,19 @@ const GasSpeedSettings = () => {
     handleSlippageTabChange(userGasSpeed)
   }, [curTabs])
 
-  return null
-  // <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
-  //   <p className="text-[14px] ">Gas Speed Settings</p>
-  //
-  //   <SettingsTabs
-  //     columns={4}
-  //     tabs={curTabs}
-  //     measure="%"
-  //     handleChange={handleSlippageTabChange}
-  //     defaultValue={userGasSpeed}
-  //   />
-  // </div>
+  return (
+    <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
+      <p className="text-[14px] ">Gas Speed Settings</p>
+
+      <SettingsTabs
+        columns={4}
+        tabs={curTabs}
+        measure="%"
+        handleChange={handleSlippageTabChange}
+        defaultValue={userGasSpeed}
+      />
+    </div>
+  )
 }
 
 export default GasSpeedSettings

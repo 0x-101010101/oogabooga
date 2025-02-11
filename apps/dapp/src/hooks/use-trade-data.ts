@@ -3,6 +3,7 @@ import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray, isBerachainMainnet } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
@@ -19,10 +20,9 @@ export const useTradeData = () => {
   const queryClient = useQueryClient()
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  // const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
-  // const gasFees = useOBStore.use.gasFees()
-
-  // const _usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
+  const gasFees = useOBStore.use.gasFees()
+  const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
 
   // const swapForm = useSwapFormContext()
   // const slippage = swapForm.watch('slippage')
@@ -59,18 +59,8 @@ export const useTradeData = () => {
                 // args: getTxnArgsWithMinOutput(data),
                 // value: data.routerArgs.value ?? 0n,
                 // from: address ?? zeroAddress,
-                // maxPriorityFeePerGas: usersFees?.maxPriorityFee
-                //   ? parseUnits(
-                //       String(usersFees.maxPriorityFee),
-                //       DEFAULT_FROM_TOKEN.decimals,
-                //     )
-                //   : undefined,
-                // maxFeePerGas: usersFees?.maxFee
-                //   ? parseUnits(
-                //       String(usersFees.maxFee),
-                //       DEFAULT_FROM_TOKEN.decimals,
-                //     )
-                //   : undefined,
+                maxPriorityFeePerGas: usersFees?.maxPriorityFee ?? undefined,
+                maxFeePerGas: usersFees?.maxFee ?? undefined,
               },
             ],
             // stateOverrides: getUnlimitedBalanceStateOverrides(
