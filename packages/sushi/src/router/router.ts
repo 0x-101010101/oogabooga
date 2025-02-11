@@ -23,6 +23,7 @@ import {
   findMultiRouteExactIn,
   getBigInt,
   multiRouteSchema,
+  routeLegSchema,
 } from '../tines/index.js'
 import { LiquidityProviders } from './liquidity-providers/index.js'
 import type { PoolCode } from './pool-codes/index.js'
@@ -112,6 +113,14 @@ interface RouteProcessor2ParamsMapperParams {
   source?: RouterLiquiditySource
 }
 
+export const routeLegOBSchema = routeLegSchema.merge(
+  z.object({
+    liquidityProvider: z.string(),
+    poolName: z.string(),
+  }),
+)
+export type RouteLegOB = z.infer<typeof routeLegOBSchema>
+
 type RouteProcessorOBParamsMapperParams = {
   poolCodesMap: Map<string, PoolCode>
   route: MultiRouteOB
@@ -130,12 +139,11 @@ const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
 const FEE_CODE = 1
 
-export const multiRouteOBSchema = multiRouteSchema.merge(
-  z.object({
-    amountOutFee: z.coerce.bigint(),
-    feePercentage: z.number(),
-  }),
-)
+export const multiRouteOBSchema = multiRouteSchema.extend({
+  amountOutFee: z.coerce.bigint(),
+  feePercentage: z.number(),
+  legs: z.array(routeLegOBSchema),
+})
 export type MultiRouteOB = z.infer<typeof multiRouteOBSchema>
 
 export enum Competitor {
@@ -158,9 +166,32 @@ type CompetitorRoute = {
   route: MultiRoute
 }
 
+function getMultiRouteOB(
+  poolCodesMap: Map<string, PoolCode>,
+  route: MultiRoute,
+  amountOutFee: bigint,
+  feePercentage: number,
+): MultiRouteOB {
+  return {
+    ...route,
+    legs: route.legs.map(
+      (l): RouteLegOB => ({
+        ...l,
+
+        // TODO: refactor these to be included directly into the RPool and Graph
+        poolName: poolCodesMap.get(l.uniqueId)?.poolName ?? 'Unknown Pool',
+        liquidityProvider:
+          poolCodesMap.get(l.uniqueId)?.liquidityProvider ?? 'Unknown Provider',
+      }),
+    ),
+    amountOutFee,
+    feePercentage,
+  }
+}
+
 export class Router {
   static findBestRouteOB(
-    poolCodes: Map<string, PoolCode> | PoolCode[],
+    poolCodes: Map<string, PoolCode>,
     chainId: ChainId,
     fromToken: Type,
     amountIn: bigint,
@@ -186,11 +217,7 @@ export class Router {
 
     if (obRoute.status === 'NoWay') {
       return {
-        route: {
-          ...obRoute,
-          amountOutFee: 0n,
-          feePercentage: 0,
-        },
+        route: getMultiRouteOB(poolCodes, obRoute, 0n, 0),
         bestCompetitorAmountOut: 0n,
         competitors: [],
       }
@@ -218,11 +245,7 @@ export class Router {
     // Exception for wrapping and unwrapping
     if (isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })) {
       return {
-        route: {
-          ...obRoute,
-          amountOutFee: 0n,
-          feePercentage: 0,
-        },
+        route: getMultiRouteOB(poolCodes, obRoute, 0n, 0),
         bestCompetitorAmountOut: obRoute.amountOutBI,
         competitors: competitors.map(([source]) => ({
           source,
@@ -291,11 +314,8 @@ export class Router {
       invariant(bestApprovedRoute, 'Best approved route must exist')
 
       return {
-        route: {
-          ...bestApprovedRoute.route,
-          amountOutFee: 0n,
-          feePercentage: 0,
-        },
+        route: getMultiRouteOB(poolCodes, bestApprovedRoute.route, 0n, 0),
+
         bestCompetitorAmountOut: bestRoute.route.amountOutBI,
         competitors: competitorRoutes.map((c) => ({
           source: c.source,
@@ -311,11 +331,16 @@ export class Router {
       const amountOutPostFees = bestRoute.route.amountOutBI - amountOutFee
 
       const bestRouteWithFees: MultiRouteOB = {
-        ...bestRoute.route,
-        amountOutBI: amountOutPostFees,
-        amountOut: Number(amountOutPostFees),
-        amountOutFee,
-        feePercentage: FEE_PERCENTAGE_DISPLAY,
+        ...getMultiRouteOB(
+          poolCodes,
+          {
+            ...bestRoute.route,
+            amountOutBI: amountOutPostFees,
+            amountOut: Number(amountOutPostFees),
+          },
+          amountOutFee,
+          FEE_PERCENTAGE_DISPLAY,
+        ),
       }
       return {
         route: bestRouteWithFees,
@@ -329,11 +354,7 @@ export class Router {
 
     // Can't beat competitor so no fees
     return {
-      route: {
-        ...runnerUpRoute.route,
-        amountOutFee: 0n,
-        feePercentage: 0,
-      },
+      route: getMultiRouteOB(poolCodes, runnerUpRoute.route, 0n, 0),
       bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
       competitors: competitorRoutes.map((c) => ({
         source: c.source,
@@ -408,13 +429,6 @@ export class Router {
 
     return {
       ...route,
-      legs: route.legs.map((l) => ({
-        ...l,
-        // TODO: refactor these to be included directly into the RPool and Graph
-        poolName: poolCodesMap.get(l.uniqueId)?.poolName ?? 'Unknown Pool',
-        liquidityProvider:
-          poolCodesMap.get(l.uniqueId)?.liquidityProvider ?? 'Unknown Provider',
-      })),
     }
   }
 
