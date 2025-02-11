@@ -2,7 +2,12 @@ import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OLD_BERA_ADDRESS } from '@/lib/constants'
-import { formatBigIntTokenAmount, formatUsd, isEqualAddress } from '@/lib/utils'
+import {
+  formatBigIntTokenAmount,
+  formatTinyAmount,
+  formatUsd,
+  isEqualAddress,
+} from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { type Address, erc20Abi, zeroAddress } from 'viem'
@@ -54,6 +59,11 @@ export const TokenAmount = ({
     query: { enabled: !token && tokenAddress !== OLD_BERA_ADDRESS },
   })
 
+  const tokenCost =
+    token && prices?.[0]
+      ? Number(formatBigIntTokenAmount(tokenAmount, token.decimals)) * prices[0]
+      : 0
+
   return (
     <div className="flex flex-row gap-2 items-center">
       <div className="mt-[3px] min-w-[24px]">
@@ -66,26 +76,30 @@ export const TokenAmount = ({
       <div>
         <p className="text-[14px] font-bold">
           {token
-            ? formatBigIntTokenAmount(tokenAmount, token.decimals, token.symbol)
+            ? `${formatTinyAmount(
+                formatBigIntTokenAmount(tokenAmount, token.decimals),
+              )} ${token.symbol}`
             : delistedTokenData?.[2].result
-              ? formatBigIntTokenAmount(
-                  tokenAmount,
-                  delistedTokenData?.[2].result,
-                  delistedTokenData?.[1].result,
-                )
+              ? `${formatTinyAmount(
+                  formatBigIntTokenAmount(
+                    tokenAmount,
+                    delistedTokenData?.[2].result,
+                  ),
+                )} ${delistedTokenData?.[1].result}`
               : 'Unknown Token'}
         </p>
         {token &&
           (isPriceFetching ? (
             <Skeleton className="h-[10px] w-[30px]" />
-          ) : prices?.[0] ? (
+          ) : (
             <p className="text-[11px]">
-              {formatUsd(
-                Number(formatBigIntTokenAmount(tokenAmount, token.decimals)) *
-                  prices[0],
-              )}
+              {tokenCost > 0.01
+                ? formatUsd(tokenCost)
+                : tokenCost === 0
+                  ? formatUsd(0)
+                  : '<$0.01'}
             </p>
-          ) : null)}
+          ))}
       </div>
     </div>
   )

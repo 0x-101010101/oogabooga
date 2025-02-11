@@ -11,6 +11,7 @@ import TradeInfo from '@/components/trade-info/trade-info'
 import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { usePersistedSlippage } from '@/hooks/use-persisted-slippage'
 import { useSwap } from '@/hooks/use-swap'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { useTokenBalance } from '@/hooks/use-token-balance'
@@ -51,6 +52,7 @@ const SwapForm = ({
 }: SwapFormProps) => {
   const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
+  usePersistedSlippage()
 
   const { chainId } = useObConfig()
 

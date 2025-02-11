@@ -15,8 +15,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { CONFIG } from '@/config/env'
-import { DEFAULT_SLIPPAGE } from '@/hooks/use-swap-form'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 type SwapSettingsDialogProps = {

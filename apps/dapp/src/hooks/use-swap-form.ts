@@ -1,5 +1,6 @@
 import { CONFIG } from '@/config/env'
 import { VALIDATION_MESSAGES } from '@/lib/assets/validation-messages'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
@@ -13,8 +14,6 @@ export type SwapFormFields = {
   isGaslessTx: boolean
   isAgreedWithHighPriceImpact?: boolean
 }
-
-export const DEFAULT_SLIPPAGE = 0.5
 
 export const SWAP_FORM_DEFAULT_VALUES: SwapFormFields = {
   fromTokenAmount: '1',

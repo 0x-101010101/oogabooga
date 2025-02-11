@@ -40,13 +40,18 @@ export const useFetchTradeData = () => {
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  const tokenAmount = useMemo(
+    () =>
+      String(parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals)),
+    [debouncedFromTokenAmount],
+  )
+
   const params: GetTradeDataParams = useMemo(
     () => ({
       tokenIn: fromTokenAddress,
       tokenOut: toTokenAddress,
-      amount: String(
-        parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals),
-      ),
+      amount: tokenAmount,
       maxSlippage: debouncedSlippage / 100,
       to: address ?? DEFAULT_SIMULATION_ADDRESS,
       liquidityProviders:
@@ -57,8 +62,7 @@ export const useFetchTradeData = () => {
     [
       fromTokenAddress,
       toTokenAddress,
-      debouncedFromTokenAmount,
-      fromToken.decimals,
+      tokenAmount,
       debouncedSlippage,
       address,
       debouncedLiquidityProviders,

@@ -26,12 +26,12 @@ import {
 } from 'recharts'
 
 const chartConfig = {
-  transactions: {
-    label: 'Transactions',
+  totalTransactions: {
+    label: 'Total Transactions',
     color: '#404040',
   },
-  volume: {
-    label: 'Volume',
+  cumulativeTransactions: {
+    label: 'Cumulative Transactions',
     color: '#F5C142',
   },
 } satisfies ChartConfig
@@ -140,7 +140,7 @@ const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
             dataKey="totalTransactions"
             onMouseEnter={handleClick}
             yAxisId="left"
-            fill="var(--color-transactions)"
+            fill="var(--color-totalTransactions)"
           >
             {transactionsData.map((_entry, index) => (
               <Cell
@@ -154,7 +154,7 @@ const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
           <Line
             type="monotone"
             dataKey="cumulativeTransactions"
-            stroke="var(--color-volume)"
+            stroke="var(--color-cumulativeTransactions)"
             strokeWidth={2}
             yAxisId="right"
             dot={false}

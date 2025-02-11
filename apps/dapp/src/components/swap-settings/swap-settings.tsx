@@ -2,6 +2,7 @@
 
 import SwapSettingsDialog from '@/components/swap-settings/swap-settings-dialog'
 import { Button } from '@/components/ui/button'
+import UpdateTradeDataButton from '@/components/update-trade-data-button/update-trade-data-button'
 import { usePageSize } from '@/hooks/use-page-size'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -12,19 +13,22 @@ const SwapSettings = () => {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-        className="mt-0! p-0 h-[32px] w-[32px] min-w-0 xl:h-[40px] xl:w-[40px]"
-      >
-        <Image
-          src="/icons/settings.svg"
-          alt="Settings"
-          width={breakpoint === 'xl' ? 20 : 16}
-          height={breakpoint === 'xl' ? 20 : 16}
-        />
-      </Button>
+      <div className="flex flex-row gap-1">
+        <UpdateTradeDataButton />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(true)}
+          className="mt-0! p-0 h-[32px] w-[32px] min-w-0 xl:h-[40px] xl:w-[40px]"
+        >
+          <Image
+            src="/icons/settings.svg"
+            alt="Settings"
+            width={breakpoint === 'xl' ? 20 : 16}
+            height={breakpoint === 'xl' ? 20 : 16}
+          />
+        </Button>
+      </div>
 
       <SwapSettingsDialog open={open} setOpen={setOpen} />
     </>

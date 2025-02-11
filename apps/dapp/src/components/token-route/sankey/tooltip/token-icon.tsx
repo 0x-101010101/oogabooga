@@ -11,17 +11,17 @@ type TokenIconProps = {
 }
 
 const fetchImageData = async (url: string): Promise<string> => {
-  const response = await fetch(url)
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
 
-  if (!response.ok) {
-    const defaultpic = await fetch('/icons/default-token-pic.svg')
-    const blob = await defaultpic.blob()
+    return convertBlobToDataURL(blob)
+  } catch (error) {
+    logger.error('Error fetching image:', error)
+    const defaultPic = await fetch('/icons/default-token-pic.svg')
+    const blob = await defaultPic.blob()
     return convertBlobToDataURL(blob)
   }
-
-  const blob = await response.blob()
-
-  return convertBlobToDataURL(blob)
 }
 
 const TokenIcon = ({ url, width, height, y, x }: TokenIconProps) => {

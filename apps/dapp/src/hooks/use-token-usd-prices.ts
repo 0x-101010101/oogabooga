@@ -12,8 +12,7 @@ export const useTokenUsdPrices = <T extends Token[]>(tokens: T) => {
   const { chainId } = useObConfig()
   const { isFetching, error, data } = useQuery({
     queryKey: ['getTokenPrices', chainId],
-    queryFn: () => getTokenPrices(chainId!),
-    enabled: !!chainId,
+    queryFn: () => getTokenPrices(chainId ?? DEFAULT_CHAIN_ID),
   })
 
   const prices = useMemo(() => {

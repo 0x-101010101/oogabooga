@@ -374,3 +374,8 @@ export const formatLPName = (name: string): string => {
   if (name === 'KodiakPanda') return 'Panda Factory'
   return formatPascal(name)
 }
+
+export const formatTinyAmount = (amount: string): string => {
+  if (Number(amount) < EPSILON) return '<0.000001'
+  return amount
+}

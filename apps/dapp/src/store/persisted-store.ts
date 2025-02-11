@@ -1,5 +1,6 @@
 import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
 import type { HeaderBanners } from '@/components/header/constant'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
@@ -18,6 +19,7 @@ interface ObPersistedState {
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
   gasSpeed: keyof typeof GAS_FEE_TIERS
+  persistedSlippage: number
 }
 
 interface ObPersistedActions {
@@ -32,6 +34,7 @@ interface ObPersistedActions {
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
   setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
   deleteUserToken: (address: Address) => void
+  setPersistedSlippage: (slippage: number) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -48,7 +51,9 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
         staking: true,
       },
       gasSpeed: GAS_FEE_TIERS.standard,
+      persistedSlippage: DEFAULT_SLIPPAGE,
 
+      setPersistedSlippage: (slippage) => set({ persistedSlippage: slippage }),
       deleteUserToken: (address) => {
         set((state) => ({
           userTokens: state.userTokens.filter(
