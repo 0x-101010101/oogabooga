@@ -8,7 +8,8 @@
     "apis/*",
     "apps/*",
     "protocols/*",
-    "cron/*"
+    "cron/*",
+    "infra/*"
   ],
   "scripts": {
     "build": "turbo run build",
