@@ -51,7 +51,6 @@ export const PROD_DOMAIN: Record<
   ExtractorSupportedChainId,
   { url: string; description: string }
 > = {
-  [ChainId.BERACHAIN_ARTIO]: { url: '', description: '' },
   [ChainId.BERACHAIN]: {
     url: 'https://mainnet.api.oogabooga.io',
     description: 'Mainnet API',

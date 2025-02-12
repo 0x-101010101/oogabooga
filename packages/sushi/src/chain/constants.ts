@@ -1,5 +1,4 @@
 export const ChainId = {
-  BERACHAIN_ARTIO: 80085,
   BERACHAIN_BARTIO: 80084,
   BERACHAIN_CARTIO: 80000,
   BERACHAIN: 80094,
@@ -11,7 +10,6 @@ export const isSupportedChainId = (chainId: number): chainId is ChainId => {
 }
 
 export const TESTNET_CHAIN_IDS = [
-  // ChainId.BERACHAIN_ARTIO,
   // ChainId.BERACHAIN_BARTIO,
 ] as const
 export type TestnetChainId = (typeof TESTNET_CHAIN_IDS)[number]

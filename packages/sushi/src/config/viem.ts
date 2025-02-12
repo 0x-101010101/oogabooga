@@ -1,11 +1,5 @@
-import {
-  http,
-  type Address,
-  type Chain,
-  type PublicClientConfig,
-  type Transport,
-} from 'viem'
-import { berachain, berachainTestnet } from 'viem/chains'
+import { http, type Chain, type PublicClientConfig, type Transport } from 'viem'
+import { berachain } from 'viem/chains'
 import { ChainId, type TestnetChainId } from '../chain/index.js'
 
 const berachainBartio = {
@@ -59,32 +53,18 @@ const berachainCArtio = {
 export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
 
 const publicTransports = {
-  [ChainId.BERACHAIN_ARTIO]: http(berachainTestnet.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_BARTIO]: http(berachainBartio.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_CARTIO]: http(berachainCArtio.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN]: http(berachainCArtio.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
-  berachainTestnet,
   berachainBartio,
   berachainCArtio,
   berachain,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
-  [ChainId.BERACHAIN_ARTIO]: {
-    chain: {
-      ...berachainTestnet,
-      contracts: {
-        ...berachainTestnet.contracts,
-        multicall3: {
-          address: '0x9d1dB8253105b007DDDE65Ce262f701814B91125' as Address,
-        },
-      },
-    },
-    transport: publicTransports[ChainId.BERACHAIN_ARTIO],
-  },
   [ChainId.BERACHAIN_BARTIO]: {
     chain: berachainBartio,
     transport: publicTransports[ChainId.BERACHAIN_BARTIO],

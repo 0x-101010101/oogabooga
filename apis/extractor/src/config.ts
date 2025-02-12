@@ -301,26 +301,6 @@ export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
 > = {
-  [ChainId.BERACHAIN_ARTIO]: {
-    client: createPublicClient({
-      ...publicClientConfig[ChainId.BERACHAIN_ARTIO],
-      transport: http(RPC_URL),
-    }),
-    factoriesV2: [
-      henloDexFactory(ChainId.BERACHAIN_ARTIO),
-      kodiakV2Factory(ChainId.BERACHAIN_ARTIO),
-    ],
-    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_ARTIO)],
-    factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_ARTIO)],
-    factoriesAlgebra: [algebraFactory(ChainId.BERACHAIN_ARTIO)],
-    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_ARTIO)],
-    tickHelperContractV3: '0xB61d4eE5CD4EFA4BC293DD3c62d8A448Beb46D46',
-    tickHelperContractAlgebra: '0x04E3B18F455beb9765873755Ee78961cF6Fb1a9e',
-    // Filler, not actually being used
-    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
-    cacheDir: './cache',
-    logDepth: 50,
-  },
   [ChainId.BERACHAIN_BARTIO]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN_BARTIO],

@@ -1,25 +1,6 @@
-import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import type { ChainId } from './constants.js'
 
 const RAW = [
-  {
-    chainId: 80085,
-    explorers: [
-      {
-        name: 'Beratrail',
-        url: 'https://artio.rpc.berachain.com/',
-        standard: 'EIP3091',
-      },
-    ],
-    nativeCurrency: {
-      decimals: 18,
-      name: 'BERA Token',
-      symbol: 'BERA',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/bera.png`,
-    },
-    name: 'Berachain',
-    shortName: 'bera',
-  },
   {
     chainId: 80084,
     explorers: [

@@ -1,11 +1,7 @@
 import { ChainId } from '../chain/index.js'
-import { DAI, HONEY, USDC, USDT, USDT0 } from '../currency/index.js'
+import { DAI, HONEY, type Token, USDC, USDT, USDT0 } from '../currency/index.js'
 
-export const STABLES = {
-  [ChainId.BERACHAIN_ARTIO]: [
-    USDC[ChainId.BERACHAIN_ARTIO],
-    HONEY[ChainId.BERACHAIN_ARTIO],
-  ],
+export const STABLES: { [chain in ChainId]: Token[] } = {
   [ChainId.BERACHAIN_BARTIO]: [
     USDC[ChainId.BERACHAIN_BARTIO],
     HONEY[ChainId.BERACHAIN_BARTIO],

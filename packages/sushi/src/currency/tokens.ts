@@ -1,4 +1,3 @@
-import { ChainId } from '../chain/index.js'
 import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import { Token } from './Token.js'
 import type { TokenTag } from './Type'
@@ -211,14 +210,6 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
     },
     USDC_ADDRESS,
   ) as Record<keyof typeof USDC_ADDRESS, Token>),
-  [ChainId.BERACHAIN_ARTIO]: new Token({
-    chainId: ChainId.BERACHAIN_ARTIO,
-    address: USDC_ADDRESS[ChainId.BERACHAIN_ARTIO],
-    decimals: 18,
-    symbol: 'USDC',
-    name: 'USD Coin',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/usdc.png`,
-  }),
 } as const
 
 export const USDT: Record<keyof typeof USDT_ADDRESS, Token> =
