@@ -100,7 +100,7 @@ export class ExtractorClient {
     // extractor can sometimes take a while to start up and start serving requests
     await this.waitExtractorInit()
     // Constantly looping functions
-    this.updatePools()
+    await this.updatePools()
     this.updateRequestedPairs()
   }
 

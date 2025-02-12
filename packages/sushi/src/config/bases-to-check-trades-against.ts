@@ -677,16 +677,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       address: '0x7838CEc5B11298Ff6a9513Fa385621B765C74174',
       decimals: 18,
       symbol: 'BERO',
-      name: 'Beradrome [BD]',
+      name: 'Beradrome',
       tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN,
-      address: '0x40A8d9efE6A2C6C9D193Cc0A4476767748E68133',
-      decimals: 18,
-      symbol: 'oBERO',
-      name: 'Beradrome Call Option',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/obero.png`,
     }),
   ],
 }

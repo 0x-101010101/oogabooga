@@ -32,7 +32,11 @@ export const {
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
   REDIS_URL: z.string().url(),
-  ENABLE_CACHE: z.boolean().default(true),
+  // coerce.boolean doesnt work by default: https://github.com/colinhacks/zod/discussions/3329
+  ENABLE_CACHE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((x) => x === 'true'),
 })
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
