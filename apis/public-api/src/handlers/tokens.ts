@@ -1,9 +1,6 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { _ } from '@oogabooga/core/radash'
-import { HONEY_ADDRESS, Native } from 'sushi'
-import { BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
-import { zeroAddress } from 'viem'
+import { HONEY_ADDRESS } from 'sushi'
 import { CHAIN_ID, tokenListApi } from '~/config'
 
 const tokenListResponse = t.Array(
@@ -34,10 +31,6 @@ const app = new Elysia({
 }).get(
   '',
   async ({ error }) => {
-    const bases = [
-      { ...Native.onChain(CHAIN_ID), address: zeroAddress },
-      ...BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID],
-    ]
     const { data: tokens, error: tokenErr } = await tokenListApi[
       'token-list'
     ].tokens.get({
@@ -49,9 +42,8 @@ const app = new Elysia({
       logger.error('Token list not found', tokenErr)
       return error(500, 'Token list unavailable')
     }
-    const allTokens = _.unique([...bases, ...tokens], (t) => t.address)
 
-    return allTokens.map((token) => {
+    return tokens.map((token) => {
       return {
         name: token.name ?? '',
         symbol: token.symbol ?? '',
@@ -69,7 +61,7 @@ const app = new Elysia({
     detail: {
       summary: 'Token List',
       description:
-        "Get the list of tokens whitelisted for trading on the Ooga Booga's Smart Order Routing",
+        "Get the list of tokens for trading on the Ooga Booga's Smart Order Routing",
     },
   },
 )

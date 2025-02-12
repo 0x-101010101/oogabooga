@@ -8,8 +8,8 @@
     "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
-    "dev": "bun run --hot src/index.ts | bunx pino-pretty",
-    "start": "bun run --hot src/index.ts 2>&1 | bunx pino-pretty"
+    "dev": "bun run --watch src/index.ts | bunx pino-pretty",
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
     "@oogabooga/config-manager": "workspace:*",

@@ -1,11 +1,7 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
-import { _ } from '@oogabooga/core/radash'
 import { Native } from 'sushi'
-import {
-  BASES_TO_CHECK_TRADES_AGAINST,
-  isExtractorSupportedChainId,
-} from 'sushi/config'
-import { getAddress, zeroAddress } from 'viem'
+import { isExtractorSupportedChainId } from 'sushi/config'
+import { getAddress } from 'viem'
 import { DEFAULT_CHAIN_ID, tokenService } from '../config'
 import { ClientService } from '../types'
 
@@ -34,19 +30,11 @@ export const tokens = new Elysia().get(
       return error(422, 'Unsupported chainId')
     }
 
-    const tradeBases = [
-      { ...Native.onChain(chainIdNumber), address: zeroAddress },
-      ...BASES_TO_CHECK_TRADES_AGAINST[chainIdNumber],
-    ]
-
     const tokens = await tokenService
       .getTokens(chainIdNumber)
       .then((tokens) => tokens.map((t) => ({ ...t, isNative: false })))
 
-    const combinedTokens = _.unique(
-      [...tradeBases, ...tokens],
-      (t) => t.address,
-    )
+    const combinedTokens = [Native.onChain(chainIdNumber), ...tokens]
 
     return combinedTokens.map((token) => ({
       decimals: token.decimals,

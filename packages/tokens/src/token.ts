@@ -28,6 +28,7 @@ export class TokenService {
       .leftJoin(cs.tokenTags, eq(cs.tokens.id, cs.tokenTags.tokenId))
       .leftJoin(cs.tags, eq(cs.tokenTags.tagId, cs.tags.id))
       .groupBy(cs.tokens.id)
+      .orderBy(cs.tokens.id)
       .then((tokens) =>
         tokens.map((token) => ({
           ...token,
