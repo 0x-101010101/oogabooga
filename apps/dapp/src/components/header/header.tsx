@@ -18,7 +18,7 @@ export function Header() {
   return (
     <>
       <HeaderBanner />
-      <header className="lg:border-b px-4 py-2 lg:py-8 2xl:px-20 flex flex-row items-center bg-mainblack z-30 justify-center">
+      <header className="mb-2 lg:border-b px-4 py-2 lg:py-8 2xl:px-20 flex flex-row items-center bg-mainblack z-30 justify-center">
         <div className="w-full max-w-(--breakpoint-xl) flex flex-row justify-between items-center">
           <div className="h-[50px] rounded-lg lg:border justify-start items-center lg:p-2 flex">
             <div className="items-center">

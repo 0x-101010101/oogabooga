@@ -40,7 +40,7 @@ const SwapFormWrapper = () => {
         ) : (
           <div className="flex flex-col gap-1">
             <TestnetBanner />
-            <div className="flex flex-col lg:flex-row gap-2">
+            <div className="flex flex-col lg:flex-row gap-3">
               <SwapForm
                 tradeData={tradeData}
                 isTradeDataLoading={isParamsChangedFetching}
