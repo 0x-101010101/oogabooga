@@ -30,7 +30,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       priceProvider,
     }) => {
       set.headers['cache-control'] =
-        `maxage=${priceProvider.priceUpdateInterval} s-maxage=${priceProvider.priceUpdateInterval}`
+        `maxage=${priceProvider.priceUpdateInterval}, s-maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
 
       if (
