@@ -12,7 +12,9 @@ type TokenIconProps = {
 
 const fetchImageData = async (url: string): Promise<string> => {
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, {
+      mode: 'cors',
+    })
     const blob = await response.blob()
 
     return convertBlobToDataURL(blob)
