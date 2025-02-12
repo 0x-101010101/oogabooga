@@ -16,8 +16,9 @@ export const useBeraPrice = () => {
 
   const currentChainId = (chainId ?? DEFAULT_CHAIN_ID) as SupportedChainIds
   const { data, isFetching, error } = useQuery({
-    queryKey: ['getTokenPrices', chainId],
-    queryFn: () => getTokenPrices(currentChainId),
+    queryKey: ['getTokenPrices'],
+    queryFn: () => getTokenPrices(currentChainId ?? DEFAULT_CHAIN_ID),
+    refetchInterval: 6000,
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])

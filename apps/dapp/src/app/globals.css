@@ -395,3 +395,13 @@
 button {
   cursor: pointer;
 }
+
+.rotate {
+  transition: transform 0.5s;
+  transform: rotate(360deg);
+}
+
+.pushed {
+  transform: scale(0.95);
+  transition: transform 0.1s;
+}

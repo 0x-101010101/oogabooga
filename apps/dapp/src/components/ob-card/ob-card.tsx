@@ -29,7 +29,7 @@ const ObCard: React.FC<ObCardProps> = ({
   isFetching,
 }) => {
   return (
-    <Card className={`w-full border rounded-lg m-2 ${containerClasses}`}>
+    <Card className={`w-full border rounded-lg ${containerClasses}`}>
       {isFetching ? (
         <div className="flex flex-row w-full h-full justify-center items-center">
           <ObLoader />

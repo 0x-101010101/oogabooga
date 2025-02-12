@@ -23,7 +23,7 @@ export const AnalyticsItem = ({
     >
       <p className="font-medium text-[10px] text-[#787878]">{title}</p>
       <p
-        className={`text-primary font-medium ${isMobile ? 'text-[13px] text-white' : 'text-[26px]'}`}
+        className={`text-primary font-medium ${isMobile ? 'text-[13px]' : 'text-[26px]'}`}
       >
         {format === 'usd'
           ? formatUsd(value, digits)

@@ -33,9 +33,10 @@ export const useTokenListBalances = () => {
     refetch: fetchTokenPrices,
     isLoading: isUSDPriceLoading,
   } = useQuery({
-    queryKey: ['getTokenPrices', chainId],
+    queryKey: ['getTokenPrices'],
     queryFn: () => getTokenPrices(chainId ?? DEFAULT_CHAIN_ID),
     enabled: false,
+    refetchInterval: 6000,
   })
 
   const fetchTokenListBalances = async (tokens?: (Token & PriceData)[]) => {

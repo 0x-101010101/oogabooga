@@ -128,7 +128,7 @@ export const TRADE_INFO_TOOlTIPS = {
     'Minimum amount out is the least amount of tokens you will receive from the swap.',
   GAS_FEES:
     'Gas fees are the costs required to successfully conduct a transaction or execute a contract on the Berachain blockchain.',
-  FEES: "On every transaction of which Ooga Booga beats BEX and Kodiak's quote by at least 0.15%, a 0.069% transaction fee is taken.",
+  FEES: "On every transaction of which Ooga Booga beats BeraSwap and Kodiak's quote by at least 0.15%, a 0.069% transaction fee is taken.",
 }
 
 export const DEFAULT_BALANCE_DATA = {
@@ -137,7 +137,7 @@ export const DEFAULT_BALANCE_DATA = {
 }
 
 export const EPSILON = 1e-6
-export const BERA_EPSILON = 0.01
+export const BERA_EPSILON = 0.001
 
 export const BEX_LIQUIDITY_PROVIDER = 'Bex'
 export const KODIAK_LIQUIDITY_PROVIDER = 'Kodiak'

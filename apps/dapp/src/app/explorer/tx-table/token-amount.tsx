@@ -78,14 +78,14 @@ export const TokenAmount = ({
           {token
             ? `${formatTinyAmount(
                 formatBigIntTokenAmount(tokenAmount, token.decimals),
-              )} ${token.symbol}`
+              )} ${token.symbol.toUpperCase()}`
             : delistedTokenData?.[2].result
               ? `${formatTinyAmount(
                   formatBigIntTokenAmount(
                     tokenAmount,
                     delistedTokenData?.[2].result,
                   ),
-                )} ${delistedTokenData?.[1].result}`
+                )} ${delistedTokenData?.[1].result?.toUpperCase()}`
               : 'Unknown Token'}
         </p>
         {token &&

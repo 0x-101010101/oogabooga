@@ -53,7 +53,7 @@ const TradeInfo = ({
   const gasCost = estimatedGasCost
     ? estimatedGasCost > MIN_GAS_COST
       ? roundAmount(estimatedGasCost)
-      : `${`<${MIN_GAS_COST}`}`
+      : `${`<$${MIN_GAS_COST}`}`
     : '-'
 
   return (

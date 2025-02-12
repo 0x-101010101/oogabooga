@@ -25,8 +25,8 @@ const AnalyticsHighlights = ({
   if (isMobile) {
     return (
       <ObCard
-        containerClasses="flex flex-col flex-1  w-full  m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
-        contentClasses="p-2! border-none grow"
+        containerClasses="pb-0! flex flex-col flex-1  w-full  m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
+        contentClasses="pb-0! p-2! border-none grow"
         content={
           isFetching ? (
             <div className="min-h-[94px] pt-[20px] flex flex-row w-full h-full justify-center items-center">
