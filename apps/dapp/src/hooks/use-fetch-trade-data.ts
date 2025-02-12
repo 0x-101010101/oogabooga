@@ -7,7 +7,7 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { mapData } from '@/lib/swap'
-import { isBerachainMainnet } from '@/lib/utils'
+import { isBerachainMainnet, isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
@@ -70,11 +70,12 @@ export const useFetchTradeData = () => {
     ],
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (params.amount !== '0' && data?.status !== ROUTE_UNDEFINED_MESSAGE) {
       setIsParamsChangedFetching(true)
     }
-  }, [params])
+  }, [params, fromTokenAmount])
 
   const enabled = useMemo(
     () => !!Number(debouncedFromTokenAmount) && !!debouncedSlippage,
@@ -99,7 +100,20 @@ export const useFetchTradeData = () => {
 
   return {
     data: mapData(data),
-    isFetching,
+    isFetching:
+      isFetching ||
+      !isEqualAddress(
+        fromToken.address,
+        data?.status !== 'NoWay'
+          ? data?.tokens[data?.tokenFrom]?.address
+          : undefined,
+      ) ||
+      !isEqualAddress(
+        toToken.address,
+        data?.status !== 'NoWay'
+          ? data?.tokens[data?.tokenTo]?.address
+          : undefined,
+      ),
     isLoading,
     isParamsChangedFetching,
     error,

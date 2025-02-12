@@ -140,7 +140,8 @@ const SwapForm = ({
       (gasEstimation.isFetching ||
         (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
     (isSufficientAllowance &&
-      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing))
+      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing)) ||
+    isFetching
 
   return (
     <>
