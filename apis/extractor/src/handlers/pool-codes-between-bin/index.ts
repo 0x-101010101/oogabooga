@@ -11,10 +11,17 @@ async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 's-maxage=60')
   const start = performance.now()
   const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+  const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
 
   if (!blockNumber) {
     return res.status(400).json({
       error: 'Block number is undefined. Cannot serialize pools.',
+    })
+  }
+
+  if (!gasPrice) {
+    return res.status(401).json({
+      error: 'Gas Price is undefined. Cannot serialize pools.',
     })
   }
   const addr0 = req.params['addr0'] as Address
@@ -34,7 +41,7 @@ async function handler(req: Request, res: Response) {
     [token0, ...additional0],
     [token1, ...additional1],
   )
-  const serializedPools = serializePoolsBinary(poolCodes, blockNumber)
+  const serializedPools = serializePoolsBinary(poolCodes, blockNumber, gasPrice)
 
   logger.info(
     `Pools binary serialization: ${poolCodes.length} pools ${Math.round(
