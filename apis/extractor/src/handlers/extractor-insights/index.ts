@@ -23,6 +23,18 @@ async function handler(_: Request, res: Response) {
       extractor.extractorHoneySwapV2?.poolMap || [],
       ([address, poolTracker]) => ({ address, poolTracker }),
     ),
+    beradrome: Array.from(
+      extractor.extractorBeradrome?.poolMap || [],
+      ([address, poolState]) => ({ address, poolState }),
+    ),
+    uniV2: Array.from(
+      extractor.extractorV2?.poolMap || [],
+      ([address, poolState]) => ({ address, poolState }),
+    ),
+    uniV3: Array.from(
+      extractor.extractorV3?.poolMap || [],
+      ([address, poolState]) => ({ address, poolState }),
+    ),
   })
 }
 
