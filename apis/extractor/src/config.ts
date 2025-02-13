@@ -68,7 +68,7 @@ import {
   publicClientConfig,
 } from 'sushi/config'
 import { LiquidityProviders } from 'sushi/router'
-import { http, createPublicClient, webSocket, zeroAddress } from 'viem'
+import { http, createPublicClient, zeroAddress } from 'viem'
 
 export const {
   PORT,
@@ -77,12 +77,10 @@ export const {
   CHAIN_ID,
   NODE_ENV,
   TOKEN_LIST_API,
-  WS_RPC_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
   TOKEN_LIST_API: z.string().url(),
-  WS_RPC_URL: z.string().url(),
 })
 
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
@@ -375,7 +373,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: IS_PROD ? http(RPC_URL) : webSocket(WS_RPC_URL),
+      transport: http(RPC_URL),
       batch: {
         multicall: true,
       },
