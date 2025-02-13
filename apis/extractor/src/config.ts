@@ -375,7 +375,7 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: IS_PROD ? webSocket(WS_RPC_URL) : http(RPC_URL),
+      transport: IS_PROD ? http(RPC_URL) : webSocket(WS_RPC_URL),
       batch: {
         multicall: true,
       },
