@@ -373,11 +373,11 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
-      transport: http(RPC_URL, {}),
+      transport: http(RPC_URL),
       batch: {
         multicall: true,
       },
-      pollingInterval: 1_000,
+      pollingInterval: 500,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),
