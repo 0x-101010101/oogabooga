@@ -167,6 +167,7 @@ export class SwapService {
         tokenOut,
         gasPrice,
         liquidityProviders,
+        config?.obFlow,
       )
       route = res.route
       bestCompetitorAmountOut = res.bestCompetitorAmountOut

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import bearer from '@elysiajs/bearer'
 import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import type { Db } from '@oogabooga/database'
 import { oogaBuckApiKeys } from '@oogabooga/database/src/schema/main-schema'
 import { count, eq } from 'drizzle-orm'
@@ -36,10 +37,12 @@ export const auth = (db: Db) =>
       }
     })
     .onBeforeHandle({ as: 'scoped' }, async ({ db, hashedApiKey, error }) => {
+      const start = performance.now()
       const [res] = await db
         .select({ count: count() })
         .from(oogaBuckApiKeys)
         .where(eq(oogaBuckApiKeys.hashedApiKey, hashedApiKey))
+      logger.info(`Time passed ${performance.now() - start}`)
       if (res.count === 0) {
         return error('Unauthorized')
       }

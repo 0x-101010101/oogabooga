@@ -41,6 +41,7 @@ function tokenPairId(t0: string | Type, t1: string | Type) {
 export type PoolFetcherConfig = {
   customBases?: Type[]
   excludedTokens?: Address[]
+  obFlow?: number
 }
 
 export class ExtractorClient {

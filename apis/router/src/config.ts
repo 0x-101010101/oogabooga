@@ -35,6 +35,8 @@ export const {
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
 })
 
+export const IS_PROD = NODE_ENV === 'production'
+
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
   // [ChainId.BSC]: {
   //   experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated

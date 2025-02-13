@@ -8,6 +8,7 @@ import swapRequestStatistics, {
 import {
   CHAIN_ID,
   ENABLE_CACHE,
+  IS_PROD,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   redis,
 } from '../../config'
@@ -82,6 +83,9 @@ export const swapController = new Elysia({
           maxSlippage: maxSlippage ?? 0.02,
           referralCode: 1,
           liquidityProviders,
+          config: {
+            obFlow: IS_PROD ? undefined : 100,
+          },
         })
 
         swapRequestStatistics.requestWasProcessed(statistics, true)

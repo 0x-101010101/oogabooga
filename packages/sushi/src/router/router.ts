@@ -198,6 +198,7 @@ export class Router {
     toToken: Type,
     gasPrice: number,
     providers?: LiquidityProviders[], // all providers if undefined
+    obFlow?: number,
     poolFilter?: PoolFilter,
   ): {
     route: MultiRouteOB
@@ -213,7 +214,7 @@ export class Router {
       gasPrice,
       providers,
       poolFilter,
-      // 100,
+      obFlow,
     )
 
     if (obRoute.status === 'NoWay') {
