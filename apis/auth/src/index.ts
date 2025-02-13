@@ -15,7 +15,7 @@ export const verifyAuth = async (
   token: string,
 ): Promise<string | undefined> => {
   const hashedApiKey = hashApiKey(token)
-  if (cache.get(hashedApiKey)) {
+  if (cache.has(hashedApiKey)) {
     return hashedApiKey
   }
   const res = await db.query.apiKeys.findFirst({
@@ -28,7 +28,7 @@ export const verifyAuth = async (
     return
   }
 
-  cache.set(hashedApiKey, true)
+  cache.add(hashedApiKey)
   return hashedApiKey
 }
 
@@ -43,7 +43,9 @@ createElysiaCore({
       return c.error(401, 'Unauthorized')
     }
 
+    const start = performance.now()
     const hashedApiKey = await verifyAuth(c.bearer)
+    logger.info(`Time passed ${performance.now() - start}`)
 
     if (!hashedApiKey) {
       return c.error(401, 'Unauthorized')
