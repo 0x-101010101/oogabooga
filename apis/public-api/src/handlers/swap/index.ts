@@ -57,11 +57,15 @@ const app = new Elysia({
         })
 
         if (swapInfo.status === RouteStatus.NoWay) {
-          return { status: RouteStatus.NoWay }
+          return {
+            status: RouteStatus.NoWay,
+            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+          }
         }
 
         const routeMetadata = {
           status: swapInfo.status,
+          blockNumber: routerProvider.extractorClient.lastProcessedBlock,
 
           tokenFrom: swapInfo.routeMetadata.tokenFrom!,
           tokenTo: swapInfo.routeMetadata.tokenTo!,

@@ -120,6 +120,9 @@ const tradeMetadata = (options?: ObjectOptions) =>
           example: RouteStatus.Success,
         },
       ),
+      blockNumber: t.Number({
+        default: 1068258,
+      }),
       tokenFrom: t.Number({
         example: 1,
         description: 'Token index from `tokens` array',
@@ -162,6 +165,9 @@ export const swapResponse = t.Union(
     t.Object(
       {
         status: t.Literal(RouteStatus.NoWay, { example: RouteStatus.NoWay }),
+        blockNumber: t.Number({
+          default: 1068258,
+        }),
       },
       {
         title: 'No Route Available',

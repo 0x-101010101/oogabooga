@@ -87,12 +87,16 @@ export const swapController = new Elysia({
         swapRequestStatistics.requestWasProcessed(statistics, true)
 
         if (swapResult.status === 'NoWay') {
-          return swapResult
+          return {
+            ...swapResult,
+            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+          }
         }
 
         if (swapResult.hasExecutionArgs) {
           return {
             status: swapResult.status,
+            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
             ...swapResult.routeMetadata,
             hasExecutionArgs: true,
             routerAddr: swapResult.routerAddr,
@@ -102,6 +106,7 @@ export const swapController = new Elysia({
 
         return {
           status: swapResult.status,
+          blockNumber: routerProvider.extractorClient.lastProcessedBlock,
           hasExecutionArgs: false,
           ...swapResult.routeMetadata,
         } as const

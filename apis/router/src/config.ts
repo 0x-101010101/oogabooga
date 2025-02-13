@@ -1,5 +1,5 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
-import { z } from '@oogabooga/core/zod'
+import { z, zBoolean } from '@oogabooga/core/zod'
 import { ioredis } from '@oogabooga/router'
 import type { ChainId } from 'sushi/chain'
 import { isOBRouterSupportedChainId } from 'sushi/config'
@@ -32,11 +32,7 @@ export const {
   RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
   REDIS_URL: z.string().url(),
-  // coerce.boolean doesnt work by default: https://github.com/colinhacks/zod/discussions/3329
-  ENABLE_CACHE: z
-    .enum(['true', 'false'])
-    .default('true')
-    .transform((x) => x === 'true'),
+  ENABLE_CACHE: zBoolean({ defaultValue: true }),
 })
 
 export const ROUTER_CONFIG: Record<number, Record<string, any>> = {

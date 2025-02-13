@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
-import { z } from '@oogabooga/core/zod'
+import { z, zBoolean } from '@oogabooga/core/zod'
 import { ioredis } from '@oogabooga/router'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { ChainId } from 'sushi'
@@ -39,7 +39,7 @@ export const {
   EXTRACTOR_SERVER: z.string().url(),
   TOKEN_LIST_API: z.string().url(),
   REDIS_URL: z.string().url(),
-  ENABLE_CACHE: z.boolean().default(true),
+  ENABLE_CACHE: zBoolean({ defaultValue: true }),
 })
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
