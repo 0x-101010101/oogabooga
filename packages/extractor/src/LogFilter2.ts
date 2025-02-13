@@ -163,6 +163,10 @@ export class LogFilter2 {
         onBlock: async (block) => {
           this.addBlock(block, true)
         },
+        onError: (e) => {
+          logger.extractorError('watchBlocks error', e)
+          this.restart()
+        },
       })
     }
   }
