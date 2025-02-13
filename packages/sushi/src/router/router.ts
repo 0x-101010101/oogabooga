@@ -213,6 +213,7 @@ export class Router {
       gasPrice,
       providers,
       poolFilter,
+      // 100,
     )
 
     if (obRoute.status === 'NoWay') {
@@ -276,6 +277,7 @@ export class Router {
         gasPrice,
         lps,
         poolFilter,
+        10,
       )
 
       return {
@@ -302,7 +304,7 @@ export class Router {
 
     // Should not usually happen, but if it does then give it to the competitor
     if (bestRoute.source !== Competitor.OogaBooga) {
-      // logger.info('Ooga booga is not the best route', { allRoutesOrdered })
+      logger.info('Ooga booga is not the best route', { allRoutesOrdered })
 
       // Only use the routes that satisfy providers filter
       const approvedRoutes = providers
@@ -389,6 +391,7 @@ export class Router {
     gasPrice: number,
     providers?: LiquidityProviders[], // all providers if undefined
     poolFilter?: PoolFilter,
+    flow?: number,
   ): MultiRoute {
     const networks: NetworkInfo[] = [
       {
@@ -425,6 +428,7 @@ export class Router {
       pools,
       networks,
       gasPrice,
+      flow,
     )
 
     return {
