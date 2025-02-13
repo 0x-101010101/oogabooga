@@ -5,9 +5,11 @@ import { useToastMessages } from '@/hooks/use-toast-messages'
 import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
 import { getErrorArray } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { type Address, erc20Abi } from 'viem'
 import { useAccount, useReadContract } from 'wagmi'
+
+const REFETCH_INTERVAL = 1000
 
 type UseAllowanceParams = {
   token: Token | undefined
@@ -25,6 +27,9 @@ export const useAllowance = ({
   const queryClient = useQueryClient()
   const { address } = useAccount()
   const { showErrorToast } = useErrorToast()
+  const [refetchInterval, setRefetchInterval] = useState<
+    typeof REFETCH_INTERVAL | false
+  >(false)
 
   const {
     data: allowanceData,
@@ -37,6 +42,7 @@ export const useAllowance = ({
     functionName: 'allowance',
     args: [address!, contractAddress!],
     query: {
+      refetchInterval,
       enabled:
         !token?.isNative &&
         !!address &&
@@ -55,6 +61,7 @@ export const useAllowance = ({
   const { writeContract, isPending, error } = useObWriteContract({
     onSuccess: () => {
       refetch()
+      setRefetchInterval(REFETCH_INTERVAL)
       queryClient.invalidateQueries({ queryKey: ['estimateGas'] })
     },
     successMessage: 'Approval successful!',
@@ -76,6 +83,12 @@ export const useAllowance = ({
 
   const isSufficientAllowance =
     token?.isNative || (allowanceData ?? Number.MAX_SAFE_INTEGER) >= amount
+
+  useEffect(() => {
+    if (refetchInterval && isSufficientAllowance) {
+      setRefetchInterval(false)
+    }
+  }, [isSufficientAllowance, refetchInterval])
 
   return {
     isSufficientAllowance,
