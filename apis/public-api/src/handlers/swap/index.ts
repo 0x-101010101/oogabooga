@@ -2,13 +2,7 @@ import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
 import { RouteStatus } from 'sushi/tines'
-import {
-  CHAIN_ID,
-  ENABLE_CACHE,
-  EXECUTOR_ADDRESS,
-  ROUTER_ADDRESS,
-  redis,
-} from '~/config'
+import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
 import { routerProvider } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
 
@@ -20,7 +14,7 @@ const app = new Elysia({
 })
   .decorate({
     routerProvider,
-    swapService: new SwapService(routerProvider, redis, CHAIN_ID, ENABLE_CACHE),
+    swapService: new SwapService(routerProvider, redis, ENABLE_CACHE),
   })
   .get(
     '',
@@ -44,6 +38,13 @@ const app = new Elysia({
           )
         }
 
+        const blockNumber =
+          routerProvider.extractorClient.lastProcessedBlock ?? 0
+
+        if (blockNumber === 0) {
+          logger.error('Block number was not found on extractorClient')
+        }
+
         const swapInfo = await swapService.swap({
           tokenIn: tokenIn,
           tokenOut: tokenOut,
@@ -59,13 +60,13 @@ const app = new Elysia({
         if (swapInfo.status === RouteStatus.NoWay) {
           return {
             status: RouteStatus.NoWay,
-            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+            blockNumber,
           }
         }
 
         const routeMetadata = {
           status: swapInfo.status,
-          blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+          blockNumber,
 
           tokenFrom: swapInfo.routeMetadata.tokenFrom!,
           tokenTo: swapInfo.routeMetadata.tokenTo!,

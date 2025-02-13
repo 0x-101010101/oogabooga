@@ -2,6 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import type Redis from 'ioredis'
 import {
+  type ChainId,
   type CompetitorOutcomes,
   type LiquidityProviders,
   type MultiRouteOB,
@@ -16,7 +17,6 @@ import {
   makeAPIOBObjectFull,
   multiRouteOBSchema,
 } from 'sushi'
-import type { ExtractorSupportedChainId } from 'sushi/config'
 import { RouteStatus } from 'sushi/tines'
 import type { Address } from 'viem'
 import type { PoolFetcherConfig } from './ExtractorClient'
@@ -41,12 +41,15 @@ type SwapCacheKeyParams = {
 const CACHE_EXPIRY = 10
 
 export class SwapService {
+  chainId: ChainId
+
   constructor(
     readonly routerProvider: RouterProvider,
     readonly cache: Redis,
-    readonly chainId: ExtractorSupportedChainId,
     readonly enableCache: boolean,
-  ) {}
+  ) {
+    this.chainId = routerProvider.extractorClient.chainId
+  }
 
   private getSwapKey(params: SwapCacheKeyParams) {
     return `swap:${params.chainId}:${params.tokenIn}:${params.tokenOut}:${params.amountIn}:${params.block}:${params.liquidityProviders}`

@@ -22,7 +22,7 @@ export const swapController = new Elysia({
 })
   .decorate({
     routerProvider,
-    swapService: new SwapService(routerProvider, redis, CHAIN_ID, ENABLE_CACHE),
+    swapService: new SwapService(routerProvider, redis, ENABLE_CACHE),
   })
   .get(
     '', // Dynamic path component
