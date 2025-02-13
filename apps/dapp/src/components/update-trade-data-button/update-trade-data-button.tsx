@@ -42,7 +42,7 @@ const UpdateTradeDataButton = () => {
         className={`${rotate ? 'rotate' : ''}`}
       />
       <span className={`${isLessXL ? '' : 'ml-2'}`}>
-        {isLessXL ? '' : 'Update'}
+        {isLessXL ? '' : 'Refresh'}
       </span>
     </Button>
   )

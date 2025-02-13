@@ -18,15 +18,17 @@ const AnalyticsHighlights = ({
   fieldNames,
   digits = 2,
 }: AnalyticsHighlightsProps) => {
-  const { isMobile } = usePageSize()
+  const { isMobile, breakpoint } = usePageSize()
 
   if (!data) return null
+
+  const isXsBreakpoint = breakpoint === 'xs'
 
   if (isMobile) {
     return (
       <ObCard
         containerClasses="pb-0! flex flex-col flex-1  w-full  m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
-        contentClasses="pb-0! p-2! border-none grow"
+        contentClasses="pb-0! p-2! pr-2! border-none grow"
         content={
           isFetching ? (
             <div className="min-h-[94px] pt-[20px] flex flex-row w-full h-full justify-center items-center">
@@ -34,7 +36,7 @@ const AnalyticsHighlights = ({
             </div>
           ) : (
             <div
-              className={`flex flex-row justify-between ${isMobile ? 'gap-2 p-1' : 'gap-4'} flex-wrap`}
+              className={`flex flex-row justify-between ${isXsBreakpoint ? 'gap-2 p-1 grid grid-cols-3' : 'gap-4'} flex-wrap`}
             >
               {Object.keys(data).map((item) => (
                 <AnalyticsItem
