@@ -207,7 +207,7 @@ export class SwapAnalytics {
 
     return {
       totalUsers,
-      totalVolume: 112_391_886, //todo change this once historic pricing is implemented
+      totalVolume: Math.max(112_391_886, totalVolume), //todo change this once historic pricing is implemented
     }
   }
 
@@ -361,7 +361,10 @@ export class SwapAnalytics {
     return {
       ...generalStats[0],
       // totalVolume: _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
-      totalVolume: 112_391_886, //todo change this once historic pricing is implemented
+      totalVolume: Math.max(
+        112_391_886,
+        _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
+      ), //todo change this once historic pricing is implemented
       last24hVolume: _.sum(currencyVolumeStats.map((x) => x.last24hVolume)),
       totalVolumesByToken: currencyVolumeStats,
     }
