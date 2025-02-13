@@ -1,6 +1,6 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, PORT, ROUTER_CONFIG } from './config'
+import { CHAIN_ID, PORT, ROUTER_CONFIG, redis } from './config'
 
 import swapRequestStatistics from './SwapRequestStatistics.js'
 import { contracts } from './handlers/contracts'
@@ -24,7 +24,9 @@ export async function start() {
   return createElysiaCore({
     port: PORT,
     logger,
-    isHealthy: () => routerProvider.ready,
+    isHealthy: () => {
+      return routerProvider.ready && redis.status === 'ready'
+    },
     prefix: '/route',
   })
     .use(liquidityProviders)
