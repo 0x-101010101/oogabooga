@@ -36,6 +36,7 @@ async function handlerAll(_req: Request, res: Response) {
     const poolCodes = extractor.getCurrentPoolCodes()
 
     const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+    const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
 
     if (!blockNumber) {
       return res.status(400).json({
@@ -43,10 +44,15 @@ async function handlerAll(_req: Request, res: Response) {
       })
     }
 
-    lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, {
+    if (!gasPrice) {
+      return res.status(401).json({
+        error: 'Gas Price is undefined. Cannot serialize pools.',
+      })
+    }
+
+    lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {
       stateId: 1,
       prevStateId: 0,
-      blockNumber: extractor.logFilter.lastProcessedBlock,
     })
     lastPoolsSerializationTime = Date.now()
     logger.info(
@@ -79,8 +85,9 @@ function updateLastState(blockNumber: number, force = false): number {
     return lastStateId // updated recently
   if (newStateId === lastStateId) ++newStateId // can be equal theoretically
   const newPools = extractor.getCurrentPoolCodesUpdate()
+  const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
 
-  const diff = serializePoolsBinary(newPools, blockNumber, {
+  const diff = serializePoolsBinary(newPools, blockNumber, gasPrice, {
     stateId: newStateId,
     prevStateId: lastStateId,
   })
@@ -95,7 +102,9 @@ function updateLastState(blockNumber: number, force = false): number {
 
 function makeNewAllPoolsBin(blockNumber: number, newstateId: number) {
   const pools = extractor.getCurrentPoolCodes()
-  const diff = serializePoolsBinary(pools, blockNumber, {
+  const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
+
+  const diff = serializePoolsBinary(pools, blockNumber, gasPrice, {
     stateId: newstateId,
     prevStateId: 0,
   })

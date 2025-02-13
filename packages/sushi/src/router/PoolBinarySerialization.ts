@@ -79,11 +79,13 @@ const FEE_FRACTIONS = 10_000_000
 export function serializePoolsBinary(
   pools: PoolCode[],
   blockNumber: number,
+  gasPrice: number,
   extraData?: any,
 ): Uint8Array {
   const stream = new BinWriteStream()
   stream.str16(JSON.stringify(extraData ?? {}))
   stream.uint64(blockNumber)
+  stream.uint64(gasPrice)
   stream.float64(Number(pools[0]?.pool.token0.chainId ?? 0))
   const CurveCoreSerialized = new Set<string>()
   const BalV2CoreSerialized = new Set<string>()
@@ -393,6 +395,7 @@ export function deserializePoolsBinary(
   // newTokens: Token[]
   // existedTokensNumber: number
   blockNumber: number
+  gasPrice: number
   extraData: any
   finish: number
 } {
@@ -400,6 +403,7 @@ export function deserializePoolsBinary(
   stream.skip(start)
   const extraData = JSON.parse(stream.str16())
   const blockNumber = stream.uint64()
+  const gasPrice = stream.uint64()
 
   const chainId = stream.float64() as ChainId
   const tokensNum = stream.uint24()
@@ -550,7 +554,7 @@ export function deserializePoolsBinary(
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
   }
-  return { pools, blockNumber, extraData, finish: stream.position }
+  return { pools, blockNumber, gasPrice, extraData, finish: stream.position }
 }
 
 function readCPRPool(
@@ -1263,10 +1267,11 @@ function cmpArrObj<T extends Record<string, any>>(
 export function testPoolSerialization(
   poolsA: PoolCode[],
   blockNumber: number,
+  gasPrice: number,
   existedTokens?: (a: string) => Token | undefined,
 ): boolean {
   const t0 = performance.now()
-  const data = serializePoolsBinary(poolsA, blockNumber)
+  const data = serializePoolsBinary(poolsA, blockNumber, gasPrice)
   const t1 = performance.now()
   const { pools: poolsB } = deserializePoolsBinary(data, 0, existedTokens)
   const t2 = performance.now()

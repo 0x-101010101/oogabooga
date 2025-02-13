@@ -12,7 +12,7 @@ import {
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   redis,
 } from '../../config'
-import { routerProvider } from '../../services'
+import { extractorClient } from '../../services'
 import { querySwapSchema } from './schema'
 
 const routerAddress = OB_ROUTER_ADDRESS[CHAIN_ID]
@@ -22,8 +22,8 @@ export const swapController = new Elysia({
   prefix: '/swap/v1', // Static prefix
 })
   .decorate({
-    routerProvider,
-    swapService: new SwapService(routerProvider, redis, ENABLE_CACHE),
+    extractorClient,
+    swapService: new SwapService(extractorClient, redis, ENABLE_CACHE),
   })
   .get(
     '', // Dynamic path component
@@ -37,7 +37,7 @@ export const swapController = new Elysia({
         liquidityProviders = [],
       },
       set,
-      routerProvider,
+      extractorClient,
       swapService,
       error,
     }) => {
@@ -46,8 +46,7 @@ export const swapController = new Elysia({
       const statistics = swapRequestStatistics.requestProcessingStart()
 
       if (
-        routerProvider.extractorClient.lastUpdatedTimestamp +
-          MAX_TIME_WITHOUT_NETWORK_UPDATE <
+        extractorClient.lastUpdatedTimestamp + MAX_TIME_WITHOUT_NETWORK_UPDATE <
         Date.now()
       ) {
         logger.error(
@@ -59,8 +58,8 @@ export const swapController = new Elysia({
         return error(500, `Network ${CHAIN_ID} data timeout`)
       }
 
-      const tokenIn = await routerProvider.extractorClient.getToken(_tokenIn)
-      const tokenOut = await routerProvider.extractorClient.getToken(_tokenOut)
+      const tokenIn = await extractorClient.getToken(_tokenIn)
+      const tokenOut = await extractorClient.getToken(_tokenOut)
 
       if (!tokenIn || !tokenOut) {
         swapRequestStatistics.requestRejected(
@@ -70,6 +69,17 @@ export const swapController = new Elysia({
           422,
           `Unknown token ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
         )
+      }
+
+      const blockNumber = extractorClient.lastProcessedBlock ?? 0
+      const gasPrice = extractorClient.currentGasPrice ?? 0
+
+      if (blockNumber === 0) {
+        logger.error('Block number was not found on extractorClient')
+      }
+
+      if (gasPrice === 0) {
+        return error(422, `Unable to Fetch GasPrice`)
       }
 
       try {
@@ -83,6 +93,7 @@ export const swapController = new Elysia({
           maxSlippage: maxSlippage ?? 0.02,
           referralCode: 1,
           liquidityProviders,
+          gasPrice,
           config: {
             obFlow: IS_PROD ? undefined : 100,
           },
@@ -93,14 +104,14 @@ export const swapController = new Elysia({
         if (swapResult.status === 'NoWay') {
           return {
             ...swapResult,
-            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+            blockNumber,
           }
         }
 
         if (swapResult.hasExecutionArgs) {
           return {
             status: swapResult.status,
-            blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+            blockNumber: extractorClient.lastProcessedBlock,
             ...swapResult.routeMetadata,
             hasExecutionArgs: true,
             routerAddr: swapResult.routerAddr,
@@ -110,7 +121,8 @@ export const swapController = new Elysia({
 
         return {
           status: swapResult.status,
-          blockNumber: routerProvider.extractorClient.lastProcessedBlock,
+          blockNumber: extractorClient.lastProcessedBlock,
+          gasPrice,
           hasExecutionArgs: false,
           ...swapResult.routeMetadata,
         } as const

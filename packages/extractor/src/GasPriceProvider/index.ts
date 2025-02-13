@@ -1,0 +1,1 @@
+export { GasPriceProvider } from './GasPriceProvider'

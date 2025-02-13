@@ -19,8 +19,7 @@ import {
 } from 'sushi'
 import { RouteStatus } from 'sushi/tines'
 import type { Address } from 'viem'
-import type { PoolFetcherConfig } from './ExtractorClient'
-import type { RouterProvider } from './RouterProvider'
+import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
 
 const swapCacheBodySchema = z.object({
   route: multiRouteOBSchema,
@@ -44,11 +43,11 @@ export class SwapService {
   chainId: ChainId
 
   constructor(
-    readonly routerProvider: RouterProvider,
+    readonly extractorClient: ExtractorClient,
     readonly cache: Redis,
     readonly enableCache: boolean,
   ) {
-    this.chainId = routerProvider.extractorClient.chainId
+    this.chainId = extractorClient.chainId
   }
 
   private getSwapKey(params: SwapCacheKeyParams) {
@@ -107,6 +106,7 @@ export class SwapService {
     to,
     liquidityProviders,
     config,
+    gasPrice,
   }: {
     tokenIn: Type
     tokenOut: Type
@@ -115,13 +115,12 @@ export class SwapService {
     executorAddress: Address
     maxSlippage: number
     referralCode: number
+    gasPrice: number
     to?: Address | undefined
     liquidityProviders?: LiquidityProviders[] | undefined
     config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
-    const { extractorClient, gasPriceProvider } = this.routerProvider
-
-    const poolCodesMap = await extractorClient.getKnownPoolsForTokens(
+    const poolCodesMap = await this.extractorClient.getKnownPoolsForTokens(
       tokenIn,
       tokenOut,
       config,
@@ -140,7 +139,7 @@ export class SwapService {
 
     const swapCacheKeyParams = {
       chainId: this.chainId,
-      block: extractorClient.lastProcessedBlock ?? 0,
+      block: this.extractorClient.lastProcessedBlock ?? 0,
       tokenIn: tokenIn.address,
       tokenOut: tokenOut.address,
       amountIn,
@@ -158,7 +157,6 @@ export class SwapService {
       competitors = swapCache.competitors
       route = swapCache.route
     } else {
-      const gasPrice = gasPriceProvider.currGasPrice
       const res = Router.findBestRouteOB(
         poolCodesMap,
         this.chainId,

@@ -1,12 +1,12 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { LiquidityProviders } from 'sushi'
-import { routerProvider } from '~/providers'
+import { extractorClient } from '~/providers'
 
 const liquiditySourcesApi = new Elysia({
   prefix: '/liquidity-sources',
   tags: ['Liquidity Sources'],
 })
-  .decorate('extractor', routerProvider.extractorClient)
+  .decorate('extractor', extractorClient)
   .get(
     '',
     async ({ set, extractor }) => {

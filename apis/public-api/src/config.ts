@@ -15,9 +15,6 @@ import type { Address } from 'viem'
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = 3_000
 
-// How often to update gas prices from public client
-export const GAS_PRICE_UPDATE_INTERVAL = 6_000
-
 // How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = 120_000
 

@@ -8,12 +8,12 @@ import { liquidityProviders } from './handlers/liquidityProviders'
 import { prices } from './handlers/price/index.js'
 import { swapController } from './handlers/swap'
 import { token } from './handlers/token'
-import { priceProvider, routerProvider } from './services'
+import { extractorClient, priceProvider } from './services'
 
 export async function start() {
   swapRequestStatistics.start()
 
-  await routerProvider.start()
+  await extractorClient.start()
 
   if (
     ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
@@ -25,7 +25,7 @@ export async function start() {
     port: PORT,
     logger,
     isHealthy: () => {
-      return routerProvider.ready && redis.status === 'ready'
+      return extractorClient.ready && redis.status === 'ready'
     },
     prefix: '/route',
   })

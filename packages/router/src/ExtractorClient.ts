@@ -60,6 +60,7 @@ export class ExtractorClient {
   pricer: IncrementalPricer
   debugPrint = false
   public lastProcessedBlock?: number
+  public currentGasPrice?: number
 
   constructor(
     chainId: ChainId,
@@ -245,6 +246,7 @@ export class ExtractorClient {
           const {
             pools,
             blockNumber,
+            gasPrice,
             extraData: { stateId, prevStateId },
             finish,
           } = deserializePoolsBinary(data, pos, (addr: string) => {
@@ -253,6 +255,7 @@ export class ExtractorClient {
 
           pos = finish
           this.lastProcessedBlock = blockNumber
+          this.currentGasPrice = gasPrice
 
           if (prevStateId === 0) {
             this.poolCodesMap.clear()

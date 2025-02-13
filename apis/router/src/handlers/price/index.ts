@@ -5,7 +5,7 @@ import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
 import type { Address } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
-import { priceProvider, routerProvider } from '../../services.js'
+import { extractorClient, priceProvider } from '../../services.js'
 import {
   Currency,
   allPricesSchema,
@@ -18,7 +18,7 @@ priceStatistics.start()
 
 export const prices = new Elysia({ prefix: `/price/v1` })
   .decorate({
-    routerProvider,
+    extractorClient,
     priceProvider,
   })
   .get(
@@ -26,7 +26,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     ({
       set,
       query: { currency = Currency.USD, oldPrices },
-      routerProvider,
+      extractorClient,
       priceProvider,
     }) => {
       set.headers['cache-control'] =
@@ -38,9 +38,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
           true &&
         oldPrices !== true
       ) {
-        return currency === Currency.USD
-          ? routerProvider.extractorClient.getPrices()
-          : {}
+        return currency === Currency.USD ? extractorClient.getPrices() : {}
       }
 
       // Inject bera as zeroaddress on prices if it exists
@@ -58,7 +56,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     '/:address',
     ({
       set,
-      routerProvider,
+      extractorClient,
       priceProvider,
       params: { address },
       query: { currency = Currency.USD, oldPrices, reasoning },
@@ -72,13 +70,11 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       ) {
         if (reasoning) {
           return makeHTMLReasoning(
-            routerProvider.extractorClient.getPriceReasoning(address) ?? [
-              'Internal Error',
-            ],
+            extractorClient.getPriceReasoning(address) ?? ['Internal Error'],
           )
         }
         if (currency === Currency.USD) {
-          const price = routerProvider.extractorClient.getPrice(address)
+          const price = extractorClient.getPrice(address)
           if (price !== undefined) {
             priceStatistics.addKnownRequest()
             return price
@@ -91,7 +87,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
         if (reasoning) {
           return makeHTMLReasoning(
             getTokenPriceReasoning(
-              routerProvider.extractorClient
+              extractorClient
                 .getCurrentPoolCodes()
                 .map((p) => p.pool) as RPool[],
               (USDT[CHAIN_ID as keyof typeof USDT] ??

@@ -2,14 +2,14 @@ import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import type { Type } from 'sushi/currency'
 import { zeroAddress } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
-import { routerProvider } from '../../services.js'
+import { extractorClient } from '../../services.js'
 
 const tokenStatistics = new RequestStatistics('Tokens', 60_000) // update log once per min
 tokenStatistics.start()
 
 export const token = new Elysia()
   .decorate({
-    extractor: routerProvider.extractorClient,
+    extractor: extractorClient,
   })
   .get(
     `/token/v1/:address`,

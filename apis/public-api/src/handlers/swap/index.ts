@@ -3,7 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import { SwapService } from '@oogabooga/router'
 import { RouteStatus } from 'sushi/tines'
 import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
-import { routerProvider } from '~/providers'
+import { extractorClient } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
 
 const app = new Elysia({
@@ -13,21 +13,17 @@ const app = new Elysia({
   },
 })
   .decorate({
-    routerProvider,
-    swapService: new SwapService(routerProvider, redis, ENABLE_CACHE),
+    extractorClient,
+    swapService: new SwapService(extractorClient, redis, ENABLE_CACHE),
   })
   .get(
     '',
-    async ({ query, error, routerProvider, swapService }) => {
+    async ({ query, error, extractorClient, swapService }) => {
       const amount = query.amount ?? 10n ** 18n
 
       try {
-        const tokenIn = await routerProvider.extractorClient.getToken(
-          query.tokenIn,
-        )
-        const tokenOut = await routerProvider.extractorClient.getToken(
-          query.tokenOut,
-        )
+        const tokenIn = await extractorClient.getToken(query.tokenIn)
+        const tokenOut = await extractorClient.getToken(query.tokenOut)
 
         if (!tokenIn || !tokenOut) {
           return error(
@@ -38,11 +34,15 @@ const app = new Elysia({
           )
         }
 
-        const blockNumber =
-          routerProvider.extractorClient.lastProcessedBlock ?? 0
+        const blockNumber = extractorClient.lastProcessedBlock ?? 0
+        const gasPrice = extractorClient.currentGasPrice ?? 0
 
         if (blockNumber === 0) {
           logger.error('Block number was not found on extractorClient')
+        }
+
+        if (gasPrice === 0) {
+          return error(422, `Unable to Fetch GasPrice`)
         }
 
         const swapInfo = await swapService.swap({
@@ -55,6 +55,7 @@ const app = new Elysia({
           referralCode: 2,
           to: query.to,
           liquidityProviders: query.liquiditySources,
+          gasPrice,
         })
 
         if (swapInfo.status === RouteStatus.NoWay) {
@@ -67,6 +68,7 @@ const app = new Elysia({
         const routeMetadata = {
           status: swapInfo.status,
           blockNumber,
+          gasPrice,
 
           tokenFrom: swapInfo.routeMetadata.tokenFrom!,
           tokenTo: swapInfo.routeMetadata.tokenTo!,

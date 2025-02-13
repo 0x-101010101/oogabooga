@@ -10,9 +10,6 @@ export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 1_000
 
-// How often to update gas prices from public client
-export const GAS_PRICE_UPDATE_INTERVAL = 6_000
-
 // How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
 
@@ -22,14 +19,12 @@ export const {
   CHAIN_ID,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  RPC_URL,
   EXTRACTOR_SERVER,
   REDIS_URL,
   ENABLE_CACHE,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
-  RPC_URL: z.string().url(),
   EXTRACTOR_SERVER: z.string().url(),
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),

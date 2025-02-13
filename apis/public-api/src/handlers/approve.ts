@@ -1,10 +1,9 @@
-import { safeTry } from '@oogabooga/core'
+import { getPublicClient, safeTry } from '@oogabooga/core'
 import { Elysia, t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
 import { HONEY_ADDRESS } from 'sushi'
 
 import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
-import { CHAIN_ID, ROUTER_ADDRESS } from '~/config'
-import { routerProvider } from '~/providers'
+import { CHAIN_ID, ROUTER_ADDRESS, RPC_URL } from '~/config'
 import { tBigIntAmount } from '~/utils'
 
 const app = new Elysia({
@@ -12,7 +11,7 @@ const app = new Elysia({
   tags: ['Approve'],
 })
   .decorate({
-    client: routerProvider.publicClient,
+    client: getPublicClient(CHAIN_ID, RPC_URL),
   })
   .get(
     '',

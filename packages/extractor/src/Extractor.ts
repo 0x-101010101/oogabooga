@@ -17,6 +17,7 @@ import {
 } from './BeradromeExtractor.js'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
 import { BexExtractor, type FactoryBex } from './Bex'
+import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider.js'
 import type { FactoryHoneySwap, FactoryHoneySwapV2 } from './HoneySwap/types.js'
 import { HoneySwapExtractor } from './HoneySwap/v1/HoneySwapExtractor.js'
 import { HoneySwapExtractorV2 } from './HoneySwap/v2/HoneySwapExtractorV2.js'
@@ -105,6 +106,7 @@ export class Extractor {
   requestFailedNum = 0
   debug?: boolean
   config: ExtractorConfig
+  gasPriceProvider: GasPriceProvider
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -130,6 +132,9 @@ export class Extractor {
       args.cacheDir,
       `tokens-${this.multiCallAggregator.chainId}`,
     )
+
+    this.gasPriceProvider = new GasPriceProvider(this.client)
+
     this.logFilter = new LogFilter2(
       this.client,
       args.logDepth,
@@ -292,6 +297,7 @@ export class Extractor {
   /// @param tokensAdditionalSet Prefetch all pools between tokensBaseSet and tokensAdditionalSet
   async start(tokensBaseSet: Token[] = [], tokensAdditionalSet: Token[] = []) {
     this.logFilter.start()
+    this.gasPriceProvider.start()
     this.tokenManager.addTokens([...tokensBaseSet, ...tokensAdditionalSet])
 
     await Promise.all(
@@ -801,6 +807,7 @@ export class Extractor {
   }
 
   isStarted(): boolean {
+    if (!this.gasPriceProvider.ready()) return false
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false

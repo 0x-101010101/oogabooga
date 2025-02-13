@@ -12,16 +12,16 @@ import {
 
 logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { v1 } from '~/handlers'
-import { priceProvider, routerProvider } from '~/providers'
+import { extractorClient, priceProvider } from '~/providers'
 
 async function start() {
-  await routerProvider.start()
+  await extractorClient.start()
   priceProvider.updatePriceForAllBase()
 
   return createElysiaCore({
     port: PORT,
     logger,
-    isHealthy: () => routerProvider.ready,
+    isHealthy: () => extractorClient.ready,
     swaggerOptions: {
       path: 'docs',
       exclude: ['/docs', '/docs/json', '/health'],
