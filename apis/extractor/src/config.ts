@@ -278,7 +278,7 @@ function factoryBurrBearFx(
   }
 }
 
-function factoryWeBera(): FactoryWeBera {
+export function factoryWeBera(): FactoryWeBera {
   return {
     vaults: [
       {
@@ -331,7 +331,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesComposableStableBalancerV2: [
       factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
     ],
-    factoryWeBera: factoryWeBera(),
+    // factoryWeBera: factoryWeBera(),
     factoryPanda: !IS_PROD ? factoryPanda(ChainId.BERACHAIN_BARTIO) : undefined,
     tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
     tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
