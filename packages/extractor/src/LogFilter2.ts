@@ -163,6 +163,7 @@ export class LogFilter2 {
         onBlock: async (block) => {
           this.addBlock(block, true)
         },
+        pollingInterval: 1000,
       })
     }
   }
