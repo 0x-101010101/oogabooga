@@ -40,11 +40,10 @@ export const useFetchTradeData = () => {
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const tokenAmount = useMemo(
     () =>
       String(parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals)),
-    [debouncedFromTokenAmount],
+    [debouncedFromTokenAmount, fromToken.decimals],
   )
 
   const params: GetTradeDataParams = useMemo(
