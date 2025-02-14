@@ -1,6 +1,7 @@
 import type { Tag, Token } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
 import { fetchTokenData } from '@/lib/utils'
@@ -16,6 +17,8 @@ export const useTokenListSearch = () => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const tokens = useOBStore.use.tokenList()
   const setUserToken = useOBPersistedStore.use.addUserToken()
+
+  const { chainId } = useObConfig()
 
   const [searchTokenQuery, setSearchTokenQuery] = useState('')
   const debouncedSearchQuery = useDebouncedValue(searchTokenQuery)
@@ -50,7 +53,7 @@ export const useTokenListSearch = () => {
       isAddress(debouncedSearchQuery) &&
       CONFIG.IS_CUSTOM_TOKENS_AVAILABLE
     ) {
-      fetchTokenData(debouncedSearchQuery).then((tokenData) => {
+      fetchTokenData(debouncedSearchQuery, chainId).then((tokenData) => {
         if (
           tokenData?.[0].result &&
           tokenData[1].result &&

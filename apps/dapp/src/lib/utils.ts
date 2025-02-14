@@ -322,10 +322,14 @@ export const numberBigintStringValue = (value: string) =>
 export const isArbitrum = (chainId: number | undefined) =>
   IS_DEV_ENV ? chainId === arbitrumSepolia.id : chainId === arbitrum.id
 
-export const fetchTokenData = (address: Address) => {
+export const fetchTokenData = (
+  address: Address,
+  chainId: number | undefined,
+) => {
   const userTokenContract = {
     address,
     abi: erc20Abi,
+    chainId: chainId ?? DEFAULT_CHAIN_ID,
   } as const
 
   return readContracts(config, {

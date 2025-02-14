@@ -1,5 +1,7 @@
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { OLD_BERA_ADDRESS } from '@/lib/constants'
 import {
@@ -22,6 +24,7 @@ export const TokenAmount = ({
   tokenAddress,
   tokenAmount,
 }: TokenAmountProps) => {
+  const { chainId } = useObConfig()
   const tokens = useOBStore.use.tokenList()
   const userTokens = useOBPersistedStore.use.userTokens()
 
@@ -39,6 +42,7 @@ export const TokenAmount = ({
   const tokenContract = {
     address: tokenAddress,
     abi: erc20Abi,
+    chainId: chainId ?? DEFAULT_CHAIN_ID,
   } as const
 
   const { data: delistedTokenData } = useReadContracts({
