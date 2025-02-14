@@ -18,6 +18,7 @@ import {
   type MultiRoute,
   type NetworkInfo,
   NoWayMultiRoute,
+  PoolType,
   type RPool,
   type RToken,
   findMultiRouteExactIn,
@@ -357,7 +358,7 @@ export class Router {
 
     // Can't beat competitor so no fees
     return {
-      route: getMultiRouteOB(poolCodes, runnerUpRoute.route, 0n, 0),
+      route: getMultiRouteOB(poolCodes, bestRoute.route, 0n, 0),
       bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
       competitors: competitorRoutes.map((c) => ({
         source: c.source,
@@ -375,6 +376,13 @@ export class Router {
       first.route.amountOutBI >= second.route.amountOutBI,
       'First route is worse than second',
     )
+    // Doesnt beat competitor if the route is only through stablecoin pool
+    if (
+      first.route.legs.length === 1 &&
+      first.route.legs[0]?.poolType === PoolType.Stablecoin
+    ) {
+      return false
+    }
     if (second.route.amountOutBI === 0n) return true
     return (
       ((first.route.amountOutBI - second.route.amountOutBI) * FEE_DENOM) /
