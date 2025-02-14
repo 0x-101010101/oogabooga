@@ -150,7 +150,7 @@ export class ExtractorClient {
           `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t0)}/${tokenAddr(t1)}`,
         )
       const resp = await fetch(
-        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t1)}`,
+        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t0)}/${tokenAddr(t1)}`,
       )
       this.fetchPoolsBetweenRequests.delete(id)
 
