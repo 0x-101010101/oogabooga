@@ -2,7 +2,6 @@ import OpenAppButton from '@/components/open-app-button/open-app-button'
 import Stats from '@/components/stats/stats'
 import { CONFIG } from '@/config/env'
 import Image from 'next/image'
-import Link from 'next/link'
 
 export default function Home() {
   return (
@@ -10,12 +9,12 @@ export default function Home() {
       <div className="z-10 flex flex-row justify-between my-4 mx-4 sm:my-8 sm:mx-14">
         <Image width={42} height={53} src="/lp/logo.svg" alt="Funny bear" />
 
-        <Link href={CONFIG.OB_URL}>
+        <a href={CONFIG.OB_URL}>
           <OpenAppButton
             buttonText="Open app"
             eventName="open_app_top_button"
           />
-        </Link>
+        </a>
       </div>
 
       <div className="z-10 flex flex-col justify-center w-full items-center text-center p-4 grow">
@@ -35,12 +34,12 @@ export default function Home() {
           </p>
         </div>
 
-        <Link href={CONFIG.OB_URL}>
+        <a href={CONFIG.OB_URL}>
           <OpenAppButton
             buttonText="Start trading"
             eventName="open_app_main_button"
           />
-        </Link>
+        </a>
       </div>
     </>
   )
