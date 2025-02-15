@@ -1,5 +1,5 @@
 {
-  "lockfileVersion": 0,
+  "lockfileVersion": 1,
   "workspaces": {
     "": {
       "devDependencies": {
@@ -15,28 +15,28 @@
       "version": "0.0.1",
       "dependencies": {
         "@elysiajs/bearer": "1.2.0",
-        "@oogabooga/analytics": "packages/analytics",
-        "@oogabooga/auth": "packages/auth",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/analytics": "workspace:*",
+        "@oogabooga/auth": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/extractor": {
       "name": "@oogabooga/extractor-api",
       "version": "0.0.0",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/token-list-api": "apis/token-list",
-        "@sushiswap/extractor": "packages/extractor",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
+        "@sushiswap/extractor": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "@types/express": "4.17.21",
         "autocannon": "8.0.0",
         "ts-node": "10.9.2",
@@ -46,33 +46,33 @@
       "name": "@oogabooga/indexer",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/ponder": "packages/ponder",
-        "@oogabooga/router-api": "apis/router",
-        "@oogabooga/token-list-api": "apis/token-list",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/ponder": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
         "bignumber.js": "^9.1.2",
         "drizzle-orm": "0.36.4",
         "node-cache": "5.1.2",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/info": {
       "name": "@oogabooga/info-api",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/auth": "packages/auth",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/auth": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
         "drizzle-orm": "0.36.4",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/oogabucks": {
@@ -81,58 +81,58 @@
       "dependencies": {
         "@elysiajs/cors": "1.2.0",
         "@elysiajs/cron": "1.2.0",
-        "@oogabooga/auth": "packages/auth",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/auth": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
         "bip39": "3.1.0",
         "drizzle-orm": "0.36.4",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/ponder": {
       "name": "@oogabooga/ponder-api",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/ponder": "packages/ponder",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/ponder": "workspace:*",
         "hono": "4.6.20",
         "ponder": "0.9.5",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/ponder-mainnet": {
       "name": "@oogabooga/ponder-mainnet-api",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/ponder": "packages/ponder",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/ponder": "workspace:*",
         "hono": "4.6.20",
         "ponder": "0.9.5",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/pricing-api": {
       "name": "@oogabooga/pricing-api",
       "version": "0.0.0",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/historical-pricing": "packages/historical-pricing",
-        "@oogabooga/router": "packages/router",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/historical-pricing": "workspace:*",
+        "@oogabooga/router": "workspace:*",
+        "sushi": "workspace:*",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "artillery": "2.0.21",
         "autocannon": "8.0.0",
         "ts-node": "10.9.2",
@@ -142,29 +142,29 @@
       "name": "@oogabooga/public-api",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/router": "packages/router",
-        "@oogabooga/token-list-api": "apis/token-list",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/router": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/router": {
       "name": "@oogabooga/router-api",
       "version": "0.0.0",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/router": "packages/router",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/router": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "artillery": "2.0.21",
         "autocannon": "8.0.0",
         "ts-node": "10.9.2",
@@ -174,45 +174,45 @@
       "name": "@oogabooga/swap-checker-api",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/router-api": "apis/router",
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/token-list": {
       "name": "@oogabooga/token-list-api",
       "version": "0.0.0",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/tokens": "packages/tokens",
-        "sushi": "packages/sushi",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/tokens": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/token-manager": {
       "name": "@oogabooga/token-manager-api",
       "version": "0.0.0",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/tokens": "packages/tokens",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/tokens": "workspace:*",
         "jimp": "1.6.0",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apis/trading-competition": {
@@ -220,13 +220,13 @@
       "version": "0.0.1",
       "dependencies": {
         "@elysiajs/cors": "1.2.0",
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
         "oauth-1.0a": "^2.2.6",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "apps/dapp": {
@@ -234,12 +234,12 @@
       "version": "0.1.0",
       "dependencies": {
         "@hookform/resolvers": "^3.3.4",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/gas-estimator": "packages/gas-estimator",
-        "@oogabooga/indexer": "apis/indexer",
-        "@oogabooga/info-api": "apis/info",
-        "@oogabooga/router-api": "apis/router",
-        "@oogabooga/token-list-api": "apis/token-list",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/gas-estimator": "workspace:*",
+        "@oogabooga/indexer": "workspace:*",
+        "@oogabooga/info-api": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
         "@radix-ui/react-avatar": "^1.0.4",
         "@radix-ui/react-checkbox": "^1.0.4",
         "@radix-ui/react-dialog": "^1.1.1",
@@ -303,9 +303,9 @@
       "name": "@oogabooga/lp",
       "version": "0.1.0",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/indexer": "apis/indexer",
-        "@oogabooga/router-api": "apis/router",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/indexer": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
         "@radix-ui/react-slot": "^1.0.2",
         "@tanstack/react-query": "^5.31.0",
         "class-variance-authority": "^0.7.0",
@@ -331,7 +331,7 @@
       "name": "@oogabooga/ooga-bucks-admin",
       "version": "0.1.0",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/core": "workspace:*",
         "@radix-ui/react-slot": "^1.0.2",
         "@radix-ui/react-toast": "^1.2.2",
         "@tanstack/react-query": "^5.31.0",
@@ -349,9 +349,9 @@
         "zustand": "^5.0.0",
       },
       "devDependencies": {
-        "@oogabooga/indexer": "apis/indexer",
-        "@oogabooga/info-api": "apis/info",
-        "@oogabooga/oogabucks-api": "apis/oogabucks",
+        "@oogabooga/indexer": "workspace:*",
+        "@oogabooga/info-api": "workspace:*",
+        "@oogabooga/oogabucks-api": "workspace:*",
         "@tailwindcss/postcss": "4.0.5",
         "@types/node": "22.10.1",
         "@types/react": "18.3.18",
@@ -367,45 +367,45 @@
     "cron/apy": {
       "name": "@cron/apy",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
         "drizzle-orm": "0.36.4",
         "luxon": "^3.5.0",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "@types/luxon": "3.4.2",
       },
     },
     "cron/fees-convertor": {
       "name": "@cron/fees-convertor",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/indexer": "apis/indexer",
-        "@oogabooga/router-api": "apis/router",
-        "@oogabooga/token-list-api": "apis/token-list",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/indexer": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/token-list-api": "workspace:*",
         "drizzle-orm": "0.36.4",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "cron/ooga-rewards-updater": {
       "name": "@cron/ooga-rewards-updater",
       "dependencies": {
-        "@oogabooga/config-manager": "packages/config-manager",
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "infra/k6": {
@@ -414,41 +414,41 @@
         "k6": "^0.0.0",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "@types/k6": "^0.54.2",
       },
     },
     "packages/analytics": {
       "name": "@oogabooga/analytics",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/auth": {
       "name": "@oogabooga/auth",
       "dependencies": {
         "@elysiajs/bearer": "1.2.0",
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
         "drizzle-orm": "0.36.4",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/config-manager": {
       "name": "@oogabooga/config-manager",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "sushi": "packages/sushi",
+        "@oogabooga/core": "workspace:*",
+        "sushi": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/core": {
@@ -468,7 +468,7 @@
         "zod": "3.24.1",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "msw": "2.6.8",
         "vitest": "2.1.9",
       },
@@ -483,7 +483,7 @@
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "drizzle-kit": "0.28.1",
       },
     },
@@ -492,12 +492,12 @@
       "version": "1.0.1",
       "dependencies": {
         "@cryptoalgebra/integral-core": "1.2.0",
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/core": "workspace:*",
         "@uniswap/v3-core": "1.0.1",
         "abitype": "1.0.8",
         "iziswap-sdk": "^2.0.0",
         "jsbi": "^4.3.0",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
         "tiny-invariant": "1.3.3",
         "viem": "2.22.23",
       },
@@ -509,12 +509,12 @@
       "name": "@oogabooga/gas-estimator",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/core": "workspace:*",
         "tiny-invariant": "1.3.3",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "vitest": "2.1.9",
       },
     },
@@ -522,15 +522,15 @@
       "name": "@oogabooga/historical-pricing",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
-        "@oogabooga/router": "packages/router",
-        "sushi": "packages/sushi",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/router": "workspace:*",
+        "sushi": "workspace:*",
         "tiny-invariant": "1.3.3",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
         "vitest": "2.1.9",
       },
     },
@@ -543,21 +543,21 @@
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/router": {
       "name": "@oogabooga/router",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/core": "workspace:*",
         "ioredis": "5.5.0",
-        "sushi": "packages/sushi",
+        "sushi": "workspace:*",
         "tiny-invariant": "1.3.3",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/sushi": {
@@ -567,7 +567,7 @@
         "@ethersproject/abi": "5.7.0",
         "@ethersproject/address": "5.7.0",
         "@ethersproject/solidity": "5.7.0",
-        "@oogabooga/core": "packages/core",
+        "@oogabooga/core": "workspace:*",
         "@uniswap/v3-core": "1.0.1",
         "jsbi": "^4.3.0",
         "lodash.flatmap": "4.5.0",
@@ -588,12 +588,12 @@
       "name": "@oogabooga/tokens",
       "version": "0.0.1",
       "dependencies": {
-        "@oogabooga/core": "packages/core",
-        "@oogabooga/database": "packages/db",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
         "viem": "2.22.23",
       },
       "devDependencies": {
-        "@oogabooga/typescript-config": "config/typescript",
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
   },
@@ -779,11 +779,11 @@
 
     "@commander-js/extra-typings": ["@commander-js/extra-typings@12.1.0", "", { "peerDependencies": { "commander": "~12.1.0" } }, "sha512-wf/lwQvWAA0goIghcb91dQYpkLBcyhOhQNqG/VgWhnKzgt+UOMvra7EX/2fv70arm5RW+PUHoQHHDa6/p77Eqg=="],
 
-    "@cron/apy": ["@cron/apy@workspace:cron/apy", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "drizzle-orm": "0.36.4", "luxon": "^3.5.0", "sushi": "packages/sushi" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "@types/luxon": "3.4.2" } }],
+    "@cron/apy": ["@cron/apy@workspace:cron/apy"],
 
-    "@cron/fees-convertor": ["@cron/fees-convertor@workspace:cron/fees-convertor", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/indexer": "apis/indexer", "@oogabooga/router-api": "apis/router", "@oogabooga/token-list-api": "apis/token-list", "drizzle-orm": "0.36.4", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@cron/fees-convertor": ["@cron/fees-convertor@workspace:cron/fees-convertor"],
 
-    "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/core": "packages/core", "@oogabooga/typescript-config": "config/typescript" } }],
+    "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater"],
 
     "@cryptoalgebra/integral-core": ["@cryptoalgebra/integral-core@1.2.0", "", { "dependencies": { "@openzeppelin/contracts": "4.9.3" } }, "sha512-BKi/iOj3QflrBOeV5slpqXszpkNEirEd1qXwJxx4bNuTu9lih3aSorvhoNdgg6Jr5wlDuZrw/JrGvOIj4OqhbQ=="],
 
@@ -997,7 +997,7 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.33.5", "", { "os": "win32", "cpu": "x64" }, "sha512-MpY/o8/8kj+EcnxwvrP4aTJSWw/aZ7JIGR4aBeZkZw5B7/Jn+tY9/VNwtcoGmdT7GfggGIU4kygOMSbYnOrAbg=="],
 
-    "@infra/k6": ["@infra/k6@workspace:infra/k6", { "dependencies": { "k6": "^0.0.0" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "@types/k6": "^0.54.2" } }],
+    "@infra/k6": ["@infra/k6@workspace:infra/k6"],
 
     "@inquirer/checkbox": ["@inquirer/checkbox@4.1.1", "", { "dependencies": { "@inquirer/core": "^10.1.6", "@inquirer/figures": "^1.0.10", "@inquirer/type": "^3.0.4", "ansi-escapes": "^4.3.2", "yoctocolors-cjs": "^2.1.2" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-os5kFd/52gZTl/W6xqMfhaKVJHQM8V/U1P8jcSaQJ/C4Qhdrf2jEXdA/HaxfQs9iiUA/0yzYhk5d3oRHTxGDDQ=="],
 
@@ -1219,61 +1219,61 @@
 
     "@oclif/plugin-not-found": ["@oclif/plugin-not-found@3.2.40", "", { "dependencies": { "@inquirer/prompts": "^7.2.3", "@oclif/core": "^4", "ansis": "^3.10.0", "fast-levenshtein": "^3.0.0" } }, "sha512-XTjazxZ7l1B/O9BeNuoB5rIUITwwcFhm/qGVJWmfjra40dDub7YDspZ8Zpp/PvMGmTAZp0dkeVwzGCk8sbEv9w=="],
 
-    "@oogabooga/analytics": ["@oogabooga/analytics@workspace:packages/analytics", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/analytics": ["@oogabooga/analytics@workspace:packages/analytics"],
 
-    "@oogabooga/auth": ["@oogabooga/auth@workspace:packages/auth", { "dependencies": { "@elysiajs/bearer": "1.2.0", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "drizzle-orm": "0.36.4" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/auth": ["@oogabooga/auth@workspace:packages/auth"],
 
-    "@oogabooga/auth-api": ["@oogabooga/auth-api@workspace:apis/auth", { "dependencies": { "@elysiajs/bearer": "1.2.0", "@oogabooga/analytics": "packages/analytics", "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/auth-api": ["@oogabooga/auth-api@workspace:apis/auth"],
 
-    "@oogabooga/config-manager": ["@oogabooga/config-manager@workspace:packages/config-manager", { "dependencies": { "@oogabooga/core": "packages/core", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/config-manager": ["@oogabooga/config-manager@workspace:packages/config-manager"],
 
-    "@oogabooga/core": ["@oogabooga/core@workspace:packages/core", { "dependencies": { "@elysiajs/eden": "1.2.0", "@elysiajs/opentelemetry": "1.2.0", "@elysiajs/swagger": "1.2.0", "@sentry/bun": "8.53.0", "@sinclair/typebox": "0.34.15", "elysia": "1.2.12", "pino": "9.6.0", "radash": "12.1.0", "tiny-invariant": "1.3.3", "viem": "2.22.23", "zod": "3.24.1" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "msw": "2.6.8", "vitest": "2.1.9" } }],
+    "@oogabooga/core": ["@oogabooga/core@workspace:packages/core"],
 
-    "@oogabooga/dapp": ["@oogabooga/dapp@workspace:apps/dapp", { "dependencies": { "@hookform/resolvers": "^3.3.4", "@oogabooga/core": "packages/core", "@oogabooga/gas-estimator": "packages/gas-estimator", "@oogabooga/indexer": "apis/indexer", "@oogabooga/info-api": "apis/info", "@oogabooga/router-api": "apis/router", "@oogabooga/token-list-api": "apis/token-list", "@radix-ui/react-avatar": "^1.0.4", "@radix-ui/react-checkbox": "^1.0.4", "@radix-ui/react-dialog": "^1.1.1", "@radix-ui/react-dropdown-menu": "^2.0.6", "@radix-ui/react-hover-card": "^1.1.1", "@radix-ui/react-label": "^2.0.2", "@radix-ui/react-navigation-menu": "^1.1.4", "@radix-ui/react-scroll-area": "^1.0.5", "@radix-ui/react-select": "^2.1.4", "@radix-ui/react-slider": "^1.2.1", "@radix-ui/react-slot": "^1.1.0", "@radix-ui/react-switch": "^1.0.3", "@radix-ui/react-toast": "^1.1.5", "@radix-ui/react-tooltip": "^1.1.1", "@rainbow-me/rainbowkit": "2.2.1", "@sentry/nextjs": "8.53.0", "@tanstack/react-query": "5.66.0", "@tanstack/react-virtual": "^3.10.8", "@vercel/analytics": "^1.2.2", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "d3": "^7.9.0", "d3-sankey": "^0.12.3", "date-fns": "4.1.0", "encoding": "^0.1.13", "howler": "2.2.4", "html-to-image": "^1.11.11", "lodash": "^4.17.21", "lucide-react": "^0.475.0", "moment-timezone": "^0.5.46", "next": "14.2.22", "pino": "9.6.0", "pino-pretty": "13.0.0", "posthog-js": "1.215.6", "react": "^18", "react-confetti": "^6.1.0", "react-dom": "^18", "react-hook-form": "^7.51.3", "recharts": "^2.12.7", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7", "viem": "2.22.23", "wagmi": "2.14.11", "zustand": "4.5.5" }, "devDependencies": { "@tailwindcss/postcss": "4.0.5", "@types/d3": "7.4.3", "@types/d3-sankey": "0.12.4", "@types/howler": "2.2.12", "@types/lodash": "4.17.13", "@types/node": "22.10.1", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.4.49", "tailwindcss": "4.0.5" } }],
+    "@oogabooga/dapp": ["@oogabooga/dapp@workspace:apps/dapp"],
 
-    "@oogabooga/database": ["@oogabooga/database@workspace:packages/db", { "dependencies": { "@neondatabase/serverless": "0.10.4", "drizzle-orm": "0.36.4", "postgres": "3.4.5", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "drizzle-kit": "0.28.1" } }],
+    "@oogabooga/database": ["@oogabooga/database@workspace:packages/db"],
 
-    "@oogabooga/extractor-api": ["@oogabooga/extractor-api@workspace:apis/extractor", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/token-list-api": "apis/token-list", "@sushiswap/extractor": "packages/extractor", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "@types/express": "4.17.21", "autocannon": "8.0.0", "ts-node": "10.9.2" } }],
+    "@oogabooga/extractor-api": ["@oogabooga/extractor-api@workspace:apis/extractor"],
 
-    "@oogabooga/gas-estimator": ["@oogabooga/gas-estimator@workspace:packages/gas-estimator", { "dependencies": { "@oogabooga/core": "packages/core", "tiny-invariant": "1.3.3", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "vitest": "2.1.9" } }],
+    "@oogabooga/gas-estimator": ["@oogabooga/gas-estimator@workspace:packages/gas-estimator"],
 
-    "@oogabooga/historical-pricing": ["@oogabooga/historical-pricing@workspace:packages/historical-pricing", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/router": "packages/router", "sushi": "packages/sushi", "tiny-invariant": "1.3.3", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "vitest": "2.1.9" } }],
+    "@oogabooga/historical-pricing": ["@oogabooga/historical-pricing@workspace:packages/historical-pricing"],
 
-    "@oogabooga/indexer": ["@oogabooga/indexer@workspace:apis/indexer", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/ponder": "packages/ponder", "@oogabooga/router-api": "apis/router", "@oogabooga/token-list-api": "apis/token-list", "bignumber.js": "^9.1.2", "drizzle-orm": "0.36.4", "node-cache": "5.1.2", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/indexer": ["@oogabooga/indexer@workspace:apis/indexer"],
 
-    "@oogabooga/info-api": ["@oogabooga/info-api@workspace:apis/info", { "dependencies": { "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "drizzle-orm": "0.36.4" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/info-api": ["@oogabooga/info-api@workspace:apis/info"],
 
-    "@oogabooga/lp": ["@oogabooga/lp@workspace:apps/lp", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/indexer": "apis/indexer", "@oogabooga/router-api": "apis/router", "@radix-ui/react-slot": "^1.0.2", "@tanstack/react-query": "^5.31.0", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "next": "14.2.22", "posthog-js": "^1.218.1", "react": "^18", "react-dom": "^18", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7" }, "devDependencies": { "@tailwindcss/postcss": "4.0.5", "@types/node": "22.10.1", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.4.49", "tailwindcss": "4.0.5" } }],
+    "@oogabooga/lp": ["@oogabooga/lp@workspace:apps/lp"],
 
-    "@oogabooga/ooga-bucks-admin": ["@oogabooga/ooga-bucks-admin@workspace:apps/ooga-bucks-admin", { "dependencies": { "@oogabooga/core": "packages/core", "@radix-ui/react-slot": "^1.0.2", "@radix-ui/react-toast": "^1.2.2", "@tanstack/react-query": "^5.31.0", "@vercel/analytics": "^1.2.2", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "next": "14.2.22", "react": "^18", "react-dom": "^18", "react-hook-form": "^7.53.1", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7", "viem": "2.22.23", "zustand": "^5.0.0" }, "devDependencies": { "@oogabooga/indexer": "apis/indexer", "@oogabooga/info-api": "apis/info", "@oogabooga/oogabucks-api": "apis/oogabucks", "@tailwindcss/postcss": "4.0.5", "@types/node": "22.10.1", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.4.49", "tailwindcss": "4.0.5" } }],
+    "@oogabooga/ooga-bucks-admin": ["@oogabooga/ooga-bucks-admin@workspace:apps/ooga-bucks-admin"],
 
-    "@oogabooga/oogabucks-api": ["@oogabooga/oogabucks-api@workspace:apis/oogabucks", { "dependencies": { "@elysiajs/cors": "1.2.0", "@elysiajs/cron": "1.2.0", "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "bip39": "3.1.0", "drizzle-orm": "0.36.4", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/oogabucks-api": ["@oogabooga/oogabucks-api@workspace:apis/oogabucks"],
 
-    "@oogabooga/ponder": ["@oogabooga/ponder@workspace:packages/ponder", { "dependencies": { "drizzle-orm": "0.36.4", "ponder": "0.9.5", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/ponder": ["@oogabooga/ponder@workspace:packages/ponder"],
 
-    "@oogabooga/ponder-api": ["@oogabooga/ponder-api@workspace:apis/ponder", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/ponder": "packages/ponder", "hono": "4.6.20", "ponder": "0.9.5", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/ponder-api": ["@oogabooga/ponder-api@workspace:apis/ponder"],
 
-    "@oogabooga/ponder-mainnet-api": ["@oogabooga/ponder-mainnet-api@workspace:apis/ponder-mainnet", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/ponder": "packages/ponder", "hono": "4.6.20", "ponder": "0.9.5", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/ponder-mainnet-api": ["@oogabooga/ponder-mainnet-api@workspace:apis/ponder-mainnet"],
 
-    "@oogabooga/pricing-api": ["@oogabooga/pricing-api@workspace:apis/pricing-api", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/historical-pricing": "packages/historical-pricing", "@oogabooga/router": "packages/router", "sushi": "packages/sushi" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "artillery": "2.0.21", "autocannon": "8.0.0", "ts-node": "10.9.2" } }],
+    "@oogabooga/pricing-api": ["@oogabooga/pricing-api@workspace:apis/pricing-api"],
 
-    "@oogabooga/public-api": ["@oogabooga/public-api@workspace:apis/public-api", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/router": "packages/router", "@oogabooga/token-list-api": "apis/token-list", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/public-api": ["@oogabooga/public-api@workspace:apis/public-api"],
 
-    "@oogabooga/router": ["@oogabooga/router@workspace:packages/router", { "dependencies": { "@oogabooga/core": "packages/core", "ioredis": "5.5.0", "sushi": "packages/sushi", "tiny-invariant": "1.3.3", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/router": ["@oogabooga/router@workspace:packages/router"],
 
-    "@oogabooga/router-api": ["@oogabooga/router-api@workspace:apis/router", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/router": "packages/router", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "artillery": "2.0.21", "autocannon": "8.0.0", "ts-node": "10.9.2" } }],
+    "@oogabooga/router-api": ["@oogabooga/router-api@workspace:apis/router"],
 
-    "@oogabooga/swap-checker-api": ["@oogabooga/swap-checker-api@workspace:apis/swap-checker", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/router-api": "apis/router", "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/swap-checker-api": ["@oogabooga/swap-checker-api@workspace:apis/swap-checker"],
 
-    "@oogabooga/token-list-api": ["@oogabooga/token-list-api@workspace:apis/token-list", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/tokens": "packages/tokens", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/token-list-api": ["@oogabooga/token-list-api@workspace:apis/token-list"],
 
-    "@oogabooga/token-manager-api": ["@oogabooga/token-manager-api@workspace:apis/token-manager", { "dependencies": { "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "@oogabooga/tokens": "packages/tokens", "jimp": "1.6.0", "sushi": "packages/sushi", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/token-manager-api": ["@oogabooga/token-manager-api@workspace:apis/token-manager"],
 
-    "@oogabooga/tokens": ["@oogabooga/tokens@workspace:packages/tokens", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/tokens": ["@oogabooga/tokens@workspace:packages/tokens"],
 
-    "@oogabooga/trading-competition-api": ["@oogabooga/trading-competition-api@workspace:apis/trading-competition", { "dependencies": { "@elysiajs/cors": "1.2.0", "@oogabooga/config-manager": "packages/config-manager", "@oogabooga/core": "packages/core", "oauth-1.0a": "^2.2.6", "viem": "2.22.23" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
+    "@oogabooga/trading-competition-api": ["@oogabooga/trading-competition-api@workspace:apis/trading-competition"],
 
-    "@oogabooga/typescript-config": ["@oogabooga/typescript-config@workspace:config/typescript", {}],
+    "@oogabooga/typescript-config": ["@oogabooga/typescript-config@workspace:config/typescript"],
 
     "@open-draft/deferred-promise": ["@open-draft/deferred-promise@2.2.0", "", {}, "sha512-CecwLWx3rhxVQF6V4bAgPS5t+So2sTbPgAzafKkVizyi7tlwpcFpdFqq+wqF2OwNBmqFuu6tOyouTuxgpMfzmA=="],
 
@@ -1755,7 +1755,7 @@
 
     "@stablelib/x25519": ["@stablelib/x25519@1.0.3", "", { "dependencies": { "@stablelib/keyagreement": "^1.0.1", "@stablelib/random": "^1.0.2", "@stablelib/wipe": "^1.0.1" } }, "sha512-KnTbKmUhPhHavzobclVJQG5kuivH+qDLpe84iRqX3CLrKp881cF160JvXJ+hjn1aMyCwYOKeIZefIH/P5cJoRw=="],
 
-    "@sushiswap/extractor": ["@sushiswap/extractor@workspace:packages/extractor", { "dependencies": { "@cryptoalgebra/integral-core": "1.2.0", "@oogabooga/core": "packages/core", "@uniswap/v3-core": "1.0.1", "abitype": "1.0.8", "iziswap-sdk": "^2.0.0", "jsbi": "^4.3.0", "sushi": "packages/sushi", "tiny-invariant": "1.3.3", "viem": "2.22.23" }, "devDependencies": { "@tsconfig/node18": "18.2.4" } }],
+    "@sushiswap/extractor": ["@sushiswap/extractor@workspace:packages/extractor"],
 
     "@swc/counter": ["@swc/counter@0.1.3", "", {}, "sha512-e2BR4lsJkkRlKZ/qCHPw9ZaSxc0MVUd7gtbtaB7aMvHeJVYe8sOB8DBZkP2DtISHGSku9sCK6T6cnY0CtXrOCQ=="],
 
@@ -4093,7 +4093,7 @@
 
     "supports-preserve-symlinks-flag": ["supports-preserve-symlinks-flag@1.0.0", "", {}, "sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w=="],
 
-    "sushi": ["sushi@workspace:packages/sushi", { "dependencies": { "@ethersproject/abi": "5.7.0", "@ethersproject/address": "5.7.0", "@ethersproject/solidity": "5.7.0", "@oogabooga/core": "packages/core", "@uniswap/v3-core": "1.0.1", "jsbi": "^4.3.0", "lodash.flatmap": "4.5.0", "seedrandom": "3.0.5", "serialijse": "0.3.0", "tiny-invariant": "1.3.3", "viem": "2.22.23" }, "devDependencies": { "@tsconfig/node18": "18.2.4", "@tsconfig/strictest": "2.0.5", "@types/lodash.flatmap": "4.5.9", "@types/seedrandom": "3.0.8", "vitest": "2.1.9" } }],
+    "sushi": ["sushi@workspace:packages/sushi"],
 
     "swarm-js": ["swarm-js@0.1.42", "", { "dependencies": { "bluebird": "^3.5.0", "buffer": "^5.0.5", "eth-lib": "^0.1.26", "fs-extra": "^4.0.2", "got": "^11.8.5", "mime-types": "^2.1.16", "mkdirp-promise": "^5.0.1", "mock-fs": "^4.1.0", "setimmediate": "^1.0.5", "tar": "^4.0.2", "xhr-request": "^1.0.1" } }, "sha512-BV7c/dVlA3R6ya1lMlSSNPLYrntt0LUq4YMgy3iwpCIc6rZnS5W2wUoctarZ5pXlpKtxDDf9hNziEkcfrxdhqQ=="],
 

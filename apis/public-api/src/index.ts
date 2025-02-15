@@ -69,5 +69,3 @@ async function start() {
 }
 
 createDummyAPIIfInPREnv(PORT, '', start)
-
-export type App = Awaited<ReturnType<typeof start>>

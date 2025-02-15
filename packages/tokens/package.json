@@ -4,7 +4,6 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
