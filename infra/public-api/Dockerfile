@@ -1,4 +1,4 @@
-FROM caddy:2.9.1-builder@sha256:3e225bb553d4a38be7a952d007da2ee78c4567b5b4380592041325446eb37420 AS builder
+FROM caddy:2.9.1-builder@sha256:4199ffa369bfa56693d6dce853dbf294c0472ddceb629127b8085e6f0457a281 AS builder
 
 RUN xcaddy build \
     --with github.com/RussellLuo/caddy-ext/ratelimit
