@@ -11,13 +11,46 @@ const nextConfig = {
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
   images: {
+    contentDispositionType: 'attachment',
     minimumCacheTTL: 3600,
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'dev.internal.oogabooga.io',
+        pathname: '/static/**',
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/favicon.ico',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, immutable, max-age=31536000',
+          },
+        ],
+      },
+      {
+        source: '/logo.svg',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, immutable, max-age=31536000',
+          },
+        ],
+      },
+      {
+        source: '/:all*(png|svg)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, immutable, max-age=31536000',
+          },
+        ],
+      },
+    ]
   },
   experimental: {
     missingSuspenseWithCSRBailout: false,
