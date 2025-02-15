@@ -1,6 +1,7 @@
 import * as React from 'react'
 
 import ObLoader from '@/components/ob-loader/ob-loader'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import { useRef } from 'react'
@@ -12,11 +13,22 @@ export interface InputProps
   isError?: boolean
   icon?: React.ReactNode
   isClear?: boolean
+  isSkeleton?: boolean
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    { className, type, isLoading, isSuccess, isError, isClear, icon, ...props },
+    {
+      className,
+      type,
+      isLoading,
+      isSuccess,
+      isError,
+      isClear,
+      icon,
+      isSkeleton,
+      ...props
+    },
     ref,
   ) => {
     const inputRef = useRef<HTMLInputElement>(null)
@@ -42,6 +54,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             `font-semibold text-input-bg-foreground flex h-12 w-full border  bg-input-bg px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50`,
             className,
             icon ? 'pl-8 ' : '',
+            isSkeleton ? 'text-[#404040]' : '',
+            isSkeleton && props.disabled ? 'text-[#333333]' : '',
           )}
           ref={(el) => {
             if (typeof ref === 'function') ref(el)
@@ -85,6 +99,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               alt="Clear"
             />
           </div>
+        )}
+
+        {isSkeleton && (
+          <Skeleton className="absolute left-2 top-1/2 transform -translate-y-1/2 w-[140px] h-[20px] bg-[#515151]" />
         )}
       </div>
     )

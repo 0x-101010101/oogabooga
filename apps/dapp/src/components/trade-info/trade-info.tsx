@@ -33,6 +33,8 @@ const TradeInfo = ({
   const slippage = swapForm.watch('slippage')
   const toToken = useOBStore.use.toToken()
 
+  const isRefreshing = useOBStore.use.isRefreshing()
+
   const priceImpact = useMemo(
     () => -1 * Number(tradeData?.priceImpact),
     [tradeData?.priceImpact],
@@ -56,19 +58,10 @@ const TradeInfo = ({
       : `${`<$${MIN_GAS_COST}`}`
     : '-'
 
+  const isFetching = isRefreshing || isLoading
+
   return (
     <div className="py-2 w-full text-[10px] text-mainblack-foreground flex flex-col gap-2 mb-3">
-      <div className="flex justify-between">
-        <div className="flex flex-row gap-1 items-center">
-          <p>Price impact</p>{' '}
-          <InfoTooltip text={TRADE_INFO_TOOlTIPS.PRICE_IMPACT} size={12} />
-        </div>
-        {isLoading ? (
-          <Skeleton className="w-[40px] h-[15px]" />
-        ) : (
-          <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
-        )}
-      </div>
       {slippage && (
         <div className="flex justify-between">
           <div className="flex flex-row gap-1 items-center">
@@ -85,11 +78,22 @@ const TradeInfo = ({
       )}
       <div className="flex justify-between">
         <div className="flex flex-row gap-1 items-center">
+          <p>Price impact</p>{' '}
+          <InfoTooltip text={TRADE_INFO_TOOlTIPS.PRICE_IMPACT} size={12} />
+        </div>
+        {isFetching ? (
+          <Skeleton className="w-[40px] h-[15px]" />
+        ) : (
+          <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
+        )}
+      </div>
+      <div className="flex justify-between">
+        <div className="flex flex-row gap-1 items-center">
           <p>Min. amount out</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.MIN_AMOUNT_OUT} size={12} />
         </div>
 
-        {isLoading ? (
+        {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
           <p>
@@ -109,7 +113,7 @@ const TradeInfo = ({
           <p>Gas fee</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.GAS_FEES} size={12} />
         </div>
-        {isLoading ? (
+        {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
           <p>{gasCost}</p>
@@ -120,7 +124,7 @@ const TradeInfo = ({
           <p>Fee</p>
           <InfoTooltip text={TRADE_INFO_TOOlTIPS.FEES} size={12} />
         </div>
-        {isLoading ? (
+        {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
           <p>{formatUsd(feeAmount)}</p>

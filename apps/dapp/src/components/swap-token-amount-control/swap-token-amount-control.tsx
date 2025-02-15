@@ -24,6 +24,7 @@ import {
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
 import { useEffect, useMemo, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import type { GetBalanceData } from 'wagmi/query'
@@ -36,7 +37,7 @@ type TokenAmountControlPops = {
   usdPrice: number | undefined
   disabled?: boolean
   errorMessage?: string
-  isPriceFetching?: boolean
+  isFetching?: boolean
   tokenBalance?: GetBalanceData
   tokenSelectDisabled?: boolean
 }
@@ -49,7 +50,7 @@ const SwapTokenAmountControl = ({
   usdPrice,
   disabled,
   errorMessage,
-  isPriceFetching,
+  isFetching,
   tokenBalance,
   tokenSelectDisabled,
 }: TokenAmountControlPops) => {
@@ -59,6 +60,7 @@ const SwapTokenAmountControl = ({
     TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES[type],
   )
   const tokenAmount = swapForm.watch(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type])
+  const isRefreshing = useOBStore.use.isRefreshing()
 
   const setValue = (value: string) => {
     swapForm.setValue(TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type], value)
@@ -110,7 +112,7 @@ const SwapTokenAmountControl = ({
           )}
         </Label>
 
-        {isPriceFetching ? (
+        {isFetching || isRefreshing ? (
           <Skeleton className="h-3 w-20" />
         ) : (
           <p className="text-[10px] font-normal text-mainblack-foreground">
@@ -142,12 +144,17 @@ const SwapTokenAmountControl = ({
                   className="rounded-l-none w-full pr-[115px]"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
+                  isSkeleton={isRefreshing}
                 />
               )
             }}
           />
           <div className="relative">
-            <CurrentTokenValue type={type} price={usdPrice} />
+            <CurrentTokenValue
+              type={type}
+              price={usdPrice}
+              isPriceFetching={isFetching || isRefreshing}
+            />
           </div>
         </div>
       </div>

@@ -163,7 +163,7 @@ const SwapForm = ({
                   ? FEE_EXCEEDS_AMOUNT_MESSAGE
                   : swapForm.formState.errors.fromTokenAmount?.message
               }
-              isPriceFetching={isTradeDataLoading}
+              isFetching={isTradeDataLoading || isFetching}
               tokenBalance={fromTokenBalance}
               disabled={isFrozenTradeData}
               tokenSelectDisabled={isFrozenTradeData}
@@ -177,7 +177,7 @@ const SwapForm = ({
               disabled
               pairToken={fromToken}
               errorMessage={swapForm.formState.errors.toTokenAmount?.message}
-              isPriceFetching={isTradeDataLoading}
+              isFetching={isTradeDataLoading || isFetching}
               tokenBalance={toTokenBalance}
               tokenSelectDisabled={isFrozenTradeData}
             />

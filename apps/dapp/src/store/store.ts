@@ -44,6 +44,7 @@ interface OBState {
   shownSwapReceiptIndex: number
   gasFees: GasFees | undefined
   isFrozenTradeData: boolean
+  isRefreshing: boolean
 }
 
 type OBAction = {
@@ -68,6 +69,7 @@ type OBAction = {
   setShownSwapReceiptIndex: (index: number) => void
   setGasFees: (gasFees: OBState['gasFees']) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
+  setIsRefreshing: (isRefreshing: boolean) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -93,7 +95,9 @@ export const useStore = create<OBState & OBAction>(
       shownSwapReceiptIndex: -1,
       gasFees: undefined,
       isFrozenTradeData: false,
+      isRefreshing: false,
 
+      setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),
       setGasFees: (gasFees: OBState['gasFees']) => set(() => ({ gasFees })),
