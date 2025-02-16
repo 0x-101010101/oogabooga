@@ -388,10 +388,10 @@ export const EXTRACTOR_CONFIG: Record<
       holdStationFactory(ChainId.BERACHAIN),
     ],
     // // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesAlgebra: [
-    //   // algebraFactory(ChainId.BERACHAIN_BARTIO),
-    //   bullaFactory(ChainId.BERACHAIN),
-    // ],
+    factoriesAlgebra: [
+      // algebraFactory(ChainId.BERACHAIN_BARTIO),
+      bullaFactory(ChainId.BERACHAIN),
+    ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
     // factoriesBex: [factoryBex()],
     // factoriesBerp: [factoryBerp()],
