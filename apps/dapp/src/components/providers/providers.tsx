@@ -19,6 +19,18 @@ import { structuralSharing } from 'wagmi/query'
 
 export const appChains: [Chain, ...Chain[]] = [
   {
+    ...berachain,
+    contracts: {
+      ...berachain.contracts,
+      ensRegistry: {
+        address: '0x5b22280886a2f5e09a49bea7e320eab0e5320e28',
+      },
+      ensUniversalResolver: {
+        address: '0xddfb18888a9466688235887dec2a10c4f5effee9',
+      },
+    },
+  },
+  {
     ...berachainTestnetbArtio,
     contracts: {
       ...berachainTestnetbArtio.contracts,
@@ -41,18 +53,6 @@ export const appChains: [Chain, ...Chain[]] = [
   arbitrumSepolia,
   arbitrum,
   berachainTestnetcArtio,
-  {
-    ...berachain,
-    contracts: {
-      ...berachain.contracts,
-      ensRegistry: {
-        address: '0x5b22280886a2f5e09a49bea7e320eab0e5320e28',
-      },
-      ensUniversalResolver: {
-        address: '0xddfb18888a9466688235887dec2a10c4f5effee9',
-      },
-    },
-  },
 ]
 
 export const config = getDefaultConfig({
