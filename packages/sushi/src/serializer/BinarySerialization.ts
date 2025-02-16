@@ -1,7 +1,7 @@
 import { zBigInt } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { type Address, type Hex, hexToBigInt } from 'viem'
+import { type Address, type Hex, hexToBigInt, numberToHex } from 'viem'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
@@ -94,7 +94,7 @@ export class BinWriteStream {
   }
 
   bytes32(bytes: Hex) {
-    const bigIntNumber = hexToBigInt(bytes)
+    const bigIntNumber = hexToBigInt(bytes, { size: 32 })
 
     invariant(
       bigIntNumber < MAX_BYTES32_BIGINT,
@@ -329,7 +329,7 @@ export class BinReadStream {
   bytes32(): Hex {
     const hexAsBigInt = this.bigInt()
 
-    return `0x${hexAsBigInt.toString(16)}`
+    return numberToHex(hexAsBigInt, { size: 32 })
   }
 
   bigUInt(): bigint {
