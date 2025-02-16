@@ -81,7 +81,7 @@ const Toast = ({
         </div>
         {text && (
           <p
-            className={`text-[#787878] ${type === 'notification' ? 'text-[13px] mt-2' : 'text-[10px]'} pt-[12px]`}
+            className={`text-[#787878] ${type === 'notification' ? 'text-[13px] mt-2' : 'text-[10px]'} pr-[12px]`}
           >
             {text}
           </p>
