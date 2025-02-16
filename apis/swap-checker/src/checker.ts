@@ -71,6 +71,9 @@ export const testSwapSingle = async (
 
   const simulationStart = performance.now()
   const result = await client.simulate({
+    blockNumber: tradeData.blockNumber
+      ? BigInt(tradeData.blockNumber)
+      : undefined,
     blocks: [
       {
         calls: [
@@ -129,12 +132,12 @@ export const testSwapSingle = async (
         logger.info(desc)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+      const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
       logger.error(desc, res)
       return [false, desc]
     } catch (e) {
-      const desc = `👎 Failed for unexpected: ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')} `
-      logger.error(desc, e)
+      const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
+      logger.error(desc, { e, data: tradeData })
       return [false, desc]
     }
   }
