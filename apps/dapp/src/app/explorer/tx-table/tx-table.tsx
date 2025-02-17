@@ -1,18 +1,12 @@
 import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
-import { TokenAmount } from '@/app/explorer/tx-table/token-amount'
-import {
-  fetchSwaps,
-  formatTimestamp,
-  getCurrentTimezoneString,
-} from '@/app/explorer/utils'
-import CopyLabel from '@/components/copy-label/copy-label'
-import ExplorerLink from '@/components/explorer-link/explorer-link'
+import TxTableMobileRow from '@/app/explorer/tx-table/tx-table-mobile-row'
+import TxTableRow from '@/app/explorer/tx-table/tx-table-row'
+import { fetchSwaps, getCurrentTimezoneString } from '@/app/explorer/utils'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import { formatAddressString } from '@/lib/utils'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useRef } from 'react'
@@ -162,134 +156,19 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
                     ) : (
                       <>
                         {isMobile ? (
-                          <>
-                            <div className="flex flex-row">
-                              <div className="flex-1">
-                                <p className="font-medium text-[11px] text-[#787878]">
-                                  Hash
-                                </p>
-                                <div className="flex flex-row gap-1">
-                                  <p className="text-[14px] font-medium">
-                                    {formatAddressString(route.txHash)}
-                                  </p>
-                                  <CopyLabel
-                                    contentToCopy={route.txHash}
-                                    copyIconSize={10}
-                                    successMessage="Transaction hash copied to clipboard"
-                                  />
-                                  <ExplorerLink
-                                    address={route.txHash}
-                                    iconSize={13}
-                                  />
-                                </div>
-                              </div>
-                              {(!address ||
-                                currentTab === HISTORY_TABLE_TABS[0].value) && (
-                                <div className="flex-1">
-                                  <p className="font-medium text-[11px] text-[#787878]">
-                                    Address
-                                  </p>
-                                  <div className="flex flex-row gap-1">
-                                    <p className="text-[14px] font-medium">
-                                      {formatAddressString(route.sender)}
-                                    </p>
-                                    <CopyLabel
-                                      contentToCopy={route.sender}
-                                      copyIconSize={10}
-                                      successMessage="From address copied to clipboard"
-                                    />
-                                    <ExplorerLink
-                                      address={route.sender}
-                                      iconSize={13}
-                                      isAddress
-                                    />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                            <div className="flex flex-row">
-                              <div className="flex-1">
-                                <p className="font-medium text-[11px] text-[#787878]">
-                                  From
-                                </p>
-                                <TokenAmount
-                                  tokenAddress={route.inputToken}
-                                  tokenAmount={route.inputAmount}
-                                />
-                              </div>
-                              <div className="flex-1">
-                                <p className="font-medium text-[11px] text-[#787878]">
-                                  To
-                                </p>
-                                <TokenAmount
-                                  tokenAddress={route.outputToken}
-                                  tokenAmount={route.amountOut}
-                                />
-                              </div>
-                            </div>
-                          </>
+                          <TxTableMobileRow
+                            route={route}
+                            address={address}
+                            currentTab={currentTab}
+                          />
                         ) : (
-                          <>
-                            <div className={isMobile ? 'text-left' : 'flex-1'}>
-                              <div className="flex flex-row gap-1">
-                                <p className="text-[14px] font-medium">
-                                  {formatAddressString(route.txHash)}
-                                </p>
-                                <CopyLabel
-                                  contentToCopy={route.txHash}
-                                  copyIconSize={10}
-                                  successMessage="Transaction hash copied to clipboard"
-                                />
-                                <ExplorerLink
-                                  address={route.txHash}
-                                  iconSize={13}
-                                />
-                              </div>
-                            </div>
-                            {(!address ||
-                              currentTab === HISTORY_TABLE_TABS[0].value) && (
-                              <div
-                                className={isMobile ? 'text-left' : 'flex-1'}
-                              >
-                                <div className="flex flex-row gap-1">
-                                  <p className="text-[14px] font-medium">
-                                    {formatAddressString(route.sender)}
-                                  </p>
-                                  <CopyLabel
-                                    contentToCopy={route.sender}
-                                    copyIconSize={10}
-                                    successMessage="From address copied to clipboard"
-                                  />
-                                  <ExplorerLink
-                                    address={route.sender}
-                                    iconSize={13}
-                                    isAddress
-                                  />
-                                </div>
-                              </div>
-                            )}
-                            <div className="flex-1">
-                              <TokenAmount
-                                tokenAddress={route.inputToken}
-                                tokenAmount={route.inputAmount}
-                              />
-                            </div>
-                            <div className="flex-1">
-                              <TokenAmount
-                                tokenAddress={route.outputToken}
-                                tokenAmount={route.amountOut}
-                              />
-                            </div>
-                          </>
+                          <TxTableRow
+                            route={route}
+                            address={address}
+                            currentTab={currentTab}
+                            isMobile={isMobile}
+                          />
                         )}
-                        <div className={isMobile ? '' : 'flex-1 text-right'}>
-                          {isMobile && (
-                            <p className="font-medium text-[11px] text-[#787878]">
-                              Date
-                            </p>
-                          )}
-                          {formatTimestamp(route.timestamp / 1000)}
-                        </div>
                       </>
                     )}
                   </div>

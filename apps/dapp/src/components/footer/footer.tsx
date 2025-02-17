@@ -6,7 +6,7 @@ import Link from 'next/link'
 
 const Footer = () => {
   return (
-    <footer className="mt-2 sm:border-t p-4 sm:py-4 2xl:px-20 flex flex-row items-center header-shadow bg-mainblack z-20 justify-center">
+    <footer className="sm:border-t p-4 sm:py-4 2xl:px-20 flex flex-row items-center header-shadow bg-mainblack z-20 justify-center">
       <div className="w-full max-w-(--breakpoint-xl) flex flex-col sm:flex-row justify-between gap-4">
         <div>
           <div className="flex flex-row gap-6 sm:gap-12 mb-2 flex-wrap items-center">
