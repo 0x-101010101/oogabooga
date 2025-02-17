@@ -203,6 +203,7 @@
       "name": "@oogabooga/token-manager-api",
       "version": "0.0.0",
       "dependencies": {
+        "@oogabooga/auth": "workspace:*",
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",

@@ -8,6 +8,18 @@ const app = createElysiaCore({
   port: PORT,
   logger,
   prefix: '',
+  swaggerOptions: {
+    documentation: {
+      components: {
+        securitySchemes: {
+          bearer: {
+            type: 'http',
+            scheme: 'bearer',
+          },
+        },
+      },
+    },
+  },
 }).use(management)
 
 export type App = typeof app

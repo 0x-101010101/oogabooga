@@ -1,3 +1,4 @@
+import { passwordAuth } from '@oogabooga/auth'
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import { TokenService } from '@oogabooga/tokens'
 import { Jimp } from 'jimp'
@@ -8,6 +9,7 @@ export const management = new Elysia()
     ts: new TokenService(db),
     client: chainClient,
   })
+  .use(passwordAuth('sDjmbGbYZpA1AywXpbetBS5lGNNq2OrPj+dySo6diAA='))
   .group('tags', { tags: ['tags'] }, (app) =>
     app
       .get('/', ({ ts }) => ts.getTags())

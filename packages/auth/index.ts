@@ -47,3 +47,20 @@ export const auth = (db: Db) =>
         return error('Unauthorized')
       }
     })
+
+export const passwordAuth = (hashedKey: string) =>
+  new Elysia()
+    .use(bearer())
+    .derive({ as: 'scoped' }, ({ bearer, error }) => {
+      if (!bearer) {
+        return error('Unauthorized')
+      }
+      return {
+        hashedApiKey: hashApiKey(bearer),
+      }
+    })
+    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, error }) => {
+      if (hashedApiKey !== hashedKey) {
+        return error('Unauthorized')
+      }
+    })
