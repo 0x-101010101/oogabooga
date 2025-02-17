@@ -408,6 +408,22 @@
         "@oogabooga/typescript-config": "workspace:*",
       },
     },
+    "cron/volume-updater": {
+      "name": "@cron/volume-updater",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/ponder": "workspace:*",
+        "luxon": "^3.5.0",
+        "sushi": "workspace:*",
+        "viem": "2.22.23",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+        "@types/luxon": "3.4.2",
+      },
+    },
     "infra/k6": {
       "name": "@infra/k6",
       "dependencies": {
@@ -784,6 +800,8 @@
     "@cron/fees-convertor": ["@cron/fees-convertor@workspace:cron/fees-convertor"],
 
     "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater"],
+
+    "@cron/volume-updater": ["@cron/volume-updater@workspace:cron/volume-updater"],
 
     "@cryptoalgebra/integral-core": ["@cryptoalgebra/integral-core@1.2.0", "", { "dependencies": { "@openzeppelin/contracts": "4.9.3" } }, "sha512-BKi/iOj3QflrBOeV5slpqXszpkNEirEd1qXwJxx4bNuTu9lih3aSorvhoNdgg6Jr5wlDuZrw/JrGvOIj4OqhbQ=="],
 

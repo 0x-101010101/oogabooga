@@ -1,0 +1,24 @@
+{
+  "name": "@cron/volume-updater",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@types/luxon": "3.4.2",
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "type": "module",
+  "dependencies": {
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "@oogabooga/ponder": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "luxon": "^3.5.0",
+    "sushi": "workspace:*",
+    "viem": "2.22.23"
+  }
+}

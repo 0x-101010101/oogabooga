@@ -2,6 +2,7 @@ import type { InferInsertModel } from 'drizzle-orm'
 import {
   bigint,
   decimal,
+  index,
   integer,
   numeric,
   pgTable,
@@ -43,6 +44,30 @@ export const priceData = pgTable(
       ),
     }
   },
+)
+
+export const dailyVolume = pgTable(
+  'daily_volume',
+  {
+    id: serial('id').primaryKey(),
+    asset_address: address('asset_address')
+      .references(() => assets.address)
+      .notNull(),
+    chain_id: numeric('chain_id').notNull(),
+    date: timestamp('date').notNull(),
+    total_volume: numeric('total_volume').notNull(),
+    block_number: numeric('block_number').notNull(),
+    volume: numeric('volume').notNull(),
+    price: decimal('price').notNull(),
+  },
+  (table) => ({
+    idx_asset_date: index('idx_asset_date').on(table.asset_address, table.date),
+    idx_chain_date: index('idx_chain_date').on(table.chain_id, table.date),
+    idx_block_number: index('idx_asset_block_number').on(
+      table.asset_address,
+      table.block_number,
+    ),
+  }),
 )
 
 export type AssetDataEntry = InferInsertModel<typeof priceData>

@@ -1,0 +1,14 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./cron/volume-updater/Dockerfile"
+watchPatterns = ["cron/**", "packages/**", "!/*.md", "bun.lock", "package.json"]
+
+[deploy]
+cronSchedule = "0 * * * *"
+region = "europe-west4"
+
+[environments.pr.deploy]
+cronSchedule = ""
+
+[environments.pr.build]
+dockerfilePath = "./infra/dummy/Dockerfile.cron"
