@@ -18,8 +18,9 @@ const app = new Elysia({
   })
   .get(
     '',
-    async ({ query, error, extractorClient, swapService }) => {
+    async ({ query, error, extractorClient, swapService, set }) => {
       const amount = query.amount ?? 10n ** 18n
+      set.headers['cache-control'] = 'no-cache'
 
       try {
         const tokenIn = await extractorClient.getToken(query.tokenIn)

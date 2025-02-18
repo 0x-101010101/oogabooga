@@ -14,7 +14,9 @@ const priceApi = new Elysia({
   })
   .get(
     '',
-    async ({ query: { currency = 'USD' }, error, priceProvider }) => {
+    async ({ query: { currency = 'USD' }, error, priceProvider, set }) => {
+      set.headers['cache-control'] = 'no-cache'
+
       try {
         const prices = priceProvider.prices[currency]
 
