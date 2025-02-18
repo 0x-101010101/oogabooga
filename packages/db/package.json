@@ -18,12 +18,12 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "0.10.4",
-    "drizzle-orm": "0.36.4",
+    "drizzle-orm": "0.39.3",
     "postgres": "3.4.5",
     "viem": "2.22.23"
   },
   "devDependencies": {
-    "drizzle-kit": "0.28.1",
+    "drizzle-kit": "0.30.3",
     "@oogabooga/typescript-config": "workspace:*"
   }
 }
