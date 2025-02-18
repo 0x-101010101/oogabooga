@@ -177,10 +177,10 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     invariant(poolTracker.core instanceof BalV2ComposableStablePoolCore)
 
     poolTracker.core.setAmplificationParameterChange(
-      Number(args.startValue),
-      Number(args.endValue),
-      Number(args.startTime),
-      Number(args.endTime),
+      args.startValue,
+      args.endValue,
+      args.startTime,
+      args.endTime,
     )
   }
 
@@ -196,7 +196,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     }
     invariant(poolTracker.core instanceof BalV2ComposableStablePoolCore)
 
-    poolTracker.core.handleAmplificationValueStopped(Number(args.currentValue))
+    poolTracker.core.handleAmplificationValueStopped(args.currentValue)
   }
 
   protected async queryOnChainData(
@@ -315,11 +315,11 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       poolId: poolIdData.returnValue as Hex,
       fee: swapFeePercentage,
       reserves: balances,
-      ampPrecision: Number(amplificationParameterPrecision),
-      startAmplificationChangeTime: 0,
-      startAmplificationValue: 0,
-      endAmplificationChangeTime: 0,
-      endAmplificationValue: Number(amplificationParameterValue),
+      ampPrecision: amplificationParameterPrecision,
+      startAmplificationChangeTime: 0n,
+      startAmplificationValue: 0n,
+      endAmplificationChangeTime: 0n,
+      endAmplificationValue: amplificationParameterValue,
       blockNumber: Number(lastChangeBlock),
     })
   }

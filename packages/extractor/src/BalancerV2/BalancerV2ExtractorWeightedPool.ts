@@ -256,7 +256,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       fee: swapFeePercentage,
       reserves: balances,
       blockNumber: Number(lastChangeBlock),
-      weights: normalizedWeights.map(Number),
+      weights: normalizedWeights,
     })
   }
 

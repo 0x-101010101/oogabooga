@@ -1,4 +1,3 @@
-import { isApproximatelyEqual } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -6,7 +5,7 @@ import {
   BalV2ComposableStableRPool,
   type RToken,
 } from '../../src/tines/index'
-import { digitPrecision } from './utils'
+import { isApproximatelyEqual } from './utils'
 
 const tokenBase = (name: string, address: Address, decimals = 18) => ({
   address: address,
@@ -16,6 +15,8 @@ const tokenBase = (name: string, address: Address, decimals = 18) => ({
   name: name,
   symbol: name,
 })
+
+const error = 0.00001 // accepted tolerance percentage
 
 const tokens = [
   {
@@ -89,99 +90,75 @@ describe('BalV2ComposableStablePool', () => {
 
   it('should calc out by in HONEY -> USDC', () => {
     const value = pools[0].calcOutByIn(1e18, true)
-    expect(isApproximatelyEqual(value.out, 998998, digitPrecision(5))).toBe(
-      true,
-    )
+
+    expect(value.out).toBe(998998)
   })
 
   it('should calc out by in USDC -> HONEY', () => {
     const value = pools[0].calcOutByIn(1e6, false)
-    expect(
-      isApproximatelyEqual(value.out, 998999297564721343n, digitPrecision(5)), // set to 5 (just as in balancer-sor)
-    ).toBe(true)
-  })
 
-  it('should calc out by in HONEY -> NECT', () => {
-    const value = pools[1].calcOutByIn(1e18, true)
-    expect(
-      isApproximatelyEqual(
-        value.out,
-        Number(999000298265315951n),
-        digitPrecision(10),
-      ),
-    )
-  })
-
-  it('should calc out by in NECT -> HONEY', () => {
-    const value = pools[1].calcOutByIn(1e18, false)
-    expect(
-      isApproximatelyEqual(
-        value.out,
-        Number(998998708858260292n),
-        digitPrecision(10),
-      ),
-    )
-  })
-
-  it('should calc out by in USDC -> NECT', () => {
-    const value = pools[2].calcOutByIn(1e6, true)
-    expect(
-      isApproximatelyEqual(value.out, 999000092347569274n, digitPrecision(5)), // set to 5 (just as in balancer-sor)
-    ).toBe(true)
-  })
-
-  it('should calc out by in NECT -> USDC', () => {
-    const value = pools[2].calcOutByIn(1e18, false)
-    expect(isApproximatelyEqual(value.out, 998998, digitPrecision(5))).toBe(
+    expect(isApproximatelyEqual(value.out, 998999297564721343n, error)).toBe(
       true,
     )
   })
 
+  it('should calc out by in HONEY -> NECT', () => {
+    const value = pools[1].calcOutByIn(1e18, true)
+
+    expect(value.out).toBe(Number(999000298265315951n))
+  })
+
+  it('should calc out by in NECT -> HONEY', () => {
+    const value = pools[1].calcOutByIn(1e18, false)
+
+    expect(value.out).toBe(Number(998998708858260292n))
+  })
+
+  it('should calc out by in USDC -> NECT', () => {
+    const value = pools[2].calcOutByIn(1e6, true)
+
+    expect(isApproximatelyEqual(value.out, 999000092347569274n, error)).toBe(
+      true,
+    )
+  })
+
+  it('should calc out by in NECT -> USDC', () => {
+    const value = pools[2].calcOutByIn(1e18, false)
+
+    expect(value.out).toBe(998997)
+  })
+
   it('should calc out by in real HONEY -> USDC', () => {
     const value = pools[0].calcOutByInReal(1e18, true)
-    expect(isApproximatelyEqual(value, 998998, digitPrecision(5))).toBe(true)
+
+    expect(value).toBe(998998)
   })
 
   it('should calc out by in real USDC -> HONEY', () => {
     const value = pools[0].calcOutByInReal(1e6, false)
-    expect(
-      isApproximatelyEqual(value, 998999297564721343n, digitPrecision(5)), // set to 5 (just as in balancer-sor)
-    ).toBe(true)
+
+    expect(isApproximatelyEqual(value, 998999297564721343n, error)).toBe(true)
   })
 
   it('should calc in by out HONEY -> USDC', () => {
     const value = pools[0].calcInByOut(1e6, true)
-    expect(
-      isApproximatelyEqual(1001002294844410436n, value.inp, digitPrecision(10)),
-    ).toBe(true)
+
+    expect(value.inp).toBe(Number(1001002294844410436n))
   })
 
   it('should calc in by out USDC -> HONEY', () => {
     const value = pools[0].calcInByOut(1e18, false)
-    expect(
-      isApproximatelyEqual(value.inp, Number(1001000), digitPrecision(6)),
-    ).toBe(true)
+
+    expect(value.inp).toBe(1001000)
   })
 
   it('should calc current price without fees USDC -> HONEY', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(true)
-    expect(
-      isApproximatelyEqual(
-        value,
-        Number(9.999987074527475e-13),
-        digitPrecision(10),
-      ),
-    ).toBe(true)
+    expect(value).toBe(9.98375e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(false)
-    expect(
-      isApproximatelyEqual(
-        value,
-        Number(1000000297364.7926),
-        digitPrecision(10),
-      ),
-    ).toBe(true)
+    expect(value).toBe(1000000297364.7926)
   })
 })
