@@ -35,7 +35,7 @@
     "@types/node": "22.10.1",
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
-    "postcss": "8.4.49",
+    "postcss": "8.5.2",
     "tailwindcss": "4.0.6"
   },
   "module": "index.ts",
