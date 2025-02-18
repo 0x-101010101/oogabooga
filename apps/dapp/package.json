@@ -61,7 +61,7 @@
     "tailwindcss-animate": "^1.0.7",
     "viem": "2.22.23",
     "wagmi": "2.14.11",
-    "zustand": "4.5.5"
+    "zustand": "4.5.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.0.5",
