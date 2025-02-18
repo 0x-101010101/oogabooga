@@ -278,16 +278,16 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
         })
-        stream.bigUInt(p.core.ampPrecision)
-        stream.bigUInt(p.core.startAmplificationValue)
-        stream.bigUInt(p.core.endAmplificationValue)
-        stream.bigUInt(p.core.startAmplificationChangeTime)
-        stream.bigUInt(p.core.endAmplificationChangeTime)
+        stream.uint64(p.core.ampPrecision)
+        stream.uint64(p.core.startAmplificationValue)
+        stream.uint64(p.core.endAmplificationValue)
+        stream.uint64(p.core.startAmplificationChangeTime)
+        stream.uint64(p.core.endAmplificationChangeTime)
       } else if (pc instanceof BalV2FxPoolPoolCode) {
         const p = pc.pool
 
@@ -302,7 +302,7 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
@@ -337,14 +337,14 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
         })
         stream.uint24(p.core.weights.length)
-        p.core.weights.forEach((r) => {
-          stream.bigUInt(r)
+        p.core.weights.forEach((w) => {
+          stream.uint64(w)
         })
       } else if (pc instanceof WeBeraPoolCode) {
         const p = pc.pool
@@ -834,11 +834,11 @@ function readBalV2ComposableStablePoolCore(
     reserves.push(stream.bigUInt())
   }
 
-  const ampPrecision = stream.bigUInt()
-  const startAmplificationValue = stream.bigUInt()
-  const endAmplificationValue = stream.bigUInt()
-  const startAmplificationChangeTime = stream.bigUInt()
-  const endAmplificationChangeTime = stream.bigUInt()
+  const ampPrecision = stream.uint64()
+  const startAmplificationValue = stream.uint64()
+  const endAmplificationValue = stream.uint64()
+  const startAmplificationChangeTime = stream.uint64()
+  const endAmplificationChangeTime = stream.uint64()
 
   const core = new BalV2ComposableStablePoolCore({
     vault,
@@ -934,9 +934,9 @@ function readBalV2WeightedPoolCore(
   }
 
   const weightsLength = stream.uint24()
-  const weights: bigint[] = []
+  const weights: number[] = []
   for (let i = 0; i < weightsLength; ++i) {
-    weights.push(stream.bigUInt())
+    weights.push(stream.uint64())
   }
 
   return new BalV2WeightedPoolCore({

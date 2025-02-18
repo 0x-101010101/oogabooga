@@ -163,25 +163,25 @@ function makeSerializable(poolCodes: PoolCode[]) {
       pool.sqrtPriceX96 = String(pool.sqrtPriceX96) as unknown as bigint
     } else if (pool instanceof BalV2ComposableStableRPool) {
       const core = pool.core
-      core.ampPrecision = String(core.ampPrecision) as unknown as bigint
+      core.ampPrecision = String(core.ampPrecision) as unknown as number
       core.startAmplificationChangeTime = String(
         core.startAmplificationChangeTime,
-      ) as unknown as bigint
+      ) as unknown as number
       core.endAmplificationChangeTime = String(
         core.endAmplificationChangeTime,
-      ) as unknown as bigint
+      ) as unknown as number
       core.startAmplificationValue = String(
         core.startAmplificationValue,
-      ) as unknown as bigint
+      ) as unknown as number
       core.endAmplificationValue = String(
         core.endAmplificationValue,
-      ) as unknown as bigint
+      ) as unknown as number
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
     } else if (pool instanceof BalV2WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
-      core.weights = core.weights.map((w) => String(w) as unknown as bigint)
+      core.weights = core.weights.map((w) => String(w) as unknown as number)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
     } else if (pool instanceof BalV2FXRPool) {
       const core = pool.core
@@ -255,18 +255,18 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
       pool.sqrtPriceX96 = BigInt(pool.sqrtPriceX96)
     } else if (pool instanceof BalV2ComposableStableRPool) {
       const core = pool.core
-      core.ampPrecision = BigInt(core.ampPrecision)
-      core.startAmplificationChangeTime = BigInt(
+      core.ampPrecision = Number(core.ampPrecision)
+      core.startAmplificationChangeTime = Number(
         core.startAmplificationChangeTime,
       )
-      core.endAmplificationChangeTime = BigInt(core.endAmplificationChangeTime)
-      core.startAmplificationValue = BigInt(core.startAmplificationValue)
-      core.endAmplificationValue = BigInt(core.endAmplificationValue)
+      core.endAmplificationChangeTime = Number(core.endAmplificationChangeTime)
+      core.startAmplificationValue = Number(core.startAmplificationValue)
+      core.endAmplificationValue = Number(core.endAmplificationValue)
       core.reserves = core.reserves.map((r) => BigInt(r))
     } else if (pool instanceof BalV2WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => BigInt(r))
-      core.weights = core.weights.map((w) => BigInt(w))
+      core.weights = core.weights.map((w) => Number(w))
     } else if (pool instanceof BalV2FXRPool) {
       const core = pool.core
       core.alpha = BigInt(core.alpha)

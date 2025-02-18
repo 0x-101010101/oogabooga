@@ -3,7 +3,7 @@ import invariant from 'tiny-invariant'
 import { BalancerV2Error } from '../../../error/BalancerV2Error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType } from '../../RPool'
-import { MathSol } from '../BalV2Math'
+import { ONE_NUM } from '../BalV2Math'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
@@ -13,67 +13,62 @@ import { BalV2RPool } from '../BalV2RPool'
 // Fee 0.001 = swapFeePercentage / 1e18
 export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStablePoolCore> {
   public _getTokenBalanceGivenInvariantAndAllOtherBalances(
-    balances: bigint[],
-    invariant: bigint,
+    balances: number[],
+    invariant: number,
     tokenIndex: number,
-  ): bigint {
+  ): number {
     const ampTimesTotal =
-      this.core.getAmplificationParameter() * BigInt(balances.length)
-    let sum = balances[0] || 0n
-    let P_D = sum * BigInt(balances.length)
+      this.core.getAmplificationParameter() * balances.length
+    let sum = balances[0] || 0
+    let P_D = sum * balances.length
+
     for (let j = 1; j < balances.length; j++) {
-      const balanceJ = balances[j] || 0n
-      P_D = MathSol.divDown(
-        MathSol.mul(MathSol.mul(P_D, balanceJ), BigInt(balances.length)),
-        invariant,
-      )
+      const balanceJ = balances[j] || 0
+      P_D = Math.floor((P_D * balanceJ * balances.length) / invariant)
+
       sum = sum + balanceJ
     }
-    const balanceTokenIndex = balances[tokenIndex] || 0n
+
+    const balanceTokenIndex = balances[tokenIndex] || 0
     // No need to use safe math, based on the loop above `sum` is greater than or equal to `balances[tokenIndex]`
     sum = sum - balanceTokenIndex
 
-    const inv2 = MathSol.mul(invariant, invariant)
-    // We remove the balance fromm c by multiplying it
+    const inv2 = invariant ** 2
+
     if (!ampTimesTotal || !P_D) {
       throw new BalancerV2Error(
         this.core.poolId,
         `Pre ZERO_DIVISION validation: AmplificationParameter-${ampTimesTotal} P_D-${P_D}`,
       )
     }
-    const c = MathSol.mul(
-      MathSol.mul(
-        MathSol.divUp(inv2, MathSol.mul(ampTimesTotal, P_D)),
-        this.core.ampPrecision,
-      ),
-      balanceTokenIndex,
-    )
-    const b =
-      sum +
-      MathSol.mul(
-        MathSol.divDown(invariant, ampTimesTotal),
-        this.core.ampPrecision,
-      )
 
-    // We iterate to find the balance
-    let prevTokenBalance = 0n
-    // We multiply the first iteration outside the loop with the invariant to set the value of the
-    // initial approximation.
-    let tokenBalance = MathSol.divUp(inv2 + c, invariant + b)
+    const partialC1 = Math.ceil(inv2 / P_D)
+    // Then divide by ampTimesTotal
+    const partialC2 = Math.ceil(partialC1 / ampTimesTotal)
+    // Finally multiply by amp precision and balance
+    const c = partialC2 * Number(this.core.ampPrecision) * balanceTokenIndex
 
+    // For b calculation, divide first then multiply
+    const partialB = Math.floor(invariant / ampTimesTotal)
+    const b = sum + Number(this.core.ampPrecision) * partialB
+
+    // Initial token balance calculation
+    let tokenBalance = Math.ceil((inv2 + c) / (invariant + b))
+
+    let prevTokenBalance = 0
     for (let i = 0; i < 255; i++) {
       prevTokenBalance = tokenBalance
 
-      tokenBalance = MathSol.divUp(
-        MathSol.mul(tokenBalance, tokenBalance) + c,
-        MathSol.mul(tokenBalance, BigInt(2)) + b - invariant,
-      )
-
+      // Original formula restructured to avoid large numbers:
+      // (tokenBalance^2 + c) / (tokenBalance * 2 + b - invariant)
+      const numerator = tokenBalance * tokenBalance + c
+      const denominator = tokenBalance * 2 + b - invariant
+      tokenBalance = Math.ceil(numerator / denominator)
       if (tokenBalance > prevTokenBalance) {
-        if (tokenBalance - prevTokenBalance <= 1) {
+        if (tokenBalance - prevTokenBalance <= 10 ** 15) {
           return tokenBalance
         }
-      } else if (prevTokenBalance - tokenBalance <= 1) {
+      } else if (prevTokenBalance - tokenBalance <= 10 ** 15) {
         return tokenBalance
       }
     }
@@ -83,107 +78,35 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
   }
 
-  private _scaleDown(tokenAmount: bigint, tokenDecimals: number): bigint {
+  private _scaleDown(tokenAmount: number, tokenDecimals: number): number {
     const scaleFactor = 18 - tokenDecimals // Fixed order
 
     if (scaleFactor > 0) {
       // Changed condition
-      return MathSol.divDown(tokenAmount, 10n ** BigInt(scaleFactor)) // Changed to divDown
+      return Math.ceil(tokenAmount / 10 ** scaleFactor)
     }
 
     return tokenAmount
   }
 
-  private _scaleUp(tokenAmount: bigint, tokenDecimals: number): bigint {
+  private _scaleUp(tokenAmount: number, tokenDecimals: number): number {
     const scaleFactor = 18 - tokenDecimals
     if (scaleFactor > 0) {
-      return MathSol.mul(tokenAmount, 10n ** BigInt(scaleFactor))
+      return tokenAmount * 10 ** scaleFactor
     }
 
     return tokenAmount
   }
 
-  private _getScaledBalances(): bigint[] {
+  private _getScaledBalances(): number[] {
     return this.core.tokens.map((t, idx) => {
       invariant(
         this.core.currentReserve(idx) !== undefined,
         'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
       )
-      return this._scaleUp(this.core.currentReserve(idx), t.decimals)
+      return this._scaleUp(Number(this.core.currentReserve(idx)), t.decimals)
     })
   }
-
-  // private _validateSwapAmount(
-  //   balances: bigint[],
-  //   amount: bigint,
-  //   inputIndex: number,
-  //   outputIndex: number,
-  //   isInByOut: boolean,
-  // ) {
-  //   const amp = this.core.getAmplificationParameter()
-  //   const maxSwapRatio =
-  //     1 - 1 / Math.sqrt(1 + Number(amp) / Number(this.core.ampPrecision))
-
-  //   const inputBalance = balances[inputIndex]
-  //   const outputBalance = balances[outputIndex]
-
-  //   invariant(
-  //     inputBalance,
-  //     `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens inputIndex ${inputIndex}`,
-  //   )
-  //   invariant(
-  //     outputBalance,
-  //     `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens outputIndex ${outputIndex}`,
-  //   )
-
-  //   if (isInByOut) {
-  //     // For calcInByOut, check if output amount isn't too large relative to output balance
-  //     const outputRatio = Number(amount) / Number(outputBalance)
-  //     if (outputRatio > maxSwapRatio) {
-  //       throw new BalancerV2Error(
-  //         this.core.poolId,
-  //         `OUTPUT_AMOUNT_TOO_HIGH: ${outputRatio} exceeds maximum ${maxSwapRatio}`,
-  //       )
-  //     }
-
-  //     // Estimate input amount (rough approximation for validation)
-  //     const estimatedInputAmount = (amount * inputBalance) / outputBalance
-  //     const newInputBalance = inputBalance + estimatedInputAmount
-  //     const ratio = Number(newInputBalance) / Number(outputBalance - amount)
-  //     const maxRatio = Math.exp(
-  //       (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
-  //     )
-
-  //     if (ratio > maxRatio) {
-  //       throw new BalancerV2Error(
-  //         this.core.poolId,
-  //         `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
-  //       )
-  //     }
-  //   } else {
-  //     // Original calcOutByIn validation
-  //     const inputRatio = Number(amount) / Number(inputBalance)
-  //     if (inputRatio > maxSwapRatio) {
-  //       throw new BalancerV2Error(
-  //         this.core.poolId,
-  //         `SWAP_AMOUNT_TOO_HIGH: ${inputRatio} exceeds maximum ${maxSwapRatio}`,
-  //       )
-  //     }
-
-  //     const newInputBalance = inputBalance + amount
-  //     const ratio = Number(newInputBalance) / Number(outputBalance)
-  //     const maxRatio = Math.exp(
-  //       (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
-  //     )
-
-  //     if (ratio > maxRatio) {
-  //       throw new BalancerV2Error(
-  //         this.core.poolId,
-  //         `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
-  //       )
-  //     }
-  //   }
-  // }
 
   override calcOutByIn(
     amountIn: number,
@@ -197,7 +120,6 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     const outputIndex = direction ? this.index1 : this.index0
 
     const balances = this._getScaledBalances()
-
     if (!balances[inputIndex] || !balances[outputIndex]) {
       throw new LowLiquidityError(
         this.uniqueID(),
@@ -215,15 +137,13 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     let tokenAmountIn = this._scaleUp(
-      BigInt(Math.round(amountIn)),
+      Math.round(amountIn),
       this.core.tokens[inputIndex].decimals,
     )
-
     tokenAmountIn =
-      tokenAmountIn - MathSol.mulUpFixed(tokenAmountIn, BigInt(this.core.fee))
+      tokenAmountIn - Math.floor((tokenAmountIn / ONE_NUM) * this.core.fee)
 
     const inv = this.core.calculateInvariant(balances)
-
     balances[inputIndex] = balances[inputIndex] + tokenAmountIn
 
     const finalBalanceOut =
@@ -232,10 +152,8 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         inv,
         outputIndex,
       )
-    let out = balances[outputIndex] - finalBalanceOut - BigInt(1)
-
+    let out = balances[outputIndex] - finalBalanceOut - 1
     out = this._scaleDown(out, this.core.tokens[outputIndex].decimals)
-
     return { out: Number(out), gasSpent: this.swapGasCost }
   }
 
@@ -263,24 +181,16 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       'BalV2ComposableStableRPool.calcOutByIn: invalid token outputIndex',
     )
 
-    let tokenAmountOut = BigInt(Math.round(amountOut))
+    let tokenAmountOut = Math.round(amountOut)
 
     tokenAmountOut = this._scaleUp(
       tokenAmountOut,
       this.core.tokens[outputIndex].decimals,
     )
 
-    // this._validateSwapAmount(
-    //   balances,
-    //   tokenAmountOut,
-    //   inputIndex,
-    //   outputIndex,
-    //   true,
-    // )
-
     const inv = this.core.calculateInvariant(balances)
 
-    balances[outputIndex] = MathSol.sub(balances[outputIndex], tokenAmountOut)
+    balances[outputIndex] -= tokenAmountOut
 
     const finalBalanceIn =
       this._getTokenBalanceGivenInvariantAndAllOtherBalances(
@@ -289,14 +199,9 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         inputIndex,
       )
 
-    let amountIn = MathSol.add(
-      MathSol.sub(finalBalanceIn, balances[inputIndex]),
-      BigInt(1),
-    )
-    amountIn = MathSol.divUpFixed(
-      amountIn,
-      MathSol.complementFixed(this.core.fee),
-    )
+    let amountIn = finalBalanceIn - balances[inputIndex] + 1
+
+    amountIn = Math.ceil((amountIn / (ONE_NUM - this.core.fee)) * ONE_NUM)
 
     amountIn = this._scaleDown(amountIn, this.core.tokens[inputIndex].decimals)
     return {
@@ -310,7 +215,6 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     const outputIndex = direction ? this.index1 : this.index0
 
     const balances = this._getScaledBalances()
-
     if (!balances[inputIndex] || !balances[outputIndex]) {
       logger.warning(
         `BalancerV2(ComposableStable): Empty reserves input ${inputIndex} output ${outputIndex}`,
@@ -327,14 +231,15 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     const inv = this.core.calculateInvariant(balances)
-    if (inv === 0n) return 0
+    if (inv === 0) return 0
 
-    const smallAmount = 1_000_000n // Using 1 unit (scaled to 1e6) for approximation
+    const smallAmount = 10 ** this.core.tokens[inputIndex].decimals // Using 1 unit (scaled to 1e6) for approximation
 
     const tokenAmountIn = this._scaleUp(
       smallAmount,
       this.core.tokens[inputIndex].decimals,
     )
+
     balances[inputIndex] = balances[inputIndex]! + tokenAmountIn
 
     const finalBalanceOut =
@@ -343,7 +248,8 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         inv,
         outputIndex,
       )
-    const out = balances[outputIndex]! - finalBalanceOut - BigInt(1)
+
+    const out = balances[outputIndex]! - finalBalanceOut - 1
 
     return (
       (Number(out) / Number(tokenAmountIn)) *
@@ -364,18 +270,18 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
 export type BalV2ComposableStablePoolCoreConstructorParams =
   BalV2PoolConstructorParams & {
-    ampPrecision: bigint
-    startAmplificationValue: bigint
-    endAmplificationValue: bigint
-    startAmplificationChangeTime: bigint
-    endAmplificationChangeTime: bigint
+    ampPrecision: number
+    startAmplificationValue: number
+    endAmplificationValue: number
+    startAmplificationChangeTime: number
+    endAmplificationChangeTime: number
   }
 export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
-  ampPrecision: bigint
-  startAmplificationValue = 0n
-  endAmplificationValue = 0n
-  startAmplificationChangeTime = 0n
-  endAmplificationChangeTime = 0n
+  ampPrecision: number
+  startAmplificationValue = 0
+  endAmplificationValue = 0
+  startAmplificationChangeTime = 0
+  endAmplificationChangeTime = 0
   constructor({
     vault,
     tokens,
@@ -396,62 +302,57 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationChangeTime = endAmplificationChangeTime
   }
 
-  public calculateInvariant(balances: bigint[]): bigint {
-    let sum = 0n
-    const numTokens = BigInt(this.tokens.length)
+  public calculateInvariant(balances: number[]): number {
+    let sum = 0
+    const numTokens = this.tokens.length
 
     for (const balance of balances) {
-      sum = MathSol.add(sum, balance)
+      sum += balance
     }
 
-    if (sum === 0n) {
-      return 0n
+    if (sum === 0) {
+      return 0
     }
 
-    let prevInvariant = BigInt(0)
+    let prevInvariant = 0
     let invariant = sum
-    const ampTimesTotal = MathSol.mul(
-      this.getAmplificationParameter(),
-      numTokens,
-    )
+
+    const ampTimesTotal = this.getAmplificationParameter() * numTokens
 
     for (let i = 0; i < 255; ++i) {
       let P_D = invariant
       for (let j = 0; j < balances.length; ++j) {
-        const balanceJ = balances[j] || 0n
-        P_D = MathSol.divDown(
-          MathSol.mul(P_D, invariant),
-          MathSol.mul(balanceJ, BigInt(numTokens)),
-        )
+        const balanceJ = balances[j] || 0
+        P_D = Math.floor((P_D * invariant) / (balanceJ * numTokens))
       }
+
       prevInvariant = invariant
-      invariant = MathSol.divDown(
-        MathSol.mul(
-          // (ampTimesTotal * sum) / AMP_PRECISION + D_P * numTokens
-          MathSol.divDown(MathSol.mul(ampTimesTotal, sum), this.ampPrecision) +
-            MathSol.mul(P_D, BigInt(numTokens)),
-          invariant,
-        ),
-        // ((ampTimesTotal - _AMP_PRECISION) * invariant) / _AMP_PRECISION + (numTokens + 1) * D_P
-        MathSol.divDown(
-          MathSol.mul(ampTimesTotal - this.ampPrecision, invariant),
-          this.ampPrecision,
-        ) + MathSol.mul(numTokens + 1n, P_D),
+      invariant = Math.floor(
+        Math.floor(
+          (Math.floor((ampTimesTotal * sum) / Number(this.ampPrecision)) +
+            P_D * numTokens) *
+            invariant,
+        ) /
+          (Math.floor(
+            ((ampTimesTotal - Number(this.ampPrecision)) * invariant) /
+              Number(this.ampPrecision),
+          ) +
+            (numTokens + 1) * P_D),
       )
 
       if (invariant > prevInvariant) {
-        if (invariant - prevInvariant <= 1) {
+        if (invariant - prevInvariant <= 10 ** 15) {
           return invariant
         }
-      } else if (prevInvariant - invariant <= 1) {
+      } else if (prevInvariant - invariant <= 10 ** 15) {
         return invariant
       }
     }
     throw new BalancerV2Error(this.poolId, `STABLE_GET_BALANCE_DIDNT_CONVERGE`)
   }
 
-  public getAmplificationParameter(): bigint {
-    const currentTimestamp = BigInt(Math.floor(Date.now() / 1000))
+  public getAmplificationParameter(): number {
+    const currentTimestamp = Math.floor(Date.now() / 1000)
     if (currentTimestamp < this.endAmplificationChangeTime) {
       if (this.endAmplificationValue > this.startAmplificationValue) {
         return (
@@ -472,14 +373,14 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
       }
     }
 
-    return this.endAmplificationValue
+    return Number(this.endAmplificationValue)
   }
 
   public setAmplificationParameterChange(
-    startValue: bigint,
-    endValue: bigint,
-    startTime: bigint,
-    endTime: bigint,
+    startValue: number,
+    endValue: number,
+    startTime: number,
+    endTime: number,
   ) {
     this.startAmplificationValue = startValue
     this.endAmplificationValue = endValue
@@ -487,7 +388,7 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationChangeTime = endTime
   }
 
-  public handleAmplificationValueStopped(currentValue: bigint) {
+  public handleAmplificationValueStopped(currentValue: number) {
     this.endAmplificationValue = currentValue
   }
 
