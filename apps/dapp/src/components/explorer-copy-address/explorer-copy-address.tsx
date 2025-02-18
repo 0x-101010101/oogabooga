@@ -17,8 +17,6 @@ const ExplorerCopyAddress = ({ address }: ExplorerCopyAddressProps) => {
     chainId: chainId ?? DEFAULT_CHAIN_ID,
   })
 
-  console.log({ ensName, address })
-
   return (
     <div className="flex flex-row gap-1">
       <p className="text-[14px] font-medium">
