@@ -1,10 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import { createDb } from '@oogabooga/database'
+import { createPonderDb } from '@oogabooga/ponder'
 import { USDC_ADDRESS } from 'sushi'
 import {
   CHAIN_ID,
   DATABASE_URL,
   ONLY_STABLE,
+  PONDER_DATABASE_URL,
   PRIVATE_KEY,
   RPC_URL,
   SENTRY_DSN,
@@ -21,11 +23,13 @@ logger.init(
 )
 
 const db = createDb(DATABASE_URL)
+const ponderDb = createPonderDb(PONDER_DATABASE_URL)
 let feesConvertor: FeesConvertor
 
 if (ONLY_STABLE) {
   feesConvertor = new OnlyStableFeesConvertor(
     db,
+    ponderDb,
     CHAIN_ID,
     RPC_URL,
     PRIVATE_KEY,
@@ -34,6 +38,7 @@ if (ONLY_STABLE) {
 } else {
   feesConvertor = new FeesConvertor(
     db,
+    ponderDb,
     CHAIN_ID,
     RPC_URL,
     PRIVATE_KEY,

@@ -9,11 +9,17 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import type { Db } from '@oogabooga/database'
 import { feesPriceEvolution } from '@oogabooga/database/src/schema/main-schema'
-import type { IndexerAPI } from '@oogabooga/indexer/types'
+import type { PonderDb } from '@oogabooga/ponder'
+import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { and, eq, sql, sum } from 'drizzle-orm'
-import { ChainId, OOGA_ADDRESS, WNATIVE_ADDRESS } from 'sushi'
+import {
+  ChainId,
+  OOGA_ADDRESS,
+  WNATIVE_ADDRESS,
+  isPromiseFulfilled,
+} from 'sushi'
 import { OBFeeManagerAbi } from 'sushi/abi'
 import { OB_ROUTER_ADDRESS } from 'sushi/config'
 import {
@@ -26,7 +32,6 @@ import {
 } from 'viem'
 import {
   DRY_RUN,
-  INDEXER_API_URL,
   MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   MAX_SLIPPAGE,
   MINIMUM_VALUE_FOR_TOKEN_EXCHANGE,
@@ -58,6 +63,7 @@ export class FeesConvertor {
   }
 
   db: Db
+  ponderDb: PonderDb
   walletClient: ReturnType<typeof getWalletClient>
   publicClient: ReturnType<typeof getPublicClient>
 
@@ -69,12 +75,14 @@ export class FeesConvertor {
 
   constructor(
     db: Db,
+    ponderDb: PonderDb,
     protected chainId: SupportedChainId,
     rpcUrl: string,
     privateKey: Hex,
     stableToken: Address,
   ) {
     this.db = db
+    this.ponderDb = ponderDb
     this.stableToken = stableToken
     this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
     this.publicClient = getPublicClient(chainId, rpcUrl)
@@ -189,13 +197,13 @@ export class FeesConvertor {
       logger.debug('Dry run mode is enabled')
     }
 
-    const [totalVolumesByToken, prices, tokenList] = await Promise.all([
-      this.getTradingVolumes(),
+    const [tradedTokens, prices, tokenList] = await Promise.all([
+      this.getTradedTokens(),
       this.getTokenPrices(),
       this.getTokenList(),
     ])
 
-    if (!totalVolumesByToken || !prices || !tokenList) {
+    if (!prices || !tokenList) {
       logger.error('Failed to fetch required data')
       return
     }
@@ -210,9 +218,41 @@ export class FeesConvertor {
       {},
     )
 
-    const erc20Tokens = totalVolumesByToken
-      .map((volume) => volume.token)
-      .filter((token) => !!token && !nativeTokens.includes(token.toLowerCase()))
+    const untrackedTokens: Address[] = []
+    const tokenInfoPromises = []
+
+    for (const tradedToken of tradedTokens) {
+      const lowercaseAddress = toLowerCaseAddress(tradedToken)
+      if (!tokenMap[lowercaseAddress]) {
+        untrackedTokens.push(tradedToken)
+        tokenInfoPromises.push(() =>
+          this.publicClient.readContract({
+            address: tradedToken,
+            abi: erc20Abi,
+            functionName: 'decimals',
+          }),
+        )
+      }
+    }
+
+    const untrackedTokensInfo = await Promise.allSettled(
+      tokenInfoPromises.map((c) => c()),
+    )
+
+    untrackedTokensInfo.forEach((untrackedTokenInfo, index) => {
+      const tokenAddress = untrackedTokens[index]
+      if (isPromiseFulfilled(untrackedTokenInfo)) {
+        tokenMap[toLowerCaseAddress(tokenAddress)] = {
+          decimals: untrackedTokenInfo.value,
+        }
+      } else {
+        logger.warning(`Failed to fetch decimals for ${tokenAddress}`)
+      }
+    })
+
+    const erc20Tokens = tradedTokens.filter(
+      (token) => !!token && !nativeTokens.includes(token.toLowerCase()),
+    )
 
     const feeBalances = await this.fetchCollectedTokens(
       erc20Tokens,
@@ -240,13 +280,13 @@ export class FeesConvertor {
       logger.debug('Dry run mode is enabled')
     }
 
-    const [totalVolumesByToken, prices, tokenList] = await Promise.all([
-      this.getTradingVolumes(),
+    const [tradedTokens, prices, tokenList] = await Promise.all([
+      this.getTradedTokens(),
       this.getTokenPrices(),
       this.getTokenList(),
     ])
 
-    if (!totalVolumesByToken || !prices || !tokenList) {
+    if (!prices || !tokenList) {
       logger.error('Failed to fetch required data')
       return
     }
@@ -261,9 +301,41 @@ export class FeesConvertor {
       {},
     )
 
-    const erc20Tokens = totalVolumesByToken
-      .map((volume) => volume.token)
-      .filter((token) => !!token && !nativeTokens.includes(token.toLowerCase()))
+    const untrackedTokens: Address[] = []
+    const tokenInfoPromises = []
+
+    for (const tradedToken of tradedTokens) {
+      const lowercaseAddress = toLowerCaseAddress(tradedToken)
+      if (!tokenMap[lowercaseAddress]) {
+        untrackedTokens.push(tradedToken)
+        tokenInfoPromises.push(() =>
+          this.publicClient.readContract({
+            address: tradedToken,
+            abi: erc20Abi,
+            functionName: 'decimals',
+          }),
+        )
+      }
+    }
+
+    const untrackedTokensInfo = await Promise.allSettled(
+      tokenInfoPromises.map((c) => c()),
+    )
+
+    untrackedTokensInfo.forEach((untrackedTokenInfo, index) => {
+      const tokenAddress = untrackedTokens[index]
+      if (isPromiseFulfilled(untrackedTokenInfo)) {
+        tokenMap[toLowerCaseAddress(tokenAddress)] = {
+          decimals: untrackedTokenInfo.value,
+        }
+      } else {
+        logger.warning(`Failed to fetch decimals for ${tokenAddress}`)
+      }
+    })
+
+    const erc20Tokens = tradedTokens.filter(
+      (token) => !!token && !nativeTokens.includes(token.toLowerCase()),
+    )
 
     const feeBalances = await this.fetchCollectedTokens(
       erc20Tokens,
@@ -305,8 +377,8 @@ export class FeesConvertor {
           return null
         }
 
-        if (!tokenInfo) {
-          logger.warning('Price could not be found', [feeBalance])
+        if (!price) {
+          logger.info('Price could not be found', [feeBalance])
 
           return null
         }
@@ -350,24 +422,14 @@ export class FeesConvertor {
    * Fetch all time trading volumes from analytics module
    * @returns Array of volumes for each token that has been historically traded
    */
-  async getTradingVolumes() {
-    const indexerAPIClient = edenTreaty<IndexerAPI>(INDEXER_API_URL)
-
-    const { data, error } =
-      await indexerAPIClient.indexer.analytics.general.get({
-        $query: {},
+  async getTradedTokens() {
+    const tradedTokens = await this.ponderDb
+      .selectDistinctOn([obRouterSwap.outputToken], {
+        token: obRouterSwap.outputToken,
       })
+      .from(obRouterSwap)
 
-    if (error) {
-      logger.error('Error encountered while fetching trading stats')
-      return
-    }
-
-    if (!data) {
-      return
-    }
-
-    return data.totalVolumesByToken
+    return tradedTokens.map(({ token }) => token)
   }
 
   /**

@@ -3,7 +3,6 @@ import { getEnv, getEnvOrThrow } from '@oogabooga/core'
 import { ChainId } from 'sushi'
 import type { Hex } from 'viem'
 
-export const INDEXER_API_URL = getEnvOrThrow('INDEXER_API_URL')
 export const ROUTER_API_URL = getEnvOrThrow('ROUTER_API_URL')
 export const TOKEN_LIST_API_URL = getEnvOrThrow('TOKEN_LIST_API_URL')
 export const PRIVATE_KEY = getEnvOrThrow<Hex>('PRIVATE_KEY')
@@ -11,6 +10,7 @@ export const RPC_URL = getEnvOrThrow('RPC_URL')
 export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
 export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN')
 export const SENTRY_ENVIRONMENT = getEnvOrThrow('SENTRY_ENVIRONMENT')
+export const PONDER_DATABASE_URL = getEnvOrThrow('PONDER_DATABASE_URL')
 export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
 export const DRY_RUN = getEnv<string>('DRY_RUN', 'false') === 'true'
 export const ONLY_STABLE = getEnv<string>('ONLY_STABLE', 'false') === 'true'
