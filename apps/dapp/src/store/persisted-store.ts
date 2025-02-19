@@ -20,6 +20,7 @@ interface ObPersistedState {
   isShowBanner: Record<HeaderBanners, boolean>
   gasSpeed: keyof typeof GAS_FEE_TIERS
   persistedSlippage: number
+  isDontShowDelegatePopup: boolean
 }
 
 interface ObPersistedActions {
@@ -35,6 +36,7 @@ interface ObPersistedActions {
   setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
   deleteUserToken: (address: Address) => void
   setPersistedSlippage: (slippage: number) => void
+  setIsDontShowDelegatePopup: (mode: boolean) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -52,7 +54,10 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       },
       gasSpeed: GAS_FEE_TIERS.standard,
       persistedSlippage: DEFAULT_SLIPPAGE,
+      isDontShowDelegatePopup: false,
 
+      setIsDontShowDelegatePopup: (mode) =>
+        set({ isDontShowDelegatePopup: mode }),
       setPersistedSlippage: (slippage) => set({ persistedSlippage: slippage }),
       deleteUserToken: (address) => {
         set((state) => ({

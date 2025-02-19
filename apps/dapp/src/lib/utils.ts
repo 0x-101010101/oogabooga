@@ -376,6 +376,7 @@ export const capitalizeFirstLetter = (value: string): string => {
 
 export const formatLPName = (name: string): string => {
   if (name === 'KodiakPanda') return 'Panda Factory'
+  if (name === 'Webera') return 'WeBera'
   return formatPascal(name)
 }
 

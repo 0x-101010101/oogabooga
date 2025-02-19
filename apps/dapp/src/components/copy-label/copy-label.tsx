@@ -16,6 +16,7 @@ type CopyLabelProps = {
   successMessage?: string
   containerClasses?: string
   isSeparated?: boolean
+  copyButtonTextClasses?: string
 }
 
 const CopyLabel = ({
@@ -31,6 +32,7 @@ const CopyLabel = ({
   successMessage = 'Copied to clipboard',
   containerClasses,
   isSeparated,
+  copyButtonTextClasses,
 }: CopyLabelProps) => {
   const { toast } = useToast()
   const handleCopyLabelClick = (
@@ -74,7 +76,9 @@ const CopyLabel = ({
           height={copyIconSize}
         />
         {copyButtonText && (
-          <p className="text-[10px] text-white">{copyButtonText}</p>
+          <p className={`text-[10px] text-white ${copyButtonTextClasses}`}>
+            {copyButtonText}
+          </p>
         )}
       </div>
     </div>

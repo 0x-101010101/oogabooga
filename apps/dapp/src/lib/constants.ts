@@ -57,7 +57,7 @@ export const STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
 }
 
 export const TOAST_LABELS: Record<
-  TransactionStatus | ErrorType | 'notification',
+  TransactionStatus | ErrorType | 'notification' | 'tokenNotification',
   string
 > = {
   success: 'Success!',
@@ -66,6 +66,7 @@ export const TOAST_LABELS: Record<
   apiError: 'Fetching error',
   warning: 'Warning',
   notification: 'Notification',
+  tokenNotification: 'Token Notification',
 }
 
 export const DEFAULT_FROM_TOKEN = {

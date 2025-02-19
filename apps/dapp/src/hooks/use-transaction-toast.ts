@@ -8,6 +8,7 @@ import {
   USER_REJECTED_ERROR_MESSAGE,
 } from '@/lib/constants'
 import { logger } from '@/lib/pino'
+import type { ToastObj } from '@/lib/types'
 import { isExcludedError } from '@/lib/utils'
 import type {
   SendTransactionErrorType,
@@ -29,12 +30,6 @@ type UseTransactionToastParams = {
   hash?: `0x${string}` | undefined
   isConfirmed?: boolean
   successMessage?: string
-}
-
-type ToastObj = {
-  id: string
-  dismiss: () => void
-  update: (props: any) => void
 }
 
 export const useTransactionToast = ({

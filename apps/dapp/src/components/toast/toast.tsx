@@ -16,6 +16,10 @@ type ToastProps = {
   tokenInfo?: Token
   action?: () => void
   customChainId?: number
+  startImg?: string
+  startImgHeight?: number
+  startImgWidth?: number
+  startImgSpacing?: number
 }
 
 const Toast = ({
@@ -26,15 +30,34 @@ const Toast = ({
   tokenInfo,
   action,
   customChainId,
+  startImg,
+  startImgHeight,
+  startImgWidth,
+  startImgSpacing,
 }: ToastProps): ReactNode => {
   return (
-    <div className="flex flex-row gap-2 justify-center">
+    <div className="flex flex-row gap-2 justify-center items-start">
+      {startImg && (
+        <Image
+          src={startImg}
+          width={75}
+          height={75}
+          alt="Image"
+          style={{
+            height: startImgHeight ?? 75,
+            width: startImgWidth ?? 75,
+            marginRight: startImgSpacing ?? 0,
+            marginLeft: startImgSpacing ?? 0,
+          }}
+        />
+      )}
       {(type === 'error' || type === 'apiError') && (
         <Image
           src="/icons/statuses/error.svg"
           width={30}
           height={30}
           alt="error"
+          className="rounded-lg"
         />
       )}
       {type === 'success' && (
@@ -81,7 +104,7 @@ const Toast = ({
         </div>
         {text && (
           <p
-            className={`text-[#787878] ${type === 'notification' ? 'text-[13px] mt-2' : 'text-[10px]'} pr-[12px]`}
+            className={`text-[#787878] ${type === 'notification' || type === 'tokenNotification' ? 'text-[13px] mt-2' : 'text-[10px]'} pr-[12px]`}
           >
             {text}
           </p>

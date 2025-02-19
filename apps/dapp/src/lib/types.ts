@@ -32,7 +32,11 @@ export type TransactionStatus = 'success' | 'error' | 'pending'
 
 export type ErrorType = 'apiError' | 'warning' | 'error'
 
-export type ToastType = TransactionStatus | ErrorType | 'notification'
+export type ToastType =
+  | TransactionStatus
+  | ErrorType
+  | 'notification'
+  | 'tokenNotification'
 
 export type SocialMedia = 'twitter' | 'discord' | 'github'
 
@@ -151,3 +155,9 @@ export type AllowedChainID =
   | SupportedChainIds
   | typeof arbitrumSepolia.id
   | typeof arbitrum.id
+
+export type ToastObj = {
+  id: string
+  dismiss: () => void
+  update: (props: any) => void
+}

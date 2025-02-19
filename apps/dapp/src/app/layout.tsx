@@ -58,6 +58,7 @@ export default function RootLayout({
           <Toaster />
           <NotificationBanner />
           <TradeAnalysisPopup />
+          {/*<DelegatePopup />*/}
         </Providers>
         <Analytics />
       </body>
