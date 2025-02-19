@@ -1,35 +1,70 @@
 import type { Token } from '@/api/ob-api/types'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
-import { formatWithSpaces, isEqualAddress } from '@/lib/utils'
+import {
+  DEFAULT_BALANCE_DATA,
+  DEFAULT_FROM_TOKEN,
+  DEFAULT_TO_TOKEN,
+} from '@/lib/constants'
+import { logger } from '@/lib/pino'
+import type { PriceData } from '@/lib/types'
+import { fetchTokenData, formatWithSpaces, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import type { Address } from 'viem'
+import { type Address, getAddress } from 'viem'
 
 const setTokenFromParams = (
   tokenAddressParam: Address | null,
   tokens: Token[],
   currentToken: Token,
   setToken: (token: Token) => void,
+  chainId: number | undefined,
 ) => {
-  if (tokenAddressParam) {
-    const paramToken = tokens.find((token) =>
-      isEqualAddress(token.address, tokenAddressParam),
-    )
-    if (
-      paramToken &&
-      !isEqualAddress(paramToken.address, currentToken.address)
-    ) {
-      setToken(paramToken)
-      return paramToken.address
+  if (!tokenAddressParam) return currentToken.address
+
+  const paramToken = tokens.find((token) =>
+    isEqualAddress(token.address, tokenAddressParam),
+  )
+  if (paramToken && !isEqualAddress(paramToken.address, currentToken.address)) {
+    setToken(paramToken)
+    return paramToken.address
+  }
+
+  if (!paramToken) {
+    try {
+      const address = getAddress(tokenAddressParam.toLowerCase())
+
+      fetchTokenData(address, chainId).then((tokenData) => {
+        if (
+          tokenData?.[0].result &&
+          tokenData[1].result &&
+          tokenData[2].result
+        ) {
+          const token: Token & PriceData = {
+            name: tokenData[0].result,
+            symbol: tokenData[1].result,
+            address,
+            decimals: tokenData[2].result ?? 18,
+            isNative: false,
+            tags: ['custom'],
+            tokenURI: undefined,
+            ...DEFAULT_BALANCE_DATA,
+          }
+
+          setToken(token)
+          return token.address
+        }
+      })
+    } catch (e) {
+      logger.error('Failed to fetch custom token data', e)
     }
   }
-  return currentToken.address
 }
 
 export const useFillFormWithSearchParams = () => {
   const [isFilled, setIsFilled] = useState(false)
+  const { chainId } = useObConfig()
 
   const searchParams = useSearchParams()
 
@@ -56,12 +91,14 @@ export const useFillFormWithSearchParams = () => {
       tokens,
       fromToken,
       setFromToken,
+      chainId,
     )
     const toTokenSetAddress = setTokenFromParams(
       toTokenAddressParam,
       tokens,
       toToken,
       setToToken,
+      chainId,
     )
 
     if (isEqualAddress(fromTokenSetAddress, toTokenSetAddress)) {

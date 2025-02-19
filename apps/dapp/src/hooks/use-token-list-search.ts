@@ -3,12 +3,13 @@ import { CONFIG } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
+import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import { fetchTokenData } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
-import { isAddress } from 'viem'
+import { getAddress } from 'viem'
 
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
@@ -48,32 +49,34 @@ export const useTokenListSearch = () => {
       return matchesQuery && matchesTag
     })
 
-    if (
-      filteredTokens.length === 0 &&
-      isAddress(debouncedSearchQuery) &&
-      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE
-    ) {
-      fetchTokenData(debouncedSearchQuery, chainId).then((tokenData) => {
-        if (
-          tokenData?.[0].result &&
-          tokenData[1].result &&
-          tokenData[2].result
-        ) {
-          const token: Token & PriceData = {
-            name: tokenData[0].result,
-            symbol: tokenData[1].result,
-            address: debouncedSearchQuery,
-            decimals: tokenData[2].result ?? 18,
-            isNative: false,
-            tags: ['custom'],
-            tokenURI: undefined,
-            ...DEFAULT_BALANCE_DATA,
-          }
+    if (filteredTokens.length === 0 && CONFIG.IS_CUSTOM_TOKENS_AVAILABLE) {
+      try {
+        const searchAddress = getAddress(debouncedSearchQuery.toLowerCase())
 
-          setUserToken(token)
-          setSearchTokens([token])
-        }
-      })
+        fetchTokenData(searchAddress, chainId).then((tokenData) => {
+          if (
+            tokenData?.[0].result &&
+            tokenData[1].result &&
+            tokenData[2].result
+          ) {
+            const token: Token & PriceData = {
+              name: tokenData[0].result,
+              symbol: tokenData[1].result,
+              address: searchAddress,
+              decimals: tokenData[2].result ?? 18,
+              isNative: false,
+              tags: ['custom'],
+              tokenURI: undefined,
+              ...DEFAULT_BALANCE_DATA,
+            }
+
+            setUserToken(token)
+            setSearchTokens([token])
+          }
+        })
+      } catch (e) {
+        logger.error('Failed to fetch custom token data', e)
+      }
     }
 
     setSearchTokens(filteredTokens)
