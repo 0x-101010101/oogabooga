@@ -165,6 +165,17 @@ export class HoneySwapRPoolV2 extends RPool {
     return { value: returnValue, gasSpent: this.swapGasCost }
   }
 
+  calcOutByInWithoutFee(amountIn: bigint, direction: boolean) {
+    const exponent = BigInt(
+      direction
+        ? this.token1.decimals - this.token0.decimals
+        : this.token0.decimals - this.token1.decimals,
+    )
+    return exponent > 0
+      ? amountIn * 10n ** exponent
+      : amountIn / 10n ** -exponent
+  }
+
   // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
     return this.reserve0 < BigInt(Math.round(amount)) * 10n

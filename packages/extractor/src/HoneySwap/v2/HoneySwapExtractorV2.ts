@@ -350,7 +350,7 @@ export class HoneySwapExtractorV2 {
   private addPoolReserves(
     honeySwapPool: HoneySwapPoolV2,
     isMint: boolean,
-    assetAmount: bigint,
+    inputAmount: bigint,
     blockNumber: number,
   ): boolean {
     if (blockNumber < honeySwapPool.latestReserveBlock) {
@@ -360,13 +360,16 @@ export class HoneySwapExtractorV2 {
       return false
     }
 
-    const success = honeySwapPool.poolCode.pool.addAssetReserves(
-      assetAmount * (isMint ? 1n : -1n),
-    )
+    let amount = inputAmount
+    if (!isMint) {
+      amount = -honeySwapPool.poolCode.pool.calcOutByInWithoutFee(amount, false)
+    }
+
+    const success = honeySwapPool.poolCode.pool.addAssetReserves(amount)
 
     if (!success) {
       logger.extractorWarning(
-        `HoneySwap: update reserves failed ${assetAmount} ${blockNumber} ${isMint}`,
+        `HoneySwap: update reserves failed ${inputAmount} ${blockNumber} ${isMint}`,
       )
       this.updateReserves(honeySwapPool)
       return true
@@ -403,20 +406,17 @@ export class HoneySwapExtractorV2 {
       return ['eventRemoved']
     }
 
-    const addReserves = (
-      isMint: boolean,
-      pool: HoneySwapPoolV2,
-      amount: bigint,
-    ) => {
-      this.addPoolReserves(pool, isMint, amount, Number(log.blockNumber))
-    }
-
     switch (eventName) {
       case HoneyV2FactoryEvents.HONEY_MINTED: {
         const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
         if (!honeySwapPool) return ['eventIgnore']
 
-        addReserves(true, honeySwapPool, args.assetAmount)
+        this.addPoolReserves(
+          honeySwapPool,
+          true,
+          args.assetAmount,
+          Number(log.blockNumber),
+        )
         logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return ['eventKnown', eventName]
       }
@@ -425,7 +425,12 @@ export class HoneySwapExtractorV2 {
         const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
         if (!honeySwapPool) return ['eventIgnore']
 
-        addReserves(false, honeySwapPool, args.assetAmount)
+        this.addPoolReserves(
+          honeySwapPool,
+          false,
+          args.redeemAmount,
+          Number(log.blockNumber),
+        )
         logger.info(`HoneySwapV2: Honey redeemed ${args.assetAmount}`)
         return ['eventKnown', eventName]
       }
