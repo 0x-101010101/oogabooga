@@ -428,6 +428,7 @@ export class FeesConvertor {
         token: obRouterSwap.outputToken,
       })
       .from(obRouterSwap)
+      .where(eq(obRouterSwap.chainId, this.chainId))
 
     return tradedTokens.map(({ token }) => token)
   }
