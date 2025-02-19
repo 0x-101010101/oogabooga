@@ -403,7 +403,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryBexV2ComposableStable(ChainId.BERACHAIN),
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
-    factoryWeBera: IS_PROD ? undefined : factoryWeBera(ChainId.BERACHAIN),
+    factoryWeBera: factoryWeBera(ChainId.BERACHAIN),
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
