@@ -21,6 +21,7 @@ import {
   WBTC,
   WEHONEY,
   WETH,
+  WEWBERA,
   WNATIVE,
 } from '../currency/index.js'
 import { OB_STATIC_IMAGE_URL } from './static-image-address.js'
@@ -371,6 +372,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     NECT[ChainId.BERACHAIN],
     WBTC[ChainId.BERACHAIN],
     MIM[ChainId.BERACHAIN],
+    WEWBERA[ChainId.BERACHAIN],
+    WEHONEY[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b',

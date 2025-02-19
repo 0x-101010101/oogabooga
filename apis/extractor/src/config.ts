@@ -21,7 +21,7 @@ import type {
   FactoryHoneySwap,
   FactoryHoneySwapV2,
 } from '@sushiswap/extractor/dist/HoneySwap/types'
-import { HONEY, WEHONEY } from 'sushi'
+import { HONEY } from 'sushi'
 import { ChainId } from 'sushi/chain'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -64,6 +64,8 @@ import {
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
   type PandaSupportedChainId,
+  WEBERA_VAULTS,
+  type WeberaSupportedChainId,
   isExtractorSupportedChainId,
   publicClientConfig,
 } from 'sushi/config'
@@ -278,14 +280,9 @@ function factoryBurrBearFx(
   }
 }
 
-export function factoryWeBera(): FactoryWeBera {
+export function factoryWeBera(chainId: WeberaSupportedChainId): FactoryWeBera {
   return {
-    vaults: [
-      {
-        vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
-        asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
-      },
-    ],
+    vaults: WEBERA_VAULTS[chainId],
   }
 }
 
@@ -406,7 +403,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryBexV2ComposableStable(ChainId.BERACHAIN),
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
-    // factoryWeBera: factoryWeBera(),
+    factoryWeBera: IS_PROD ? undefined : factoryWeBera(ChainId.BERACHAIN),
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],

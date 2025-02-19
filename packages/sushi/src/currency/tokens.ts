@@ -21,7 +21,9 @@ import {
   USDT_ADDRESS,
   WBTC_ADDRESS,
   WEHONEY_ADDRESS,
+  WENECT_ADDRESS,
   WETH_ADDRESS,
+  WEWBERA_ADDRESS,
   WNATIVE_ADDRESS,
 } from './token-addresses.js'
 
@@ -128,10 +130,27 @@ export const WEHONEY = addressMapToTokenMap(
     symbol: 'weHONEY',
     name: 'webera-vault-honey',
     decimals: 18,
-    tokenURI: `${OB_STATIC_IMAGE_URL}/wehoney.png`,
   },
   WEHONEY_ADDRESS,
 ) as Record<keyof typeof WEHONEY_ADDRESS, Token>
+
+export const WENECT = addressMapToTokenMap(
+  {
+    symbol: 'weNECT',
+    name: 'webera-vault-nect',
+    decimals: 18,
+  },
+  WENECT_ADDRESS,
+) as Record<keyof typeof WENECT_ADDRESS, Token>
+
+export const WEWBERA = addressMapToTokenMap(
+  {
+    symbol: 'weWBERA',
+    name: 'webera-vault-wbera',
+    decimals: 18,
+  },
+  WEWBERA_ADDRESS,
+) as Record<keyof typeof WEWBERA_ADDRESS, Token>
 
 export const WETH = addressMapToTokenMap(
   {
