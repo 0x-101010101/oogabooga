@@ -51,11 +51,14 @@ export const getSankeyData = (routeData: RouteData, palette: string[]) => {
         )
       }
 
+      const poolFee = (link.poolFee || 0) * 100
+      const lowestDisplayedFee = 1e-4
+
       return {
         source: link.tokenFrom.address,
         target: link.tokenTo.address,
         value: link.share,
-        poolName: link.poolName,
+        poolName: `${link.liquidityProvider} ${poolFee < lowestDisplayedFee ? `<${lowestDisplayedFee}` : Number.parseFloat(poolFee.toFixed(4))}%`,
         sourceName: link.tokenFrom.symbol,
         targetName: link.tokenTo.symbol,
         liquidityProvider: link.liquidityProvider,
