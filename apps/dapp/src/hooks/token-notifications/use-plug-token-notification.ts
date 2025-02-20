@@ -12,7 +12,7 @@ const PLUG_TOKEN_ADDRESS =
   '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21' as Address
 const PLUG_TOKEN_HEADER = 'PLUG Token Detected'
 const PLUG_TOKEN_MESSAGE =
-  "PLUG's intrinsic buy/sell tax may impact execution. Slippage guard and minimum output may need to be adjusted above the tax percentage for the transaction to go through."
+  "PLUG's intrinsic buy/sell tax may impact execution. Slippage tolerance may need to be adjusted above the tax percentage for the transaction to go through."
 
 export const usePlugTokenNotification = () => {
   const { toast } = useToast()

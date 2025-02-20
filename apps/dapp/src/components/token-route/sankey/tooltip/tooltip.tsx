@@ -3,7 +3,7 @@ import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
-import { isEqualAddress } from '@/lib/utils'
+import { formatLPName, isEqualAddress } from '@/lib/utils'
 
 type TooltipProps = {
   activeIndexes?: number[]
@@ -113,7 +113,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
           fontWeight="300"
         >
           Pool: &nbsp;
-          <tspan fill="#FFF">{source?.poolName}</tspan>
+          <tspan fill="#FFF">{formatLPName(source?.poolName ?? '')}</tspan>
         </text>
         <text
           x="10"
