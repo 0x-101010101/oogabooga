@@ -28,10 +28,10 @@ function calcPriceImactWithoutFee(route: MultiRoute) {
 
 // Default flow number gets triggered when price impact is negative (aka winning from trade)
 // Thus we set the flow to 100 to pick up even more opportunities
-const defaultFlowNumber = 12
-const maxFlowNumber = 100
+const defaultFlowNumber = 10
+const maxFlowNumber = 200
 // Minimum flow number to use
-const minFlowNumber = 12
+const minFlowNumber = 10
 function calcBestFlowNumber(
   bestSingleRoute: MultiRoute,
   amountIn: bigint | number,
@@ -102,7 +102,7 @@ export function findMultiRouteExactIn(
     checkChainId(pools, baseTokenOrNetworks)
     setTokenId(from, to)
     if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
-    const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
+    const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice, 1000)
 
     if (flows !== undefined)
       return g.findBestRouteExactIn(from, to, amountIn, flows)
