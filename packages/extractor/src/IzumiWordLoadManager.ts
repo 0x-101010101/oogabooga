@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
+import type { CLTick } from '@oogabooga/graph/tines'
+import type { LimitOrder } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { CLTick } from 'sushi/tines'
-import type { LimitOrder } from 'sushi/tines'
 
 import { logger } from '@oogabooga/core/logger'
 import type { Counter } from './Counter.js'

@@ -1,8 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
-import type { Token } from 'sushi'
-import { bHoneyTokenAbi } from 'sushi/abi'
-import { BerpPoolCode, type LiquidityProviders } from 'sushi/router'
-import { BerpRPool, type RToken } from 'sushi/tines'
+import type { Token } from '@oogabooga/graph'
+import { bHoneyTokenAbi } from '@oogabooga/graph/abi'
+import { BerpPoolCode, type LiquidityProviders } from '@oogabooga/graph/router'
+import { BerpRPool, type RToken } from '@oogabooga/graph/tines'
 import {
   type Address,
   type Log,

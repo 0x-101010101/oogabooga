@@ -69,7 +69,7 @@ const tokens = loadAllTokens()
 
 const instance = autocannon(
   {
-    url: 'http://staging.sushi.com',
+    url: '',
     duration: 30,
     requests: [
       // {

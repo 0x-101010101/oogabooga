@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "viem": "2.22.23",
-    "sushi": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "drizzle-orm": "0.39.3",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",

@@ -7,12 +7,16 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
+import {
+  type LiquidityProviders,
+  MarginalPoolCode,
+  type Token,
+} from '@oogabooga/graph'
+import type { RToken } from '@oogabooga/graph/tines'
+import { MarginalRPool } from '@oogabooga/graph/tines'
 import { Address as zAddress } from 'abitype/zod'
 import type { EventType } from 'src/Bex'
 import { PermanentCache } from 'src/PermanentCache'
-import { type LiquidityProviders, MarginalPoolCode, type Token } from 'sushi'
-import type { RToken } from 'sushi/tines'
-import { MarginalRPool } from 'sushi/tines'
 import {
   type Address,
   type Log,

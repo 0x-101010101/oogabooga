@@ -1,5 +1,5 @@
 import { coreSchema, createCoreDb, eq, inArray } from '@oogabooga/database'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import { type Address, zeroAddress } from 'viem'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PriceHistoryRepository } from '../src/repository'

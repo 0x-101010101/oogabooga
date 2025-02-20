@@ -1,6 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
-import { OBRouterAbi } from 'sushi/abi'
-import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from 'sushi/config'
+import { OBRouterAbi } from '@oogabooga/graph/abi'
+import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { CHAIN_ID } from '../config'
 
 const OBRouter = OB_ROUTER_ADDRESS[CHAIN_ID]

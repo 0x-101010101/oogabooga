@@ -1,7 +1,10 @@
+import {
+  ADDITIONAL_BASES,
+  BASES_TO_CHECK_TRADES_AGAINST,
+} from '@oogabooga/graph/config'
+import type { Token } from '@oogabooga/graph/currency'
+import { serializePoolCodesJSON } from '@oogabooga/graph/serializer'
 import type { Request, Response } from 'express'
-import { ADDITIONAL_BASES, BASES_TO_CHECK_TRADES_AGAINST } from 'sushi/config'
-import type { Token } from 'sushi/currency'
-import { serializePoolCodesJSON } from 'sushi/serializer'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'

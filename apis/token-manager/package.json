@@ -17,7 +17,7 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/tokens": "workspace:*",
     "@oogabooga/auth": "workspace:*",
-    "sushi": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "jimp": "1.6.0",
     "viem": "2.22.23"
   },

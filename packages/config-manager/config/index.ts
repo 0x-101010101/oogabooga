@@ -1,4 +1,4 @@
-import { ChainId, OOGA_ADDRESS, TOOGA_ADDRESS } from 'sushi'
+import { ChainId, OOGA_ADDRESS, TOOGA_ADDRESS } from '@oogabooga/graph'
 import { type Address, parseEther } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 import type { NodeEnv } from '../env-vars'

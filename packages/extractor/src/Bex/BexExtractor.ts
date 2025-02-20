@@ -8,14 +8,18 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import type { z } from '@oogabooga/core/zod'
-import { BexCrocSwapPoolCode, type Token, WNATIVE_ADDRESS } from 'sushi'
+import {
+  BexCrocSwapPoolCode,
+  type Token,
+  WNATIVE_ADDRESS,
+} from '@oogabooga/graph'
 import {
   BexCrocSwapRPool,
   type PoolIdx,
   PoolIdxList,
   type RToken,
   isValidPoolIdx,
-} from 'sushi/tines'
+} from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,

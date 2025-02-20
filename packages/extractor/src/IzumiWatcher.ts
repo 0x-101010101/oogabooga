@@ -1,11 +1,15 @@
 import { EventEmitter } from 'node:events'
 
 import { logger } from '@oogabooga/core/logger'
+import type { Token } from '@oogabooga/graph/currency'
+import {
+  IzumiPoolCode,
+  LiquidityProviders,
+  type PoolCode,
+} from '@oogabooga/graph/router'
+import { type CLTick, IzumiPool } from '@oogabooga/graph/tines'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
 import JSBI from 'jsbi'
-import type { Token } from 'sushi/currency'
-import { IzumiPoolCode, LiquidityProviders, type PoolCode } from 'sushi/router'
-import { type CLTick, IzumiPool } from 'sushi/tines'
 import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from './Counter.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'

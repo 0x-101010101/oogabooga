@@ -1,9 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
-import { computeSushiSwapV2PoolAddress } from 'sushi'
-import { uniswapV2PairAbi } from 'sushi/abi'
-import type { Token } from 'sushi/currency'
-import { ConstantProductPoolCode, type LiquidityProviders } from 'sushi/router'
-import { ConstantProductRPool, type RToken } from 'sushi/tines'
+import { computeSushiSwapV2PoolAddress } from '@oogabooga/graph'
+import { uniswapV2PairAbi } from '@oogabooga/graph/abi'
+import type { Token } from '@oogabooga/graph/currency'
+import {
+  ConstantProductPoolCode,
+  type LiquidityProviders,
+} from '@oogabooga/graph/router'
+import { ConstantProductRPool, type RToken } from '@oogabooga/graph/tines'
 import {
   type Address,
   type Log,

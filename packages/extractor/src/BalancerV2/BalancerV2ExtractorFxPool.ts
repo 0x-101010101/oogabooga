@@ -6,17 +6,17 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { EventType } from 'src'
-import type { LogFilter2 } from 'src/LogFilter2'
-import type { MultiCallAggregator } from 'src/MulticallAggregator'
-import type { TokenManager } from 'src/TokenManager'
-import { BalV2FxPoolPoolCode, type LiquidityProviders } from 'sushi'
+import { BalV2FxPoolPoolCode, type LiquidityProviders } from '@oogabooga/graph'
 import {
   BalV2FXPoolCore,
   type BalV2FXPoolCoreConstructorParams,
   BalV2FXRPool,
   type BalV2PoolCore,
-} from 'sushi/tines'
+} from '@oogabooga/graph/tines'
+import type { EventType } from 'src'
+import type { LogFilter2 } from 'src/LogFilter2'
+import type { MultiCallAggregator } from 'src/MulticallAggregator'
+import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,

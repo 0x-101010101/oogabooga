@@ -1,6 +1,6 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { Native, WNATIVE_ADDRESS } from 'sushi'
+import { Native, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '~/config'
 import { priceProvider } from '~/providers'

@@ -9,19 +9,19 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import type { Db } from '@oogabooga/database'
 import { feesPriceEvolution } from '@oogabooga/database/src/schema/main-schema'
-import type { PonderDb } from '@oogabooga/ponder'
-import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
-import type { RouterAPI } from '@oogabooga/router-api/types'
-import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-import { and, eq, sql, sum } from 'drizzle-orm'
 import {
   ChainId,
   OOGA_ADDRESS,
   WNATIVE_ADDRESS,
   isPromiseFulfilled,
-} from 'sushi'
-import { OBFeeManagerAbi } from 'sushi/abi'
-import { OB_ROUTER_ADDRESS } from 'sushi/config'
+} from '@oogabooga/graph'
+import { OBFeeManagerAbi } from '@oogabooga/graph/abi'
+import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
+import type { PonderDb } from '@oogabooga/ponder'
+import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
+import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
+import { and, eq, sql, sum } from 'drizzle-orm'
 import {
   type Address,
   BaseError,

@@ -1,5 +1,5 @@
+import type { PublicClientConfigChainIds } from '@oogabooga/graph/config'
 import { ExtractorClient, PriceProvider } from '@oogabooga/router'
-import type { PublicClientConfigChainIds } from 'sushi/config'
 
 import {
   CHAIN_ID,

@@ -1,4 +1,4 @@
-name: Sushi - verify
+name: OogaBooga - verify
 on:
   pull_request:
     types: [opened, synchronize]
@@ -44,5 +44,5 @@ jobs:
         uses: actions/checkout@v4
       - name: Install dependencies
         uses: ./.github/actions/install
-      - name: Run sushi tests
+      - name: Run OogaBooga tests
         run: bun run test

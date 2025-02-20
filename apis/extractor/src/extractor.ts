@@ -1,10 +1,10 @@
-import { Extractor } from '@sushiswap/extractor'
+import { Extractor } from '@oogabooga/extractor'
 import { CHAIN_ID, EXTRACTOR_CONFIG } from './config.js'
 
 const extractor = new Extractor(EXTRACTOR_CONFIG[CHAIN_ID])
 
 // const start = Date.now()
-// fetch('https://token-list.sushi.com')
+// fetch('')
 //   .then((res) => res.json() as Promise<TokenList>)
 //   .then((tokenList) => {
 //     const additional = tokenList.tokens

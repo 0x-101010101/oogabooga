@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import { HoneySwapPoolCode, type Token } from '@oogabooga/graph'
+import { HoneySwapRPool, type RToken } from '@oogabooga/graph/tines'
 import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator'
 import { TokenManager } from 'src/TokenManager'
-import { HoneySwapPoolCode, type Token } from 'sushi'
-import { HoneySwapRPool, type RToken } from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,

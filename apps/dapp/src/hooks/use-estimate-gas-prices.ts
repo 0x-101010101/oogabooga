@@ -4,7 +4,7 @@ import { isBerachainMainnet } from '@/lib/utils'
 import { type GasFees, useOBStore } from '@/store/store'
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
 import { useQuery } from '@tanstack/react-query'
-import type { ChainId } from '../../../../packages/sushi/dist/chain/constants'
+import type { ChainId } from '../../../../packages/graph/dist/chain/constants'
 
 const useEstimateGasFees = () => {
   const { chainId } = useObConfig()

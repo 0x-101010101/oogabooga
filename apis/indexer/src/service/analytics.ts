@@ -1,6 +1,8 @@
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import { Native } from '@oogabooga/graph'
+import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
@@ -17,8 +19,6 @@ import {
   sql,
   sum,
 } from 'drizzle-orm'
-import { Native } from 'sushi'
-import type { ExtractorSupportedChainId } from 'sushi/config'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import {
   CHAIN_ID,

@@ -1,14 +1,14 @@
 import { EventEmitter } from 'node:events'
 
 import { logger } from '@oogabooga/core/logger'
-import { type Abi, type Address, parseAbiItem } from 'abitype'
-import type { Token } from 'sushi/currency'
+import type { Token } from '@oogabooga/graph/currency'
 import {
   type LiquidityProviders,
   type PoolCode,
   UniV3PoolCode,
-} from 'sushi/router'
-import { type CLTick, UniV3Pool } from 'sushi/tines'
+} from '@oogabooga/graph/router'
+import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
+import { type Abi, type Address, parseAbiItem } from 'abitype'
 import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'

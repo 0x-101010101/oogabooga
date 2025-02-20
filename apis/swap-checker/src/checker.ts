@@ -1,8 +1,8 @@
 import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { LiquidityProviders } from 'sushi'
-import { OBRouterAbi } from 'sushi/abi'
-import { RouteStatus } from 'sushi/tines'
+import type { LiquidityProviders } from '@oogabooga/graph'
+import { OBRouterAbi } from '@oogabooga/graph/abi'
+import { RouteStatus } from '@oogabooga/graph/tines'
 import {
   type Address,
   type Hex,

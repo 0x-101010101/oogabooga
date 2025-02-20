@@ -1,4 +1,4 @@
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import type { Address, Chain } from 'viem'
 
 export const SUPPORTED_CHAINS = [

@@ -46,7 +46,7 @@ export abstract class LiquidityProvider {
   abstract getType(): LiquidityProviders
 
   /**
-   * The name of liquidity provider to be used for pool naming. For example, 'SushiSwap'
+   * The name of liquidity provider to be used for pool naming. For example, '@oogabooga/graphSwap'
    */
   abstract getPoolProviderName(): string
 
@@ -87,7 +87,6 @@ export abstract class LiquidityProvider {
   /**
    * Logs a message with the following format:
    * <chainId>~<lastUpdateBlock>~<providerName>
-   * Example: 1~123456~SushiSwap
    * @returns string
    */
   getLogPrefix(): string {

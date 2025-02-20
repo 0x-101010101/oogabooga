@@ -1,9 +1,9 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
+import { ChainId, HONEY_ADDRESS, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { publicClientConfig } from '@oogabooga/graph/config'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import { ChainId, HONEY_ADDRESS, WNATIVE_ADDRESS } from 'sushi'
-import { publicClientConfig } from 'sushi/config'
 import {
   http,
   type Address,

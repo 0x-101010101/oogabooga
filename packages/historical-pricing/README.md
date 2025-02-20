@@ -17,7 +17,7 @@ The `HistoricalPricingClient` is one of the two main entry points for this servi
 
 ```ts
 import {} from '@oogabooga/router'
-import type { PublicClientConfigChainIds } from 'sushi/config'
+import type { PublicClientConfigChainIds } from '@oogabooga/graph/config'
 
 import {
   HistoricalPriceProvider,
@@ -46,7 +46,7 @@ The `PriceProvider` is  the other main entry point for the historical pricing se
 
 ```ts
 import {} from '@oogabooga/router'
-import type { PublicClientConfigChainIds } from 'sushi/config'
+import type { PublicClientConfigChainIds } from '@oogabooga/graph/config'
 
 import {
   historicalPriceProvider,
@@ -72,7 +72,7 @@ The `Drizzle repository` is a tailored wrapper around the default drizzle toolin
 writing to the db, aswell as reading from it. Since were dealing with lots of price data over short intervals the Drizzle Repositopry is mainly tailored for writing batch updates to our database. There are also custom read methods for things like reading price from block and reading price from block range. The Drizzle Repository is used by the `PriceProvider` for doing DB writes after thhe Price Provider has argregated the prce data that needs to be added for a given block
 ```ts
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import appConfig from '../src/config/config'
 import { PriceHistoryRepository } from '../src/repository/repository'
 import type { PriceDataEntry } from '../src/types'

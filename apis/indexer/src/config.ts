@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { globalConfigs } from '@oogabooga/config-manager/config'
 import { z } from '@oogabooga/core/zod'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 
 export const INDEXER_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_BARTIO,

@@ -15,7 +15,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
-    "sushi": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "viem": "2.22.23"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
-import { type ChainId, isSupportedChainId } from 'sushi/chain'
-import { STABLES } from 'sushi/config'
+import { type ChainId, isSupportedChainId } from '@oogabooga/graph/chain'
+import { STABLES } from '@oogabooga/graph/config'
 
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 1_000

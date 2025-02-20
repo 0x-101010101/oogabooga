@@ -1,16 +1,14 @@
 {
-  "name": "sushi",
+  "name": "@oogabooga/graph",
   "version": "3.0.0",
-  "description": "Sushi",
-  "keywords": ["sushi"],
-  "homepage": "https://www.sushi.com",
+  "description": "Graph algorithm",
+  "keywords": ["graph"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/sushiswap/sushiswap.git",
-    "directory": "packages/sushi"
+    "url": "https://github.com/0xoogabooga/oogabooga.git",
+    "directory": "packages/graph"
   },
   "license": "UNLICENSED",
-  "author": "Matthew Lilley <hello@matthewLilley.com>",
   "contributors": [
     "Ilya Lyalin",
     "Ola Stenberg",

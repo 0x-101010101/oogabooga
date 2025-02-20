@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
-import type { Token } from 'sushi/currency'
-import { PoolCode } from 'sushi/router'
+import type { Token } from '@oogabooga/graph/currency'
+import { PoolCode } from '@oogabooga/graph/router'
 import type { Address, PublicClient } from 'viem'
 import {
   AlgebraExtractor,

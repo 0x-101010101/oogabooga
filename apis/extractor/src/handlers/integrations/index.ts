@@ -1,5 +1,5 @@
+import { getStaticProviderCount } from '@oogabooga/graph'
 import type { Request, Response } from 'express'
-import { getStaticProviderCount } from 'sushi'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
 

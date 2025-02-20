@@ -1,6 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
-import type Redis from 'ioredis'
 import {
   type ChainId,
   type CompetitorOutcomes,
@@ -16,8 +15,9 @@ import {
   makeAPIOBObject,
   makeAPIOBObjectFull,
   multiRouteOBSchema,
-} from 'sushi'
-import { RouteStatus } from 'sushi/tines'
+} from '@oogabooga/graph'
+import { RouteStatus } from '@oogabooga/graph/tines'
+import type Redis from 'ioredis'
 import type { Address } from 'viem'
 import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
 

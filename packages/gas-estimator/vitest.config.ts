@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     alias: {
-      '~sushi': join(__dirname, '../src'),
+      '~graph': join(__dirname, '../src'),
       '~test': join(__dirname, '.'),
     },
     benchmark: {

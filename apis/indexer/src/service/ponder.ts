@@ -1,6 +1,7 @@
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import { isPromiseRejected } from '@oogabooga/graph'
 import type { PonderDb } from '@oogabooga/ponder'
 import {
   burnAction,
@@ -28,7 +29,6 @@ import {
   sql,
   sum,
 } from 'drizzle-orm'
-import { isPromiseRejected } from 'sushi'
 import { type Address, zeroAddress } from 'viem'
 import {
   COMPETITION_END_TIME,

@@ -6,22 +6,22 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { EventType } from 'src'
-import type { LogFilter2 } from 'src/LogFilter2'
-import type { MultiCallAggregator } from 'src/MulticallAggregator'
-import type { TokenManager } from 'src/TokenManager'
 import {
   BalancerV2ComposableStablePoolCode,
   type LiquidityProviders,
   isPromiseFulfilled,
   isPromiseRejected,
-} from 'sushi'
+} from '@oogabooga/graph'
 import {
   BalV2ComposableStablePoolCore,
   type BalV2ComposableStablePoolCoreConstructorParams,
   BalV2ComposableStableRPool,
   type BalV2PoolCore,
-} from 'sushi/tines'
+} from '@oogabooga/graph/tines'
+import type { EventType } from 'src'
+import type { LogFilter2 } from 'src/LogFilter2'
+import type { MultiCallAggregator } from 'src/MulticallAggregator'
+import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,

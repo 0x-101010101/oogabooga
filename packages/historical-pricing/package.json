@@ -18,7 +18,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/router": "workspace:*",
-    "sushi": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "tiny-invariant": "1.3.3",
     "viem": "2.22.23"
   },

@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { createDb } from '@oogabooga/database'
+import { USDC_ADDRESS } from '@oogabooga/graph'
 import { createPonderDb } from '@oogabooga/ponder'
-import { USDC_ADDRESS } from 'sushi'
 import {
   CHAIN_ID,
   DATABASE_URL,

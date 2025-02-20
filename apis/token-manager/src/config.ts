@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import { http, createPublicClient } from 'viem'
 import { berachain } from 'viem/chains'
 

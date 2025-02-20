@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { createCoreDb } from '@oogabooga/database'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import { PriceHistoryRepository } from '../src/repository'
 import type { PriceDataEntry } from '../src/types'
 

@@ -5,7 +5,7 @@ import {
   tBigIntInput,
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { LiquidityProviders } from 'sushi/router'
+import { LiquidityProviders } from '@oogabooga/graph/router'
 import { testSwapSingle } from './checker'
 import {
   ACCOUNT,

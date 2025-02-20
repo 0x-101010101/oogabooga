@@ -1,21 +1,21 @@
 // import EventEmitter from 'node:events'
 import { combinePairs, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { IncrementalPricer } from 'sushi'
-import type { ChainId } from 'sushi/chain'
+import { IncrementalPricer } from '@oogabooga/graph'
+import type { ChainId } from '@oogabooga/graph/chain'
 import {
   ADDITIONAL_BASES,
   BASES_TO_CHECK_TRADES_AGAINST,
   STABLES,
-} from 'sushi/config'
-import { Native, Token, type Type } from 'sushi/currency'
+} from '@oogabooga/graph/config'
+import { Native, Token, type Type } from '@oogabooga/graph/currency'
 import {
   type LiquidityProviders,
   type PoolCode,
   deserializePoolsBinary,
   getStaticPoolCodes,
-} from 'sushi/router'
-import { deserializePoolCodesJSON } from 'sushi/serializer'
+} from '@oogabooga/graph/router'
+import { deserializePoolCodesJSON } from '@oogabooga/graph/serializer'
 import { type Address, zeroAddress } from 'viem'
 
 const DEBUG_PRINT = false

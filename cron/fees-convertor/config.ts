@@ -1,6 +1,6 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
 import { getEnv, getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import type { Hex } from 'viem'
 
 export const ROUTER_API_URL = getEnvOrThrow('ROUTER_API_URL')

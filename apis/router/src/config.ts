@@ -1,8 +1,8 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
+import type { ChainId } from '@oogabooga/graph/chain'
+import { isOBRouterSupportedChainId } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
-import type { ChainId } from 'sushi/chain'
-import { isOBRouterSupportedChainId } from 'sushi/config'
 
 // If extractor is not available - stop to provide routing after this time (ms)
 export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000

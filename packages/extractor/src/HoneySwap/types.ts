@@ -1,9 +1,9 @@
-import type { Address } from 'abitype'
 import type {
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   LiquidityProviders,
-} from 'sushi'
+} from '@oogabooga/graph'
+import type { Address } from 'abitype'
 
 export type FactoryHoneySwap = {
   honeyFactory: Address

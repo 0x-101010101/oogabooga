@@ -1,7 +1,7 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
-import { RouteStatus } from 'sushi/tines'
 import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
 import { extractorClient } from '~/providers'
 import { swapQuery, swapResponse } from './schema'

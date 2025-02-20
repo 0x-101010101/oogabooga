@@ -1,3 +1,4 @@
+import type { CLTick, LimitOrder } from '@oogabooga/graph/tines'
 import { iZiSwapPool } from 'iziswap-sdk/src/swapQuery/iZiSwapPool'
 import { LogPowMath } from 'iziswap-sdk/src/swapQuery/library/LogPowMath'
 import { MulDivMath } from 'iziswap-sdk/src/swapQuery/library/MulDivMath'
@@ -6,7 +7,6 @@ import type { SwapQuery } from 'iziswap-sdk/src/swapQuery/library/State'
 import { SwapMathY2X } from 'iziswap-sdk/src/swapQuery/library/SwapMathY2X'
 import { Consts } from 'iziswap-sdk/src/swapQuery/library/consts'
 import JSBI from 'jsbi'
-import type { CLTick, LimitOrder } from 'sushi/tines'
 import type { IzumiPoolSelfState } from './IzumiWatcher'
 import type { WordLoadManager } from './IzumiWordLoadManager'
 

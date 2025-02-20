@@ -1,8 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
+import { computeSushiSwapV3PoolAddress } from '@oogabooga/graph'
+import type { Token } from '@oogabooga/graph/currency'
+import type { LiquidityProviders, PoolCode } from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
-import { computeSushiSwapV3PoolAddress } from 'sushi'
-import type { Token } from 'sushi/currency'
-import type { LiquidityProviders, PoolCode } from 'sushi/router'
 import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from './Counter.js'
 import IiZumiFactory from './IiZiSwapFactory.json' assert { type: 'json' }

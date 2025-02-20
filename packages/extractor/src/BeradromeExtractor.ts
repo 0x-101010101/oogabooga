@@ -1,12 +1,16 @@
 import { logger } from '@oogabooga/core/logger'
-import { beradromeTokenAbi } from 'sushi/abi'
-import type { Token } from 'sushi/currency'
+import { beradromeTokenAbi } from '@oogabooga/graph/abi'
+import type { Token } from '@oogabooga/graph/currency'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
   LiquidityProviders,
-} from 'sushi/router'
-import { BeradromeRPool, BeradromeRedeemRPool, type RToken } from 'sushi/tines'
+} from '@oogabooga/graph/router'
+import {
+  BeradromeRPool,
+  BeradromeRedeemRPool,
+  type RToken,
+} from '@oogabooga/graph/tines'
 import {
   type Address,
   type Log,

@@ -1,6 +1,6 @@
 import { getPublicClient, safeTry } from '@oogabooga/core'
 import { Elysia, t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
-import { HONEY_ADDRESS } from 'sushi'
+import { HONEY_ADDRESS } from '@oogabooga/graph'
 
 import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
 import { CHAIN_ID, ROUTER_ADDRESS, RPC_URL } from '~/config'

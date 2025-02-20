@@ -10,7 +10,7 @@ import {
   lt,
   sql,
 } from '@oogabooga/database'
-import type { ChainId } from 'sushi'
+import type { ChainId } from '@oogabooga/graph'
 import type { Address } from 'viem'
 
 export class PriceHistoryRepository {

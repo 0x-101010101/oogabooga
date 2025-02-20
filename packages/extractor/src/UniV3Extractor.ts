@@ -1,4 +1,10 @@
 import { logger } from '@oogabooga/core/logger'
+import {
+  type LiquidityProviders,
+  type PoolCode,
+  computeSushiSwapV3PoolAddress,
+} from '@oogabooga/graph'
+import type { Token } from '@oogabooga/graph/currency'
 import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Factory.sol/UniswapV3Factory.json' assert {
   type: 'json',
 }
@@ -6,12 +12,6 @@ import IUniswapV3Pool from '@uniswap/v3-core/artifacts/contracts/UniswapV3Pool.s
   type: 'json',
 }
 import type { Abi } from 'abitype'
-import {
-  type LiquidityProviders,
-  type PoolCode,
-  computeSushiSwapV3PoolAddress,
-} from 'sushi'
-import type { Token } from 'sushi/currency'
 import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from './Counter.js'
 import type { LogFilter2 } from './LogFilter2.js'

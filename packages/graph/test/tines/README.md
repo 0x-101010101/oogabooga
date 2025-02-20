@@ -1,6 +1,6 @@
 # Tines
 
-Sushiswap multirouter
+Ooga Booga multirouter
 
 ## Current features:
 

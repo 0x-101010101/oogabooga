@@ -18,7 +18,7 @@
     "@oogabooga/ponder": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "luxon": "^3.5.0",
-    "sushi": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "viem": "2.22.23"
   }
 }

@@ -23,7 +23,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "@oogabooga/database": "workspace:*",
-    "sushi": "workspace:*"
+    "@oogabooga/graph": "workspace:*"
   },
   "devDependencies": {
     "artillery": "2.0.21",

@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
+import type { ChainId } from '@oogabooga/graph/chain'
 import type { Abi, Narrow } from 'abitype'
-import type { ChainId } from 'sushi/chain'
 import type {
   Address,
   BaseError,

@@ -1,6 +1,6 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
 import { getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 
 export const RPC_URL = getEnvOrThrow('RPC_URL')
 export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')

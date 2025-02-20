@@ -6,9 +6,9 @@ import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/Algebr
 }
 
 import { logger } from '@oogabooga/core/logger'
+import type { Token } from '@oogabooga/graph/currency'
+import { LiquidityProviders, type PoolCode } from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
-import type { Token } from 'sushi/currency'
-import { LiquidityProviders, type PoolCode } from 'sushi/router'
 import {
   type Address,
   type Hex,

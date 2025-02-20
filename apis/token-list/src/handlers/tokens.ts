@@ -1,6 +1,6 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
-import { Native } from 'sushi'
-import { isExtractorSupportedChainId } from 'sushi/config'
+import { Native } from '@oogabooga/graph'
+import { isExtractorSupportedChainId } from '@oogabooga/graph/config'
 import { getAddress } from 'viem'
 import { DEFAULT_CHAIN_ID, tokenService } from '../config'
 import { ClientService } from '../types'

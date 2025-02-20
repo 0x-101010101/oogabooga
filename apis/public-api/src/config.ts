@@ -1,15 +1,15 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import { ioredis } from '@oogabooga/router'
-import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-import { ChainId } from 'sushi'
+import { ChainId } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
   isOBRouterSupportedChainId,
-} from 'sushi/config'
+} from '@oogabooga/graph/config'
+import { ioredis } from '@oogabooga/router'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import type { Address } from 'viem'
 
 // How often to update pools from extractor

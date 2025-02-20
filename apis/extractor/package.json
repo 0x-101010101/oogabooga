@@ -2,16 +2,14 @@
   "name": "@oogabooga/extractor-api",
   "version": "0.0.0",
   "private": true,
-  "description": "Sushi Extractor API",
-  "keywords": ["sushi", "extractor", "api"],
-  "homepage": "https://www.sushi.com",
+  "description": "OogaBooga Extractor API",
+  "keywords": ["@oogabooga/graph", "extractor", "api"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/sushiswap/sushiswap.git",
+    "url": "https://github.com/0xoogabooga/oogabooga.git",
     "directory": "apis/extractor"
   },
-  "license": "MIT",
-  "author": "Matthew Lilley <hello@matthewLilley.com>",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
@@ -27,8 +25,8 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "@sushiswap/extractor": "workspace:*",
-    "sushi": "workspace:*",
+    "@oogabooga/extractor": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "viem": "2.22.23"
   },
   "devDependencies": {

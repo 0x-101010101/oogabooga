@@ -1,12 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
+import { type Token, WeBeraPoolCode, containsToken } from '@oogabooga/graph'
+import { WeBeraRPool } from '@oogabooga/graph/tines'
 import {
   type EventType,
   type LogFilter2,
   MultiCallAggregator,
   TokenManager,
 } from 'src'
-import { type Token, WeBeraPoolCode, containsToken } from 'sushi'
-import { WeBeraRPool } from 'sushi/tines'
 import {
   type Address,
   type Log,

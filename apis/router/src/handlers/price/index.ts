@@ -1,7 +1,11 @@
 import { Elysia } from '@oogabooga/core/elysia'
-import { Native, USDC, USDT, WNATIVE_ADDRESS } from 'sushi'
-import { STABLES } from 'sushi/config'
-import { type RPool, type RToken, getTokenPriceReasoning } from 'sushi/tines'
+import { Native, USDC, USDT, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { STABLES } from '@oogabooga/graph/config'
+import {
+  type RPool,
+  type RToken,
+  getTokenPriceReasoning,
+} from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'

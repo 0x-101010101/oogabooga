@@ -124,8 +124,6 @@ function getProtocol(_lp: LiquidityProviders, _chainId: ChainId) {
   //     throw new Error(`Unsupported network: ${chainId}`)
   // }
   // switch (lp) {
-  //   // case LiquidityProviders.SushiSwapV2:
-  //   //   return `${prefix}SUSHISWAP`
   //   // case LiquidityProviders.QuickSwap:
   //   //   return `${prefix}QUICKSWAP`
   //   // case LiquidityProviders.Trident:

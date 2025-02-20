@@ -7,22 +7,22 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { ChainId, LiquidityProviders, type Token } from '@oogabooga/graph'
+import {
+  type BalV2PoolConstructorParams,
+  BalV2PoolCore,
+  type BalV2RPool,
+  type RToken,
+} from '@oogabooga/graph/tines'
 import type { Abi, Address } from 'abitype'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
 import { MultiCallAggregator } from 'src/MulticallAggregator'
 import { PermanentCache } from 'src/PermanentCache'
 import { TokenManager } from 'src/TokenManager'
-import { ChainId, LiquidityProviders, type Token } from 'sushi'
-import {
-  type BalV2PoolConstructorParams,
-  BalV2PoolCore,
-  type BalV2RPool,
-  type RToken,
-} from 'sushi/tines'
 import invariant from 'tiny-invariant'
 import { type Log, type PublicClient, decodeEventLog } from 'viem'
-import type { BalancerV2PoolCode } from '../../../sushi/dist/router/pool-codes/balancerV2/BalancerV2Pool'
+import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
 import {
   BalancerV2EventAbiBase,
   type BasePoolAbi,

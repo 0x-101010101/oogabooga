@@ -1,5 +1,5 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
-import type { Type } from 'sushi/currency'
+import type { Type } from '@oogabooga/graph/currency'
 import { zeroAddress } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { extractorClient } from '../../services.js'
