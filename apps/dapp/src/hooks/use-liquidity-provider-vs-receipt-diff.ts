@@ -18,6 +18,7 @@ export const useLiqProviderVsReceiptPriceDiffs = ({
   )
   const tokensPrices = useTokenUsdPrices(tokens)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const priceDiffs = useMemo(() => {
     if (!competitors || !swapReceipt?.toTokenAmount) return []
 
@@ -30,7 +31,7 @@ export const useLiqProviderVsReceiptPriceDiffs = ({
 
       return { source: competitor.source, usdPriceDiff }
     })
-  }, [competitors, tokensPrices.prices, swapReceipt])
+  }, [competitors, swapReceipt])
 
   return { priceDiffs }
 }
