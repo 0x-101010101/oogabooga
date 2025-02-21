@@ -61,7 +61,7 @@ export const useAllowance = ({
     onSuccess: () => {
       refetch()
       setRefetchInterval(REFETCH_INTERVAL)
-      queryClient.invalidateQueries({ queryKey: ['estimateGas'] })
+      queryClient.invalidateQueries({ queryKey: ['TradeDataGasCost'] })
     },
     successMessage: 'Approval successful!',
   })
