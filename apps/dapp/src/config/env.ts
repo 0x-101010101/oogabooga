@@ -61,7 +61,7 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL:
-      'https://internal-gateway-mainnet-development-testnet.up.railway.app',
+      'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
     OOGA_TOKEN_ADDRESS: '0x',
     SOOGA_TOKEN_ADDRESS: '0x',
     OOGA_REWARDS_ADDRESS: '0x',

@@ -22,7 +22,7 @@ const IS_DEV_ENV = VERCEL_ENV === 'development'
 const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
   OB_API_BASE_URL:
-    'https://internal-gateway-mainnet-development-testnet.up.railway.app',
+    'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
   LP_URL: 'https://ooga-booga-dapp-lp.vercel.app/',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,
