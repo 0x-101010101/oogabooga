@@ -1,6 +1,7 @@
 import type { TradeDataResult } from '@/api/ob-api/types'
+import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { type Hex, encodeFunctionData } from 'viem'
+import { type Address, type Hex, encodeFunctionData } from 'viem'
 
 export const mapData = (rawData: TradeDataResult | undefined) => {
   if (!rawData || rawData.status === 'NoWay') {
@@ -86,4 +87,8 @@ export const getTxnDataWithMinMinOutput = (
       args: getTxnArgsWithMinOutput(tradeData),
     }),
   }
+}
+
+export const isSpecialToken = (chainId: SupportedChainIds, token: Address) => {
+  return getChainIdConfig(chainId)?.SPECIAL_TOKENS.includes(token)
 }

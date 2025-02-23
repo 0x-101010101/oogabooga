@@ -15,6 +15,7 @@ type ChainConfig = {
   OOGA_REWARDS_ADDRESS: Address
   CHAIN_NAME: string
   HONEY_ADDRESS: Address
+  SPECIAL_TOKENS: Address[]
 }
 
 export const SUPPORTED_DEV_CHAINS = [
@@ -37,16 +38,16 @@ export type SupportDevChainIds = (typeof SUPPORTED_DEV_CHAINS)[number]
 export type SupportProdChainIds = (typeof SUPPORTED_PROD_CHAINS)[number]
 export type SupportedChainIds = SupportDevChainIds | SupportProdChainIds
 
-export const getChainIdConfig = (chainId: SupportedChainIds) => {
+export const getChainIdConfig = (
+  chainId: SupportedChainIds,
+): ChainConfig | undefined => {
   if (IS_DEV_ENV) {
-    if (SUPPORTED_DEV_CHAINS.includes(chainId as any)) {
-      // @ts-ignore
+    if (SUPPORTED_DEV_CHAINS.includes(chainId as SupportDevChainIds)) {
       return DEV_CHAIN_CONFIG[chainId]
     }
   } else {
-    if (SUPPORTED_PROD_CHAINS.includes(chainId as any)) {
-      // @ts-ignore
-      return PROD_CHAIN_CONFIG[chainId]
+    if (SUPPORTED_PROD_CHAINS.includes(chainId as SupportProdChainIds)) {
+      return PROD_CHAIN_CONFIG[chainId as SupportProdChainIds]
     }
   }
 }
@@ -67,6 +68,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [],
   },
   [berachainTestnetbArtio.id]: {
     OB_API_BASE_URL: 'https://internal-oogabooga.up.railway.app',
@@ -75,6 +77,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
     CHAIN_NAME: 'bArtio',
     HONEY_ADDRESS: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+    SPECIAL_TOKENS: [],
   },
   [berachainTestnetcArtio.id]: {
     OB_API_BASE_URL: 'https://internal-gateway-cartio-dev.up.railway.app',
@@ -83,6 +86,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x501aE839eA58D3B58761E017f87358117b7894D9',
     CHAIN_NAME: 'cArtio',
     HONEY_ADDRESS: '0xd137593CDB341CcC78426c54Fb98435C60Da193c',
+    SPECIAL_TOKENS: [],
   },
 }
 
@@ -94,6 +98,10 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [
+      '0xC52957669c712a0B6e1a04Da541e76c573130697',
+      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21',
+    ],
   },
 }
 
