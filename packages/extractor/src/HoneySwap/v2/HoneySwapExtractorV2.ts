@@ -1,11 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { ChainId, HoneySwapPoolCodeV2 } from '@oogabooga/graph'
-import {
-  PYTH_ORACLE_ADDRESS,
-  PYTH_PRICE_FEEDS,
-  type PythChainId,
-} from '@oogabooga/graph/config'
+import { HoneySwapPoolCodeV2 } from '@oogabooga/graph'
+import { PYTH_ORACLE_ADDRESS, type PythChainId } from '@oogabooga/graph/config'
 import { HoneySwapRPoolV2, RateType } from '@oogabooga/graph/tines'
 import type { EventType } from 'src/Bex/types.js'
 import { Counter } from 'src/Counter.js'
@@ -291,16 +287,10 @@ export class HoneySwapExtractorV2 {
       honeySwapPools.forEach((pool, i: number) => {
         const asset = pool.poolCode.pool.token0.address
         const assetFormatted = asset.toLowerCase() as Address
-        const chainId = this.client.chain?.id
-
-        const feedId = (
-          chainId === ChainId.BERACHAIN
-            ? PYTH_PRICE_FEEDS[chainId][asset]
-            : feedIds[i]
-        ) as Hex
+        const feedId = feedIds[i] as Hex
 
         this.poolMap.set(assetFormatted, pool)
-        this.priceWatcher.addFactoryPool(assetFormatted, pool, feedId as any)
+        this.priceWatcher.addFactoryPool(assetFormatted, pool, feedId)
       })
 
       this.priceWatcher.init(feedIds as Hex[], () => {
