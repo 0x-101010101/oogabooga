@@ -13,7 +13,7 @@
   "dependencies": {
     "@elysiajs/eden": "1.2.0",
     "@elysiajs/opentelemetry": "1.2.0",
-    "@elysiajs/swagger": "1.2.0",
+    "@elysiajs/swagger": "1.2.2",
     "@sentry/bun": "8.53.0",
     "@sinclair/typebox": "0.34.15",
     "elysia": "1.2.12",
