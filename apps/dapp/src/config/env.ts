@@ -38,9 +38,7 @@ export type SupportDevChainIds = (typeof SUPPORTED_DEV_CHAINS)[number]
 export type SupportProdChainIds = (typeof SUPPORTED_PROD_CHAINS)[number]
 export type SupportedChainIds = SupportDevChainIds | SupportProdChainIds
 
-export const getChainIdConfig = (
-  chainId: SupportedChainIds,
-): ChainConfig | undefined => {
+export const getChainIdConfig = (chainId: SupportedChainIds): ChainConfig => {
   if (IS_DEV_ENV) {
     if (SUPPORTED_DEV_CHAINS.includes(chainId as SupportDevChainIds)) {
       return DEV_CHAIN_CONFIG[chainId]
@@ -50,6 +48,7 @@ export const getChainIdConfig = (
       return PROD_CHAIN_CONFIG[chainId as SupportProdChainIds]
     }
   }
+  throw new Error(`Unsupported chain environment: ${chainId}`)
 }
 
 export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =

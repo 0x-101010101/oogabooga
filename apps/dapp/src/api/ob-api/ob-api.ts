@@ -13,7 +13,7 @@ import type {
 import type { Address, Hex } from 'viem'
 
 const getInfoClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId)?.OB_API_BASE_URL
 
   return edenTreaty<InfoApi>(currentApiBaseUrl)
 }

@@ -90,5 +90,5 @@ export const getTxnDataWithMinMinOutput = (
 }
 
 export const isSpecialToken = (chainId: SupportedChainIds, token: Address) => {
-  return getChainIdConfig(chainId)?.SPECIAL_TOKENS.includes(token)
+  return getChainIdConfig(chainId).SPECIAL_TOKENS.includes(token)
 }
