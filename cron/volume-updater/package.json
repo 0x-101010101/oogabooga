@@ -2,7 +2,7 @@
   "name": "@cron/volume-updater",
   "module": "index.ts",
   "scripts": {
-    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
     "dev": "bun run --hot src/index.ts",
     "clean": "rm -rf .turbo && rm -rf node_modules",
