@@ -43,12 +43,13 @@ export const getChainIdConfig = (chainId: SupportedChainIds): ChainConfig => {
     if (SUPPORTED_DEV_CHAINS.includes(chainId as SupportDevChainIds)) {
       return DEV_CHAIN_CONFIG[chainId]
     }
+    return DEV_CHAIN_CONFIG[DEFAULT_CHAIN_ID]
   } else {
     if (SUPPORTED_PROD_CHAINS.includes(chainId as SupportProdChainIds)) {
       return PROD_CHAIN_CONFIG[chainId as SupportProdChainIds]
     }
+    return DEV_CHAIN_CONFIG[DEFAULT_CHAIN_ID]
   }
-  throw new Error(`Unsupported chain environment: ${chainId}`)
 }
 
 export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
