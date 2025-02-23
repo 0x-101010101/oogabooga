@@ -490,7 +490,10 @@ export class HoneySwapExtractorV2 {
   }
 
   private isBasketModeEnabled(isMint: boolean) {
-    if (this.forcedBasketMode) return true
+    if (this.forcedBasketMode) {
+      this.updateForcedBasketMode(true)
+      return true
+    }
     const assets = this.registeredAssets
 
     for (let i = 0; i < assets.length; i++) {
@@ -499,9 +502,17 @@ export class HoneySwapExtractorV2 {
       if (isMint) {
         const badCollateral = !this.collateral.get(assets[i]!)
 
-        if (isPegged && !badCollateral) return false
-      } else if (!isPegged) return true
+        if (isPegged && !badCollateral) {
+          this.updateMintBasketMode(false)
+          return false
+        }
+      } else if (!isPegged) {
+        this.updateRedeemBasketMode(true)
+        return true
+      }
     }
+    this.updateMintBasketMode(false)
+    this.updateRedeemBasketMode(false)
     return false
   }
 
@@ -519,6 +530,20 @@ export class HoneySwapExtractorV2 {
 
   private updateForcedBasketMode(forcedBasketMode: boolean): void {
     this.forcedBasketMode = forcedBasketMode
+    this.updateMintBasketMode(true)
+    this.updateRedeemBasketMode(true)
+  }
+
+  private updateMintBasketMode(isBasketMode: boolean): void {
+    this.poolMap.values().forEach((pool) => {
+      pool.poolCode.pool.updateBasketModeMint(isBasketMode)
+    })
+  }
+
+  private updateRedeemBasketMode(isBasketMode: boolean): void {
+    this.poolMap.values().forEach((pool) => {
+      pool.poolCode.pool.updateBasketModeMint(isBasketMode)
+    })
   }
 
   private addRegisteredAsset = (asset: Address, feedId: Hex) => {
