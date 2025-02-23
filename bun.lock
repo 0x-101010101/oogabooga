@@ -98,7 +98,7 @@
       "dependencies": {
         "@oogabooga/core": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
-        "hono": "4.7.1",
+        "hono": "4.7.2",
         "ponder": "0.9.17",
         "viem": "2.22.23",
       },
@@ -112,7 +112,7 @@
       "dependencies": {
         "@oogabooga/core": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
-        "hono": "4.7.1",
+        "hono": "4.7.2",
         "ponder": "0.9.17",
         "viem": "2.22.23",
       },
@@ -3000,7 +3000,7 @@
 
     "hoist-non-react-statics": ["hoist-non-react-statics@3.3.2", "", { "dependencies": { "react-is": "^16.7.0" } }, "sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw=="],
 
-    "hono": ["hono@4.7.1", "", {}, "sha512-V3eWoPkBxoNgFCkSc5Y5rpLF6YoQQx1pkYO4qrF6YfOw8RZbujUNlJLZCxh0z9gZct70+je2Ih7Zrdpv21hP9w=="],
+    "hono": ["hono@4.7.2", "", {}, "sha512-8V5XxoOF6SI12jkHkzX/6aLBMU5GEF5g387EjVSQipS0DlxWgWGSMeEayY3CRBjtTUQYwLHx9JYouWqKzy2Vng=="],
 
     "hookable": ["hookable@5.5.3", "", {}, "sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ=="],
 
