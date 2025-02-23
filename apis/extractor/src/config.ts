@@ -55,8 +55,11 @@ import {
   KODIAK_V3_INIT_CODE_HASH,
   type KodiakV2ChainId,
   type KodiakV3ChainId,
+  MARGINAL_FACTORY_ADDRESS,
+  MARGINAL_SUBGRAPH_URL,
   MEMESWAP_FACTORY_ADDRESS,
   MEMESWAP_INIT_HASH,
+  type MarginalSupportedChainId,
   type MemeSwapSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   PANDA_FACTORY_ADDRESS,
@@ -221,11 +224,10 @@ function factoryHoneySwapV2(chainId: HoneySwapV2ChainId): FactoryHoneySwapV2 {
   }
 }
 
-function factoryMarginal(): FactoryMarginal {
+function factoryMarginal(chainId: MarginalSupportedChainId): FactoryMarginal {
   return {
-    subgraphUrl:
-      'https://api.goldsky.com/api/public/project_clzskpdib2r6301oscaxh0lab/subgraphs/marginal-v1-bartio/1.0.2/gn',
-    factory: '0x8a3B8cd1cf9B3e4E552a1F8d6C4BC4d3A97C5a6a',
+    subgraphUrl: MARGINAL_SUBGRAPH_URL[chainId],
+    factory: MARGINAL_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Marginal,
   }
 }
@@ -320,7 +322,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesBex: [factoryBex()],
     factoriesBerp: [factoryBerp()],
     factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
-    factoryMarginal: factoryMarginal(),
+    factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
     factoriesWeightedBalancerV2: [
       factoryBurrBearGeneralized(ChainId.BERACHAIN_BARTIO),
     ],
@@ -390,10 +392,8 @@ export const EXTRACTOR_CONFIG: Record<
       bullaFactory(ChainId.BERACHAIN),
     ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
-    // factoriesBex: [factoryBex()],
-    // factoriesBerp: [factoryBerp()],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
-    // factoryMarginal: factoryMarginal(),
+    factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
     factoriesWeightedBalancerV2: [
       factoryBurrBearMultiStable(ChainId.BERACHAIN),
       factoryBexV2Weighted(ChainId.BERACHAIN),
