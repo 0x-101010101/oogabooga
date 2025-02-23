@@ -31,6 +31,7 @@ export const {
   SENTRY_ENVIRONMENT,
   TOKENS_URL,
   TWITTER_TOKEN,
+  CORE_DATABASE_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
   ROUTER_URL: z.string().url(),
@@ -38,6 +39,7 @@ export const {
   EXTRACTOR_URL: z.string().url(),
   DATABASE_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
+  CORE_DATABASE_URL: z.string().url(),
   CHAIN_ID: z.coerce.number().refine(isIndexerSupportedChainId),
   TWITTER_TOKEN: z.string(),
 })
@@ -57,3 +59,9 @@ export const OB_TRADING_LEDGER_CONTRACT =
 
 export const OB_TRADING_DISTRIBUTION_AMOUNT =
   globalConfigs[NODE_ENV].tradingCompetitionStartingBalance
+
+// balcklist to detect meme or scam tokens that distort volume calculations
+// https://berascan.com/tx/0x6af102104f42dd5578bc654b77b01fa9cac89b4c91c3a14d9b2d8f0a36d141a8
+export const OB_VOLUME_ADDRESS_BLACKLIST = [
+  '0x4C94C067344963c2db3D8E7a70EA70aEe26B0e4B',
+]

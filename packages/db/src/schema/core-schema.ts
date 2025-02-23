@@ -1,4 +1,3 @@
-import type { InferInsertModel } from 'drizzle-orm'
 import {
   bigint,
   decimal,
@@ -15,63 +14,26 @@ import {
 } from 'drizzle-orm/pg-core'
 import { address } from './main-schema'
 
-export const assets = pgTable('asset_data', {
-  id: serial('id').primaryKey(),
-  address: address('address').notNull().unique(),
-  chain_id: numeric('chain_id').notNull(),
-  created_at: timestamp('created_at').defaultNow(),
-})
-
-export const priceData = pgTable(
-  'price_data',
-  {
-    id: serial('id').primaryKey(),
-    address: address('address')
-      .references(() => assets.address)
-      .notNull(),
-    block_number: numeric('block_number').notNull(),
-    chain_id: numeric('chain_id').notNull(),
-    price: decimal('price').notNull(),
-    timestamp: timestamp('timestamp').notNull(),
-    created_at: timestamp('created_at').defaultNow(),
-  },
-  (table) => {
-    return {
-      unique_block_number: unique('uniqueBlockNumber').on(
-        table.block_number,
-        table.address,
-        table.chain_id,
-      ),
-    }
-  },
-)
-
 export const dailyVolume = pgTable(
-  'daily_volume',
+  'volume_data',
   {
-    id: serial('id').primaryKey(),
-    asset_address: address('asset_address')
-      .references(() => assets.address)
-      .notNull(),
+    asset_address: address('asset_address').notNull(),
     chain_id: numeric('chain_id').notNull(),
     date: timestamp('date').notNull(),
-    total_volume: numeric('total_volume').notNull(),
-    block_number: numeric('block_number').notNull(),
     volume: numeric('volume').notNull(),
+    total_volume: numeric('total_volume').notNull(),
     price: decimal('price').notNull(),
   },
   (table) => ({
+    pk: [
+      primaryKey({
+        columns: [table.asset_address, table.chain_id, table.date],
+      }),
+    ],
     idx_asset_date: index('idx_asset_date').on(table.asset_address, table.date),
     idx_chain_date: index('idx_chain_date').on(table.chain_id, table.date),
-    idx_block_number: index('idx_asset_block_number').on(
-      table.asset_address,
-      table.block_number,
-    ),
   }),
 )
-
-export type AssetDataEntry = InferInsertModel<typeof priceData>
-export type PriceDataEntry = InferInsertModel<typeof priceData>
 
 export const tokens = pgTable(
   'tokens',

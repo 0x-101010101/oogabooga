@@ -2,23 +2,28 @@
   "name": "@cron/volume-updater",
   "module": "index.ts",
   "scripts": {
-    "start": "bun run index.ts",
-    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
-    "clean": "rm -rf .turbo && rm -rf node_modules"
-  },
-  "devDependencies": {
-    "@types/luxon": "3.4.2",
-    "@oogabooga/typescript-config": "workspace:*"
+    "dev": "bun run --hot src/index.ts",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "start": "bun run ./index.ts 2>&1 | bunx pino-pretty",
+    "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty",
+    "sync": "bun run ./scripts/sync-daily-volumes.ts 2>&1 | bunx pino pretty"
   },
   "type": "module",
   "dependencies": {
     "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/core": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
+    "bignumber.js": "^9.1.2",
+    "graphql-request": "^7.1.2",
     "luxon": "^3.5.0",
     "@oogabooga/graph": "workspace:*",
     "viem": "2.22.23"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
   }
 }

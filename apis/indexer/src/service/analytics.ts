@@ -1,6 +1,7 @@
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import { type CoreDb, coreSchema } from '@oogabooga/database'
 import { Native } from '@oogabooga/graph'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
@@ -19,9 +20,10 @@ import {
   sql,
   sum,
 } from 'drizzle-orm'
-import { type Address, type Hex, zeroAddress } from 'viem'
+import { type Address, type Hex, getAddress, zeroAddress } from 'viem'
 import {
   CHAIN_ID,
+  OB_VOLUME_ADDRESS_BLACKLIST,
   ROUTER_URL,
   TOKENS_URL,
   VOLUME_ANALYTICS_START_TIME,
@@ -44,6 +46,7 @@ const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
 
 export class SwapAnalytics {
   constructor(
+    private readonly coreDb: CoreDb,
     private readonly ponderDb: PonderDb,
     private readonly chainId: ExtractorSupportedChainId,
   ) {}
@@ -80,15 +83,53 @@ export class SwapAnalytics {
     )
   }
 
-  async getTotalVolumeOfKnownTokens(currency: 'USD' | 'NATIVE' = 'NATIVE') {
+  async getTotalVolumeOfKnownTokens() {
+    const historicalVolumeResults = await this.coreDb
+      .select({
+        asset: coreSchema.dailyVolume.asset_address,
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+        date: coreSchema.dailyVolume.date,
+      })
+      .from(coreSchema.dailyVolume)
+      .where(eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()))
+      .groupBy(
+        coreSchema.dailyVolume.asset_address,
+        coreSchema.dailyVolume.total_volume,
+        coreSchema.dailyVolume.date,
+      )
+      .orderBy(desc(coreSchema.dailyVolume.date))
+
+    const currentTimestamp = historicalVolumeResults[0].date
+    const histrocialVolume = historicalVolumeResults.reduce((acc, row) => {
+      if (OB_VOLUME_ADDRESS_BLACKLIST.includes(getAddress(row.asset)))
+        return acc
+      return acc + Number(row.totalVolume)
+    }, 0)
+
+    const currentVolume =
+      await this.getTotalVolumeByCurrentInterval(currentTimestamp)
+    return Number(currentVolume) + histrocialVolume
+  }
+  private async getTotalVolumeByCurrentInterval(
+    timestamp: Date,
+    interval: TimeUnit = 'hour',
+    currency: 'USD' | 'NATIVE' = 'NATIVE',
+  ) {
+    const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
     const results = await this.ponderDb
       .select({
+        dateBucket: dateBucketSql,
         total: sum(obRouterSwap.amountOut),
         token,
       })
       .from(obRouterSwap)
-      .where(eq(obRouterSwap.chainId, this.chainId))
-      .groupBy(obRouterSwap.outputToken)
+      .where(
+        and(
+          gt(obRouterSwap.timestamp, new Date(timestamp)),
+          eq(obRouterSwap.chainId, this.chainId),
+        ),
+      )
+      .groupBy(obRouterSwap.outputToken, obRouterSwap.timestamp)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices(currency)
     if (!tokenPrices) {
@@ -108,22 +149,68 @@ export class SwapAnalytics {
   }
 
   async getTotalVolumeByToken(interval: TimeUnit) {
-    const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
-    const results = await this.ponderDb
+    const dateBucketSql = getDateBucketPonder(
+      interval,
+      coreSchema.dailyVolume.date,
+    )
+    const historicalResults = await this.coreDb
       .select({
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
         dateBucket: dateBucketSql,
-        token,
-        totalVolume: sum(obRouterSwap.amountOut),
+        token: coreSchema.dailyVolume.asset_address,
       })
-      .from(obRouterSwap)
+      .from(coreSchema.dailyVolume)
       .where(
         and(
-          gte(obRouterSwap.timestamp, new Date(VOLUME_ANALYTICS_START_TIME)),
-          eq(obRouterSwap.chainId, this.chainId),
+          gte(
+            coreSchema.dailyVolume.date,
+            new Date(VOLUME_ANALYTICS_START_TIME),
+          ),
+          eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()),
         ),
       )
-      .groupBy(dateBucketSql, obRouterSwap.outputToken)
-      .orderBy(dateBucketSql, obRouterSwap.outputToken)
+      .groupBy(
+        dateBucketSql,
+        coreSchema.dailyVolume.asset_address,
+        coreSchema.dailyVolume.date,
+      )
+      .orderBy(desc(coreSchema.dailyVolume.date))
+
+    if (historicalResults.length === 0) return []
+
+    const currentTimestamp = historicalResults[0].dateBucket
+    const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
+      currentTimestamp,
+      interval,
+    )
+
+    if (!currentVolume) return historicalResults
+    return [...historicalResults, ...currentVolume]
+  }
+
+  private async getTotalVolumeByTokenByCurrentInterval(
+    timestamp: Date,
+    interval: TimeUnit = 'hour',
+  ) {
+    const dateBucketSql = getDateBucketPonder(
+      interval,
+      coreSchema.dailyVolume.date,
+    )
+    const results = await this.coreDb
+      .select({
+        dateBucket: dateBucketSql,
+        token: coreSchema.dailyVolume.asset_address,
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+      })
+      .from(coreSchema.dailyVolume)
+      .where(
+        and(
+          gte(coreSchema.dailyVolume.date, new Date(timestamp)),
+          eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()),
+        ),
+      )
+      .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+      .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
 
     const tokenPrices = await SwapAnalytics.getTokenPrices()
     if (!tokenPrices) {
@@ -131,16 +218,10 @@ export class SwapAnalytics {
     }
 
     return results
-      .map((res) => ({
-        ...res,
-        totalVolume:
-          SwapAnalytics.getTokenWithPrice(
-            tokenPrices,
-            res.token,
-            BigInt(res.totalVolume ?? 0n),
-          ) ?? 0,
-      }))
-      .filter((x) => !!x.totalVolume)
+      .map((res) => ({ ...res }))
+      .filter(
+        (entry) => !!entry.totalVolume && tokenPrices.get(entry.token) !== null,
+      )
   }
 
   async getTransactionCount(interval: TimeUnit) {
@@ -197,7 +278,7 @@ export class SwapAnalytics {
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
-      this.getTotalVolumeOfKnownTokens('USD'),
+      this.getTotalVolumeOfKnownTokens(),
     ])
 
     if (!totalVolume) {

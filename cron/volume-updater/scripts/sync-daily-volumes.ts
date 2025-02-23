@@ -1,122 +1,90 @@
 import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { coreSchema, createCoreDb, eq } from '@oogabooga/database'
-import { createPonderDb } from '@oogabooga/ponder'
+import { coreSchema, eq } from '@oogabooga/database'
+import { sleep } from 'bun'
 import { DateTime } from 'luxon'
-import { getAssetPrices, getAssetVolume } from '..'
-import { getBlockNumberRange } from '../Utils'
-import {
-  CHAIN_ID,
-  CORE_DATABASE_URL,
-  DATABASE_URL,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-} from '../config'
-import type { PriceResult, VolumeResult } from '../types'
-
-logger.init(
-  'daily-volume-sync',
-  CHAIN_ID.toString(),
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-)
-
-export const ponderDb = createPonderDb(DATABASE_URL)
-const coreDb = createCoreDb(CORE_DATABASE_URL)
+import { getAssetVolume, getPriceAndVolume } from '..'
+import { CHAIN_ID, coreDb } from '../config'
+import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
-const startTime = new Date('2025-02-06T00:00:00Z')
-const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+const startTime = new Date('2025-02-20T14:00:00Z') // last sync date
+const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
-export const runDailyVolumeCron = async (startOfDay: Date, endOfDay: Date) => {
-  const assetVolumeMap = new Map<string, number>()
-  const [volumesError, volumesResult] = await safeTry(
-    getAssetVolume(startOfDay.getTime(), endOfDay.getTime()),
+export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
+  const [volumesError, volumesResult] = await getAssetVolume(
+    startTime.getTime(),
+    endTime.getTime(),
+    'hour',
   )
+
   if (volumesError) {
-    logger.error(`[Volume Cron Volume Error]: ${volumesError.message}`)
+    logger.warning(`[Volume Cron Error]: ${volumesError}`)
     return
   }
 
-  volumesResult.forEach((res: VolumeResult) => {
-    assetVolumeMap.set(res.token, Number(res.totalVolume))
-  })
+  const entries: TokenPriceInput[] = volumesResult.map((res) => ({
+    networkId: CHAIN_ID,
+    address: res.token.toLowerCase(),
+    volume: res.totalVolume!,
+    timestamp: new Date(res.dateBucketSql).getTime() / 1000,
+  }))
 
-  const assets = Array.from(
-    new Set(volumesResult.map((res: VolumeResult) => res.token)),
-  )
-
-  const blockNumbers = getBlockNumberRange(BigInt(volumesResult[0].blockNumber))
-  const [pricesError, prices] = await safeTry(
-    getAssetPrices(assets, blockNumbers),
-  )
-
+  const [pricesError, prices] = await getPriceAndVolume(entries)
   if (pricesError) {
-    logger.error(`[Volume Cron Prices Error]: ${pricesError.message}`)
+    logger.warning(`[Volume Cron Error]: ${pricesError}`)
     return
   }
-  const uniqueMap = prices.reduce(
-    (acc: Map<string, PriceResult>, row: PriceResult) => {
-      if (!acc.has(row.address)) acc.set(row.address, row)
-      return acc
-    },
-    new Map<string, PriceResult>(),
-  )
-
-  const dailyVolumes = Array.from(uniqueMap.values()).map((row) => {
-    const asset = row.address
-    const price = Number(row.price)
-    const volume = assetVolumeMap.get(asset) || 0
-    const totalVolume = price * volume
-    return {
-      asset,
-      price,
-      volume,
-      totalVolume,
-      block: row.block_number.toString(),
-    }
-  })
-
+  // faildafe incase the sync script is ran over the same date from
+  // adding duplicate entries
   const [existsError, existingEntries] = await safeTry(
     coreDb
-      .select({ id: coreSchema.dailyVolume.id })
+      .select()
       .from(coreSchema.dailyVolume)
-      .where(eq(coreSchema.dailyVolume.date, startOfDay)),
+      .where(eq(coreSchema.dailyVolume.date, startTime))
+      .execute(),
   )
 
   if (existsError) {
-    logger.error(`[Volume Cron Existing Values Error]: ${existsError.message}`)
-    return
-  }
-
-  if (existingEntries.length > 0) {
-    logger.info(
-      `[Volume Cron]: volumes for ${startOfDay.toISOString()} already exists.`,
+    logger.warning(
+      `[Volume Cron Existing Values Error]: ${existsError.message}`,
     )
     return
   }
 
-  const [error, _] = await safeTry(
+  const existingAssets = new Set(
+    existingEntries.map((entry: any) => entry.asset_address),
+  )
+
+  const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
+  if (toInsert.length === 0) {
+    logger.info(
+      `[Volume Cron]: Volume entries for ${startTime.toISOString()} to add.`,
+    )
+    return
+  }
+
+  const [insertError, _] = await safeTry(
     coreDb.transaction(async (tx) => {
       await tx.insert(coreSchema.dailyVolume).values(
-        dailyVolumes.map((entry) => ({
-          asset_address: entry.asset,
+        prices.map((entry) => ({
+          asset_address: entry.address,
           chain_id: CHAIN_ID.toString(),
-          date: startOfDay,
-          block_number: entry.block,
-          total_volume: entry.totalVolume.toString(),
+          date: new Date(entry.timestamp * 1000),
           volume: entry.volume.toString(),
-          price: entry.price.toString(),
+          total_volume: entry.totalVolume.toString(),
+          price: entry.priceUsd.toString(),
         })),
       )
     }),
   )
-
-  if (error) {
-    logger.error(`[Volume Cron Error]: ${error.message}`)
+  if (insertError) {
+    logger.error(`[Volume Cron Error]: ${insertError.message}`)
     return
   }
-  logger.info(`[Volume Cron]: Added volume ${dailyVolumes.length} entries`)
+  logger.info(
+    `Added entries for ${prices.length} assets ${new Date(prices[0].timestamp * 1000)}`,
+  )
 }
 
 async function runVolumeUpdaterForPeriod(
@@ -127,14 +95,14 @@ async function runVolumeUpdaterForPeriod(
   const end = DateTime.fromJSDate(endDate)
 
   while (current < end) {
-    const dayStart = current.toJSDate()
-    const dayEnd = current.plus({ days: 1 }).toJSDate()
+    const hourStart = current.toJSDate()
+    const hourEnd = current.plus({ hours: 1 }).toJSDate()
 
-    logger.info(`Running volume updater for day: ${current.toISODate()}`)
-    const [error, _] = await safeTry(runDailyVolumeCron(dayStart, dayEnd))
-    if (error) logger.info(`[Volume Sync Error]: ${error.message}`)
+    const [error, _] = await safeTry(runDailyVolumeCron(hourStart, hourEnd))
+    if (error) logger.error(error.message)
 
-    current = current.plus({ days: 1 })
+    await sleep(50)
+    current = current.plus({ hours: 1 })
   }
 }
 

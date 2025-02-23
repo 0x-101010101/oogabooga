@@ -15,3 +15,17 @@ export function combinePairs<T>(arr: T[]): [T, T][] {
 
   return result
 }
+
+/**
+ * Splits an array into chunks of the specified size.
+ * @param arr - The array to be chunked.
+ * @param chunkSize - The maximum number of items per chunk.
+ * @returns An array of chunks, where each chunk is an array of items.
+ */
+export function chunkArray<T>(arr: T[], chunkSize: number): T[][] {
+  const chunks: T[][] = []
+  for (let i = 0; i < arr.length; i += chunkSize) {
+    chunks.push(arr.slice(i, i + chunkSize))
+  }
+  return chunks
+}
