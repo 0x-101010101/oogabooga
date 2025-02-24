@@ -6,4 +6,4 @@ RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
 
 RUN bun turbo build --filter @oogabooga/router-api
 
-CMD deno serve --no-check --unstable-sloppy-imports --allow-all --port $PORT -- "[::]" apis/router/src/index.ts
+CMD deno serve --no-check --unstable-sloppy-imports --allow-all --port $PORT --host "[::]" apis/router/src/index.ts
