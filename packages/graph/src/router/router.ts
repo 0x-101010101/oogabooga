@@ -1,3 +1,4 @@
+import { BigIntMath } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import invariant from 'tiny-invariant'
@@ -600,7 +601,11 @@ export class Router {
     const outputQuote = isWrapOrUnwap ? route.amountInBI : route.amountOutBI
     const outputMin = isWrapOrUnwap
       ? outputQuote
-      : (outputQuote * getBigInt((1 - maxSlippage) * 1_000_000)) / 1_000_000n
+      : // Prevent from having 0 output, 1 must be minimum
+        BigIntMath.max(
+          (outputQuote * getBigInt((1 - maxSlippage) * 1_000_000)) / 1_000_000n,
+          1n,
+        )
     const outputReceiver = to
 
     const swapTokenInfo: SwapTokenInfo = {
