@@ -19,7 +19,6 @@ async function start() {
   priceProvider.updatePriceForAllBase()
 
   return createElysiaCore({
-    port: PORT,
     logger,
     isHealthy: () => extractorClient.ready,
     swaggerOptions: {
@@ -68,4 +67,8 @@ async function start() {
   }).use(v1)
 }
 
-createDummyAPIIfInPREnv(PORT, '', start)
+const app = await createDummyAPIIfInPREnv('', start)
+
+app.listen(PORT)
+
+logger.info(`Server is running on port ${PORT}`)

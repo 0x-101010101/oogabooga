@@ -7,9 +7,12 @@ import { index } from './api'
 logger.init('Indexer', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const app = createElysiaCore({
-  port: PORT,
   logger,
   prefix: '/indexer',
-}).use(index)
+})
+  .use(index)
+  .listen(PORT)
+
+logger.info(`Server is running on port ${PORT}`)
 
 export type App = typeof app

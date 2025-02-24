@@ -22,19 +22,16 @@ BigInt.prototype.toJSON = function () {
 }
 
 export function createElysiaCore<T extends string>({
-  port,
   isHealthy,
   swaggerOptions,
   prefix,
   logger,
 }: {
-  port: number | string
   isHealthy?: () => boolean
   swaggerOptions?: SwaggerOptions
   logger: LoggerProvider
   prefix: T
 }) {
-  logger.info(`Server is running on port ${port}`)
   return (
     new Elysia({
       prefix,
@@ -93,6 +90,5 @@ export function createElysiaCore<T extends string>({
         if (isHealthy === undefined) return 'ok'
         return isHealthy() ? 'ok' : error(503)
       })
-      .listen(port)
   )
 }

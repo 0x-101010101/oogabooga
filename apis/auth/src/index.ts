@@ -33,7 +33,6 @@ export const verifyAuth = async (
 }
 
 createElysiaCore({
-  port: PORT,
   logger,
   prefix: '',
 })
@@ -75,5 +74,6 @@ createElysiaCore({
 
     return 'ok'
   })
+  .listen(PORT)
 
 logger.info(`Server is running on port ${PORT}`)

@@ -1,16 +1,14 @@
 import { logger } from '../logger'
 import { createElysiaCore } from './elysia'
 
-function startDummyApi(port: number | string, prefix: string) {
+function startDummyApi(prefix: string) {
   return createElysiaCore({
     logger,
-    port,
     prefix,
   })
 }
 
 export function createDummyAPIIfInPREnv<T>(
-  port: number | string,
   prefix: string,
   runNormalApi: () => T,
 ) {
@@ -20,7 +18,7 @@ export function createDummyAPIIfInPREnv<T>(
 
   if (process.env['RAILWAY_ENVIRONMENT_NAME']?.startsWith('oogabooga-pr-')) {
     logger.info('Running in PR, starting dummy API')
-    return startDummyApi(port, prefix)
+    return startDummyApi(prefix)
   }
 
   return runNormalApi()

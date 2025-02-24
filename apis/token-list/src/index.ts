@@ -5,9 +5,12 @@ logger.init('token-list', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { tokens } from './handlers/tokens'
 
 const app = createElysiaCore({
-  port: PORT,
   logger,
   prefix: '/token-list',
-}).use(tokens)
+})
+  .use(tokens)
+  .listen(PORT)
+
+logger.info(`Token list API started on port ${PORT}`)
 
 export type App = typeof app

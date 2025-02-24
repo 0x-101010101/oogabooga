@@ -20,7 +20,6 @@ logger.init('swap-checker-api', 'n/a', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 createElysiaCore({
   logger,
-  port: PORT,
   prefix: '',
 })
   .get(
@@ -104,3 +103,6 @@ createElysiaCore({
       }),
     },
   )
+  .listen(PORT)
+
+logger.info(`Swap checker API started ${PORT}`)

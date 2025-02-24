@@ -1,6 +1,6 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, PORT, ROUTER_CONFIG, redis } from './config'
+import { CHAIN_ID, ROUTER_CONFIG, redis } from './config'
 
 import swapRequestStatistics from './SwapRequestStatistics.js'
 import { contracts } from './handlers/contracts'
@@ -22,7 +22,6 @@ export async function start() {
     priceProvider.updatePriceForAllBase()
 
   return createElysiaCore({
-    port: PORT,
     logger,
     isHealthy: () => {
       return extractorClient.ready && redis.status === 'ready'

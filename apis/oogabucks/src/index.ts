@@ -30,7 +30,6 @@ logger.init('oogabucks-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 logger.info(`Starting signer${signerAccount.address}`)
 
 export const app = createElysiaCore({
-  port: PORT,
   logger,
   prefix: '',
   swaggerOptions: {
@@ -193,3 +192,6 @@ export const app = createElysiaCore({
           },
         ),
   )
+  .listen(PORT)
+
+logger.info(`Server is running on port ${PORT}`)

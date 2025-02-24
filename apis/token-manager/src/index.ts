@@ -5,7 +5,6 @@ logger.init('token-list', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { management } from './handlers/management.js'
 
 const app = createElysiaCore({
-  port: PORT,
   logger,
   prefix: '',
   swaggerOptions: {
@@ -20,6 +19,10 @@ const app = createElysiaCore({
       },
     },
   },
-}).use(management)
+})
+  .use(management)
+  .listen(PORT)
+
+logger.info(`Token manager API started on port ${PORT}`)
 
 export type App = typeof app

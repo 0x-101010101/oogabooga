@@ -5,4 +5,9 @@ import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
 
 logger.init('router-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-createDummyAPIIfInPREnv(PORT, '/route', start)
+const app = await createDummyAPIIfInPREnv('/route', start)
+
+export default {
+  fetch: app.fetch,
+  port: PORT,
+}

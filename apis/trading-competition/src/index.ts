@@ -12,7 +12,6 @@ logger.init('trading-competition-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 logger.info(`Starting signer ${signerAccount.address}`)
 
 export const app = createElysiaCore({
-  port: PORT,
   logger,
   prefix: '',
 })
@@ -70,5 +69,6 @@ export const app = createElysiaCore({
         },
       ),
   )
+  .listen(PORT)
 
 export type CompetitionApi = typeof app
