@@ -10,7 +10,6 @@ import { RouterAbi } from './abis/RouterAbi'
 export const getConfig = ({
   arbRPC,
   bArtioRPC,
-  cArtioRPC,
 }: {
   arbRPC?: string
   bArtioRPC?: string
@@ -26,10 +25,10 @@ export const getConfig = ({
         chainId: 80084,
         transport: http(bArtioRPC),
       },
-      cArtioBerachain: {
-        chainId: 80000,
-        transport: http(cArtioRPC),
-      },
+      // cArtioBerachain: {
+      //   chainId: 80000,
+      //   transport: http(cArtioRPC),
+      // },
     },
     contracts: {
       OBTradingLedger: {
@@ -84,10 +83,10 @@ export const getConfig = ({
             ],
             startBlock: 3665189,
           },
-          cArtioBerachain: {
-            address: '0xA2045789769A8fb42Fb0DCD81e6e0a3fE316143A',
-            startBlock: 1661467,
-          },
+          // cArtioBerachain: {
+          //   address: '0xA2045789769A8fb42Fb0DCD81e6e0a3fE316143A',
+          //   startBlock: 1661467,
+          // },
         },
         abi: OBRouterV1Abi,
       },
