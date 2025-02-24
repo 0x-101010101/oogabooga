@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, PORT, tokenListApi } from './config.js'
+import { CHAIN_ID, tokenListApi } from './config.js'
 
 import express, {
   type ErrorRequestHandler,
@@ -14,7 +14,6 @@ import poolCodesBin from './handlers/pool-codes-bin/index.js'
 import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
 import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
-import requestStatistics from './request-statistics.js'
 import { getTokens } from './tokens.js'
 
 export const initApi = async () => {
@@ -67,10 +66,5 @@ export const initApi = async () => {
 
   app.use(errorHandler)
 
-  app.listen(PORT, () => {
-    logger.info(`Extractor ${CHAIN_ID} app listening on port ${PORT}`)
-
-    requestStatistics.start()
-  })
   return app
 }

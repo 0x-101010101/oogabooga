@@ -1,16 +1,24 @@
 import * as Sentry from '@sentry/bun'
+import * as SentryDeno from '@sentry/deno'
 
 export const initSentry = (
   serviceId: string,
   sentryDns: string,
   sentryEnvironment: string,
 ) =>
-  Sentry.init({
-    serverName: serviceId,
-    dsn: sentryDns,
-    environment: sentryEnvironment,
-    tracesSampleRate: 0.01,
-  })
+  process.versions.bun
+    ? Sentry.init({
+        serverName: serviceId,
+        dsn: sentryDns,
+        environment: sentryEnvironment,
+        tracesSampleRate: 0.01,
+      })
+    : SentryDeno.init({
+        serverName: serviceId,
+        dsn: sentryDns,
+        environment: sentryEnvironment,
+        tracesSampleRate: 0.01,
+      })
 
 export const captureException = Sentry.captureException
 export const captureMessage = Sentry.captureMessage
