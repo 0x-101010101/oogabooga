@@ -27,7 +27,7 @@
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/extractor": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.22.23"
+    "viem": "2.23.5"
   },
   "devDependencies": {
     "@types/express": "4.17.21",

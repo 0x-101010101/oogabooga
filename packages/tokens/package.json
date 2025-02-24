@@ -10,7 +10,7 @@
   "dependencies": {
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "viem": "2.22.23"
+    "viem": "2.23.5"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
