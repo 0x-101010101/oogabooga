@@ -45,6 +45,7 @@ interface OBState {
   gasFees: GasFees | undefined
   isFrozenTradeData: boolean
   isRefreshing: boolean
+  isSimulationFailed: boolean
 }
 
 type OBAction = {
@@ -70,6 +71,7 @@ type OBAction = {
   setGasFees: (gasFees: OBState['gasFees']) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
+  setIsSimulationFailed: (isSimulationFailed: boolean) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -96,7 +98,10 @@ export const useStore = create<OBState & OBAction>(
       gasFees: undefined,
       isFrozenTradeData: false,
       isRefreshing: false,
+      isSimulationFailed: false,
 
+      setIsSimulationFailed: (isSimulationFailed: boolean) =>
+        set(() => ({ isSimulationFailed })),
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),

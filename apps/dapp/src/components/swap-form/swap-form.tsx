@@ -132,7 +132,7 @@ const SwapForm = ({
     tokenBalance: fromTokenBalance,
   })
 
-  const isTradingDataLoading =
+  const _isTradingDataLoading =
     isAllowanceFetching ||
     isAskForAllowancePending ||
     isPending ||
@@ -189,13 +189,13 @@ const SwapForm = ({
               tradeData={tradeData}
               estimatedGasCost={gasEstimation.estimatedGasCost}
               isHighFluctuation={gasEstimation.isHighFluctuation}
-              isLoading={isFetching}
+              isLoading={isTradeDataLoading || isFetching}
             />
             {isHighPriceImpact && <HighPriceImpactAlert />}
             <SubmitSwapButton
               handleClick={handleSwap}
               isSwapPossible={isSufficientAllowance}
-              isLoading={isTradingDataLoading}
+              isLoading={isTradeDataLoading || isFetching}
               disableSwapButton={disableSwapButton}
               fromTokenBalance={fromTokenBalance}
             />
