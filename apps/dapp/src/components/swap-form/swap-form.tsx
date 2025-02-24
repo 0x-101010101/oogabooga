@@ -132,7 +132,7 @@ const SwapForm = ({
     tokenBalance: fromTokenBalance,
   })
 
-  const _isTradingDataLoading =
+  const isTradingDataLoading =
     isAllowanceFetching ||
     isAskForAllowancePending ||
     isPending ||
@@ -195,7 +195,9 @@ const SwapForm = ({
             <SubmitSwapButton
               handleClick={handleSwap}
               isSwapPossible={isSufficientAllowance}
-              isLoading={isTradeDataLoading || isFetching}
+              isLoading={
+                isTradingDataLoading || isTradeDataLoading || isFetching
+              }
               disableSwapButton={disableSwapButton}
               fromTokenBalance={fromTokenBalance}
             />
