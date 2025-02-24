@@ -1,7 +1,6 @@
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import type { CoreDb } from '@oogabooga/database'
 import { Native } from '@oogabooga/graph'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
@@ -45,7 +44,7 @@ const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
 
 export class SwapAnalytics {
   constructor(
-    private readonly _coreDb: CoreDb,
+    // private readonly _coreDb: CoreDb,
     private readonly ponderDb: PonderDb,
     private readonly chainId: ExtractorSupportedChainId,
   ) {}
