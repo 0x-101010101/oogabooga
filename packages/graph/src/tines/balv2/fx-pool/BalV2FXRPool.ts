@@ -13,10 +13,12 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
       ? [this.index0, this.index1]
       : [this.index1, this.index0]
 
+    const amountInBI = BigInt(Math.floor(amountIn))
+
     const scalingPrerequisites = this.core.getTradeTokenMetadata(index0, index1)
 
     const amount36 = this.core.calculateTrade(
-      BigInt(Math.floor(amountIn)),
+      amountInBI,
       index0,
       index1,
       false,
@@ -30,7 +32,7 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
       }
     }
     const { epsilon36 } = this.core.getParsedFxPoolData(
-      BigInt(amountIn),
+      amountInBI,
       index0,
       index1,
       false,
@@ -69,8 +71,10 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
       ? [this.index0, this.index1]
       : [this.index1, this.index0]
 
+    const amountOutBI = BigInt(Math.floor(amountOut))
+
     const { epsilon36 } = this.core.getParsedFxPoolData(
-      BigInt(Math.floor(amountOut)),
+      amountOutBI,
       this.index0,
       this.index1,
       true,
@@ -80,7 +84,7 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
       this.core.getTradeTokenMetadata(index0, index1)
 
     const amount36 = this.core.calculateTrade(
-      BigInt(amountOut),
+      amountOutBI,
       index0,
       index1,
       true,
