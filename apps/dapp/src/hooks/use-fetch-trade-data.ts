@@ -26,8 +26,6 @@ export const useFetchTradeData = () => {
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 
-  const setIsSimulationFailed = useOBStore.use.setIsSimulationFailed()
-
   const liquidityProviders =
     useOBPersistedStore.use.selectedLiquidityProviders()
   const allLiquidityProviders = useOBPersistedStore.use.liquidityProviders()
@@ -70,17 +68,6 @@ export const useFetchTradeData = () => {
       allLiquidityProviders.length,
     ],
   )
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    setIsSimulationFailed(false)
-  }, [
-    fromToken.address,
-    toToken.address,
-    fromTokenAmount,
-    slippage,
-    liquidityProviders,
-  ])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {

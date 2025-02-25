@@ -30,9 +30,6 @@ export const useTradeData = () => {
   const swapForm = useSwapFormContext()
   const slippage = swapForm.watch('slippage')
 
-  const isSimulationFailed = useOBStore.use.isSimulationFailed()
-  const setIsSimulationFailed = useOBStore.use.setIsSimulationFailed()
-
   const { data, isFetching, error, isLoading, isParamsChangedFetching } =
     useFetchTradeData()
 
@@ -88,15 +85,11 @@ export const useTradeData = () => {
       }
       const { data: expectedOutput, gasUsed, status } = res[0].calls[0]
       if (status === 'failure') {
-        setIsSimulationFailed(true)
         // Refresh again if the simulation fails
         queryClient.invalidateQueries({
           queryKey: ['TradeDataQueryKey'],
         })
       } else {
-        if (isSimulationFailed) {
-          setIsSimulationFailed(false)
-        }
         return { expectedOutput: hexToBigInt(expectedOutput), gasUsed }
       }
     },

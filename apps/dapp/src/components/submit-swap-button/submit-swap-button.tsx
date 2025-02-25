@@ -30,8 +30,6 @@ const SubmitSwapButton = ({
 
   const fromToken = useOBStore.use.fromToken()
 
-  const isSimulationFailed = useOBStore.use.isSimulationFailed()
-
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
   const toTokenAmount = swapForm.watch('toTokenAmount')
 
@@ -74,9 +72,6 @@ const SubmitSwapButton = ({
         if (!Number(fromTokenAmount)) {
           return 'Enter an amount'
         }
-
-        if (isSimulationFailed) return 'Swap Error'
-
         return 'Swap'
       } else {
         return 'Approve'
@@ -90,7 +85,6 @@ const SubmitSwapButton = ({
     fromToken.symbol,
     fromTokenAmount,
     toTokenAmount,
-    isSimulationFailed,
   ])
 
   const debouncedHandleClick = debounce(handleClick, 200)
@@ -99,36 +93,16 @@ const SubmitSwapButton = ({
     return <ObConnectButton buttonClassName="h-[46px]" fullWidth />
 
   return (
-    <>
-      <Button
-        onClick={debouncedHandleClick}
-        disabled={isSwapButtonDisabled}
-        className="w-full text-accent-foreground"
-        isLoading={
-          (isLoading &&
-            isEnoughBalance &&
-            !!toTokenAmount &&
-            !isSimulationFailed) ||
-          (isLoading &&
-            !isSwapPossible &&
-            isEnoughBalance &&
-            !!toTokenAmount) ||
-          isRefreshing
-        }
-      >
-        {swapButtonText}
-      </Button>
-
-      {isSimulationFailed &&
-        isEnoughBalance &&
-        isSwapPossible &&
-        !!Number(fromTokenAmount) && (
-          <div className="pt-4 w-full mb-0 text-xs text-primary text-center">
-            Unexpected error has occurred. Please try changing slippage, trading
-            pair or retry later
-          </div>
-        )}
-    </>
+    <Button
+      onClick={debouncedHandleClick}
+      disabled={isSwapButtonDisabled}
+      className="w-full text-accent-foreground"
+      isLoading={
+        (isLoading && isEnoughBalance && !!toTokenAmount) || isRefreshing
+      }
+    >
+      {swapButtonText}
+    </Button>
   )
 }
 
