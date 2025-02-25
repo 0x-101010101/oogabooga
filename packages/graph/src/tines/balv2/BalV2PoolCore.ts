@@ -15,16 +15,14 @@ export abstract class BalV2PoolCore {
   readonly vault: Address
   tokens: RToken[]
   poolId: Hex
-  fee: number
+  fee: bigint
   reserves: bigint[]
-  numReserves: number[]
 
   constructor(params: BalV2PoolConstructorParams) {
     this.vault = params.vault
     this.tokens = params.tokens
     this.reserves = params.reserves
-    this.numReserves = this.reserves.map((r) => Number(r || '0'))
-    this.fee = Number(params.fee)
+    this.fee = params.fee
     this.poolId = params.poolId
 
     this.currentFlow = this.reserves.map(() => 0)
@@ -49,26 +47,25 @@ export abstract class BalV2PoolCore {
     )
 
     this.reserves[index]! += delta
-    this.numReserves[index]! += Number(delta)
   }
 
-  currentReserves(): number[] {
+  currentReserves(): bigint[] {
     invariant(
       this.reserves.length === this.tokens.length,
       'BalV2PoolCore.applyReserveChange: invalid state',
     )
-    const currentReserves = new Array<number>()
+    const currentReserves = new Array<bigint>()
 
     for (let i = 0; i < this.reserves.length; ++i) {
       currentReserves.push(
-        this.numReserves[i]! + Math.round(this.currentFlow[i]!),
+        this.reserves[i]! + BigInt(Math.round(this.currentFlow[i]!)),
       )
     }
 
     return currentReserves
   }
 
-  currentReserve(idx: number): number {
+  currentReserve(idx: number): bigint {
     const currentReserves = this.currentReserves()
 
     invariant(idx < currentReserves.length, 'Index out of bounds')
@@ -78,12 +75,11 @@ export abstract class BalV2PoolCore {
 
   updateCore(params: BalV2PoolConstructorParams) {
     this.reserves = params.reserves
-    this.numReserves = this.reserves.map((r) => Number(r || '0'))
-    this.fee = Number(params.fee)
+    this.fee = params.fee
   }
 
   updateFee(fee: bigint) {
-    this.fee = Number(fee)
+    this.fee = fee
   }
 
   cleanTmpData() {

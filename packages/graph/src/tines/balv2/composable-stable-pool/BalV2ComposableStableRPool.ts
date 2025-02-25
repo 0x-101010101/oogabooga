@@ -109,9 +109,81 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         this.core.currentReserve(idx) !== undefined,
         'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
       )
-      return this._scaleUp(BigInt(this.core.currentReserve(idx)), t.decimals)
+      return this._scaleUp(this.core.currentReserve(idx), t.decimals)
     })
   }
+
+  // private _validateSwapAmount(
+  //   balances: bigint[],
+  //   amount: bigint,
+  //   inputIndex: number,
+  //   outputIndex: number,
+  //   isInByOut: boolean,
+  // ) {
+  //   const amp = this.core.getAmplificationParameter()
+  //   const maxSwapRatio =
+  //     1 - 1 / Math.sqrt(1 + Number(amp) / Number(this.core.ampPrecision))
+
+  //   const inputBalance = balances[inputIndex]
+  //   const outputBalance = balances[outputIndex]
+
+  //   invariant(
+  //     inputBalance,
+  //     `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens inputIndex ${inputIndex}`,
+  //   )
+  //   invariant(
+  //     outputBalance,
+  //     `BalV2ComposableStableRPool._validateSwapAmount: invalid tokens outputIndex ${outputIndex}`,
+  //   )
+
+  //   if (isInByOut) {
+  //     // For calcInByOut, check if output amount isn't too large relative to output balance
+  //     const outputRatio = Number(amount) / Number(outputBalance)
+  //     if (outputRatio > maxSwapRatio) {
+  //       throw new BalancerV2Error(
+  //         this.core.poolId,
+  //         `OUTPUT_AMOUNT_TOO_HIGH: ${outputRatio} exceeds maximum ${maxSwapRatio}`,
+  //       )
+  //     }
+
+  //     // Estimate input amount (rough approximation for validation)
+  //     const estimatedInputAmount = (amount * inputBalance) / outputBalance
+  //     const newInputBalance = inputBalance + estimatedInputAmount
+  //     const ratio = Number(newInputBalance) / Number(outputBalance - amount)
+  //     const maxRatio = Math.exp(
+  //       (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
+  //     )
+
+  //     if (ratio > maxRatio) {
+  //       throw new BalancerV2Error(
+  //         this.core.poolId,
+  //         `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
+  //       )
+  //     }
+  //   } else {
+  //     // Original calcOutByIn validation
+  //     const inputRatio = Number(amount) / Number(inputBalance)
+  //     if (inputRatio > maxSwapRatio) {
+  //       throw new BalancerV2Error(
+  //         this.core.poolId,
+  //         `SWAP_AMOUNT_TOO_HIGH: ${inputRatio} exceeds maximum ${maxSwapRatio}`,
+  //       )
+  //     }
+
+  //     const newInputBalance = inputBalance + amount
+  //     const ratio = Number(newInputBalance) / Number(outputBalance)
+  //     const maxRatio = Math.exp(
+  //       (2 * Math.PI) / Math.sqrt(Number(amp) / Number(this.core.ampPrecision)),
+  //     )
+
+  //     if (ratio > maxRatio) {
+  //       throw new BalancerV2Error(
+  //         this.core.poolId,
+  //         `RESULTING_BALANCE_RATIO_TOO_HIGH: ${ratio} would exceed maximum ${maxRatio}`,
+  //       )
+  //     }
+  //   }
+  // }
 
   override calcOutByIn(
     amountIn: number,
@@ -125,6 +197,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     const outputIndex = direction ? this.index1 : this.index0
 
     const balances = this._getScaledBalances()
+
     if (!balances[inputIndex] || !balances[outputIndex]) {
       throw new LowLiquidityError(
         this.uniqueID(),
@@ -150,6 +223,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       tokenAmountIn - MathSol.mulUpFixed(tokenAmountIn, BigInt(this.core.fee))
 
     const inv = this.core.calculateInvariant(balances)
+
     balances[inputIndex] = balances[inputIndex] + tokenAmountIn
 
     const finalBalanceOut =
@@ -158,9 +232,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
         inv,
         outputIndex,
       )
-
     let out = balances[outputIndex] - finalBalanceOut - BigInt(1)
+
     out = this._scaleDown(out, this.core.tokens[outputIndex].decimals)
+
     return { out: Number(out), gasSpent: this.swapGasCost }
   }
 
@@ -195,6 +270,14 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       this.core.tokens[outputIndex].decimals,
     )
 
+    // this._validateSwapAmount(
+    //   balances,
+    //   tokenAmountOut,
+    //   inputIndex,
+    //   outputIndex,
+    //   true,
+    // )
+
     const inv = this.core.calculateInvariant(balances)
 
     balances[outputIndex] = MathSol.sub(balances[outputIndex], tokenAmountOut)
@@ -210,10 +293,9 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       MathSol.sub(finalBalanceIn, balances[inputIndex]),
       BigInt(1),
     )
-
     amountIn = MathSol.divUpFixed(
       amountIn,
-      MathSol.complementFixed(BigInt(this.core.fee)),
+      MathSol.complementFixed(this.core.fee),
     )
 
     amountIn = this._scaleDown(amountIn, this.core.tokens[inputIndex].decimals)
@@ -235,8 +317,6 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
       )
     }
 
-    // console.log({ balances })
-
     invariant(
       this.core.tokens[inputIndex],
       'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid tokens inputIndex',
@@ -247,11 +327,9 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     )
 
     const inv = this.core.calculateInvariant(balances)
-
-    // console.log({ inv })
     if (inv === 0n) return 0
 
-    const smallAmount = 10n ** BigInt(this.core.tokens[inputIndex].decimals) // Using 1 unit (scaled to 1e6) for approximation
+    const smallAmount = 1_000_000n // Using 1 unit (scaled to 1e6) for approximation
 
     const tokenAmountIn = this._scaleUp(
       smallAmount,
@@ -336,8 +414,6 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
       this.getAmplificationParameter(),
       numTokens,
     )
-
-    // console.log({ ampTimesTotal })
 
     for (let i = 0; i < 255; ++i) {
       let P_D = invariant

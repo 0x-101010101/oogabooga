@@ -1,4 +1,3 @@
-import { isApproximatelyEqual } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -6,6 +5,7 @@ import {
   BalV2FXRPool,
   type RToken,
 } from '../../src/tines/index'
+import { isApproximatelyEqual } from './utils'
 
 const tokenBase = (name: string, address: Address) => ({
   address: address,
