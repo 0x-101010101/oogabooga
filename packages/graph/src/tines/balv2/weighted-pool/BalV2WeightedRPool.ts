@@ -3,14 +3,14 @@ import { formatUnits } from 'viem'
 import { BalancerV2Error } from '../../../error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { PoolType } from '../../RPool'
-import { MathSol } from '../BalV2Math'
+import { ONE_NUM } from '../BalV2Math'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
 } from '../BalV2PoolCore'
 import { BalV2RPool } from '../BalV2RPool'
 
-const MAX_IN_RATIO = BigInt(0.3e18)
+const MAX_IN_RATIO = 0.3
 
 // Fee 0.001 = swapFeePercentage / 1e18
 // Math taken rom  https://github.com/balancer/balancer-sor/blob/master/src/pools/weightedPool/weightedMath.ts
@@ -41,21 +41,20 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
 
-    if (amountIn > MathSol.mulDownFixed(Bi, MAX_IN_RATIO)) {
+    if (amountIn > Math.floor(Bi * MAX_IN_RATIO)) {
       throw new BalancerV2Error(this.core.poolId, 'Maximum ratio exceeded')
     }
-    // Subtract by fees
-    const Ai =
-      BigInt(Math.round(amountIn)) -
-      MathSol.mulUpFixed(BigInt(Math.round(amountIn)), this.core.fee)
 
-    const exponent = MathSol.divDownFixed(Wi, Wo)
-    const denominator = MathSol.add(Bi, Ai)
-    const base = MathSol.divUpFixed(Bi, denominator)
-    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
-    const out = MathSol.mulDownFixed(Bo, MathSol.complementFixed(power))
+    const Ai = Math.round(amountIn) - (amountIn / ONE_NUM) * this.core.fee
 
-    return { out: Number(out), gasSpent: this.swapGasCost }
+    const exponent = Wi / Wo
+
+    const base = Bi / (Bi + Ai)
+
+    const power = base === 1 ? 1 : base ** exponent
+    const out = Math.round(Bo * (1 - power))
+
+    return { out, gasSpent: this.swapGasCost }
   }
 
   override calcInByOut(
@@ -85,21 +84,19 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const Bo = this.core.currentReserve(o)
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
-    const Ao = BigInt(Math.round(amountOut))
+    const Ao = Math.round(amountOut)
 
-    const base = MathSol.divUpFixed(Bo, Bo - Ao)
-    const exponent = MathSol.divUpFixed(Wo, Wi)
-    const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
-    const ratio = MathSol.sub(power, MathSol.ONE)
-    const amountIn = MathSol.mulUpFixed(Bi, ratio)
+    const base = Bo / (Bo - Ao)
+    const exponent = Wo / Wi
+    const power = base ** exponent
+    const ratio = power - 1
+
+    const amountIn = Bi * ratio
 
     // Add fees
-    const inp = MathSol.divUpFixed(
-      amountIn,
-      MathSol.complementFixed(this.core.fee),
-    )
+    const inp = Math.floor(amountIn / (1 - this.core.fee / ONE_NUM))
 
-    return { inp: Number(inp), gasSpent: this.swapGasCost }
+    return { inp: inp, gasSpent: this.swapGasCost }
   }
 
   override calcCurrentPriceWithoutFee(direction: boolean): number {
@@ -108,13 +105,13 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const o = !direction ? this.index1 : this.index0
 
     // Update Bi and Bo depending on previous flow
-    const Bi = Number(this.core.currentReserve(i))
-    const Bo = Number(this.core.currentReserve(o))
+    const Bi = this.core.currentReserve(i)
+    const Bo = this.core.currentReserve(o)
     invariant(this.core.weights[i], 'BalV2Weighted price: weights[i]')
     invariant(this.core.weights[o], 'BalV2Weighted price: weights[o]')
 
-    const wi = Number(formatUnits(this.core.weights[i], 18))
-    const wo = Number(formatUnits(this.core.weights[o], 18))
+    const wi = Number(formatUnits(BigInt(this.core.weights[i]), 18))
+    const wo = Number(formatUnits(BigInt(this.core.weights[o]), 18))
 
     return Bi / wi / (Bo / wo)
   }
@@ -126,11 +123,11 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
 
 export type BalV2WeightedPoolCoreConstructorParams =
   BalV2PoolConstructorParams & {
-    weights: bigint[]
+    weights: number[]
   }
 
 export class BalV2WeightedPoolCore extends BalV2PoolCore {
-  weights: bigint[]
+  weights: number[]
 
   constructor({
     vault,

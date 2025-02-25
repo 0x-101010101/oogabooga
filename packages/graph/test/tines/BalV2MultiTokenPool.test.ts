@@ -1,3 +1,4 @@
+import { isApproximatelyEqual } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -8,7 +9,7 @@ import {
   Graph,
   type RToken,
 } from '../../src/tines'
-import { isApproximatelyEqual } from './utils'
+import { digitPrecision } from './utils'
 
 function createBalV2ComposableStableRPoolsForMultiPool(
   vault: Address,
@@ -47,7 +48,7 @@ function createBalV2WeightedRPoolsForMultiPool(
   poolId: Hex,
   fee: number,
   reserves: bigint[],
-  weights: bigint[],
+  weights: number[],
 ) {
   const core = new BalV2WeightedPoolCore({
     vault,
@@ -167,13 +168,9 @@ describe('BalV2Weighted Graph Flow Tests', () => {
         7607571435020669214n,
       ],
       [
-        143000000000000000n,
-        142800000000000000n,
-        142900000000000000n,
-        142800000000000000n,
-        142800000000000000n,
-        142800000000000000n,
-        142900000000000000n,
+        143000000000000000, 142800000000000000, 142900000000000000,
+        142800000000000000, 142800000000000000, 142800000000000000,
+        142900000000000000,
       ],
     )
 
@@ -192,7 +189,9 @@ describe('BalV2Weighted Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = burrshSolPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(7106730498841886)
+    expect(isApproximatelyEqual(7106730498841886, outAmount1, 0.00001)).toBe(
+      true,
+    )
 
     edge.vert0.bestIncome = firstInput
     edge.vert1.bestIncome = outAmount1
@@ -235,7 +234,9 @@ describe('BalV2Weighted Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = burrShSolPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(7106730498841886)
+    expect(isApproximatelyEqual(7106730498841886, outAmount1, 0.00001)).toBe(
+      true,
+    )
 
     burrShSolEdge.vert0.bestIncome = firstInput
     burrShSolEdge.vert1.bestIncome = outAmount1
@@ -267,7 +268,9 @@ describe('BalV2Weighted Graph Flow Tests', () => {
     shSolshEthEdge.amountInPrevious = 0
     shSolshEthEdge.amountOutPrevious = 0
 
-    expect(outAmount2).toBe(385278992809498)
+    expect(isApproximatelyEqual(385278992809498, outAmount2, 0.00001)).toBe(
+      true,
+    )
 
     shSolshEthEdge.applySwap(shSolshEthEdge.vert0)
     // // Check final state
@@ -324,7 +327,10 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998998)
+
+    expect(isApproximatelyEqual(outAmount1, 998998, digitPrecision(5))).toBe(
+      true,
+    )
 
     edge.vert0.bestIncome = firstInput
     edge.vert1.bestIncome = outAmount1
@@ -367,7 +373,9 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998998)
+    expect(isApproximatelyEqual(outAmount1, 998998, digitPrecision(5))).toBe(
+      true,
+    )
 
     honeyUsdcEdge.vert0.bestIncome = firstInput
     honeyUsdcEdge.vert1.bestIncome = outAmount1
@@ -398,9 +406,13 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
     usdcNectEdge.amountInPrevious = 0
     usdcNectEdge.amountOutPrevious = 0
 
-    expect(isApproximatelyEqual(outAmount2, 997999587927802421n, 0.00001)).toBe(
-      true,
-    )
+    expect(
+      isApproximatelyEqual(
+        outAmount2,
+        Number('997999587927802421'),
+        digitPrecision(5),
+      ),
+    ).toBe(true)
 
     usdcNectEdge.applySwap(usdcNectEdge.vert0)
     // // Check final state

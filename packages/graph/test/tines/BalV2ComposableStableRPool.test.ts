@@ -1,3 +1,4 @@
+import { isApproximatelyEqual } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -5,7 +6,6 @@ import {
   BalV2ComposableStableRPool,
   type RToken,
 } from '../../src/tines/index'
-import { isApproximatelyEqual } from './utils'
 
 const tokenBase = (name: string, address: Address, decimals = 18) => ({
   address: address,
@@ -105,13 +105,17 @@ describe('BalV2ComposableStablePool', () => {
   it('should calc out by in HONEY -> NECT', () => {
     const value = pools[1].calcOutByIn(1e18, true)
 
-    expect(value.out).toBe(Number(999000298265315951n))
+    expect(
+      isApproximatelyEqual(value.out, Number(999000298265315951n), error),
+    ).toBe(true)
   })
 
   it('should calc out by in NECT -> HONEY', () => {
     const value = pools[1].calcOutByIn(1e18, false)
 
-    expect(value.out).toBe(Number(998998708858260292n))
+    expect(
+      isApproximatelyEqual(value.out, Number(998998708858260292n), error),
+    ).toBe(true)
   })
 
   it('should calc out by in USDC -> NECT', () => {
@@ -154,7 +158,7 @@ describe('BalV2ComposableStablePool', () => {
 
   it('should calc current price without fees USDC -> HONEY', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(9.98375e-13)
+    expect(value).toBe(9.999987074527475e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {

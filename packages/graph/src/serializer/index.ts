@@ -181,7 +181,7 @@ function makeSerializable(poolCodes: PoolCode[]) {
     } else if (pool instanceof BalV2WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
-      core.weights = core.weights.map((w) => String(w) as unknown as bigint)
+      core.weights = core.weights.map((w) => String(w) as unknown as number)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
     } else if (pool instanceof BalV2FXRPool) {
       const core = pool.core
@@ -266,7 +266,7 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
     } else if (pool instanceof BalV2WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => BigInt(r))
-      core.weights = core.weights.map((w) => BigInt(w))
+      core.weights = core.weights.map((w) => Number(w))
     } else if (pool instanceof BalV2FXRPool) {
       const core = pool.core
       core.alpha = BigInt(core.alpha)

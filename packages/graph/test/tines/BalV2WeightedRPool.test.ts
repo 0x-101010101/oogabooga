@@ -1,3 +1,4 @@
+import { isApproximatelyEqual } from '@oogabooga/core'
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -5,6 +6,7 @@ import {
   BalV2WeightedRPool,
   type RToken,
 } from '../../src/tines/index'
+import { digitPrecision } from './utils'
 
 const tokenBase = (name: string, address: Address) => ({
   address: address,
@@ -21,7 +23,7 @@ function createBalV2WeightedRPoolsForMultiPool(
   poolId: Hex,
   fee: number,
   reserves: bigint[],
-  weights: bigint[],
+  weights: number[],
 ) {
   const core = new BalV2WeightedPoolCore({
     vault,
@@ -66,46 +68,58 @@ describe('BalV2WeightedRPool', () => {
         7607571435020669214n,
       ],
       [
-        143000000000000000n,
-        142800000000000000n,
-        142900000000000000n,
-        142800000000000000n,
-        142800000000000000n,
-        142800000000000000n,
-        142900000000000000n,
+        143000000000000000, 142800000000000000, 142900000000000000,
+        142800000000000000, 142800000000000000, 142800000000000000,
+        142900000000000000,
       ],
     )
   })
 
   it('should calcOutByIn token0->token1', () => {
     const value = pools[0].calcOutByIn(1e18, true)
-    expect(value.out).toBe(7106730498841886)
+    expect(
+      isApproximatelyEqual(value.out, 7106730498815033, digitPrecision(9)),
+    ).toBe(true)
   })
 
   it('should calcOutByIn token1->token0', () => {
     const value = pools[0].calcOutByIn(1e18, false)
-    expect(value.out).toBe(139443638610185060000)
+    expect(
+      isApproximatelyEqual(value.out, 139443638610181130000, digitPrecision(9)),
+    ).toBe(true)
   })
 
   it('should calcOutByInReal token0->token1', () => {
     const value = pools[0].calcOutByInReal(1e18, true)
-    expect(value).toBe(7106730498841886)
+    expect(
+      isApproximatelyEqual(value, 7106730498815033, digitPrecision(9)),
+    ).toBe(true)
   })
 
   it('should calcOutByInReal token1->token0', () => {
     const value = pools[0].calcOutByInReal(1e18, false)
-    expect(value).toBe(139443638610185060000)
+    expect(
+      isApproximatelyEqual(value, 139443638610181130000, digitPrecision(9)),
+    ).toBe(true)
   })
 
   it('should calcInByOut token1->token0', () => {
     // This is 1e17 on purpose
     const value = pools[0].calcInByOut(0.1e18, true)
-    expect(value.inp).toBe(Number('14080367748848568569'))
+    expect(
+      isApproximatelyEqual(
+        value.inp,
+        Number('14080367748850930000'),
+        digitPrecision(9),
+      ),
+    ).toBe(true)
   })
 
   it('should calcInByOut token0->token1', () => {
     const value = pools[0].calcInByOut(1e18, false)
-    expect(value.inp).toBe(7121677585879327)
+    expect(
+      isApproximatelyEqual(value.inp, 7121677585934085, digitPrecision(9)),
+    ).toBe(true)
   })
 
   it('should calcCurrentPriceWithoutFee token0->token1', () => {

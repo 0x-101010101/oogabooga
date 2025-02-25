@@ -249,7 +249,7 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     this.delta = BalV2FXPoolCore.convertFromQ64Math(delta)
     this.epsilon = BalV2FXPoolCore.convertFromQ64Math(epsilon)
 
-    this.fee = epsilon
+    this.fee = Number(epsilon)
   }
 
   override updateCore({

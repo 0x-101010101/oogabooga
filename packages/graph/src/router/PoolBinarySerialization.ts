@@ -278,7 +278,7 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
@@ -302,7 +302,7 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
@@ -337,14 +337,14 @@ export function serializePoolsBinary(
         p.core.tokens.forEach((t) => {
           stream.uint24(tokenIndex.get(t.address) as number)
         })
-        stream.bigUInt(p.core.fee)
+        stream.bigUInt(BigInt(p.core.fee))
         stream.uint24(p.core.reserves.length)
         p.core.reserves.forEach((r) => {
           stream.bigUInt(r)
         })
         stream.uint24(p.core.weights.length)
-        p.core.weights.forEach((r) => {
-          stream.bigUInt(r)
+        p.core.weights.forEach((w) => {
+          stream.uint64(w)
         })
       } else if (pc instanceof WeBeraPoolCode) {
         const p = pc.pool
@@ -934,9 +934,9 @@ function readBalV2WeightedPoolCore(
   }
 
   const weightsLength = stream.uint24()
-  const weights: bigint[] = []
+  const weights: number[] = []
   for (let i = 0; i < weightsLength; ++i) {
-    weights.push(stream.bigUInt())
+    weights.push(stream.uint64())
   }
 
   return new BalV2WeightedPoolCore({
