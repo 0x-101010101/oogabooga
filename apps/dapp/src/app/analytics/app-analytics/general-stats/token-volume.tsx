@@ -7,6 +7,9 @@ import {
   formatUsd,
   numberBigintStringValue,
 } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
+import { useMemo } from 'react'
+import type { Address } from 'viem'
 
 type TokenVolumeProps = {
   data: VolumeData | undefined
@@ -15,6 +18,27 @@ type TokenVolumeProps = {
 
 const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
   const { isMobile } = usePageSize()
+  const tokenList = useOBStore.use.tokenList()
+
+  const tokenListAddresses = useMemo(() => {
+    return tokenList.map((token: { address: Address }) =>
+      token.address.toLowerCase(),
+    )
+  }, [tokenList])
+
+  const sortedData = useMemo(() => {
+    if (!data) return []
+
+    return [...data]
+      .sort(
+        (a, b) =>
+          numberBigintStringValue(b.totalVolume.toString()) -
+          numberBigintStringValue(a.totalVolume.toString()),
+      )
+      .filter((e) =>
+        tokenListAddresses.includes(e.token.toLowerCase() as Address),
+      )
+  }, [data, tokenListAddresses])
 
   if (isLoading)
     return (
@@ -22,12 +46,6 @@ const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
         <ObLoader horizontal />
       </div>
     )
-
-  const sortedData = data?.sort(
-    (a, b) =>
-      numberBigintStringValue(b.totalVolume.toString()) -
-      numberBigintStringValue(a.totalVolume.toString()),
-  )
 
   if (!sortedData) return null
 
@@ -45,7 +63,11 @@ const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
           className="text-[14px] flex  flex-row items-center justify-between mb-4"
         >
           <div className="flex-1">
-            {item.token ? <TokenInfo address={item.token} /> : 'Unknown token'}
+            {item.token ? (
+              <TokenInfo address={item.token as Address} />
+            ) : (
+              'Unknown token'
+            )}
           </div>
           <div className="flex-1 text-right">
             {isMobile

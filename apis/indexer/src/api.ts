@@ -4,7 +4,7 @@ import {
   OB_TRADING_LEDGER_CONTRACT,
   STATS_CACHE_INTERVALS,
 } from './config'
-import { ponderDb } from './db'
+import { coreDb, ponderDb } from './db'
 import {
   queryLeaderBoardSchema,
   timeBasedAnalyticsQuerySchema,
@@ -28,7 +28,7 @@ export const index = new Elysia()
   .group('/analytics', (app) =>
     app
       .decorate({
-        swapAnalytics: new SwapAnalytics(ponderDb, CHAIN_ID),
+        swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
       })
       .group('/users', (appUser) =>
         appUser
@@ -233,7 +233,7 @@ export const index = new Elysia()
   .group('/admin', (app) =>
     app
       .decorate({
-        swapAnalytics: new SwapAnalytics(ponderDb, CHAIN_ID),
+        swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
       })
       .get('/slippage', async ({ swapAnalytics }) => ({
         totalPositiveSlippage:

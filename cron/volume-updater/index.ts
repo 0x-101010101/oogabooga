@@ -1,10 +1,11 @@
 import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { and, coreSchema, eq, gt, lt, sum } from '@oogabooga/database'
+import { WNATIVE } from '@oogabooga/graph'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
-import { type Address, erc20Abi } from 'viem'
+import { type Address, erc20Abi, zeroAddress } from 'viem'
 import { getDateBucketPonder } from './Utils'
 import { CHAIN_ID, coreDb, ponderDb, publicClient } from './config'
 import type { TokenPriceInput } from './graph'
@@ -42,9 +43,13 @@ export const getAssetVolume = async (
 }
 
 export async function getPriceAndVolume(tokens: TokenPriceInput[]) {
+  const indexOfNative = tokens.findIndex((e) => e.address === zeroAddress)
   const [allPricesError, allPrices] = await getTokenPrices(
     tokens.map((token) => ({
-      address: token.address,
+      address:
+        token.address === zeroAddress
+          ? WNATIVE[CHAIN_ID].address
+          : token.address,
       networkId: token.networkId,
       timestamp: token.timestamp,
     })),
@@ -73,7 +78,7 @@ export async function getPriceAndVolume(tokens: TokenPriceInput[]) {
       const decimals = Number(decimalsResults[i].result)
       const totalVolume = price.multipliedBy(volume).dividedBy(10 ** decimals)
       return {
-        address: address as Address,
+        address: indexOfNative === i ? zeroAddress : (address as Address),
         networkId: CHAIN_ID,
         priceUsd: price,
         volume: BigInt(volume),

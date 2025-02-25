@@ -15,7 +15,7 @@ import {
 import { address } from './main-schema'
 
 export const dailyVolume = pgTable(
-  'volume_data',
+  'daily_volume_data',
   {
     asset_address: address('asset_address').notNull(),
     chain_id: numeric('chain_id').notNull(),
@@ -27,11 +27,24 @@ export const dailyVolume = pgTable(
   (table) => ({
     pk: [
       primaryKey({
-        columns: [table.asset_address, table.chain_id, table.date],
+        columns: [
+          table.asset_address,
+          table.chain_id,
+          table.date,
+          table.total_volume,
+        ],
       }),
     ],
-    idx_asset_date: index('idx_asset_date').on(table.asset_address, table.date),
-    idx_chain_date: index('idx_chain_date').on(table.chain_id, table.date),
+    idx_asset_date: index('idx_asset_date_volume').on(
+      table.asset_address,
+      table.date,
+      table.total_volume,
+    ),
+    idx_chain_date: index('idx_chain_date_volume').on(
+      table.chain_id,
+      table.date,
+      table.total_volume,
+    ),
   }),
 )
 

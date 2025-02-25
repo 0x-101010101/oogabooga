@@ -8,7 +8,7 @@ import { CHAIN_ID, coreDb } from '../config'
 import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
-const startTime = new Date('2025-02-23T18:00:00Z') // last sync date
+const startTime = new Date('2025-02-25T00:00:00Z') // last sync date
 const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
 export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
@@ -83,7 +83,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
     return
   }
   logger.info(
-    `Added entries for ${prices.length} assets ${new Date(prices[0].timestamp * 1000)}`,
+    `Added entries for ${toInsert.length} assets ${new Date(prices[0].timestamp * 1000)}`,
   )
 }
 

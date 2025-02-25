@@ -5,7 +5,7 @@
   "dialect": "postgresql",
   "tables": {
     "public.volume_data": {
-      "name": "volume_data",
+      "name": "daily_volume_data",
       "schema": "",
       "columns": {
         "asset_address": {
@@ -46,8 +46,8 @@
         }
       },
       "indexes": {
-        "idx_asset_date": {
-          "name": "idx_asset_date",
+        "idx_asset_date_volume": {
+          "name": "idx_asset_date_volume",
           "columns": [
             {
               "expression": "asset_address",
@@ -60,6 +60,12 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "total_volume",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -67,8 +73,8 @@
           "method": "btree",
           "with": {}
         },
-        "idx_chain_date": {
-          "name": "idx_chain_date",
+        "idx_chain_date_volume": {
+          "name": "idx_chain_date_volume",
           "columns": [
             {
               "expression": "chain_id",
@@ -78,6 +84,12 @@
             },
             {
               "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "total_volume",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

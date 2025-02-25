@@ -7,9 +7,11 @@ import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { useOBStore } from '@/store/store'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import type { Address } from 'viem'
 
 const transformData = (data: TokenVolumeStats) => {
   const transformed: { [key: string]: { [key: string]: number | string } } = {}
@@ -26,6 +28,7 @@ const transformData = (data: TokenVolumeStats) => {
 }
 
 const TokenVolume = () => {
+  const tokenList = useOBStore.use.tokenList()
   const [timeframe, setTimeframe] = useState<TimeUnit>('day')
   const { chainId } = useObConfig()
 
@@ -34,14 +37,28 @@ const TokenVolume = () => {
     queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
 
+  const tokenListAddresses = useMemo(() => {
+    return tokenList.map((token: { address: Address }) =>
+      token.address.toLowerCase(),
+    )
+  }, [tokenList])
+
+  const sortedData = useMemo(() => {
+    if (!data) return []
+
+    return data.filter((e) =>
+      tokenListAddresses.includes(e.token.toLowerCase() as Address),
+    )
+  }, [data, tokenListAddresses])
+
   const transformedData = useMemo(() => {
-    if (data) {
-      return transformData(data)
+    if (sortedData) {
+      return transformData(sortedData)
     }
     return []
-  }, [data])
+  }, [sortedData])
 
-  const tokens = [...new Set(data?.map((item) => item.token))]
+  const tokens = [...new Set(sortedData?.map((item) => item.token))]
 
   return (
     <ObCard

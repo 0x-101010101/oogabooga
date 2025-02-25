@@ -1,7 +1,8 @@
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { Native } from '@oogabooga/graph'
+import { type CoreDb, coreSchema } from '@oogabooga/database'
+import { ChainId, Native } from '@oogabooga/graph'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
@@ -10,6 +11,7 @@ import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { BigNumber } from 'bignumber.js'
 import {
   and,
+  asc,
   count,
   countDistinct,
   desc,
@@ -22,11 +24,12 @@ import {
 import { type Address, type Hex, zeroAddress } from 'viem'
 import {
   CHAIN_ID,
+  OB_VOLUME_ADDRESS_BLACKLIST,
   ROUTER_URL,
   TOKENS_URL,
   VOLUME_ANALYTICS_START_TIME,
 } from '../config'
-import type { TimeUnit } from '../types'
+import type { CurrencyVolumeStats, TimeUnit } from '../types'
 import { getDateBucketPonder } from './helper'
 
 const inMemoryCache: {
@@ -44,7 +47,7 @@ const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
 
 export class SwapAnalytics {
   constructor(
-    // private readonly _coreDb: CoreDb,
+    private readonly coreDb: CoreDb,
     private readonly ponderDb: PonderDb,
     private readonly chainId: ExtractorSupportedChainId,
   ) {}
@@ -81,7 +84,182 @@ export class SwapAnalytics {
     )
   }
 
-  async getTotalVolumeOfKnownTokens(currency: 'USD' | 'NATIVE' = 'NATIVE') {
+  async getTotalVolumeOfKnownTokens() {
+    if (CHAIN_ID !== ChainId.BERACHAIN) {
+      return await this.getTotalVolumeOfKnownTokensOld()
+    }
+    const historicalVolumeResults = await this.coreDb
+      .select({
+        asset: coreSchema.dailyVolume.asset_address,
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+        date: coreSchema.dailyVolume.date,
+      })
+      .from(coreSchema.dailyVolume)
+      .where(eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()))
+      .groupBy(
+        coreSchema.dailyVolume.asset_address,
+        coreSchema.dailyVolume.total_volume,
+        coreSchema.dailyVolume.date,
+      )
+      .orderBy(desc(coreSchema.dailyVolume.date))
+
+    const currentTimestamp = historicalVolumeResults[0].date
+    const histrocialVolume = historicalVolumeResults.reduce((acc, row) => {
+      if (OB_VOLUME_ADDRESS_BLACKLIST.includes(row.asset)) return acc
+      return acc + Number(row.totalVolume)
+    }, 0)
+
+    const currentVolume =
+      await this.getTotalVolumeByCurrentInterval(currentTimestamp)
+
+    return Number(currentVolume) + histrocialVolume
+  }
+
+  private async getTotalVolumeByCurrentInterval(
+    timestamp: Date,
+    interval: TimeUnit = 'hour',
+    currency: 'USD' | 'NATIVE' = 'NATIVE',
+  ) {
+    const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
+    const results = await this.ponderDb
+      .select({
+        dateBucket: dateBucketSql,
+        total: sum(obRouterSwap.amountOut),
+        token,
+      })
+      .from(obRouterSwap)
+      .where(
+        and(
+          gt(obRouterSwap.timestamp, new Date(timestamp)),
+          eq(obRouterSwap.chainId, this.chainId),
+        ),
+      )
+      .groupBy(obRouterSwap.outputToken, obRouterSwap.timestamp)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices(currency)
+    if (!tokenPrices) {
+      return
+    }
+
+    return _.sum(
+      results.map(
+        (result) =>
+          SwapAnalytics.getTokenWithPrice(
+            tokenPrices,
+            result.token,
+            BigInt(result.total ?? 0n),
+          ) ?? 0,
+      ),
+    )
+  }
+
+  async getTotalVolumeByToken(
+    interval: TimeUnit,
+  ): Promise<CurrencyVolumeStats[] | undefined> {
+    if (CHAIN_ID !== ChainId.BERACHAIN) {
+      return await this.getTotalVolumeByTokenOld(interval)
+    }
+    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
+    const dateBucketSql = getDateBucketPonder(
+      interval,
+      coreSchema.dailyVolume.date,
+    )
+    const historicalResults = await this.coreDb
+      .select({
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+        last24hVolume: sum(
+          sql`CASE WHEN (${coreSchema.dailyVolume.date}) >= ${twentyFourHoursAgo} THEN ${coreSchema.dailyVolume.total_volume} ELSE 0 END`,
+        ),
+        dateBucket: dateBucketSql,
+        token: coreSchema.dailyVolume.asset_address,
+      })
+      .from(coreSchema.dailyVolume)
+      .where(
+        and(
+          gte(
+            coreSchema.dailyVolume.date,
+            new Date(VOLUME_ANALYTICS_START_TIME),
+          ),
+          eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()),
+        ),
+      )
+      .groupBy(
+        dateBucketSql,
+        coreSchema.dailyVolume.asset_address,
+        coreSchema.dailyVolume.date,
+      )
+      .orderBy(asc(coreSchema.dailyVolume.date))
+
+    if (historicalResults.length === 0) return []
+
+    const currentTimestamp =
+      historicalResults[historicalResults.length - 1].dateBucket
+
+    const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
+      currentTimestamp,
+      interval,
+    )
+
+    let totalVolume = historicalResults
+    if (currentVolume) totalVolume = [...historicalResults, ...currentVolume]
+
+    const tokenMap = await SwapAnalytics.getTokenPrices()
+    if (!tokenMap) {
+      return
+    }
+    // filtering out tokens that are not in out token list
+    // as the tickers dont appear on our FE charts otherwise
+    // NOTE this does not affect the totalVolume calcs
+    return totalVolume
+      .filter((e) => !OB_VOLUME_ADDRESS_BLACKLIST.includes(e.token))
+      .map((e) => ({
+        ...e,
+        totalVolume: Number(e.totalVolume),
+        last24hVolume: Number(e.last24hVolume),
+      }))
+  }
+
+  private async getTotalVolumeByTokenByCurrentInterval(
+    timestamp: Date,
+    interval: TimeUnit = 'hour',
+  ) {
+    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
+    const dateBucketSql = getDateBucketPonder(
+      interval,
+      coreSchema.dailyVolume.date,
+    )
+    const results = await this.coreDb
+      .select({
+        dateBucket: dateBucketSql,
+        token: coreSchema.dailyVolume.asset_address,
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+        last24hVolume: sum(
+          sql`CASE WHEN (${coreSchema.dailyVolume.date}) >= ${twentyFourHoursAgo} THEN ${coreSchema.dailyVolume.total_volume} ELSE 0 END`,
+        ),
+      })
+      .from(coreSchema.dailyVolume)
+      .where(
+        and(
+          gte(coreSchema.dailyVolume.date, new Date(timestamp)),
+          eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()),
+        ),
+      )
+      .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+      .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    return results
+      .map((res) => ({ ...res }))
+      .filter(
+        (entry) => !!entry.totalVolume && tokenPrices.get(entry.token) !== null,
+      )
+  }
+
+  async getTotalVolumeOfKnownTokensOld(currency: 'USD' | 'NATIVE' = 'NATIVE') {
     const results = await this.ponderDb
       .select({
         total: sum(obRouterSwap.amountOut),
@@ -108,7 +286,7 @@ export class SwapAnalytics {
     )
   }
 
-  async getTotalVolumeByToken(interval: TimeUnit) {
+  async getTotalVolumeByTokenOld(interval: TimeUnit) {
     const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
     const results = await this.ponderDb
       .select({
@@ -143,6 +321,7 @@ export class SwapAnalytics {
       }))
       .filter((x) => !!x.totalVolume)
   }
+
   async getTransactionCount(interval: TimeUnit) {
     const dateBucket = getDateBucketPonder(interval, obRouterSwap.timestamp)
 
@@ -197,7 +376,7 @@ export class SwapAnalytics {
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
-      this.getTotalVolumeOfKnownTokens('USD'),
+      this.getTotalVolumeOfKnownTokens(),
     ])
 
     if (!totalVolume) {
@@ -207,7 +386,7 @@ export class SwapAnalytics {
 
     return {
       totalUsers,
-      totalVolume: Math.max(112_391_886, totalVolume), //todo change this once historic pricing is implemented
+      totalVolume,
     }
   }
 
@@ -278,7 +457,6 @@ export class SwapAnalytics {
 
   async getGeneralStats() {
     const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
-
     const query = this.ponderDb
       .select({
         totalUsers: countDistinct(obRouterSwap.sender),
@@ -293,80 +471,33 @@ export class SwapAnalytics {
       .from(obRouterSwap)
       .where(eq(obRouterSwap.chainId, this.chainId))
 
-    const volumeQuery = this.ponderDb
-      .select({
-        token,
-        totalVolume: sum(obRouterSwap.amountOut),
-        last24hVolume: sum(
-          sql`CASE WHEN (${obRouterSwap.timestamp}) >= ${twentyFourHoursAgo} THEN ${obRouterSwap.amountOut} ELSE 0 END`,
-        ),
-      })
-      .from(obRouterSwap)
-      .where(
-        and(
-          gte(obRouterSwap.timestamp, new Date(VOLUME_ANALYTICS_START_TIME)),
-          eq(obRouterSwap.chainId, this.chainId),
-        ),
-      )
-      .groupBy(obRouterSwap.outputToken)
-
-    const [tokenPrices, generalStats, volumeStats] = await Promise.all([
-      SwapAnalytics.getTokenPrices('USD'),
+    const [generalStats, volumeStats, tokenVolumeStats] = await Promise.all([
       query.execute(),
-      volumeQuery.execute(),
+      this.getTotalVolumeOfKnownTokens(),
+      this.getTotalVolumeByToken('hour'),
     ])
-    if (!tokenPrices) {
-      return null
-    }
-    let currencyVolumeStats = volumeStats
-      .map((entry) => {
-        const totalVolume = SwapAnalytics.getTokenWithPrice(
-          tokenPrices,
-          entry.token,
-          BigInt(entry.totalVolume ?? 0),
-        )
-        if (totalVolume === null) {
-          return null
-        }
-        return {
-          ...entry,
-          totalVolume,
-          last24hVolume:
-            SwapAnalytics.getTokenWithPrice(
-              tokenPrices,
-              entry.token,
-              BigInt(entry.last24hVolume ?? 0),
-            ) ?? 0,
-        }
-      })
-      .filter((x) => !!x)
 
-    // Combine multiple versions of the same native token
-    const nativeTokens = currencyVolumeStats.filter(
-      (x) => x.token === zeroAddress,
-    )
-    if (nativeTokens.length > 1) {
-      const totalVolume = _.sum(nativeTokens.map((x) => x.totalVolume))
-      const last24hVolume = _.sum(nativeTokens.map((x) => x.last24hVolume))
-      currencyVolumeStats = currencyVolumeStats.filter(
-        (x) => x.token !== zeroAddress,
-      )
-      currencyVolumeStats.push({
-        token: zeroAddress,
-        totalVolume,
-        last24hVolume,
+    if (!tokenVolumeStats) return
+
+    const groupedTokenStats = _.group(tokenVolumeStats, (item) => item.token)
+    const totalVolumesByToken = Object.keys(groupedTokenStats)
+      .map((token) => {
+        const entries = groupedTokenStats[token as Address]!
+        const totalVolume = _.sum(entries, (entry) => Number(entry.totalVolume))
+        const last24hVolume = _.sum(entries, (entry) =>
+          Number(entry.last24hVolume),
+        )
+        return { token: token as Address, totalVolume, last24hVolume }
       })
-    }
+      .filter((e) => !OB_VOLUME_ADDRESS_BLACKLIST.includes(e.token))
 
     return {
       ...generalStats[0],
-      // totalVolume: _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
-      totalVolume: Math.max(
-        112_391_886,
-        _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
-      ), //todo change this once historic pricing is implemented
-      last24hVolume: _.sum(currencyVolumeStats.map((x) => x.last24hVolume)),
-      totalVolumesByToken: currencyVolumeStats,
+      totalVolume: volumeStats,
+      last24hVolume: _.sum(
+        tokenVolumeStats.map((x) => Number(x.last24hVolume)),
+      ),
+      totalVolumesByToken: totalVolumesByToken,
     }
   }
 
