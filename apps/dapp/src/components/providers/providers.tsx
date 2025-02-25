@@ -4,6 +4,13 @@ import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
 import { berachainTestnetcArtio } from '@oogabooga/core'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
+import {
+  berasigWallet,
+  coinbaseWallet,
+  metaMaskWallet,
+  rabbyWallet,
+  walletConnectWallet,
+} from '@rainbow-me/rainbowkit/wallets'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
@@ -63,6 +70,18 @@ export const config = getDefaultConfig({
   batch: {
     multicall: true,
   },
+  wallets: [
+    {
+      groupName: 'Popular',
+      wallets: [
+        berasigWallet,
+        metaMaskWallet,
+        coinbaseWallet,
+        rabbyWallet,
+        walletConnectWallet,
+      ],
+    },
+  ],
 })
 
 const queryClient = new QueryClient({
