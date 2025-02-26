@@ -243,11 +243,11 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     BalV2FXPoolCoreConstructorParams,
     'alpha' | 'lambda' | 'delta' | 'beta' | 'epsilon'
   >) {
-    this.alpha = BalV2FXPoolCore.convertFromQ64Math(alpha)
-    this.beta = BalV2FXPoolCore.convertFromQ64Math(beta)
-    this.lambda = BalV2FXPoolCore.convertFromQ64Math(lambda)
-    this.delta = BalV2FXPoolCore.convertFromQ64Math(delta)
-    this.epsilon = BalV2FXPoolCore.convertFromQ64Math(epsilon)
+    this.alpha = alpha
+    this.beta = beta
+    this.lambda = lambda
+    this.delta = delta
+    this.epsilon = epsilon
 
     this.fee = epsilon
   }
