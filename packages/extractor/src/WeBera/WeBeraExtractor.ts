@@ -143,7 +143,7 @@ export class WeBeraExtractor {
     switch (eventName) {
       case 'Harvest':
         this.updateVault(vault)
-        logger.warning('WeBeraExt: Harvest event', { log })
+        logger.info('WeBeraExt: Harvest event', { log })
         return 'eventKnown'
       case 'DebtUpdated':
       case 'StrategyRevoked': {
