@@ -25,6 +25,12 @@ export const metadata: Metadata = {
         height: 630,
         alt: 'Ooga Booga',
       },
+      {
+        url: '/social-preview-square.png',
+        width: 550,
+        height: 550,
+        alt: 'Ooga Booga',
+      },
     ],
     url: CONFIG.OB_URL,
   },

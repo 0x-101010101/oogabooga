@@ -184,4 +184,4 @@ export const TX_SPEED_TABS: TabItem[] = [
   { name: 'Instant', value: GAS_FEE_TIERS.rapid },
 ]
 
-export const DEFAULT_SLIPPAGE = 0.5
+export const DEFAULT_SLIPPAGE = '0.5'

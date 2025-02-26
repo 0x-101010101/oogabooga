@@ -128,7 +128,7 @@ export const formatPriceData = (
 
 export const handleAmountInputChange = (
   e: ChangeEvent<HTMLInputElement>,
-  onChange: (...event: any[]) => void,
+  onChange?: (...event: any[]) => void,
   possibleDecimals?: number,
 ) => {
   let inputValue = e.target.value
@@ -165,7 +165,10 @@ export const handleAmountInputChange = (
     return
   }
   e.target.value = parts.join('.')
-  onChange(e)
+
+  if (onChange) {
+    onChange(e)
+  }
 }
 
 export const getExplorerLink = (

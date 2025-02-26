@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { CONFIG } from '@/config/env'
-import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { VALIDATION_MESSAGES } from '@/lib/assets/validation-messages'
 import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
@@ -31,19 +31,18 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
   const setSelectedLiquidityProviders =
     useOBPersistedStore.use.setSelectedLiquidityProviders()
 
-  const swapForm = useSwapFormContext()
-
-  const slippage = swapForm.watch('slippage')
+  const slippage = useOBPersistedStore.use.slippage()
+  const setSlippage = useOBPersistedStore.use.setSlippage()
 
   const handleSlippageTabChange = (slippage: string) => {
-    swapForm.setValue('slippage', Number(slippage))
+    setSlippage(slippage)
   }
 
   //in case user's left wrong slippage input
   const onOpenChange = (open: boolean) => {
-    if (!slippage || slippage <= 0 || slippage > 100) {
-      swapForm.setValue('slippage', DEFAULT_SLIPPAGE)
-      swapForm.trigger('slippage')
+    const numSlippage = Number(slippage)
+    if (!numSlippage || numSlippage <= 0 || numSlippage > 100) {
+      setSlippage(DEFAULT_SLIPPAGE)
     }
 
     if (!selectedLiquidityProviders.length) {
@@ -72,11 +71,11 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
             measure="%"
             handleChange={handleSlippageTabChange}
             customField={<SlippageField />}
-            defaultValue={String(slippage)}
+            defaultValue={slippage}
           />
-          {swapForm?.formState?.errors?.slippage && (
+          {(Number(slippage) > 100 || Number(slippage) < 0) && (
             <p className="text-error text-[10px]">
-              {swapForm.formState.errors.slippage.message}
+              {VALIDATION_MESSAGES.SLIPPAGE_MIN_MAX}
             </p>
           )}
         </div>

@@ -14,11 +14,9 @@ export const Sankey = () => {
   const { width, height, breakpoint } = useSankeySize()
 
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
-  const toTokenStyledAmount = swapForm.watch('toTokenStyledAmount')
-
   const isRefreshing = useOBStore.use.isRefreshing()
 
-  if (routeData.route.length === 0 || !toTokenStyledAmount)
+  if (routeData.route.length === 0)
     return (
       <SadBera
         breakpoint={breakpoint}

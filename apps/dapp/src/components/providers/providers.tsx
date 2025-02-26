@@ -6,6 +6,7 @@ import { berachainTestnetcArtio } from '@oogabooga/core'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
   berasigWallet,
+  binanceWallet,
   coinbaseWallet,
   metaMaskWallet,
   rabbyWallet,
@@ -76,6 +77,7 @@ export const config = getDefaultConfig({
       wallets: [
         berasigWallet,
         metaMaskWallet,
+        binanceWallet,
         coinbaseWallet,
         rabbyWallet,
         walletConnectWallet,

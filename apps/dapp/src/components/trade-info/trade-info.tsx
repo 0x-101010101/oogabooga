@@ -1,6 +1,5 @@
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
-import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import type { TradeData } from '@/hooks/use-trade-data'
 import { TRADE_INFO_TOOlTIPS } from '@/lib/constants'
 import {
@@ -9,6 +8,7 @@ import {
   formatUsd,
   roundAmount,
 } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
 import { Skeleton } from '../ui/skeleton'
@@ -28,9 +28,7 @@ const TradeInfo = ({
   estimatedGasCost,
   isLoading,
 }: TradeInfoProps) => {
-  const swapForm = useSwapFormContext()
-
-  const slippage = swapForm.watch('slippage')
+  const slippage = useOBPersistedStore.use.slippage()
   const toToken = useOBStore.use.toToken()
 
   const isRefreshing = useOBStore.use.isRefreshing()
@@ -72,7 +70,7 @@ const TradeInfo = ({
             />
           </div>
           <p>
-            {slippage}% {slippage === 0.5 ? '(auto)' : ''}
+            {slippage}% {slippage === '0.5' ? '(auto)' : ''}
           </p>
         </div>
       )}

@@ -1,42 +1,31 @@
 import { Input } from '@/components/ui/input'
-import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { handleAmountInputChange } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import type React from 'react'
-import { Controller } from 'react-hook-form'
 
 const SlippageField = () => {
-  const {
-    control,
-    formState: { errors },
-  } = useSwapFormContext()
+  const slippage = useOBPersistedStore.use.slippage()
+  const setSlippage = useOBPersistedStore.use.setSlippage()
 
-  const handleSlippageChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    onChange: (...event: any[]) => void,
-  ) => {
+  const handleSlippageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
-    if (value === '' || Number.parseFloat(value) <= 100) {
-      handleAmountInputChange(e, onChange, 2)
+    if ((value === '' || Number(value) <= 100) && value.length < 5) {
+      handleAmountInputChange(e, undefined, 2)
+      setSlippage(e.target.value)
     }
   }
 
+  const error = Number(slippage) > 100 || Number(slippage) < 0
+
   return (
     <div className=" flex flex-row justify-center">
-      <Controller
-        name="slippage"
-        control={control}
-        render={({ field }) => {
-          return (
-            <div className="w-[60px]">
-              <Input
-                {...field}
-                onChange={(e) => handleSlippageChange(e, field.onChange)}
-                className={`text-center bg-transparent h-[20px] font-normal border-[#787878] focus:border-mainblack-foreground rounded-md ${errors.slippage ? 'border-error focus:border-error' : ''} text-[#4e3c27]`}
-              />
-            </div>
-          )
-        }}
-      />
+      <div className="w-[60px]">
+        <Input
+          value={slippage}
+          onChange={(e) => handleSlippageChange(e)}
+          className={`text-center bg-transparent h-[20px] font-normal border-[#787878] focus:border-mainblack-foreground rounded-md ${error ? 'border-error focus:border-error' : ''} text-[#4e3c27]`}
+        />
+      </div>
     </div>
   )
 }

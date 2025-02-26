@@ -14,7 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { parseUnits } from 'viem'
 
-const TRADE_DATA_POLLING_INTERVAL = 3000
+const TRADE_DATA_POLLING_INTERVAL = 6000
 
 export const useFetchTradeData = () => {
   const swapForm = useSwapFormContext()
@@ -29,13 +29,13 @@ export const useFetchTradeData = () => {
   const liquidityProviders =
     useOBPersistedStore.use.selectedLiquidityProviders()
   const allLiquidityProviders = useOBPersistedStore.use.liquidityProviders()
-  const slippage = swapForm.watch('slippage')
+  const slippage = useOBPersistedStore.use.slippage()
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
   const fromTokenAddress = fromToken.address
   const toTokenAddress = toToken.address
 
   const debouncedFromTokenAmount = useDebouncedValue(fromTokenAmount)
-  const debouncedSlippage = useDebouncedValue(slippage)
+  const debouncedSlippage = useDebouncedValue(Number(slippage))
   const debouncedLiquidityProviders = useDebouncedValue(liquidityProviders)
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
@@ -99,6 +99,7 @@ export const useFetchTradeData = () => {
 
   return {
     data: mapData(data),
+    isTradeDataRequestFetching: isFetching,
     isFetching:
       isFetching ||
       !isEqualAddress(

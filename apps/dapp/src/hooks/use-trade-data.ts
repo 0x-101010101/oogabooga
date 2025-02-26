@@ -9,13 +9,13 @@ import {
   getErrorArray,
   isBerachainMainnet,
 } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { encodeFunctionData, hexToBigInt } from 'viem'
 import { useAccount, usePublicClient } from 'wagmi'
 import { useFetchTradeData } from './use-fetch-trade-data'
-import { useSwapFormContext } from './use-swap-form-context'
 import { useTokenUsdPrices } from './use-token-usd-prices'
 
 export type TradeData = ReturnType<typeof useTradeData>['data']
@@ -27,11 +27,16 @@ export const useTradeData = () => {
   const queryClient = useQueryClient()
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  const swapForm = useSwapFormContext()
-  const slippage = swapForm.watch('slippage')
+  const slippage = useOBPersistedStore.use.slippage()
 
-  const { data, isFetching, error, isLoading, isParamsChangedFetching } =
-    useFetchTradeData()
+  const {
+    data,
+    isFetching,
+    error,
+    isLoading,
+    isParamsChangedFetching,
+    isTradeDataRequestFetching,
+  } = useFetchTradeData()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -129,7 +134,7 @@ export const useTradeData = () => {
         data.routerArgs.swapTokenInfo.outputMin
           ? data.routerArgs.swapTokenInfo.outputMin
           : ((simulationResult.expectedOutput ?? 0n) *
-              BigInt((100 - slippage) * 10_000)) /
+              BigInt((100 - Number(slippage)) * 10_000)) /
             1_000_000n
 
       let priceImpact = data.priceImpact
@@ -225,6 +230,7 @@ export const useTradeData = () => {
   const gasEstimation = useEstimateGasCost(data, simulationResult?.gasUsed)
 
   return {
+    isTradeDataRequestFetching,
     isLoading,
     isFetching,
     error,

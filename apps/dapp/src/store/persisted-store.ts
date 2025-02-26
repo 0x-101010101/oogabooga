@@ -19,7 +19,7 @@ interface ObPersistedState {
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
   gasSpeed: keyof typeof GAS_FEE_TIERS
-  persistedSlippage: number
+  slippage: string //0.5% for user, 0.005 for api
   isDontShowDelegatePopup: boolean
 }
 
@@ -35,7 +35,7 @@ interface ObPersistedActions {
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
   setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
   deleteUserToken: (address: Address) => void
-  setPersistedSlippage: (slippage: number) => void
+  setSlippage: (slippage: string) => void
   setIsDontShowDelegatePopup: (mode: boolean) => void
 }
 
@@ -53,12 +53,12 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
         staking: true,
       },
       gasSpeed: GAS_FEE_TIERS.standard,
-      persistedSlippage: DEFAULT_SLIPPAGE,
+      slippage: DEFAULT_SLIPPAGE,
       isDontShowDelegatePopup: false,
 
       setIsDontShowDelegatePopup: (mode) =>
         set({ isDontShowDelegatePopup: mode }),
-      setPersistedSlippage: (slippage) => set({ persistedSlippage: slippage }),
+      setSlippage: (slippage) => set({ slippage }),
       deleteUserToken: (address) => {
         set((state) => ({
           userTokens: state.userTokens.filter(
