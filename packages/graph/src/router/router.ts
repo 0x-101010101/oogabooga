@@ -307,8 +307,6 @@ export class Router {
 
     // Should not usually happen, but if it does then give it to the competitor
     if (bestRoute.source !== Competitor.OogaBooga) {
-      logger.info('Ooga booga is not the best route', { allRoutesOrdered })
-
       // Only use the routes that satisfy providers filter
       const approvedRoutes = providers
         ? allRoutesOrdered.filter((r) =>
