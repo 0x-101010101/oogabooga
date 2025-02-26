@@ -376,7 +376,7 @@ export class SwapAnalytics {
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
-      this.getTotalVolumeOfKnownTokens(),
+      this.getTotalVolumeOfKnownTokensOld(),
     ])
 
     if (!totalVolume) {
@@ -455,7 +455,7 @@ export class SwapAnalytics {
       .orderBy(userActivity.activityDate)
   }
 
-  async getGeneralStats() {
+  async getGeneralStatsOld() {
     const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
     const query = this.ponderDb
       .select({
@@ -498,6 +498,100 @@ export class SwapAnalytics {
         tokenVolumeStats.map((x) => Number(x.last24hVolume)),
       ),
       totalVolumesByToken: totalVolumesByToken,
+    }
+  }
+
+  async getGeneralStats() {
+    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
+
+    const query = this.ponderDb
+      .select({
+        totalUsers: countDistinct(obRouterSwap.sender),
+        totalTransactions: count(),
+        last24hUsers: countDistinct(
+          sql`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
+        ),
+        last24hTransactions: count(
+          sql`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
+        ),
+      })
+      .from(obRouterSwap)
+      .where(eq(obRouterSwap.chainId, this.chainId))
+
+    const volumeQuery = this.ponderDb
+      .select({
+        token,
+        totalVolume: sum(obRouterSwap.amountOut),
+        last24hVolume: sum(
+          sql`CASE WHEN (${obRouterSwap.timestamp}) >= ${twentyFourHoursAgo} THEN ${obRouterSwap.amountOut} ELSE 0 END`,
+        ),
+      })
+      .from(obRouterSwap)
+      .where(
+        and(
+          gte(obRouterSwap.timestamp, new Date(VOLUME_ANALYTICS_START_TIME)),
+          eq(obRouterSwap.chainId, this.chainId),
+        ),
+      )
+      .groupBy(obRouterSwap.outputToken)
+
+    const [tokenPrices, generalStats, volumeStats] = await Promise.all([
+      SwapAnalytics.getTokenPrices('USD'),
+      query.execute(),
+      volumeQuery.execute(),
+    ])
+    if (!tokenPrices) {
+      return null
+    }
+    let currencyVolumeStats = volumeStats
+      .map((entry) => {
+        const totalVolume = SwapAnalytics.getTokenWithPrice(
+          tokenPrices,
+          entry.token,
+          BigInt(entry.totalVolume ?? 0),
+        )
+        if (totalVolume === null) {
+          return null
+        }
+        return {
+          ...entry,
+          totalVolume,
+          last24hVolume:
+            SwapAnalytics.getTokenWithPrice(
+              tokenPrices,
+              entry.token,
+              BigInt(entry.last24hVolume ?? 0),
+            ) ?? 0,
+        }
+      })
+      .filter((x) => !!x)
+
+    // Combine multiple versions of the same native token
+    const nativeTokens = currencyVolumeStats.filter(
+      (x) => x.token === zeroAddress,
+    )
+    if (nativeTokens.length > 1) {
+      const totalVolume = _.sum(nativeTokens.map((x) => x.totalVolume))
+      const last24hVolume = _.sum(nativeTokens.map((x) => x.last24hVolume))
+      currencyVolumeStats = currencyVolumeStats.filter(
+        (x) => x.token !== zeroAddress,
+      )
+      currencyVolumeStats.push({
+        token: zeroAddress,
+        totalVolume,
+        last24hVolume,
+      })
+    }
+
+    return {
+      ...generalStats[0],
+      // totalVolume: _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
+      totalVolume: Math.max(
+        112_391_886,
+        _.sum(currencyVolumeStats.map((x) => x.totalVolume)),
+      ), //todo change this once historic pricing is implemented
+      last24hVolume: _.sum(currencyVolumeStats.map((x) => x.last24hVolume)),
+      totalVolumesByToken: currencyVolumeStats,
     }
   }
 
