@@ -1345,11 +1345,12 @@ export class Graph {
 
     const fromVert = this.getVert(from) as Vertice
     const toVert = this.getVert(to) as Vertice
+    this.edges.forEach((e) => e.pool.cleanTmpData())
+
     const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert)
     invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
     //if (topologyWasChanged || removedEdgesNumber > 0) {
-    this.edges.forEach((e) => e.pool.cleanTmpData())
     // const initialOutput = output
     // const assumeZero = legs.some(l => l.assumedAmountOut < 1)
     // if (Math.abs(output - 17947093338.87304) < 1e-3) {
