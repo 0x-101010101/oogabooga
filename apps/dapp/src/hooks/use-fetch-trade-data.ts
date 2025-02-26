@@ -34,7 +34,7 @@ export const useFetchTradeData = () => {
   const fromTokenAddress = fromToken.address
   const toTokenAddress = toToken.address
 
-  const debouncedFromTokenAmount = useDebouncedValue(fromTokenAmount)
+  const debouncedFromTokenAmount = useDebouncedValue(fromTokenAmount, 250)
   const debouncedSlippage = useDebouncedValue(Number(slippage))
   const debouncedLiquidityProviders = useDebouncedValue(liquidityProviders)
 
@@ -81,16 +81,22 @@ export const useFetchTradeData = () => {
     [debouncedFromTokenAmount, debouncedSlippage],
   )
 
-  const { isFetching, error, data, isLoading } = useQuery({
+  const { isFetching, error, data, isLoading, refetch } = useQuery({
     queryKey: ['TradeDataQueryKey', chainId],
     queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
     enabled:
       (IS_DEV_ENV
         ? enabled
         : (isBerachainMainnet(chainId) || !chainId) && enabled) &&
-      !isFrozenTradeData,
+      !isFrozenTradeData &&
+      tokenAmount !== '0',
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (tokenAmount !== '0') refetch()
+  }, [params])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
