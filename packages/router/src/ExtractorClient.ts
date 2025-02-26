@@ -353,7 +353,10 @@ export class ExtractorClient {
       logger.error(`Pool download failed requestedPairs, ${e}`)
     }
     // Schedule after this ends, better than setInterval
-    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
+    setTimeout(
+      () => this.updateRequestedPairs(),
+      this.requestedPairsUpdateInterval,
+    )
   }
 
   async fetchTokenPools(t: string | Type) {
