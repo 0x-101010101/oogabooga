@@ -376,7 +376,7 @@ export class SwapAnalytics {
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
-      this.getTotalVolumeOfKnownTokensOld(),
+      this.getTotalVolumeOfKnownTokens(),
     ])
 
     if (!totalVolume) {
