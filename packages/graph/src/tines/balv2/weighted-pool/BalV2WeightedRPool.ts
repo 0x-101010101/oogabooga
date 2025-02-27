@@ -41,8 +41,7 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const Wi = this.core.weights[i]
     const Wo = this.core.weights[o]
 
-    invariant(this.core.reserves[i], 'BalV2Weighted calcOutByIn reserves[i]')
-    if (amountIn > MathSol.mulDownFixed(this.core.reserves[i], MAX_IN_RATIO)) {
+    if (amountIn > MathSol.mulDownFixed(Bi, MAX_IN_RATIO)) {
       throw new BalancerV2Error(this.core.poolId, 'Maximum ratio exceeded')
     }
     // Subtract by fees
