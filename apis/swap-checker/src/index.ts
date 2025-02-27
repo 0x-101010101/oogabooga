@@ -39,6 +39,7 @@ createElysiaCore({
             trade.amount,
             ACCOUNT,
             query.env === 'production',
+            query.chainId,
             query.slippage,
             [],
           ),
@@ -55,8 +56,7 @@ createElysiaCore({
         env: t.UnionEnum(['production', 'development']),
         chainId: t.UnionEnum([
           // '80000',
-          '80084',
-          '80094',
+          80084, 80094,
         ]),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
@@ -79,6 +79,7 @@ createElysiaCore({
         query.amount,
         query.sender ?? ACCOUNT,
         query.env === 'production',
+        query.chainId,
         query.slippage,
         query.liquidityProviders,
       )
@@ -91,8 +92,7 @@ createElysiaCore({
         env: t.UnionEnum(['production', 'development']),
         chainId: t.UnionEnum([
           // '80000',
-          '80084',
-          '80094',
+          80084, 80094,
         ]),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),

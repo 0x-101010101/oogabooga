@@ -49,7 +49,7 @@ export const supportedChainId = [
   // ChainId.BERACHAIN_CARTIO,
   ChainId.BERACHAIN,
 ] as const
-type SupportedChainId = (typeof supportedChainId)[number]
+export type SupportedChainId = (typeof supportedChainId)[number]
 
 type Config = {
   trades: Trades

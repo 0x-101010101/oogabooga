@@ -13,7 +13,7 @@ import {
   hexToBigInt,
   parseAbiItem,
 } from 'viem'
-import type { RouterAPIClient } from './config'
+import type { RouterAPIClient, SupportedChainId } from './config'
 
 export const testSwapSingle = async (
   client: PublicClient,
@@ -23,6 +23,7 @@ export const testSwapSingle = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
+  chainId: SupportedChainId,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders[] = [],
 ): Promise<[boolean, string]> => {
@@ -53,7 +54,7 @@ export const testSwapSingle = async (
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = `🚫 No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
+    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
     logger.info(res)
     return [false, res]
   }
@@ -142,7 +143,7 @@ export const testSwapSingle = async (
     }
   }
 
-  const desc = `✅ Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }
