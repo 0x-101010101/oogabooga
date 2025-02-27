@@ -9,6 +9,8 @@ const Stats = () => {
   const { isLoading, data } = useQuery({
     queryKey: ['Stats'],
     queryFn: () => getAnalytics(),
+    staleTime: 1000 * 60 * 2,
+    refetchOnWindowFocus: false,
   })
 
   const { beraPrice } = useBeraPrice()

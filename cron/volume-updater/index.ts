@@ -1,6 +1,6 @@
 import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { and, coreSchema, eq, gt, lt, sum } from '@oogabooga/database'
+import { and, coreSchema, eq, gt, lt, ne, sum } from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
@@ -10,7 +10,7 @@ import { getDateBucketPonder } from './Utils'
 import { CHAIN_ID, coreDb, ponderDb, publicClient } from './config'
 import type { TokenPriceInput } from './graph'
 import { getTokenPrices } from './graph/price'
-import type { TimeUnit, VolumeResult } from './types'
+import type { TimeUnit } from './types'
 
 export const getAssetVolume = async (
   start: number,
@@ -18,7 +18,8 @@ export const getAssetVolume = async (
   interval: TimeUnit,
 ) => {
   const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
-  const [error, result] = await safeTry(
+
+  const [errorToken, tokenResult] = await safeTry(
     ponderDb
       .select({
         dateBucketSql,
@@ -32,24 +33,49 @@ export const getAssetVolume = async (
           lt(obRouterSwap.timestamp, new Date(end)),
           gt(obRouterSwap.amountOut, 0n),
           eq(obRouterSwap.chainId, CHAIN_ID),
+          ne(obRouterSwap.outputToken, zeroAddress), // Exclude native
         ),
       )
       .groupBy(dateBucketSql, obRouterSwap.outputToken)
       .orderBy(dateBucketSql, obRouterSwap.outputToken),
   )
 
-  if (error) return safeErrorStr('Failed to read ponder DB')
-  return safeResult(result)
+  const [errorNative, nativeResult] = await safeTry(
+    ponderDb
+      .select({
+        dateBucketSql,
+        token: obRouterSwap.outputToken,
+        totalVolume: sum(obRouterSwap.amountOut),
+      })
+      .from(obRouterSwap)
+      .where(
+        and(
+          gt(obRouterSwap.timestamp, new Date(start)),
+          lt(obRouterSwap.timestamp, new Date(end)),
+          gt(obRouterSwap.amountOut, 0n),
+          eq(obRouterSwap.chainId, CHAIN_ID),
+          eq(obRouterSwap.outputToken, zeroAddress),
+        ),
+      )
+      .groupBy(dateBucketSql, obRouterSwap.outputToken)
+      .orderBy(dateBucketSql, obRouterSwap.outputToken), // only native
+  )
+
+  if (errorToken || errorNative) return safeErrorStr('Failed to read ponder DB')
+
+  return safeResult({
+    nativeVolumes: nativeResult,
+    tokenVolumes: tokenResult,
+  })
 }
 
-export async function getPriceAndVolume(tokens: TokenPriceInput[]) {
-  const indexOfNative = tokens.findIndex((e) => e.address === zeroAddress)
+export async function getPriceAndVolume(
+  tokens: TokenPriceInput[],
+  isNative: boolean,
+) {
   const [allPricesError, allPrices] = await getTokenPrices(
     tokens.map((token) => ({
-      address:
-        token.address === zeroAddress
-          ? WNATIVE[CHAIN_ID].address
-          : token.address,
+      address: isNative ? WNATIVE[CHAIN_ID].address : token.address,
       networkId: token.networkId,
       timestamp: token.timestamp,
     })),
@@ -73,12 +99,14 @@ export async function getPriceAndVolume(tokens: TokenPriceInput[]) {
 
   return safeResult(
     allPrices.map(({ address, priceUsd }, i) => {
-      const volume = tokens.find((t) => t.address === address)?.volume ?? 0
+      const volume =
+        tokens.find((t) => (isNative ? zeroAddress : t.address === address))
+          ?.volume ?? 0
       const price = new BigNumber(priceUsd)
       const decimals = Number(decimalsResults[i].result)
       const totalVolume = price.multipliedBy(volume).dividedBy(10 ** decimals)
       return {
-        address: indexOfNative === i ? zeroAddress : (address as Address),
+        address: isNative ? zeroAddress : (address as Address),
         networkId: CHAIN_ID,
         priceUsd: price,
         volume: BigInt(volume),
@@ -106,19 +134,32 @@ export const runDailyVolumeCron = async () => {
     return
   }
 
-  const entries: TokenPriceInput[] = volumesResult.map((res: VolumeResult) => ({
-    networkId: CHAIN_ID,
-    address: res.token.toLowerCase(),
-    volume: res.totalVolume!,
-    timestamp: new Date(res.dateBucketSql).getTime() / 1000,
-  }))
+  const nativeEntries: TokenPriceInput[] = volumesResult.nativeVolumes.map(
+    (res) => ({
+      networkId: CHAIN_ID,
+      address: res.token.toLowerCase(),
+      volume: res.totalVolume!,
+      timestamp: new Date(res.dateBucketSql).getTime() / 1000,
+    }),
+  )
+  const tokenEntries: TokenPriceInput[] = volumesResult.tokenVolumes.map(
+    (res) => ({
+      networkId: CHAIN_ID,
+      address: res.token.toLowerCase(),
+      volume: res.totalVolume!,
+      timestamp: new Date(res.dateBucketSql).getTime() / 1000,
+    }),
+  )
 
-  const [pricesError, prices] = await getPriceAndVolume(entries)
+  const [nativeErr, nativePrice] = await getPriceAndVolume(nativeEntries, true)
+  const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
-  if (pricesError) {
-    logger.warning(`[Volume Cron Error]: ${pricesError}`)
+  if (nativeErr || tokenErr) {
+    logger.warning(`[Volume Cron Error]: failed to get asset prices`)
     return
   }
+
+  const prices = [...nativePrice, ...tokenPrices]
 
   const [insertError, _] = await safeTry(
     coreDb.transaction(async (tx) => {

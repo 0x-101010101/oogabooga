@@ -51,6 +51,7 @@ const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   const { data: volumeStats, isFetching: isVolumeFetching } = useQuery({
     queryKey: ['volumeStats', timeframe, chainId],
     queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
+    enabled: !!timeframe,
   })
 
   const volumeTransactionsData = useMemo(() => {

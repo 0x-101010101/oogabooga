@@ -8,7 +8,7 @@ import { CHAIN_ID, coreDb } from '../config'
 import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
-const startTime = new Date('2025-02-25T00:00:00Z') // last sync date
+const startTime = new Date('2025-02-26T22:00:00Z') // last sync date
 const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
 export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
@@ -22,19 +22,32 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
     logger.warning(`[Volume Cron Error]: ${volumesError}`)
     return
   }
+  const nativeEntries: TokenPriceInput[] = volumesResult.nativeVolumes.map(
+    (res) => ({
+      networkId: CHAIN_ID,
+      address: res.token.toLowerCase(),
+      volume: res.totalVolume!,
+      timestamp: new Date(res.dateBucketSql).getTime() / 1000,
+    }),
+  )
+  const tokenEntries: TokenPriceInput[] = volumesResult.tokenVolumes.map(
+    (res) => ({
+      networkId: CHAIN_ID,
+      address: res.token.toLowerCase(),
+      volume: res.totalVolume!,
+      timestamp: new Date(res.dateBucketSql).getTime() / 1000,
+    }),
+  )
 
-  const entries: TokenPriceInput[] = volumesResult.map((res) => ({
-    networkId: CHAIN_ID,
-    address: res.token.toLowerCase(),
-    volume: res.totalVolume!,
-    timestamp: new Date(res.dateBucketSql).getTime() / 1000,
-  }))
+  const [nativeErr, nativePrice] = await getPriceAndVolume(nativeEntries, true)
+  const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
-  const [pricesError, prices] = await getPriceAndVolume(entries)
-  if (pricesError) {
-    logger.warning(`[Volume Cron Error]: ${pricesError}`)
+  if (tokenErr || nativeErr) {
+    logger.warning(`[Volume Cron Error]: failed to get asset prices`)
     return
   }
+
+  const prices = [...nativePrice, ...tokenPrices]
   // faildafe incase the sync script is ran over the same date from
   // adding duplicate entries
   const [existsError, existingEntries] = await safeTry(

@@ -11,7 +11,6 @@ import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { BigNumber } from 'bignumber.js'
 import {
   and,
-  asc,
   count,
   countDistinct,
   desc,
@@ -183,25 +182,24 @@ export class SwapAnalytics {
           eq(coreSchema.dailyVolume.chain_id, CHAIN_ID.toString()),
         ),
       )
-      .groupBy(
-        dateBucketSql,
-        coreSchema.dailyVolume.asset_address,
-        coreSchema.dailyVolume.date,
-      )
-      .orderBy(asc(coreSchema.dailyVolume.date))
+      .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+      .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
 
     if (historicalResults.length === 0) return []
-
-    const currentTimestamp =
-      historicalResults[historicalResults.length - 1].dateBucket
-
-    const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
-      currentTimestamp,
-      interval,
-    )
-
     let totalVolume = historicalResults
-    if (currentVolume) totalVolume = [...historicalResults, ...currentVolume]
+
+    if (interval === 'hour') {
+      const currentTimestamp =
+        historicalResults[historicalResults.length - 1].dateBucket
+
+      const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
+        currentTimestamp,
+        interval,
+      )
+      totalVolume = currentVolume
+        ? [...historicalResults, ...currentVolume]
+        : totalVolume
+    }
 
     const tokenMap = await SwapAnalytics.getTokenPrices()
     if (!tokenMap) {
@@ -455,7 +453,7 @@ export class SwapAnalytics {
       .orderBy(userActivity.activityDate)
   }
 
-  async getGeneralStatsOld() {
+  async getGeneralStats() {
     const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
     const query = this.ponderDb
       .select({
@@ -501,7 +499,7 @@ export class SwapAnalytics {
     }
   }
 
-  async getGeneralStats() {
+  async getGeneralStatsOld() {
     const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
 
     const query = this.ponderDb
