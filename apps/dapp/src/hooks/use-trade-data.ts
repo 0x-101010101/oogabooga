@@ -218,6 +218,12 @@ export const useTradeData = () => {
         tokens: data.tokens,
         competitors: data.competitors ?? [],
       })
+    } else {
+      setRouteData({
+        route: [],
+        tokens: [],
+        competitors: [],
+      })
     }
   }, [data?.route, data?.tokens, data?.competitors])
 

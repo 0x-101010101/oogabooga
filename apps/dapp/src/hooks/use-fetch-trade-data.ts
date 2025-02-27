@@ -108,18 +108,15 @@ export const useFetchTradeData = () => {
     isTradeDataRequestFetching: isFetching,
     isFetching:
       isFetching ||
-      !isEqualAddress(
-        fromToken.address,
-        data?.status !== 'NoWay'
-          ? data?.tokens[data?.tokenFrom]?.address
-          : undefined,
-      ) ||
-      !isEqualAddress(
-        toToken.address,
-        data?.status !== 'NoWay'
-          ? data?.tokens[data?.tokenTo]?.address
-          : undefined,
-      ),
+      (data?.status !== 'NoWay' &&
+        (!isEqualAddress(
+          fromToken.address,
+          data?.tokens[data?.tokenFrom]?.address,
+        ) ||
+          !isEqualAddress(
+            toToken.address,
+            data?.tokens[data?.tokenTo]?.address,
+          ))),
     isLoading,
     isParamsChangedFetching,
     error,
