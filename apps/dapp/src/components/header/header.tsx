@@ -7,13 +7,11 @@ import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import SoundButton from '@/components/sound-button/sound-button'
 import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { usePageSize } from '@/hooks/use-page-size'
 import Image from 'next/image'
 import Link from 'next/link'
 
 export function Header() {
   const { chainId, address, isChainSelector } = useObConfig()
-  const { isMobile } = usePageSize()
 
   return (
     <>
@@ -42,7 +40,7 @@ export function Header() {
             <div
               className={`h-[50px] rounded-lg ${isChainSelector && 'lg:border'} justify-start items-center lg:p-2 flex flex-row gap-2`}
             >
-              {!isMobile && <SoundButton />}
+              <SoundButton />
               {isChainSelector && (
                 <>
                   {chainId && (
@@ -55,7 +53,7 @@ export function Header() {
 
             <ObConnectButton
               hideTextXs
-              buttonClassName="h-[50px]"
+              buttonClassName="h-[40px] lg:h-[50px]"
               connectedButtonClasses={address ? 'ml-4' : ''}
             />
             <MobileNavigation />

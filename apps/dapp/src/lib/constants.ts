@@ -185,3 +185,21 @@ export const TX_SPEED_TABS: TabItem[] = [
 ]
 
 export const DEFAULT_SLIPPAGE = '0.5'
+
+export enum Breakpoints {
+  XS = 'xs',
+  SM = 'sm',
+  MD = 'md',
+  LG = 'lg',
+  XL = 'xl',
+  XXL = '2xl',
+}
+
+export const BREAKPOINTS: { [key in Breakpoints]: number } = {
+  [Breakpoints.XS]: 0,
+  [Breakpoints.SM]: 640,
+  [Breakpoints.MD]: 768,
+  [Breakpoints.LG]: 1024,
+  [Breakpoints.XL]: 1280,
+  [Breakpoints.XXL]: 1536,
+}

@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
-    "@oogabooga/gas-estimator": "workspace:*",
     "@oogabooga/core": "workspace:*",
+    "@oogabooga/gas-estimator": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/info-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
@@ -50,7 +50,7 @@
     "next": "14.2.24",
     "pino": "9.6.0",
     "pino-pretty": "13.0.0",
-    "posthog-js": "1.223.3",
+    "posthog-js": "^1.223.4",
     "react": "^18",
     "react-confetti": "^6.1.0",
     "react-dom": "^18",

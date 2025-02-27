@@ -6,7 +6,7 @@ import { useBeraPrice } from '@/hooks/use-bera-price'
 import { useQuery } from '@tanstack/react-query'
 
 const Stats = () => {
-  const { isLoading, data } = useQuery({
+  const { isLoading, data, isError } = useQuery({
     queryKey: ['Stats'],
     queryFn: () => getAnalytics(),
     staleTime: 1000 * 60 * 2,
@@ -14,6 +14,10 @@ const Stats = () => {
   })
 
   const { beraPrice } = useBeraPrice()
+
+  if (isError) {
+    return null
+  }
 
   return (
     <div className="flex-row gap-14 hidden sm:flex">

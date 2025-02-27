@@ -1,13 +1,5 @@
+import { BREAKPOINTS, Breakpoints } from '@/lib/constants'
 import { useEffect, useState } from 'react'
-
-const BREAKPOINTS: { [key: string]: number } = {
-  xs: 0,
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-  '2xl': 1536,
-}
 
 type WindowDimension = {
   width: number | undefined
@@ -15,7 +7,7 @@ type WindowDimension = {
 }
 
 export const usePageSize = () => {
-  const [breakpoint, setBreakpoint] = useState<string>('xs')
+  const [breakpoint, setBreakpoint] = useState<Breakpoints>(Breakpoints.XS)
   const [windowDimension, setWindowDimension] = useState<WindowDimension>({
     width: undefined,
     height: undefined,
@@ -30,11 +22,11 @@ export const usePageSize = () => {
   useEffect(() => {
     const calculateBreakpoint = () => {
       const width = window.innerWidth
-      let currentBreakpoint = 'xs'
+      let currentBreakpoint = Breakpoints.XS
 
       for (const point in BREAKPOINTS) {
-        if (width >= BREAKPOINTS[point]) {
-          currentBreakpoint = point
+        if (width >= BREAKPOINTS[point as Breakpoints]) {
+          currentBreakpoint = point as Breakpoints
         } else {
           break
         }

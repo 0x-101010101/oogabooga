@@ -4,6 +4,7 @@ import SwapSettingsDialog from '@/components/swap-settings/swap-settings-dialog'
 import { Button } from '@/components/ui/button'
 import UpdateTradeDataButton from '@/components/update-trade-data-button/update-trade-data-button'
 import { usePageSize } from '@/hooks/use-page-size'
+import { Breakpoints } from '@/lib/constants'
 import Image from 'next/image'
 import { useState } from 'react'
 
@@ -24,8 +25,8 @@ const SwapSettings = () => {
           <Image
             src="/icons/settings.svg"
             alt="Settings"
-            width={breakpoint === 'xl' ? 20 : 16}
-            height={breakpoint === 'xl' ? 20 : 16}
+            width={breakpoint === Breakpoints.XL ? 20 : 16}
+            height={breakpoint === Breakpoints.XL ? 20 : 16}
           />
         </Button>
       </div>

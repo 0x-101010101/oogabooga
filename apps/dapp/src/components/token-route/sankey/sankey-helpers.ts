@@ -1,3 +1,4 @@
+'use-client'
 import {
   DEFAULT_SANKEY_WIDTH,
   MOBILE_SANKEY_HEIGHT,
@@ -10,6 +11,7 @@ import type {
   Node,
   SankeyData,
 } from '@/components/token-route/sankey/types'
+import { Breakpoints } from '@/lib/constants'
 import type { RouteData } from '@/store/store'
 import { type SankeyLayout, sankey, sankeyJustify } from 'd3-sankey'
 import * as htmlToImage from 'html-to-image'
@@ -170,15 +172,15 @@ export const isNodeInvisible = (nodeName?: string): boolean =>
 
 export const getSankeyWidth = (breakpoint: string) => {
   switch (breakpoint) {
-    case 'xs':
+    case Breakpoints.XS:
       return SMALL_SCREEN_SANKEY_WIDTH
-    case 'sm':
+    case Breakpoints.SM:
       return SMALL_SCREEN_SANKEY_WIDTH
-    case 'md':
+    case Breakpoints.MD:
       return SMALL_SCREEN_SANKEY_WIDTH
-    case 'lg':
+    case Breakpoints.LG:
       return SMALL_SCREEN_SANKEY_WIDTH
-    case 'xl':
+    case Breakpoints.XL:
       return DEFAULT_SANKEY_WIDTH
     default:
       return DEFAULT_SANKEY_WIDTH
@@ -187,15 +189,15 @@ export const getSankeyWidth = (breakpoint: string) => {
 
 export const getSankeyHeight = (breakpoint: string) => {
   switch (breakpoint) {
-    case 'xs':
+    case Breakpoints.XS:
       return MOBILE_SANKEY_HEIGHT
-    case 'sm':
+    case Breakpoints.SM:
       return MOBILE_SANKEY_HEIGHT
-    case 'md':
+    case Breakpoints.MD:
       return MOBILE_SANKEY_HEIGHT
-    case 'lg':
+    case Breakpoints.LG:
       return SANKEY_HEIGHT
-    case 'xl':
+    case Breakpoints.XL:
       return SANKEY_HEIGHT
     default:
       return SANKEY_HEIGHT

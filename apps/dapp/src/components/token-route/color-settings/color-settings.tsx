@@ -1,6 +1,7 @@
 import ColorSettingsDialog from '@/components/token-route/color-settings/color-settings-dialog'
 import { Button } from '@/components/ui/button'
 import { usePageSize } from '@/hooks/use-page-size'
+import { Breakpoints } from '@/lib/constants'
 import Image from 'next/image'
 import { useState } from 'react'
 
@@ -19,8 +20,8 @@ const ColorSettings = () => {
         <Image
           src="icons/color-pick.svg"
           alt="Settings"
-          width={breakpoint === 'xl' ? 18 : 16}
-          height={breakpoint === 'xl' ? 18 : 16}
+          width={breakpoint === Breakpoints.XL ? 18 : 16}
+          height={breakpoint === Breakpoints.XL ? 18 : 16}
         />
       </Button>
 

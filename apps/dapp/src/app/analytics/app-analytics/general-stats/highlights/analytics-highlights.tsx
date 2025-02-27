@@ -4,6 +4,7 @@ import type { AnalyticsFieldFormat } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { usePageSize } from '@/hooks/use-page-size'
+import { Breakpoints } from '@/lib/constants'
 
 type AnalyticsHighlightsProps = {
   data: Record<string, number>
@@ -22,7 +23,7 @@ const AnalyticsHighlights = ({
 
   if (!data) return null
 
-  const isXsBreakpoint = breakpoint === 'xs'
+  const isXsBreakpoint = breakpoint === Breakpoints.XS
 
   if (isMobile) {
     return (

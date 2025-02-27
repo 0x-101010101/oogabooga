@@ -15,7 +15,6 @@ import { type Chain, extractChain } from 'viem'
 import { useEnsName } from 'wagmi'
 
 type ObConnectButtonProps = {
-  showChainSelector?: boolean
   showNativeBalance?: boolean
   buttonClassName?: string
   connectedButtonClasses?: string
@@ -27,7 +26,6 @@ type ObConnectButtonProps = {
 }
 
 const ObConnectButton = ({
-  showChainSelector,
   showNativeBalance,
   buttonClassName,
   fullWidth,
@@ -71,21 +69,8 @@ const ObConnectButton = ({
 
   return (
     <ConnectButton.Custom>
-      {({
-        account,
-        chain,
-        openAccountModal,
-        openChainModal,
-        openConnectModal,
-        authenticationStatus,
-        mounted,
-      }) => {
-        const ready = mounted && authenticationStatus !== 'loading'
-        const connected =
-          ready &&
-          account &&
-          chain &&
-          (!authenticationStatus || authenticationStatus === 'authenticated')
+      {({ account, chain, openAccountModal, openConnectModal, mounted }) => {
+        const connected = mounted && account && chain
 
         const switchToDefaultChain = async () => {
           const defaultChainId = allowedChainIDs[0] ?? DEFAULT_CHAIN_ID
@@ -104,23 +89,13 @@ const ObConnectButton = ({
 
         return (
           <div
-            {...(!ready
+            {...(fullWidth
               ? {
-                  'aria-hidden': true,
                   style: {
-                    opacity: 0,
-                    pointerEvents: 'none',
-                    userSelect: 'none',
                     width: '100%',
                   },
                 }
-              : fullWidth
-                ? {
-                    style: {
-                      width: '100%',
-                    },
-                  }
-                : {})}
+              : {})}
           >
             {(() => {
               if (!connected) {
@@ -141,8 +116,8 @@ const ObConnectButton = ({
                       alt="Funny bear"
                       className="xl:mr-2"
                     />
-                    <span className={hideTextXs ? `hidden xl:inline` : ''}>
-                      Connect Wallet
+                    <span className={hideTextXs ? `hidden lg:inline` : ''}>
+                      {!mounted ? 'Connecting...' : 'Connect Wallet'}
                     </span>
                   </Button>
                 )
@@ -176,45 +151,6 @@ const ObConnectButton = ({
 
               return (
                 <div style={{ display: 'flex', gap: 12 }}>
-                  {showChainSelector && (
-                    <Button
-                      variant="outline"
-                      onClick={openChainModal}
-                      style={{ display: 'flex', alignItems: 'center' }}
-                      type="button"
-                      className={
-                        fullWidth
-                          ? `w-full ${buttonClassName ?? ''}`
-                          : (buttonClassName ??
-                            '' +
-                              'h-[40px] text-white bg-card xl:bg-transparent border-0 xl:border xl:border-mainblack-foreground! ')
-                      }
-                    >
-                      {chain.hasIcon && (
-                        <div
-                          style={{
-                            background: chain.iconBackground,
-                            width: 12,
-                            height: 12,
-                            borderRadius: 999,
-                            overflow: 'hidden',
-                            marginRight: 4,
-                          }}
-                        >
-                          {chain.iconUrl && (
-                            <Image
-                              alt={chain.name ?? 'Chain icon'}
-                              src={chain.iconUrl}
-                              width={12}
-                              height={12}
-                            />
-                          )}
-                        </div>
-                      )}
-                      {chain.name}
-                    </Button>
-                  )}
-
                   <div
                     onClick={openAccountModal}
                     className={`flex flex-row h-[40px] cursor-pointer text-center bg-card xl:bg-transparent rounded-lg xl:rounded-none px-3 xl:px-0 justify-center items-center ${connectedButtonClasses}`}

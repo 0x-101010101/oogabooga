@@ -8,7 +8,6 @@ import useEstimateGasFees from '@/hooks/use-estimate-gas-prices'
 import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { useTradeData } from '@/hooks/use-trade-data'
-import Image from 'next/image'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {
@@ -31,28 +30,18 @@ const SwapFormWrapper = () => {
       style={{ background: `url('/pattern.png') repeat black` }}
     >
       <div className="px-5 md:px-0 flex flex-col lg:flex-row justify-center items-center">
-        {isLoading ? (
-          <Image
-            src="/loader.gif"
-            alt="...Loading"
-            height={64}
-            width={64}
-            unoptimized
-          />
-        ) : (
-          <div className="flex flex-col gap-1">
-            <TestnetBanner />
-            <div className="flex flex-col lg:flex-row gap-3">
-              <SwapForm
-                tradeData={tradeData}
-                isTradeDataLoading={isParamsChangedFetching}
-                gasEstimation={gasEstimation}
-                isFetching={isFetching}
-              />
-              <TokenRoutes />
-            </div>
+        <div className="flex flex-col gap-1">
+          <TestnetBanner />
+          <div className="flex flex-col lg:flex-row gap-3">
+            <SwapForm
+              tradeData={tradeData}
+              isTradeDataLoading={isParamsChangedFetching}
+              gasEstimation={gasEstimation}
+              isFetching={isFetching || isLoading}
+            />
+            <TokenRoutes isLoading={isLoading} />
           </div>
-        )}
+        </div>
       </div>
       <Confetti />
     </div>

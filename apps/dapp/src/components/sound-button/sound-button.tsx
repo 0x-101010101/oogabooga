@@ -10,11 +10,11 @@ const SoundButton = () => {
 
   return (
     <Switch.Root
-      className="relative w-[60px] h-[30px] rounded-full bg-[#404040] px-2 py-1 data-[state=checked]:bg-[#514a2f]"
+      className="relative w-[60px] h-[30px] rounded-full bg-[#404040] px-2 py-1 data-[state=checked]:bg-[#514a2f] hidden lg:flex"
       onCheckedChange={toggleSound}
       checked={isSound}
     >
-      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] bg-black rounded-full shadow-sm transform transition-transform data-[state=checked]:translate-x-6" />
+      <Switch.Thumb className="bg-primary block w-[20px] h-[20px] rounded-full shadow-sm transform transition-transform data-[state=checked]:translate-x-6" />
       <div
         className={`absolute top-0 left-0 flex items-center ${isSound ? 'justify-start' : 'justify-end'} w-full h-full pointer-events-none px-3`}
       >

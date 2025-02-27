@@ -4,16 +4,18 @@ import ColorSettings from '@/components/token-route/color-settings/color-setting
 import { Sankey } from '@/components/token-route/sankey/sankey'
 import TokenRouteDialog from '@/components/token-route/token-route-dialog'
 import { Button } from '@/components/ui/button'
-import { usePageSize } from '@/hooks/use-page-size'
 import { useState } from 'react'
 
-const TokenRoutes = () => {
-  const { breakpoint } = usePageSize()
+type TokenRoutesProps = {
+  isLoading: boolean
+}
+
+const TokenRoutes = ({ isLoading }: TokenRoutesProps) => {
   const [open, setOpen] = useState<boolean>(false)
 
-  if (breakpoint === 'xs' || breakpoint === 'sm' || breakpoint === 'md') {
-    return (
-      <div className="sm:px-2 pb-2 flex flex-row w-full">
+  return (
+    <>
+      <div className="sm:px-2 pb-2  flex-row w-full flex lg:hidden">
         <Button
           className="w-full "
           variant="ghost"
@@ -24,17 +26,14 @@ const TokenRoutes = () => {
 
         <TokenRouteDialog open={open} setOpen={setOpen} />
       </div>
-    )
-  }
-
-  return (
-    <ObCard
-      header="Order Route"
-      content={<Sankey />}
-      headerEndAdornment={<ColorSettings />}
-      containerClasses="lg:max-w-[800px] lg:min-h-[592px] xl:min-h-[607px] flex flex-col"
-      contentClasses="flex flex-col justify-center items-center border-b-0 pt-[20px] grow"
-    />
+      <ObCard
+        header="Order Route"
+        content={<Sankey isLoading={isLoading} />}
+        headerEndAdornment={<ColorSettings />}
+        containerClasses="lg:max-w-[800px] lg:min-h-[592px] xl:min-h-[607px] flex flex-col hidden lg:flex"
+        contentClasses="flex flex-col justify-center items-center border-b-0 pt-[20px] grow"
+      />
+    </>
   )
 }
 

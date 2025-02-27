@@ -15,6 +15,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
+import { useEffect } from 'react'
 import type { Chain } from 'viem'
 import {
   arbitrum,
@@ -95,17 +96,15 @@ const queryClient = new QueryClient({
   },
 })
 
-if (typeof window !== 'undefined') {
-  setTimeout(() => {
+export function Providers({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
     posthog.init(POSTHOG_KEY, {
       person_profiles: 'identified_only',
       api_host: '/ingest',
       ui_host: CONFIG.POSTHOG_HOST,
     })
-  }, 3000)
-}
+  }, [])
 
-export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>

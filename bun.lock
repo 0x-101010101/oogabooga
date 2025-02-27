@@ -256,7 +256,7 @@
         "next": "14.2.24",
         "pino": "9.6.0",
         "pino-pretty": "13.0.0",
-        "posthog-js": "1.223.3",
+        "posthog-js": "^1.223.4",
         "react": "^18",
         "react-confetti": "^6.1.0",
         "react-dom": "^18",
@@ -289,11 +289,11 @@
         "@oogabooga/indexer": "apis/indexer",
         "@oogabooga/router-api": "apis/router",
         "@radix-ui/react-slot": "^1.0.2",
-        "@tanstack/react-query": "^5.31.0",
+        "@tanstack/react-query": "5.66.9",
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.0",
         "next": "14.2.24",
-        "posthog-js": "^1.218.1",
+        "posthog-js": "^1.223.4",
         "react": "^18",
         "react-dom": "^18",
         "sharp": "0.33.5",
@@ -1214,7 +1214,7 @@
 
     "@oogabooga/core": ["@oogabooga/core@workspace:packages/core", { "dependencies": { "@elysiajs/eden": "1.2.0", "@elysiajs/opentelemetry": "1.2.0", "@elysiajs/swagger": "1.2.2", "@sentry/bun": "9.2.0", "@sentry/deno": "9.2.0", "@sinclair/typebox": "0.34.28", "elysia": "1.2.21", "pino": "9.6.0", "radash": "12.1.0", "tiny-invariant": "1.3.3", "viem": "2.23.5", "zod": "3.24.2" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "msw": "2.7.1", "vitest": "2.1.9" } }],
 
-    "@oogabooga/dapp": ["@oogabooga/dapp@workspace:apps/dapp", { "dependencies": { "@hookform/resolvers": "^3.3.4", "@oogabooga/core": "packages/core", "@oogabooga/gas-estimator": "packages/gas-estimator", "@oogabooga/indexer": "apis/indexer", "@oogabooga/info-api": "apis/info", "@oogabooga/router-api": "apis/router", "@oogabooga/token-list-api": "apis/token-list", "@radix-ui/react-avatar": "^1.0.4", "@radix-ui/react-checkbox": "^1.0.4", "@radix-ui/react-dialog": "^1.1.1", "@radix-ui/react-dropdown-menu": "^2.0.6", "@radix-ui/react-hover-card": "^1.1.1", "@radix-ui/react-label": "^2.0.2", "@radix-ui/react-navigation-menu": "^1.1.4", "@radix-ui/react-scroll-area": "^1.0.5", "@radix-ui/react-select": "^2.1.4", "@radix-ui/react-slider": "^1.2.1", "@radix-ui/react-slot": "^1.1.0", "@radix-ui/react-switch": "^1.0.3", "@radix-ui/react-toast": "^1.1.5", "@radix-ui/react-tooltip": "^1.1.1", "@rainbow-me/rainbowkit": "2.2.4", "@sentry/nextjs": "9.1.0", "@tanstack/react-query": "5.66.9", "@tanstack/react-virtual": "^3.10.8", "@vercel/analytics": "^1.2.2", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "d3": "^7.9.0", "d3-sankey": "^0.12.3", "date-fns": "4.1.0", "encoding": "^0.1.13", "howler": "2.2.4", "html-to-image": "^1.11.11", "lodash": "^4.17.21", "lucide-react": "^0.475.0", "moment-timezone": "^0.5.46", "next": "14.2.24", "pino": "9.6.0", "pino-pretty": "13.0.0", "posthog-js": "1.223.3", "react": "^18", "react-confetti": "^6.1.0", "react-dom": "^18", "react-hook-form": "^7.51.3", "recharts": "^2.12.7", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7", "viem": "2.23.5", "wagmi": "2.14.11", "zustand": "4.5.6" }, "devDependencies": { "@tailwindcss/postcss": "4.0.8", "@types/d3": "7.4.3", "@types/d3-sankey": "0.12.4", "@types/howler": "2.2.12", "@types/lodash": "4.17.13", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.5.3", "tailwindcss": "4.0.8" } }],
+    "@oogabooga/dapp": ["@oogabooga/dapp@workspace:apps/dapp", { "dependencies": { "@hookform/resolvers": "^3.3.4", "@oogabooga/core": "packages/core", "@oogabooga/gas-estimator": "packages/gas-estimator", "@oogabooga/indexer": "apis/indexer", "@oogabooga/info-api": "apis/info", "@oogabooga/router-api": "apis/router", "@oogabooga/token-list-api": "apis/token-list", "@radix-ui/react-avatar": "^1.0.4", "@radix-ui/react-checkbox": "^1.0.4", "@radix-ui/react-dialog": "^1.1.1", "@radix-ui/react-dropdown-menu": "^2.0.6", "@radix-ui/react-hover-card": "^1.1.1", "@radix-ui/react-label": "^2.0.2", "@radix-ui/react-navigation-menu": "^1.1.4", "@radix-ui/react-scroll-area": "^1.0.5", "@radix-ui/react-select": "^2.1.4", "@radix-ui/react-slider": "^1.2.1", "@radix-ui/react-slot": "^1.1.0", "@radix-ui/react-switch": "^1.0.3", "@radix-ui/react-toast": "^1.1.5", "@radix-ui/react-tooltip": "^1.1.1", "@rainbow-me/rainbowkit": "2.2.4", "@sentry/nextjs": "9.1.0", "@tanstack/react-query": "5.66.9", "@tanstack/react-virtual": "^3.10.8", "@vercel/analytics": "^1.2.2", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "d3": "^7.9.0", "d3-sankey": "^0.12.3", "date-fns": "4.1.0", "encoding": "^0.1.13", "howler": "2.2.4", "html-to-image": "^1.11.11", "lodash": "^4.17.21", "lucide-react": "^0.475.0", "moment-timezone": "^0.5.46", "next": "14.2.24", "pino": "9.6.0", "pino-pretty": "13.0.0", "posthog-js": "^1.223.4", "react": "^18", "react-confetti": "^6.1.0", "react-dom": "^18", "react-hook-form": "^7.51.3", "recharts": "^2.12.7", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7", "viem": "2.23.5", "wagmi": "2.14.11", "zustand": "4.5.6" }, "devDependencies": { "@tailwindcss/postcss": "4.0.8", "@types/d3": "7.4.3", "@types/d3-sankey": "0.12.4", "@types/howler": "2.2.12", "@types/lodash": "4.17.13", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.5.3", "tailwindcss": "4.0.8" } }],
 
     "@oogabooga/database": ["@oogabooga/database@workspace:packages/db", { "dependencies": { "@neondatabase/serverless": "0.10.4", "drizzle-orm": "0.39.3", "postgres": "3.4.5", "viem": "2.23.5" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript", "drizzle-kit": "0.30.3" } }],
 
@@ -1230,7 +1230,7 @@
 
     "@oogabooga/info-api": ["@oogabooga/info-api@workspace:apis/info", { "dependencies": { "@oogabooga/auth": "packages/auth", "@oogabooga/core": "packages/core", "@oogabooga/database": "packages/db", "drizzle-orm": "0.39.3" }, "devDependencies": { "@oogabooga/typescript-config": "config/typescript" } }],
 
-    "@oogabooga/lp": ["@oogabooga/lp@workspace:apps/lp", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/indexer": "apis/indexer", "@oogabooga/router-api": "apis/router", "@radix-ui/react-slot": "^1.0.2", "@tanstack/react-query": "^5.31.0", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "next": "14.2.24", "posthog-js": "^1.218.1", "react": "^18", "react-dom": "^18", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7" }, "devDependencies": { "@tailwindcss/postcss": "4.0.8", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.5.3", "tailwindcss": "4.0.8" } }],
+    "@oogabooga/lp": ["@oogabooga/lp@workspace:apps/lp", { "dependencies": { "@oogabooga/core": "packages/core", "@oogabooga/indexer": "apis/indexer", "@oogabooga/router-api": "apis/router", "@radix-ui/react-slot": "^1.0.2", "@tanstack/react-query": "5.66.9", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "next": "14.2.24", "posthog-js": "^1.223.4", "react": "^18", "react-dom": "^18", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7" }, "devDependencies": { "@tailwindcss/postcss": "4.0.8", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.5.3", "tailwindcss": "4.0.8" } }],
 
     "@oogabooga/ooga-bucks-admin": ["@oogabooga/ooga-bucks-admin@workspace:apps/ooga-bucks-admin", { "dependencies": { "@oogabooga/core": "packages/core", "@radix-ui/react-slot": "^1.0.2", "@radix-ui/react-toast": "^1.2.2", "@tanstack/react-query": "^5.31.0", "@vercel/analytics": "^1.2.2", "class-variance-authority": "^0.7.0", "clsx": "^2.1.0", "next": "14.2.24", "react": "^18", "react-dom": "^18", "react-hook-form": "^7.53.1", "sharp": "0.33.5", "tailwind-merge": "^3.0.0", "tailwindcss-animate": "^1.0.7", "viem": "2.23.5", "zustand": "^5.0.0" }, "devDependencies": { "@oogabooga/indexer": "apis/indexer", "@oogabooga/info-api": "apis/info", "@oogabooga/oogabucks-api": "apis/oogabucks", "@tailwindcss/postcss": "4.0.8", "@types/react": "18.3.18", "@types/react-dom": "18.3.5", "postcss": "8.5.3", "tailwindcss": "4.0.8" } }],
 
@@ -3718,7 +3718,7 @@
 
     "postgres-range": ["postgres-range@1.1.4", "", {}, "sha512-i/hbxIE9803Alj/6ytL7UHQxRvZkI9O4Sy+J3HGc4F4oo/2eQAjTSNJ0bfxyse3bH0nuVesCk+3IRLaMtG3H6w=="],
 
-    "posthog-js": ["posthog-js@1.223.3", "", { "dependencies": { "core-js": "^3.38.1", "fflate": "^0.4.8", "preact": "^10.19.3", "web-vitals": "^4.2.0" }, "peerDependencies": { "@rrweb/types": "2.0.0-alpha.17" } }, "sha512-ZQTc17M21IzkQmECJa2Xjont4tZrvIn252uGT3sTfmahTqZoW4j+kBj4eOJt9SNR6hOheFNkg7MSiI/rA6FaDA=="],
+    "posthog-js": ["posthog-js@1.223.4", "", { "dependencies": { "core-js": "^3.38.1", "fflate": "^0.4.8", "preact": "^10.19.3", "web-vitals": "^4.2.0" }, "peerDependencies": { "@rrweb/types": "2.0.0-alpha.17" } }, "sha512-dDyUcWJ+6gzaaVS0Ekjot30BeWb5EiWiU+RFI59/2PDoHsjcZ2RPyCb/TRh9b06WvNqJWvck7GdUJwwjhkSzRw=="],
 
     "posthog-node": ["posthog-node@2.6.0", "", { "dependencies": { "axios": "^0.27.0" } }, "sha512-/BiFw/jwdP0uJSRAIoYqLoBTjZ612xv74b1L/a3T/p1nJVL8e0OrHuxbJW56c6WVW/IKm9gBF/zhbqfaz0XgJQ=="],
 

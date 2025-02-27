@@ -1,5 +1,6 @@
 import { IS_DEV_ENV } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { logger } from '@/lib/pino'
 import { isBerachainMainnet } from '@/lib/utils'
 import { type GasFees, useOBStore } from '@/store/store'
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
@@ -17,11 +18,12 @@ const useEstimateGasFees = () => {
         const data = await Eip1559GasEstimator.estimateFees({
           chainId: chainId as ChainId,
         })
-        if (data) setGasFees(data.gasPrices as GasFees)
+        if (data) {
+          setGasFees(data.gasPrices as GasFees)
+          return data.gasPrices
+        }
       } catch (error) {
-        // biome-ignore lint/suspicious/noConsole: <explanation>
-        console.warn('[useEstimateGasFees]: Error fetching gas prices:', error)
-        return undefined
+        logger.warn('[useEstimateGasFees]: Error fetching gas prices:', error)
       }
     },
     enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId),

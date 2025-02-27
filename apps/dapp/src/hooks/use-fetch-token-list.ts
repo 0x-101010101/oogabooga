@@ -1,8 +1,8 @@
 import { getTokenList } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { useToastMessages } from '@/hooks/use-toast-messages'
 import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
@@ -15,7 +15,6 @@ import { useEffect, useMemo } from 'react'
 type useTokenListResult = {
   tokens: (Token & PriceData)[]
   isFetching: boolean
-  errors: Error[] | null
 }
 
 export const useFetchTokenList = ({
@@ -63,19 +62,22 @@ export const useFetchTokenList = ({
   }, [tokens])
   // remove duplicates from user tokens
 
-  const errors = useMemo(
-    () => (getTokenListError === null ? [] : [getTokenListError]),
-    [getTokenListError],
-  )
-
-  useToastMessages({
-    type: 'apiError',
-    errors: errors,
-  })
+  // errors handling
+  const { showErrorToast } = useErrorToast()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (getTokenListError) {
+      showErrorToast(
+        getTokenListError.message,
+        'error',
+        undefined,
+        'Fetching token list failed',
+      )
+    }
+  }, [getTokenListError])
 
   return {
     tokens,
     isFetching: isFetching,
-    errors,
   }
 }
