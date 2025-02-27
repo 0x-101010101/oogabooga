@@ -23,7 +23,7 @@ export const testSwapSingle = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
-  chainId: SupportedChainId,
+  chainId: `${SupportedChainId}`,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders[] = [],
 ): Promise<[boolean, string]> => {

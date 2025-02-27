@@ -56,7 +56,8 @@ createElysiaCore({
         env: t.UnionEnum(['production', 'development']),
         chainId: t.UnionEnum([
           // '80000',
-          80084, 80094,
+          '80084',
+          '80094',
         ]),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
@@ -92,7 +93,8 @@ createElysiaCore({
         env: t.UnionEnum(['production', 'development']),
         chainId: t.UnionEnum([
           // '80000',
-          80084, 80094,
+          '80084',
+          '80094',
         ]),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
