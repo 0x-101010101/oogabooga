@@ -1,4 +1,3 @@
-import { opentelemetry } from '@elysiajs/opentelemetry'
 import swagger from '@elysiajs/swagger'
 import { TypeBoxError } from '@sinclair/typebox'
 import Elysia from 'elysia'
@@ -71,7 +70,6 @@ export function createElysiaCore<T extends string>({
           }
         }
       })
-      .use(opentelemetry())
       .use(
         swagger({
           path: '/docs',

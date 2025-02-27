@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@elysiajs/eden": "1.2.0",
-    "@elysiajs/opentelemetry": "1.2.0",
     "@elysiajs/swagger": "1.2.2",
     "@sentry/bun": "9.2.0",
     "@sentry/deno": "9.2.0",
