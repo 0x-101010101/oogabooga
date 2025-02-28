@@ -27,6 +27,7 @@ export class BridgeBento extends RPool {
       base,
       BENTO_MINIMUM_SHARE_BALANCE,
       BRIDGING_GAS_COST,
+      BRIDGING_GAS_COST,
     )
     if (address !== undefined) {
       this.elastic = Number.parseInt(elastic.toString())
@@ -84,7 +85,10 @@ export class BridgeBento extends RPool {
       )
         throw new Error('OutOfLiquidity BridgeBento')
     }
-    return { out, gasSpent: this.swapGasCost }
+    return {
+      out,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -121,7 +125,10 @@ export class BridgeBento extends RPool {
         }
       }
     }
-    return { inp, gasSpent: this.swapGasCost }
+    return {
+      inp,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

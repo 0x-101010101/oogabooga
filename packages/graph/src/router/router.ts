@@ -1,6 +1,7 @@
 import { BigIntMath } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
+import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -22,11 +23,12 @@ import {
   PoolType,
   type RPool,
   type RToken,
+  RouteStatus,
   findMultiRouteExactIn,
   getBigInt,
-  multiRouteSchema,
-  routeLegSchema,
+  rTokenSchema,
 } from '../tines/index.js'
+
 import { LiquidityProviders } from './liquidity-providers/index.js'
 import type { PoolCode } from './pool-codes/index.js'
 import {
@@ -115,12 +117,24 @@ interface RouteProcessor2ParamsMapperParams {
   source?: RouterLiquiditySource
 }
 
-export const routeLegOBSchema = routeLegSchema.merge(
-  z.object({
-    liquidityProvider: z.string(),
-    poolName: z.string(),
-  }),
-)
+export const routeLegOBSchema = z.object({
+  poolType: z.nativeEnum(PoolType),
+  poolAddress: zAddress,
+  uniqueId: z.string(),
+  poolFee: z.number(),
+
+  tokenFrom: rTokenSchema,
+  tokenTo: rTokenSchema,
+
+  assumedAmountIn: z.number(),
+  assumedAmountOut: z.number(),
+
+  swapPortion: z.number(),
+  absolutePortion: z.number(),
+  liquidityProvider: z.string(),
+  poolName: z.string(),
+})
+
 export type RouteLegOB = z.infer<typeof routeLegOBSchema>
 
 type RouteProcessorOBParamsMapperParams = {
@@ -141,7 +155,21 @@ const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
 const FEE_CODE = 1
 
-export const multiRouteOBSchema = multiRouteSchema.extend({
+export const multiRouteOBSchema = z.object({
+  status: z.nativeEnum(RouteStatus),
+  fromToken: rTokenSchema,
+  toToken: rTokenSchema,
+  primaryPrice: z.number().optional(),
+  swapPrice: z.number().optional(),
+  priceImpact: z.number().optional(),
+  amountIn: z.number(),
+  amountInBI: z.coerce.bigint(),
+  amountOut: z.number(),
+  amountOutBI: z.coerce.bigint(),
+  gasSpent: z.number(),
+  totalAmountOut: z.number(),
+  totalAmountOutBI: z.coerce.bigint(),
+  flow: z.number(),
   amountOutFee: z.coerce.bigint(),
   feePercentage: z.number(),
   legs: z.array(routeLegOBSchema),

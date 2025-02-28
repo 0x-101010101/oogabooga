@@ -1,0 +1,123 @@
+import { zeroAddress } from 'viem'
+import { ChainId } from '../../chain'
+import { WNATIVE } from '../../currency'
+import type { RToken } from '../../tines'
+
+export const executorPathIds = [
+  'NATIVE_UNWRAP',
+  'NATIVE_WRAP',
+  'ERC20_ERC20',
+] as const
+
+export const routeIds = [
+  'BALANCER_V2_WEIGHTED_BUY',
+  'BALANCER_V2_WEIGHTED_SELL',
+  'BALANCER_V2_STABLE_BUY',
+  'BALANCER_V2_STABLE_SELL',
+  'BEND_SUPPLY_BUY',
+  'BEND_SUPPLY_SELL',
+  'BERADROME_BUY',
+  'BERADROME_SELL',
+  'BERADROME_REDEEM',
+  'BERP_DEPOSIT',
+  'BEX_BUY',
+  'BEX_SELL',
+  'HONEY_V2_MINT',
+  'HONEY_V2_REDEEM',
+  'HONEY_MINT',
+  'HONEY_REDEEM',
+  'IZUMI_BUY',
+  'IZUMI_SELL',
+  'MARGINAL_BUY',
+  'MARGINAL_SELL',
+  'PANDA_BUY',
+  'PANDA_SELL',
+  'UNIV2_BUY',
+  'UNIV2_SELL',
+  'UNIV3_BUY',
+  'UNIV3_SELL',
+  'UNWRAP_NATIVE',
+  'WBERA_DEPOSIT',
+  'WBERA_WITHDRAW',
+  'WRAP_NATIVE',
+] as const
+
+export type RouteIds = (typeof routeIds)[number]
+export type ExecutorPathId = (typeof executorPathIds)[number]
+
+export const executorPathGas: { [key in ExecutorPathId]: number } = {
+  NATIVE_UNWRAP: 118492,
+  NATIVE_WRAP: 99286,
+  ERC20_ERC20: 130492,
+}
+
+export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
+  {
+    BALANCER_V2_WEIGHTED_BUY: 177681,
+    BALANCER_V2_WEIGHTED_SELL: 177681, // only have one estimate for weighted pool
+    BALANCER_V2_STABLE_BUY: 140_000, // only have one estimate for stable pool
+    BALANCER_V2_STABLE_SELL: 140_000,
+    BEND_SUPPLY_BUY: 237950,
+    BEND_SUPPLY_SELL: 241639,
+    BERADROME_BUY: 111921,
+    BERADROME_SELL: 115964,
+    BERADROME_REDEEM: 98099,
+    BERP_DEPOSIT: 133889,
+    BEX_BUY: 253069,
+    BEX_SELL: 678577,
+    HONEY_V2_MINT: 365703,
+    HONEY_V2_REDEEM: 276744,
+    HONEY_MINT: 200771,
+    HONEY_REDEEM: 99254,
+    IZUMI_BUY: 124171,
+    IZUMI_SELL: 24254,
+    MARGINAL_BUY: 90436,
+    MARGINAL_SELL: 90685,
+    PANDA_BUY: 198894,
+    PANDA_SELL: 125523,
+    UNIV2_BUY: 101805,
+    UNIV2_SELL: 97213,
+    UNIV3_BUY: 104938,
+    UNIV3_SELL: 116986,
+    UNWRAP_NATIVE: 56119,
+    WBERA_DEPOSIT: 122276,
+    WBERA_WITHDRAW: 28041,
+    WRAP_NATIVE: 75443,
+  }
+
+export function getExecutorPathId(
+  inputToken: string,
+  outputToken: string,
+  chainId: number,
+): ExecutorPathId {
+  const wbera =
+    chainId === ChainId.BERACHAIN_BARTIO
+      ? WNATIVE[ChainId.BERACHAIN_BARTIO].address
+      : WNATIVE[ChainId.BERACHAIN].address
+
+  if (inputToken === zeroAddress && outputToken === wbera) {
+    return executorPathIds[1]
+  } else if (inputToken === wbera && outputToken === zeroAddress) {
+    return executorPathIds[0]
+  } else {
+    return executorPathIds[2]
+  }
+}
+
+export function calculateGasMargin(value: number, margin = 5000) {
+  return (value * (10000 + margin)) / 10000
+}
+
+export function getTradeGasUnitEstimation(
+  from: RToken,
+  to: RToken,
+  gasSpent: number,
+) {
+  const inputToken = from.address
+  const outputToken = to.address
+  const chainId = from.chainId as number
+
+  const poolId = getExecutorPathId(inputToken, outputToken, chainId)
+  const baseCostForTransaction = executorPathGas[poolId]
+  return baseCostForTransaction + gasSpent
+}

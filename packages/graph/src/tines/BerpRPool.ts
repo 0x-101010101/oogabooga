@@ -1,9 +1,8 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
-
-const TYPICAL_SWAP_GAS_COST = 75_000 // todo change me
 
 export class BerpRPool extends RPool {
   shareToAssetsPrice: bigint
@@ -25,7 +24,8 @@ export class BerpRPool extends RPool {
       0n,
       availableToMint, // becomes reserve1
       undefined,
-      TYPICAL_SWAP_GAS_COST,
+      routeGasEstimates.BERP_DEPOSIT,
+      routeGasEstimates.BERP_DEPOSIT,
     )
 
     this.shareToAssetsPrice = shareToAssetsPrice
@@ -97,7 +97,7 @@ export class BerpRPool extends RPool {
 
     return {
       out,
-      gasSpent: this.swapGasCost,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
     }
   }
 
@@ -121,7 +121,7 @@ export class BerpRPool extends RPool {
 
     return {
       inp: amountIn,
-      gasSpent: this.swapGasCost,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
     }
   }
 

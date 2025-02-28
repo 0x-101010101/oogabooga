@@ -2,6 +2,7 @@ import { toLowerCaseAddress } from '@oogabooga/core'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { BalancerV2Error } from '../../../error'
+import { routeGasEstimates } from '../../../router'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
@@ -529,7 +530,15 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     const pools: BalV2FXRPool[] = []
     for (let i = 0; i < this.tokens.length; ++i)
       for (let j = i + 1; j < this.tokens.length; ++j)
-        pools.push(new BalV2FXRPool(this, i, j))
+        pools.push(
+          new BalV2FXRPool(
+            this,
+            i,
+            j,
+            routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+            routeGasEstimates.BALANCER_V2_WEIGHTED_SELL,
+          ),
+        )
     return pools
   }
 }

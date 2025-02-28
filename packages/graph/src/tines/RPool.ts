@@ -50,7 +50,9 @@ export abstract class RPool {
   // flow1: number = 0
   // gasSpent: number = 0
   readonly minLiquidity: number
-  readonly swapGasCost: number
+  // readonly swapGasCost: number
+  readonly swapGasCostBuy: number
+  readonly swapGasCostSell: number
 
   constructor(
     address: Address,
@@ -60,7 +62,9 @@ export abstract class RPool {
     reserve0: bigint,
     reserve1: bigint,
     minLiquidity = TYPICAL_MINIMAL_LIQUIDITY,
-    swapGasCost = TYPICAL_SWAP_GAS_COST,
+    // swapGasCost = TYPICAL_SWAP_GAS_COST,
+    swapGasCostBuy = TYPICAL_SWAP_GAS_COST,
+    swapGasCostSell = TYPICAL_SWAP_GAS_COST,
   ) {
     this.address = address || '0x'
     this.token0 = token0
@@ -71,7 +75,9 @@ export abstract class RPool {
     }
     this.fee = fee
     this.minLiquidity = minLiquidity
-    this.swapGasCost = swapGasCost
+    // this.swapGasCost = swapGasCost
+    this.swapGasCostBuy = swapGasCostBuy
+    this.swapGasCostSell = swapGasCostSell
     this.reserve0 = reserve0
     this.reserve1 = reserve1
   }

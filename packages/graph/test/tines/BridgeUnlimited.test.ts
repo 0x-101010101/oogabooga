@@ -16,25 +16,25 @@ describe('BridgeUnlimited', () => {
     it('calcOutByIn zeroToOne', () => {
       const { out, gasSpent } = pool.calcOutByIn(inAmount, true)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcOutByIn oneToZero', () => {
       const { out, gasSpent } = pool.calcOutByIn(inAmount, false)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
 
     it('calcInByOut zeroToOne', () => {
       const { inp, gasSpent } = pool.calcInByOut(outAmount, true)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcInByOut oneToZero', () => {
       const { inp, gasSpent } = pool.calcInByOut(outAmount, false)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
   })
 
@@ -51,25 +51,25 @@ describe('BridgeUnlimited', () => {
     it('calcOutByIn zeroToOne', () => {
       const { out, gasSpent } = pool.calcOutByIn(inAmount, true)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcOutByIn oneToZero', () => {
       const { out, gasSpent } = pool.calcOutByIn(inAmount, false)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
 
     it('calcInByOut zeroToOne', () => {
       const { inp, gasSpent } = pool.calcInByOut(outAmount, true)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcInByOut oneToZero', () => {
       const { inp, gasSpent } = pool.calcInByOut(outAmount, false)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
   })
 
@@ -87,7 +87,7 @@ describe('BridgeUnlimited', () => {
 
       const { out, gasSpent } = pool.calcOutByIn(inAmount, true)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcOutByIn oneToZero', () => {
@@ -95,7 +95,7 @@ describe('BridgeUnlimited', () => {
       const outAmount = 1.235e6 * 0.995
       const { out, gasSpent } = pool.calcOutByIn(inAmount, false)
       expect(out).toBe(outAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
 
     it('calcInByOut zeroToOne', () => {
@@ -103,7 +103,7 @@ describe('BridgeUnlimited', () => {
       const outAmount = 1.235e18 * 0.995
       const { inp, gasSpent } = pool.calcInByOut(outAmount, true)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcInByOut oneToZero', () => {
@@ -111,7 +111,7 @@ describe('BridgeUnlimited', () => {
       const outAmount = 1.235e6 * 0.995
       const { inp, gasSpent } = pool.calcInByOut(outAmount, false)
       expect(inp).toBe(inAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
   })
 
@@ -128,25 +128,25 @@ describe('BridgeUnlimited', () => {
     it('calcOutByIn zeroToOne', () => {
       const { out, gasSpent } = pool.calcOutByIn(smallDecimalAmount, true)
       expect(out).toBe(largeDecimalAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcOutByIn oneToZero', () => {
       const { out, gasSpent } = pool.calcOutByIn(largeDecimalAmount, false)
       expect(out).toBe(smallDecimalAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
 
     it('calcInByOut zeroToOne', () => {
       const { inp, gasSpent } = pool.calcInByOut(largeDecimalAmount, true)
       expect(inp).toBe(smallDecimalAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostBuy)
     })
 
     it('calcInByOut oneToZero', () => {
       const { inp, gasSpent } = pool.calcInByOut(smallDecimalAmount, false)
       expect(inp).toBe(largeDecimalAmount)
-      expect(gasSpent).toBe(pool.swapGasCost)
+      expect(gasSpent).toBe(pool.swapGasCostSell)
     })
   })
 })

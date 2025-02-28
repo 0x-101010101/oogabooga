@@ -6,6 +6,7 @@ import {
   type RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
+import { routeGasEstimates } from '../gas-helpers/gas-helper-config.js'
 import type { LiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
@@ -20,7 +21,14 @@ export class BendPoolCode extends PoolCode<BridgeUnlimited> {
     aToken: RToken,
   ): BridgeUnlimited {
     // With 0 fees
-    return new BridgeUnlimited(vault, baseToken, aToken, 0)
+    return new BridgeUnlimited(
+      vault,
+      baseToken,
+      aToken,
+      0,
+      routeGasEstimates.BEND_SUPPLY_BUY,
+      routeGasEstimates.BEND_SUPPLY_SELL,
+    )
   }
 
   override getStartPoint(): string {

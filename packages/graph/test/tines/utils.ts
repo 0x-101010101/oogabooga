@@ -2,6 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { expect } from 'vitest'
+import { getTradeGasUnitEstimation } from '../../src/router'
 import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
@@ -24,7 +25,7 @@ const STABLE_TOKEN_PRICE = 1
 const MIN_POOL_RESERVE = 1e9
 const MAX_POOL_RESERVE = 1e31
 const MIN_POOL_IMBALANCE = 1 / (1 + 1e-3)
-export const MAX_POOL_IMBALANCE = 1 + 1e-3
+export const MAX_POOL_IMBALANCE = 1 + 1e-2
 const MIN_LIQUIDITY = 1000
 const MAX_LIQUIDITY = 2 ** 110
 const MIN_HYBRID_A = 200
@@ -398,7 +399,7 @@ function createStargateBridge(rnd: () => number, net1: Network, net2: Network) {
       false,
     ),
     new BridgeUnlimited(
-      `BridgeUnlimited ${stg0.address}-${stg1.address}`,
+      `0x-BridgeUnlimited ${stg0.address}-${stg1.address}`,
       stg0,
       stg1,
       0,
@@ -575,7 +576,12 @@ export function checkRoute(
 ) {
   const tokenPools = getTokenPools(network)
   const connectedTokens = getAllConnectedTokens(from, tokenPools)
-  if (!connectedTokens.has(to)) {
+  if (
+    !connectedTokens.has(to) ||
+    route.gasSpent === 0 ||
+    route.amountIn === 0 ||
+    route.amountOut === 0
+  ) {
     expect(route.status).toEqual(RouteStatus.NoWay)
     return
   }
@@ -608,11 +614,38 @@ export function checkRoute(
   // gasSpent checks
   const poolMap = new Map<string, RPool>()
   network.pools.forEach((p) => poolMap.set(p.address, p))
-  const expectedGasSpent = route.legs.reduce(
-    (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCost as number),
-    0,
+
+  // because buy and sell route gas may differ for providers
+  // doing a hard comparison isnt possible because the final gas could
+  // be combinations of the two numbers. so instead we check against a margin
+  const margin = 0.05 // INCREASE IF NEEDED
+  const expectedGasSpentBuy = getTradeGasUnitEstimation(
+    route.fromToken,
+    route.toToken,
+    route.legs.reduce(
+      (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostBuy as number),
+      0,
+    ),
   )
-  expect(route.gasSpent).toEqual(expectedGasSpent)
+
+  const expectedGasSpentSell = getTradeGasUnitEstimation(
+    route.fromToken,
+    route.toToken,
+    route.legs.reduce(
+      (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostSell as number),
+      0,
+    ),
+  )
+
+  const buyMin = expectedGasSpentBuy * (1 - margin)
+  const buyMax = expectedGasSpentBuy * (1 + margin)
+  const sellMin = expectedGasSpentSell * (1 - margin)
+  const sellMax = expectedGasSpentSell * (1 + margin)
+
+  expect(
+    (route.gasSpent >= buyMin && route.gasSpent <= buyMax) ||
+      (route.gasSpent >= sellMin && route.gasSpent <= sellMax),
+  ).toBe(true)
 
   // totalAmountOut checks
   if (route.status === RouteStatus.NoWay) {

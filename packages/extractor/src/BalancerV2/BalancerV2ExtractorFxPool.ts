@@ -6,7 +6,11 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { BalV2FxPoolPoolCode, type LiquidityProviders } from '@oogabooga/graph'
+import {
+  BalV2FxPoolPoolCode,
+  type LiquidityProviders,
+  routeGasEstimates,
+} from '@oogabooga/graph'
 import {
   BalV2FXPoolCore,
   type BalV2FXPoolCoreConstructorParams,
@@ -520,7 +524,13 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       for (let j = i + 1; j < core.tokens.length; ++j)
         pools.push(
           new BalV2FxPoolPoolCode(
-            new BalV2FXRPool(core as BalV2FXPoolCore, i, j),
+            new BalV2FXRPool(
+              core as BalV2FXPoolCore,
+              i,
+              j,
+              routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+              routeGasEstimates.BALANCER_V2_WEIGHTED_SELL,
+            ),
             provider,
           ),
         )

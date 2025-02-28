@@ -24,6 +24,7 @@ export class ERC4626RPool extends RPool {
       reserve1,
       undefined,
       typicalSwapGasCost,
+      typicalSwapGasCost,
     )
   }
 
@@ -55,7 +56,7 @@ export class ERC4626RPool extends RPool {
       // deposit
       return {
         out: Number(this.convertToShares(inp)),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
       // redeem
@@ -65,7 +66,7 @@ export class ERC4626RPool extends RPool {
       }
       return {
         out: Number(out),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
   }
@@ -79,19 +80,19 @@ export class ERC4626RPool extends RPool {
       // mint
       return {
         inp: Number(this.convertToAssets(out)),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
       // withdraw
       if (out > this.totalSupply()) {
         return {
           inp: Number.POSITIVE_INFINITY,
-          gasSpent: this.swapGasCost,
+          gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
         }
       }
       return {
         inp: Number(this.convertToShares(out)),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
   }

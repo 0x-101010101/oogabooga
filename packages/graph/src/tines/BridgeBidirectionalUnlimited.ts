@@ -8,9 +8,20 @@ export class BridgeUnlimited extends RPool {
     token0: RToken,
     token1: RToken,
     fee: number,
-    swapGasCost = 150_000,
+    swapGasCostBuy = 150_000,
+    swapGasCostSell = 150_000,
   ) {
-    super(address as Address, token0, token1, fee, -1n, -1n, 0, swapGasCost)
+    super(
+      address as Address,
+      token0,
+      token1,
+      fee,
+      -1n,
+      -1n,
+      0,
+      swapGasCostBuy,
+      swapGasCostSell,
+    )
   }
 
   calcOutByIn(
@@ -20,7 +31,7 @@ export class BridgeUnlimited extends RPool {
     if (this.token0.decimals === this.token1.decimals) {
       return {
         out: Math.floor(amountIn * (1 - this.fee)),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
 
@@ -30,7 +41,10 @@ export class BridgeUnlimited extends RPool {
 
     const out = amountIn * 10 ** exponent
 
-    return { out: Math.floor(out * (1 - this.fee)), gasSpent: this.swapGasCost }
+    return {
+      out: Math.floor(out * (1 - this.fee)),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcInByOut(
@@ -40,7 +54,7 @@ export class BridgeUnlimited extends RPool {
     if (this.token0.decimals === this.token1.decimals) {
       return {
         inp: Math.floor(amountOut / (1 - this.fee)),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
 
@@ -49,7 +63,10 @@ export class BridgeUnlimited extends RPool {
       : this.token0.decimals - this.token1.decimals
     const inp = amountOut * 10 ** exponent
 
-    return { inp: Math.floor(inp / (1 - this.fee)), gasSpent: this.swapGasCost }
+    return {
+      inp: Math.floor(inp / (1 - this.fee)),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

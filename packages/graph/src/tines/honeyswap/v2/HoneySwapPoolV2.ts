@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
+import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config'
 import { PoolType, RPool, type RToken } from '../../RPool'
 
 export enum RateType {
@@ -27,7 +28,17 @@ export class HoneySwapRPoolV2 extends RPool {
     isBasketModeMint: boolean,
     isBasketModeRedeem: boolean,
   ) {
-    super(address, token0, token1, 0, -1n, -1n, 0, 150_000)
+    super(
+      address,
+      token0,
+      token1,
+      0,
+      -1n,
+      -1n,
+      0,
+      routeGasEstimates.HONEY_MINT,
+      routeGasEstimates.HONEY_REDEEM,
+    )
     this.isBasketModeMint = isBasketModeMint
     this.isBasketModeRedeem = isBasketModeRedeem
     this.mintFee = mintFee
@@ -143,7 +154,7 @@ export class HoneySwapRPoolV2 extends RPool {
         value: isAmountIn
           ? this.applyFee(amount, direction, true)
           : this.applyFee(amount, direction, false),
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
 
@@ -162,7 +173,10 @@ export class HoneySwapRPoolV2 extends RPool {
       ? this.applyFee(value, direction, true)
       : this.applyFee(value, direction, false)
 
-    return { value: returnValue, gasSpent: this.swapGasCost }
+    return {
+      value: returnValue,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcOutByInWithoutFee(amountIn: bigint, direction: boolean) {

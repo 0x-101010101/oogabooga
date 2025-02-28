@@ -9,13 +9,13 @@ import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
 
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import type { CLTick } from './CLPool.js'
 import {
   PoolType,
   RPool,
   type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
-  TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
 const CL_MAX_POINT = +800000
@@ -90,7 +90,8 @@ export class IzumiPool extends RPool {
       reserve0,
       reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      TYPICAL_SWAP_GAS_COST,
+      routeGasEstimates.IZUMI_BUY,
+      routeGasEstimates.IZUMI_SELL,
     )
 
     this.points = points
@@ -196,7 +197,7 @@ export class IzumiPool extends RPool {
 
       return {
         out: JSBI.toNumber(amountY),
-        gasSpent: this.swapGasCost,
+        gasSpent: this.swapGasCostBuy,
       }
     } else {
       const maxLimitOrderPoint = this.limitOrdersX.at(-1)?.index ?? CL_MIN_POINT
@@ -219,7 +220,7 @@ export class IzumiPool extends RPool {
 
       return {
         out: JSBI.toNumber(amountX),
-        gasSpent: this.swapGasCost,
+        gasSpent: this.swapGasCostSell,
       }
     }
   }
@@ -307,7 +308,7 @@ export class IzumiPool extends RPool {
 
       return {
         inp: JSBI.toNumber(amountY),
-        gasSpent: this.swapGasCost,
+        gasSpent: this.swapGasCostBuy,
       } // to do: consider gas
     } else {
       const maxLimitOrderPoint = this.limitOrdersX.at(-1)?.index ?? CL_MIN_POINT
@@ -334,7 +335,7 @@ export class IzumiPool extends RPool {
 
       return {
         inp: JSBI.toNumber(amountX),
-        gasSpent: this.swapGasCost,
+        gasSpent: this.swapGasCostSell,
       }
     }
   }

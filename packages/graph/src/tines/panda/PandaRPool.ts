@@ -2,7 +2,13 @@ import { BigIntMath } from '@oogabooga/core'
 import type { Address } from 'viem'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../../error/LowSwapAmount'
-import { PoolType, RPool, type RToken } from '../RPool'
+import { routeGasEstimates } from '../../router/gas-helpers/gas-helper-config.js'
+import {
+  PoolType,
+  RPool,
+  type RToken,
+  TYPICAL_MINIMAL_LIQUIDITY,
+} from '../RPool'
 
 const PRICE_SCALE = 10n ** 36n
 
@@ -27,7 +33,17 @@ export class PandaRPool extends RPool {
     readonly minTradeSize: bigint,
     readonly totalRaise: bigint,
   ) {
-    super(address, token0, token1, 0, reserve0, reserve1)
+    super(
+      address,
+      token0,
+      token1,
+      0,
+      reserve0,
+      reserve1,
+      TYPICAL_MINIMAL_LIQUIDITY,
+      routeGasEstimates.PANDA_BUY,
+      routeGasEstimates.PANDA_SELL,
+    )
     this.liquidity = liquidity
     this.price = this.getPrice()
   }
@@ -87,7 +103,10 @@ export class PandaRPool extends RPool {
       const pandaReserveNew =
         (this.liquidity * (this.sqrtPb - sqrtPNew)) / (sqrtPNew * this.sqrtPb)
       const out = Number(this.reserve1 - pandaReserveNew)
-      return { out, gasSpent: this.swapGasCost }
+      return {
+        out,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     } else {
       const pandaReserveNew = this.reserve1 + BigInt(amountIn)
       const sqrtPNew = BigIntMath.max(
@@ -110,7 +129,10 @@ export class PandaRPool extends RPool {
 
       const out = Number(deltaBaseReserve) * (1 - this.sellFee)
 
-      return { out, gasSpent: this.swapGasCost }
+      return {
+        out,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
   }
 
@@ -137,7 +159,10 @@ export class PandaRPool extends RPool {
       const inp = deltaBaseReserve / (1 - this.buyFee)
       this.checkMinTradeSize(BigInt(inp))
 
-      return { inp, gasSpent: this.swapGasCost }
+      return {
+        inp,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     } else {
       const deltaBaseReserve = BigInt(amountOut / (1 - this.sellFee))
 
@@ -155,7 +180,10 @@ export class PandaRPool extends RPool {
       const pandaReserveNew =
         (this.liquidity * (this.sqrtPb - sqrtPNew)) / (sqrtPNew * this.sqrtPb)
       const inp = Number(pandaReserveNew - this.reserve1)
-      return { inp, gasSpent: this.swapGasCost }
+      return {
+        inp,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
   }
 

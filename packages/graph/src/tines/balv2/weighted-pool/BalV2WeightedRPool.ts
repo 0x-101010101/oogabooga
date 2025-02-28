@@ -2,6 +2,7 @@ import invariant from 'tiny-invariant'
 import { formatUnits } from 'viem'
 import { BalancerV2Error } from '../../../error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
+import { routeGasEstimates } from '../../../router'
 import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
 import {
@@ -56,7 +57,10 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const power = base === 1n ? 1n : MathSol.powUpFixed(base, exponent)
     const out = MathSol.mulDownFixed(Bo, MathSol.complementFixed(power))
 
-    return { out: Number(out), gasSpent: this.swapGasCost }
+    return {
+      out: Number(out),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcInByOut(
@@ -70,7 +74,10 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
     const currentInputReserve = this.core.currentReserve(i)
     const currentOutputReserve = this.core.currentReserve(o)
     if (!currentInputReserve || !currentOutputReserve) {
-      return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
 
     invariant(
@@ -100,7 +107,10 @@ export class BalV2WeightedRPool extends BalV2RPool<BalV2WeightedPoolCore> {
       MathSol.complementFixed(this.core.fee),
     )
 
-    return { inp: Number(inp), gasSpent: this.swapGasCost }
+    return {
+      inp: Number(inp),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcCurrentPriceWithoutFee(direction: boolean): number {
@@ -157,7 +167,15 @@ export class BalV2WeightedPoolCore extends BalV2PoolCore {
     const pools: BalV2WeightedRPool[] = []
     for (let i = 0; i < this.tokens.length; ++i)
       for (let j = i + 1; j < this.tokens.length; ++j)
-        pools.push(new BalV2WeightedRPool(this, i, j))
+        pools.push(
+          new BalV2WeightedRPool(
+            this,
+            i,
+            j,
+            routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+            routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+          ),
+        )
     return pools
   }
 }

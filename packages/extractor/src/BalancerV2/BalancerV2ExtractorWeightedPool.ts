@@ -11,6 +11,7 @@ import {
   type LiquidityProviders,
   isPromiseFulfilled,
   isPromiseRejected,
+  routeGasEstimates,
 } from '@oogabooga/graph'
 import {
   type BalV2PoolCore,
@@ -270,7 +271,13 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       for (let j = i + 1; j < core.tokens.length; ++j)
         pools.push(
           new BalancerV2WeightedPoolCode(
-            new BalV2WeightedRPool(core as BalV2WeightedPoolCore, i, j),
+            new BalV2WeightedRPool(
+              core as BalV2WeightedPoolCore,
+              i,
+              j,
+              routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+              routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
+            ),
             provider,
           ),
         )

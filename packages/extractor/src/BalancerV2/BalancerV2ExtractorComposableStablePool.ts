@@ -11,6 +11,7 @@ import {
   type LiquidityProviders,
   isPromiseFulfilled,
   isPromiseRejected,
+  routeGasEstimates,
 } from '@oogabooga/graph'
 import {
   BalV2ComposableStablePoolCore,
@@ -338,6 +339,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
               core as BalV2ComposableStablePoolCore,
               i,
               j,
+              routeGasEstimates.BALANCER_V2_STABLE_BUY,
+              routeGasEstimates.BALANCER_V2_STABLE_SELL,
             ),
             provider,
           ),

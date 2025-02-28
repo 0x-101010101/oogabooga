@@ -9,6 +9,8 @@ import {
 
 export const CL_MIN_TICK = -887272
 export const CL_MAX_TICK = -CL_MIN_TICK - 1
+
+const STEP_GAS_CONSUMPTION = 31_161
 const ZERO = 0n
 
 export interface CLTick {
@@ -102,6 +104,7 @@ export class CLRPool extends RPool {
       reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
       TYPICAL_SWAP_GAS_COST,
+      TYPICAL_SWAP_GAS_COST,
     )
     this.tickSpacing = tickSpacing
     this.liquidity = liquidity
@@ -129,10 +132,16 @@ export class CLRPool extends RPool {
     let outAmount = 0
     let input = amountIn
 
+    let stepCounter = 0
     let startFlag = true
     while (input > 0) {
       if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length)
-        return { out: outAmount, gasSpent: this.swapGasCost }
+        return {
+          out: outAmount,
+          gasSpent:
+            (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+        }
 
       const tick = this.ticks[nextTickToCross] as CLTick
       let nextTickPrice
@@ -199,12 +208,18 @@ export class CLRPool extends RPool {
       }
 
       outAmount += output * (1 - this.fee)
+      stepCounter++
       //logger.info('out', outAmount);
     }
 
     // TODO: to add minimal limit check!
 
-    return { out: outAmount, gasSpent: this.swapGasCost } // TODO: more accurate gas prediction
+    return {
+      out: outAmount,
+      gasSpent:
+        (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+        stepCounter * STEP_GAS_CONSUMPTION,
+    }
   }
 
   calcInByOut(
@@ -218,10 +233,16 @@ export class CLRPool extends RPool {
     let input = 0
     let outBeforeFee = amountOut / (1 - this.fee)
 
+    let stepCounter = 0
     let startFlag = true
     while (outBeforeFee > 0) {
       if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length)
-        return { inp: input, gasSpent: this.swapGasCost }
+        return {
+          inp: input,
+          gasSpent:
+            (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+        }
 
       const nextTick = this.ticks[nextTickToCross] as CLTick
       let nextTickPrice
@@ -286,9 +307,15 @@ export class CLRPool extends RPool {
           nextTickToCross++
         }
       }
+      stepCounter++
     }
 
-    return { inp: input, gasSpent: this.swapGasCost }
+    return {
+      inp: input,
+      gasSpent:
+        (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+        stepCounter * STEP_GAS_CONSUMPTION,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

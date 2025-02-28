@@ -24,7 +24,17 @@ export class CurvePool extends RPool {
     reserve1: bigint,
     ratio = 1, // is used for some pools with liquid stake tokens - like ankrETH
   ) {
-    super(address, token0, token1, fee, reserve0, reserve1, undefined, 90_000)
+    super(
+      address,
+      token0,
+      token1,
+      fee,
+      reserve0,
+      reserve1,
+      undefined,
+      90_000,
+      90_000,
+    )
     this.A = A
     this.D = 0n
     if (address) {
@@ -122,7 +132,10 @@ export class CurvePool extends RPool {
       (direction ? this.rate1 : this.rate0)
     if (Number.parseInt(yNewBI.toString()) < this.minLiquidity)
       throw 'Curve pool OutOfLiquidity'
-    return { out: dy * (1 - this.fee), gasSpent: this.swapGasCost }
+    return {
+      out: dy * (1 - this.fee),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcInByOut(
@@ -144,7 +157,10 @@ export class CurvePool extends RPool {
     )
 
     //if (input < 1) input = 1
-    return { inp: input, gasSpent: this.swapGasCost }
+    return {
+      inp: input,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

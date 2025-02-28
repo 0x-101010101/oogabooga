@@ -2,6 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { BalancerV2Error } from '../../../error/BalancerV2Error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
+import { routeGasEstimates } from '../../../router'
 import { PoolType } from '../../RPool'
 import { MathSol } from '../BalV2Math'
 import {
@@ -190,7 +191,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     direction: boolean,
   ): { out: number; gasSpent: number } {
     if (!amountIn) {
-      return { out: 0, gasSpent: this.swapGasCost }
+      return {
+        out: 0,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
 
     const inputIndex = direction ? this.index0 : this.index1
@@ -236,7 +240,10 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
 
     out = this._scaleDown(out, this.core.tokens[outputIndex].decimals)
 
-    return { out: Number(out), gasSpent: this.swapGasCost }
+    return {
+      out: Number(out),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcInByOut(
@@ -250,7 +257,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     if (!balances[outputIndex] || !balances[inputIndex]) {
       return {
         inp: Number.POSITIVE_INFINITY,
-        gasSpent: this.swapGasCost,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
 
@@ -301,7 +308,7 @@ export class BalV2ComposableStableRPool extends BalV2RPool<BalV2ComposableStable
     amountIn = this._scaleDown(amountIn, this.core.tokens[inputIndex].decimals)
     return {
       inp: Number.parseInt(amountIn.toString()),
-      gasSpent: this.swapGasCost,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
     }
   }
 
@@ -511,7 +518,15 @@ export class BalV2ComposableStablePoolCore extends BalV2PoolCore {
     const pools: BalV2ComposableStableRPool[] = []
     for (let i = 0; i < this.tokens.length; ++i)
       for (let j = i + 1; j < this.tokens.length; ++j)
-        pools.push(new BalV2ComposableStableRPool(this, i, j))
+        pools.push(
+          new BalV2ComposableStableRPool(
+            this,
+            i,
+            j,
+            routeGasEstimates.BALANCER_V2_STABLE_BUY,
+            routeGasEstimates.BALANCER_V2_STABLE_SELL,
+          ),
+        )
     return pools
   }
 }

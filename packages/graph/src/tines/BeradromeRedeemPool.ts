@@ -1,9 +1,8 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
-
-const TYPICAL_SWAP_GAS_COST = 100_000
 
 /**
  * Beradrome Redeem Pool
@@ -29,7 +28,8 @@ export class BeradromeRedeemRPool extends RPool {
       frReserve0,
       0n,
       undefined,
-      TYPICAL_SWAP_GAS_COST,
+      routeGasEstimates.BERADROME_REDEEM,
+      routeGasEstimates.BERADROME_REDEEM,
     )
   }
 
@@ -55,7 +55,10 @@ export class BeradromeRedeemRPool extends RPool {
       )
     }
 
-    return { out: amountIn, gasSpent: this.swapGasCost }
+    return {
+      out: amountIn,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcInByOut(
@@ -76,7 +79,10 @@ export class BeradromeRedeemRPool extends RPool {
       }
     }
 
-    return { inp: amountOut, gasSpent: this.swapGasCost }
+    return {
+      inp: amountOut,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

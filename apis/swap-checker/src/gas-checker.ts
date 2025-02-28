@@ -1,0 +1,103 @@
+import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
+import { type LiquidityProviders, calculateGasMargin } from '@oogabooga/graph'
+import { RouteStatus } from '@oogabooga/graph/tines'
+import type { Address, Hex, PublicClient } from 'viem'
+import type { RouterAPIClient } from './config'
+
+export const testGasEstimateSingle = async (
+  client: PublicClient,
+  router: RouterAPIClient,
+  tokenIn: Address,
+  tokenOut: Address,
+  amount: bigint,
+  account: Address,
+  isProd: boolean,
+  maxSlippage = 0.001,
+  liquidityProviders: LiquidityProviders[] = [],
+): Promise<[boolean, string]> => {
+  const queryStart = performance.now()
+
+  const swapQuery = await router.route.swap.v1.get({
+    query: {
+      tokenIn,
+      tokenOut,
+      amount,
+      to: account,
+      maxSlippage,
+      liquidityProviders,
+    },
+  })
+
+  const queryTime = performance.now() - queryStart
+  if (!swapQuery.data) {
+    const res = 'Swap request failed'
+    logger.warning(res, {
+      tokenIn,
+      tokenOut,
+      amount,
+      account,
+    })
+    return [false, res]
+  }
+  const tradeData = swapQuery.data
+
+  if (tradeData.status === RouteStatus.NoWay) {
+    const res = `🚫 No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
+    logger.info(res)
+    return [false, res]
+  }
+
+  if (!tradeData.hasExecutionArgs) {
+    logger.error('Unexpected no execution args', tradeData)
+    return [false, `Unexpected no execution args ${tradeData}`]
+  }
+
+  const stateOverrides = getUnlimitedBalanceStateOverrides(
+    account,
+    tokenIn,
+    tradeData.routerAddr,
+  )
+
+  const simulationStart = performance.now()
+  const result = await client.simulate({
+    blockNumber: tradeData.blockNumber
+      ? BigInt(tradeData.blockNumber)
+      : undefined,
+    blocks: [
+      {
+        calls: [
+          {
+            from: account,
+            to: tradeData.routerAddr,
+            data: tradeData.routerArgs.txdata as Hex,
+          },
+        ],
+        stateOverrides,
+      },
+    ],
+  })
+  const simulationTime = performance.now() - simulationStart
+  const out = result[0].calls[0]
+
+  if (out.error) {
+    const desc = `Skip: Trade fialed, skipping check`
+    logger.info(desc)
+    return [true, desc]
+  }
+  const gasUsed = Number(result[0].calls[0].gasUsed)
+  const gasEstimated = calculateGasMargin(tradeData.gasSpent)
+  logger.info(
+    `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+  )
+
+  if (gasUsed > gasEstimated) {
+    const desc = `👎 Failed for undervalued gas-estimate: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} gasUsed ${gasUsed} < gasEstimated ${gasEstimated}`
+    logger.error(desc, 'GAS UNDERSTIMATION ERROR', tradeData)
+    return [false, desc]
+  }
+
+  const desc = `✅ Success: gasUsed ${gasUsed} >= gasEstimated ${gasEstimated}`
+  logger.info(desc)
+  return [true, desc]
+}

@@ -17,7 +17,17 @@ export class BridgeStargateV04OneWay extends RPool {
     whitelisted: boolean,
     swapGasCost = 150_000,
   ) {
-    super(id as Address, token0, token1, Number.NaN, 0n, 0n, 0, swapGasCost)
+    super(
+      id as Address,
+      token0,
+      token1,
+      Number.NaN,
+      0n,
+      0n,
+      0,
+      swapGasCost,
+      swapGasCost,
+    )
     this.bridgeState = bridgeState
     this.whitelisted = whitelisted
   }
@@ -52,7 +62,10 @@ export class BridgeStargateV04OneWay extends RPool {
     )
     const out = amountIn - feesTotal
     invariant(out >= 0, 'Error 336')
-    return { out, gasSpent: this.swapGasCost }
+    return {
+      out,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcInByOut(): { inp: number; gasSpent: number } {

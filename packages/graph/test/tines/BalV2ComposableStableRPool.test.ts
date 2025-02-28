@@ -1,5 +1,6 @@
 import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { routeGasEstimates } from '../../src/router'
 import {
   BalV2ComposableStablePoolCore,
   BalV2ComposableStableRPool,
@@ -63,7 +64,15 @@ function createBalV2ComposableStableRPoolsForMultiPool(
   const pools: BalV2ComposableStableRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
-      pools.push(new BalV2ComposableStableRPool(core, i, j))
+      pools.push(
+        new BalV2ComposableStableRPool(
+          core,
+          i,
+          j,
+          routeGasEstimates.BALANCER_V2_STABLE_BUY,
+          routeGasEstimates.BALANCER_V2_STABLE_SELL,
+        ),
+      )
   return pools
 }
 

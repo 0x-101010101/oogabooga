@@ -1,8 +1,7 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
-
-const TYPICAL_SWAP_GAS_COST = 135_000
 
 /**
  * token0 is the base = honey currently
@@ -31,7 +30,8 @@ export class BeradromeRPool extends RPool {
       reserve0,
       reserve1,
       undefined,
-      TYPICAL_SWAP_GAS_COST,
+      routeGasEstimates.BERADROME_BUY,
+      routeGasEstimates.BERADROME_SELL,
     )
     this.virtualReserve0 = virtualReserve0
     this.virtualReserve0Number = Number(virtualReserve0 || '0')
@@ -75,7 +75,10 @@ export class BeradromeRPool extends RPool {
       : this.reserve0Number + this.virtualReserve0Number
     const out = (y * amountIn) / (x / (1 - this.fee) + amountIn)
 
-    return { out, gasSpent: this.swapGasCost }
+    return {
+      out,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -103,7 +106,10 @@ export class BeradromeRPool extends RPool {
     // TODO: check if selling
 
     const input = (x * amountOut) / (1 - this.fee) / (y - amountOut)
-    return { inp: input, gasSpent: this.swapGasCost }
+    return {
+      inp: input,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

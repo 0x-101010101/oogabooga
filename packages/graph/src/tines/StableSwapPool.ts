@@ -1,6 +1,12 @@
 import type { Address } from 'viem'
 import { abs } from '../math'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import {
+  PoolType,
+  RPool,
+  type RToken,
+  TYPICAL_MINIMAL_LIQUIDITY,
+  TYPICAL_SWAP_GAS_COST,
+} from './RPool.js'
 import { getBigInt } from './Utils.js'
 
 interface Rebase {
@@ -100,6 +106,9 @@ export class StableSwapRPool extends RPool {
       reserve1 === undefined
         ? (undefined as unknown as bigint) // for deserialization
         : realReservesToAdjusted(reserve1, total1, decimals1),
+      TYPICAL_MINIMAL_LIQUIDITY,
+      TYPICAL_SWAP_GAS_COST,
+      TYPICAL_SWAP_GAS_COST,
     )
     this.k = 0n
     this.decimals0 = decimals0
@@ -241,7 +250,10 @@ export class StableSwapRPool extends RPool {
     )
       throw new Error('StableSwap OutOfLiquidity')
 
-    return { out, gasSpent: this.swapGasCost }
+    return {
+      out,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -263,7 +275,10 @@ export class StableSwapRPool extends RPool {
     const yNew = y - getBigInt(Math.ceil(amountOut))
     if (yNew < this.minLiquidity) {
       // not possible swap
-      return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
 
     const xNew = this.computeY(yNew, x)
@@ -275,7 +290,10 @@ export class StableSwapRPool extends RPool {
       inp1 /
       (direction ? this.decimalsCompensation0 : this.decimalsCompensation1)
     const inp = Math.max(inp2, 1)
-    return { inp, gasSpent: this.swapGasCost }
+    return {
+      inp,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {

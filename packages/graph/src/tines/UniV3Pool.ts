@@ -1,18 +1,17 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { type CLTick, CL_MAX_TICK, CL_MIN_TICK } from './CLPool.js'
 import {
   PoolType,
   RPool,
   type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
-  TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
 
-const BASE_GAS_CONSUMPTION = 70_000
-const STEP_GAS_CONSUMPTION = 40_000
-
 const ZERO = 0n
+const STEP_GAS_CONSUMPTION = 31_161
+
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
 const c02 = BigInt('0x100000000000000000000000000000000')
 const c03 = BigInt('0xfff97272373d413259a46990580e213a')
@@ -107,7 +106,8 @@ export class UniV3Pool extends RPool {
       reserve0,
       reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      TYPICAL_SWAP_GAS_COST,
+      routeGasEstimates.UNIV3_BUY,
+      routeGasEstimates.UNIV3_SELL,
     )
     this.ticks = ticks
     if (address !== undefined) {
@@ -181,7 +181,12 @@ export class UniV3Pool extends RPool {
         //   logger.info('throwing for out of liquidity')
         //   throw new Error(`UniV3 OutOfLiquidity ${this.address}`)
         // } else
-        return { out: outAmount, gasSpent: this.swapGasCost }
+        return {
+          out: outAmount,
+          gasSpent:
+            (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+        }
       }
 
       let nextTickPrice
@@ -275,8 +280,10 @@ export class UniV3Pool extends RPool {
 
     return {
       out: outAmount,
-      gasSpent: BASE_GAS_CONSUMPTION + STEP_GAS_CONSUMPTION * stepCounter,
-    } // TODO: more accurate gas prediction
+      gasSpent:
+        (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+        stepCounter * STEP_GAS_CONSUMPTION,
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -311,7 +318,12 @@ export class UniV3Pool extends RPool {
     let startFlag = true
     while (outBeforeFee > 0) {
       if (nextTickToCross < 0 || nextTickToCross >= this.ticks.length)
-        return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+        return {
+          inp: Number.POSITIVE_INFINITY,
+          gasSpent:
+            (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+        }
 
       ++stepCounter
       let nextTickPrice
@@ -383,7 +395,9 @@ export class UniV3Pool extends RPool {
 
     return {
       inp: input / (1 - this.fee),
-      gasSpent: BASE_GAS_CONSUMPTION + STEP_GAS_CONSUMPTION * stepCounter,
+      gasSpent:
+        (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
+        stepCounter * STEP_GAS_CONSUMPTION,
     }
   }
 

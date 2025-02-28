@@ -2,7 +2,13 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
+import {
+  PoolType,
+  RPool,
+  type RToken,
+  TYPICAL_MINIMAL_LIQUIDITY,
+} from './RPool.js'
 import { getBigInt, revertPositive } from './Utils.js'
 import { computeHybridLiquidity } from './functions/index.js'
 
@@ -18,7 +24,17 @@ export class ConstantProductRPool extends RPool {
     reserve0: bigint,
     reserve1: bigint,
   ) {
-    super(address, token0, token1, fee, reserve0, reserve1)
+    super(
+      address,
+      token0,
+      token1,
+      fee,
+      reserve0,
+      reserve1,
+      TYPICAL_MINIMAL_LIQUIDITY,
+      routeGasEstimates.UNIV2_BUY,
+      routeGasEstimates.UNIV2_SELL,
+    )
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')
   }
@@ -64,7 +80,10 @@ export class ConstantProductRPool extends RPool {
     if (y - out < this.minLiquidity) {
       throw new LowLiquidityError('CP', 'Low liquidity')
     }
-    return { out, gasSpent: this.swapGasCost }
+    return {
+      out,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
@@ -83,10 +102,16 @@ export class ConstantProductRPool extends RPool {
     const y = direction ? this.reserve1Number : this.reserve0Number
     if (y - amountOut < this.minLiquidity)
       // not possible swap
-      return { inp: Number.POSITIVE_INFINITY, gasSpent: this.swapGasCost }
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
 
     const input = (x * amountOut) / (1 - this.fee) / (y - amountOut)
-    return { inp: input, gasSpent: this.swapGasCost }
+    return {
+      inp: input,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
@@ -217,7 +242,10 @@ export class HybridRPool extends RPool {
       throw new LowLiquidityError('Hybrid', 'Low liquidity')
     }
 
-    return { out: dy, gasSpent: this.swapGasCost }
+    return {
+      out: dy,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcInByOut(
@@ -237,7 +265,10 @@ export class HybridRPool extends RPool {
     )
 
     //if (input < 1) input = 1
-    return { inp: input, gasSpent: this.swapGasCost }
+    return {
+      inp: input,
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
