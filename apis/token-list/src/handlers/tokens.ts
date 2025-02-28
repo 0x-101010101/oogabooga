@@ -23,7 +23,7 @@ const tokenListQuerySchema = t.Object({
 export const tokens = new Elysia().get(
   '/tokens',
   async ({ set, error, query: { chainId } }) => {
-    set.headers['cache-control'] = 's-maxage=450, stale-while-revalidate=900'
+    set.headers['cache-control'] = 'no-store, s-maxage=30'
 
     const chainIdNumber = Number(chainId)
     if (!isExtractorSupportedChainId(chainIdNumber)) {
