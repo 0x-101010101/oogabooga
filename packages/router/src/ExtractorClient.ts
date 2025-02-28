@@ -1,5 +1,5 @@
 // import EventEmitter from 'node:events'
-import { combinePairs, toLowerCaseAddress } from '@oogabooga/core'
+import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { IncrementalPricer } from '@oogabooga/graph'
 import type { ChainId } from '@oogabooga/graph/chain'
@@ -98,11 +98,13 @@ export class ExtractorClient {
     return this.lastUpdatedTimestamp !== 0
   }
 
-  async start() {
-    // extractor can sometimes take a while to start up and start serving requests
-    await this.waitExtractorInit()
+  async start(poolWatching = false) {
     // Constantly looping functions
-    await this.updatePools()
+    if (!poolWatching) {
+      // extractor can sometimes take a while to start up and start serving requests
+      await this.waitExtractorInit()
+      this.startPoolPolling()
+    }
     this.updateRequestedPairs()
   }
 
@@ -203,20 +205,19 @@ export class ExtractorClient {
         allNewPools = allNewPools.concat(pools)
         poolNums.push(pools.length)
       }
-      const updatedPrices = this.pricer.updatePrices(
-        allNewPools.map((p) => p.pool),
-        () =>
-          Array.from(this.poolCodesMap.values())
-            .flat()
-            .map((p) => p.pool),
-      )
+      // Disable this for now as we dont need
+      // const updatedPrices = this.pricer.updatePrices(
+      //   allNewPools.map((p) => p.pool),
+      //   () =>
+      //     Array.from(this.poolCodesMap.values())
+      //       .flat()
+      //       .map((p) => p.pool),
+      // )
       const timing = Math.round(performance.now() - start)
       logger.info(
         `update: ${poolNums.map((n) => n.toString()).join('+')}/${
           this.totalPoolNumber
-        } pools, ${this.tokenMap.size} tokens, ${updatedPrices}/${
-          this.pricer.pricesSize
-        } prices (${timing}ms cpu time)`,
+        } pools, ${this.tokenMap.size} tokens, prices (${timing}ms cpu time)`,
       )
       this.lastUpdatedTimestamp = Date.now()
       if (this.debugPrint)
@@ -231,7 +232,64 @@ export class ExtractorClient {
     }
   }
 
-  private async updatePools(): Promise<void> {
+  updateState({
+    blockNumber,
+    gasPrice,
+    pools,
+  }: { blockNumber: number; gasPrice: number; pools: PoolCode[] }) {
+    const start = performance.now()
+
+    if (blockNumber < (this.lastProcessedBlock ?? 0)) {
+      logger.warning(
+        `Received block number ${blockNumber} is less than last processed block ${this.lastProcessedBlock}`,
+      )
+      return
+    }
+
+    this.lastProcessedBlock = blockNumber
+    this.currentGasPrice = gasPrice
+
+    this.poolCodesMap.clear()
+    this.totalPoolNumber = pools.length
+
+    pools.forEach((p) => {
+      const t0 = p.pool.token0 as Token
+      const t1 = p.pool.token1 as Token
+      this.tokenMap.set(tokenId(t0.address), t0)
+      this.tokenMap.set(tokenId(t1.address), t1)
+
+      const id = tokenPairId(t0.address, t1.address)
+      const pl = this.poolCodesMap.get(id)
+
+      if (pl === undefined) {
+        this.poolCodesMap.set(id, [p])
+      } else {
+        pl.push(p)
+      }
+    })
+
+    // Currently not using incremental pricer
+    // const updatedPrices = this.pricer.updatePrices(
+    //   pools.map((p) => p.pool),
+    //   () =>
+    //     Array.from(this.poolCodesMap.values())
+    //       .flat()
+    //       .map((p) => p.pool),
+    // )
+
+    this.lastUpdatedTimestamp = Date.now()
+
+    const timing = Math.round(performance.now() - start)
+    logger.info(
+      `Update state: ${blockNumber} ${pools.length} pools, ${this.tokenMap.size} tokens, (${timing}ms cpu time)`,
+    )
+  }
+
+  private startPoolPolling() {
+    loopInterval(async () => this.updatePools(), this.poolUpdateInterval)
+  }
+
+  async updatePools(): Promise<void> {
     try {
       const url = `${this.extractorServer}/pool-codes-bin?stateId=${this.dataStateId}`
       if (DEBUG_PRINT) logger.info(url)
@@ -294,20 +352,19 @@ export class ExtractorClient {
           poolNums.push(pools.length)
           this.dataStateId = stateId
         }
-        const updatedPrices = this.pricer.updatePrices(
-          allNewPools.map((p) => p.pool),
-          () =>
-            Array.from(this.poolCodesMap.values())
-              .flat()
-              .map((p) => p.pool),
-        )
+        // Disabled currently
+        // const updatedPrices = this.pricer.updatePrices(
+        //   allNewPools.map((p) => p.pool),
+        //   () =>
+        //     Array.from(this.poolCodesMap.values())
+        //       .flat()
+        //       .map((p) => p.pool),
+        // )
         const timing = Math.round(performance.now() - start)
         logger.info(
           `update: ${poolNums.map((n) => n.toString()).join('+')}/${
             this.totalPoolNumber
-          } pools, ${this.tokenMap.size} tokens, ${updatedPrices}/${
-            this.pricer.pricesSize
-          } prices (${timing}ms cpu time)`,
+          } pools, ${this.tokenMap.size} tokens, (${timing}ms cpu time)`,
         )
         this.lastUpdatedTimestamp = Date.now()
       } else {
@@ -316,8 +373,6 @@ export class ExtractorClient {
     } catch (e) {
       logger.extractorError(`Pool download failed`, e)
     }
-    // Schedule after this ends, better than setInterval
-    setTimeout(() => this.updatePools(), this.poolUpdateInterval)
   }
 
   private async updateRequestedPairs(): Promise<void> {

@@ -29,21 +29,25 @@ export const prices = new Elysia({ prefix: `/price/v1` })
     '',
     ({
       set,
-      query: { currency = Currency.USD, oldPrices },
-      extractorClient,
+      query: {
+        currency = Currency.USD,
+        // oldPrices
+      },
+      // extractorClient,
       priceProvider,
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}, s-maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
 
-      if (
-        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
-          true &&
-        oldPrices !== true
-      ) {
-        return currency === Currency.USD ? extractorClient.getPrices() : {}
-      }
+      // Disable incremental mode for now
+      // if (
+      //   ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
+      //     true &&
+      //   oldPrices !== true
+      // ) {
+      //   return currency === Currency.USD ? extractorClient.getPrices() : {}
+      // }
 
       // Inject bera as zeroaddress on prices if it exists
       const prices = { ...priceProvider.prices[currency] }

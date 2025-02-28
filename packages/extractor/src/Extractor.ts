@@ -1,6 +1,8 @@
+import EventEmitter from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { PoolCode } from '@oogabooga/graph/router'
+import type Redis from 'ioredis'
 import type { Address, PublicClient } from 'viem'
 import {
   AlgebraExtractor,
@@ -38,6 +40,8 @@ import {
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 
+export class BlockEmitter extends EventEmitter {}
+
 export type ExtractorConfig = {
   client: PublicClient
   factoriesV2?: FactoryV2[]
@@ -66,6 +70,7 @@ export type ExtractorConfig = {
   maxCallsInOneBatch?: number
   maxBatchesSimultaniously?: number
   debug?: boolean
+  publisher: Redis
 } & Record<string, any>
 
 // TODO: cache for not-existed pools?
@@ -99,6 +104,7 @@ export class Extractor {
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
   readonly logFilter: LogFilter2
+  blockEmitter: EventEmitter
   cacheDir: string
   logging?: boolean
   requestStartedNum = 0
@@ -122,6 +128,8 @@ export class Extractor {
     this.logging = Boolean(args.logging)
     this.debug = Boolean(args.debug)
     this.client = args.client
+    this.blockEmitter = new BlockEmitter()
+
     this.multiCallAggregator = new MultiCallAggregator(
       args.client,
       args.maxCallsInOneBatch ?? DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH,
@@ -139,6 +147,7 @@ export class Extractor {
       this.client,
       args.logDepth,
       args.logType ?? LogFilterType.OneCall,
+      this.blockEmitter,
       args.logging,
     )
     if (args.factoriesV2 && args.factoriesV2.length > 0)

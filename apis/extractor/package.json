@@ -22,11 +22,12 @@
     "start-debug": "bun --inspect-brk src/index.ts"
   },
   "dependencies": {
-    "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
-    "@oogabooga/token-list-api": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/extractor": "workspace:*",
     "@oogabooga/graph": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
+    "ioredis": "5.5.0",
     "viem": "2.23.5"
   },
   "devDependencies": {

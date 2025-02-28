@@ -1,5 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import type { AbiEvent, Address } from 'abitype'
+import type { BlockEmitter } from 'src'
 import {
   type Block,
   type Filter,
@@ -92,6 +93,7 @@ export class LogFilter2 {
   filters: FilterMy[] = []
   blockProcessing = false
   filter: Filter | undefined
+  readonly blockEmitter: BlockEmitter
   debug: boolean
 
   unWatchBlocks?: WatchBlocksReturnType
@@ -108,11 +110,13 @@ export class LogFilter2 {
     client: PublicClient,
     depth: number,
     logType: LogFilterType,
+    blockEmitter: BlockEmitter,
     debug = false,
   ) {
     this.client = client
     this.depth = depth
     this.logType = logType
+    this.blockEmitter = blockEmitter
     this.debug = debug === true
   }
 
@@ -251,6 +255,7 @@ export class LogFilter2 {
                 params: [{ blockHash: block.hash, topics: [this.topicsAll] }],
               })
               this.sortAndProcessLogs(block.hash, logs as Log[])
+              this.blockEmitter.emit('new-block', block.number)
               logger.info(
                 `Processed block [${block.number}] (${Math.round(performance.now() - start)}ms)`,
               )

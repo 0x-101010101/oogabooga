@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, tokenListApi } from './config.js'
-
+import { serializePoolsBinary } from '@oogabooga/graph'
 import express, {
   type ErrorRequestHandler,
   type Express,
   type Response,
 } from 'express'
+import { CHAIN_ID, tokenListApi } from './config.js'
 import extractor from './extractor.js'
 import extractorInsights from './handlers/extractor-insights/index.js'
 import integrations from './handlers/integrations/index.js'
@@ -14,6 +14,7 @@ import poolCodesBin from './handlers/pool-codes-bin/index.js'
 import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
 import requestedPairs from './handlers/requested-pairs/index.js'
 import token from './handlers/token/index.js'
+import { publisher } from './publisher.js'
 import { getTokens } from './tokens.js'
 
 export const initApi = async () => {
@@ -30,6 +31,26 @@ export const initApi = async () => {
   extractor.start(tokens).catch((err) => {
     logger.error('Failed to start extractor', err)
     return process.exit(1)
+  })
+
+  extractor.blockEmitter.on('new-block', (blockNumber) => {
+    // Don't run if not started yet
+    if (!extractor.isStarted()) return
+
+    const poolCodes = extractor.getCurrentPoolCodes()
+    const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
+
+    const lastPoolsBlob = serializePoolsBinary(
+      poolCodes,
+      blockNumber,
+      gasPrice,
+      {
+        stateId: 1,
+        prevStateId: 0,
+      },
+    )
+
+    publisher.publish('pool-codes', Buffer.from(lastPoolsBlob))
   })
 
   app.set('json replacer', (_key: string, value: any) =>

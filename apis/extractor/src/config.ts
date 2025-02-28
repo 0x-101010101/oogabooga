@@ -82,10 +82,12 @@ export const {
   CHAIN_ID,
   NODE_ENV,
   TOKEN_LIST_API,
+  PUBLISHER_REDIS_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
   TOKEN_LIST_API: z.string().url(),
+  PUBLISHER_REDIS_URL: z.string().url(),
 })
 
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
