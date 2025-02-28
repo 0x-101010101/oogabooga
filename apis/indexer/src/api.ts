@@ -156,8 +156,7 @@ export const index = new Elysia()
             })),
       )
       .get('/general/landing-page', async ({ error, set, swapAnalytics }) => {
-        set.headers['cache-control'] =
-          's-maxage=300, stale-while-revalidate=86400'
+        set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
         const [generalStats, integrations] = await Promise.all([
           swapAnalytics.getLandingPageStats(),
           getIntegrations(),
@@ -173,8 +172,7 @@ export const index = new Elysia()
         }
       })
       .get('/general', async ({ error, set, swapAnalytics }) => {
-        set.headers['cache-control'] =
-          's-maxage=300, stale-while-revalidate=86400'
+        set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
         const generalStats = await swapAnalytics.getGeneralStats()
 
         if (generalStats === null) {
