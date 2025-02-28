@@ -2,7 +2,7 @@ import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { getEnvOrThrow } from '@oogabooga/core'
 import '@oogabooga/core/elysia'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
-import { z } from '@oogabooga/core/zod'
+import { z, zBoolean } from '@oogabooga/core/zod'
 import type {
   ExtractorConfig,
   FactoryAlgebra,
@@ -83,11 +83,13 @@ export const {
   NODE_ENV,
   TOKEN_LIST_API,
   PUBLISHER_REDIS_URL,
+  ENABLE_POOL_WATCHING,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
   TOKEN_LIST_API: z.string().url(),
   PUBLISHER_REDIS_URL: z.string().url(),
+  ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)

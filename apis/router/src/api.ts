@@ -31,7 +31,7 @@ export async function start() {
     priceProvider.updatePriceForAllBase()
 
   if (ENABLE_POOL_WATCHING) {
-    redisSub.subscribe('pool-codes', (err, count) => {
+    redisSub.subscribe(`pool-codes-${CHAIN_ID}`, (err, count) => {
       if (err) {
         // Just like other commands, subscribe() can fail for some reasons,
         // ex network issues.

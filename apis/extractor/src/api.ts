@@ -5,7 +5,7 @@ import express, {
   type Express,
   type Response,
 } from 'express'
-import { CHAIN_ID, tokenListApi } from './config.js'
+import { CHAIN_ID, ENABLE_POOL_WATCHING, tokenListApi } from './config.js'
 import extractor from './extractor.js'
 import extractorInsights from './handlers/extractor-insights/index.js'
 import integrations from './handlers/integrations/index.js'
@@ -33,25 +33,30 @@ export const initApi = async () => {
     return process.exit(1)
   })
 
-  extractor.blockEmitter.on('new-block', (blockNumber) => {
-    // Don't run if not started yet
-    if (!extractor.isStarted()) return
+  if (ENABLE_POOL_WATCHING) {
+    logger.info('Pool watching enabled')
+    extractor.blockEmitter.on('new-block', (blockNumber) => {
+      // Don't run if not started yet
+      if (!extractor.isStarted()) return
 
-    const poolCodes = extractor.getCurrentPoolCodes()
-    const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
+      const poolCodes = extractor.getCurrentPoolCodes()
+      const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
 
-    const lastPoolsBlob = serializePoolsBinary(
-      poolCodes,
-      blockNumber,
-      gasPrice,
-      {
-        stateId: 1,
-        prevStateId: 0,
-      },
-    )
+      const lastPoolsBlob = serializePoolsBinary(
+        poolCodes,
+        blockNumber,
+        gasPrice,
+        {
+          stateId: 1,
+          prevStateId: 0,
+        },
+      )
 
-    publisher.publish('pool-codes', Buffer.from(lastPoolsBlob))
-  })
+      publisher.publish(`pool-codes-${CHAIN_ID}`, Buffer.from(lastPoolsBlob))
+    })
+  } else {
+    logger.info('Pool watching disabled')
+  }
 
   app.set('json replacer', (_key: string, value: any) =>
     typeof value === 'bigint' ? value.toString() : value,
