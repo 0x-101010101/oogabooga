@@ -2,7 +2,6 @@ import EventEmitter from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { PoolCode } from '@oogabooga/graph/router'
-import type Redis from 'ioredis'
 import type { Address, PublicClient } from 'viem'
 import {
   AlgebraExtractor,
@@ -70,7 +69,6 @@ export type ExtractorConfig = {
   maxCallsInOneBatch?: number
   maxBatchesSimultaniously?: number
   debug?: boolean
-  publisher: Redis
 } & Record<string, any>
 
 // TODO: cache for not-existed pools?
