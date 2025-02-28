@@ -75,6 +75,10 @@ export const management = new Elysia()
     'image',
     async ({ body }) => {
       const name = body.image.name.replaceAll(' ', '')
+      if (await s3.file(name).exists()) {
+        throw new Error('File already exists')
+      }
+
       const image = await (await Jimp.read(await body.image.arrayBuffer()))
         .resize({
           h: 256,
