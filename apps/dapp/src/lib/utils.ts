@@ -104,7 +104,7 @@ export const getNumberFromBigIntTokenAmount = (
   number ? Number.parseFloat(formatUnits(number ?? 0n, tokenDecimals ?? 18)) : 0
 
 export const formatPercent = (value?: number) =>
-  value || value === 0 ? `${roundAmount(value * 100, 2)}%` : '-'
+  value || value === 0 ? `${roundAmount(value * 100, 2)}%` : '0%'
 
 export const formatPriceData = (
   tokenBalanceResult?: string | number | bigint | undefined,

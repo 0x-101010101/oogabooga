@@ -1,5 +1,6 @@
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
+import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import type { TradeData } from '@/hooks/use-trade-data'
 import { TRADE_INFO_TOOlTIPS } from '@/lib/constants'
 import {
@@ -10,7 +11,6 @@ import {
 } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useMemo } from 'react'
 import { Skeleton } from '../ui/skeleton'
 
 type TradeInfoProps = {
@@ -28,30 +28,31 @@ const TradeInfo = ({
   estimatedGasCost,
   isLoading,
 }: TradeInfoProps) => {
+  const swapForm = useSwapFormContext()
+  const toTokenStyledAmount = swapForm.watch('toTokenStyledAmount')
+
   const slippage = useOBPersistedStore.use.slippage()
   const toToken = useOBStore.use.toToken()
 
   const isRefreshing = useOBStore.use.isRefreshing()
 
-  const priceImpact = useMemo(
-    () => -1 * Number(tradeData?.priceImpact),
-    [tradeData?.priceImpact],
-  )
+  const isTokenAmount = !!toTokenStyledAmount && toTokenStyledAmount !== '0'
 
-  const minAmountOut = useMemo(
-    () =>
-      tradeData?.hasExecutionArgs
-        ? tradeData?.routerArgs?.swapTokenInfo.outputMin
-        : undefined,
-    [tradeData],
-  )
+  const priceImpact = isTokenAmount
+    ? -1 * Number(tradeData?.priceImpact)
+    : undefined
+
+  const minAmountOut =
+    isTokenAmount && tradeData?.hasExecutionArgs
+      ? tradeData?.routerArgs?.swapTokenInfo.outputMin
+      : undefined
 
   const { feeAmount } = useFeeAmount({
     amountOutFee: tradeData?.amountOutFee ?? 0n,
   })
 
   const gasCost = estimatedGasCost
-    ? estimatedGasCost > MIN_GAS_COST
+    ? isTokenAmount && estimatedGasCost > MIN_GAS_COST
       ? roundAmount(estimatedGasCost)
       : `${`<$${MIN_GAS_COST}`}`
     : '-'
@@ -82,7 +83,9 @@ const TradeInfo = ({
         {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
-          <p>{(priceImpact > 0 ? '+' : '') + formatPercent(priceImpact)}</p>
+          <p>
+            {((priceImpact ?? 0) > 0 ? '+' : '') + formatPercent(priceImpact)}
+          </p>
         )}
       </div>
       <div className="flex justify-between">

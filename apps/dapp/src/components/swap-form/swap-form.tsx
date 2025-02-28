@@ -54,7 +54,7 @@ const SwapForm = ({
 
   const { chainId } = useObConfig()
 
-  const fromTokenAmount = swapForm.watch('fromTokenAmount')
+  const fromTokenStyledAmount = swapForm.watch('fromTokenStyledAmount')
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -97,7 +97,7 @@ const SwapForm = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (tradeData?.assumedAmountOut) {
+    if (tradeData?.assumedAmountOut && Number(fromTokenStyledAmount) !== 0) {
       const toTokenAmountValue = Number(
         formatBigIntTokenAmount(tradeData?.assumedAmountOut, toToken.decimals),
       )
@@ -111,15 +111,11 @@ const SwapForm = ({
       swapForm.setValue('toTokenAmount', '')
       swapForm.setValue('toTokenStyledAmount', '')
     }
-  }, [tradeData?.assumedAmountOut, tradeData?.tokens[tradeData.tokenTo]])
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    if (!fromTokenAmount || fromTokenAmount === '0') {
-      swapForm.setValue('toTokenAmount', '')
-      swapForm.setValue('fromTokenStyledAmount', '0')
-    }
-  }, [fromTokenAmount])
+  }, [
+    tradeData?.assumedAmountOut,
+    tradeData?.tokens[tradeData.tokenTo],
+    fromTokenStyledAmount,
+  ])
 
   const isHighPriceImpact = useMemo(
     () => Number(tradeData?.priceImpact) > HIGH_PRICE_IMPACT_VALUE,

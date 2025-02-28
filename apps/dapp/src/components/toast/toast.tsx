@@ -79,7 +79,9 @@ const Toast = ({
       {type === 'pending' && <ObLoader />}
 
       <div>
-        <div className="flex flex-row gap-1 items-center w-full">
+        <div
+          className={`flex flex-row gap-1 ${tokenInfo && type === 'success' ? 'items-start' : 'items-center'} w-full`}
+        >
           {type === 'notification' && (
             <Image
               src="/icons/notification.png"
