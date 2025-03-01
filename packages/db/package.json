@@ -23,7 +23,7 @@
     "viem": "2.23.5"
   },
   "devDependencies": {
-    "drizzle-kit": "0.30.3",
+    "drizzle-kit": "0.30.5",
     "@oogabooga/typescript-config": "workspace:*"
   }
 }
