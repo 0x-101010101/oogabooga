@@ -407,7 +407,7 @@ export class HoneySwapExtractorV2 {
           args.assetAmount,
           Number(log.blockNumber),
         )
-        logger.info(`HoneySwapV2: Honey minted ${args.assetAmount}`)
+        logger.debug(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return ['eventKnown', eventName]
       }
 

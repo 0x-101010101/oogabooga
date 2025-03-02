@@ -39,6 +39,8 @@ export const initApi = async () => {
       // Don't run if not started yet
       if (!extractor.isStarted()) return
 
+      logger.info(`Emitting block pools: ${blockNumber}`)
+
       const poolCodes = extractor.getCurrentPoolCodes()
       const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
 

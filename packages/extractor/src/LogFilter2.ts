@@ -164,8 +164,10 @@ export class LogFilter2 {
       )
     } else {
       this.unWatchBlocks = this.client.watchBlocks({
-        onBlock: async (block) => {
-          this.addBlock(block, true)
+        onBlock: (block) => {
+          this.addBlock(block, true).then(() => {
+            this.blockEmitter.emit('new-block', Number(block.number))
+          })
         },
         onError: (e) => {
           logger.extractorError('watchBlocks error', e)
@@ -223,7 +225,7 @@ export class LogFilter2 {
     this.processNewLogs()
   }
 
-  addBlock(_block: Block, isGoal: boolean) {
+  async addBlock(_block: Block, isGoal: boolean): Promise<void> {
     const start = performance.now()
     const block = new BlockParams(_block)
     if (block.number === null || block.hash === null) {
@@ -243,9 +245,12 @@ export class LogFilter2 {
       this.restart()
     }
 
+    let promiseGetLogs: Promise<void> | undefined
+    let promiseSyncUp: Promise<void> | undefined
+
     switch (this.logType) {
       case LogFilterType.OneCall:
-        repeatAsync(
+        promiseGetLogs = repeatAsync(
           10, // For example dRPC for BSC often 'forgets' recently returned watchBlock blocks. But 'recalls' at second request
           1000,
           async () => {
@@ -255,7 +260,6 @@ export class LogFilter2 {
                 params: [{ blockHash: block.hash, topics: [this.topicsAll] }],
               })
               this.sortAndProcessLogs(block.hash, logs as Log[])
-              this.blockEmitter.emit('new-block', block.number)
               logger.info(
                 `Processed block [${block.number}] (${Math.round(performance.now() - start)}ms)`,
               )
@@ -269,7 +273,7 @@ export class LogFilter2 {
         )
         break
       case LogFilterType.MultiCall:
-        Promise.all(
+        promiseGetLogs = Promise.all(
           this.eventsAll.map((event) =>
             this.client.getLogs({
               blockHash: block.hash as `0x${string}`,
@@ -282,14 +286,16 @@ export class LogFilter2 {
         )
         break
       case LogFilterType.SelfFilter:
-        this.client.getLogs({ blockHash: block.hash as `0x${string}` }).then(
-          (logs) =>
-            this.sortAndProcessLogs(
-              block.hash,
-              logs.filter((l) => this.topicsAll.includes(l.topics[0] ?? '')),
-            ),
-          backupPlan,
-        )
+        promiseGetLogs = this.client
+          .getLogs({ blockHash: block.hash as `0x${string}` })
+          .then(
+            (logs) =>
+              this.sortAndProcessLogs(
+                block.hash,
+                logs.filter((l) => this.topicsAll.includes(l.topics[0] ?? '')),
+              ),
+            backupPlan,
+          )
         break
       default:
         logger.extractorError(
@@ -297,16 +303,20 @@ export class LogFilter2 {
         )
     }
     if (this.lastProcessedBlock && !this.blockHashMap.has(block.parentHash))
-      repeatAsync(
+      promiseSyncUp = repeatAsync(
         10,
         1000,
-        () =>
-          this.client
+        async () => {
+          logger.info('Adding blocks backwards', block.number, block.parentHash)
+          return this.client
             .getBlock({ blockHash: block.parentHash })
-            .then((b) => this.addBlock(b, false)),
+            .then((b) => this.addBlock(b, false))
+        },
         (e) =>
           logger.extractorError('getBlock failed !!!!!!!!!!!!!!!!!!!!!!', e),
       )
+
+    await Promise.all([promiseGetLogs, promiseSyncUp])
   }
 
   processNewLogs() {
