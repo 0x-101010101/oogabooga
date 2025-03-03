@@ -11,25 +11,16 @@ import {
   createPublicClient,
   parseEther,
 } from 'viem'
-import { berachainTestnetbArtio } from 'viem/chains'
 
 export const {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  ROUTER_URL_BARTIO_DEV,
-  ROUTER_URL_BARTIO_PROD,
-  // ROUTER_URL_CARTIO_PROD,
-  // ROUTER_URL_CARTIO_DEV,
   ROUTER_URL_MAINNET_PROD,
   ROUTER_URL_MAINNET_DEV,
   RPC_URL_MAINNET,
 } = getEnvVarsWithBase({
   PORT: zPort(95),
-  ROUTER_URL_BARTIO_PROD: z.string().url(),
-  ROUTER_URL_BARTIO_DEV: z.string().url(),
-  // ROUTER_URL_CARTIO_PROD: z.string().url(),
-  // ROUTER_URL_CARTIO_DEV: z.string().url(),
   ROUTER_URL_MAINNET_PROD: z.string().url(),
   ROUTER_URL_MAINNET_DEV: z.string().url(),
   RPC_URL_MAINNET: z.string().url(),
@@ -45,7 +36,7 @@ export type Trades = {
 }[]
 
 export const supportedChainId = [
-  ChainId.BERACHAIN_BARTIO,
+  // ChainId.BERACHAIN_BARTIO,
   // ChainId.BERACHAIN_CARTIO,
   ChainId.BERACHAIN,
 ] as const
@@ -59,29 +50,29 @@ type Config = {
 }
 
 export const CONFIG = {
-  [ChainId.BERACHAIN_BARTIO]: {
-    trades: [
-      {
-        tokenIn: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
-        tokenOut: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
-        amount: parseEther('1'),
-      },
-      {
-        tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
-        tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
-        amount: parseEther('10'),
-      },
-    ],
-    client: createPublicClient({
-      transport: http(),
-      chain: berachainTestnetbArtio,
-      batch: {
-        multicall: true,
-      },
-    }),
-    prodRouter: ROUTER_URL_BARTIO_PROD,
-    devRouter: ROUTER_URL_BARTIO_DEV,
-  },
+  // [ChainId.BERACHAIN_BARTIO]: {
+  //   trades: [
+  //     {
+  //       tokenIn: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
+  //       tokenOut: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
+  //       amount: parseEther('1'),
+  //     },
+  //     {
+  //       tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
+  //       tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
+  //       amount: parseEther('10'),
+  //     },
+  //   ],
+  //   client: createPublicClient({
+  //     transport: http(),
+  //     chain: berachainTestnetbArtio,
+  //     batch: {
+  //       multicall: true,
+  //     },
+  //   }),
+  //   prodRouter: ROUTER_URL_BARTIO_PROD,
+  //   devRouter: ROUTER_URL_BARTIO_DEV,
+  // },
   // [ChainId.BERACHAIN_CARTIO]: {
   //   trades: [
   //     {
