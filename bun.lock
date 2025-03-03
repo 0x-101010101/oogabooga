@@ -100,7 +100,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
         "hono": "4.7.2",
-        "ponder": "0.9.19",
+        "ponder": "0.9.24",
         "viem": "2.23.5",
       },
       "devDependencies": {
@@ -114,7 +114,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
         "hono": "4.7.2",
-        "ponder": "0.9.19",
+        "ponder": "0.9.24",
         "viem": "2.23.5",
       },
       "devDependencies": {
@@ -547,7 +547,7 @@
       "version": "0.0.1",
       "dependencies": {
         "drizzle-orm": "0.39.3",
-        "ponder": "0.9.19",
+        "ponder": "0.9.24",
         "viem": "2.23.5",
       },
       "devDependencies": {
@@ -3647,6 +3647,8 @@
 
     "pg-connection-string": ["pg-connection-string@2.7.0", "", {}, "sha512-PI2W9mv53rXJQEOb8xNR8lH7Hr+EKa6oJa38zsK0S/ky2er16ios1wLKhZyxzD7jUReiWokc9WK5nxSnC7W1TA=="],
 
+    "pg-copy-streams": ["pg-copy-streams@6.0.6", "", { "dependencies": { "obuf": "^1.1.2" } }, "sha512-Z+Dd2C2NIDTsjyFKmc6a9QLlpM8tjpERx+43RSx0WmL7j3uNChERi3xSvZUL0hWJ1oRUn4S3fhyt3apdSrTyKQ=="],
+
     "pg-int8": ["pg-int8@1.0.1", "", {}, "sha512-WCtabS6t3c8SkpDBUlb1kjOs7l66xsGdKpIPZsg4wR+B3+u9UAum2odSsF9tnvxg80h4ZxLWMy4pRjOsFIqQpw=="],
 
     "pg-numeric": ["pg-numeric@1.0.2", "", {}, "sha512-BM/Thnrw5jm2kKLE5uJkXqqExRUY/toLHda65XgFTBTFYZyopbKjBe29Ii3RbkvlsMoFwD+tHeGaCjjv0gHlyw=="],
@@ -3687,7 +3689,7 @@
 
     "polite-json": ["polite-json@4.0.1", "", {}, "sha512-8LI5ZeCPBEb4uBbcYKNVwk4jgqNx1yHReWoW4H4uUihWlSqZsUDfSITrRhjliuPgxsNPFhNSudGO2Zu4cbWinQ=="],
 
-    "ponder": ["ponder@0.9.19", "", { "dependencies": { "@babel/code-frame": "^7.23.4", "@commander-js/extra-typings": "^12.0.1", "@electric-sql/pglite": "0.2.13", "@escape.tech/graphql-armor-max-aliases": "^2.3.0", "@escape.tech/graphql-armor-max-depth": "^2.2.0", "@escape.tech/graphql-armor-max-tokens": "^2.3.0", "@hono/node-server": "1.13.3", "@ponder/utils": "0.2.3", "abitype": "^0.10.2", "commander": "^12.0.0", "conf": "^12.0.0", "dataloader": "^2.2.2", "detect-package-manager": "^3.0.2", "dotenv": "^16.3.1", "drizzle-orm": "0.39.3", "glob": "^10.3.10", "graphql": "^16.8.1", "graphql-yoga": "^5.3.0", "http-terminator": "^3.2.0", "ink": "^4.4.1", "kysely": "^0.26.3", "pg": "^8.11.3", "pg-connection-string": "^2.6.2", "pg-query-emscripten": "5.1.0", "picocolors": "^1.0.0", "pino": "^8.16.2", "prom-client": "^15.0.0", "react": "^18.2.0", "semver": "^7.7.1", "stacktrace-parser": "^0.1.10", "superjson": "^2.2.2", "vite": "5.0.7", "vite-node": "1.0.2", "vite-tsconfig-paths": "4.3.1" }, "peerDependencies": { "hono": ">=4.5", "typescript": ">=5.0.4", "viem": ">=2" }, "optionalPeers": ["typescript"], "bin": { "ponder": "dist/esm/bin/ponder.js" } }, "sha512-E4V49c5ilNepbDKKyzRT9KSzOTu+x+N76QMiURBZIpdQURT2uXDqK7dGq9gLsqSFS3Wx7Dc1dEtmjuCxz9e+Xg=="],
+    "ponder": ["ponder@0.9.24", "", { "dependencies": { "@babel/code-frame": "^7.23.4", "@commander-js/extra-typings": "^12.0.1", "@electric-sql/pglite": "0.2.13", "@escape.tech/graphql-armor-max-aliases": "^2.3.0", "@escape.tech/graphql-armor-max-depth": "^2.2.0", "@escape.tech/graphql-armor-max-tokens": "^2.3.0", "@hono/node-server": "1.13.3", "@ponder/utils": "0.2.3", "abitype": "^0.10.2", "commander": "^12.0.0", "conf": "^12.0.0", "dataloader": "^2.2.2", "detect-package-manager": "^3.0.2", "dotenv": "^16.3.1", "drizzle-orm": "0.39.3", "glob": "^10.3.10", "graphql": "^16.8.1", "graphql-yoga": "^5.3.0", "http-terminator": "^3.2.0", "ink": "^4.4.1", "kysely": "^0.26.3", "pg": "^8.11.3", "pg-connection-string": "^2.6.2", "pg-copy-streams": "^6.0.6", "pg-query-emscripten": "5.1.0", "picocolors": "^1.0.0", "pino": "^8.16.2", "prom-client": "^15.0.0", "react": "^18.2.0", "semver": "^7.7.1", "stacktrace-parser": "^0.1.10", "superjson": "^2.2.2", "vite": "5.0.7", "vite-node": "1.0.2", "vite-tsconfig-paths": "4.3.1" }, "peerDependencies": { "hono": ">=4.5", "typescript": ">=5.0.4", "viem": ">=2" }, "optionalPeers": ["typescript"], "bin": { "ponder": "dist/esm/bin/ponder.js" } }, "sha512-PDHiPjpgFmt3ChP2x3lw7wXgWHBX0z+kzuBbnmbtoQnyD9f+bK1910sSC77xA6Uhy4VfqxR7XPcAKF/rSRSCTg=="],
 
     "pony-cause": ["pony-cause@2.1.11", "", {}, "sha512-M7LhCsdNbNgiLYiP4WjsfLUuFmCfnjdF6jKe2R9NKl4WFN+HZPGHJZ9lnLP7f9ZnKe3U9nuWD0szirmj+migUg=="],
 
