@@ -1,5 +1,5 @@
 import { config } from '@/components/providers/providers'
-import { useInfiniteLoadingToast } from '@/hooks/swap/use-infinite-loading-toast'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { logger } from '@/lib/pino'
@@ -15,7 +15,7 @@ type UseWaitForSwapReceiptParams = {
 export const useWaitForSwapReceipt = ({
   onSuccess,
 }: UseWaitForSwapReceiptParams) => {
-  const { showInfiniteLoadingToast } = useInfiniteLoadingToast()
+  const { showErrorToast } = useErrorToast()
   const swapReceipts = useOBStore.use.swapReceipts()
 
   const toggleIsPending = useOBStore.use.toggleSwapReceiptPending()
@@ -81,7 +81,13 @@ export const useWaitForSwapReceipt = ({
         })
         .catch((_e) => {
           toggleIsPending(swapReceipt.hash!)
-          showInfiniteLoadingToast(swapReceipt.hash)
+
+          showErrorToast(
+            'Transaction failed. Please check the explorer for more details.',
+            'error',
+            swapReceipt.hash,
+            'Transaction failed',
+          )
           setIsTransactionPending(false)
         })
     }

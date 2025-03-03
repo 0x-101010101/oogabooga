@@ -8,7 +8,8 @@ export const useInfiniteLoadingToast = () => {
   const showInfiniteLoadingToast = (hash?: Hash) => {
     toast({
       description: Toast({
-        headerMessage: 'Please check the explorer for your transaction status.',
+        headerMessage: 'Transaction pending',
+        text: 'Please check the explorer for your transaction status.',
         hash,
         type: 'notification',
       }),
