@@ -104,7 +104,7 @@ export function getExecutorPathId(
   }
 }
 
-export function calculateGasMargin(value: number, margin = 5000) {
+export function calculateGasMargin(value: number, margin = 2000) {
   return (value * (10000 + margin)) / 10000
 }
 
