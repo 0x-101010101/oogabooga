@@ -62,7 +62,7 @@ export const management = new Elysia()
         },
       )
       .delete(
-        '/',
+        '/:address',
         ({ params: { address }, ts }) => {
           return ts.removeToken(address)
         },
