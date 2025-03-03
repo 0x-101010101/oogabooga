@@ -147,9 +147,6 @@
     "test:watch": "vitest dev -c ./test/vitest.config.ts"
   },
   "dependencies": {
-    "@ethersproject/abi": "5.7.0",
-    "@ethersproject/address": "5.7.0",
-    "@ethersproject/solidity": "5.7.0",
     "@oogabooga/core": "workspace:*",
     "@uniswap/v3-core": "1.0.1",
     "jsbi": "^4.3.0",

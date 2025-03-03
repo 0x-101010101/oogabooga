@@ -380,7 +380,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: 500,
+      pollingInterval: 100,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),
@@ -390,7 +390,7 @@ export const EXTRACTOR_CONFIG: Record<
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
     ],
-    // // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
+    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
     factoriesAlgebra: [
       // algebraFactory(ChainId.BERACHAIN_BARTIO),
       bullaFactory(ChainId.BERACHAIN),

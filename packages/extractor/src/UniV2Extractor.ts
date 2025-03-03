@@ -497,7 +497,7 @@ export class UniV2Extractor {
         )
         if (!factory) {
           this.setPoolState(addrL, { status: PoolStatus.IgnorePool })
-          this.consoleLog(`other factory pool ${addr}`)
+          logger.debug(`other factory pool ${addr}`)
           this.taskCounter.dec()
           return
         }

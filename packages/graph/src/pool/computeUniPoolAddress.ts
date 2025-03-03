@@ -1,8 +1,13 @@
-import { defaultAbiCoder } from '@ethersproject/abi'
-import { getCreate2Address } from '@ethersproject/address'
-import { keccak256, pack } from '@ethersproject/solidity'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import {
+  type Address,
+  type Hex,
+  encodeAbiParameters,
+  encodePacked,
+  getContractAddress,
+  keccak256,
+  parseAbiParameters,
+} from 'viem'
 import type { Token } from '../currency'
 
 /**
@@ -28,14 +33,17 @@ export const computeSushiSwapV2PoolAddress = ({
     ? [tokenA, tokenB]
     : [tokenB, tokenA] // does safety checks
   invariant(token0.chainId === token1.chainId, 'CHAIN_ID')
-  return getCreate2Address(
-    factoryAddress,
-    keccak256(
-      ['bytes'],
-      [pack(['address', 'address'], [token0.address, token1.address])],
+  return getContractAddress({
+    from: factoryAddress as Address,
+    opcode: 'CREATE2',
+    salt: keccak256(
+      encodePacked(
+        ['address', 'address'],
+        [token0.address as Address, token1.address as Address],
+      ),
     ),
-    initCodeHashManualOverride,
-  ) as Address
+    bytecodeHash: initCodeHashManualOverride as Hex,
+  })
 }
 
 /**
@@ -78,17 +86,16 @@ export function computeSushiSwapV3PoolAddress({
   const [token0, token1] = tokenA.sortsBefore(tokenB)
     ? [tokenA, tokenB]
     : [tokenB, tokenA] // does safety checks
-  return getCreate2Address(
-    factoryAddress,
-    keccak256(
-      ['bytes'],
-      [
-        defaultAbiCoder.encode(
-          ['address', 'address', 'uint24'],
-          [token0.address, token1.address, fee],
-        ),
-      ],
-    ),
-    initCodeHashManualOverride,
-  ) as Address
+  const abiParams = parseAbiParameters('address,address,uint24')
+  const params = encodeAbiParameters(abiParams, [
+    token0.address as Address,
+    token1.address as Address,
+    fee,
+  ])
+  return getContractAddress({
+    from: factoryAddress as Address,
+    opcode: 'CREATE2',
+    salt: keccak256(params),
+    bytecodeHash: initCodeHashManualOverride as Hex,
+  })
 }

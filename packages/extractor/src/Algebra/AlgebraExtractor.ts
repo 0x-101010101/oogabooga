@@ -545,7 +545,7 @@ export class AlgebraExtractor {
       // spent resources for in the future
     }
     this.otherFactoryPoolSet.add(address.toLowerCase() as Address)
-    this.consoleLog(
+    logger.debug(
       `other factory pool ${address}, such pools known: ${this.otherFactoryPoolSet.size}`,
     )
   }
