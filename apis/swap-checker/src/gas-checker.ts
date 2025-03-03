@@ -86,7 +86,7 @@ export const testGasEstimateSingle = async (
     return [true, desc]
   }
   const gasUsed = Number(result[0].calls[0].gasUsed)
-  const gasEstimated = calculateGasMargin(tradeData.gasSpent)
+  const gasEstimated = calculateGasMargin(tradeData.gasSpent, 50)
   logger.info(
     `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
   )

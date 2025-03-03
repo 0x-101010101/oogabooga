@@ -104,8 +104,8 @@ export function getExecutorPathId(
   }
 }
 
-export function calculateGasMargin(value: number, margin = 2000) {
-  return (value * (10000 + margin)) / 10000
+export function calculateGasMargin(value: number, marginPercent: number) {
+  return Math.ceil(value * (1 + marginPercent / 100))
 }
 
 export function getTradeGasUnitEstimation(
