@@ -9,7 +9,7 @@ import {
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
-import { berachainTestnetcArtio, toLowerCaseAddress } from '@oogabooga/core'
+import { toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { readContracts } from '@wagmi/core'
@@ -27,12 +27,7 @@ import {
   parseAbi,
   slice,
 } from 'viem'
-import {
-  arbitrum,
-  arbitrumSepolia,
-  berachain,
-  berachainTestnetbArtio,
-} from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachain } from 'viem/chains'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -182,10 +177,6 @@ export const getExplorerLink = (
     explorerLink = arbitrum.blockExplorers.default.url
   } else if (curChainId === arbitrumSepolia.id) {
     explorerLink = arbitrumSepolia.blockExplorers.default.url
-  } else if (curChainId === berachainTestnetbArtio.id) {
-    explorerLink = berachainTestnetbArtio.blockExplorers.default.url
-  } else if (curChainId === berachainTestnetcArtio.id) {
-    explorerLink = berachainTestnetcArtio.blockExplorers.default.url
   } else if (curChainId === berachain.id) {
     explorerLink = berachain.blockExplorers.default.url
   } else {

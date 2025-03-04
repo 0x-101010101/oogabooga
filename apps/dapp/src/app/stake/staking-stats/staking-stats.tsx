@@ -147,7 +147,7 @@ const StakingStats = () => {
                 Claim Rewards
               </Button>
             ) : (
-              <ObConnectButton wrongNetworkLabel="Switch to bArtio" />
+              <ObConnectButton wrongNetworkLabel="Switch to Berachain" />
             )}
           </div>
 

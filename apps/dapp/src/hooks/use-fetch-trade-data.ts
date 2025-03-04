@@ -1,7 +1,7 @@
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
-import { DEFAULT_CHAIN_ID, IS_DEV_ENV } from '@/config/env'
+import { IS_DEV_ENV } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
@@ -21,7 +21,7 @@ export const useFetchTradeData = () => {
 
   const [isParamsChangedFetching, setIsParamsChangedFetching] = useState(false)
 
-  const { address, chainId } = useObConfig()
+  const { address, chainId, chainIdKey } = useObConfig()
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
@@ -82,8 +82,8 @@ export const useFetchTradeData = () => {
   )
 
   const { isFetching, error, data, isLoading, refetch } = useQuery({
-    queryKey: ['TradeDataQueryKey', chainId],
-    queryFn: () => getTradeData(chainId ?? DEFAULT_CHAIN_ID, params),
+    queryKey: ['TradeDataQueryKey', chainIdKey],
+    queryFn: () => getTradeData(chainIdKey, params),
     enabled:
       (IS_DEV_ENV
         ? enabled

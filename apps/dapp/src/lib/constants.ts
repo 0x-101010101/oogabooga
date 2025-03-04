@@ -85,7 +85,6 @@ export const DEFAULT_TO_TOKEN = {
   symbol: 'HONEY',
   name: 'HONEY',
   isNative: false,
-  // address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03', // bartio
   address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
   tokenURI:
     'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
@@ -101,8 +100,6 @@ export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
 export const DEFAULT_ERROR_MESSAGE = 'Server side issue'
 export const TRANSACTION_ERROR_MESSAGE = 'Transaction failed'
 export const USER_REJECTED_ERROR_MESSAGE = 'User rejected the transaction'
-
-export const BERA_CHAIN_EXPLORER = 'https://bartio.beratrail.io'
 
 export const FOOTER_LINKS: FootLink[] = [
   { text: 'TERMS OF USE', subText: 'LEGAL TERMS', link: '/terms-of-use' },

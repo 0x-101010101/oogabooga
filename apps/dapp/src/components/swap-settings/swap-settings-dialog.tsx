@@ -54,7 +54,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:w-[400px] bg-mainblack border-none">
+      <DialogContent className="w-full sm:w-[400px] bg-mainblack border-none max-h-[100%] overflow-y-auto">
         <DialogHeader className="text-white text-left">
           <DialogTitle className="text-medium text-white text-[26px] ">
             Settings

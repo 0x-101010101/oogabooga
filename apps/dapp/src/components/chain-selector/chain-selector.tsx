@@ -11,6 +11,7 @@ import { isBerachainMainnet } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
+import { berachain } from 'viem/chains'
 import { useSwitchChain } from 'wagmi'
 
 const ChainSelector = () => {
@@ -43,7 +44,7 @@ const ChainSelector = () => {
 
   return (
     <Select
-      defaultValue="bArtio"
+      defaultValue={String(berachain.id)}
       value={String(chainId)}
       onValueChange={changeChain}
     >

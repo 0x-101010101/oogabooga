@@ -28,7 +28,7 @@ const ComparisonItem = ({
         width={92}
         height={117}
       />
-      <p className="text-[16px] font-semibold">Ooga Booga Surplus</p>
+      <p className="text-[16px] font-semibold">Ooga Booga Savings</p>
 
       <p className="text-[40px] font-bold text-[#38A326]">
         {priceDiff > 0 ? formatUsd(priceDiff) : '$0'}

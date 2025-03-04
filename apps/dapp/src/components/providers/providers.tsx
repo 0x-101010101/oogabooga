@@ -2,7 +2,6 @@
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import { CONFIG, POSTHOG_KEY, WALLET_CONNECT_PROJECT_ID } from '@/config/env'
-import { berachainTestnetcArtio } from '@oogabooga/core'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
   berasigWallet,
@@ -17,12 +16,7 @@ import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { useEffect } from 'react'
 import type { Chain } from 'viem'
-import {
-  arbitrum,
-  arbitrumSepolia,
-  berachain,
-  berachainTestnetbArtio,
-} from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachain } from 'viem/chains'
 import { WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
@@ -39,29 +33,8 @@ export const appChains: [Chain, ...Chain[]] = [
       },
     },
   },
-  {
-    ...berachainTestnetbArtio,
-    contracts: {
-      ...berachainTestnetbArtio.contracts,
-      ensRegistry: {
-        address: '0xB0eef18971290b333450586D33dcA6cE122651D2',
-      },
-      ensUniversalResolver: {
-        address: '0x41692Ef1EA0C79E6b73077E4A67572D2BDbD7057',
-      },
-    },
-    rpcUrls: {
-      default: {
-        http: ['https://bartio.rpc.berachain.com'],
-      },
-      public: {
-        http: ['https://bartio.rpc.berachain.com'],
-      },
-    },
-  },
   arbitrumSepolia,
   arbitrum,
-  berachainTestnetcArtio,
 ]
 
 export const config = getDefaultConfig({

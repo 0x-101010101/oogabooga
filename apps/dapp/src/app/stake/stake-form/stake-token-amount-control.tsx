@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import {
-  BERA_CHAIN_EXPLORER,
   STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type StakedTokenAmountControlTypes,
@@ -21,6 +20,7 @@ import {
 } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { berachain } from 'viem/chains'
 import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlPops = {
@@ -94,7 +94,7 @@ const StakedTokenAmountControl = ({
               />
               <LinkIcon
                 size={12}
-                link={`${BERA_CHAIN_EXPLORER}/address/${token.address}`}
+                link={`${berachain.blockExplorers.default.url}/address/${token.address}`}
                 tooltipText="View token on Explorer"
               />
             </>

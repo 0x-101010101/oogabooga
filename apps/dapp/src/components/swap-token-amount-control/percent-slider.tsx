@@ -25,7 +25,7 @@ const PercentSlider = ({
 
     let amount = Number(balance) * (percent / 100)
     let amountString = (
-      token.isNative && percent === 100
+      token.isNative && amount >= balance - BERA_EPSILON
         ? amount > BERA_EPSILON
           ? amount - BERA_EPSILON
           : ''

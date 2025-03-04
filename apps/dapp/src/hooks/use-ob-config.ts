@@ -74,6 +74,8 @@ export const useObConfig = (): UseObConfigReturnType => {
     ? account.chainId
     : undefined
 
+  const chainIdKey = chainId ?? DEFAULT_CHAIN_ID
+
   const isMainnet = isBerachainMainnet(chainId)
 
   const HEADER_NAVIGATION_LINKS: {
@@ -100,6 +102,8 @@ export const useObConfig = (): UseObConfigReturnType => {
     OOGA_TOKEN_DETAILS,
     STAKED_OOGA_TOKEN_DETAILS,
     chainId,
+    // chainIdKey is used for query keys that must not be undefined, even if the wallet is not connected or during the initial mount.
+    chainIdKey,
     isChainSelector,
     isConnected,
     allowedChainIDs,
