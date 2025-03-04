@@ -4,10 +4,10 @@ import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
 import { useWaitForSwapReceipt } from '@/hooks/swap/use-wait-for-swap-receipt'
 import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
-import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useCallback, useEffect } from 'react'
 import { useSendTransaction } from 'wagmi'
+import useEstimateGasFees from '../use-estimate-gas-prices'
 
 type SendSwapTransactionParams = {
   onSuccess: (isNative: boolean) => void
@@ -21,10 +21,7 @@ export const useSendSwapTransaction = ({
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
 
-  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
-  const gasFees = useOBStore.use.gasFees()
-  const usersFees = gasFees ? gasFees[usersGasSpeed] : undefined
-
+  const gasFees = useEstimateGasFees()
   const sendSwapTransaction = useCallback(
     async (
       vars: Parameters<typeof sendTransaction>[0],
@@ -43,8 +40,8 @@ export const useSendSwapTransaction = ({
         const hash = await sendTransactionAsync(
           {
             ...vars,
-            maxPriorityFeePerGas: usersFees?.maxPriorityFee ?? undefined,
-            maxFeePerGas: usersFees?.maxFee ?? undefined,
+            maxPriorityFeePerGas: gasFees?.maxPriorityFee ?? undefined,
+            maxFeePerGas: gasFees?.maxFee ?? undefined,
           },
           options,
         )
@@ -59,7 +56,7 @@ export const useSendSwapTransaction = ({
         logger.error('Error sending transaction ', error)
       }
     },
-    [sendTransactionAsync, usersFees, addSwapReceipt],
+    [sendTransactionAsync, gasFees, addSwapReceipt],
   )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>

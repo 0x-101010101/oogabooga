@@ -4,7 +4,7 @@ import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
-import { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config/constants'
+import type { GasTiers } from '@oogabooga/gas-estimator'
 import type { Address } from 'viem'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -18,7 +18,7 @@ interface ObPersistedState {
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
   isShowBanner: Record<HeaderBanners, boolean>
-  gasSpeed: keyof typeof GAS_FEE_TIERS
+  gasSpeed: GasTiers
   slippage: string //0.5% for user, 0.005 for api
   isDontShowDelegatePopup: boolean
 }
@@ -33,7 +33,7 @@ interface ObPersistedActions {
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
   setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
-  setGasSpeed: (speed: keyof typeof GAS_FEE_TIERS) => void
+  setGasSpeed: (speed: GasTiers) => void
   deleteUserToken: (address: Address) => void
   setSlippage: (slippage: string) => void
   setIsDontShowDelegatePopup: (mode: boolean) => void
@@ -52,7 +52,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       isShowBanner: {
         staking: true,
       },
-      gasSpeed: GAS_FEE_TIERS.standard,
+      gasSpeed: 'standard',
       slippage: DEFAULT_SLIPPAGE,
       isDontShowDelegatePopup: false,
 

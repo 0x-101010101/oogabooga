@@ -1,5 +1,6 @@
-import { type FeeHistory, formatUnits } from 'viem'
+import { type FeeHistory, type PublicClient, formatUnits } from 'viem'
 
+import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
 import {
   avgerage,
   findMax,
@@ -7,162 +8,106 @@ import {
   getEIP1559GasFee,
   getMedian,
 } from '../Utils'
-import { getPublicClient } from '../client'
 import {
-  GAS_FEE_TIERS,
-  PRIORITY_FEE_INCREASE_BOUNDARY,
+  type ChainId,
+  PRIORITY_FEE_BOUNDARY,
   getDefaultChainOps,
 } from '../config/constants'
-import type {
-  CalculateFeesParams,
-  EstimatedGasPrice,
-  GasEstimatorOptions,
-  IGasFee,
+import {
+  type EstimateAllFeesOptions,
+  type EstimateFeesOptions,
+  txSpeeds,
 } from '../types/eip1559'
 
-export class Eip1559GasEstimator {
-  public static async estimateFees({
-    ...options
-  }: GasEstimatorOptions | undefined): Promise<EstimatedGasPrice | undefined> {
-    const chainId = options.chainId
-    const gasSpeed = options?.speed
-    const client = getPublicClient(chainId)
-    const defaultOptions = getDefaultChainOps(chainId)
-
-    const feeHistoryOptions =
-      options?.feeHistoryOptions ?? defaultOptions.feeHistoryOptions
-
-    try {
-      const latestBlock = await client.getBlock()
-
-      if (!latestBlock.baseFeePerGas) {
-        throw new Error('[Eip1559GasEstimator]: error fetching Basefee fee')
-      }
-      const blockCount = feeHistoryOptions.blocksCount
-      const minPriority = feeHistoryOptions.minPriority
-      const rewardPercentiles = feeHistoryOptions.percentile
-
-      const result = await client.getFeeHistory({
-        blockCount,
-        rewardPercentiles,
-      })
-      if (!result) {
-        throw new Error('[Eip1559GasEstimator]: error fetching fee history')
-      }
-
-      return this.calculateFees({
-        block: latestBlock,
-        feeHistory: result,
-        minPriority,
-        blockCount,
-        gasSpeed,
-      })
-    } catch (_) {
-      // allow developer to set optional fallback option
-      if (options?.fallbackGasPrices) {
-        return options.fallbackGasPrices
-      }
-      return undefined // return undefined so user can handle error gracefully
-    }
+export abstract class Eip1559GasEstimator {
+  public static estimateGasFees(options: EstimateFeesOptions) {
+    return this.getFeesByTier(options)
   }
 
-  private static calculateFees<T extends GAS_FEE_TIERS>({
-    block,
-    feeHistory,
-    minPriority,
-    blockCount,
-    gasSpeed,
-  }: CalculateFeesParams<T>): EstimatedGasPrice<T> {
-    const estimatedPriorityFee = this.getPriorityFromChain(feeHistory)
+  public static estimateGasFeeAllTiers(options: EstimateAllFeesOptions) {
+    const [slowErr, slow] = this.getFeesByTier({ ...options, tier: 'slow' })
+    const [stdErr, std] = this.getFeesByTier({ ...options, tier: 'standard' })
+    const [fastErr, fast] = this.getFeesByTier({ ...options, tier: 'fast' })
+    const [rapidErr, rapid] = this.getFeesByTier({ ...options, tier: 'rapid' })
 
-    if (!estimatedPriorityFee) {
-      throw new Error('[Eip1559GasEstimator]: unable to get MaxPriorityFee')
+    if (slowErr) return safeErrorStr(slowErr)
+    if (stdErr) return safeErrorStr(stdErr)
+    if (fastErr) return safeErrorStr(fastErr)
+    if (rapidErr) return safeErrorStr(rapidErr)
+
+    return safeResult({
+      maxFeePerGas: slow.maxFeePerGas,
+      gasPrices: {
+        slow: slow.gasPrice,
+        standard: std.gasPrice,
+        fast: fast.gasPrice,
+        rapid: rapid.gasPrice,
+      },
+    })
+  }
+
+  public static async fetchFeeData(
+    client: PublicClient | undefined,
+    chainId: ChainId | undefined,
+  ) {
+    if (!chainId) return safeErrorStr('ChainId is undefined')
+    if (!client) return safeErrorStr('Client is undefined')
+
+    const defaultOptions = getDefaultChainOps(chainId)
+    const feeHistoryOptions = defaultOptions.feeHistoryOptions
+
+    const [feesError, fees] = await safeTry(client.estimateFeesPerGas())
+    if (feesError) return safeErrorStr('failted to get fees')
+
+    const baseFeePerGas = fees.maxFeePerGas - fees.maxPriorityFeePerGas
+
+    const [feeError, feeHistory] = await safeTry(
+      client.getFeeHistory({
+        blockCount: feeHistoryOptions.blocksCount,
+        rewardPercentiles: feeHistoryOptions.percentile,
+      }),
+    )
+    if (feeError) return safeErrorStr('failted to get feeHistory')
+    return safeResult({ baseFeePerGas, feeHistory })
+  }
+
+  private static getFeesByTier(options: EstimateFeesOptions) {
+    const { baseFeePerGas, chainId, feeHistory, tier } = options
+    if (!baseFeePerGas) {
+      return safeErrorStr('baseFeePerGas is undefined')
     }
-    const { highest: maxPriorityFeePerGas } = findMax([
-      Number(estimatedPriorityFee) ?? 0,
-      minPriority,
-    ])
+    const defaultOptions = getDefaultChainOps(chainId)
+    const { minPriority, blocksCount } = defaultOptions.feeHistoryOptions
 
-    const baseFee = fromWeiToGwei(block.baseFeePerGas!)
-    const maxFeePerGas = baseFee + maxPriorityFeePerGas
-    const historyFormatted = this.formatFeeHistory(feeHistory, blockCount)
+    const [priorityErr, priorityRes] = this.getPriorityFromChain(feeHistory)
+    if (priorityErr) return safeErrorStr(priorityErr)
 
-    const slowPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[0]),
-        ),
-      ),
+    const [historyErr, historyRes] = this.formatFeeHistory(
+      feeHistory,
+      blocksCount,
     )
-    const avgPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[1]),
-        ),
-      ),
-    )
-    const fastPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[2]),
-        ),
-      ),
-    )
-    const rapidPriorityFee = BigInt(
-      avgerage(
-        historyFormatted.map((b: any) =>
-          Number.parseInt(b.priorityFeePerGas[3]),
-        ),
-      ),
-    )
-    const slow = getEIP1559GasFee(block?.baseFeePerGas!, slowPriorityFee)
-    const standard = getEIP1559GasFee(block?.baseFeePerGas!, avgPriorityFee)
-    const fast = getEIP1559GasFee(block?.baseFeePerGas!, fastPriorityFee)
-    const rapid = getEIP1559GasFee(block?.baseFeePerGas!, rapidPriorityFee)
+    if (historyErr) return safeErrorStr('feeHistory is undefined')
 
-    switch (gasSpeed) {
-      case GAS_FEE_TIERS.slow: {
-        return this.formateReturnValue(maxFeePerGas, { slow })
-      }
-      case GAS_FEE_TIERS.standard: {
-        return this.formateReturnValue(maxFeePerGas, { standard })
-      }
-      case GAS_FEE_TIERS.fast: {
-        return this.formateReturnValue(maxFeePerGas, { fast })
-      }
-      case GAS_FEE_TIERS.rapid: {
-        return this.formateReturnValue(maxFeePerGas, { rapid })
-      }
-      default: {
-        return this.formateReturnValue(maxFeePerGas, {
-          slow,
-          standard,
-          fast,
-          rapid,
-        })
-      }
-    }
+    const tierIndex = txSpeeds.findIndex((v) => v === tier)
+    const priorityFee = avgerage(
+      historyRes.map((b) => Number(b.priorityFeePerGas[tierIndex])),
+    )
+
+    const [maxPriorityFee] = findMax([priorityRes, minPriority])
+    const maxFeePerGas = fromWeiToGwei(baseFeePerGas) + maxPriorityFee
+    const gasPrice = getEIP1559GasFee(baseFeePerGas, BigInt(priorityFee))
+
+    return safeResult({ maxFeePerGas, gasPrice })
   }
 
   private static getPriorityFromChain(feeHistory: FeeHistory) {
-    try {
-      const result = this.calculatePriorityFeeEstimate(feeHistory)
-      if (!result) {
-        throw new Error('[Eip1559GasEstimator]: MaxPriorityFee fee calc error')
-      }
-      return result
-    } catch (err: any) {
-      throw new Error(err)
+    if (!feeHistory.reward) {
+      return safeErrorStr('Fee history has no reward')
     }
-  }
-
-  private static calculatePriorityFeeEstimate(feeHistory: FeeHistory) {
     const rewards = feeHistory.reward
-      ?.map((r) => Number(formatUnits(r[0], 9)))
+      .map((r) => Number(formatUnits(r[0], 9)))
       .filter((r) => r > 0)
-      .sort()
-
-    if (!rewards) return null
+      .sort((a, b) => a - b)
 
     const percentageIncreases = rewards.reduce<number[]>(
       (acc, curr, i, arr) => {
@@ -175,50 +120,37 @@ export class Eip1559GasEstimator {
       },
       [],
     )
-    const { highest, index } = findMax(percentageIncreases)
+    const [maxPriorityFee, idx] = findMax(percentageIncreases)
+
     const values =
-      highest >= PRIORITY_FEE_INCREASE_BOUNDARY && index >= getMedian(rewards)
-        ? rewards.slice(index)
+      maxPriorityFee >= PRIORITY_FEE_BOUNDARY && idx >= getMedian(rewards)
+        ? rewards.slice(idx)
         : rewards
 
-    return values[getMedian(values)]
+    return safeResult(values[getMedian(values)])
   }
 
   private static formatFeeHistory = (
     feeHistory: FeeHistory,
     blocksCount: number,
   ) => {
-    let blockNum = Number.parseInt(feeHistory.oldestBlock.toString())
-    let index = 0
+    const { oldestBlock, reward, baseFeePerGas, gasUsedRatio } = feeHistory
+    if (!reward) return safeErrorStr('Fee history has no reward')
+
     const blocks = []
-    while (
-      blockNum <
-      Number.parseInt(feeHistory.oldestBlock.toString()) + blocksCount
-    ) {
+    let index = 0
+    let blockNum = Number(oldestBlock)
+
+    while (blockNum < Number(oldestBlock) + blocksCount) {
       blocks.push({
         number: blockNum,
-        baseFeePerGas: BigInt(feeHistory.baseFeePerGas[index]),
-        gasUsedRatio: Number(feeHistory.gasUsedRatio[index]),
-        priorityFeePerGas: feeHistory.reward?.[index].map((x: bigint) => x),
+        baseFeePerGas: Number(baseFeePerGas[index]),
+        gasUsedRatio: Number(gasUsedRatio[index]),
+        priorityFeePerGas: reward?.[index].map((x: bigint) => x),
       })
       blockNum += 1
       index += 1
     }
-    return blocks
-  }
-
-  public static formateReturnValue = <T extends GAS_FEE_TIERS>(
-    maxFeePerGas: number,
-    gasPrices: {
-      slow?: IGasFee
-      standard?: IGasFee
-      fast?: IGasFee
-      rapid?: IGasFee
-    },
-  ): EstimatedGasPrice<T> => {
-    return {
-      maxFeePerGas: maxFeePerGas,
-      gasPrices,
-    } as EstimatedGasPrice<T>
+    return safeResult(blocks)
   }
 }

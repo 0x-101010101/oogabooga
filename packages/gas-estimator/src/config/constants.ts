@@ -1,6 +1,4 @@
-import { berachainTestnetcArtio } from '@oogabooga/core'
-import { berachain, berachainTestnetbArtio } from 'viem/chains'
-import type { Config } from '../types/eip1559'
+import {} from 'viem/chains'
 
 export const ChainId = {
   BERACHAIN_BARTIO: 80084,
@@ -10,17 +8,8 @@ export const ChainId = {
 export type ChainId = (typeof ChainId)[keyof typeof ChainId]
 
 export const FEE_HISTORY_BLOCKS = 200
-export const FEE_HISTORY_PERCENTILE = [1, 20, 40]
-
-export const DEFAULT_BASE_FEE = 20
 export const DEFAULT_PRIORITY_FEE = 0.001
-export const PRIORITY_FEE_INCREASE_BOUNDARY = 200 // %
-
-export const FALLBACK_ESTIMATE = {
-  baseFee: DEFAULT_BASE_FEE,
-  maxPriorityFeePerGas: DEFAULT_PRIORITY_FEE,
-  maxFeePerGas: DEFAULT_PRIORITY_FEE + DEFAULT_BASE_FEE,
-}
+export const PRIORITY_FEE_BOUNDARY = 200 // %
 
 export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN_BARTIO]: [1, 25, 55, 90],
@@ -28,14 +17,7 @@ export const DEAFULT_PERCENTILES: { [chain in ChainId]: number[] } = {
   [ChainId.BERACHAIN]: [1, 25, 50, 90],
 }
 
-export enum GAS_FEE_TIERS {
-  slow = 'slow',
-  standard = 'standard',
-  fast = 'fast',
-  rapid = 'rapid',
-}
-
-export const FEE_HISTORY_DEFAULTS: { [chain in ChainId]: Config } = {
+export const FEE_HISTORY_DEFAULTS = {
   [ChainId.BERACHAIN_BARTIO]: {
     chainId: ChainId.BERACHAIN_BARTIO,
     feeHistoryOptions: {
@@ -62,11 +44,6 @@ export const FEE_HISTORY_DEFAULTS: { [chain in ChainId]: Config } = {
   },
 }
 
-export const PUBLIC_NODES: { [chain in ChainId]: string } = {
-  [ChainId.BERACHAIN_BARTIO]: berachainTestnetbArtio.rpcUrls.default.http[0],
-  [ChainId.BERACHAIN_CARTIO]: berachainTestnetcArtio.rpcUrls.default.http[0],
-  [ChainId.BERACHAIN]: berachain.rpcUrls.default.http[0],
-}
 export const getDefaultChainOps = (chainId: ChainId) => ({
   ...FEE_HISTORY_DEFAULTS[chainId],
 })

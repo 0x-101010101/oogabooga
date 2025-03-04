@@ -1,12 +1,7 @@
 import type { IGasFee } from './types/eip1559'
 
-const findMax = (
-  values: number[],
-): {
-  highest: number
-  index: number
-} => {
-  return values.reduce(
+const findMax = (values: number[]) => {
+  const max = values.reduce(
     (acc, curr, index) => {
       const isGreaterThanAcc = curr > acc.highest
       if (isGreaterThanAcc) {
@@ -20,6 +15,7 @@ const findMax = (
       index: 0,
     },
   )
+  return [max.highest, max.index]
 }
 
 export const getEIP1559GasFee = (

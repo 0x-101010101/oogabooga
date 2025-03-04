@@ -1,36 +1,25 @@
-import { IS_DEV_ENV } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { logger } from '@/lib/pino'
-import { isBerachainMainnet } from '@/lib/utils'
-import { type GasFees, useOBStore } from '@/store/store'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
-import { useQuery } from '@tanstack/react-query'
-import type { ChainId } from '../../../../packages/graph/dist/chain/constants'
+import { useMemo } from 'react'
+import useGasFeeHistory from './use-fee-history'
 
 const useEstimateGasFees = () => {
   const { chainId } = useObConfig()
-  const setGasFees = useOBStore.use.setGasFees()
+  const { data: historyInfo } = useGasFeeHistory()
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
 
-  useQuery({
-    queryKey: ['use-estimate-gas-fees', chainId],
-    queryFn: async () => {
-      try {
-        const data = await Eip1559GasEstimator.estimateFees({
-          chainId: chainId as ChainId,
-        })
-        if (data) {
-          setGasFees(data.gasPrices as GasFees)
-          return data.gasPrices
-        }
-      } catch (error) {
-        logger.warn('[useEstimateGasFees]: Error fetching gas prices:', error)
-      }
-    },
-    enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId),
-    refetchOnWindowFocus: false,
-    retry: 3,
-    refetchInterval: 6000,
-  })
+  return useMemo(() => {
+    if (!historyInfo || !chainId) return undefined
+    const { baseFeePerGas, feeHistory } = historyInfo
+    const [error, gasFees] = Eip1559GasEstimator.estimateGasFees({
+      chainId,
+      tier: usersGasSpeed,
+      baseFeePerGas,
+      feeHistory,
+    })
+    return error ? undefined : gasFees.gasPrice
+  }, [historyInfo, chainId, usersGasSpeed])
 }
 
 export default useEstimateGasFees

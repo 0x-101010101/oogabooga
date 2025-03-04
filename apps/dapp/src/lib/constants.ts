@@ -7,7 +7,6 @@ import {
   TokenAmountControlTypes,
   type TransactionStatus,
 } from '@/lib/types'
-import { GAS_FEE_TIERS } from '@oogabooga/gas-estimator/src/config'
 import { zeroAddress } from 'viem'
 
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
@@ -175,10 +174,10 @@ export const DEFAULT_SIMULATION_ADDRESS =
   '0x590e3fa454Ae07A3cA7aC37383dcd459Dd0B20D8'
 
 export const TX_SPEED_TABS: TabItem[] = [
-  { name: 'Low', value: GAS_FEE_TIERS.slow },
-  { name: 'Mid', value: GAS_FEE_TIERS.standard },
-  { name: 'High', value: GAS_FEE_TIERS.fast },
-  { name: 'Instant', value: GAS_FEE_TIERS.rapid },
+  { name: 'Low', value: 'slow' },
+  { name: 'Mid', value: 'standard' },
+  { name: 'High', value: 'fast' },
+  { name: 'Instant', value: 'rapid' },
 ]
 
 export const DEFAULT_SLIPPAGE = '0.5'

@@ -9,7 +9,6 @@ import type {
   TokenAmountControlTypes,
 } from '@/lib/types'
 import { createSelectors } from '@/store/create-selectors'
-import type { IGasFee } from '@oogabooga/gas-estimator'
 import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
 import type { Hash } from 'viem'
 import { create } from 'zustand'
@@ -18,13 +17,6 @@ export type RouteData = {
   tokens: TradeToken[]
   route: Route[]
   competitors: Competitor[]
-}
-
-export type GasFees = {
-  slow: IGasFee
-  standard: IGasFee
-  fast: IGasFee
-  rapid: IGasFee
 }
 
 interface OBState {
@@ -42,7 +34,6 @@ interface OBState {
   tradeAnalysisSwapReceipt: SwapReceipt | undefined
   swapReceipts: SwapReceipt[]
   shownSwapReceiptIndex: number
-  gasFees: GasFees | undefined
   isFrozenTradeData: boolean
   isRefreshing: boolean
 }
@@ -67,7 +58,6 @@ type OBAction = {
   toggleSwapReceiptPending: (hash: Hash) => void
   toggleSwapReceiptConfirmed: (hash: Hash) => void
   setShownSwapReceiptIndex: (index: number) => void
-  setGasFees: (gasFees: OBState['gasFees']) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
 }
@@ -93,14 +83,12 @@ export const useStore = create<OBState & OBAction>(
       tradeAnalysisSwapReceipt: undefined,
       swapReceipts: [],
       shownSwapReceiptIndex: -1,
-      gasFees: undefined,
       isFrozenTradeData: false,
       isRefreshing: false,
 
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),
-      setGasFees: (gasFees: OBState['gasFees']) => set(() => ({ gasFees })),
       setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
       setToToken: (toToken: Token) => set(() => ({ toToken })),
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>
