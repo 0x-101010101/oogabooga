@@ -30,13 +30,19 @@ export const useSendSwapTransaction = ({
       toToken: Token,
       options: Parameters<typeof sendTransaction>[1],
     ) => {
+      const swapReceipt: SwapReceipt = { competitors }
+
       try {
-        const swapReceipt: SwapReceipt = { competitors }
         const chartElement = document.getElementById(
           'sankey-chart-route',
         ) as HTMLDivElement | null
         swapReceipt.screenshot = await takeSvgScreenShot(chartElement)
+      } catch (error) {
+        swapReceipt.screenshot = undefined
+        logger.error('Error taking screenshot ', error)
+      }
 
+      try {
         const hash = await sendTransactionAsync(
           {
             ...vars,

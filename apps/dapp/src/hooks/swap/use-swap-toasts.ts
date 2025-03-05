@@ -82,10 +82,12 @@ export const useSwapToasts = () => {
         hash: confirmedReceipt.hash,
         type: 'success',
         tokenInfo: confirmedReceipt.toToken,
-        action: () => {
-          setCurrentSwapReceipt(confirmedReceipt)
-          setSuccessModalVisible(true)
-        },
+        ...(confirmedReceipt.screenshot && {
+          action: () => {
+            setCurrentSwapReceipt(confirmedReceipt)
+            setSuccessModalVisible(true)
+          },
+        }),
       }),
       duration,
     })
