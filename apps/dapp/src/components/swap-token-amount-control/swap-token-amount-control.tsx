@@ -141,7 +141,7 @@ const SwapTokenAmountControl = ({
                   {...field}
                   onChange={(e) => handleAmountInputChange(e, field.onChange)}
                   disabled={disabled}
-                  className="rounded-l-none w-full pr-[115px]"
+                  className="rounded-l-none w-full pr-[125px]"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   isSkeleton={isRefreshing}

@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { TOKEN_AMOUNT_CONTROL_FIELD_NAMES } from '@/lib/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
-import { formatLargeNumber, roundAmount } from '@/lib/utils'
+import { formatWithSpaces, roundAmount } from '@/lib/utils'
 
 type CurrentTokenValueProps = {
   type: TokenAmountControlTypes
@@ -29,11 +29,11 @@ const CurrentTokenValue = ({
   return (
     <>
       {price && (
-        <p
-          className={`text-[10px] text-mainblack-foreground absolute ${type === TokenAmountControlTypes.Pay ? 'right-[15px]' : 'right-[15px]'} top-[16px] max-w-[80px] overflow-hidden`}
+        <div
+          className={`text-[10px] text-mainblack-foreground absolute ${type === TokenAmountControlTypes.Pay ? 'right-[15px]' : 'right-[15px]'} top-[16px] w-[100px] overflow-hidden whitespace-nowrap text-ellipsis text-right`}
         >
-          ${formatLargeNumber(roundAmount(Number(amount) * price))}
-        </p>
+          ${formatWithSpaces(String(roundAmount(Number(amount) * price)))}
+        </div>
       )}
     </>
   )
