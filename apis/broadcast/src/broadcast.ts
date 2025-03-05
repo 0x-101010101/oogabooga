@@ -19,7 +19,7 @@ export class Broadcast {
     logger.info(`Broadcast service started ${this.port}`)
     cleanupExit(() => {
       logger.info('Stopped')
-      this.server.stop(true)
+      this.server.stop()
     })
   }
 
