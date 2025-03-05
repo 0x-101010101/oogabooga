@@ -1,3 +1,4 @@
+import { safeTimeoutPromise, safeTimeoutPromiseAll } from '@oogabooga/core'
 import {
   createElysiaCore,
   t,
@@ -30,7 +31,7 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const res = await Promise.all(
+      const [err, res] = await safeTimeoutPromiseAll(
         config.trades.map((trade) =>
           testSwapSingle(
             config.client,
@@ -45,7 +46,11 @@ createElysiaCore({
             [],
           ),
         ),
+        8000,
       )
+      if (err) {
+        return error(502, [`TestSwapSingle Error: ${err}`])
+      }
       if (res.every(([success]) => success)) {
         return 'All swaps successful'
       } else {
@@ -73,18 +78,26 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const [success, res] = await testSwapSingle(
-        config.client,
-        router,
-        query.tokenIn,
-        query.tokenOut,
-        query.amount,
-        query.sender ?? ACCOUNT,
-        query.env === 'production',
-        query.chainId,
-        query.slippage,
-        query.liquidityProviders,
+      const [err, result] = await safeTimeoutPromise(
+        testSwapSingle(
+          config.client,
+          router,
+          query.tokenIn,
+          query.tokenOut,
+          query.amount,
+          query.sender ?? ACCOUNT,
+          query.env === 'production',
+          query.chainId,
+          query.slippage,
+          query.liquidityProviders,
+        ),
+        5000,
       )
+      if (err) {
+        return error(502, [`TestSwapSingle Error: ${err}`])
+      }
+
+      const [success, res] = result
       return success
         ? ['Swap successful', res]
         : error(400, ['Swap failed', res])
@@ -113,7 +126,8 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const res = await Promise.all(
+
+      const [err, res] = await safeTimeoutPromiseAll(
         config.trades.map((trade) =>
           testGasEstimateSingle(
             config.client,
@@ -127,7 +141,12 @@ createElysiaCore({
             [],
           ),
         ),
+        8000,
       )
+      if (err) {
+        return error(502, [`TestGasEstimate Error: ${err}`])
+      }
+
       if (res.every(([success]) => success)) {
         return 'All gas estimates successful'
       } else {
@@ -155,17 +174,25 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const [success, res] = await testGasEstimateSingle(
-        config.client,
-        router,
-        query.tokenIn,
-        query.tokenOut,
-        query.amount,
-        query.sender ?? ACCOUNT,
-        query.env === 'production',
-        query.slippage,
-        query.liquidityProviders,
+      const [err, result] = await safeTimeoutPromise(
+        testGasEstimateSingle(
+          config.client,
+          router,
+          query.tokenIn,
+          query.tokenOut,
+          query.amount,
+          query.sender ?? ACCOUNT,
+          query.env === 'production',
+          query.slippage,
+          query.liquidityProviders,
+        ),
+        5000,
       )
+      if (err) {
+        return error(502, [`TestGasEstimate Error: ${err}`])
+      }
+
+      const [success, res] = result
       return success
         ? ['Gas estimate successful', res]
         : error(400, ['Gas estimate failed', res])

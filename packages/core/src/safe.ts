@@ -31,6 +31,55 @@ export async function safeTry<T>(promise: Promise<T>): SafePromise<T> {
   return _.try(() => promise)()
 }
 
+export const safeTimeoutPromiseAll = async <T>(
+  promises: Promise<T>[],
+  ms: number,
+): SafePromise<T[]> => {
+  const controller = new AbortController()
+  const signal = controller.signal
+
+  setTimeout(() => {
+    controller.abort(new Error(`Timeout after ${ms}ms`))
+  }, ms)
+
+  const [error, result] = await _.try(() => Promise.all(promises))()
+
+  if (signal.aborted) {
+    return safeError(
+      signal.reason instanceof Error
+        ? signal.reason
+        : new Error(String(signal.reason)),
+    )
+  }
+
+  if (error) return safeError(error)
+  return safeResult(result)
+}
+
+export const safeTimeoutPromise = async <T>(
+  promise: Promise<T>,
+  ms: number,
+): SafePromise<T> => {
+  const controller = new AbortController()
+  const signal = controller.signal
+
+  setTimeout(() => {
+    controller.abort(new Error(`Timeout after ${ms}ms`))
+  }, ms)
+
+  const [error, result] = await _.try(() => promise)()
+  if (signal.aborted) {
+    return safeError(
+      signal.reason instanceof Error
+        ? signal.reason
+        : new Error(String(signal.reason)),
+    )
+  }
+
+  if (error) return safeError(error)
+  return safeResult(result)
+}
+
 export async function safeReliableTry<TResponse, TParams extends any[]>(
   func: GenericAsyncFunction<TResponse, TParams>,
   ...args: [...TParams, RetryConfigParams?]
