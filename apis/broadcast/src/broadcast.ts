@@ -69,7 +69,6 @@ export class Broadcast {
           this.connections.delete(ws)
           logger.info(`Disconnected ${this.connections.size}`)
         },
-        perMessageDeflate: true,
       },
       port: this.port,
     })
