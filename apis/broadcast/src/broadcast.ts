@@ -1,3 +1,4 @@
+import { cleanupExit } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { Server, ServerWebSocket } from 'bun'
 
@@ -16,6 +17,10 @@ export class Broadcast {
     this.port = port
     this.server = this.setup()
     logger.info(`Broadcast service started ${this.port}`)
+    cleanupExit(() => {
+      logger.info('Stopped')
+      this.server.stop(true)
+    })
   }
 
   private getTopic(pathname: string) {

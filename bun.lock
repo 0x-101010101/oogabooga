@@ -30,6 +30,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",

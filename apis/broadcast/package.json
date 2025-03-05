@@ -10,7 +10,8 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@oogabooga/config-manager": "workspace:*"
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
