@@ -90,7 +90,6 @@ export class Broadcast {
       } else if (res === 0) {
         status.queued++
       } else {
-        ws.terminate()
         status.failed++
       }
     }
