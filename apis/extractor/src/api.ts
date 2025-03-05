@@ -7,7 +7,7 @@ import express, {
   type Response,
 } from 'express'
 import {
-  BROADCAST_URL,
+  BROADCAST_URLS,
   CHAIN_ID,
   ENABLE_POOL_WATCHING,
   tokenListApi,
@@ -40,6 +40,10 @@ export const initApi = async () => {
 
   if (ENABLE_POOL_WATCHING) {
     logger.info('Pool watching enabled')
+    const broadcastUrls = BROADCAST_URLS.split(',').map(
+      (url) => `${url}/publish/${CHAIN_ID}`,
+    )
+
     extractor.blockEmitter.on('new-block', (blockNumber) => {
       // Don't run if not started yet
       if (!extractor.isStarted()) return
@@ -54,14 +58,19 @@ export const initApi = async () => {
         prevStateId: 0,
       })
 
-      reliableFetch(
-        new Request(`${BROADCAST_URL}/publish/${CHAIN_ID}`, {
-          method: 'POST',
-          body: poolsBlob,
-        }),
-      ).catch((err) =>
-        logger.error(`Failed to publish pool data ${blockNumber}`, err),
-      )
+      for (const url of broadcastUrls) {
+        reliableFetch(
+          new Request(url, {
+            method: 'POST',
+            body: poolsBlob,
+          }),
+        ).catch((err) =>
+          logger.error(
+            `Failed to publish pool data ${blockNumber} ${url}`,
+            err,
+          ),
+        )
+      }
     })
   } else {
     logger.info('Pool watching disabled')
