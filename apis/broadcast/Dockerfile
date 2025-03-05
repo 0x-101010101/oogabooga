@@ -12,6 +12,6 @@ RUN bun turbo build:bin --filter @oogabooga/broadcast-api
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app
-COPY --from=build /app/apis/auth/bin /app/bin
+COPY --from=build /app/apis/broadcast/bin /app/bin
 
 CMD [ "/app/bin" ]
