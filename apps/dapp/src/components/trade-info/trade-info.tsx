@@ -1,7 +1,7 @@
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
+import type { TradeData } from '@/hooks/trade-data/use-trade-data'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import type { TradeData } from '@/hooks/use-trade-data'
 import { TRADE_INFO_TOOlTIPS } from '@/lib/constants'
 import {
   formatBigIntTokenAmount,

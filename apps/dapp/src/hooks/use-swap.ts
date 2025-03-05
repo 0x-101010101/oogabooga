@@ -7,7 +7,7 @@ import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 import { useSwapTransaction } from './swap/use-swap-transaction'
-import type { TradeData } from './use-trade-data'
+import type { TradeData } from './trade-data/use-trade-data'
 
 type UseSwapProps = {
   tradeData?: TradeData

@@ -5,7 +5,7 @@ import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
-import type { TradeData } from '../use-trade-data'
+import type { TradeData } from '../trade-data/use-trade-data'
 
 type UseSwapProps = {
   tradeData?: TradeData

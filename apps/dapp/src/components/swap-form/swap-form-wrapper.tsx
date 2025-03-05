@@ -4,9 +4,9 @@ import Confetti from '@/components/confeti/confetti'
 import TestnetBanner from '@/components/testbet-banner/testnet-banner'
 import TokenRoutes from '@/components/token-route/token-routes'
 import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
+import { useTradeData } from '@/hooks/trade-data/use-trade-data'
 import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
-import { useTradeData } from '@/hooks/use-trade-data'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {

@@ -3,6 +3,7 @@ import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
 import { IS_DEV_ENV } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
@@ -102,6 +103,19 @@ export const useFetchTradeData = () => {
   useEffect(() => {
     setIsParamsChangedFetching(false)
   }, [data])
+
+  const { showErrorToast } = useErrorToast()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (error) {
+      showErrorToast(
+        error.message,
+        'error',
+        undefined,
+        'Fetching trade data error',
+      )
+    }
+  }, [error])
 
   return {
     data: mapData(data),

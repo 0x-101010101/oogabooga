@@ -1,34 +1,21 @@
-import { IS_DEV_ENV } from '@/config/env'
-import { useAllowance } from '@/hooks/use-allowance'
+import { useSpecialTokensSimulation } from '@/hooks/trade-data/use-special-tokens-simulation'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
-import { useObConfig } from '@/hooks/use-ob-config'
-import { useToastMessages } from '@/hooks/use-toast-messages'
-import { useTokenBalance } from '@/hooks/use-token-balance'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { getTxnArgsWithMinOutput, isSpecialToken } from '@/lib/swap'
-import {
-  formatBigIntTokenAmount,
-  getErrorArray,
-  isBerachainMainnet,
-} from '@/lib/utils'
+import { formatBigIntTokenAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import { encodeFunctionData, hexToBigInt } from 'viem'
-import { useAccount, usePublicClient } from 'wagmi'
-import { useFetchTradeData } from './use-fetch-trade-data'
-import { useTokenUsdPrices } from './use-token-usd-prices'
+import { encodeFunctionData } from 'viem'
+import { useFetchTradeData } from '../use-fetch-trade-data'
+import { useTokenUsdPrices } from '../use-token-usd-prices'
 
 export type TradeData = ReturnType<typeof useTradeData>['data']
 
 export const useTradeData = () => {
-  const { address } = useAccount()
-  const { chainId } = useObConfig()
   const setRouteData = useOBStore.use.setRouteData()
-  const queryClient = useQueryClient()
-  const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
+  const fromToken = useOBStore.use.fromToken()
+  const toToken = useOBStore.use.toToken()
   const slippage = useOBPersistedStore.use.slippage()
 
   const {
@@ -40,116 +27,11 @@ export const useTradeData = () => {
     isTradeDataRequestFetching,
   } = useFetchTradeData()
 
-  const fromToken = useOBStore.use.fromToken()
-  const toToken = useOBStore.use.toToken()
-  const client = usePublicClient()
-
-  // special tokens simulation logic start
-  const isSpecialTokens = useMemo(() => {
-    if (!chainId || !data) return false
-
-    return (
-      isSpecialToken(chainId, data.tokens[data.tokenTo].address) ||
-      isSpecialToken(chainId, data.tokens[data.tokenFrom].address)
-    )
-  }, [chainId, data])
-
   const {
     prices: [fromTokenPrice, toTokenPrice] = [],
   } = useTokenUsdPrices([fromToken, toToken] as const)
 
-  const { data: fromTokenBalance } = useTokenBalance({
-    token: fromToken,
-    enabled: !!chainId && isSpecialTokens,
-  })
-
-  const isEnoughSpecialTokenBalance = useMemo(() => {
-    if (!data?.hasExecutionArgs) return false
-
-    return (
-      Number(
-        formatBigIntTokenAmount(
-          fromTokenBalance?.value ?? 0n,
-          fromTokenBalance?.decimals ?? 18,
-        ),
-      ) >=
-      Number(
-        formatBigIntTokenAmount(
-          data?.routerArgs.swapTokenInfo.inputAmount,
-          fromToken.decimals,
-        ),
-      )
-    )
-  }, [fromTokenBalance, data, fromToken])
-
-  const { isSufficientAllowance } = useAllowance({
-    token: fromToken,
-    contractAddress: data?.hasExecutionArgs ? data.routerAddr : undefined,
-    amount: data?.hasExecutionArgs
-      ? (data.routerArgs.swapTokenInfo.inputAmount ?? 0n)
-      : 0n,
-    enabled:
-      !!chainId &&
-      isSpecialTokens &&
-      isEnoughSpecialTokenBalance &&
-      data?.hasExecutionArgs,
-  })
-
-  const { data: simulationResult } = useQuery({
-    queryFn: async (): Promise<
-      { expectedOutput: bigint; gasUsed: bigint } | undefined
-    > => {
-      if (!data?.hasExecutionArgs) {
-        return
-      }
-
-      const res = await client?.simulate({
-        blocks: [
-          {
-            calls: [
-              {
-                to: data.routerAddr,
-                from: address,
-                value: data.routerArgs.value ?? 0n,
-                abi: ObRouterAbi,
-                functionName: 'swap',
-                args: getTxnArgsWithMinOutput(data),
-              },
-            ],
-          },
-        ],
-      })
-      if (!res) {
-        return
-      }
-      const { data: expectedOutput, gasUsed, status } = res[0].calls[0]
-      if (status === 'failure') {
-        // Refresh again if the simulation fails
-        queryClient.invalidateQueries({
-          queryKey: ['TradeDataQueryKey'],
-        })
-      } else {
-        return { expectedOutput: hexToBigInt(expectedOutput), gasUsed }
-      }
-    },
-    queryKey: ['TradeDataGasCost', data?.assumedAmountOut.toString()],
-    enabled:
-      isSufficientAllowance &&
-      isEnoughSpecialTokenBalance &&
-      isSpecialTokens &&
-      !isFrozenTradeData &&
-      data?.status === 'Success' &&
-      !isFetching &&
-      !!chainId &&
-      (IS_DEV_ENV ? true : isBerachainMainnet(chainId)),
-  })
-  // special tokens simulation logic end
-
-  const errors = useMemo(() => getErrorArray(error), [error])
-  useToastMessages({
-    type: 'apiError',
-    errors,
-  })
+  const { isSpecialTokens, simulationResult } = useSpecialTokensSimulation(data)
 
   const tradeData = useMemo(() => {
     if (
@@ -260,12 +142,6 @@ export const useTradeData = () => {
       })
     }
   }, [data?.route, data?.tokens, data?.competitors])
-
-  const tradeDataFetchingError = useMemo(
-    () => (error ? [error] : null),
-    [error],
-  )
-  useToastMessages({ type: 'apiError', errors: tradeDataFetchingError })
 
   const gasEstimation = useEstimateGasCost(
     data,
