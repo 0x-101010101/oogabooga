@@ -82,13 +82,13 @@ export const {
   CHAIN_ID,
   NODE_ENV,
   TOKEN_LIST_API,
-  BROADCAST_URLS,
+  BROADCAST_URL,
   ENABLE_POOL_WATCHING,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
   TOKEN_LIST_API: z.string().url(),
-  BROADCAST_URLS: z.string(),
+  BROADCAST_URL: z.string().url(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 
