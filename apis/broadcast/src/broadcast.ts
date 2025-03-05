@@ -93,9 +93,9 @@ export class Broadcast {
       if (res > 0) {
         status.sent++
       } else if (res === 0) {
-        status.queued++
-      } else {
         status.failed++
+      } else {
+        status.queued++
       }
     }
 
@@ -104,7 +104,7 @@ export class Broadcast {
     }
 
     logger.info(
-      `Broadcast: ${topic} Sent:${status.sent}, Queued:${status.queued}, Failed:${status.failed}, Total:${this.connections.size}`,
+      `Broadcast: ${topic} ${msg.byteLength} Sent:${status.sent}, Queued:${status.queued}, Failed:${status.failed}, Total:${this.connections.size}`,
     )
   }
 }
