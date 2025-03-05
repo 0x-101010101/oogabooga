@@ -1,7 +1,9 @@
 import { IS_DEV_ENV } from '@/config/env'
+import { useAllowance } from '@/hooks/use-allowance'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
+import { useTokenBalance } from '@/hooks/use-token-balance'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { getTxnArgsWithMinOutput, isSpecialToken } from '@/lib/swap'
 import {
@@ -42,6 +44,7 @@ export const useTradeData = () => {
   const toToken = useOBStore.use.toToken()
   const client = usePublicClient()
 
+  // special tokens simulation logic start
   const isSpecialTokens = useMemo(() => {
     if (!chainId || !data) return false
 
@@ -54,6 +57,43 @@ export const useTradeData = () => {
   const {
     prices: [fromTokenPrice, toTokenPrice] = [],
   } = useTokenUsdPrices([fromToken, toToken] as const)
+
+  const { data: fromTokenBalance } = useTokenBalance({
+    token: fromToken,
+    enabled: !!chainId && isSpecialTokens,
+  })
+
+  const isEnoughSpecialTokenBalance = useMemo(() => {
+    if (!data?.hasExecutionArgs) return false
+
+    return (
+      Number(
+        formatBigIntTokenAmount(
+          fromTokenBalance?.value ?? 0n,
+          fromTokenBalance?.decimals ?? 18,
+        ),
+      ) >=
+      Number(
+        formatBigIntTokenAmount(
+          data?.routerArgs.swapTokenInfo.inputAmount,
+          fromToken.decimals,
+        ),
+      )
+    )
+  }, [fromTokenBalance, data, fromToken])
+
+  const { isSufficientAllowance } = useAllowance({
+    token: fromToken,
+    contractAddress: data?.hasExecutionArgs ? data.routerAddr : undefined,
+    amount: data?.hasExecutionArgs
+      ? (data.routerArgs.swapTokenInfo.inputAmount ?? 0n)
+      : 0n,
+    enabled:
+      !!chainId &&
+      isSpecialTokens &&
+      isEnoughSpecialTokenBalance &&
+      data?.hasExecutionArgs,
+  })
 
   const { data: simulationResult } = useQuery({
     queryFn: async (): Promise<
@@ -94,6 +134,8 @@ export const useTradeData = () => {
     },
     queryKey: ['TradeDataGasCost', data?.assumedAmountOut.toString()],
     enabled:
+      isSufficientAllowance &&
+      isEnoughSpecialTokenBalance &&
       isSpecialTokens &&
       !isFrozenTradeData &&
       data?.status === 'Success' &&
@@ -101,6 +143,7 @@ export const useTradeData = () => {
       !!chainId &&
       (IS_DEV_ENV ? true : isBerachainMainnet(chainId)),
   })
+  // special tokens simulation logic end
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({
