@@ -89,7 +89,7 @@ export class Broadcast {
         continue
       }
 
-      const res = ws.send(msg)
+      const res = ws.sendBinary(msg)
       if (res > 0) {
         status.sent++
       } else if (res === 0) {
