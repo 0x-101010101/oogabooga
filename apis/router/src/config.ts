@@ -26,6 +26,7 @@ export const {
   REDIS_URL,
   ENABLE_CACHE,
   ENABLE_POOL_WATCHING,
+  BROADCAST_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -33,6 +34,7 @@ export const {
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
+  BROADCAST_URL: z.string().url(),
 })
 
 export const IS_PROD = NODE_ENV === 'production'
@@ -45,4 +47,3 @@ export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
 }
 
 export const redis = new ioredis.Redis(REDIS_URL)
-export const redisSub = new ioredis.Redis(REDIS_URL)
