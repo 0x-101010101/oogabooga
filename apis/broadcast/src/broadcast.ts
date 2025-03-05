@@ -94,8 +94,8 @@ export class Broadcast {
       }
     }
 
-    if (status.failed) {
-      logger.error(`Broadcast failed`, status.failed)
+    if (status.failed > 0) {
+      logger.warning(`Broadcast failed`, status.failed)
     }
 
     logger.info(
