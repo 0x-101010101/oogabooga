@@ -1,4 +1,7 @@
-import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
+import {
+  getUnlimitedBalanceStateOverrides,
+  safeTimeoutPromise,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
@@ -29,16 +32,30 @@ export const testSwapSingle = async (
 ): Promise<[boolean, string]> => {
   const queryStart = performance.now()
 
-  const swapQuery = await router.route.swap.v1.get({
-    query: {
+  const [swapQueryError, swapQuery] = await safeTimeoutPromise(
+    router.route.swap.v1.get({
+      query: {
+        tokenIn,
+        tokenOut,
+        amount,
+        to: account,
+        maxSlippage,
+        liquidityProviders,
+      },
+    }),
+    4000,
+  )
+
+  if (swapQueryError) {
+    const res = '[swap-checker]: Swap request timed out'
+    logger.warning(res, {
       tokenIn,
       tokenOut,
       amount,
-      to: account,
-      maxSlippage,
-      liquidityProviders,
-    },
-  })
+      account,
+    })
+    return [false, res]
+  }
 
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
@@ -71,56 +88,71 @@ export const testSwapSingle = async (
   )
 
   const simulationStart = performance.now()
-  const result = await client.simulate({
-    blockNumber: tradeData.blockNumber
-      ? BigInt(tradeData.blockNumber)
-      : undefined,
-    blocks: [
-      {
-        calls: [
-          {
-            from: account,
-            to: tradeData.routerAddr,
-            data: tradeData.routerArgs.txdata as Hex,
-          },
-          {
-            from: account,
-            to: tokenIn,
-            abi: erc20Abi,
-            functionName: 'symbol',
-          },
-          {
-            from: account,
-            to: tokenIn,
-            abi: erc20Abi,
-            functionName: 'decimals',
-          },
-          {
-            from: account,
-            to: tokenOut,
-            abi: erc20Abi,
-            functionName: 'symbol',
-          },
-          {
-            from: account,
-            to: tokenOut,
-            abi: erc20Abi,
-            functionName: 'decimals',
-          },
-        ],
-        stateOverrides,
-      },
-    ],
-  })
-  const simulationTime = performance.now() - simulationStart
-  const out = result[0].calls[0]
-  logger.info(
-    `Gas: ${result[0].calls[0].gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+  const [simulationError, simulationResult] = await safeTimeoutPromise(
+    client.simulate({
+      blockNumber: tradeData.blockNumber
+        ? BigInt(tradeData.blockNumber)
+        : undefined,
+      blocks: [
+        {
+          calls: [
+            {
+              from: account,
+              to: tradeData.routerAddr,
+              data: tradeData.routerArgs.txdata as Hex,
+            },
+            {
+              from: account,
+              to: tokenIn,
+              abi: erc20Abi,
+              functionName: 'symbol',
+            },
+            {
+              from: account,
+              to: tokenIn,
+              abi: erc20Abi,
+              functionName: 'decimals',
+            },
+            {
+              from: account,
+              to: tokenOut,
+              abi: erc20Abi,
+              functionName: 'symbol',
+            },
+            {
+              from: account,
+              to: tokenOut,
+              abi: erc20Abi,
+              functionName: 'decimals',
+            },
+          ],
+          stateOverrides,
+        },
+      ],
+    }),
+    4000,
   )
-  const tokenInSymbol = result[0].calls[1].result
-  const tokenInDecimals = Number(result[0].calls[2].result)
-  const tokenOutSymbol = result[0].calls[3].result
-  const tokenOutDecimals = Number(result[0].calls[4].result)
+
+  if (simulationError) {
+    const res = '[swap-checker]: Simulation Tx timed out'
+    logger.warning(res, {
+      tokenIn,
+      tokenOut,
+      amount,
+      account,
+    })
+    return [false, res]
+  }
+
+  const simulationTime = performance.now() - simulationStart
+  const out = simulationResult[0].calls[0]
+  logger.info(
+    `Gas: ${simulationResult[0].calls[0].gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+  )
+  const tokenInSymbol = simulationResult[0].calls[1].result
+  const tokenInDecimals = Number(simulationResult[0].calls[2].result)
+  const tokenOutSymbol = simulationResult[0].calls[3].result
+  const tokenOutDecimals = Number(simulationResult[0].calls[4].result)
 
   if (out.status === 'failure') {
     try {
@@ -143,7 +175,7 @@ export const testSwapSingle = async (
     }
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(result[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(simulationResult[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }

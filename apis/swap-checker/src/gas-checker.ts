@@ -1,4 +1,7 @@
-import { getUnlimitedBalanceStateOverrides } from '@oogabooga/core'
+import {
+  getUnlimitedBalanceStateOverrides,
+  safeTimeoutPromise,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { type LiquidityProviders, calculateGasMargin } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
@@ -18,16 +21,30 @@ export const testGasEstimateSingle = async (
 ): Promise<[boolean, string]> => {
   const queryStart = performance.now()
 
-  const swapQuery = await router.route.swap.v1.get({
-    query: {
+  const [swapQueryError, swapQuery] = await safeTimeoutPromise(
+    router.route.swap.v1.get({
+      query: {
+        tokenIn,
+        tokenOut,
+        amount,
+        to: account,
+        maxSlippage,
+        liquidityProviders,
+      },
+    }),
+    4000,
+  )
+
+  if (swapQueryError) {
+    const res = '[gas-checker]: Swap request timed out'
+    logger.warning(res, {
       tokenIn,
       tokenOut,
       amount,
-      to: account,
-      maxSlippage,
-      liquidityProviders,
-    },
-  })
+      account,
+    })
+    return [false, res]
+  }
 
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
@@ -60,32 +77,46 @@ export const testGasEstimateSingle = async (
   )
 
   const simulationStart = performance.now()
-  const result = await client.simulate({
-    blockNumber: tradeData.blockNumber
-      ? BigInt(tradeData.blockNumber)
-      : undefined,
-    blocks: [
-      {
-        calls: [
-          {
-            from: account,
-            to: tradeData.routerAddr,
-            data: tradeData.routerArgs.txdata as Hex,
-          },
-        ],
-        stateOverrides,
-      },
-    ],
-  })
+  const [simulationError, simulationResult] = await safeTimeoutPromise(
+    client.simulate({
+      blockNumber: tradeData.blockNumber
+        ? BigInt(tradeData.blockNumber)
+        : undefined,
+      blocks: [
+        {
+          calls: [
+            {
+              from: account,
+              to: tradeData.routerAddr,
+              data: tradeData.routerArgs.txdata as Hex,
+            },
+          ],
+          stateOverrides,
+        },
+      ],
+    }),
+    4000,
+  )
+
+  if (simulationError) {
+    const res = '[gas-checker]: Simulation Tx timed out'
+    logger.warning(res, {
+      tokenIn,
+      tokenOut,
+      amount,
+      account,
+    })
+    return [false, res]
+  }
   const simulationTime = performance.now() - simulationStart
-  const out = result[0].calls[0]
+  const out = simulationResult[0].calls[0]
 
   if (out.error) {
     const desc = `Skip: Trade fialed, skipping check`
     logger.info(desc)
     return [true, desc]
   }
-  const gasUsed = Number(result[0].calls[0].gasUsed)
+  const gasUsed = Number(simulationResult[0].calls[0].gasUsed)
   const gasEstimated = calculateGasMargin(tradeData.gasSpent, 50)
   logger.info(
     `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,

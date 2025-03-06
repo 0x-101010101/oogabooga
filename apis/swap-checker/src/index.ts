@@ -1,4 +1,4 @@
-import { safeTimeoutPromise, safeTimeoutPromiseAll } from '@oogabooga/core'
+import {} from '@oogabooga/core'
 import {
   createElysiaCore,
   t,
@@ -31,7 +31,7 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const [err, res] = await safeTimeoutPromiseAll(
+      const res = await Promise.all(
         config.trades.map((trade) =>
           testSwapSingle(
             config.client,
@@ -46,16 +46,13 @@ createElysiaCore({
             [],
           ),
         ),
-        8000,
       )
-      if (err) {
-        return error(502, [`TestSwapSingle Error: ${err}`])
-      }
+
       if (res.every(([success]) => success)) {
         return 'All swaps successful'
-      } else {
-        return error(400, ['Some failed', res])
       }
+      logger.error(`Some Swaps failed: ${res}`)
+      return error(400, ['Some failed', res])
     },
     {
       query: t.Object({
@@ -78,29 +75,24 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const [err, result] = await safeTimeoutPromise(
-        testSwapSingle(
-          config.client,
-          router,
-          query.tokenIn,
-          query.tokenOut,
-          query.amount,
-          query.sender ?? ACCOUNT,
-          query.env === 'production',
-          query.chainId,
-          query.slippage,
-          query.liquidityProviders,
-        ),
-        5000,
+      const [success, res] = await testSwapSingle(
+        config.client,
+        router,
+        query.tokenIn,
+        query.tokenOut,
+        query.amount,
+        query.sender ?? ACCOUNT,
+        query.env === 'production',
+        query.chainId,
+        query.slippage,
+        query.liquidityProviders,
       )
-      if (err) {
-        return error(502, [`TestSwapSingle Error: ${err}`])
-      }
 
-      const [success, res] = result
-      return success
-        ? ['Swap successful', res]
-        : error(400, ['Swap failed', res])
+      if (!success) {
+        logger.error(`Swap failed: ${res}`)
+        return error(400, ['Swap failed', res])
+      }
+      return ['Swap successful', res]
     },
     {
       query: t.Object({
@@ -127,7 +119,7 @@ createElysiaCore({
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
 
-      const [err, res] = await safeTimeoutPromiseAll(
+      const res = await Promise.all(
         config.trades.map((trade) =>
           testGasEstimateSingle(
             config.client,
@@ -141,17 +133,13 @@ createElysiaCore({
             [],
           ),
         ),
-        8000,
       )
-      if (err) {
-        return error(502, [`TestGasEstimate Error: ${err}`])
-      }
 
       if (res.every(([success]) => success)) {
         return 'All gas estimates successful'
-      } else {
-        return error(400, ['Some gas estimates failed', res])
       }
+      logger.error(`Gas estimate failed: ${res}`)
+      return error(400, ['Some gas estimates failed', res])
     },
     {
       query: t.Object({
@@ -174,28 +162,23 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const [err, result] = await safeTimeoutPromise(
-        testGasEstimateSingle(
-          config.client,
-          router,
-          query.tokenIn,
-          query.tokenOut,
-          query.amount,
-          query.sender ?? ACCOUNT,
-          query.env === 'production',
-          query.slippage,
-          query.liquidityProviders,
-        ),
-        5000,
+      const [success, res] = await testGasEstimateSingle(
+        config.client,
+        router,
+        query.tokenIn,
+        query.tokenOut,
+        query.amount,
+        query.sender ?? ACCOUNT,
+        query.env === 'production',
+        query.slippage,
+        query.liquidityProviders,
       )
-      if (err) {
-        return error(502, [`TestGasEstimate Error: ${err}`])
-      }
 
-      const [success, res] = result
-      return success
-        ? ['Gas estimate successful', res]
-        : error(400, ['Gas estimate failed', res])
+      if (!success) {
+        logger.error(`Gas estimate failed: ${res}`)
+        return error(400, ['Swap failed', res])
+      }
+      return ['Gas estimate successful', res]
     },
     {
       query: t.Object({
