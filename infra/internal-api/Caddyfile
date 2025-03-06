@@ -5,7 +5,7 @@
 	auto_https off # railway handles https for us, this would cause issues if left enabled
 	log {
 		# runtime logs
-		format console # set runtime log format to console mode
+		format console # set runtime log format to console mode 
 	}
 	servers {
 		# server options
@@ -53,22 +53,7 @@
         }
 
         handle /route/* {
-            map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
-                us-west1 {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
-                us-east4 {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
-                europe-west4 {$ROUTER_HOST_EU} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_ASIA}
-                asia-southeast1 {$ROUTER_HOST_ASIA} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU}
-                asia-southeast1-eqsg3a {$ROUTER_HOST_ASIA} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU}
-            }
-
-            reverse_proxy {
-                to {backend} {backend2} {backend3} {backend4}
-                lb_policy first
-                lb_retries 2
-                lb_try_duration 5s
-                # Passive health check
-                fail_duration 5s
-            }
+            reverse_proxy {$ROUTER_HOST}
         }
 
         handle /indexer/* {
@@ -79,4 +64,15 @@
             reverse_proxy {$TOKEN_LIST_HOST}
         }
     }
+
+    route {
+		header {
+			Access-Control-Allow-Origin "*"
+			# https://developers.cloudflare.com/cache/concepts/cache-control/
+			Cache-Control "public, max-age=86400"
+		}
+
+		# serve files inside the /static directory in static/* path
+		file_server /static/*
+	}
 }
