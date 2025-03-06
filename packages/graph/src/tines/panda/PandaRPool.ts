@@ -165,7 +165,9 @@ export class PandaRPool extends RPool {
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
-      const deltaBaseReserve = BigInt(amountOut / (1 - this.sellFee))
+      // sometimes this actually throws because the
+      //number isnt convertable to bigint due to decimals
+      const deltaBaseReserve = BigInt(Math.ceil(amountOut / (1 - this.sellFee)))
 
       this.checkMinTradeSize(deltaBaseReserve)
       if (deltaBaseReserve > this.reserve0) {

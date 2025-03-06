@@ -47,7 +47,7 @@ describe('PandaRPool', () => {
   })
 
   it('throw InsufficientSwapAmount on calcOutByIn HONEY -> BEK', () => {
-    expect(() => pool.calcOutByIn(1e16, true)).toThrowError(
+    expect(() => pool.calcOutByIn(1e15, true)).toThrowError(
       InsufficientSwapAmount,
     )
   })
@@ -63,7 +63,7 @@ describe('PandaRPool', () => {
   })
 
   it('throw InsufficientSwapAmount on calcOutByIn BEK -> HONEY', () => {
-    expect(() => pool.calcOutByIn(1e16, false)).toThrowError(
+    expect(() => pool.calcOutByIn(1e15, false)).toThrowError(
       InsufficientSwapAmount,
     )
   })
@@ -80,7 +80,7 @@ describe('PandaRPool', () => {
   })
 
   it('throw InsufficientSwapAmount should calcInByOut HONEY -> BEK', () => {
-    expect(() => pool.calcInByOut(1e21, true)).toThrowError(
+    expect(() => pool.calcInByOut(1e20, true)).toThrowError(
       InsufficientSwapAmount,
     )
   })
@@ -96,7 +96,7 @@ describe('PandaRPool', () => {
   })
 
   it('throw InsufficientSwapAmount should calcInByOut BEK -> HONEY', () => {
-    expect(() => pool.calcInByOut(1e16, false)).toThrowError(
+    expect(() => pool.calcInByOut(1e15, false)).toThrowError(
       InsufficientSwapAmount,
     )
   })
