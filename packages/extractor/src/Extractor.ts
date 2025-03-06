@@ -27,7 +27,8 @@ import { IzumiWatcher } from './IzumiWatcher.js'
 import { LogFilter2, LogFilterType } from './LogFilter2.js'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator.js'
-import { type FactoryPanda, PandaExtractor } from './Panda/PandaExtractor'
+import { PandaExtractor } from './Panda/PandaExtractor'
+import type { FactoryPanda } from './Panda/types.js'
 import { TokenManager } from './TokenManager.js'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
@@ -484,6 +485,15 @@ export class Extractor {
         )
         fetching.push(
           this.extractorMarginal.getPoolsBetweenTokenSets(baseUnique, addUnique)
+            .fetching,
+        )
+      }
+      if (this.extractorPanda) {
+        fetching.push(
+          this.extractorPanda.getPoolsForTokens(baseUnique, addUnique).fetching,
+        )
+        fetching.push(
+          this.extractorPanda.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
         )
       }

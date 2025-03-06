@@ -295,6 +295,8 @@ export function factoryWeBera(chainId: WeberaSupportedChainId): FactoryWeBera {
 function factoryPanda(chainId: PandaSupportedChainId): FactoryPanda {
   return {
     factory: PANDA_FACTORY_ADDRESS[chainId],
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clpx84oel0al201r78jsl0r3i/subgraphs/kodiak-panda-berachain-mainnet/latest/gn',
   }
 }
 

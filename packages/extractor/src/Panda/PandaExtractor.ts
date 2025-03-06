@@ -1,43 +1,33 @@
-import { BigIntMath } from '@oogabooga/core'
+import {
+  type SafePromise,
+  reliableFetchJson,
+  safeError,
+  safeResult,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { PandaPoolCode, type Token, containsToken } from '@oogabooga/graph'
 import { PandaRPool } from '@oogabooga/graph/tines'
 import { parseAbiItem } from 'abitype'
-import { type EventType, type LogFilter2, TokenManager } from 'src'
+import { gql } from 'graphql-request'
+import {
+  type EventType,
+  type LogFilter2,
+  TokenManager,
+  responseSchema,
+} from 'src'
 import { MultiCallAggregator } from 'src/MulticallAggregator'
 import { OBReaderAbi } from 'src/OBReader.abi'
 import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
 import { PandaFactoryAbi } from './PandaFactory.abi'
+import type {
+  FactoryPanda,
+  PandaPoolInfo,
+  PandaPoolMetaData,
+  PandaPoolTracker,
+} from './types'
 
-export type PandaPoolInfo = {
-  pool: Address
-  pandaToken: Address
-  baseToken: Address
-  minTradeSize: bigint
-  buyFee: number
-  sellFee: number
-  liquidity: bigint
-  sqrtPa: bigint
-  sqrtPb: bigint
-  pandaReserve: bigint
-  baseReserve: bigint
-  totalRaise: bigint
-  vestingPeriod: bigint
-  graduated: boolean
-}
-
-export type FactoryPanda = {
-  factory: Address
-}
-
-type PandaPoolTracker = {
-  poolCode: PandaPoolCode
-  graduated: boolean
-  hasVesting: boolean
-}
-
-const PandaPoolEventsAbi = [
+export const PandaPoolEventsAbi = [
   parseAbiItem('event LiquidityMoved(uint256 amountPanda, uint256 amountBase)'),
   parseAbiItem(
     'event Sync(uint256 pandaReserve, uint256 baseReserve, uint256 sqrtPrice)',
@@ -83,7 +73,7 @@ export class PandaExtractor {
     logFilter.addFilter(PandaPoolEventsAbi, (logs) => {
       if (!logs) {
         logger.warning('Panda: Log collecting failed. Pools refetching')
-        return this.addOrUpdatePoolsFromFactory()
+        return this.updatePools()
       }
 
       const eventTypeCount = {
@@ -122,6 +112,32 @@ export class PandaExtractor {
         ).join(',')}) (${eventInfo})`,
       )
     })
+  }
+
+  private async updatePools() {
+    const activePools = this.getActivePools()
+    const poolAddresses = activePools.map((meta) => meta.pool.address)
+    const poolsData = await this.fetchPoolsDataOnChain(poolAddresses)
+
+    const poolTrackers = poolsData
+      .map((poolMetaData) => {
+        const pool = poolMetaData[1]
+        const token0 = this.tokenManager.getKnownToken(pool.baseToken)
+        const token1 = this.tokenManager.getKnownToken(pool.pandaToken)
+
+        if (!token0 || !token1) {
+          logger.warning(
+            `PandaExt: Token not found ${pool.baseToken} ${pool.pandaToken}`,
+          )
+          return null
+        }
+        return this.getPoolTrackerFromPoolInfo(pool, token0, token1)
+      })
+      .filter((x) => !!x)
+
+    for (const pool of poolTrackers) {
+      this.poolMap.set(pool.poolCode.pool.address.toLowerCase(), pool)
+    }
   }
 
   private processLog(
@@ -191,6 +207,36 @@ export class PandaExtractor {
     return returnValues as [boolean, PandaPoolInfo]
   }
 
+  private async fetchPoolsDataOnChain(
+    poolAddrs: Address[],
+  ): Promise<[boolean, PandaPoolInfo][]> {
+    // Prepare calls for all pool addresses
+    const calls = poolAddrs.flatMap((poolAddr) => [
+      {
+        abi: PandaFactoryAbi,
+        address: this.factory.factory,
+        functionName: 'isLegitPool',
+        args: [poolAddr],
+      },
+      {
+        abi: OBReaderAbi,
+        address: this.OBReader,
+        functionName: 'getPandaPool',
+        args: [poolAddr],
+      },
+    ])
+
+    const { returnValues } = await this.multiCallAggregator.callSameBlock(calls)
+    const results: [boolean, PandaPoolInfo][] = []
+    for (let i = 0; i < returnValues.length; i += 2) {
+      const isLegit = returnValues[i] as boolean
+      const poolInfo = returnValues[i + 1] as PandaPoolInfo
+      results.push([isLegit, poolInfo])
+    }
+
+    return results
+  }
+
   private getPoolTrackerFromPoolInfo(
     poolInfo: PandaPoolInfo,
     baseToken: Token,
@@ -253,8 +299,6 @@ export class PandaExtractor {
     if (this.tokenManager.tokens.size === 0)
       await this.tokenManager.addCachedTokens()
 
-    await this.addOrUpdatePoolsFromFactory()
-
     logger.info(
       `Panda is started and ready(${Math.round(
         performance.now() - startTime,
@@ -263,35 +307,98 @@ export class PandaExtractor {
     this.started = true
   }
 
-  private async addOrUpdatePoolsFromFactory() {
-    const poolLength = await this.multiCallAggregator.callValue<bigint>(
-      this.factory.factory,
-      PandaFactoryAbi,
-      'allPoolsLength',
-    )
-    const batchSize = 300n
-    const poolData = []
+  private getActivePools(): PandaPoolCode[] {
+    return this.poolMap
+      .values()
+      .filter((p) => !p.graduated && !p.hasVesting)
+      .map((p) => p.poolCode)
+      .toArray()
+  }
 
-    for (const i of _.range(
-      0,
-      Number(poolLength),
-      (x) => x,
-      Number(batchSize),
-    )) {
-      const skip = BigInt(i)
-      const limit = BigIntMath.min(BigInt(batchSize), poolLength - skip)
-      const pools = await this.multiCallAggregator.callValue<PandaPoolInfo[]>(
-        this.OBReader,
-        OBReaderAbi,
-        'getPandaPools',
-        [this.factory.factory, skip, limit],
-      )
-      poolData.push(...pools)
+  getPoolsBetweenTokenSets(tokensA: Token[], tokensB: Token[]) {
+    const tokenPairs = tokensA.flatMap((tokenA) =>
+      tokensB.map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
+    return {
+      prefetched: this.getPrefetchedPoolsForTokenPairs(tokensA, tokensB),
+      fetching: this.getFetchingPoolsForTokenPairs(tokenPairs),
     }
+  }
+
+  getPoolsForTokens(tokensA: Token[], tokensB: Token[]) {
+    const tokenPairs = tokensA.flatMap((tokenA, i) =>
+      tokensA.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
+    return {
+      prefetched: this.getPrefetchedPoolsForTokenPairs(tokensA, tokensB),
+      fetching: this.getFetchingPoolsForTokenPairs(tokenPairs),
+    }
+  }
+
+  private getPrefetchedPoolsForTokenPairs(
+    tokensA: Token[],
+    tokensB: Token[],
+  ): PandaPoolCode[] {
+    return this.getActivePools().filter((poolCode) => {
+      const tokens0hasToken0 = containsToken(tokensA, poolCode.pool.token0)
+      const tokens1HasToken1 = containsToken(tokensB, poolCode.pool.token1)
+      if (tokens0hasToken0 && tokens1HasToken1) return true
+
+      const tokens0hasToken1 = containsToken(tokensA, poolCode.pool.token1)
+      const tokens1HasToken0 = containsToken(tokensB, poolCode.pool.token0)
+      return tokens0hasToken1 && tokens1HasToken0
+    })
+  }
+
+  private async getFetchingPoolsForTokenPairs(
+    tokenPairs: [Token, Token][],
+  ): Promise<PandaPoolCode[]> {
+    const [error, poolsMetadata] = await this.queryPoolsMetadata()
+    if (error) throw error
+
+    const eligiblePoolsMetadata = tokenPairs
+      .map(([token0, token1]) => {
+        ;[token0, token1] = token0.sortsBefore(token1)
+          ? [token0, token1]
+          : [token1, token0]
+
+        return poolsMetadata.find((pm) => {
+          const baseToken = token0.sortsBefore(token1)
+            ? pm.baseToken
+            : pm.pandaToken
+          const pandaToken = token0.sortsBefore(token1)
+            ? pm.pandaToken
+            : pm.baseToken
+
+          return (
+            baseToken.id.toLowerCase() === token0.address.toLowerCase() &&
+            pandaToken.id.toLowerCase() === token1.address.toLowerCase()
+          )
+        })
+      })
+      .filter(
+        (item: PandaPoolMetaData | undefined): item is PandaPoolMetaData => {
+          if (!item) return false
+
+          const poolTracker = this.getPoolTracker(item.id)
+          return !poolTracker
+        },
+      )
+    // the subgraph doesnt return all info we need for PandaPools
+    // so we use it to get the Ids we need and then make a multicall query
+    // to the OBReader for reading multiple panda pools
+    const poolAddresses = eligiblePoolsMetadata.map((meta) => meta.id)
+    const poolsData = await this.fetchPoolsDataOnChain(poolAddresses)
+
+    // filter out any pools by legitimacy since we are adding them
+    // for the first time here.
+    const legitPoolInfos = poolsData
+      .filter(([isValid, _]) => isValid)
+      .map(([_, poolInfo]) => poolInfo)
 
     const poolTrackers = (
       await Promise.all(
-        poolData.map(async (pool) => {
+        legitPoolInfos.map(async (pool) => {
           const [baseToken, pandaToken] = await Promise.all([
             this.tokenManager.findToken(pool.baseToken),
             this.tokenManager.findToken(pool.pandaToken),
@@ -310,34 +417,51 @@ export class PandaExtractor {
     for (const pool of poolTrackers) {
       this.poolMap.set(pool.poolCode.pool.address.toLowerCase(), pool)
     }
+    return poolTrackers.map(({ poolCode }) => poolCode)
   }
 
-  private getActivePools(): PandaPoolCode[] {
-    return this.poolMap
-      .values()
-      .filter((p) => !p.graduated && !p.hasVesting)
-      .map((p) => p.poolCode)
-      .toArray()
-  }
+  private queryPoolsMetadata = async (): SafePromise<PandaPoolMetaData[]> => {
+    const poolMap = new Map<string, PandaPoolMetaData>()
+    const batchSize = 1000
+    let skip = 0
+    let hasMore = true
 
-  getPoolsBetweenTokenSets(
-    tokens0: Token[],
-    tokens1: Token[],
-  ): {
-    prefetched: PandaPoolCode[]
-    fetching: Promise<PandaPoolCode | undefined>[]
-  } {
-    const prefetched = this.getActivePools().filter((poolCode) => {
-      const tokens0hasToken0 = containsToken(tokens0, poolCode.pool.token0)
-      const tokens1HasToken1 = containsToken(tokens1, poolCode.pool.token1)
-      if (tokens0hasToken0 && tokens1HasToken1) return true
+    while (hasMore) {
+      const variables = {
+        first: batchSize,
+        skip,
+      }
 
-      const tokens0hasToken1 = containsToken(tokens0, poolCode.pool.token1)
-      const tokens1HasToken0 = containsToken(tokens1, poolCode.pool.token0)
-      return tokens0hasToken1 && tokens1HasToken0
-    })
+      const [error, result] = await reliableFetchJson(
+        responseSchema,
+        new Request(this.factory.subgraphUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: gql`
+             query FetchPools($first: Int!, $skip: Int!) {
+              basePools: pandaPools(first: $first, skip: $skip) {
+                id
+                baseToken { id }
+                pandaToken { id }
+              },   
+            }
+          `,
+            variables,
+          }),
+        }),
+      )
 
-    return { prefetched, fetching: [] }
+      if (error) return safeError(error)
+
+      const basePools: PandaPoolMetaData[] = result.data.basePools || []
+      basePools.forEach((pool) => poolMap.set(pool.id, pool))
+
+      hasMore = basePools.length === batchSize
+      if (hasMore) skip += batchSize
+    }
+
+    return safeResult(Array.from(poolMap.values()))
   }
 
   getCurrentPoolCodes(): PandaPoolCode[] {
