@@ -68,7 +68,8 @@ export class PandaRPool extends RPool {
   }
 
   private checkMinTradeSize(amount: bigint): void {
-    if (amount + 10n ** 9n < this.minTradeSize) {
+    // Add artificial slack by dividing by 10
+    if (amount + 10n ** 9n < this.minTradeSize / 10n) {
       throw new InsufficientSwapAmount(
         this.uniqueID(),
         'Panda: Amount too small',
