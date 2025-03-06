@@ -11,10 +11,10 @@ export const MAX_TIME_WITHOUT_NETWORK_UPDATE = 120_000
 export const POOL_UPDATE_INTERVAL = (_chainId: ChainId) => 1_000
 
 // How often to update requested pairs from extractor
-export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 120_000
+export const REQUESTED_PAIRS_UPDATE_INTERVAL = (_chainId: ChainId) => 60_000
 
 export const POOL_WATCHER_HEALTH_CHECK_INTERVAL = 1_000
-export const POOL_WATCHER_HEALTH_CHECK_TIMEOUT = 4_000
+export const POOL_WATCHER_HEALTH_CHECK_TIMEOUT = 5_000
 
 export const {
   PORT,

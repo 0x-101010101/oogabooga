@@ -22,8 +22,9 @@ export class BroadcastListener {
   }: BroadcastListenerConfig) {
     this.wsUrl = `${url}/subscribe/${topic}`
     this.retryInterval = retryInterval
-    this.socket = this.connect()
     this.eventListener = eventListener
+    this.socket = this.connect()
+    logger.info(`Start broadcast listener: ${this.wsUrl}`)
   }
 
   connect() {

@@ -17,6 +17,7 @@ import {
 } from '@oogabooga/graph/router'
 import { deserializePoolCodesJSON } from '@oogabooga/graph/serializer'
 import { type Address, zeroAddress } from 'viem'
+import { BroadcastListener } from './BroadcastListener'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -61,18 +62,43 @@ export class ExtractorClient {
   debugPrint = false
   public lastProcessedBlock?: number
   public currentGasPrice?: number
+  poolWatchingEnabled: boolean
+  broadcastUrl: string
+  poolWatcherCheckTimeout: number
+  poolWatcherCheckInterval: number
 
-  constructor(
-    chainId: ChainId,
-    extractorServer: string,
-    poolUpdateInterval: number,
-    requestedPairsUpdateInterval: number,
+  broadcastListener?: BroadcastListener
+
+  constructor({
+    chainId,
+    extractorServer,
+    poolUpdateInterval,
+    requestedPairsUpdateInterval,
+    broadcastUrl,
+    enablePoolWatching,
+    poolWatcherCheckTimeout,
+    poolWatcherCheckInterval,
     debugPrint = false,
-  ) {
+  }: {
+    chainId: ChainId
+    extractorServer: string
+    poolUpdateInterval: number
+    requestedPairsUpdateInterval: number
+    broadcastUrl: string
+    enablePoolWatching: boolean
+    poolWatcherCheckTimeout: number
+    poolWatcherCheckInterval: number
+    debugPrint?: boolean
+  }) {
     this.chainId = chainId
     this.extractorServer = extractorServer
     this.poolUpdateInterval = poolUpdateInterval
     this.requestedPairsUpdateInterval = requestedPairsUpdateInterval
+    this.poolWatchingEnabled = enablePoolWatching
+    this.broadcastUrl = broadcastUrl
+    this.poolWatcherCheckTimeout = poolWatcherCheckTimeout
+    this.poolWatcherCheckInterval = poolWatcherCheckInterval
+
     this.pricer = new IncrementalPricer(
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],
       STABLES[chainId as keyof typeof STABLES].map((_) => 1),
@@ -98,12 +124,40 @@ export class ExtractorClient {
     return this.lastUpdatedTimestamp !== 0
   }
 
-  async start(poolWatching = false) {
+  async start() {
     // Constantly looping functions
-    if (!poolWatching) {
+    if (!this.poolWatchingEnabled) {
       // extractor can sometimes take a while to start up and start serving requests
       await this.waitExtractorInit()
       this.startPoolPolling()
+      logger.info('Pool watching is disabled')
+    } else {
+      this.broadcastListener = new BroadcastListener({
+        topic: this.chainId.toString(),
+        url: this.broadcastUrl,
+        eventListener: (buffer) => {
+          const { blockNumber, pools, gasPrice } = deserializePoolsBinary(
+            Buffer.from(buffer),
+          )
+
+          this.updateState({
+            blockNumber,
+            pools,
+            gasPrice,
+          })
+        },
+      })
+      // Check health of pool watcher
+      loopInterval(async () => {
+        // If extractor ready and timeout has passed
+        if (
+          this.ready &&
+          Date.now() - this.lastUpdatedTimestamp > this.poolWatcherCheckTimeout
+        ) {
+          logger.warning('Pool watcher out of sync, updating now')
+          await this.updatePools()
+        }
+      }, this.poolWatcherCheckInterval)
     }
     this.updateRequestedPairs()
   }

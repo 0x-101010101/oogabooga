@@ -18,6 +18,9 @@ export const POOL_UPDATE_INTERVAL = 3_000
 // How often to update requested pairs from extractor
 export const REQUESTED_PAIRS_UPDATE_INTERVAL = 120_000
 
+export const POOL_WATCHER_HEALTH_CHECK_INTERVAL = 1_000
+export const POOL_WATCHER_HEALTH_CHECK_TIMEOUT = 5_000
+
 export const {
   PORT,
   NODE_ENV,
@@ -29,6 +32,7 @@ export const {
   TOKEN_LIST_API,
   REDIS_URL,
   ENABLE_CACHE,
+  BROADCAST_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -37,6 +41,8 @@ export const {
   TOKEN_LIST_API: z.string().url(),
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
+  BROADCAST_URL: z.string().url(),
+  ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
