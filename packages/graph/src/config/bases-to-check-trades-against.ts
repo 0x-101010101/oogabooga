@@ -541,5 +541,19 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Beradrome',
       tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x18878Df23e2a36f81e820e4b47b4A40576D3159C',
+      decimals: 9,
+      symbol: 'OHM',
+      name: 'Olympus',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xD77552D3849ab4D8C3b189A9582d0ba4C1F4f912',
+      decimals: 18,
+      symbol: 'wgBERA',
+      name: 'Wrapped gBERA',
+    }),
   ],
 }
