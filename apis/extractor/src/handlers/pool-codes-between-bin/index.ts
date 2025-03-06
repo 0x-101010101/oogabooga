@@ -1,7 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { serializePoolsBinary } from '@oogabooga/graph'
-import { ADDITIONAL_BASES } from '@oogabooga/graph/config'
-import type { Token } from '@oogabooga/graph/currency'
+import { BASES_TO_CHECK_TRADES_AGAINST } from '@oogabooga/graph/config'
 import type { Request, Response } from 'express'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'
@@ -33,13 +32,9 @@ async function handler(req: Request, res: Response) {
     return res.status(422).send(`Unknown token ${token0 ? addr0 : addr1}`)
   }
 
-  const additional0: Token[] =
-    ADDITIONAL_BASES[CHAIN_ID]?.[token0.wrapped.address] ?? []
-  const additional1: Token[] =
-    ADDITIONAL_BASES[CHAIN_ID]?.[token1.wrapped.address] ?? []
   const poolCodes = await extractor.getPoolCodesBetweenTokenSets(
-    [token0, ...additional0],
-    [token1, ...additional1],
+    BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID],
+    [token0, token1],
   )
   const serializedPools = serializePoolsBinary(poolCodes, blockNumber, gasPrice)
 
