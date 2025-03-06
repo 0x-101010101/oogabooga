@@ -1235,10 +1235,7 @@ export class Graph {
         try {
           e.applySwap(_from)
         } catch (_e) {
-          logger.error('Apply Swap Error', _e, {
-            path,
-            e,
-          })
+          logger.error('Apply Swap Error', _e)
           throw _e
         }
         _from = _from.getNeibour(e)
