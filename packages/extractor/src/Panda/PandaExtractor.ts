@@ -136,7 +136,11 @@ export class PandaExtractor {
       .filter((x) => !!x)
 
     for (const pool of poolTrackers) {
-      this.poolMap.set(pool.poolCode.pool.address.toLowerCase(), pool)
+      const p = pool.poolCode.pool
+      this.poolMap.set(p.address.toLowerCase(), pool)
+      logger.extractorInfo(
+        `Panda: Pool updated-${p.address} ${p.token0.symbol}-${p.token1.symbol}`,
+      )
     }
   }
 
@@ -415,8 +419,13 @@ export class PandaExtractor {
     ).filter((x) => !!x)
 
     for (const pool of poolTrackers) {
-      this.poolMap.set(pool.poolCode.pool.address.toLowerCase(), pool)
+      const p = pool.poolCode.pool
+      this.poolMap.set(p.address.toLowerCase(), pool)
+      logger.extractorInfo(
+        `Panda: Pool added-${p.address} ${p.token0.symbol}-${p.token1.symbol}`,
+      )
     }
+
     return poolTrackers.map(({ poolCode }) => poolCode)
   }
 
