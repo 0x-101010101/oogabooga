@@ -8,15 +8,14 @@ import {
 } from '../serializer/BinarySerialization.js'
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
-  BalV2ComposableStablePoolCore,
   BalV2FXPoolCore,
-  BalV2WeightedPoolCore,
   BeradromeRPool,
   BeradromeRedeemRPool,
   BerpRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
   type CLTick,
+  ComposableStablePoolCore,
   ConstantProductRPool,
   type CurveMultitokenCore,
   CurveMultitokenPool,
@@ -28,6 +27,7 @@ import {
   type RToken,
   UniV3Pool,
   WeBeraRPool,
+  WeightedPoolCore,
   createCurvePoolsForMultipool,
   isValidPoolIdx,
 } from '../tines/index.js'
@@ -817,7 +817,7 @@ function readMarginalRPool(
 function readBalV2ComposableStablePoolCore(
   stream: BinReadStream,
   tokensArray: RToken[],
-): BalV2ComposableStablePoolCore {
+): ComposableStablePoolCore {
   const vault = stream.address()
   const poolId = stream.bytes32()
 
@@ -840,7 +840,7 @@ function readBalV2ComposableStablePoolCore(
   const startAmplificationChangeTime = stream.bigUInt()
   const endAmplificationChangeTime = stream.bigUInt()
 
-  const core = new BalV2ComposableStablePoolCore({
+  const core = new ComposableStablePoolCore({
     vault,
     tokens,
     fee,
@@ -915,7 +915,7 @@ function readBalV2FxPoolCore(
 function readBalV2WeightedPoolCore(
   stream: BinReadStream,
   tokensArray: RToken[],
-): BalV2WeightedPoolCore {
+): WeightedPoolCore {
   const vault = stream.address()
   const poolId = stream.bytes32()
 
@@ -939,7 +939,7 @@ function readBalV2WeightedPoolCore(
     weights.push(stream.bigUInt())
   }
 
-  return new BalV2WeightedPoolCore({
+  return new WeightedPoolCore({
     vault,
     tokens,
     fee,

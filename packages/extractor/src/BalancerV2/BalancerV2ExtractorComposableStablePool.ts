@@ -14,10 +14,10 @@ import {
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
-  BalV2ComposableStablePoolCore,
-  type BalV2ComposableStablePoolCoreConstructorParams,
-  BalV2ComposableStableRPool,
   type BalV2PoolCore,
+  ComposableStablePoolCore,
+  type ComposableStablePoolCoreConstructorParams,
+  ComposableStableRPool,
 } from '@oogabooga/graph/tines'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
@@ -48,8 +48,8 @@ import {
 
 export class BalancerV2ExtractorComposableStablePool extends BalancerV2ExtractorPoolBase<
   typeof ComposableStablePoolAbi,
-  BalV2ComposableStablePoolCoreConstructorParams,
-  BalV2ComposableStableRPool,
+  ComposableStablePoolCoreConstructorParams,
+  ComposableStableRPool,
   ComposableStableAddingFields
 > {
   protected _specificHandlers: EventHandlerMap<
@@ -175,7 +175,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return
     }
 
-    invariant(poolTracker.core instanceof BalV2ComposableStablePoolCore)
+    invariant(poolTracker.core instanceof ComposableStablePoolCore)
 
     poolTracker.core.setAmplificationParameterChange(
       args.startValue,
@@ -195,7 +195,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       poolTracker.endAmpValue = args.currentValue
       return
     }
-    invariant(poolTracker.core instanceof BalV2ComposableStablePoolCore)
+    invariant(poolTracker.core instanceof ComposableStablePoolCore)
 
     poolTracker.core.handleAmplificationValueStopped(args.currentValue)
   }
@@ -204,7 +204,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): SafePromise<
-    | (BalV2ComposableStablePoolCoreConstructorParams & { blockNumber: number })
+    | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
     | undefined
   > {
     const [poolIdErr, poolIdData] = await safeReliableTry(() =>
@@ -335,8 +335,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       for (let j = i + 1; j < core.tokens.length; ++j)
         pools.push(
           new BalancerV2ComposableStablePoolCode(
-            new BalV2ComposableStableRPool(
-              core as BalV2ComposableStablePoolCore,
+            new ComposableStableRPool(
+              core as ComposableStablePoolCore,
               i,
               j,
               routeGasEstimates.BALANCER_V2_STABLE_BUY,
@@ -349,8 +349,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     return pools
   }
   protected createPoolCore(
-    params: BalV2ComposableStablePoolCoreConstructorParams,
+    params: ComposableStablePoolCoreConstructorParams,
   ): BalV2PoolCore {
-    return new BalV2ComposableStablePoolCore(params)
+    return new ComposableStablePoolCore(params)
   }
 }

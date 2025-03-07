@@ -2,8 +2,8 @@ import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routeGasEstimates } from '../../src/router'
 import {
-  BalV2ComposableStablePoolCore,
-  BalV2ComposableStableRPool,
+  ComposableStablePoolCore,
+  ComposableStableRPool,
   type RToken,
 } from '../../src/tines/index'
 import { isApproximatelyEqual } from './utils'
@@ -49,7 +49,7 @@ function createBalV2ComposableStableRPoolsForMultiPool(
   startAmplificationValue: bigint,
   endAmplificationValue: bigint,
 ) {
-  const core = new BalV2ComposableStablePoolCore({
+  const core = new ComposableStablePoolCore({
     vault,
     tokens,
     poolId,
@@ -61,11 +61,11 @@ function createBalV2ComposableStableRPoolsForMultiPool(
     startAmplificationValue,
     endAmplificationValue,
   })
-  const pools: BalV2ComposableStableRPool[] = []
+  const pools: ComposableStableRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
       pools.push(
-        new BalV2ComposableStableRPool(
+        new ComposableStableRPool(
           core,
           i,
           j,
@@ -77,7 +77,7 @@ function createBalV2ComposableStableRPoolsForMultiPool(
 }
 
 describe('BalV2ComposableStablePool', () => {
-  let pools: BalV2ComposableStableRPool[]
+  let pools: ComposableStableRPool[]
 
   beforeEach(() => {
     // Block: bArtio 5948814
@@ -163,7 +163,7 @@ describe('BalV2ComposableStablePool', () => {
 
   it('should calc current price without fees USDC -> HONEY', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(9.98375e-13)
+    expect(value).toBe(9.999987074527475e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {

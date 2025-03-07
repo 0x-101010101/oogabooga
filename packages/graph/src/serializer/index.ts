@@ -22,18 +22,16 @@ import {
 } from '../router/index.js'
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
-  BalV2ComposableStablePoolCore,
-  BalV2ComposableStableRPool,
   BalV2FXPoolCore,
   BalV2FXRPool,
-  BalV2WeightedPoolCore,
-  BalV2WeightedRPool,
   BeradromeRPool,
   BeradromeRedeemRPool,
   BerpRPool,
   BexCrocSwapRPool,
   BridgeBento,
   BridgeUnlimited,
+  ComposableStablePoolCore,
+  ComposableStableRPool,
   ConstantProductRPool,
   CurveMultitokenCore,
   CurveMultitokenPool,
@@ -44,6 +42,8 @@ import {
   RebaseInternal,
   StableSwapRPool,
   UniV3Pool,
+  WeightedPoolCore,
+  WeightedRPool,
 } from '../tines/index.js'
 
 // All classes registration - for deserialization
@@ -80,11 +80,11 @@ serializer.declarePersistable(MarginalRPool)
 serializer.declarePersistable(MarginalPoolCode)
 // BalancerV2
 serializer.declarePersistable(BalancerV2ComposableStablePoolCode)
-serializer.declarePersistable(BalV2ComposableStableRPool)
-serializer.declarePersistable(BalV2ComposableStablePoolCore)
+serializer.declarePersistable(ComposableStableRPool)
+serializer.declarePersistable(ComposableStablePoolCore)
 
-serializer.declarePersistable(BalV2WeightedRPool)
-serializer.declarePersistable(BalV2WeightedPoolCore)
+serializer.declarePersistable(WeightedRPool)
+serializer.declarePersistable(WeightedPoolCore)
 serializer.declarePersistable(BalancerV2WeightedPoolCode)
 
 serializer.declarePersistable(BalV2FXRPool)
@@ -161,7 +161,7 @@ function makeSerializable(poolCodes: PoolCode[]) {
     } else if (pool instanceof MarginalRPool) {
       pool.liquidity = String(pool.liquidity) as unknown as bigint
       pool.sqrtPriceX96 = String(pool.sqrtPriceX96) as unknown as bigint
-    } else if (pool instanceof BalV2ComposableStableRPool) {
+    } else if (pool instanceof ComposableStableRPool) {
       const core = pool.core
       core.ampPrecision = String(core.ampPrecision) as unknown as bigint
       core.startAmplificationChangeTime = String(
@@ -178,7 +178,7 @@ function makeSerializable(poolCodes: PoolCode[]) {
       ) as unknown as bigint
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
-    } else if (pool instanceof BalV2WeightedRPool) {
+    } else if (pool instanceof WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
       core.weights = core.weights.map((w) => String(w) as unknown as bigint)
@@ -253,7 +253,7 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
     } else if (pool instanceof MarginalRPool) {
       pool.liquidity = BigInt(pool.liquidity)
       pool.sqrtPriceX96 = BigInt(pool.sqrtPriceX96)
-    } else if (pool instanceof BalV2ComposableStableRPool) {
+    } else if (pool instanceof ComposableStableRPool) {
       const core = pool.core
       core.ampPrecision = BigInt(core.ampPrecision)
       core.startAmplificationChangeTime = BigInt(
@@ -263,7 +263,7 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
       core.startAmplificationValue = BigInt(core.startAmplificationValue)
       core.endAmplificationValue = BigInt(core.endAmplificationValue)
       core.reserves = core.reserves.map((r) => BigInt(r))
-    } else if (pool instanceof BalV2WeightedRPool) {
+    } else if (pool instanceof WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => BigInt(r))
       core.weights = core.weights.map((w) => BigInt(w))

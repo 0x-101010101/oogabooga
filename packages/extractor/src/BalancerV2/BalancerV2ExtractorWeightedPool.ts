@@ -15,9 +15,9 @@ import {
 } from '@oogabooga/graph'
 import {
   type BalV2PoolCore,
-  BalV2WeightedPoolCore,
-  type BalV2WeightedPoolCoreConstructorParams,
-  BalV2WeightedRPool,
+  WeightedPoolCore,
+  type WeightedPoolCoreConstructorParams,
+  WeightedRPool,
 } from '@oogabooga/graph/tines'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
@@ -45,8 +45,8 @@ import {
 
 export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase<
   typeof WeightedPoolAbi,
-  BalV2WeightedPoolCoreConstructorParams,
-  BalV2WeightedRPool,
+  WeightedPoolCoreConstructorParams,
+  WeightedRPool,
   WeightedAddingFields
 > {
   protected _specificHandlers: EventHandlerMap<
@@ -159,8 +159,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): SafePromise<
-    | (BalV2WeightedPoolCoreConstructorParams & { blockNumber: number })
-    | undefined
+    (WeightedPoolCoreConstructorParams & { blockNumber: number }) | undefined
   > {
     const [poolIdErr, poolIdData] = await safeReliableTry(() =>
       this.multiCallAggregator.call(
@@ -271,8 +270,8 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       for (let j = i + 1; j < core.tokens.length; ++j)
         pools.push(
           new BalancerV2WeightedPoolCode(
-            new BalV2WeightedRPool(
-              core as BalV2WeightedPoolCore,
+            new WeightedRPool(
+              core as WeightedPoolCore,
               i,
               j,
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
@@ -285,8 +284,8 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     return pools
   }
   protected createPoolCore(
-    params: BalV2WeightedPoolCoreConstructorParams,
+    params: WeightedPoolCoreConstructorParams,
   ): BalV2PoolCore {
-    return new BalV2WeightedPoolCore(params)
+    return new WeightedPoolCore(params)
   }
 }

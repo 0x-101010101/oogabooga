@@ -2,9 +2,9 @@ import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routeGasEstimates } from '../../src/router'
 import {
-  BalV2WeightedPoolCore,
-  BalV2WeightedRPool,
   type RToken,
+  WeightedPoolCore,
+  WeightedRPool,
 } from '../../src/tines/index'
 
 const tokenBase = (name: string, address: Address) => ({
@@ -24,7 +24,7 @@ function createBalV2WeightedRPoolsForMultiPool(
   reserves: bigint[],
   weights: bigint[],
 ) {
-  const core = new BalV2WeightedPoolCore({
+  const core = new WeightedPoolCore({
     vault,
     tokens,
     poolId,
@@ -32,11 +32,11 @@ function createBalV2WeightedRPoolsForMultiPool(
     reserves,
     weights,
   })
-  const pools: BalV2WeightedRPool[] = []
+  const pools: WeightedRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
       pools.push(
-        new BalV2WeightedRPool(
+        new WeightedRPool(
           core,
           i,
           j,
@@ -48,7 +48,7 @@ function createBalV2WeightedRPoolsForMultiPool(
 }
 
 describe('BalV2WeightedRPool', () => {
-  let pools: BalV2WeightedRPool[]
+  let pools: WeightedRPool[]
 
   beforeEach(() => {
     // Block: bArtio 5948814

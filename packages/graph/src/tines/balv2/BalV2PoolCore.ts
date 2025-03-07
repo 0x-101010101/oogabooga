@@ -49,30 +49,6 @@ export abstract class BalV2PoolCore {
     this.reserves[index]! += delta
   }
 
-  currentReserves(): bigint[] {
-    invariant(
-      this.reserves.length === this.tokens.length,
-      'BalV2PoolCore.applyReserveChange: invalid state',
-    )
-    const currentReserves = new Array<bigint>()
-
-    for (let i = 0; i < this.reserves.length; ++i) {
-      currentReserves.push(
-        this.reserves[i]! + BigInt(Math.round(this.currentFlow[i]!)),
-      )
-    }
-
-    return currentReserves
-  }
-
-  currentReserve(idx: number): bigint {
-    const currentReserves = this.currentReserves()
-
-    invariant(idx < currentReserves.length, 'Index out of bounds')
-
-    return currentReserves[idx]!
-  }
-
   updateCore(params: BalV2PoolConstructorParams) {
     this.reserves = params.reserves
     this.fee = params.fee

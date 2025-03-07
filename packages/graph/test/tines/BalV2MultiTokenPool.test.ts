@@ -2,15 +2,14 @@ import type { Address, Hex } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routeGasEstimates } from '../../src/router'
 import {
-  BalV2ComposableStablePoolCore,
-  BalV2ComposableStableRPool,
-  BalV2WeightedPoolCore,
-  BalV2WeightedRPool,
+  ComposableStablePoolCore,
+  ComposableStableRPool,
   Graph,
   type RToken,
+  WeightedPoolCore,
+  WeightedRPool,
 } from '../../src/tines'
 import { isApproximatelyEqual } from './utils'
-
 function createBalV2ComposableStableRPoolsForMultiPool(
   vault: Address,
   tokens: RToken[],
@@ -23,7 +22,7 @@ function createBalV2ComposableStableRPoolsForMultiPool(
   startAmplificationValue: bigint,
   endAmplificationValue: bigint,
 ) {
-  const core = new BalV2ComposableStablePoolCore({
+  const core = new ComposableStablePoolCore({
     vault,
     tokens,
     poolId,
@@ -35,11 +34,11 @@ function createBalV2ComposableStableRPoolsForMultiPool(
     startAmplificationValue,
     endAmplificationValue,
   })
-  const pools: BalV2ComposableStableRPool[] = []
+  const pools: ComposableStableRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
       pools.push(
-        new BalV2ComposableStableRPool(
+        new ComposableStableRPool(
           core,
           i,
           j,
@@ -58,7 +57,7 @@ function createBalV2WeightedRPoolsForMultiPool(
   reserves: bigint[],
   weights: bigint[],
 ) {
-  const core = new BalV2WeightedPoolCore({
+  const core = new WeightedPoolCore({
     vault,
     tokens,
     poolId,
@@ -66,11 +65,11 @@ function createBalV2WeightedRPoolsForMultiPool(
     reserves,
     weights,
   })
-  const pools: BalV2WeightedRPool[] = []
+  const pools: WeightedRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
       pools.push(
-        new BalV2WeightedRPool(
+        new WeightedRPool(
           core,
           i,
           j,
@@ -157,7 +156,7 @@ const weightedPoolTokens: RToken[] = [
 ]
 
 describe('BalV2Weighted Graph Flow Tests', () => {
-  let pools: BalV2WeightedRPool[]
+  let pools: WeightedRPool[]
   let graph: Graph
 
   beforeEach(() => {
@@ -253,15 +252,12 @@ describe('BalV2Weighted Graph Flow Tests', () => {
     const firstInput = 1e18
     const outAmount1 = burrShSolPool.calcOutByIn(firstInput, true).out
     expect(outAmount1).toBe(7106730498841886)
-
     burrShSolEdge.vert0.bestIncome = firstInput
     burrShSolEdge.vert1.bestIncome = outAmount1
     burrShSolEdge.direction = true
     burrShSolEdge.amountInPrevious = 0
     burrShSolEdge.amountOutPrevious = 0
-
     burrShSolEdge.applySwap(burrShSolEdge.vert0)
-
     expect(burrShSolEdge.amountInPrevious).toBe(firstInput)
     expect(burrShSolEdge.amountOutPrevious).toBe(outAmount1)
     expect(weigthedPoolCore.currentFlow[0]).toBe(firstInput)
@@ -283,9 +279,7 @@ describe('BalV2Weighted Graph Flow Tests', () => {
     shSolshEthEdge.direction = true
     shSolshEthEdge.amountInPrevious = 0
     shSolshEthEdge.amountOutPrevious = 0
-
     expect(outAmount2).toBe(385278992809498)
-
     shSolshEthEdge.applySwap(shSolshEthEdge.vert0)
     // // Check final state
     expect(weigthedPoolCore.currentFlow[0]).toBe(1e18)
@@ -295,7 +289,7 @@ describe('BalV2Weighted Graph Flow Tests', () => {
 })
 
 describe('BalV2ComposableStable Graph Flow Tests', () => {
-  let pools: BalV2ComposableStableRPool[]
+  let pools: ComposableStableRPool[]
   let initialReserves: bigint[]
   let graph: Graph
 

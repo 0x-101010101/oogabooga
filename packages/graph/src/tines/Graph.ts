@@ -24,7 +24,6 @@ import {
   fastArrayMerge,
   getBigInt,
 } from './Utils.js'
-import { BalV2WeightedRPool } from './balv2'
 
 const ROUTER_DISTRIBUTION_PORTION = 65535
 
@@ -1050,34 +1049,16 @@ export class Graph {
           } else if (_err instanceof BalancerV2Error) {
           } else if (_err instanceof BasketModeError) {
           } else {
-            if (
-              _err instanceof Error &&
-              e.pool instanceof BalV2WeightedRPool &&
-              _err.message
-                .toLowerCase()
-                .includes('Maximum call stack size exceeded')
-            ) {
-              // This case is for unexpected errors. Otherwise should be caught like above
-              const pool = e.pool as BalV2WeightedRPool
-              logger.error('calcOutput error', _err, {
-                poolAddress: e.pool.address,
-                amountIn,
-                from: from.address,
-                to: to.address,
-                amountInPrevious: e.amountInPrevious,
-                amountOutPrevious: e.amountOutPrevious,
-                reserve0: e.pool.getReserve0().toString(),
-                reserve1: e.pool.getReserve1().toString(),
-                coreCurrentReserves: pool.core
-                  .currentReserves()
-                  .map((r) => r.toString()),
-                coreCurrentFlow: pool.core.currentFlow,
-                coreReserves: pool.core.reserves.map((r) => r.toString()),
-                closestVertBestIncome: closestVert?.bestIncome,
-                closestVert: closestVert?.token.address,
-                tokens: pool.core.tokens.map((t) => t.address),
-              })
-            }
+            logger.error('calcOutput error', _err, {
+              poolAddress: e.pool.address,
+              amountIn,
+              from: from.address,
+              to: to.address,
+              amountInPrevious: e.amountInPrevious,
+              amountOutPrevious: e.amountOutPrevious,
+              reserve0: e.pool.getReserve0().toString(),
+              reserve1: e.pool.getReserve1().toString(),
+            })
           }
           e.bestEdgeIncome = -1
           return
@@ -1344,8 +1325,8 @@ export class Graph {
     const fromVert = this.getVert(from) as Vertice
     const toVert = this.getVert(to) as Vertice
     this.edges.forEach((e) => e.pool.cleanTmpData())
-
     const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert)
+    // this.edges.forEach((e) => e.pool.cleanTmpData())
     invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
     //if (topologyWasChanged || removedEdgesNumber > 0) {
