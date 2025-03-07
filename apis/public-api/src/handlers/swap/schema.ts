@@ -41,6 +41,11 @@ export const swapQuery = t.Object({
         'Specify which liquidity sources to use on path finding. Otherwise all will be used by default',
     }),
   ),
+  referralCode: t.Optional(
+    t.Number({
+      description: 'Partner referral code',
+    }),
+  ),
 })
 
 const txResponse = t.Object({

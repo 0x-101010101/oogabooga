@@ -33,6 +33,7 @@ export const {
   REDIS_URL,
   ENABLE_CACHE,
   BROADCAST_URL,
+  ENABLE_POOL_WATCHING,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),

@@ -53,7 +53,7 @@ const app = new Elysia({
           routerAddress: ROUTER_ADDRESS,
           executorAddress: EXECUTOR_ADDRESS,
           maxSlippage: query.slippage ?? 0.02,
-          referralCode: 2,
+          referralCode: query.referralCode ?? 2,
           to: query.to,
           liquidityProviders: query.liquiditySources,
           gasPrice,
