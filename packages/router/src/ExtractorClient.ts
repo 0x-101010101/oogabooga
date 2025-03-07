@@ -66,6 +66,7 @@ export class ExtractorClient {
   broadcastUrl: string
   poolWatcherCheckTimeout: number
   poolWatcherCheckInterval: number
+  poolWatcherConsecutiveTimeouts = 0
 
   broadcastListener?: BroadcastListener
 
@@ -136,6 +137,9 @@ export class ExtractorClient {
         topic: this.chainId.toString(),
         url: this.broadcastUrl,
         eventListener: (buffer) => {
+          // Reset consecutive timeouts on successful event
+          this.poolWatcherConsecutiveTimeouts = 0
+
           const { blockNumber, pools, gasPrice } = deserializePoolsBinary(
             Buffer.from(buffer),
           )
@@ -154,7 +158,11 @@ export class ExtractorClient {
           this.ready &&
           Date.now() - this.lastUpdatedTimestamp > this.poolWatcherCheckTimeout
         ) {
-          logger.warning('Pool watcher out of sync, updating now')
+          if (this.poolWatcherConsecutiveTimeouts >= 2) {
+            logger.warning('Pool watcher out of sync consecutively', {
+              consecutiveTimeouts: this.poolWatcherConsecutiveTimeouts,
+            })
+          }
           await this.updatePools()
         }
       }, this.poolWatcherCheckInterval)
