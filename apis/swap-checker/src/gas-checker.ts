@@ -32,7 +32,7 @@ export const testGasEstimateSingle = async (
         liquidityProviders,
       },
     }),
-    4000,
+    10000,
   )
 
   if (swapQueryError) {
@@ -95,7 +95,7 @@ export const testGasEstimateSingle = async (
         },
       ],
     }),
-    4000,
+    10000,
   )
 
   if (simulationError) {

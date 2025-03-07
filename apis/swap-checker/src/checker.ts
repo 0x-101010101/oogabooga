@@ -43,7 +43,7 @@ export const testSwapSingle = async (
         liquidityProviders,
       },
     }),
-    4000,
+    10000,
   )
 
   if (swapQueryError) {
@@ -130,7 +130,7 @@ export const testSwapSingle = async (
         },
       ],
     }),
-    4000,
+    10000,
   )
 
   if (simulationError) {

@@ -35,7 +35,7 @@ export function createElysiaCore<T extends string>({
     new Elysia({
       prefix,
       serve: {
-        idleTimeout: 10,
+        idleTimeout: 20,
       },
     })
       // Global error handler
