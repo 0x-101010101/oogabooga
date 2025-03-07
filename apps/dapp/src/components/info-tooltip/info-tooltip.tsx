@@ -16,6 +16,7 @@ type InfoTooltipProps = {
   imgClasses?: string
   header?: string
   isWhite?: boolean
+  align?: 'start' | 'end' | 'center' | undefined
 }
 
 const InfoTooltip = ({
@@ -26,6 +27,7 @@ const InfoTooltip = ({
   imgClasses,
   header,
   isWhite,
+  align = 'start',
 }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
@@ -58,7 +60,7 @@ const InfoTooltip = ({
             className="cursor-pointer"
           />
         </HoverCardTrigger>
-        <HoverCardContent align="start">
+        <HoverCardContent align={align}>
           {header && <h4 className="text-white text-[15px]">{header}</h4>}
           <p className={textClasses}>{text}</p>
         </HoverCardContent>

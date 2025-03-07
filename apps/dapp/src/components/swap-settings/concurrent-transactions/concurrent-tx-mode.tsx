@@ -25,6 +25,7 @@ const ConcurrentTxMode = () => {
             isWhite
             size={12}
             text="Sends transactions one after another without waiting for the previous one to finish."
+            align="center"
           />
         </label>
       </div>
