@@ -11,29 +11,25 @@ export class WeightedRPool extends BalV2RPool<WeightedPoolCore> {
     direction: boolean,
   ): { out: number; gasSpent: number } {
     let out
+    let input
     let outWithFlow
+
     if (direction) {
+      input = Math.floor(amountIn - this.flow0)
       invariant(
-        amountIn - this.flow0 >= 0,
+        input >= 0,
         `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow0: ${this.flow0}`,
       )
-      out = this.core.calcOutByIn(
-        amountIn - this.flow0,
-        this.index0,
-        this.index1,
-      )
+      out = this.core.calcOutByIn(input, this.index0, this.index1)
       outWithFlow = -this.flow1 + out
     } else {
+      input = Math.floor(amountIn - this.flow1)
       invariant(
-        amountIn - this.flow1 >= 0,
+        input >= 0,
         `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow1: ${this.flow1}`,
       )
 
-      out = this.core.calcOutByIn(
-        amountIn - this.flow1,
-        this.index1,
-        this.index0,
-      )
+      out = this.core.calcOutByIn(input, this.index1, this.index0)
       outWithFlow = -this.flow0 + out
     }
     invariant(
@@ -52,29 +48,24 @@ export class WeightedRPool extends BalV2RPool<WeightedPoolCore> {
     direction: boolean,
   ): { inp: number; gasSpent: number } {
     let inp
+    let output
     let inpWithFlow
 
     if (direction) {
+      output = Math.round(amountOut + this.flow1)
       invariant(
-        amountOut + this.flow1 >= 0,
+        output >= 0,
         `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow1: ${this.flow1}`,
       )
-      inp = this.core.calcInByOut(
-        amountOut + this.flow1,
-        this.index0,
-        this.index1,
-      )
+      inp = this.core.calcInByOut(output, this.index0, this.index1)
       inpWithFlow = inp - this.flow0
     } else {
+      output = Math.round(amountOut + this.flow0)
       invariant(
-        amountOut + this.flow0 >= 0,
+        output >= 0,
         `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow0: ${this.flow0}`,
       )
-      inp = this.core.calcInByOut(
-        amountOut + this.flow0,
-        this.index1,
-        this.index0,
-      )
+      inp = this.core.calcInByOut(output, this.index1, this.index0)
       inpWithFlow = inp - this.flow1
     }
 

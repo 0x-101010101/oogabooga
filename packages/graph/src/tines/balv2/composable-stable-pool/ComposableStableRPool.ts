@@ -10,16 +10,15 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     direction: boolean,
   ): { out: number; gasSpent: number } {
     let out
+    let input
     if (direction) {
-      invariant(amountIn - this.flow0 >= 0)
-      out =
-        -this.flow1 +
-        this.core.calcOutByIn(amountIn - this.flow0, this.index0, this.index1)
+      input = Math.floor(amountIn - this.flow0)
+      invariant(input >= 0)
+      out = -this.flow1 + this.core.calcOutByIn(input, this.index0, this.index1)
     } else {
-      invariant(amountIn - this.flow1 >= 0)
-      out =
-        -this.flow0 +
-        this.core.calcOutByIn(amountIn - this.flow1, this.index1, this.index0)
+      input = Math.floor(amountIn - this.flow1)
+      invariant(input >= 0)
+      out = -this.flow0 + this.core.calcOutByIn(input, this.index1, this.index0)
     }
     invariant(out >= 0)
 
@@ -37,14 +36,14 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     if (direction) {
       inp =
         this.core.calcInByOut(
-          amountOut + this.flow1,
+          Math.round(amountOut + this.flow1),
           this.index0,
           this.index1,
         ) - this.flow0
     } else {
       inp =
         this.core.calcInByOut(
-          amountOut + this.flow0,
+          Math.round(amountOut + this.flow0),
           this.index1,
           this.index0,
         ) - this.flow1
