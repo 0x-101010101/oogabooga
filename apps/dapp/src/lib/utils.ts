@@ -92,6 +92,10 @@ export const formatBigIntTokenAmount = (
   return formattedNumber
 }
 
+export function calculateGasMargin(value: number, marginPercent: number) {
+  return Math.ceil(value * (1 + marginPercent / 100))
+}
+
 export const getNumberFromBigIntTokenAmount = (
   number: bigint | undefined,
   tokenDecimals = 18,

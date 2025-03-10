@@ -1,7 +1,7 @@
 import { useSpecialTokensSimulation } from '@/hooks/trade-data/use-special-tokens-simulation'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { formatBigIntTokenAmount } from '@/lib/utils'
+import { calculateGasMargin, formatBigIntTokenAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useEffect, useMemo } from 'react'
@@ -145,7 +145,9 @@ export const useTradeData = () => {
 
   const gasEstimation = useEstimateGasCost(
     data,
-    isSpecialTokens ? simulationResult?.gasUsed : BigInt(data?.gasSpent ?? 0),
+    isSpecialTokens
+      ? simulationResult?.gasUsed
+      : BigInt(calculateGasMargin(data?.gasSpent ?? 0, 30)),
   )
 
   return {
