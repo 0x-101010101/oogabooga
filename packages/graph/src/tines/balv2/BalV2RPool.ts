@@ -55,10 +55,12 @@ export abstract class BalV2RPool<T extends BalV2PoolCore> extends RPool {
   }
 
   override setCurrentFlow(flow0: number, flow1: number) {
-    this.core.applyReserveChange(this.index0, flow0 - this.flow0)
-    this.core.applyReserveChange(this.index1, flow1 - this.flow1)
-    this.flow0 = flow0
-    this.flow1 = flow1
+    const roundedFlow0 = Math.round(flow0)
+    const roundedFlow1 = Math.round(flow1)
+    this.core.applyReserveChange(this.index0, roundedFlow0 - this.flow0)
+    this.core.applyReserveChange(this.index1, roundedFlow1 - this.flow1)
+    this.flow0 = roundedFlow0
+    this.flow1 = roundedFlow1
   }
 
   override cleanTmpData() {
