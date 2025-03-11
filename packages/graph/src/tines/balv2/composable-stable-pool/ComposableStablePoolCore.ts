@@ -235,6 +235,9 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
         inpIndex,
       )
 
+    if (finalBalanceIn < balances[inpIndex]) {
+      return Number.POSITIVE_INFINITY
+    }
     let amountIn = MathSol.add(
       MathSol.sub(finalBalanceIn, balances[inpIndex]),
       BigInt(1),
