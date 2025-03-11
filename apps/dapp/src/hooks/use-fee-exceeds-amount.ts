@@ -1,7 +1,7 @@
 import { BERA_EPSILON } from '@/lib/constants'
-import { formatBigIntTokenAmount } from '@/lib/utils'
+import { formatBigIntTokenAmount, roundAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GetBalanceData } from 'wagmi/query'
 import { useSwapFormContext } from './use-swap-form-context'
 
@@ -16,6 +16,8 @@ export const useFeeExceedsAmount = ({
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
 
   const fromToken = useOBStore.use.fromToken()
+
+  const [isFirstFromTokenBalance, setIsFirstFromTokenBalance] = useState(true)
 
   const isFeesExceedAmountError = useMemo(() => {
     if (
@@ -37,6 +39,30 @@ export const useFeeExceedsAmount = ({
       !(Number(fromTokenAmount) > Number(balance))
     )
   }, [fromTokenAmount, tokenBalance, fromToken.isNative])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (!isFirstFromTokenBalance) {
+      if (!tokenBalance) {
+        setIsFirstFromTokenBalance(true)
+      }
+      return
+    }
+
+    if (tokenBalance && fromToken.isNative) {
+      const beraBalance = Number(
+        formatBigIntTokenAmount(tokenBalance.value, tokenBalance.decimals),
+      )
+
+      if (beraBalance - BERA_EPSILON <= 1) {
+        swapForm.setValue(
+          'fromTokenStyledAmount',
+          roundAmount(beraBalance - BERA_EPSILON - 10 ** -6, 6).toString(),
+        )
+      }
+      setIsFirstFromTokenBalance(false)
+    }
+  }, [tokenBalance])
 
   return { isFeesExceedAmountError }
 }

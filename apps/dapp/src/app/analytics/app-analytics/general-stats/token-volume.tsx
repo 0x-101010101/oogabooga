@@ -1,4 +1,5 @@
 import type { VolumeData } from '@/api/ob-api/types'
+import Message from '@/components/message/message'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import TokenInfo from '@/components/token-info/token-info'
 import { usePageSize } from '@/hooks/use-page-size'
@@ -14,9 +15,10 @@ import type { Address } from 'viem'
 type TokenVolumeProps = {
   data: VolumeData | undefined
   isLoading: boolean
+  isError: boolean
 }
 
-const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
+const TokenVolume = ({ data, isLoading, isError }: TokenVolumeProps) => {
   const { isMobile } = usePageSize()
   const tokenList = useOBStore.use.tokenList()
 
@@ -47,7 +49,8 @@ const TokenVolume = ({ data, isLoading }: TokenVolumeProps) => {
       </div>
     )
 
-  if (!sortedData) return null
+  if (!sortedData || isError)
+    return <Message text="Stats currently being updated" />
 
   return (
     <div className="flex flex-col overflow-y-scroll w-full">

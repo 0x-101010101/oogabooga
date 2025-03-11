@@ -15,7 +15,7 @@ const GeneralStats = () => {
   const { isMobile } = usePageSize()
   const { chainId } = useObConfig()
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['getGeneralAnalytics', chainId],
     queryFn: () => getGeneralAnalytics(chainId ?? DEFAULT_CHAIN_ID),
   })
@@ -47,6 +47,7 @@ const GeneralStats = () => {
         isFetching={isLoading}
         fieldNames={APP_ANALYTICS_FIELD_NAMES}
         digits={0}
+        isError={isError}
       />
       <div
         className={`flex flex-row ${isMobile ? 'gap-4 flex-col!' : 'gap-4'} `}
@@ -59,6 +60,7 @@ const GeneralStats = () => {
             <TokenVolume
               data={data?.totalVolumesByToken}
               isLoading={isLoading}
+              isError={isError}
             />
           }
         />

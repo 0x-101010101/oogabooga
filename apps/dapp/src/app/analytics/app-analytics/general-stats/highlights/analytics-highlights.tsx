@@ -11,6 +11,7 @@ type AnalyticsHighlightsProps = {
   isFetching: boolean
   fieldNames?: Record<string, { label: string; format: AnalyticsFieldFormat }>
   digits?: number
+  isError: boolean
 }
 
 const AnalyticsHighlights = ({
@@ -18,10 +19,11 @@ const AnalyticsHighlights = ({
   isFetching,
   fieldNames,
   digits = 2,
+  isError,
 }: AnalyticsHighlightsProps) => {
   const { isMobile, breakpoint } = usePageSize()
 
-  if (!data) return null
+  if (!data || isError) return null
 
   const isXsBreakpoint = breakpoint === Breakpoints.XS
 

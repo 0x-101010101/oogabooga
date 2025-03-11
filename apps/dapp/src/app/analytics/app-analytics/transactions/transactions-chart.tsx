@@ -1,6 +1,7 @@
 'use client'
 import { getTransactionsStats } from '@/api/ob-api/ob-api'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
+import Message from '@/components/message/message'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   type ChartConfig,
@@ -47,12 +48,14 @@ const LEGEND_LABELS = {
 
 const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
   const { chainId } = useObConfig()
-  const { data: transactionsStats, isFetching: isTransactionsFetching } =
-    useQuery({
-      queryKey: ['transactionsStats', timeframe, chainId],
-      queryFn: () =>
-        getTransactionsStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
-    })
+  const {
+    data: transactionsStats,
+    isFetching: isTransactionsFetching,
+    isError,
+  } = useQuery({
+    queryKey: ['transactionsStats', timeframe, chainId],
+    queryFn: () => getTransactionsStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
+  })
 
   const transactionsData = useMemo(() => {
     if (!transactionsStats) return []
@@ -85,7 +88,8 @@ const TransactionChart = ({ timeframe }: VolumeTransactionsChartProps) => {
       </div>
     )
 
-  if (!transactionsStats) return null
+  if (!transactionsStats || isError)
+    return <Message text="Stats currently being updated" />
 
   return (
     <div className="flex flex-row w-full h-full justify-center items-center">

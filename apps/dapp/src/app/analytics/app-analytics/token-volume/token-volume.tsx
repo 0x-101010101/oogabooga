@@ -3,6 +3,7 @@ import { getTokenVolumeStats } from '@/api/ob-api/ob-api'
 import type { TokenVolumeStats } from '@/api/ob-api/types'
 import MultiLineChart from '@/app/analytics/app-analytics/token-volume/multi-line-chart'
 import { TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
+import Message from '@/components/message/message'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
@@ -32,7 +33,7 @@ const TokenVolume = () => {
   const [timeframe, setTimeframe] = useState<TimeUnit>('day')
   const { chainId } = useObConfig()
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError } = useQuery({
     queryKey: ['getTransactionsStats', timeframe, chainId],
     queryFn: () => getTokenVolumeStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
@@ -66,11 +67,18 @@ const TokenVolume = () => {
       containerClasses="flex flex-col flex-1 lg:min-w-[400px] xl:min-w-[460px] w-full max-w-[1280px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden"
       contentClasses="flex p-2! border-none grow min-h-[400px]"
       content={
-        <MultiLineChart
-          isFetching={isFetching}
-          tokens={tokens}
-          data={transformedData}
-        />
+        isError ? (
+          <Message
+            text="Stats currently being updated"
+            classes="min-h-[400px]"
+          />
+        ) : (
+          <MultiLineChart
+            isFetching={isFetching}
+            tokens={tokens}
+            data={transformedData}
+          />
+        )
       }
       headerEndAdornment={
         <ObTabs

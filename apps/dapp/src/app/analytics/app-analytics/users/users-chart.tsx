@@ -1,6 +1,7 @@
 import { getUsersStats } from '@/api/ob-api/ob-api'
 import { USERS_LABELS } from '@/app/analytics/constant'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
+import Message from '@/components/message/message'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   type ChartConfig,
@@ -38,7 +39,7 @@ type UsersChartProps = {
 
 const UsersChart = ({ timeframe }: UsersChartProps) => {
   const { chainId } = useObConfig()
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError } = useQuery({
     queryKey: ['usersQuery', timeframe, chainId],
     queryFn: () => getUsersStats(chainId ?? DEFAULT_CHAIN_ID, timeframe),
   })
@@ -58,7 +59,8 @@ const UsersChart = ({ timeframe }: UsersChartProps) => {
       </div>
     )
 
-  if (!sortedData) return null
+  if (!sortedData || isError)
+    return <Message text="Stats currently being updated" />
 
   return (
     <div className="flex flex-row w-full h-full justify-center items-center">
