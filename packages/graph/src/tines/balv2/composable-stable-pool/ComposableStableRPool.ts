@@ -1,4 +1,5 @@
 import invariant from 'tiny-invariant'
+import { BalancerV2Error } from '../../../error'
 import { PoolType } from '../../RPool'
 import { BalV2RPool } from '../BalV2RPool'
 import type { ComposableStablePoolCore } from './ComposableStablePoolCore'
@@ -10,20 +11,42 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     direction: boolean,
   ): { out: number; gasSpent: number } {
     let out
+    let outWithFlow
     let input
     if (direction) {
       input = Math.floor(amountIn - this.flow0)
-      invariant(input >= 0)
-      out = -this.flow1 + this.core.calcOutByIn(input, this.index0, this.index1)
+      if (input < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `ComposableStableRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow0: ${this.flow0}`,
+        )
+      }
+      out = this.core.calcOutByIn(input, this.index0, this.index1)
+      outWithFlow = -this.flow1 + out
     } else {
       input = Math.floor(amountIn - this.flow1)
-      invariant(input >= 0)
-      out = -this.flow0 + this.core.calcOutByIn(input, this.index1, this.index0)
+      if (input < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `ComposableStableRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow1: ${this.flow1}`,
+        )
+      }
+      invariant(
+        input >= 0,
+        `ComposableStableRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow1: ${this.flow1}`,
+      )
+      out = this.core.calcOutByIn(input, this.index1, this.index0)
+      outWithFlow = -this.flow0 + out
     }
-    invariant(out >= 0)
+    if (outWithFlow < 0) {
+      throw new BalancerV2Error(
+        this.core.poolId,
+        `ComposableStableRPool.calcOutByIn output should be greater than 0: out:${out} outWithFlow: ${outWithFlow}`,
+      )
+    }
 
     return {
-      out,
+      out: outWithFlow,
       gasSpent: this.swapGasCostSell,
     }
   }
@@ -33,25 +56,40 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     direction: boolean,
   ): { inp: number; gasSpent: number } {
     let inp
+    let inpWithFlow
+    let output
+
     if (direction) {
-      inp =
-        this.core.calcInByOut(
-          Math.round(amountOut + this.flow1),
-          this.index0,
-          this.index1,
-        ) - this.flow0
+      output = Math.round(amountOut + this.flow1)
+
+      if (output < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `ComposableStableRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow1: ${this.flow1}`,
+        )
+      }
+      inp = this.core.calcInByOut(output, this.index0, this.index1)
+      inpWithFlow = inp - this.flow0
     } else {
-      inp =
-        this.core.calcInByOut(
-          Math.round(amountOut + this.flow0),
-          this.index1,
-          this.index0,
-        ) - this.flow1
+      output = Math.round(amountOut + this.flow0)
+      if (output < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `ComposableStableRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow0: ${this.flow0}`,
+        )
+      }
+      inp = this.core.calcInByOut(output, this.index1, this.index0)
+      inpWithFlow = inp - this.flow1
     }
-    invariant(inp >= 0)
+    if (inpWithFlow < 0) {
+      throw new BalancerV2Error(
+        this.core.poolId,
+        `ComposableStableRPool.calcInByOut input should be greater than 0: inp:${inp} inpWithFlow: ${inpWithFlow}`,
+      )
+    }
 
     return {
-      inp,
+      inp: inpWithFlow,
       gasSpent: this.swapGasCostBuy,
     }
   }

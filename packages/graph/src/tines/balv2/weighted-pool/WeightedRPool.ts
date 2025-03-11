@@ -1,4 +1,4 @@
-import invariant from 'tiny-invariant'
+import { BalancerV2Error } from '../../../error'
 import { PoolType } from '../../RPool'
 import { BalV2RPool } from '../BalV2RPool'
 import type { WeightedPoolCore } from './WeightedPoolCore'
@@ -16,26 +16,32 @@ export class WeightedRPool extends BalV2RPool<WeightedPoolCore> {
 
     if (direction) {
       input = Math.floor(amountIn - this.flow0)
-      invariant(
-        input >= 0,
-        `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow0: ${this.flow0}`,
-      )
+      if (input < 0) {
+        new BalancerV2Error(
+          this.core.poolId,
+          `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow0: ${this.flow0}`,
+        )
+      }
       out = this.core.calcOutByIn(input, this.index0, this.index1)
       outWithFlow = -this.flow1 + out
     } else {
       input = Math.floor(amountIn - this.flow1)
-      invariant(
-        input >= 0,
-        `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow1: ${this.flow1}`,
-      )
+      if (input < 0) {
+        new BalancerV2Error(
+          this.core.poolId,
+          `WeighteRPool.calcOutByIn amountIn should be greater than 0: amountIn: ${amountIn} flow1: ${this.flow1}`,
+        )
+      }
 
       out = this.core.calcOutByIn(input, this.index1, this.index0)
       outWithFlow = -this.flow0 + out
     }
-    invariant(
-      outWithFlow >= 0,
-      `WeighteRPool.calcOutByIn output should be greater than 0: out:${out} outWithFlow: ${outWithFlow}`,
-    )
+    if (outWithFlow < 0) {
+      new BalancerV2Error(
+        this.core.poolId,
+        `WeighteRPool.calcOutByIn output should be greater than 0: out:${out} outWithFlow: ${outWithFlow}`,
+      )
+    }
 
     return {
       out: outWithFlow,
@@ -53,26 +59,32 @@ export class WeightedRPool extends BalV2RPool<WeightedPoolCore> {
 
     if (direction) {
       output = Math.round(amountOut + this.flow1)
-      invariant(
-        output >= 0,
-        `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow1: ${this.flow1}`,
-      )
+      if (output < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow1: ${this.flow1}`,
+        )
+      }
       inp = this.core.calcInByOut(output, this.index0, this.index1)
       inpWithFlow = inp - this.flow0
     } else {
       output = Math.round(amountOut + this.flow0)
-      invariant(
-        output >= 0,
-        `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow0: ${this.flow0}`,
-      )
+      if (output < 0) {
+        throw new BalancerV2Error(
+          this.core.poolId,
+          `WeighteRPool.calcInByOut amountOut should be greater than 0: amountOut: ${amountOut} flow0: ${this.flow0}`,
+        )
+      }
       inp = this.core.calcInByOut(output, this.index1, this.index0)
       inpWithFlow = inp - this.flow1
     }
 
-    invariant(
-      inpWithFlow >= 0,
-      `WeighteRPool.calcInByOut input should be greater than 0: inp:${inp} inpWithFlow: ${inpWithFlow}`,
-    )
+    if (inpWithFlow < 0) {
+      throw new BalancerV2Error(
+        this.core.poolId,
+        `WeighteRPool.calcInByOut input should be greater than 0: inp:${inp} inpWithFlow: ${inpWithFlow}`,
+      )
+    }
 
     return {
       inp: inpWithFlow,
