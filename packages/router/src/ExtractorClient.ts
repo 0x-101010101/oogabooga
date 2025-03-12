@@ -154,7 +154,7 @@ export class ExtractorClient {
           this.ready &&
           Date.now() - this.lastUpdatedTimestamp > this.poolWatcherCheckTimeout
         ) {
-          logger.warning('Pool watcher out of sync, updating now')
+          logger.info('Pool watcher out of sync, updating now')
           await this.updatePools()
         }
       }, this.poolWatcherCheckInterval)
