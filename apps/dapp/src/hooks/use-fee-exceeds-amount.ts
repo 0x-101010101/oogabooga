@@ -54,10 +54,14 @@ export const useFeeExceedsAmount = ({
         formatBigIntTokenAmount(tokenBalance.value, tokenBalance.decimals),
       )
 
-      if (beraBalance - BERA_EPSILON <= 1) {
+      const decreasedBeraBalance = roundAmount(
+        beraBalance - BERA_EPSILON - 10 ** -6,
+        6,
+      )
+      if (decreasedBeraBalance <= 1 && decreasedBeraBalance > 0) {
         swapForm.setValue(
           'fromTokenStyledAmount',
-          roundAmount(beraBalance - BERA_EPSILON - 10 ** -6, 6).toString(),
+          decreasedBeraBalance.toString(),
         )
       }
       setIsFirstFromTokenBalance(false)
