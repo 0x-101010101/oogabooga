@@ -501,8 +501,9 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    return res.data.balancerFactoryPoolCreations.items[0]
-      .poolType as SupportedPoolTypes
+    return res.data.balancerFactoryPoolCreations.items[0]?.poolType as
+      | SupportedPoolTypes
+      | undefined
   }
 
   private async fetchBalancerGraphPoolType(
@@ -539,7 +540,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    return res.data.pools[0].poolType as SupportedPoolTypes
+    return res.data.pools[0]?.poolType as SupportedPoolTypes | undefined
   }
 
   private async fetchPoolType(
@@ -560,7 +561,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     if (!poolType) {
-      logger.warning(`BalancerV@: No pool found with address ${poolAddress}`)
+      logger.warning(`BalancerV2: No pool found with address ${poolAddress}`)
       return
     }
 
