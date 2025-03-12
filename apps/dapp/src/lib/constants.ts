@@ -73,8 +73,7 @@ export const DEFAULT_FROM_TOKEN = {
   symbol: 'BERA',
   name: 'BERA Token',
   isNative: true,
-  tokenURI:
-    'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/bera.png',
+  tokenURI: 'https://images.oogabooga.io/bera.png',
   address: zeroAddress,
   tags: ['bluechip'],
 } satisfies Token
@@ -85,8 +84,7 @@ export const DEFAULT_TO_TOKEN = {
   name: 'HONEY',
   isNative: false,
   address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
-  tokenURI:
-    'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
+  tokenURI: 'https://images.oogabooga.io/honey.png',
   tags: ['stablecoins'],
 } satisfies Token
 
