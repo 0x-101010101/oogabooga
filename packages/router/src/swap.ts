@@ -7,6 +7,7 @@ import {
   type MultiRouteOB,
   NativeWrapProvider,
   type RouteFail,
+  type RouteMetadata,
   type RouteSuccess,
   type RouteSuccessWithExecution,
   Router,
@@ -208,5 +209,17 @@ export class SwapService {
     }
 
     return makeAPIOBObject(route, bestCompetitorAmountOut, competitors)
+  }
+
+  static makeInternalRouteMetadata(routeMetadata: RouteMetadata) {
+    // Leaving out competitorAmountOut
+    const { competitorAmountOut, primaryPrice, route, ...metadata } =
+      routeMetadata
+
+    return {
+      ...metadata,
+      // Leave out specific parameters
+      route: route.map(({ poolType, poolAddress, poolName, ...r }) => r),
+    }
   }
 }

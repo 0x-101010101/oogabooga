@@ -27,11 +27,7 @@ export const mapData = (rawData: TradeDataResult | undefined) => {
         pathDefinition: rawData.routerArgs.pathDefinition as Hex,
         txdata: rawData.routerArgs.txdata as Hex,
       },
-      route: rawData.route.map((r) => ({
-        ...r,
-        assumedAmountIn: BigInt(r.assumedAmountIn),
-        assumedAmountOut: BigInt(r.assumedAmountOut),
-      })),
+      route: rawData.route,
       competitors: rawData.competitors.map((c) => ({
         ...c,
         amountOut: BigInt(c.amountOut),
@@ -43,11 +39,7 @@ export const mapData = (rawData: TradeDataResult | undefined) => {
     ...rawData,
     assumedAmountOut: BigInt(rawData.assumedAmountOut),
     amountOutFee: BigInt(rawData.amountOutFee),
-    route: rawData.route.map((r) => ({
-      ...r,
-      assumedAmountIn: BigInt(r.assumedAmountIn),
-      assumedAmountOut: BigInt(r.assumedAmountOut),
-    })),
+    route: rawData.route,
     competitors: rawData.competitors.map((c) => ({
       ...c,
       amountOut: BigInt(c.amountOut),

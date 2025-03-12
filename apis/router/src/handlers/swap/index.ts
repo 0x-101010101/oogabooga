@@ -8,7 +8,6 @@ import swapRequestStatistics, {
 import {
   CHAIN_ID,
   ENABLE_CACHE,
-  IS_PROD,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   redis,
 } from '../../config'
@@ -94,9 +93,6 @@ export const swapController = new Elysia({
           referralCode: 1,
           liquidityProviders,
           gasPrice,
-          config: {
-            obFlow: IS_PROD ? undefined : 100,
-          },
         })
 
         swapRequestStatistics.requestWasProcessed(statistics, true)
@@ -107,12 +103,15 @@ export const swapController = new Elysia({
             blockNumber,
           }
         }
+        const routeMetadata = SwapService.makeInternalRouteMetadata(
+          swapResult.routeMetadata,
+        )
 
         if (swapResult.hasExecutionArgs) {
           return {
+            ...routeMetadata,
             status: swapResult.status,
             blockNumber: extractorClient.lastProcessedBlock,
-            ...swapResult.routeMetadata,
             hasExecutionArgs: true,
             routerAddr: swapResult.routerAddr,
             routerArgs: swapResult.routerArgs,
@@ -120,11 +119,11 @@ export const swapController = new Elysia({
         }
 
         return {
+          ...routeMetadata,
           status: swapResult.status,
           blockNumber: extractorClient.lastProcessedBlock,
           gasPrice,
           hasExecutionArgs: false,
-          ...swapResult.routeMetadata,
         } as const
       } catch (e) {
         swapRequestStatistics.requestRejected(

@@ -11,15 +11,10 @@ export enum TokenAmountControlTypes {
 export type TimeFrame = 'hour' | 'day' | 'week' | 'month' | 'year'
 
 export type Route = {
-  poolAddress: string
-  poolType: string
-  poolName: string
   poolFee: number
   tokenFrom: number
   tokenTo: number
   share: number
-  assumedAmountIn: bigint
-  assumedAmountOut: bigint
   liquidityProvider: string
 }
 
