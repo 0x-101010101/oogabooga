@@ -122,7 +122,7 @@ export class SwapService {
     liquidityProviders?: LiquidityProviders[] | undefined
     config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
-    const poolCodesMap = await this.extractorClient.getKnownPoolsForTokens(
+    const poolCodesMap = this.extractorClient.getKnownPoolsForTokens(
       tokenIn,
       tokenOut,
       config,
