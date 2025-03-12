@@ -150,9 +150,8 @@ type RouteProcessorOBParamsMapperParams = {
 }
 const FEE_THRESHOLD = BigInt(0.0015 * 1e18)
 const FEE_PERCENTAGE = 0.00069
-const FEE_PERCENTAGE_DISPLAY = FEE_PERCENTAGE * 100
-const FEES = BigInt(FEE_PERCENTAGE * 1e18)
 const FEE_DENOM = 10n ** 18n
+const FEE_DENOM_NUM = 1e18
 const FEE_CODE = 1
 
 export const multiRouteOBSchema = z.object({
@@ -171,7 +170,6 @@ export const multiRouteOBSchema = z.object({
   totalAmountOutBI: z.coerce.bigint(),
   flow: z.number(),
   amountOutFee: z.coerce.bigint(),
-  feePercentage: z.number(),
   legs: z.array(routeLegOBSchema),
 })
 export type MultiRouteOB = z.infer<typeof multiRouteOBSchema>
@@ -199,27 +197,33 @@ type CompetitorRoute = {
 function getMultiRouteOB(
   poolCodesMap: Map<string, PoolCode>,
   route: MultiRoute,
-  amountOutFee: bigint,
-  feePercentage: number,
 ): MultiRouteOB {
   return {
     ...route,
     legs: route.legs.map(
       (l): RouteLegOB => ({
         ...l,
-
         // TODO: refactor these to be included directly into the RPool and Graph
         poolName: poolCodesMap.get(l.uniqueId)?.poolName ?? 'Unknown Pool',
         liquidityProvider:
           poolCodesMap.get(l.uniqueId)?.liquidityProvider ?? 'Unknown Provider',
       }),
     ),
-    amountOutFee,
-    feePercentage,
+    amountOutFee: 0n,
   }
 }
 
 export class Router {
+  // Apply fee in-place
+  static applyAmountOutFee(route: MultiRouteOB, feePercentage: number) {
+    const feeAmount =
+      (route.amountOutBI * BigInt(feePercentage * FEE_DENOM_NUM)) / FEE_DENOM
+
+    route.amountOutBI = route.amountOutBI - feeAmount
+    route.amountOutFee += feeAmount
+    route.amountOut = Number(route.amountOutBI)
+  }
+
   static findBestRouteOB(
     poolCodes: Map<string, PoolCode>,
     chainId: ChainId,
@@ -249,7 +253,7 @@ export class Router {
 
     if (obRoute.status === 'NoWay') {
       return {
-        route: getMultiRouteOB(poolCodes, obRoute, 0n, 0),
+        route: getMultiRouteOB(poolCodes, obRoute),
         bestCompetitorAmountOut: 0n,
         competitors: [],
       }
@@ -277,7 +281,7 @@ export class Router {
     // Exception for wrapping and unwrapping
     if (isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })) {
       return {
-        route: getMultiRouteOB(poolCodes, obRoute, 0n, 0),
+        route: getMultiRouteOB(poolCodes, obRoute),
         bestCompetitorAmountOut: obRoute.amountOutBI,
         competitors: competitors.map(([source]) => ({
           source,
@@ -345,8 +349,7 @@ export class Router {
       invariant(bestApprovedRoute, 'Best approved route must exist')
 
       return {
-        route: getMultiRouteOB(poolCodes, bestApprovedRoute.route, 0n, 0),
-
+        route: getMultiRouteOB(poolCodes, bestApprovedRoute.route),
         bestCompetitorAmountOut: bestRoute.route.amountOutBI,
         competitors: competitorRoutes.map((c) => ({
           source: c.source,
@@ -357,24 +360,13 @@ export class Router {
 
     // Beats competitor, so apply fee
     if (this.beatsCompetitorByMargin(bestRoute, runnerUpRoute, FEE_THRESHOLD)) {
-      // Quote needs to take fees into account
-      const amountOutFee = (bestRoute.route.amountOutBI * FEES) / FEE_DENOM
-      const amountOutPostFees = bestRoute.route.amountOutBI - amountOutFee
+      const route = getMultiRouteOB(poolCodes, bestRoute.route)
 
-      const bestRouteWithFees: MultiRouteOB = {
-        ...getMultiRouteOB(
-          poolCodes,
-          {
-            ...bestRoute.route,
-            amountOutBI: amountOutPostFees,
-            amountOut: Number(amountOutPostFees),
-          },
-          amountOutFee,
-          FEE_PERCENTAGE_DISPLAY,
-        ),
-      }
+      // Quote needs to take fees into account
+      this.applyAmountOutFee(route, FEE_PERCENTAGE)
+
       return {
-        route: bestRouteWithFees,
+        route,
         bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
         competitors: competitorRoutes.map((c) => ({
           source: c.source,
@@ -385,7 +377,7 @@ export class Router {
 
     // Can't beat competitor so no fees
     return {
-      route: getMultiRouteOB(poolCodes, bestRoute.route, 0n, 0),
+      route: getMultiRouteOB(poolCodes, bestRoute.route),
       bestCompetitorAmountOut: runnerUpRoute.route.amountOutBI,
       competitors: competitorRoutes.map((c) => ({
         source: c.source,
@@ -643,13 +635,8 @@ export class Router {
       outputReceiver,
     }
 
-    const feeCode = route.feePercentage > 0 ? FEE_CODE : 0
-    if (feeCode === FEE_CODE) {
-      invariant(
-        route.feePercentage === FEE_PERCENTAGE_DISPLAY,
-        'Fee percentage mismatch',
-      )
-    }
+    // Constant fee applied
+    const feeCode = route.amountOutFee > 0 ? FEE_CODE : 0
 
     const pathDefinition = getRouteProcessorOBCode(
       route,

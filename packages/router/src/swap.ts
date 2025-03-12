@@ -20,6 +20,7 @@ import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
 import type { Address } from 'viem'
 import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
+import { getReferralFee } from './ReferralFee'
 
 const swapCacheBodySchema = z.object({
   route: multiRouteOBSchema,
@@ -178,6 +179,12 @@ export class SwapService {
           competitors,
         })
       }
+    }
+
+    const referralFee = getReferralFee(referralCode)
+    // Explicitly applying referral fee after cache
+    if (referralFee) {
+      Router.applyAmountOutFee(route, referralFee)
     }
 
     if (to) {
