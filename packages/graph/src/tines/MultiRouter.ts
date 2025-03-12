@@ -28,10 +28,10 @@ function calcPriceImactWithoutFee(route: MultiRoute) {
 
 // Default flow number gets triggered when price impact is negative (aka winning from trade)
 // Thus we set the flow to 100 to pick up even more opportunities
-const defaultFlowNumber = 10
-const maxFlowNumber = 200
+const defaultFlowNumber = 15
+const maxFlowNumber = 120
 // Minimum flow number to use
-const minFlowNumber = 10
+const minFlowNumber = 15
 function calcBestFlowNumber(
   bestSingleRoute: MultiRoute,
   amountIn: bigint | number,
