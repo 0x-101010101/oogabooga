@@ -21,3 +21,4 @@ export {
 } from './balancerV2'
 export { WeBeraPoolCode } from './WeBeraPool'
 export { PandaPoolCode } from './PandaPool'
+export { BendPoolCode } from './BendPool'

@@ -1,5 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
+import { Token, type Type } from '../currency'
+import type { RToken } from './RPool'
 
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
@@ -116,4 +118,14 @@ export function fastArrayMerge<T>(
     base.splice(low, 0, ins[i] as [number, T])
   }
   return base
+}
+
+export const formatToken = (token: Type | RToken) => {
+  return new Token({
+    chainId: Number(token.chainId),
+    address: token.address,
+    decimals: token.decimals,
+    symbol: token.symbol,
+    name: token.name,
+  })
 }

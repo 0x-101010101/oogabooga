@@ -2,8 +2,14 @@ import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
-import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
-import { extractorClient } from '~/providers'
+import {
+  ENABLE_CACHE,
+  ENABLE_WORKERS,
+  EXECUTOR_ADDRESS,
+  ROUTER_ADDRESS,
+  redis,
+} from '~/config'
+import { extractorClient, workerPool } from '~/providers'
 import { swapQuery, swapResponse } from './schema'
 
 const app = new Elysia({
@@ -14,7 +20,13 @@ const app = new Elysia({
 })
   .decorate({
     extractorClient,
-    swapService: new SwapService(extractorClient, redis, ENABLE_CACHE),
+    swapService: new SwapService(
+      extractorClient,
+      workerPool,
+      redis,
+      ENABLE_CACHE,
+      ENABLE_WORKERS,
+    ),
   })
   .get(
     '',

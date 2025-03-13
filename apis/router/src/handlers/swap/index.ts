@@ -8,10 +8,11 @@ import swapRequestStatistics, {
 import {
   CHAIN_ID,
   ENABLE_CACHE,
+  ENABLE_WORKERS,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   redis,
 } from '../../config'
-import { extractorClient } from '../../services'
+import { extractorClient, workerPool } from '../../services'
 import { querySwapSchema } from './schema'
 
 const routerAddress = OB_ROUTER_ADDRESS[CHAIN_ID]
@@ -22,7 +23,13 @@ export const swapController = new Elysia({
 })
   .decorate({
     extractorClient,
-    swapService: new SwapService(extractorClient, redis, ENABLE_CACHE),
+    swapService: new SwapService(
+      extractorClient,
+      workerPool,
+      redis,
+      ENABLE_CACHE,
+      ENABLE_WORKERS,
+    ),
   })
   .get(
     '', // Dynamic path component

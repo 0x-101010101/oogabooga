@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
@@ -11,7 +12,6 @@ import {
 import { ioredis } from '@oogabooga/router'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import type { Address } from 'viem'
-
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = 3_000
 
@@ -34,6 +34,8 @@ export const {
   ENABLE_CACHE,
   BROADCAST_URL,
   ENABLE_POOL_WATCHING,
+  ENABLE_WORKERS,
+  NUM_WORKERS,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -42,14 +44,20 @@ export const {
   TOKEN_LIST_API: z.string().url(),
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
+  ENABLE_WORKERS: zBoolean({ defaultValue: false }),
+  NUM_WORKERS: z.string(),
   BROADCAST_URL: z.string().url(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
-
 export const IS_PROD = NODE_ENV === 'production'
+
+export const workerPath =
+  NODE_ENV === 'local'
+    ? path.resolve(__dirname, './worker/worker.js')
+    : './worker/worker.ts'
 
 export const PROD_DOMAIN: Record<
   ExtractorSupportedChainId,

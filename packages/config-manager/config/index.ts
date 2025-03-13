@@ -5,6 +5,17 @@ import type { NodeEnv } from '../env-vars'
 import type { BaseConfig, GlobalConfig, SupportedChainId } from '../types'
 
 export const globalConfigs: Record<NodeEnv, GlobalConfig> = {
+  local: {
+    tradingCompetitionContractDomain: {
+      chain: berachainTestnetbArtio,
+      contract: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
+    },
+    tradingCompetitionStartingBalance: {
+      Default: parseEther('1'),
+      GudBera: parseEther('2'),
+      SuperBera: parseEther('5'),
+    },
+  },
   development: {
     tradingCompetitionContractDomain: {
       chain: berachainTestnetbArtio,
@@ -33,6 +44,32 @@ export const baseConfigs: Record<
   NodeEnv,
   Record<SupportedChainId, BaseConfig>
 > = {
+  local: {
+    [ChainId.BERACHAIN_BARTIO]: {
+      oogaRewardsAddress: '0x16ED430Bc7a93dF31131d9854CA3A67AEAAE9fD4',
+      oogaStakedTokenAddress: '0x9D80709C9BE9E003Dc082F81A2542Ca7f619CA7B',
+      oogaTokenAddress: TOOGA_ADDRESS[ChainId.BERACHAIN_BARTIO] as Address,
+      obFeeVaultAddress: '0x9cbcf539445E1A7F2a34824E27185fF9FD52c4a0',
+      obFeeManager: '0x03F22386Fd072C5020424812A277593F28B706Ab',
+      feeCollector: '0x6C95A0EE4Cb66B36a27D08d3Ba18C133D821D816',
+    },
+    [ChainId.BERACHAIN_CARTIO]: {
+      oogaRewardsAddress: '0x501aE839eA58D3B58761E017f87358117b7894D9',
+      oogaStakedTokenAddress: '0x5f1A9bfC9D249e60F244cDDde0B3FDd2d1575990',
+      oogaTokenAddress: TOOGA_ADDRESS[ChainId.BERACHAIN_CARTIO] as Address,
+      obFeeVaultAddress: '0x2284a905f4b022304f3f15da2a1360867bdc4f18',
+      obFeeManager: '0xd9Ab9feA3CCb79CbbFb876711D3EE99C8ce270E6',
+      feeCollector: '0x6C95A0EE4Cb66B36a27D08d3Ba18C133D821D816',
+    },
+    [ChainId.BERACHAIN]: {
+      oogaRewardsAddress: '0x0', // todo replace once available
+      oogaStakedTokenAddress: '0x0', // todo replace once available
+      oogaTokenAddress: '0x0', // todo replace once available
+      obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x0', // todo replace once available
+      feeCollector: '0x0', // todo replace once available,
+    },
+  },
   development: {
     [ChainId.BERACHAIN_BARTIO]: {
       oogaRewardsAddress: '0x16ED430Bc7a93dF31131d9854CA3A67AEAAE9fD4',

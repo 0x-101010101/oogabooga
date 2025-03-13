@@ -11,9 +11,9 @@ import {
   type RToken,
   calcTokenAddressPrices,
 } from '@oogabooga/graph/tines'
-import type { ExtractorClient } from '@oogabooga/router'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
+import type { ExtractorClient } from './ExtractorClient'
 
 export const Currency = {
   USD: 'USD',

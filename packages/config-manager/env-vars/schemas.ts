@@ -3,7 +3,7 @@ import type { Hex } from 'viem'
 
 export type NodeEnv = z.infer<typeof zNodeEnv>
 
-export const zNodeEnv = z.enum(['production', 'development'])
+export const zNodeEnv = z.enum(['production', 'development', 'local'])
 
 export const zPort = (defaultPort = 80) =>
   z.coerce.number().default(defaultPort)

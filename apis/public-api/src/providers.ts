@@ -1,14 +1,24 @@
 import { ExtractorClient, PriceProvider } from '@oogabooga/router'
+import WorkerPool from '@oogabooga/router/src/worker/worker-pool'
 import {
   BROADCAST_URL,
   CHAIN_ID,
   ENABLE_POOL_WATCHING,
+  ENABLE_WORKERS,
   EXTRACTOR_SERVER,
+  NUM_WORKERS,
   POOL_UPDATE_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  workerPath,
 } from './config'
+
+export const workerPool = new WorkerPool(
+  workerPath,
+  ENABLE_WORKERS,
+  Number(NUM_WORKERS),
+)
 
 const extractorClient = new ExtractorClient({
   chainId: CHAIN_ID,
@@ -19,6 +29,7 @@ const extractorClient = new ExtractorClient({
   enablePoolWatching: ENABLE_POOL_WATCHING,
   poolWatcherCheckInterval: POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   poolWatcherCheckTimeout: POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
+  workerPool,
 })
 
 const priceProvider = new PriceProvider(extractorClient)

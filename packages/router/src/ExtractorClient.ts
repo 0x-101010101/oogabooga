@@ -23,6 +23,7 @@ import {
 import { deserializePoolCodesJSON } from '@oogabooga/graph/serializer'
 import { type Address, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
+import type WorkerPool from './worker/worker-pool'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -57,6 +58,7 @@ export class ExtractorClient {
   poolWatcherCheckInterval: number
 
   broadcastListener?: BroadcastListener
+  workerPool: WorkerPool
 
   constructor({
     chainId,
@@ -68,6 +70,7 @@ export class ExtractorClient {
     poolWatcherCheckTimeout,
     poolWatcherCheckInterval,
     debugPrint = false,
+    workerPool,
   }: {
     chainId: ChainId
     extractorServer: string
@@ -78,6 +81,7 @@ export class ExtractorClient {
     poolWatcherCheckTimeout: number
     poolWatcherCheckInterval: number
     debugPrint?: boolean
+    workerPool: WorkerPool
   }) {
     this.chainId = chainId
     this.extractorServer = extractorServer
@@ -87,6 +91,7 @@ export class ExtractorClient {
     this.broadcastUrl = broadcastUrl
     this.poolWatcherCheckTimeout = poolWatcherCheckTimeout
     this.poolWatcherCheckInterval = poolWatcherCheckInterval
+    this.workerPool = workerPool
 
     this.pricer = new IncrementalPricer(
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],
@@ -125,10 +130,12 @@ export class ExtractorClient {
         topic: this.chainId.toString(),
         url: this.broadcastUrl,
         eventListener: (buffer) => {
-          const { blockNumber, pools, gasPrice } = deserializePoolsBinary(
-            Buffer.from(buffer),
-          )
+          const poolCodesBuffer = Buffer.from(buffer)
 
+          const { blockNumber, pools, gasPrice } =
+            deserializePoolsBinary(poolCodesBuffer)
+
+          this.workerPool.updatePoolCodesBuffer(poolCodesBuffer)
           this.updateState({
             blockNumber,
             pools,
@@ -492,23 +499,31 @@ export class ExtractorClient {
     t0: Type,
     t1: Type,
     config?: PoolFetcherConfig,
-  ): Map<string, PoolCode> {
+  ): { pools: Map<string, PoolCode>; poolIds: string[] } {
     this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
+    const poolIds: string[] = []
+
     for (const [t0, t1] of combinePairs(tokens)) {
       const tokenId = this.tokenPairId(t0, t1)
       const pairPools = this.poolCodesMap.get(tokenId)
       if (pairPools !== undefined)
-        pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
+        pairPools.forEach((p) => {
+          pools.set(p.pool.uniqueID(), p)
+          poolIds.push(p.pool.uniqueID())
+        })
 
       // Also consider the static pools
       const staticPools = this.staticPoolCodes.get(tokenId)
       if (staticPools !== undefined)
-        staticPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
+        staticPools.forEach((p) => {
+          pools.set(p.pool.uniqueID(), p)
+          poolIds.push(p.pool.uniqueID())
+        })
     }
 
-    return pools
+    return { pools, poolIds }
   }
 
   getKnownToken(addr: string): Type | undefined {

@@ -22,6 +22,7 @@ import type Redis from 'ioredis'
 import type { Address } from 'viem'
 import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
 import { getReferralFee } from './ReferralFee'
+import type WorkerPool from './worker/worker-pool'
 
 const swapCacheBodySchema = z.object({
   route: multiRouteOBSchema,
@@ -39,6 +40,12 @@ type SwapCacheKeyParams = {
   liquidityProviders: LiquidityProviders[]
 }
 
+type RouteResult = {
+  route: MultiRouteOB
+  bestCompetitorAmountOut: bigint
+  competitors: CompetitorOutcomes
+}
+
 const CACHE_EXPIRY = 10
 
 export class SwapService {
@@ -46,8 +53,10 @@ export class SwapService {
 
   constructor(
     readonly extractorClient: ExtractorClient,
+    readonly workerPool: WorkerPool,
     readonly cache: Redis,
     readonly enableCache: boolean,
+    readonly enableWorkers: boolean,
   ) {
     this.chainId = extractorClient.chainId
   }
@@ -122,11 +131,8 @@ export class SwapService {
     liquidityProviders?: LiquidityProviders[] | undefined
     config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
-    const poolCodesMap = this.extractorClient.getKnownPoolsForTokens(
-      tokenIn,
-      tokenOut,
-      config,
-    ) // needs to be changed
+    const { pools: poolCodesMap, poolIds } =
+      this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
 
     const nativeProvider = new NativeWrapProvider(
       this.chainId,
@@ -159,16 +165,41 @@ export class SwapService {
       competitors = swapCache.competitors
       route = swapCache.route
     } else {
-      const res = Router.findBestRouteOB(
-        poolCodesMap,
-        this.chainId,
-        tokenIn,
-        amountIn,
-        tokenOut,
-        gasPrice,
-        liquidityProviders,
-        config?.obFlow,
-      )
+      let res: RouteResult
+      if (this.enableWorkers) {
+        const [error, result] = await this.workerPool.enqueue({
+          poolIds,
+          chainId: this.chainId,
+          tokenIn,
+          amountIn,
+          tokenOut,
+          gasPrice,
+          liquidityProviders,
+          obFlow: config?.obFlow,
+        })
+
+        if (error || !result) {
+          return { status: RouteStatus.NoWay }
+        }
+        res = {
+          ...result,
+          route: {
+            ...result.route,
+            legs: JSON.parse(result.route.legs),
+          },
+        }
+      } else {
+        res = Router.findBestRouteOB(
+          poolCodesMap,
+          this.chainId,
+          tokenIn,
+          amountIn,
+          tokenOut,
+          gasPrice,
+          liquidityProviders,
+          config?.obFlow,
+        )
+      }
       route = res.route
       bestCompetitorAmountOut = res.bestCompetitorAmountOut
       competitors = res.competitors

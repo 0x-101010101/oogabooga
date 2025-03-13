@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import type { ChainId } from '@oogabooga/graph/chain'
@@ -27,15 +28,24 @@ export const {
   ENABLE_CACHE,
   ENABLE_POOL_WATCHING,
   BROADCAST_URL,
+  ENABLE_WORKERS,
+  NUM_WORKERS,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
   EXTRACTOR_SERVER: z.string().url(),
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
+  ENABLE_WORKERS: zBoolean({ defaultValue: false }),
+  NUM_WORKERS: z.string(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.string().url(),
 })
+
+export const workerPath =
+  NODE_ENV === 'local'
+    ? path.resolve(__dirname, './worker/worker.js')
+    : './worker/worker.ts'
 
 export const IS_PROD = NODE_ENV === 'production'
 
