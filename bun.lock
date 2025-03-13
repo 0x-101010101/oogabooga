@@ -54,6 +54,20 @@
         "ts-node": "10.9.2",
       },
     },
+    "apis/gas": {
+      "name": "@oogabooga/gas-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/gas-estimator": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "viem": "2.23.9",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
     "apis/indexer": {
       "name": "@oogabooga/indexer",
       "version": "0.0.1",
@@ -1228,6 +1242,8 @@
     "@oogabooga/extractor": ["@oogabooga/extractor@workspace:packages/extractor"],
 
     "@oogabooga/extractor-api": ["@oogabooga/extractor-api@workspace:apis/extractor"],
+
+    "@oogabooga/gas-api": ["@oogabooga/gas-api@workspace:apis/gas"],
 
     "@oogabooga/gas-estimator": ["@oogabooga/gas-estimator@workspace:packages/gas-estimator"],
 

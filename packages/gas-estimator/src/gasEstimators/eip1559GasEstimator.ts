@@ -8,11 +8,7 @@ import {
   getEIP1559GasFee,
   getMedian,
 } from '../Utils'
-import {
-  type ChainId,
-  PRIORITY_FEE_BOUNDARY,
-  getDefaultChainOps,
-} from '../config/constants'
+import { PRIORITY_FEE_BOUNDARY, getDefaultChainOps } from '../config/constants'
 import {
   type EstimateAllFeesOptions,
   type EstimateFeesOptions,
@@ -46,14 +42,10 @@ export abstract class Eip1559GasEstimator {
     })
   }
 
-  public static async fetchFeeData(
-    client: PublicClient | undefined,
-    chainId: ChainId | undefined,
-  ) {
-    if (!chainId) return safeErrorStr('ChainId is undefined')
-    if (!client) return safeErrorStr('Client is undefined')
+  public static async fetchFeeData(client: PublicClient | undefined) {
+    if (!client || !client.chain) return safeErrorStr('Client is undefined')
 
-    const defaultOptions = getDefaultChainOps(chainId)
+    const defaultOptions = getDefaultChainOps(client.chain.id)
     const feeHistoryOptions = defaultOptions.feeHistoryOptions
 
     const [feesError, fees] = await safeTry(client.estimateFeesPerGas())

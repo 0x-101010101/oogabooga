@@ -44,6 +44,6 @@ export const FEE_HISTORY_DEFAULTS = {
   },
 }
 
-export const getDefaultChainOps = (chainId: ChainId) => ({
-  ...FEE_HISTORY_DEFAULTS[chainId],
+export const getDefaultChainOps = (chainId: number) => ({
+  ...FEE_HISTORY_DEFAULTS[chainId as ChainId],
 })

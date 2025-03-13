@@ -81,5 +81,9 @@
         handle /token-list/* {
             reverse_proxy {$TOKEN_LIST_HOST}
         }
+
+        handle /gas/* {
+            reverse_proxy {$GAS_HOST}
+        }
     }
 }

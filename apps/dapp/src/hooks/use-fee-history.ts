@@ -12,10 +12,7 @@ const useGasFeeHistory = () => {
   return useQuery({
     queryKey: ['use-estimate-gas-fee-history', chainId],
     queryFn: async () => {
-      const [error, data] = await Eip1559GasEstimator.fetchFeeData(
-        publicClient,
-        chainId,
-      )
+      const [error, data] = await Eip1559GasEstimator.fetchFeeData(publicClient)
       return error ? undefined : data
     },
     enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId),
