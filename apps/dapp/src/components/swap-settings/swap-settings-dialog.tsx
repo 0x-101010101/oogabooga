@@ -54,7 +54,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:w-[400px] bg-mainblack border-none max-h-[100%] overflow-y-auto">
+      <DialogContent className="w-full sm:w-[400px] bg-mainblack border-none max-h-[100%] overflow-y-auto sankey-scrollbar overflow-x-hidden">
         <DialogHeader className="text-white text-left">
           <DialogTitle className="text-medium text-white text-[26px] ">
             Settings
@@ -83,6 +83,8 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
         {CONFIG.IS_GASLESS_TX_ENABLED && <GaslessSettings />}
 
         <LiquidityProviders />
+
+        {/*<RpcSettings />*/}
 
         {CONFIG.IS_CONCURRENT_TRANSACTIONS && <ConcurrentTxMode />}
 

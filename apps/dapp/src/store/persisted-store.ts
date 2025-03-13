@@ -1,11 +1,13 @@
 import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
 import type { HeaderBanners } from '@/components/header/constant'
+import { RPC_LIST } from '@/config/env'
 import { DEFAULT_SLIPPAGE } from '@/lib/constants'
-import type { PriceData } from '@/lib/types'
+import type { PriceData, Rpc } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { createSelectors } from '@/store/create-selectors'
 import type { GasTiers } from '@oogabooga/gas-estimator'
 import type { Address } from 'viem'
+import { berachain } from 'viem/chains'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -21,6 +23,7 @@ interface ObPersistedState {
   gasSpeed: GasTiers
   slippage: string //0.5% for user, 0.005 for api
   isDontShowDelegatePopup: boolean
+  currentRpc: Rpc
 }
 
 interface ObPersistedActions {
@@ -37,6 +40,7 @@ interface ObPersistedActions {
   deleteUserToken: (address: Address) => void
   setSlippage: (slippage: string) => void
   setIsDontShowDelegatePopup: (mode: boolean) => void
+  setCurrentRpc: (rpc: Rpc) => void
 }
 
 export const useStore = create<ObPersistedState & ObPersistedActions>()(
@@ -55,7 +59,9 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       gasSpeed: 'standard',
       slippage: DEFAULT_SLIPPAGE,
       isDontShowDelegatePopup: false,
+      currentRpc: RPC_LIST[berachain.id][0],
 
+      setCurrentRpc: (rpc) => set({ currentRpc: rpc }),
       setIsDontShowDelegatePopup: (mode) =>
         set({ isDontShowDelegatePopup: mode }),
       setSlippage: (slippage) => set({ slippage }),

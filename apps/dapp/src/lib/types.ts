@@ -156,3 +156,5 @@ export type ToastObj = {
   dismiss: () => void
   update: (props: any) => void
 }
+
+export type Rpc = { name: string; url: string }

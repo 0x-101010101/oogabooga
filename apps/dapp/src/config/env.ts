@@ -1,3 +1,4 @@
+import type { Rpc } from '@/lib/types'
 import type { Address } from 'viem'
 import { berachain } from 'viem/chains'
 
@@ -51,6 +52,14 @@ export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
   {
     [berachain.id]: '0x6969696969696969696969696969696969696969',
   }
+
+export const RPC_LIST: Record<SupportDevChainIds, Rpc[]> = {
+  [berachain.id]: [
+    { name: 'Berachain', url: 'https://rpc.berachain.com' },
+    { name: 'DRPC', url: 'https://berachain.drpc.org' },
+    { name: 'Blockpi', url: 'https://berachain.blockpi.network/v1/rpc/public' },
+  ],
+}
 
 export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
