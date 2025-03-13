@@ -8,7 +8,12 @@ import {
   BASES_TO_CHECK_TRADES_AGAINST,
   STABLES,
 } from '@oogabooga/graph/config'
-import { Native, Token, type Type } from '@oogabooga/graph/currency'
+import {
+  Native,
+  Token,
+  type Type,
+  WNATIVE_ADDRESS,
+} from '@oogabooga/graph/currency'
 import {
   type LiquidityProviders,
   type PoolCode,
@@ -22,22 +27,6 @@ import { BroadcastListener } from './BroadcastListener'
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
 const STARTUP_RETRY_INTERVAL = 1000
-
-function tokenAddr(t: Type) {
-  return t.isNative ? zeroAddress : t.address
-}
-
-function tokenId(t: string | Type) {
-  if (typeof t === 'string') return t.toLowerCase()
-  if (t.isNative) return zeroAddress
-  return t.address.toLowerCase()
-}
-
-function tokenPairId(t0: string | Type, t1: string | Type) {
-  const id0 = tokenId(t0)
-  const id1 = tokenId(t1)
-  return id0 < id1 ? id0 + id1 : id1 + id0
-}
 
 export type PoolFetcherConfig = {
   customBases?: Type[]
@@ -108,12 +97,12 @@ export class ExtractorClient {
 
     // Add in all the basic tokens first
     for (const token of BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []) {
-      this.tokenMap.set(tokenId(token), token)
+      this.tokenMap.set(this.tokenId(token), token)
     }
 
     // Initialize the static pools and add relevant pools
     for (const p of getStaticPoolCodes(chainId)) {
-      const id = tokenPairId(p.pool.token0.address, p.pool.token1.address)
+      const id = this.tokenPairId(p.pool.token0.address, p.pool.token1.address)
       const pl = this.staticPoolCodes.get(id)
       if (pl === undefined) this.staticPoolCodes.set(id, [p])
       else pl.push(p)
@@ -186,12 +175,12 @@ export class ExtractorClient {
   // fetch pools for the pair if we didn't do it previously
   private async fetchPoolsBetweenBin(t0: Type, t1: Type) {
     // if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
-    const id = tokenPairId(t0, t1)
+    const id = this.tokenPairId(t0, t1)
     if (this.poolCodesMap.get(id) !== undefined) return
     if (this.fetchPoolsBetweenRequests.has(id)) return // already fetched
 
-    let addr0 = tokenAddr(t0)
-    let addr1 = tokenAddr(t1)
+    let addr0 = this.tokenAddr(t0)
+    let addr1 = this.tokenAddr(t1)
     if (addr0 > addr1) {
       const addr = addr0
       addr0 = addr1
@@ -203,10 +192,10 @@ export class ExtractorClient {
     try {
       if (this.debugPrint)
         logger.info(
-          `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t0)}/${tokenAddr(t1)}`,
+          `${this.extractorServer}/pool-codes-between-bin/${addr0}/${addr1}`,
         )
       const resp = await fetch(
-        `${this.extractorServer}/pool-codes-between-bin/${tokenAddr(t0)}/${tokenAddr(t1)}`,
+        `${this.extractorServer}/pool-codes-between-bin/${addr0}/${addr1}`,
       )
       this.fetchPoolsBetweenRequests.delete(id)
 
@@ -232,7 +221,7 @@ export class ExtractorClient {
         pools.forEach((p) => {
           const t0 = p.pool.token0
           const t1 = p.pool.token1
-          const id = tokenPairId(t0.address, t1.address)
+          const id = this.tokenPairId(t0.address, t1.address)
           const pl = this.poolCodesMap.get(id)
           if (pl === undefined) this.poolCodesMap.set(id, [p])
           else pl.push(p)
@@ -241,10 +230,10 @@ export class ExtractorClient {
         pools.forEach((p) => {
           const t0 = p.pool.token0
           const t1 = p.pool.token1
-          this.tokenMap.set(tokenId(t0.address), t0 as Token)
-          this.tokenMap.set(tokenId(t1.address), t1 as Token)
+          this.tokenMap.set(this.tokenId(t0.address), t0 as Token)
+          this.tokenMap.set(this.tokenId(t1.address), t1 as Token)
 
-          const id = tokenPairId(t0.address, t1.address)
+          const id = this.tokenPairId(t0.address, t1.address)
           const pl = this.poolCodesMap.get(id)
 
           if (pl === undefined) this.poolCodesMap.set(id, [p])
@@ -279,7 +268,7 @@ export class ExtractorClient {
       return allNewPools
     } catch (e) {
       logger.error(
-        `Error /pool-codes-between/${tokenAddr(t0)}/${tokenAddr(t1)}: ${e}`,
+        `Error /pool-codes-between/${this.tokenAddr(t0)}/${this.tokenAddr(t1)}: ${e}`,
       )
       this.fetchPoolsBetweenRequests.delete(id)
       return
@@ -309,10 +298,10 @@ export class ExtractorClient {
     pools.forEach((p) => {
       const t0 = p.pool.token0 as Token
       const t1 = p.pool.token1 as Token
-      this.tokenMap.set(tokenId(t0.address), t0)
-      this.tokenMap.set(tokenId(t1.address), t1)
+      this.tokenMap.set(this.tokenId(t0.address), t0)
+      this.tokenMap.set(this.tokenId(t1.address), t1)
 
-      const id = tokenPairId(t0.address, t1.address)
+      const id = this.tokenPairId(t0.address, t1.address)
       const pl = this.poolCodesMap.get(id)
 
       if (pl === undefined) {
@@ -381,10 +370,10 @@ export class ExtractorClient {
           pools.forEach((p) => {
             const t0 = p.pool.token0
             const t1 = p.pool.token1
-            this.tokenMap.set(tokenId(t0.address), t0 as Token)
-            this.tokenMap.set(tokenId(t1.address), t1 as Token)
+            this.tokenMap.set(this.tokenId(t0.address), t0 as Token)
+            this.tokenMap.set(this.tokenId(t1.address), t1 as Token)
 
-            const id = tokenPairId(t0.address, t1.address)
+            const id = this.tokenPairId(t0.address, t1.address)
             const pl = this.poolCodesMap.get(id)
             if (pl === undefined) {
               this.poolCodesMap.set(id, [p])
@@ -469,7 +458,7 @@ export class ExtractorClient {
   }
 
   async fetchTokenPools(t: string | Type) {
-    const addr = typeof t === 'string' ? t : tokenAddr(t)
+    const addr = typeof t === 'string' ? t : this.tokenAddr(t)
     try {
       if (this.debugPrint)
         logger.info(`${this.extractorServer}/pool-codes-for-token/${addr}`)
@@ -485,7 +474,7 @@ export class ExtractorClient {
       pools.forEach((p) => {
         const t0 = p.pool.token0
         const t1 = p.pool.token1
-        const id = tokenPairId(t0.address, t1.address)
+        const id = this.tokenPairId(t0.address, t1.address)
         const pl = this.poolCodesMap.get(id)
         if (pl === undefined) this.poolCodesMap.set(id, [p])
         else pl.push(p)
@@ -508,7 +497,7 @@ export class ExtractorClient {
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
     for (const [t0, t1] of combinePairs(tokens)) {
-      const tokenId = tokenPairId(t0, t1)
+      const tokenId = this.tokenPairId(t0, t1)
       const pairPools = this.poolCodesMap.get(tokenId)
       if (pairPools !== undefined)
         pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
@@ -577,18 +566,20 @@ export class ExtractorClient {
     ]
 
     const filteredTokens = initialTokens.filter(
-      (token) => !excludeSet.has(tokenId(token) as Address),
+      (token) => !excludeSet.has(this.tokenId(token) as Address),
     )
 
     // Sort and deduplicate as before
     const tokensSorted = filteredTokens.sort((t0, t1) =>
-      tokenId(t0) < tokenId(t1) ? -1 : 1,
+      this.tokenId(t0) < this.tokenId(t1) ? -1 : 1,
     )
 
     const tokensUnique: Type[] = []
     tokensSorted.forEach((t) => {
       if (tokensUnique.length === 0) tokensUnique.push(t)
-      else if (tokenId(tokensUnique[tokensUnique.length - 1]) !== tokenId(t))
+      else if (
+        this.tokenId(tokensUnique[tokensUnique.length - 1]) !== this.tokenId(t)
+      )
         tokensUnique.push(t)
     })
 
@@ -621,5 +612,22 @@ export class ExtractorClient {
 
   getPrices() {
     return this.pricer.prices
+  }
+
+  // Only used for fetching pools for tokens, dont use this for anything else
+  tokenAddr(t: Type) {
+    return t.isNative ? WNATIVE_ADDRESS[this.chainId] : t.address
+  }
+
+  tokenId(t: string | Type) {
+    if (typeof t === 'string') return t.toLowerCase()
+    if (t.isNative) return zeroAddress
+    return t.address.toLowerCase()
+  }
+
+  tokenPairId(t0: string | Type, t1: string | Type) {
+    const id0 = this.tokenId(t0)
+    const id1 = this.tokenId(t1)
+    return id0 < id1 ? id0 + id1 : id1 + id0
   }
 }
