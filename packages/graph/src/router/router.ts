@@ -247,7 +247,9 @@ export class Router {
       toToken,
       gasPrice,
       providers,
-      poolFilter,
+      (p) =>
+        p.address.toLowerCase() !==
+        '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       obFlow,
     )
 

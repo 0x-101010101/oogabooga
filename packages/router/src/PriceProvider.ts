@@ -58,6 +58,11 @@ export class PriceProvider {
       const pools = this.extractorClient
         .getCurrentPoolCodes()
         .map((pc) => pc.pool)
+        .filter(
+          (p) =>
+            p.address.toLowerCase() !==
+            '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+        )
       this.prices[currency] = this.getPrices(this.chainId, currency, pools)
       if (this.config?.['checkPricesIncrementalModeCorrectness'] === true) {
         const [diff, checked] = this.checkPrices(
