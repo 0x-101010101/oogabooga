@@ -495,12 +495,12 @@ export class ExtractorClient {
     }
   }
 
-  async getKnownPoolsForTokens(
+  getKnownPoolsForTokens(
     t0: Type,
     t1: Type,
     config?: PoolFetcherConfig,
-  ): Promise<{ pools: Map<string, PoolCode>; poolIds: string[] }> {
-    await this.fetchPoolsBetweenBin(t0, t1)
+  ): { pools: Map<string, PoolCode>; poolIds: string[] } {
+    this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
     const poolIds: string[] = []
