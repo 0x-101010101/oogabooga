@@ -132,7 +132,11 @@ export class SwapService {
     config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
     const { pools: poolCodesMap, poolIds } =
-      this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
+      await this.extractorClient.getKnownPoolsForTokens(
+        tokenIn,
+        tokenOut,
+        config,
+      )
 
     const nativeProvider = new NativeWrapProvider(
       this.chainId,

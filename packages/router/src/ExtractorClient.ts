@@ -182,10 +182,6 @@ export class ExtractorClient {
   // fetch pools for the pair if we didn't do it previously
   private async fetchPoolsBetweenBin(t0: Type, t1: Type) {
     // if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
-    const id = this.tokenPairId(t0, t1)
-    if (this.poolCodesMap.get(id) !== undefined) return
-    if (this.fetchPoolsBetweenRequests.has(id)) return // already fetched
-
     let addr0 = this.tokenAddr(t0)
     let addr1 = this.tokenAddr(t1)
     if (addr0 > addr1) {
@@ -193,6 +189,10 @@ export class ExtractorClient {
       addr0 = addr1
       addr1 = addr
     }
+
+    const id = this.tokenPairId(addr0, addr1)
+    if (this.poolCodesMap.get(id) !== undefined) return
+    if (this.fetchPoolsBetweenRequests.has(id)) return // already fetched
     if (this.requestedPairs.get(addr0)?.has(addr1)) return
 
     this.fetchPoolsBetweenRequests.add(id)
@@ -495,12 +495,12 @@ export class ExtractorClient {
     }
   }
 
-  getKnownPoolsForTokens(
+  async getKnownPoolsForTokens(
     t0: Type,
     t1: Type,
     config?: PoolFetcherConfig,
-  ): { pools: Map<string, PoolCode>; poolIds: string[] } {
-    this.fetchPoolsBetweenBin(t0, t1)
+  ): Promise<{ pools: Map<string, PoolCode>; poolIds: string[] }> {
+    await this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
     const poolIds: string[] = []
