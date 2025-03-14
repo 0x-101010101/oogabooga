@@ -1,6 +1,7 @@
 import type { IGasFee } from '@oogabooga/gas-estimator'
+import type { App } from '.'
 
-export type GasResponse = {
+export type GasFeesResponse = {
   maxFeePerGas: number
   gasPrices: {
     slow: IGasFee
@@ -10,4 +11,14 @@ export type GasResponse = {
   }
 }
 
-export type GasCacheResponse = { timestamp: number; gasResult: GasResponse }
+export type GasPriceResponse = { gasPrice: bigint }
+
+export type GasFeesCacheResponse = {
+  timestamp: number
+  gasResult: GasFeesResponse
+}
+export type GasPriceCacheResponse = {
+  timestamp: number
+  gasResult: GasPriceResponse
+}
+export type GasAPI = App

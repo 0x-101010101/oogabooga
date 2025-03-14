@@ -2,17 +2,31 @@ import { safeErrorStr, safeResult } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { Eip1559GasEstimator as gasEstimator } from '@oogabooga/gas-estimator/src/gasEstimators/eip1559GasEstimator'
-import type { ChainId } from '@oogabooga/graph'
-import { CACHE_DURATION, getClient, isGasApiSupportedChainId } from '../config'
-import type { GasCacheResponse } from '../types'
+import {
+  CACHE_DURATION,
+  type GasApiSupportedChainId,
+  clientMap,
+  isGasApiSupportedChainId,
+} from '../config'
+import type { GasFeesCacheResponse, GasPriceCacheResponse } from '../types'
 import { gasQuerySchema } from './schema'
 
-const cachedGasResult: Map<number, GasCacheResponse> = new Map()
-const lock: Set<number> = new Set()
+const cachedGasPriceResult: Map<number, GasPriceCacheResponse> = new Map()
+const cachedGasFeeResult: Map<number, GasFeesCacheResponse> = new Map()
 
-const fetchGasPricesOnChain = async (chainId: ChainId) => {
+const feeLock: Set<number> = new Set()
+const priceLock: Set<number> = new Set()
+
+const fetchGasPriceOnChain = async (chainId: GasApiSupportedChainId) => {
+  const publicClient = clientMap[chainId].client
+  const gasPrice = await publicClient.getGasPrice()
+  if (!gasPrice) return safeErrorStr('[Gas API]: Failed to get gas price')
+  return safeResult({ gasPrice })
+}
+
+const fetchGasFeesOnChain = async (chainId: GasApiSupportedChainId) => {
   const [historyErr, history] = await gasEstimator.fetchFeeData(
-    getClient(chainId),
+    clientMap[chainId].client,
   )
   if (historyErr) return safeErrorStr(historyErr)
 
@@ -26,41 +40,82 @@ const fetchGasPricesOnChain = async (chainId: ChainId) => {
   return safeResult(gasResult)
 }
 
-export const gas = new Elysia().get(
-  '/gas-prices',
-  async ({ set, error, query: { chainId } }) => {
-    set.headers['cache-control'] = 'no-store, s-maxage=200'
+export const gas = new Elysia()
+  .get(
+    '/gas-price',
+    async ({ set, error, query: { chainId } }) => {
+      set.headers['cache-control'] = 'no-store, s-maxage=200'
 
-    if (!isGasApiSupportedChainId(chainId)) {
-      return error(422, '[GAS API]: Unsupported chainId')
-    }
-
-    const cachedGas = cachedGasResult.get(chainId)
-    if (cachedGas && Date.now() < cachedGas.timestamp + CACHE_DURATION) {
-      return cachedGas.gasResult
-    }
-
-    if (lock.has(chainId)) {
-      if (cachedGas) return cachedGas.gasResult
-      // handle server start edge case if cache not defined yet
-      const [gasError, gasResult] = await fetchGasPricesOnChain(chainId)
-      return gasError ? error(400, gasError) : gasResult
-    }
-
-    lock.add(chainId)
-
-    try {
-      const [gasPricesError, gasResult] = await fetchGasPricesOnChain(chainId)
-      if (gasPricesError) {
-        logger.error('[Gas API]: ', gasPricesError)
-        return error(400, gasPricesError)
+      if (!isGasApiSupportedChainId(chainId)) {
+        return error(422, '[GAS API]: Unsupported chainId')
       }
 
-      cachedGasResult.set(chainId, { timestamp: Date.now(), gasResult })
-      return gasResult
-    } finally {
-      lock.delete(chainId)
-    }
-  },
-  { query: gasQuerySchema },
-)
+      const cachedGasPrice = cachedGasPriceResult.get(chainId)
+      if (
+        cachedGasPrice &&
+        Date.now() < cachedGasPrice.timestamp + CACHE_DURATION
+      ) {
+        return cachedGasPrice.gasResult
+      }
+
+      if (priceLock.has(chainId)) {
+        if (cachedGasPrice) return cachedGasPrice.gasResult
+
+        const [gasError, gasResult] = await fetchGasPriceOnChain(chainId)
+        return gasError ? error(400, gasError) : gasResult
+      }
+
+      priceLock.add(chainId)
+
+      try {
+        const [gasPricesError, gasResult] = await fetchGasPriceOnChain(chainId)
+        if (gasPricesError) {
+          logger.error('[Gas API]: ', gasPricesError)
+          return error(400, gasPricesError)
+        }
+
+        cachedGasPriceResult.set(chainId, { timestamp: Date.now(), gasResult })
+        return gasResult
+      } finally {
+        priceLock.delete(chainId)
+      }
+    },
+    { query: gasQuerySchema },
+  )
+  .get(
+    '/gas-fees',
+    async ({ set, error, query: { chainId } }) => {
+      set.headers['cache-control'] = 'no-store, s-maxage=200'
+
+      if (!isGasApiSupportedChainId(chainId)) {
+        return error(422, '[GAS API]: Unsupported chainId')
+      }
+
+      const cachedGas = cachedGasFeeResult.get(chainId)
+      if (cachedGas && Date.now() < cachedGas.timestamp + CACHE_DURATION) {
+        return cachedGas.gasResult
+      }
+
+      if (feeLock.has(chainId)) {
+        if (cachedGas) return cachedGas.gasResult
+        const [gasError, gasResult] = await fetchGasFeesOnChain(chainId)
+        return gasError ? error(400, gasError) : gasResult
+      }
+
+      feeLock.add(chainId)
+
+      try {
+        const [gasPricesError, gasResult] = await fetchGasFeesOnChain(chainId)
+        if (gasPricesError) {
+          logger.error('[Gas API]: ', gasPricesError)
+          return error(400, gasPricesError)
+        }
+
+        cachedGasFeeResult.set(chainId, { timestamp: Date.now(), gasResult })
+        return gasResult
+      } finally {
+        feeLock.delete(chainId)
+      }
+    },
+    { query: gasQuerySchema },
+  )
