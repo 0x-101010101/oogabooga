@@ -39,7 +39,7 @@ async function handler(req: Request, res: Response) {
   const serializedPools = serializePoolsBinary(poolCodes, blockNumber, gasPrice)
 
   logger.info(
-    `Pools binary serialization: ${poolCodes.length} pools ${Math.round(
+    `Pools between ${token0.symbol} and ${token1.symbol}: ${poolCodes.length} pools ${Math.round(
       performance.now() - start,
     )}ms`,
   )
