@@ -7,7 +7,7 @@ import {
   RPC_LIST,
   WALLET_CONNECT_PROJECT_ID,
 } from '@/config/env'
-import { getDefaultConfig } from '@rainbow-me/rainbowkit'
+import { type Chain, getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
   berasigWallet,
   binanceWallet,
@@ -20,27 +20,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { useEffect } from 'react'
-import type { Chain } from 'viem'
-import { arbitrum, arbitrumSepolia, berachain } from 'viem/chains'
+import { berachain } from 'viem/chains'
 import { http, WagmiProvider, fallback } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
-export const appChains: [Chain, ...Chain[]] = [
-  {
-    ...berachain,
-    contracts: {
-      ...berachain.contracts,
-      ensRegistry: {
-        address: '0x5b22280886a2f5e09a49bea7e320eab0e5320e28',
-      },
-      ensUniversalResolver: {
-        address: '0xddfb18888a9466688235887dec2a10c4f5effee9',
-      },
-    },
-  },
-  arbitrumSepolia,
-  arbitrum,
-]
+//check wallet connect in case adding new chains - it could lead to a bug if transport is not added
+export const appChains: [Chain, ...Chain[]] = [berachain]
 
 export const config = getDefaultConfig({
   appName: 'Ooga Booga',
