@@ -23,7 +23,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.23.9"
+    "viem": "2.23.11"
   },
   "devDependencies": {
     "artillery": "2.0.21",

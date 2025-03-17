@@ -19,7 +19,7 @@
     "@oogabooga/auth": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "jimp": "1.6.0",
-    "viem": "2.23.9"
+    "viem": "2.23.11"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
