@@ -16,7 +16,6 @@ import { Skeleton } from '../ui/skeleton'
 type TradeInfoProps = {
   tradeData?: TradeData
   estimatedGasCost: number | undefined
-  isHighFluctuation: boolean
   isLoading: boolean
 }
 
@@ -24,7 +23,6 @@ const MIN_GAS_COST = 0.00001
 
 const TradeInfo = ({
   tradeData,
-  isHighFluctuation,
   estimatedGasCost,
   isLoading,
 }: TradeInfoProps) => {
@@ -131,12 +129,6 @@ const TradeInfo = ({
           <p>{formatUsd(feeAmount)}</p>
         )}
       </div>
-      {isHighFluctuation && (
-        <div className="text-red-500 text-[10px]">
-          High network activity may increase gas fees. Increase slippage
-          tolerance for better transaction success.
-        </div>
-      )}
     </div>
   )
 }

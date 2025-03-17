@@ -10,8 +10,10 @@ export const {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   RPC_URL_MAINNET,
+  ROUTER_URL_MAINNET,
 } = getEnvVarsWithBase({
   PORT: zPort(88),
+  ROUTER_URL_MAINNET: z.string().url(),
   RPC_URL_MAINNET: z.string().url(),
 })
 

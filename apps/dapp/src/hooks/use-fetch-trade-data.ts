@@ -1,7 +1,7 @@
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
-import { IS_DEV_ENV } from '@/config/env'
+import { IS_DEV_ENV, TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
@@ -14,8 +14,6 @@ import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { parseUnits } from 'viem'
-
-const TRADE_DATA_POLLING_INTERVAL = 6000
 
 export const useFetchTradeData = () => {
   const swapForm = useSwapFormContext()

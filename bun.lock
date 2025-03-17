@@ -244,6 +244,7 @@
       "dependencies": {
         "@hookform/resolvers": "^3.3.4",
         "@oogabooga/core": "workspace:*",
+        "@oogabooga/gas-api": "workspace:*",
         "@oogabooga/gas-estimator": "workspace:*",
         "@oogabooga/indexer": "workspace:*",
         "@oogabooga/info-api": "workspace:*",
