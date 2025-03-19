@@ -34,6 +34,7 @@ const ApiKeyField = () => {
             return (
               <Input
                 {...field}
+                placeholder="Enter api key"
                 className="rounded-l-none w-[300px] bg-[#404040] border-0"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
