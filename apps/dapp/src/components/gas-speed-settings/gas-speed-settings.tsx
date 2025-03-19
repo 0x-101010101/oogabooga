@@ -1,4 +1,4 @@
-import useEstimateGasFeesAllTiers from '@/hooks/use-estimate-gas-all-tiers'
+import useEstimateGasFees from '@/hooks/use-estimate-gas-prices'
 import { TX_SPEED_TABS } from '@/lib/constants'
 import { roundAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -15,7 +15,7 @@ const getGasFeeSpeed = (name: string) => {
 const GasSpeedSettings = () => {
   const userGasSpeed = useOBPersistedStore.use.gasSpeed()
   const setUserGasSpeed = useOBPersistedStore.use.setGasSpeed()
-  const gasFees = useEstimateGasFeesAllTiers()
+  const gasFees = useEstimateGasFees()
 
   const handleSlippageTabChange = useCallback(
     (txSpeed: string) => {

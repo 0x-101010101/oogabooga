@@ -36,9 +36,6 @@ type SwapFormProps = {
     estimatedGasCost: number | undefined
     estimatedGasAmount: bigint | undefined
     isFetching: boolean
-    errors: Error[]
-    isHighFluctuation: boolean
-    isTransactionPreparing: boolean
   }
   isFetching: boolean
 }
@@ -133,8 +130,7 @@ const SwapForm = ({
     (isSufficientAllowance &&
       (gasEstimation.isFetching ||
         (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
-    (isSufficientAllowance &&
-      (!!isTradeDataLoading || gasEstimation.isTransactionPreparing)) ||
+    (isSufficientAllowance && !!isTradeDataLoading) ||
     isFetching
 
   return (
@@ -182,7 +178,6 @@ const SwapForm = ({
             <TradeInfo
               tradeData={tradeData}
               estimatedGasCost={gasEstimation.estimatedGasCost}
-              isHighFluctuation={gasEstimation.isHighFluctuation}
               isLoading={isTradeDataLoading || isFetching}
             />
             {isHighPriceImpact && <HighPriceImpactAlert />}
