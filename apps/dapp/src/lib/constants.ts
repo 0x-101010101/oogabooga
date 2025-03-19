@@ -197,3 +197,5 @@ export const BREAKPOINTS: { [key in Breakpoints]: number } = {
   [Breakpoints.XL]: 1280,
   [Breakpoints.XXL]: 1536,
 }
+
+export type SortingType = 'asc' | 'desc'
