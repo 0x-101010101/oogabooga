@@ -7,6 +7,7 @@ import type { Static } from 'elysia'
 import type { Address, Hex } from 'viem'
 import type {
   getGeneralAnalytics,
+  getNotificationBanners,
   getTokenList,
   getTokenPrices,
   getTokenVolumeStats,
@@ -56,3 +57,7 @@ export type Swap = {
   blockNumber: number
   txnHash: string
 }
+
+export type Notification = Awaited<
+  ReturnType<typeof getNotificationBanners>
+>[number]

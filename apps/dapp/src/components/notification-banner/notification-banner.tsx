@@ -1,18 +1,21 @@
 'use client'
 import { getNotificationBanners } from '@/api/ob-api/ob-api'
+import type { Notification } from '@/api/ob-api/types'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { MAX_LOADING_DURATION } from '@/lib/constants'
+import { DEFAULT_HEADER_MESSAGE, MAX_LOADING_DURATION } from '@/lib/constants'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
-
-const DEFAULT_HEADER_MESSAGE = 'Notification'
+import { useEffect, useState } from 'react'
 
 const NotificationBanner = () => {
   const { toast } = useToast()
   const { chainId } = useObConfig()
+
+  const [currentNotifications, setCurrentNotifications] = useState<
+    Notification[]
+  >([])
 
   const { data } = useQuery({
     queryKey: ['notificationBanners', chainId],
@@ -23,16 +26,28 @@ const NotificationBanner = () => {
   //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (data) {
-      data.forEach((notification) => {
-        toast({
-          description: Toast({
-            type: 'notification',
-            headerMessage: notification.header ?? DEFAULT_HEADER_MESSAGE,
-            text: notification.message,
-          }),
-          duration: MAX_LOADING_DURATION,
+      const newNotifications = data.filter(
+        (notification) =>
+          !currentNotifications.some((n) => n.id === notification.id),
+      )
+
+      if (newNotifications.length) {
+        newNotifications.forEach((notification) => {
+          toast({
+            description: Toast({
+              type: 'notification',
+              headerMessage: notification.header ?? DEFAULT_HEADER_MESSAGE,
+              text: notification.message,
+            }),
+            duration: MAX_LOADING_DURATION,
+          })
         })
-      })
+
+        setCurrentNotifications((prevNotifications) => [
+          ...prevNotifications,
+          ...newNotifications,
+        ])
+      }
     }
   }, [data])
 

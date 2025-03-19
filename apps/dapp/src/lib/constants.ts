@@ -198,4 +198,6 @@ export const BREAKPOINTS: { [key in Breakpoints]: number } = {
   [Breakpoints.XXL]: 1536,
 }
 
+export const DEFAULT_HEADER_MESSAGE = 'Notification'
+
 export type SortingType = 'asc' | 'desc'
