@@ -5,7 +5,7 @@ import { gas } from './handlers/gas.js'
 
 logger.init('gas-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
-export const app = createElysiaCore({
+const app = createElysiaCore({
   logger,
   prefix: '/gas',
 })

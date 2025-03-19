@@ -3,7 +3,6 @@ import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
-import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { RouterAPI } from '@oogabooga/router-api/types'
@@ -35,11 +34,6 @@ const getRouterClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
   return edenTreaty<RouterAPI>(currentApiBaseUrl)
-}
-
-const getGasClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
-  return edenTreaty<GasAPI>(currentApiBaseUrl)
 }
 
 export const getTokenList = async (
@@ -145,32 +139,6 @@ export const getTradeData = async (
   const response = await fetch(url).then((res) => res.json())
 
   return response as SwapReturn
-}
-
-export const getFeesGasData = async (chainId: SupportedChainIds) => {
-  const gasClient = getGasClient(chainId)
-  type GasReturn = ExtractElysiaReturn<
-    (typeof gasClient.gas)['gas-fees']['get']
-  >['data']
-
-  const gasParams = new URLSearchParams({ chainId: chainId.toString() })
-  const gasUrl = `${getChainIdConfig(chainId).OB_API_BASE_URL}/gas/gas-fees?${gasParams}`
-  const gasResponse = await fetch(gasUrl).then((res) => res.json())
-
-  return gasResponse as GasReturn
-}
-
-export const getPriceGasData = async (chainId: SupportedChainIds) => {
-  const gasClient = getGasClient(chainId)
-  type GasReturn = ExtractElysiaReturn<
-    (typeof gasClient.gas)['gas-price']['get']
-  >['data']
-
-  const gasParams = new URLSearchParams({ chainId: chainId.toString() })
-  const gasUrl = `${getChainIdConfig(chainId).OB_API_BASE_URL}/gas/gas-price?${gasParams}`
-  const gasResponse = await fetch(gasUrl).then((res) => res.json())
-
-  return gasResponse as GasReturn
 }
 
 export const getSwapEvents = async (

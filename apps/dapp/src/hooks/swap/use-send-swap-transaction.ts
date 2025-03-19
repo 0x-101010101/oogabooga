@@ -4,7 +4,6 @@ import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
 import { useWaitForSwapReceipt } from '@/hooks/swap/use-wait-for-swap-receipt'
 import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
-import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useCallback, useEffect } from 'react'
 import { useSendTransaction } from 'wagmi'
@@ -19,13 +18,10 @@ export const useSendSwapTransaction = ({
 }: SendSwapTransactionParams) => {
   const addSwapReceipt = useOBStore.use.addSwapReceipt()
   const setIsFrozenTradeData = useOBStore.use.setIsFrozenTradeData()
-
-  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
-  const gasFees = useEstimateGasFees(usersGasSpeed)
-
   const { sendTransaction, sendTransactionAsync, isPending, error } =
     useSendTransaction()
 
+  const gasFees = useEstimateGasFees()
   const sendSwapTransaction = useCallback(
     async (
       vars: Parameters<typeof sendTransaction>[0],

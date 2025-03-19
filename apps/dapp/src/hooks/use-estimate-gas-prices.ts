@@ -1,31 +1,25 @@
-import { getFeesGasData } from '@/api/ob-api/ob-api'
-import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import type { GasTiers, IGasFee } from '@oogabooga/gas-estimator'
-import { useQuery } from '@tanstack/react-query'
+import { useOBPersistedStore } from '@/store/persisted-store'
+import { Eip1559GasEstimator } from '@oogabooga/gas-estimator'
+import { useMemo } from 'react'
+import useGasFeeHistory from './use-fee-history'
 
-interface GasPrices {
-  slow: IGasFee
-  standard: IGasFee
-  fast: IGasFee
-  rapid: IGasFee
-}
+const useEstimateGasFees = () => {
+  const { chainId } = useObConfig()
+  const { data: historyInfo } = useGasFeeHistory()
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
 
-function useEstimateGasFees(): GasPrices | undefined
-function useEstimateGasFees(usersGasSpeed: GasTiers): IGasFee | undefined
-function useEstimateGasFees(
-  usersGasSpeed?: GasTiers,
-): IGasFee | GasPrices | undefined {
-  const { chainIdKey } = useObConfig()
-
-  const { error, data: gasFees } = useQuery({
-    queryKey: ['GasPriceQueryKey', chainIdKey],
-    queryFn: () => getFeesGasData(chainIdKey),
-    refetchInterval: TRADE_DATA_POLLING_INTERVAL,
-  })
-
-  if (error || !gasFees) return undefined
-  return usersGasSpeed ? gasFees.gasPrices[usersGasSpeed] : gasFees.gasPrices
+  return useMemo(() => {
+    if (!historyInfo || !chainId) return undefined
+    const { baseFeePerGas, feeHistory } = historyInfo
+    const [error, gasFees] = Eip1559GasEstimator.estimateGasFees({
+      chainId,
+      tier: usersGasSpeed,
+      baseFeePerGas,
+      feeHistory,
+    })
+    return error ? undefined : gasFees.gasPrice
+  }, [historyInfo, chainId, usersGasSpeed])
 }
 
 export default useEstimateGasFees
