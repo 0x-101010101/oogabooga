@@ -16,6 +16,7 @@ import {
   makeAPIOBObject,
   makeAPIOBObjectFull,
   multiRouteOBSchema,
+  serializePoolsBinary,
 } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
@@ -56,7 +57,6 @@ export class SwapService {
     readonly workerPool: WorkerPool,
     readonly cache: Redis,
     readonly enableCache: boolean,
-    readonly enableWorkers: boolean,
   ) {
     this.chainId = extractorClient.chainId
   }
@@ -131,7 +131,7 @@ export class SwapService {
     liquidityProviders?: LiquidityProviders[] | undefined
     config?: PoolFetcherConfig
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
-    const { pools: poolCodesMap, poolIds } =
+    const { pools: poolCodesMap, poolsArray } =
       this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
 
     const nativeProvider = new NativeWrapProvider(
@@ -166,9 +166,10 @@ export class SwapService {
       route = swapCache.route
     } else {
       let res: RouteResult
-      if (this.enableWorkers) {
+      if (this.workerPool.enableWorkers) {
+        const deserializedPools = serializePoolsBinary(poolsArray, 0, 0) // dont need BN or gas
         const [error, result] = await this.workerPool.enqueue({
-          poolIds,
+          deserializedPools,
           chainId: this.chainId,
           tokenIn,
           amountIn,

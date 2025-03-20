@@ -21,6 +21,7 @@ import {
   getStaticPoolCodes,
 } from '@oogabooga/graph/router'
 import { deserializePoolCodesJSON } from '@oogabooga/graph/serializer'
+import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
 import type WorkerPool from './worker/worker-pool'
@@ -135,7 +136,6 @@ export class ExtractorClient {
           const { blockNumber, pools, gasPrice } =
             deserializePoolsBinary(poolCodesBuffer)
 
-          this.workerPool.updatePoolCodesBuffer(poolCodesBuffer)
           this.updateState({
             blockNumber,
             pools,
@@ -499,31 +499,28 @@ export class ExtractorClient {
     t0: Type,
     t1: Type,
     config?: PoolFetcherConfig,
-  ): { pools: Map<string, PoolCode>; poolIds: string[] } {
+  ): {
+    pools: Map<string, PoolCode>
+    poolsArray: PoolCode<RPool>[]
+  } {
     this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
-    const poolIds: string[] = []
 
     for (const [t0, t1] of combinePairs(tokens)) {
       const tokenId = this.tokenPairId(t0, t1)
       const pairPools = this.poolCodesMap.get(tokenId)
       if (pairPools !== undefined)
-        pairPools.forEach((p) => {
-          pools.set(p.pool.uniqueID(), p)
-          poolIds.push(p.pool.uniqueID())
-        })
+        pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
 
       // Also consider the static pools
       const staticPools = this.staticPoolCodes.get(tokenId)
       if (staticPools !== undefined)
-        staticPools.forEach((p) => {
-          pools.set(p.pool.uniqueID(), p)
-          poolIds.push(p.pool.uniqueID())
-        })
+        staticPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
     }
 
-    return { pools, poolIds }
+    const poolsArray = Array.from(pools.values())
+    return { pools, poolsArray }
   }
 
   getKnownToken(addr: string): Type | undefined {

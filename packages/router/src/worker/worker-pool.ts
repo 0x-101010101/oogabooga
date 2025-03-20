@@ -8,32 +8,27 @@ import type {
   WorkerResult,
   WorkerWithState,
 } from './types'
-
 logger.init('worker-pool-logger', 'M/A', '', '')
 
 class WorkerPool {
+  public enableWorkers: boolean
   private workers: WorkerWithState[] = []
   private taskQueue: Task[] = []
   private pendingTasks: Map<number, PendingTask> = new Map()
   private taskIdCounter = 0
-  private poolCodesBuffer: Buffer = Buffer.from('0x')
 
   constructor(script: string, enableWorkers: boolean, workerCount = 4) {
+    this.enableWorkers = enableWorkers
     if (!enableWorkers) return
 
     for (let i = 0; i < workerCount; i++) {
       const worker = new Worker(script) as WorkerWithState
-      worker.isBusy = false
-      this.workers.push(worker)
-
       worker.on('message', (msg: WorkerResult) => this.handleMessage(msg))
       worker.on('error', (err) => logger.error(`Worker error: ${err}`))
+      worker.isBusy = false
+      this.workers.push(worker)
     }
     logger.info(`Running workers on ${workerCount} threads`)
-  }
-
-  public updatePoolCodesBuffer(buffer: Buffer): void {
-    this.poolCodesBuffer = buffer
   }
 
   private handleMessage({ resultId, result }: WorkerResult): void {
@@ -66,10 +61,7 @@ class WorkerPool {
         const taskId = this.taskIdCounter++
         this.taskQueue.push({
           id: taskId,
-          data: {
-            poolCodesBuffer: this.poolCodesBuffer,
-            ...taskData,
-          },
+          data: taskData,
         })
         this.pendingTasks.set(taskId, { resolve })
         this.processQueue()

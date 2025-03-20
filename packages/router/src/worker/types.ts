@@ -44,7 +44,7 @@ export type WorkerMessage<T = unknown> = {
 
 export type WorkerTaskParams = {
   poolIds: string[]
-  poolCodesBuffer: Buffer
+  deserializedPools: Buffer
   chainId: number
   tokenIn: Type
   amountIn: bigint
