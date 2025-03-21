@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { Token, type Type } from '../currency'
+import { zeroAddress } from 'viem'
+import { Native, Token, type Type } from '../currency'
 import type { RToken } from './RPool'
 
 export function ASSERT(f: () => boolean, t?: string) {
@@ -120,7 +121,10 @@ export function fastArrayMerge<T>(
   return base
 }
 
-export const formatToken = (token: Type | RToken) => {
+export const formatToken = (token: Type | RToken): Type => {
+  if (token.address === zeroAddress) {
+    return Native.onChain(Number(token.chainId))
+  }
   return new Token({
     chainId: Number(token.chainId),
     address: token.address,

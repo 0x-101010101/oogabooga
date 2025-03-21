@@ -2,6 +2,7 @@ import type { MessagePort } from 'node:worker_threads'
 import { logger } from '@oogabooga/core/logger'
 import {
   type ChainId,
+  NativeWrapProvider,
   type PoolCode,
   Router,
   deserializePoolsBinary,
@@ -36,11 +37,16 @@ export class RouterWorker {
     const data = event.payload
 
     const poolCodesMap = new Map<string, PoolCode<RPool>>()
+    const nativeProvider = new NativeWrapProvider(data.tokenIn.chainId)
     const { pools } = deserializePoolsBinary(data.deserializedPools)
 
     for (const pool of pools) {
       poolCodesMap.set(pool.pool.uniqueID(), pool)
     }
+
+    nativeProvider
+      .getCurrentPoolList()
+      .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
 
     try {
       const bestRoute = Router.findBestRouteOB(

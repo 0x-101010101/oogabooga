@@ -1,4 +1,3 @@
-import type { PublicClient } from 'viem'
 /* eslint-disable @typescript-eslint/no-empty-function */
 import type { ChainId } from '../../chain/index.js'
 import { WNATIVE, WNATIVE_ADDRESS } from '../../currency/index.js'
@@ -10,8 +9,8 @@ import { LiquidityProvider, LiquidityProviders } from './LiquidityProvider.js'
 export class NativeWrapProvider extends LiquidityProvider {
   poolCodes: PoolCode[]
 
-  constructor(chainId: ChainId, client: PublicClient) {
-    super(chainId, client)
+  constructor(chainId: ChainId) {
+    super(chainId)
     const native = Native.onChain(chainId)
     const nativeRToken: RToken = {
       address: '',

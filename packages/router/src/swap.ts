@@ -134,11 +134,7 @@ export class SwapService {
     const { pools: poolCodesMap, poolsArray } =
       this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
 
-    const nativeProvider = new NativeWrapProvider(
-      this.chainId,
-      // @ts-ignore
-      undefined, // actually it is not used
-    )
+    const nativeProvider = new NativeWrapProvider(this.chainId)
 
     // Add wrappers
     nativeProvider
