@@ -60,7 +60,7 @@
     "sharp": "0.33.5",
     "tailwind-merge": "^3.0.0",
     "tailwindcss-animate": "^1.0.7",
-    "viem": "2.23.11",
+    "viem": "2.23.14",
     "wagmi": "2.14.13",
     "zustand": "4.5.6"
   },

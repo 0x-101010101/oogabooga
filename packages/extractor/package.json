@@ -30,7 +30,7 @@
     "jsbi": "^4.3.0",
     "@oogabooga/graph": "workspace:*",
     "tiny-invariant": "1.3.3",
-    "viem": "2.23.11"
+    "viem": "2.23.14"
   },
   "devDependencies": {
     "@tsconfig/node18": "18.2.4"
