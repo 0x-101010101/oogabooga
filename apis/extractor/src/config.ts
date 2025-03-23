@@ -142,7 +142,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: IS_PROD ? 200 : 1000,
+      pollingInterval: IS_PROD ? 200 : 500,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),
@@ -171,7 +171,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
     factoryWeBera: factoryWeBera(ChainId.BERACHAIN),
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
-    factoryOrigamiV2: IS_PROD ? undefined : factoryOrigamiV2(),
+    factoryOrigamiV2: factoryOrigamiV2(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
