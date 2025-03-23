@@ -182,9 +182,7 @@ export class WeBeraExtractor {
       return
     }
 
-    if (vault.poolCode.pool.addReserves(res0Delta, res1Delta)) {
-      vault.latestBlock = Number(blockNumber) - 1
-    } else {
+    if (!vault.poolCode.pool.addReserves(res0Delta, res1Delta)) {
       this.updateVault(vault)
     }
   }

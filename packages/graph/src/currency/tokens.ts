@@ -11,9 +11,11 @@ import {
   DAI_ADDRESS,
   FBERA_ADDRESS,
   HONEY_ADDRESS,
+  IBGT_ADDRESS,
   MIM_ADDRESS,
   NECT_ADDRESS,
   OOGA_ADDRESS,
+  ORIBGT_ADDRESS,
   STDYDX_ADDRESS,
   TOOGA_ADDRESS,
   USDC_ADDRESS,
@@ -310,3 +312,21 @@ export const BURR = addressMapToTokenMap(
   },
   BURR_ADDRESS,
 ) as Record<keyof typeof BURR_ADDRESS, Token>
+
+export const ORIBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'oriBGT',
+    name: 'Origami iBGT Auto-Compounder',
+  },
+  ORIBGT_ADDRESS,
+) as Record<keyof typeof ORIBGT_ADDRESS, Token>
+
+export const IBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'iBGT',
+    name: 'Infrared BGT',
+  },
+  IBGT_ADDRESS,
+) as Record<keyof typeof IBGT_ADDRESS, Token>

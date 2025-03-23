@@ -73,11 +73,13 @@ class BlockParams {
   hash: Address | null
   number: number | null
   parentHash: Address
+  timestamp: number
 
   constructor(block: Block) {
     this.hash = block.hash
     this.number = block.number === null ? null : Number(block.number)
     this.parentHash = block.parentHash
+    this.timestamp = Number(block.timestamp)
   }
 }
 
@@ -228,6 +230,7 @@ export class LogFilter2 {
   async addBlock(_block: Block, isGoal: boolean): Promise<void> {
     const start = performance.now()
     const block = new BlockParams(_block)
+
     if (block.number === null || block.hash === null) {
       logger.extractorError(
         `Incorrect block: number=${block.number} hash=${block.hash}`,
@@ -383,5 +386,9 @@ export class LogFilter2 {
 
   consoleLog(log: string) {
     logger.extractorInfo(`LogFilter-${this.client.chain?.id}: ${log}`)
+  }
+
+  getBlockTimestamp(blockHash: string): number | undefined {
+    return this.blockHashMap.get(blockHash)?.timestamp
   }
 }

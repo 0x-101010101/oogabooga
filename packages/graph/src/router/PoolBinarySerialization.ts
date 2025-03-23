@@ -23,6 +23,7 @@ import {
   HoneySwapRPoolV2,
   IzumiPool,
   type LimitOrder,
+  OrigamiV2RPool,
   PandaRPool,
   type RToken,
   UniV3Pool,
@@ -47,6 +48,7 @@ import {
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
+  OrigamiV2PoolCode,
   PandaPoolCode,
   type PoolCode,
   UniV3PoolCode,
@@ -71,9 +73,11 @@ enum PoolTypeIndex {
   WeBera = 15,
   Panda = 16,
   HoneySwapV2 = 17,
+  OrigamiV2 = 19,
 }
 
 const FEE_FRACTIONS = 10_000_000
+const SMALL_FEE_FRACTION = 10_000
 
 // Serialization of constructor params
 export function serializePoolsBinary(
@@ -370,6 +374,15 @@ export function serializePoolsBinary(
         stream.bigUInt(p.sqrtPb)
         stream.bigUInt(p.minTradeSize)
         stream.bigUInt(p.totalRaise)
+      } else if (pc instanceof OrigamiV2PoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.OrigamiV2)
+        stream.uint24(tokenIndex.get(p.token0.address) as number)
+        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -549,6 +562,11 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.Panda:
         pools[i++] = new PandaPoolCode(readPandaRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.OrigamiV2:
+        pools[i++] = new OrigamiV2PoolCode(
+          readOrigamiV2RPool(stream, tokensArray),
+        )
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -992,6 +1010,19 @@ function readPandaRPool(
     minTradeSize,
     totalRaise,
   )
+}
+
+function readOrigamiV2RPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): OrigamiV2RPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const withdrawFee = stream.uint16() * SMALL_FEE_FRACTION
+
+  return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
 }
 
 export function comparePoolArrays(

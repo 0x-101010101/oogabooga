@@ -11,11 +11,11 @@ import { type CLTick, IzumiPool } from '@oogabooga/graph/tines'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
 import JSBI from 'jsbi'
 import { type Log, decodeEventLog, erc20Abi } from 'viem'
-import type { Counter } from './Counter.js'
+import type { Counter } from '../Counter.js'
+import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { swapX2Y } from './IzumiX2YSwap.js'
 import { swapY2X } from './IzumiY2XSwap.js'
-import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 export interface IzumiPoolSelfState {
   blockNumber: number

@@ -4,9 +4,9 @@ import type { LimitOrder } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 
 import { logger } from '@oogabooga/core/logger'
-import type { Counter } from './Counter.js'
+import type { Counter } from '../Counter.js'
+import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'
-import type { MultiCallAggregator } from './MulticallAggregator.js'
 
 interface WordState {
   blockNumber: number

@@ -40,6 +40,8 @@ export const routeIds = [
   'WBERA_DEPOSIT',
   'WBERA_WITHDRAW',
   'WRAP_NATIVE',
+  'ORIGAMI_V2_DEPOSIT',
+  'ORIGAMI_V2_REDEEM',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -83,6 +85,8 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     WBERA_DEPOSIT: 122276,
     WBERA_WITHDRAW: 28041,
     WRAP_NATIVE: 75443,
+    ORIGAMI_V2_DEPOSIT: 396_710,
+    ORIGAMI_V2_REDEEM: 342_986,
   }
 
 export function getExecutorPathId(

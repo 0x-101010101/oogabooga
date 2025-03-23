@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
-import LowLiquidityError from '../../error/LowLiquidityError'
-import { PoolType, RPool, type RToken } from '../RPool'
+import LowLiquidityError from '../error/LowLiquidityError'
+import { PoolType, RPool, type RToken } from './RPool'
 
 export class ERC4626RPool extends RPool {
   constructor(
@@ -13,7 +13,8 @@ export class ERC4626RPool extends RPool {
     reserve0: bigint,
     // totalSupply
     reserve1: bigint,
-    typicalSwapGasCost: number,
+    swapCostBuy: number,
+    swapCostSell: number,
   ) {
     super(
       address,
@@ -23,8 +24,8 @@ export class ERC4626RPool extends RPool {
       reserve0,
       reserve1,
       undefined,
-      typicalSwapGasCost,
-      typicalSwapGasCost,
+      swapCostBuy,
+      swapCostSell,
     )
   }
 
@@ -55,7 +56,7 @@ export class ERC4626RPool extends RPool {
     if (direction) {
       // deposit
       return {
-        out: Number(this.convertToShares(inp)),
+        out: Math.round(Number(this.convertToShares(inp))),
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
@@ -65,7 +66,7 @@ export class ERC4626RPool extends RPool {
         throw new LowLiquidityError(this.uniqueID(), 'Not enough assets')
       }
       return {
-        out: Number(out),
+        out: Math.round(Number(out)),
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }

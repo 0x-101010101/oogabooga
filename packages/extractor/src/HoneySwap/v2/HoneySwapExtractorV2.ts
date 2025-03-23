@@ -362,10 +362,8 @@ export class HoneySwapExtractorV2 {
         `HoneySwap: update reserves failed ${inputAmount} ${blockNumber} ${isMint}`,
       )
       this.updateReserves(honeySwapPool)
-      return true
     }
 
-    honeySwapPool.latestReserveBlock = blockNumber - 1
     return true
   }
 

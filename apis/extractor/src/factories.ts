@@ -1,0 +1,283 @@
+import type {
+  FactoryAlgebra,
+  FactoryBalancerV2,
+  FactoryBeradrome,
+  FactoryBerp,
+  FactoryBex,
+  FactoryHoneySwap,
+  FactoryHoneySwapV2,
+  FactoryMarginal,
+  FactoryOrigamiV2,
+  FactoryPanda,
+  FactoryV2,
+  FactoryV3,
+  FactoryWeBera,
+} from '@oogabooga/extractor'
+import {
+  ChainId,
+  HONEY,
+  IBGT,
+  LiquidityProviders,
+  ORIBGT,
+} from '@oogabooga/graph'
+import {
+  ALGEBRA_FACTORY_ADDRESS,
+  type AlgebraChainId,
+  BERACHAIN_SWAP_SUBGRAPH,
+  BERACHAIN_SWAP_VAULT,
+  BERADROME_FACTORY_ADDRESS,
+  BULLA_FACTORY_ADDRESS,
+  BURR_BEAR_SUBGRAPH,
+  BURR_BEAR_VAULT,
+  type BerachainSwapSupportedChainIds,
+  type BeradromeChainId,
+  type BullaSupportedChainId,
+  type BurrBearSupportedChainIds,
+  HENLO_DEX_FACTORY_ADDRESS,
+  HENLO_DEX_INIT_CODE_HASH,
+  HOLD_STATION_FACTORY_ADDRESS,
+  HOLD_STATION_INIT_HASH,
+  HONEYSWAP_FACTORY_ADDRESS,
+  HONEYSWAP_V2_FACTORY_ADDRESS,
+  type HenloDexChainId,
+  type HoldStationSupportedChainId,
+  type HoneySwapChainId,
+  type HoneySwapV2ChainId,
+  IZUMI_FACTORY_ADDRESS,
+  IZUMI_INIT_CODE_HASH,
+  type IzumiChainId,
+  KODIAK_V2_FACTORY_ADDRESS,
+  KODIAK_V2_INIT_CODE_HASH,
+  KODIAK_V3_FACTORY_ADDRESS,
+  KODIAK_V3_INIT_CODE_HASH,
+  type KodiakV2ChainId,
+  type KodiakV3ChainId,
+  MARGINAL_FACTORY_ADDRESS,
+  MARGINAL_SUBGRAPH_URL,
+  MEMESWAP_FACTORY_ADDRESS,
+  MEMESWAP_INIT_HASH,
+  type MarginalSupportedChainId,
+  type MemeSwapSupportedChainId,
+  PANDA_FACTORY_ADDRESS,
+  PYTH_ORACLE_ENDPOINT,
+  PYTH_RETRY_INTERVAL,
+  type PandaSupportedChainId,
+  WEBERA_VAULTS,
+  type WeberaSupportedChainId,
+} from '@oogabooga/graph/config'
+
+export function izumiFactory(chainId: IzumiChainId) {
+  return {
+    address: IZUMI_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Izumi,
+    initCodeHash: IZUMI_INIT_CODE_HASH[chainId],
+  } as const
+}
+
+// Honeypot
+export function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
+  return {
+    address: HENLO_DEX_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Honeypot,
+    fee: 0.003,
+    initCodeHash: HENLO_DEX_INIT_CODE_HASH[chainId],
+  } as const
+}
+
+// Kodiak V2
+export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
+  return {
+    address: KODIAK_V2_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.KodiakV2,
+    fee: 0.003,
+    initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
+  } as const
+}
+
+// Memeswap
+export function memeswapFactory(chainId: MemeSwapSupportedChainId): FactoryV2 {
+  return {
+    address: MEMESWAP_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Memeswap,
+    fee: 0.01,
+    initCodeHash: MEMESWAP_INIT_HASH[chainId],
+  } as const
+}
+
+export function twinFactory(): FactoryV2 {
+  return {
+    address: '0x3feA614ccF55176dAa6c646F33A5992343f5126A',
+    provider: LiquidityProviders.Twin,
+    fee: 0.003,
+    initCodeHash:
+      '0xeb92202f6ba723fea85358b1ac9ab4bcb0cde6d2702cec2bf4168eb8cec42ba3',
+  } as const
+}
+
+export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
+  return {
+    address: KODIAK_V3_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.KodiakV3,
+    initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      3000: 60,
+      10_000: 200,
+      20_000: 400,
+    },
+  } as const
+}
+
+export function holdStationFactory(
+  chainId: HoldStationSupportedChainId,
+): FactoryV3 {
+  return {
+    address: HOLD_STATION_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoldStation,
+    initCodeHash: HOLD_STATION_INIT_HASH[chainId],
+  } as const
+}
+
+// Algebra - frontend called Grizzly
+export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
+  return {
+    address: ALGEBRA_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Grizzly,
+  } as const
+}
+
+// Uses Algebra
+export function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
+  return {
+    address: BULLA_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Bulla,
+  } as const
+}
+
+export function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
+  return {
+    address: BERADROME_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Beradrome,
+  }
+}
+
+export function factoryBex(): FactoryBex {
+  return {
+    beraCrocMultiSwap: '0x21e2C0AFd058A89FCf7caf3aEA3cB84Ae977B73D',
+    crocSwapDex: '0xAB827b1Cc3535A9e549EE387A6E9C3F02F481B49',
+    crocQuery: '0x8685CE9Db06D40CBa73e3d09e6868FE476B5dC89',
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn',
+    provider: LiquidityProviders.Bex,
+  }
+}
+
+export function factoryBerp(): FactoryBerp {
+  return {
+    vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
+    assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+    provider: LiquidityProviders.Berps,
+  }
+}
+
+export function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
+  return {
+    honey: HONEY[chainId].address,
+    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoneySwap,
+  }
+}
+
+export function factoryHoneySwapV2(
+  chainId: HoneySwapV2ChainId,
+): FactoryHoneySwapV2 {
+  return {
+    honey: HONEY[chainId].address,
+    honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.HoneySwap,
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
+  }
+}
+
+export function factoryMarginal(
+  chainId: MarginalSupportedChainId,
+): FactoryMarginal {
+  return {
+    subgraphUrl: MARGINAL_SUBGRAPH_URL[chainId],
+    factory: MARGINAL_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Marginal,
+  }
+}
+
+export function factoryBexV2Weighted(
+  chainId: BerachainSwapSupportedChainIds,
+): FactoryBalancerV2 {
+  return {
+    subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
+    vault: BERACHAIN_SWAP_VAULT[chainId],
+    provider: LiquidityProviders.BerachainSwapWeighted,
+  }
+}
+
+export function factoryBexV2ComposableStable(
+  chainId: BerachainSwapSupportedChainIds,
+): FactoryBalancerV2 {
+  return {
+    subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
+    vault: BERACHAIN_SWAP_VAULT[chainId],
+    provider: LiquidityProviders.BerachainSwapComposableStable,
+  }
+}
+
+export function factoryBurrBearMultiStable(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
+  return {
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
+    provider: LiquidityProviders.BurrBearMultiStable,
+  }
+}
+
+export function factoryBurrBearGeneralized(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
+  return {
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
+    provider: LiquidityProviders.BurrBearGeneralized,
+  }
+}
+
+export function factoryBurrBearFx(
+  chainId: BurrBearSupportedChainIds,
+): FactoryBalancerV2 {
+  return {
+    subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
+    vault: BURR_BEAR_VAULT[chainId],
+    provider: LiquidityProviders.BurrBearFx,
+  }
+}
+
+export function factoryWeBera(chainId: WeberaSupportedChainId): FactoryWeBera {
+  return {
+    vaults: WEBERA_VAULTS[chainId],
+  }
+}
+
+export function factoryPanda(chainId: PandaSupportedChainId): FactoryPanda {
+  return {
+    factory: PANDA_FACTORY_ADDRESS[chainId],
+    subgraphUrl:
+      'https://api.goldsky.com/api/public/project_clpx84oel0al201r78jsl0r3i/subgraphs/kodiak-panda-berachain-mainnet/latest/gn',
+  }
+}
+
+export function factoryOrigamiV2(): FactoryOrigamiV2 {
+  return {
+    vault: ORIBGT[ChainId.BERACHAIN].address,
+    asset: IBGT[ChainId.BERACHAIN].address,
+  }
+}

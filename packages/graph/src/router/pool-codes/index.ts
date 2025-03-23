@@ -22,3 +22,4 @@ export {
 export { WeBeraPoolCode } from './WeBeraPool'
 export { PandaPoolCode } from './PandaPool'
 export { BendPoolCode } from './BendPool'
+export { OrigamiV2PoolCode } from './OrigamiV2Pool'

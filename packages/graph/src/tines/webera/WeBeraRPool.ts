@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { getAddress } from 'viem'
+import { ERC4626RPool } from '../ERC4626RPool'
 import type { RToken } from '../RPool'
-import { ERC4626RPool } from './ERC4626RPool'
 
 const TYPICAL_SWAP_GAS_COST = 86_000
 
@@ -21,6 +21,7 @@ export class WeBeraRPool extends ERC4626RPool {
       token1,
       reserve0,
       reserve1,
+      TYPICAL_SWAP_GAS_COST,
       TYPICAL_SWAP_GAS_COST,
     )
   }

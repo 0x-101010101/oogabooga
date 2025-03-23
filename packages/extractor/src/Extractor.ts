@@ -5,38 +5,36 @@ import { PoolCode } from '@oogabooga/graph/router'
 import type { Address, PublicClient } from 'viem'
 import {
   AlgebraExtractor,
+  AlgebraPoolWatcher,
   type FactoryAlgebra,
-} from './Algebra/AlgebraExtractor.js'
-import { AlgebraPoolWatcher } from './Algebra/AlgebraPoolWatcher.js'
-import { BalancerV2ExtractorComposableStablePool } from './BalancerV2/BalancerV2ExtractorComposableStablePool.js'
-import { BalancerV2ExtractorFxPool } from './BalancerV2/BalancerV2ExtractorFxPool.js'
-import { BalancerV2ExtractorWeightedPool } from './BalancerV2/BalancerV2ExtractorWeightedPool.js'
-import type { FactoryBalancerV2 } from './BalancerV2/types.js'
+} from './Algebra'
 import {
-  BeradromeExtractor,
-  type FactoryBeradrome,
-} from './BeradromeExtractor.js'
-import { BerpExtractor, type FactoryBerp } from './BerpExtractor.js'
+  BalancerV2ExtractorComposableStablePool,
+  BalancerV2ExtractorFxPool,
+  BalancerV2ExtractorWeightedPool,
+  type FactoryBalancerV2,
+} from './BalancerV2'
+import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
+import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
-import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider.js'
-import type { FactoryHoneySwap, FactoryHoneySwapV2 } from './HoneySwap/types.js'
-import { HoneySwapExtractor } from './HoneySwap/v1/HoneySwapExtractor.js'
-import { HoneySwapExtractorV2 } from './HoneySwap/v2/HoneySwapExtractorV2.js'
-import { type FactoryIzumi, IzumiExtractor } from './IzumiExtractor.js'
-import { IzumiWatcher } from './IzumiWatcher.js'
-import { LogFilter2, LogFilterType } from './LogFilter2.js'
-import { type FactoryMarginal, MarginalExtractor } from './Marginal'
-import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PandaExtractor } from './Panda/PandaExtractor'
-import type { FactoryPanda } from './Panda/types.js'
-import { TokenManager } from './TokenManager.js'
-import { type FactoryV2, UniV2Extractor } from './UniV2Extractor.js'
-import { type FactoryV3, UniV3Extractor } from './UniV3Extractor.js'
-import { UniV3PoolWatcher } from './UniV3PoolWatcher.js'
+import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
 import {
-  type FactoryWeBera,
-  WeBeraExtractor,
-} from './WeBera/WeBeraExtractor.js'
+  type FactoryHoneySwap,
+  type FactoryHoneySwapV2,
+  HoneySwapExtractor,
+  HoneySwapExtractorV2,
+} from './HoneySwap'
+import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
+import { LogFilter2, LogFilterType } from './LogFilter2'
+import { type FactoryMarginal, MarginalExtractor } from './Marginal'
+import { MultiCallAggregator } from './MulticallAggregator'
+import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
+import { type FactoryPanda, PandaExtractor } from './Panda'
+import { TokenManager } from './TokenManager'
+import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
+import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
+import { UniV3PoolWatcher } from './UniV3PoolWatcher'
+import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 
@@ -60,6 +58,7 @@ export type ExtractorConfig = {
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
   factoryWeBera?: FactoryWeBera
   factoryPanda?: FactoryPanda
+  factoryOrigamiV2?: FactoryOrigamiV2
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -99,6 +98,7 @@ export class Extractor {
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
   extractorWeBera?: WeBeraExtractor
   extractorPanda?: PandaExtractor
+  extractorOrigamiV2?: OrigamiV2Extractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -299,6 +299,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryOrigamiV2) {
+      this.extractorOrigamiV2 = new OrigamiV2Extractor(
+        this.client,
+        args.factoryOrigamiV2,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -325,6 +333,7 @@ export class Extractor {
         this.extractorWeightedBalancerV2?.start(),
         this.extractorWeBera?.start(),
         this.extractorPanda?.start(),
+        this.extractorOrigamiV2?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -537,6 +546,7 @@ export class Extractor {
       // HoneySwap no prefetch required
       // WeBera no prefetch required
       // Panda no prefetch required
+      // OrigamiV2 no prefetch required
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -705,6 +715,13 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorOrigamiV2) {
+        const { prefetched } = this.extractorOrigamiV2.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -787,6 +804,7 @@ export class Extractor {
       : []
     const poolsWeBera = this.extractorWeBera?.getCurrentPoolCodes() ?? []
     const poolsPanda = this.extractorPanda?.getCurrentPoolCodes() ?? []
+    const poolsOrigamiV2 = this.extractorOrigamiV2?.getCurrentPoolCodes() ?? []
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
@@ -802,6 +820,7 @@ export class Extractor {
       .concat(poolsWeightedBalancerV2)
       .concat(poolsWeBera)
       .concat(poolsPanda)
+      .concat(poolsOrigamiV2)
   }
 
   // side effect: updated pools list is cleared
@@ -820,6 +839,7 @@ export class Extractor {
     // TODO: add updated pool codes for WeightedBalancerV2
     // TODO: add updated pool codes for WeBera
     // TODO: add updated pool codes for Panda
+    // TOOD: add updated pool codes for OrigamiV2
     return pools2.concat(pools3).concat(poolsAlg)
   }
 
@@ -856,6 +876,8 @@ export class Extractor {
       return false
     if (this.extractorWeBera && !this.extractorWeBera.isStarted) return false
     if (this.extractorPanda && !this.extractorPanda.isStarted) return false
+    if (this.extractorOrigamiV2 && !this.extractorOrigamiV2.isStarted)
+      return false
 
     return true
   }

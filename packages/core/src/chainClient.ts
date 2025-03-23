@@ -1,6 +1,8 @@
 import {
   http,
+  type Address,
   type Hex,
+  type PublicClient,
   createPublicClient,
   createWalletClient,
   defineChain,
@@ -8,6 +10,31 @@ import {
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import * as chains from 'viem/chains'
+
+const multicall3BlockNumberAbi = [
+  {
+    inputs: [],
+    name: 'getBlockNumber',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+] as const
+
+function getMulticall3Address(client: PublicClient): Address {
+  if (!client.chain?.contracts?.multicall3?.address) {
+    throw new Error('Multicall contract not found')
+  }
+  return client.chain.contracts.multicall3.address
+}
+
+export function getBlockNumberCall(client: PublicClient) {
+  return {
+    address: getMulticall3Address(client),
+    abi: multicall3BlockNumberAbi,
+    functionName: 'getBlockNumber',
+  } as const
+}
 
 export const berachainTestnetcArtio = defineChain({
   id: 80000,
