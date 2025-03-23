@@ -11,7 +11,7 @@ import { obTradingLedgerSwap } from '../ponder.schema'
 
 ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
   await context.db.insert(obTradingLedgerSwap).values({
-    id: event.log.id,
+    id: event.id,
     player: event.args.player,
     inputToken: event.args.inputToken,
     inputAmount: event.args.inputAmount,
@@ -62,7 +62,7 @@ ponder.on('OBTradingLedger:PlayerSwap', async ({ event, context }) => {
 
 ponder.on('OBTradingLedger:PlayerRegistered', async ({ event, context }) => {
   await context.db.insert(obTradingLedgerRegistration).values({
-    id: event.log.id,
+    id: event.id,
     player: event.args.player,
     twitterUsername: event.args.twitterUsername,
     startingAmount: event.args.startingAmount,
@@ -93,7 +93,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       action: 'mint',
       address: event.args.to,
       amount: event.args.amount,
-      id: event.log.id,
+      id: event.id,
       blockNumber: Number(event.block.number),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
       txnHash: event.transaction.hash,
@@ -103,7 +103,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
       action: 'burn',
       address: event.args.from,
       amount: event.args.amount,
-      id: event.log.id,
+      id: event.id,
       blockNumber: Number(event.block.number),
       timestamp: new Date(Number(event.block.timestamp) * 1000),
       txnHash: event.transaction.hash,
@@ -116,7 +116,7 @@ ponder.on('OogaBucks:Transfer', async ({ event, context }) => {
 
 ponder.on('OBExecutor:Fee', async ({ event, context }) => {
   await context.db.insert(swapFeeQuotes).values({
-    id: event.log.id,
+    id: event.id,
     fee: event.args.fee,
     quote: event.args.quote,
     bexQuote: event.args.bexQuote,
@@ -129,7 +129,7 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
 
 ponder.on('Router:Route', async ({ event, context }) => {
   await context.db.insert(obRouterSwap).values({
-    id: event.log.id,
+    id: event.id,
     sender: event.args.from,
     to: event.args.to,
     inputToken: event.args.tokenIn,
@@ -148,7 +148,7 @@ ponder.on('Router:Route', async ({ event, context }) => {
 
 ponder.on('OBRouterV0:Swap', async ({ event, context }) => {
   await context.db.insert(obRouterSwap).values({
-    id: event.log.id,
+    id: event.id,
     sender: event.args.sender,
     to: undefined,
     inputToken: event.args.inputToken,
@@ -167,7 +167,7 @@ ponder.on('OBRouterV0:Swap', async ({ event, context }) => {
 
 ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
   await context.db.insert(obRouterSwap).values({
-    id: event.log.id,
+    id: event.id,
     sender: event.args.sender,
     to: event.args.to,
     inputToken: event.args.inputToken,

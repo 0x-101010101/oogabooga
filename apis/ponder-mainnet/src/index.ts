@@ -11,7 +11,7 @@ import type { Address } from 'viem'
 
 ponder.on('OBExecutor:Fee', async ({ event, context }) => {
   await context.db.insert(swapFeeQuotes).values({
-    id: event.log.id,
+    id: event.id,
     fee: event.args.fee,
     quote: event.args.quote,
     bexQuote: event.args.bexQuote,
@@ -24,7 +24,7 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
 
 ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
   await context.db.insert(obRouterSwap).values({
-    id: event.log.id,
+    id: event.id,
     sender: event.args.sender,
     to: event.args.to,
     inputToken: event.args.inputToken,
@@ -45,7 +45,7 @@ ponder.on(
   'ComposableStablePoolFactory:PoolCreated',
   async ({ event, context }) => {
     await context.db.insert(balancerFactoryPoolCreation).values({
-      id: event.log.id,
+      id: event.id,
       address: event.args.pool,
       factory: event.log.address,
       poolType: BalancerPoolType.ComposableStable,
@@ -55,7 +55,7 @@ ponder.on(
 
 ponder.on('WeightedPoolFactory:PoolCreated', async ({ event, context }) => {
   await context.db.insert(balancerFactoryPoolCreation).values({
-    id: event.log.id,
+    id: event.id,
     address: event.args.pool,
     factory: event.log.address,
     poolType: BalancerPoolType.Weighted,
