@@ -26,7 +26,7 @@ export enum LiquidityProviders {
   BerachainSwapComposableStable = 'BeraswapComposableStable',
   KodiakPanda = 'KodiakPanda',
   HoldStation = 'HoldStation',
-  OrigamiV2 = 'OrigamiV2',
+  OrigamiIBGTVault = 'OrigamiIBGTVault',
 }
 
 export abstract class LiquidityProvider {

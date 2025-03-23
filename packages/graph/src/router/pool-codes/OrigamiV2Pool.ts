@@ -6,7 +6,11 @@ import { PoolCode } from './PoolCode.js'
 
 export class OrigamiV2PoolCode extends PoolCode<OrigamiV2RPool> {
   constructor(pool: OrigamiV2RPool) {
-    super(pool, LiquidityProviders.OrigamiV2, LiquidityProviders.OrigamiV2)
+    super(
+      pool,
+      LiquidityProviders.OrigamiIBGTVault,
+      LiquidityProviders.OrigamiIBGTVault,
+    )
   }
 
   override getStartPoint(): string {
