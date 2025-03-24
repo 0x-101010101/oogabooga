@@ -1,6 +1,7 @@
 import { useSendSwapTransaction } from '@/hooks/swap/use-send-swap-transaction'
 import { useSwapErrorToast } from '@/hooks/swap/use-swap-error-toast'
 import { useObSound } from '@/hooks/use-ob-sound'
+import { logger } from '@/lib/pino'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
@@ -51,6 +52,7 @@ export const useSwapTransaction = ({
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (error) {
+      logger.error('transaction error', { error })
       showSwapErrorToast(error)
     }
   }, [error])
