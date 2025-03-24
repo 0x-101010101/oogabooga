@@ -419,10 +419,10 @@ export class ExtractorClient {
         )
         this.lastUpdatedTimestamp = Date.now()
       } else {
-        logger.extractorError(`Pool download failed, status=${resp.status}`)
+        logger.error(`Pool download failed, status=${resp.status}`)
       }
     } catch (e) {
-      logger.extractorError(`Pool download failed`, e)
+      logger.error(`Pool download failed`, e)
     }
   }
 

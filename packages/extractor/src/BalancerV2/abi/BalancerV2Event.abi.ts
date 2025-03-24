@@ -20,6 +20,7 @@ export const ComposableStablePoolAbi = [
     `event AmpUpdateStarted(uint256 startValue, uint256 endValue, uint256 startTime, uint256 endTime)`,
   ),
   parseAbiItem(`event AmpUpdateStopped(uint256 currentValue)`),
+  parseAbiItem(`event TokenRateCacheUpdated(uint256 tokenIndex, uint256 rate)`),
 ]
 
 export const WeightedPoolAbi = [

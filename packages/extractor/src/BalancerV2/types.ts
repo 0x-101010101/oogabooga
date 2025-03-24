@@ -44,6 +44,7 @@ export type ComposableStableAddingFields = {
   endAmpValue: bigint
   startAmpTime: bigint
   endAmpTime: bigint
+  tokenRateCache: bigint[]
 }
 
 export type WeightedAddingFields = {
