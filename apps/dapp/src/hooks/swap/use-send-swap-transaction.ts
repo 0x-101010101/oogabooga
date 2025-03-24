@@ -50,8 +50,11 @@ export const useSendSwapTransaction = ({
         const hash = await sendTransactionAsync(
           {
             ...vars,
-            maxPriorityFeePerGas: gasFees?.maxPriorityFee ?? undefined,
-            maxFeePerGas: gasFees?.maxFee ?? undefined,
+            maxPriorityFeePerGas:
+              BigInt(gasFees?.maxPriorityFee ?? 0) ?? undefined,
+            maxFeePerGas: gasFees?.maxFee
+              ? BigInt(gasFees.maxFee) * 10n
+              : undefined,
           },
           options,
         )

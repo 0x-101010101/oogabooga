@@ -1,4 +1,3 @@
-import { IS_DEV_ENV } from '@/config/env'
 import { isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
 
@@ -6,7 +5,6 @@ const pino = require('pino')
 
 const baseLogger = pino({
   level: process.env.LOG_LEVEL || 'info',
-  enabled: IS_DEV_ENV,
 })
 
 export const logger = {
