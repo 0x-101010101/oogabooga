@@ -48,10 +48,9 @@ export abstract class Eip1559GasEstimator {
     const defaultOptions = getDefaultChainOps(client.chain.id)
     const feeHistoryOptions = defaultOptions.feeHistoryOptions
 
-    const [feesError, fees] = await safeTry(client.estimateFeesPerGas())
-    if (feesError) return safeErrorStr('failted to get fees')
-
-    const baseFeePerGas = fees.maxFeePerGas - fees.maxPriorityFeePerGas
+    const [blockError, block] = await safeTry(client.getBlock())
+    if (blockError) return safeErrorStr('failed to get block')
+    if (!block.baseFeePerGas) return safeErrorStr('base fee is undefined')
 
     const [feeError, feeHistory] = await safeTry(
       client.getFeeHistory({
@@ -60,7 +59,7 @@ export abstract class Eip1559GasEstimator {
       }),
     )
     if (feeError) return safeErrorStr('failted to get feeHistory')
-    return safeResult({ baseFeePerGas, feeHistory })
+    return safeResult({ baseFeePerGas: block.baseFeePerGas, feeHistory })
   }
 
   private static getFeesByTier(options: EstimateFeesOptions) {

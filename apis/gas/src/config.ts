@@ -16,7 +16,7 @@ export const {
 })
 
 export const DEFAULT_CHAIN_ID = berachain.id.toString()
-export const CACHE_DURATION = 7000
+export const CACHE_DURATION = 4000
 
 export const GAS_API_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
 
