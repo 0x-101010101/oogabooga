@@ -1,4 +1,6 @@
+import { isSameAddress } from '@oogabooga/core'
 import invariant from 'tiny-invariant'
+import type { Address } from 'viem'
 import { BalancerV2Error } from '../../../error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { routeGasEstimates } from '../../../router'
@@ -16,6 +18,7 @@ export type ComposableStablePoolCoreConstructorParams =
     endAmplificationValue: bigint
     startAmplificationChangeTime: bigint
     endAmplificationChangeTime: bigint
+    tokenRatesCache: bigint[] // does not contain bpt rate cache
   }
 
 export class ComposableStablePoolCore extends BalV2PoolCore {
@@ -24,6 +27,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   endAmplificationValue = 0n
   startAmplificationChangeTime = 0n
   endAmplificationChangeTime = 0n
+  tokenRatesCache: bigint[] = []
   constructor({
     vault,
     tokens,
@@ -35,6 +39,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+    tokenRatesCache,
   }: ComposableStablePoolCoreConstructorParams) {
     super({ vault, tokens, poolId, fee, reserves })
     this.ampPrecision = ampPrecision
@@ -42,11 +47,12 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationValue = endAmplificationValue
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
+    this.tokenRatesCache = tokenRatesCache
   }
 
   public calculateInvariant(balances: bigint[]): bigint {
     let sum = 0n
-    const numTokens = BigInt(this.tokens.length)
+    const numTokens = BigInt(this.tokens.length - 1)
 
     for (const balance of balances) {
       sum = MathSol.add(sum, balance)
@@ -135,14 +141,27 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationChangeTime = endTime
   }
 
+  public handleTokenRateCacheChanged(tokenIndex: number, rate: bigint) {
+    this.tokenRatesCache[tokenIndex] = rate
+  }
+
   public handleAmplificationValueStopped(currentValue: bigint) {
     this.endAmplificationValue = currentValue
   }
 
   public calcOutByIn(amountInDiff: number, inpIndex: number, outIndex: number) {
     const balances = this._getScaledBalances()
+    const bptIndex = this.getBptIdx()
 
-    if (!balances[inpIndex] || !balances[outIndex]) {
+    invariant(
+      bptIndex !== null,
+      `ComposableStablePoolCore.calcOutByIn: bptIndex not found`,
+    )
+
+    const balancesInpIndex = bptIndex < inpIndex ? inpIndex - 1 : inpIndex
+    const balancesOutIndex = bptIndex < outIndex ? outIndex - 1 : outIndex
+
+    if (!balances[balancesInpIndex] || !balances[balancesOutIndex]) {
       throw new LowLiquidityError(
         `${this.vault}_${this.poolId}_${inpIndex}_${outIndex}`,
         `ComposableStablePoolCore.calcOutByIn: empty reserve input ${inpIndex} output ${outIndex}`,
@@ -167,8 +186,8 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     )
 
     let tokenAmountIn = this._scaleUp(
+      inpIndex,
       BigInt(Math.round(amountInDiff)),
-      this.tokens[inpIndex].decimals,
     )
 
     tokenAmountIn =
@@ -176,17 +195,17 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
 
     const inv = this.calculateInvariant(balances)
 
-    balances[inpIndex] = balances[inpIndex] + tokenAmountIn
+    balances[balancesInpIndex] = balances[balancesInpIndex] + tokenAmountIn
 
     const finalBalanceOut =
       this._getTokenBalanceGivenInvariantAndAllOtherBalances(
         balances,
         inv,
-        outIndex,
+        balancesOutIndex,
       )
-    let out = balances[outIndex] - finalBalanceOut - BigInt(1)
+    let out = balances[balancesOutIndex] - finalBalanceOut - BigInt(1)
 
-    out = this._scaleDown(out, this.tokens[outIndex].decimals)
+    out = this._scaleDown(outIndex, out)
 
     return Number(out)
   }
@@ -197,8 +216,17 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     outIndex: number,
   ) {
     const balances = this._getScaledBalances()
+    const bptIndex = this.getBptIdx()
 
-    if (!balances[outIndex] || !balances[inpIndex]) {
+    invariant(
+      bptIndex !== null,
+      `ComposableStablePoolCore.calcInByOut: bptIndex not found`,
+    )
+
+    const balancesInpIndex = bptIndex < inpIndex ? inpIndex - 1 : inpIndex
+    const balancesOutIndex = bptIndex < outIndex ? outIndex - 1 : outIndex
+
+    if (!balances[balancesOutIndex] || !balances[balancesInpIndex]) {
       return Number.POSITIVE_INFINITY
     }
 
@@ -219,76 +247,109 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
       `ComposableStablePoolCore.calcInByOut currentFlow[${inpIndex}]`,
     )
     let tokenAmountOut = BigInt(Math.round(amountOutDiff))
-    tokenAmountOut = this._scaleUp(
-      tokenAmountOut,
-      this.tokens[outIndex].decimals,
-    )
+    tokenAmountOut = this._scaleUp(outIndex, tokenAmountOut)
 
     const inv = this.calculateInvariant(balances)
 
-    balances[outIndex] = MathSol.sub(balances[outIndex], tokenAmountOut)
+    balances[balancesOutIndex] = MathSol.sub(
+      balances[balancesOutIndex],
+      tokenAmountOut,
+    )
 
     const finalBalanceIn =
       this._getTokenBalanceGivenInvariantAndAllOtherBalances(
         balances,
         inv,
-        inpIndex,
+        balancesInpIndex,
       )
 
-    if (finalBalanceIn < balances[inpIndex]) {
+    if (finalBalanceIn < balances[balancesInpIndex]) {
       return Number.POSITIVE_INFINITY
     }
     let amountIn = MathSol.add(
-      MathSol.sub(finalBalanceIn, balances[inpIndex]),
+      MathSol.sub(finalBalanceIn, balances[balancesInpIndex]),
       BigInt(1),
     )
     amountIn = MathSol.divUpFixed(amountIn, MathSol.complementFixed(this.fee))
 
-    amountIn = this._scaleDown(amountIn, this.tokens[inpIndex].decimals)
+    amountIn = this._scaleDown(inpIndex, amountIn)
+
     return Number(amountIn)
   }
 
-  private _scaleDown(tokenAmount: bigint, tokenDecimals: number): bigint {
-    const scaleFactor = 18 - tokenDecimals // Fixed order
+  private _scaleDown(tokenIndex: number, tokenAmount: bigint): bigint {
+    const scaleFactor = this._scaleFactor(tokenIndex)
 
-    if (scaleFactor > 0) {
-      // Changed condition
-      return MathSol.divDown(tokenAmount, 10n ** BigInt(scaleFactor)) // Changed to divDown
-    }
-
-    return tokenAmount
+    return MathSol.divUpFixed(tokenAmount, scaleFactor)
   }
 
-  private _scaleUp(tokenAmount: bigint, tokenDecimals: number): bigint {
-    const scaleFactor = 18 - tokenDecimals
-    if (scaleFactor > 0) {
-      return MathSol.mul(tokenAmount, 10n ** BigInt(scaleFactor))
-    }
+  private _scaleUp(tokenIndex: number, tokenAmount: bigint): bigint {
+    const scaleFactor = this._scaleFactor(tokenIndex)
 
-    return tokenAmount
+    return MathSol.mulDownFixed(tokenAmount, scaleFactor)
+  }
+
+  private _scaleFactor(tokenIndex: number): bigint {
+    invariant(this.tokenRatesCache[tokenIndex])
+    invariant(this.tokens[tokenIndex])
+
+    return MathSol.mulDownFixed(
+      MathSol.ONE * BigInt(10 ** (18 - this.tokens[tokenIndex].decimals)),
+      this.tokenRatesCache[tokenIndex],
+    )
+  }
+
+  public getBptIdx(): number | null {
+    for (const [i, token] of this.tokens.entries()) {
+      if (
+        isSameAddress(
+          token.address as Address,
+          BalV2PoolCore.getPoolAddress(this.poolId),
+        )
+      ) {
+        return i
+      }
+    }
+    return null
   }
 
   private _getScaledBalances(): bigint[] {
-    return this.tokens.map((t, idx) => {
-      invariant(
-        this.reserves[idx] !== undefined,
-        'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
-      )
-      invariant(
-        this.currentFlow[idx] !== undefined,
-        'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
-      )
-      return this._scaleUp(
-        this.reserves[idx] + BigInt(this.currentFlow[idx]),
-        t.decimals,
-      )
-    })
+    const bptIndex = this.getBptIdx()
+    return this.tokens
+      .map((_, idx) => {
+        if (idx === bptIndex) {
+          return null
+        }
+        invariant(
+          this.reserves[idx] !== undefined,
+          'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
+        )
+        invariant(
+          this.currentFlow[idx] !== undefined,
+          'BalV2ComposableStableRPool.calcOutByIn: invalid reserve idx',
+        )
+        return this._scaleUp(
+          idx,
+          this.reserves[idx] + BigInt(this.currentFlow[idx]),
+        )
+      })
+      .filter((sb) => sb !== null)
   }
 
   calcCurrentPriceWithoutFee(inputIndex: number, outputIndex: number): number {
     const balances = this._getScaledBalances()
+    const bptIndex = this.getBptIdx()
 
-    if (!balances[inputIndex] || !balances[outputIndex]) {
+    invariant(
+      bptIndex !== null,
+      `ComposableStablePoolCore.calcCurrentPriceWithoutFee: bptIndex not found`,
+    )
+
+    const balancesInpIndex = bptIndex < inputIndex ? inputIndex - 1 : inputIndex
+    const balancesOutIndex =
+      bptIndex < outputIndex ? outputIndex - 1 : outputIndex
+
+    if (!balances[balancesInpIndex] || !balances[balancesOutIndex]) {
       throw new LowLiquidityError(
         `${this.vault}_${this.poolId}_${inputIndex}_${outputIndex}`,
         `ComposableStablePoolCore.calcCurrentPriceWithoutFee: empty reserve input ${inputIndex} output ${outputIndex}`,
@@ -309,25 +370,19 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
 
     const smallAmount = BigInt(10 ** this.tokens[inputIndex].decimals) // Using 1 unit (scaled to 1e6) for approximation
 
-    const tokenAmountIn = this._scaleUp(
-      smallAmount,
-      this.tokens[inputIndex].decimals,
-    )
-    balances[inputIndex] = balances[inputIndex]! + tokenAmountIn
+    const tokenAmountIn = this._scaleUp(inputIndex, smallAmount)
+    balances[balancesInpIndex] = balances[balancesInpIndex] + tokenAmountIn
 
     const finalBalanceOut =
       this._getTokenBalanceGivenInvariantAndAllOtherBalances(
         balances,
         inv,
-        outputIndex,
+        balancesOutIndex,
       )
-    const out = balances[outputIndex]! - finalBalanceOut - BigInt(1)
 
-    return (
-      (Number(out) / Number(tokenAmountIn)) *
-      10 **
-        (this.tokens[outputIndex].decimals - this.tokens[inputIndex].decimals)
-    )
+    const out = balances[balancesOutIndex] - finalBalanceOut - BigInt(1)
+
+    return Number(this._scaleDown(outputIndex, out)) / Number(smallAmount)
   }
 
   public _getTokenBalanceGivenInvariantAndAllOtherBalances(
@@ -375,7 +430,6 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     // We multiply the first iteration outside the loop with the invariant to set the value of the
     // initial approximation.
     let tokenBalance = MathSol.divUp(inv2 + c, invariant + b)
-
     for (let i = 0; i < 255; i++) {
       prevTokenBalance = tokenBalance
 

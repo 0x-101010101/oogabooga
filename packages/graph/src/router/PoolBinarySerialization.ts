@@ -292,6 +292,10 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.endAmplificationValue)
         stream.bigUInt(p.core.startAmplificationChangeTime)
         stream.bigUInt(p.core.endAmplificationChangeTime)
+        stream.uint24(p.core.tokenRatesCache.length)
+        p.core.tokenRatesCache.forEach((r) => {
+          stream.bigUInt(r)
+        })
       } else if (pc instanceof BalV2FxPoolPoolCode) {
         const p = pc.pool
 
@@ -857,6 +861,12 @@ function readBalV2ComposableStablePoolCore(
   const endAmplificationValue = stream.bigUInt()
   const startAmplificationChangeTime = stream.bigUInt()
   const endAmplificationChangeTime = stream.bigUInt()
+  const tokenRatesCacheLength = stream.uint24()
+  const tokenRatesCache: bigint[] = []
+
+  for (let i = 0; i < tokenRatesCacheLength; ++i) {
+    tokenRatesCache.push(stream.bigUInt())
+  }
 
   const core = new ComposableStablePoolCore({
     vault,
@@ -869,6 +879,7 @@ function readBalV2ComposableStablePoolCore(
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+    tokenRatesCache,
   })
 
   return core
