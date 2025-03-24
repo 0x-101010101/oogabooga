@@ -273,8 +273,27 @@ export abstract class BalancerV2ExtractorPoolBase<
       `${this.logPrefix}: Balances length does not match tokens length`,
     )
 
-    for (let i = 0; i < args.tokens.length; ++i) {
-      poolTracker.core.applyReserveDelta(i, args.deltas[i])
+    const { tokens } = poolTracker.core
+
+    const tokenIndexes = args.tokens
+      .map((argToken) =>
+        tokens.findIndex(
+          (t) =>
+            toLowerCaseAddress(t.address as Address) ===
+            toLowerCaseAddress(argToken as Address),
+        ),
+      )
+      .filter((i) => i !== -1)
+
+    if (tokenIndexes.length !== tokens.length) {
+      this.poolMap.set(poolTracker.address, {
+        status: PoolStatus.IgnorePool,
+      })
+      return
+    }
+
+    for (let i = 0; i < tokenIndexes.length; ++i) {
+      poolTracker.core.applyReserveDelta(tokenIndexes[i], args.deltas[i])
     }
   }
 
