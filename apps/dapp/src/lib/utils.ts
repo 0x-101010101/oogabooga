@@ -376,7 +376,7 @@ export const formatLPName = (name: string): string => {
   if (name === 'KodiakPanda') return 'Panda Factory'
   if (name === 'Webera') return 'WeBera'
   if (name === 'BurrBearFX') return 'BurrBear FX'
-  if (name === 'OrigamiIBGTVault') return 'Origami IBGT Vault'
+  if (name === 'OrigamiIBGTVault') return 'Origami oriBGT Vault'
 
   return formatPascal(name)
 }
