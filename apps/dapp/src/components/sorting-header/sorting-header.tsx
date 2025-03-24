@@ -22,7 +22,7 @@ const SortingHeader = ({
         <Image
           style={{
             transform:
-              sortingType === 'desc' ? 'rotate(180deg)' : 'rotate(0deg)',
+              sortingType === 'desc' ? 'rotate(0deg)' : 'rotate(180deg)',
           }}
           src="/icons/dropdown-icon.svg"
           alt="Sort Type"

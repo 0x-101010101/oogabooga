@@ -16,7 +16,12 @@ const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
   )
 
   return (
-    <Avatar className={`h-[${size}px] w-[${size}px]`}>
+    <Avatar
+      style={{
+        width: size,
+        height: size,
+      }}
+    >
       <AvatarImage
         onLoadingStatusChange={(status) => {
           setStatus(status)

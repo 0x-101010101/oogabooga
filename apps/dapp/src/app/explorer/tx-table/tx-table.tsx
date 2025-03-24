@@ -43,7 +43,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
       ),
     getNextPageParam: (lastGroup) => lastGroup.nextPage,
     initialPageParam: 0,
-    refetchInterval: 1000,
+    // refetchInterval: 1000,
   })
 
   const allRows = data ? data.pages.flatMap((d) => d.rows) : []

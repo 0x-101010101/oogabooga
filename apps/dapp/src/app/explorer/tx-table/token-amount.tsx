@@ -70,7 +70,7 @@ export const TokenAmount = ({
 
   return (
     <div className="flex flex-row gap-2 items-center">
-      <div className="mt-[3px] min-w-[24px]">
+      <div className="min-w-[24px]">
         <TokenAvatar
           tokenImageUrl={token?.tokenURI}
           tokenName={token?.name}
