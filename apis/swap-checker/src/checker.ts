@@ -89,7 +89,7 @@ export const testSwapSingle = async (
 
   const simulationStart = performance.now()
   const [simulationError, simulationResult] = await safeTimeoutPromise(
-    client.simulate({
+    client.simulateBlocks({
       blockNumber: tradeData.blockNumber
         ? BigInt(tradeData.blockNumber)
         : undefined,
@@ -99,6 +99,7 @@ export const testSwapSingle = async (
             {
               from: account,
               to: tradeData.routerAddr,
+              value: BigInt(tradeData.routerArgs.value ?? 0),
               data: tradeData.routerArgs.txdata as Hex,
             },
             {
@@ -162,7 +163,7 @@ export const testSwapSingle = async (
       })
       if (res.errorName === 'SlippageExceeded') {
         const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`
-        logger.info(desc)
+        logger.info(desc, tradeData)
         return [false, desc]
       }
       const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${new Set(tradeData.route.map((x) => x.liquidityProvider)).values().toArray().join(',')}`

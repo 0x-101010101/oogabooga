@@ -51,7 +51,6 @@ createElysiaCore({
       if (res.every(([success]) => success)) {
         return 'All swaps successful'
       }
-      logger.error(`Some Swaps failed: ${res}`)
       return error(400, ['Some failed', res])
     },
     {
@@ -89,7 +88,6 @@ createElysiaCore({
       )
 
       if (!success) {
-        logger.error(`Swap failed: ${res}`)
         return error(400, ['Swap failed', res])
       }
       return ['Swap successful', res]
