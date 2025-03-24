@@ -32,7 +32,7 @@ export const swapQuery = t.Object({
       maximum: 1,
       default: 0.02,
       description:
-        'Slippage tolerance in percentage between 0 and 1, default 0.02 (2%)',
+        'Slippage tolerance in decimal between 0 (0%) and 1 (100%), default 0.02 (=2%)',
     }),
   ),
   liquiditySources: t.Optional(
