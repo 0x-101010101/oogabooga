@@ -21,41 +21,18 @@ const error = 0.00001 // accepted tolerance percentage
 
 const tokens = [
   {
-    symbol: 'USDC',
-    address: '0x549943e04f40284185054145c6E4e9568C1D3241',
-    decimals: 6,
-  },
-  {
-    symbol: 'USDT',
-    address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
-    decimals: 6,
-  },
-  {
-    symbol: 'USDC.e | USDT0 | HONEY',
-    address: '0x976eF125c739b5d2F7Bb8d59045B14367eC6d444',
-    decimals: 18,
-  },
-  {
     symbol: 'HONEY',
-    address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
-    decimals: 18,
-  },
-]
-
-const tokens2 = [
-  {
-    symbol: 'WETH-beraETH-STABLE',
-    address: '0x258d8933B625566fBe057874121783a2808aDafA',
+    address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
     decimals: 18,
   },
   {
-    symbol: 'WETH',
-    address: '0x2F6F07CDcf3588944Bf4C42aC74ff24bF56e7590',
-    decimals: 18,
+    symbol: 'USDC',
+    address: '0xd6D83aF58a19Cd14eF3CF6fe848C9A4d21e5727c',
+    decimals: 6,
   },
   {
-    symbol: 'beraETH',
-    address: '0x6fc6545d5cDE268D5C7f1e476D444F39c995120d',
+    symbol: 'NECT',
+    address: '0xf5AFCF50006944d17226978e594D4D25f4f92B40',
     decimals: 18,
   },
 ]
@@ -71,7 +48,6 @@ function createBalV2ComposableStableRPoolsForMultiPool(
   endAmplificationChangeTime: bigint,
   startAmplificationValue: bigint,
   endAmplificationValue: bigint,
-  tokenRatesCache: bigint[],
 ) {
   const core = new ComposableStablePoolCore({
     vault,
@@ -84,7 +60,6 @@ function createBalV2ComposableStableRPoolsForMultiPool(
     endAmplificationChangeTime,
     startAmplificationValue,
     endAmplificationValue,
-    tokenRatesCache,
   })
   const pools: ComposableStableRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
@@ -105,162 +80,94 @@ describe('BalV2ComposableStablePool', () => {
   let pools: ComposableStableRPool[]
 
   beforeEach(() => {
-    // Block: mainnet 2735446
+    // Block: bArtio 5948814
     pools = createBalV2ComposableStableRPoolsForMultiPool(
-      '0x4Be03f781C497A489E3cB0287833452cA9B9E80B',
+      '0xFDb2925aE2d3E2eacFE927611305e5e56AA5f832',
       tokens.map(({ symbol, address, decimals }) =>
         tokenBase(symbol, address as Address, decimals),
       ),
-      '0x976ef125c739b5d2f7bb8d59045b14367ec6d44400000000000000000000003a',
-      0.0005 * 1e18,
-      [
-        15813049908n,
-        42037534062n,
-        2596148429268465470594268801450119n,
-        33509725964092698417008n,
-      ],
+      '0xf74a682b45f488df08a77dc6af07364e94e4ed98000000000000000000000005',
+      0.001 * 1e18,
+      [10000000000000000000000n, 9998402392n, 10001599209148275320031n],
       1000n,
       0n,
       0n,
       0n,
-      2500000n,
-      [
-        1000000000000000000n,
-        1000000000000000000n,
-        1000000000000000000n,
-        1000000000000000000n,
-      ],
+      200000n,
     )
   })
 
-  it(`should calc out by in USDC -> USDT`, () => {
-    const value = pools[0].calcOutByIn(1e6, true)
+  it('should calc out by in HONEY -> USDC', () => {
+    const value = pools[0].calcOutByIn(1e18, true)
 
-    expect(value.out).toBe(1000109)
+    expect(value.out).toBe(998998)
   })
-  it(`should calc out by in USDT -> USDC`, () => {
+
+  it('should calc out by in USDC -> HONEY', () => {
     const value = pools[0].calcOutByIn(1e6, false)
 
-    expect(value.out).toBe(998892)
+    expect(isApproximatelyEqual(value.out, 998999297564721343n, error)).toBe(
+      true,
+    )
   })
 
-  it(`should calc out by in USDC -> HONEY`, () => {
+  it('should calc out by in HONEY -> NECT', () => {
+    const value = pools[1].calcOutByIn(1e18, true)
+
+    expect(value.out).toBe(Number(999000298265315951n))
+  })
+
+  it('should calc out by in NECT -> HONEY', () => {
+    const value = pools[1].calcOutByIn(1e18, false)
+
+    expect(value.out).toBe(Number(998998708858260292n))
+  })
+
+  it('should calc out by in USDC -> NECT', () => {
     const value = pools[2].calcOutByIn(1e6, true)
 
-    expect(value.out).toBe(1000015191066097700)
+    expect(isApproximatelyEqual(value.out, 999000092347569274n, error)).toBe(
+      true,
+    )
   })
 
-  it(`should calc out by in HONEY -> USDC`, () => {
+  it('should calc out by in NECT -> USDC', () => {
     const value = pools[2].calcOutByIn(1e18, false)
 
-    expect(value.out).toBe(998985)
+    expect(value.out).toBe(998997)
   })
 
   it('should calc out by in real HONEY -> USDC', () => {
-    const value = pools[2].calcOutByInReal(1e18, false)
+    const value = pools[0].calcOutByInReal(1e18, true)
 
-    expect(value).toBe(998985)
+    expect(value).toBe(998998)
   })
 
   it('should calc out by in real USDC -> HONEY', () => {
-    const value = pools[2].calcOutByInReal(1e6, true)
-    expect(isApproximatelyEqual(value, 1000015191066097700n, error)).toBe(true)
+    const value = pools[0].calcOutByInReal(1e6, false)
+
+    expect(isApproximatelyEqual(value, 998999297564721343n, error)).toBe(true)
   })
 
   it('should calc in by out HONEY -> USDC', () => {
-    const value = pools[2].calcInByOut(1e6, false)
+    const value = pools[0].calcInByOut(1e6, true)
 
-    expect(value.inp).toBe(Number(1001016049481162000n))
+    expect(value.inp).toBe(Number(1001002294844410436n))
   })
 
   it('should calc in by out USDC -> HONEY', () => {
-    const value = pools[2].calcInByOut(1e18, true)
+    const value = pools[0].calcInByOut(1e18, false)
 
-    expect(value.inp).toBe(999985)
+    expect(value.inp).toBe(1001000)
   })
 
   it('should calc current price without fees USDC -> HONEY', () => {
-    const value = pools[2].calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(9.99485e-13)
+    const value = pools[0].calcCurrentPriceWithoutFee(true)
+    expect(value).toBe(9.999987074527475e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {
-    const value = pools[2].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(1000515448767.3232)
-  })
-})
-
-describe('BalV2ComposableStablePool with rates', () => {
-  let pools: ComposableStableRPool[]
-
-  beforeEach(() => {
-    // Block: mainnet 2735446
-    pools = createBalV2ComposableStableRPoolsForMultiPool(
-      '0x4Be03f781C497A489E3cB0287833452cA9B9E80B',
-      tokens2.map(({ symbol, address, decimals }) =>
-        tokenBase(symbol, address as Address, decimals),
-      ),
-      '0x258d8933b625566fbe057874121783a2808adafa0000000000000000000000c1',
-      0.0001 * 1e18,
-      [
-        2596148429267393783874063591271828n,
-        106345292745409849554n,
-        94645408642957118824n,
-      ],
-      1000n,
-      0n,
-      0n,
-      0n,
-      1500000n,
-      [1000000000000000000n, 1000000000000000000n, 1004355993350117985n],
-    )
-  })
-
-  it(`should calc out by in WETH -> beraETH`, () => {
-    console.log(pools[2].token0)
-    console.log(pools[2].token1)
-    const value = pools[2].calcOutByIn(2330000000000000, true)
-
-    expect(value.out).toBe(2319488218481644)
-  })
-  it(`should calc out by in beraETH -> WETH`, () => {
-    console.log(pools[2].token0)
-    console.log(pools[2].token1)
-    const value = pools[2].calcOutByIn(2330000000000000, false)
-
-    expect(value.out).toBe(2340091258136408)
-  })
-
-  it('should calc out by in real WETH -> beraETH', () => {
-    const value = pools[2].calcOutByInReal(2330000000000000, true)
-
-    expect(value).toBe(2319488218481644)
-  })
-
-  it('should calc out by in real beraETH -> WETH', () => {
-    const value = pools[2].calcOutByInReal(2330000000000000, false)
-    expect(value).toBe(2340091258136408)
-  })
-
-  it('should calc in by out WETH -> beraETH', () => {
-    const value = pools[2].calcInByOut(2330000000000000, true)
-
-    expect(value.inp).toBe(2340559420448640)
-  })
-
-  it('should calc in by out beraETH -> WETH', () => {
-    const value = pools[2].calcInByOut(2330000000000000, false)
-
-    expect(value.inp).toBe(2319952258594708)
-  })
-
-  it('should calc current price without fees WETH -> beraETH', () => {
-    const value = pools[2].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(0.9955813533911787)
-  })
-
-  it('should calc current price without fees beraETH -> WETH', () => {
-    const value = pools[2].calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(1.0044246846121216)
+    const value = pools[0].calcCurrentPriceWithoutFee(false)
+    expect(value).toBe(1000000297364.7926)
   })
 })

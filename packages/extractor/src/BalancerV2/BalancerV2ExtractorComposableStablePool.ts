@@ -79,7 +79,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       SwapFeePercentageChanged: this.handleSwapFeePercentageChanges.bind(this),
       AmpUpdateStarted: this.handleAmpUpdateStarted.bind(this),
       AmpUpdateStopped: this.handleAmpUpdateStopped.bind(this),
-      TokenRateCacheUpdated: this.handleTokenRateCacheUpdated.bind(this),
     }
 
     this.logFilter.addFilter(ComposableStablePoolAbi, (logs) => {
@@ -201,30 +200,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     poolTracker.core.handleAmplificationValueStopped(args.currentValue)
   }
 
-  handleTokenRateCacheUpdated(
-    poolTracker: ValidOrUpdatingOrAddingPoolTracker<ComposableStableAddingFields>,
-    args: EventTypes<
-      typeof ComposableStablePoolAbi
-    >['TokenRateCacheUpdated']['args'],
-  ) {
-    if (poolTracker.status === PoolStatus.AddingPool) {
-      if (Array.isArray(poolTracker.tokenRateCache)) {
-        poolTracker.tokenRateCache[Number(args.tokenIndex)] = args.rate
-      } else {
-        poolTracker.tokenRateCache = []
-        poolTracker.tokenRateCache[Number(args.tokenIndex)] = args.rate
-      }
-
-      return
-    }
-    invariant(poolTracker.core instanceof ComposableStablePoolCore)
-
-    poolTracker.core.handleTokenRateCacheChanged(
-      Number(args.tokenIndex),
-      args.rate,
-    )
-  }
-
   protected async queryOnChainData(
     poolAddress: Address,
     factory: FactoryBalancerV2,
@@ -308,10 +283,21 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return safeResult(undefined)
     }
 
+    const poolTokenIndex = tokens.findIndex(
+      (t) => toLowerCaseAddress(t) === toLowerCaseAddress(poolAddress),
+    )
+
+    invariant(
+      poolTokenIndex !== -1,
+      `${this.logPrefix}: Could not identify pool token address`,
+    )
     invariant(
       tokens.length === balances.length,
       `${this.logPrefix}: Balances length does not match tokens length`,
     )
+
+    tokens.splice(poolTokenIndex, 1)
+    balances.splice(poolTokenIndex, 1)
 
     const knownTokens = (
       await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
@@ -322,27 +308,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     if (knownTokens.length !== tokens.length) {
       logger.warning(`${this.logPrefix}: Pool could not find all tokens`)
       return safeResult(undefined)
-    }
-
-    const ratesResults = await Promise.all(
-      knownTokens.map(({ address }) =>
-        safeReliableTry(() =>
-          this.multiCallAggregator.call(
-            poolAddress,
-            COMPOSABLE_STABLE_POOL_ABI,
-            'getTokenRate',
-            [address],
-          ),
-        ),
-      ),
-    )
-
-    const tokenRatesCache = []
-
-    for (const [tokenRateCacheErr, tokenRateCacheData] of ratesResults) {
-      if (tokenRateCacheErr) return safeError(tokenRateCacheErr)
-
-      tokenRatesCache.push(tokenRateCacheData.returnValue as bigint)
     }
 
     return safeResult({
@@ -357,7 +322,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       endAmplificationChangeTime: 0n,
       endAmplificationValue: amplificationParameterValue,
       blockNumber: Number(lastChangeBlock),
-      tokenRatesCache,
     })
   }
 
@@ -366,17 +330,13 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     provider: LiquidityProviders,
   ): BalancerV2ComposableStablePoolCode[] {
     const pools: BalancerV2ComposableStablePoolCode[] = []
-    const composableCore = core as ComposableStablePoolCore
 
-    const bptTokenIndex = composableCore.getBptIdx()
-    for (let i = 0; i < core.tokens.length; ++i) {
-      if (i === bptTokenIndex) continue
-      for (let j = i + 1; j < core.tokens.length; ++j) {
-        if (j === bptTokenIndex) continue
+    for (let i = 0; i < core.tokens.length; ++i)
+      for (let j = i + 1; j < core.tokens.length; ++j)
         pools.push(
           new BalancerV2ComposableStablePoolCode(
             new ComposableStableRPool(
-              composableCore,
+              core as ComposableStablePoolCore,
               i,
               j,
               routeGasEstimates.BALANCER_V2_STABLE_BUY,
@@ -385,8 +345,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
             provider,
           ),
         )
-      }
-    }
 
     return pools
   }
@@ -394,29 +352,5 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     params: ComposableStablePoolCoreConstructorParams,
   ): BalV2PoolCore {
     return new ComposableStablePoolCore(params)
-  }
-
-  protected override patchOnChainData(
-    addingPoolTracker: Extract<
-      ValidOrUpdatingOrAddingPoolTracker<ComposableStableAddingFields>,
-      { status: PoolStatus.AddingPool }
-    >,
-    data: ComposableStablePoolCoreConstructorParams,
-  ): ComposableStablePoolCoreConstructorParams | undefined {
-    const patchedData = super.patchOnChainData(addingPoolTracker, data)
-
-    if (patchedData === undefined) {
-      return patchedData
-    }
-
-    if (Array.isArray(addingPoolTracker.tokenRateCache)) {
-      addingPoolTracker.tokenRateCache.forEach((r, i) => {
-        if (r !== undefined) {
-          patchedData.tokenRatesCache[i] = r
-        }
-      })
-    }
-
-    return patchedData
   }
 }
