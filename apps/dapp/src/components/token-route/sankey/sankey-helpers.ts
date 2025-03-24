@@ -60,7 +60,7 @@ export const getSankeyData = (routeData: RouteData, palette: string[]) => {
         source: link.tokenFrom.address,
         target: link.tokenTo.address,
         value: link.share,
-        poolName: `${link.liquidityProvider} ${poolFee ? (poolFee < lowestDisplayedFee ? `<${lowestDisplayedFee}%` : `${Number.parseFloat(poolFee.toFixed(4))}%`) : ''}`,
+        poolName: `${link.liquidityProvider}${poolFee ? (poolFee < lowestDisplayedFee ? ` <${lowestDisplayedFee}%` : ` ${Number.parseFloat(poolFee.toFixed(4))}%`) : ''}`,
         sourceName: link.tokenFrom.symbol,
         targetName: link.tokenTo.symbol,
         liquidityProvider: link.liquidityProvider,

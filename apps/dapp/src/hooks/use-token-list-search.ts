@@ -36,20 +36,25 @@ export const useTokenListSearch = () => {
     const query = debouncedSearchQuery?.toLowerCase()
 
     const filteredTokens = tokens.filter(({ name, symbol, address, tags }) => {
-      const matchesQuery = query
-        ? [name, symbol, address].some(
-            (field) =>
-              field?.toLowerCase().includes(query) ||
-              (query.length > 20 && address.toLowerCase().includes(query)),
-          )
-        : true
+      const matchesQuery =
+        query && query.length > 0
+          ? [name, symbol, address].some(
+              (field) =>
+                field?.toLowerCase().includes(query) ||
+                (query.length > 20 && address.toLowerCase().includes(query)),
+            )
+          : true
       // ok to apply `as`, since it is inside an includes check
       const matchesTag =
         activeTag === DEFAULT_TAG || tags?.includes(activeTag as Tag)
       return matchesQuery && matchesTag
     })
 
-    if (filteredTokens.length === 0 && CONFIG.IS_CUSTOM_TOKENS_AVAILABLE) {
+    if (
+      filteredTokens.length === 0 &&
+      CONFIG.IS_CUSTOM_TOKENS_AVAILABLE &&
+      query.length === 42
+    ) {
       try {
         const searchAddress = getAddress(debouncedSearchQuery.toLowerCase())
 

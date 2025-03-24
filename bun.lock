@@ -250,7 +250,7 @@
         "@oogabooga/info-api": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
-        "@radix-ui/react-avatar": "^1.0.4",
+        "@radix-ui/react-avatar": "^1.1.3",
         "@radix-ui/react-checkbox": "^1.0.4",
         "@radix-ui/react-dialog": "^1.1.1",
         "@radix-ui/react-dropdown-menu": "^2.0.6",

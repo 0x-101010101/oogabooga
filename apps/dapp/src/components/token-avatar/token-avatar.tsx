@@ -32,14 +32,14 @@ const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
         {status === 'error' ? (
           <div
             style={{ height: `${size}px`, width: `${size}px` }}
-            className="rounded-full flex flex-row justify-center items-center"
+            className="rounded-full flex flex-row justify-center items-center bg-[#787878]"
           >
             <p>?</p>
           </div>
         ) : (
           <Skeleton
             style={{ height: `${size}px`, width: `${size}px` }}
-            className="rounded-full"
+            className="rounded-full bg-[#787878]"
           />
         )}
       </AvatarFallback>
