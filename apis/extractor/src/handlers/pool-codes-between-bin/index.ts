@@ -36,6 +36,7 @@ async function handler(req: Request, res: Response) {
     BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID],
     [token0, token1],
   )
+  extractor.addRequestedPair(token0, token1)
   const serializedPools = serializePoolsBinary(poolCodes, blockNumber, gasPrice)
 
   logger.info(

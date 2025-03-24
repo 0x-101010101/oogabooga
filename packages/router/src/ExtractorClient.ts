@@ -184,6 +184,7 @@ export class ExtractorClient {
     // if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
     let addr0 = this.tokenAddr(t0)
     let addr1 = this.tokenAddr(t1)
+    if (addr0 === addr1) return
     if (addr0 > addr1) {
       const addr = addr0
       addr0 = addr1
