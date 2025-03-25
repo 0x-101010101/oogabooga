@@ -197,7 +197,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       .filter((x) => x !== undefined)
 
     logger.info(
-      `Updating balv2 pool reserves ${this.poolType} ${contracts.length}/${this.poolMap.values()}`,
+      `Updating balv2 pool reserves ${this.poolType} ${contracts.length}/${this.poolMap.size}`,
       this.poolMap.values(),
     )
 
