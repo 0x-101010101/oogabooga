@@ -248,14 +248,7 @@ export class SwapService {
       ...metadata,
       // Leave out specific parameters
       route: route.map(
-        ({
-          poolType,
-          poolAddress,
-          poolName,
-          assumedAmountIn,
-          assumedAmountOut,
-          ...r
-        }) => r,
+        ({ poolType, poolName, assumedAmountIn, assumedAmountOut, ...r }) => r,
       ),
     }
   }

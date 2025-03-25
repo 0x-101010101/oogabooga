@@ -546,6 +546,7 @@ export class ExtractorClient {
         throw new Error(`Extractor server error ${resp.status}`)
       }
       const data = (await resp.json()) as Token
+      logger.info('New token fetched', data)
       return new Token(data)
     } catch (e) {
       logger.error(`Error /token/${addr}: ${e}`)
