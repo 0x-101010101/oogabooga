@@ -10,6 +10,7 @@ export enum HoneyV2FactoryEvents {
   RECAPITALIZED = 'Recapitalized',
   BASKET_MODE_FORCED = 'BasketModeForced',
   COLLATERAL_ASSET_STATUS_SET = 'CollateralAssetStatusSet',
+  DEPEG_OFFSETS_SET = 'DepegOffsetsSet',
 }
 
 export enum HoneyV2FactoryFunctions {
@@ -51,6 +52,9 @@ export const HoneyV2EventsToAbiMap = {
   ),
   [HoneyV2FactoryEvents.COLLATERAL_ASSET_STATUS_SET]: parseAbiItem(
     'event CollateralAssetStatusSet(address indexed asset, bool isBadCollateral)',
+  ),
+  [HoneyV2FactoryEvents.DEPEG_OFFSETS_SET]: parseAbiItem(
+    'event DepegOffsetsSet(address asset, uint256 lowerOffset, uint256 upperOffset)',
   ),
 }
 

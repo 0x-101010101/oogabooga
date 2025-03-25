@@ -38,13 +38,17 @@ export class HoneySwapExtractorV2 {
   private readonly taskCounter: Counter
 
   public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
+  public readonly assetToIdMap: Map<string, Hex> = new Map()
+  public readonly assetPegOffsets: Map<
+    Address,
+    { lower: number; higher: number }
+  > = new Map()
   public readonly collateral: Map<Address, boolean> = new Map()
   public readonly prices: Map<Address, number> = new Map()
   public readonly feedIds: Map<Address, Hex> = new Map()
 
   public client: PublicClient
-  private readonly lowerPegOffset = 0.002e18
-  private readonly upperPegOffset = 0.02e18
+  private readonly defaultPegOffset = 0.002e18
 
   public forcedBasketMode = true
   public isBasketModeMint = false
@@ -289,7 +293,12 @@ export class HoneySwapExtractorV2 {
         const assetFormatted = asset.toLowerCase() as Address
         const feedId = feedIds[i] as Hex
 
+        this.feedIds.set(assetFormatted, feedId)
         this.poolMap.set(assetFormatted, pool)
+        this.assetPegOffsets.set(assetFormatted, {
+          lower: this.defaultPegOffset,
+          higher: this.defaultPegOffset,
+        })
         this.priceWatcher.addFactoryPool(assetFormatted, pool, feedId)
       })
 
@@ -472,6 +481,20 @@ export class HoneySwapExtractorV2 {
 
         return ['eventKnown', eventName]
       }
+      case HoneyV2FactoryEvents.DEPEG_OFFSETS_SET: {
+        const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
+        if (!honeySwapPool) return ['eventIgnore']
+
+        logger.info(
+          `HoneySwapV2: pegs offsets set ${args.asset}  ${args.lowerOffset} ${args.lowerOffset}`,
+        )
+
+        this.assetPegOffsets.set(args.asset.toLowerCase() as Address, {
+          lower: Number(args.lowerOffset),
+          higher: Number(args.upperOffset),
+        })
+        return ['eventKnown', eventName]
+      }
     }
 
     return ['eventUnknown']
@@ -495,8 +518,10 @@ export class HoneySwapExtractorV2 {
           return false
         }
       } else if (!isPegged) {
-        this.updateRedeemBasketMode(true)
-        return true
+        // To do implement asset weights. set to false for now
+        // see https://github.com/berachain/contracts/blob/2a8de427bcebecc35c1e22679fd34a521473f15e/src/honey/HoneyFactory.sol#L545C41-L545C62
+        this.updateRedeemBasketMode(false)
+        return false
       }
     }
     this.updateMintBasketMode(false)
@@ -507,11 +532,18 @@ export class HoneySwapExtractorV2 {
   private isPegged(_asset: Address) {
     const priceMap = this.priceWatcher.assetPriceMap
 
-    const price = priceMap.get(_asset)
-    if (!priceMap.has(_asset) || !price) return false
+    const price = priceMap.get(this.feedIds.get(_asset) as Address)
+    if (
+      !this.feedIds.has(_asset) ||
+      !this.assetPegOffsets.has(_asset) ||
+      !price
+    )
+      return false
 
-    const lowerPeg = this.lowerPegOffset
-    const upperPeg = this.upperPegOffset
+    const lowerPeg = this.assetPegOffsets.get(_asset)?.lower
+    const upperPeg = this.assetPegOffsets.get(_asset)?.higher
+
+    if (!lowerPeg || !upperPeg) return false
 
     return 1e18 - lowerPeg <= price && price <= 1e18 + upperPeg
   }
@@ -539,6 +571,10 @@ export class HoneySwapExtractorV2 {
       this.feedIds.set(asset, feedId)
       this.prices.set(asset, 0)
       this.registeredAssets.push(asset)
+      this.assetPegOffsets.set(asset, {
+        lower: this.defaultPegOffset,
+        higher: this.defaultPegOffset,
+      })
     }
   }
 
