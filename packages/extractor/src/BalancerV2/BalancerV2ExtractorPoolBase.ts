@@ -933,7 +933,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
     this.started = true
 
-    this.updatePoolReserves()
+    // this.updatePoolReserves()
   }
 
   private async addPool(
