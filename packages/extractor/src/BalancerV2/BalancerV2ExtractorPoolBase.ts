@@ -1,6 +1,5 @@
 import {
   type SafePromise,
-  isSameAddress,
   parseHex,
   reliableFetchJson,
   safeError,
@@ -320,13 +319,47 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
+    const poolTokenIndex = args.tokens.findIndex(
+      (t) => toLowerCaseAddress(t) === toLowerCaseAddress(poolTracker.address),
+    )
+
     invariant(
       args.tokens.length === args.deltas.length,
       `${this.logPrefix}: Balances length does not match tokens length`,
     )
 
-    for (let i = 0; i < args.tokens.length; ++i) {
-      poolTracker.core.applyReserveDelta(i, args.deltas[i])
+    const tokensWithoutPoolToken = [...args.tokens]
+    const deltasWithoutPoolTokenBalance = [...args.deltas]
+
+    if (poolTokenIndex !== -1) {
+      tokensWithoutPoolToken.splice(poolTokenIndex, 1)
+      deltasWithoutPoolTokenBalance.splice(poolTokenIndex, 1)
+    }
+
+    const { tokens } = poolTracker.core
+
+    const tokenIndexes = tokensWithoutPoolToken
+      .map((argToken) =>
+        tokens.findIndex(
+          (t) =>
+            toLowerCaseAddress(t.address as Address) ===
+            toLowerCaseAddress(argToken as Address),
+        ),
+      )
+      .filter((i) => i !== -1)
+
+    if (tokenIndexes.length !== tokens.length) {
+      this.poolMap.set(poolTracker.address, {
+        status: PoolStatus.IgnorePool,
+      })
+      return
+    }
+
+    for (let i = 0; i < tokenIndexes.length; ++i) {
+      poolTracker.core.applyReserveDelta(
+        tokenIndexes[i],
+        deltasWithoutPoolTokenBalance[i],
+      )
     }
   }
 
@@ -587,7 +620,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     return poolType
   }
 
-  protected patchOnChainData(
+  private patchOnChainData(
     {
       deltas,
       swapEntries,
@@ -854,15 +887,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     Array.from(this.poolMap.values())
       .filter(readyForRouting)
       .forEach(({ core }) => {
-        core.tokens
-          .filter(
-            (t) =>
-              !isSameAddress(
-                t.address as Address,
-                BalV2PoolCore.getPoolAddress(core.poolId),
-              ),
-          )
-          .forEach((t) => add(t))
+        core.tokens.forEach((t) => add(t))
       })
   }
 

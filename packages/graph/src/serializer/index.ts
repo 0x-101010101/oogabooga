@@ -178,9 +178,6 @@ function makeSerializable(poolCodes: PoolCode[]) {
       ) as unknown as bigint
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
       core.tokens = core.tokens.map((t) => ({ ...t }) as RToken)
-      core.tokenRatesCache = core.tokenRatesCache.map(
-        (r) => String(r) as unknown as bigint,
-      )
     } else if (pool instanceof WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => String(r) as unknown as bigint)
@@ -266,7 +263,6 @@ function restoreAfterSerialization(poolCodes: PoolCode[]) {
       core.startAmplificationValue = BigInt(core.startAmplificationValue)
       core.endAmplificationValue = BigInt(core.endAmplificationValue)
       core.reserves = core.reserves.map((r) => BigInt(r))
-      core.tokenRatesCache = core.tokenRatesCache.map((r) => BigInt(r))
     } else if (pool instanceof WeightedRPool) {
       const core = pool.core
       core.reserves = core.reserves.map((r) => BigInt(r))
