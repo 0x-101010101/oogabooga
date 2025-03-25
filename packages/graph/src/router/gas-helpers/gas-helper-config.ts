@@ -68,7 +68,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     BEX_BUY: 253069,
     BEX_SELL: 678577,
     HONEY_V2_MINT: 365703,
-    HONEY_V2_REDEEM: 276744,
+    HONEY_V2_REDEEM: 386_744,
     HONEY_MINT: 200771,
     HONEY_REDEEM: 99254,
     IZUMI_BUY: 124171,
