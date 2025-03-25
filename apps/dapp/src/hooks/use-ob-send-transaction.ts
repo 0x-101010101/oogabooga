@@ -1,15 +1,11 @@
-import { IS_DEV_ENV } from '@/config/env'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { logger } from '@/lib/pino'
-import { isBerachainMainnet, isExcludedError } from '@/lib/utils'
+import { isExcludedError } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect, useMemo } from 'react'
-import {
-  useEstimateFeesPerGas,
-  useSendTransaction,
-  useWaitForTransactionReceipt,
-} from 'wagmi'
+import { useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
+import useEstimateGasFees from './use-estimate-gas-prices'
 
 type UseObSendTransactionProps = {
   onSuccess?: () => void
@@ -20,7 +16,6 @@ export const useObSendTransaction = ({
   onSuccess,
   successMessage,
 }: UseObSendTransactionProps) => {
-  const { chainId } = useObConfig()
   const {
     data: hash,
     isPending: isSendTransactionPending,
@@ -29,9 +24,8 @@ export const useObSendTransaction = ({
     error: sendTransactionError,
   } = useSendTransaction()
 
-  const { data: priorityFees } = useEstimateFeesPerGas({
-    query: { enabled: IS_DEV_ENV ? !!chainId : isBerachainMainnet(chainId) },
-  })
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
+  const gasFees = useEstimateGasFees(usersGasSpeed)
 
   const sendObTransaction: (
     vars: Parameters<typeof sendTransaction>[0],
@@ -41,11 +35,10 @@ export const useObSendTransaction = ({
       await sendTransactionAsync(
         {
           ...vars,
-          maxPriorityFeePerGas: priorityFees
-            ? (priorityFees.maxPriorityFeePerGas * 15n) / 10n
-            : undefined,
-          maxFeePerGas: priorityFees
-            ? (priorityFees.maxFeePerGas * 15n) / 10n
+          maxPriorityFeePerGas:
+            BigInt(gasFees?.maxPriorityFee ?? 0) ?? undefined,
+          maxFeePerGas: gasFees?.maxFee
+            ? BigInt(gasFees.maxFee) * 10n
             : undefined,
         },
         options,

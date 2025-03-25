@@ -3,10 +3,12 @@ import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { type Address, erc20Abi } from 'viem'
 import { useAccount, useReadContract } from 'wagmi'
+import useEstimateGasFees from './use-estimate-gas-prices'
 
 const REFETCH_INTERVAL = 1000
 
@@ -29,6 +31,9 @@ export const useAllowance = ({
   const [refetchInterval, setRefetchInterval] = useState<
     typeof REFETCH_INTERVAL | false
   >(false)
+
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
+  const gasFees = useEstimateGasFees(usersGasSpeed)
 
   const {
     data: allowanceData,
@@ -74,6 +79,10 @@ export const useAllowance = ({
         functionName: 'approve',
         // uint256 max value - 1
         args: [contractAddress ?? '0x', amount],
+        maxPriorityFeePerGas: BigInt(gasFees?.maxPriorityFee ?? 0) ?? undefined,
+        maxFeePerGas: gasFees?.maxFee
+          ? BigInt(gasFees.maxFee) * 10n
+          : undefined,
       })
     } else {
       showErrorToast('Cannot approve allowance for an undefined token')

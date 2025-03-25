@@ -1,8 +1,10 @@
 import { useErrorToast } from '@/hooks/use-error-toast'
+import useEstimateGasFees from '@/hooks/use-estimate-gas-prices'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useStakeFormContext } from '@/hooks/use-stake-form-context'
 import { SOOGA_ABI } from '@/lib/abi/sOoga-abi'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useMemo } from 'react'
 import { parseUnits } from 'viem'
 import { useReadContract } from 'wagmi'
@@ -17,6 +19,9 @@ export const useApproveSoogaUsage = () => {
   } = useObConfig()
 
   const { showErrorToast } = useErrorToast()
+
+  const usersGasSpeed = useOBPersistedStore.use.gasSpeed()
+  const gasFees = useEstimateGasFees(usersGasSpeed)
 
   const stakeForm = useStakeFormContext()
 
@@ -48,6 +53,10 @@ export const useApproveSoogaUsage = () => {
         abi: SOOGA_ABI,
         functionName: 'approveUsage',
         args: [OOGA_REWARDS_ADDRESS, amount],
+        maxPriorityFeePerGas: BigInt(gasFees?.maxPriorityFee ?? 0) ?? undefined,
+        maxFeePerGas: gasFees?.maxFee
+          ? BigInt(gasFees.maxFee) * 10n
+          : undefined,
       })
     } else {
       showErrorToast('Can not approve sOoga token on this chain')
