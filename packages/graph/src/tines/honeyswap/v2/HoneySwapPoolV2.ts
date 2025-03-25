@@ -36,8 +36,8 @@ export class HoneySwapRPoolV2 extends RPool {
       -1n,
       -1n,
       0,
-      routeGasEstimates.HONEY_MINT,
-      routeGasEstimates.HONEY_REDEEM,
+      routeGasEstimates.HONEY_V2_MINT,
+      routeGasEstimates.HONEY_V2_REDEEM,
     )
     this.isBasketModeMint = isBasketModeMint
     this.isBasketModeRedeem = isBasketModeRedeem
