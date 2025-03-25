@@ -54,6 +54,10 @@ export abstract class BalV2PoolCore {
     this.fee = params.fee
   }
 
+  updateReserves(reserves: bigint[]) {
+    this.reserves = reserves
+  }
+
   updateFee(fee: bigint) {
     this.fee = fee
   }

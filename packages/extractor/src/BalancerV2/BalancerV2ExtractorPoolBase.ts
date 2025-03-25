@@ -8,6 +8,7 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { ChainId, LiquidityProviders, type Token } from '@oogabooga/graph'
 import {
   type BalV2PoolConstructorParams,
@@ -28,6 +29,7 @@ import {
   BalancerV2EventAbiBase,
   type BasePoolAbi,
 } from './abi/BalancerV2Event.abi'
+import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import {
   type EventHandlerMap,
   type EventTypes,
@@ -170,6 +172,56 @@ export abstract class BalancerV2ExtractorPoolBase<
         this.fetchLatestPool(poolTracker),
       ),
     )
+  }
+
+  async updatePoolReserves() {
+    // Repeat every minute
+    await Bun.sleep(60_000)
+
+    const pools = this.poolMap
+      .values()
+      .filter((p) => p.status === PoolStatus.ValidPool)
+      .toArray()
+    const contracts = pools
+      .map((pool) => {
+        if (pool.status !== PoolStatus.ValidPool) {
+          return
+        }
+        return {
+          abi: BALANCERV2_VAULT_ABI,
+          address: pool.core.vault,
+          functionName: 'getPoolTokens',
+          args: [pool.core.poolId],
+        }
+      })
+      .filter((x) => x !== undefined)
+
+    logger.info(
+      `Updating balv2 pool reserves ${this.poolType} ${contracts.length}/${this.poolMap.values()}`,
+      this.poolMap.values(),
+    )
+
+    invariant(
+      pools.length === contracts.length,
+      'Pool and contract lengths do not match',
+    )
+
+    const poolReserves = await this.multiCallAggregator.client.multicall({
+      allowFailure: false,
+      contracts: contracts,
+    })
+
+    for (const x of _.zip(pools, poolReserves)) {
+      const [pool, [_, res]] = x
+
+      if (pool.status !== PoolStatus.ValidPool) {
+        continue
+      }
+
+      pool.core.updateReserves(res as unknown as bigint[])
+    }
+
+    this.updatePoolReserves()
   }
 
   protected async fetchLatestPool(poolTracker: PoolTracker): Promise<void> {
@@ -457,23 +509,23 @@ export abstract class BalancerV2ExtractorPoolBase<
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          query: `{ 
-            balancerFactoryPoolCreations(where: {address: "${toLowerCaseAddress(poolAddress)}"}) { 
-              items { 
+          query: `{
+            balancerFactoryPoolCreations(where: {address: "${toLowerCaseAddress(poolAddress)}"}) {
+              items {
                 id
-                poolType 
-                address 
-                balancerPoolTokens { 
-                  items { 
-                    address 
-                  } 
-                } 
+                poolType
+                address
+                balancerPoolTokens {
+                  items {
+                    address
+                  }
+                }
               }
               pageInfo {
                 hasNextPage
                 endCursor
-              }    
-            } 
+              }
+            }
           }`,
         }),
       }),
@@ -683,22 +735,22 @@ export abstract class BalancerV2ExtractorPoolBase<
           limit: 1000,
           ${endCursor ? `after: "${endCursor}",` : ''}
           where: { poolType: ${this.poolType} }
-        ) { 
-          items { 
+        ) {
+          items {
             id
-            poolType 
-            address 
-            balancerPoolTokens { 
-              items { 
-                address 
-              } 
-            } 
+            poolType
+            address
+            balancerPoolTokens {
+              items {
+                address
+              }
+            }
           }
           pageInfo {
             hasNextPage
             endCursor
-          }   
-        } 
+          }
+        }
       }`
 
       const request: Request = new Request(factory.subgraphUrl, {
@@ -874,6 +926,8 @@ export abstract class BalancerV2ExtractorPoolBase<
       )}ms and ${this.poolMap.size} pools)`,
     )
     this.started = true
+
+    this.updatePoolReserves()
   }
 
   private async addPool(
