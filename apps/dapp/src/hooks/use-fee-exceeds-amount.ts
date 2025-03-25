@@ -35,7 +35,8 @@ export const useFeeExceedsAmount = ({
 
     return (
       fromToken.isNative &&
-      Number(fromTokenAmount) + BERA_EPSILON > Number(balance) &&
+      roundAmount(Number(fromTokenAmount) + BERA_EPSILON) >
+        roundAmount(balance) &&
       !(Number(fromTokenAmount) > Number(balance))
     )
   }, [fromTokenAmount, tokenBalance, fromToken.isNative])
