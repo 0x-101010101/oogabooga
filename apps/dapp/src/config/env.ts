@@ -70,7 +70,12 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     OOGA_REWARDS_ADDRESS: '0x',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
-    SPECIAL_TOKENS: [],
+    SPECIAL_TOKENS: [
+      '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
+      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5', // ibera
+      '0x6fc6545d5cDE268D5C7f1e476D444F39c995120d', // beraeth
+    ],
   },
 }
 
@@ -83,8 +88,10 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
-      '0xC52957669c712a0B6e1a04Da541e76c573130697',
-      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21',
+      '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
+      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5', // ibera
+      '0x6fc6545d5cDE268D5C7f1e476D444F39c995120d', // beraeth
     ],
   },
 }
