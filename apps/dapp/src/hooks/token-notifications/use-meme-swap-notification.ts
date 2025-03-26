@@ -15,7 +15,7 @@ const MEMESWAP_FUNCTION_ABI = {
 
 const MEMESWAP_HEADER = 'MemeSwap Token Detected'
 const MEMESWAP_MESSAGE =
-  'Tokens launched via MemeSwap may have temporary swap restrictions, including cooldowns and trade limits. These measures may prevent Ooga Booga from processing swaps until they are lifted.'
+  'Memeswap uses temporary proprietary logic to protect new tokens from snipers by bundling the supply. This gradually eases, but early trades may fail if too large. Users can track protection range on Memeswap.'
 
 export const useMemeSwapNotification = () => {
   const { toast } = useToast()
