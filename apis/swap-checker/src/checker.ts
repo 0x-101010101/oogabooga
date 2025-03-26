@@ -47,7 +47,7 @@ export const testSwapSingle = async (
   )
 
   if (swapQueryError) {
-    const res = '[swap-checker]: Swap request timed out'
+    const res = '[swap-checker]: Swap request timed out failure'
     logger.warning(res, {
       tokenIn,
       tokenOut,
@@ -59,7 +59,7 @@ export const testSwapSingle = async (
 
   const queryTime = performance.now() - queryStart
   if (!swapQuery.data) {
-    const res = 'Swap request failed'
+    const res = 'Swap request failure'
     logger.warning(res, {
       tokenIn,
       tokenOut,
@@ -71,7 +71,7 @@ export const testSwapSingle = async (
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
+    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] Failure ${chainId} No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
     logger.info(res)
     return [false, res]
   }
@@ -135,12 +135,13 @@ export const testSwapSingle = async (
   )
 
   if (simulationError) {
-    const res = '[swap-checker]: Simulation Tx timed out'
+    const res = `[swap-checker]: Simulation error ${isProd ? 'PROD' : 'DEV'}`
     logger.warning(res, {
       tokenIn,
       tokenOut,
       amount,
       account,
+      simulationError,
     })
     return [false, res]
   }
