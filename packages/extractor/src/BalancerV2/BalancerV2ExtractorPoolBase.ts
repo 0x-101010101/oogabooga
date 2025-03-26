@@ -1,5 +1,6 @@
 import {
   type SafePromise,
+  isSameAddress,
   parseHex,
   reliableFetchJson,
   safeError,
@@ -319,26 +320,13 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    const poolTokenIndex = args.tokens.findIndex(
-      (t) => toLowerCaseAddress(t) === toLowerCaseAddress(poolTracker.address),
-    )
-
     invariant(
       args.tokens.length === args.deltas.length,
       `${this.logPrefix}: Balances length does not match tokens length`,
     )
-
-    const tokensWithoutPoolToken = [...args.tokens]
-    const deltasWithoutPoolTokenBalance = [...args.deltas]
-
-    if (poolTokenIndex !== -1) {
-      tokensWithoutPoolToken.splice(poolTokenIndex, 1)
-      deltasWithoutPoolTokenBalance.splice(poolTokenIndex, 1)
-    }
-
     const { tokens } = poolTracker.core
 
-    const tokenIndexes = tokensWithoutPoolToken
+    const tokenIndexes = args.tokens
       .map((argToken) =>
         tokens.findIndex(
           (t) =>
@@ -356,10 +344,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     for (let i = 0; i < tokenIndexes.length; ++i) {
-      poolTracker.core.applyReserveDelta(
-        tokenIndexes[i],
-        deltasWithoutPoolTokenBalance[i],
-      )
+      poolTracker.core.applyReserveDelta(tokenIndexes[i], args.deltas[i])
     }
   }
 
@@ -620,7 +605,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     return poolType
   }
 
-  private patchOnChainData(
+  protected patchOnChainData(
     {
       deltas,
       swapEntries,
@@ -887,7 +872,15 @@ export abstract class BalancerV2ExtractorPoolBase<
     Array.from(this.poolMap.values())
       .filter(readyForRouting)
       .forEach(({ core }) => {
-        core.tokens.forEach((t) => add(t))
+        core.tokens
+          .filter(
+            (t) =>
+              !isSameAddress(
+                t.address as Address,
+                BalV2PoolCore.getPoolAddress(core.poolId),
+              ),
+          )
+          .forEach((t) => add(t))
       })
   }
 

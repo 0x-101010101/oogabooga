@@ -14,7 +14,7 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     let outWithFlow
     let input
     if (direction) {
-      input = Math.floor(amountIn - this.flow0)
+      input = Math.floor(amountIn - this.flow0) // sensitivity for very small pools - check OBExtractor
       if (input < 0) {
         throw new BalancerV2Error(
           this.core.poolId,
@@ -24,7 +24,7 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
       out = this.core.calcOutByIn(input, this.index0, this.index1)
       outWithFlow = -this.flow1 + out
     } else {
-      input = Math.floor(amountIn - this.flow1)
+      input = Math.floor(amountIn - this.flow1) // sensitivity for very small pools - check OBExtractor
       if (input < 0) {
         throw new BalancerV2Error(
           this.core.poolId,
@@ -60,7 +60,7 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
     let output
 
     if (direction) {
-      output = Math.round(amountOut + this.flow1)
+      output = Math.round(amountOut + this.flow1) // sensitivity for very small pools - check OBExtractor
 
       if (output < 0) {
         throw new BalancerV2Error(
@@ -71,7 +71,7 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
       inp = this.core.calcInByOut(output, this.index0, this.index1)
       inpWithFlow = inp - this.flow0
     } else {
-      output = Math.round(amountOut + this.flow0)
+      output = Math.round(amountOut + this.flow0) // sensitivity for very small pools - check OBExtractor
       if (output < 0) {
         throw new BalancerV2Error(
           this.core.poolId,

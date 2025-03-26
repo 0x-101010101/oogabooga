@@ -16,6 +16,7 @@ import {
   BridgeUnlimited,
   type CLTick,
   ComposableStablePoolCore,
+  ComposableStableRPool,
   ConstantProductRPool,
   type CurveMultitokenCore,
   CurveMultitokenPool,
@@ -98,6 +99,15 @@ export function serializePoolsBinary(
   pools.forEach(({ pool: p }) => {
     tokenMap.set(p.token0.address, p.token0)
     tokenMap.set(p.token1.address, p.token1)
+
+    if (p instanceof ComposableStableRPool) {
+      const bptIndex = p.core.getBptIdx()
+      if (bptIndex === null) return
+      const bptToken = p.core.tokens[bptIndex]
+      if (!bptToken) return
+
+      tokenMap.set(bptToken.address, bptToken)
+    }
   })
   stream.uint24(tokenMap.size)
   Array.from(tokenMap.values()).forEach((t) => {
@@ -112,6 +122,16 @@ export function serializePoolsBinary(
     Array.from(tokenMap.entries()).map((a, i) => [a[0], i]),
   )
 
+  const getValidTokenIndex = (tokenAddress: string): number => {
+    const index = tokenIndex.get(tokenAddress)
+    invariant(
+      index !== undefined,
+      `Serialization error: token has not been found ${tokenAddress}`,
+    )
+
+    return index
+  }
+
   stream.uint24(pools.length)
   pools.forEach((pc) => {
     try {
@@ -120,8 +140,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Classic)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
@@ -130,8 +150,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Concentrated)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
@@ -150,8 +170,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Bridge)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
       } else if (pc instanceof CurvePoolCode) {
         const p = pc.pool as CurveMultitokenPool
@@ -164,7 +184,7 @@ export function serializePoolsBinary(
         stream.address(core.address)
         stream.uint8(core.tokens.length)
         core.tokens.forEach((t, i) => {
-          stream.uint24(tokenIndex.get(t.address) as number)
+          stream.uint24(getValidTokenIndex(t.address))
           stream.bigUInt(core.reserves[i] as bigint, core.address)
           stream.float64(core.rates[i] as number)
         })
@@ -175,8 +195,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Izumi)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(p.fee) // can be optimized - usually [0.003, 0.001, 0.0005]
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
@@ -205,8 +225,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Beradrome)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.bigUInt(p.virtualReserve0, p.address, 'vres0')
@@ -215,16 +235,16 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.BeradromeRedeem)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'frRes0')
       } else if (pc instanceof BexCrocSwapPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Bex)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint16(p.poolIdx)
@@ -234,8 +254,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Berp)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
       } else if (pc instanceof HoneySwapPoolCode) {
@@ -243,8 +263,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.HoneySwap)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0)
       } else if (pc instanceof HoneySwapPoolCodeV2) {
@@ -252,8 +272,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.HoneySwapV2)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.mintFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.uint24(Math.floor(p.redeemFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0)
@@ -264,8 +284,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Marginal)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.liquidity)
         stream.bigUInt(p.sqrtPriceX96)
       } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
@@ -280,7 +300,7 @@ export function serializePoolsBinary(
         stream.bytes32(p.core.poolId)
         stream.uint24(p.core.tokens.length)
         p.core.tokens.forEach((t) => {
-          stream.uint24(tokenIndex.get(t.address) as number)
+          stream.uint24(getValidTokenIndex(t.address))
         })
         stream.bigUInt(p.core.fee)
         stream.uint24(p.core.reserves.length)
@@ -292,6 +312,10 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.endAmplificationValue)
         stream.bigUInt(p.core.startAmplificationChangeTime)
         stream.bigUInt(p.core.endAmplificationChangeTime)
+        stream.uint24(p.core.tokenRatesCache.length)
+        p.core.tokenRatesCache.forEach((r) => {
+          stream.bigUInt(r)
+        })
       } else if (pc instanceof BalV2FxPoolPoolCode) {
         const p = pc.pool
 
@@ -304,7 +328,7 @@ export function serializePoolsBinary(
         stream.bytes32(p.core.poolId)
         stream.uint24(p.core.tokens.length)
         p.core.tokens.forEach((t) => {
-          stream.uint24(tokenIndex.get(t.address) as number)
+          stream.uint24(getValidTokenIndex(t.address))
         })
         stream.bigUInt(p.core.fee)
         stream.uint24(p.core.reserves.length)
@@ -339,7 +363,7 @@ export function serializePoolsBinary(
         stream.bytes32(p.core.poolId)
         stream.uint24(p.core.tokens.length)
         p.core.tokens.forEach((t) => {
-          stream.uint24(tokenIndex.get(t.address) as number)
+          stream.uint24(getValidTokenIndex(t.address))
         })
         stream.bigUInt(p.core.fee)
         stream.uint24(p.core.reserves.length)
@@ -354,8 +378,8 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.WeBera)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
       } else if (pc instanceof PandaPoolCode) {
@@ -363,8 +387,8 @@ export function serializePoolsBinary(
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Panda)
         stream.address(p.address)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint24(Math.floor(p.buyFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
@@ -378,8 +402,8 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.OrigamiV2)
-        stream.uint24(tokenIndex.get(p.token0.address) as number)
-        stream.uint24(tokenIndex.get(p.token1.address) as number)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
@@ -857,6 +881,12 @@ function readBalV2ComposableStablePoolCore(
   const endAmplificationValue = stream.bigUInt()
   const startAmplificationChangeTime = stream.bigUInt()
   const endAmplificationChangeTime = stream.bigUInt()
+  const tokenRatesCacheLength = stream.uint24()
+  const tokenRatesCache: bigint[] = []
+
+  for (let i = 0; i < tokenRatesCacheLength; ++i) {
+    tokenRatesCache.push(stream.bigUInt())
+  }
 
   const core = new ComposableStablePoolCore({
     vault,
@@ -869,6 +899,7 @@ function readBalV2ComposableStablePoolCore(
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+    tokenRatesCache,
   })
 
   return core

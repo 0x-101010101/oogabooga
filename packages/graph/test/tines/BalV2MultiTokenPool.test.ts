@@ -21,6 +21,7 @@ function createBalV2ComposableStableRPoolsForMultiPool(
   endAmplificationChangeTime: bigint,
   startAmplificationValue: bigint,
   endAmplificationValue: bigint,
+  tokenRatesCache: bigint[],
 ) {
   const core = new ComposableStablePoolCore({
     vault,
@@ -33,6 +34,7 @@ function createBalV2ComposableStableRPoolsForMultiPool(
     endAmplificationChangeTime,
     startAmplificationValue,
     endAmplificationValue,
+    tokenRatesCache,
   })
   const pools: ComposableStableRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
@@ -106,6 +108,12 @@ const composableStablePoolTokens: RToken[] = [
     name: 'NECT',
     symbol: 'NECT',
     address: '0xf5AFCF50006944d17226978e594D4D25f4f92B40',
+    decimals: 18,
+  },
+  {
+    name: 'HONEY | USDC | NECT',
+    symbol: 'HONEY | USDC | NECT',
+    address: '0xf74a682b45f488df08a77dc6af07364e94e4ed98',
     decimals: 18,
   },
 ]
@@ -298,6 +306,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
       10000000000000000000000n,
       9998402392n,
       10001599209148275320031n,
+      1n, // doesn't matter in this scenario
     ]
 
     pools = createBalV2ComposableStableRPoolsForMultiPool(
@@ -313,6 +322,9 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
       0n,
       0n,
       200000n,
+      Array.from({ length: composableStablePoolTokens.length }, () =>
+        BigInt(1e18),
+      ),
     )
 
     graph = new Graph(
@@ -335,7 +347,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998998)
+    expect(outAmount1).toBe(998999)
 
     edge.vert0.bestIncome = firstInput
     edge.vert1.bestIncome = outAmount1
@@ -366,7 +378,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
   it('should update reserves correctly during multiroute HONEY->USDC->NECT', () => {
     const honeyUsdcPool = pools[0]
-    const usdcNectPool = pools[2]
+    const usdcNectPool = pools[3]
 
     const honeyUsdcNectCore = honeyUsdcPool.core
 
@@ -378,7 +390,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998998)
+    expect(outAmount1).toBe(998999)
 
     honeyUsdcEdge.vert0.bestIncome = firstInput
     honeyUsdcEdge.vert1.bestIncome = outAmount1
