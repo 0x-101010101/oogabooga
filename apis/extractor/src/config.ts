@@ -57,8 +57,6 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: true }),
 })
 
-const IS_PROD = NODE_ENV === 'production'
-
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
 export type TokenApi = typeof tokenListApi
 
@@ -142,7 +140,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: IS_PROD ? 200 : 500,
+      pollingInterval: 200,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),
