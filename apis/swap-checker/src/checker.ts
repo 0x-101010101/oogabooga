@@ -135,13 +135,10 @@ export const testSwapSingle = async (
   )
 
   if (simulationError) {
-    const res = `[swap-checker]: Simulation error ${isProd ? 'PROD' : 'DEV'}`
+    const res = `[swap-checker]: Simulation failure ${isProd ? 'PROD' : 'DEV'}`
     logger.warning(res, {
-      tokenIn,
-      tokenOut,
-      amount,
-      account,
       simulationError,
+      tradeData,
     })
     return [false, res]
   }
