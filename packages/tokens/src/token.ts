@@ -115,6 +115,13 @@ export class TokenService {
       .returning()
   }
 
+  async removeTokensAll() {
+    return this.db
+      .delete(cs.tokens)
+      .where(and(eq(cs.tokens.chainId, 80094)))
+      .returning()
+  }
+
   async addTokenTag(address: Address, label: string) {
     const [{ id: tokenId }] = await this.db
       .select({ id: cs.tokens.id })
