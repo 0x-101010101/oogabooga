@@ -672,14 +672,23 @@ export class Graph {
         ? [bestEdge.vert1, bestEdge.vert0]
         : [bestEdge.vert0, bestEdge.vert1]
       if (processedVert.has(vTo)) continue
-      const p = bestEdge.pool.calcCurrentPriceWithoutFee(
-        vFrom === bestEdge.vert1,
-      )
-      logger.debug(
-        `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
-          ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
-      )
-      addVertice(vTo, vFrom.price * p)
+      try {
+        const p = bestEdge.pool.calcCurrentPriceWithoutFee(
+          vFrom === bestEdge.vert1,
+        )
+        logger.debug(
+          `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
+            ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
+        )
+        addVertice(vTo, vFrom.price * p)
+      } catch (err) {
+        // Continue next for popping
+        logger.info(
+          `Failed to get pricing for pool so skipping: ${err}`,
+          err,
+          bestEdge.pool,
+        )
+      }
     }
 
     const gasPrice = new Map<number | string | undefined, number>()
