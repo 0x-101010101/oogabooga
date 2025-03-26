@@ -1,7 +1,9 @@
 import {
   getUnlimitedBalanceStateOverrides,
+  safeReliableTry,
   safeTimeoutPromise,
 } from '@oogabooga/core'
+import type { RetryConfigParams } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { type LiquidityProviders, calculateGasMargin } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
@@ -77,34 +79,45 @@ export const testGasEstimateSingle = async (
   )
 
   const simulationStart = performance.now()
-  const [simulationError, simulationResult] = await safeTimeoutPromise(
-    client.simulate({
-      blockNumber: tradeData.blockNumber
-        ? BigInt(tradeData.blockNumber)
-        : undefined,
-      blocks: [
-        {
-          calls: [
-            {
-              from: account,
-              to: tradeData.routerAddr,
-              data: tradeData.routerArgs.txdata as Hex,
-            },
-          ],
-          stateOverrides,
-        },
-      ],
-    }),
-    10000,
+
+  const simulateWithTimeout = async () => {
+    const [error, result] = await safeTimeoutPromise(
+      client.simulate({
+        blockNumber: tradeData.blockNumber
+          ? BigInt(tradeData.blockNumber)
+          : undefined,
+        blocks: [
+          {
+            calls: [
+              {
+                from: account,
+                to: tradeData.routerAddr,
+                data: tradeData.routerArgs.txdata as Hex,
+              },
+            ],
+            stateOverrides,
+          },
+        ],
+      }),
+      8000,
+    )
+    if (error) {
+      throw error
+    }
+    return result
+  }
+
+  const retryOptions: RetryConfigParams = { times: 3, delay: 1000 }
+  const [retryError, simulationResult] = await safeReliableTry(
+    simulateWithTimeout,
+    retryOptions,
   )
 
-  if (simulationError) {
-    const res = '[gas-checker]: Simulation Tx timed out'
+  if (retryError) {
+    const res = '[gas-checker]: Simulation Tx timed out after retries'
     logger.warning(res, {
-      tokenIn,
-      tokenOut,
-      amount,
-      account,
+      retryError,
+      tradeData,
     })
     return [false, res]
   }
@@ -112,7 +125,7 @@ export const testGasEstimateSingle = async (
   const out = simulationResult[0].calls[0]
 
   if (out.error) {
-    const desc = `Skip: Trade fialed, skipping check`
+    const desc = `Skip: Trade failed, skipping check`
     logger.info(desc)
     return [true, desc]
   }

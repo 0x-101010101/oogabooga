@@ -1,5 +1,6 @@
 import {
   getUnlimitedBalanceStateOverrides,
+  safeReliableTry,
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
@@ -88,56 +89,68 @@ export const testSwapSingle = async (
   )
 
   const simulationStart = performance.now()
-  const [simulationError, simulationResult] = await safeTimeoutPromise(
-    client.simulateBlocks({
-      blockNumber: tradeData.blockNumber
-        ? BigInt(tradeData.blockNumber)
-        : undefined,
-      blocks: [
-        {
-          calls: [
-            {
-              from: account,
-              to: tradeData.routerAddr,
-              value: BigInt(tradeData.routerArgs.value ?? 0),
-              data: tradeData.routerArgs.txdata as Hex,
-            },
-            {
-              from: account,
-              to: tokenIn,
-              abi: erc20Abi,
-              functionName: 'symbol',
-            },
-            {
-              from: account,
-              to: tokenIn,
-              abi: erc20Abi,
-              functionName: 'decimals',
-            },
-            {
-              from: account,
-              to: tokenOut,
-              abi: erc20Abi,
-              functionName: 'symbol',
-            },
-            {
-              from: account,
-              to: tokenOut,
-              abi: erc20Abi,
-              functionName: 'decimals',
-            },
-          ],
-          stateOverrides,
-        },
-      ],
-    }),
-    10000,
+
+  const simulateWithTimeout = async () => {
+    const [error, result] = await safeTimeoutPromise(
+      client.simulateBlocks({
+        blockNumber: tradeData.blockNumber
+          ? BigInt(tradeData.blockNumber)
+          : undefined,
+        blocks: [
+          {
+            calls: [
+              {
+                from: account,
+                to: tradeData.routerAddr,
+                value: BigInt(tradeData.routerArgs.value ?? 0),
+                data: tradeData.routerArgs.txdata as Hex,
+              },
+              {
+                from: account,
+                to: tokenIn,
+                abi: erc20Abi,
+                functionName: 'symbol',
+              },
+              {
+                from: account,
+                to: tokenIn,
+                abi: erc20Abi,
+                functionName: 'decimals',
+              },
+              {
+                from: account,
+                to: tokenOut,
+                abi: erc20Abi,
+                functionName: 'symbol',
+              },
+              {
+                from: account,
+                to: tokenOut,
+                abi: erc20Abi,
+                functionName: 'decimals',
+              },
+            ],
+            stateOverrides,
+          },
+        ],
+      }),
+      8000,
+    )
+    if (error) {
+      throw error
+    }
+    return result
+  }
+
+  const [retryError, simulationResult] = await safeReliableTry(
+    simulateWithTimeout,
+    { times: 3, delay: 1000 },
   )
 
-  if (simulationError) {
-    const res = `[swap-checker]: Simulation failure ${isProd ? 'PROD' : 'DEV'}`
+  if (retryError) {
+    const res = `[swap-checker]: Simulation failure after retries ${isProd ? 'PROD' : 'DEV'}`
     logger.warning(res, {
-      simulationError,
+      retryError,
       tradeData,
     })
     return [false, res]
@@ -146,7 +159,7 @@ export const testSwapSingle = async (
   const simulationTime = performance.now() - simulationStart
   const out = simulationResult[0].calls[0]
   logger.info(
-    `Gas: ${simulationResult[0].calls[0].gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+    `Gas: ${out.gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
   )
   const tokenInSymbol = simulationResult[0].calls[1].result
   const tokenInDecimals = Number(simulationResult[0].calls[2].result)
