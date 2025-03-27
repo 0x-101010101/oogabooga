@@ -24,6 +24,7 @@ const ExplorerLink = ({
   const { chainId } = useObConfig()
   return (
     <Link
+      onClick={(e) => e.stopPropagation()}
       href={getExplorerLink(
         address,
         isAddress ? 'address' : 'hash',

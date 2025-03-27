@@ -128,7 +128,10 @@ const Toast = ({
           height={30}
           alt="Trade analytics"
           className="cursor-pointer hover:opacity-70 mr-[20px]"
-          onClick={action}
+          onClick={(e) => {
+            e.stopPropagation()
+            action()
+          }}
         />
       )}
     </div>

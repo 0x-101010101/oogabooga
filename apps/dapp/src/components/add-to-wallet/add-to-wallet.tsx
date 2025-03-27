@@ -29,7 +29,11 @@ const AddToWallet = ({
 }: AddToWalletProps) => {
   const walletClient = useWalletClient()
 
-  const addToWallet = async () => {
+  const addToWallet = async (
+    e: React.MouseEvent<HTMLImageElement, MouseEvent>,
+  ) => {
+    e.stopPropagation()
+
     try {
       await walletClient?.data?.watchAsset({
         type: 'ERC20',
@@ -68,7 +72,7 @@ const AddToWallet = ({
               width={size ?? 20}
               height={size ?? 20}
               className="cursor-pointer hover:opacity-70"
-              onClick={addToWallet}
+              onClick={(e) => addToWallet(e)}
             />
           </TooltipTrigger>
           <TooltipContent>
