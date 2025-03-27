@@ -1,5 +1,7 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
+import { LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
 import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
@@ -26,6 +28,13 @@ const app = new Elysia({
     async ({ query, error, extractorClient, swapService, set }) => {
       const amount = query.amount ?? 10n ** 18n
       set.headers['cache-control'] = 'no-cache'
+
+      const liquidityProviders: LiquidityProviders[] | undefined = _.unique(
+        _.diff(
+          query.liquiditySources ?? Object.values(LiquidityProviders),
+          query.liquiditySourcesBlacklist ?? [],
+        ),
+      )
 
       try {
         const tokenIn = await extractorClient.getToken(query.tokenIn)
@@ -60,7 +69,7 @@ const app = new Elysia({
           maxSlippage: query.slippage ?? 0.02,
           referralCode: query.referralCode ?? 2,
           to: query.to,
-          liquidityProviders: query.liquiditySources,
+          liquidityProviders,
           gasPrice,
         })
 

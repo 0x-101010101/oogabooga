@@ -1,9 +1,10 @@
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import {
   type ChainId,
   type CompetitorOutcomes,
-  type LiquidityProviders,
+  LiquidityProviders,
   type MultiRouteOB,
   NativeWrapProvider,
   type RouteFail,
@@ -69,6 +70,17 @@ export class SwapService {
     if (!this.enableCache) {
       return
     }
+    // Make sure they are unique before proceding
+    params.liquidityProviders = _.unique(params.liquidityProviders).toSorted()
+
+    if (
+      params.liquidityProviders.length ===
+      Object.values(LiquidityProviders).length
+    ) {
+      // Assign empty to save space
+      params.liquidityProviders = []
+    }
+
     const res = await this.cache.get(this.getSwapKey(params))
     if (!res) {
       return

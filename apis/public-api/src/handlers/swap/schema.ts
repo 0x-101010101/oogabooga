@@ -41,6 +41,12 @@ export const swapQuery = t.Object({
         'Specify which liquidity sources to use on path finding. Otherwise all will be used by default',
     }),
   ),
+  liquiditySourcesBlacklist: t.Optional(
+    t.Array(t.Enum(LiquidityProviders), {
+      description:
+        'Specify which liquidity sources to not use on path finding. Otherwise all will be used by default',
+    }),
+  ),
   referralCode: t.Optional(
     t.Number({
       description: 'Partner referral code',
