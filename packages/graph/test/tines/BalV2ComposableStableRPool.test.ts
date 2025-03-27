@@ -154,12 +154,12 @@ describe('BalV2ComposableStablePool', () => {
   it(`should calc out by in USDC -> USDT`, () => {
     const value = pools[0].calcOutByIn(1e6, true)
 
-    expect(value.out).toBe(1000109)
+    expect(value.out).toBe(1000108)
   })
   it(`should calc out by in USDT -> USDC`, () => {
     const value = pools[0].calcOutByIn(1e6, false)
 
-    expect(value.out).toBe(998892)
+    expect(value.out).toBe(998891)
   })
 
   it(`should calc out by in USDC -> HONEY`, () => {
@@ -171,13 +171,13 @@ describe('BalV2ComposableStablePool', () => {
   it(`should calc out by in HONEY -> USDC`, () => {
     const value = pools[2].calcOutByIn(1e18, false)
 
-    expect(value.out).toBe(998985)
+    expect(value.out).toBe(998984)
   })
 
   it('should calc out by in real HONEY -> USDC', () => {
     const value = pools[2].calcOutByInReal(1e18, false)
 
-    expect(value).toBe(998985)
+    expect(value).toBe(998984)
   })
 
   it('should calc out by in real USDC -> HONEY', () => {
@@ -194,12 +194,12 @@ describe('BalV2ComposableStablePool', () => {
   it('should calc in by out USDC -> HONEY', () => {
     const value = pools[2].calcInByOut(1e18, true)
 
-    expect(value.inp).toBe(999985)
+    expect(value.inp).toBe(999984)
   })
 
   it('should calc current price without fees USDC -> HONEY', () => {
     const value = pools[2].calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(9.99485e-13)
+    expect(value).toBe(9.99484e-13)
   })
 
   it('should calc current price without fees HONEY -> USDC', () => {
@@ -237,7 +237,7 @@ describe('BalV2ComposableStablePool with rates', () => {
   it(`should calc out by in WETH -> beraETH`, () => {
     const value = pools[2].calcOutByIn(2330000000000000, true)
 
-    expect(value.out).toBe(2319488218481644)
+    expect(value.out).toBe(2319488218481643)
   })
   it(`should calc out by in beraETH -> WETH`, () => {
     const value = pools[2].calcOutByIn(2330000000000000, false)
@@ -248,7 +248,7 @@ describe('BalV2ComposableStablePool with rates', () => {
   it('should calc out by in real WETH -> beraETH', () => {
     const value = pools[2].calcOutByInReal(2330000000000000, true)
 
-    expect(value).toBe(2319488218481644)
+    expect(value).toBe(2319488218481643)
   })
 
   it('should calc out by in real beraETH -> WETH', () => {
@@ -265,7 +265,7 @@ describe('BalV2ComposableStablePool with rates', () => {
   it('should calc in by out beraETH -> WETH', () => {
     const value = pools[2].calcInByOut(2330000000000000, false)
 
-    expect(value.inp).toBe(2319952258594708)
+    expect(value.inp).toBe(2319952258594707)
   })
 
   it('should calc current price without fees WETH -> beraETH', () => {
@@ -304,6 +304,6 @@ describe('BalV2ComposableStablePool very small', () => {
   it(`should calc out by in WBTC -> USDC.e`, () => {
     const value = pools[1].calcOutByIn(4, true)
 
-    expect(value.out).toBe(2655)
+    expect(value.out).toBe(2654)
   })
 })

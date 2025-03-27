@@ -246,7 +246,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   private _scaleDown(tokenIndex: number, tokenAmount: bigint): bigint {
     const scaleFactor = this._scaleFactor(tokenIndex)
 
-    return MathSol.divUpFixed(tokenAmount, scaleFactor)
+    return MathSol.divDownFixed(tokenAmount, scaleFactor)
   }
 
   private _scaleUp(tokenIndex: number, tokenAmount: bigint): bigint {
