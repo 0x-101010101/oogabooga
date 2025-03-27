@@ -159,7 +159,6 @@ export class Edge {
   calcOutput(v: Vertice, amountIn: number): { out: number; gasSpent: number } {
     let res
     let gas
-    // account for OBExecutor - 1
     if (v === this.vert1) {
       if (this.direction) {
         if (amountIn < this.amountOutPrevious) {
@@ -167,11 +166,11 @@ export class Edge {
             this.amountOutPrevious - amountIn,
             true,
           )
-          res = this.amountInPrevious - inp - 1
+          res = this.amountInPrevious - inp
           gas = gasSpent
         } else {
           const { out, gasSpent } = this.pool.calcOutByIn(
-            amountIn - this.amountOutPrevious - 1,
+            amountIn - this.amountOutPrevious,
             false,
           )
           res = out + this.amountInPrevious
@@ -179,7 +178,7 @@ export class Edge {
         }
       } else {
         const { out, gasSpent } = this.pool.calcOutByIn(
-          this.amountOutPrevious + amountIn - 1,
+          this.amountOutPrevious + amountIn,
           false,
         )
         res = out - this.amountInPrevious
@@ -188,7 +187,7 @@ export class Edge {
     } else {
       if (this.direction) {
         const { out, gasSpent } = this.pool.calcOutByIn(
-          this.amountInPrevious + amountIn - 1,
+          this.amountInPrevious + amountIn,
           true,
         )
         res = out - this.amountOutPrevious
@@ -199,11 +198,11 @@ export class Edge {
             this.amountInPrevious - amountIn,
             false,
           )
-          res = this.amountOutPrevious - inp - 1
+          res = this.amountOutPrevious - inp
           gas = gasSpent
         } else {
           const { out, gasSpent } = this.pool.calcOutByIn(
-            amountIn - this.amountInPrevious - 1,
+            amountIn - this.amountInPrevious,
             true,
           )
           res = out + this.amountOutPrevious
@@ -414,16 +413,16 @@ export class Edge {
           const granularity = this.pool.granularity1()
           return closeValues(
             this.amountOutPrevious / granularity,
-            this.pool.calcOutByIn(this.amountInPrevious - 1, this.direction)
-              .out / granularity,
+            this.pool.calcOutByIn(this.amountInPrevious, this.direction).out /
+              granularity,
             precision,
           )
         } else {
           const granularity = this.pool.granularity0()
           return closeValues(
             this.amountInPrevious / granularity,
-            this.pool.calcOutByIn(this.amountOutPrevious - 1, this.direction)
-              .out / granularity,
+            this.pool.calcOutByIn(this.amountOutPrevious, this.direction).out /
+              granularity,
             precision,
           )
         }
@@ -1603,7 +1602,7 @@ export class Graph {
         ROUTER_DISTRIBUTION_PORTION
       const input = Math.floor((inputTotal as number) * routerPortion)
       amounts.set(l.tokenFrom.tokenId as string, (inputTotal as number) - input)
-      const output = pool.calcOutByInReal(input - 1, direction) // account for OBExecutor - 1
+      const output = pool.calcOutByInReal(input, direction)
 
       const vertNext = (vert as Vertice).getNeibour(edge) as Vertice
       const prevAmount = amounts.get(vertNext.token.tokenId as string)
