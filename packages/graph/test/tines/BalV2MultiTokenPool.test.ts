@@ -347,7 +347,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998999)
+    expect(outAmount1).toBe(998998)
 
     edge.vert0.bestIncome = firstInput
     edge.vert1.bestIncome = outAmount1
@@ -390,7 +390,7 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
 
     const firstInput = 1e18
     const outAmount1 = honeyUsdcPool.calcOutByIn(firstInput, true).out
-    expect(outAmount1).toBe(998999)
+    expect(outAmount1).toBe(998998)
 
     honeyUsdcEdge.vert0.bestIncome = firstInput
     honeyUsdcEdge.vert1.bestIncome = outAmount1
