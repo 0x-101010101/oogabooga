@@ -168,9 +168,6 @@ export const FEE_EXCEEDS_AMOUNT_MESSAGE = 'Not enough BERA to cover fees'
 
 export const OLD_BERA_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
 
-export const DEFAULT_SIMULATION_ADDRESS =
-  '0x590e3fa454Ae07A3cA7aC37383dcd459Dd0B20D8'
-
 export const TX_SPEED_TABS: TabItem[] = [
   { name: 'Low', value: 'slow' },
   { name: 'Mid', value: 'standard' },

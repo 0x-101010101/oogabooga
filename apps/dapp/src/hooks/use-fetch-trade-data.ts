@@ -6,7 +6,6 @@ import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { DEFAULT_SIMULATION_ADDRESS } from '@/lib/constants'
 import { mapData } from '@/lib/swap'
 import { isBerachainMainnet, isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -51,7 +50,7 @@ export const useFetchTradeData = () => {
       tokenOut: toTokenAddress,
       amount: tokenAmount,
       maxSlippage: debouncedSlippage / 100,
-      to: address ?? DEFAULT_SIMULATION_ADDRESS,
+      to: address,
       liquidityProviders:
         debouncedLiquidityProviders.length === allLiquidityProviders.length
           ? undefined
