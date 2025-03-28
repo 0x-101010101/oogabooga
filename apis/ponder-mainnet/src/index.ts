@@ -26,6 +26,7 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
   await context.db.insert(obRouterSwap).values({
     id: event.id,
     sender: event.args.sender,
+    origin: event.transaction.from,
     to: event.args.to,
     inputToken: event.args.inputToken,
     outputToken: event.args.outputToken,
