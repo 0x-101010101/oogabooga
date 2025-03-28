@@ -8,7 +8,6 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { _ } from '@oogabooga/core/radash'
 import { ChainId, LiquidityProviders, type Token } from '@oogabooga/graph'
 import {
   type BalV2PoolConstructorParams,
@@ -19,9 +18,8 @@ import {
 import type { Abi, Address } from 'abitype'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
-import { MultiCallAggregator } from 'src/MulticallAggregator'
 import { PermanentCache } from 'src/PermanentCache'
-import { TokenManager } from 'src/TokenManager'
+import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import { type Log, type PublicClient, decodeEventLog } from 'viem'
 import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
@@ -29,7 +27,6 @@ import {
   BalancerV2EventAbiBase,
   type BasePoolAbi,
 } from './abi/BalancerV2Event.abi'
-import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import {
   type EventHandlerMap,
   type EventTypes,
@@ -68,7 +65,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   protected readonly logPrefix: string
   protected readonly logFilter: LogFilter2
   protected readonly tokenManager: TokenManager
-  protected readonly multiCallAggregator: MultiCallAggregator
+  protected readonly client: PublicClient
 
   protected abstract _specificHandlers: EventHandlerMap<
     TSpecificAbi,
@@ -94,24 +91,16 @@ export abstract class BalancerV2ExtractorPoolBase<
     cacheDir: string,
     logFilter: LogFilter2,
     logPrefix: string,
-    multiCallAggregator?: MultiCallAggregator,
-    tokenManager?: TokenManager,
+    tokenManager: TokenManager,
   ) {
     this.logPrefix = logPrefix
     this.factories = factories
-    this.multiCallAggregator =
-      multiCallAggregator || new MultiCallAggregator(client)
+    this.client = client
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `${logPrefix}-${this.multiCallAggregator.chainId}`,
+      `${logPrefix}-${this.client.chain}`,
     )
-    this.tokenManager =
-      tokenManager ||
-      new TokenManager(
-        this.multiCallAggregator,
-        cacheDir,
-        `${logPrefix}Tokens-${this.multiCallAggregator.chainId}`,
-      )
+    this.tokenManager = tokenManager
     this._baseHandlers = {
       Swap: this.handleSwap.bind(this),
       PoolBalanceChanged: this.handlePoolBalanceChanged.bind(this),
@@ -172,56 +161,6 @@ export abstract class BalancerV2ExtractorPoolBase<
         this.fetchLatestPool(poolTracker),
       ),
     )
-  }
-
-  async updatePoolReserves() {
-    // Repeat every minute
-    await Bun.sleep(60_000)
-
-    const pools = this.poolMap
-      .values()
-      .filter((p) => p.status === PoolStatus.ValidPool)
-      .toArray()
-    const contracts = pools
-      .map((pool) => {
-        if (pool.status !== PoolStatus.ValidPool) {
-          return
-        }
-        return {
-          abi: BALANCERV2_VAULT_ABI,
-          address: pool.core.vault,
-          functionName: 'getPoolTokens',
-          args: [pool.core.poolId],
-        }
-      })
-      .filter((x) => x !== undefined)
-
-    logger.info(
-      `Updating balv2 pool reserves ${this.poolType} ${contracts.length}/${this.poolMap.size}`,
-      this.poolMap.values(),
-    )
-
-    invariant(
-      pools.length === contracts.length,
-      'Pool and contract lengths do not match',
-    )
-
-    const poolReserves = await this.multiCallAggregator.client.multicall({
-      allowFailure: false,
-      contracts: contracts,
-    })
-
-    for (const x of _.zip(pools, poolReserves)) {
-      const [pool, [_, res]] = x
-
-      if (pool.status !== PoolStatus.ValidPool) {
-        continue
-      }
-
-      pool.core.updateReserves(res as unknown as bigint[])
-    }
-
-    this.updatePoolReserves()
   }
 
   protected async fetchLatestPool(poolTracker: PoolTracker): Promise<void> {
@@ -588,7 +527,7 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     // temporary fix for self hosted Berachain Swap subgraph in ponder
     if (
-      this.multiCallAggregator.chainId === ChainId.BERACHAIN &&
+      this.client.chain?.id === ChainId.BERACHAIN &&
       (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
         factory.provider === LiquidityProviders.BerachainSwapWeighted)
     ) {
@@ -841,7 +780,7 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     // temporary fix for self hosted Berachain Swap subgraph in ponder
     if (
-      this.multiCallAggregator.chainId === ChainId.BERACHAIN &&
+      this.client.chain?.id === ChainId.BERACHAIN &&
       (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
         factory.provider === LiquidityProviders.BerachainSwapWeighted)
     ) {
@@ -925,8 +864,6 @@ export abstract class BalancerV2ExtractorPoolBase<
       )}ms and ${this.poolMap.size} pools)`,
     )
     this.started = true
-
-    // this.updatePoolReserves()
   }
 
   private async addPool(

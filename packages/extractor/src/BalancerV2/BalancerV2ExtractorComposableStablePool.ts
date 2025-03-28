@@ -9,8 +9,6 @@ import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2ComposableStablePoolCode,
   type LiquidityProviders,
-  isPromiseFulfilled,
-  isPromiseRejected,
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
@@ -21,7 +19,6 @@ import {
 } from '@oogabooga/graph/tines'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
-import type { MultiCallAggregator } from 'src/MulticallAggregator'
 import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
@@ -30,6 +27,7 @@ import {
   type Log,
   type PublicClient,
   decodeEventLog,
+  toHex,
 } from 'viem'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
@@ -57,13 +55,20 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     ComposableStableAddingFields
   >
   protected poolType = SupportedPoolTypes.ComposableStable
+  private readonly PACKED_AMPLIFICATION_DATA_SLOT = 9
+  private readonly _AMP_START_VALUE_OFFSET = 0
+  private readonly _AMP_END_VALUE_OFFSET = 64
+  private readonly _AMP_START_TIME_OFFSET = 128
+  private readonly _AMP_END_TIME_OFFSET = 192
+  private readonly _AMP_VALUE_BIT_LENGTH = 64
+  private readonly _AMP_TIMESTAMP_BIT_LENGTH = 64
+
   constructor(
     client: PublicClient,
     factories: FactoryBalancerV2[],
     cacheDir: string,
     logFilter: LogFilter2,
-    multiCallAggregator?: MultiCallAggregator,
-    tokenManager?: TokenManager,
+    tokenManager: TokenManager,
   ) {
     super(
       client,
@@ -71,7 +76,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       cacheDir,
       logFilter,
       'BalancerV2(ComposableStable)',
-      multiCallAggregator,
       tokenManager,
     )
 
@@ -121,6 +125,38 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
         `${this.logPrefix}: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
+  }
+
+  private decodeUint(word: Hex, offset: number, bitLength: number) {
+    const value = BigInt(word)
+
+    const mask = (1n << BigInt(bitLength)) - 1n
+
+    return (value >> BigInt(offset)) & mask
+  }
+  private getAmplificationData(amplificationData: Hex) {
+    return {
+      startValue: this.decodeUint(
+        amplificationData,
+        this._AMP_START_VALUE_OFFSET,
+        this._AMP_VALUE_BIT_LENGTH,
+      ),
+      endValue: this.decodeUint(
+        amplificationData,
+        this._AMP_END_VALUE_OFFSET,
+        this._AMP_VALUE_BIT_LENGTH,
+      ),
+      startTime: this.decodeUint(
+        amplificationData,
+        this._AMP_START_TIME_OFFSET,
+        this._AMP_TIMESTAMP_BIT_LENGTH,
+      ),
+      endTime: this.decodeUint(
+        amplificationData,
+        this._AMP_END_TIME_OFFSET,
+        this._AMP_TIMESTAMP_BIT_LENGTH,
+      ),
+    }
   }
 
   processSpecificLog(log: Log): EventType {
@@ -232,80 +268,87 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
     | undefined
   > {
-    const [poolIdErr, poolIdData] = await safeReliableTry(() =>
-      this.multiCallAggregator.call(
-        poolAddress,
-        BALANCERV2_BASE_POOL_ABI,
-        'getPoolId',
-      ),
+    const [poolIdErr, poolId] = await safeReliableTry(() =>
+      this.client.readContract({
+        address: poolAddress,
+        abi: BALANCERV2_BASE_POOL_ABI,
+        functionName: 'getPoolId',
+      }),
     )
 
     if (poolIdErr) {
       return safeError(poolIdErr)
     }
 
-    const poolId = poolIdData.returnValue as Hex
+    const [resultsErr, resultsData] = await safeReliableTry(() =>
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: factory.vault,
+            abi: BALANCERV2_VAULT_ABI,
+            functionName: 'getPoolTokens',
+            args: [poolId],
+          },
+          {
+            address: poolAddress,
+            abi: BALANCERV2_BASE_POOL_ABI,
+            functionName: 'getSwapFeePercentage',
+          },
+          {
+            address: poolAddress,
+            abi: COMPOSABLE_STABLE_POOL_ABI,
+            functionName: 'getAmplificationParameter',
+          },
+        ],
+      }),
+    )
 
-    const results = await Promise.allSettled([
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          factory.vault,
-          BALANCERV2_VAULT_ABI,
-          'getPoolTokens',
-          [poolId],
-        ),
-      ),
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          poolAddress,
-          BALANCERV2_BASE_POOL_ABI,
-          'getSwapFeePercentage',
-        ),
-      ),
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          poolAddress,
-          COMPOSABLE_STABLE_POOL_ABI,
-          'getAmplificationParameter',
-        ),
-      ),
-    ])
-
-    if (results.some(isPromiseRejected)) {
-      results.forEach((result) => {
-        if (isPromiseRejected(result)) {
-          logger.error(
-            `${this.logPrefix}: Data fetch has failed:  ${result.reason}`,
-          )
-        }
-      })
-
-      return safeResult(undefined)
+    if (resultsErr) {
+      return safeError(resultsErr)
     }
 
     const [
-      [poolTokensErr, poolTokensData],
-      [swapFeePercentageErr, swapFeePercentageData],
-      [amplificationParameterErr, amplificationParameterData],
-    ] = results.filter(isPromiseFulfilled).map(({ value }) => value)
-
-    if (poolTokensErr) return safeError(poolTokensErr)
-    if (swapFeePercentageErr) return safeError(swapFeePercentageErr)
-    if (amplificationParameterErr) return safeError(amplificationParameterErr)
-
-    const [tokens, balances, lastChangeBlock] = poolTokensData.returnValue as [
-      Address[],
-      bigint[],
-      bigint,
-    ]
-    const swapFeePercentage = swapFeePercentageData.returnValue as bigint
-    const [amplificationParameterValue, , amplificationParameterPrecision] =
-      amplificationParameterData.returnValue as [bigint, boolean, bigint]
+      [tokens, [...balances], lastChangeBlock],
+      swapFeePercentage,
+      [
+        amplificationParameterValue,
+        amplificationParameterChange,
+        amplificationParameterPrecision,
+      ],
+    ] = resultsData
 
     // Pool not found
     if (!amplificationParameterValue || !amplificationParameterPrecision) {
-      logger.info(`${this.logPrefix}: Pool not found-${poolIdData}`)
+      logger.info(`${this.logPrefix}: Pool not found-${poolId}`)
       return safeResult(undefined)
+    }
+
+    let startAmplificationChangeTime = 0n
+    let startAmplificationValue = 0n
+    let endAmplificationChangeTime = 0n
+    let endAmplificationValue = amplificationParameterValue
+
+    if (amplificationParameterChange) {
+      // we need to fetch the prerequisite data for the amp value calculation
+      const [amplificationPackedDataErr, amplificationPackedDataData] =
+        await safeReliableTry(() =>
+          this.client.getStorageAt({
+            address: poolAddress,
+            slot: toHex(this.PACKED_AMPLIFICATION_DATA_SLOT),
+          }),
+        )
+
+      if (amplificationPackedDataErr)
+        return safeError(amplificationPackedDataErr)
+
+      const { startTime, endTime, endValue, startValue } =
+        this.getAmplificationData(amplificationPackedDataData as Hex)
+
+      startAmplificationChangeTime = startTime
+      startAmplificationValue = startValue
+      endAmplificationChangeTime = endTime
+      endAmplificationValue = endValue
     }
 
     invariant(
@@ -324,38 +367,45 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return safeResult(undefined)
     }
 
-    const ratesResults = await Promise.all(
-      knownTokens.map(({ address }) =>
-        safeReliableTry(() =>
-          this.multiCallAggregator.call(
-            poolAddress,
-            COMPOSABLE_STABLE_POOL_ABI,
-            'getTokenRate',
-            [address],
+    const [tokenRatesCacheErr, tokenRatesCacheData] = await safeReliableTry(
+      () =>
+        this.client.multicall({
+          allowFailure: false,
+          contracts: knownTokens.map(
+            ({ address }) =>
+              ({
+                address: poolAddress,
+                abi: COMPOSABLE_STABLE_POOL_ABI,
+                functionName: 'getTokenRate',
+                args: [address],
+              }) as const,
           ),
-        ),
-      ),
+        }),
     )
 
-    const tokenRatesCache = []
+    if (tokenRatesCacheErr) return safeError(tokenRatesCacheErr)
+    const tokenRatesCache: bigint[] = []
 
-    for (const [tokenRateCacheErr, tokenRateCacheData] of ratesResults) {
-      if (tokenRateCacheErr) return safeError(tokenRateCacheErr)
+    for (const [index, tokenRateCache] of tokenRatesCacheData.entries()) {
+      if (tokenRateCache === undefined)
+        return safeError(
+          new Error(`Token Rate cache not found for ${knownTokens[index]}`),
+        )
 
-      tokenRatesCache.push(tokenRateCacheData.returnValue as bigint)
+      tokenRatesCache.push(tokenRateCache)
     }
 
     return safeResult({
       vault: factory.vault,
       tokens: knownTokens,
-      poolId: poolIdData.returnValue as Hex,
+      poolId,
       fee: swapFeePercentage,
       reserves: balances,
       ampPrecision: amplificationParameterPrecision,
-      startAmplificationChangeTime: 0n,
-      startAmplificationValue: 0n,
-      endAmplificationChangeTime: 0n,
-      endAmplificationValue: amplificationParameterValue,
+      startAmplificationChangeTime,
+      startAmplificationValue,
+      endAmplificationChangeTime,
+      endAmplificationValue,
       blockNumber: Number(lastChangeBlock),
       tokenRatesCache,
     })

@@ -9,8 +9,6 @@ import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2WeightedPoolCode,
   type LiquidityProviders,
-  isPromiseFulfilled,
-  isPromiseRejected,
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
@@ -21,15 +19,8 @@ import {
 } from '@oogabooga/graph/tines'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
-import type { MultiCallAggregator } from 'src/MulticallAggregator'
 import type { TokenManager } from 'src/TokenManager'
-import {
-  type Address,
-  type Hex,
-  type Log,
-  type PublicClient,
-  decodeEventLog,
-} from 'viem'
+import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { WeightedPoolAbi } from './abi/BalancerV2Event.abi'
@@ -59,8 +50,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     factories: FactoryBalancerV2[],
     cacheDir: string,
     logFilter: LogFilter2,
-    multiCallAggregator?: MultiCallAggregator,
-    tokenManager?: TokenManager,
+    tokenManager: TokenManager,
   ) {
     super(
       client,
@@ -68,7 +58,6 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       cacheDir,
       logFilter,
       'BalancerV2(Weighted)',
-      multiCallAggregator,
       tokenManager,
     )
 
@@ -161,80 +150,46 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
   ): SafePromise<
     (WeightedPoolCoreConstructorParams & { blockNumber: number }) | undefined
   > {
-    const [poolIdErr, poolIdData] = await safeReliableTry(() =>
-      this.multiCallAggregator.call(
-        poolAddress,
-        BALANCERV2_BASE_POOL_ABI,
-        'getPoolId',
-      ),
+    const [poolIdErr, poolId] = await safeReliableTry(() =>
+      this.client.readContract({
+        address: poolAddress,
+        abi: BALANCERV2_BASE_POOL_ABI,
+        functionName: 'getPoolId',
+      }),
     )
 
     if (poolIdErr) {
       return safeError(poolIdErr)
     }
 
-    const poolId = poolIdData.returnValue as Hex
+    const [resultsErr, results] = await safeReliableTry(() =>
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: factory.vault,
+            abi: BALANCERV2_VAULT_ABI,
+            functionName: 'getPoolTokens',
+            args: [poolId],
+          },
+          {
+            address: poolAddress,
+            abi: BALANCERV2_BASE_POOL_ABI,
+            functionName: 'getSwapFeePercentage',
+          },
+          {
+            address: poolAddress,
+            abi: WEIGHTED_POOL_ABI,
+            functionName: 'getNormalizedWeights',
+          },
+        ],
+      }),
+    )
 
-    const results = await Promise.allSettled([
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          factory.vault,
-          BALANCERV2_VAULT_ABI,
-          'getPoolTokens',
-          [poolId],
-        ),
-      ),
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          poolAddress,
-          BALANCERV2_BASE_POOL_ABI,
-          'getSwapFeePercentage',
-        ),
-      ),
-      safeReliableTry(() =>
-        this.multiCallAggregator.call(
-          poolAddress,
-          WEIGHTED_POOL_ABI,
-          'getNormalizedWeights',
-        ),
-      ),
-    ])
+    if (resultsErr) return safeError(resultsErr)
 
-    if (results.some(isPromiseRejected)) {
-      results.forEach((result) => {
-        if (isPromiseRejected(result)) {
-          logger.error(
-            `${this.logPrefix}: Weighted data fetch has failed:  ${result.reason}`,
-          )
-        }
-      })
-
-      return safeResult(undefined)
-    }
-
-    const [
-      [poolTokensErr, poolTokensData],
-      [swapFeePercentageErr, swapFeePercentageData],
-      [normalizedWeightsErr, normalizedWeightsData],
-    ] = results.filter(isPromiseFulfilled).map(({ value }) => value)
-
-    if (poolTokensErr) return safeError(poolTokensErr)
-    if (swapFeePercentageErr) return safeError(swapFeePercentageErr)
-    if (normalizedWeightsErr) return safeError(normalizedWeightsErr)
-
-    const [tokens, balances, lastChangeBlock] = poolTokensData.returnValue as [
-      Address[],
-      bigint[],
-      bigint,
-    ]
-    const swapFeePercentage = swapFeePercentageData.returnValue as bigint
-    const normalizedWeights = normalizedWeightsData.returnValue as bigint[]
-
-    // Pool not found
-    if (!normalizedWeights) {
-      logger.info(`${this.logPrefix}:: Pool not found-${poolIdData}`)
-      return safeResult(undefined)
-    }
+    const [[tokens, [...reserves], lastChangeBlock], fee, [...weights]] =
+      results
 
     const knownTokens = (
       await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
@@ -252,11 +207,11 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     return safeResult({
       vault: factory.vault,
       tokens: knownTokens,
-      poolId: poolIdData.returnValue as Hex,
-      fee: swapFeePercentage,
-      reserves: balances,
+      poolId,
+      fee,
+      reserves,
       blockNumber: Number(lastChangeBlock),
-      weights: normalizedWeights,
+      weights,
     })
   }
 

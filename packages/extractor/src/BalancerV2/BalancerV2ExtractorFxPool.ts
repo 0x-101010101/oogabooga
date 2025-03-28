@@ -19,16 +19,9 @@ import {
 } from '@oogabooga/graph/tines'
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
-import type { MultiCallAggregator } from 'src/MulticallAggregator'
 import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
-import {
-  type Address,
-  type Hex,
-  type Log,
-  type PublicClient,
-  decodeEventLog,
-} from 'viem'
+import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { FxAggregatorAbi, FxPoolAbi } from './abi/BalancerV2Event.abi'
@@ -62,8 +55,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     factories: FactoryBalancerV2[],
     cacheDir: string,
     logFilter: LogFilter2,
-    multiCallAggregator?: MultiCallAggregator,
-    tokenManager?: TokenManager,
+    tokenManager: TokenManager,
   ) {
     super(
       client,
@@ -71,7 +63,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       cacheDir,
       logFilter,
       'BalancerV2(FX)',
-      multiCallAggregator,
       tokenManager,
     )
 
@@ -176,38 +167,29 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
   ): SafePromise<
     (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined
   > {
-    const [poolIdErr, poolIdData] = await safeReliableTry(() =>
-      this.multiCallAggregator.call(
-        poolAddress,
-        BALANCERV2_BASE_POOL_ABI,
-        'getPoolId',
-      ),
+    const [poolIdErr, poolId] = await safeReliableTry(() =>
+      this.client.readContract({
+        address: poolAddress,
+        abi: BALANCERV2_BASE_POOL_ABI,
+        functionName: 'getPoolId',
+      }),
     )
 
     if (poolIdErr) {
       return safeError(poolIdErr)
     }
 
-    const poolId = poolIdData.returnValue as Hex
-
-    logger.debug('Successfullt fetched poolid', poolId)
-
     const [poolTokensErr, poolTokensData] = await safeReliableTry(() =>
-      this.multiCallAggregator.call(
-        factory.vault,
-        BALANCERV2_VAULT_ABI,
-        'getPoolTokens', // derivatives replacement
-
-        [poolId],
-      ),
+      this.client.readContract({
+        address: factory.vault,
+        abi: BALANCERV2_VAULT_ABI,
+        functionName: 'getPoolTokens',
+        args: [poolId],
+      }),
     )
 
     if (poolTokensErr) return safeError(poolTokensErr)
-    const [tokens, reserves, lastChangeBlock] = poolTokensData.returnValue as [
-      Address[],
-      bigint[],
-      bigint,
-    ]
+    const [tokens, [...reserves], lastChangeBlock] = poolTokensData
 
     logger.debug('Successfully fetched poolTokens', {
       tokens,
@@ -233,45 +215,33 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     }
 
     const [fxPoolErr, fxPoolResults] = await safeReliableTry(() =>
-      this.multiCallAggregator.callSameBlock([
-        {
-          address: poolAddress,
-          abi: FX_POOL_ABI,
-          functionName: 'curve',
-        },
-        {
-          address: poolAddress,
-          abi: FX_POOL_ABI,
-          functionName: 'assimilator',
-          args: [tokens[0]],
-        },
-        {
-          address: poolAddress,
-          abi: FX_POOL_ABI,
-          functionName: 'assimilator',
-          args: [tokens[1]],
-        },
-      ]),
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'curve',
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'assimilator',
+            args: [tokens[0]],
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'assimilator',
+            args: [tokens[1]],
+          },
+        ],
+      }),
     )
 
     if (fxPoolErr) return safeError(fxPoolErr)
 
-    const [curveData, baseAssimilatorData, quoteAssimilatorData] =
-      fxPoolResults.returnValues
-
-    const curve = curveData as [
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-      Address,
-      Address,
-      Hex,
-    ]
-    const baseAssimilator = baseAssimilatorData as Address
-    const quoteAssimilator = quoteAssimilatorData as Address
+    const [[...curve], baseAssimilator, quoteAssimilator] = fxPoolResults
 
     logger.debug('Successfully fetched curve and assimilator', {
       curve,
@@ -280,12 +250,12 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     })
 
     if (!baseAssimilator || !quoteAssimilator) {
-      logger.info(`${this.logPrefix}: Assimilator not found-${poolIdData}`)
+      logger.info(`${this.logPrefix}: Assimilator not found-${poolId}`)
       return safeResult(undefined)
     }
 
     if (!curve) {
-      logger.info(`${this.logPrefix}: Curve not found-${poolIdData}`)
+      logger.info(`${this.logPrefix}: Curve not found-${poolId}`)
       return safeResult(undefined)
     }
 
@@ -300,75 +270,65 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     })
 
     const [oraclesErr, oracles] = await safeReliableTry(() =>
-      this.multiCallAggregator.callSameBlock([
-        {
-          address: baseAssimilator,
-          abi: ASSIMILATOR_ABI,
-          functionName: 'oracle',
-        },
-        {
-          address: quoteAssimilator,
-          abi: ASSIMILATOR_ABI,
-          functionName: 'oracle',
-        },
-      ]),
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: baseAssimilator,
+            abi: ASSIMILATOR_ABI,
+            functionName: 'oracle',
+          },
+          {
+            address: quoteAssimilator,
+            abi: ASSIMILATOR_ABI,
+            functionName: 'oracle',
+          },
+        ],
+      }),
     )
 
     if (oraclesErr) return safeError(oraclesErr)
 
-    const [baseOracleData, quoteOracleData] = oracles.returnValues
-
-    const baseOracle = baseOracleData as Address
-    const quoteOracle = quoteOracleData as Address
+    const [baseOracle, quoteOracle] = oracles
 
     logger.debug('Successfully fetched oracles', { baseOracle, quoteOracle })
 
     const [oraclesDataErr, oraclesData] = await safeReliableTry(() =>
-      this.multiCallAggregator.callSameBlock([
-        {
-          address: baseOracle,
-          abi: ORACLE_ABI,
-          functionName: 'latestRoundData',
-        },
-        {
-          address: quoteOracle,
-          abi: ORACLE_ABI,
-          functionName: 'latestRoundData',
-        },
-        {
-          address: baseOracle,
-          abi: ORACLE_ABI,
-          functionName: 'decimals',
-        },
-        {
-          address: quoteOracle,
-          abi: ORACLE_ABI,
-          functionName: 'decimals',
-        },
-      ]),
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: baseOracle,
+            abi: ORACLE_ABI,
+            functionName: 'latestRoundData',
+          },
+          {
+            address: quoteOracle,
+            abi: ORACLE_ABI,
+            functionName: 'latestRoundData',
+          },
+          {
+            address: baseOracle,
+            abi: ORACLE_ABI,
+            functionName: 'decimals',
+          },
+          {
+            address: quoteOracle,
+            abi: ORACLE_ABI,
+            functionName: 'decimals',
+          },
+        ],
+      }),
     )
 
     if (oraclesDataErr) return safeError(oraclesDataErr)
 
-    const [basePriceData, quotePriceData, baseDecimalsData, quoteDecimalsData] =
-      oraclesData.returnValues
-
-    const [, baseAnswer] = basePriceData as [
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-    ]
-    const [, quoteAnswer] = quotePriceData as [
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-      bigint,
-    ]
-    const baseDecimals = baseDecimalsData as number
-    const quoteDecimals = quoteDecimalsData as number
+    const [
+      [...[, baseAnswer]],
+      [...[, quoteAnswer]],
+      baseDecimals,
+      quoteDecimals,
+    ] = oraclesData
 
     logger.debug('Successfully fetched oracles data', {
       baseAnswer,
@@ -408,34 +368,34 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     quoteOracle: Address,
   ) {
     const [aggregatorsDataErr, aggregatorsData] = await safeReliableTry(() =>
-      this.multiCallAggregator.callSameBlock([
-        {
-          address: baseOracle,
-          abi: ORACLE_ABI,
-          functionName: 'aggregator',
-        },
-        {
-          address: quoteOracle,
-          abi: ORACLE_ABI,
-          functionName: 'aggregator',
-        },
-      ]),
+      this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: baseOracle,
+            abi: ORACLE_ABI,
+            functionName: 'aggregator',
+          },
+          {
+            address: quoteOracle,
+            abi: ORACLE_ABI,
+            functionName: 'aggregator',
+          },
+        ],
+      }),
     )
 
     if (aggregatorsDataErr) return safeError(aggregatorsDataErr)
 
-    const [baseAggregatorData, quoteAggregatorData] =
-      aggregatorsData.returnValues
-    const baseAggreagator = baseAggregatorData as Address
-    const quoteAggreagator = quoteAggregatorData as Address
+    const [baseAggregator, quoteAggregator] = aggregatorsData
 
     logger.debug('Successfully fetched aggregators', {
-      baseAggreagator,
-      quoteAggreagator,
+      baseAggregator,
+      quoteAggregator,
     })
 
-    this.registerTokenAggregator(baseAggreagator, baseToken)
-    this.registerTokenAggregator(quoteAggreagator, quoteToken)
+    this.registerTokenAggregator(baseAggregator, baseToken)
+    this.registerTokenAggregator(quoteAggregator, quoteToken)
   }
 
   private registerTokenAggregator(aggregator: Address, token: Address) {

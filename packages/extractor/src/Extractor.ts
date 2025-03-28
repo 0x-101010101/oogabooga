@@ -254,7 +254,6 @@ export class Extractor {
           args.factoriesComposableStableBalancerV2,
           args.cacheDir,
           this.logFilter,
-          this.multiCallAggregator,
           this.tokenManager,
         )
     }
@@ -264,7 +263,6 @@ export class Extractor {
         args.factoriesFxBalancerV2,
         args.cacheDir,
         this.logFilter,
-        this.multiCallAggregator,
         this.tokenManager,
       )
     }
@@ -274,7 +272,6 @@ export class Extractor {
         args.factoriesWeightedBalancerV2,
         args.cacheDir,
         this.logFilter,
-        this.multiCallAggregator,
         this.tokenManager,
       )
     }
