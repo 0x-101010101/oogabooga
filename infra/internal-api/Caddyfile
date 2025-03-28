@@ -85,5 +85,9 @@
         handle /gas/* {
             reverse_proxy {$GAS_HOST}
         }
+
+         handle /twap/* {
+            reverse_proxy {$TWAP_HOST}
+        }
     }
 }

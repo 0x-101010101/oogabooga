@@ -1,0 +1,83 @@
+import { t, tAddress, tHex } from '@oogabooga/core/elysia'
+
+export const userAccountSchema = t.Object({
+  owner: tAddress(),
+  chainId: t.Number(),
+  feeToken: tAddress(),
+})
+
+export const existingAccountSchema = t.Object({
+  chainId: t.Number(),
+  eoa: tAddress(),
+})
+
+export const userAutomationsSchema = t.Object({
+  registryId: t.String(),
+  status: t.Number({ default: 0 }),
+  eoa: tAddress(),
+})
+
+export const userTradesSchema = t.Object({
+  subscriptionId: t.String(),
+})
+
+export const deploymentStatusSchema = t.Object({
+  taskId: t.String(),
+  chainId: t.Number(),
+})
+
+export const indexTransactionSchema = t.Object({
+  txHash: t.String(),
+  chainId: t.Number(),
+})
+
+export const userSubAccountSchema = t.Object({
+  eoa: tAddress(),
+  chainId: t.Number(),
+  feeToken: tAddress(),
+  feeEstimate: t.String(),
+  inputToken: tAddress(),
+  inputAmount: t.String(),
+  perIterationAmount: t.String(),
+  outputToken: t.String(),
+  outputAmount: t.String(),
+  metadata: t.String(),
+  precomputedAddress: tAddress(),
+})
+
+export const brahmaDeploymentParamsSchema = t.Object({
+  eoa: tAddress(),
+  chainId: t.Number(),
+  feeToken: tAddress(),
+  feeEstimate: t.String(),
+  inputToken: tAddress(),
+  inputAmount: t.String(),
+  feeEstimateSignature: tHex(),
+  subAccountPolicyCommit: t.String(),
+  subscriptionDraftID: t.String(),
+  userSignature: tHex(),
+  metadata: t.String(),
+})
+
+export const subscribeToAutomationSchema = t.Object({
+  eoa: tAddress(),
+  chainId: t.Number(),
+  feeEstimate: t.String(),
+  inputToken: tAddress(),
+  inputAmount: t.String(),
+  perIterationAmount: t.String(),
+  outputToken: t.String(),
+  outputAmount: t.String(),
+  metadata: t.String(),
+  existingConsoleAddress: tAddress(),
+})
+
+export const userWithdrawSchema = t.Object({
+  chainId: t.Number(),
+  existingConsoleAddress: tAddress(),
+  eoa: tAddress(),
+  subAccountAddress: tAddress(),
+  consoleAddress: tAddress(),
+  targetToken: tAddress(),
+  allocatedToken: tAddress(),
+})
