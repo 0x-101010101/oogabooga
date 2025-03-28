@@ -25,6 +25,8 @@ import {
   getBigInt,
 } from './Utils.js'
 
+const unpricedTokens = new Set<string>()
+
 const ROUTER_DISTRIBUTION_PORTION = 65535
 
 export const routeLegSchema = z.object({
@@ -708,9 +710,12 @@ export class Graph {
             )}`,
         )
       if (v.price === 0)
-        logger.error(
-          `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
-        )
+        if (!unpricedTokens.has(v.token.address.toLowerCase())) {
+          logger.error(
+            `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
+          )
+          unpricedTokens.add(v.token.address.toLowerCase())
+        }
       v.gasPrice = gasPriceChainId / v.price
     })
   }
