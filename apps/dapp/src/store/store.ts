@@ -36,6 +36,7 @@ interface OBState {
   shownSwapReceiptIndex: number
   isFrozenTradeData: boolean
   isRefreshing: boolean
+  showDelegationPopup: boolean
 }
 
 type OBAction = {
@@ -60,6 +61,7 @@ type OBAction = {
   setShownSwapReceiptIndex: (index: number) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
+  setShowDelegationPopup: (showDelegationPopup: boolean) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -85,7 +87,10 @@ export const useStore = create<OBState & OBAction>(
       shownSwapReceiptIndex: -1,
       isFrozenTradeData: false,
       isRefreshing: false,
+      showDelegationPopup: false,
 
+      setShowDelegationPopup: (showDelegationPopup: boolean) =>
+        set(() => ({ showDelegationPopup })),
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),

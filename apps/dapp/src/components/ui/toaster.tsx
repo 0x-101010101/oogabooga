@@ -10,10 +10,15 @@ import {
 } from '@/components/ui/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { usePageSize } from '@/hooks/use-page-size'
+import { useOBStore } from '@/store/store'
 
 export function Toaster() {
   const { toasts, dismiss } = useToast()
   const { isMobile } = usePageSize()
+
+  const isDelegationPopupOpen = useOBStore.use.showDelegationPopup()
+
+  if (isDelegationPopupOpen) return null
 
   return (
     <ToastProvider swipeDirection="right">

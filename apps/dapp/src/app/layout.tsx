@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google'
 import './globals.css'
+import DelegatePopup from '@/components/delegate-popup/delegate-popup'
 import Footer from '@/components/footer/footer'
 import GoogleAnalytics from '@/components/google-analytics/google-analytics'
 import { Header } from '@/components/header/header'
@@ -59,12 +60,12 @@ export default function RootLayout({
           <div className="flex flex-col min-h-screen min-w-[320px] bg-[#151515]">
             <Header />
             {children}
+            <DelegatePopup />
             <Footer />
           </div>
           <Toaster />
           <NotificationBanner />
           <TradeAnalysisPopup />
-          {/*<DelegatePopup />*/}
         </Providers>
         <Analytics />
       </body>
