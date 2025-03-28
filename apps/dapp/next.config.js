@@ -20,6 +20,7 @@ const nextConfig = {
         pathname: '/static/**',
       },
     ],
+    domains: ['images.oogabooga.io'],
   },
   async headers() {
     return [

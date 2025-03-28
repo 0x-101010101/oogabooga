@@ -1,8 +1,5 @@
 'use client'
-
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useState } from 'react'
+import Image from 'next/image'
 
 type TokenAvatarProps = {
   tokenImageUrl: string | undefined
@@ -11,44 +8,28 @@ type TokenAvatarProps = {
 }
 
 const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>(
-    'loading',
-  )
-
   return (
-    <Avatar
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      <AvatarImage
-        onLoadingStatusChange={(status) => {
-          setStatus(status)
-        }}
-        src={tokenImageUrl}
-        alt={tokenName ?? 'token'}
-        width={`${size}px`}
-        height={`${size}px`}
-        style={{ width: `${size}px`, height: `${size}px` }}
-      />
-
-      <AvatarFallback>
-        {status === 'error' ? (
-          <div
-            style={{ height: `${size}px`, width: `${size}px` }}
-            className="rounded-full flex flex-row justify-center items-center bg-[#787878]"
-          >
-            <p>?</p>
-          </div>
-        ) : (
-          <Skeleton
-            style={{ height: `${size}px`, width: `${size}px` }}
-            className="rounded-full bg-[#787878]"
-          />
-        )}
-      </AvatarFallback>
-    </Avatar>
+    <div className="flex items-center justify-center w-fit h-fit">
+      {tokenImageUrl ? (
+        <Image
+          src={tokenImageUrl}
+          alt={tokenName ?? 'token'}
+          width={size}
+          height={size}
+          style={{ width: `${size}px`, height: `${size}px` }}
+          placeholder="blur"
+          blurDataURL="/blur-loader.svg"
+          className="rounded-full"
+        />
+      ) : (
+        <div
+          style={{ height: `${size}px`, width: `${size}px` }}
+          className="rounded-full flex flex-row justify-center items-center bg-[#787878]"
+        >
+          <p>?</p>
+        </div>
+      )}
+    </div>
   )
 }
 
