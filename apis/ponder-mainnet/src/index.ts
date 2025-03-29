@@ -17,6 +17,8 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
     bexQuote: event.args.bexQuote,
     kodiakQuote: event.args.kodiakQuote,
     blockNumber: Number(event.block.number),
+    contract: event.log.address,
+    logIndex: event.log.logIndex,
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
   })
@@ -35,6 +37,7 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
     slippage: event.args.slippage,
     referralCode: event.args.referralCode,
     chainId: context.network.chainId,
+    logIndex: event.log.logIndex,
     contract: event.log.address,
     blockNumber: Number(event.block.number),
     timestamp: new Date(Number(event.block.timestamp) * 1000),

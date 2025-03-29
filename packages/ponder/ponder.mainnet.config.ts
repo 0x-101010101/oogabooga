@@ -22,7 +22,12 @@ export const getConfig = ({
       OBExecutor: {
         network: 'berachain',
         abi: OBExecutorAbi,
-        address: '0xE06D3D174474C2C8dCcb973296Ebed49e6f6Cb5b',
+        address: [
+          '0xE06D3D174474C2C8dCcb973296Ebed49e6f6Cb5b',
+          '0xa154CCD02848068ceC1c16B3126EBb2BE73553Ed',
+          '0xfAF1Cb8F11373E37931892DC23e0c634b612b177',
+          '0xa700f8e594098a3607fFb603c91e9DFd37017Cf7',
+        ],
         startBlock: 324512,
       },
       OBRouterV1: {
