@@ -42,7 +42,7 @@ const DelegatePopup = () => {
   return (
     <>
       {showDelegatePopup && (
-        <div className="relative ml-8 ">
+        <div className="relative ml-8 z-50">
           <div
             className={` bg-mainblack flex flex-col justify-between items-start absolute right-4 bottom-4 rounded-xl border border-[#404040] w-full md:w-[540px]`}
             style={{

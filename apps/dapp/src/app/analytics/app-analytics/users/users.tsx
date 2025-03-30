@@ -1,13 +1,15 @@
 'use client'
 import UsersChart from '@/app/analytics/app-analytics/users/users-chart'
-import { DEFAULT_TIMEFRAME, TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
+import { TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useState } from 'react'
 
+const DEFAULT_USER_TIMEFRAME = 'week'
+
 const Users = () => {
-  const [timeframe, setTimeframe] = useState<TimeUnit>(DEFAULT_TIMEFRAME)
+  const [timeframe, setTimeframe] = useState<TimeUnit>(DEFAULT_USER_TIMEFRAME)
 
   return (
     <ObCard

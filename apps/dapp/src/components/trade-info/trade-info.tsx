@@ -51,8 +51,8 @@ const TradeInfo = ({
 
   const gasCost = estimatedGasCost
     ? isTokenAmount && estimatedGasCost > MIN_GAS_COST
-      ? roundAmount(estimatedGasCost)
-      : `${`<$${MIN_GAS_COST}`}`
+      ? `$${roundAmount(estimatedGasCost)}`
+      : `<$${MIN_GAS_COST}`
     : '-'
 
   const isFetching = isRefreshing || isLoading

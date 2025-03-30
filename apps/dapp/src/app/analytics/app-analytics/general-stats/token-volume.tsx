@@ -26,10 +26,10 @@ const TokenVolume = ({ data, isLoading, isError }: TokenVolumeProps) => {
 
   const [curSorting24hType, setCurSorting24hType] = useState<
     SortingType | undefined
-  >(undefined)
+  >('desc')
   const [curSortingTotalType, setCurSortingTotalType] = useState<
     SortingType | undefined
-  >('desc')
+  >(undefined)
 
   const tokenListAddresses = useMemo(
     () =>

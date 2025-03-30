@@ -60,8 +60,9 @@ export default function RootLayout({
           <div className="flex flex-col min-h-screen min-w-[320px] bg-[#151515]">
             <Header />
             {children}
-            <DelegatePopup />
             <Footer />
+
+            <DelegatePopup />
           </div>
           <Toaster />
           <NotificationBanner />
