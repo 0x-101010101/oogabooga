@@ -35,8 +35,9 @@ export async function getTokenPrices(inputs: TGetTokenPrices[]) {
   if (error) return safeErrorStr('Failed to fetch Token prices')
 
   return safeResult(
-    results
-      .reduce((acc: TokenPrice[], res) => acc.concat(res.getTokenPrices), [])
-      .filter((i) => i !== null),
+    results.reduce(
+      (acc: TokenPrice[], res) => acc.concat(res.getTokenPrices),
+      [],
+    ),
   )
 }

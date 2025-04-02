@@ -8,7 +8,7 @@ import { DateTime } from 'luxon'
 import { type Address, erc20Abi, zeroAddress } from 'viem'
 import { getDateBucketPonder } from './Utils'
 import { CHAIN_ID, coreDb, ponderDb, publicClient } from './config'
-import type { TokenPriceInput } from './graph'
+import type { TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrices } from './graph/price'
 import type { TimeUnit } from './types'
 
@@ -82,6 +82,21 @@ export async function getPriceAndVolume(
   )
   if (allPricesError) return safeErrorStr(allPricesError)
 
+  const allEntries = allPrices.map((price, i) => ({
+    price: price,
+    token: tokens[i],
+  }))
+
+  const validEntries = allEntries.filter(
+    (entry): entry is { price: TokenPrice; token: TokenPriceInput } =>
+      entry.price !== null,
+  )
+
+  if (validEntries.length < tokens.length) {
+    const missingCount = tokens.length - validEntries.length
+    logger.warning(`Prices not found for ${missingCount} tokens`)
+  }
+
   const decimalsResults = await publicClient.multicall({
     contracts: allPrices.map((entry) => ({
       allowFailure: false,
@@ -98,18 +113,19 @@ export async function getPriceAndVolume(
   }
 
   return safeResult(
-    allPrices.map(({ address, priceUsd }, i) => {
-      const volume =
-        tokens.find((t) => (isNative ? zeroAddress : t.address === address))
-          ?.volume ?? 0
-      const price = new BigNumber(priceUsd)
-      const decimals = Number(decimalsResults[i].result)
-      const totalVolume = price.multipliedBy(volume).dividedBy(10 ** decimals)
+    validEntries.map(({ price, token }, i) => {
+      const priceBN = new BigNumber(price.priceUsd)
+      const address = price.address
+      const decimals = Number(decimalsResults[i].result) ?? 18
+
+      const totalVolume = priceBN
+        .multipliedBy(token.volume)
+        .dividedBy(10 ** decimals)
       return {
         address: isNative ? zeroAddress : (address as Address),
         networkId: CHAIN_ID,
         priceUsd: price,
-        volume: BigInt(volume),
+        volume: BigInt(token.volume),
         totalVolume,
         timestamp: tokens[0].timestamp,
       }
@@ -182,12 +198,14 @@ export const runDailyVolumeCron = async () => {
   logger.info(`[Volume Cron]: Added volume entries for ${prices.length} assets`)
 }
 
-runDailyVolumeCron()
-  .then(() => {
-    logger.info('Finished successfully')
-    process.exit(0)
-  })
-  .catch((err) => {
-    logger.error('Error encountered', err)
-    process.exit(1)
-  })
+if (import.meta.main) {
+  runDailyVolumeCron()
+    .then(() => {
+      logger.info('Finished successfully')
+      process.exit(0)
+    })
+    .catch((err) => {
+      logger.error('Error encountered', err)
+      process.exit(1)
+    })
+}

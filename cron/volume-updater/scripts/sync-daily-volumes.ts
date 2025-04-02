@@ -8,7 +8,7 @@ import { CHAIN_ID, coreDb } from '../config'
 import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
-const startTime = new Date('2025-02-26T22:00:00Z') // last sync date
+const startTime = new Date('2025-02-06T00:00:00Z') // last sync date
 const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
 export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
@@ -119,12 +119,14 @@ async function runVolumeUpdaterForPeriod(
   }
 }
 
-runVolumeUpdaterForPeriod(startTime, today)
-  .then(() => {
-    logger.info('Volume updater finished for the entire period.')
-    process.exit(0)
-  })
-  .catch((err) => {
-    logger.error('Error encountered during volume updater for period', err)
-    process.exit(1)
-  })
+if (import.meta.main) {
+  runVolumeUpdaterForPeriod(startTime, today)
+    .then(() => {
+      logger.info('Volume updater finished for the entire period.')
+      process.exit(0)
+    })
+    .catch((err) => {
+      logger.error('Error encountered during volume updater for period', err)
+      process.exit(1)
+    })
+}

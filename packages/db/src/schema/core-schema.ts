@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { address } from './main-schema'
 
@@ -79,4 +80,40 @@ export const tokenTags = pgTable(
     }),
   },
   (t) => [primaryKey({ columns: [t.tagId, t.tokenId] })],
+)
+
+export const feesData = pgTable(
+  'fees_data',
+  {
+    outputToken: address('output_token').notNull(),
+    sender: address('sender').notNull(),
+    txFrom: address('tx_from').notNull(),
+    txnHash: text('txn_hash').notNull(),
+    timetsamp: timestamp('timetsamp').notNull(),
+    totalFee: numeric('total_fee').notNull(),
+    positiveSlippage: numeric('positive_slippage').notNull(),
+    positiveSlippageInUsd: numeric('positive_slippage_in_usd').notNull(),
+    executorFee: numeric('executor_fee').notNull(),
+    executorFeeInUsd: numeric('executor_fee_in_usd').notNull(),
+    feeInAsset: numeric('fee_in_asset').notNull(),
+    price: decimal('price'),
+  },
+  (table) => ({
+    pk: [
+      primaryKey({
+        name: 'fees-pk',
+        columns: [table.txnHash],
+      }),
+    ],
+    uniqueIdx: uniqueIndex('unique_idx_asset').on(table.txnHash),
+    idx_asset_tx_hash: index('idx_asset_tx_hash').on(
+      table.outputToken,
+      table.txnHash,
+    ),
+    idx_asset_user: index('idx_asset_user').on(
+      table.outputToken,
+      table.sender,
+      table.txFrom,
+    ),
+  }),
 )
