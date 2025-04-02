@@ -11,10 +11,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "dev": "tsc -w",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
-    "prepublishOnly": "bun run build",
-    "test": "vitest run -c ./vitest.config.ts",
-    "test:debug": "vitest --inspect-brk --no-file-parallelism run -c ./vitest.config.ts",
-    "test:watch": "vitest dev -c ./vitest.config.ts"
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@oogabooga/core": "workspace:*",
