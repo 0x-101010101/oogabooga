@@ -13,7 +13,7 @@ const LegendItem = ({
 }: LegendItemProps) => {
   return (
     <div
-      className="flex flex-row gap-1 items-center cursor-pointer hover:opacity-80"
+      className="flex flex-row gap-1 items-center cursor-pointer hover:opacity-80 w-full"
       onMouseOver={() => handleMouseOver(legend.liquidityProvider)}
       onMouseOut={handleMouseOut}
     >
@@ -22,7 +22,9 @@ const LegendItem = ({
         //@ts-ignore
         style={{ backgroundColor: `${legend.color}` }}
       />
-      <p className="text-[11px]">{formatLPName(legend.liquidityProvider)}</p>
+      <p className="text-[11px]  w-full">
+        {formatLPName(legend.liquidityProvider)}
+      </p>
     </div>
   )
 }
