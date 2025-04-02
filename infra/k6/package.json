@@ -3,7 +3,7 @@
   "module": "index.ts",
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*",
-    "@types/k6": "1.0.1"
+    "@types/k6": "1.0.2"
   },
   "type": "module",
   "dependencies": {
