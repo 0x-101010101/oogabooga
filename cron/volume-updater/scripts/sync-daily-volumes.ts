@@ -42,8 +42,10 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   const [nativeErr, nativePrice] = await getPriceAndVolume(nativeEntries, true)
   const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
-  if (tokenErr || nativeErr) {
-    logger.warning(`[Volume Cron Error]: failed to get asset prices`)
+  if (nativeErr || tokenErr) {
+    logger.warning(
+      `[Volume Cron Error]: failed to get asset prices ${nativeErr ?? tokenErr}`,
+    )
     return
   }
 
@@ -86,7 +88,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
           date: new Date(entry.timestamp * 1000),
           volume: entry.volume.toString(),
           total_volume: entry.totalVolume.toString(),
-          price: entry.priceUsd.toString(),
+          price: entry.priceUsd.priceUsd.toString(),
         })),
       )
     }),

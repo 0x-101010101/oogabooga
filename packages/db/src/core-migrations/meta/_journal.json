@@ -36,6 +36,13 @@
       "when": 1743517768791,
       "tag": "0004_fancy_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1743594144861,
+      "tag": "0005_normal_rumiko_fujikawa",
+      "breakpoints": true
     }
   ]
 }

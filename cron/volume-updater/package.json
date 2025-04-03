@@ -10,7 +10,8 @@
     "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty",
     "parse:fees": "bun run ./scripts/fees/parse-swap-fees-csv.ts 2>&1 | bunx pino-pretty",
     "sync": "bun run ./scripts/sync-daily-volumes.ts 2>&1 | bunx pino-pretty",
-    "sync:fees": "bun run ./scripts/fees/sync-user-fees.ts 2>&1 | bunx pino-pretty"
+    "sync:fees": "bun run ./scripts/fees/sync-user-fees.ts 2>&1 | bunx pino-pretty",
+    "write:volume": "bun run ./scripts/fees/query-user-volumes.ts 2>&1 | bunx pino-pretty"
   },
   "type": "module",
   "dependencies": {

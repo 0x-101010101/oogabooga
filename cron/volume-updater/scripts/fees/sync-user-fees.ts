@@ -20,6 +20,7 @@ interface TCodexInput {
   timestamp: number
   sender: Address
   txFrom: Address
+  amountOut: bigint
   totalFee: bigint
   executorFee: bigint
   positiveSlippage: bigint
@@ -116,7 +117,8 @@ export async function getAssetPrices(tokens: TCodexInput[], isNative: boolean) {
 
   return safeResult(
     validEntries.map(({ price, token }, i) => {
-      const priceBN = new BigNumber(2.585126603300388)
+      const priceBN = new BigNumber(price.priceUsd)
+      const volumeBN = new BigNumber(Number(token.amountOut))
       const decimals = Number(decimalsResults[i].result) ?? 18
 
       const fee = new BigNumber(token.totalFee.toString())
@@ -124,6 +126,8 @@ export async function getAssetPrices(tokens: TCodexInput[], isNative: boolean) {
       const positiveSlippage = new BigNumber(token.positiveSlippage.toString())
 
       const totalFeeInUsd = priceBN.multipliedBy(fee).dividedBy(10 ** decimals)
+      const volume = priceBN.multipliedBy(volumeBN).dividedBy(10 ** decimals)
+
       const executorFeeInUsd = priceBN
         .multipliedBy(executorFee)
         .dividedBy(10 ** decimals)
@@ -138,6 +142,7 @@ export async function getAssetPrices(tokens: TCodexInput[], isNative: boolean) {
         executorFeeInUsd: executorFeeInUsd.toNumber(),
         positiveSlippage: positiveSlippage.toNumber(),
         positiveSlippageInUsd: positiveSlippageInUsd.toNumber(),
+        amountOut: BigInt(Math.floor(volume.toNumber())),
         txnHash: token.txnHash,
         address: isNative ? zeroAddress : (price.address as Address),
         networkId: CHAIN_ID,
@@ -167,6 +172,7 @@ export const main = async () => {
         address: res.outputToken,
         timestamp: res.blockTime,
         sender: res.sender,
+        amountOut: res.amountOut,
         txFrom: res.txFrom as Address,
         txnHash: res.txHash as Address,
         executorFee: res.executorFee,
@@ -181,6 +187,7 @@ export const main = async () => {
         address: res.outputToken,
         timestamp: res.blockTime,
         sender: res.sender,
+        amountOut: res.amountOut,
         txFrom: res.txFrom as Address,
         txnHash: res.txHash as Address,
         executorFee: res.executorFee,
@@ -193,7 +200,9 @@ export const main = async () => {
     const [tokenErr, tokenFees] = await getAssetPrices(tokenEntries, false)
 
     if (tokenErr || nativeErr) {
-      logger.warning(`[Volume Cron Error]: failed to get asset prices`)
+      logger.warning(
+        `[Volume Cron Error]: failed to get asset prices ${nativeErr ?? tokenErr}`,
+      )
       return
     }
 
@@ -201,6 +210,7 @@ export const main = async () => {
     const entriesToInsert = [...nativeFees, ...tokenFees].map((entry) => ({
       outputToken: entry.address,
       txnHash: entry.txnHash,
+      amountOut: entry.amountOut,
       timetsamp: new Date(entry.timestamp * 1000),
       totalFee: String(entry.totalFee),
       feeInAsset: String(entry.feeInAsset),

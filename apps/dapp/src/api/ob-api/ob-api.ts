@@ -370,4 +370,32 @@ export const getTokenVolumeStats = async (
 
   return volumeData
 }
-// App analytics requests end
+
+export const getUserTradingFeesVolume = async (
+  chainId: SupportedChainIds,
+  address: Address,
+) => {
+  const infoClient = getInfoClient(chainId)
+  const result = await infoClient.info.fees['user-rewards'].get({
+    $query: { address: address.toLowerCase() as Address },
+  })
+
+  if (result.error) {
+    throw new Error(result.error.message)
+  }
+
+  return result.data
+}
+
+export const getUserRanks = async (chainId: SupportedChainIds) => {
+  const infoClient = getInfoClient(chainId)
+  const result = await infoClient.info.fees['user-reward-rank'].get({
+    $query: {},
+  })
+
+  if (result.error) {
+    throw new Error(result.error.message)
+  }
+
+  return result.data
+}

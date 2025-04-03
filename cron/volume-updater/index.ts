@@ -97,11 +97,12 @@ export async function getPriceAndVolume(
     logger.warning(`Prices not found for ${missingCount} tokens`)
   }
 
+  const addresses = validEntries.map(({ price }) => price.address as Address)
   const decimalsResults = await publicClient.multicall({
-    contracts: allPrices.map((entry) => ({
+    contracts: addresses.map((address) => ({
       allowFailure: false,
       batchSize: 0,
-      address: entry.address as Address,
+      address: address as Address,
       abi: erc20Abi,
       functionName: 'decimals',
       args: [],
@@ -115,7 +116,7 @@ export async function getPriceAndVolume(
   return safeResult(
     validEntries.map(({ price, token }, i) => {
       const priceBN = new BigNumber(price.priceUsd)
-      const address = price.address
+      const address = token.address
       const decimals = Number(decimalsResults[i].result) ?? 18
 
       const totalVolume = priceBN
@@ -171,7 +172,9 @@ export const runDailyVolumeCron = async () => {
   const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
   if (nativeErr || tokenErr) {
-    logger.warning(`[Volume Cron Error]: failed to get asset prices`)
+    logger.warning(
+      `[Volume Cron Error]: failed to get asset prices ${nativeErr ?? tokenErr}`,
+    )
     return
   }
 

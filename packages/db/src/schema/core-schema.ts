@@ -13,7 +13,7 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
-import { address } from './main-schema'
+import { address, numericInt } from './main-schema'
 
 export const dailyVolume = pgTable(
   'daily_volume_data',
@@ -83,7 +83,7 @@ export const tokenTags = pgTable(
 )
 
 export const feesData = pgTable(
-  'fees_data',
+  'user_fees_data',
   {
     outputToken: address('output_token').notNull(),
     sender: address('sender').notNull(),
@@ -91,6 +91,7 @@ export const feesData = pgTable(
     txnHash: text('txn_hash').notNull(),
     timetsamp: timestamp('timetsamp').notNull(),
     totalFee: numeric('total_fee').notNull(),
+    amountOut: numericInt('amount_out'),
     positiveSlippage: numeric('positive_slippage').notNull(),
     positiveSlippageInUsd: numeric('positive_slippage_in_usd').notNull(),
     executorFee: numeric('executor_fee').notNull(),
