@@ -371,7 +371,7 @@ export const getTokenVolumeStats = async (
   return volumeData
 }
 
-export const getUserTradingFeesVolume = async (
+export const getUserTgeRewardData = async (
   chainId: SupportedChainIds,
   address: Address,
 ) => {
@@ -387,7 +387,7 @@ export const getUserTradingFeesVolume = async (
   return result.data
 }
 
-export const getUserRanks = async (chainId: SupportedChainIds) => {
+export const getTgeRankData = async (chainId: SupportedChainIds) => {
   const infoClient = getInfoClient(chainId)
   const result = await infoClient.info.fees['user-reward-rank'].get({
     $query: {},
