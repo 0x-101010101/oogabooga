@@ -11,11 +11,12 @@ import {
   isSupportedChainId,
 } from '@/config/env'
 import { isBerachainMainnet } from '@/lib/utils'
+import type { Address } from 'viem'
 import { useAccount } from 'wagmi'
 
 interface UseObConfigReturnType {
   OOGA_TOKEN_DETAILS: Token
-  STAKED_OOGA_TOKEN_DETAILS: Token
+  BONDED_OOGA_TOKEN_DETAILS: Token
   chainId: SupportedChainIds | undefined
   isChainSelector: boolean
   isConnected: boolean
@@ -41,26 +42,35 @@ export const useObConfig = (): UseObConfigReturnType => {
     symbol: 'OOGA',
     name: 'OOGA BOOGA',
     isNative: false,
-    tokenURI: '/ooga-logo.png',
-    address: currentChainConfig
-      ? currentChainConfig.OOGA_TOKEN_ADDRESS
-      : //@ts-ignore
-        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
+    tokenURI: '/ooga-logo-actual.png',
+    address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     tags: ['bluechip'],
   } as Token
 
-  const STAKED_OOGA_TOKEN_DETAILS = {
+  const BONDED_OOGA_TOKEN_DETAILS = {
     decimals: 18,
-    symbol: 'sOOGA',
-    name: 'staked OOGA BOOGA',
+    symbol: 'bOOGA',
+    name: 'bonded OOGA BOOGA',
     isNative: false,
-    tokenURI: '/sooga-logo.png',
+    tokenURI: '/booga-og-logo.png',
     address: currentChainConfig
-      ? currentChainConfig.SOOGA_TOKEN_ADDRESS
+      ? currentChainConfig.BOOGA_TOKEN_ADDRESS
       : //@ts-ignore
-        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].SOOGA_TOKEN_ADDRESS,
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].BOOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
+
+  const OOGA_REWARDS_ADDRESS =
+    CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_REWARDS_ADDRESS
+
+  const OOGA_AIRDROP_CONTRACT_ADDRESS =
+    '0x32d13f7bc4DEe84b86AEd6B556e866c462f66273' as Address
+
+  const X_OOGA_TOKEN_ADDRESS =
+    '0xA51BBCD74Dc35b31D2EDD2a109A9919019C355a6' as Address
+
+  const X_OOGA_REDEEMER_ADDRESS =
+    '0x6e27F332569072c40A2a0644c3Ecf53A58d0a4c6' as Address
 
   const isChainSelector = Object.keys(CONFIG.CHAIN_CONFIG).length > 1
 
@@ -86,21 +96,24 @@ export const useObConfig = (): UseObConfigReturnType => {
     isMainnet || !chainId
       ? [
           { label: NavigationLabels.Trade, address: '/' },
+          { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
+          { label: NavigationLabels.Airdrop, address: '/airdrop' },
         ]
       : [
           { label: NavigationLabels.Trade, address: '/' },
-          { label: NavigationLabels.Stake, address: '/stake' },
+          { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
+          { label: NavigationLabels.Airdrop, address: '/airdrop' },
         ]
 
   return {
     ...account,
     ...currentChainConfig,
     OOGA_TOKEN_DETAILS,
-    STAKED_OOGA_TOKEN_DETAILS,
+    BONDED_OOGA_TOKEN_DETAILS,
     chainId,
     // chainIdKey is used for query keys that must not be undefined, even if the wallet is not connected or during the initial mount.
     chainIdKey,
@@ -108,5 +121,9 @@ export const useObConfig = (): UseObConfigReturnType => {
     isConnected,
     allowedChainIDs,
     HEADER_NAVIGATION_LINKS,
+    OOGA_REWARDS_ADDRESS,
+    OOGA_AIRDROP_CONTRACT_ADDRESS,
+    X_OOGA_REDEEMER_ADDRESS,
+    X_OOGA_TOKEN_ADDRESS,
   }
 }

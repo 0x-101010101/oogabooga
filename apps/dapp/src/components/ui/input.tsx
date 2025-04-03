@@ -14,6 +14,8 @@ export interface InputProps
   icon?: React.ReactNode
   isClear?: boolean
   isSkeleton?: boolean
+  endAdornment?: React.ReactNode
+  endAdornmentContainerClasses?: string
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -27,6 +29,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       isClear,
       icon,
       isSkeleton,
+      endAdornment,
+      endAdornmentContainerClasses,
       ...props
     },
     ref,
@@ -98,6 +102,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               src="/icons/close.svg"
               alt="Clear"
             />
+          </div>
+        )}
+
+        {endAdornment && (
+          <div
+            className={
+              endAdornmentContainerClasses
+                ? `${endAdornmentContainerClasses}`
+                : `absolute right-4 top-1/2 transform -translate-y-1/2`
+            }
+          >
+            {endAdornment}
           </div>
         )}
 

@@ -2,6 +2,7 @@ import { CONFIG } from '@/config/env'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
+import { isAddress } from 'viem'
 
 export type SwapFormFields = {
   fromTokenAmount?: string
@@ -10,6 +11,7 @@ export type SwapFormFields = {
   toTokenStyledAmount?: string
   isGaslessTx: boolean
   isAgreedWithHighPriceImpact?: boolean
+  airdropAddress?: string
 }
 
 export const SWAP_FORM_DEFAULT_VALUES: SwapFormFields = {
@@ -19,12 +21,16 @@ export const SWAP_FORM_DEFAULT_VALUES: SwapFormFields = {
   toTokenStyledAmount: '',
   isGaslessTx: CONFIG.IS_GASLESS_TX_ENABLED,
   isAgreedWithHighPriceImpact: false,
+  airdropAddress: '',
 }
 
 const schema = z.object({
   fromTokenAmount: z.string(),
   toTokenAmount: z.string(),
   isGaslessTx: z.boolean().default(true),
+  airdropAddress: z.string().refine((val) => isAddress(val), {
+    message: 'Not an address',
+  }),
 })
 
 export const useSwapForm = () => {

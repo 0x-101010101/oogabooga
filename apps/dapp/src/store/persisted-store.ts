@@ -54,7 +54,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       concurrentTransactionsMode: false,
       isAutoHideTxReceipt: true,
       isShowBanner: {
-        staking: true,
+        bonding: false,
       },
       gasSpeed: 'standard',
       slippage: DEFAULT_SLIPPAGE,

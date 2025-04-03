@@ -1,5 +1,6 @@
 import type { Token } from '@/api/ob-api/types'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
+import {} from '@/config/env'
 import {
   type ErrorType,
   type FootLink,
@@ -34,25 +35,25 @@ export const TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
   [TokenAmountControlTypes.Receive]: 'toTokenAmount',
 }
 
-export enum StakedTokenAmountControlTypes {
+export enum BondedTokenAmountControlTypes {
   token = 'token',
-  stakedToken = 'stakedToken',
+  bondedToken = 'bondedToken',
 }
 
-export const STAKED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES: Record<
-  StakedTokenAmountControlTypes,
-  'styledTokenAmount' | 'styledStakedTokenAmount'
+export const BONDED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES: Record<
+  BondedTokenAmountControlTypes,
+  'styledTokenAmount' | 'styledBondedTokenAmount'
 > = {
-  [StakedTokenAmountControlTypes.token]: 'styledTokenAmount',
-  [StakedTokenAmountControlTypes.stakedToken]: 'styledStakedTokenAmount',
+  [BondedTokenAmountControlTypes.token]: 'styledTokenAmount',
+  [BondedTokenAmountControlTypes.bondedToken]: 'styledBondedTokenAmount',
 }
 
-export const STAKED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
-  StakedTokenAmountControlTypes,
-  'tokenAmount' | 'stakedTokenAmount'
+export const BONDED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES: Record<
+  BondedTokenAmountControlTypes,
+  'tokenAmount' | 'bondedTokenAmount'
 > = {
-  [StakedTokenAmountControlTypes.token]: 'tokenAmount',
-  [StakedTokenAmountControlTypes.stakedToken]: 'stakedTokenAmount',
+  [BondedTokenAmountControlTypes.token]: 'tokenAmount',
+  [BondedTokenAmountControlTypes.bondedToken]: 'bondedTokenAmount',
 }
 
 export const TOAST_LABELS: Record<
@@ -87,6 +88,16 @@ export const DEFAULT_TO_TOKEN = {
   tokenURI: 'https://images.oogabooga.io/honey.png',
   tags: ['stablecoins'],
 } satisfies Token
+
+// export const DEFAULT_TO_TOKEN = {
+//   decimals: 18,
+//   symbol: 'OOGA',
+//   name: 'OOGA BOOGA',
+//   isNative: false,
+//   tokenURI: '/ooga-logo-actual.png',
+//   address: '0x1efe83910078f4B5A0A28E6AfC1424B562Be1D5b',
+//   tags: ['bluechip', 'featured'],
+// } as Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
   twitter: 'https://twitter.com/0xoogabooga',

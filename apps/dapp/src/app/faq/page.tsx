@@ -12,7 +12,7 @@ const Page = () => {
           </h2>
           <p className="mb-4">
             Ooga Booga currently aggregates 11+ liquidity sources within the
-            Berachain ecosystem, wrapping, staking, depositing and swapping
+            Berachain ecosystem, wrapping, bonding, depositing and swapping
             through multiple functions to achieve this.
           </p>
 
@@ -36,7 +36,7 @@ const Page = () => {
             when Ooga Booga&apos;s price beats BEX and Kodiak&apos;s price by at
             least 0.15%, under the condition that both quotes are beaten by at
             least 0.15%, a 0.069% fee is taken from the total amount of tokens
-            outputted. These fees are redistributed back to OOGA stakers.
+            outputted. These fees are redistributed back to OOGA bonders.
           </p>
 
           <h2 className="text-2xl font-semibold mt-8 mb-4">

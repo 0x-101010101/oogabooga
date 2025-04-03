@@ -3,15 +3,13 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useQuery } from '@tanstack/react-query'
 
 export const useTgeUserRanks = () => {
-  const { chainId } = useObConfig()
+  const { chainIdKey } = useObConfig()
 
   const { data, error, isFetching } = useQuery({
-    queryKey: ['TgeUserRank', chainId],
+    queryKey: ['TgeUserRank', chainIdKey],
     queryFn: async () => {
-      if (!chainId) return undefined
-      return await getTgeRankData(chainId)
+      return await getTgeRankData(chainIdKey)
     },
-    enabled: !!chainId,
   })
 
   return { data, error, isFetching }

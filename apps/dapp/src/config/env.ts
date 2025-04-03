@@ -4,6 +4,8 @@ import { berachain } from 'viem/chains'
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
+export const IS_STAKING_AVAILABLE =
+  process.env.NEXT_PUBLIC_IS_STAKING_AVAILABLE === 'true'
 
 export const DEFAULT_CHAIN_ID = berachain.id
 export const DEFAULT_CHAIN = berachain
@@ -11,7 +13,7 @@ export const DEFAULT_CHAIN = berachain
 type ChainConfig = {
   OB_API_BASE_URL: string
   OOGA_TOKEN_ADDRESS: Address
-  SOOGA_TOKEN_ADDRESS: Address
+  BOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
   CHAIN_NAME: string
   HONEY_ADDRESS: Address
@@ -65,9 +67,9 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
-    OOGA_TOKEN_ADDRESS: '0x',
-    SOOGA_TOKEN_ADDRESS: '0x',
-    OOGA_REWARDS_ADDRESS: '0x',
+    OOGA_TOKEN_ADDRESS: '0xae9d2ce1326D1D5523F1BaaE9D349d73c6f2Ae77',
+    BOOGA_TOKEN_ADDRESS: '0xFc9717DFDB629725e3f3C4266246308526b6aD5E',
+    OOGA_REWARDS_ADDRESS: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
@@ -80,9 +82,9 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
 export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
-    OOGA_TOKEN_ADDRESS: '0x',
-    SOOGA_TOKEN_ADDRESS: '0x',
-    OOGA_REWARDS_ADDRESS: '0x',
+    OOGA_TOKEN_ADDRESS: '0xae9d2ce1326D1D5523F1BaaE9D349d73c6f2Ae77',
+    BOOGA_TOKEN_ADDRESS: '0xFc9717DFDB629725e3f3C4266246308526b6aD5E',
+    OOGA_REWARDS_ADDRESS: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
@@ -98,7 +100,7 @@ type ConfigType = {
   IS_GASLESS_TX_ENABLED: boolean
   IS_CUSTOM_TOKENS_AVAILABLE: boolean
   OB_URL: string
-  UNSTAKE_VESTING_BASE_UNIT: number
+  UNBOND_VESTING_BASE_UNIT: number
   IS_PRIORITY_TRANSACTIONS: boolean
   CHAIN_CONFIG:
     | Record<SupportDevChainIds, ChainConfig>
@@ -113,7 +115,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://oogabooga-dapp.vercel.app/',
-  UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+  UNBOND_VESTING_BASE_UNIT: 60 * 60, // number of seconds in a day - contract intervals are set to days
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
@@ -126,7 +128,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://app.oogabooga.io/',
-  UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
+  UNBOND_VESTING_BASE_UNIT: 60 * 60, // number of seconds in a day - contract intervals are set to days
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,

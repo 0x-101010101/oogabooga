@@ -3,15 +3,11 @@ export const OOGA_REWARDS_ABI = [
     type: 'constructor',
     inputs: [
       {
-        name: 'sOogaToken_',
+        name: '_bRandomToken',
         type: 'address',
         internalType: 'address',
       },
-      {
-        name: 'startTime_',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
+      { name: 'startTime_', type: 'uint256', internalType: 'uint256' },
     ],
     stateMutability: 'nonpayable',
   },
@@ -19,68 +15,36 @@ export const OOGA_REWARDS_ABI = [
     type: 'function',
     name: 'DEFAULT_CYCLE_REWARDS_PERCENT',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'MAX_CYCLE_REWARDS_PERCENT',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'MAX_DISTRIBUTED_TOKENS',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'MIN_CYCLE_REWARDS_PERCENT',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'addRewardsToPending',
     inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'amount',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
+      { name: 'token', type: 'address', internalType: 'address' },
+      { name: 'amount', type: 'uint256', internalType: 'uint256' },
     ],
     outputs: [],
     stateMutability: 'nonpayable',
@@ -89,70 +53,41 @@ export const OOGA_REWARDS_ABI = [
     type: 'function',
     name: 'allocate',
     inputs: [
-      {
-        name: 'userAddress',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'amount',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-      {
-        name: '',
-        type: 'bytes',
-        internalType: 'bytes',
-      },
+      { name: 'userAddress', type: 'address', internalType: 'address' },
+      { name: 'amount', type: 'uint256', internalType: 'uint256' },
+      { name: '', type: 'bytes', internalType: 'bytes' },
     ],
     outputs: [],
     stateMutability: 'nonpayable',
   },
   {
     type: 'function',
+    name: 'bRandomToken',
+    inputs: [],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'currentCycleStartTime',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'cycleDurationSeconds',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'deallocate',
     inputs: [
-      {
-        name: 'userAddress',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'amount',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-      {
-        name: '',
-        type: 'bytes',
-        internalType: 'bytes',
-      },
+      { name: 'userAddress', type: 'address', internalType: 'address' },
+      { name: 'amount', type: 'uint256', internalType: 'uint256' },
+      { name: '', type: 'bytes', internalType: 'bytes' },
     ],
     outputs: [],
     stateMutability: 'nonpayable',
@@ -160,46 +95,22 @@ export const OOGA_REWARDS_ABI = [
   {
     type: 'function',
     name: 'disableDistributedToken',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
   {
     type: 'function',
     name: 'distributedToken',
-    inputs: [
-      {
-        name: 'index',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'index', type: 'uint256', internalType: 'uint256' }],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'distributedTokensLength',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
@@ -225,13 +136,7 @@ export const OOGA_REWARDS_ABI = [
   {
     type: 'function',
     name: 'enableDistributedToken',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
@@ -245,33 +150,15 @@ export const OOGA_REWARDS_ABI = [
   {
     type: 'function',
     name: 'harvestRewards',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
   {
     type: 'function',
     name: 'isDistributedToken',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-    outputs: [
-      {
-        name: '',
-        type: 'bool',
-        internalType: 'bool',
-      },
-    ],
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
     stateMutability: 'view',
   },
   {
@@ -285,50 +172,24 @@ export const OOGA_REWARDS_ABI = [
     type: 'function',
     name: 'nextCycleStartTime',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'owner',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'pendingRewardsAmount',
     inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'userAddress',
-        type: 'address',
-        internalType: 'address',
-      },
+      { name: 'token', type: 'address', internalType: 'address' },
+      { name: 'userAddress', type: 'address', internalType: 'address' },
     ],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
@@ -354,13 +215,7 @@ export const OOGA_REWARDS_ABI = [
   {
     type: 'function',
     name: 'rewardsInfo',
-    inputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: '', type: 'address', internalType: 'address' }],
     outputs: [
       {
         name: 'currentDistributionAmount',
@@ -407,40 +262,15 @@ export const OOGA_REWARDS_ABI = [
   },
   {
     type: 'function',
-    name: 'sOogaToken',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
     name: 'totalAllocation',
     inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'transferOwnership',
-    inputs: [
-      {
-        name: 'newOwner',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'newOwner', type: 'address', internalType: 'address' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
@@ -455,16 +285,8 @@ export const OOGA_REWARDS_ABI = [
     type: 'function',
     name: 'updateCycleRewardsPercent',
     inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'percent',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
+      { name: 'token', type: 'address', internalType: 'address' },
+      { name: 'percent', type: 'uint256', internalType: 'uint256' },
     ],
     outputs: [],
     stateMutability: 'nonpayable',
@@ -472,13 +294,7 @@ export const OOGA_REWARDS_ABI = [
   {
     type: 'function',
     name: 'updateRewardsInfo',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
+    inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
@@ -486,16 +302,8 @@ export const OOGA_REWARDS_ABI = [
     type: 'function',
     name: 'users',
     inputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
+      { name: '', type: 'address', internalType: 'address' },
+      { name: '', type: 'address', internalType: 'address' },
     ],
     outputs: [
       {
@@ -503,31 +311,15 @@ export const OOGA_REWARDS_ABI = [
         type: 'uint256',
         internalType: 'uint256',
       },
-      {
-        name: 'rewardDebt',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
+      { name: 'rewardDebt', type: 'uint256', internalType: 'uint256' },
     ],
     stateMutability: 'view',
   },
   {
     type: 'function',
     name: 'usersAllocation',
-    inputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
+    inputs: [{ name: '', type: 'address', internalType: 'address' }],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
     stateMutability: 'view',
   },
   {

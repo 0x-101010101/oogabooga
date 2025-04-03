@@ -64,6 +64,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           buttonVariants({ variant, size, className }),
           isLoading && 'opacity-50',
+          props.disabled
+            ? 'cursor-not-allowed! pointer-events-auto! hover:bg-primary!'
+            : 'cursor-pointer',
         )}
         disabled={isLoading}
         ref={ref}

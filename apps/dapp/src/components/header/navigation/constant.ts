@@ -1,6 +1,7 @@
 export enum NavigationLabels {
   Trade = 'Trade',
-  Stake = 'Stake',
+  Bond = 'Bond',
   Explorer = 'Explorer',
   Analytics = 'Analytics',
+  Airdrop = 'Airdrop',
 }
