@@ -6,7 +6,7 @@ import {
   pgTable,
   text,
 } from 'drizzle-orm/pg-core'
-import { address, goldskyNumericInt } from './main-schema'
+import { address, goldskyNumericInt } from './common'
 
 export const routerLogs = pgTable('router_logs', {
   id: text('id').notNull(),

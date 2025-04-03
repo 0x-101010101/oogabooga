@@ -13,7 +13,7 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
-import { address, numericInt } from './main-schema'
+import { address, blockNumber, numericInt } from './common'
 
 export const dailyVolume = pgTable(
   'daily_volume_data',
@@ -81,6 +81,35 @@ export const tokenTags = pgTable(
   },
   (t) => [primaryKey({ columns: [t.tagId, t.tokenId] })],
 )
+
+export const oogaRewardsProcessingStats = pgTable(
+  'ooga_rewards_processing_stats',
+  {
+    id: serial('id').primaryKey(),
+    chainId: integer('chain_id').notNull(),
+    lastSynchronizedBlock: blockNumber('last_synchronized_block').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+)
+
+export const oogaRewardsInfo = pgTable('ooga_rewards_info', {
+  id: serial('id').primaryKey(),
+  chainId: integer('chain_id').notNull(),
+  currentDistributionAmount: numericInt(
+    'current_distribution_amount',
+  ).notNull(),
+  currentCycleDistributedAmount: numericInt(
+    'current_cycle_distributed_amount',
+  ).notNull(),
+  pendingAmount: numericInt('pending_amount').notNull(),
+  distributedAmount: numericInt('distributed_amount').notNull(),
+  accRewardsPerShare: numericInt('acc_rewards_per_share').notNull(),
+  lastUpdateTime: numericInt('last_update_time').notNull(),
+  cycleRewardsPercent: numericInt('cycle_rewards_percent').notNull(),
+  timestamp: integer('timestamp').notNull(),
+  blockNumber: blockNumber('block_number').notNull(),
+})
 
 export const feesData = pgTable(
   'user_fees_data',

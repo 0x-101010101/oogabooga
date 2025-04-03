@@ -6,13 +6,12 @@ import { createDb } from '@oogabooga/database'
 import {
   oogaRewardsInfo,
   oogaRewardsProcessingStats,
-} from '@oogabooga/database/src/schema/main-schema'
-import { desc } from 'drizzle-orm'
+} from '@oogabooga/database/src/schema/core-schema'
+import { desc, eq } from 'drizzle-orm'
 import { DateTime } from 'luxon'
 import {
   CHAIN_ID,
   DATABASE_URL,
-  FIRST_CYCLE_TIMESTAMP,
   NODE_ENV,
   RPC_URL,
   SENTRY_DSN,
@@ -23,10 +22,12 @@ logger.init('apy', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
-const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
-  CHAIN_ID,
-  NODE_ENV,
-)
+const {
+  oogaRewardsAddress,
+  oogaTokenAddress,
+  cycleDurationDays,
+  genesisCycleStartTime,
+} = getBaseConfig(CHAIN_ID, NODE_ENV)
 
 const db = createDb(DATABASE_URL)
 
@@ -34,6 +35,7 @@ const getLastStats = async (db: ReturnType<typeof createDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsProcessingStats)
+    .where(eq(oogaRewardsProcessingStats.chainId, CHAIN_ID))
     .orderBy(desc(oogaRewardsProcessingStats.createdAt))
     .limit(1)
     .execute()
@@ -45,6 +47,7 @@ const getLastCycleRewardsInfo = async (db: ReturnType<typeof createDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsInfo)
+    .where(eq(oogaRewardsInfo.chainId, CHAIN_ID))
     .orderBy(desc(oogaRewardsInfo.timestamp))
     .limit(1)
     .execute()
@@ -71,7 +74,7 @@ export const fetchCycleData = async () => {
 
   const cycleTimelinetoSync = getCycleTimeline(
     DateTime.fromSeconds(
-      lastCycleRewardsInfo?.timestamp ?? FIRST_CYCLE_TIMESTAMP,
+      lastCycleRewardsInfo?.timestamp ?? genesisCycleStartTime,
     ),
   )
 
@@ -117,6 +120,7 @@ export const fetchCycleData = async () => {
         cycleRewardsPercent,
         timestamp: Number.parseInt(block.timestamp.toString()),
         blockNumber: Number.parseInt(block.number.toString()),
+        chainId: CHAIN_ID,
       }
     }),
   )
@@ -128,20 +132,19 @@ export const fetchCycleData = async () => {
 
     await tx.insert(oogaRewardsProcessingStats).values({
       lastSynchronizedBlock: Number.parseInt(blockNumber.toString()),
+      chainId: CHAIN_ID,
     })
   })
 }
 
-export const getCycleTimeline = (
-  firstCycleStartTime = DateTime.fromSeconds(1724079328),
-): number[] => {
+export const getCycleTimeline = (firstCycleStartTime: DateTime): number[] => {
   const timeline = []
   const currentTime = DateTime.now()
   let cycleIterator = firstCycleStartTime
 
   while (currentTime >= cycleIterator) {
     timeline.push(cycleIterator)
-    cycleIterator = cycleIterator.plus({ week: 1 })
+    cycleIterator = cycleIterator.plus({ days: cycleDurationDays })
   }
 
   return timeline.map((dt) => dt.toSeconds())

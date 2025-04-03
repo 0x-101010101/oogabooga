@@ -43,6 +43,13 @@
       "when": 1743594144861,
       "tag": "0005_normal_rumiko_fujikawa",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1743691568400,
+      "tag": "0006_overconfident_gressill",
+      "breakpoints": true
     }
   ]
 }

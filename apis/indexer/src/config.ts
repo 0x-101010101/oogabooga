@@ -3,11 +3,7 @@ import { globalConfigs } from '@oogabooga/config-manager/config'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 
-export const INDEXER_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN_BARTIO,
-  ChainId.BERACHAIN_CARTIO,
-  ChainId.BERACHAIN,
-] as const
+export const INDEXER_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
 
 type IndexerSupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
 
@@ -26,6 +22,7 @@ export const {
   NODE_ENV,
   PONDER_DATABASE_URL,
   PORT,
+  RPC_URL,
   ROUTER_URL,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
@@ -37,6 +34,7 @@ export const {
   ROUTER_URL: z.string().url(),
   TOKENS_URL: z.string().url(),
   EXTRACTOR_URL: z.string().url(),
+  RPC_URL: z.string().url(),
   DATABASE_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
   CORE_DATABASE_URL: z.string().url(),

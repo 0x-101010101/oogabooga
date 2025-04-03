@@ -1,11 +1,7 @@
 import { ChainId } from '@oogabooga/graph'
 import type { Address, Chain } from 'viem'
 
-export const SUPPORTED_CHAINS = [
-  ChainId.BERACHAIN_BARTIO,
-  ChainId.BERACHAIN_CARTIO,
-  ChainId.BERACHAIN,
-] as const
+export const SUPPORTED_CHAINS = [ChainId.BERACHAIN] as const
 export type SupportedChainId = (typeof SUPPORTED_CHAINS)[number]
 
 export type BaseConfig = {
@@ -15,6 +11,8 @@ export type BaseConfig = {
   obFeeVaultAddress: Address
   obFeeManager: Address
   feeCollector: Address
+  cycleDurationDays: number
+  genesisCycleStartTime: number
 }
 
 export type GlobalConfig = {
