@@ -26,7 +26,8 @@
       "tsconfig.*.json",
       "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
       "ponder-env.d.ts"
-    ]
+    ],
+    "maxSize": 18446744073709551615
   },
   "formatter": {
     "enabled": true,

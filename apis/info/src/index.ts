@@ -5,7 +5,6 @@ import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
 import { coreDb, db } from './db'
 import userTgeData from './files/user-tge-data.json' with { type: 'json' }
 import { createNotification, deleteNotification } from './service'
-import { getUserMultiplier } from './utils'
 
 logger.init('info-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
@@ -93,40 +92,21 @@ export const app = createElysiaCore({
           )
           if (!userData) {
             return {
-              tradingReward: 0,
-              oogaBucksReward: 0,
-              totalReward: 0,
-              baseReward: 0,
               address,
+              totalAmount: 0,
+              airdropAmount: 0,
+              oogabucks: 0,
               tradeVolume: 0,
+              tradeCount: 0,
               gudbera: false,
               superbera: false,
               genesisbera: false,
               ramensale: false,
               fjordsale: false,
-              multiplier: 0,
-              swapCount: 0,
             }
           }
 
-          const { airdropAmount, oogabucks, ...rest } = userData
-          const multiplier = getUserMultiplier(userData)
-          const tradingReward = Number(BigInt(airdropAmount) / 10n ** 18n)
-          const oogaBucksReward = Number(BigInt(oogabucks) / 10n ** 18n)
-
-          const baseReward = tradingReward + oogaBucksReward
-          const totalReward = baseReward * multiplier
-          const bonus = totalReward - baseReward
-
-          return {
-            tradingReward,
-            oogaBucksReward,
-            baseReward,
-            totalReward,
-            multiplier,
-            bonus,
-            ...rest,
-          }
+          return userData
         },
         {
           query: t.Object({
@@ -136,23 +116,11 @@ export const app = createElysiaCore({
       )
       .get('/user-reward-rank', async ({ set }) => {
         set.headers['cache-control'] = 'public, max-age=31536000, immutable'
-        return userTgeData.map((data) => {
-          const multiplier = getUserMultiplier(data)
-          const airdropAmount = Number(BigInt(data.airdropAmount) / 10n ** 18n)
-          const obBucksReward = Number(BigInt(data.airdropAmount) / 10n ** 18n)
-
-          const baseReward = airdropAmount + obBucksReward
-          const totalReward = baseReward + multiplier
-          const bonus = totalReward - baseReward
-          return {
-            ...data,
-            oggaBucksReward: obBucksReward,
-            airdropAmount,
-            baseReward,
-            totalReward,
-            bonus,
-          }
-        })
+        return userTgeData
+          .map((data) => {
+            return data
+          })
+          .sort((a, b) => b.totalAmount - a.totalAmount)
       }),
   )
   .listen(PORT)
