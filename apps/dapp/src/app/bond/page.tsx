@@ -23,7 +23,7 @@ const Page = () => {
                   You'll be able to bond your tokens within the first week.
                 </p>
                 <Link
-                  href="https://x.com/"
+                  href="https://t.co/C6R9L0cBYl"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -79,25 +79,25 @@ export const DEFAULT_FROM_TOKEN = {
   tags: ['bluechip'],
 } satisfies Token
 
-export const DEFAULT_TO_TOKEN = {
-  decimals: 18,
-  symbol: 'HONEY',
-  name: 'HONEY',
-  isNative: false,
-  address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
-  tokenURI: 'https://images.oogabooga.io/honey.png',
-  tags: ['stablecoins'],
-} satisfies Token
-
 // export const DEFAULT_TO_TOKEN = {
 //   decimals: 18,
-//   symbol: 'OOGA',
-//   name: 'OOGA BOOGA',
+//   symbol: 'HONEY',
+//   name: 'HONEY',
 //   isNative: false,
-//   tokenURI: '/ooga-logo-actual.png',
-//   address: '0x1efe83910078f4B5A0A28E6AfC1424B562Be1D5b',
-//   tags: ['bluechip', 'featured'],
-// } as Token
+//   address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+//   tokenURI: 'https://images.oogabooga.io/honey.png',
+//   tags: ['stablecoins'],
+// } satisfies Token
+
+export const DEFAULT_TO_TOKEN = {
+  decimals: 18,
+  symbol: 'OOGA',
+  name: 'OOGA BOOGA',
+  isNative: false,
+  tokenURI: '/ooga-logo-actual.png',
+  address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+  tags: ['bluechip', 'featured'],
+} as Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
   twitter: 'https://twitter.com/0xoogabooga',

@@ -1,5 +1,4 @@
 'use client'
-import { AIRDROP_REFETCH_INTERVAL } from '@/app/airdrop/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
@@ -31,9 +30,6 @@ const OogaStats = () => {
     abi: OOGA_AIRDROP_ABI,
     functionName: 'isExecutable',
     args: [],
-    query: {
-      refetchInterval: AIRDROP_REFETCH_INTERVAL,
-    },
   })
 
   const { data: availableClaim } = useReadContract({
