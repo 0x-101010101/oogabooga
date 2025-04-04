@@ -5,8 +5,8 @@ import Image from 'next/image'
 const RedeemXooga = () => {
   return (
     <ObCard
-      containerClasses="flex flex-col flex-1 min-w-[322px] lg:min-w-[520px] xl:min-w-[520px] w-fit! max-w-[520px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden  bg-[#1A1A1A]!"
-      contentClasses="flex flex-col justify-center items-center p-2! border-none grow min-h-[180px] px-4!"
+      containerClasses="flex flex-col md:flex-1 min-w-[322px] lg:min-w-[520px] xl:min-w-[520px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden  bg-[#1A1A1A]! w-full"
+      contentClasses="flex flex-col justify-center items-center p-2! border-none grow min-h-[180px] px-4! w-full"
       content={
         <div className="flex flex-col lg:flex-row gap-4 h-full items-center justify-center py-2 md:py-0">
           <Image

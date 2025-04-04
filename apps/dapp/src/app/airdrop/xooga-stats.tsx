@@ -63,10 +63,10 @@ const XoogaStats = () => {
     : '-'
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 w-full">
       <ObCard
-        containerClasses="flex flex-col flex-1 lg:min-w-[520px] xl:min-w-[520px] w-full max-w-[520px] m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden  bg-[#1A1A1A]!"
-        contentClasses="flex flex-col justify-center items-center p-2! border-none grow py-6!"
+        containerClasses="flex flex-col flex-1 lg:min-w-[520px] xl:min-w-[520px] w-full  m-0 overflow-y-auto sankey-scrollbar overflow-y-hidden  bg-[#1A1A1A]! w-full"
+        contentClasses="flex flex-col justify-center items-center p-2! border-none grow py-6! w-full"
         content={
           <div className="flex flex-col gap-4 w-full px-4">
             <div className="flex flex-col gap-1 text-center items-center">

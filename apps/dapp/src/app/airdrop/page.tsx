@@ -23,7 +23,7 @@ const Page = () => {
           activeTab={tab}
           tabs={AIRDROP_TABS}
           handleTabChange={setTab}
-          containerClasses="border-none bg-black"
+          containerClasses="border-none bg-black w-full md:w-fit"
           buttonClasses="min-h-[26px] text-[13px] leading-[26px]"
           nameClasses="text-[13px] font-medium"
         />
