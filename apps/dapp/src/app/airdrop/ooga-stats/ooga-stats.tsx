@@ -23,7 +23,7 @@ const OogaStats = () => {
   const { address, OOGA_TOKEN_DETAILS, OOGA_AIRDROP_CONTRACT_ADDRESS } =
     useObConfig()
 
-  const { data: userRewards } = useTgeUserRewrad()
+  const { data: userRewards, refetch } = useTgeUserRewrad()
 
   const { data } = useReadContract({
     address: OOGA_AIRDROP_CONTRACT_ADDRESS,
@@ -45,7 +45,8 @@ const OogaStats = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   const onClaimSuccess = useCallback(() => {
-    // queryClient.invalidateQueries({ queryKey: ['balance'] }) //todo refetch ooga balance or smth?
+    queryClient.invalidateQueries({ queryKey: ['isExecutable'] })
+    refetch()
 
     setConfettiVisible(true)
     playOogaBooga()

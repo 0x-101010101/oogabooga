@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 export const useTgeUserRewrad = () => {
   const { address, chainId } = useObConfig()
 
-  const { data, error, isFetching } = useQuery({
+  const { data, error, isFetching, refetch } = useQuery({
     queryKey: ['TgeUserReward', address, chainId],
     queryFn: async () => {
       if (!chainId || !address) return undefined
@@ -14,5 +14,5 @@ export const useTgeUserRewrad = () => {
     enabled: !!(chainId && address),
   })
 
-  return { data, error, isFetching }
+  return { data, error, isFetching, refetch }
 }
