@@ -316,7 +316,7 @@
         "@types/d3-sankey": "0.12.4",
         "@types/howler": "2.2.12",
         "@types/lodash": "4.17.13",
-        "@types/react": "18.3.19",
+        "@types/react": "18.3.20",
         "@types/react-dom": "18.3.5",
         "postcss": "8.5.3",
         "tailwindcss": "4.0.15",
@@ -344,7 +344,7 @@
       },
       "devDependencies": {
         "@tailwindcss/postcss": "4.0.15",
-        "@types/react": "18.3.19",
+        "@types/react": "18.3.20",
         "@types/react-dom": "18.3.5",
         "postcss": "8.5.3",
         "tailwindcss": "4.0.15",
@@ -376,7 +376,7 @@
         "@oogabooga/info-api": "workspace:*",
         "@oogabooga/oogabucks-api": "workspace:*",
         "@tailwindcss/postcss": "4.0.15",
-        "@types/react": "18.3.19",
+        "@types/react": "18.3.20",
         "@types/react-dom": "18.3.5",
         "postcss": "8.5.3",
         "tailwindcss": "4.0.15",
@@ -2001,7 +2001,7 @@
 
     "@types/range-parser": ["@types/range-parser@1.2.7", "", {}, "sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ=="],
 
-    "@types/react": ["@types/react@18.3.19", "", { "dependencies": { "@types/prop-types": "*", "csstype": "^3.0.2" } }, "sha512-fcdJqaHOMDbiAwJnXv6XCzX0jDW77yI3tJqYh1Byn8EL5/S628WRx9b/y3DnNe55zTukUQKrfYxiZls2dHcUMw=="],
+    "@types/react": ["@types/react@18.3.20", "", { "dependencies": { "@types/prop-types": "*", "csstype": "^3.0.2" } }, "sha512-IPaCZN7PShZK/3t6Q87pfTkRm6oLTd4vztyoj+cbHUF1g3FfVb2tFIL79uCRKEfv16AhqDMBywP2VW3KIZUvcg=="],
 
     "@types/react-dom": ["@types/react-dom@18.3.5", "", { "peerDependencies": { "@types/react": "^18.0.0" } }, "sha512-P4t6saawp+b/dFrUr2cvkVsfvPguwsxtH6dNIYRllMsefqFzkZk5UIjzyDOv5g1dXIPdG4Sp1yCR4Z6RCUsG/Q=="],
 
