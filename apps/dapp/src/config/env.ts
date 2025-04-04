@@ -67,7 +67,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
-    OOGA_TOKEN_ADDRESS: '0xae9d2ce1326D1D5523F1BaaE9D349d73c6f2Ae77',
+    OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     BOOGA_TOKEN_ADDRESS: '0xFc9717DFDB629725e3f3C4266246308526b6aD5E',
     OOGA_REWARDS_ADDRESS: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
     CHAIN_NAME: 'Berachain',
@@ -82,7 +82,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
 export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
-    OOGA_TOKEN_ADDRESS: '0xae9d2ce1326D1D5523F1BaaE9D349d73c6f2Ae77',
+    OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     BOOGA_TOKEN_ADDRESS: '0xFc9717DFDB629725e3f3C4266246308526b6aD5E',
     OOGA_REWARDS_ADDRESS: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
     CHAIN_NAME: 'Berachain',
