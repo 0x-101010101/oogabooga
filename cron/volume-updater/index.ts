@@ -180,6 +180,31 @@ export const runDailyVolumeCron = async () => {
 
   const prices = [...nativePrice, ...tokenPrices]
 
+  const [existsError, existingEntries] = await safeTry(
+    coreDb
+      .select()
+      .from(coreSchema.dailyVolume)
+      .where(eq(coreSchema.dailyVolume.date, startTime))
+      .execute(),
+  )
+
+  if (existsError) {
+    logger.warning(
+      `[Volume Cron Existing Values Error]: ${existsError.message}`,
+    )
+    return
+  }
+
+  const existingAssets = new Set(
+    existingEntries.map((entry: any) => entry.asset_address),
+  )
+
+  const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
+  if (toInsert.length === 0) {
+    logger.info(`[Volume Cron]: Skipping all entries. Adding no entries`)
+    return
+  }
+
   const [insertError, _] = await safeTry(
     coreDb.transaction(async (tx) => {
       await tx.insert(coreSchema.dailyVolume).values(
@@ -189,16 +214,18 @@ export const runDailyVolumeCron = async () => {
           date: new Date(entry.timestamp * 1000),
           volume: entry.volume.toString(),
           total_volume: entry.totalVolume.toString(),
-          price: entry.priceUsd.toString(),
+          price: entry.priceUsd.priceUsd.toString(),
         })),
       )
     }),
   )
   if (insertError) {
-    logger.warning(`[Volume Cron Error]: ${insertError.message}`)
+    logger.error(`[Volume Cron Error]: ${insertError.message}`)
     return
   }
-  logger.info(`[Volume Cron]: Added volume entries for ${prices.length} assets`)
+  logger.info(
+    `Added entries for ${toInsert.length} assets ${new Date(prices[0].timestamp * 1000)}`,
+  )
 }
 
 if (import.meta.main) {

@@ -73,9 +73,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
 
   const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
   if (toInsert.length === 0) {
-    logger.info(
-      `[Volume Cron]: Volume entries for ${startTime.toISOString()} to add.`,
-    )
+    logger.info(`[Volume Cron]: Skipping all entries. Adding no entries`)
     return
   }
 
