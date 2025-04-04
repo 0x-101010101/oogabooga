@@ -19,7 +19,7 @@ const AirdropLeaderboard = () => {
               <p className="font-medium text-[26px] mb-4 mt-2 ">Leaderboard</p>
               <InfoTooltip
                 imgClasses="top-[-5px] relative"
-                text="$OOGA allocation was determined by fees generated, and not directly dictated more number of swaps or volume."
+                text="$OOGA allocation was determined by fees generated, and not directly dictated more number of swaps or volume. The snapshot was taken on Friday 28th, 11:59pm UTC."
                 textClasses="text-[13px]"
               />
             </div>
