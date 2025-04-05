@@ -334,7 +334,11 @@ export class FeesConvertor {
     })
 
     const erc20Tokens = tradedTokens.filter(
-      (token) => !!token && !nativeTokens.includes(token.toLowerCase()),
+      (token) =>
+        !!token &&
+        !nativeTokens.includes(token.toLowerCase()) &&
+        toLowerCaseAddress(token) !==
+          toLowerCaseAddress('0x009af46Df68DB0E76BFe9EA35663f6Ed17877956'),
     )
 
     const feeBalances = await this.fetchCollectedTokens(
