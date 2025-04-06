@@ -18,7 +18,7 @@
     "@oogabooga/graph": "workspace:*",
     "brahma-console-kit": "^1.0.16",
     "tiny-invariant": "1.3.3",
-    "viem": "2.23.14"
+    "viem": "2.25.0"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*",
