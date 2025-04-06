@@ -79,15 +79,15 @@ export const DEFAULT_FROM_TOKEN = {
   tags: ['bluechip'],
 } satisfies Token
 
-// export const DEFAULT_TO_TOKEN = {
-//   decimals: 18,
-//   symbol: 'HONEY',
-//   name: 'HONEY',
-//   isNative: false,
-//   address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
-//   tokenURI: 'https://images.oogabooga.io/honey.png',
-//   tags: ['stablecoins'],
-// } satisfies Token
+export const HONEY_TOKEN = {
+  decimals: 18,
+  symbol: 'HONEY',
+  name: 'HONEY',
+  isNative: false,
+  address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+  tokenURI: 'https://images.oogabooga.io/honey.png',
+  tags: ['stablecoins'],
+} satisfies Token
 
 export const DEFAULT_TO_TOKEN = {
   decimals: 18,

@@ -13,7 +13,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN, HONEY_TOKEN } from '@/lib/constants'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useEffect, useState } from 'react'
@@ -42,7 +42,7 @@ const MultiLineChart = ({
     setHiddenTokens(
       tokens.filter(
         (token) =>
-          !isEqualAddress(token as Address, DEFAULT_TO_TOKEN.address) &&
+          !isEqualAddress(token as Address, HONEY_TOKEN.address) &&
           !isEqualAddress(token as Address, DEFAULT_FROM_TOKEN.address),
       ),
     )
