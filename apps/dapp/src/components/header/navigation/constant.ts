@@ -3,5 +3,4 @@ export enum NavigationLabels {
   Bond = 'Bond',
   Explorer = 'Explorer',
   Analytics = 'Analytics',
-  Airdrop = 'Airdrop',
 }

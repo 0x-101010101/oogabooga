@@ -99,14 +99,12 @@ export const useObConfig = (): UseObConfigReturnType => {
           { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
-          { label: NavigationLabels.Airdrop, address: '/airdrop' },
         ]
       : [
           { label: NavigationLabels.Trade, address: '/' },
           { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
-          { label: NavigationLabels.Airdrop, address: '/airdrop' },
         ]
 
   return {
