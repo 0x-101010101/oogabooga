@@ -211,8 +211,9 @@ const BondOogaForm = ({ type, onSuccess }: BondFormContentProps) => {
             ) : (
               <strong>15 days </strong>
             )}
-            and has a <strong>{minRedeemRatio}% fee</strong>, while the maximum
-            cooldown is{' '}
+            and has a{' '}
+            <strong>{IS_STAKING_AVAILABLE ? minRedeemRatio : 50}% fee</strong>,
+            while the maximum cooldown is{' '}
             {IS_STAKING_AVAILABLE ? (
               <strong>
                 {maxRedeemDuration / CONFIG.UNBOND_VESTING_BASE_UNIT}{' '}
