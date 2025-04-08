@@ -39,12 +39,13 @@ export async function reliableFetch(
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
   return _.try(() => {
     return _.retry(retryOptions ?? {}, async () => {
+      const clonedRequest = request.clone()
       const response = await fetchWithTimeout(
-        request.url,
+        clonedRequest.url,
         {
-          method: request.method,
-          headers: request.headers,
-          body: request.body,
+          method: clonedRequest.method,
+          headers: clonedRequest.headers,
+          body: clonedRequest.body,
         },
         timeout,
       )
