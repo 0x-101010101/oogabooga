@@ -26,7 +26,7 @@ export type BrahmaDeploymentParams = {
   subAccountPolicyCommit: string
   subscriptionDraftID: string
   userSignature: Hex
-  metadata: Record<string, unknown>
+  metadata?: Record<string, unknown>
 }
 
 export type SubscribeToAutomationeParams = {

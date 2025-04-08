@@ -197,26 +197,26 @@ export const twap = new Elysia()
     user
       .post(
         '/sub-account',
-        async ({ set, error, query }) => {
+        async ({ set, error, body }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
-          if (!isSupportedChainId(query.chainId)) {
+          if (!isSupportedChainId(body.chainId)) {
             return error(400, '[Twap API]: invalid chainId')
           }
 
           const [deploymentError, deployment] =
             await twapService.deploySubAccount(
-              query.eoa,
-              query.chainId,
-              query.feeToken,
-              query.feeEstimate,
-              query.inputToken,
-              query.inputAmount,
-              query.feeEstimateSignature,
-              query.subAccountPolicyCommit,
-              query.subscriptionDraftID,
-              query.userSignature,
-              JSON.parse(query.metadata),
+              body.eoa,
+              body.chainId,
+              body.feeToken,
+              body.feeEstimate,
+              body.inputToken,
+              body.inputAmount,
+              body.feeEstimateSignature,
+              body.subAccountPolicyCommit,
+              body.subscriptionDraftID,
+              body.userSignature,
+              body.metadata ? JSON.parse(body.metadata) : {},
             )
 
           if (deploymentError) {
@@ -228,7 +228,7 @@ export const twap = new Elysia()
 
           return deployment
         },
-        { query: brahmaDeploymentParamsSchema },
+        { body: brahmaDeploymentParamsSchema },
       )
       .get(
         '/status',

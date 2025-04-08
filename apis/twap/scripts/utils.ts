@@ -12,8 +12,6 @@ import type {
   SubscribeToAutomationeParams,
 } from '../src/types'
 
-logger.init('twap-e2e-logger', '', '', '')
-
 const getChainIdConfig = (): string => 'http://localhost:89'
 
 // to use this script make sure yu have at least 1 HONEY on mainnet
@@ -149,7 +147,7 @@ export const getTwapDeployment = async (params: BrahmaDeploymentParams) => {
     },
     body: JSON.stringify({
       eoa: params.eoa,
-      chainId: params.chainId.toString(),
+      chainId: params.chainId,
       feeToken: params.feeToken,
       feeEstimate: params.feeEstimate,
       inputToken: params.inputToken,

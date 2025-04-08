@@ -56,7 +56,7 @@ export const brahmaDeploymentParamsSchema = t.Object({
   subAccountPolicyCommit: t.String(),
   subscriptionDraftID: t.String(),
   userSignature: tHex(),
-  metadata: t.String(),
+  metadata: t.Optional(t.String()),
 })
 
 export const subscribeToAutomationSchema = t.Object({

@@ -147,7 +147,6 @@ const main = async (
       subAccountPolicyCommit: metaData.subAccountPolicyCommit,
       subscriptionDraftID: metaData.subscriptionDraftID,
       userSignature: signature,
-      metadata: {},
     }
 
     // STEP 7 deploy the users brahama account
