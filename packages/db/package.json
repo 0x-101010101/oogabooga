@@ -17,7 +17,7 @@
     "db:drop:core": "drizzle-kit drop --config ./drizzle-pricing.config.ts"
   },
   "dependencies": {
-    "@neondatabase/serverless": "0.10.4",
+    "@neondatabase/serverless": "1.0.0",
     "drizzle-orm": "0.39.3",
     "postgres": "3.4.5",
     "viem": "2.25.0"
