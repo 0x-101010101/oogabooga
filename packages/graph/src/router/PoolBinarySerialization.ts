@@ -106,7 +106,9 @@ export function serializePoolsBinary(
       const bptToken = p.core.tokens[bptIndex]
       if (!bptToken) return
 
-      tokenMap.set(bptToken.address, bptToken)
+      for (const token of p.core.tokens) {
+        tokenMap.set(token.address, token)
+      }
     }
   })
   stream.uint24(tokenMap.size)
