@@ -1,10 +1,10 @@
 import { OOGA_REWARDS_ABI, getBaseConfig } from '@oogabooga/config-manager'
 import { CacheService, getPublicClient } from '@oogabooga/core'
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/core-schema'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID, NODE_ENV, RPC_URL } from '../config'
-import { db } from '../db'
+import { coreDb } from '../db'
 
 const YEAR_IN_DAYS = 365
 const REWARDS_STATE = 'REWARDS_STATE'
@@ -20,12 +20,17 @@ const rewardsStateCache = new CacheService({
 })
 
 export const getAPY = async () => {
-  const allTimeRewardsInfoTimeline = await db
+  const allTimeRewardsInfoTimeline = await coreDb
     .select({
       accRewardsPerShare: oogaRewardsInfo.accRewardsPerShare,
     })
     .from(oogaRewardsInfo)
-    .where(eq(oogaRewardsInfo.chainId, CHAIN_ID))
+    .where(
+      and(
+        eq(oogaRewardsInfo.chainId, CHAIN_ID),
+        eq(oogaRewardsInfo.oogaRewards, oogaRewardsAddress),
+      ),
+    )
     .orderBy(asc(oogaRewardsInfo.timestamp))
 
   let currentRewardsState
