@@ -162,7 +162,7 @@ const BondingStats = () => {
                     {/*/>*/}
                   </div>
                   <div className="text-[20px] font-semibold">
-                    {IS_STAKING_AVAILABLE ? (apy || 0).toFixed(2) : 'XX'}%
+                    {IS_STAKING_AVAILABLE ? apy || 0 : 'XX'}%
                   </div>
                 </div>
               </div>
