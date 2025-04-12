@@ -119,18 +119,36 @@ const UnbondingCooldownPeriodField = () => {
               </div>
               <div className="flex flex-col gap-2">
                 <div className="flex flex-row justify-between text-[#787878] text-[10px]">
-                  <p>{IS_STAKING_AVAILABLE ? minDurationInDays : '15'}D</p>
-                  <p>{IS_STAKING_AVAILABLE ? maxDurationInDays : '90'}D</p>
+                  <p>
+                    {IS_STAKING_AVAILABLE ? minDurationInDays : '15'}
+                    {
+                      SECOND_TO_TIME_UNIT[
+                        CONFIG.UNBOND_VESTING_BASE_UNIT
+                      ].toUpperCase()[0]
+                    }
+                  </p>
+                  <p>
+                    {IS_STAKING_AVAILABLE ? maxDurationInDays : '90'}
+                    {
+                      SECOND_TO_TIME_UNIT[
+                        CONFIG.UNBOND_VESTING_BASE_UNIT
+                      ].toUpperCase()[0]
+                    }
+                  </p>
                 </div>
                 <LargeSlider
                   disabled={!IS_STAKING_AVAILABLE}
-                  defaultValue={[90]}
-                  max={90}
+                  defaultValue={[maxDurationInDays]}
+                  max={maxDurationInDays}
                   step={1}
-                  min={15}
+                  min={minDurationInDays}
                   value={sliderValue}
                   onValueChange={setSliderValue}
-                  thumbText={`${sliderValue}D`}
+                  thumbText={`${sliderValue}${
+                    SECOND_TO_TIME_UNIT[
+                      CONFIG.UNBOND_VESTING_BASE_UNIT
+                    ].toUpperCase()[0]
+                  }`}
                   stepDots={[30, 45, 60, 75]}
                 />
                 <div className="flex justify-between text-xs">

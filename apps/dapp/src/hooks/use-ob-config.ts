@@ -43,7 +43,10 @@ export const useObConfig = (): UseObConfigReturnType => {
     name: 'OOGA BOOGA',
     isNative: false,
     tokenURI: '/ooga-logo-actual.png',
-    address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+    address: currentChainConfig
+      ? currentChainConfig.OOGA_TOKEN_ADDRESS
+      : //@ts-ignore
+        CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_TOKEN_ADDRESS,
     tags: ['bluechip'],
   } as Token
 

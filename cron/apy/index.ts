@@ -1,13 +1,13 @@
 import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
-import { getPublicClient } from '@oogabooga/core'
+import { getPublicClient, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { createDb } from '@oogabooga/database'
 import {
   oogaRewardsInfo,
   oogaRewardsProcessingStats,
 } from '@oogabooga/database/src/schema/core-schema'
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { DateTime } from 'luxon'
 import {
   CHAIN_ID,
@@ -35,7 +35,15 @@ const getLastStats = async (db: ReturnType<typeof createDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsProcessingStats)
-    .where(eq(oogaRewardsProcessingStats.chainId, CHAIN_ID))
+    .where(
+      and(
+        eq(oogaRewardsProcessingStats.chainId, CHAIN_ID),
+        eq(
+          oogaRewardsProcessingStats.oogaRewards,
+          toLowerCaseAddress(oogaRewardsAddress),
+        ),
+      ),
+    )
     .orderBy(desc(oogaRewardsProcessingStats.createdAt))
     .limit(1)
     .execute()
@@ -47,7 +55,12 @@ const getLastCycleRewardsInfo = async (db: ReturnType<typeof createDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsInfo)
-    .where(eq(oogaRewardsInfo.chainId, CHAIN_ID))
+    .where(
+      and(
+        eq(oogaRewardsInfo.chainId, CHAIN_ID),
+        eq(oogaRewardsInfo.oogaRewards, toLowerCaseAddress(oogaRewardsAddress)),
+      ),
+    )
     .orderBy(desc(oogaRewardsInfo.timestamp))
     .limit(1)
     .execute()
@@ -92,6 +105,7 @@ export const fetchCycleData = async () => {
 
   logger.info(`Found new cycle start time blocks ${cyleStartTimeBlocks.length}`)
 
+  const lowerOogaRewardsAddress = toLowerCaseAddress(oogaRewardsAddress)
   const rewardsInfoTimeline = await Promise.all(
     cyleStartTimeBlocks.map(async (block) => {
       const [
@@ -121,6 +135,7 @@ export const fetchCycleData = async () => {
         timestamp: Number.parseInt(block.timestamp.toString()),
         blockNumber: Number.parseInt(block.number.toString()),
         chainId: CHAIN_ID,
+        oogaRewards: lowerOogaRewardsAddress,
       }
     }),
   )
@@ -133,6 +148,7 @@ export const fetchCycleData = async () => {
     await tx.insert(oogaRewardsProcessingStats).values({
       lastSynchronizedBlock: Number.parseInt(blockNumber.toString()),
       chainId: CHAIN_ID,
+      oogaRewards: lowerOogaRewardsAddress,
     })
   })
 }
