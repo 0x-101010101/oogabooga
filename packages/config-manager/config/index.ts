@@ -53,7 +53,7 @@ export const baseConfigs: Record<
       obFeeManager: zeroAddress, // todo replace once available
       feeCollector: zeroAddress, // todo replace once available,
       cycleDurationDays: 3,
-      genesisCycleStartTime: 1743337247,
+      genesisCycleStartTime: 1744482618,
     },
   },
   development: {
@@ -65,7 +65,7 @@ export const baseConfigs: Record<
       obFeeManager: zeroAddress, // todo replace once available
       feeCollector: zeroAddress, // todo replace once available,
       cycleDurationDays: 3,
-      genesisCycleStartTime: 1743337247,
+      genesisCycleStartTime: 1744482618,
     },
   },
   production: {
