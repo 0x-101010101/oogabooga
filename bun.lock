@@ -531,7 +531,7 @@
       "name": "@oogabooga/extractor",
       "version": "1.0.1",
       "dependencies": {
-        "@cryptoalgebra/integral-core": "1.2.1",
+        "@cryptoalgebra/integral-core": "1.2.5",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@uniswap/v3-core": "1.0.1",
@@ -823,7 +823,7 @@
 
     "@cron/volume-updater": ["@cron/volume-updater@workspace:cron/volume-updater"],
 
-    "@cryptoalgebra/integral-core": ["@cryptoalgebra/integral-core@1.2.1", "", { "dependencies": { "@openzeppelin/contracts": "4.9.3" } }, "sha512-+Lj7y2ZqpJ58fNtqTRvrMv/HPcyqNkMpINu9LQK6/iMDePmzNoywogLLiGU34MlxAaGEwO6XNWM7ENq/YzzZzA=="],
+    "@cryptoalgebra/integral-core": ["@cryptoalgebra/integral-core@1.2.5", "", { "dependencies": { "@openzeppelin/contracts": "4.9.3" } }, "sha512-t7pjjsp1Jyql3HRxzBkStrY33ujIj84DnVaAj5BLBdhr6W92uxgUk1MHpYve0I0nqguczRoupjo6TwFPmRVoXg=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 
