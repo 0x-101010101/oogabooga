@@ -2,7 +2,7 @@ import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
 import { getPublicClient, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { createDb } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import {
   oogaRewardsInfo,
   oogaRewardsProcessingStats,
@@ -29,9 +29,9 @@ const {
   genesisCycleStartTime,
 } = getBaseConfig(CHAIN_ID, NODE_ENV)
 
-const db = createDb(DATABASE_URL)
+const db = createCoreDb(DATABASE_URL)
 
-const getLastStats = async (db: ReturnType<typeof createDb>) => {
+const getLastStats = async (db: ReturnType<typeof createCoreDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsProcessingStats)
@@ -51,7 +51,7 @@ const getLastStats = async (db: ReturnType<typeof createDb>) => {
   return result[0]
 }
 
-const getLastCycleRewardsInfo = async (db: ReturnType<typeof createDb>) => {
+const getLastCycleRewardsInfo = async (db: ReturnType<typeof createCoreDb>) => {
   const result = await db
     .select()
     .from(oogaRewardsInfo)
