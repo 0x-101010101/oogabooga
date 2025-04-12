@@ -46,7 +46,7 @@ export const baseConfigs: Record<
 > = {
   local: {
     [ChainId.BERACHAIN]: {
-      oogaRewardsAddress: zeroAddress, // todo replace once available
+      oogaRewardsAddress: '0xe8FeED179049b5275A7C94DD2AF685d4975f2183', // todo replace once available
       oogaStakedTokenAddress: '0x713a91512Df8c43f74F9C4fcc34E54F32441D97C', // todo replace once available
       oogaTokenAddress: '0xD4A74030f7BB43bdB349Cc27aAbe791d8Ccb7237', // todo replace once available
       obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
@@ -58,7 +58,7 @@ export const baseConfigs: Record<
   },
   development: {
     [ChainId.BERACHAIN]: {
-      oogaRewardsAddress: zeroAddress, // todo replace once available
+      oogaRewardsAddress: '0xe8FeED179049b5275A7C94DD2AF685d4975f2183', // todo replace once available
       oogaStakedTokenAddress: '0x713a91512Df8c43f74F9C4fcc34E54F32441D97C', // todo replace once available
       oogaTokenAddress: '0xD4A74030f7BB43bdB349Cc27aAbe791d8Ccb7237', // todo replace once available
       obFeeVaultAddress: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
