@@ -1,4 +1,10 @@
-import type { Address } from 'viem'
+import type {
+  Abi,
+  Address,
+  ContractFunctionArgs,
+  ContractFunctionName,
+  Narrow,
+} from 'viem'
 
 export enum FeeHolder {
   OB_ROUTER = 'OB_ROUTER',
@@ -29,3 +35,38 @@ export const nativeTokens = [
   DEPRECATED_NATIVE_TOKEN_ADDRESS.toLowerCase(),
   NATIVE_TOKEN_ADDRESS.toLowerCase(),
 ]
+
+export type FunctionParams<TAbi extends Abi | readonly unknown[] = Abi> = {
+  abi: Narrow<TAbi>
+  functionName: ContractFunctionName<TAbi, 'nonpayable' | 'payable'>
+  args: ContractFunctionArgs<
+    TAbi,
+    'nonpayable' | 'payable',
+    ContractFunctionName<TAbi, 'nonpayable' | 'payable'>
+  >
+}
+
+export function prepareFunctionParams<TAbi extends Abi>({
+  abi,
+  args,
+  functionName,
+}: FunctionParams<TAbi>) {
+  const output: {
+    abi: Narrow<TAbi>
+    args: ContractFunctionArgs<
+      TAbi,
+      'nonpayable' | 'payable',
+      ContractFunctionName<TAbi, 'nonpayable' | 'payable'>
+    >
+    functionName: ContractFunctionName<TAbi, 'nonpayable' | 'payable'>
+  } = {
+    functionName: functionName as ContractFunctionName<
+      TAbi,
+      'nonpayable' | 'payable'
+    >,
+    abi,
+    args,
+  }
+
+  return output
+}

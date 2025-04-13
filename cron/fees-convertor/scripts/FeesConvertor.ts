@@ -9,13 +9,8 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import type { Db } from '@oogabooga/database'
 import { feesPriceEvolution } from '@oogabooga/database/src/schema/main-schema'
-import {
-  ChainId,
-  OOGA_ADDRESS,
-  WNATIVE_ADDRESS,
-  isPromiseFulfilled,
-} from '@oogabooga/graph'
-import { OBFeeManagerAbi } from '@oogabooga/graph/abi'
+import { WNATIVE_ADDRESS, isPromiseFulfilled } from '@oogabooga/graph'
+import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
@@ -45,10 +40,12 @@ import {
 import {
   FeeHolder,
   type FeeHolderTokenBalance,
+  type FunctionParams,
   NATIVE_TOKEN_ADDRESS,
   type TokenBalance,
   type TokenSwapInfo,
   nativeTokens,
+  prepareFunctionParams,
 } from '../types'
 
 export class FeesConvertor {
@@ -86,13 +83,9 @@ export class FeesConvertor {
     this.stableToken = stableToken
     this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
     this.publicClient = getPublicClient(chainId, rpcUrl)
-    if (chainId === ChainId.BERACHAIN) {
-      this.oogaTokenAddress = '0x0' // todo remove once OOGA token is deployed
-    } else {
-      this.oogaTokenAddress = OOGA_ADDRESS[chainId] as Address //  we only treat the production case
-    }
     const config = getBaseConfig(chainId, NODE_ENV)
 
+    this.oogaTokenAddress = config.oogaTokenAddress
     this.obFeeVaultAddress = config.obFeeVaultAddress
     this.obFeeManager = config.obFeeManager
     this.feeCollector = config.feeCollector
@@ -275,7 +268,7 @@ export class FeesConvertor {
 
   /* Entry point */
   async instantFeesConversion() {
-    logger.debug('Starting fee conversion cron job')
+    logger.info('Starting fee conversion cron job')
     if (DRY_RUN) {
       logger.debug('Dry run mode is enabled')
     }
@@ -321,6 +314,10 @@ export class FeesConvertor {
     const untrackedTokensInfo = await Promise.allSettled(
       tokenInfoPromises.map((c) => c()),
     )
+    logger.info(
+      'Fetching decimals for untracked tokens',
+      untrackedTokens.length,
+    )
 
     untrackedTokensInfo.forEach((untrackedTokenInfo, index) => {
       const tokenAddress = untrackedTokens[index]
@@ -334,11 +331,7 @@ export class FeesConvertor {
     })
 
     const erc20Tokens = tradedTokens.filter(
-      (token) =>
-        !!token &&
-        !nativeTokens.includes(token.toLowerCase()) &&
-        toLowerCaseAddress(token) !==
-          toLowerCaseAddress('0x009af46Df68DB0E76BFe9EA35663f6Ed17877956'),
+      (token) => !!token && !nativeTokens.includes(token.toLowerCase()),
     )
 
     const feeBalances = await this.fetchCollectedTokens(
@@ -346,7 +339,7 @@ export class FeesConvertor {
       OB_ROUTER_ADDRESS[this.chainId],
       this.obFeeVaultAddress,
     )
-    logger.debug('Successfully fetched fee balances')
+    logger.info('Successfully fetched fee balances', feeBalances.length)
 
     const tokensToBeSwapped = this.instantSwapBalancesPreparation(
       feeBalances,
@@ -354,7 +347,7 @@ export class FeesConvertor {
       prices,
     )
 
-    logger.debug(
+    logger.info(
       `Found ${tokensToBeSwapped.length} tokens that need to be swapped`,
     )
 
@@ -682,32 +675,12 @@ export class FeesConvertor {
    * @returns Gas parameters that will be passed to viem's writeContract function
    */
   async getGasParameters(
-    swapParams: NonNullable<Awaited<ReturnType<typeof this.getSwapRoutes>>>[],
-    tokenInfo: TokenSwapInfo,
+    contractParams: FunctionParams<typeof OBFeeManagerV2Abi>,
   ) {
     const gasEstimate = await this.publicClient.estimateContractGas({
       account: this.walletClient.account,
       address: this.obFeeManager,
-      abi: OBFeeManagerAbi,
-      functionName:
-        tokenInfo.feeHolder === FeeHolder.OB_ROUTER
-          ? 'convertRouterToken'
-          : 'convertFeeVaultToken',
-      args: [
-        tokenInfo.token,
-        tokenInfo.balance,
-        swapParams.length > 0
-          ? swapParams.map((p) => ({
-              ...p.swapTokenInfo,
-              inputAmount: BigInt(p.swapTokenInfo.inputAmount),
-              outputMin: BigInt(p.swapTokenInfo.outputMin),
-              outputQuote: BigInt(p.swapTokenInfo.outputQuote),
-            }))
-          : [],
-        swapParams.length > 0 ? swapParams.map((p) => p.pathDefinition) : [],
-        swapParams.length > 0 ? swapParams[0].executor : zeroAddress,
-        swapParams.length > 0 ? swapParams[0].referralCode : 0,
-      ],
+      ...contractParams,
     })
 
     const feeEstimates = await this.publicClient.estimateFeesPerGas()
@@ -739,64 +712,100 @@ export class FeesConvertor {
   ): Promise<
     NonNullable<Awaited<ReturnType<typeof this.getSwapRoutes>>>[] | null
   > {
-    const { balance, feeHolder, token } = tokenInfo
-
-    if (feeHolder === FeeHolder.OB_ROUTER) {
-      if (isSameAddress(token, this.stableToken)) return []
-
+    if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+      // Swap 40% to stable
+      const amount = (tokenInfo.balance * STABLE_PERCENTAGE_SPLIT) / 100n
       const route = await this.getSwapRoutes(
         tokenInfo.token,
-        balance,
+        amount,
         this.stableToken,
         this.feeCollector,
       )
 
       if (route) return [route]
-    } else if (feeHolder === FeeHolder.OB_FEE_VAULT) {
-      if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
-        // Swap 40% to stable
-        const amount = (balance * STABLE_PERCENTAGE_SPLIT) / 100n
-        const route = await this.getSwapRoutes(
-          tokenInfo.token,
-          amount,
-          this.stableToken,
-          this.feeCollector,
-        )
+    } else if (isSameAddress(tokenInfo.token, this.stableToken)) {
+      // Swap 60% to OOGA
+      const amount = (tokenInfo.balance * OOGA_PERCENTAGE_SPLIT) / 100n
+      const route = await this.getSwapRoutes(
+        tokenInfo.token,
+        amount,
+        this.oogaTokenAddress,
+        this.obFeeManager,
+      )
+      if (route) return [route]
+    } else {
+      // Split 40/60 between stable and OOGA
+      const stableAmount = (tokenInfo.balance * STABLE_PERCENTAGE_SPLIT) / 100n
+      const oogaAmount = tokenInfo.balance - stableAmount
 
-        if (route) return [route]
-      } else if (isSameAddress(tokenInfo.token, this.stableToken)) {
-        // Swap 60% to OOGA
-        const amount = (balance * OOGA_PERCENTAGE_SPLIT) / 100n
-        const route = await this.getSwapRoutes(
-          tokenInfo.token,
-          amount,
-          this.oogaTokenAddress,
-          this.obFeeManager,
-        )
-        if (route) return [route]
-      } else {
-        // Split 40/60 between stable and OOGA
-        const stableAmount = (balance * STABLE_PERCENTAGE_SPLIT) / 100n
-        const oogaAmount = balance - stableAmount
+      const stableRoute = await this.getSwapRoutes(
+        tokenInfo.token,
+        stableAmount,
+        this.stableToken,
+        this.feeCollector,
+      )
+      const oogaRoute = await this.getSwapRoutes(
+        tokenInfo.token,
+        oogaAmount,
+        this.oogaTokenAddress,
+        this.obFeeManager,
+      )
 
-        const stableRoute = await this.getSwapRoutes(
-          tokenInfo.token,
-          stableAmount,
-          this.stableToken,
-          this.feeCollector,
-        )
-        const oogaRoute = await this.getSwapRoutes(
-          tokenInfo.token,
-          oogaAmount,
-          this.oogaTokenAddress,
-          this.obFeeManager,
-        )
-
-        if (stableRoute && oogaRoute) return [stableRoute, oogaRoute]
-      }
+      if (stableRoute && oogaRoute) return [stableRoute, oogaRoute]
     }
 
     return null
+  }
+
+  getOogaSwapContractParams(tokenInfo: TokenSwapInfo) {
+    if (!isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+      throw new Error('Unsupported token')
+    }
+
+    return prepareFunctionParams({
+      abi: OBFeeManagerV2Abi,
+      functionName:
+        tokenInfo.feeHolder === FeeHolder.OB_ROUTER
+          ? 'convertRouterOogaToken'
+          : 'convertFeeVaultOogaToken',
+      args: [tokenInfo.balance, STABLE_PERCENTAGE_SPLIT * 100n],
+    })
+  }
+
+  getRegularSwapContractParams(
+    tokenInfo: TokenSwapInfo,
+    swapParams: NonNullable<
+      Awaited<ReturnType<typeof this.getSwapRoutes>>
+    >[] = [],
+  ) {
+    if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+      throw new Error('Unsupported token')
+    }
+    const functionName =
+      tokenInfo.feeHolder === FeeHolder.OB_ROUTER
+        ? 'convertRouterToken'
+        : 'convertFeeVaultToken'
+    const args = [
+      tokenInfo.token,
+      tokenInfo.balance,
+      swapParams.length > 0
+        ? swapParams.map((p) => ({
+            ...p.swapTokenInfo,
+            inputAmount: BigInt(p.swapTokenInfo.inputAmount),
+            outputMin: BigInt(p.swapTokenInfo.outputMin),
+            outputQuote: BigInt(p.swapTokenInfo.outputQuote),
+          }))
+        : [],
+      swapParams.length > 0 ? swapParams.map((p) => p.pathDefinition) : [],
+      swapParams.length > 0 ? swapParams[0].executor : zeroAddress,
+      swapParams.length > 0 ? swapParams[0].referralCode : 0,
+    ] as const
+
+    return prepareFunctionParams({
+      abi: OBFeeManagerV2Abi,
+      functionName,
+      args,
+    })
   }
 
   /**
@@ -815,40 +824,30 @@ export class FeesConvertor {
       const { number: blockNumber } = await this.publicClient.getBlock()
 
       try {
-        const swapParams = await this.getSwapParams(tokenInfo)
-        if (swapParams !== null) {
-          logger.debug(`Processed a total of ${swapParams.length} swapParams`)
+        let contractParams
+        if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+          contractParams = this.getOogaSwapContractParams(tokenInfo)
+        } else {
+          const swapParams = await this.getSwapParams(tokenInfo)
+          if (swapParams === null) {
+            logger.debug(`Could not get swap params for ${tokenInfo.token}`)
+            continue
+          }
 
+          logger.debug(`Processed a total of ${swapParams.length} swapParams`)
+          contractParams = this.getRegularSwapContractParams(
+            tokenInfo,
+            swapParams,
+          )
           const { request } = await this.publicClient.simulateContract({
             account: this.walletClient.account,
             address: this.obFeeManager,
-            abi: OBFeeManagerAbi,
-            functionName:
-              tokenInfo.feeHolder === FeeHolder.OB_ROUTER
-                ? 'convertRouterToken'
-                : 'convertFeeVaultToken',
-            args: [
-              tokenInfo.token,
-              tokenInfo.balance,
-              swapParams.length > 0
-                ? swapParams.map((p) => ({
-                    ...p.swapTokenInfo,
-                    inputAmount: BigInt(p.swapTokenInfo.inputAmount),
-                    outputMin: BigInt(p.swapTokenInfo.outputMin),
-                    outputQuote: BigInt(p.swapTokenInfo.outputQuote),
-                  }))
-                : [],
-              swapParams.length > 0
-                ? swapParams.map((p) => p.pathDefinition)
-                : [],
-              swapParams.length > 0 ? swapParams[0].executor : zeroAddress,
-              swapParams.length > 0 ? swapParams[0].referralCode : 0,
-            ],
+            ...contractParams,
           })
 
           if (!DRY_RUN) {
             const { gas, maxFeePerGas, maxPriorityFeePerGas } =
-              await this.getGasParameters(swapParams, tokenInfo)
+              await this.getGasParameters(contractParams)
 
             request.gas = gas
             request.maxFeePerGas = maxFeePerGas

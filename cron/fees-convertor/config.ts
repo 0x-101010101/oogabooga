@@ -1,6 +1,5 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
 import { getEnv, getEnvOrThrow } from '@oogabooga/core'
-import { ChainId } from '@oogabooga/graph'
 import type { Hex } from 'viem'
 
 export const ROUTER_API_URL = getEnvOrThrow('ROUTER_API_URL')
@@ -20,12 +19,9 @@ export const CHAIN_ID = Number(
 export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 0.5
 export const MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE = 500
 export const PRICE_IMPACT_THRESHOLD = -0.01
-export const OOGA_PERCENTAGE_SPLIT = 70n
+export const OOGA_PERCENTAGE_SPLIT = 30n
 export const STABLE_PERCENTAGE_SPLIT = 100n - OOGA_PERCENTAGE_SPLIT
 export const MAX_SLIPPAGE = 0.01
 if (NODE_ENV !== 'production') {
   throw new Error('Fee conversion can only run for production')
-}
-if (CHAIN_ID === ChainId.BERACHAIN && !ONLY_STABLE) {
-  throw new Error('Only stable fee conversion is allowed only for mainnet')
 }
