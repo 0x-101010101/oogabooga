@@ -6,14 +6,11 @@ import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
-import {
-  formatBigIntTokenAmount,
-  getErrorArray,
-  roundAmount,
-} from '@/lib/utils'
+import { getErrorArray, roundAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { formatUnits } from 'viem'
 import { useReadContracts } from 'wagmi'
 
 type UseUsageAllocationParams = {
@@ -64,22 +61,16 @@ export const useBoogaAllocation = ({
 
   const formatedAllocationData = useMemo(() => {
     const totalAllocation = Number(
-      formatBigIntTokenAmount(
-        rewardsData?.[0]?.result,
+      formatUnits(
+        rewardsData?.[0]?.result ?? 0n,
         BONDED_OOGA_TOKEN_DETAILS?.decimals,
-        undefined,
-        false,
-        6,
       ),
     )
 
     const usersAllocation = Number(
-      formatBigIntTokenAmount(
-        rewardsData?.[1]?.result,
+      formatUnits(
+        rewardsData?.[1]?.result ?? 0n,
         BONDED_OOGA_TOKEN_DETAILS?.decimals,
-        undefined,
-        false,
-        6,
       ),
     )
 

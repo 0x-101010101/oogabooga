@@ -1,5 +1,4 @@
 import { useVestingData } from '@/app/bond/hooks/use-vesting-data'
-import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { Input } from '@/components/ui/input'
 import { LargeSlider } from '@/components/ui/large-slider'
 import { CONFIG, IS_STAKING_AVAILABLE } from '@/config/env'
@@ -82,11 +81,6 @@ const UnbondingCooldownPeriodField = () => {
             ? SECOND_TO_TIME_UNIT[CONFIG.UNBOND_VESTING_BASE_UNIT]
             : 'days'}
           s)
-          <InfoTooltip
-            size={12}
-            text="The current minimum and maximum cooldown period is applicable to testnet only. Mainnet minimum and maximums will be different."
-            imgClasses="ml-1"
-          />
         </p>
         <p className="text-[10px] text-[#787878] relative left-[35px]">
           Unbond rate{' '}

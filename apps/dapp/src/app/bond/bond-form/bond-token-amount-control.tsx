@@ -13,13 +13,10 @@ import {
   BONDED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type BondedTokenAmountControlTypes,
 } from '@/lib/constants'
-import {
-  formatBigIntTokenAmount,
-  formatWithSpaces,
-  handleAmountInputChange,
-} from '@/lib/utils'
+import { formatWithSpaces, handleAmountInputChange } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { formatUnits } from 'viem'
 import { berachain } from 'viem/chains'
 import type { GetBalanceData } from 'wagmi/query'
 
@@ -75,7 +72,7 @@ const BondedTokenAmountControl = ({
   const [isFocused, setIsFocused] = useState<boolean>(false)
 
   const tokenBalance = Number(
-    formatBigIntTokenAmount(balance?.value, balance?.decimals ?? 18),
+    formatUnits(balance?.value ?? 0n, balance?.decimals ?? 18),
   )
 
   return (

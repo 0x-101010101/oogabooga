@@ -14,6 +14,7 @@ import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import {
   formatBigIntTokenAmount,
+  formatLargeNumber,
   formatUsd,
   formatWithSpaces,
   roundAmount,
@@ -255,7 +256,7 @@ const BondingStats = () => {
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {allocationData.usersAllocation.toFixed(2)}
+                  {formatLargeNumber(allocationData.usersAllocation)}
                 </div>
               </div>
             </div>
@@ -280,7 +281,7 @@ const BondingStats = () => {
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {allocationData?.totalAllocation?.toFixed(2)}
+                  {formatLargeNumber(allocationData?.totalAllocation)}
                 </div>
               </div>
             </div>
