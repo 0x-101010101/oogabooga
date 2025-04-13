@@ -90,11 +90,6 @@ const UnbondingCooldownPeriodField = () => {
         </p>
         <p className="text-[10px] text-[#787878] relative left-[35px]">
           Unbond rate{' '}
-          <InfoTooltip
-            size={12}
-            text="When you redeem your bOOGA tokens, they first enter a vesting period before being converted to OOGA. During this vesting period, to compensate you for waiting, 25% of your redeeming bOOGA amount is automatically allocated to the rewards program. This means you’ll continue earning rewards on this portion while your tokens are vesting. The longer you choose to vest (between 3-7 days), the more OOGA tokens you’ll receive at the end, but the rewards allocation percentage stays constant. When you end you claim the tokens after the vesting period ends, the fraction of the tokens that has been previously allocated, wil be automatically deallocated."
-            imgClasses="ml-1"
-          />
         </p>
       </div>
 
@@ -111,7 +106,7 @@ const UnbondingCooldownPeriodField = () => {
                   className={`rounded-l-none w-full pr-[115px] rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''}`}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
-                  disabled={!IS_STAKING_AVAILABLE}
+                  disabled={true}
                 />
                 <p className="absolute left-1/2 h-[30px] border-l border-[#787878] leading-[30px] pl-[10px] text-[#787878] text-[13px] top-[8px] font-semibold">
                   {calculateCooldownFee(durationInSeconds)}%

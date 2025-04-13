@@ -101,7 +101,8 @@ const BondingStats = () => {
   const isPercentageGrowPossible = !!(
     tokenAmount.length &&
     address &&
-    Number(tokenAmount) > 0
+    Number(tokenAmount) > 0 &&
+    !!allocationData.usersAllocation
   )
 
   return (
@@ -209,7 +210,9 @@ const BondingStats = () => {
               className={`flex flex-col justify-center items-end text-right py-2 px-3 flex-1`}
             >
               <div className="flex flex-row items-center! gap-1">
-                <p className="font-medium text-[10px] text-[#787878]">bOOGA </p>
+                <p className="font-medium text-[10px] text-[#787878]">
+                  Unallocated bOOGA{' '}
+                </p>
                 <InfoTooltip
                   text="The current amount of unallocated bOOGA in your wallet"
                   size={12}
@@ -237,7 +240,7 @@ const BondingStats = () => {
             >
               <div className="flex flex-row items-center! gap-1">
                 <p className="font-medium text-[10px] text-[#787878]">
-                  bOOGA Allocated{' '}
+                  Allocated bOOGA{' '}
                 </p>
                 <InfoTooltip
                   text="The current amount of bOOGA you have allocated to the rewards module, i.e. the current amount of bOOGA which is earning rewards"
@@ -262,7 +265,7 @@ const BondingStats = () => {
             >
               <div className="flex flex-row items-center! gap-1">
                 <p className="font-medium text-[10px] text-[#787878]">
-                  Allocated
+                  Allocated Global
                 </p>
                 <InfoTooltip
                   text="The total amount of allocated bOOGA in contract"
