@@ -16,7 +16,11 @@ const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
           alt={tokenName ?? 'token'}
           width={size}
           height={size}
-          style={{ width: `${size}px`, height: `${size}px` }}
+          style={{
+            width: `${size}px`,
+            height: `${size}px`,
+            minWidth: `${size}px`,
+          }}
           placeholder="blur"
           blurDataURL="/blur-loader.svg"
           className="rounded-full"

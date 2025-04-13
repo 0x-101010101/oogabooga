@@ -16,7 +16,7 @@ import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import Image from 'next/image'
 import { useEffect, useMemo } from 'react'
-import { formatUnits, parseUnits } from 'viem'
+import { parseUnits } from 'viem'
 
 type BondFormContentProps = {
   type: 'bond' | 'unbond'
@@ -51,13 +51,13 @@ const BondOogaForm = ({
       Number(tokenAmount) >
         (type === 'unbond'
           ? Number(
-              formatUnits(
+              formatBigIntTokenAmount(
                 bOogaBalance?.value ?? 0n,
                 BONDED_OOGA_TOKEN_DETAILS?.decimals ?? 18,
               ),
             )
           : Number(
-              formatUnits(
+              formatBigIntTokenAmount(
                 oogaBalance?.value ?? 0n,
                 OOGA_TOKEN_DETAILS?.decimals ?? 18,
               ),
