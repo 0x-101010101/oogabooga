@@ -67,9 +67,9 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
-    OOGA_TOKEN_ADDRESS: '0xD4A74030f7BB43bdB349Cc27aAbe791d8Ccb7237',
-    BOOGA_TOKEN_ADDRESS: '0x713a91512Df8c43f74F9C4fcc34E54F32441D97C',
-    OOGA_REWARDS_ADDRESS: '0xe8FeED179049b5275A7C94DD2AF685d4975f2183',
+    OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+    BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
+    OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
@@ -83,8 +83,8 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
     OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
-    BOOGA_TOKEN_ADDRESS: '0xFc9717DFDB629725e3f3C4266246308526b6aD5E',
-    OOGA_REWARDS_ADDRESS: '0xdCbA37c7fbBbc08ED35104bB54e89C37f5E53F74',
+    BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
+    OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
@@ -115,7 +115,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://oogabooga-dapp.vercel.app/',
-  UNBOND_VESTING_BASE_UNIT: 60, // number of seconds in a day - contract intervals are set to days
+  UNBOND_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
@@ -128,7 +128,7 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://app.oogabooga.io/',
-  UNBOND_VESTING_BASE_UNIT: 60, // number of seconds in a day - contract intervals are set to days
+  UNBOND_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
   IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,

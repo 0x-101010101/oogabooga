@@ -33,9 +33,9 @@ const BondFormFields = ({
 
     if (cooldownRatio !== 0 && type === 'unbond') {
       bondedTokenAmount = (
-        (Number.parseInt(tokenAmount || '0') * cooldownRatio) /
+        (Number(tokenAmount || '0') * cooldownRatio) /
         100
-      ).toFixed(2)
+      ).toFixed(6)
     }
 
     bondForm.setValue('bondedTokenAmount', bondedTokenAmount)

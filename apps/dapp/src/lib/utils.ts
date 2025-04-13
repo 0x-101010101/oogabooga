@@ -197,7 +197,11 @@ export const getExplorerLink = (
 export const getErrorArray = (error: DefaultError | null) =>
   error ? [error] : null
 
-export const formatLargeNumber = (number: number, threshold = 1000): string => {
+export const formatLargeNumber = (
+  number: number,
+  threshold = 1000,
+  digits = 1,
+): string => {
   const suffixes = ['K', 'M', 'B', 'T', 'q', 'Q', 'S', 'Sp', 'O', 'N']
   const absoluteNumber = Math.abs(number)
 
@@ -211,7 +215,7 @@ export const formatLargeNumber = (number: number, threshold = 1000): string => {
   }
 
   const size = 1000 ** (suffixIndex + 1)
-  const formattedNumber = (number / size).toFixed(1)
+  const formattedNumber = (number / size).toFixed(digits)
   return `${formattedNumber}${suffixes[suffixIndex]}`
 }
 

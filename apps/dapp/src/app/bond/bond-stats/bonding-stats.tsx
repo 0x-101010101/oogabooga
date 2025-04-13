@@ -12,12 +12,17 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
-import { formatBigIntTokenAmount, formatUsd } from '@/lib/utils'
+import {
+  formatBigIntTokenAmount,
+  formatUsd,
+  formatWithSpaces,
+  roundAmount,
+} from '@/lib/utils'
 import Image from 'next/image'
 import { useMemo } from 'react'
 import { useAPY } from '../hooks/use-apy'
 
-const REWARDS_EPSILON = 1e-2
+const REWARDS_EPSILON = 1e-6
 
 const BondingStats = () => {
   const { address, BONDED_OOGA_TOKEN_DETAILS, OOGA_TOKEN_DETAILS, chainId } =
@@ -162,7 +167,10 @@ const BondingStats = () => {
                     {/*/>*/}
                   </div>
                   <div className="text-[20px] font-semibold">
-                    {IS_STAKING_AVAILABLE ? apy || 0 : 'XX'}%
+                    {IS_STAKING_AVAILABLE && apy
+                      ? formatWithSpaces(String(roundAmount(apy, 0))) || 0
+                      : 'XX'}
+                    %
                   </div>
                 </div>
               </div>

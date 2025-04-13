@@ -13,6 +13,7 @@ import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
+import { formatBigIntTokenAmount } from '@/lib/utils'
 import Image from 'next/image'
 import { useEffect, useMemo } from 'react'
 import { formatUnits, parseUnits } from 'viem'
@@ -20,9 +21,14 @@ import { formatUnits, parseUnits } from 'viem'
 type BondFormContentProps = {
   type: 'bond' | 'unbond'
   onSuccess?: () => void
+  setCurTokenAmount?: (value: number) => void
 }
 
-const BondOogaForm = ({ type, onSuccess }: BondFormContentProps) => {
+const BondOogaForm = ({
+  type,
+  onSuccess,
+  setCurTokenAmount,
+}: BondFormContentProps) => {
   const { BONDED_OOGA_TOKEN_DETAILS, isConnected, OOGA_TOKEN_DETAILS } =
     useObConfig()
 
@@ -169,6 +175,9 @@ const BondOogaForm = ({ type, onSuccess }: BondFormContentProps) => {
 
         if (!bondForm.formState.errors.duration) {
           unBond(bigIntTokenAmount, durationInSeconds)
+          setCurTokenAmount?.(
+            Number(formatBigIntTokenAmount(bigIntTokenAmount, 18)),
+          )
         }
       } else {
         requestBOogaAllowance()

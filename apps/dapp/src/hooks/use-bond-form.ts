@@ -30,7 +30,7 @@ export const BOND_FORM_DEFAULT_VALUES: BondFormFields = {
   bondFormSubStep: BOND_FORM_STEPS[0].subSteps?.[0]!,
   redeemFormStep: UN_BOND_FORM_STEPS[0].name,
   redeemFormSubStep: UN_BOND_FORM_STEPS[1].subSteps?.[0]!,
-  duration: '90',
+  duration: '7',
   cooldownRatio: 0,
   durationInSeconds: 600,
   maxDuration: 0,

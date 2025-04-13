@@ -6,13 +6,12 @@ import SuccessMessage from '@/app/bond/success-message'
 import ObCard from '@/components/ob-card/ob-card'
 import Stepper from '@/components/stepper/stepper'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 const UnbondForm = () => {
   const bondForm = useBondFormContext()
   const redeemFormStep = bondForm.watch('redeemFormStep')
   const redeemFormSubStep = bondForm.watch('redeemFormSubStep')
-  const bondedTokenAmount = bondForm.watch('bondedTokenAmount')
 
   const onUnbondSuccess = () => {
     bondForm.setValue('formType', BOND_FORM_TABS[2].value)
@@ -34,6 +33,8 @@ const UnbondForm = () => {
       bondForm.setValue('redeemFormStep', step.name)
     }
   }
+
+  const [curBondedTokenAmount, setCurBondedTokenAmount] = useState(0)
 
   return (
     <div className="flex flex-col gap-5 max-w-[463px]">
@@ -71,6 +72,7 @@ const UnbondForm = () => {
 
             {redeemFormStep === UN_BOND_FORM_STEPS[1].name && (
               <BondOogaForm
+                setCurTokenAmount={setCurBondedTokenAmount}
                 type="unbond"
                 onSuccess={() => {
                   bondForm.setValue(
@@ -83,7 +85,7 @@ const UnbondForm = () => {
 
             {redeemFormStep === UN_BOND_FORM_STEPS[2].name && (
               <SuccessMessage
-                tokenAmount={bondedTokenAmount}
+                tokenAmount={String(curBondedTokenAmount)}
                 buttonText="View Cooldowns"
                 onButtonClick={onUnbondSuccess}
                 successMessage="You have successfully initiated the cooldown period."
