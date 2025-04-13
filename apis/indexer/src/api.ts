@@ -1,9 +1,5 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
-import {
-  CHAIN_ID,
-  OB_TRADING_LEDGER_CONTRACT,
-  STATS_CACHE_INTERVALS,
-} from './config'
+import { CHAIN_ID, OB_TRADING_LEDGER_CONTRACT } from './config'
 import { coreDb, ponderDb } from './db'
 import {
   queryLeaderBoardSchema,
@@ -20,7 +16,7 @@ import {
 
 export const index = new Elysia()
   .get('/apy', async ({ set }) => {
-    set.headers['cache-control'] = `public, max-age=${STATS_CACHE_INTERVALS}`
+    set.headers['cache-control'] = `no-cache`
 
     const apy = await getAPY()
     return { apy }
