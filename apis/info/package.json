@@ -9,13 +9,17 @@
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "tsc -w",
-    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
+    "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty",
+    "start:dev": "bun run --hot ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@oogabooga/database": "workspace:*",
-    "@oogabooga/core": "workspace:*",
     "@oogabooga/auth": "workspace:*",
-    "drizzle-orm": "0.39.3"
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/database": "workspace:*",
+    "drizzle-orm": "0.39.3",
+    "viem": "2.25.0"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

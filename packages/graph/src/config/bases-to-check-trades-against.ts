@@ -380,6 +380,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     ORIBGT[ChainId.BERACHAIN],
     IBGT[ChainId.BERACHAIN],
     OSBGT[ChainId.BERACHAIN],
+    OOGA[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5',

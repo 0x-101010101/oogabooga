@@ -1,7 +1,20 @@
 import { auth } from '@oogabooga/auth'
 import { createElysiaCore, t, tAddress } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
+import { erc20Abi } from 'viem'
+import {
+  OB_COMMUNITY_INCENTIVES,
+  OB_ECOSYSTEM,
+  OB_INVESTORS,
+  OB_INVESTORS_HEDGEY,
+  OB_OPERATIONS,
+  OB_TEAM,
+  OOGA,
+  PORT,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  client,
+} from './config'
 import { coreDb, db } from './db'
 import userTgeData from './files/user-tge-data.json' with { type: 'json' }
 import { createNotification, deleteNotification } from './service'
@@ -79,6 +92,84 @@ export const app = createElysiaCore({
             },
           ),
     ),
+  )
+  .group('/ooga', (app) =>
+    app
+      .get('total-supply', async () => {
+        const x = await client.readContract({
+          abi: erc20Abi,
+          functionName: 'totalSupply',
+          args: [],
+          address: OOGA,
+        })
+        return x.toString()
+      })
+      .get('circulating-supply', async () => {
+        const [
+          totalSupply,
+          operationsBalance,
+          investorsBalance,
+          investorHedgey,
+          communityIncentivesBalance,
+          ecosystemBalance,
+          teamBalance,
+        ] = await client.multicall({
+          allowFailure: false,
+          contracts: [
+            {
+              abi: erc20Abi,
+              functionName: 'totalSupply',
+              args: [],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_OPERATIONS],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_INVESTORS],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_INVESTORS_HEDGEY],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_COMMUNITY_INCENTIVES],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_ECOSYSTEM],
+              address: OOGA,
+            },
+            {
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [OB_TEAM],
+              address: OOGA,
+            },
+          ],
+        })
+        return (
+          totalSupply -
+          operationsBalance -
+          investorsBalance -
+          investorHedgey -
+          communityIncentivesBalance -
+          ecosystemBalance -
+          teamBalance
+        ).toString()
+      }),
   )
   .group('/fees', (app) =>
     app
