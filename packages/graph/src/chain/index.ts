@@ -49,6 +49,17 @@ const RAW = [
     name: 'Berachain',
     shortName: 'bera',
   },
+  {
+    chainId: 80069,
+    nativeCurrency: {
+      decimals: 18,
+      name: 'BERA Token',
+      symbol: 'BERA',
+      tokenURI: `https://images.oogabooga.io/bera.png`,
+    },
+    name: 'Berachain',
+    shortName: 'bera',
+  },
 ] as const
 
 type Data = (typeof RAW)[number]
