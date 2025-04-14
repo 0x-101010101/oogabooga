@@ -155,6 +155,64 @@ const BondingStats = () => {
             )}
           </div>
 
+          {isMobile && (
+            <>
+              <div className="flex flex-row pt-2 justify-between md:justify-start">
+                <div className="flex-col text-left p-2 flex-1">
+                  <div className="flex flex-col">
+                    <div className="flex flex-row items-center! gap-1">
+                      <p className="font-medium text-[10px] text-[#787878]">
+                        bOOGA APY{' '}
+                      </p>
+                    </div>
+                    <div className="text-[20px] font-semibold">
+                      {IS_STAKING_AVAILABLE && apy
+                        ? formatWithSpaces(String(roundAmount(apy, 0))) || 0
+                        : 'XX'}
+                      %
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className={`flex flex-col justify-center items-end text-right py-2 px-3 flex-1`}
+                >
+                  <div className="flex flex-row items-center! gap-1">
+                    <p className="font-medium text-[10px] text-[#787878]">
+                      % Allocation
+                    </p>
+                    <InfoTooltip
+                      text="% of user allocated bOOGA to total allocated value"
+                      size={12}
+                      textClasses="text-[10px] text-left"
+                    />
+                  </div>
+                  <div className="flex flex-row gap-1 items-center">
+                    {isPercentageGrowPossible && (
+                      <Image
+                        src={`/icons/${formType === 'bond' ? 'arrow-up' : 'arrow-down'}.svg`}
+                        alt="Arrow"
+                        width={18}
+                        height={18}
+                      />
+                    )}
+                    <div
+                      className={`text-[20px] font-semibold ${isPercentageGrowPossible ? (formType === 'bond' ? 'text-green-500' : 'text-red-500') : ''}`}
+                    >
+                      {percentage >= 0
+                        ? percentage <= 100
+                          ? `${percentage.toFixed(4)}%`
+                          : '100+%'
+                        : '0%'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-b border-[#404040] my-1" />
+            </>
+          )}
+
           <div className="flex flex-row pt-2 justify-between md:justify-start">
             {!isMobile && (
               <div className="flex-col text-left p-2 flex-1">
