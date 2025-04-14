@@ -7,6 +7,7 @@ import type {
   FactoryHoneySwap,
   FactoryHoneySwapV2,
   FactoryMarginal,
+  FactoryOpenState,
   FactoryOrigamiV2,
   FactoryPanda,
   FactoryV2,
@@ -19,6 +20,7 @@ import {
   IBGT,
   LiquidityProviders,
   ORIBGT,
+  OSBGT,
 } from '@oogabooga/graph'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -58,6 +60,8 @@ import {
   MEMESWAP_INIT_HASH,
   type MarginalSupportedChainId,
   type MemeSwapSupportedChainId,
+  OB_EXECUTOR_ADDRESS,
+  OPENSTATE_PSM_ADDRESS,
   PANDA_FACTORY_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
@@ -278,6 +282,16 @@ export function factoryPanda(chainId: PandaSupportedChainId): FactoryPanda {
 export function factoryOrigamiV2(): FactoryOrigamiV2 {
   return {
     vault: ORIBGT[ChainId.BERACHAIN].address,
+    asset: IBGT[ChainId.BERACHAIN].address,
+  }
+}
+
+export function factoryOpenState(): FactoryOpenState {
+  return {
+    extractor: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
+    psm: OPENSTATE_PSM_ADDRESS[ChainId.BERACHAIN],
+    vault: ORIBGT[ChainId.BERACHAIN].address,
+    osbgt: OSBGT[ChainId.BERACHAIN],
     asset: IBGT[ChainId.BERACHAIN].address,
   }
 }

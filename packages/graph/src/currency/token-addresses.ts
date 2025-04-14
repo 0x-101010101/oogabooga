@@ -120,3 +120,7 @@ export const ORIBGT_ADDRESS = {
 export const IBGT_ADDRESS = {
   [ChainId.BERACHAIN]: '0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b',
 } as const
+
+export const OSBGT_ADDRESS = {
+  [ChainId.BERACHAIN]: '0xD2C41BF4033A83C0FC3A7F58a392Bf37d6dCDb58',
+} as const

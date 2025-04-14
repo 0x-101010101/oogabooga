@@ -1,0 +1,37 @@
+import type { MultiRoute, RouteLeg } from '../../tines'
+import type { OpenStateRPool } from '../../tines/osBGT'
+import { HEXer } from '../HEXer'
+import { LiquidityProviders } from '../liquidity-providers'
+import { PoolCode } from './PoolCode.js'
+
+export class OpenStatePoolCode extends PoolCode<OpenStateRPool> {
+  constructor(pool: OpenStateRPool) {
+    super(
+      pool,
+      LiquidityProviders.OpenStateIBGTVault,
+      LiquidityProviders.OpenStateIBGTVault,
+    )
+  }
+
+  override getStartPoint(): string {
+    return PoolCode.RouteProcessorAddress
+  }
+
+  getSwapCodeForRouteProcessor(): string {
+    throw new Error('unsupported')
+  }
+
+  override getSwapCodeForRouteProcessor2(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    to: string,
+  ): string {
+    const code = new HEXer()
+      .uint8(23) // erc4626 pool
+      .address(this.pool.address)
+      .address(to)
+      .uint8(_leg.tokenFrom.address === this.pool.token0.address ? 1 : 0)
+      .toString()
+    return code
+  }
+}

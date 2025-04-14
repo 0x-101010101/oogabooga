@@ -33,7 +33,9 @@ import {
   createCurvePoolsForMultipool,
   isValidPoolIdx,
 } from '../tines/index.js'
+import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import type { LiquidityProviders } from './liquidity-providers/index.js'
+import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import {
   BalV2FxPoolPoolCode,
   BalancerV2ComposableStablePoolCode,
@@ -75,6 +77,7 @@ enum PoolTypeIndex {
   Panda = 16,
   HoneySwapV2 = 17,
   OrigamiV2 = 19,
+  OpenState = 23,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -409,6 +412,18 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
+      } else if (pc instanceof OpenStatePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.OpenState)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.address(p.address)
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint16(Math.floor(p.entryFee)) // can be optimized - usually 0.003
+        stream.uint16(Math.floor(p.exitFee)) // can be optimized - usually 0.003
+        stream.uint8(p.isExtractorFeeExempt ? 1 : 0)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -593,6 +608,9 @@ export function deserializePoolsBinary(
         pools[i++] = new OrigamiV2PoolCode(
           readOrigamiV2RPool(stream, tokensArray),
         )
+        break
+      case PoolTypeIndex.OpenState:
+        pools[i++] = new OpenStatePoolCode(readOsBGTRPool(stream, tokensArray))
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -1056,6 +1074,31 @@ function readOrigamiV2RPool(
   const withdrawFee = stream.uint16() * SMALL_FEE_FRACTION
 
   return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
+}
+
+function readOsBGTRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): OpenStateRPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const psm = stream.address()
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const entryFee = stream.uint16()
+  const exitFee = stream.uint16()
+  const isExtractorExempt = stream.uint8() > 0
+
+  return new OpenStateRPool(
+    token0,
+    token1,
+    psm,
+    reserve0,
+    reserve1,
+    entryFee,
+    exitFee,
+    isExtractorExempt,
+  )
 }
 
 export function comparePoolArrays(

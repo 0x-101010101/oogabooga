@@ -42,6 +42,8 @@ export const routeIds = [
   'WRAP_NATIVE',
   'ORIGAMI_V2_DEPOSIT',
   'ORIGAMI_V2_REDEEM',
+  'OPENSTATE_BUY',
+  'OPENSTATE_SELL',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -87,6 +89,8 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     WRAP_NATIVE: 75443,
     ORIGAMI_V2_DEPOSIT: 396_710,
     ORIGAMI_V2_REDEEM: 342_986,
+    OPENSTATE_BUY: 709003,
+    OPENSTATE_SELL: 618856,
   }
 
 export function getExecutorPathId(

@@ -25,6 +25,7 @@ export * from './balv2'
 export * from './webera'
 export * from './panda'
 export * from './origamiv2'
+export * from './osBGT'
 export * from './ERC4626RPool'
 
 export * from './functions'

@@ -16,6 +16,7 @@ import {
   NECT_ADDRESS,
   OOGA_ADDRESS,
   ORIBGT_ADDRESS,
+  OSBGT_ADDRESS,
   STDYDX_ADDRESS,
   TOOGA_ADDRESS,
   USDC_ADDRESS,
@@ -330,3 +331,12 @@ export const IBGT = addressMapToTokenMap(
   },
   IBGT_ADDRESS,
 ) as Record<keyof typeof IBGT_ADDRESS, Token>
+
+export const OSBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'osBGT',
+    name: 'OpenState BGT',
+  },
+  OSBGT_ADDRESS,
+) as Record<keyof typeof OSBGT_ADDRESS, Token>

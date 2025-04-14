@@ -27,6 +27,7 @@ export enum LiquidityProviders {
   KodiakPanda = 'KodiakPanda',
   HoldStation = 'HoldStation',
   OrigamiIBGTVault = 'OrigamiIBGTVault',
+  OpenStateIBGTVault = 'OpenStateIBGTVault',
 }
 
 export abstract class LiquidityProvider {
