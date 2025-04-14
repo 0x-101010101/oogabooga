@@ -60,13 +60,13 @@ describe('OsBGTRPool', () => {
     expect(value.inp).toBe(Number(100000000000000))
   })
 
-  //   it('should calcCurrentPriceWithoutFee asset->vault', () => {
-  //     const value = pool.calcCurrentPriceWithoutFee(true)
-  //     expect(value).toBe(0.8642797219530307)
-  //   })
+  it('should calcCurrentPriceWithoutFee asset->vault', () => {
+    const value = pool.calcCurrentPriceWithoutFee(true)
+    expect(value).toBe(1)
+  })
 
-  //   it('should calcCurrentPriceWithoutFee vault->asset', () => {
-  //     const value = pool.calcCurrentPriceWithoutFee(false)
-  //     expect(value).toBe(1.1570328154179985)
-  //   })
+  it('should calcCurrentPriceWithoutFee vault->asset', () => {
+    const value = pool.calcCurrentPriceWithoutFee(false)
+    expect(value).toBe(1)
+  })
 })

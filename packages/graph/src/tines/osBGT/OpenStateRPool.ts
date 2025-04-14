@@ -120,7 +120,17 @@ export class OpenStateRPool extends ERC4626RPool {
     }
   }
 
+  override calcCurrentPriceWithoutFee(direction: boolean): number {
+    if (direction) {
+      // buy
+      return 1
+    } else {
+      // sell
+      return 1
+    }
+  }
+
   override uniqueID(): string {
-    return `origami-${this.address}`
+    return `osbgt-${this.address}`
   }
 }
