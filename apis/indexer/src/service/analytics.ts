@@ -598,7 +598,7 @@ export class SwapAnalytics {
       const { data, error } = await tokenListAPIClient['token-list'].tokens.get(
         {
           $query: {
-            chainId: CHAIN_ID.toString(),
+            chainId: CHAIN_ID,
           },
         },
       )

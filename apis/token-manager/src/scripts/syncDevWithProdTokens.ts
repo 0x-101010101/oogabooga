@@ -1,10 +1,13 @@
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
+import { ChainId } from '@oogabooga/graph'
 import { TokenService } from '@oogabooga/tokens'
-import { chainClient } from '../config'
+import { publicClients } from '../config'
 
-logger.init('New service', '80094', '', '')
+const CHAIN_ID = ChainId.BERACHAIN
+
+logger.init('New service', CHAIN_ID.toString(), '', '')
 
 const { DEV_DB_URL, PROD_DB_URL } = z
   .object({
@@ -20,18 +23,19 @@ const tsDev = new TokenService(devDb)
 const tsProd = new TokenService(prodDb)
 
 async function migrate() {
-  const allTokens = await tsProd.getTokens()
+  const allTokens = await tsProd.getTokens(CHAIN_ID)
 
   logger.info('Total', allTokens.length)
 
-  tsDev.removeTokensAll()
+  tsDev.removeTokensAll(CHAIN_ID)
 
   logger.info('Deleted')
 
   for (const token of allTokens) {
     logger.info('Migrating', token.symbol)
     await tsDev.addTokenWithTags(
-      chainClient,
+      CHAIN_ID,
+      publicClients[CHAIN_ID],
       token.address,
       token.tokenURI,
       token.tags,

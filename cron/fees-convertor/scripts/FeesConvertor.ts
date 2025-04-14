@@ -462,7 +462,7 @@ export class FeesConvertor {
 
     const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
       $query: {
-        chainId: this.chainId.toString(),
+        chainId: this.chainId,
       },
     })
 

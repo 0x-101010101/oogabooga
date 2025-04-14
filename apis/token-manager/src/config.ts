@@ -2,8 +2,9 @@ import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph'
-import { http, createPublicClient } from 'viem'
-import { berachain } from 'viem/chains'
+import { type TokenListSupportedChain, TokenService } from '@oogabooga/tokens'
+import { http, type PublicClient, createPublicClient } from 'viem'
+import { berachain, berachainBepolia } from 'viem/chains'
 
 export const {
   NODE_ENV,
@@ -21,12 +22,22 @@ export const {
 })
 
 export const db = createCoreDb(CORE_DB_URL)
-export const chainClient = createPublicClient({
-  chain: berachain,
-  transport: http(),
-})
 
-export const DEFAULT_CHAIN_ID = ChainId.BERACHAIN.toString()
+export const DEFAULT_CHAIN_ID = ChainId.BERACHAIN
+
+export const tokenService = new TokenService(db)
+
+export const publicClients = {
+  [ChainId.BERACHAIN]: createPublicClient({
+    chain: berachain,
+    transport: http(),
+  }),
+  [ChainId.BERACHAIN_BEPOLIA]: createPublicClient({
+    chain: berachainBepolia,
+    transport: http(),
+  }),
+} satisfies Record<TokenListSupportedChain, PublicClient>
+
 export const S3_ENDPOINT =
   'https://2637e0c0688ba6afa76d206add893334.r2.cloudflarestorage.com'
 export const IMAGE_DOMAIN = 'https://images.oogabooga.io'

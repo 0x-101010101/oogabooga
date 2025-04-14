@@ -67,13 +67,9 @@ export const PROD_DOMAIN: Record<
     url: 'https://mainnet.api.oogabooga.io',
     description: 'Mainnet API',
   },
-  [ChainId.BERACHAIN_BARTIO]: {
-    url: 'https://bartio.api.oogabooga.io',
-    description: 'bArtio API',
-  },
-  [ChainId.BERACHAIN_CARTIO]: {
-    url: 'https://cartio.api.oogabooga.io',
-    description: 'cArtio API',
+  [ChainId.BERACHAIN_BEPOLIA]: {
+    url: 'https://bepolia.api.oogabooga.io',
+    description: 'Bepolia API',
   },
 }
 

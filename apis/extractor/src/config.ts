@@ -13,30 +13,22 @@ import {
 import { http, createPublicClient, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
 import {
-  algebraFactory,
   bullaFactory,
   factoryBeradrome,
-  factoryBerp,
-  factoryBex,
   factoryBexV2ComposableStable,
   factoryBexV2Weighted,
   factoryBurrBearFx,
-  factoryBurrBearGeneralized,
   factoryBurrBearMultiStable,
-  factoryHoneySwap,
   factoryHoneySwapV2,
   factoryMarginal,
   factoryOpenState,
   factoryOrigamiV2,
   factoryPanda,
   factoryWeBera,
-  henloDexFactory,
   holdStationFactory,
-  izumiFactory,
   kodiakV2Factory,
   kodiakV3Factory,
   memeswapFactory,
-  twinFactory,
 } from './factories'
 
 export const {
@@ -65,75 +57,6 @@ export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
 > = {
-  [ChainId.BERACHAIN_BARTIO]: {
-    client: createPublicClient({
-      ...publicClientConfig[ChainId.BERACHAIN_BARTIO],
-      transport: http(RPC_URL),
-      pollingInterval: 1_000,
-    }),
-    factoriesV2: [
-      kodiakV2Factory(ChainId.BERACHAIN_BARTIO),
-      henloDexFactory(ChainId.BERACHAIN_BARTIO),
-      memeswapFactory(ChainId.BERACHAIN_BARTIO),
-      twinFactory(),
-    ],
-    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BARTIO)],
-    factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    factoriesAlgebra: [
-      algebraFactory(ChainId.BERACHAIN_BARTIO),
-      bullaFactory(ChainId.BERACHAIN_BARTIO),
-    ],
-    poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
-    factoriesBex: [factoryBex()],
-    factoriesBerp: [factoryBerp()],
-    factoryHoneySwap: factoryHoneySwap(ChainId.BERACHAIN_BARTIO),
-    factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
-    factoriesWeightedBalancerV2: [
-      factoryBurrBearGeneralized(ChainId.BERACHAIN_BARTIO),
-    ],
-    factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN_BARTIO)],
-    factoriesComposableStableBalancerV2: [
-      factoryBurrBearMultiStable(ChainId.BERACHAIN_BARTIO),
-    ],
-    // factoryWeBera: factoryWeBera(),
-    factoryPanda: factoryPanda(ChainId.BERACHAIN_BARTIO),
-    tickHelperContractV3: '0x612df7be5da2bacfd6bd5d20dab99cd3d5378e32',
-    tickHelperContractAlgebra: '0x8b02C55d916b48f8D0B9d3c3f853809828D9074D',
-    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BARTIO],
-    cacheDir: './cache',
-    logDepth: 50,
-  },
-  [ChainId.BERACHAIN_CARTIO]: {
-    client: createPublicClient({
-      ...publicClientConfig[ChainId.BERACHAIN_CARTIO],
-      transport: http(RPC_URL),
-    }),
-    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_CARTIO)],
-    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_CARTIO)],
-    // factoriesIzumi: [izumiFactory(ChainId.BERACHAIN_BARTIO)],
-    // factoriesAlgebra: [
-    //   algebraFactory(ChainId.BERACHAIN_BARTIO),
-    //   bullaFactory(),
-    // ],
-    // poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN_BARTIO)],
-    // factoriesBex: [factoryBex()],
-    // factoriesBerp: [factoryBerp()],
-    factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN_CARTIO),
-    // factoryMarginal: factoryMarginal(),
-    factoriesWeightedBalancerV2: [
-      factoryBexV2Weighted(ChainId.BERACHAIN_CARTIO),
-    ],
-    factoriesComposableStableBalancerV2: [
-      factoryBexV2ComposableStable(ChainId.BERACHAIN_CARTIO),
-    ],
-    // factoryWeBera: factoryWeBera(),
-    tickHelperContractV3: '0x1D71baA7c98fEd56804Aee5FDfeB4F62Dc6e974E',
-    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_CARTIO],
-    // TODO: add once deployed
-    tickHelperContractAlgebra: zeroAddress,
-    cacheDir: './cache',
-    logDepth: 50,
-  },
   [ChainId.BERACHAIN]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.BERACHAIN],
@@ -175,6 +98,30 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
+    cacheDir: './cache',
+    logDepth: 50,
+  },
+  [ChainId.BERACHAIN_BEPOLIA]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.BERACHAIN_BEPOLIA],
+      transport: http(RPC_URL),
+      batch: {
+        multicall: true,
+      },
+      pollingInterval: 2000,
+    }),
+    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_BEPOLIA)],
+    factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BEPOLIA)],
+    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
+    // factoriesWeightedBalancerV2: [
+    //   factoryBexV2Weighted(ChainId.BERACHAIN),
+    // ],
+    // factoriesComposableStableBalancerV2: [
+    //   factoryBexV2ComposableStable(ChainId.BERACHAIN),
+    // ],
+    tickHelperContractV3: '0xfa0276F06161cC2f66Aa51f3500484EdF8Fc94bB',
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
+    tickHelperContractAlgebra: zeroAddress, // TODO
     cacheDir: './cache',
     logDepth: 50,
   },

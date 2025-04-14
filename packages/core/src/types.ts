@@ -28,3 +28,38 @@ export function isNativeAddress(addr: Address): boolean {
     addr === NATIVE_TOKEN_ADDRESS_V2
   )
 }
+
+// Define a type that converts a number to its string literal type
+type NumberToString<T extends number> = `${T}`
+
+// Define a type that maps an array of numbers to an array of string literals
+type NumberArrayToStringArray<T extends readonly number[]> = {
+  [K in keyof T]: T[K] extends number ? NumberToString<T[K]> : never
+}
+
+export function numberToStringLiterals<T extends readonly number[]>(
+  arr: T,
+): NumberArrayToStringArray<T> {
+  return arr.map((num) => `${num}`) as any
+}
+
+/**
+ * Converts a number to its string representation with proper type inference
+ * @param num The number to convert
+ * @returns The string representation of the number
+ */
+export function numberToStringLiteral<T extends number>(num: T): `${T}` {
+  return `${num}`
+}
+
+/**
+ * Converts a string literal representing a number back to a number
+ * with proper type inference
+ * @param str The string representation of a number
+ * @returns The numeric value with appropriate type
+ */
+export function stringLiteralToNumber<T extends string>(
+  str: T,
+): T extends `${infer N extends number}` ? N : never {
+  return Number(str) as any
+}

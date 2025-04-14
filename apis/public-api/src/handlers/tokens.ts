@@ -35,7 +35,7 @@ const app = new Elysia({
       'token-list'
     ].tokens.get({
       $query: {
-        chainId: CHAIN_ID.toString(),
+        chainId: CHAIN_ID,
       },
     })
     if (!tokens) {

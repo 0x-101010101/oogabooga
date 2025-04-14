@@ -10,6 +10,7 @@
   "dependencies": {
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "viem": "2.25.0"
   },
   "devDependencies": {

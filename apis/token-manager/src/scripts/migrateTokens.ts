@@ -1,11 +1,13 @@
 import { ChainId } from '@oogabooga/graph'
 import { BASES_TO_CHECK_TRADES_AGAINST } from '@oogabooga/graph/config'
 import { TokenService } from '@oogabooga/tokens'
-import { IMAGE_DOMAIN, chainClient, db } from '../config'
+import { IMAGE_DOMAIN, db, publicClients } from '../config'
+
+const CHAIN_ID = ChainId.BERACHAIN
 
 const ts = new TokenService(db)
 async function migrate() {
-  const res = BASES_TO_CHECK_TRADES_AGAINST[ChainId.BERACHAIN].map((token) => ({
+  const res = BASES_TO_CHECK_TRADES_AGAINST[CHAIN_ID].map((token) => ({
     address: token.address,
     tokenURI: getTokenURI(token.tokenURI ?? ''),
     tags: token.tags ?? [],
@@ -14,7 +16,8 @@ async function migrate() {
 
   for (const token of res) {
     await ts.addTokenWithTags(
-      chainClient,
+      CHAIN_ID,
+      publicClients[CHAIN_ID],
       token.address,
       token.tokenURI,
       token.tags,

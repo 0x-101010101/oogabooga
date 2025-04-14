@@ -10,7 +10,7 @@ export const { NODE_ENV, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CORE_DB_URL } =
     PORT: zPort(82),
   })
 
-export const DEFAULT_CHAIN_ID = berachain.id.toString()
+export const DEFAULT_CHAIN_ID = berachain.id
 
 export const db = createCoreDb(CORE_DB_URL)
 

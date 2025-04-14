@@ -1,6 +1,11 @@
 import { Value } from '@sinclair/typebox/value'
 import { ValidationError, t } from 'elysia'
 import { isAddress, isHex, maxUint256 } from 'viem'
+import {
+  numberToStringLiteral,
+  numberToStringLiterals,
+  stringLiteralToNumber,
+} from '../types'
 
 type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
 
@@ -8,7 +13,7 @@ export const tAddress = (options?: TemplateLiteralOptions) => {
   const schema = t.TemplateLiteral('0x${string}', {
     description: 'EVM Address',
     title: 'EVM Address',
-    example: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
+    example: '0x6969696969696969696969696969696969696969',
     ...options,
   })
   return t
@@ -77,4 +82,20 @@ export const tBigIntInput = (property?: NumericOptions) => {
       return bigValue
     })
     .Encode(String)
+}
+
+export const tEnumNumberLiteral = <T extends readonly [number, ...number[]]>(
+  numbers: T,
+  defaultNumber?: number,
+  property?: NumericOptions,
+) => {
+  const schema = t.UnionEnum(numberToStringLiterals(numbers), {
+    ...property,
+    default: defaultNumber,
+  })
+
+  return t
+    .Transform(schema)
+    .Decode((v) => stringLiteralToNumber(v))
+    .Encode((v) => numberToStringLiteral(v) as any)
 }

@@ -1,5 +1,5 @@
 import { http, type Chain, type PublicClientConfig, type Transport } from 'viem'
-import { berachain } from 'viem/chains'
+import { berachain, berachainBepolia } from 'viem/chains'
 import { ChainId, type TestnetChainId } from '../chain/index.js'
 
 const berachainBartio = {
@@ -55,13 +55,15 @@ export type PublicClientConfigChainIds = Exclude<ChainId, TestnetChainId>
 const publicTransports = {
   [ChainId.BERACHAIN_BARTIO]: http(berachainBartio.rpcUrls.default.http[0]),
   [ChainId.BERACHAIN_CARTIO]: http(berachainCArtio.rpcUrls.default.http[0]),
-  [ChainId.BERACHAIN]: http(berachainCArtio.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN]: http(berachain.rpcUrls.default.http[0]),
+  [ChainId.BERACHAIN_BEPOLIA]: http(berachainBepolia.rpcUrls.default.http[0]),
 } as const satisfies Record<ChainId, Transport>
 
 export const publicChains = [
   berachainBartio,
   berachainCArtio,
   berachain,
+  berachainBepolia,
 ] as const satisfies Readonly<Chain[]>
 
 export const publicClientConfig = {
@@ -76,6 +78,10 @@ export const publicClientConfig = {
   [ChainId.BERACHAIN]: {
     chain: berachain,
     transport: publicTransports[ChainId.BERACHAIN],
+  },
+  [ChainId.BERACHAIN_BEPOLIA]: {
+    chain: berachainBepolia,
+    transport: publicTransports[ChainId.BERACHAIN_BEPOLIA],
   },
 } as const satisfies Record<
   ChainId,

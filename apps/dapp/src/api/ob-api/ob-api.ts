@@ -49,7 +49,7 @@ export const getTokenList = async (
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
     $query: {
-      chainId: chainId.toString(),
+      chainId: chainId,
       client,
     },
   })

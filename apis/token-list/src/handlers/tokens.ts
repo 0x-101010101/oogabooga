@@ -1,12 +1,14 @@
-import { Elysia, t } from '@oogabooga/core/elysia'
+import { Elysia, t, tEnumNumberLiteral } from '@oogabooga/core/elysia'
 import { Native } from '@oogabooga/graph'
-import { isExtractorSupportedChainId } from '@oogabooga/graph/config'
+import { TOKEN_LIST_SUPPORTED_CHAIN_IDS } from '@oogabooga/tokens'
 import { getAddress } from 'viem'
 import { DEFAULT_CHAIN_ID, tokenService } from '../config'
 import { ClientService } from '../types'
 
 const tokenListQuerySchema = t.Object({
-  chainId: t.Optional(t.String({ default: DEFAULT_CHAIN_ID })),
+  chainId: t.Optional(
+    tEnumNumberLiteral(TOKEN_LIST_SUPPORTED_CHAIN_IDS, DEFAULT_CHAIN_ID),
+  ),
   client: t.Optional(
     t.Union(
       [
@@ -22,19 +24,14 @@ const tokenListQuerySchema = t.Object({
 
 export const tokens = new Elysia().get(
   '/tokens',
-  async ({ set, error, query: { chainId } }) => {
+  async ({ set, query: { chainId = DEFAULT_CHAIN_ID } }) => {
     set.headers['cache-control'] = 'no-store, s-maxage=30'
 
-    const chainIdNumber = Number(chainId)
-    if (!isExtractorSupportedChainId(chainIdNumber)) {
-      return error(422, 'Unsupported chainId')
-    }
-
     const tokens = await tokenService
-      .getTokens(chainIdNumber)
+      .getTokens(chainId)
       .then((tokens) => tokens.map((t) => ({ ...t, isNative: false })))
 
-    const combinedTokens = [Native.onChain(chainIdNumber), ...tokens]
+    const combinedTokens = [Native.onChain(chainId), ...tokens]
 
     return combinedTokens.map((token) => ({
       decimals: token.decimals,

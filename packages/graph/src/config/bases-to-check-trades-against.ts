@@ -555,4 +555,15 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped gBERA',
     }),
   ],
+  [ChainId.BERACHAIN_BEPOLIA]: [
+    WNATIVE[ChainId.BERACHAIN_BEPOLIA],
+    HONEY[ChainId.BERACHAIN_BEPOLIA],
+    new Token({
+      chainId: ChainId.BERACHAIN_BEPOLIA,
+      address: '0x0612959032728dBb0C1341D58230D27474724f23',
+      decimals: 18,
+      symbol: 'KUSD',
+      name: 'Kodiak USD Mock',
+    }),
+  ],
 }

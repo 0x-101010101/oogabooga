@@ -33,7 +33,7 @@ export const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
 
 export async function getTokenList() {
   const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
-    $query: { chainId: CHAIN_ID.toString() },
+    $query: { chainId: CHAIN_ID },
   })
   if (error) {
     logger.error('Error encountered while fetching token list', error)

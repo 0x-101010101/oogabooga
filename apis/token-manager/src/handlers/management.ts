@@ -1,13 +1,19 @@
 import { passwordAuth } from '@oogabooga/auth'
-import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
-import { TokenService } from '@oogabooga/tokens'
+import { Elysia, t, tAddress, tEnumNumberLiteral } from '@oogabooga/core/elysia'
+import { TOKEN_LIST_SUPPORTED_CHAIN_IDS } from '@oogabooga/tokens'
 import { Jimp } from 'jimp'
-import { chainClient, db, s3 } from '../config'
+import {
+  DEFAULT_CHAIN_ID,
+  IMAGE_DOMAIN,
+  publicClients,
+  s3,
+  tokenService,
+} from '../config'
 
 export const management = new Elysia()
   .decorate({
-    ts: new TokenService(db),
-    client: chainClient,
+    publicClients: publicClients,
+    ts: tokenService,
   })
   .use(passwordAuth('sDjmbGbYZpA1AywXpbetBS5lGNNq2OrPj+dySo6diAA='))
   .group('tags', { tags: ['tags'] }, (app) =>
@@ -17,17 +23,27 @@ export const management = new Elysia()
         params: t.Object({ label: t.String() }),
       })
       .post(
-        '/:label/:token',
-        ({ ts, params: { label, token } }) => ts.addTokenTag(token, label),
+        '/:label/:token/:chainId',
+        ({ ts, params: { label, token, chainId } }) =>
+          ts.addTokenTag(chainId, token, label),
         {
-          params: t.Object({ label: t.String(), token: tAddress() }),
+          params: t.Object({
+            label: t.String(),
+            token: tAddress(),
+            chainId: tEnumNumberLiteral(TOKEN_LIST_SUPPORTED_CHAIN_IDS),
+          }),
         },
       )
       .delete(
-        '/:label/:token',
-        ({ ts, params: { label, token } }) => ts.removeTokenTag(token, label),
+        '/:label/:token/:chainId',
+        ({ ts, params: { label, token, chainId } }) =>
+          ts.removeTokenTag(chainId, token, label),
         {
-          params: t.Object({ label: t.String(), token: tAddress() }),
+          params: t.Object({
+            label: t.String(),
+            token: tAddress(),
+            chainId: tEnumNumberLiteral(TOKEN_LIST_SUPPORTED_CHAIN_IDS),
+          }),
         },
       )
       .patch(
@@ -45,29 +61,64 @@ export const management = new Elysia()
   )
   .group('tokens', { tags: ['tokens'] }, (app) =>
     app
-      .get('/', async ({ ts }) => {
-        const res = await ts.getTokens()
-        return res
-      })
+      .get(
+        '/',
+        async ({ ts, query: { chainId = DEFAULT_CHAIN_ID } }) => {
+          const res = await ts.getTokens(chainId)
+          return res
+        },
+        {
+          query: t.Object({
+            chainId: t.Optional(
+              tEnumNumberLiteral(
+                TOKEN_LIST_SUPPORTED_CHAIN_IDS,
+                DEFAULT_CHAIN_ID,
+              ),
+            ),
+          }),
+        },
+      )
       .post(
         '/',
-        async ({ ts, client, body: { address, tokenURI, tags } }) =>
-          ts.addTokenWithTags(client, address, tokenURI, tags),
+        async ({
+          ts,
+          publicClients,
+          body: { chainId = DEFAULT_CHAIN_ID, address, tokenURI, tags },
+        }) =>
+          ts.addTokenWithTags(
+            chainId,
+            publicClients[chainId],
+            address,
+            tokenURI,
+            tags,
+          ),
         {
           body: t.Object({
+            chainId: t.Optional(
+              t.UnionEnum(TOKEN_LIST_SUPPORTED_CHAIN_IDS, {
+                default: DEFAULT_CHAIN_ID,
+              }),
+            ),
             address: tAddress(),
-            tokenURI: t.String(),
+            tokenURI: t.String({ default: `${IMAGE_DOMAIN}/` }),
             tags: t.Array(t.String()),
           }),
         },
       )
       .delete(
         '/:address',
-        ({ params: { address }, ts }) => {
-          return ts.removeToken(address)
+        ({ params: { address }, body: { chainId = DEFAULT_CHAIN_ID }, ts }) => {
+          return ts.removeToken(chainId, address)
         },
         {
           params: t.Object({ address: tAddress() }),
+          body: t.Object({
+            chainId: t.Optional(
+              t.UnionEnum(TOKEN_LIST_SUPPORTED_CHAIN_IDS, {
+                default: DEFAULT_CHAIN_ID,
+              }),
+            ),
+          }),
         },
       ),
   )
