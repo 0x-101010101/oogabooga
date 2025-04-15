@@ -2,8 +2,8 @@ import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
 import { HONEY_ADDRESS, LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { zeroAddress } from 'viem'
-import { CHAIN_ID } from '~/config'
-import { tBigIntAmount } from '~/utils'
+import { CHAIN_ID } from '../../config'
+import { tBigIntAmount } from '../../utils'
 
 export const swapQuery = t.Object({
   tokenIn: tAddress({
@@ -160,6 +160,7 @@ export const swapResponse = t.Union(
       [
         tradeMetadata(),
         t.Object({
+          hasExecutionParams: t.Literal(true),
           route: routeResponse,
           tx: txResponse,
           routerAddr: tAddress(),
@@ -170,9 +171,14 @@ export const swapResponse = t.Union(
         title: 'Successful Swap Response with Execution Arguments',
       },
     ),
-    tradeMetadata({
-      title: 'Successful Swap Response',
-    }),
+    t.Composite([
+      tradeMetadata({
+        title: 'Successful Swap Response',
+      }),
+      t.Object({
+        hasExecutionParams: t.Literal(false),
+      }),
+    ]),
     t.Object(
       {
         status: t.Literal(RouteStatus.NoWay, { example: RouteStatus.NoWay }),

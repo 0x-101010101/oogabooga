@@ -77,6 +77,27 @@ function getSlotForOZERC20Allowance(owner: Address, recipient: Address) {
   )
 }
 
+function getSlotForOZERC20AllowanceWithOwner(
+  owner: Address,
+  recipient: Address,
+) {
+  const slot = 2n
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
 function getSlotForOZUpERC20Balance(address: Address) {
   const baseSlot =
     '0x52c63247e1f47db19d5ce0460030c497f067ca4cebf71ba98eeadabe20bace00'
@@ -90,6 +111,13 @@ function getSlotForOZUpERC20Balance(address: Address) {
 
 function getSlotForOZERC20Balance(address: Address) {
   const slot = 0n
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
+  )
+}
+
+function getSlotForOZERC20BalanceWithOwner(address: Address) {
+  const slot = 1n
   return keccak256(
     encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
   )
@@ -143,15 +171,18 @@ export function getUnlimitedBalanceStateOverrides(
           slot: getSlotForOZERC20Allowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),
         },
-        // Edge case for dirac token on bArtio
-        ...(token === '0x277aaDBd9ea3dB8Fe9eA40eA6E09F6203724BdaE'
-          ? []
-          : [
-              {
-                slot: getSlotForOZERC20Balance(owner),
-                value: numberToHex(balance, { size: 32 }),
-              },
-            ]),
+        {
+          slot: getSlotForOZERC20Balance(owner),
+          value: numberToHex(balance, { size: 32 }),
+        },
+        {
+          slot: getSlotForOZERC20AllowanceWithOwner(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+        {
+          slot: getSlotForOZERC20BalanceWithOwner(owner),
+          value: numberToHex(balance, { size: 32 }),
+        },
         {
           slot: getSlotForOZUpERC20Allowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),

@@ -1,6 +1,6 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { LiquidityProviders } from '@oogabooga/graph'
-import { extractorClient } from '~/providers'
+import { extractorClient } from '../providers'
 
 const liquiditySourcesApi = new Elysia({
   prefix: '/liquidity-sources',

@@ -3,6 +3,7 @@ import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import { ChainId, HONEY_ADDRESS, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import {
   http,
@@ -19,11 +20,17 @@ export const {
   ROUTER_URL_MAINNET_PROD,
   ROUTER_URL_MAINNET_DEV,
   RPC_URL_MAINNET,
+  PUBLIC_API_KEY,
+  PUBLIC_ROUTER_MAINNET_DEV,
+  PUBLIC_ROUTER_MAINNET_PROD,
 } = getEnvVarsWithBase({
   PORT: zPort(95),
   ROUTER_URL_MAINNET_PROD: z.string().url(),
   ROUTER_URL_MAINNET_DEV: z.string().url(),
+  PUBLIC_ROUTER_MAINNET_DEV: z.string().url(),
+  PUBLIC_ROUTER_MAINNET_PROD: z.string().url(),
   RPC_URL_MAINNET: z.string().url(),
+  PUBLIC_API_KEY: z.string(),
 })
 
 // PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548
@@ -35,11 +42,7 @@ export type Trades = {
   amount: bigint
 }[]
 
-export const supportedChainId = [
-  // ChainId.BERACHAIN_BARTIO,
-  // ChainId.BERACHAIN_CARTIO,
-  ChainId.BERACHAIN,
-] as const
+export const supportedChainId = [ChainId.BERACHAIN] as const
 export type SupportedChainId = (typeof supportedChainId)[number]
 
 type Config = {
@@ -47,55 +50,11 @@ type Config = {
   client: PublicClient
   prodRouter: string
   devRouter: string
+  devPublicRouter: string
+  prodPublicRouter: string
 }
 
 export const CONFIG = {
-  // [ChainId.BERACHAIN_BARTIO]: {
-  //   trades: [
-  //     {
-  //       tokenIn: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
-  //       tokenOut: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
-  //       amount: parseEther('1'),
-  //     },
-  //     {
-  //       tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN_BARTIO],
-  //       tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN_BARTIO],
-  //       amount: parseEther('10'),
-  //     },
-  //   ],
-  //   client: createPublicClient({
-  //     transport: http(),
-  //     chain: berachainTestnetbArtio,
-  //     batch: {
-  //       multicall: true,
-  //     },
-  //   }),
-  //   prodRouter: ROUTER_URL_BARTIO_PROD,
-  //   devRouter: ROUTER_URL_BARTIO_DEV,
-  // },
-  // [ChainId.BERACHAIN_CARTIO]: {
-  //   trades: [
-  //     {
-  //       tokenIn: WNATIVE_ADDRESS[ChainId.BERACHAIN_CARTIO],
-  //       tokenOut: HONEY_ADDRESS[ChainId.BERACHAIN_CARTIO],
-  //       amount: parseEther('1'),
-  //     },
-  //     {
-  //       tokenIn: HONEY_ADDRESS[ChainId.BERACHAIN_CARTIO],
-  //       tokenOut: WNATIVE_ADDRESS[ChainId.BERACHAIN_CARTIO],
-  //       amount: parseEther('10'),
-  //     },
-  //   ],
-  //   client: createPublicClient({
-  //     transport: http(),
-  //     chain: berachainTestnetcArtio,
-  //     batch: {
-  //       multicall: true,
-  //     },
-  //   }),
-  //   prodRouter: ROUTER_URL_CARTIO_PROD,
-  //   devRouter: ROUTER_URL_CARTIO_DEV,
-  // },
   [ChainId.BERACHAIN]: {
     trades: [
       {
@@ -118,9 +77,15 @@ export const CONFIG = {
     }),
     prodRouter: ROUTER_URL_MAINNET_PROD,
     devRouter: ROUTER_URL_MAINNET_DEV,
+    devPublicRouter: PUBLIC_ROUTER_MAINNET_DEV,
+    prodPublicRouter: PUBLIC_ROUTER_MAINNET_PROD,
   },
 } satisfies Record<SupportedChainId, Config>
 
 export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
 
+export const getPublicAPIClient = (url: string) => treaty<PublicAPI>(url)
+
 export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
+
+export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>

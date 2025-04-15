@@ -3,8 +3,8 @@ import { Elysia, t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
 import { HONEY_ADDRESS } from '@oogabooga/graph'
 
 import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
-import { CHAIN_ID, ROUTER_ADDRESS, RPC_URL } from '~/config'
-import { tBigIntAmount } from '~/utils'
+import { CHAIN_ID, ROUTER_ADDRESS, RPC_URL } from '../config'
+import { tBigIntAmount } from '../utils'
 
 const app = new Elysia({
   prefix: '/approve',

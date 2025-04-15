@@ -14,6 +14,7 @@ import {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
+  getPublicAPIClient,
   getRouterAPIClient,
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
@@ -31,11 +32,18 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
+      const publicRouter = getPublicAPIClient(
+        query.env === 'production'
+          ? config.prodPublicRouter
+          : config.devPublicRouter,
+      )
       const res = await Promise.all(
         config.trades.map((trade) =>
           testSwapSingle(
             config.client,
             router,
+            publicRouter,
+            query.isPublicRouter ?? false,
             trade.tokenIn,
             trade.tokenOut,
             trade.amount,
@@ -64,6 +72,11 @@ createElysiaCore({
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
+        isPublicRouter: t.Optional(
+          t.BooleanString({
+            default: false,
+          }),
+        ),
       }),
     },
   )
@@ -74,9 +87,16 @@ createElysiaCore({
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
+      const publicRouter = getPublicAPIClient(
+        query.env === 'production'
+          ? config.prodPublicRouter
+          : config.devPublicRouter,
+      )
       const [success, res] = await testSwapSingle(
         config.client,
         router,
+        publicRouter,
+        query.isPublicRouter ?? false,
         query.tokenIn,
         query.tokenOut,
         query.amount,
@@ -106,6 +126,11 @@ createElysiaCore({
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
         liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+        isPublicRouter: t.Optional(
+          t.BooleanString({
+            default: false,
+          }),
+        ),
       }),
     },
   )

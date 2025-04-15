@@ -8,16 +8,13 @@ import {
   PROD_DOMAIN,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-} from './config.js'
+} from './config'
 
 logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
-import { v1 } from '~/handlers'
-import { extractorClient, priceProvider } from '~/providers'
+import { v1 } from './handlers'
+import { extractorClient, priceProvider } from './providers'
 
-async function start() {
-  await extractorClient.start()
-  priceProvider.updatePriceForAllBase()
-
+export function getElysiaClient() {
   return createElysiaCore({
     logger,
     isHealthy: () => extractorClient.ready,
@@ -65,6 +62,12 @@ async function start() {
     },
     prefix: '',
   }).use(v1)
+}
+
+async function start() {
+  await extractorClient.start()
+  priceProvider.updatePriceForAllBase()
+  return getElysiaClient()
 }
 
 const app = await createDummyAPIIfInPREnv('', start)

@@ -157,10 +157,10 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/router": "workspace:*",
-        "@oogabooga/token-list-api": "workspace:*",
         "viem": "2.27.0",
       },
       "devDependencies": {
+        "@oogabooga/token-list-api": "workspace:*",
         "@oogabooga/typescript-config": "workspace:*",
       },
     },
@@ -191,6 +191,7 @@
         "viem": "2.27.0",
       },
       "devDependencies": {
+        "@oogabooga/public-api": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "@oogabooga/typescript-config": "workspace:*",
       },

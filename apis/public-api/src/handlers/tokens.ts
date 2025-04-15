@@ -1,7 +1,7 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { HONEY_ADDRESS } from '@oogabooga/graph'
-import { CHAIN_ID, tokenListApi } from '~/config'
+import { CHAIN_ID, tokenListApi } from '../config'
 
 const tokenListResponse = t.Array(
   t.Object(

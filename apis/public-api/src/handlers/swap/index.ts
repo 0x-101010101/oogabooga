@@ -4,8 +4,14 @@ import { _ } from '@oogabooga/core/radash'
 import { LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
-import { ENABLE_CACHE, EXECUTOR_ADDRESS, ROUTER_ADDRESS, redis } from '~/config'
-import { extractorClient, workerPool } from '~/providers'
+import type { Hex } from 'viem'
+import {
+  ENABLE_CACHE,
+  EXECUTOR_ADDRESS,
+  ROUTER_ADDRESS,
+  redis,
+} from '../../config'
+import { extractorClient, workerPool } from '../../providers'
 import { swapQuery, swapResponse } from './schema'
 
 const app = new Elysia({
@@ -104,14 +110,15 @@ const app = new Elysia({
         }
 
         if (!swapInfo.hasExecutionArgs) {
-          return routeMetadata
+          return { ...routeMetadata, hasExecutionParams: false }
         }
 
         return {
           ...routeMetadata,
+          hasExecutionParams: true,
           tx: {
             to: swapInfo.routerAddr,
-            data: swapInfo.routerArgs.txdata,
+            data: swapInfo.routerArgs.txdata as Hex,
             value: swapInfo.routerArgs.value?.toString() ?? '0',
           },
           routerAddr: swapInfo.routerAddr,
