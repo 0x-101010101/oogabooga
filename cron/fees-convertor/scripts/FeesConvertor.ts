@@ -353,10 +353,27 @@ export class FeesConvertor {
 
     await this.processTokenSwaps(tokensToBeSwapped)
 
-    const { successful, slippageExceeded, priceImpactTooHigh } = this.swapStats
+    const {
+      successful,
+      slippageExceeded,
+      priceImpactTooHigh,
+      namedError,
+      noErrorName,
+      nonContractRevert,
+      unknownError,
+    } = this.swapStats
     logger.info(
       `Swap stats: successful: ${successful}, priceImpactTooHigh: ${priceImpactTooHigh}, slippageExceeded: ${slippageExceeded}`,
     )
+    if (!successful && !slippageExceeded && !priceImpactTooHigh) {
+      // this means that the run hasn't resulted in any positively concluding swaps
+      logger.warning('Fees conversion run unsuccessful', {
+        namedError,
+        noErrorName,
+        nonContractRevert,
+        unknownError,
+      })
+    }
   }
 
   instantSwapBalancesPreparation(
