@@ -377,7 +377,13 @@ export class FeesConvertor {
         if (!price) {
           logger.info('Price could not be found', [feeBalance])
 
-          return null
+          // convert the whole balance of tokens that don't have pricing set
+          return {
+            token: feeBalance.token,
+            balance: feeBalance.balance,
+            decimals: tokenInfo.decimals,
+            feeHolder: feeBalance.feeHolder,
+          }
         }
 
         const netValue =
