@@ -17,7 +17,7 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/tokens": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.25.0"
+    "viem": "2.27.0"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
