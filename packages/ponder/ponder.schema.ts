@@ -134,3 +134,45 @@ export const balancerPoolTokensRelations = relations(
     }),
   }),
 )
+
+export const bondingRedemptionCreations = onchainTable(
+  'bonding_redemption_creations',
+  (t) => ({
+    id: t.text().primaryKey(),
+    address: t.hex().notNull(),
+    bOogaAmount: t.bigint().notNull(),
+    oogaAmount: t.bigint().notNull(),
+    duration: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+    contract: t.hex().notNull(),
+  }),
+)
+
+export const bondingRedemptionFinalizations = onchainTable(
+  'bonding_redemption_finalizations',
+  (t) => ({
+    id: t.text().primaryKey(),
+    address: t.hex().notNull(),
+    bOogaAmount: t.bigint().notNull(),
+    oogaAmount: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+    contract: t.hex().notNull(),
+  }),
+)
+
+export const bondingRedemptionCancellations = onchainTable(
+  'bonding_redemption_cancellations',
+  (t) => ({
+    id: t.text().primaryKey(),
+    address: t.hex().notNull(),
+    bOogaAmount: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+    contract: t.hex().notNull(),
+  }),
+)

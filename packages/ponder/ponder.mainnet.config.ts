@@ -5,6 +5,7 @@ import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFacto
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
 import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
+import { bOOGAAbi } from './abis/bOOGAAbi'
 
 export const getConfig = ({
   beraRPC,
@@ -53,6 +54,12 @@ export const getConfig = ({
         abi: BalancerVaultAbi,
         address: '0x4Be03f781C497A489E3cB0287833452cA9B9E80B',
         startBlock: 9384,
+      },
+      bOOGA: {
+        network: 'berachain',
+        abi: bOOGAAbi,
+        address: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
+        startBlock: 3649204,
       },
     },
   })

@@ -3,6 +3,9 @@ import {
   BalancerPoolType,
   balancerFactoryPoolCreation,
   balancerPoolToken,
+  bondingRedemptionCancellations,
+  bondingRedemptionCreations,
+  bondingRedemptionFinalizations,
   obRouterSwap,
   swapFeeQuotes,
 } from 'ponder:schema'
@@ -81,4 +84,43 @@ ponder.on('Vault:PoolRegistered', async ({ event, context }) => {
       id: `${event.args.poolId}-${address}`,
     })),
   )
+})
+
+ponder.on('bOOGA:FinalizeRedeem', async ({ event, context }) => {
+  await context.db.insert(bondingRedemptionFinalizations).values({
+    id: event.id,
+    address: event.args.userAddress,
+    bOogaAmount: event.args.bOOGAAmount,
+    oogaAmount: event.args.OOGAAmount,
+    blockNumber: Number(event.block.number),
+    contract: event.log.address,
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('bOOGA:Redeem', async ({ event, context }) => {
+  await context.db.insert(bondingRedemptionCreations).values({
+    id: event.id,
+    address: event.args.userAddress,
+    duration: event.args.duration,
+    bOogaAmount: event.args.bOOGAAmount,
+    oogaAmount: event.args.OOGAAmount,
+    blockNumber: Number(event.block.number),
+    contract: event.log.address,
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('bOOGA:CancelRedeem', async ({ event, context }) => {
+  await context.db.insert(bondingRedemptionCancellations).values({
+    id: event.id,
+    address: event.args.userAddress,
+    bOogaAmount: event.args.bOOGAAmount,
+    blockNumber: Number(event.block.number),
+    contract: event.log.address,
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
 })
