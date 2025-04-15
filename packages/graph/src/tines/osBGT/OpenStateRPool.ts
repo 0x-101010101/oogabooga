@@ -120,14 +120,13 @@ export class OpenStateRPool extends ERC4626RPool {
     }
   }
 
+  // returns 1 after converting to assets (ibgt:osbgt => 1:1)
   override calcCurrentPriceWithoutFee(direction: boolean): number {
-    if (direction) {
-      // buy
-      return 1
-    } else {
-      // sell
-      return 1
-    }
+    return Number(
+      super.convertToAssets(
+        BigInt(Math.round(super.calcCurrentPriceWithoutFee(direction))),
+      ),
+    )
   }
 
   override uniqueID(): string {

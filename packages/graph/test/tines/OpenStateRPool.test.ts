@@ -40,15 +40,15 @@ describe('OsBGTRPool', () => {
     expect(value.out).toBe(Number(100000000000000))
   })
 
-  //   it('should calcOutByInReal asset->vault', () => {
-  //     const value = pool.calcOutByInReal(100000000000000, true)
-  //     expect(value).toBe(Number(100000000000000))
-  //   })
+  it('should calcOutByInReal asset->vault', () => {
+    const value = pool.calcOutByInReal(100000000000000, true)
+    expect(value).toBe(Number(99999999999999n))
+  })
 
-  //   it('should calcOutByInReal vault->asset', () => {
-  //     const value = pool.calcOutByInReal(100000000000000, false)
-  //     expect(value).toBe(Number(99999999999999n))
-  //   })
+  it('should calcOutByInReal vault->asset', () => {
+    const value = pool.calcOutByInReal(100000000000000, false)
+    expect(value).toBe(Number(100000000000000))
+  })
 
   it('should calcInByOut asset->vault', () => {
     const value = pool.calcInByOut(100000000000000, true)
