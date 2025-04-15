@@ -57,7 +57,7 @@
     "react-dom": "^18",
     "react-hook-form": "^7.51.3",
     "recharts": "^2.12.7",
-    "sharp": "0.34.0",
+    "sharp": "0.34.1",
     "tailwind-merge": "^3.0.0",
     "tailwindcss-animate": "^1.0.7",
     "viem": "2.27.0",
