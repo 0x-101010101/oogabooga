@@ -1,10 +1,10 @@
+import { safeReliableTry } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { isTwapApiSupportedChainId as isSupportedChainId } from '@oogabooga/twap'
 import { twapService } from '../services'
 import {
   brahmaDeploymentParamsSchema,
   deploymentStatusSchema,
-  existingAccountSchema,
   indexTransactionSchema,
   subscribeToAutomationSchema,
   userAccountSchema,
@@ -22,7 +22,7 @@ export const twap = new Elysia()
   .group('/user', (user) =>
     user
       .get(
-        '/precompute-account',
+        '/account',
         async ({ set, error, query: { owner, chainId, feeToken } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
@@ -30,36 +30,28 @@ export const twap = new Elysia()
             return error(400, '[Twap API]: invalid chainId')
           }
 
-          const [accErr, account] = await twapService.getUserAddress(
-            owner,
-            chainId,
-            feeToken,
-          )
-          if (accErr)
-            return error(400, `[Twap API]: fetch new account ${accErr.message}`)
+          const [consoleError, consoleAccount] =
+            await twapService.fetchExistingBrahmaAccounts(owner, chainId)
 
-          return account
-        },
-        { query: userAccountSchema },
-      )
-      .get(
-        '/account',
-        async ({ set, error, query: { eoa, chainId } }) => {
-          set.headers['cache-control'] = 'no-store, s-maxage=200'
-
-          const [accErr, account] =
-            await twapService.fetchExistingBrahmaAccounts(eoa, chainId)
-
-          if (accErr) {
+          if (consoleError) {
             return error(
               400,
-              `[Twap API]: fetch existing account ${accErr.message}`,
+              `[Twap API]: fetch console account ${consoleError.message}`,
             )
           }
 
-          return account
+          const [precomputeError, precomputedAccount] =
+            await twapService.getUserAddress(owner, chainId, feeToken)
+
+          if (precomputeError)
+            return error(
+              400,
+              `[Twap API]: fetch precomputed account ${precomputeError.message}`,
+            )
+
+          return { ...precomputedAccount, ...consoleAccount }
         },
-        { query: existingAccountSchema },
+        { query: userAccountSchema },
       )
       .get(
         '/automations',
@@ -253,28 +245,28 @@ export const twap = new Elysia()
         },
         { query: deploymentStatusSchema },
       )
-      .get(
+      .post(
         '/index-transaction',
-        async ({ set, error, query: { txHash, chainId } }) => {
+        async ({ set, error, body: { txHash, chainId } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(chainId)) {
             return error(400, '[Twap API]: invalid chainId')
           }
-          const [indexError, indexResult] = await twapService.indexTransaction(
-            txHash,
-            chainId,
+          // retry if too soon after txnHash is generated (which can happen)
+          const [retryError, _] = await safeReliableTry(
+            async () => twapService.indexTransaction(txHash, chainId),
+            { times: 3, delay: 1000 },
           )
 
-          if (indexError) {
+          if (retryError) {
             return error(
               400,
-              `[Twap API]: index transaction ${indexError.message}`,
+              `[Twap API]: index transaction ${retryError.message}`,
             )
           }
-
-          return indexResult
+          return { isIndexed: true }
         },
-        { query: indexTransactionSchema },
+        { body: indexTransactionSchema },
       ),
   )

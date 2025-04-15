@@ -14,10 +14,7 @@ import type {
 
 const getChainIdConfig = (): string => 'http://localhost:89'
 
-// to use this script make sure yu have at least 1 HONEY on mainnet
-// and pace your EOA private key in env and run bun run test:e2e
-// this is just a temp file and will remove before mergeing to dev
-export const getUserTwapData = async (
+export const getUserTwapAccountData = async (
   owner: Address,
   chainId: TwapApiSupportedChainId,
   feeToken: Address,
@@ -26,32 +23,6 @@ export const getUserTwapData = async (
     chainId: chainId.toString(),
     owner,
     feeToken,
-  })
-  const twapUrl = `${getChainIdConfig()}/twap/user/precompute-account?${twapParams}`
-  const twapRequest = new Request(twapUrl)
-  const [twapError, twapResponse] = await reliableFetchJson(
-    z.object({
-      precomputedAddress: zAddress,
-      feeEstimate: z.string(),
-      feeEstimateSignature: z.string(),
-    }),
-    twapRequest,
-  )
-  if (twapError) {
-    logger.error('Failed to get profile picture', twapError)
-    return safeErrorStr(twapError.message)
-  }
-
-  return safeResult(twapResponse)
-}
-
-export const getExistingUserTwapData = async (
-  owner: Address,
-  chainId: TwapApiSupportedChainId,
-) => {
-  const twapParams = new URLSearchParams({
-    chainId: chainId.toString(),
-    eoa: owner,
   })
   const twapUrl = `${getChainIdConfig()}/twap/user/account?${twapParams}`
   const twapRequest = new Request(twapUrl)
@@ -62,6 +33,9 @@ export const getExistingUserTwapData = async (
         eoa: zAddress,
         chainId: z.number(),
         createdAt: z.string().nullish(),
+        precomputedAddress: zAddress,
+        feeEstimate: z.string(),
+        feeEstimateSignature: z.string(),
       })
       .nullish(),
     twapRequest,
@@ -211,15 +185,20 @@ export const getTxIndexData = async (
   chainId: TwapApiSupportedChainId,
   txHash: Hex,
 ) => {
-  const twapParams = new URLSearchParams({
-    chainId: chainId.toString(),
-    txHash,
+  const twapUrl = `${getChainIdConfig()}/twap/deploy/index-transaction`
+  const twapRequest = new Request(twapUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      chainId,
+      txHash,
+    }),
   })
-  const twapUrl = `${getChainIdConfig()}/twap/deploy/index-transaction?${twapParams}`
-  const twapRequest = new Request(twapUrl)
   const [twapError, twapResponse] = await reliableFetchJson(
     z.object({
-      status: z.string(),
+      isIndexed: z.boolean(),
     }),
     twapRequest,
   )

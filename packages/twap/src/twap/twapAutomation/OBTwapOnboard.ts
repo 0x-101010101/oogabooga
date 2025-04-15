@@ -1,4 +1,9 @@
-import { safeError, safeResult, safeTry } from '@oogabooga/core'
+import {
+  safeError,
+  safeReliableTry,
+  safeResult,
+  safeTry,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { type Address, ConsoleKit } from 'brahma-console-kit'
 import type { Hex } from 'viem'
@@ -306,24 +311,23 @@ export class OBTwapOnboard {
       return safeError(error)
     }
 
-    if (taskStatus.outputTransactionHash)
-      await this.core.indexTransaction(
-        taskStatus.outputTransactionHash,
-        chainId,
-      )
+    let isIndexed = false
+    if (taskStatus.outputTransactionHash) {
+      const txHash = taskStatus.outputTransactionHash
 
-    return safeResult(taskStatus)
+      const [retryError, _] = await safeReliableTry(
+        async () => this.core.indexTransaction(txHash, chainId),
+        { times: 3, delay: 1000 },
+      )
+      if (retryError) isIndexed = false
+      isIndexed = true
+    }
+
+    return safeResult({ ...taskStatus, isIndexed })
   }
 
   public async indexTransaction(txHash: string, chainId: number) {
-    const [error, _] = await safeTry(
-      this.core.indexTransaction(txHash, chainId),
-    )
-    if (error) {
-      logger.error('[Twap Service Error]', error.message)
-      return safeError(error)
-    }
-    return safeResult({ status: 'success' })
+    await this.core.indexTransaction(txHash, chainId)
   }
 
   private getTaskStatus = async (taskId: string) =>

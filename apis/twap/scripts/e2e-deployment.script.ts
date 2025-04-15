@@ -15,12 +15,11 @@ import { RPC_URL_MAINNET } from '../src/config'
 import type { BrahmaDeploymentParams } from '../src/types'
 import {
   getAutomationSubscriptionData,
-  getExistingUserTwapData,
   getTaskStatusData,
   getTwapDeployment,
   getTxIndexData,
   getUserMetaData,
-  getUserTwapData,
+  getUserTwapAccountData,
 } from './utils'
 
 logger.init('twap-e2e-logger', '', '', '')
@@ -58,49 +57,46 @@ const main = async (
   const client = getPublicClient(chainId, RPC_URL_MAINNET) as PublicClient
 
   //STEP 1  -check if the user has an existing brahman account
-  const [existingUserError, existingUser] = await getExistingUserTwapData(
+  const [accountError, userAccount] = await getUserTwapAccountData(
     userSigner.account.address,
     chainId,
+    feeToken,
   )
 
+  if (accountError) return safeErrorStr(accountError)
+
   // STEP 2 - If user has no existing account we handle oboard flow
-  if (existingUserError) return safeErrorStr(existingUserError)
-  if (!existingUser || !existingUser.consoleAddress) {
-    // STEP 3 - fetch the users precomputed account
-    const [userAccountError, userAccountInfo] = await getUserTwapData(
-      userSigner.account.address,
-      chainId,
-      feeToken,
-    )
-
-    if (userAccountError || !userAccountInfo)
-      return safeErrorStr(userAccountError)
-    logStep('User Account Information', userAccountInfo)
-
+  if (userAccount && !userAccount.consoleAddress) {
     const amountAfterFee = (
-      BigInt(totalAmount) - BigInt(userAccountInfo.feeEstimate)
+      BigInt(totalAmount) - BigInt(userAccount.feeEstimate)
     ).toString()
 
     // STEP 4 transfer funds from twap to users recomputed account
+    logStep('Step 2: Sending Funds To Precomputed Account', {
+      account: userAccount.precomputedAddress,
+    })
+
     const [transferError, transfer] =
       await OBTwapUserActions.transferToSubAccount(
         userSigner,
         client,
         feeToken,
-        userAccountInfo.precomputedAddress,
+        userAccount.precomputedAddress,
         BigInt(totalAmount),
-        userAccountInfo.feeEstimate,
+        userAccount.feeEstimate,
       )
 
     if (transferError) return safeErrorStr(transferError)
-    logStep('Transfer Transaction Sent', { hash: transfer.transactionHash })
+    logStep('Step 3: Transfer Transaction Sent', {
+      hash: transfer.transactionHash,
+    })
 
     // STEP 5 - generate the users account meta data for signing before deloyment
     const [metaError, metaData] = await getUserMetaData({
       eoa: userSigner.account.address,
       chainId,
       feeToken,
-      feeEstimate: userAccountInfo.feeEstimate,
+      feeEstimate: userAccount.feeEstimate,
       inputToken,
       inputAmount: totalAmount,
       perIterationAmount,
@@ -110,7 +106,7 @@ const main = async (
         buyToken: outputToken,
         chainId,
         every: '30',
-        consoleAddress: userAccountInfo.precomputedAddress,
+        consoleAddress: userAccount.precomputedAddress,
         duration: '604800',
         perIterationAmountMax: perIterationAmount,
         perIterationAmountMin: perIterationAmount,
@@ -119,41 +115,44 @@ const main = async (
         totalAmountIn: amountAfterFee,
         totalOrderCount: 0,
       },
-      precomputedAddress: userAccountInfo.precomputedAddress,
+      precomputedAddress: userAccount.precomputedAddress,
     })
     if (metaError || !metaData) {
       return safeErrorStr('failed to generate metadata')
     }
 
-    logStep('Automation Subaccount Generated', {
+    logStep('Step 4: Automation Subaccount Generated', {
       subscriptionDraftID: metaData.subscriptionDraftID,
     })
 
     // STEP 6 sign the deployment metadata
+    logStep('Step 5: Sigining Account Deployment metadata')
+
     const [sigError, signature] =
       await OBTwapUserActions.signAutomationDeployment(userSigner, metaData)
 
     if (sigError) return safeErrorStr(sigError)
-    logStep('EIP-712 Signature Obtained', { signature })
+    logStep('Step 6: EIP-712 Signature Obtained', { signature })
 
     const deploymentParams: BrahmaDeploymentParams = {
       eoa: userSigner.account.address,
       chainId,
       feeToken: feeToken,
-      feeEstimate: userAccountInfo.feeEstimate,
+      feeEstimate: userAccount.feeEstimate,
       inputToken: inputToken,
       inputAmount: totalAmount,
-      feeEstimateSignature: userAccountInfo.feeEstimateSignature as Hex,
+      feeEstimateSignature: userAccount.feeEstimateSignature as Hex,
       subAccountPolicyCommit: metaData.subAccountPolicyCommit,
       subscriptionDraftID: metaData.subscriptionDraftID,
       userSignature: signature,
     }
 
     // STEP 7 deploy the users brahama account
+    logStep('Step 7: Preparing to deploy Brahma Account')
+
     const [deploymentError, deployment] =
       await getTwapDeployment(deploymentParams)
 
-    logStep('Deployment Initiated', { taskId: deployment?.taskId })
     if (deploymentError || !deployment) {
       return safeErrorStr('failed to deploy account')
     }
@@ -166,95 +165,112 @@ const main = async (
         chainId,
       )
       if (statusError || !status) return safeErrorStr('failed to get status')
-      logger.info(status.status)
-      if (
-        status.status === 'successful' ||
-        status.status === 'failed' ||
-        status.status === 'cancelled'
-      ) {
+      logStep('Step 9: Pooling Deployment Status', { status: status.status })
+
+      if (status.status === 'successful') {
         txHash = status.outputTransactionHash
         break
+      } else if (status.status === 'failed' || status.status === 'cancelled') {
+        logStep('Step 10: Deployment Failed', { status })
+        return safeResult({
+          precomputedAccount: userAccount.precomputedAddress,
+          txHash,
+          taskId: deployment.taskId,
+        })
       }
       await sleep(2000)
     }
 
-    logStep('Deployment Completed An Indexed', { txHash })
+    logStep('Step 10: Deployment Completed And Indexed', { txHash })
     return safeResult({
-      consoleAddress: userAccountInfo.precomputedAddress,
+      precomputedAccount: userAccount.precomputedAddress,
       txHash,
       taskId: deployment.taskId,
     })
-  }
+  } else if (userAccount?.consoleAddress) {
+    // Exsting ACCOUNT FLOW
+    logStep('Step1: User Account Information', userAccount)
+    const amountAfterFee = (BigInt(totalAmount) - BigInt(0)).toString()
 
-  // Exsting ACCOUNT FLOW
-  const amountAfterFee = (BigInt(totalAmount) - BigInt(0)).toString()
+    // step 2 - tRANSFER Funds for twap to users existing account
+    logStep('Step 2: Sending Funds To Console Account', {
+      account: userAccount.precomputedAddress,
+    })
 
-  // step 2 - tRANSFER Funds for twap to users existing account
-  const [transferError, transfer] =
-    await OBTwapUserActions.transferToSubAccount(
+    const [transferError, transfer] =
+      await OBTwapUserActions.transferToSubAccount(
+        userSigner,
+        client,
+        feeToken,
+        userAccount.consoleAddress,
+        BigInt(totalAmount),
+        '0',
+      )
+
+    if (transferError) return safeErrorStr(transferError)
+    logStep('Step 3: Transfer Transaction Sent', {
+      hash: transfer.transactionHash,
+    })
+
+    // STEP 3 - subscribe to automation for twap execution
+    const [metaError, metaData] = await getAutomationSubscriptionData({
+      eoa: userSigner.account.address,
+      chainId,
+      feeEstimate: '0',
+      inputToken,
+      inputAmount: totalAmount,
+      perIterationAmount,
+      outputToken,
+      outputAmount: '9007199254740991',
+      metadata: {
+        buyToken: outputToken,
+        chainId,
+        every: '30',
+        consoleAddress: userAccount.consoleAddress,
+        duration: '604800',
+        perIterationAmountMax: perIterationAmount,
+        perIterationAmountMin: perIterationAmount,
+        sellToken: inputToken,
+        ownerAddress: userSigner.account.address,
+        totalAmountIn: amountAfterFee,
+        totalOrderCount: 0,
+      },
+      existingConsoleAddress: userAccount.consoleAddress,
+    })
+    if (metaError || !metaData) {
+      return safeErrorStr('failed to generate metadata')
+    }
+
+    // STEP - 4 transfer from existing user brahma account to safe
+    logStep(
+      'Step 4: Automation Subaccount Generated, Sending Transaction To Safe Account',
+    )
+    const [txErrpr, txData] = await OBTwapUserActions.executeBrahmaTxRequest(
       userSigner,
       client,
-      feeToken,
-      existingUser.consoleAddress,
-      BigInt(totalAmount),
-      '0',
+      metaData as any,
     )
 
-  if (transferError) return safeErrorStr(transferError)
-  logStep('Transfer Transaction Sent', { hash: transfer.transactionHash })
+    if (txErrpr) return safeErrorStr(txErrpr)
+    if (!txData) return safeErrorStr('tx data undefined')
 
-  // STEP 3 - subscribe to automation for twap execution
-  const [metaError, metaData] = await getAutomationSubscriptionData({
-    eoa: userSigner.account.address,
-    chainId,
-    feeEstimate: '0',
-    inputToken,
-    inputAmount: totalAmount,
-    perIterationAmount,
-    outputToken,
-    outputAmount: '9007199254740991',
-    metadata: {
-      buyToken: outputToken,
+    // STEP 5 index user transaction (internal for braham ux)
+    logStep('Step 6: Transaction Sent, Indexing Brahma Transaction', {
+      txData: txData.transactionHash,
+    })
+    const [indexError, indexResult] = await getTxIndexData(
       chainId,
-      every: '30',
-      consoleAddress: existingUser.consoleAddress,
-      duration: '604800',
-      perIterationAmountMax: perIterationAmount,
-      perIterationAmountMin: perIterationAmount,
-      sellToken: inputToken,
-      ownerAddress: userSigner.account.address,
-      totalAmountIn: amountAfterFee,
-      totalOrderCount: 0,
-    },
-    existingConsoleAddress: existingUser.consoleAddress,
-  })
-  if (metaError || !metaData) {
-    return safeErrorStr('failed to generate metadata')
+      txData.transactionHash,
+    )
+
+    if (indexError) return safeErrorStr(indexError)
+    logStep('Step 7: Transaction Successfully indexed', {
+      isIndexed: indexResult?.isIndexed,
+    })
+
+    return safeResult({ userAccount, txData })
   }
-
-  logStep('Automation Subaccount Generated')
-
-  // STEP - 4 transfer from existing user brahma account to safe
-  const [txErrpr, txData] = await OBTwapUserActions.executeBrahmaTxRequest(
-    userSigner,
-    client,
-    metaData as any,
-  )
-
-  if (txErrpr) return safeErrorStr(txErrpr)
-  if (!txData) return safeErrorStr('tx data undefined')
-  logStep('EIP-712 Signature Obtained', { txData: txData.transactionHash })
-
-  // STEP 5 index user transaction (internal for braham ux)
-  const [indexError, indexResult] = await getTxIndexData(
-    chainId,
-    txData.transactionHash,
-  )
-
-  if (indexError) return safeErrorStr(indexError)
-  logStep('Transaction Successfully indexed', { status: indexResult?.status })
-
-  return safeResult({ existingUser, txData })
+  return safeErrorStr('error fetcing user precomputed and console accounts')
 }
 
 if (import.meta.main) {

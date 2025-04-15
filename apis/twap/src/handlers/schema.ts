@@ -6,11 +6,6 @@ export const userAccountSchema = t.Object({
   feeToken: tAddress(),
 })
 
-export const existingAccountSchema = t.Object({
-  chainId: t.Number(),
-  eoa: tAddress(),
-})
-
 export const userAutomationsSchema = t.Object({
   registryId: t.String(),
   status: t.Number({ default: 0 }),
