@@ -11,7 +11,7 @@
   "dependencies": {
     "viem": "2.27.0",
     "@oogabooga/graph": "workspace:*",
-    "drizzle-orm": "0.39.3",
+    "drizzle-orm": "0.41.0",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",

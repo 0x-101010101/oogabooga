@@ -18,7 +18,7 @@
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "drizzle-orm": "0.39.3",
+    "drizzle-orm": "0.41.0",
     "node-cache": "5.1.2",
     "@oogabooga/graph": "workspace:*",
     "viem": "2.27.0"
