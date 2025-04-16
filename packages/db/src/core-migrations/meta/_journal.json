@@ -57,6 +57,13 @@
       "when": 1744479945276,
       "tag": "0007_nebulous_shinobi_shaw",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1744745016468,
+      "tag": "0008_chief_vector",
+      "breakpoints": true
     }
   ]
 }

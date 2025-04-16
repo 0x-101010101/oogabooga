@@ -1,5 +1,5 @@
 {
-  "name": "@cron/apy",
+  "name": "@cron/rewards-snapshot",
   "module": "index.ts",
   "scripts": {
     "start": "bun run index.ts",

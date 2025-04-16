@@ -1,4 +1,6 @@
-# ooga-rewards-updater
+# ooga-rewards-snapshot
+
+This cron job is designed to save snapshot data at least once daily to provide the indexer service with the necessary data for calculating the estimated APY.
 
 To install dependencies:
 

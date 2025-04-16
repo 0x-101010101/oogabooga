@@ -7,7 +7,7 @@ import {
   transactionHistoryQuerySchema,
 } from './schema'
 import { SwapAnalytics } from './service/analytics'
-import { getAPY } from './service/apy'
+import { APYCalculator } from './service/apy'
 import { getIntegrations } from './service/extractor'
 import {
   OogaBucksAnalytics,
@@ -15,10 +15,13 @@ import {
 } from './service/ponder'
 
 export const index = new Elysia()
-  .get('/apy', async ({ set }) => {
+  .decorate({
+    apyCalculator: new APYCalculator(coreDb),
+  })
+  .get('/apy', async ({ set, apyCalculator }) => {
     set.headers['cache-control'] = `no-cache`
 
-    const apy = await getAPY()
+    const apy = await apyCalculator.getAPY()
     return { apy }
   })
   .group('/analytics', (app) =>

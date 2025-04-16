@@ -390,21 +390,6 @@
       "name": "@oogabooga/typescript-config",
       "version": "0.1.0",
     },
-    "cron/apy": {
-      "name": "@cron/apy",
-      "dependencies": {
-        "@oogabooga/config-manager": "workspace:*",
-        "@oogabooga/core": "workspace:*",
-        "@oogabooga/database": "workspace:*",
-        "@oogabooga/graph": "workspace:*",
-        "drizzle-orm": "0.41.0",
-        "luxon": "^3.5.0",
-      },
-      "devDependencies": {
-        "@oogabooga/typescript-config": "workspace:*",
-        "@types/luxon": "3.4.2",
-      },
-    },
     "cron/fees-convertor": {
       "name": "@cron/fees-convertor",
       "dependencies": {
@@ -432,6 +417,21 @@
       "devDependencies": {
         "@oogabooga/core": "workspace:*",
         "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
+    "cron/rewards-snapshot": {
+      "name": "@cron/rewards-snapshot",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/database": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "drizzle-orm": "0.41.0",
+        "luxon": "^3.5.0",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+        "@types/luxon": "3.4.2",
       },
     },
     "cron/volume-updater": {
@@ -820,11 +820,11 @@
 
     "@commander-js/extra-typings": ["@commander-js/extra-typings@12.1.0", "", { "peerDependencies": { "commander": "~12.1.0" } }, "sha512-wf/lwQvWAA0goIghcb91dQYpkLBcyhOhQNqG/VgWhnKzgt+UOMvra7EX/2fv70arm5RW+PUHoQHHDa6/p77Eqg=="],
 
-    "@cron/apy": ["@cron/apy@workspace:cron/apy"],
-
     "@cron/fees-convertor": ["@cron/fees-convertor@workspace:cron/fees-convertor"],
 
     "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater"],
+
+    "@cron/rewards-snapshot": ["@cron/rewards-snapshot@workspace:cron/rewards-snapshot"],
 
     "@cron/volume-updater": ["@cron/volume-updater@workspace:cron/volume-updater"],
 

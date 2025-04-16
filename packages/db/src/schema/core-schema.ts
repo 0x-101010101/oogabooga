@@ -82,18 +82,6 @@ export const tokenTags = pgTable(
   (t) => [primaryKey({ columns: [t.tagId, t.tokenId] })],
 )
 
-export const oogaRewardsProcessingStats = pgTable(
-  'ooga_rewards_processing_stats',
-  {
-    id: serial('id').primaryKey(),
-    chainId: integer('chain_id').notNull(),
-    lastSynchronizedBlock: blockNumber('last_synchronized_block').notNull(),
-    oogaRewards: address('ooga_rewards').notNull(),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  },
-)
-
 export const oogaRewardsInfo = pgTable('ooga_rewards_info', {
   id: serial('id').primaryKey(),
   chainId: integer('chain_id').notNull(),
@@ -108,6 +96,7 @@ export const oogaRewardsInfo = pgTable('ooga_rewards_info', {
   accRewardsPerShare: numericInt('acc_rewards_per_share').notNull(),
   lastUpdateTime: numericInt('last_update_time').notNull(),
   cycleRewardsPercent: numericInt('cycle_rewards_percent').notNull(),
+  totalAllocation: numericInt('total_allocation').notNull(),
   oogaRewards: address('ooga_rewards').notNull(),
   timestamp: integer('timestamp').notNull(),
   blockNumber: blockNumber('block_number').notNull(),

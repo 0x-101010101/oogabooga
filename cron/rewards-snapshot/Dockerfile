@@ -9,10 +9,10 @@ ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
-RUN bun turbo build:bin --filter @cron/apy
+RUN bun turbo build:bin --filter @cron/rewards-snapshot
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app
-COPY --from=build /app/cron/apy/bin /app/bin
+COPY --from=build /app/cron/rewards-snapshot/bin /app/bin
 
 CMD [ "/app/bin" ]

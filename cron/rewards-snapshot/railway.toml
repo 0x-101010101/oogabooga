@@ -1,10 +1,10 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./cron/apy/Dockerfile"
+dockerfilePath = "./cron/rewards-snapshot/Dockerfile"
 watchPatterns = ["cron/**", "packages/**", "!/*.md", "bun.lock", "package.json"]
 
 [deploy]
-cronSchedule = "0 * * * *"
+cronSchedule = "0 13 * * *"
 region = "europe-west4"
 
 [environments.pr.deploy]
