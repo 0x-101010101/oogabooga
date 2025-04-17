@@ -17,6 +17,8 @@ import {
   decodeEventLog,
   erc20Abi,
   formatUnits,
+  getAddress,
+  isAddressEqual,
   parseUnits,
   zeroAddress,
 } from 'viem'
@@ -666,7 +668,10 @@ export class HoneySwapExtractorV2 {
       if (isMint && this.registeredAssets[i] !== collateralAsset) {
         continue
       }
-      if (!isMint && this.registeredAssets[i] === collateralAsset) {
+      if (
+        !isMint &&
+        isAddressEqual(this.registeredAssets[i], collateralAsset)
+      ) {
         continue
       }
       if (weights[i] > this.globalCap) {
@@ -677,7 +682,7 @@ export class HoneySwapExtractorV2 {
   }
 
   private _isCappedRelative(asset: Address): boolean {
-    if (asset === this.referenceCollateral) {
+    if (isAddressEqual(asset, getAddress(this.referenceCollateral))) {
       return true
     }
 
@@ -689,14 +694,16 @@ export class HoneySwapExtractorV2 {
     if (refBalance === BigInt(0)) return balance === BigInt(0)
 
     const weight = (balance * BigInt(1e18)) / refBalance
-    return weight <= (this.relativeCapsMap.get(asset) || BigInt(0))
+    return (
+      weight <= (this.relativeCapsMap.get(asset.toLowerCase()) || BigInt(0))
+    )
   }
 
   private isCappedRelative(asset: Address) {
     let isCappedRelative = false
-    if (asset === this.referenceCollateral) {
+    if (isAddressEqual(asset, getAddress(this.referenceCollateral))) {
       for (const registeredAsset of this.registeredAssets) {
-        if (registeredAsset === asset) {
+        if (isAddressEqual(registeredAsset, asset)) {
           continue
         }
         if (!this._isCappedRelative(registeredAsset)) {
