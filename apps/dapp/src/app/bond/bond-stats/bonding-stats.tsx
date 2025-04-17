@@ -221,10 +221,18 @@ const BondingStats = () => {
                     <p className="font-medium text-[10px] text-[#787878]">
                       bOOGA APY{' '}
                     </p>
-                    {/*<InfoTooltip*/}
-                    {/*  size={12}*/}
-                    {/*  link="https://docs.oogabooga.io/token/staking#apy"*/}
-                    {/*/>*/}
+                    <InfoTooltip
+                      size={12}
+                      textClasses="text-[10px]"
+                      text="The rewards contract is snapshotted once per day. When you request the APY, here's what happens:
+The system calculates the average return from all previous snapshots.
+It adds the current return based on live contract data.
+Then it averages those values and multiplies the result by 365 (since snapshots are daily) to get the annualized APY.
+The return for each day is calculated like this:
+ Tokens distributed during the cycle that includes that day ÷ Total allocations snapshotted on that day.
+This rolling average helps smooth out short-term volatility and gives you a more stable, long-term view of real yield.
+Therefore, sometimes even though the rewards have decreased compared to the previous cycle, the APY may be increased."
+                    />
                   </div>
                   <div className="text-[20px] font-semibold">
                     {IS_STAKING_AVAILABLE && apy
