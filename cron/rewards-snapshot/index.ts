@@ -1,6 +1,6 @@
 import { getBaseConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
-import { getBlockNumberCall } from '@oogabooga/core'
+import { getBlockNumberCall, safeReliableTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { createCoreDb } from '@oogabooga/database'
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/core-schema'
@@ -38,6 +38,32 @@ const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
 const coreDb = createCoreDb(DATABASE_URL)
 
 async function saveSnapshotData() {
+  const [err, result] = await safeReliableTry(() =>
+    publicClient.multicall({
+      allowFailure: false,
+      contracts: [
+        {
+          address: oogaRewardsAddress,
+          abi: OOGA_REWARDS_ABI,
+          functionName: 'rewardsInfo',
+          args: [oogaTokenAddress],
+        },
+        {
+          address: oogaRewardsAddress,
+          abi: OOGA_REWARDS_ABI,
+          functionName: 'totalAllocation',
+        },
+        getBlockNumberCall(publicClient),
+      ],
+    }),
+  )
+
+  if (err) {
+    logger.error('Error encountered during snapshot read', err)
+
+    return
+  }
+
   const [
     [
       currentDistributionAmount,
@@ -50,23 +76,7 @@ async function saveSnapshotData() {
     ],
     totalAllocation,
     blockNumber,
-  ] = await publicClient.multicall({
-    allowFailure: false,
-    contracts: [
-      {
-        address: oogaRewardsAddress,
-        abi: OOGA_REWARDS_ABI,
-        functionName: 'rewardsInfo',
-        args: [oogaTokenAddress],
-      },
-      {
-        address: oogaRewardsAddress,
-        abi: OOGA_REWARDS_ABI,
-        functionName: 'totalAllocation',
-      },
-      getBlockNumberCall(publicClient),
-    ],
-  })
+  ] = result
 
   await coreDb.insert(oogaRewardsInfo).values({
     chainId: CHAIN_ID,
@@ -79,7 +89,7 @@ async function saveSnapshotData() {
     cycleRewardsPercent,
     totalAllocation,
     oogaRewards: oogaRewardsAddress,
-    timestamp: Number(Date.now() / 1_000),
+    timestamp: Math.floor(Date.now() / 1_000),
     blockNumber: Number(blockNumber),
   })
 }
