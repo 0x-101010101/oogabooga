@@ -163,7 +163,7 @@ export const testSwapSingle = async (
         return [false, desc]
       }
       const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${tradeData.liquidityProviders.join(',')}`
-      logger.error(desc, res, tradeData)
+      logger.error(desc, { res, tradeData })
       return [false, desc]
     } catch (e) {
       const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${tradeData.liquidityProviders.join(',')}`

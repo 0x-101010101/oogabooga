@@ -94,7 +94,9 @@ export async function getPriceAndVolume(
 
   if (validEntries.length < tokens.length) {
     const missingCount = tokens.length - validEntries.length
-    logger.warning(`Prices not found for ${missingCount} tokens`)
+    logger.warning(
+      `Prices not found for ${missingCount} tokens ${tokens.join(',')}`,
+    )
   }
 
   const addresses = validEntries.map(({ price }) => price.address as Address)
