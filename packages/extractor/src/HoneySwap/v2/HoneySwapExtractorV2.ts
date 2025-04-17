@@ -670,10 +670,10 @@ export class HoneySwapExtractorV2 {
         continue
       }
       if (weights[i] > this.globalCap) {
-        return true
+        return false
       }
     }
-    return false
+    return true
   }
 
   private _isCappedRelative(asset: Address): boolean {
@@ -766,8 +766,8 @@ export class HoneySwapExtractorV2 {
       this.collectedFeesMap.set(pool.address, fees)
 
       pool.updateGlobalCapMint(this.isCappedGlobal(true, asset))
-      pool.updateBasketModeRedeem(this.isCappedGlobal(false, asset))
-      pool.updateGlobalCapMint(this.isCappedRelative(asset))
+      pool.updateGlobalCapRedeem(this.isCappedGlobal(false, asset))
+      pool.updateRelativeCap(this.isCappedRelative(asset))
     })
 
     return { collectedAssetFees, assetWeights: this.assetWeights, relativeCaps }

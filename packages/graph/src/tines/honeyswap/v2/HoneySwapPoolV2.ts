@@ -157,13 +157,14 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private checkGlobalCap = (direction: boolean) => {
-    if (direction && this.cappedGlobalMint) {
+    if (direction && !this.cappedGlobalMint) {
       throw new GlobalCapError(
         this.uniqueID(),
         `HoneySwap V2: Global Cap exceeded (Mint)`,
       )
     }
-    if (!direction && this.cappedGlobalRedeem) {
+
+    if (!direction && !this.cappedGlobalRedeem) {
       throw new GlobalCapError(
         this.uniqueID(),
         `HoneySwap V2: Global Cap exceeded (Redeem)`,
@@ -172,7 +173,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private checkRelativeCap = () => {
-    if (this.cappedGlobalMint) {
+    if (this.cappedRelative) {
       throw new RelativeCapError(
         this.uniqueID(),
         `HoneySwap V2: Relative Cap exceeded (Redeem)`,

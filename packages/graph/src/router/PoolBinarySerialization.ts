@@ -851,11 +851,11 @@ function readHoneySwapV2RPool(
   const mintFee = stream.uint24() / FEE_FRACTIONS
   const redeemFee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
+  const isBasketModeMint = stream.uint8() > 0
+  const isBasketModeRedeem = stream.uint8() > 0
   const cappedGlobalMint = stream.uint8() > 0
   const cappedGlobalRedeem = stream.uint8() > 0
   const cappedRelative = stream.uint8() > 0
-  const isBasketModeMint = stream.uint8() > 0
-  const isBasketModeRedeem = stream.uint8() > 0
 
   return new HoneySwapRPoolV2(
     address,
