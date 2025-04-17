@@ -284,6 +284,9 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0)
         stream.uint8(p.isBasketModeMint ? 1 : 0)
         stream.uint8(p.isBasketModeRedeem ? 1 : 0)
+        stream.uint8(p.cappedGlobalMint ? 1 : 0)
+        stream.uint8(p.cappedGlobalRedeem ? 1 : 0)
+        stream.uint8(p.cappedRelative ? 1 : 0)
       } else if (pc instanceof MarginalPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -848,6 +851,9 @@ function readHoneySwapV2RPool(
   const mintFee = stream.uint24() / FEE_FRACTIONS
   const redeemFee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
+  const cappedGlobalMint = stream.uint8() > 0
+  const cappedGlobalRedeem = stream.uint8() > 0
+  const cappedRelative = stream.uint8() > 0
   const isBasketModeMint = stream.uint8() > 0
   const isBasketModeRedeem = stream.uint8() > 0
 
@@ -860,6 +866,9 @@ function readHoneySwapV2RPool(
     reserve0,
     isBasketModeMint,
     isBasketModeRedeem,
+    cappedGlobalMint,
+    cappedGlobalRedeem,
+    cappedRelative,
   )
 }
 

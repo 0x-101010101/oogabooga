@@ -1,6 +1,10 @@
 import type { Address } from 'viem'
-import BasketModeError from '../../../error/BasketModeError'
 import LowLiquidityError from '../../../error/LowLiquidityError'
+import {
+  BasketModeError,
+  GlobalCapError,
+  RelativeCapError,
+} from '../../../router'
 import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config'
 import { PoolType, RPool, type RToken } from '../../RPool'
 
@@ -14,6 +18,9 @@ export enum RateType {
 export class HoneySwapRPoolV2 extends RPool {
   public isBasketModeMint: boolean
   public isBasketModeRedeem: boolean
+  public cappedGlobalMint: boolean
+  public cappedGlobalRedeem: boolean
+  public cappedRelative: boolean
 
   public mintFee: number
   public redeemFee: number
@@ -27,6 +34,9 @@ export class HoneySwapRPoolV2 extends RPool {
     reserve0: bigint,
     isBasketModeMint: boolean,
     isBasketModeRedeem: boolean,
+    cappedGlobalMint: boolean,
+    cappedGlobalRedeem: boolean,
+    cappedRelative: boolean,
   ) {
     super(
       address,
@@ -41,6 +51,9 @@ export class HoneySwapRPoolV2 extends RPool {
     )
     this.isBasketModeMint = isBasketModeMint
     this.isBasketModeRedeem = isBasketModeRedeem
+    this.cappedGlobalMint = cappedGlobalMint
+    this.cappedGlobalRedeem = cappedGlobalRedeem
+    this.cappedRelative = cappedRelative
     this.mintFee = mintFee
     this.redeemFee = redeemFee
     this.reserve0 = reserve0
@@ -69,6 +82,18 @@ export class HoneySwapRPoolV2 extends RPool {
 
   public updateBasketModeRedeem(isBasketMode: boolean): void {
     this.isBasketModeRedeem = isBasketMode
+  }
+
+  public updateRelativeCap(cappedRelative: boolean): void {
+    this.cappedRelative = cappedRelative
+  }
+
+  public updateGlobalCapMint(cappedGlobalMint: boolean): void {
+    this.cappedGlobalMint = cappedGlobalMint
+  }
+
+  public updateGlobalCapRedeem(cappedGlobalRedeem: boolean): void {
+    this.cappedGlobalRedeem = cappedGlobalRedeem
   }
 
   override calcInByOut(amountOut: number, direction: boolean) {
@@ -131,6 +156,36 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
+  private checkGlobalCap = (direction: boolean) => {
+    if (direction && this.cappedGlobalMint) {
+      throw new GlobalCapError(
+        this.uniqueID(),
+        `HoneySwap V2: Global Cap exceeded (Mint)`,
+      )
+    }
+    if (!direction && this.cappedGlobalRedeem) {
+      throw new GlobalCapError(
+        this.uniqueID(),
+        `HoneySwap V2: Global Cap exceeded (Redeem)`,
+      )
+    }
+  }
+
+  private checkRelativeCap = () => {
+    if (this.cappedGlobalMint) {
+      throw new RelativeCapError(
+        this.uniqueID(),
+        `HoneySwap V2: Relative Cap exceeded (Redeem)`,
+      )
+    }
+  }
+
+  private checkBasketModeAndCaps = (direction: boolean) => {
+    this.checkBasketMode(direction)
+    this.checkGlobalCap(direction)
+    if (!direction) this.checkRelativeCap()
+  }
+
   private applyFee(
     amount: number,
     direction: boolean,
@@ -148,7 +203,7 @@ export class HoneySwapRPoolV2 extends RPool {
 
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
-      this.checkBasketMode(direction)
+      this.checkBasketModeAndCaps(direction)
 
       return {
         value: isAmountIn
@@ -166,7 +221,7 @@ export class HoneySwapRPoolV2 extends RPool {
         ? this.token0.decimals - this.token1.decimals
         : this.token1.decimals - this.token0.decimals
 
-    this.checkBasketMode(direction)
+    this.checkBasketModeAndCaps(direction)
 
     const value = amount * 10 ** exponent
     const returnValue = isAmountIn

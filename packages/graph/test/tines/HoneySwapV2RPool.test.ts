@@ -16,6 +16,9 @@ describe('HoneySwapV2Rpool', () => {
       BigInt(100e18),
       false,
       false,
+      false,
+      false,
+      false,
     )
 
     const inAmount = 1.235e18
@@ -55,6 +58,9 @@ describe('HoneySwapV2Rpool', () => {
       0,
       BigInt(100e18),
       true,
+      false,
+      false,
+      false,
       false,
     )
 
@@ -96,6 +102,9 @@ describe('HoneySwapV2Rpool', () => {
       BigInt(100e18),
       true,
       true,
+      false,
+      false,
+      false,
     )
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
@@ -135,6 +144,9 @@ describe('HoneySwapV2Rpool', () => {
       BigInt(100e18),
       false,
       true,
+      false,
+      false,
+      false,
     )
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
@@ -172,6 +184,9 @@ describe('HoneySwapV2Rpool', () => {
       0.005,
       0.005,
       BigInt(100e18),
+      false,
+      false,
+      false,
       false,
       false,
     )
@@ -220,6 +235,9 @@ describe('HoneySwapV2Rpool', () => {
       BigInt(100e18),
       false,
       false,
+      false,
+      false,
+      false,
     )
 
     it('calcOutByIn zeroToOne', () => {
@@ -264,6 +282,9 @@ describe('HoneySwapV2Rpool', () => {
       0,
       0,
       BigInt(100e18),
+      false,
+      false,
+      false,
       false,
       false,
     )

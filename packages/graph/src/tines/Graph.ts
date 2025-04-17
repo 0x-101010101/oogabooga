@@ -4,10 +4,10 @@ import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { BalancerV2Error } from '../error'
-import BasketModeError from '../error/BasketModeError'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
+import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 import { getTradeGasUnitEstimation } from '../router/gas-helpers/gas-helper-config'
 import {
   PoolType,
@@ -1062,6 +1062,8 @@ export class Graph {
           } else if (_err instanceof InsufficientSwapAmount) {
           } else if (_err instanceof BalancerV2Error) {
           } else if (_err instanceof BasketModeError) {
+          } else if (_err instanceof GlobalCapError) {
+          } else if (_err instanceof RelativeCapError) {
           } else {
             logger.error('calcOutput error', _err, {
               poolAddress: e.pool.address,

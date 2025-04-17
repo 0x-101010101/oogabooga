@@ -11,6 +11,8 @@ export enum HoneyV2FactoryEvents {
   BASKET_MODE_FORCED = 'BasketModeForced',
   COLLATERAL_ASSET_STATUS_SET = 'CollateralAssetStatusSet',
   DEPEG_OFFSETS_SET = 'DepegOffsetsSet',
+  REFERENCE_COLLATERAL_SET = 'ReferenceCollateralSet',
+  GLOBAL_CAP_SET = 'GlobalCapSet',
 }
 
 export enum HoneyV2FactoryFunctions {
@@ -23,6 +25,10 @@ export enum HoneyV2FactoryFunctions {
   IS_BASKET_MODE_ENABLED = 'isBasketModeEnabled',
   IS_BAD_COLLATERAL_ASSET = 'isBadCollateralAsset',
   GET_WEIGHTS = 'getWeights',
+  COLLECTED_FEES = 'collectedFees',
+  GLOBAL_CAP = 'globalCap',
+  RELATIVE_CAP = 'relativeCap',
+  REFERENCE_COLLATERAL = 'referenceCollateral',
 }
 
 export const HoneyV2EventsToAbiMap = {
@@ -56,6 +62,12 @@ export const HoneyV2EventsToAbiMap = {
   [HoneyV2FactoryEvents.DEPEG_OFFSETS_SET]: parseAbiItem(
     'event DepegOffsetsSet(address asset, uint256 lowerOffset, uint256 upperOffset)',
   ),
+  [HoneyV2FactoryEvents.REFERENCE_COLLATERAL_SET]: parseAbiItem(
+    'event ReferenceCollateralSet(address old, address asset)',
+  ),
+  [HoneyV2FactoryEvents.GLOBAL_CAP_SET]: parseAbiItem(
+    'event GlobalCapSet(uint256 globalCap)',
+  ),
 }
 
 export const HoneyV2FnsToAbiMap = {
@@ -85,6 +97,18 @@ export const HoneyV2FnsToAbiMap = {
   ),
   [HoneyV2FactoryFunctions.GET_WEIGHTS]: parseAbiItem(
     'function getWeights() returns (uint256[] memory w)',
+  ),
+  [HoneyV2FactoryFunctions.COLLECTED_FEES]: parseAbiItem(
+    'function collectedFees(address receiver, address asset) returns (uint256)',
+  ),
+  [HoneyV2FactoryFunctions.GLOBAL_CAP]: parseAbiItem(
+    'function globalCap() returns (uint256)',
+  ),
+  [HoneyV2FactoryFunctions.RELATIVE_CAP]: parseAbiItem(
+    'function relativeCap(address asset) returns (uint256 limit)',
+  ),
+  [HoneyV2FactoryFunctions.REFERENCE_COLLATERAL]: parseAbiItem(
+    'function referenceCollateral() returns (address)',
   ),
 }
 
