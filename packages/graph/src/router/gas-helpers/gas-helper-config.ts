@@ -96,7 +96,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     OPENSTATE_BUY: 709003,
     OPENSTATE_SELL: 618856,
     PENDLE_SY_DEPOSIT: 600_000,
-    PENDLE_SY_REDEEM: 600_000,
+    PENDLE_SY_REDEEM: 950_000,
     PENDLE_MARKET_BUY: 600_000,
     PENDLE_MARKET_SELL: 600_000,
   }
