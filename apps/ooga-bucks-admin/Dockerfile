@@ -1,4 +1,4 @@
-FROM oven/bun:1.2.5
+FROM oven/bun:1.2.10
 
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
