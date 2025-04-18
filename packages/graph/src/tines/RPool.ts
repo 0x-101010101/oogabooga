@@ -37,6 +37,7 @@ export enum PoolType {
   WeightedPool = 'WeightedPool',
   ComposableStablePool = 'ComposableStablePool',
   FXPool = 'FXPool',
+  PendlePTMarket = 'PendlePTMarket',
 }
 
 export abstract class RPool {

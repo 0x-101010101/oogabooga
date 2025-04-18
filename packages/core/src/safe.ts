@@ -10,7 +10,7 @@ export type SafePromise<T, E extends Error = Error> = Promise<
   SafeError<E> | SafeResult<T>
 >
 
-export type Safe<T, E extends Error> = SafeError<E> | SafeResult<T>
+export type Safe<T, E extends Error = Error> = SafeError<E> | SafeResult<T>
 
 export type SafeResult<T> = [undefined, T]
 export type SafeError<E extends Error | string> = [E, undefined]

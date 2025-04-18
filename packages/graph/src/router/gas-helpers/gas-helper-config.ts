@@ -44,6 +44,10 @@ export const routeIds = [
   'ORIGAMI_V2_REDEEM',
   'OPENSTATE_BUY',
   'OPENSTATE_SELL',
+  'PENDLE_SY_DEPOSIT',
+  'PENDLE_SY_REDEEM',
+  'PENDLE_MARKET_BUY',
+  'PENDLE_MARKET_SELL',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -91,6 +95,10 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     ORIGAMI_V2_REDEEM: 342_986,
     OPENSTATE_BUY: 709003,
     OPENSTATE_SELL: 618856,
+    PENDLE_SY_DEPOSIT: 78_035,
+    PENDLE_SY_REDEEM: 47_951,
+    PENDLE_MARKET_BUY: 291_558,
+    PENDLE_MARKET_SELL: 197_824,
   }
 
 export function getExecutorPathId(

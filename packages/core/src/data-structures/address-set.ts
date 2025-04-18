@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
 
-export default class AddressSet extends Set<Address> {
+export class AddressSet extends Set<Address> {
   constructor(values?: readonly Address[] | null) {
     super(values?.map((value) => value.toLowerCase() as Address))
   }

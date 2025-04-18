@@ -1,0 +1,44 @@
+import type { MultiRoute, PendleSYRPool, RouteLeg } from '../../tines'
+import { HEXer } from '../HEXer'
+import { LiquidityProviders } from '../liquidity-providers'
+import { PoolCode } from './PoolCode'
+
+export class PendleSYPoolCode extends PoolCode<PendleSYRPool> {
+  constructor(pool: PendleSYRPool) {
+    super(pool, LiquidityProviders.PendleSY, `${LiquidityProviders.PendleSY}`)
+  }
+
+  override getStartPoint(): string {
+    return PoolCode.RouteProcessorAddress
+  }
+
+  // No longer used
+  getSwapCodeForRouteProcessor(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    _to: string,
+  ): string {
+    throw 'Unimplemented'
+  }
+
+  override getSwapCodeForRouteProcessor2(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    to: string,
+  ): string {
+    return new HEXer()
+      .uint8(20)
+      .address(this.pool.token1.address)
+      .address(this.pool.token0.address)
+      .address(to)
+      .toString()
+  }
+
+  override getSwapCodeForRouteProcessor4(
+    leg: RouteLeg,
+    _route: MultiRoute,
+    to: string,
+  ): string {
+    return this.getSwapCodeForRouteProcessor2(leg, _route, to)
+  }
+}

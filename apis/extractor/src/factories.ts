@@ -10,6 +10,7 @@ import type {
   FactoryOpenState,
   FactoryOrigamiV2,
   FactoryPanda,
+  FactoryPendle,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
@@ -283,6 +284,16 @@ export function factoryOrigamiV2(): FactoryOrigamiV2 {
   return {
     vault: ORIBGT[ChainId.BERACHAIN].address,
     asset: IBGT[ChainId.BERACHAIN].address,
+  }
+}
+
+export function factoryPendle(): FactoryPendle {
+  return {
+    pendleActiveMarketUrl:
+      'https://api-v2.pendle.finance/core/v1/80094/markets/active',
+    routerStatic: '0x6813d43782395A1F2AAb42f39aeEDE03ac655e09',
+    marketFactory: '0x8A09574b0401A856d89d1b583eE22E8cb0C5530B',
+    updateInterval: 30_000,
   }
 }
 

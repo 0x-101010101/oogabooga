@@ -4,6 +4,7 @@ import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { BalancerV2Error } from '../error'
+import ExpiredMarketError from '../error/ExpiredMarketError'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
@@ -1062,6 +1063,7 @@ export class Graph {
           } else if (_err instanceof InsufficientSwapAmount) {
           } else if (_err instanceof BalancerV2Error) {
           } else if (_err instanceof BasketModeError) {
+          } else if (_err instanceof ExpiredMarketError) {
           } else if (_err instanceof GlobalCapError) {
           } else if (_err instanceof RelativeCapError) {
           } else {

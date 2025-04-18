@@ -26,6 +26,8 @@ import {
   type LimitOrder,
   OrigamiV2RPool,
   PandaRPool,
+  PendleMarketRPool,
+  PendleSYRPool,
   type RToken,
   UniV3Pool,
   WeBeraRPool,
@@ -53,6 +55,8 @@ import {
   NativeWrapBridgePoolCode,
   OrigamiV2PoolCode,
   PandaPoolCode,
+  PendleMarketPoolCode,
+  PendleSYPoolCode,
   type PoolCode,
   UniV3PoolCode,
   WeBeraPoolCode,
@@ -77,6 +81,8 @@ enum PoolTypeIndex {
   Panda = 16,
   HoneySwapV2 = 17,
   OrigamiV2 = 19,
+  PendleSY = 20,
+  PendleMarket = 21,
   OpenState = 23,
 }
 
@@ -415,6 +421,28 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
+      } else if (pc instanceof PendleSYPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.PendleSY)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+      } else if (pc instanceof PendleMarketPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.PendleMarket)
+        stream.address(pc.pool.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(pc.pool.marketState.totalPt)
+        stream.bigUInt(pc.pool.marketState.totalSy)
+        stream.bigInt(pc.pool.marketState.scalarRoot)
+        stream.uint32(Number(pc.pool.marketState.expiry))
+        stream.bigUInt(pc.pool.marketState.lnFeeRateRoot)
+        stream.uint8(pc.pool.marketState.reserveFeePercent)
+        stream.bigUInt(pc.pool.marketState.lastLnImpliedRate)
+        stream.bigUInt(pc.pool.pyIndex)
+        stream.uint32(Number(pc.pool.currTimestamp))
       } else if (pc instanceof OpenStatePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -610,6 +638,16 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.OrigamiV2:
         pools[i++] = new OrigamiV2PoolCode(
           readOrigamiV2RPool(stream, tokensArray),
+        )
+        break
+      case PoolTypeIndex.PendleSY:
+        pools[i++] = new PendleSYPoolCode(
+          readPendleSYRPool(stream, tokensArray),
+        )
+        break
+      case PoolTypeIndex.PendleMarket:
+        pools[i++] = new PendleMarketPoolCode(
+          readPendleMarketPool(stream, tokensArray),
         )
         break
       case PoolTypeIndex.OpenState:
@@ -1083,6 +1121,45 @@ function readOrigamiV2RPool(
   const withdrawFee = stream.uint16() * SMALL_FEE_FRACTION
 
   return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
+}
+
+function readPendleSYRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): PendleSYRPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  return new PendleSYRPool(token0, token1)
+}
+
+function readPendleMarketPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): PendleMarketRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const marketState = {
+    totalPt: stream.bigUInt(),
+    totalSy: stream.bigUInt(),
+    scalarRoot: stream.bigInt(),
+    expiry: BigInt(stream.uint32()),
+    lnFeeRateRoot: stream.bigUInt(),
+    reserveFeePercent: stream.uint8(),
+    lastLnImpliedRate: stream.bigUInt(),
+  }
+  const pyIndex = stream.bigUInt()
+  const currTimestamp = BigInt(stream.uint32())
+
+  return new PendleMarketRPool(
+    address,
+    token0,
+    token1,
+    marketState,
+    pyIndex,
+    currTimestamp,
+  )
 }
 
 function readOsBGTRPool(

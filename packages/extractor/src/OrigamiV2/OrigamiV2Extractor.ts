@@ -84,16 +84,17 @@ export class OrigamiV2Extractor {
 
   private processLog(log: Log): EventType {
     if (log.blockNumber === null || log.blockHash === null) {
-      logger.warning('WeBeraExt: Log blockNumber is null', { log })
+      logger.warning('OriV2Ext: Log blockNumber is null', { log })
       return 'eventIgnore'
     }
     if (!this.vaultState) {
-      logger.warning('WeBeraExt: Vault state is not initialized', { log })
+      logger.warning('OriV2Ext: Vault state is not initialized', { log })
       return 'eventIgnore'
     }
     if (log.removed) {
       // Should be applied to specific vault
       this.updateVault()
+      return 'eventRemoved'
     }
     if (log.blockNumber <= this.vaultState.latestBlock) {
       return 'eventIgnore'
@@ -113,6 +114,7 @@ export class OrigamiV2Extractor {
         }
       }
     }
+
     if (isAddressEqual(log.address, this.vaultState.manager)) {
       const { args, eventName } = decodeEventLog({
         abi: OrigamiV2ManagerEventsAbi,

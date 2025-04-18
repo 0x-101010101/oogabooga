@@ -27,7 +27,6 @@ import {
   WEWBERA,
   WNATIVE,
 } from '../currency/index.js'
-import { OB_STATIC_IMAGE_URL } from './static-image-address.js'
 
 export const BASES_TO_CHECK_TRADES_AGAINST: {
   readonly [chainId: number]: Token[]
@@ -56,7 +55,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KDK',
       name: 'Kodiak token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/kodiak.png`,
       tags: ['bluechip'],
     }),
     new Token({
@@ -65,7 +63,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'iBGT',
       name: 'Infrared BGT',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/ibgt.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -73,7 +70,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'YEET.old',
       name: 'YEET.old',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
       tags: ['memecoins'],
     }),
     new Token({
@@ -82,7 +78,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'YEET',
       name: 'YEET',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/yeet.png`,
       tags: ['memecoins'],
     }),
     new Token({
@@ -91,7 +86,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -99,7 +93,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'oBERO',
       name: 'Beradrome Call Option',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/obero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -107,7 +100,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'ARBERA',
       name: 'Arbera Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/arbera.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -115,7 +107,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BURA',
       name: 'BURA token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/bura.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -123,7 +114,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'RAMEN',
       name: 'RAMEN token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/ramen.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -131,7 +121,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'DIRAC',
       name: 'Dirac Finance Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/dirac.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -139,7 +128,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'JNKY',
       name: 'Junky Ursas LFG:',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/junky.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -147,7 +135,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'KEVIN',
       name: 'KEVIN TOKEN',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/kevin.png`,
       tags: ['bluechip', 'featured'],
     }),
     new Token({
@@ -156,7 +143,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'tHPOT',
       name: 'Test Honeypot Finance',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/hpot.png`,
       tags: ['bluechip'],
     }),
     new Token({
@@ -165,7 +151,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'POLLEN',
       name: 'Pollen Governance (POLLEN)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/pollen.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -173,7 +158,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'LBGT',
       name: 'Liquid BGT',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/lbgt.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -181,7 +165,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BEARTIC',
       name: 'Beartic Token',
-      tokenURI: '',
       tags: ['bluechip', 'featured'],
     }),
     new Token({
@@ -190,7 +173,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'LUSD',
       name: 'LUSD (Curvance)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/lusd.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -198,7 +180,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'SWETH',
       name: 'SWETH (Curvance)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/sweth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -206,7 +187,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 6,
       symbol: 'USDC',
       name: 'USDC (Curvance)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/usdc-curvance.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -214,7 +194,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 8,
       symbol: 'wBTC',
       name: 'wBTC (Curvance)',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/wbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -222,7 +201,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'CRACK',
       name: 'Crack',
-      tokenURI: '',
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -230,7 +208,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'GOLD',
       name: 'Grand Conquest Gold',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/gold.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -238,7 +215,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'SPELL',
       name: 'SPELL Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/spell.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -246,7 +222,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 8,
       symbol: 'mPumpBTC',
       name: 'mPumpBTC',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/pumpBTC.png`,
     }),
     NECT[ChainId.BERACHAIN_BARTIO],
     new Token({
@@ -255,7 +230,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'LORE',
       name: 'LORE',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/lore.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -263,7 +237,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 6,
       symbol: 'UNO',
       name: 'UNO',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/uno.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -271,7 +244,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'PAW',
       name: 'Paw Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/paw.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -279,7 +251,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'wifsock',
       name: 'bear wifsock',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/wifsock.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -287,7 +258,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'SHMOKEY',
       name: 'Right Curve Chief',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/shmokey.png`,
       tags: ['bluechip', 'featured'],
     }),
     new Token({
@@ -296,7 +266,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'JANITOOR',
       name: 'Left Curve Prince',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/janitoor.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -304,7 +273,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'TWIN',
       name: 'TWIN Protocol Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/twin.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -312,7 +280,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'shSOL',
       name: 'shSOL Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/shSol.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -320,7 +287,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'MONAD',
       name: 'MonadOnBerachain',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/monad.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -328,7 +294,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'ZERU',
       name: 'Zeru Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/zeru.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -336,7 +301,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BRLY',
       name: 'Berally Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/berally.png`,
     }),
     BURR[ChainId.BERACHAIN_BARTIO],
     new Token({
@@ -345,7 +309,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BUDS',
       name: 'Buds',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/buds.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN_BARTIO,
@@ -353,7 +316,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'CANA',
       name: 'Beracana Token',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/cana.png`,
     }),
   ],
   [ChainId.BERACHAIN_CARTIO]: [
@@ -378,16 +340,43 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WEWBERA[ChainId.BERACHAIN],
     WEHONEY[ChainId.BERACHAIN],
     ORIBGT[ChainId.BERACHAIN],
-    IBGT[ChainId.BERACHAIN],
     OSBGT[ChainId.BERACHAIN],
     OOGA[ChainId.BERACHAIN],
+    IBGT[ChainId.BERACHAIN],
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xC61C866B6fDC36f88eC368b969C6d7cb810caFa9',
+      decimals: 18,
+      symbol: 'SY-iBGT',
+      name: 'SY Staked Infrared BGT',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xdda59E4D1AC10C73B87AAb69686a806732e5F137',
+      decimals: 18,
+      symbol: 'PT-iBGT-26JUN2025',
+      name: 'PT Staked Infrared BGT 26JUN2025',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x41D81Daf401a0AA7422a769243fa933f351a0D64',
+      decimals: 18,
+      symbol: 'SY-iBERA',
+      name: 'SY Infrared BERA',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x48b358b7bC013F24E2D59b3A0d4455f6e71Fe2d6',
+      decimals: 18,
+      symbol: 'PT-iBERA-26JUN2025',
+      name: 'PT Infrared BERA 26JUN2025',
+    }),
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5',
       decimals: 18,
       symbol: 'iBERA',
       name: 'Infrared BERA',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/ibera.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -402,7 +391,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Solv BTC',
       symbol: 'SolvBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/solvfinance.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -410,7 +398,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'SolvBTC Babylon',
       symbol: 'SolvBTC.BBN',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/solvbtcbbn.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -418,7 +405,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Bitcoin',
       symbol: 'SBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stakeStoneBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -426,7 +412,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'StakeStone Ether',
       symbol: 'STONE',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/STONE.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -434,7 +419,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Berachain Staked ETH',
       symbol: 'beraETH',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/beraeth.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -442,7 +426,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDa',
       symbol: 'USDa',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/usda.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -450,7 +433,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDa saving token',
       symbol: 'sUSDa',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/susda.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -458,7 +440,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Reservoir Stablecoin',
       symbol: 'rUSD',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/rUSD.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -466,7 +447,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'USDe',
       symbol: 'USDe',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/usde.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x0f2B6A162d14ae999a596A6b7459A9ef30cd9540',
+      name: 'SY Ethena USDE',
+      symbol: 'SY-USDE',
+      decimals: 18,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xdc9b87e5eFD6Ca2BeAa33dDe9c544E1e98345De4',
+      name: 'PT Ethena USDE 25SEP2025',
+      symbol: 'PT-USDE-25SEP2025',
+      decimals: 18,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -474,7 +468,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Staked USDe',
       symbol: 'sUSDe',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/sUSDe.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x40ae6da2d92aa3dcb7f8d7a7209fd12bdfcb7c85',
+      name: 'SY Ethena sUSDE',
+      symbol: 'SY-sUSDE',
+      decimals: 18,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x2719e657ec3b3cbe521a18e640ca55799836376f',
+      name: 'PT Ethena sUSDE 25SEP2025',
+      symbol: 'PT-sUSDE-25SEP2025',
+      decimals: 18,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -482,7 +489,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped eETH',
       symbol: 'weETH',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/weETH.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x43D03031FAb845065e9CEfE89Dd122d63F72011F',
+      name: 'SY ether.fi weETH',
+      symbol: 'SY-weETH',
+      decimals: 18,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x1d513B989b93c438cE62eDF209aE00B6a410Cac4',
+      name: 'PT ether.fi weETH 30OCT2025',
+      symbol: 'PT-weETH-30OCT2025',
+      decimals: 18,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -490,7 +510,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lorenzo stBTC',
       symbol: 'stBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/stbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -498,7 +517,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Wrapped aBTC',
       symbol: 'waBTC',
       decimals: 18,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/waBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -506,7 +524,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'pumpBTC.bera',
       symbol: 'pumpBTC.bera',
       decimals: 8,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/pumpbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -514,7 +531,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'uniBTC',
       symbol: 'uniBTC',
       decimals: 8,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/yluniBTC.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -522,7 +538,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Lombard Staked Bitcoin',
       symbol: 'LBTC',
       decimals: 8,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/lbtc.png`,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x428f2f93afAc3F96B0DE59854038c585e06165C8',
+      name: 'SY Lombard BTC',
+      symbol: 'SY-LBTC',
+      decimals: 8,
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x83836B2c1D155Be83D374cB74D74a4d9F2281B38',
+      name: 'PT Lombard BTC 25SEP2025',
+      symbol: 'PT-LBTC-25SEP2025',
+      decimals: 8,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -530,7 +559,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Fire Bitcoin',
       symbol: 'FBTC',
       decimals: 8,
-      tokenURI: `${OB_STATIC_IMAGE_URL}/mainnet/fbtc.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -538,7 +566,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'BERO',
       name: 'Beradrome',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/bero.png`,
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
@@ -553,6 +580,48 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'wgBERA',
       name: 'Wrapped gBERA',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x657e8C867D8B37dCC18fA4Caead9C45EB088C642',
+      decimals: 8,
+      symbol: 'eBTC',
+      name: 'ether.fi BTC',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x9ACc60F915dFcd190D270fc92567aE71776bd320',
+      decimals: 8,
+      symbol: 'SY eBTC',
+      name: 'SY ether.fi BTC',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x1b34BEaE4F3a559Ec3412532445C44b74D4053C5',
+      decimals: 8,
+      symbol: 'PT-eBTC-25SEP2025',
+      name: 'PT ether.fi BTC 25SEP2025',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xAa97D791Afc02AF30cf0B046172bb05b3c306517',
+      decimals: 18,
+      symbol: 'dWBERA',
+      name: 'Dolomite: WBERA',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x9E88f2990C48315DacE55FFda9950FC287362109',
+      decimals: 18,
+      symbol: 'SY-dWBERA',
+      name: 'SY Dolomite wBERA',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xd8711F912e52A78d0DdD13Fca2555700c31d61F4',
+      decimals: 18,
+      symbol: 'PT-dWBERA-30OCT2025',
+      name: 'PT Dolomite wBERA 30OCT2025',
     }),
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [

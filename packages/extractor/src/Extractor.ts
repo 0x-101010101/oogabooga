@@ -31,6 +31,7 @@ import { MultiCallAggregator } from './MulticallAggregator'
 import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
 import { type FactoryPanda, PandaExtractor } from './Panda'
+import { type FactoryPendle, PendleExtractor } from './Pendle/PendleExtractor'
 import { TokenManager } from './TokenManager'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
@@ -60,6 +61,7 @@ export type ExtractorConfig = {
   factoryWeBera?: FactoryWeBera
   factoryPanda?: FactoryPanda
   factoryOrigamiV2?: FactoryOrigamiV2
+  factoryPendle?: FactoryPendle
   factoryOpenState?: FactoryOpenState
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
@@ -101,6 +103,7 @@ export class Extractor {
   extractorWeBera?: WeBeraExtractor
   extractorPanda?: PandaExtractor
   extractorOrigamiV2?: OrigamiV2Extractor
+  extractorPendle?: PendleExtractor
   extractorOpenState?: OpenStateExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -307,6 +310,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryPendle) {
+      this.extractorPendle = new PendleExtractor(
+        this.client,
+        args.factoryPendle,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
     if (args.factoryOpenState) {
       this.extractorOpenState = new OpenStateExtractor(
         this.client,
@@ -342,6 +353,7 @@ export class Extractor {
         this.extractorWeBera?.start(),
         this.extractorPanda?.start(),
         this.extractorOrigamiV2?.start(),
+        this.extractorPendle?.start(),
         this.extractorOpenState?.start(),
       ].filter((e) => e !== undefined),
     )
@@ -556,6 +568,7 @@ export class Extractor {
       // WeBera no prefetch required
       // Panda no prefetch required
       // OrigamiV2 no prefetch required
+      // Pendle no prefetch required
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -731,6 +744,13 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorPendle) {
+        const { prefetched } = this.extractorPendle.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
       if (this.extractorOpenState) {
         const { prefetched } = this.extractorOpenState.getPoolsBetweenTokenSets(
           tokens1Unique,
@@ -821,6 +841,7 @@ export class Extractor {
     const poolsWeBera = this.extractorWeBera?.getCurrentPoolCodes() ?? []
     const poolsPanda = this.extractorPanda?.getCurrentPoolCodes() ?? []
     const poolsOrigamiV2 = this.extractorOrigamiV2?.getCurrentPoolCodes() ?? []
+    const poolsPendle = this.extractorPendle?.getCurrentPoolCodes() ?? []
     const poolsOsBGT = this.extractorOpenState?.getCurrentPoolCodes() ?? []
 
     return pools2
@@ -839,6 +860,7 @@ export class Extractor {
       .concat(poolsWeBera)
       .concat(poolsPanda)
       .concat(poolsOrigamiV2)
+      .concat(poolsPendle)
       .concat(poolsOsBGT)
   }
 
@@ -858,7 +880,8 @@ export class Extractor {
     // TODO: add updated pool codes for WeightedBalancerV2
     // TODO: add updated pool codes for WeBera
     // TODO: add updated pool codes for Panda
-    // TOOD: add updated pool codes for OrigamiV2
+    // TODO: add updated pool codes for OrigamiV2
+    // TODO: add updated pool codes for Pendle
     return pools2.concat(pools3).concat(poolsAlg)
   }
 
@@ -899,6 +922,7 @@ export class Extractor {
       return false
     if (this.extractorOrigamiV2 && !this.extractorOrigamiV2.isStarted)
       return false
+    if (this.extractorPendle && !this.extractorPendle?.isStarted) return false
 
     return true
   }

@@ -27,5 +27,6 @@ export * from './panda'
 export * from './origamiv2'
 export * from './osBGT'
 export * from './ERC4626RPool'
+export * from './pendle'
 
 export * from './functions'

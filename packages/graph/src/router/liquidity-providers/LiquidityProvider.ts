@@ -27,6 +27,8 @@ export enum LiquidityProviders {
   KodiakPanda = 'KodiakPanda',
   HoldStation = 'HoldStation',
   OrigamiIBGTVault = 'OrigamiIBGTVault',
+  PendleSY = 'PendleSY',
+  PendlePtMarket = 'PendlePtMarket',
   OpenStateIBGTVault = 'OpenStateIBGTVault',
 }
 
