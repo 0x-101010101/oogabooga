@@ -922,7 +922,7 @@ export class Extractor {
       return false
     if (this.extractorOrigamiV2 && !this.extractorOrigamiV2.isStarted)
       return false
-    if (this.extractorPendle && !this.extractorPendle?.isStarted) return false
+    if (this.extractorPendle && !this.extractorPendle.isStarted) return false
 
     return true
   }

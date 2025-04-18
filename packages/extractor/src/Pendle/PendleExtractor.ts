@@ -72,6 +72,7 @@ export class PendleExtractor {
 
   markets = new AddressMap<PMarket>()
   reserveFeePercent?: number
+  started = false
 
   constructor(
     client: PublicClient,
@@ -125,7 +126,7 @@ export class PendleExtractor {
 
   async updateMarkets() {
     const updates = await Promise.all(
-      this.markets.values().map(this.updateMarket),
+      this.markets.values().map((m) => this.updateMarket(m)),
     )
 
     const failedUpdates = updates.filter(([err]) => err !== undefined)
@@ -304,6 +305,8 @@ export class PendleExtractor {
     }
 
     this.checkPyIndexes()
+
+    this.started = true
 
     logger.info(
       `PendleExt is started and ready(${Math.round(
@@ -572,10 +575,13 @@ export class PendleExtractor {
   }
 
   getCurrentPoolCodes(): (PendleMarketPoolCode | PendleSYPoolCode)[] {
-    return this.markets.values().flatMap(this.getPools).toArray()
+    return this.markets
+      .values()
+      .flatMap((m) => this.getPools(m))
+      .toArray()
   }
 
   isStarted(): boolean {
-    return this.reserveFeePercent !== undefined
+    return this.started
   }
 }
