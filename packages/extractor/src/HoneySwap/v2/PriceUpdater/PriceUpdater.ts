@@ -1,13 +1,13 @@
-import { reliableFetch } from '@oogabooga/core'
+import { AddressMap, reliableFetch } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { HoneySwapPoolV2 } from 'src/HoneySwap/types'
-import type { Address, Hex } from 'viem'
+import { type Address, type Hex, getAddress } from 'viem'
 import type { PriceRes } from './types'
 
 export class PythPriceWatcher {
-  public readonly assetPriceMap: Map<Address, number> = new Map()
-  public readonly poolMap: Map<string, HoneySwapPoolV2> = new Map()
-  public readonly poolToFeedIdMap: Map<Hex, Address> = new Map()
+  public readonly assetPriceMap: AddressMap<number> = new AddressMap()
+  public readonly poolMap: AddressMap<HoneySwapPoolV2> = new AddressMap()
+  public readonly poolToFeedIdMap: AddressMap<Address> = new AddressMap()
   public readonly pythBaseEndpoint: string
 
   public streamUrl: string
@@ -76,10 +76,11 @@ export class PythPriceWatcher {
           const data = JSON.parse(stream) as PriceRes
 
           for (const { id, price } of data.parsed) {
-            const asset = this.poolToFeedIdMap.get(`0x${id}` as Hex)
-            const pool = this.poolMap.get(asset as Address)
+            const asset = this.poolToFeedIdMap.get(`0x${id}`)
+            if (!asset) continue
 
-            if (!pool || !asset) continue
+            const pool = this.poolMap.has(asset)
+            if (!pool) continue
 
             this.assetPriceMap.set(`${'0x'}${id}`, Number(price.price))
             callBack?.()
@@ -101,10 +102,15 @@ export class PythPriceWatcher {
     }
   }
 
-  public addFactoryPool = (asset: Address, pool: HoneySwapPoolV2, id: Hex) => {
+  public addFactoryPool = (
+    _asset: Address | string,
+    pool: HoneySwapPoolV2,
+    id: Hex,
+  ) => {
+    const asset = getAddress(_asset)
     if (!this.poolMap.has(asset)) {
       this.poolMap.set(asset, pool)
-      this.poolToFeedIdMap.set(id, asset)
+      this.poolToFeedIdMap.set(id, asset as Address)
       this.streamUrl = this.generateStreamUrl()
     }
   }
