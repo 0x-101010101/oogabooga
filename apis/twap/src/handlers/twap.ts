@@ -93,18 +93,54 @@ export const twap = new Elysia()
         { query: userTradesSchema },
       )
       .get(
-        '/get-cancel-metadata',
-        async ({ set, error, query }) => {
+        '/full-trade-history',
+        async ({ set, error, query: { eoa, registryId, status } }) => {
+          set.headers['cache-control'] = 'no-store, s-maxage=200'
+
+          const [automationsError, automationsResponse] =
+            await twapService.fetchUserAutomations(
+              eoa,
+              registryId,
+              status !== 0 ? status : undefined,
+            )
+
+          if (automationsError) {
+            return error(
+              400,
+              `[Twap API]: fetch automations ${automationsError.message}`,
+            )
+          }
+
+          const automations = automationsResponse.automations
+
+          const tradeHistoryPromises = automations.map(async (automation) => {
+            const [tradesError, trades] = await twapService.fetchTWAPTrades(
+              automation.id,
+            )
+            if (tradesError) {
+              return { ...automation, tradeHistory: [] }
+            }
+            return { ...automation, trades: trades.trades }
+          })
+
+          const results = await Promise.all(tradeHistoryPromises)
+          return results
+        },
+        { query: userAutomationsSchema },
+      )
+      .post(
+        '/cancel-metadata',
+        async ({ set, error, body }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           const [cancelError, cancelMeta] = await twapService.withdrawAmount(
-            query.chainId,
-            query.existingConsoleAddress,
-            query.eoa,
-            query.subAccountAddress,
-            query.consoleAddress,
-            query.targetToken,
-            query.allocatedToken,
+            body.chainId,
+            body.existingConsoleAddress,
+            body.eoa,
+            body.subAccountAddress,
+            body.consoleAddress,
+            body.targetToken,
+            body.allocatedToken,
           )
 
           if (cancelError) {
@@ -113,7 +149,7 @@ export const twap = new Elysia()
 
           return cancelMeta
         },
-        { query: userWithdrawSchema },
+        { body: userWithdrawSchema },
       ),
   )
   .group('/generate', (user) =>
