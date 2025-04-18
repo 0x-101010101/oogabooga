@@ -51,6 +51,8 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: true }),
 })
 
+const IS_PROD = NODE_ENV === 'production'
+
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
 export type TokenApi = typeof tokenListApi
 
@@ -96,7 +98,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
     factoryOrigamiV2: factoryOrigamiV2(),
     factoryOpenState: factoryOpenState(),
-    factoryPendle: factoryPendle(),
+    factoryPendle: IS_PROD ? undefined : factoryPendle(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
