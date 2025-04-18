@@ -98,7 +98,10 @@ export class PendleMarketRPool extends RPool {
 
         if (amountOut <= amountInB) {
           if (isSmallerApproxB(amountOut, amountInB, BigInt(approxState.eps))) {
-            return { out: Number(approxState.curGuess), gasSpent: 0 }
+            return {
+              out: Number(approxState.curGuess),
+              gasSpent: this.swapGasCostBuy,
+            }
           }
           transitionUp(approxState, false)
         } else {
@@ -167,7 +170,7 @@ export class PendleMarketRPool extends RPool {
 
         if (amountOut >= amountOutB) {
           if (isSmallerApproxB(amountOut, amountOutB, BigInt(approx.eps))) {
-            return { inp: Number(guess), gasSpent: 0 }
+            return { inp: Number(guess), gasSpent: this.swapGasCostSell }
           }
           approx.guessMax = guess
         } else {
