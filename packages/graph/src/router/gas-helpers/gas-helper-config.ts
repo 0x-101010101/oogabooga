@@ -95,10 +95,10 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     ORIGAMI_V2_REDEEM: 342_986,
     OPENSTATE_BUY: 709003,
     OPENSTATE_SELL: 618856,
-    PENDLE_SY_DEPOSIT: 78_035,
-    PENDLE_SY_REDEEM: 47_951,
-    PENDLE_MARKET_BUY: 291_558,
-    PENDLE_MARKET_SELL: 197_824,
+    PENDLE_SY_DEPOSIT: 600_000,
+    PENDLE_SY_REDEEM: 600_000,
+    PENDLE_MARKET_BUY: 600_000,
+    PENDLE_MARKET_SELL: 600_000,
   }
 
 export function getExecutorPathId(
