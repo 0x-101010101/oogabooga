@@ -7,8 +7,6 @@ import {
 } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import type { Db } from '@oogabooga/database'
-import { feesPriceEvolution } from '@oogabooga/database/src/schema/main-schema'
 import { WNATIVE_ADDRESS, isPromiseFulfilled } from '@oogabooga/graph'
 import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
@@ -16,7 +14,7 @@ import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-import { and, eq, sql, sum } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import {
   type Address,
   BaseError,
@@ -59,7 +57,6 @@ export class FeesConvertor {
     successful: 0,
   }
 
-  db: Db
   ponderDb: PonderDb
   walletClient: ReturnType<typeof getWalletClient>
   publicClient: ReturnType<typeof getPublicClient>
@@ -71,14 +68,12 @@ export class FeesConvertor {
   stableToken: Address
 
   constructor(
-    db: Db,
     ponderDb: PonderDb,
     protected chainId: SupportedChainId,
     rpcUrl: string,
     privateKey: Hex,
     stableToken: Address,
   ) {
-    this.db = db
     this.ponderDb = ponderDb
     this.stableToken = stableToken
     this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
@@ -181,89 +176,6 @@ export class FeesConvertor {
         err,
       )
     }
-  }
-
-  /* Entry point */
-  async convertFees() {
-    logger.debug('Starting fee conversion cron job')
-    if (DRY_RUN) {
-      logger.debug('Dry run mode is enabled')
-    }
-
-    const [tradedTokens, prices, tokenList] = await Promise.all([
-      this.getTradedTokens(),
-      this.getTokenPrices(),
-      this.getTokenList(),
-    ])
-
-    if (!prices || !tokenList) {
-      logger.error('Failed to fetch required data')
-      return
-    }
-
-    logger.debug('Succesfully fetched required data')
-
-    const tokenMap = tokenList.reduce<{ [x: Address]: { decimals: number } }>(
-      (acc, { address, decimals }) => {
-        acc[toLowerCaseAddress(address)] = { decimals }
-        return acc
-      },
-      {},
-    )
-
-    const untrackedTokens: Address[] = []
-    const tokenInfoPromises = []
-
-    for (const tradedToken of tradedTokens) {
-      const lowercaseAddress = toLowerCaseAddress(tradedToken)
-      if (!tokenMap[lowercaseAddress]) {
-        untrackedTokens.push(tradedToken)
-        tokenInfoPromises.push(() =>
-          this.publicClient.readContract({
-            address: tradedToken,
-            abi: erc20Abi,
-            functionName: 'decimals',
-          }),
-        )
-      }
-    }
-
-    const untrackedTokensInfo = await Promise.allSettled(
-      tokenInfoPromises.map((c) => c()),
-    )
-
-    untrackedTokensInfo.forEach((untrackedTokenInfo, index) => {
-      const tokenAddress = untrackedTokens[index]
-      if (isPromiseFulfilled(untrackedTokenInfo)) {
-        tokenMap[toLowerCaseAddress(tokenAddress)] = {
-          decimals: untrackedTokenInfo.value,
-        }
-      } else {
-        logger.warning(`Failed to fetch decimals for ${tokenAddress}`)
-      }
-    })
-
-    const erc20Tokens = tradedTokens.filter(
-      (token) => !!token && !nativeTokens.includes(token.toLowerCase()),
-    )
-
-    const feeBalances = await this.fetchCollectedTokens(
-      erc20Tokens,
-      OB_ROUTER_ADDRESS[this.chainId],
-      this.obFeeVaultAddress,
-    )
-    logger.debug('Successfully fetched fee balances')
-
-    await this.trackFeesEvolution(feeBalances, prices, tokenMap)
-
-    const tokensOverThreshold = await this.getTokensOverThreshold()
-
-    await this.processTokenSwaps(tokensOverThreshold)
-
-    const { successful, slippageExceeded, priceImpactTooHigh } = this.swapStats
-    logger.info(
-      `Swap stats: successful: ${successful}, priceImpactTooHigh: ${priceImpactTooHigh}, slippageExceeded: ${slippageExceeded}`,
-    )
   }
 
   /* Entry point */
@@ -499,144 +411,6 @@ export class FeesConvertor {
     }
 
     return data
-  }
-
-  /**
-   * Tracks token evolution and saves the delta between the current amount and the previously tracked amount.
-   * Also does a price snapshot for the respective delta. The reasoning behind is that we want to track price movements
-   * @param feeBalances All the balances of the traded tokens
-   * @param prices Map of prices by token
-   * @param tokenMap List of all tokens supported by our protocol
-   */
-  async trackFeesEvolution(
-    feeBalances: FeeHolderTokenBalance[],
-    prices: { [x: `0x${string}`]: number },
-    tokenMap: { [x: `0x${string}`]: { decimals: number } },
-  ) {
-    logger.debug('Enter trackFeesEvolution')
-    const entries = []
-
-    for (const balance of feeBalances) {
-      const price = prices[toLowerCaseAddress(balance.token)]
-      const tokenInfo = tokenMap[toLowerCaseAddress(balance.token)]
-
-      if (!price || !tokenInfo) {
-        logger.warning('Missing price or token info for', balance.token)
-        continue
-      }
-
-      const currentAmount = balance.balance
-      logger.debug(
-        `Current amount for ${balance.token} on ${balance.feeHolder}: ${balance.balance}`,
-      )
-      const previousTotal = await this.db
-        .select({ totalAmount: sum(feesPriceEvolution.amountDelta) })
-        .from(feesPriceEvolution)
-        .where(
-          and(
-            eq(feesPriceEvolution.tokenAddress, balance.token),
-            eq(feesPriceEvolution.holder, balance.feeHolder),
-            eq(feesPriceEvolution.chainId, this.chainId),
-          ),
-        )
-        .execute()
-        .then((res) => res[0]?.totalAmount || '0')
-
-      logger.debug(
-        `Previous total for ${balance.token} on ${balance.feeHolder}: ${previousTotal}`,
-      )
-      const amountDelta = currentAmount - BigInt(previousTotal)
-
-      if (amountDelta > 0) {
-        // token has been monitored for a while, but hasn't reached the threshold yet
-        entries.push({
-          tokenAddress: balance.token,
-          price,
-          amountDelta,
-          holder: balance.feeHolder,
-          decimals: tokenInfo.decimals,
-          chainId: this.chainId,
-        })
-      } else if (amountDelta < 0) {
-        /*
-          There are less tokens
-          They have either been manually subtracted (should never happen)
-          The cron job has failed to delete the entries after it swapped the token
-         */
-
-        // remove all previous entries
-        logger.warning(
-          `Encountered a negative delta for ${balance.token} on ${balance.feeHolder}: ${amountDelta}`,
-        )
-        await this.db
-          .delete(feesPriceEvolution)
-          .where(
-            and(
-              eq(feesPriceEvolution.tokenAddress, balance.token),
-              eq(feesPriceEvolution.holder, balance.feeHolder),
-              eq(feesPriceEvolution.chainId, this.chainId),
-            ),
-          )
-        entries.push({
-          tokenAddress: balance.token,
-          price,
-          amountDelta: currentAmount,
-          holder: balance.feeHolder,
-          decimals: tokenInfo.decimals,
-          chainId: this.chainId,
-        })
-      }
-    }
-
-    if (entries.length > 0) {
-      logger.debug(`Inserting ${entries.length} entries`)
-      await this.db.insert(feesPriceEvolution).values(entries)
-    }
-
-    logger.debug('Exit trackFeesEvolution')
-
-    return entries
-  }
-
-  /**
-   * Fetches all tokens that have a net value greater than the swap threshold
-   * @returns Array of tracked tokens metadata that will be used for conversion
-   */
-  async getTokensOverThreshold(): Promise<TokenSwapInfo[]> {
-    logger.debug('Enter getTokensOverThreshold')
-    const results = await this.db
-      .select({
-        tokenAddress: feesPriceEvolution.tokenAddress,
-        holder: feesPriceEvolution.holder,
-        decimals: feesPriceEvolution.decimals,
-        totalValue: sql<
-          number | null
-        >`sum(${feesPriceEvolution.price} * ${feesPriceEvolution.amountDelta})`,
-        balance: sum(feesPriceEvolution.amountDelta),
-      })
-      .from(feesPriceEvolution)
-      .where(eq(feesPriceEvolution.chainId, this.chainId))
-      .groupBy(
-        feesPriceEvolution.tokenAddress,
-        feesPriceEvolution.holder,
-        feesPriceEvolution.decimals,
-      )
-      .having(
-        sql`abs(sum(${feesPriceEvolution.price} * ${feesPriceEvolution.amountDelta})) / power(10, ${feesPriceEvolution.decimals}) >= ${MINIMUM_VALUE_FOR_TOKEN_EXCHANGE}`,
-      )
-
-    logger.debug(`Found ${results.length} tokens over threshold`)
-
-    logger.debug('Exit getTokensOverThreshold')
-
-    return Promise.all(
-      results.map(async (r) => ({
-        token: r.tokenAddress,
-        balance: BigInt(r.balance || '0'),
-        decimals: r.decimals,
-        feeHolder: r.holder,
-      })),
-    )
   }
 
   /**
@@ -886,18 +660,6 @@ export class FeesConvertor {
               logger.info(
                 `Conversion txn ${hash} for ${tokenInfo.token} has been successful`,
               )
-
-              // await this.db
-              //   .delete(feesPriceEvolution)
-              //   .where(
-              //     and(
-              //       eq(feesPriceEvolution.tokenAddress, tokenInfo.token),
-              //       eq(feesPriceEvolution.holder, tokenInfo.feeHolder),
-              //       eq(feesPriceEvolution.chainId, this.chainId),
-              //     ),
-              //   )
-
-              // logger.info(`Successfully erased ${tokenInfo.token} entries`)
             } else {
               logger.error(
                 `Conversion txn ${hash} for ${tokenInfo.token} has failed`,

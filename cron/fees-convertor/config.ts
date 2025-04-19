@@ -1,21 +1,33 @@
-import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
-import type { Hex } from 'viem'
+import {
+  getEnvVarsWithBase,
+  isConfigManagerSupportedChainId,
+  zEVMPrivateKey,
+} from '@oogabooga/config-manager'
+import { z, zBoolean } from '@oogabooga/core/zod'
 
-export const ROUTER_API_URL = getEnvOrThrow('ROUTER_API_URL')
-export const TOKEN_LIST_API_URL = getEnvOrThrow('TOKEN_LIST_API_URL')
-export const PRIVATE_KEY = getEnvOrThrow<Hex>('PRIVATE_KEY')
-export const RPC_URL = getEnvOrThrow('RPC_URL')
-export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
-export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN')
-export const SENTRY_ENVIRONMENT = getEnvOrThrow('SENTRY_ENVIRONMENT')
-export const PONDER_DATABASE_URL = getEnvOrThrow('PONDER_DATABASE_URL')
-export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
-export const DRY_RUN = getEnv<string>('DRY_RUN', 'false') === 'true'
-export const ONLY_STABLE = getEnv<string>('ONLY_STABLE', 'false') === 'true'
-export const CHAIN_ID = Number(
-  getEnvOrThrow<string>('CHAIN_ID'),
-) as SupportedChainId
+export const {
+  ROUTER_API_URL,
+  TOKEN_LIST_API_URL,
+  PRIVATE_KEY,
+  RPC_URL,
+  PONDER_DATABASE_URL,
+  NODE_ENV,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  DRY_RUN,
+  ONLY_STABLE,
+  CHAIN_ID,
+} = getEnvVarsWithBase({
+  ROUTER_API_URL: z.string().url(),
+  TOKEN_LIST_API_URL: z.string().url(),
+  PRIVATE_KEY: zEVMPrivateKey,
+  RPC_URL: z.string().url(),
+  PONDER_DATABASE_URL: z.string().url(),
+  DRY_RUN: zBoolean({ defaultValue: false }),
+  ONLY_STABLE: zBoolean({ defaultValue: false }),
+  CHAIN_ID: z.coerce.number().refine(isConfigManagerSupportedChainId),
+})
+
 export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 0.5
 export const MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE = 500
 export const PRICE_IMPACT_THRESHOLD = -0.01
