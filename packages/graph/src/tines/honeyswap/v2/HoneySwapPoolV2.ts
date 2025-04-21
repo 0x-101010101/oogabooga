@@ -43,8 +43,9 @@ export class HoneySwapRPoolV2 extends RPool {
       token0,
       token1,
       0,
-      -1n,
-      -1n,
+      reserve0,
+      // They should have the same liquidity on both sides
+      reserve0,
       0,
       routeGasEstimates.HONEY_V2_MINT,
       routeGasEstimates.HONEY_V2_REDEEM,
@@ -56,18 +57,18 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedRelative = cappedRelative
     this.mintFee = mintFee
     this.redeemFee = redeemFee
-    this.reserve0 = reserve0
-    this.reserve1 = -1n
   }
 
   updateAssetReserves(assetReserve: bigint): void {
     this.reserve0 = assetReserve
+    this.reserve1 = assetReserve
   }
 
   addAssetReserves(assetReserveDelta: bigint): boolean {
     if (this.reserve0 + assetReserveDelta < 0n) return false
 
     this.reserve0 += assetReserveDelta
+    this.reserve1 = this.reserve0
     return true
   }
 
@@ -248,7 +249,7 @@ export class HoneySwapRPoolV2 extends RPool {
 
   // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
-    return this.reserve0 < BigInt(Math.round(amount)) * 10n
+    return this.reserve0 < BigInt(Math.round(amount))
   }
 
   override poolType(): PoolType {
