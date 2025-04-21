@@ -16,7 +16,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.27.0"
+    "viem": "2.27.2"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*",
