@@ -89,3 +89,12 @@ export const getPublicAPIClient = (url: string) => treaty<PublicAPI>(url)
 export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
 
 export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>
+
+export const BALANCE_TRACKING_ADDRESSES = [
+  // rewards manager
+  '0xd128d2A6dc6E9384f5867fA8C3270C72e53359c1',
+  // Ooga rewards updater
+  '0xCFb576BE02ecCFecBcEFF13F2b7192B33e90B458',
+] satisfies Address[]
+
+export const BALANCE_TRACKING_THRESHOLD = parseEther('0.01')

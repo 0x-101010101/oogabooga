@@ -77,6 +77,7 @@ export class FeesConvertor {
     this.ponderDb = ponderDb
     this.stableToken = stableToken
     this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
+    logger.info(`Account set to ${this.walletClient.account.address}`)
     this.publicClient = getPublicClient(chainId, rpcUrl)
     const config = getBaseConfig(chainId, NODE_ENV)
 

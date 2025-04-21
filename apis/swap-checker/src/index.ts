@@ -6,10 +6,13 @@ import {
   tBigIntInput,
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { ChainId } from '@oogabooga/graph'
 import { LiquidityProviders } from '@oogabooga/graph/router'
+import { checkBalances } from './balance-check'
 import { testSwapSingle } from './checker'
 import {
   ACCOUNT,
+  BALANCE_TRACKING_ADDRESSES,
   CONFIG,
   PORT,
   SENTRY_DSN,
@@ -220,6 +223,27 @@ createElysiaCore({
       }),
     },
   )
+  .get('balances', async ({ error }) => {
+    try {
+      const [allBalances, insufficientBalances] = await checkBalances(
+        CONFIG[ChainId.BERACHAIN].client,
+        BALANCE_TRACKING_ADDRESSES,
+      )
+
+      if (insufficientBalances.length > 0) {
+        logger.warning('Insufficient balances found:', insufficientBalances)
+        return error(400, insufficientBalances)
+      }
+
+      return {
+        message: 'All accounts have sufficient balance',
+        balances: allBalances,
+      }
+    } catch (err) {
+      logger.error('Error occurred while checking balances:', err)
+      return error(500, 'An unexpected error occurred while checking balances')
+    }
+  })
   .listen(PORT)
 
 logger.info(`Swap checker API started ${PORT}`)
