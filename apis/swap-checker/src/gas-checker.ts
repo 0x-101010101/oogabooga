@@ -5,7 +5,7 @@ import {
 } from '@oogabooga/core'
 import type { RetryConfigParams } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { type LiquidityProviders, calculateGasMargin } from '@oogabooga/graph'
+import type { LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address, Hex, PublicClient } from 'viem'
 import type { RouterAPIClient } from './config'
@@ -130,7 +130,7 @@ export const testGasEstimateSingle = async (
     return [true, desc]
   }
   const gasUsed = Number(simulationResult[0].calls[0].gasUsed)
-  const gasEstimated = calculateGasMargin(tradeData.gasSpent, 30)
+  const gasEstimated = tradeData.gasSpent
   logger.info(
     `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
   )

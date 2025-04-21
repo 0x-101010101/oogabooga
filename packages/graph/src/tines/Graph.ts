@@ -9,7 +9,10 @@ import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
-import { getTradeGasUnitEstimation } from '../router/gas-helpers/gas-helper-config'
+import {
+  calculateGasMargin,
+  getTradeGasUnitEstimation,
+} from '../router/gas-helpers/gas-helper-config'
 import {
   PoolType,
   type RPool,
@@ -1376,6 +1379,7 @@ export class Graph {
       /* skip division by 0 errors*/
     }
 
+    const baseTradeGasEstimate = getTradeGasUnitEstimation(from, to, gasSpent)
     return {
       status,
       fromToken: from,
@@ -1391,7 +1395,7 @@ export class Graph {
       amountOut: output,
       amountOutBI: getBigInt(output),
       legs,
-      gasSpent: getTradeGasUnitEstimation(from, to, gasSpent),
+      gasSpent: calculateGasMargin(baseTradeGasEstimate, 40),
       totalAmountOut: totalOutput,
       totalAmountOutBI: getBigInt(totalOutput),
       flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
@@ -1470,7 +1474,7 @@ export class Graph {
     } catch (_e) {
       /* skip division by 0 errors*/
     }
-
+    const baseTradeGasEstimate = getTradeGasUnitEstimation(from, to, gasSpent)
     return {
       status,
       fromToken: from,
@@ -1483,7 +1487,7 @@ export class Graph {
       amountOut: amountOut * totalrouted,
       amountOutBI: getBigInt(amountOut * totalrouted),
       legs,
-      gasSpent: getTradeGasUnitEstimation(from, to, gasSpent),
+      gasSpent: calculateGasMargin(baseTradeGasEstimate, 40),
       totalAmountOut: amountOut - gasSpent * toVert.gasPrice, // TODO: should be totalAmountIn instead !!!!
       totalAmountOutBI: getBigInt(amountOut - gasSpent * toVert.gasPrice), // TODO: should be totalAmountInBI instead !!!!
       flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,

@@ -1,7 +1,6 @@
 import { getPriceGasData } from '@/api/ob-api/ob-api'
 import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { calculateGasMargin } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { formatEther } from 'viem'
@@ -24,7 +23,7 @@ export const useEstimateGasCost = (gasCost: bigint | undefined) => {
 
   const estimatedGasAmount = useMemo(() => {
     if (error || !gasCost || !estimatedGasCost) return undefined
-    return BigInt(calculateGasMargin(Number(gasCost), 30))
+    return gasCost
   }, [gasCost, estimatedGasCost, error])
 
   return {
