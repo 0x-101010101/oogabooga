@@ -9,6 +9,7 @@ import {
   tokenListApi,
 } from './config'
 import extractor from './extractor'
+import { extractorInsights } from './handlers/extractor-insights'
 import { integrations } from './handlers/integrations'
 import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin'
 import { poolCodesBin } from './handlers/pool-codes-bin'
@@ -69,4 +70,5 @@ export const initApi = async () => {
     .use(requestedPairs)
     .use(token)
     .use(integrations)
+    .use(extractorInsights)
 }

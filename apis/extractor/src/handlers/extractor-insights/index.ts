@@ -1,39 +1,29 @@
-import { Elysia } from 'elysia'
+import { _ } from '@oogabooga/core/radash'
+import { LiquidityProviders } from '@oogabooga/graph'
+import { Elysia, t } from 'elysia'
 import extractor from '../../extractor'
 
-export const extractorInsights = new Elysia().get('/extractor-insights', () => {
-  return {
-    composableStableBalancerV2Extractor: Array.from(
-      extractor.extractorComposableStableBalancerV2?.poolMap || [],
-      ([address, poolTracker]) => ({ address, poolTracker }),
-    ),
-    FxPoolBalancerV2Extractor: Array.from(
-      extractor.extractorFxPoolBalancerV2?.poolMap || [],
-      ([address, poolTracker]) => ({ address, poolTracker }),
-    ),
-    weightedBalancerV2: Array.from(
-      extractor.extractorWeightedBalancerV2?.poolMap || [],
-      ([address, poolTracker]) => ({ address, poolTracker }),
-    ),
-    panda: Array.from(
-      extractor.extractorPanda?.poolMap || [],
-      ([address, poolTracker]) => ({ address, poolTracker }),
-    ),
-    honeySwapV2: Array.from(
-      extractor.extractorHoneySwapV2?.poolMap || [],
-      ([address, poolTracker]) => ({ address, poolTracker }),
-    ),
-    beradrome: Array.from(
-      extractor.extractorBeradrome?.poolMap || [],
-      ([address, poolState]) => ({ address, poolState }),
-    ),
-    uniV2: Array.from(
-      extractor.extractorV2?.poolMap || [],
-      ([address, poolState]) => ({ address, poolState }),
-    ),
-    uniV3: Array.from(
-      extractor.extractorV3?.poolMap || [],
-      ([address, poolState]) => ({ address, poolState }),
-    ),
-  }
-})
+export const extractorInsights = new Elysia()
+  .get('/extractor-insights', () => {
+    const poolCodes = extractor.getCurrentPoolCodes()
+    return _.group(poolCodes, ({ liquidityProvider }) => liquidityProvider)
+  })
+  .get(
+    '/provider-insights',
+    ({ query: { provider }, error }) => {
+      if (!provider) {
+        return error(400, 'Provider query parameter is required')
+      }
+      return _.group(
+        extractor
+          .getCurrentPoolCodes()
+          .filter((poolCode) => poolCode.liquidityProvider === provider),
+        ({ liquidityProvider }) => liquidityProvider,
+      )
+    },
+    {
+      query: t.Object({
+        provider: t.Enum(LiquidityProviders),
+      }),
+    },
+  )
