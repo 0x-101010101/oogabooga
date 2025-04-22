@@ -1,25 +1,48 @@
-import type { Request, Response } from 'express'
+import { safeTry } from '@oogabooga/core'
+import { tAddress } from '@oogabooga/core/elysia'
+import type { Token } from '@oogabooga/graph'
+import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import extractor from '../../extractor.js'
 
-async function handler(req: Request, res: Response) {
-  res.setHeader('Cache-Control', 's-maxage=3600')
+export const token = new Elysia()
+  .decorate({
+    extractor,
+  })
+  .get(
+    '/token/:address',
+    async ({ params: { address }, set, error }) => {
+      set.headers['Cache-Control'] = 's-maxage=3600'
 
-  const address = req.params['address'] as Address
-  const tokenManager = extractor.tokenManager
-  let token = tokenManager.getKnownToken(address as Address)
-  if (token === undefined) {
-    token = await tokenManager.findToken(address as Address)
-  }
-  if (token)
-    return res.json({
-      chainId: token.chainId,
-      address: token.address,
-      decimals: token.decimals,
-      symbol: token.symbol,
-      name: token.name,
-    })
-  else return res.status(422).send(`Unknown token ${address}`)
-}
+      const tokenManager = extractor.tokenManager
+      let token: Token | undefined = tokenManager.getKnownToken(
+        address as Address,
+      )
+      if (token === undefined) {
+        const [err, tokenRes] = await safeTry(
+          tokenManager.findToken(address as Address),
+        )
 
-export default handler
+        if (err) return error(400, `Error fetching token ${err.message}`)
+        token = tokenRes
+      }
+
+      if (token) {
+        return {
+          chainId: token.chainId,
+          address: token.address,
+          decimals: token.decimals,
+          symbol: token.symbol,
+          name: token.name,
+        }
+      } else {
+        set.status = 422
+        return `Unknown token ${address}`
+      }
+    },
+    {
+      params: t.Object({
+        address: tAddress(),
+      }),
+    },
+  )

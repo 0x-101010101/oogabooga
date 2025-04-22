@@ -1,11 +1,7 @@
 import { reliableFetch } from '@oogabooga/core'
+import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { serializePoolsBinary } from '@oogabooga/graph'
-import express, {
-  type ErrorRequestHandler,
-  type Express,
-  type Response,
-} from 'express'
 import {
   BROADCAST_URL,
   CHAIN_ID,
@@ -13,18 +9,17 @@ import {
   tokenListApi,
 } from './config.js'
 import extractor from './extractor.js'
-import extractorInsights from './handlers/extractor-insights/index.js'
-import integrations from './handlers/integrations/index.js'
-import poolCodesBetweenBin from './handlers/pool-codes-between-bin/index.js'
-import poolCodesBin from './handlers/pool-codes-bin/index.js'
-import poolCodesForToken from './handlers/pool-codes-for-token/index.js'
-import requestedPairs from './handlers/requested-pairs/index.js'
-import token from './handlers/token/index.js'
+import { integrations } from './handlers/integrations/index.js'
+import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin/index.js'
+import { poolCodesBetween } from './handlers/pool-codes-between/index.js'
+import { poolCodesBin } from './handlers/pool-codes-bin/index.js'
+import { poolCodesForToken } from './handlers/pool-codes-for-token/index.js'
+import { poolsCodes } from './handlers/pool-codes/index.js'
+import { requestedPairs } from './handlers/requested-pairs/index.js'
+import { token } from './handlers/token/index.js'
 import { getTokens } from './tokens.js'
 
 export const initApi = async () => {
-  const app: Express = express()
-
   const [err, tokens] = await getTokens(tokenListApi, CHAIN_ID)
   // Explicit fail, if start fails
   if (err) {
@@ -67,39 +62,17 @@ export const initApi = async () => {
     logger.info('Pool watching disabled')
   }
 
-  app.set('json replacer', (_key: string, value: any) =>
-    typeof value === 'bigint' ? value.toString() : value,
-  )
-
-  // RequestHandler creates a separate execution context, so that all
-  // transactions/spans/breadcrumbs are isolated across requests
-
-  app.get('/health', (_, res: Response) => {
-    return res.status(extractor.isStarted() ? 200 : 503).send()
+  return createElysiaCore({
+    logger,
+    isHealthy: () => extractor.isStarted(),
+    prefix: '',
   })
-
-  app.get('/token/:address', token)
-  app.get('/pool-codes-bin', poolCodesBin)
-  app.get('/pool-codes-for-token/:address', poolCodesForToken)
-  app.get('/pool-codes-between-bin/:addr0/:addr1', poolCodesBetweenBin)
-  app.get('/requested-pairs', requestedPairs)
-  app.get('/integrations', integrations)
-  app.get('/extractor-insights', extractorInsights)
-
-  // The error handler must be registered before any other error middleware and after all controllers
-
-  const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-    // Catch bad JSON and other syntax errors
-    if (err instanceof SyntaxError) {
-      return res.status(400).send({ status: 400, message: err.message }) // Bad request
-    }
-    logger.error('Extractor request failed', err)
-    return res
-      .status(422)
-      .send({ status: 422, message: 'Unprocessable content' })
-  }
-
-  app.use(errorHandler)
-
-  return app
+    .use(poolsCodes)
+    .use(poolCodesBetween)
+    .use(poolCodesbetweenBinary)
+    .use(poolCodesBin)
+    .use(poolCodesForToken)
+    .use(requestedPairs)
+    .use(token)
+    .use(integrations)
 }

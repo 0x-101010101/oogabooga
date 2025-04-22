@@ -1,5 +1,5 @@
-import { z } from '@oogabooga/core/zod'
+import { t } from '@oogabooga/core/elysia'
 
-export const querySchema = z.object({
-  stateId: z.optional(z.coerce.number()),
+export const querySchema = t.Object({
+  stateId: t.Optional(t.Number()),
 })

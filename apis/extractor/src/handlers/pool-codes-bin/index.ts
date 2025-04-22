@@ -1,3 +1,4 @@
+import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import {
@@ -6,67 +7,20 @@ import {
   deserializePoolsBinary,
   serializePoolsBinary,
 } from '@oogabooga/graph/router'
-import type { Request, Response } from 'express'
 import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config.js'
 import extractor from '../../extractor.js'
 import { querySchema } from './schema.js'
 
 const MIN_STATE_UPDATE_INTERVAL = 2_000
 const REMOVE_HISTORY_BEFORE = 300_000
+
 const INCREMENTAL_MODE =
   extractor.config['experimantalPoolIncrementalMode'] ?? false
 const TEST_INCREMENTAL_MODE_CORRECTNESS =
   extractor.config['checkPoolIncrementalModeCorrectness'] ?? false
 
-// ======================== All pools sending ============================
-
 let lastPoolsBlob: Uint8Array = new Uint8Array(0)
 let lastPoolsSerializationTime = 0
-
-async function handlerAll(_req: Request, res: Response) {
-  res.setHeader(
-    'Cache-Control',
-    'maxage=1, s-maxage=1, stale-while-revalidate=59',
-  )
-  if (
-    Date.now() - lastPoolsSerializationTime >
-    POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)
-  ) {
-    const start = performance.now()
-    const poolCodes = extractor.getCurrentPoolCodes()
-
-    const blockNumber = extractor.logFilter.lastProcessedBlock?.number
-    const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
-
-    if (!blockNumber) {
-      return res.status(400).json({
-        error: 'Block number is undefined. Cannot serialize pools.',
-      })
-    }
-
-    if (!gasPrice) {
-      return res.status(401).json({
-        error: 'Gas Price is undefined. Cannot serialize pools.',
-      })
-    }
-
-    lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {
-      stateId: 1,
-      prevStateId: 0,
-    })
-    lastPoolsSerializationTime = Date.now()
-    logger.info(
-      `Pools binary serialization: ${poolCodes.length} pools ${Math.round(
-        performance.now() - start,
-      )}ms`,
-    )
-  }
-  res.setHeader('Content-Type', 'application/octet-stream')
-  res.set('Content-Type', 'application/octet-stream')
-  return res.end(lastPoolsBlob)
-}
-
-//============================= Only updated pools sended ============================
 
 interface State {
   id: number
@@ -76,6 +30,85 @@ interface State {
 
 const states: State[] = []
 let AllPoolsState: State | undefined = undefined
+
+export const poolCodesBin = new Elysia()
+  .decorate({
+    prefix: '/pool-codes-bin',
+    extractor,
+  })
+  .get(
+    '/pool-codes-bin',
+    async ({ query, set, error, extractor }) => {
+      set.headers['Cache-Control'] =
+        'maxage=1, s-maxage=1, stale-while-revalidate=59'
+
+      if (INCREMENTAL_MODE) {
+        const { stateId } = query
+        const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+
+        if (!blockNumber) {
+          set.status = 400
+          return error(
+            400,
+            'Block number is undefined. Cannot serialize pools.',
+          )
+        }
+
+        const start = performance.now()
+        const stateList = getStateList(blockNumber, stateId ?? 0)
+        const data = concatUint8Arrays(stateList.map((s) => s.diff))
+        const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
+        const timing = Math.round(performance.now() - start)
+        logger.info(
+          `Pools binary serialization: ${poolString} pools ${timing}ms`,
+        )
+
+        set.headers['Content-Type'] = 'application/octet-stream'
+        return data
+      }
+      if (
+        Date.now() - lastPoolsSerializationTime >
+        POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)
+      ) {
+        const start = performance.now()
+        const poolCodes = extractor.getCurrentPoolCodes()
+
+        const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+        const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
+
+        if (!blockNumber) {
+          set.status = 400
+          return error(
+            400,
+            'Block number is undefined. Cannot serialize pools.',
+          )
+        }
+
+        if (!gasPrice) {
+          set.status = 401
+          return error(401, 'Gas Price is undefined. Cannot serialize pools.')
+        }
+
+        lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {
+          stateId: 1,
+          prevStateId: 0,
+        })
+        lastPoolsSerializationTime = Date.now()
+        logger.info(
+          `Pools binary serialization: ${poolCodes.length} pools ${Math.round(performance.now() - start)}ms`,
+        )
+      }
+
+      set.headers['Content-Type'] = 'application/octet-stream'
+      return lastPoolsBlob
+    },
+    {
+      query: querySchema,
+      detail: {
+        tags: ['Pool Codes Between Binary'],
+      },
+    },
+  )
 
 function updateLastState(blockNumber: number, force = false): number {
   let newStateId = Date.now()
@@ -175,31 +208,6 @@ function getStateList(blockNumber: number, stateId: number): State[] {
   return [AllPoolsState as State]
 }
 
-async function handlerInc(req: Request, res: Response) {
-  res.setHeader(
-    'Cache-Control',
-    'maxage=1, s-maxage=1, stale-while-revalidate=59',
-  )
-  const { stateId } = querySchema.parse(req.query)
-  const blockNumber = extractor.logFilter.lastProcessedBlock?.number
-
-  if (!blockNumber) {
-    return res.status(400).json({
-      error: 'Block number is undefined. Cannot serialize pools.',
-    })
-  }
-  const start = performance.now()
-  const stateList = getStateList(blockNumber, stateId ?? 0)
-  const data = concatUint8Arrays(stateList.map((s) => s.diff))
-  const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
-  const timing = Math.round(performance.now() - start)
-  logger.info(`Pools binary serialization: ${poolString} pools ${timing}ms`)
-
-  res.setHeader('Content-Type', 'application/octet-stream')
-  res.set('Content-Type', 'application/octet-stream')
-  return res.end(data)
-}
-
 class TestClient {
   state = 0
   poolCodesMap: Map<string, PoolCode> = new Map()
@@ -265,10 +273,3 @@ class TestClient {
 }
 
 const testClient = new TestClient()
-
-async function handler(req: Request, res: Response) {
-  if (INCREMENTAL_MODE) return handlerInc(req, res)
-  else return handlerAll(req, res)
-}
-
-export default handler

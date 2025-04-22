@@ -1,8 +1,8 @@
-import type { Request, Response } from 'express'
+import { Elysia } from 'elysia'
 import extractor from '../../extractor.js'
 
-async function handler(_: Request, res: Response) {
-  return res.json({
+export const extractorInsights = new Elysia().get('/extractor-insights', () => {
+  return {
     composableStableBalancerV2Extractor: Array.from(
       extractor.extractorComposableStableBalancerV2?.poolMap || [],
       ([address, poolTracker]) => ({ address, poolTracker }),
@@ -35,7 +35,5 @@ async function handler(_: Request, res: Response) {
       extractor.extractorV3?.poolMap || [],
       ([address, poolState]) => ({ address, poolState }),
     ),
-  })
-}
-
-export default handler
+  }
+})

@@ -1,36 +1,58 @@
+import { safeTry } from '@oogabooga/core'
 import { ADDITIONAL_BASES } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { serializePoolCodesJSON } from '@oogabooga/graph/serializer'
-import type { Request, Response } from 'express'
+import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'
 import extractor from '../../extractor.js'
 
-async function handler(req: Request, res: Response) {
-  res.setHeader('Cache-Control', 's-maxage=60')
-  // logger.info('HTTP: GET /pools-between/:chainId/:addr0/:addr1'
-  const chainId = req.params['chainId']
-  if (chainId === undefined || Number(chainId) !== CHAIN_ID)
-    return res.status(422).send(`Unsupported network ${chainId}`)
+export const poolCodesBetween = new Elysia()
+  .decorate({
+    extractor,
+  })
+  .get(
+    '/pools-between/:addr0/:addr1',
+    async ({ params: { chainId, addr0, addr1 }, set, error, extractor }) => {
+      set.headers['Cache-Control'] = 's-maxage=60'
 
-  const addr0 = req.params['addr0'] as Address
-  const addr1 = req.params['addr1'] as Address
-  const tokenManager = extractor.tokenManager
-  const token0 = tokenManager.getKnownToken(addr0 as Address)
-  const token1 = tokenManager.getKnownToken(addr1 as Address)
-  if (!token0 || !token1) {
-    return res.status(422).send(`Unknown token ${token0 ? addr0 : addr1}`)
-  } else {
-    const additional0: Token[] =
-      ADDITIONAL_BASES[CHAIN_ID]?.[token0.wrapped.address] ?? []
-    const additional1: Token[] =
-      ADDITIONAL_BASES[CHAIN_ID]?.[token1.wrapped.address] ?? []
-    const pools = await extractor.getPoolCodesBetweenTokenSets(
-      [token0, ...additional0],
-      [token1, ...additional1],
-    )
-    return res.json(serializePoolCodesJSON(pools))
-  }
-}
+      const chainIdNum = Number(chainId)
+      if (Number.isNaN(chainId) || chainIdNum !== CHAIN_ID) {
+        set.status = 422
+        return `Unsupported network ${chainId}`
+      }
 
-export default handler
+      const tokenManager = extractor.tokenManager
+      const token0 = tokenManager.getKnownToken(addr0 as Address)
+      const token1 = tokenManager.getKnownToken(addr1 as Address)
+
+      if (!token0 || !token1) {
+        return error(422, `Unknown token ${token0 ? addr0 : addr1}`)
+      }
+
+      const additional0: Token[] =
+        ADDITIONAL_BASES[CHAIN_ID]?.[token0.wrapped.address] ?? []
+      const additional1: Token[] =
+        ADDITIONAL_BASES[CHAIN_ID]?.[token1.wrapped.address] ?? []
+      const [err, pools] = await safeTry(
+        extractor.getPoolCodesBetweenTokenSets(
+          [token0, ...additional0],
+          [token1, ...additional1],
+        ),
+      )
+
+      if (err)
+        return error(400, `error fetching extractor pools ${err.message}`)
+      return serializePoolCodesJSON(pools)
+    },
+    {
+      params: t.Object({
+        chainId: t.String(),
+        addr0: t.String(),
+        addr1: t.String(),
+      }),
+      detail: {
+        tags: ['Pool Codes'],
+      },
+    },
+  )
