@@ -24,6 +24,7 @@ import {
   HoneySwapRPoolV2,
   IzumiPool,
   type LimitOrder,
+  ObricRPool,
   OrigamiV2RPool,
   PandaRPool,
   PendleMarketRPool,
@@ -53,6 +54,7 @@ import {
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
+  ObricPoolCode,
   OrigamiV2PoolCode,
   PandaPoolCode,
   PendleMarketPoolCode,
@@ -84,6 +86,7 @@ enum PoolTypeIndex {
   PendleSY = 20,
   PendleMarket = 21,
   OpenState = 23,
+  Obric = 24,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -455,6 +458,22 @@ export function serializePoolsBinary(
         stream.uint16(Math.floor(p.entryFee)) // can be optimized - usually 0.003
         stream.uint16(Math.floor(p.exitFee)) // can be optimized - usually 0.003
         stream.uint8(p.isExtractorFeeExempt ? 1 : 0)
+      } else if (pc instanceof ObricPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Obric)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(p.xK)
+        stream.bigUInt(p.k)
+        stream.uint24(Number(p.feeMillionth))
+        stream.uint32(p.multMaxAge)
+        stream.uint32(p.multUpdateTime)
+        stream.uint8(p.isLocked ? 1 : 0)
+        stream.bigInt(p.diff)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -652,6 +671,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.OpenState:
         pools[i++] = new OpenStatePoolCode(readOsBGTRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.Obric:
+        pools[i++] = new ObricPoolCode(readObricRPool(stream, tokensArray))
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -1184,6 +1206,39 @@ function readOsBGTRPool(
     entryFee,
     exitFee,
     isExtractorExempt,
+  )
+}
+
+function readObricRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): ObricRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const xK = stream.bigUInt()
+  const k = stream.bigUInt()
+  const fee = stream.uint24()
+  const multMaxAge = stream.uint32()
+  const multUpdateTime = stream.uint32()
+  const isLocked = stream.uint8() > 0
+  const diff = stream.bigInt()
+
+  return new ObricRPool(
+    address,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    xK,
+    k,
+    BigInt(fee),
+    multMaxAge,
+    multUpdateTime,
+    isLocked,
+    diff,
   )
 }
 

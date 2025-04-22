@@ -30,6 +30,7 @@ export enum LiquidityProviders {
   PendleSY = 'PendleSy',
   PendlePtMarket = 'PendlePtMarket',
   OpenStateIBGTVault = 'OpenStateIBGTVault',
+  Obric = 'Obric',
 }
 
 export abstract class LiquidityProvider {

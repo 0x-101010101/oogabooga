@@ -7,6 +7,7 @@ import type {
   FactoryHoneySwap,
   FactoryHoneySwapV2,
   FactoryMarginal,
+  FactoryObric,
   FactoryOpenState,
   FactoryOrigamiV2,
   FactoryPanda,
@@ -61,8 +62,10 @@ import {
   MEMESWAP_INIT_HASH,
   type MarginalSupportedChainId,
   type MemeSwapSupportedChainId,
+  OBRIC_REGISTRY_ADDRESS,
   OB_EXECUTOR_ADDRESS,
   OPENSTATE_PSM_ADDRESS,
+  type ObricSupportedChainId,
   PANDA_FACTORY_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
@@ -304,5 +307,11 @@ export function factoryOpenState(): FactoryOpenState {
     vault: ORIBGT[ChainId.BERACHAIN].address,
     osbgt: OSBGT[ChainId.BERACHAIN],
     asset: IBGT[ChainId.BERACHAIN].address,
+  }
+}
+
+export function factoryObric(chainId: ObricSupportedChainId): FactoryObric {
+  return {
+    registry: OBRIC_REGISTRY_ADDRESS[chainId],
   }
 }

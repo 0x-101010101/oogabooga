@@ -5,6 +5,7 @@ import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { BalancerV2Error } from '../error'
 import ExpiredMarketError from '../error/ExpiredMarketError'
+import LockedPoolError from '../error/LockedPoolError'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
@@ -1069,6 +1070,7 @@ export class Graph {
           } else if (_err instanceof ExpiredMarketError) {
           } else if (_err instanceof GlobalCapError) {
           } else if (_err instanceof RelativeCapError) {
+          } else if (_err instanceof LockedPoolError) {
           } else {
             logger.error('calcOutput error', _err, {
               poolAddress: e.pool.address,
