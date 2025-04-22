@@ -50,7 +50,6 @@
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
         "autocannon": "8.0.0",
-        "ts-node": "10.9.2",
       },
     },
     "apis/gas": {

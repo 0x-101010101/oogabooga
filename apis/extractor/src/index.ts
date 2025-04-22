@@ -1,7 +1,7 @@
 import { createDummyAPIIfInPREnv } from '@oogabooga/core/dummyApi'
 import { logger } from '@oogabooga/core/logger'
-import { initApi } from './api.js'
-import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
+import { initApi } from './api'
+import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
 
 logger.init('extractor', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 

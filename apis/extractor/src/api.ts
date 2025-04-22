@@ -7,17 +7,14 @@ import {
   CHAIN_ID,
   ENABLE_POOL_WATCHING,
   tokenListApi,
-} from './config.js'
-import extractor from './extractor.js'
-import { integrations } from './handlers/integrations/index.js'
-import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin/index.js'
-import { poolCodesBetween } from './handlers/pool-codes-between/index.js'
-import { poolCodesBin } from './handlers/pool-codes-bin/index.js'
-import { poolCodesForToken } from './handlers/pool-codes-for-token/index.js'
-import { poolsCodes } from './handlers/pool-codes/index.js'
-import { requestedPairs } from './handlers/requested-pairs/index.js'
-import { token } from './handlers/token/index.js'
-import { getTokens } from './tokens.js'
+} from './config'
+import extractor from './extractor'
+import { integrations } from './handlers/integrations'
+import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin'
+import { poolCodesBin } from './handlers/pool-codes-bin'
+import { requestedPairs } from './handlers/requested-pairs'
+import { token } from './handlers/token/index'
+import { getTokens } from './tokens'
 
 export const initApi = async () => {
   const [err, tokens] = await getTokens(tokenListApi, CHAIN_ID)
@@ -67,11 +64,8 @@ export const initApi = async () => {
     isHealthy: () => extractor.isStarted(),
     prefix: '',
   })
-    .use(poolsCodes)
-    .use(poolCodesBetween)
     .use(poolCodesbetweenBinary)
     .use(poolCodesBin)
-    .use(poolCodesForToken)
     .use(requestedPairs)
     .use(token)
     .use(integrations)

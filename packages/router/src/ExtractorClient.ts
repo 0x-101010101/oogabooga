@@ -20,7 +20,6 @@ import {
   deserializePoolsBinary,
   getStaticPoolCodes,
 } from '@oogabooga/graph/router'
-import { deserializePoolCodesJSON } from '@oogabooga/graph/serializer'
 import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
@@ -463,37 +462,6 @@ export class ExtractorClient {
       () => this.updateRequestedPairs(),
       this.requestedPairsUpdateInterval,
     )
-  }
-
-  async fetchTokenPools(t: string | Type) {
-    const addr = typeof t === 'string' ? t : this.tokenAddr(t)
-    try {
-      if (this.debugPrint)
-        logger.info(`${this.extractorServer}/pool-codes-for-token/${addr}`)
-      const resp = await fetch(
-        `${this.extractorServer}/pool-codes-for-token/${addr}`,
-      )
-      if (resp.status !== 200) {
-        if (this.debugPrint) logger.info(`Responded: ${resp.status}`)
-        return
-      }
-      const data = await resp.text()
-      const pools = deserializePoolCodesJSON(data)
-      pools.forEach((p) => {
-        const t0 = p.pool.token0
-        const t1 = p.pool.token1
-        const id = this.tokenPairId(t0.address, t1.address)
-        const pl = this.poolCodesMap.get(id)
-        if (pl === undefined) this.poolCodesMap.set(id, [p])
-        else pl.push(p)
-      })
-      if (this.debugPrint)
-        logger.info(`Fetch pool codes for token: ${pools.length} pools`)
-      return pools
-    } catch (e) {
-      logger.error(`Error /pool-codes-for-token/${addr}: ${e}`)
-      return
-    }
   }
 
   getKnownPoolsForTokens(

@@ -3,7 +3,7 @@ import { tAddress } from '@oogabooga/core/elysia'
 import type { Token } from '@oogabooga/graph'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
-import extractor from '../../extractor.js'
+import extractor from '../../extractor'
 
 export const token = new Elysia()
   .decorate({

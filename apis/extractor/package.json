@@ -32,7 +32,6 @@
   },
   "devDependencies": {
     "autocannon": "8.0.0",
-    "ts-node": "10.9.2",
     "@oogabooga/typescript-config": "workspace:*"
   }
 }

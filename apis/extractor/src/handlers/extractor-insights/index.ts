@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia'
-import extractor from '../../extractor.js'
+import extractor from '../../extractor'
 
 export const extractorInsights = new Elysia().get('/extractor-insights', () => {
   return {

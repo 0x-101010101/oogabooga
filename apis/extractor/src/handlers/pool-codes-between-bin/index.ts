@@ -4,8 +4,8 @@ import { serializePoolsBinary } from '@oogabooga/graph'
 import { BASES_TO_CHECK_TRADES_AGAINST } from '@oogabooga/graph/config'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
-import { CHAIN_ID } from '../../config.js'
-import extractor from '../../extractor.js'
+import { CHAIN_ID } from '../../config'
+import extractor from '../../extractor'
 
 export const poolCodesbetweenBinary = new Elysia()
   .decorate({

@@ -7,9 +7,9 @@ import {
   deserializePoolsBinary,
   serializePoolsBinary,
 } from '@oogabooga/graph/router'
-import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config.js'
-import extractor from '../../extractor.js'
-import { querySchema } from './schema.js'
+import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config'
+import extractor from '../../extractor'
+import { querySchema } from './schema'
 
 const MIN_STATE_UPDATE_INTERVAL = 2_000
 const REMOVE_HISTORY_BEFORE = 300_000
@@ -33,7 +33,6 @@ let AllPoolsState: State | undefined = undefined
 
 export const poolCodesBin = new Elysia()
   .decorate({
-    prefix: '/pool-codes-bin',
     extractor,
   })
   .get(
