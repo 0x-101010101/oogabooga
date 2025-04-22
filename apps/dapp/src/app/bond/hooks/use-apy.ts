@@ -7,11 +7,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 export const useAPY = () => {
-  const { chainId } = useObConfig()
+  const { chainIdKey } = useObConfig()
   const { data, isFetching, error } = useQuery({
-    queryKey: ['getAPY', chainId],
-    queryFn: () => getAPY(chainId!),
-    enabled: !!chainId && IS_STAKING_AVAILABLE,
+    queryKey: ['getAPY', chainIdKey],
+    queryFn: () => getAPY(chainIdKey),
+    enabled: IS_STAKING_AVAILABLE,
   })
 
   const errors = useMemo(() => getErrorArray(error), [error])
