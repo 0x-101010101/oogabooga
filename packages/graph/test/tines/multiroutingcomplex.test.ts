@@ -1,5 +1,6 @@
 import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
+import { calculateGasMargin } from '../../src/router/index.js'
 import { getTradeGasUnitEstimation } from '../../src/router/index.js'
 import type { RPool } from '../../src/tines/RPool.js'
 import {
@@ -104,7 +105,7 @@ function simulateRouting(network: Network, route: MultiRoute) {
     route.toToken,
     gasSpentTotal,
   )
-  expect(route.gasSpent).toEqual(gasSpentTotal)
+  expect(route.gasSpent).toEqual(calculateGasMargin(gasSpentTotal, 40))
 
   return {
     out: amounts.get(route.toToken.tokenId as string),

@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { expect } from 'vitest'
-import { getTradeGasUnitEstimation } from '../../src/router'
+import { getTradeGasUnitEstimation, removeGasMargin } from '../../src/router'
 import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
@@ -642,9 +642,11 @@ export function checkRoute(
   const sellMin = expectedGasSpentSell * (1 - margin)
   const sellMax = expectedGasSpentSell * (1 + margin)
 
+  // remove the applied margin to get true gascost
+  const gasSpent = removeGasMargin(route.gasSpent, 40)
   expect(
-    (route.gasSpent >= buyMin && route.gasSpent <= buyMax) ||
-      (route.gasSpent >= sellMin && route.gasSpent <= sellMax),
+    (gasSpent >= buyMin && gasSpent <= buyMax) ||
+      (gasSpent >= sellMin && gasSpent <= sellMax),
   ).toBe(true)
 
   // totalAmountOut checks
@@ -657,7 +659,7 @@ export function checkRoute(
       const outPriceToBase =
         atomPrice(baseTokenOrNetworks as TToken) / atomPrice(to)
       const expectedTotalAmountOut =
-        route.amountOut - route.gasSpent * (gasPrice as number) * outPriceToBase
+        route.amountOut - gasSpent * (gasPrice as number) * outPriceToBase
 
       expectCloseValues(
         route.totalAmountOut,
