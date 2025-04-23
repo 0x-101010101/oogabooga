@@ -8,7 +8,7 @@ import { DateTime } from 'luxon'
 import { type Address, erc20Abi, zeroAddress } from 'viem'
 import { getDateBucketPonder } from './Utils'
 import { CHAIN_ID, coreDb, ponderDb, publicClient } from './config'
-import type { TokenPrice, TokenPriceInput } from './graph'
+import type { TokenPriceInput } from './graph'
 import { getTokenPrices } from './graph/price'
 import type { TimeUnit } from './types'
 
@@ -87,16 +87,15 @@ export async function getPriceAndVolume(
     token: tokens[i],
   }))
 
-  const validEntries = allEntries.filter(
-    (entry): entry is { price: TokenPrice; token: TokenPriceInput } =>
-      entry.price !== null,
-  )
+  const validEntries = allEntries.filter((entry) => entry.price !== null)
 
   if (validEntries.length < tokens.length) {
-    const missingCount = tokens.length - validEntries.length
-    logger.warning(
-      `Prices not found for ${missingCount} tokens ${tokens.join(',')}`,
-    )
+    const invalidEntries = allEntries
+      .filter((entry) => entry.price === null)
+      .map(({ token }) => token.address)
+    logger.warning(`Prices not found for ${invalidEntries.length} tokens`, {
+      invalidEntries,
+    })
   }
 
   const addresses = validEntries.map(({ price }) => price.address as Address)
