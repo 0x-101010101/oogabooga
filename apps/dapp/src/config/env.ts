@@ -75,6 +75,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     SPECIAL_TOKENS: [
       '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
       '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
     ],
   },
 }
@@ -90,6 +91,7 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     SPECIAL_TOKENS: [
       '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
       '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
     ],
   },
 }
