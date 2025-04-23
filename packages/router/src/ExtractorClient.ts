@@ -115,7 +115,9 @@ export class ExtractorClient {
   }
 
   get ready() {
-    return this.lastUpdatedTimestamp !== 0
+    return (
+      this.lastUpdatedTimestamp !== 0 && this.lastProcessedBlock !== undefined
+    )
   }
 
   async start() {

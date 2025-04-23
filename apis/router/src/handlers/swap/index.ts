@@ -78,12 +78,8 @@ export const swapController = new Elysia({
       const blockNumber = extractorClient.lastProcessedBlock ?? 0
       const gasPrice = extractorClient.currentGasPrice ?? 0
 
-      if (blockNumber === 0) {
-        logger.error('Block number was not found on extractorClient')
-      }
-
-      if (gasPrice === 0) {
-        return error(422, `Unable to Fetch GasPrice`)
+      if (blockNumber === undefined || gasPrice === undefined) {
+        return error(422, 'Router not initialized')
       }
 
       try {
