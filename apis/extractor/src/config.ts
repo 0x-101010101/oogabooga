@@ -31,7 +31,6 @@ import {
   kodiakV2Factory,
   kodiakV3Factory,
   memeswapFactory,
-  wasabeeFactory,
 } from './factories'
 
 export const {
@@ -80,7 +79,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesIzumi: [],
     factoriesAlgebra: [
       bullaFactory(ChainId.BERACHAIN),
-      wasabeeFactory(ChainId.BERACHAIN),
+      // wasabeeFactory(ChainId.BERACHAIN),
     ],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
