@@ -382,6 +382,8 @@ export const formatLPName = (name: string): string => {
   if (name === 'BurrBearFX') return 'BurrBear FX'
   if (name === 'OrigamiIBGTVault') return 'Origami oriBGT Vault'
   if (name === 'OpenStateIBGTVault') return 'OpenState osBGT Vault'
+  if (name === 'PendleSY') return 'Pendle SY'
+  if (name === 'PendlePtMarket') return 'Pendle PT'
 
   return formatPascal(name)
 }
