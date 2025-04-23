@@ -1,10 +1,8 @@
 import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
 import { getEnvOrThrow, getPublicClient } from '@oogabooga/core'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { createCoreDb } from '@oogabooga/database'
 import { createPonderDb } from '@oogabooga/ponder'
-import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 
 export const RPC_URL = getEnvOrThrow('RPC_URL')
 export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
@@ -29,15 +27,3 @@ logger.init(
 export const ponderDb = createPonderDb(DATABASE_URL)
 export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
-export const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
-
-export async function getTokenList() {
-  const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
-    $query: { chainId: CHAIN_ID },
-  })
-  if (error) {
-    logger.error('Error encountered while fetching token list', error)
-    return null
-  }
-  return data
-}

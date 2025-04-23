@@ -5,17 +5,11 @@ import { http, createPublicClient } from 'viem'
 import { berachain } from 'viem/chains'
 
 /// What port to listen
-export const {
-  PORT,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-  DATABASE_URL,
-  CORE_DATABASE_URL,
-} = getEnvVarsWithBase({
-  PORT: zPort(90),
-  DATABASE_URL: z.string().url(),
-  CORE_DATABASE_URL: z.string().url(),
-})
+export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, DATABASE_URL } =
+  getEnvVarsWithBase({
+    PORT: zPort(90),
+    DATABASE_URL: z.string().url(),
+  })
 
 export const client = createPublicClient({
   chain: berachain,

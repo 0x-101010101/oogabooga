@@ -14,23 +14,3 @@ export type PriceResult = {
 
 export const timeUnit = ['hour', 'day', 'week', 'month', 'year'] as const
 export type TimeUnit = (typeof timeUnit)[number]
-
-export type UserFeesEvent = {
-  sender: Address
-  inputAmount: bigint
-  inputToken: Address
-  amountOut: bigint
-  outputToken: `0x${string}`
-  slippage: bigint
-  referralCode: number
-  to: Address
-  fee: bigint
-  executorFee: bigint
-  positiveSlippage: bigint
-  swapIndex: string
-  feeIndex: string
-  blockNumber: string
-  blockTime: number
-  txFrom: string
-  txHash: string
-}

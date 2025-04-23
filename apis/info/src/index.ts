@@ -1,5 +1,5 @@
 import { auth } from '@oogabooga/auth'
-import { createElysiaCore, t, tAddress } from '@oogabooga/core/elysia'
+import { createElysiaCore, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { erc20Abi } from 'viem'
 import {
@@ -15,8 +15,7 @@ import {
   SENTRY_ENVIRONMENT,
   client,
 } from './config'
-import { coreDb, db } from './db'
-import userTgeData from './files/user-tge-data.json' with { type: 'json' }
+import { db } from './db'
 import { createNotification, deleteNotification } from './service'
 
 logger.init('info-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
@@ -39,7 +38,6 @@ export const app = createElysiaCore({
 })
   .decorate({
     db,
-    coreDb,
   })
   .get('/notifications', async ({ db, set }) => {
     try {
@@ -169,49 +167,6 @@ export const app = createElysiaCore({
           ecosystemBalance -
           teamBalance
         ).toString()
-      }),
-  )
-  .group('/fees', (app) =>
-    app
-      .get(
-        '/user-rewards',
-        async ({ set, query: { address } }) => {
-          set.headers['cache-control'] = 'public, max-age=31536000, immutable'
-
-          const userData = userTgeData.find(
-            (u) => u.address.toLowerCase() === address.toLowerCase(),
-          )
-          if (!userData) {
-            return {
-              address,
-              totalAmount: 0,
-              airdropAmount: 0,
-              oogabucks: 0,
-              tradeVolume: 0,
-              tradeCount: 0,
-              gudbera: false,
-              superbera: false,
-              genesisbera: false,
-              ramensale: false,
-              fjordsale: false,
-            }
-          }
-
-          return userData
-        },
-        {
-          query: t.Object({
-            address: tAddress(),
-          }),
-        },
-      )
-      .get('/user-reward-rank', async ({ set }) => {
-        set.headers['cache-control'] = 'public, max-age=31536000, immutable'
-        return userTgeData
-          .map((data) => {
-            return data
-          })
-          .sort((a, b) => b.totalAmount - a.totalAmount)
       }),
   )
   .listen(PORT)
