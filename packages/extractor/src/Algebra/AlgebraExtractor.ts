@@ -24,7 +24,8 @@ import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
-import { AlgebraEventsAbi, AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
+import { AlgebraEventsAbi } from './Algebra.abi.js'
+import { AlgebraPoolWatcher } from './AlgebraPoolWatcher.js'
 import {
   AlgebraQualityChecker,
   PoolSyncState,

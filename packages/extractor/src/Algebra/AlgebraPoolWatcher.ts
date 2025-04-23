@@ -8,11 +8,18 @@ import {
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
-import { type Abi, type Address, parseAbiItem } from 'abitype'
+import type { Address } from 'abitype'
 import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
+import {
+  AlgebraEventsAbi,
+  AlgebraPoolWatcherStatus,
+  feeAbi,
+  globalStateAbi,
+  liquidityAbi,
+} from './Algebra.abi.js'
 
 interface PoolSelfState {
   blockNumber: number
@@ -23,76 +30,6 @@ interface PoolSelfState {
   liquidity: bigint
   sqrtPriceX96: bigint
 }
-
-const globalStateAbi: Abi = [
-  {
-    inputs: [],
-    name: 'globalState',
-    outputs: [
-      { internalType: 'uint160', name: 'price', type: 'uint160' },
-      { internalType: 'int24', name: 'tick', type: 'int24' },
-      { internalType: 'uint16', name: 'lastFee', type: 'uint16' },
-      { internalType: 'uint8', name: 'pluginConfig', type: 'uint8' },
-      { internalType: 'uint16', name: 'communityFee', type: 'uint16' },
-      { internalType: 'bool', name: 'unlocked', type: 'bool' },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
-
-const liquidityAbi: Abi = [
-  {
-    inputs: [],
-    name: 'liquidity',
-    outputs: [{ internalType: 'uint128', name: '', type: 'uint128' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
-
-const feeAbi: Abi = [
-  {
-    inputs: [],
-    name: 'fee',
-    outputs: [
-      {
-        internalType: 'uint16',
-        name: 'currentFee',
-        type: 'uint16',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
-
-export const AlgebraEventsAbi = [
-  parseAbiItem(
-    'event Mint(address sender, address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)',
-  ),
-  parseAbiItem(
-    'event Collect(address indexed owner, address recipient, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount0, uint128 amount1)',
-  ),
-  parseAbiItem(
-    'event Burn(address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)',
-  ),
-  parseAbiItem(
-    'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)',
-  ),
-  parseAbiItem(
-    'event Flash(address indexed sender, address indexed recipient, uint256 amount0, uint256 amount1, uint256 paid0, uint256 paid1)',
-  ),
-  parseAbiItem('event Fee(uint16 fee)'),
-]
-
-enum AlgebraPoolWatcherStatus {
-  Failed = 'Failed',
-  Nothing = 'Nothing',
-  Something = 'Something',
-  All = 'All',
-}
-
 // TODO: more ticks and priority depending on resources
 // TODO: gather statistics how often (blockNumber < this.latestEventBlockNumber)
 // event PoolCodeWasChanged is emitted each time getPoolCode() returns another pool (lastPoolCode changed)

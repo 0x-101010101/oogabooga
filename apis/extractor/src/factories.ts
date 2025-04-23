@@ -70,7 +70,9 @@ import {
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
   type PandaSupportedChainId,
+  WASABEE_FACTORY_ADDRESS,
   WEBERA_VAULTS,
+  type WasabeeChainId,
   type WeberaSupportedChainId,
 } from '@oogabooga/graph/config'
 
@@ -152,6 +154,13 @@ export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
   return {
     address: ALGEBRA_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.Grizzly,
+  } as const
+}
+
+export function wasabeeFactory(chainId: WasabeeChainId): FactoryAlgebra {
+  return {
+    address: WASABEE_FACTORY_ADDRESS[chainId],
+    provider: LiquidityProviders.Wasabee,
   } as const
 }
 
