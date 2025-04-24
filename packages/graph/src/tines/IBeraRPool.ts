@@ -4,6 +4,8 @@ import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { PoolType, RPool, type RToken } from './RPool.js'
 
 export class IBeraRPool extends RPool {
+  totalSupply: bigint
+  deposits: bigint
   feeReceivorBalance: bigint
   shareholderFees: bigint
   feeShareholders: number
@@ -24,8 +26,8 @@ export class IBeraRPool extends RPool {
       token0,
       token1,
       0,
-      deposits, // deposits
-      totalSupply, // totalSupply
+      -1n, // deposits
+      -1n, // totalSupply
       0,
       routeGasEstimates.MINT_IBERA,
       0, // currently burn is not allowed
@@ -33,6 +35,8 @@ export class IBeraRPool extends RPool {
     this.feeReceivorBalance = feeReceivorBalance
     this.shareholderFees = shareholderFees
     this.feeShareholders = feeShareholders
+    this.totalSupply = totalSupply
+    this.deposits = deposits
   }
 
   override updateReserves(_reserve0: bigint, _reserve1: bigint) {
@@ -41,22 +45,6 @@ export class IBeraRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.IBera
-  }
-
-  get deposits() {
-    return this.reserve0
-  }
-
-  set deposits(deposits: bigint) {
-    this.reserve0 = deposits
-  }
-
-  get totalSupply() {
-    return this.reserve1
-  }
-
-  set totalSupply(totalSupply: bigint) {
-    this.reserve1 = totalSupply
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
