@@ -28,6 +28,7 @@ export * from './origamiv2'
 export * from './osBGT'
 export * from './ERC4626RPool'
 export * from './pendle'
+export * from './IBeraRPool'
 export * from './obric'
 
 export * from './functions'

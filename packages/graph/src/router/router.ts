@@ -42,7 +42,7 @@ import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'
 function TokenToRToken(t: Type): RToken {
   if (t instanceof Token) return t.toRToken
   const nativeRToken: RToken = {
-    address: '',
+    address: zeroAddress,
     name: t.name,
     symbol: t.symbol,
     chainId: t.chainId,

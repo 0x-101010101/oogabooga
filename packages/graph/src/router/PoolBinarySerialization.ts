@@ -22,6 +22,7 @@ import {
   CurveMultitokenPool,
   HoneySwapRPool,
   HoneySwapRPoolV2,
+  IBeraRPool,
   IzumiPool,
   type LimitOrder,
   ObricRPool,
@@ -51,6 +52,7 @@ import {
   CurvePoolCode,
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
+  IBeraPoolCode,
   IzumiPoolCode,
   MarginalPoolCode,
   NativeWrapBridgePoolCode,
@@ -84,6 +86,7 @@ enum PoolTypeIndex {
   HoneySwapV2 = 17,
   OrigamiV2 = 19,
   PendleSY = 20,
+  IBera = 22,
   PendleMarket = 21,
   OpenState = 23,
   Obric = 24,
@@ -458,6 +461,18 @@ export function serializePoolsBinary(
         stream.uint16(Math.floor(p.entryFee)) // can be optimized - usually 0.003
         stream.uint16(Math.floor(p.exitFee)) // can be optimized - usually 0.003
         stream.uint8(p.isExtractorFeeExempt ? 1 : 0)
+      } else if (pc instanceof IBeraPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.IBera)
+        stream.address(pc.pool.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.deposits)
+        stream.bigUInt(p.totalSupply)
+        stream.bigUInt(p.feeReceivorBalance)
+        stream.bigUInt(p.shareholderFees)
+        stream.uint64(p.feeShareholders)
       } else if (pc instanceof ObricPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -671,6 +686,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.OpenState:
         pools[i++] = new OpenStatePoolCode(readOsBGTRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.IBera:
+        pools[i++] = new IBeraPoolCode(readIBeraPool(stream, tokensArray))
         break
       case PoolTypeIndex.Obric:
         pools[i++] = new ObricPoolCode(readObricRPool(stream, tokensArray))
@@ -1206,6 +1224,31 @@ function readOsBGTRPool(
     entryFee,
     exitFee,
     isExtractorExempt,
+  )
+}
+
+function readIBeraPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): IBeraRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const deposits = stream.bigUInt()
+  const totalSupply = stream.bigUInt()
+  const feeReceivorBalance = stream.bigUInt()
+  const shareholderFees = stream.bigUInt()
+  const feeShareholders = stream.uint64()
+
+  return new IBeraRPool(
+    address,
+    token0,
+    token1,
+    deposits,
+    totalSupply,
+    feeReceivorBalance,
+    shareholderFees,
+    feeShareholders,
   )
 }
 

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
+import { zeroAddress } from 'viem'
 import type { ChainId } from '../../chain/index.js'
 import { WNATIVE, WNATIVE_ADDRESS } from '../../currency/index.js'
 import { Native } from '../../currency/index.js'
@@ -13,7 +14,7 @@ export class NativeWrapProvider extends LiquidityProvider {
     super(chainId)
     const native = Native.onChain(chainId)
     const nativeRToken: RToken = {
-      address: '',
+      address: zeroAddress,
       name: native.name,
       symbol: native.symbol,
       chainId: chainId,

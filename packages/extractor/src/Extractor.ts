@@ -24,6 +24,7 @@ import {
   HoneySwapExtractor,
   HoneySwapExtractorV2,
 } from './HoneySwap'
+import { type FactoryIBera, IBeraExtractor } from './IBera/IBeraExtractor'
 import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
@@ -64,6 +65,7 @@ export type ExtractorConfig = {
   factoryOrigamiV2?: FactoryOrigamiV2
   factoryPendle?: FactoryPendle
   factoryOpenState?: FactoryOpenState
+  factoryIBera?: FactoryIBera
   factoryObric?: FactoryObric
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
@@ -106,6 +108,7 @@ export class Extractor {
   extractorPanda?: PandaExtractor
   extractorOrigamiV2?: OrigamiV2Extractor
   extractorOpenState?: OpenStateExtractor
+  extractorInfrared?: IBeraExtractor
   extractorPendle?: PendleExtractor
   extractorObric?: ObricExtractor
   multiCallAggregator: MultiCallAggregator
@@ -329,6 +332,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryIBera) {
+      this.extractorInfrared = new IBeraExtractor(
+        this.client,
+        args.factoryIBera,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
     if (args.factoryObric) {
       this.extractorObric = new ObricExtractor(
         this.client,
@@ -366,6 +377,7 @@ export class Extractor {
         this.extractorOrigamiV2?.start(),
         this.extractorPendle?.start(),
         this.extractorOpenState?.start(),
+        this.extractorInfrared?.start(),
         this.extractorObric?.start(),
       ].filter((e) => e !== undefined),
     )
@@ -771,6 +783,13 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorInfrared) {
+        const { prefetched } = this.extractorInfrared.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
       if (this.extractorObric) {
         const { prefetched } = this.extractorObric.getPoolsBetweenTokenSets(
           tokens1Unique,
@@ -863,6 +882,7 @@ export class Extractor {
     const poolsOrigamiV2 = this.extractorOrigamiV2?.getCurrentPoolCodes() ?? []
     const poolsPendle = this.extractorPendle?.getCurrentPoolCodes() ?? []
     const poolsOsBGT = this.extractorOpenState?.getCurrentPoolCodes() ?? []
+    const poolsInfrared = this.extractorInfrared?.getCurrentPoolCodes() ?? []
     const poolsObric = this.extractorObric?.getCurrentPoolCodes() ?? []
 
     return pools2
@@ -883,6 +903,7 @@ export class Extractor {
       .concat(poolsOrigamiV2)
       .concat(poolsPendle)
       .concat(poolsOsBGT)
+      .concat(poolsInfrared)
       .concat(poolsObric)
   }
 
@@ -946,6 +967,8 @@ export class Extractor {
     if (this.extractorOrigamiV2 && !this.extractorOrigamiV2.isStarted)
       return false
     if (this.extractorPendle && !this.extractorPendle.isStarted) return false
+    if (this.extractorInfrared && !this.extractorInfrared.isStarted)
+      return false
     if (this.extractorObric && !this.extractorObric.isStarted) return false
 
     return true

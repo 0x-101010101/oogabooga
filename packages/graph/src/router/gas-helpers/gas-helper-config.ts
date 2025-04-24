@@ -50,6 +50,7 @@ export const routeIds = [
   'PENDLE_MARKET_SELL',
   'OBRIC_BUY',
   'OBRIC_SELL',
+  'MINT_IBERA',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -104,6 +105,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     PENDLE_MARKET_SELL: 600_000,
     OBRIC_BUY: 159_647,
     OBRIC_SELL: 151_392,
+    MINT_IBERA: 132_018,
   }
 
 export function getExecutorPathId(

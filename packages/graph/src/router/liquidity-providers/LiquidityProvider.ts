@@ -31,6 +31,7 @@ export enum LiquidityProviders {
   PendleSY = 'PendleSy',
   PendlePtMarket = 'PendlePtMarket',
   OpenStateIBGTVault = 'OpenStateIBGTVault',
+  IBera = 'IBera',
   Obric = 'Obric',
 }
 

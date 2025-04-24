@@ -11,6 +11,7 @@ import {
   DAI_ADDRESS,
   FBERA_ADDRESS,
   HONEY_ADDRESS,
+  IBERA_ADDRESS,
   IBGT_ADDRESS,
   MIM_ADDRESS,
   NECT_ADDRESS,
@@ -340,3 +341,12 @@ export const OSBGT = addressMapToTokenMap(
   },
   OSBGT_ADDRESS,
 ) as Record<keyof typeof OSBGT_ADDRESS, Token>
+
+export const IBERA = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'iBERA',
+    name: 'Infrared BERA',
+  },
+  IBERA_ADDRESS,
+) as Record<keyof typeof IBERA_ADDRESS, Token>

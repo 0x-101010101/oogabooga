@@ -6,6 +6,7 @@ import type {
   FactoryBex,
   FactoryHoneySwap,
   FactoryHoneySwapV2,
+  FactoryIBera,
   FactoryMarginal,
   FactoryObric,
   FactoryOpenState,
@@ -47,6 +48,8 @@ import {
   type HoldStationSupportedChainId,
   type HoneySwapChainId,
   type HoneySwapV2ChainId,
+  IBERA_CONVERT_ADDRESS,
+  type IBeraSupportedChainId,
   IZUMI_FACTORY_ADDRESS,
   IZUMI_INIT_CODE_HASH,
   type IzumiChainId,
@@ -316,6 +319,14 @@ export function factoryOpenState(): FactoryOpenState {
     vault: ORIBGT[ChainId.BERACHAIN].address,
     osbgt: OSBGT[ChainId.BERACHAIN],
     asset: IBGT[ChainId.BERACHAIN].address,
+  }
+}
+
+export function factoryIBera(chainId: IBeraSupportedChainId): FactoryIBera {
+  return {
+    IBERA: IBERA_CONVERT_ADDRESS[chainId],
+    receivor: '0xf6a4A6aCECd5311327AE3866624486b6179fEF97',
+    updateInterval: 60 * 1_000, // 10 minutes
   }
 }
 

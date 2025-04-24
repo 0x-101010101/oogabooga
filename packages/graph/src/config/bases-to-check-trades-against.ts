@@ -9,6 +9,7 @@ import {
   DAI,
   FBERA,
   HONEY,
+  IBERA,
   IBGT,
   MIM,
   NECT,
@@ -343,6 +344,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     OSBGT[ChainId.BERACHAIN],
     OOGA[ChainId.BERACHAIN],
     IBGT[ChainId.BERACHAIN],
+    IBERA[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0xC61C866B6fDC36f88eC368b969C6d7cb810caFa9',
@@ -370,13 +372,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
       symbol: 'PT-iBERA-26JUN2025',
       name: 'PT Infrared BERA 26JUN2025',
-    }),
-    new Token({
-      chainId: ChainId.BERACHAIN,
-      address: '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5',
-      decimals: 18,
-      symbol: 'iBERA',
-      name: 'Infrared BERA',
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
