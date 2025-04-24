@@ -1,5 +1,5 @@
 import invariant from 'tiny-invariant'
-import type { Hex } from 'viem'
+import { type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import {
   type MultiRoute,
@@ -25,7 +25,7 @@ export interface PermitData {
 }
 
 export function getTokenType(token: RToken): TokenType {
-  if (token.address === '') return TokenType.NATIVE
+  if (token.address === zeroAddress) return TokenType.NATIVE
   return typeof token.chainId === 'string' && token.chainId.startsWith('Bento')
     ? TokenType.BENTO
     : TokenType.ERC20
