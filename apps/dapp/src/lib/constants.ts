@@ -89,14 +89,24 @@ export const HONEY_TOKEN = {
   tags: ['stablecoins'],
 } satisfies Token
 
+// export const DEFAULT_TO_TOKEN = {
+//   decimals: 18,
+//   symbol: 'OOGA',
+//   name: 'OOGA BOOGA',
+//   isNative: false,
+//   tokenURI: '/ooga-logo-actual.png',
+//   address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+//   tags: ['bluechip', 'featured'],
+// } as Token
+
 export const DEFAULT_TO_TOKEN = {
   decimals: 18,
-  symbol: 'OOGA',
-  name: 'OOGA BOOGA',
+  symbol: 'DOLO',
+  name: 'Dolomite',
   isNative: false,
-  tokenURI: '/ooga-logo-actual.png',
-  address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
-  tags: ['bluechip', 'featured'],
+  tokenURI: 'https://images.oogabooga.io/dolo.png',
+  address: '0x0F81001eF0A83ecCE5ccebf63EB302c70a39a654',
+  tags: [],
 } as Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
