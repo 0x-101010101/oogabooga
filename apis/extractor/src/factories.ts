@@ -116,11 +116,11 @@ export function memeswapFactory(chainId: MemeSwapSupportedChainId): FactoryV2 {
 
 export function twinFactory(): FactoryV2 {
   return {
-    address: '0x3feA614ccF55176dAa6c646F33A5992343f5126A',
+    address: '0xAE9EF0347D04D177B9b91094499ED4734FAc0689',
     provider: LiquidityProviders.Twin,
     fee: 0.003,
     initCodeHash:
-      '0xeb92202f6ba723fea85358b1ac9ab4bcb0cde6d2702cec2bf4168eb8cec42ba3',
+      '0x1f09fd61e717b5f01cb9f12384a5e918e80bfab0215e2a381a4c6dd15e008b5d',
   } as const
 }
 
