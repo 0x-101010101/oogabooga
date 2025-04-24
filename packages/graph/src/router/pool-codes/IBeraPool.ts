@@ -28,7 +28,7 @@ export class IBeraPoolCode extends PoolCode<IBeraRPool> {
     const code = new HEXer()
       .uint8(22) // infrared pool
       .address(to)
-      .bytes32(this.pool.address)
+      .address(this.pool.address)
       .toString()
 
     return code
