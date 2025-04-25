@@ -629,8 +629,8 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       chainId: ChainId.BERACHAIN,
       address: '0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4',
       decimals: 18,
-      symbol: 'Bearn BERA',
-      name: '',
+      symbol: 'YBERA',
+      name: 'Bearn BERA',
     }),
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
