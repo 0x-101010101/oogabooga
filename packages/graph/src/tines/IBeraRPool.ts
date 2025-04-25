@@ -48,7 +48,7 @@ export class IBeraRPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    if (direction) {
+    if (!direction) {
       const feeShareHolders = Number(this.feeShareholders)
       const feeReceivorBalance = Number(this.feeReceivorBalance)
       const shareholderFees = Number(this.feeShareholders)
