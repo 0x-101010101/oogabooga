@@ -71,11 +71,11 @@ describe('IBera', () => {
 
   it('calcCurrentPriceWithoutFee BERA -> IBERA', () => {
     const price = pool.calcCurrentPriceWithoutFee(true)
-    expect(price).toBe(0.9928896802481909)
+    expect(price).toBe(-1)
   })
 
   it('calcCurrentPriceWithoutFee IBERA -> BERA', () => {
     const price = pool.calcCurrentPriceWithoutFee(false)
-    expect(price).toBe(-1)
+    expect(price).toBe(1.0071612384469861)
   })
 })
