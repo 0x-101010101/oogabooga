@@ -20,6 +20,7 @@ import {
   factoryBurrBearFx,
   factoryBurrBearMultiStable,
   factoryHoneySwapV2,
+  factoryIBera,
   factoryMarginal,
   factoryObric,
   factoryOpenState,
