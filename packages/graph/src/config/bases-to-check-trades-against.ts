@@ -618,6 +618,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'PT-dWBERA-30OCT2025',
       name: 'PT Dolomite wBERA 30OCT2025',
     }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x7e768f47dfDD5DAe874Aac233f1Bc5817137E453',
+      decimals: 18,
+      symbol: 'YBGT',
+      name: 'Bearn BGT',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4',
+      decimals: 18,
+      symbol: 'Bearn BERA',
+      name: '',
+    }),
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
     WNATIVE[ChainId.BERACHAIN_BEPOLIA],
