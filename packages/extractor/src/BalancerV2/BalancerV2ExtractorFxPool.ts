@@ -21,7 +21,13 @@ import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
-import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
+import {
+  type Address,
+  type Log,
+  type PublicClient,
+  decodeEventLog,
+  isAddressEqual,
+} from 'viem'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { FxAggregatorAbi, FxPoolAbi } from './abi/BalancerV2Event.abi'
@@ -189,9 +195,9 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     )
 
     if (poolTokensErr) return safeError(poolTokensErr)
-    const [tokens, [...reserves], lastChangeBlock] = poolTokensData
+    let [tokens, [...reserves], lastChangeBlock] = poolTokensData
 
-    logger.debug('Successfully fetched poolTokens', {
+    logger.debug('Successfully fetched vault poolTokens', {
       tokens,
       reserves,
       lastChangeBlock,
@@ -201,16 +207,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       logger.error(
         `${this.logPrefix}: Fx pool token count different than expected`,
       )
-      return safeResult(undefined)
-    }
-    const knownTokens = (
-      await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
-    )
-      .map((t) => t?.toRToken)
-      .filter((kt) => !!kt)
-
-    if (knownTokens.length !== tokens.length) {
-      logger.warning(`${this.logPrefix}: FX pool could not find all tokens`)
       return safeResult(undefined)
     }
 
@@ -235,13 +231,31 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
             functionName: 'assimilator',
             args: [tokens[1]],
           },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'derivatives',
+            args: [0n],
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'derivatives',
+            args: [1n],
+          },
         ],
       }),
     )
 
     if (fxPoolErr) return safeError(fxPoolErr)
 
-    const [[...curve], baseAssimilator, quoteAssimilator] = fxPoolResults
+    const [
+      [...curve],
+      baseAssimilator,
+      quoteAssimilator,
+      baseToken,
+      quoteToken,
+    ] = fxPoolResults
 
     logger.debug('Successfully fetched curve and assimilator', {
       curve,
@@ -251,6 +265,38 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
     if (!baseAssimilator || !quoteAssimilator) {
       logger.info(`${this.logPrefix}: Assimilator not found-${poolId}`)
+      return safeResult(undefined)
+    }
+
+    if (!baseToken || !quoteToken) {
+      logger.info(`${this.logPrefix}: Derivatives not found-${poolId}`)
+      return safeResult(undefined)
+    }
+
+    const baseTokenIndex = tokens.findIndex((t) => isAddressEqual(t, baseToken))
+    const quoteTokenIndex = tokens.findIndex((t) =>
+      isAddressEqual(t, quoteToken),
+    )
+
+    if (baseTokenIndex === -1 || quoteTokenIndex === -1) {
+      logger.warning(`${this.logPrefix}: FX pool could derivatives don't match`)
+      return safeResult(undefined)
+    }
+
+    if (quoteTokenIndex === 0 && baseTokenIndex === 1) {
+      // we need to shuffle them so quoteToken is always on the second position
+      tokens = [tokens[1], tokens[0]]
+      reserves = [reserves[1], reserves[0]]
+    }
+
+    const knownTokens = (
+      await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
+    )
+      .map((t) => t?.toRToken)
+      .filter((kt) => !!kt)
+
+    if (knownTokens.length !== tokens.length) {
+      logger.warning(`${this.logPrefix}: FX pool could not find all tokens`)
       return safeResult(undefined)
     }
 

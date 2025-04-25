@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant'
 import { PoolType, TYPICAL_SWAP_GAS_COST } from '../../RPool'
 import { BalV2RPool } from '../BalV2RPool'
 import { ONE_36 } from '../FXMath'
@@ -17,12 +18,27 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
 
     const scalingPrerequisites = this.core.getTradeTokenMetadata(index0, index1)
 
-    const amount36 = this.core.calculateTrade(
+    const poolData = this.core.getParsedFxPoolData(
       amountInBI,
       index0,
       index1,
-      false,
-      direction,
+      true,
+    )
+    const epsilon36 = poolData.epsilon36
+    const oldGlobalLiquidity36 = poolData.oldGlobalLiquidity36
+    const newGlobalLiquidity36 = poolData.newGlobalLiquidity36
+    const oldBalances36 = poolData.oldBalances36
+    const newBalances36 = poolData.newBalances36
+    const targetAmountInNumeraire36 = poolData.givenAmountInNumeraire36
+
+    const amount36 = this.core.calculateTrade(
+      oldGlobalLiquidity36,
+      newGlobalLiquidity36,
+      oldBalances36,
+      newBalances36,
+      targetAmountInNumeraire36,
+      index0 === 1 ? 1 : 0,
+      poolData,
     )
 
     if (amount36 === undefined) {
@@ -31,13 +47,6 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
         gasSpent: TYPICAL_SWAP_GAS_COST,
       }
     }
-    const { epsilon36 } = this.core.getParsedFxPoolData(
-      amountInBI,
-      index0,
-      index1,
-      false,
-      direction,
-    )
 
     let output
     if (skipFee) {
@@ -73,22 +82,30 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
 
     const amountOutBI = BigInt(Math.floor(amountOut))
 
-    const { epsilon36 } = this.core.getParsedFxPoolData(
+    const poolData = this.core.getParsedFxPoolData(
       amountOutBI,
-      this.index0,
-      this.index1,
-      true,
-      direction,
+      index0,
+      index1,
+      false,
     )
+    const epsilon36 = poolData.epsilon36
+    const oldGlobalLiquidity36 = poolData.oldGlobalLiquidity36
+    const newGlobalLiquidity36 = poolData.newGlobalLiquidity36
+    const oldBalances36 = poolData.oldBalances36
+    const newBalances36 = poolData.newBalances36
+    const targetAmountInNumeraire36 = -poolData.givenAmountInNumeraire36
+
     const { tokenIn, tokenInfxOracleDecimals, tokenInLatestFxPrice } =
       this.core.getTradeTokenMetadata(index0, index1)
 
     const amount36 = this.core.calculateTrade(
-      amountOutBI,
-      index0,
-      index1,
-      true,
-      !direction,
+      oldGlobalLiquidity36,
+      newGlobalLiquidity36,
+      oldBalances36,
+      newBalances36,
+      targetAmountInNumeraire36,
+      index0 === 1 ? 0 : 1,
+      poolData,
     )
 
     if (amount36 === undefined) {
@@ -97,6 +114,7 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
         gasSpent: TYPICAL_SWAP_GAS_COST,
       }
     } else {
+      // Fix: Ensure proper sign handling regardless of whether token is USDC or not
       const amountWithFee = (amount36[0] * (ONE_36 + epsilon36)) / ONE_36
 
       const input = this.core.viewRawAmount(
@@ -113,7 +131,9 @@ export class BalV2FXRPool extends BalV2RPool<BalV2FXPoolCore> {
   }
 
   override calcCurrentPriceWithoutFee(direction: boolean): number {
-    const amountIn = 1_000_000
+    const tokenIndex = direction ? this.index0 : this.index1
+    invariant(this.core.tokens[tokenIndex])
+    const amountIn = 10 ** this.core.tokens[tokenIndex].decimals
     const { out } = this.calcOutByIn(amountIn, direction, true)
 
     return out / amountIn

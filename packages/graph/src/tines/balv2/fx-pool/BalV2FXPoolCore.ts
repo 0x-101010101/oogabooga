@@ -93,12 +93,11 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     }
   }
 
-  getParsedFxPoolData(
+  public getParsedFxPoolData(
     amount: bigint,
     inputIndex: number,
     outputIndex: number,
-    inByOut: boolean,
-    direction: boolean,
+    isOriginSwap: boolean,
   ) {
     const {
       reserveOut,
@@ -111,43 +110,50 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
       tokenOutfxOracleDecimals,
     } = this.getTradeTokenMetadata(inputIndex, outputIndex)
 
-    const amount36 = amount * 10n ** (36n - BigInt(tokenIn.decimals))
+    const amount36 =
+      amount *
+      10n **
+        (36n - BigInt(!isOriginSwap ? tokenOut.decimals : tokenIn.decimals))
 
-    const tokenInReserveNumeraire36 = direction
-      ? this.viewNumeraireAmount(
-          reserveOut * 10n ** 36n,
-          tokenOut.decimals,
-          tokenOutLatestFxPrice,
-          tokenOutfxOracleDecimals,
-        )
-      : this.viewNumeraireAmount(
-          reserveIn * 10n ** 36n,
-          tokenIn.decimals,
-          tokenInLatestFxPrice,
-          tokenInfxOracleDecimals,
-        )
+    const baseReserveNumeraire36 =
+      inputIndex === 1
+        ? this.viewNumeraireAmount(
+            reserveOut * 10n ** 36n,
+            tokenOut.decimals,
+            tokenOutLatestFxPrice,
+            tokenOutfxOracleDecimals,
+          )
+        : this.viewNumeraireAmount(
+            reserveIn * 10n ** 36n,
+            tokenIn.decimals,
+            tokenInLatestFxPrice,
+            tokenInfxOracleDecimals,
+          )
 
-    const tokenOutReserveNumeraire36 = direction
-      ? this.viewNumeraireAmount(
-          reserveIn * 10n ** 36n,
-          tokenIn.decimals,
-          tokenInLatestFxPrice,
-          tokenInfxOracleDecimals,
-        )
-      : this.viewNumeraireAmount(
-          reserveOut * 10n ** 36n,
-          tokenOut.decimals,
-          tokenOutLatestFxPrice,
-          tokenOutfxOracleDecimals,
-        )
+    const quoteReserveNumerarire36 =
+      inputIndex === 1
+        ? this.viewNumeraireAmount(
+            reserveIn * 10n ** 36n,
+            tokenIn.decimals,
+            tokenInLatestFxPrice,
+            tokenInfxOracleDecimals,
+          )
+        : this.viewNumeraireAmount(
+            reserveOut * 10n ** 36n,
+            tokenOut.decimals,
+            tokenOutLatestFxPrice,
+            tokenOutfxOracleDecimals,
+          )
 
-    const exchangeRate36 = direction
-      ? (tokenOutLatestFxPrice * ONE_36) /
-        10n ** BigInt(tokenOutfxOracleDecimals)
-      : (tokenInLatestFxPrice * ONE_36) / 10n ** BigInt(tokenInfxOracleDecimals)
+    const exchangeRate36 =
+      inputIndex === 1
+        ? (tokenOutLatestFxPrice * ONE_36) /
+          10n ** BigInt(tokenOutfxOracleDecimals)
+        : (tokenInLatestFxPrice * ONE_36) /
+          10n ** BigInt(tokenInfxOracleDecimals)
 
     const givenAmountInNumeraire36 = this.calculateGivenAmountInNumeraire(
-      inByOut,
+      isOriginSwap,
       {
         decimalsIn: tokenIn.decimals,
         decimalsOut: tokenOut.decimals,
@@ -159,23 +165,23 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
       amount36,
     )
 
-    const globalLiquidity36 =
-      tokenInReserveNumeraire36 + tokenOutReserveNumeraire36
+    const globalLiquidity36 = baseReserveNumeraire36 + quoteReserveNumerarire36
 
     const originalBalances36 = [
-      tokenOutReserveNumeraire36,
-      tokenInReserveNumeraire36,
+      quoteReserveNumerarire36,
+      baseReserveNumeraire36,
     ]
 
-    const newBalances36 = direction
-      ? [
-          tokenOutReserveNumeraire36 + givenAmountInNumeraire36,
-          tokenInReserveNumeraire36 - givenAmountInNumeraire36,
-        ]
-      : [
-          tokenOutReserveNumeraire36 - givenAmountInNumeraire36,
-          tokenInReserveNumeraire36 + givenAmountInNumeraire36,
-        ]
+    const newBalances36 =
+      inputIndex === 1
+        ? [
+            quoteReserveNumerarire36 + givenAmountInNumeraire36,
+            baseReserveNumeraire36 - givenAmountInNumeraire36,
+          ]
+        : [
+            quoteReserveNumerarire36 - givenAmountInNumeraire36,
+            baseReserveNumeraire36 + givenAmountInNumeraire36,
+          ]
 
     return {
       alpha36: this.alpha * ONE_18,
@@ -328,6 +334,7 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     weights: bigint[],
   ): bigint {
     let psi = 0n
+
     for (let i = 0; i < balances.length; i++) {
       const weight = weights[i]
       const balance = balances[i]
@@ -345,8 +352,6 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
     rate: bigint,
     fxOracleDecimals: number,
   ): bigint {
-    // Solidity: _amount.mul(_rate).div(basefxOracleDecimals).divu(baseDecimals);
-
     return (
       (amount36 * rate * ONE_36 * ONE_36) /
       10n ** BigInt(fxOracleDecimals) /
@@ -357,45 +362,38 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
   }
 
   public calculateTrade(
-    inputAmount: bigint,
-    inputIndex: number,
+    oldGlobalLiquidity36: bigint,
+    newGlobalLiquidity36: bigint,
+    oldBalances36: bigint[],
+    newBalances36: bigint[],
+    inputAmount36: bigint,
     outputIndex: number,
-    isOriginSwap: boolean,
-    direction: boolean,
+    poolData: ReturnType<typeof this.getParsedFxPoolData>,
   ): [bigint, bigint] {
-    const poolData = this.getParsedFxPoolData(
-      inputAmount,
-      inputIndex,
-      outputIndex,
-      isOriginSwap,
-      direction,
-    )
-
-    let newGlobalLiquidity = poolData.newGlobalLiquidity36
-
     const weights: bigint[] = [ONE_36 / 2n, ONE_36 / 2n] // 0.5 in 36 decimals
 
-    const inputAmount36 = isOriginSwap
-      ? -poolData.givenAmountInNumeraire36
-      : poolData.givenAmountInNumeraire36
+    const alpha36 = poolData.alpha36
+    const beta36 = poolData.beta36
+    const delta36 = poolData.delta36
+    const lambda36 = poolData.lambda36
 
     let outputAmt = -inputAmount36
 
     const omega36 = this.calculateFee(
-      poolData.oldGlobalLiquidity36,
-      poolData.oldBalances36,
-      poolData.beta36,
-      poolData.delta36,
+      oldGlobalLiquidity36,
+      oldBalances36,
+      beta36,
+      delta36,
       weights,
     )
 
     invariant(poolData.oldBalances36[outputIndex])
     for (let i = 0; i < 32; i++) {
       const psi36 = this.calculateFee(
-        newGlobalLiquidity,
-        poolData.newBalances36,
-        poolData.beta36,
-        poolData.delta36,
+        newGlobalLiquidity36,
+        newBalances36,
+        beta36,
+        delta36,
         weights,
       )
 
@@ -404,38 +402,34 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
       outputAmt =
         omega36 < psi36
           ? -(inputAmount36 + (omega36 - psi36))
-          : -(inputAmount36 + (poolData.lambda36 * (omega36 - psi36)) / ONE_36)
+          : -(inputAmount36 + (lambda36 * (omega36 - psi36)) / ONE_36)
 
       if (
         (outputAmt * ONE_36) / ONE_TO_THE_THIRTEEN_NUM_36 ===
         (prevAmount * ONE_36) / ONE_TO_THE_THIRTEEN_NUM_36
       ) {
-        newGlobalLiquidity =
-          poolData.oldGlobalLiquidity36 + inputAmount36 + outputAmt
-        poolData.newBalances36[outputIndex] =
-          poolData.oldBalances36[outputIndex] + outputAmt
+        newGlobalLiquidity36 = oldGlobalLiquidity36 + inputAmount36 + outputAmt
+        newBalances36[outputIndex] = oldBalances36[outputIndex]! + outputAmt // todo fixme
 
         this.enforceHalts(
-          poolData.oldGlobalLiquidity36,
-          newGlobalLiquidity,
-          poolData.oldBalances36,
-          poolData.newBalances36,
+          oldGlobalLiquidity36,
+          newGlobalLiquidity36,
+          oldBalances36,
+          newBalances36,
           weights,
-          poolData.alpha36,
+          alpha36,
         )
         this.enforceSwapInvariant(
-          poolData.oldGlobalLiquidity36,
+          oldGlobalLiquidity36,
           omega36,
-          newGlobalLiquidity,
+          newGlobalLiquidity36,
           psi36,
         )
 
-        return [outputAmt, newGlobalLiquidity]
+        return [outputAmt, newGlobalLiquidity36]
       } else {
-        newGlobalLiquidity =
-          poolData.oldGlobalLiquidity36 + inputAmount36 + outputAmt
-        poolData.newBalances36[outputIndex] =
-          poolData.oldBalances36[outputIndex] + outputAmt
+        newGlobalLiquidity36 = oldGlobalLiquidity36 + inputAmount36 + outputAmt
+        newBalances36[outputIndex] = oldBalances36[outputIndex]! + outputAmt // todo fixme
       }
     }
 

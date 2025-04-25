@@ -7,14 +7,27 @@ import {
 } from '../../src/tines/index'
 import { isApproximatelyEqual } from './utils'
 
-const tokenBase = (name: string, address: Address) => ({
+const tokenBase = (name: string, address: Address, decimals = 18) => ({
   address: address,
-  decimals: 18,
+  decimals,
   chainId: 80084,
   tokenId: '123',
   name: name,
   symbol: name,
 })
+
+const tokens = [
+  {
+    symbol: 'NECT',
+    address: '0x1cE0a25D13CE4d52071aE7e02Cf1F6606F4C79d3',
+    decimals: 18,
+  },
+  {
+    symbol: 'USDC.e',
+    address: '0x549943e04f40284185054145c6E4e9568C1D3241',
+    decimals: 6,
+  },
+]
 
 function createBalV2FXRPoolsForMultiPool({
   vault,
@@ -58,7 +71,7 @@ function createBalV2FXRPoolsForMultiPool({
   const pools: BalV2FXRPool[] = []
   for (let i = 0; i < tokens.length; ++i)
     for (let j = i + 1; j < tokens.length; ++j)
-      pools.push(new BalV2FXRPool(core, i, j))
+      pools.push(new BalV2FXRPool(core, i, j, 0, 0))
   return pools
 }
 
@@ -66,21 +79,20 @@ describe('BalV2FXRPool', () => {
   let pools: BalV2FXRPool[]
 
   beforeEach(() => {
-    // Block: bArtio 7692463
+    // Block: mainnet 2950574
     pools = createBalV2FXRPoolsForMultiPool({
-      vault: '0xFDb2925aE2d3E2eacFE927611305e5e56AA5f832',
-      tokens: [
-        tokenBase('HONEY', '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03'),
-        tokenBase('NECT', '0xf5AFCF50006944d17226978e594D4D25f4f92B40'),
-      ],
+      vault: '0xBE09E71BDc7b8a50A05F7291920590505e3C7744',
+      tokens: tokens.map(({ symbol, address, decimals }) =>
+        tokenBase(symbol, address as Address, decimals),
+      ),
       poolId:
-        '0x39fca0a506d01ff9cb727fe8edf088e10f6b431a000200000000000000000004',
-      reserves: [14058634000078660815783n, 5014867159034809152277n],
-      alpha: BalV2FXPoolCore.convertFromQ64Math(14757395258967641311n), // alpha: 800000000000000000n,
-      beta: BalV2FXPoolCore.convertFromQ64Math(5534023222112865503n), // beta: 300000000000000000n,
-      lambda: BalV2FXPoolCore.convertFromQ64Math(5534023222112865503n), // delta: 175000000000000000n,
-      delta: BalV2FXPoolCore.convertFromQ64Math(3228180212899171550n), // epsilon: 1000000000000000n,
-      epsilon: BalV2FXPoolCore.convertFromQ64Math(18446744073709570n), // lambda: 300000000000000000n,
+        '0xb993c9c5e1a02a454ff74fd587cf231923d2dce400020000000000000000000b',
+      reserves: [7365230733015723719230n, 2584744168n],
+      alpha: 800000000000000000n,
+      beta: 480000000000000000n,
+      lambda: 300000000000000000n,
+      delta: 273437500000000000n,
+      epsilon: 40000000000000n,
       tokenFxOracleDecimals: [8, 8],
       tokenLatestFxPrices: [100000000n, 100000000n],
     })
@@ -129,49 +141,48 @@ describe('BalV2FXRPool', () => {
 
   it('should calcOutByIn token0->token1', () => {
     const value = pools[0].calcOutByIn(1e18, true)
-    expect(isApproximatelyEqual(value.out, 886680005939372323n, 0.00001)).toBe(
-      true,
-    )
+    console.log({ value })
+    expect(value.out).toBe(999355)
   })
 
   it('should calcOutByIn token1->token0', () => {
-    const value = pools[0].calcOutByIn(1e18, false)
-    expect(isApproximatelyEqual(value.out, 1035938448998745608n, 0.00001)).toBe(
+    const value = pools[0].calcOutByIn(1e6, false)
+    console.log({ value })
+    expect(isApproximatelyEqual(value.out, 1000075373246163800, 0.00001)).toBe(
       true,
     )
   })
 
   it('should calcOutByInReal token0->token1', () => {
     const value = pools[0].calcOutByInReal(1e18, true)
-    expect(value).toBe(886680009422392800)
+    expect(value).toBe(999355)
   })
 
   it('should calcOutByInReal token1->token0', () => {
-    const value = pools[0].calcOutByInReal(1e18, false)
-    expect(value).toBe(1035938449005261700)
+    const value = pools[0].calcOutByInReal(1e6, false)
+    expect(value).toBe(1000075373246163800)
   })
 
   it('should calcInByOut token1->token0', () => {
-    const value = pools[0].calcInByOut(1e18, true)
-    expect(isApproximatelyEqual(value.inp, 1127806030966967685n, 0.00001)).toBe(
-      true,
-    )
+    const value = pools[0].calcInByOut(1e18, false)
+    expect(isApproximatelyEqual(value.inp, 999924, 0.00001)).toBe(true)
   })
 
   it('should calcInByOut token0->token1', () => {
-    const value = pools[0].calcInByOut(1e18, false)
-    expect(isApproximatelyEqual(value.inp, 965306974173008596n, 0.00001)).toBe(
+    const value = pools[0].calcInByOut(1e6, true)
+
+    expect(isApproximatelyEqual(value.inp, 1000644570833091700n, 0.00001)).toBe(
       true,
     )
   })
 
   it('should calcCurrentPriceWithoutFee token0->token1', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(0.887596)
+    expect(value).toBe(9.99395e-13)
   })
 
   it('should calcCurrentPriceWithoutFee token1->token0', () => {
     const value = pools[0].calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(1.036986)
+    expect(value).toBe(1000115377861.2783)
   })
 })
