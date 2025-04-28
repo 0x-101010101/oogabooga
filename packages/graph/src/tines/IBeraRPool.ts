@@ -77,8 +77,8 @@ export class IBeraRPool extends RPool {
       return direction ? iberaPerBera : 1 / iberaPerBera
     }
 
-    // -1 means that the other side is not supported
-    return -1
+    // 0 means that the other side is not supported
+    return 0
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
