@@ -67,5 +67,6 @@ export const usePageSize = () => {
     isMobile,
     isScrollBar,
     documentDimension,
+    isTinyMobile: windowDimension.width ? windowDimension.width < 420 : false,
   }
 }

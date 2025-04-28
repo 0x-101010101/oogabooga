@@ -8,6 +8,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
+import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
@@ -53,12 +54,16 @@ const TokenSelectDialog = () => {
     (token) => !token.tags?.includes('featured'),
   )
 
+  const { isTinyMobile } = usePageSize()
+
   return (
     <Dialog
       open={isSelectTokenDialogOpen}
       onOpenChange={setIsSelectTokenDialogOpen}
     >
-      <DialogContent className="w-full sm:w-[460px] bg-mainblack border-none ">
+      <DialogContent
+        className={`w-full sm:w-[460px] bg-mainblack border-none ${isTinyMobile ? 'max-h-[480px]' : 'max-h-full'} md:max-h-full`}
+      >
         <DialogHeader className="text-white ">
           <DialogTitle className="text-medium text-white text-[26px] ">
             Select a token
@@ -108,7 +113,7 @@ const TokenSelectDialog = () => {
               <Skeleton className="h-10 w-full" />
             </div>
           ) : !searchTokens?.length ? (
-            <div className="h-72 flex flex-col gap-1 justify-center items-center">
+            <div className="max-h-[360px] md:h-72 flex flex-col gap-1 justify-center items-center">
               <Image
                 src="/crying-bera.png"
                 alt="No tokens found"
@@ -118,7 +123,9 @@ const TokenSelectDialog = () => {
               <h4 className="text-mainblack-foreground">No tokens found</h4>
             </div>
           ) : (
-            <ScrollArea className="h-96 w-full  pr-3">
+            <ScrollArea
+              className={`${isTinyMobile ? 'h-[270px]' : 'h-[480px]'} md:h-96 w-full  pr-3`}
+            >
               <div className="flex flex-col gap-2 sm:w-[420px]">
                 {featuredTokens.length > 0 && (
                   <>

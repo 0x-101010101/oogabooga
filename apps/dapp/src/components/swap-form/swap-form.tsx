@@ -137,7 +137,7 @@ const SwapForm = ({
   return (
     <>
       <ObCard
-        containerClasses="max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
+        containerClasses="min-w-[300px] max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
         contentClasses="pb-11"
         header="Swap"
         headerEndAdornment={<SwapSettings />}

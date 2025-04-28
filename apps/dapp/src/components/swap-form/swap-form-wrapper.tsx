@@ -27,8 +27,8 @@ const SwapFormWrapper = () => {
       className="flex flex-1 justify-center items-center"
       style={{ background: `url('/pattern.png') repeat black` }}
     >
-      <div className="px-5 md:px-0 flex flex-col lg:flex-row justify-center items-center">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col lg:flex-row justify-center items-center">
+        <div className="flex flex-col gap-1 px-2">
           <TestnetBanner />
           <div className="flex flex-col lg:flex-row gap-3">
             <SwapForm

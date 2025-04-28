@@ -106,7 +106,7 @@ const TokenListItem = ({
             </p>
             {!token.isNative && (
               <div
-                className={`relative top-[-15px]  transition-all duration-500 ease-in-out transform ${
+                className={`hidden md:flex relative top-[-15px]  transition-all duration-500 ease-in-out transform ${
                   isHovered
                     ? 'opacity-60 translate-y-0'
                     : 'opacity-0 translate-y-4'

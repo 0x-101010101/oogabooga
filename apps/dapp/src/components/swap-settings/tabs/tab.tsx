@@ -1,5 +1,6 @@
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Value from '@/components/swap-settings/tabs/value'
+import { usePageSize } from '@/hooks/use-page-size'
 import { type ReactNode, useState } from 'react'
 
 type TabProps = {
@@ -24,10 +25,11 @@ const Tab = ({
   nameClasses,
 }: TabProps) => {
   const [isClicked, setIsClicked] = useState(false)
+  const { isTinyMobile } = usePageSize()
 
   return (
     <div
-      className={`px-4 py-1 cursor-pointer text-center ${
+      className={`${isTinyMobile ? 'px-0' : 'px-4'} py-1 cursor-pointer text-center ${
         isActive ? 'bg-primary' : 'bg-transparent'
       } rounded-md ${isClicked ? ' button-clicked' : ''} ${classes ? classes : ''}`}
       onClick={() => handleTabClick(tab)}
