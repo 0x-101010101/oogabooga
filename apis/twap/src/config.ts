@@ -1,6 +1,9 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
-import { z } from '@oogabooga/core/zod'
-import {} from 'viem'
+import { z, zBoolean } from '@oogabooga/core/zod'
+import { ChainId } from '@oogabooga/graph'
+import { publicClientConfig } from '@oogabooga/graph/config'
+import type { TwapApiSupportedChainId } from '@oogabooga/twap'
+import { http, type PublicClient, createPublicClient } from 'viem'
 
 export const {
   NODE_ENV,
@@ -11,12 +14,31 @@ export const {
   BRAHMA_API_KEY,
   BRAHMA_REGISTRY_ID,
   CHAIN_ID,
+  OVERRIDE_TOKEN_GATE,
 } = getEnvVarsWithBase({
   PORT: zPort(88),
   CHAIN_ID: z.string(),
   RPC_URL_MAINNET: z.string().url(),
   BRAHMA_API_KEY: z.string(),
   BRAHMA_REGISTRY_ID: z.string(),
+  OVERRIDE_TOKEN_GATE: zBoolean({ defaultValue: false }),
 })
 
 export const BRAHMA_BASE_URL = 'https://dev.console.fi/v1/vendor/'
+export const BOOGA_THRESHOLD = 3000 * 10 * 18
+
+type Config = {
+  client: PublicClient
+}
+
+export const clientMap = {
+  [ChainId.BERACHAIN]: {
+    client: createPublicClient({
+      transport: http(RPC_URL_MAINNET),
+      batch: {
+        multicall: true,
+      },
+      chain: publicClientConfig[ChainId.BERACHAIN].chain,
+    }),
+  },
+} satisfies Record<TwapApiSupportedChainId, Config>

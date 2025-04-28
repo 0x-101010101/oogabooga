@@ -74,6 +74,7 @@ const main = async (
     // STEP 4 transfer funds from twap to users recomputed account
     logStep('Step 2: Sending Funds To Precomputed Account', {
       account: userAccount.precomputedAddress,
+      boogaBalance: userAccount.boogaBalance,
     })
 
     const [transferError, transfer] =
@@ -153,11 +154,15 @@ const main = async (
     const [deploymentError, deployment] =
       await getTwapDeployment(deploymentParams)
 
-    if (deploymentError || !deployment) {
+    if (deploymentError || !deployment || !deployment.taskId) {
       return safeErrorStr('failed to deploy account')
     }
 
-    // sSTEP 8 - poll the deployment status (optional could bundle this in the http req)
+    if (deployment.message) {
+      return safeErrorStr(`failed to deploy account ${deployment.message}`)
+    }
+
+    // STEP 8 - poll the deployment status (optional could bundle this in the http req)
     let txHash = undefined
     while (true) {
       const [statusError, status] = await getTaskStatusData(

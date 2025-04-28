@@ -36,6 +36,7 @@ export const getUserTwapAccountData = async (
         precomputedAddress: zAddress,
         feeEstimate: z.string(),
         feeEstimateSignature: z.string(),
+        boogaBalance: z.string(),
       })
       .nullish(),
     twapRequest,
@@ -135,7 +136,7 @@ export const getTwapDeployment = async (params: BrahmaDeploymentParams) => {
   })
 
   const [twapError, twapResponse] = await reliableFetchJson(
-    z.object({ taskId: z.string() }),
+    z.object({ taskId: z.string().nullable(), message: z.string().nullable() }),
     twapRequest,
   )
   if (twapError || !twapResponse) {

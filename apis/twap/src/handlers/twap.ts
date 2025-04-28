@@ -1,7 +1,10 @@
 import { safeReliableTry } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { isTwapApiSupportedChainId as isSupportedChainId } from '@oogabooga/twap'
+import { formatUnits } from 'viem'
+import { BOOGA_THRESHOLD, OVERRIDE_TOKEN_GATE } from '../config'
 import { twapService } from '../services'
+import { getBoogaBalance } from '../utils/booga-balance'
 import {
   brahmaDeploymentParamsSchema,
   deploymentStatusSchema,
@@ -14,7 +17,6 @@ import {
   userWithdrawSchema,
 } from './schema'
 
-// TO-DO  better endpoint naming.
 export const twap = new Elysia()
   .decorate({
     twapService,
@@ -43,13 +45,29 @@ export const twap = new Elysia()
           const [precomputeError, precomputedAccount] =
             await twapService.getUserAddress(owner, chainId, feeToken)
 
-          if (precomputeError)
+          if (precomputeError) {
             return error(
               400,
               `[Twap API]: fetch precomputed account ${precomputeError.message}`,
             )
+          }
 
-          return { ...precomputedAccount, ...consoleAccount }
+          const [balanceError, boogaBalance] = await getBoogaBalance(
+            owner,
+            chainId,
+          )
+          if (balanceError) {
+            return error(
+              400,
+              `[Twap API]: fetch booga balance ${balanceError.message}`,
+            )
+          }
+
+          return {
+            ...precomputedAccount,
+            ...consoleAccount,
+            boogaBalance: formatUnits(boogaBalance, 18),
+          }
         },
         { query: userAccountSchema },
       )
@@ -232,6 +250,24 @@ export const twap = new Elysia()
             return error(400, '[Twap API]: invalid chainId')
           }
 
+          const [balanceError, boogaBalance] = await getBoogaBalance(
+            body.eoa,
+            body.chainId,
+          )
+          if (balanceError) {
+            return error(
+              400,
+              `[Twap API]: fetch booga balance ${balanceError.message}`,
+            )
+          }
+
+          if (!OVERRIDE_TOKEN_GATE && boogaBalance < BOOGA_THRESHOLD) {
+            return {
+              taskId: null,
+              message: 'insufficent booga balance' as const,
+            }
+          }
+
           const [deploymentError, deployment] =
             await twapService.deploySubAccount(
               body.eoa,
@@ -254,7 +290,7 @@ export const twap = new Elysia()
             )
           }
 
-          return deployment
+          return { ...deployment, message: null }
         },
         { body: brahmaDeploymentParamsSchema },
       )
