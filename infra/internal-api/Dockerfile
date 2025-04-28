@@ -1,4 +1,4 @@
-FROM caddy:2.9.1-alpine@sha256:012af45f65f5c4388b42555e9a2ee3ebaf23cc7417d64774a5de7f95dedcd092
+FROM caddy:2.10.0-alpine@sha256:e2e3a089760c453bc51c4e718342bd7032d6714f15b437db7121bfc2de2654a6
 
 COPY infra/internal-api/Caddyfile /etc/caddy/Caddyfile
 # Copy the static files to host

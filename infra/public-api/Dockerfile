@@ -1,9 +1,9 @@
-FROM caddy:2.9.1-builder@sha256:4c455f2cf685637594f7112b2526229a58a6039975fd1915281d452b2075bda3 AS builder
+FROM caddy:2.10.0-builder@sha256:680deea9ca2c0e5e415573a0debd1aa92a7a298a147e70079fd5ac6eaaadbad9 AS builder
 
 RUN xcaddy build \
     --with github.com/RussellLuo/caddy-ext/ratelimit
 
-FROM caddy:2.9.1-alpine@sha256:012af45f65f5c4388b42555e9a2ee3ebaf23cc7417d64774a5de7f95dedcd092
+FROM caddy:2.10.0-alpine@sha256:e2e3a089760c453bc51c4e718342bd7032d6714f15b437db7121bfc2de2654a6
 
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
 
