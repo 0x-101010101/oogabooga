@@ -38,6 +38,8 @@ import { TokenManager } from './TokenManager'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher'
+import { WasabeeExtractor } from './Wasabee'
+import type { FactoryWasabee } from './Wasabee/types'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
@@ -50,6 +52,7 @@ export type ExtractorConfig = {
   factoriesV3?: FactoryV3[]
   factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
+  factoryWasabee?: FactoryWasabee
   factoriesIzumi?: FactoryIzumi[]
   // tickHelperContractIzumi: Address
   poolsBeradrome?: FactoryBeradrome[]
@@ -64,6 +67,7 @@ export type ExtractorConfig = {
   factoryPanda?: FactoryPanda
   factoryOrigamiV2?: FactoryOrigamiV2
   factoryPendle?: FactoryPendle
+  extractorObric?: ObricExtractor
   factoryOpenState?: FactoryOpenState
   factoryIBera?: FactoryIBera
   factoryObric?: FactoryObric
@@ -94,6 +98,7 @@ export class Extractor {
   extractorV2?: UniV2Extractor
   extractorV3?: UniV3Extractor
   extractorAlg?: AlgebraExtractor
+  extractorWasabee?: WasabeeExtractor
   extractorIz?: IzumiExtractor
   extractorBeradrome?: BeradromeExtractor
   extractorBerp?: BerpExtractor
@@ -190,6 +195,17 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
+    if (args.factoryWasabee) {
+      this.extractorWasabee = new WasabeeExtractor(
+        this.client,
+        args.tickHelperContractAlgebra,
+        [args.factoryWasabee],
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    }
     if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
       this.extractorIz = new IzumiExtractor(
         this.client,
@@ -362,6 +378,7 @@ export class Extractor {
         this.extractorV2?.start(),
         this.extractorV3?.start(),
         this.extractorAlg?.start(),
+        this.extractorWasabee?.start(),
         this.extractorIz?.start(),
         this.extractorBeradrome?.start(),
         this.extractorBex?.start(),
@@ -513,6 +530,17 @@ export class Extractor {
             .fetching,
         )
       }
+      if (this.extractorWasabee) {
+        fetching = fetching.concat(
+          this.extractorWasabee.getWatchersForTokens(baseUnique).fetching,
+        )
+        fetching = fetching.concat(
+          this.extractorWasabee.getWatchersBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
       if (this.extractorIz) {
         fetching = fetching.concat(
           this.extractorIz.getWatchersForTokens(baseUnique).fetching,
@@ -657,6 +685,17 @@ export class Extractor {
       if (this.extractorAlg) {
         const { prefetched, fetching } =
           this.extractorAlg.getWatchersBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(
+          prefetched.map((w) => w.getPoolCode()),
+        )
+        fetchingAll = fetchingAll.concat(fetching)
+      }
+      if (this.extractorWasabee) {
+        const { prefetched, fetching } =
+          this.extractorWasabee.getWatchersBetweenTokenSets(
             tokens1Unique,
             tokens2Unique,
           )
@@ -846,6 +885,9 @@ export class Extractor {
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
+    const poolsWasabee = this.extractorWasabee
+      ? this.extractorWasabee.getCurrentPoolCodes()
+      : []
     const poolsIz = this.extractorIz
       ? this.extractorIz.getCurrentPoolCodes()
       : []
@@ -888,6 +930,7 @@ export class Extractor {
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
+      .concat(poolsWasabee)
       .concat(poolsIz)
       .concat(poolsBeradrome)
       .concat(poolsBex)
@@ -912,6 +955,7 @@ export class Extractor {
     const pools2 = this.extractorV2?.getUpdatedPoolCodes() ?? []
     const pools3 = this.extractorV3?.getUpdatedPoolCodes() ?? []
     const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
+    const poolsWasabee = this.extractorWasabee?.getUpdatedPoolCodes() ?? []
     // TODO: add updated pool codes for Izumi
     // TODO: add updated pool codes for Beradrome
     // TODO: addd updated pool codes for Bex
@@ -925,8 +969,7 @@ export class Extractor {
     // TODO: add updated pool codes for Panda
     // TODO: add updated pool codes for OrigamiV2
     // TODO: add updated pool codes for Pendle
-    // TODO: add updated pool codes for Obric
-    return pools2.concat(pools3).concat(poolsAlg)
+    return pools2.concat(pools3).concat(poolsAlg).concat(poolsWasabee)
   }
 
   isStarted(): boolean {
@@ -934,6 +977,8 @@ export class Extractor {
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false
+    if (this.extractorWasabee && !this.extractorWasabee.isStarted())
+      return false
     if (this.extractorIz && !this.extractorIz.isStarted()) return false
     if (this.extractorBeradrome && !this.extractorBeradrome.isStarted())
       return false

@@ -1,0 +1,388 @@
+import { EventEmitter } from 'node:events'
+
+import { logger } from '@oogabooga/core/logger'
+import type { Token } from '@oogabooga/graph/currency'
+import {
+  type LiquidityProviders,
+  type PoolCode,
+  UniV3PoolCode,
+} from '@oogabooga/graph/router'
+import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
+import type { Address } from 'abitype'
+import {} from 'src/Algebra/Algebra.abi.js'
+import { type Log, decodeEventLog, erc20Abi, zeroAddress } from 'viem'
+import type { Counter } from '../Counter.js'
+import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import { WordLoadManager } from '../WordLoadManager.js'
+import { WasabeePoolAbi } from './Wasabee.abi.js'
+import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
+import { type WasabeePoolSelfState, WasabeePoolWatcherStatus } from './types.js'
+
+export class WasabeePoolWatcher extends EventEmitter {
+  address: Address
+  tickHelperContract: Address
+  token0: Token
+  token1: Token
+  spacing = 1
+  latestEventBlockNumber = 0
+  plugin: Address
+  pluginFee = 0
+
+  provider: LiquidityProviders
+  client: MultiCallAggregator
+  wordLoadManager: WordLoadManager
+  state?: WasabeePoolSelfState
+  updatePoolStateGuard = false
+  busyCounter?: Counter
+  private lastPoolCode?: PoolCode
+  status: WasabeePoolWatcherStatus = WasabeePoolWatcherStatus.Nothing
+
+  constructor(
+    provider: LiquidityProviders,
+    address: Address,
+    tickHelperContract: Address,
+    token0: Token,
+    token1: Token,
+    client: MultiCallAggregator,
+    busyCounter?: Counter,
+  ) {
+    super()
+    this.provider = provider
+    this.address = address
+    this.tickHelperContract = tickHelperContract
+    this.token0 = token0
+    this.token1 = token1
+
+    this.plugin = zeroAddress
+
+    this.client = client
+    this.wordLoadManager = new WordLoadManager(
+      address,
+      this.spacing,
+      tickHelperContract,
+      client,
+      busyCounter,
+    )
+    this.wordLoadManager.on('ticksChanged', () => {
+      this._poolWasChanged()
+    })
+    this.busyCounter = busyCounter
+  }
+
+  async updatePoolState() {
+    if (!this.updatePoolStateGuard) {
+      this.updatePoolStateGuard = true
+      if (this.busyCounter) this.busyCounter.inc()
+      try {
+        for (;;) {
+          const {
+            blockNumber,
+            returnValues: [
+              globalState,
+              liquidity,
+              balance0,
+              balance1,
+              dynamicfee,
+            ],
+          } = await this.client.callSameBlock([
+            {
+              address: this.address,
+              abi: WasabeePoolAbi,
+              functionName: 'globalState',
+            },
+            {
+              address: this.address,
+              abi: WasabeePoolAbi,
+              functionName: 'liquidity',
+            },
+            {
+              address: this.token0.address as Address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [this.address],
+            },
+            {
+              address: this.token1.address as Address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [this.address],
+            },
+            {
+              address: this.address,
+              abi: WasabeePoolAbi,
+              functionName: 'fee',
+              args: [],
+            },
+          ])
+          if (blockNumber < this.latestEventBlockNumber) continue
+
+          const [price, tick] = globalState as [bigint, number]
+
+          this.state = {
+            blockNumber,
+            fee: Number(dynamicfee),
+            reserve0: balance0 as bigint,
+            reserve1: balance1 as bigint,
+            tick: Math.floor(tick / this.spacing) * this.spacing,
+            liquidity: liquidity as bigint,
+            sqrtPriceX96: price,
+          }
+          this._poolWasChanged()
+
+          if (this.getStatus() === WasabeePoolWatcherStatus.Nothing) {
+            this.wordLoadManager.once('ticksChanged', () => {
+              if (this.getStatus() === WasabeePoolWatcherStatus.Nothing)
+                this.setStatus(WasabeePoolWatcherStatus.Something)
+            })
+          }
+          this.wordLoadManager.once('isUpdated', () => {
+            this.setStatus(WasabeePoolWatcherStatus.All)
+            this.emit('isUpdated')
+          })
+          this.wordLoadManager.onPoolTickChange(this.state.tick, true)
+          break
+        }
+      } catch (e) {
+        logger.extractorError(`Alg Pool ${this.address} update failed`, e)
+        this.setStatus(WasabeePoolWatcherStatus.Failed)
+      }
+      if (this.busyCounter) this.busyCounter.dec()
+      this.updatePoolStateGuard = false
+    }
+  }
+
+  processLog(l: Log) {
+    this.latestEventBlockNumber = Math.max(
+      this.latestEventBlockNumber,
+      Number(l.blockNumber || 0),
+    )
+    if (l.removed) {
+      this.updatePoolState()
+      return 'Removed'
+    }
+
+    if (l.blockNumber == null) return 'Error!'
+    const data = decodeEventLog({
+      abi: WasabeePoolEventsAbi,
+      data: l.data,
+      topics: l.topics,
+    })
+    switch (data.eventName) {
+      case 'Mint': {
+        const { liquidityAmount, amount0, amount1 } = data.args
+        const { bottomTick, topTick } = data.args
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          if (
+            bottomTick !== undefined &&
+            topTick !== undefined &&
+            liquidityAmount
+          ) {
+            const tick = this.state.tick
+            if (bottomTick <= tick && tick < topTick)
+              this.state.liquidity += liquidityAmount
+          }
+          if (amount1 !== undefined && amount0 !== undefined) {
+            this.state.reserve0 += amount0
+            this.state.reserve1 += amount1
+          }
+        }
+        if (
+          bottomTick !== undefined &&
+          topTick !== undefined &&
+          liquidityAmount
+        ) {
+          this.wordLoadManager.addTick(
+            l.blockNumber,
+            bottomTick,
+            liquidityAmount,
+          )
+          this.wordLoadManager.addTick(l.blockNumber, topTick, -liquidityAmount)
+        }
+        this._poolWasChanged()
+        break
+      }
+      case 'Burn': {
+        const { liquidityAmount } = data.args
+        const { bottomTick, topTick, pluginFee } = data.args
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          if (
+            bottomTick !== undefined &&
+            topTick !== undefined &&
+            liquidityAmount
+          ) {
+            const tick = this.state.tick
+            if (bottomTick <= tick && tick < topTick)
+              this.state.liquidity -= liquidityAmount
+          }
+        }
+        if (
+          bottomTick !== undefined &&
+          topTick !== undefined &&
+          liquidityAmount
+        ) {
+          this.wordLoadManager.addTick(
+            l.blockNumber,
+            bottomTick,
+            -liquidityAmount,
+          )
+          this.wordLoadManager.addTick(l.blockNumber, topTick, liquidityAmount)
+        }
+        this.pluginFee = pluginFee
+        this._poolWasChanged()
+        break
+      }
+      case 'Collect': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          const { amount0, amount1 } = data.args
+          if (amount0 !== undefined && amount1 !== undefined) {
+            this.state.reserve0 -= amount0
+            this.state.reserve1 -= amount1
+          }
+        }
+        this._poolWasChanged()
+        break
+      }
+      case 'Flash': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          const { paid0, paid1 } = data.args
+          if (paid0 !== undefined && paid1 !== undefined) {
+            this.state.reserve0 += paid0
+            this.state.reserve1 += paid1
+          }
+        }
+        this._poolWasChanged()
+        break
+      }
+      case 'Swap': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          const {
+            amount0,
+            amount1,
+            price: sqrtPriceX96,
+            liquidity,
+            tick,
+            pluginFee,
+          } = data.args
+
+          this.pluginFee = pluginFee
+          if (amount0 !== undefined && amount1 !== undefined) {
+            this.state.reserve0 += amount0
+            this.state.reserve1 += amount1
+          }
+          if (sqrtPriceX96 !== undefined) this.state.sqrtPriceX96 = sqrtPriceX96
+          if (liquidity !== undefined) this.state.liquidity = liquidity
+          if (tick !== undefined) {
+            this.state.tick = Math.floor(tick / this.spacing) * this.spacing
+            this.wordLoadManager.onPoolTickChange(this.state.tick, false)
+          }
+        }
+        this._poolWasChanged()
+        break
+      }
+      case 'Fee': {
+        if (this.state !== undefined) {
+          const { fee } = data.args
+          this.state.fee = fee
+        }
+        this._poolWasChanged()
+        break
+      }
+      default:
+    }
+
+    return data.eventName
+  }
+
+  getPoolCode(): PoolCode | undefined {
+    if (this.state === undefined) return
+    const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
+    if (ticks.length === 0) return
+
+    const totalFee = Number(this.state.fee + this.pluginFee) / 1_000_000
+    const v3Pool = new UniV3Pool(
+      this.address,
+      this.token0.toRToken,
+      this.token1.toRToken,
+      totalFee,
+      this.state.reserve0,
+      this.state.reserve1,
+      this.state.tick,
+      this.state.liquidity,
+      this.state.sqrtPriceX96,
+      ticks,
+    )
+    const pc = new UniV3PoolCode(v3Pool, this.provider)
+    this.lastPoolCode = pc
+    return pc
+  }
+
+  getTicks(): CLTick[] {
+    if (this.state === undefined) return []
+    return this.wordLoadManager.getMaxTickDiapason(this.state.tick)
+  }
+
+  isStable(): boolean {
+    return (
+      this.state !== undefined && !this.wordLoadManager.downloadCycleIsStared
+    )
+  }
+
+  getStatus(): WasabeePoolWatcherStatus {
+    return this.status
+  }
+
+  setStatus(status: WasabeePoolWatcherStatus) {
+    if (status === this.status) return
+    this.status = status
+    if (
+      status === WasabeePoolWatcherStatus.Failed &&
+      this.downloadFinishedPromiseReject
+    )
+      this.downloadFinishedPromiseReject()
+    if (
+      status === WasabeePoolWatcherStatus.All &&
+      this.downloadFinishedPromiseResolve
+    )
+      this.downloadFinishedPromiseResolve()
+  }
+
+  downloadFinishedPromise?: Promise<void>
+  downloadFinishedPromiseResolve?: () => void
+  downloadFinishedPromiseReject?: () => void
+  async downloadFinished(): Promise<void> {
+    if (this.status === WasabeePoolWatcherStatus.All) return Promise.resolve()
+    if (this.status === WasabeePoolWatcherStatus.Failed) return Promise.reject()
+    if (this.downloadFinishedPromise !== undefined)
+      return this.downloadFinishedPromise
+    this.downloadFinishedPromise = new Promise((resolve, reject) => {
+      this.downloadFinishedPromiseResolve = resolve
+      this.downloadFinishedPromiseReject = reject
+    })
+    await this.downloadFinishedPromise
+    this.downloadFinishedPromise = undefined
+    this.downloadFinishedPromiseResolve = undefined
+    this.downloadFinishedPromiseReject = undefined
+  }
+
+  private _poolWasChanged() {
+    if (this.lastPoolCode !== undefined) {
+      this.lastPoolCode = undefined
+      this.emit('PoolCodeWasChanged', this)
+    }
+  }
+}
