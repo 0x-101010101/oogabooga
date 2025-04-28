@@ -21,6 +21,11 @@ export const twap = new Elysia()
   .decorate({
     twapService,
   })
+  .get('/override-booga-flag', async ({ set }) => {
+    set.headers['cache-control'] = 'no-store, s-maxage=200'
+
+    return OVERRIDE_TOKEN_GATE
+  })
   .group('/user', (user) =>
     user
       .get(
