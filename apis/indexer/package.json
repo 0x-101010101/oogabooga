@@ -21,7 +21,7 @@
     "drizzle-orm": "0.41.0",
     "node-cache": "5.1.2",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.27.2"
+    "viem": "2.28.1"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
