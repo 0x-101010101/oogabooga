@@ -28,6 +28,7 @@ import {
   type BasePoolAbi,
 } from './abi/BalancerV2Event.abi'
 import {
+  BeraSwapPoolTypes,
   type EventHandlerMap,
   type EventTypes,
   type FactoryBalancerV2,
@@ -35,10 +36,10 @@ import {
   PoolStatus,
   type PoolSubgraphData,
   type PoolTracker,
-  type SupportedPoolTypes,
+  SupportedPoolTypes,
   type ValidOrUpdatingOrAddingPoolTracker,
   type ValidOrUpdatingPoolTracker,
-  poolSubgraphBerachainSwapResponseSchema,
+  poolSubgraphBeraSwapResponseSchema,
   poolSubgraphDataResponseSchema,
 } from './types'
 
@@ -49,6 +50,32 @@ function readyForRouting(
     poolTracker?.status === PoolStatus.ValidPool ||
     poolTracker?.status === PoolStatus.UpdatingPool
   )
+}
+
+function beraSwapEnumConverter(type: BeraSwapPoolTypes): SupportedPoolTypes {
+  if (type === BeraSwapPoolTypes.COMPOSABLE_STABLE) {
+    return SupportedPoolTypes.ComposableStable
+  } else if (type === BeraSwapPoolTypes.WEIGHTED) {
+    return SupportedPoolTypes.Weighted
+  } else if (type === BeraSwapPoolTypes.FX) {
+    return SupportedPoolTypes.FX
+  }
+
+  throw new Error(`Unsupported pool type ${type}`)
+}
+
+function supportedPoolTypeToBeraSwapConverted(
+  type: SupportedPoolTypes,
+): BeraSwapPoolTypes {
+  if (type === SupportedPoolTypes.ComposableStable) {
+    return BeraSwapPoolTypes.COMPOSABLE_STABLE
+  } else if (type === SupportedPoolTypes.Weighted) {
+    return BeraSwapPoolTypes.WEIGHTED
+  } else if (type === SupportedPoolTypes.FX) {
+    return BeraSwapPoolTypes.FX
+  }
+
+  throw new Error(`Unsupported pool type ${type}`)
 }
 
 export abstract class BalancerV2ExtractorPoolBase<
@@ -435,12 +462,12 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
   }
 
-  private async fetchBerachainSwapPoolType(
+  private async fetchBeraSwapPoolType(
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): Promise<SupportedPoolTypes | undefined> {
     const [err, res] = await reliableFetchJson(
-      poolSubgraphBerachainSwapResponseSchema,
+      poolSubgraphBeraSwapResponseSchema,
       new Request(factory.subgraphUrl, {
         method: 'POST',
         headers: {
@@ -448,20 +475,12 @@ export abstract class BalancerV2ExtractorPoolBase<
         },
         body: JSON.stringify({
           query: `{
-            balancerFactoryPoolCreations(where: {address: "${toLowerCaseAddress(poolAddress)}"}) {
-              items {
-                id
-                poolType
+            poolGetPools(where: {addressIn: ["${toLowerCaseAddress(poolAddress)}"]}) {
+              id
+              type
+              address
+              allTokens {
                 address
-                balancerPoolTokens {
-                  items {
-                    address
-                  }
-                }
-              }
-              pageInfo {
-                hasNextPage
-                endCursor
               }
             }
           }`,
@@ -477,9 +496,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
-    return res.data.balancerFactoryPoolCreations.items[0]?.poolType as
-      | SupportedPoolTypes
-      | undefined
+    return beraSwapEnumConverter(res.data.poolGetPools[0]?.type)
   }
 
   private async fetchBalancerGraphPoolType(
@@ -531,7 +548,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
         factory.provider === LiquidityProviders.BerachainSwapWeighted)
     ) {
-      poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
+      poolType = await this.fetchBeraSwapPoolType(poolAddress, factory)
     } else {
       poolType = await this.fetchBalancerGraphPoolType(poolAddress, factory)
     }
@@ -661,64 +678,51 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
   }
 
-  private async queryBerachainSwapPoolsMetadata(
+  private async queryBeraSwapPoolsMetadata(
     factory: FactoryBalancerV2,
   ): SafePromise<PoolSubgraphData[]> {
     const pools: PoolSubgraphData[] = []
-    let hasNextPage = true
-    let endCursor: string | null = null
-    while (hasNextPage) {
-      const queryString = `{
-        balancerFactoryPoolCreations(
-          limit: 1000,
-          ${endCursor ? `after: "${endCursor}",` : ''}
-          where: { poolType: ${this.poolType} }
-        ) {
-          items {
-            id
-            poolType
-            address
-            balancerPoolTokens {
-              items {
-                address
-              }
-            }
-          }
-          pageInfo {
-            hasNextPage
-            endCursor
-          }
-        }
-      }`
+    let curr = 0
 
-      const request: Request = new Request(factory.subgraphUrl, {
+    while (true) {
+      const request = new Request(factory.subgraphUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          query: queryString,
+          query: `{
+            poolGetPools(first: 1000, skip: ${curr}, where: {poolTypeIn: [${supportedPoolTypeToBeraSwapConverted(this.poolType)}]}) {
+              id
+              address
+              type
+              allTokens {
+                address
+              }
+            }
+          }`,
         }),
       })
 
       const [err, res] = await reliableFetchJson(
-        poolSubgraphBerachainSwapResponseSchema,
+        poolSubgraphBeraSwapResponseSchema,
         request,
       )
 
       if (err) return safeError(err)
-
       pools.push(
-        ...res.data.balancerFactoryPoolCreations.items.map((poolMetadata) => ({
-          address: poolMetadata.address,
-          poolType: poolMetadata.poolType as SupportedPoolTypes,
-          id: poolMetadata.id,
-          tokens: poolMetadata.balancerPoolTokens.items,
+        ...res.data.poolGetPools.map((poolMetadata) => ({
+          ...poolMetadata,
+          tokens: poolMetadata.allTokens,
+          poolType: beraSwapEnumConverter(poolMetadata.type),
+          id: parseHex(poolMetadata.id),
         })),
       )
+      if (res.data.poolGetPools.length < 1000) {
+        break
+      }
 
-      endCursor = res.data.balancerFactoryPoolCreations.pageInfo.endCursor
-      hasNextPage = res.data.balancerFactoryPoolCreations.pageInfo.hasNextPage
+      curr += 1000
     }
 
     return safeResult(pools)
@@ -784,8 +788,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
         factory.provider === LiquidityProviders.BerachainSwapWeighted)
     ) {
-      const [err, poolsData] =
-        await this.queryBerachainSwapPoolsMetadata(factory)
+      const [err, poolsData] = await this.queryBeraSwapPoolsMetadata(factory)
 
       if (err) return safeError(err)
 
