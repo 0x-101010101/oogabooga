@@ -2,9 +2,13 @@ import { safeReliableTry } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { isTwapApiSupportedChainId as isSupportedChainId } from '@oogabooga/twap'
 import { formatUnits } from 'viem'
-import { BOOGA_THRESHOLD, OVERRIDE_TOKEN_GATE } from '../config'
+import { OVERRIDE_TOKEN_GATE } from '../config'
 import { twapService } from '../services'
-import { getBoogaBalance } from '../utils/booga-balance'
+import {
+  checkBoogaBalanceThreshold,
+  getBoogaBalance,
+} from '../utils/booga-balance'
+import { Errors } from '../utils/error'
 import {
   brahmaDeploymentParamsSchema,
   deploymentStatusSchema,
@@ -186,6 +190,25 @@ export const twap = new Elysia()
             return error(400, '[Twap API]: invalid chainId')
           }
 
+          const [boogaBalanceError, meetsBoogaThreshold] =
+            await checkBoogaBalanceThreshold(query.eoa, query.chainId)
+
+          if (boogaBalanceError) {
+            return error(
+              400,
+              `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
+            )
+          }
+
+          if (!meetsBoogaThreshold) {
+            return {
+              error: Errors.InsufficientBooga as const,
+              signaturePayload: null,
+              subAccountPolicyCommit: null,
+              subscriptionDraftID: null,
+            }
+          }
+
           const [metaError, metaData] = await twapService.generateSubAccount(
             query.eoa,
             query.chainId,
@@ -206,7 +229,7 @@ export const twap = new Elysia()
             )
           }
 
-          return metaData
+          return { error: null, ...metaData }
         },
         { query: userSubAccountSchema },
       )
@@ -217,6 +240,25 @@ export const twap = new Elysia()
 
           if (!isSupportedChainId(query.chainId)) {
             return error(400, '[Twap API]: invalid chainId')
+          }
+
+          const [boogaBalanceError, meetsBoogaThreshold] =
+            await checkBoogaBalanceThreshold(query.eoa, query.chainId)
+
+          if (boogaBalanceError) {
+            return error(
+              400,
+              `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
+            )
+          }
+
+          if (!meetsBoogaThreshold) {
+            return {
+              error: Errors.InsufficientBooga as const,
+              to: null,
+              value: null,
+              data: null,
+            }
           }
 
           const [metaError, metaData] =
@@ -239,7 +281,7 @@ export const twap = new Elysia()
             )
           }
 
-          return metaData
+          return { error: null, ...metaData }
         },
         { query: subscribeToAutomationSchema },
       ),
@@ -255,21 +297,20 @@ export const twap = new Elysia()
             return error(400, '[Twap API]: invalid chainId')
           }
 
-          const [balanceError, boogaBalance] = await getBoogaBalance(
-            body.eoa,
-            body.chainId,
-          )
-          if (balanceError) {
+          const [boogaBalanceError, meetsBoogaThreshold] =
+            await checkBoogaBalanceThreshold(body.eoa, body.chainId)
+
+          if (boogaBalanceError) {
             return error(
               400,
-              `[Twap API]: fetch booga balance ${balanceError.message}`,
+              `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
             )
           }
 
-          if (!OVERRIDE_TOKEN_GATE && boogaBalance < BOOGA_THRESHOLD) {
+          if (!meetsBoogaThreshold) {
             return {
               taskId: null,
-              message: 'insufficent booga balance' as const,
+              error: Errors.InsufficientBooga as const,
             }
           }
 
@@ -295,7 +336,7 @@ export const twap = new Elysia()
             )
           }
 
-          return { ...deployment, message: null }
+          return { error: null, ...deployment }
         },
         { body: brahmaDeploymentParamsSchema },
       )

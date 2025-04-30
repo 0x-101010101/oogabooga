@@ -136,7 +136,7 @@ export const getTwapDeployment = async (params: BrahmaDeploymentParams) => {
   })
 
   const [twapError, twapResponse] = await reliableFetchJson(
-    z.object({ taskId: z.string().nullable(), message: z.string().nullable() }),
+    z.object({ taskId: z.string().nullable(), error: z.string().nullable() }),
     twapRequest,
   )
   if (twapError || !twapResponse) {
@@ -167,7 +167,11 @@ export const getAutomationSubscriptionData = async (
   const twapRequest = new Request(twapUrl)
 
   const [twapError, twapResponse] = await reliableFetchJson(
-    z.object({ to: zAddress, data: z.string(), value: z.string() }),
+    z.object({
+      to: z.string(),
+      data: z.string(),
+      value: z.string(),
+    }),
     twapRequest,
   )
 

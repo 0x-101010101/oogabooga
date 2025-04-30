@@ -118,6 +118,7 @@ const main = async (
       },
       precomputedAddress: userAccount.precomputedAddress,
     })
+
     if (metaError || !metaData) {
       return safeErrorStr('failed to generate metadata')
     }
@@ -158,8 +159,8 @@ const main = async (
       return safeErrorStr('failed to deploy account')
     }
 
-    if (deployment.message) {
-      return safeErrorStr(`failed to deploy account ${deployment.message}`)
+    if (deployment.error) {
+      return safeErrorStr(`failed to deploy account ${deployment.error}`)
     }
 
     // STEP 8 - poll the deployment status (optional could bundle this in the http req)
@@ -242,6 +243,7 @@ const main = async (
       },
       existingConsoleAddress: userAccount.consoleAddress,
     })
+
     if (metaError || !metaData) {
       return safeErrorStr('failed to generate metadata')
     }
