@@ -9,17 +9,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import type { PoolCode } from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
-import {
-  type Address,
-  type Hex,
-  type Log,
-  type PublicClient,
-  decodeEventLog,
-} from 'viem'
-import {
-  BullFeePluginABI as BullaFeePluginABI,
-  BullaFeePluginEventsAbi,
-} from '../Algebra/BullaFeePlugin.abi.js'
+import type { Address, Hex, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
@@ -144,48 +134,6 @@ export class WasabeeExtractor {
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }
-    })
-    logFilter.addFilter(BullaFeePluginEventsAbi, async (logs?: Log[]) => {
-      if (!logs) {
-        logger.extractorError('Wasabee: Fee change log collecting failed')
-        return
-      }
-      logs.forEach(async (l) => {
-        const poolAddress: Address = await this.multiCallAggregator.callValue(
-          l.address,
-          BullaFeePluginABI,
-          'pool',
-        )
-        const log = decodeEventLog({
-          abi: BullaFeePluginEventsAbi,
-          data: l.data,
-          topics: l.topics,
-        })
-        switch (log.eventName) {
-          case 'FeesChanged':
-            {
-              const pool = this.poolMap.get(
-                poolAddress.toLowerCase() as Address,
-              )
-              if (!pool?.state) {
-                logger.info(
-                  `Pool ${poolAddress} not found for fee change ${l.address}`,
-                )
-                return this.addPoolByAddress(l.address)
-              }
-              if (log.args.newFeeOneToZero !== log.args.newFeeZeroToOne) {
-                return logger.extractorWarning(
-                  `Different fees in pool ${poolAddress} ${l.address}`,
-                )
-              }
-              pool.state.fee = log.args.newFeeOneToZero
-            }
-            break
-          default:
-            logger.warning('Unknown BullaFeePlugin event')
-            break
-        }
-      })
     })
   }
 
