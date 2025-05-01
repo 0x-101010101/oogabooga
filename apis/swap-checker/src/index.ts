@@ -164,7 +164,7 @@ createElysiaCore({
       if (res.every(([success]) => success)) {
         return 'All gas estimates successful'
       }
-      logger.error(`Gas estimate failed: ${res}`)
+      logger.error(`Gas estimate failed`, undefined, res)
       return error(400, ['Some gas estimates failed', res])
     },
     {
@@ -201,7 +201,7 @@ createElysiaCore({
       )
 
       if (!success) {
-        logger.error(`Gas estimate failed: ${res}`)
+        logger.error(`Gas estimate failed`, undefined, res)
         return error(400, ['Swap failed', res])
       }
       return ['Gas estimate successful', res]

@@ -95,9 +95,16 @@ export class LoggerProvider {
     this._checkInit()
     const args = typeof Bun !== 'undefined' ? Bun.inspect(_args) : _args
     this.pino.error({ err: error, args }, message)
-    captureException(error ?? message, {
-      extra: { message, args },
-    })
+    if (error instanceof Error) {
+      // Log the error if it is an error
+      captureException(error, {
+        extra: { message, args },
+      })
+    } else {
+      captureException(new Error(message), {
+        extra: { message, args, error },
+      })
+    }
   }
 
   private msg(message: string, error?: unknown) {

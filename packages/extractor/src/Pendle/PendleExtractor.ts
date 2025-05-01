@@ -133,6 +133,7 @@ export class PendleExtractor {
     if (failedUpdates.length > 0) {
       logger.error(
         `PendleExt: Failed to update ${failedUpdates.length} markets`,
+        undefined,
         {
           markets: failedUpdates.map(([market]) => market?.message),
         },
@@ -199,7 +200,7 @@ export class PendleExtractor {
       case 'Mint': {
         const market = this.markets.get(log.address)
         if (!market) {
-          logger.error('PendleExt: Mint event from unknown market', { log })
+          logger.warning('PendleExt: Mint event from unknown market', { log })
           return 'eventUnknown'
         }
         if (log.removed) {
@@ -218,7 +219,7 @@ export class PendleExtractor {
       case 'Burn': {
         const market = this.markets.get(log.address)
         if (!market) {
-          logger.error('PendleExt: Burn event from unknown market', { log })
+          // There are too many collisions with other pools, so no need to log this
           return 'eventUnknown'
         }
         if (log.removed) {
@@ -237,7 +238,7 @@ export class PendleExtractor {
       case 'Swap': {
         const market = this.markets.get(log.address)
         if (!market) {
-          logger.error('PendleExt: Swap event from unknown market', { log })
+          logger.warning('PendleExt: Swap event from unknown market', { log })
           return 'eventUnknown'
         }
         if (log.removed) {
@@ -256,7 +257,7 @@ export class PendleExtractor {
       case 'UpdateImpliedRate': {
         const market = this.markets.get(log.address)
         if (!market) {
-          logger.error(
+          logger.warning(
             'PendleExt: UpdateImpliedRate event from unknown market',
             { log },
           )
@@ -277,7 +278,7 @@ export class PendleExtractor {
           .find((market) => isAddressEqual(market.metadata.py, log.address))
 
         if (!market) {
-          logger.error('PendleExt: NewInterestIndex event from unknown py', {
+          logger.warning('PendleExt: NewInterestIndex event from unknown py', {
             log,
           })
           return 'eventUnknown'

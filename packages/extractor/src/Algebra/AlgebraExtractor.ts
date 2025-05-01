@@ -229,9 +229,10 @@ export class AlgebraExtractor {
                   poolAddress.toLowerCase() as Address,
                 )
                 if (!pool?.state) {
-                  return logger.extractorError(
+                  logger.info(
                     `Pool ${poolAddress} not found for fee change ${l.address}`,
                   )
+                  return this.addPoolByAddress(l.address)
                 }
                 if (log.args.newFeeOneToZero !== log.args.newFeeZeroToOne) {
                   return logger.extractorWarning(
