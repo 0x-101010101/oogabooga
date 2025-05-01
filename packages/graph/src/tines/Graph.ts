@@ -682,6 +682,8 @@ export class Graph {
         const p = bestEdge.pool.calcCurrentPriceWithoutFee(
           vFrom === bestEdge.vert1,
         )
+        if (p === 0) continue
+
         logger.debug(
           `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
             ` from ${vFrom.token.symbol} pool=${bestEdge.pool.address} liquidity=${liquidity}`,
@@ -1381,6 +1383,7 @@ export class Graph {
     }
 
     const baseTradeGasEstimate = getTradeGasUnitEstimation(from, to, gasSpent)
+
     return {
       status,
       fromToken: from,
