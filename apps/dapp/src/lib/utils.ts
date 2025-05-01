@@ -384,7 +384,8 @@ export const formatLPName = (name: string): string => {
   if (name === 'OpenStateIBGTVault') return 'OpenState osBGT Vault'
   if (name === 'PendleSY') return 'Pendle SY'
   if (name === 'PendlePtMarket') return 'Pendle PT'
-  if (name === 'IBera') return 'IBera'
+  if (name === 'IBera') return 'iBera'
+  if (name === 'YBera') return 'yBera'
 
   return formatPascal(name)
 }
