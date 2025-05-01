@@ -29,6 +29,7 @@ import {
   WETH_ADDRESS,
   WEWBERA_ADDRESS,
   WNATIVE_ADDRESS,
+  YBERA_ADDRESS,
 } from './token-addresses.js'
 
 function addressMapToTokenMap(
@@ -350,3 +351,12 @@ export const IBERA = addressMapToTokenMap(
   },
   IBERA_ADDRESS,
 ) as Record<keyof typeof IBERA_ADDRESS, Token>
+
+export const YBERA = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'YBERA',
+    name: 'Bearn BERA',
+  },
+  YBERA_ADDRESS,
+) as Record<keyof typeof YBERA_ADDRESS, Token>

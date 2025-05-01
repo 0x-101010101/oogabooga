@@ -27,6 +27,7 @@ import {
   WETH,
   WEWBERA,
   WNATIVE,
+  YBERA,
 } from '../currency/index.js'
 
 export const BASES_TO_CHECK_TRADES_AGAINST: {
@@ -625,13 +626,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'YBGT',
       name: 'Bearn BGT',
     }),
-    new Token({
-      chainId: ChainId.BERACHAIN,
-      address: '0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4',
-      decimals: 18,
-      symbol: 'YBERA',
-      name: 'Bearn BERA',
-    }),
+    YBERA[ChainId.BERACHAIN],
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
     WNATIVE[ChainId.BERACHAIN_BEPOLIA],

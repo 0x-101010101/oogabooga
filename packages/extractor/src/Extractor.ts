@@ -34,6 +34,10 @@ import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
 import { type FactoryPanda, PandaExtractor } from './Panda'
 import { type FactoryPendle, PendleExtractor } from './Pendle/PendleExtractor'
+import {
+  type FactoryStaticPool,
+  StaticPoolExtractor,
+} from './StaticPoolExtractor'
 import { TokenManager } from './TokenManager'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
@@ -71,6 +75,7 @@ export type ExtractorConfig = {
   factoryOpenState?: FactoryOpenState
   factoryIBera?: FactoryIBera
   factoryObric?: FactoryObric
+  factoryStaticPool?: FactoryStaticPool
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -116,6 +121,8 @@ export class Extractor {
   extractorInfrared?: IBeraExtractor
   extractorPendle?: PendleExtractor
   extractorObric?: ObricExtractor
+  extractorStaticPool?: StaticPoolExtractor
+
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -364,6 +371,12 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryStaticPool) {
+      this.extractorStaticPool = new StaticPoolExtractor(
+        this.tokenManager,
+        args.factoryStaticPool,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -396,6 +409,7 @@ export class Extractor {
         this.extractorOpenState?.start(),
         this.extractorInfrared?.start(),
         this.extractorObric?.start(),
+        this.extractorStaticPool?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -622,6 +636,7 @@ export class Extractor {
       // OrigamiV2 no prefetch required
       // Pendle no prefetch required
       // Obric no prefetch
+      // StaticPools no prefretch
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -836,6 +851,14 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorStaticPool) {
+        const { prefetched } =
+          this.extractorStaticPool.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -926,6 +949,7 @@ export class Extractor {
     const poolsOsBGT = this.extractorOpenState?.getCurrentPoolCodes() ?? []
     const poolsInfrared = this.extractorInfrared?.getCurrentPoolCodes() ?? []
     const poolsObric = this.extractorObric?.getCurrentPoolCodes() ?? []
+    const poolsStatic = this.extractorStaticPool?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -948,6 +972,7 @@ export class Extractor {
       .concat(poolsOsBGT)
       .concat(poolsInfrared)
       .concat(poolsObric)
+      .concat(poolsStatic)
   }
 
   // side effect: updated pools list is cleared
@@ -1015,6 +1040,8 @@ export class Extractor {
     if (this.extractorInfrared && !this.extractorInfrared.isStarted)
       return false
     if (this.extractorObric && !this.extractorObric.isStarted) return false
+    if (this.extractorStaticPool && !this.extractorStaticPool.isStarted)
+      return false
 
     return true
   }

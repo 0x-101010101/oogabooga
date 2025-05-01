@@ -30,5 +30,6 @@ export * from './ERC4626RPool'
 export * from './pendle'
 export * from './IBeraRPool'
 export * from './obric'
+export * from './YBeraPool'
 
 export * from './functions'

@@ -13,6 +13,7 @@ import type {
   FactoryOrigamiV2,
   FactoryPanda,
   FactoryPendle,
+  FactoryStaticPool,
   FactoryV2,
   FactoryV3,
   FactoryWeBera,
@@ -24,6 +25,8 @@ import {
   LiquidityProviders,
   ORIBGT,
   OSBGT,
+  WNATIVE_ADDRESS,
+  YBERA_ADDRESS,
 } from '@oogabooga/graph'
 import {
   ALGEBRA_FACTORY_ADDRESS,
@@ -333,5 +336,17 @@ export function factoryIBera(chainId: IBeraSupportedChainId): FactoryIBera {
 export function factoryObric(chainId: ObricSupportedChainId): FactoryObric {
   return {
     registry: OBRIC_REGISTRY_ADDRESS[chainId],
+  }
+}
+
+export function factoryStaticPools(): FactoryStaticPool {
+  return {
+    poolMetadata: [
+      {
+        type: 'YBERA',
+        WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+        YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
+      },
+    ],
   }
 }

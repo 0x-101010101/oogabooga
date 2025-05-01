@@ -131,3 +131,7 @@ export const OSBGT_ADDRESS = {
 export const IBERA_ADDRESS = {
   [ChainId.BERACHAIN]: '0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5',
 } as const
+
+export const YBERA_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4',
+} as const

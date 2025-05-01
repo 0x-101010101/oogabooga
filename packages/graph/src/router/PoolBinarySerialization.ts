@@ -34,6 +34,7 @@ import {
   UniV3Pool,
   WeBeraRPool,
   WeightedPoolCore,
+  YBERAPool,
   createCurvePoolsForMultipool,
   isValidPoolIdx,
 } from '../tines/index.js'
@@ -64,6 +65,7 @@ import {
   type PoolCode,
   UniV3PoolCode,
   WeBeraPoolCode,
+  YBeraPoolCode,
 } from './pool-codes/index.js'
 
 enum PoolTypeIndex {
@@ -90,6 +92,7 @@ enum PoolTypeIndex {
   PendleMarket = 21,
   OpenState = 23,
   Obric = 24,
+  YBera = 26,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -489,6 +492,12 @@ export function serializePoolsBinary(
         stream.uint32(p.multUpdateTime)
         stream.uint8(p.isLocked ? 1 : 0)
         stream.bigInt(p.diff)
+      } else if (pc instanceof YBeraPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.YBera)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -692,6 +701,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.Obric:
         pools[i++] = new ObricPoolCode(readObricRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.YBera:
+        pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -1283,6 +1295,16 @@ function readObricRPool(
     isLocked,
     diff,
   )
+}
+
+function readYBeraRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): YBERAPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  return new YBERAPool(token0, token1)
 }
 
 export function comparePoolArrays(
