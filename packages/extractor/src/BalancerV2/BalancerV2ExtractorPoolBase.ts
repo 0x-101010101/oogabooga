@@ -689,6 +689,7 @@ export abstract class BalancerV2ExtractorPoolBase<
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-bearer-auth': 'ooga-booga-02-05-2025',
         },
         body: JSON.stringify({
           query: `{
