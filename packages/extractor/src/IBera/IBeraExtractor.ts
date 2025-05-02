@@ -380,6 +380,12 @@ export class IBeraExtractor {
         ...update,
       }
     } else {
+      if (update.feeReceivorBalance !== undefined) {
+        logger.info('IBeraExt: Updating feeReceivorBalance', {
+          pendingPatch,
+          update,
+        })
+      }
       // Merge the updates
       pendingPatch = {
         ...pendingPatch,
@@ -487,6 +493,15 @@ export class IBeraExtractor {
         const feeReceivorArgs = args as EventTypes<
           typeof IBeraFeeReceivorAbi
         >['Sweep']['args']
+
+        logger.info('IBeraExt: Updating feeReceivorBalance', {
+          before: poolTracker.poolCode.pool.feeReceivorBalance,
+          after:
+            poolTracker.poolCode.pool.feeReceivorBalance -
+            (feeReceivorArgs.amount + feeReceivorArgs.fees),
+          args: feeReceivorArgs,
+          log,
+        })
         poolTracker.poolCode.pool.feeReceivorBalance -=
           feeReceivorArgs.amount + feeReceivorArgs.fees
         poolTracker.poolCode.pool.shareholderFees += feeReceivorArgs.fees
@@ -570,6 +585,13 @@ export class IBeraExtractor {
       }
 
       if (patch.feeReceivorBalance !== undefined) {
+        logger.info('IBeraExt: Patching feeReceivorBalance', {
+          before: this.poolTracker.poolCode.pool.feeReceivorBalance,
+          after:
+            this.poolTracker.poolCode.pool.feeReceivorBalance +
+            patch.feeReceivorBalance,
+        })
+
         this.poolTracker.poolCode.pool.feeReceivorBalance +=
           patch.feeReceivorBalance
       }
