@@ -72,7 +72,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: 200,
+      pollingInterval: IS_PROD ? 400 : 1_000,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),

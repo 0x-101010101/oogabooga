@@ -165,8 +165,9 @@ export class LogFilter2 {
         },
       )
     } else {
-      this.unWatchBlocks = this.client.watchBlocks({
-        onBlock: (block) => {
+      this.unWatchBlocks = this.client.watchBlockNumber({
+        onBlockNumber: async (blockNumber) => {
+          const block = await this.client.getBlock({ blockNumber })
           this.addBlock(block, true).then(() => {
             this.blockEmitter.emit('new-block', Number(block.number))
           })
