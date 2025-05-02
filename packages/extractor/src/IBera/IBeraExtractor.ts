@@ -482,7 +482,7 @@ export class IBeraExtractor {
           typeof IBeraFeeReceivorAbi
         >['Sweep']['args']
         this.handleDeferredEvent(log.blockNumber!, {
-          feeReceivorBalance: -(feeReceivorArgs.amount + feeReceivorArgs.fees),
+          feeReceivorBalance: -feeReceivorArgs.amount,
           shareholderFees: feeReceivorArgs.fees,
         })
       }
@@ -493,17 +493,7 @@ export class IBeraExtractor {
         const feeReceivorArgs = args as EventTypes<
           typeof IBeraFeeReceivorAbi
         >['Sweep']['args']
-
-        logger.info('IBeraExt: Updating feeReceivorBalance', {
-          before: poolTracker.poolCode.pool.feeReceivorBalance,
-          after:
-            poolTracker.poolCode.pool.feeReceivorBalance -
-            (feeReceivorArgs.amount + feeReceivorArgs.fees),
-          args: feeReceivorArgs,
-          log,
-        })
-        poolTracker.poolCode.pool.feeReceivorBalance -=
-          feeReceivorArgs.amount + feeReceivorArgs.fees
+        poolTracker.poolCode.pool.feeReceivorBalance -= feeReceivorArgs.amount
         poolTracker.poolCode.pool.shareholderFees += feeReceivorArgs.fees
       }
     }

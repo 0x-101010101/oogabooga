@@ -51,7 +51,7 @@ export class IBeraRPool extends RPool {
     if (!direction) {
       const feeShareHolders = Number(this.feeShareholders)
       const feeReceivorBalance = Number(this.feeReceivorBalance)
-      const shareholderFees = Number(this.feeShareholders)
+      const shareholderFees = Number(this.shareholderFees)
       const totalSupply = Number(this.totalSupply)
 
       let compoundAmount = feeReceivorBalance - shareholderFees
