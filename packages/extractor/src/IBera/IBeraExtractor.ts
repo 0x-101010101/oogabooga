@@ -12,11 +12,14 @@ import {
   containsToken,
 } from '@oogabooga/graph'
 import { IBeraRPool, type RToken } from '@oogabooga/graph/tines'
-import type { Address } from 'abitype'
-import type { EventType, LogFilter2, TokenManager } from 'src'
+import type {
+  EventType,
+  EventsPendingPatch,
+  LogFilter2,
+  TokenManager,
+} from 'src'
 import invariant from 'tiny-invariant'
 import {
-  type ContractEventArgs,
   type Log,
   type PublicClient,
   decodeEventLog,
@@ -25,27 +28,13 @@ import {
 import { IBeraAbi } from './IBeraAbi'
 import { IBeraEvents } from './IBeraEvents'
 import { IBeraFeeReceivorAbi } from './IBeraFeeReceivorAbi'
-
-export type FactoryIBera = {
-  IBERA: Address
-  receivor: Address
-  updateInterval: number
-}
-
-export type IBeraPoolState = {
-  latestSnapshotBlock: number
-  poolCode: IBeraPoolCode
-}
-
-const isIBeraSweepEvent = (
-  log: Log,
-  factory: FactoryIBera,
-  args:
-    | ContractEventArgs<typeof IBeraAbi, 'Sweep'>
-    | ContractEventArgs<typeof IBeraFeeReceivorAbi, 'Sweep'>,
-): args is ContractEventArgs<typeof IBeraAbi, 'Sweep'> => {
-  return isAddressEqual(log.address, factory.IBERA)
-}
+import {
+  type EventTypes,
+  type FactoryIBera,
+  type IBeraPoolTracker,
+  PoolStatus,
+  type ValidAddingOrUpdatingIBeraPoolTracker,
+} from './types'
 
 export class IBeraExtractor {
   readonly logPrefix = 'IBera:'
@@ -56,7 +45,9 @@ export class IBeraExtractor {
   iberaRToken?: RToken
 
   // Key is the pool address
-  pool: IBeraPoolState | null = null
+  poolTracker: IBeraPoolTracker | null = null
+
+  deferredEvents: Map<bigint, EventsPendingPatch> = new Map()
   started = false
 
   constructor(
@@ -123,9 +114,8 @@ export class IBeraExtractor {
       topics: log.topics,
     })
 
-    if (!this.pool) {
-      // since there is only one pool to track, there is no need to do this. It will be done during the start method
-      return 'eventKnown'
+    if (!this.poolTracker || this.poolTracker.status === PoolStatus.Invalid) {
+      return 'eventIgnore'
     }
 
     if (log.removed) {
@@ -134,61 +124,26 @@ export class IBeraExtractor {
     }
 
     let eventType: EventType
-    if (log.blockNumber <= this.pool.latestSnapshotBlock) {
-      return 'eventIgnore'
-    }
 
     switch (eventName) {
       case 'Mint': {
-        if (!isAddressEqual(log.address, this.factory.IBERA)) {
-          eventType = 'eventIgnore'
-          break
-        }
-        this.pool.poolCode.pool.handleMint(args)
-        eventType = 'eventKnown'
+        eventType = this.handleMint(this.poolTracker, log, args)
         break
       }
       case 'Burn': {
-        if (!isAddressEqual(log.address, this.factory.IBERA)) {
-          eventType = 'eventIgnore'
-          break
-        }
-        this.pool.poolCode.pool.handleBurn(args)
-        eventType = 'eventKnown'
+        eventType = this.handleBurn(this.poolTracker, log, args)
         break
       }
       case 'Sweep': {
-        if (
-          !isAddressEqual(log.address, this.factory.IBERA) &&
-          !isAddressEqual(log.address, this.factory.receivor)
-        ) {
-          eventType = 'eventIgnore'
-          break
-        }
-        if (isIBeraSweepEvent(log, this.factory, args)) {
-          this.pool.poolCode.pool.handleIBERASweep(args)
-        } else {
-          this.pool.poolCode.pool.handleReceivorSweep(args)
-        }
-        eventType = 'eventKnown'
+        eventType = this.handleSweep(this.poolTracker, log, args)
         break
       }
       case 'SetFeeShareholders': {
-        if (!isAddressEqual(log.address, this.factory.IBERA)) {
-          eventType = 'eventIgnore'
-          break
-        }
-        this.pool.poolCode.pool.handleSetFeeShareHolders(args)
-        eventType = 'eventKnown'
+        eventType = this.handleSetFeeShareHolders(this.poolTracker, log, args)
         break
       }
       case 'Collect': {
-        if (!isAddressEqual(log.address, this.factory.receivor)) {
-          eventType = 'eventIgnore'
-          break
-        }
-        this.pool.poolCode.pool.handleCollect(args)
-        eventType = 'eventKnown'
+        eventType = this.handleCollect(this.poolTracker, log)
         break
       }
       default: {
@@ -200,13 +155,27 @@ export class IBeraExtractor {
     return eventType
   }
 
-  async updateIBeraState() {
-    const [err, data] = await this.fetchIBeraState()
-    if (err) {
-      throw err
+  private async updateIBeraState() {
+    if (this.poolTracker?.status === PoolStatus.Adding) return
+
+    this.poolTracker = {
+      status: PoolStatus.Adding,
     }
 
-    this.pool = data
+    const [err, data] = await this.fetchIBeraState()
+    if (err) {
+      this.poolTracker = {
+        status: PoolStatus.Invalid,
+      }
+      throw err
+    }
+    this.poolTracker = {
+      status: PoolStatus.Valid,
+      poolCode: data.poolCode,
+      latestBlockUpdate: data.latestBlockUpdate,
+    }
+
+    this.applyPendingPatches()
   }
 
   async start() {
@@ -224,7 +193,7 @@ export class IBeraExtractor {
 
     await this.updateIBeraState()
 
-    this.checkReceivorBalance()
+    this.syncReceivorBalance()
 
     this.started = true
 
@@ -235,11 +204,15 @@ export class IBeraExtractor {
     )
   }
 
-  private async checkReceivorBalance() {
-    // Only start after interval
+  private async syncReceivorBalance() {
+    if (!this.poolTracker || this.poolTracker.status !== PoolStatus.Valid)
+      return
+
     await Bun.sleep(this.factory.updateInterval)
 
     while (true) {
+      // we do not set the pool status as Invalid, we let it run, otherwise one fail balance update will invalidate the pool completely
+      this.poolTracker.status = PoolStatus.Updating
       const [errBlock, blockNumber] = await safeReliableTry(async () =>
         this.client.getBlockNumber(),
       )
@@ -260,10 +233,10 @@ export class IBeraExtractor {
       )
 
       if (!errBalance) {
-        if (this.pool) {
-          this.pool.latestSnapshotBlock = Number(blockNumber)
-          this.pool.poolCode.pool.updateReceivorBalance(feeReceivorBalance)
-        }
+        this.poolTracker.poolCode.pool.updateReceivorBalance(feeReceivorBalance)
+        this.poolTracker.latestBlockUpdate = blockNumber
+        this.applyPendingPatches()
+        this.poolTracker.status = PoolStatus.Valid
         logger.info(`${this.logPrefix}: Updated receivor balance`)
       } else {
         logger.error(
@@ -275,7 +248,10 @@ export class IBeraExtractor {
     }
   }
 
-  public async fetchIBeraState(): SafePromise<IBeraPoolState> {
+  private async fetchIBeraState(): SafePromise<{
+    poolCode: IBeraPoolCode
+    latestBlockUpdate: bigint
+  }> {
     invariant(this.iberaRToken, 'IBERA token could not be found')
     // Get current block number
     const [errBlock, blockNumber] = await safeReliableTry(async () =>
@@ -339,8 +315,8 @@ export class IBeraExtractor {
     const [deposits, totalSupply, feeShareholders, shareholderFees] = stateData
 
     invariant(this.client.chain !== undefined, 'Unsupported chain id')
+
     return safeResult({
-      latestSnapshotBlock: Number(blockNumber),
       poolCode: new IBeraPoolCode(
         new IBeraRPool(
           this.factory.IBERA,
@@ -353,6 +329,7 @@ export class IBeraExtractor {
           feeShareholders,
         ),
       ),
+      latestBlockUpdate: blockNumber,
     })
   }
 
@@ -381,13 +358,237 @@ export class IBeraExtractor {
   }
 
   getCurrentPoolCodes(): IBeraPoolCode[] {
-    if (!this.pool) {
+    if (!this.poolTracker || this.poolTracker.status !== PoolStatus.Valid) {
       return []
     }
-    return [this.pool.poolCode]
+    return [this.poolTracker.poolCode]
   }
 
   isStarted(): boolean {
     return this.started
+  }
+
+  private handleDeferredEvent(
+    blockNumber: bigint,
+    update: Partial<EventsPendingPatch>,
+  ) {
+    let pendingPatch = this.deferredEvents.get(blockNumber)
+
+    if (!pendingPatch) {
+      pendingPatch = {
+        latestBlockUpdate: blockNumber,
+        ...update,
+      }
+    } else {
+      // Merge the updates
+      pendingPatch = {
+        ...pendingPatch,
+        ...update,
+        // For numeric values that need to be accumulated rather than overwritten
+        deposits: (pendingPatch.deposits || 0n) + (update.deposits || 0n),
+        totalSupply:
+          (pendingPatch.totalSupply || 0n) + (update.totalSupply || 0n),
+        feeReceivorBalance:
+          (pendingPatch.feeReceivorBalance || 0n) +
+          (update.feeReceivorBalance || 0n),
+        shareholderFees:
+          (pendingPatch.shareholderFees || 0n) + (update.shareholderFees || 0n),
+      }
+    }
+
+    this.deferredEvents.set(blockNumber, pendingPatch)
+  }
+
+  private handleMint(
+    poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
+    log: Log,
+    args: EventTypes<typeof IBeraAbi>['Mint']['args'],
+  ): EventType {
+    if (!isAddressEqual(log.address, this.factory.IBERA)) {
+      return 'eventIgnore'
+    }
+
+    if (
+      poolTracker.status === PoolStatus.Updating ||
+      poolTracker.status === PoolStatus.Adding
+    ) {
+      this.handleDeferredEvent(log.blockNumber!, {
+        deposits: args.amount,
+        totalSupply: args.shares,
+      })
+    } else {
+      poolTracker.poolCode.pool.deposits += args.amount
+      poolTracker.poolCode.pool.totalSupply += args.shares
+    }
+
+    return 'eventKnown'
+  }
+
+  private handleBurn(
+    poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
+    log: Log,
+    args: EventTypes<typeof IBeraAbi>['Burn']['args'],
+  ) {
+    if (!isAddressEqual(log.address, this.factory.IBERA)) {
+      return 'eventIgnore'
+    }
+
+    if (
+      poolTracker.status === PoolStatus.Updating ||
+      poolTracker.status === PoolStatus.Adding
+    ) {
+      this.handleDeferredEvent(log.blockNumber!, {
+        deposits: -args.amount,
+        totalSupply: -args.shares,
+      })
+    } else {
+      poolTracker.poolCode.pool.deposits -= args.amount
+      poolTracker.poolCode.pool.totalSupply -= args.shares
+    }
+
+    return 'eventKnown'
+  }
+
+  private handleSweep(
+    poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
+    log: Log,
+    args:
+      | EventTypes<typeof IBeraAbi>['Sweep']['args']
+      | EventTypes<typeof IBeraFeeReceivorAbi>['Sweep']['args'],
+  ) {
+    if (
+      !isAddressEqual(log.address, this.factory.IBERA) &&
+      !isAddressEqual(log.address, this.factory.receivor)
+    ) {
+      return 'eventIgnore'
+    }
+
+    if (
+      poolTracker.status === PoolStatus.Updating ||
+      poolTracker.status === PoolStatus.Adding
+    ) {
+      if (isAddressEqual(log.address, this.factory.IBERA)) {
+        this.handleDeferredEvent(log.blockNumber!, {
+          deposits: args.amount,
+        })
+      } else {
+        const feeReceivorArgs = args as EventTypes<
+          typeof IBeraFeeReceivorAbi
+        >['Sweep']['args']
+        this.handleDeferredEvent(log.blockNumber!, {
+          feeReceivorBalance: -(feeReceivorArgs.amount + feeReceivorArgs.fees),
+          shareholderFees: feeReceivorArgs.fees,
+        })
+      }
+    } else {
+      if (isAddressEqual(log.address, this.factory.IBERA)) {
+        poolTracker.poolCode.pool.deposits += args.amount
+      } else {
+        const feeReceivorArgs = args as EventTypes<
+          typeof IBeraFeeReceivorAbi
+        >['Sweep']['args']
+        poolTracker.poolCode.pool.feeReceivorBalance -=
+          feeReceivorArgs.amount + feeReceivorArgs.fees
+        poolTracker.poolCode.pool.shareholderFees += feeReceivorArgs.fees
+      }
+    }
+
+    return 'eventKnown'
+  }
+
+  private handleSetFeeShareHolders(
+    poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
+    log: Log,
+    args: EventTypes<typeof IBeraAbi>['SetFeeShareholders']['args'],
+  ) {
+    if (!isAddressEqual(log.address, this.factory.IBERA)) {
+      return 'eventIgnore'
+    }
+
+    if (
+      poolTracker.status === PoolStatus.Updating ||
+      poolTracker.status === PoolStatus.Adding
+    ) {
+      this.handleDeferredEvent(log.blockNumber!, {
+        feeShareholders: args.to,
+      })
+    } else {
+      poolTracker.poolCode.pool.feeShareholders = Number(args.to)
+    }
+
+    return 'eventKnown'
+  }
+
+  private handleCollect(
+    poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
+    log: Log,
+  ) {
+    if (!isAddressEqual(log.address, this.factory.receivor)) {
+      return 'eventIgnore'
+    }
+
+    if (
+      poolTracker.status === PoolStatus.Updating ||
+      poolTracker.status === PoolStatus.Adding
+    ) {
+      this.handleDeferredEvent(log.blockNumber!, {
+        shareholderFees:
+          poolTracker.status === PoolStatus.Updating
+            ? -poolTracker.poolCode.pool.shareholderFees
+            : 0n,
+      })
+    } else {
+      poolTracker.poolCode.pool.shareholderFees = 0n
+    }
+
+    return 'eventKnown'
+  }
+
+  private applyPendingPatches() {
+    if (!this.poolTracker || this.poolTracker.status !== PoolStatus.Valid) {
+      return
+    }
+
+    // Sort the entries by block number
+    const sortedEntries = Array.from(this.deferredEvents.entries()).sort(
+      ([blockA], [blockB]) => Number(blockA - blockB),
+    )
+
+    for (const [blockNumber, patch] of sortedEntries) {
+      if (blockNumber <= this.poolTracker.latestBlockUpdate) {
+        // Skip patches that are older than or equal to our current state
+        continue
+      }
+
+      // Apply the patch
+      if (patch.deposits !== undefined) {
+        this.poolTracker.poolCode.pool.deposits += patch.deposits
+      }
+
+      if (patch.totalSupply !== undefined) {
+        this.poolTracker.poolCode.pool.totalSupply += patch.totalSupply
+      }
+
+      if (patch.feeReceivorBalance !== undefined) {
+        this.poolTracker.poolCode.pool.feeReceivorBalance +=
+          patch.feeReceivorBalance
+      }
+
+      if (patch.shareholderFees !== undefined) {
+        this.poolTracker.poolCode.pool.shareholderFees += patch.shareholderFees
+      }
+
+      if (patch.feeShareholders !== undefined) {
+        this.poolTracker.poolCode.pool.feeShareholders = Number(
+          patch.feeShareholders,
+        )
+      }
+
+      // Update the latest block
+      this.poolTracker.latestBlockUpdate = blockNumber
+    }
+
+    // Clear the deferred events
+    this.deferredEvents.clear()
   }
 }

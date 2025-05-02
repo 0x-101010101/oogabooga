@@ -94,50 +94,6 @@ export class IBeraRPool extends RPool {
     this.feeReceivorBalance = receivorBalance
   }
 
-  public handleMint({
-    amount,
-    shares,
-  }: { receiver: Address; amount: bigint; shares: bigint }) {
-    this.deposits += amount
-    this.totalSupply += shares
-  }
-
-  public handleBurn({
-    amount,
-    shares,
-  }: {
-    receiver: Address
-    nonce: bigint
-    amount: bigint
-    shares: bigint
-    fee: bigint
-  }) {
-    this.deposits -= amount
-    this.totalSupply -= shares
-  }
-
-  public handleIBERASweep({ amount }: { amount: bigint }) {
-    this.deposits += amount
-  }
-  public handleReceivorSweep({
-    amount,
-    fees,
-  }: { receiver: Address; amount: bigint; fees: bigint }) {
-    this.feeReceivorBalance -= amount + fees
-    this.shareholderFees += fees
-  }
-  public handleSetFeeShareHolders({ to }: { from: number; to: number }) {
-    this.feeShareholders = Number(to)
-  }
-  public handleCollect(_args: {
-    receiver: Address
-    amount: bigint
-    sharesMinted: bigint
-  }) {
-    // Already accounted in sweep
-    this.shareholderFees = 0n
-  }
-
   calcOutByIn(
     amountIn: number,
     direction: boolean,

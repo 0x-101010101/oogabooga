@@ -24,7 +24,8 @@ import {
   HoneySwapExtractor,
   HoneySwapExtractorV2,
 } from './HoneySwap'
-import { type FactoryIBera, IBeraExtractor } from './IBera/IBeraExtractor'
+import type { FactoryIBera } from './IBera'
+import { IBeraExtractor } from './IBera/IBeraExtractor'
 import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
