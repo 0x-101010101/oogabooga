@@ -6,8 +6,11 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { type Address, ConsoleKit } from 'brahma-console-kit'
-import type { Hex } from 'viem'
-import { isTwapApiSupportedChainId as isSupportedChainId } from '../../config'
+import { type Hex, encodeFunctionData, erc20Abi } from 'viem'
+import {
+  type TwapApiSupportedChainId,
+  isTwapApiSupportedChainId as isSupportedChainId,
+} from '../../config'
 
 export class OBTwapOnboard {
   public kit: ConsoleKit
@@ -300,6 +303,35 @@ export class OBTwapOnboard {
       return safeError(error)
     }
     return safeResult({ trades })
+  }
+
+  async withdrawFromConsoleAccount(
+    consoleAddress: Address,
+    chainId: TwapApiSupportedChainId,
+    eoa: Address,
+    to: Address,
+    balance: bigint,
+  ) {
+    const [error, txData] = await safeTry(
+      this.core.newSafeTransactionWithSingleThreshold(
+        eoa,
+        consoleAddress,
+        chainId,
+        [
+          {
+            to,
+            data: encodeFunctionData({
+              abi: erc20Abi,
+              functionName: 'transfer',
+              args: [eoa, balance],
+            }),
+            value: '0',
+            operation: 0,
+          },
+        ],
+      ),
+    )
+    return error ? safeError(error) : safeResult(txData)
   }
 
   async pollDeploymentStatus(deploymentTaskId: string, chainId: number) {

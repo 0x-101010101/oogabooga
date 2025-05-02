@@ -16,6 +16,7 @@ import {
   subscribeToAutomationSchema,
   userAccountSchema,
   userAutomationsSchema,
+  userCancellationSchema,
   userSubAccountSchema,
   userTradesSchema,
   userWithdrawSchema,
@@ -175,6 +176,35 @@ export const twap = new Elysia()
           }
 
           return cancelMeta
+        },
+        { body: userCancellationSchema },
+      )
+      .post(
+        '/withdraw',
+        async ({ set, error, body }) => {
+          set.headers['cache-control'] = 'no-store, s-maxage=200'
+
+          if (!isSupportedChainId(body.chainId)) {
+            return error(400, '[Twap API]: invalid chainId')
+          }
+
+          const [withdrawError, result] =
+            await twapService.withdrawFromConsoleAccount(
+              body.consoleAddress,
+              body.chainId,
+              body.eoa,
+              body.token,
+              BigInt(body.amount),
+            )
+
+          if (withdrawError) {
+            return error(
+              400,
+              `[Twap API]: Withdraw failed - ${withdrawError.message}`,
+            )
+          }
+
+          return result
         },
         { body: userWithdrawSchema },
       ),

@@ -67,7 +67,7 @@ export const subscribeToAutomationSchema = t.Object({
   existingConsoleAddress: tAddress(),
 })
 
-export const userWithdrawSchema = t.Object({
+export const userCancellationSchema = t.Object({
   chainId: t.Number(),
   existingConsoleAddress: tAddress(),
   eoa: tAddress(),
@@ -75,4 +75,12 @@ export const userWithdrawSchema = t.Object({
   consoleAddress: tAddress(),
   targetToken: tAddress(),
   allocatedToken: tAddress(),
+})
+
+export const userWithdrawSchema = t.Object({
+  chainId: t.Number(),
+  eoa: tAddress(),
+  token: tAddress(),
+  consoleAddress: tAddress(),
+  amount: t.String(),
 })
