@@ -508,6 +508,9 @@ export class ExtractorClient {
 
   private async fetchToken(addr: string): Promise<Token | undefined> {
     try {
+      // Ignore if it is the old native address
+      if (addr.toLowerCase() === '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')
+        return
       if (this.debugPrint) logger.info(`${this.extractorServer}/token/${addr}`)
       const resp = await fetch(`${this.extractorServer}/token/${addr}`)
       if (resp.status === 422) return // token don't exist
