@@ -103,7 +103,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryOrigamiV2: factoryOrigamiV2(),
     factoryOpenState: factoryOpenState(),
     factoryPendle: factoryPendle(),
-    factoryIBera: IS_PROD ? undefined : factoryIBera(ChainId.BERACHAIN),
+    factoryIBera: factoryIBera(ChainId.BERACHAIN),
     factoryObric: factoryObric(ChainId.BERACHAIN),
     factoryStaticPool: factoryStaticPools(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
