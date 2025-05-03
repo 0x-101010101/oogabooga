@@ -143,7 +143,7 @@ export class IBeraExtractor {
         break
       }
       case 'Collect': {
-        eventType = this.handleCollect(this.poolTracker, log)
+        eventType = this.handleCollect(this.poolTracker, log, args)
         break
       }
       default: {
@@ -482,7 +482,12 @@ export class IBeraExtractor {
           typeof IBeraFeeReceivorAbi
         >['Sweep']['args']
         this.handleDeferredEvent(log.blockNumber!, {
-          feeReceivorBalance: -feeReceivorArgs.amount,
+          feeReceivorBalance:
+            poolTracker.status === PoolStatus.Updating
+              ? feeReceivorArgs.fees +
+                poolTracker.poolCode.pool.shareholderFees -
+                poolTracker.poolCode.pool.feeReceivorBalance
+              : 0n,
           shareholderFees: feeReceivorArgs.fees,
         })
       }
@@ -493,7 +498,8 @@ export class IBeraExtractor {
         const feeReceivorArgs = args as EventTypes<
           typeof IBeraFeeReceivorAbi
         >['Sweep']['args']
-        poolTracker.poolCode.pool.feeReceivorBalance -= feeReceivorArgs.amount
+        poolTracker.poolCode.pool.feeReceivorBalance =
+          feeReceivorArgs.fees + poolTracker.poolCode.pool.shareholderFees
         poolTracker.poolCode.pool.shareholderFees += feeReceivorArgs.fees
       }
     }
@@ -527,6 +533,7 @@ export class IBeraExtractor {
   private handleCollect(
     poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
     log: Log,
+    args: EventTypes<typeof IBeraFeeReceivorAbi>['Collect']['args'],
   ) {
     if (!isAddressEqual(log.address, this.factory.receivor)) {
       return 'eventIgnore'
@@ -541,9 +548,14 @@ export class IBeraExtractor {
           poolTracker.status === PoolStatus.Updating
             ? -poolTracker.poolCode.pool.shareholderFees
             : 0n,
+        feeReceivorBalance:
+          poolTracker.status === PoolStatus.Updating
+            ? -poolTracker.poolCode.pool.shareholderFees
+            : 0n,
       })
     } else {
       poolTracker.poolCode.pool.shareholderFees = 0n
+      poolTracker.poolCode.pool.feeReceivorBalance -= args.amount
     }
 
     return 'eventKnown'
