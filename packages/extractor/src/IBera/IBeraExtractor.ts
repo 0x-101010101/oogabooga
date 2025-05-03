@@ -390,7 +390,6 @@ export class IBeraExtractor {
       pendingPatch = {
         ...pendingPatch,
         ...update,
-        // For numeric values that need to be accumulated rather than overwritten
         deposits: (pendingPatch.deposits || 0n) + (update.deposits || 0n),
         totalSupply:
           (pendingPatch.totalSupply || 0n) + (update.totalSupply || 0n),
