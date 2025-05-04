@@ -10,7 +10,7 @@
   "dependencies": {
     "@ponder/client": "^0.10.19",
     "drizzle-orm": "0.41.0",
-    "ponder": "0.10.19",
+    "ponder": "0.10.24",
     "viem": "2.28.3"
   },
   "devDependencies": {
