@@ -1,3 +1,4 @@
+import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { AbiEvent, Address } from 'abitype'
 import type { BlockEmitter } from 'src'
@@ -167,7 +168,14 @@ export class LogFilter2 {
     } else {
       this.unWatchBlocks = this.client.watchBlockNumber({
         onBlockNumber: async (blockNumber) => {
-          const block = await this.client.getBlock({ blockNumber })
+          const [err, block] = await safeTry(
+            this.client.getBlock({ blockNumber }),
+          )
+          if (err) {
+            logger.warning(`Block not found ${blockNumber}`, err)
+            return
+          }
+
           this.addBlock(block, true).then(() => {
             this.blockEmitter.emit('new-block', Number(block.number))
           })

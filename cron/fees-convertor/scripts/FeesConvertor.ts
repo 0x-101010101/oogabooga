@@ -147,34 +147,36 @@ export class FeesConvertor {
     ])
 
     return (
-      [
-        ...routerBalances.map(({ token, balance }) => ({
-          token,
-          balance,
-          feeHolder: FeeHolder.OB_ROUTER,
-        })),
-        ...vaultBalances.map(({ token, balance }) => ({
-          token,
-          balance,
-          feeHolder: FeeHolder.OB_FEE_VAULT,
-        })),
-        {
-          token: NATIVE_TOKEN_ADDRESS,
-          balance: routerNativeBalance,
-          feeHolder: FeeHolder.OB_ROUTER,
-        },
-        {
-          token: NATIVE_TOKEN_ADDRESS,
-          balance: vaultNativeBalance,
-          feeHolder: FeeHolder.OB_FEE_VAULT,
-        },
-      ] satisfies FeeHolderTokenBalance[]
-    )
-    // Filter out tokens that are present in the IGNORED_TOKENS blacklist
-    .filter(({ token }) =>
-      IGNORED_TOKENS.every(
-        (ignored) => !isAddressEqual(ignored, getAddress(token)),
-      ),
+      (
+        [
+          ...routerBalances.map(({ token, balance }) => ({
+            token,
+            balance,
+            feeHolder: FeeHolder.OB_ROUTER,
+          })),
+          ...vaultBalances.map(({ token, balance }) => ({
+            token,
+            balance,
+            feeHolder: FeeHolder.OB_FEE_VAULT,
+          })),
+          {
+            token: NATIVE_TOKEN_ADDRESS,
+            balance: routerNativeBalance,
+            feeHolder: FeeHolder.OB_ROUTER,
+          },
+          {
+            token: NATIVE_TOKEN_ADDRESS,
+            balance: vaultNativeBalance,
+            feeHolder: FeeHolder.OB_FEE_VAULT,
+          },
+        ] satisfies FeeHolderTokenBalance[]
+      )
+        // Filter out tokens that are present in the IGNORED_TOKENS blacklist
+        .filter(({ token }) =>
+          IGNORED_TOKENS.every(
+            (ignored) => !isAddressEqual(ignored, getAddress(token)),
+          ),
+        )
     )
   }
 
