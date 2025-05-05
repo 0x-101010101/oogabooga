@@ -691,9 +691,10 @@ export class Graph {
         addVertice(vTo, vFrom.price * p)
       } catch (err) {
         // Continue next for popping
-        logger.error(
-          `Failed to get pricing for pool so skipping ${bestEdge.pool}`,
+        logger.info(
+          `Failed to get pricing for pool so skipping: ${err}`,
           err,
+          bestEdge.pool,
         )
       }
     }

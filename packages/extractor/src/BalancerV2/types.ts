@@ -11,12 +11,6 @@ export enum SupportedPoolTypes {
   FX = 'FX',
 }
 
-export enum BeraSwapPoolTypes {
-  COMPOSABLE_STABLE = 'COMPOSABLE_STABLE',
-  WEIGHTED = 'WEIGHTED',
-  FX = 'FX',
-}
-
 export type PoolSubgraphData = {
   id: string
   address: Address
@@ -143,23 +137,27 @@ export const poolSubgraphDataResponseSchema = z.object({
   }),
 })
 
-export const poolSubgraphBeraSwapResponseSchema = z.object({
+export const poolSubgraphBerachainSwapResponseSchema = z.object({
   data: z.object({
-    poolGetPools: z.array(
-      z.object({
-        id: z.string(),
-        address: zAddress,
-        type: z.enum([
-          BeraSwapPoolTypes.COMPOSABLE_STABLE,
-          BeraSwapPoolTypes.WEIGHTED,
-          BeraSwapPoolTypes.FX,
-        ]),
-        allTokens: z.array(
-          z.object({
-            address: zAddress,
+    balancerFactoryPoolCreations: z.object({
+      items: z.array(
+        z.object({
+          id: z.string(),
+          address: zAddress,
+          poolType: z.string(),
+          balancerPoolTokens: z.object({
+            items: z.array(
+              z.object({
+                address: zAddress,
+              }),
+            ),
           }),
-        ),
+        }),
+      ),
+      pageInfo: z.object({
+        hasNextPage: z.boolean(),
+        endCursor: z.string().nullable(),
       }),
-    ),
+    }),
   }),
 })
