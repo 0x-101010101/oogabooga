@@ -104,7 +104,27 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   override calcOutByIn(amountIn: number, direction: boolean) {
-    if (direction) return this._calcOutByIn(amountIn, true)
+    if (direction) {
+      if (
+        this.token0.address.toLowerCase() ===
+        '0x549943e04f40284185054145c6E4e9568C1D3241'.toLowerCase()
+      ) {
+        throw new LowLiquidityError(
+          'Insufficient liquidity',
+          'Insufficient liquidity',
+        )
+      }
+      return this._calcOutByIn(amountIn, true)
+    }
+    if (
+      this.token0.address.toLowerCase() ===
+      '0x688e72142674041f8f6Af4c808a4045cA1D6aC82'.toLowerCase()
+    ) {
+      throw new LowLiquidityError(
+        'Insufficient liquidity',
+        'Insufficient liquidity',
+      )
+    }
     const res = this._calcOutByIn(amountIn, false)
     this.checkLiquidity(res.out)
     return res
