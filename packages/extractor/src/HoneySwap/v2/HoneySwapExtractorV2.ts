@@ -764,7 +764,7 @@ export class HoneySwapExtractorV2 {
         this.assetRelativeCaps,
       )
       const p = new HoneySwapPoolCodeV2(pc, this.factory.provider)
-      this.poolMap.set(pool.address, {
+      this.poolMap.set(getAddress(pool.token0.address), {
         collateralVault: pool.address,
         poolCode: p,
         latestReserveBlock: 0,
