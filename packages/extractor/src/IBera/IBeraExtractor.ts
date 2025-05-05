@@ -143,7 +143,7 @@ export class IBeraExtractor {
         break
       }
       case 'Collect': {
-        eventType = this.handleCollect(this.poolTracker, log, args)
+        eventType = this.handleCollect(this.poolTracker, log)
         break
       }
       default: {
@@ -532,7 +532,6 @@ export class IBeraExtractor {
   private handleCollect(
     poolTracker: ValidAddingOrUpdatingIBeraPoolTracker,
     log: Log,
-    args: EventTypes<typeof IBeraFeeReceivorAbi>['Collect']['args'],
   ) {
     if (!isAddressEqual(log.address, this.factory.receivor)) {
       return 'eventIgnore'
@@ -553,8 +552,22 @@ export class IBeraExtractor {
             : 0n,
       })
     } else {
-      poolTracker.poolCode.pool.shareholderFees = 0n
-      poolTracker.poolCode.pool.feeReceivorBalance -= args.amount
+      safeReliableTry(() =>
+        this.client.getBalance({
+          address: this.factory.receivor,
+        }),
+      ).then(([errBalance, feeReceivorBalance]) => {
+        if (errBalance) {
+          logger.error(
+            `${this.logPrefix} Collect event on demand balance fetch failed`,
+            errBalance,
+          )
+          return
+        }
+
+        poolTracker.poolCode.pool.shareholderFees = 0n
+        poolTracker.poolCode.pool.feeReceivorBalance = feeReceivorBalance
+      })
     }
 
     return 'eventKnown'

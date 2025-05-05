@@ -329,7 +329,7 @@ export function factoryIBera(chainId: IBeraSupportedChainId): FactoryIBera {
   return {
     IBERA: IBERA_CONVERT_ADDRESS[chainId],
     receivor: '0xf6a4A6aCECd5311327AE3866624486b6179fEF97',
-    updateInterval: 60 * 1_000, // 1 minute
+    updateInterval: 45 * 1_000, // 45 seconds
   }
 }
 
