@@ -4,6 +4,7 @@ import {
   zEVMPrivateKey,
 } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
+import type { Address } from 'viem'
 
 export const {
   ROUTER_API_URL,
@@ -37,3 +38,31 @@ export const MAX_SLIPPAGE = 0.01
 if (NODE_ENV !== 'production') {
   throw new Error('Fee conversion can only run for production')
 }
+
+export const IGNORED_TOKENS = [
+  '0xf4c79d0a55fdd8f9dfd13a88f7b0016b2b15d162',
+  '0xfa21d8aaa6680402a91a09eb896f18e7e2dd159d',
+  // '0xd8711f912e52a78d0ddd13fca2555700c31d61f4', pt dwbera
+  // '0xd70dbc661237851cb115e2cd89fe1150b66ae9c4', brberaeth check further
+  // '0xd6d737d89931ab7b3dcae526b36af203ee44212b', brWETH check further
+  '0xccb76e62864c94cd05815cddc75a3f745bd55724',
+  '0xc0da276504911d287806dc07fbb5f9238bedb176',
+  '0xb32d6f4732d82f7a22c5faf1b4bdf3530637b5fb',
+  '0xb2d474be986ab7bc0b921211023edb06537b4271',
+  '0xb25b94c0336bb063ac4d8401410f08682c7fa2c0',
+  // '0xaa97d791afc02af30cf0b046172bb05b3c306517', dwbera to withdraw
+  '0xa571cb338eb3b025c421d6f4408a2ce543ffecad',
+  '0x7b0a77a7e3e6dbcb9afe9a6c1f29460b30a719e0',
+  '0x6f8debee48aaf6590d6a0b070508e535eef16433',
+  '0x629ba613ca77bfa5146330aad68637ce38e24c2c',
+  '0x616bb37d9441aa2ff0015b4676d0ae9a124ef91c',
+  '0x4a02c510f5a02275e2f5175f7bc513a76537f3f2',
+  '0x3a67ab9c7ae9360e35975f138d279f10c2096170', // phishing, avoid
+  '0x331865bf2ea19e94bbf438cf4ee590cb6392e5a9',
+  '0x2b16fde2b7f9b3bbc80c6ae15b6cb7bf58a28c5f',
+  '0x11a36195deddbfbb2fa3792af9c067b8ad8320f1',
+  '0x0a7e1c522ad0da6daa4d401075a2df1dd2c0b996',
+  '0x08449abda37c67169946aab3cc2f7e3589439865',
+  '0x0461fa18a6af015984de30a208370aea6ae54573',
+  '0x02b4c0b62d71d975fb36684668175afae19952d5',
+] satisfies Address[]
