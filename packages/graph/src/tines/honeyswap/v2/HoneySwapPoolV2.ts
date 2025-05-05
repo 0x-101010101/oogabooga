@@ -1,4 +1,4 @@
-import type { Address } from 'viem'
+import { type Address, getAddress, isAddressEqual } from 'viem'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import {
   BasketModeError,
@@ -21,6 +21,15 @@ export class HoneySwapRPoolV2 extends RPool {
   public cappedGlobalMint: boolean
   public cappedGlobalRedeem: boolean
   public cappedRelative: boolean
+  public assetRelativeCaps: Record<
+    string,
+    {
+      relativeCap: bigint
+      refCollateral: Address
+      balance: bigint
+      refBalance: bigint
+    }
+  > = {}
 
   public mintFee: number
   public redeemFee: number
@@ -37,6 +46,15 @@ export class HoneySwapRPoolV2 extends RPool {
     cappedGlobalMint: boolean,
     cappedGlobalRedeem: boolean,
     cappedRelative: boolean,
+    assetRelativeCaps: Record<
+      string,
+      {
+        relativeCap: bigint
+        refCollateral: Address
+        balance: bigint
+        refBalance: bigint
+      }
+    >,
   ) {
     super(
       address,
@@ -57,6 +75,9 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedRelative = cappedRelative
     this.mintFee = mintFee
     this.redeemFee = redeemFee
+    this.assetRelativeCaps = assetRelativeCaps
+
+    // console.log(this)
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -95,6 +116,40 @@ export class HoneySwapRPoolV2 extends RPool {
 
   public updateGlobalCapRedeem(cappedGlobalRedeem: boolean): void {
     this.cappedGlobalRedeem = cappedGlobalRedeem
+  }
+
+  public isCappedRelative(amount: bigint) {
+    const vaultRelativeCapStates = Object.entries(this.assetRelativeCaps)
+
+    if (
+      isAddressEqual(
+        getAddress(this.token0.address),
+        getAddress(Object.values(this.assetRelativeCaps)[0]?.refCollateral!),
+      )
+    ) {
+      for (const [asset, state] of vaultRelativeCapStates) {
+        const refCollateral = state.refCollateral as Address
+
+        if (asset === this.token0.address) {
+          continue
+        }
+        if (isAddressEqual(getAddress(asset), getAddress(refCollateral))) {
+          continue
+        }
+
+        const balance = state.balance
+        const refBalance = state.refBalance
+
+        if (refBalance === BigInt(0)) {
+          if (balance === BigInt(0)) continue
+          return false
+        }
+
+        const weight = (balance * BigInt(1e18)) / (refBalance - amount)
+        if (!(weight <= state.relativeCap)) return false
+      }
+    }
+    return true
   }
 
   override calcInByOut(amountOut: number, direction: boolean) {
@@ -193,8 +248,8 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private checkRelativeCap = () => {
-    if (this.cappedRelative) {
+  private checkRelativeCap = (isCappedRelative: boolean) => {
+    if (!isCappedRelative) {
       throw new RelativeCapError(
         this.uniqueID(),
         `HoneySwap V2: Relative Cap exceeded (Redeem)`,
@@ -202,10 +257,13 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private checkBasketModeAndCaps = (direction: boolean) => {
+  private checkBasketModeAndCaps = (direction: boolean, amount: bigint) => {
     this.checkBasketMode(direction)
     this.checkGlobalCap(direction)
-    if (!direction) this.checkRelativeCap()
+    if (!direction) {
+      const isCappedRelative = this.isCappedRelative(amount)
+      this.checkRelativeCap(isCappedRelative)
+    }
   }
 
   private applyFee(
@@ -225,7 +283,7 @@ export class HoneySwapRPoolV2 extends RPool {
 
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
-      this.checkBasketModeAndCaps(direction)
+      this.checkBasketModeAndCaps(direction, BigInt(amount))
 
       return {
         value: isAmountIn
@@ -243,12 +301,12 @@ export class HoneySwapRPoolV2 extends RPool {
         ? this.token0.decimals - this.token1.decimals
         : this.token1.decimals - this.token0.decimals
 
-    this.checkBasketModeAndCaps(direction)
-
-    const value = amount * 10 ** exponent
+    const value = Math.floor(amount * 10 ** exponent)
     const returnValue = isAmountIn
       ? this.applyFee(value, direction, true)
       : this.applyFee(value, direction, false)
+
+    this.checkBasketModeAndCaps(direction, BigInt(value))
 
     return {
       value: returnValue,

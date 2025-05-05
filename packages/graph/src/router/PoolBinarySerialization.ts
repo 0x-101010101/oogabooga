@@ -1,5 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
+import type { Address } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { Token } from '../currency/index.js'
 import {
@@ -302,6 +303,22 @@ export function serializePoolsBinary(
         stream.uint8(p.cappedGlobalMint ? 1 : 0)
         stream.uint8(p.cappedGlobalRedeem ? 1 : 0)
         stream.uint8(p.cappedRelative ? 1 : 0)
+
+        const obj = p.assetRelativeCaps
+
+        stream.uint16(Object.keys(obj).length)
+
+        for (const [mapKey, mapping] of Object.entries(obj)) {
+          stream.str16(mapKey)
+          stream.uint16(Object.keys(mapping).length)
+
+          for (const [key, value] of Object.entries(mapping)) {
+            stream.str16(key)
+            if (typeof value === 'string') {
+              stream.address(value)
+            } else stream.bigInt(value)
+          }
+        }
       } else if (pc instanceof MarginalPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -947,6 +964,24 @@ function readHoneySwapV2RPool(
   const cappedGlobalRedeem = stream.uint8() > 0
   const cappedRelative = stream.uint8() > 0
 
+  const numMappings = stream.uint16()
+
+  const deserializedObj: Record<string, Record<string, bigint | string>> = {}
+
+  for (let i = 0; i < numMappings; ++i) {
+    const mapKey = stream.str16()
+    const numKeyValuePairs = stream.uint16()
+    const deserializedMapping: Record<string, bigint | Address> = {}
+
+    for (let j = 0; j < numKeyValuePairs; ++j) {
+      const key = stream.str16()
+      const value = j === 0 ? stream.address() : stream.bigInt()
+      deserializedMapping[key] = value
+    }
+
+    deserializedObj[mapKey] = deserializedMapping
+  }
+
   return new HoneySwapRPoolV2(
     address,
     token0,
@@ -959,6 +994,7 @@ function readHoneySwapV2RPool(
     cappedGlobalMint,
     cappedGlobalRedeem,
     cappedRelative,
+    deserializedObj as any,
   )
 }
 

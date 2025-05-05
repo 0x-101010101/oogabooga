@@ -51,6 +51,15 @@ export class HoneySwapExtractorV2 {
   private priceWatcher: PythPriceWatcher
 
   public readonly poolMap: AddressMap<HoneySwapPoolV2> = new AddressMap()
+  public readonly assetRelativeCaps: Record<
+    string,
+    {
+      relativeCap: bigint
+      refCollateral: Address
+      balance: bigint
+      refBalance: bigint
+    }
+  > = {}
   public readonly assetToIdMap: AddressMap<Hex> = new AddressMap()
   public readonly assetLowerPegOffsets: AddressMap<number> = new AddressMap()
   public readonly assetUpperPegOffsets: AddressMap<number> = new AddressMap()
@@ -452,9 +461,10 @@ export class HoneySwapExtractorV2 {
 
           const mintFee = this.parseConversionRates(mintRate)
           const redeemFee = this.parseConversionRates(redeemRate)
+          this.updatePoolRelativeCaps()
 
           const pool = new HoneySwapRPoolV2(
-            this.factory.honeyFactory,
+            vault,
             asset.toRToken,
             honey.toRToken,
             mintFee,
@@ -465,6 +475,7 @@ export class HoneySwapExtractorV2 {
             this.cappedGlobalMint,
             this.cappedGlobalRedeem,
             this.cappedRelative,
+            this.assetRelativeCaps,
           )
 
           const poolCode = new HoneySwapPoolCodeV2(pool, this.factory.provider)
@@ -477,13 +488,13 @@ export class HoneySwapExtractorV2 {
         },
       ).filter((x) => !!x)
 
-      await this.updateAssetWeightsAndCaps()
-
       honeySwapPools.forEach((pool) => {
         const asset = getAddress(pool.poolCode.pool.token0.address)
         this.poolMap.set(asset, pool)
         this.priceWatcher.addFactoryPool(asset, pool, pool.feedId)
       })
+
+      await this.updateAssetWeightsAndCaps()
 
       this.priceWatcher.init(feedIds as Hex[], () => {
         this.isBasketModeMint = this.isBasketModeEnabled(true)
@@ -658,38 +669,27 @@ export class HoneySwapExtractorV2 {
     return true
   }
 
-  private _isCappedRelative(asset: Address): boolean {
-    const refCollateral = this.referenceCollateral as Address
-    if (isAddressEqual(asset, getAddress(refCollateral))) {
-      return true
-    }
-    const balance = this.getSharesWithoutFees(asset)
-    const refBalance = this.getSharesWithoutFees(refCollateral)
+  private updatePoolRelativeCaps() {
+    for (const registeredAsset of this.registeredAssets) {
+      const refCollateral = this.referenceCollateral as Address
+      const balance = this.getSharesWithoutFees(registeredAsset)
+      const refBalance = this.getSharesWithoutFees(refCollateral)
 
-    if (refBalance === BigInt(0)) return balance === BigInt(0)
-    const weight = (balance * BigInt(1e18)) / refBalance
-    return weight <= (this.relativeCapsMap.get(asset) || BigInt(0))
-  }
+      const relativeCap =
+        this.relativeCapsMap.get(getAddress(registeredAsset)) || BigInt(0)
 
-  private isCappedRelative(asset: Address) {
-    let isCappedRelative = false
-    if (isAddressEqual(asset, getAddress(this.referenceCollateral))) {
-      for (const registeredAsset of this.registeredAssets) {
-        if (isAddressEqual(registeredAsset, asset)) {
-          continue
-        }
-        if (!this._isCappedRelative(registeredAsset)) {
-          isCappedRelative = true
-        }
+      this.assetRelativeCaps[registeredAsset] = {
+        refCollateral,
+        balance,
+        refBalance,
+        relativeCap,
       }
     }
-    return isCappedRelative
   }
 
   private getSharesWithoutFees(asset: Address): bigint {
     const pool = this.getHoneySwapPool(asset)
     if (!pool) return 0n
-
     const collectedPoolFees = this.getCollectedfees(pool.poolCode.pool.address)
     return pool.poolCode.pool.getReserve0() - collectedPoolFees
   }
@@ -725,7 +725,6 @@ export class HoneySwapExtractorV2 {
         args: [asset],
       })),
     })
-
     this.assetWeights = await this.multiCallAggregator.client.readContract({
       address: this.factory.honeyFactory,
       abi: honeyV2FactoryAbi,
@@ -747,7 +746,28 @@ export class HoneySwapExtractorV2 {
 
       pool.updateGlobalCapMint(this.isCappedGlobal(true, asset))
       pool.updateGlobalCapRedeem(this.isCappedGlobal(false, asset))
-      pool.updateRelativeCap(this.isCappedRelative(asset))
+      this.updatePoolRelativeCaps()
+
+      const pc = new HoneySwapRPoolV2(
+        pool.address,
+        pool.token0,
+        pool.token1,
+        pool.mintFee,
+        pool.redeemFee,
+        pool.reserve0,
+        pool.isBasketModeMint,
+        pool.isBasketModeRedeem,
+        pool.cappedGlobalMint,
+        pool.cappedGlobalRedeem,
+        pool.cappedRelative,
+        this.assetRelativeCaps,
+      )
+      const p = new HoneySwapPoolCodeV2(pc, this.factory.provider)
+      this.poolMap.set(pool.address, {
+        collateralVault: pool.address,
+        poolCode: p,
+        latestReserveBlock: 0,
+      })
     })
 
     return { collectedAssetFees, assetWeights: this.assetWeights, relativeCaps }
