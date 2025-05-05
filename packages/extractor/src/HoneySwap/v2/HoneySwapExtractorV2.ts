@@ -464,7 +464,7 @@ export class HoneySwapExtractorV2 {
           this.updatePoolRelativeCaps()
 
           const pool = new HoneySwapRPoolV2(
-            vault,
+            this.factory.honeyFactory,
             asset.toRToken,
             honey.toRToken,
             mintFee,
@@ -750,7 +750,7 @@ export class HoneySwapExtractorV2 {
       this.updatePoolRelativeCaps()
 
       const pc = new HoneySwapRPoolV2(
-        pool.address,
+        this.factory.honeyFactory,
         pool.token0,
         pool.token1,
         pool.mintFee,
