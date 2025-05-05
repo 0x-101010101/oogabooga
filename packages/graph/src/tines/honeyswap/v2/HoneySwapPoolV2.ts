@@ -107,7 +107,7 @@ export class HoneySwapRPoolV2 extends RPool {
     if (direction) {
       if (
         this.token0.address.toLowerCase() ===
-        '0x549943e04f40284185054145c6E4e9568C1D3241'.toLowerCase()
+        '0x688e72142674041f8f6Af4c808a4045cA1D6aC82'.toLowerCase()
       ) {
         throw new LowLiquidityError(
           'Insufficient liquidity',
@@ -118,7 +118,7 @@ export class HoneySwapRPoolV2 extends RPool {
     }
     if (
       this.token0.address.toLowerCase() ===
-      '0x688e72142674041f8f6Af4c808a4045cA1D6aC82'.toLowerCase()
+      '0x549943e04f40284185054145c6E4e9568C1D3241'.toLowerCase()
     ) {
       throw new LowLiquidityError(
         'Insufficient liquidity',
