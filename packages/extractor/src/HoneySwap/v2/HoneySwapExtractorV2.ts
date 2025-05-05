@@ -739,7 +739,8 @@ export class HoneySwapExtractorV2 {
     const poolsArray = this.poolMap.values().toArray()
     poolsArray.forEach((poolCode, i) => {
       const pool = poolCode.poolCode.pool
-      const fees = BigInt(collectedAssetFees[i] as any)
+      // temp fix
+      const fees = BigInt(collectedAssetFees?.[i]! ?? 0)
       const asset = pool.token0.address as Address
 
       this.collectedFeesMap.set(pool.address, fees)
