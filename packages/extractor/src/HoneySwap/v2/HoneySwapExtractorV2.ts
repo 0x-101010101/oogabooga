@@ -497,8 +497,9 @@ export class HoneySwapExtractorV2 {
       await this.updateAssetWeightsAndCaps()
 
       this.priceWatcher.init(feedIds as Hex[], () => {
-        this.isBasketModeMint = this.isBasketModeEnabled(true)
-        this.isBasketModeRedeem = this.isBasketModeEnabled(false)
+        // cb to update BM after each price update
+        this.updateRedeemBasketMode(this.isBasketModeEnabled(false))
+        this.updateMintBasketMode(this.isBasketModeEnabled(true))
       })
 
       logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
@@ -584,21 +585,15 @@ export class HoneySwapExtractorV2 {
 
       if (isMint) {
         const badCollateral = this.collateral.get(assets[i]!)
-
         if (isPegged && !badCollateral) {
-          this.updateMintBasketMode(false)
           return false
         }
       } else if (!isPegged) {
-        const usedAsCollateral = this.getSharesWithoutFees(assets[i])
+        const usedAsCollateral = this.getSharesWithoutFees(assets[i]) > 0n
         if (!usedAsCollateral) continue
-
-        this.updateRedeemBasketMode(true)
         return true
       }
     }
-    this.updateMintBasketMode(!!isMint)
-    this.updateRedeemBasketMode(!!isMint)
     return !!isMint
   }
 

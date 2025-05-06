@@ -1,9 +1,27 @@
-import { zeroAddress } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { HoneySwapRPoolV2 } from '../../src/tines'
 
 const HSV2_ERROR_CODE =
   '[HSV2:0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000]'
+
+const BYUSD_ADDRESS = '0x688e72142674041f8f6Af4c808a4045cA1D6aC82' as Address
+const USDC_ADDRESS = '0x549943e04f40284185054145c6E4e9568C1D3241' as Address
+
+const mockCapState = {
+  [USDC_ADDRESS]: {
+    refCollateral: USDC_ADDRESS,
+    balance: 36678105948406n,
+    refBalance: 36678105948406n,
+    relativeCap: 1000000000000000000n,
+  },
+  [BYUSD_ADDRESS]: {
+    refCollateral: USDC_ADDRESS,
+    balance: 149711671681414n,
+    refBalance: 36678105948406n,
+    relativeCap: 180000000000000000000000n,
+  },
+}
 
 describe('HoneySwapV2Rpool', () => {
   describe('same decimals without fees (BasketModeMint == false BasketModeRedeem == false)', () => {
@@ -19,6 +37,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
 
     const inAmount = 1.235e18
@@ -62,6 +81,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
 
     const inAmount = 1.235e18
@@ -105,6 +125,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
@@ -147,6 +168,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
@@ -189,6 +211,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
 
     it('calcOutByIn zeroToOne', () => {
@@ -238,6 +261,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
 
     it('calcOutByIn zeroToOne', () => {
@@ -287,6 +311,7 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
+      mockCapState,
     )
     const smallDecimalAmount = 1.235e6
     const largeDecimalAmount = 1.235e18
