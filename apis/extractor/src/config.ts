@@ -59,8 +59,6 @@ export const {
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
 export type TokenApi = typeof tokenListApi
 
-const IS_PROD = NODE_ENV === 'production'
-
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -72,7 +70,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: IS_PROD ? 400 : 1_000,
+      pollingInterval: 400,
     }),
     factoriesV2: [
       kodiakV2Factory(ChainId.BERACHAIN),
