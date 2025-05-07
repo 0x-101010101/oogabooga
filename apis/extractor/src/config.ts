@@ -59,6 +59,8 @@ export const {
 export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
 export type TokenApi = typeof tokenListApi
 
+export const IS_PROD = NODE_ENV === 'production'
+
 export const EXTRACTOR_CONFIG: Record<
   ExtractorSupportedChainId,
   ExtractorConfig
@@ -96,7 +98,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryBexV2ComposableStable(ChainId.BERACHAIN),
     ],
     factoriesFxBalancerV2: [factoryBurrBearFx(ChainId.BERACHAIN)],
-    factoryWeBera: factoryWeBera(ChainId.BERACHAIN),
+    factoryWeBera: IS_PROD ? undefined : factoryWeBera(ChainId.BERACHAIN),
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
     factoryOrigamiV2: factoryOrigamiV2(),
     factoryOpenState: factoryOpenState(),
