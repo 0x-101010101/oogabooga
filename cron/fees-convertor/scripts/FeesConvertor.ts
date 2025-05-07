@@ -453,6 +453,12 @@ export class FeesConvertor {
       },
     })
 
+    // Ignore the case for NoWay no need to log
+    if (route?.status === 'NoWay') {
+      logger.info('No way found for token', { token })
+      return null
+    }
+
     if (
       error ||
       !route ||

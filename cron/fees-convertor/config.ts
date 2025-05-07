@@ -41,7 +41,12 @@ if (NODE_ENV !== 'production') {
 
 export const IGNORED_TOKENS = [
   '0xf4c79d0a55fdd8f9dfd13a88f7b0016b2b15d162',
+  '0xf4984156ec32a49121c93d87aa8b1c002013a14c',
+  '0xf293ec23ed76b1f85c0e591cf9f24d71f527d8bf',
   '0xfa21d8aaa6680402a91a09eb896f18e7e2dd159d',
+  '0xefeb3802a808cabce6b2c70de0f514279f5abcc5',
+  '0xee113a9d5f9fc4ff254cca461973b5d90ba58c78',
+  '0xeb79fb9d2bf8720b4b3a91b1743b04ea3ee0fe88',
   // '0xd8711f912e52a78d0ddd13fca2555700c31d61f4', pt dwbera
   // '0xd70dbc661237851cb115e2cd89fe1150b66ae9c4', brberaeth check further
   // '0xd6d737d89931ab7b3dcae526b36af203ee44212b', brWETH check further
@@ -56,6 +61,7 @@ export const IGNORED_TOKENS = [
   '0x6f8debee48aaf6590d6a0b070508e535eef16433',
   '0x629ba613ca77bfa5146330aad68637ce38e24c2c',
   '0x616bb37d9441aa2ff0015b4676d0ae9a124ef91c',
+  '0x4a23b1a42aee2d6c11a4ee3221169e765e78dee4',
   '0x4a02c510f5a02275e2f5175f7bc513a76537f3f2',
   '0x3a67ab9c7ae9360e35975f138d279f10c2096170', // phishing, avoid
   '0x331865bf2ea19e94bbf438cf4ee590cb6392e5a9',
