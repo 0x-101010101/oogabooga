@@ -6,6 +6,7 @@ import {
   encodePacked,
   hexToBigInt,
   keccak256,
+  maxInt256,
   maxUint256,
   numberToHex,
   pad,
@@ -77,6 +78,24 @@ function getSlotForOZERC20Allowance(owner: Address, recipient: Address) {
   )
 }
 
+function getSlotForUSDCAllowance(owner: Address, recipient: Address) {
+  const slot = 10n
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
 function getSlotForOZERC20AllowanceWithOwner(
   owner: Address,
   recipient: Address,
@@ -106,6 +125,13 @@ function getSlotForOZUpERC20Balance(address: Address) {
       ['bytes32', 'bytes32'],
       [pad(address, { size: 32 }), baseSlot],
     ),
+  )
+}
+
+function getSlotForUSDCBalance(address: Address) {
+  const slot = 9n
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
   )
 }
 
@@ -190,6 +216,15 @@ export function getUnlimitedBalanceStateOverrides(
         {
           slot: getSlotForOZUpERC20Balance(owner),
           value: numberToHex(balance, { size: 32 }),
+        },
+        {
+          slot: getSlotForUSDCAllowance(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+        {
+          slot: getSlotForUSDCBalance(owner),
+          // Avoid the first bit which is used for blacklisting
+          value: numberToHex(maxInt256, { size: 32 }),
         },
       ],
     },
