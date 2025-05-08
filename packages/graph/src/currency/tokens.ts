@@ -25,9 +25,13 @@ import {
   USDT_ADDRESS,
   WBTC_ADDRESS,
   WEHONEY_ADDRESS,
+  WEIBERA_ADDRESS,
   WENECT_ADDRESS,
   WETH_ADDRESS,
-  WEWBERA_ADDRESS,
+  WEWBERA_LEND_ADDRESS,
+  WEWBERA_LST_ADDRESS,
+  WEWGBERA_ADDRESS,
+  WGBERA_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
 } from './token-addresses.js'
@@ -148,14 +152,50 @@ export const WENECT = addressMapToTokenMap(
   WENECT_ADDRESS,
 ) as Record<keyof typeof WENECT_ADDRESS, Token>
 
-export const WEWBERA = addressMapToTokenMap(
+export const WEWBERA_LEND = addressMapToTokenMap(
   {
     symbol: 'weWBERA',
     name: 'webera-vault-wbera',
     decimals: 18,
   },
-  WEWBERA_ADDRESS,
-) as Record<keyof typeof WEWBERA_ADDRESS, Token>
+  WEWBERA_LEND_ADDRESS,
+) as Record<keyof typeof WEWBERA_LEND_ADDRESS, Token>
+
+export const WEWBERA_LST = addressMapToTokenMap(
+  {
+    symbol: 'weWBERA',
+    name: 'webera-vault-wbera',
+    decimals: 18,
+  },
+  WEWBERA_LST_ADDRESS,
+) as Record<keyof typeof WEWBERA_LST_ADDRESS, Token>
+
+export const WEIBERA = addressMapToTokenMap(
+  {
+    symbol: 'weiBERA',
+    name: 'webera-vault-ibera',
+    decimals: 18,
+  },
+  WEIBERA_ADDRESS,
+) as Record<keyof typeof WEIBERA_ADDRESS, Token>
+
+export const WEWGBERA = addressMapToTokenMap(
+  {
+    symbol: 'wewgBERA',
+    name: 'webera-vault-wgbera',
+    decimals: 18,
+  },
+  WEWGBERA_ADDRESS,
+) as Record<keyof typeof WEWGBERA_ADDRESS, Token>
+
+export const WGBERA = addressMapToTokenMap(
+  {
+    symbol: 'wgBERA',
+    name: 'Wrapped gBERA',
+    decimals: 18,
+  },
+  WGBERA_ADDRESS,
+) as Record<keyof typeof WGBERA_ADDRESS, Token>
 
 export const WETH = addressMapToTokenMap(
   {

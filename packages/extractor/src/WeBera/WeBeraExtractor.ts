@@ -199,13 +199,8 @@ export class WeBeraExtractor {
   }
 
   private async updateVault(vault: WeBeraVaultTracker) {
-    const {
-      totalIdleAssets,
-      totalOutstandingDebt,
-      totalSupply,
-      unlockedShares,
-      blockNumber,
-    } = await this.queryVaultDataOnChain(vault.poolCode.pool.address)
+    const { totalIdleAssets, totalOutstandingDebt, totalSupply, blockNumber } =
+      await this.queryVaultDataOnChain(vault.poolCode.pool.address)
 
     if (blockNumber <= vault.latestBlock) {
       return logger.info(
@@ -220,7 +215,6 @@ export class WeBeraExtractor {
       totalIdleAssets,
       totalOutstandingDebt,
       totalSupply,
-      unlockedShares,
     )
   }
 
@@ -248,17 +242,15 @@ export class WeBeraExtractor {
           ['totalIdleAssets', []],
           ['totalOutstandingDebt', []],
           ['totalSupply', []],
-          ['unlockedShares', []],
         ],
       )
-    const [totalIdleAssets, totalOutstandingDebt, totalSupply, unlockedShares] =
+    const [totalIdleAssets, totalOutstandingDebt, totalSupply] =
       returnValues as [bigint, bigint, bigint, bigint]
 
     return {
       totalIdleAssets,
       totalOutstandingDebt,
       totalSupply,
-      unlockedShares,
       blockNumber,
     }
   }
@@ -276,7 +268,6 @@ export class WeBeraExtractor {
           totalIdleAssets,
           totalOutstandingDebt,
           totalSupply,
-          unlockedShares,
           blockNumber,
         } = await this.queryVaultDataOnChain(vault)
 
@@ -290,7 +281,6 @@ export class WeBeraExtractor {
           totalIdleAssets,
           totalOutstandingDebt,
           totalSupply,
-          unlockedShares,
         )
 
         const poolCode = new WeBeraPoolCode(pool)

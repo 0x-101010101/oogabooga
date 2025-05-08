@@ -56,13 +56,12 @@ export class WeBeraRPool extends ERC4626RPool {
     totalIdleAssets: bigint,
     totalOutstandingDebt: bigint,
     shareSupply: bigint,
-    sharesHeldByVault: bigint,
   ): WeBeraRPool {
     return new WeBeraRPool(
       token0,
       token1,
       totalIdleAssets + totalOutstandingDebt,
-      shareSupply - sharesHeldByVault,
+      shareSupply,
     )
   }
 }

@@ -102,8 +102,24 @@ export const WENECT_ADDRESS = {
   [ChainId.BERACHAIN]: '0xb96723631a16723E9b0F22d4D91117160e7f8ABA',
 } as const
 
-export const WEWBERA_ADDRESS = {
+export const WEWBERA_LEND_ADDRESS = {
   [ChainId.BERACHAIN]: '0x55a050f76541C2554e9dfA3A0b4e665914bF92EA',
+} as const
+
+export const WEWBERA_LST_ADDRESS = {
+  [ChainId.BERACHAIN]: '0xCf1bfB3F9dc663F6775f999239E646e0021CCc0B',
+} as const
+
+export const WEIBERA_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x396A3D0B799B1a0B1EaA17e75B4DEa412400860b',
+} as const
+
+export const WEWGBERA_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x7739559cEffD7D02C5C7DD668Ec3F088E5dF1AF3',
+} as const
+
+export const WGBERA_ADDRESS = {
+  [ChainId.BERACHAIN]: '0xD77552D3849ab4D8C3b189A9582d0ba4C1F4f912',
 } as const
 
 export const NECT_ADDRESS = {

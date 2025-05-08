@@ -1,6 +1,14 @@
 import type { Address } from 'viem'
 import { ChainId } from '../chain/index.js'
-import { HONEY, WEHONEY, WEWBERA, WNATIVE } from '../currency/tokens.js'
+import {
+  HONEY,
+  WEHONEY,
+  WEWBERA_LEND,
+  WEWBERA_LST,
+  WEWGBERA,
+  WGBERA,
+  WNATIVE,
+} from '../currency/tokens.js'
 
 const WEBERA_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_BARTIO,
@@ -28,8 +36,21 @@ export const WEBERA_VAULTS: Record<
       asset: HONEY[ChainId.BERACHAIN].address,
     },
     {
-      vault: WEWBERA[ChainId.BERACHAIN].address,
+      vault: WEWBERA_LST[ChainId.BERACHAIN].address,
       asset: WNATIVE[ChainId.BERACHAIN].address,
+    },
+    {
+      vault: WEWBERA_LEND[ChainId.BERACHAIN].address,
+      asset: WNATIVE[ChainId.BERACHAIN].address,
+    },
+    // Need to test a bit further
+    // {
+    //   vault: WEIBERA[ChainId.BERACHAIN].address,
+    //   asset: IBERA[ChainId.BERACHAIN].address,
+    // },
+    {
+      vault: WEWGBERA[ChainId.BERACHAIN].address,
+      asset: WGBERA[ChainId.BERACHAIN].address,
     },
     // {
     //   vault: WENECT[ChainId.BERACHAIN].address,
