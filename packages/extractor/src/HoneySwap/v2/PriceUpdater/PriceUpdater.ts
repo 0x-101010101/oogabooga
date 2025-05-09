@@ -1,12 +1,12 @@
 import { AddressMap, reliableFetch } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { HoneySwapPoolV2 } from 'src/HoneySwap/types'
 import { type Address, type Hex, getAddress } from 'viem'
+import type { HoneySwapV2State } from '../../types'
 import type { PriceRes } from './types'
 
 export class PythPriceWatcher {
   public readonly assetPriceMap: AddressMap<number> = new AddressMap()
-  public readonly poolMap: AddressMap<HoneySwapPoolV2> = new AddressMap()
+  public readonly poolMap: AddressMap<HoneySwapV2State> = new AddressMap()
   public readonly poolToFeedIdMap: AddressMap<Address> = new AddressMap()
   public readonly pythBaseEndpoint: string
 
@@ -104,7 +104,7 @@ export class PythPriceWatcher {
 
   public addFactoryPool = (
     _asset: Address | string,
-    pool: HoneySwapPoolV2,
+    pool: HoneySwapV2State,
     id: Hex,
   ) => {
     const asset = getAddress(_asset)
