@@ -2,10 +2,9 @@ import type { Address } from 'viem'
 import { ChainId } from '../chain/index.js'
 import {
   HONEY,
-  IBERA,
   WEHONEY,
-  WEIBERA,
   WEWBERA_LEND,
+  WEWBERA_LST,
   WEWGBERA,
   WGBERA,
   WNATIVE,
@@ -36,20 +35,19 @@ export const WEBERA_VAULTS: Record<
       vault: WEHONEY[ChainId.BERACHAIN].address,
       asset: HONEY[ChainId.BERACHAIN].address,
     },
-    // This is a one way pool, so avoiding for now
-    // {
-    //   vault: WEWBERA_LST[ChainId.BERACHAIN].address,
-    //   asset: WNATIVE[ChainId.BERACHAIN].address,
-    // },
+    {
+      vault: WEWBERA_LST[ChainId.BERACHAIN].address,
+      asset: WNATIVE[ChainId.BERACHAIN].address,
+    },
     {
       vault: WEWBERA_LEND[ChainId.BERACHAIN].address,
       asset: WNATIVE[ChainId.BERACHAIN].address,
     },
     // Need to test a bit further
-    {
-      vault: WEIBERA[ChainId.BERACHAIN].address,
-      asset: IBERA[ChainId.BERACHAIN].address,
-    },
+    // {
+    //   vault: WEIBERA[ChainId.BERACHAIN].address,
+    //   asset: IBERA[ChainId.BERACHAIN].address,
+    // },
     {
       vault: WEWGBERA[ChainId.BERACHAIN].address,
       asset: WGBERA[ChainId.BERACHAIN].address,
