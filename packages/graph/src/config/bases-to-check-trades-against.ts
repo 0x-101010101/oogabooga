@@ -627,6 +627,27 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Bearn BGT',
     }),
     YBERA[ChainId.BERACHAIN],
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x01c8a5ccad23a4d3764ef71c403862160aa2913a',
+      decimals: 18,
+      symbol: 'WIZZ',
+      name: 'Wizzwoods Token',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xb2f776e9c1c926c4b2e54182fac058da9af0b6a5',
+      decimals: 18,
+      symbol: 'HENLO',
+      name: 'henlo',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0x0003eedfdd020bf60d10cf684abac7c4534b7ead',
+      decimals: 18,
+      symbol: 'BREAD',
+      name: 'Bread',
+    }),
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
     WNATIVE[ChainId.BERACHAIN_BEPOLIA],
