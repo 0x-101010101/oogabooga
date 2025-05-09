@@ -180,6 +180,14 @@ export class ExtractorClient {
     throw new Error('Failed to start with extractor server')
   }
 
+  private isBaseToken(token: Type) {
+    return (
+      BASES_TO_CHECK_TRADES_AGAINST[this.chainId].findIndex((t) =>
+        t.equals(token),
+      ) >= 0
+    )
+  }
+
   // fetch pools for the pair if we didn't do it previously
   private async fetchPoolsBetweenBin(t0: Type, t1: Type) {
     // if (t0.isNative || t1.isNative) return // natives locally is processed wrapped
@@ -191,6 +199,9 @@ export class ExtractorClient {
       addr0 = addr1
       addr1 = addr
     }
+
+    // No need to search if they are already base tokens
+    if (this.isBaseToken(t0) && this.isBaseToken(t1)) return
 
     const id = this.tokenPairId(addr0, addr1)
     if (this.poolCodesMap.get(id) !== undefined) return
