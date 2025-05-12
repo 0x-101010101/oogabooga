@@ -2,7 +2,11 @@ import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
-import type { TwapApiSupportedChainId } from '@oogabooga/twap'
+import {
+  type TwapApiSupportedChainId,
+  getBrahmaBaseUrl,
+  getBrahmaRegistryId,
+} from '@oogabooga/twap'
 import { http, type PublicClient, createPublicClient } from 'viem'
 
 export const {
@@ -12,7 +16,6 @@ export const {
   SENTRY_ENVIRONMENT,
   RPC_URL_MAINNET,
   BRAHMA_API_KEY,
-  BRAHMA_REGISTRY_ID,
   CHAIN_ID,
   OVERRIDE_TOKEN_GATE,
 } = getEnvVarsWithBase({
@@ -24,7 +27,9 @@ export const {
   OVERRIDE_TOKEN_GATE: zBoolean({ defaultValue: false }),
 })
 
-export const BRAHMA_BASE_URL = 'https://dev.console.fi/v1/vendor/'
+export const isProd = NODE_ENV === 'production'
+export const BRAHMA_BASE_URL = getBrahmaBaseUrl(isProd)
+export const BRAHMA_REGISTRY_ID = getBrahmaRegistryId(isProd)
 export const BOOGA_THRESHOLD = 3000 * 10 * 18
 
 type Config = {
