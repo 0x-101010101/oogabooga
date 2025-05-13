@@ -4,7 +4,7 @@ import { coreSchema, eq } from '@oogabooga/database'
 import { sleep } from 'bun'
 import { DateTime } from 'luxon'
 import { getAssetVolume, getPriceAndVolume } from '..'
-import { CHAIN_ID, coreDb } from '../config'
+import { CHAIN_ID, coreDb, isLocalRun } from '../config'
 import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
@@ -19,7 +19,10 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   )
 
   if (volumesError) {
-    logger.warning(`[Volume Cron Error]: ${volumesError}`)
+    logger.error(
+      `[Volume Cron]: ${volumesError.message} ${startTime}`,
+      volumesError,
+    )
     return
   }
   const nativeEntries: TokenPriceInput[] = volumesResult.nativeVolumes.map(
@@ -42,16 +45,24 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   const [nativeErr, nativePrice] = await getPriceAndVolume(nativeEntries, true)
   const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
-  if (nativeErr || tokenErr) {
-    logger.warning(
-      `[Volume Cron Error]: failed to get asset prices ${nativeErr ?? tokenErr}`,
+  if (tokenErr) {
+    logger.error(
+      `[Volume Cron]: failed to get token prices ${tokenErr?.message} ${startTime}`,
+      tokenErr,
+    )
+    return
+  }
+
+  if (nativeErr) {
+    logger.error(
+      `[Volume Cron]: failed to get native prices ${nativeErr?.message} ${startTime}`,
+      nativeErr,
     )
     return
   }
 
   const prices = [...nativePrice, ...tokenPrices]
-  // faildafe incase the sync script is ran over the same date from
-  // adding duplicate entries
+  // failSafe incase the sync script is ran over the same date from adding duplicate entries
   const [existsError, existingEntries] = await safeTry(
     coreDb
       .select()
@@ -61,8 +72,9 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   )
 
   if (existsError) {
-    logger.warning(
-      `[Volume Cron Existing Values Error]: ${existsError.message}`,
+    logger.error(
+      `[Volume Cron]: ${existsError.message} ${startTime}`,
+      existsError,
     )
     return
   }
@@ -73,31 +85,36 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
 
   const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
   if (toInsert.length === 0) {
-    logger.info(`[Volume Cron]: Skipping all entries. Adding no entries`)
+    logger.warning(
+      `[Volume Cron]: Skipping all entries. Adding no entries ${startTime}`,
+    )
     return
   }
 
-  const [insertError, _] = await safeTry(
-    coreDb.transaction(async (tx) => {
-      await tx.insert(coreSchema.dailyVolume).values(
-        prices.map((entry) => ({
-          asset_address: entry.address,
-          chain_id: CHAIN_ID.toString(),
-          date: new Date(entry.timestamp * 1000),
-          volume: entry.volume.toString(),
-          total_volume: entry.totalVolume.toString(),
-          price: entry.priceUsd.priceUsd.toString(),
-        })),
+  if (!isLocalRun) {
+    const [insertError, _] = await safeTry(
+      coreDb.transaction(async (tx) => {
+        await tx.insert(coreSchema.dailyVolume).values(
+          prices.map((entry) => ({
+            asset_address: entry.address,
+            chain_id: CHAIN_ID.toString(),
+            date: new Date(entry.timestamp * 1000),
+            volume: entry.volume.toString(),
+            total_volume: entry.totalVolume.toString(),
+            price: entry.priceUsd.priceUsd.toString(),
+          })),
+        )
+      }),
+    )
+    if (insertError) {
+      logger.error(
+        `[Volume Cron Error]: ${insertError.message} ${startTime}`,
+        insertError,
       )
-    }),
-  )
-  if (insertError) {
-    logger.error(`[Volume Cron Error]: ${insertError.message}`)
-    return
+      return
+    }
   }
-  logger.info(
-    `Added entries for ${toInsert.length} assets ${new Date(prices[0].timestamp * 1000)}`,
-  )
+  logger.info(`Added entries for ${toInsert.length} assets ${startTime}`)
 }
 
 async function runVolumeUpdaterForPeriod(

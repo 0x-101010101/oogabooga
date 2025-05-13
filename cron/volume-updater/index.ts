@@ -1,16 +1,18 @@
-import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
+import { AddressMap, safeError, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { and, coreSchema, eq, gt, lt, ne, sum } from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
-import { type Address, erc20Abi, zeroAddress } from 'viem'
+import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
 import { getDateBucketPonder } from './Utils'
-import { CHAIN_ID, coreDb, ponderDb, publicClient } from './config'
+import { CHAIN_ID, coreDb, isLocalRun, ponderDb, publicClient } from './config'
 import type { TokenPriceInput } from './graph'
-import { getTokenPrices } from './graph/price'
+import { getTokenPrice, getTokenPrices } from './graph/price'
 import type { TimeUnit } from './types'
+
+const lastPriceMap: AddressMap<number> = new AddressMap()
 
 export const getAssetVolume = async (
   start: number,
@@ -61,7 +63,8 @@ export const getAssetVolume = async (
       .orderBy(dateBucketSql, obRouterSwap.outputToken), // only native
   )
 
-  if (errorToken || errorNative) return safeErrorStr('Failed to read ponder DB')
+  if (errorNative) return safeError(errorNative)
+  if (errorToken) return safeError(errorToken)
 
   return safeResult({
     nativeVolumes: nativeResult,
@@ -80,22 +83,61 @@ export async function getPriceAndVolume(
       timestamp: token.timestamp,
     })),
   )
-  if (allPricesError) return safeErrorStr(allPricesError)
+  if (allPricesError) return safeError(allPricesError)
 
   const allEntries = allPrices.map((price, i) => ({
     price: price,
     token: tokens[i],
   }))
 
-  const validEntries = allEntries.filter((entry) => entry.price !== null)
+  const fallbackEntries = await Promise.all(
+    allEntries.map(async (entry) => {
+      const tokenAddress = getAddress(entry.token.address)
+
+      if (entry.price !== null) return entry
+      logger.warning(`[Volume Cron]: no codex price for ${entry.token.address}`)
+
+      const [error, fallbackPrice] = await getTokenPrice(tokenAddress)
+      if (error || !fallbackPrice) {
+        logger.warning(
+          `[Volume Cron]: no router price for ${tokenAddress}`,
+          error,
+        )
+        return entry
+      }
+
+      // log bad prices for sentry
+      if (Number(fallbackPrice) > 10e7) {
+        logger.warning(
+          `[Volume Cron]: unexpected large price for ${tokenAddress} ${fallbackPrice}`,
+        )
+        return entry
+      }
+
+      entry.price = {
+        priceUsd: Number(fallbackPrice),
+        networkId: CHAIN_ID,
+        address: entry.token.address,
+      }
+
+      return entry
+    }),
+  )
+
+  const validEntries = fallbackEntries.filter((entry) => entry.price !== null)
 
   if (validEntries.length < tokens.length) {
-    const invalidEntries = allEntries
+    const invalidEntries = fallbackEntries
       .filter((entry) => entry.price === null)
       .map(({ token }) => token.address)
-    logger.warning(`Prices not found for ${invalidEntries.length} tokens`, {
-      invalidEntries,
-    })
+
+    const date = new Date(validEntries[0].token.timestamp * 1000)
+    logger.warning(
+      `Prices not found for ${invalidEntries.length} tokens ${date}`,
+      {
+        invalidEntries,
+      },
+    )
   }
 
   const addresses = validEntries.map(({ price }) => price.address as Address)
@@ -111,7 +153,7 @@ export async function getPriceAndVolume(
   })
 
   if (decimalsResults.find((r) => r.status !== 'success')) {
-    return safeErrorStr('Decimals call failed')
+    return safeError(new Error('Decimals call failed'))
   }
 
   return safeResult(
@@ -119,10 +161,12 @@ export async function getPriceAndVolume(
       const priceBN = new BigNumber(price.priceUsd)
       const address = token.address
       const decimals = Number(decimalsResults[i].result) ?? 18
+      lastPriceMap.set(getAddress(address), price.priceUsd)
 
       const totalVolume = priceBN
         .multipliedBy(token.volume)
         .dividedBy(10 ** decimals)
+
       return {
         address: isNative ? zeroAddress : (address as Address),
         networkId: CHAIN_ID,
@@ -148,7 +192,10 @@ export const runDailyVolumeCron = async () => {
     'hour',
   )
   if (volumesError) {
-    logger.warning(`[Volume Cron Error]: ${volumesError}`)
+    logger.error(
+      `[Volume Cron Error]: ${volumesError.message} ${startTime}`,
+      volumesError,
+    )
     return
   }
 
@@ -172,9 +219,18 @@ export const runDailyVolumeCron = async () => {
   const [nativeErr, nativePrice] = await getPriceAndVolume(nativeEntries, true)
   const [tokenErr, tokenPrices] = await getPriceAndVolume(tokenEntries, false)
 
-  if (nativeErr || tokenErr) {
-    logger.warning(
-      `[Volume Cron Error]: failed to get asset prices ${nativeErr ?? tokenErr}`,
+  if (tokenErr) {
+    logger.error(
+      `[Volume Cron]: failed to get token prices ${tokenErr?.message} ${startTime}`,
+      tokenErr,
+    )
+    return
+  }
+
+  if (nativeErr) {
+    logger.error(
+      `[Volume Cron]: failed to get native prices ${nativeErr?.message} ${startTime}`,
+      nativeErr,
     )
     return
   }
@@ -190,8 +246,9 @@ export const runDailyVolumeCron = async () => {
   )
 
   if (existsError) {
-    logger.warning(
-      `[Volume Cron Existing Values Error]: ${existsError.message}`,
+    logger.error(
+      `[Volume Cron Existing Values Error]: ${existsError.message} ${startTime}`,
+      existsError,
     )
     return
   }
@@ -202,27 +259,32 @@ export const runDailyVolumeCron = async () => {
 
   const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
   if (toInsert.length === 0) {
-    logger.info(`[Volume Cron]: Skipping all entries. Adding no entries`)
+    logger.warning(`[Volume Cron]: Skipping all entries. Adding no entries`)
     return
   }
 
-  const [insertError, _] = await safeTry(
-    coreDb.transaction(async (tx) => {
-      await tx.insert(coreSchema.dailyVolume).values(
-        prices.map((entry) => ({
-          asset_address: entry.address,
-          chain_id: CHAIN_ID.toString(),
-          date: new Date(entry.timestamp * 1000),
-          volume: entry.volume.toString(),
-          total_volume: entry.totalVolume.toString(),
-          price: entry.priceUsd.priceUsd.toString(),
-        })),
+  if (!isLocalRun) {
+    const [insertError, _] = await safeTry(
+      coreDb.transaction(async (tx) => {
+        await tx.insert(coreSchema.dailyVolume).values(
+          prices.map((entry) => ({
+            asset_address: entry.address,
+            chain_id: CHAIN_ID.toString(),
+            date: new Date(entry.timestamp * 1000),
+            volume: entry.volume.toString(),
+            total_volume: entry.totalVolume.toString(),
+            price: entry.priceUsd.priceUsd.toString(),
+          })),
+        )
+      }),
+    )
+    if (insertError) {
+      logger.error(
+        `[Volume Cron Error]: ${insertError.message} ${startTime}`,
+        insertError,
       )
-    }),
-  )
-  if (insertError) {
-    logger.error(`[Volume Cron Error]: ${insertError.message}`)
-    return
+      return
+    }
   }
   logger.info(
     `Added entries for ${toInsert.length} assets ${new Date(prices[0].timestamp * 1000)}`,

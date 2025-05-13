@@ -1,17 +1,35 @@
-import type { NodeEnv, SupportedChainId } from '@oogabooga/config-manager'
+import {
+  type SupportedChainId,
+  getEnvVarsWithBase,
+} from '@oogabooga/config-manager'
 import { getEnvOrThrow, getPublicClient } from '@oogabooga/core'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
 import { createPonderDb } from '@oogabooga/ponder'
+import type { RouterAPI } from '@oogabooga/router-api/types'
 
-export const RPC_URL = getEnvOrThrow('RPC_URL')
-export const NODE_ENV = getEnvOrThrow<NodeEnv>('NODE_ENV')
-export const SENTRY_DSN = getEnvOrThrow('SENTRY_DSN')
-export const SENTRY_ENVIRONMENT = getEnvOrThrow('SENTRY_ENVIRONMENT')
-export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
-export const CORE_DATABASE_URL = getEnvOrThrow('CORE_DATABASE_URL')
-export const TOKENS_URL = getEnvOrThrow('TOKENS_URL')
-export const CODEX_API_KEY = getEnvOrThrow('CODEX_API_KEY')
+export const {
+  NODE_ENV,
+  RPC_URL,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
+  DATABASE_URL,
+  CORE_DATABASE_URL,
+  CODEX_API_KEY,
+  TOKENS_URL,
+  ROUTER_URL,
+} = getEnvVarsWithBase({
+  RPC_URL: z.string().url(),
+  DATABASE_URL: z.string(),
+  CORE_DATABASE_URL: z.string(),
+  TOKENS_URL: z.string().url(),
+  CODEX_API_KEY: z.string(),
+  ROUTER_URL: z.string().url(),
+})
+
+export const isLocalRun = NODE_ENV === 'local'
 
 export const CHAIN_ID = Number(
   getEnvOrThrow<string>('CHAIN_ID'),
@@ -27,3 +45,4 @@ logger.init(
 export const ponderDb = createPonderDb(DATABASE_URL)
 export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
+export const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)

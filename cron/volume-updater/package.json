@@ -7,7 +7,7 @@
     "dev": "bun run --hot src/index.ts",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "start": "bun run ./index.ts 2>&1 | bunx pino-pretty",
-    "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty",
+    "start:dev": "bun run --watch ./index.ts 2>&1 | bunx pino-pretty",
     "sync": "bun run ./scripts/sync-daily-volumes.ts 2>&1 | bunx pino-pretty"
   },
   "type": "module",
@@ -16,6 +16,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
     "bignumber.js": "^9.1.2",
     "graphql-request": "^7.1.2",
     "luxon": "^3.5.0",

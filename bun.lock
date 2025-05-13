@@ -440,6 +440,7 @@
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
         "bignumber.js": "^9.1.2",
         "graphql-request": "^7.1.2",
         "luxon": "^3.5.0",
