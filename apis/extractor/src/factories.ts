@@ -1,4 +1,5 @@
 import type {
+  BrownFiFactory,
   FactoryAlgebra,
   FactoryBalancerV2,
   FactoryBeradrome,
@@ -34,11 +35,14 @@ import {
   BERACHAIN_SWAP_SUBGRAPH,
   BERACHAIN_SWAP_VAULT,
   BERADROME_FACTORY_ADDRESS,
+  BROWNFI_FACTORY_ADDRESS,
+  BROWNFI_ROUTER_ADDRESSES,
   BULLA_FACTORY_ADDRESS,
   BURR_BEAR_SUBGRAPH,
   BURR_BEAR_VAULT,
   type BerachainSwapSupportedChainIds,
   type BeradromeChainId,
+  type BrownFiChainId,
   type BullaSupportedChainId,
   type BurrBearSupportedChainIds,
   HENLO_DEX_FACTORY_ADDRESS,
@@ -107,6 +111,16 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
     provider: LiquidityProviders.KodiakV2,
     fee: 0.003,
     initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
+  } as const
+}
+
+export function brownFiFactory(chainId: BrownFiChainId): BrownFiFactory {
+  return {
+    address: BROWNFI_FACTORY_ADDRESS[chainId],
+    router: BROWNFI_ROUTER_ADDRESSES[chainId],
+    provider: LiquidityProviders.BrownFi,
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
   } as const
 }
 

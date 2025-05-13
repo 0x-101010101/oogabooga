@@ -29,6 +29,10 @@ import {
   fastArrayMerge,
   getBigInt,
 } from './Utils.js'
+import {
+  BrownFiInsufficentInputAmount,
+  BrownFiInsufficentOutPutAmount,
+} from './brownFi/errors'
 
 const unpricedTokens = new Set<string>()
 
@@ -1072,6 +1076,8 @@ export class Graph {
           } else if (_err instanceof ExpiredMarketError) {
           } else if (_err instanceof GlobalCapError) {
           } else if (_err instanceof RelativeCapError) {
+          } else if (_err instanceof BrownFiInsufficentInputAmount) {
+          } else if (_err instanceof BrownFiInsufficentOutPutAmount) {
           } else if (_err instanceof LockedPoolError) {
           } else {
             logger.error('calcOutput error', _err, {

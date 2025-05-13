@@ -1,7 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { type Address, bytesToHex, hexToBytes } from 'viem'
 import type { ChainId } from '../chain/index.js'
+import { isSupportedBrownFiChainid } from '../config/brownFi.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -15,6 +16,7 @@ import {
   BerpRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
+  BrownFiRPool,
   type CLTick,
   ComposableStablePoolCore,
   ComposableStableRPool,
@@ -40,6 +42,7 @@ import {
   isValidPoolIdx,
 } from '../tines/index.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
+import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { LiquidityProviders } from './liquidity-providers/index.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import {
@@ -50,6 +53,7 @@ import {
   BeradromeRedeemPoolCode,
   BerpPoolCode,
   BexCrocSwapPoolCode,
+  BrownFiPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   HoneySwapPoolCode,
@@ -93,6 +97,7 @@ enum PoolTypeIndex {
   PendleMarket = 21,
   OpenState = 23,
   Obric = 24,
+  BrownFi = 25,
   YBera = 26,
 }
 
@@ -166,6 +171,32 @@ export function serializePoolsBinary(
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
+      } else if (pc instanceof BrownFiPoolCode) {
+        const p = pc.pool as BrownFiRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BrownFi)
+        stream.uint24(p.chainId)
+        stream.address(p.router)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(p.kappa, p.address, 'kappa')
+        stream.uint24(Math.floor(p.fee)) // can be optimized - usually 0.003
+        stream.bigUInt(p.oraclePrice, p.address, 'oraclePrice')
+        stream.bigUInt(p.decimalShift, p.address, 'decimalShift')
+        stream.bigUInt(p.qti, p.address, 'qti')
+        stream.bytes32(p.priceFeedId)
+
+        const input = p.updateFeeData[0]!
+        const [chunks, originalLength] = SplitByteStream.splitBytes(input)
+        stream.uint24(chunks.length)
+        stream.uint24(originalLength)
+
+        for (const chunk of chunks) {
+          stream.bytes32(bytesToHex(chunk))
+        }
       } else if (pc instanceof UniV3PoolCode) {
         const p = pc.pool as UniV3Pool
         stream.str16(pc.liquidityProvider)
@@ -722,6 +753,13 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.YBera:
         pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
         break
+      case PoolTypeIndex.BrownFi: {
+        pools[i++] = new BrownFiPoolCode(
+          readBrownFiPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -746,6 +784,56 @@ function readCPRPool(
     fee,
     reserve0,
     reserve1,
+  )
+}
+
+function readBrownFiPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BrownFiRPool {
+  const chainId = stream.uint24()
+  const router = stream.address()
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const kappa = stream.bigUInt()
+  const fee = stream.uint24()
+  const oraclePrice = stream.bigUInt()
+  const decimalShift = stream.bigUInt()
+  const qti = stream.bigUInt()
+  const priceFeedId = stream.bytes32()
+  const chunksLength = stream.uint24()
+  const originalLength = stream.uint24()
+
+  const chunks: Uint8Array[] = []
+  for (let _i = 0; _i < chunksLength; _i++) {
+    const chunk = stream.bytes32()
+    chunks.push(hexToBytes(chunk))
+  }
+
+  if (!isSupportedBrownFiChainid(chainId)) {
+    logger.error(`BrownFi Pool Serialisation: Unsupported ChainId ${chainId}`)
+    throw new Error('unsupported BrownFi ChainId')
+  }
+
+  const updateFeeData = SplitByteStream.joinBytes(chunks, originalLength)
+  return new BrownFiRPool(
+    chainId,
+    router,
+    address,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    kappa,
+    fee,
+    oraclePrice,
+    decimalShift,
+    qti,
+    priceFeedId,
+    [updateFeeData],
   )
 }
 

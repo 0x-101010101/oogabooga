@@ -13,6 +13,7 @@ import {
 import { http, createPublicClient, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
 import {
+  brownFiFactory,
   bullaFactory,
   factoryBeradrome,
   factoryBexV2ComposableStable,
@@ -79,6 +80,7 @@ export const EXTRACTOR_CONFIG: Record<
       memeswapFactory(ChainId.BERACHAIN),
       twinFactory(),
     ],
+    factoryBrownFi: brownFiFactory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),

@@ -2,9 +2,9 @@ import type { Address } from 'viem'
 import { ChainId } from '../chain/index.js'
 import {} from '../currency/token-addresses.js'
 
+export const PYTH_BASE_URL = 'https://hermes.pyth.network'
 export const PYTH_RETRY_INTERVAL = 5_000
-export const PYTH_ORACLE_ENDPOINT =
-  'https://hermes.pyth.network/v2/updates/price/stream'
+export const PYTH_ORACLE_ENDPOINT = `${PYTH_BASE_URL}/v2/updates/price/stream`
 
 export const PYTH_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_CARTIO,

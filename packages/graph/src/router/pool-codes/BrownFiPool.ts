@@ -1,0 +1,119 @@
+import invariant from 'tiny-invariant'
+import {
+  type Address,
+  type Hex,
+  bytesToHex,
+  encodeAbiParameters,
+  encodePacked,
+} from 'viem'
+import { OB_ROUTER_ADDRESS } from '../../config/ob-router.js'
+import type { BrownFiRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
+import { SplitByteStream } from '../ByteStreamSplitter.js'
+import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { PoolCode } from './PoolCode.js'
+
+export class BrownFiPoolCode extends PoolCode<BrownFiRPool> {
+  constructor(pool: BrownFiRPool, liquidityProvider: LiquidityProviders) {
+    super(
+      pool,
+      liquidityProvider,
+      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+    )
+  }
+
+  override getStartPoint(): string {
+    return PoolCode.RouteProcessorAddress
+  }
+
+  encodeRoute(
+    poolType: number,
+    factory: Address,
+    tokenOut: Address,
+    to: Address,
+    originalLength: bigint,
+    chunksEncoded: Hex,
+  ): Hex {
+    const encoded = encodePacked(
+      ['uint8', 'address', 'address', 'address', 'uint256', 'bytes'],
+      [poolType, factory, tokenOut, to, originalLength, chunksEncoded],
+    )
+    return encoded
+  }
+
+  getSwapCodeForRouteProcessor(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    _to: string,
+  ): string {
+    const input = this.pool.updateFeeData[0]!
+    const [chunks, originalLength] = SplitByteStream.splitBytes(input)
+
+    const hexedChunks: Hex[] = []
+    for (const chunk of chunks) {
+      hexedChunks.push(bytesToHex(chunk))
+    }
+
+    const encoded = encodeAbiParameters([{ type: 'bytes32[]' }], [hexedChunks])
+    const code = this.encodeRoute(
+      25,
+      this.pool.router,
+      this.pool.token1.address as Address,
+      OB_ROUTER_ADDRESS[this.pool.chainId],
+      BigInt(originalLength),
+      encoded,
+    )
+    invariant(
+      code.length === 62 * 2,
+      'getSwapCodeForRouteProcessor unexpected code length',
+    )
+    return code
+  }
+
+  override getSwapCodeForRouteProcessor2(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    _to: string,
+  ): string {
+    const input = this.pool.updateFeeData[0]!
+    const [chunks, originalLength] = SplitByteStream.splitBytes(input)
+
+    const hexedChunks: Hex[] = []
+    for (const chunk of chunks) {
+      hexedChunks.push(bytesToHex(chunk))
+    }
+
+    const encoded = encodeAbiParameters([{ type: 'bytes32[]' }], [hexedChunks])
+    return this.encodeRoute(
+      25,
+      this.pool.router,
+      this.pool.token1.address as Address,
+      OB_ROUTER_ADDRESS[this.pool.chainId],
+      BigInt(originalLength),
+      encoded,
+    )
+  }
+
+  override getSwapCodeForRouteProcessor4(
+    _leg: RouteLeg,
+    _route: MultiRoute,
+    _to: string,
+  ): string {
+    const input = this.pool.updateFeeData[0]!
+    const [chunks, originalLength] = SplitByteStream.splitBytes(input)
+
+    const hexedChunks: Hex[] = []
+    for (const chunk of chunks) {
+      hexedChunks.push(bytesToHex(chunk))
+    }
+
+    const encoded = encodeAbiParameters([{ type: 'bytes32[]' }], [hexedChunks])
+    return this.encodeRoute(
+      25,
+      this.pool.router,
+      _leg.tokenTo.address as Address,
+      _to as Address,
+      BigInt(originalLength),
+      encoded,
+    )
+  }
+}

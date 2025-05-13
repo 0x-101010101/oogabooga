@@ -7,19 +7,20 @@ import {
   type LiquidityProviders,
 } from '@oogabooga/graph/router'
 import { ConstantProductRPool, type RToken } from '@oogabooga/graph/tines'
+import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
+import { Counter } from '../Counter.js'
+import type { LogFilter2 } from '../LogFilter2.js'
+import { MultiCallAggregator } from '../MulticallAggregator.js'
+import { PermanentCache } from '../PermanentCache.js'
+import { TokenManager } from '../TokenManager.js'
+import { repeat } from '../Utils.js'
+import { UniV2EventsListenAbi, UniV2FactoryAbi } from './UniV2Events.js'
 import {
-  type Address,
-  type Log,
-  type PublicClient,
-  decodeEventLog,
-  parseAbiItem,
-} from 'viem'
-import { Counter } from './Counter.js'
-import type { LogFilter2 } from './LogFilter2.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PermanentCache } from './PermanentCache.js'
-import { TokenManager } from './TokenManager.js'
-import { repeat } from './Utils.js'
+  type PoolCacheRecord,
+  type PoolState,
+  type PoolStateValidPool,
+  PoolStatus,
+} from './types.js'
 
 export interface FactoryV2 {
   address: Address
@@ -28,54 +29,9 @@ export interface FactoryV2 {
   initCodeHash: string
 }
 
-enum PoolStatus {
-  NoPool = 'NoPool',
-  IgnorePool = 'IgnorePool',
-  AddingPool = 'AddingPool',
-  ValidPool = 'ValidPool',
-  UpdatingPool = 'UpdatingPool',
-}
-
 function readyForRouting(status?: PoolStatus) {
   return status === PoolStatus.ValidPool || status === PoolStatus.UpdatingPool
 }
-
-interface PoolStateNotExist {
-  status: PoolStatus.NoPool
-}
-interface PoolStateIgnorePool {
-  status: PoolStatus.IgnorePool
-}
-interface PoolStateAddingPool {
-  status: PoolStatus.AddingPool
-  reserve0: bigint
-  reserve1: bigint
-}
-interface PoolStateValidPool {
-  status: PoolStatus.ValidPool | PoolStatus.UpdatingPool
-  poolCode: ConstantProductPoolCode
-}
-
-interface PoolCacheRecord {
-  address: Address
-  token0: Address
-  token1: Address
-  factory: Address
-}
-
-type PoolState =
-  | PoolStateNotExist
-  | PoolStateIgnorePool
-  | PoolStateAddingPool
-  | PoolStateValidPool
-
-const UniV2EventsListenAbi = [
-  parseAbiItem('event Sync(uint112 reserve0, uint112 reserve1)'),
-]
-const UniV2FactoryAbi = [
-  parseAbiItem('function allPairsLength() external view returns (uint)'),
-  parseAbiItem('function allPairs(uint256) external view returns (address)'),
-]
 
 export class UniV2Extractor {
   readonly multiCallAggregator: MultiCallAggregator

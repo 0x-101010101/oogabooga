@@ -33,6 +33,7 @@ export enum LiquidityProviders {
   OpenStateIBGTVault = 'OpenStateIBGTVault',
   IBera = 'IBera',
   Obric = 'Obric',
+  BrownFi = 'BrownFi',
   YBera = 'YBera',
 }
 

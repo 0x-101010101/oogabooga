@@ -17,6 +17,7 @@ import {
 import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
+import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
 import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
 import {
   type FactoryHoneySwap,
@@ -40,7 +41,7 @@ import {
   StaticPoolExtractor,
 } from './StaticPoolExtractor'
 import { TokenManager } from './TokenManager'
-import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
+import { type FactoryV2, UniV2Extractor } from './UniV2Extractor/UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher'
 import { WasabeeExtractor } from './Wasabee'
@@ -55,6 +56,7 @@ export type ExtractorConfig = {
   client: PublicClient
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
+  factoryBrownFi?: BrownFiFactory
   factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoryWasabee?: FactoryWasabee
@@ -103,6 +105,7 @@ export class Extractor {
   client: PublicClient
   extractorV2?: UniV2Extractor
   extractorV3?: UniV3Extractor
+  extractorBrownFi?: BrownFiExtractor
   extractorAlg?: AlgebraExtractor
   extractorWasabee?: WasabeeExtractor
   extractorIz?: IzumiExtractor
@@ -178,6 +181,15 @@ export class Extractor {
       this.extractorV2 = new UniV2Extractor(
         this.client,
         args.factoriesV2,
+        args.cacheDir,
+        this.logFilter,
+        this.multiCallAggregator,
+        this.tokenManager,
+      )
+    if (args.factoryBrownFi)
+      this.extractorBrownFi = new BrownFiExtractor(
+        this.client,
+        args.factoryBrownFi,
         args.cacheDir,
         this.logFilter,
         this.multiCallAggregator,
@@ -391,6 +403,7 @@ export class Extractor {
       [
         this.extractorV2?.start(),
         this.extractorV3?.start(),
+        this.extractorBrownFi?.start(),
         this.extractorAlg?.start(),
         this.extractorWasabee?.start(),
         this.extractorIz?.start(),
@@ -533,6 +546,15 @@ export class Extractor {
         )
         fetching = fetching.concat(
           this.extractorV3.getWatchersBetweenTokenSets(baseUnique, addUnique)
+            .fetching,
+        )
+      }
+      if (this.extractorBrownFi) {
+        fetching = fetching.concat(
+          this.extractorBrownFi.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching = fetching.concat(
+          this.extractorBrownFi.getPoolsBetweenTokenSets(baseUnique, addUnique)
             .fetching,
         )
       }
@@ -696,6 +718,15 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(
           prefetched.map((w) => w.getPoolCode()),
         )
+        fetchingAll = fetchingAll.concat(fetching)
+      }
+      if (this.extractorBrownFi) {
+        const { prefetched, fetching } =
+          this.extractorBrownFi.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
       }
       if (this.extractorAlg) {
@@ -906,6 +937,9 @@ export class Extractor {
     const pools3 = this.extractorV3
       ? this.extractorV3.getCurrentPoolCodes()
       : []
+    const poolsBrownFi = this.extractorBrownFi
+      ? this.extractorBrownFi.getCurrentPoolCodes()
+      : []
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
@@ -973,6 +1007,7 @@ export class Extractor {
       .concat(poolsOsBGT)
       .concat(poolsInfrared)
       .concat(poolsObric)
+      .concat(poolsBrownFi)
       .concat(poolsStatic)
   }
 
@@ -1001,6 +1036,8 @@ export class Extractor {
   isStarted(): boolean {
     if (!this.gasPriceProvider.ready()) return false
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
+    if (this.extractorBrownFi && !this.extractorBrownFi.isStarted())
+      return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false
     if (this.extractorWasabee && !this.extractorWasabee.isStarted())

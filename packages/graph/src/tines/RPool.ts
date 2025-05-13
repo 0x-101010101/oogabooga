@@ -39,6 +39,7 @@ export enum PoolType {
   FXPool = 'FXPool',
   PendlePTMarket = 'PendlePTMarket',
   IBera = 'IBera',
+  BrownFi = 'BrownFi',
 }
 
 export abstract class RPool {
