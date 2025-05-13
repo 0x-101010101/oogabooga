@@ -11,6 +11,7 @@ import {
   HONEY,
   IBERA,
   IBGT,
+  LBGT,
   MIM,
   NECT,
   OOGA,
@@ -353,6 +354,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     OOGA[ChainId.BERACHAIN],
     IBGT[ChainId.BERACHAIN],
     IBERA[ChainId.BERACHAIN],
+    LBGT[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0xC61C866B6fDC36f88eC368b969C6d7cb810caFa9',

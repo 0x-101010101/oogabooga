@@ -13,6 +13,7 @@ import {
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
+  LBGT_ADDRESS,
   MIM_ADDRESS,
   NECT_ADDRESS,
   OOGA_ADDRESS,
@@ -391,6 +392,15 @@ export const IBERA = addressMapToTokenMap(
   },
   IBERA_ADDRESS,
 ) as Record<keyof typeof IBERA_ADDRESS, Token>
+
+export const LBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'LBGT',
+    name: 'Liquid BGT',
+  },
+  LBGT_ADDRESS,
+) as Record<keyof typeof LBGT_ADDRESS, Token>
 
 export const YBERA = addressMapToTokenMap(
   {
