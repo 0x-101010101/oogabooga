@@ -1,7 +1,7 @@
 # oven/bun images dont work, have to have node underneath to build
 FROM node:22.15.0@sha256:012715bdfd7227cc531be9c1190daf48eaff8d33431e9a46762adbde8ce9764b
 
-RUN npm install -g bun@1.2.3
+RUN npm install -g bun@1.2.13
 
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
