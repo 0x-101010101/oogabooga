@@ -80,7 +80,7 @@ export const EXTRACTOR_CONFIG: Record<
       memeswapFactory(ChainId.BERACHAIN),
       twinFactory(),
     ],
-    factoryBrownFi: brownFiFactory(ChainId.BERACHAIN),
+    factoryBrownFi: IS_PROD ? undefined : brownFiFactory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
