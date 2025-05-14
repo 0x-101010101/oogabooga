@@ -30,7 +30,7 @@ export const {
 export const isProd = NODE_ENV === 'production'
 export const BRAHMA_BASE_URL = getBrahmaBaseUrl(isProd)
 export const BRAHMA_REGISTRY_ID = getBrahmaRegistryId(isProd)
-export const BOOGA_THRESHOLD = 5000 * 10 * 18
+export const BOOGA_THRESHOLD = 5000n * 10n ** 18n
 
 type Config = {
   client: PublicClient

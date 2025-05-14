@@ -41,5 +41,5 @@ export const checkBoogaBalanceThreshold = async (
     return safeError(balanceError)
   }
   if (OVERRIDE_TOKEN_GATE) return safeResult(true)
-  return safeResult(Number(boogaBalance) >= BOOGA_THRESHOLD)
+  return safeResult(boogaBalance >= BOOGA_THRESHOLD)
 }
