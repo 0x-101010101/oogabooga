@@ -623,6 +623,20 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
     new Token({
       chainId: ChainId.BERACHAIN,
+      address: '0x2284E9a9A45829431317dcab3aA3A24878046068',
+      decimals: 8,
+      symbol: 'SY-uniBTC',
+      name: 'SY Bedrock uniBTC',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
+      address: '0xF503927E23417DE3E5FF35C6200b45Edd60a5Ef7',
+      decimals: 8,
+      symbol: 'PT-uniBTC-31JUL2025',
+      name: 'PT Bedrock uniBTC 31JUL2025',
+    }),
+    new Token({
+      chainId: ChainId.BERACHAIN,
       address: '0x7e768f47dfDD5DAe874Aac233f1Bc5817137E453',
       decimals: 18,
       symbol: 'YBGT',
