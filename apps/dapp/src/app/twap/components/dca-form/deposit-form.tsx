@@ -1,14 +1,14 @@
 import type { TwapAccount } from '@/api/ob-api/types'
-import DepositDetails from '@/app/strategies/components/dca-form/deposit-details/deposit-details'
-import FormHeader from '@/app/strategies/components/dca-form/form-header'
-import FrequencyField from '@/app/strategies/components/dca-form/frequency-field'
-import QuantityField from '@/app/strategies/components/dca-form/quantity-field'
-import DcaTokenAmountControl from '@/app/strategies/components/dca-form/token-amount-control/dca-token-amount-control'
-import { DCA_CONTROL_LABELS } from '@/app/strategies/lib/constants'
+import DepositDetails from '@/app/twap/components/dca-form/deposit-details/deposit-details'
+import FormHeader from '@/app/twap/components/dca-form/form-header'
+import FrequencyField from '@/app/twap/components/dca-form/frequency-field'
+import QuantityField from '@/app/twap/components/dca-form/quantity-field'
+import DcaTokenAmountControl from '@/app/twap/components/dca-form/token-amount-control/dca-token-amount-control'
+import { DCA_CONTROL_LABELS } from '@/app/twap/lib/constants'
 import {
   DcaControlTypes,
   type UserTwapConsoleWithdraw,
-} from '@/app/strategies/lib/types'
+} from '@/app/twap/lib/types'
 import ObCard from '@/components/ob-card/ob-card'
 import { TokenSelectDialog } from '@/components/token-select/token-select-dialog'
 import { Button } from '@/components/ui/button'

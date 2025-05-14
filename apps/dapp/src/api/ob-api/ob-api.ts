@@ -1,5 +1,5 @@
 import type { GetTradeDataParams } from '@/api/ob-api/types'
-import type { UserTwapConsoleWithdraw } from '@/app/strategies/lib/types'
+import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
 import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { toLowerCaseAddress } from '@oogabooga/core'

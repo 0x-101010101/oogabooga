@@ -1,4 +1,4 @@
-import UpdateTwapHistoryButton from '@/app/strategies/components/orders-tracker/refresh-trades-button'
+import UpdateTwapHistoryButton from '@/app/twap/components/orders-tracker/refresh-trades-button'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Tab from '@/components/swap-settings/tabs/tab'
 import { useOBPersistedStore } from '@/store/persisted-store'

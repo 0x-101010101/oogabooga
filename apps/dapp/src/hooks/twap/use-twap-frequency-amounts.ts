@@ -1,6 +1,6 @@
 import type { Token } from '@/api/ob-api/types'
-import { useDcaFormContext } from '@/app/strategies/hooks/use-dca-form-context'
-import { getFrequencyInSeconds } from '@/app/strategies/lib/types'
+import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
+import { getFrequencyInSeconds } from '@/app/twap/lib/types'
 import { useCallback, useMemo } from 'react'
 import { parseUnits } from 'viem'
 

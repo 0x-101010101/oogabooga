@@ -1,7 +1,4 @@
-import {
-  DcaControlTypes,
-  FrequencyTypeLabels,
-} from '@/app/strategies/lib/types'
+import { DcaControlTypes, FrequencyTypeLabels } from '@/app/twap/lib/types'
 
 export const DCA_CONTROL_LABELS: Record<DcaControlTypes, string> = {
   [DcaControlTypes.Buy]: 'Buy',

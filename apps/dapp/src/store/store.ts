@@ -1,5 +1,5 @@
 import type { Token, TradeToken } from '@/api/ob-api/types'
-import type { DcaControlTypes } from '@/app/strategies/lib/types'
+import type { DcaControlTypes } from '@/app/twap/lib/types'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import type {
   Competitor,

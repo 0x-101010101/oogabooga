@@ -1,5 +1,5 @@
-import OrdersTable from '@/app/strategies/components/orders-tracker/orders-table'
-import { ORDER_TABLE_TABS } from '@/app/strategies/lib/constants'
+import OrdersTable from '@/app/twap/components/orders-tracker/orders-table'
+import { ORDER_TABLE_TABS } from '@/app/twap/lib/constants'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { useFetchCancelTwapData } from '@/hooks/twap/use-fetch-cancel-twap-data'
 import { useIndexTwapTransaction } from '@/hooks/twap/use-index-twapTransaction'

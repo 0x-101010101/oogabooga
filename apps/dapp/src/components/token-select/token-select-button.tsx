@@ -1,5 +1,5 @@
 import type { Token } from '@/api/ob-api/types'
-import type { DcaControlTypes } from '@/app/strategies/lib/types'
+import type { DcaControlTypes } from '@/app/twap/lib/types'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import type { TokenAmountControlTypes } from '@/lib/types'
 import { formatTokenSymbol } from '@/lib/utils'

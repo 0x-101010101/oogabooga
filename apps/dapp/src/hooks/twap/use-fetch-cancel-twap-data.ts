@@ -1,5 +1,5 @@
 import { postTwapUserCancellationData } from '@/api/ob-api/ob-api'
-import type { UserWithdrawSchema } from '@/app/strategies/lib/types'
+import type { UserWithdrawSchema } from '@/app/twap/lib/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useMutation } from '@tanstack/react-query'
 

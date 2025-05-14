@@ -1,6 +1,6 @@
 import type { Token } from '@/api/ob-api/types'
-import CurrentTokenValue from '@/app/strategies/components/dca-form/token-amount-control/current-token-value'
-import { useDcaFormContext } from '@/app/strategies/hooks/use-dca-form-context'
+import CurrentTokenValue from '@/app/twap/components/dca-form/token-amount-control/current-token-value'
+import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import PercentSlider from '@/components/swap-token-amount-control/percent-slider'

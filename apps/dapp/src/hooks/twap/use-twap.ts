@@ -1,11 +1,11 @@
 import {
   TwapApiErrors,
   TwapNotificationMessages,
-} from '@/app/strategies/lib/constants'
+} from '@/app/twap/lib/constants'
 import type {
   UserTwapConsoleWithdraw,
   UserWithdrawSchema,
-} from '@/app/strategies/lib/types'
+} from '@/app/twap/lib/types'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { useObConfig } from '@/hooks/use-ob-config'

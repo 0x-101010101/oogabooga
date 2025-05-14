@@ -1,4 +1,4 @@
-import type { FrequencyType } from '@/app/strategies/lib/types'
+import type { FrequencyType } from '@/app/twap/lib/types'
 import { DEFAULT_SLIPPAGE } from '@/lib/constants'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'

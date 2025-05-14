@@ -1,5 +1,5 @@
 import type { TwapAccount } from '@/api/ob-api/types'
-import DepositForm from '@/app/strategies/components/dca-form/deposit-form'
+import DepositForm from '@/app/twap/components/dca-form/deposit-form'
 import type { UserTwapConsoleWithdraw } from '../../lib/types'
 
 interface TwapProps {

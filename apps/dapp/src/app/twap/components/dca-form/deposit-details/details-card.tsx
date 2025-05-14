@@ -1,5 +1,5 @@
-import { useDcaFormContext } from '@/app/strategies/hooks/use-dca-form-context'
-import { DCA_EPSILON } from '@/app/strategies/lib/constants'
+import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
+import { DCA_EPSILON } from '@/app/twap/lib/constants'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { formatWithSpaces, roundAmount } from '@/lib/utils'

@@ -1,4 +1,4 @@
-import DcaFormWrapper from '@/app/strategies/components/dca-form/dca-form-wrapper'
+import DcaFormWrapper from '@/app/twap/components/dca-form/dca-form-wrapper'
 import PatternLayout from '@/components/layouts/pattern-layout'
 import { DcaFormProvider } from './components/dca-form/dca-form-provider'
 

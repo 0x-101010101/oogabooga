@@ -1,5 +1,5 @@
-import { useDcaFormContext } from '@/app/strategies/hooks/use-dca-form-context'
-import { FrequencyTypeLabels } from '@/app/strategies/lib/types'
+import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
+import { FrequencyTypeLabels } from '@/app/twap/lib/types'
 import {
   Select,
   SelectContent,

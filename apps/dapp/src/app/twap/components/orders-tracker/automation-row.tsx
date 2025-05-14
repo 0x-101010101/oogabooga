@@ -1,10 +1,10 @@
 import type { Token } from '@/api/ob-api/types'
-import FieldValue from '@/app/strategies/components/orders-tracker/field-value'
+import FieldValue from '@/app/twap/components/orders-tracker/field-value'
 import {
   OB_EXECUTOR_ADDRESSES,
   ORDER_TABLE_TABS,
-} from '@/app/strategies/lib/constants'
-import { formatDate, formatDuration } from '@/app/strategies/lib/utils'
+} from '@/app/twap/lib/constants'
+import { formatDate, formatDuration } from '@/app/twap/lib/utils'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import FilledPercent from '@/components/filled-percent/filled-percent'
 import Message from '@/components/message/message'

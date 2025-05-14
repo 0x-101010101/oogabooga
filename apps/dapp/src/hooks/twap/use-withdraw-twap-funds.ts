@@ -1,5 +1,5 @@
 import { getTwapWithdrawalMetadata } from '@/api/ob-api/ob-api'
-import type { UserTwapConsoleWithdraw } from '@/app/strategies/lib/types'
+import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useMutation } from '@tanstack/react-query'
 

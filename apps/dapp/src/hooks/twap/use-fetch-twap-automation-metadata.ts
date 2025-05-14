@@ -1,6 +1,6 @@
 import { getTwapUserAccuoutAutomationMetaData } from '@/api/ob-api/ob-api'
 import type { Token, TwapAccount } from '@/api/ob-api/types'
-import { MAX_UINT_DECIMAL_AMOUNT } from '@/app/strategies/lib/constants'
+import { MAX_UINT_DECIMAL_AMOUNT } from '@/app/twap/lib/constants'
 import { useObConfig } from '@/hooks/use-ob-config'
 import type { SubscribeToAutomationeParams } from '@oogabooga/twap-api/types'
 import { useQuery } from '@tanstack/react-query'
