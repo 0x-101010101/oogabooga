@@ -1,10 +1,11 @@
 import { AddressMap, loopInterval } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { type BrownFiChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { BrownFiPoolCode } from '@oogabooga/graph/router'
 import { BrownFiRPool } from '@oogabooga/graph/tines'
-import { EvmPriceServiceConnection } from '@pythnetwork/pyth-evm-js'
+import { HermesClient } from '@pythnetwork/hermes-client'
 import type { EventType } from 'src/Bex/types.js'
 import { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
 import { UniV2EventsListenAbi } from 'src/UniV2Extractor/UniV2Events.js'
@@ -27,7 +28,7 @@ import {
   pythPriceFeedAbi,
 } from './BrownFi.abi.js'
 import { BrownFiEventsAbi, BrownFiPoolEventsAbi } from './BrownFiEvents.js'
-import { PRICE_FEED_IDS } from './constants.js'
+import { BROWN_FI_BLACK_LISTED_POOLS, PRICE_FEED_IDS } from './constants.js'
 import type {
   BrownFiFactory,
   BrownFiPoolCacheRecord,
@@ -38,9 +39,10 @@ export class BrownFiExtractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
   public readonly chainId: BrownFiChainId
+  public seenBlocks: Set<number> = new Set()
 
   readonly factory: BrownFiFactory
-  readonly pythConnection: EvmPriceServiceConnection
+  readonly pythConnection: HermesClient
 
   readonly poolState: AddressMap<BrownFiPoolState> = new AddressMap()
   readonly poolMap: AddressMap<BrownFiPoolCode> = new AddressMap()
@@ -75,7 +77,7 @@ export class BrownFiExtractor {
         `BrownFi-Tokens-${this.multiCallAggregator.chainId}`,
       )
 
-    this.pythConnection = new EvmPriceServiceConnection(PYTH_BASE_URL)
+    this.pythConnection = new HermesClient(PYTH_BASE_URL, {})
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
       `BrownFi-Pools-${this.multiCallAggregator.chainId}`,
@@ -135,31 +137,33 @@ export class BrownFiExtractor {
       await this.tokenManager.addCachedTokens()
 
     await this.addPoolsFromFactory()
-    const feedIds = this.priceFeedIds.values().toArray()
-
-    this.priceWatcher.init(feedIds, () => {
-      for (const id of feedIds) {
-        const price = this.priceWatcher.assetPriceMap.get(id)
-        if (!price) continue
-
-        for (const pc of this.poolState.values().toArray()) {
-          if (id === pc.priceFeedId) {
-            pc.oraclePrice = BigInt(price)
-          }
-        }
-      }
-    })
 
     loopInterval(async () => {
-      const priceFeedUpdateData =
-        await this.pythConnection.getPriceFeedsUpdateData(
-          this.priceFeedIds.values().toArray(),
-        )
-      for (const pc of this.poolState.values().toArray()) {
-        pc.updateFeeData = priceFeedUpdateData
-      }
-    }, 500)
+      const pricefeedIds = this.priceFeedIds.values().toArray()
 
+      try {
+        const priceFeedUpdateData =
+          await this.pythConnection.getLatestPriceUpdates(pricefeedIds)
+
+        if (!priceFeedUpdateData.parsed) return
+        const group = _.group(priceFeedUpdateData.parsed, ({ id }) => id)
+
+        for (const id of pricefeedIds) {
+          for (const pc of this.poolState.values().toArray()) {
+            if (id === pc.priceFeedId) {
+              const priceFeedid = id.slice(2, id.length)
+              pc.oraclePrice = BigInt(group[priceFeedid]?.[0]?.price?.price!)
+              pc.updateFeeData = [`0x${priceFeedUpdateData.binary.data[0]}`]
+            }
+          }
+        }
+      } catch (error) {
+        logger.extractorError(
+          'BrownFi Extractor, error updating price update data',
+          error,
+        )
+      }
+    }, 1000)
     logger.extractorInfo(
       `BrownFi Extractor is started and ready(${Math.round(
         performance.now() - startTime,
@@ -227,6 +231,9 @@ export class BrownFiExtractor {
     else poolStates = await this.getAllPools()
 
     const promises = poolStates.map(async (r) => {
+      if (BROWN_FI_BLACK_LISTED_POOLS.includes(getAddress(r.address))) {
+        return
+      }
       const token0 = this.tokenManager.getKnownToken(r.token0)
       const token1 = this.tokenManager.getKnownToken(r.token1)
 
@@ -338,6 +345,8 @@ export class BrownFiExtractor {
       functionName: 'baseTokenPriceId',
     })
 
+    const basePriceFeeds = Object.keys(PRICE_FEED_IDS[this.chainId])
+    basePriceFeeds.forEach((f) => this.priceFeedIds.add(f as Hex))
     this.priceFeedIds.add(poolFeedId)
 
     const [reserves, kappa, fee, decimalShift, qti] =
@@ -376,7 +385,7 @@ export class BrownFiExtractor {
       ? [token0, token1]
       : [token1, token0]
 
-    const updateFeeData = await this.pythConnection.getPriceFeedsUpdateData(
+    const priceFeedUpdateData = await this.pythConnection.getLatestPriceUpdates(
       this.priceFeedIds.values().toArray(),
     )
 
@@ -392,7 +401,7 @@ export class BrownFiExtractor {
       decimalShift,
       qti,
       priceFeedId: poolFeedId,
-      updateFeeData,
+      updateFeeData: [`0x${priceFeedUpdateData.binary.data[0]}`],
     }
 
     this.poolState.set(poolAddress, poolState)
