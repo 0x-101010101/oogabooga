@@ -539,7 +539,6 @@ export function serializePoolsBinary(
         stream.uint32(p.multMaxAge)
         stream.uint32(p.multUpdateTime)
         stream.uint8(p.isLocked ? 1 : 0)
-        stream.bigInt(p.diff)
       } else if (pc instanceof YBeraPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1403,7 +1402,6 @@ function readObricRPool(
   const multMaxAge = stream.uint32()
   const multUpdateTime = stream.uint32()
   const isLocked = stream.uint8() > 0
-  const diff = stream.bigInt()
 
   return new ObricRPool(
     address,
@@ -1417,7 +1415,6 @@ function readObricRPool(
     multMaxAge,
     multUpdateTime,
     isLocked,
-    diff,
   )
 }
 

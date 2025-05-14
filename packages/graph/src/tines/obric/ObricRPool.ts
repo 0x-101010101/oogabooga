@@ -1,4 +1,3 @@
-import { BigIntMath } from '@oogabooga/core'
 import type { Address } from 'viem'
 import LockedPoolError from '../../error/LockedPoolError'
 import LowLiquidityError from '../../error/LowLiquidityError'
@@ -14,7 +13,6 @@ export type ObricState = {
   multMaxAge: bigint
   multUpdateTime: bigint
   isLocked: boolean
-  diff: bigint
 }
 
 export class ObricRPool extends RPool {
@@ -23,7 +21,6 @@ export class ObricRPool extends RPool {
   multMaxAge: number
   multUpdateTime: number
   isLocked: boolean
-  diff: bigint
   feeMillionth: bigint
 
   constructor(
@@ -38,7 +35,6 @@ export class ObricRPool extends RPool {
     multMaxAge: number,
     multUpdateTime: number,
     isLocked: boolean,
-    diff: bigint,
   ) {
     super(
       address,
@@ -56,7 +52,6 @@ export class ObricRPool extends RPool {
     this.multMaxAge = multMaxAge
     this.multUpdateTime = multUpdateTime
     this.isLocked = isLocked
-    this.diff = diff
     this.feeMillionth = feeMillionth
   }
 
@@ -69,7 +64,6 @@ export class ObricRPool extends RPool {
     this.multMaxAge = Number(state.multMaxAge)
     this.multUpdateTime = Number(state.multUpdateTime)
     this.isLocked = state.isLocked
-    this.diff = state.diff
   }
 
   private isPriceOld() {
@@ -80,6 +74,10 @@ export class ObricRPool extends RPool {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
+    if (this.isPriceOld() || this.isLocked) {
+      throw new LockedPoolError(this.uniqueID(), 'Obric: pool locked')
+    }
+
     const amountInB = BigInt(Math.floor(amountIn))
     const yK = this.k / this.xK
 
@@ -102,13 +100,6 @@ export class ObricRPool extends RPool {
     const feeR = (outputBeforeFeeR * this.feeMillionth) / 1_000_000n
     const outputR = outputBeforeFeeR - feeR
 
-    if (this.isPriceOld() || this.isLocked) {
-      const newDiff = direction ? this.diff - amountInB : this.diff + outputR
-      if (BigIntMath.abs(newDiff) >= BigIntMath.abs(this.diff)) {
-        throw new LockedPoolError(this.uniqueID(), 'Obric: pool locked')
-      }
-    }
-
     return {
       out: Number(outputR),
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
@@ -119,6 +110,10 @@ export class ObricRPool extends RPool {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
+    if (this.isPriceOld() || this.isLocked) {
+      throw new LockedPoolError(this.uniqueID(), 'Obric: pool locked')
+    }
+
     const amountOutB = BigInt(Math.floor(amountOut))
     const outputPlusFee =
       (amountOutB * 1_000_000n) / (1_000_000n - this.feeMillionth)
@@ -138,13 +133,6 @@ export class ObricRPool extends RPool {
         this.uniqueID(),
         'Obric: Insufficient liquidity',
       )
-    }
-
-    if (this.isPriceOld() || this.isLocked) {
-      const newDiff = direction ? this.diff - inputAmt : this.diff + amountOutB
-      if (BigIntMath.abs(newDiff) >= BigIntMath.abs(this.diff)) {
-        throw new LockedPoolError(this.uniqueID(), 'Obric: pool locked')
-      }
     }
 
     return {

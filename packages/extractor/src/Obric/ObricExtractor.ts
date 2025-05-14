@@ -220,7 +220,6 @@ export class ObricExtractor {
           Number(state.multMaxAge),
           Number(state.multUpdateTime),
           state.isLocked,
-          state.diff,
         ),
       ),
     } satisfies ObricPoolState)
@@ -311,7 +310,6 @@ export class ObricExtractor {
           multMaxAge,
           multUpdateTime,
           isLocked,
-          diff,
         },
       ]) => {
         return {
@@ -329,7 +327,6 @@ export class ObricExtractor {
               Number(multMaxAge),
               Number(multUpdateTime),
               isLocked,
-              diff,
             ),
           ),
         } satisfies ObricPoolState
