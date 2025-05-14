@@ -303,7 +303,7 @@ export class ExtractorClient {
     const start = performance.now()
 
     if (blockNumber < (this.lastProcessedBlock ?? 0)) {
-      logger.warning(
+      logger.info(
         `Received block number ${blockNumber} is less than last processed block ${this.lastProcessedBlock}`,
       )
       return
