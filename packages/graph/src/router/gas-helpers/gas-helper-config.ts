@@ -53,6 +53,8 @@ export const routeIds = [
   'MINT_IBERA',
   'YBERA_DEPOSIT',
   'YBERA_WITHDRAW',
+  'BROWN_FI_BUY',
+  'BROWN_FI_SELL',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -110,6 +112,8 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     MINT_IBERA: 132_018,
     YBERA_DEPOSIT: 326769,
     YBERA_WITHDRAW: 283292,
+    BROWN_FI_SELL: 390505,
+    BROWN_FI_BUY: 394168,
   }
 
 export function getExecutorPathId(

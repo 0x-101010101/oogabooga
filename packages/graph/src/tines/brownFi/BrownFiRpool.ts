@@ -55,8 +55,8 @@ export class BrownFiRPool extends RPool {
       reserve0,
       reserve1,
       Number(BigInt(fee) * 10000n),
-      routeGasEstimates.UNIV2_BUY,
-      routeGasEstimates.UNIV2_SELL,
+      routeGasEstimates.BROWN_FI_BUY,
+      routeGasEstimates.BROWN_FI_SELL,
     )
     this.chainId = chainId
     this.router = router
