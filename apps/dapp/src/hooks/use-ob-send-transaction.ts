@@ -9,12 +9,16 @@ import useEstimateGasFees from './use-estimate-gas-prices'
 
 type UseObSendTransactionProps = {
   onSuccess?: () => void
+  onError?: () => void
   successMessage?: string
+  confirmations?: number
 }
 
 export const useObSendTransaction = ({
   onSuccess,
+  onError,
   successMessage,
+  confirmations = 1,
 }: UseObSendTransactionProps) => {
   const {
     data: hash,
@@ -55,6 +59,7 @@ export const useObSendTransaction = ({
   } = useWaitForTransactionReceipt({
     hash,
     pollingInterval: 1000,
+    confirmations,
   })
 
   const isPending = useMemo(
@@ -69,6 +74,7 @@ export const useObSendTransaction = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
+    if (error && onError) onError()
     if (error && !isExcludedError(error)) {
       Sentry.captureException(error, {
         tags: { source: 'Send transaction' },
@@ -103,6 +109,7 @@ export const useObSendTransaction = ({
   return {
     sendSwapTransaction: sendObTransaction,
     sendTransaction,
+    sendTransactionAsync,
     isPending,
     error,
   }

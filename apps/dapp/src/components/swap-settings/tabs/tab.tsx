@@ -37,7 +37,7 @@ const Tab = ({
       onMouseUp={() => setIsClicked(false)}
     >
       <p
-        className={`text-[10px] ${isActive ? 'text-primary-foreground' : 'text-mainblack-foreground'} ${nameClasses ? nameClasses : ''}`}
+        className={`text-[10px] ${isActive ? 'text-primary-foreground! font-medium!' : 'text-mainblack-foreground'} ${nameClasses ? nameClasses : ''}`}
       >
         {typeof tab === 'string' ? tab : tab.name}
       </p>

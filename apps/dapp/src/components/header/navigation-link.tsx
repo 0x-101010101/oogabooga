@@ -1,3 +1,8 @@
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -10,6 +15,7 @@ type NavigationLinkProps = {
   imgSrc?: string
   imgSize?: number
   imgClasses?: string
+  dropDownContent?: { label: string; url: string }[]
 }
 
 const NavigationLink = ({
@@ -20,8 +26,36 @@ const NavigationLink = ({
   imgSrc,
   imgSize,
   imgClasses,
+  dropDownContent,
 }: NavigationLinkProps) => {
   const pathname = usePathname()
+
+  if (dropDownContent)
+    return (
+      <HoverCard openDelay={0}>
+        <HoverCardTrigger
+          className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+        >
+          {text}
+        </HoverCardTrigger>
+        <HoverCardContent side="bottom" className="min-w-[120px]">
+          {dropDownContent.map((item, i) => (
+            <Link href={item.url} legacyBehavior passHref key={i}>
+              <a
+                onClick={
+                  pathname === address
+                    ? () => window.location.reload()
+                    : undefined
+                }
+                className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+              >
+                {item.label}
+              </a>
+            </Link>
+          ))}
+        </HoverCardContent>
+      </HoverCard>
+    )
 
   return (
     <Link href={address} legacyBehavior passHref>

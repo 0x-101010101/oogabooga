@@ -1,9 +1,16 @@
-import { reliableFetchJson, safeErrorStr, safeResult } from '@oogabooga/core'
+import {
+  reliableFetchJson,
+  safeErrorStr,
+  safeResult,
+  safeTry,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {} from '@oogabooga/graph'
 import type { TwapApiSupportedChainId } from '@oogabooga/twap'
 import { Address as zAddress } from 'abitype/zod'
-import type { Address, Hex } from 'viem'
+import type { Hex, PublicClient, TransactionRequest, WalletClient } from 'viem'
+import { type Address, encodeFunctionData, parseAbiItem } from 'viem'
+import { berachain } from 'viem/chains'
 import { z } from 'zod'
 import {} from '../src/config'
 import type {
@@ -11,6 +18,20 @@ import type {
   SubAccountDeploymentParams,
   SubscribeToAutomationeParams,
 } from '../src/types'
+
+export const getTransferEncodedData = (address: Address, amount: bigint) =>
+  encodeFunctionData({
+    abi: [parseAbiItem('function transfer(address to,uint256 amount) public')],
+    functionName: 'transfer',
+    args: [address, amount],
+  })
+
+export const getTransferAbi = (address: Address, amount: bigint) =>
+  ({
+    abi: [parseAbiItem('function transfer(address to,uint256 amount) public')],
+    functionName: 'transfer',
+    args: [address, amount],
+  }) as const
 
 const getChainIdConfig = (): string => 'http://localhost:89'
 
@@ -235,4 +256,103 @@ export const getTaskStatusData = async (
   }
 
   return safeResult(twapResponse)
+}
+
+export const transferToSubAccount = async (
+  signer: WalletClient,
+  client: PublicClient,
+  tokenAddress: Address,
+  precomputedAddress: Address,
+  amount: bigint,
+  feeEstimate: string,
+) => {
+  if (!signer.account) return safeErrorStr('account is undefined')
+  const totalAmount = amount + BigInt(feeEstimate)
+
+  const simulation = await client.simulateContract({
+    address: tokenAddress,
+    account: signer.account,
+    ...getTransferAbi(precomputedAddress, totalAmount),
+  })
+  if (!simulation) return safeErrorStr('simulation failed')
+
+  const tradeMeta = await signer.prepareTransactionRequest({
+    to: tokenAddress,
+    data: getTransferEncodedData(precomputedAddress, totalAmount),
+    chain: berachain,
+    gas: simulation.request.gas,
+    account: signer.account,
+  })
+
+  const txnHash = await signer.sendTransaction({ ...tradeMeta })
+  const receipt = await client.waitForTransactionReceipt({
+    hash: txnHash,
+    confirmations: 1,
+  })
+
+  if (!receipt) return safeErrorStr('Failed to execute transaction')
+  return safeResult(receipt)
+}
+
+export const executeBrahmaTxRequest = async (
+  signer: WalletClient,
+  client: PublicClient,
+  transactionData: TransactionRequest,
+) => {
+  if (!signer.account) return safeErrorStr('account is undefined')
+
+  // simulation doesnt exist on drpc so using estiate gas
+  const [simError, gas] = await safeTry(
+    client.estimateGas({
+      account: signer.account.address,
+      to: transactionData.to,
+      data: transactionData.data as Hex,
+    }),
+  )
+  if (simError) return safeErrorStr(simError.message)
+  const tradeMeta = await signer.prepareTransactionRequest({
+    to: transactionData.to,
+    data: transactionData.data as Hex,
+    value: BigInt(transactionData.value ?? 0),
+    chain: berachain,
+    account: signer.account,
+    gas,
+  })
+
+  const [txError, txnHash] = await safeTry(
+    signer.sendTransaction({ ...tradeMeta }),
+  )
+
+  if (txError) return safeErrorStr(txError.message)
+  const receipt = await client.waitForTransactionReceipt({
+    hash: txnHash,
+    confirmations: 1,
+  })
+
+  if (!receipt) return safeErrorStr('Failed to execute transaction')
+  return safeResult(receipt)
+}
+
+export const signAutomationDeployment = async (
+  signer: WalletClient,
+  data: any,
+) => {
+  if (!signer.account) return safeErrorStr('account is undefined')
+  const { signaturePayload } = data
+
+  const signature = await signer.signTypedData({
+    account: signer.account,
+    domain: {
+      verifyingContract: signaturePayload.domain.verifyingContract,
+      chainId: Number(signaturePayload.domain.chainId),
+    },
+    types: signaturePayload.types,
+    primaryType: signaturePayload.primaryType,
+    message: signaturePayload.message,
+  })
+
+  if (!signature) {
+    return safeErrorStr('User rejected the signature request')
+  }
+  return safeResult(signature)
 }

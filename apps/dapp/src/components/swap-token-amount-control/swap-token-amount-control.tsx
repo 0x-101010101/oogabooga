@@ -40,6 +40,7 @@ type TokenAmountControlPops = {
   isFetching?: boolean
   tokenBalance?: GetBalanceData
   tokenSelectDisabled?: boolean
+  hideSlider?: boolean
 }
 
 const SwapTokenAmountControl = ({
@@ -53,6 +54,7 @@ const SwapTokenAmountControl = ({
   isFetching,
   tokenBalance,
   tokenSelectDisabled,
+  hideSlider,
 }: TokenAmountControlPops) => {
   const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
@@ -159,14 +161,17 @@ const SwapTokenAmountControl = ({
         </div>
       </div>
       <div className={`flex flex-row justify-end items-center flex-wrap gap-2`}>
-        {type === TokenAmountControlTypes.Pay && address && chainId && (
-          <PercentSlider
-            token={token}
-            inputAmount={tokenAmount ?? '0'}
-            setValue={setValue}
-            balance={balance}
-          />
-        )}
+        {type === TokenAmountControlTypes.Pay &&
+          address &&
+          chainId &&
+          !hideSlider && (
+            <PercentSlider
+              token={token}
+              inputAmount={tokenAmount ?? '0'}
+              setValue={setValue}
+              balance={balance}
+            />
+          )}
 
         <TokenBalance balance={balance} />
       </div>

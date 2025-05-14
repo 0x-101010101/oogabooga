@@ -1,5 +1,6 @@
-import { ChainId } from '@oogabooga/graph'
-import {} from 'viem'
+const ChainId = {
+  BERACHAIN: 80094,
+} as const
 
 export const TWAP_API_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
 

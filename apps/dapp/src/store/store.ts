@@ -1,4 +1,5 @@
 import type { Token, TradeToken } from '@/api/ob-api/types'
+import type { DcaControlTypes } from '@/app/strategies/lib/types'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import type {
   Competitor,
@@ -22,7 +23,7 @@ export type RouteData = {
 interface OBState {
   fromToken: Token
   toToken: Token
-  amountControlType: TokenAmountControlTypes | undefined
+  amountControlType: TokenAmountControlTypes | DcaControlTypes | undefined
   isSelectTokenDialogOpen: boolean
   authStatus: AuthenticationStatus
   permit: PermitData | undefined
@@ -99,7 +100,10 @@ export const useStore = create<OBState & OBAction>(
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>
         set(() => ({ isSelectTokenDialogOpen })),
       setAmountControlType: (
-        amountControlType: TokenAmountControlTypes | undefined,
+        amountControlType:
+          | TokenAmountControlTypes
+          | DcaControlTypes
+          | undefined,
       ) => set(() => ({ amountControlType })),
       setAuthStatus: (authStatus: AuthenticationStatus) =>
         set(() => ({ authStatus })),

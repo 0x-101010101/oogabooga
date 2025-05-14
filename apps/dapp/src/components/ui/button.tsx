@@ -11,7 +11,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'border-t border-[#FFD366] bg-primary text-primary-foreground hover:bg-[#FDD677] text-semibold text-base px-3 sm:px-6 round-lg text-accent-foreground',
+          'border-t border-[#FFD366] bg-primary text-primary-foreground hover:bg-[#FDD677] text-semibold text-base px-3 sm:px-6 round-lg text-accent-foreground hover:bg-primary!',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
@@ -20,7 +20,7 @@ const buttonVariants = cva(
           'bg-[#404040] text-white hover:bg-secondary/80 px-3 hover:bg-[#404040]/80',
         ghost:
           'rounded-md bg-[#262626] hover:bg-[#404040] text-white font-normal',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-primary underline-offset-4 hover:underline hover:bg-transparent',
       },
       size: {
         default: 'h-[46px] py-4 rounded-lg',
@@ -65,7 +65,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant, size, className }),
           isLoading && 'opacity-50',
           props.disabled
-            ? 'cursor-not-allowed! pointer-events-auto! hover:bg-primary!'
+            ? 'cursor-not-allowed! pointer-events-auto! hover:bg-primary'
             : 'cursor-pointer',
         )}
         disabled={isLoading}

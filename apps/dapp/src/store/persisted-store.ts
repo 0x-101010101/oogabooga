@@ -13,6 +13,7 @@ import { persist } from 'zustand/middleware'
 
 interface ObPersistedState {
   isSound: boolean
+  isUsd: boolean
   liquidityProviders: LiquidityProvidersType
   selectedLiquidityProviders: LiquidityProvidersType
   sankeyPalette: number
@@ -28,6 +29,7 @@ interface ObPersistedState {
 
 interface ObPersistedActions {
   toggleSound: () => void
+  toggleShowUsd: () => void
   setLiquidityProviders: (providers: LiquidityProvidersType) => void
   setSelectedLiquidityProviders: (providers: LiquidityProvidersType) => void
   setSankeyPalette: (palette: number) => void
@@ -47,6 +49,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
   persist(
     (set, get) => ({
       isSound: true,
+      isUsd: false,
       liquidityProviders: [],
       selectedLiquidityProviders: [],
       sankeyPalette: 0,
@@ -106,6 +109,7 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       },
       setSankeyPalette: (palette) => set({ sankeyPalette: palette }),
       toggleSound: () => set({ isSound: !get().isSound }),
+      toggleShowUsd: () => set({ isUsd: !get().isUsd }),
       setLiquidityProviders: (providers) =>
         set({ liquidityProviders: providers }),
       setSelectedLiquidityProviders: (providers) =>

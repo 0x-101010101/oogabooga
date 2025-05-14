@@ -37,9 +37,10 @@ export const getNonNativeTokenAddress = (
   token: Token,
   chainId: SupportedChainIds,
 ): Address => {
-  return token.isNative
+  return token?.isNative
     ? WRAPPED_NATIVE_TOKEN_ADDRESS[chainId ?? DEFAULT_CHAIN_ID]
-    : token.address
+    : (token?.address ??
+        WRAPPED_NATIVE_TOKEN_ADDRESS[chainId ?? DEFAULT_CHAIN_ID])
 }
 
 // rounds amount to integer, 2 decimals if its 123.123123 or - 123.123123, to significantFigures = 3 if its 0.000023423423 -> 0.0000234
@@ -82,7 +83,7 @@ export const formatBigIntTokenAmount = (
   spaces?: boolean,
   roundDecimals = 6,
 ): string => {
-  let formattedNumber = formatTokenBalance(
+  let formattedNumber = String(
     roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), roundDecimals),
   )
 
@@ -128,7 +129,9 @@ export const formatPriceData = (
 export const handleAmountInputChange = (
   e: ChangeEvent<HTMLInputElement>,
   onChange?: (...event: any[]) => void,
-  possibleDecimals?: number,
+  possibleDecimals = 6,
+  allowDecimals = true,
+  maxAmount?: number,
 ) => {
   let inputValue = e.target.value
 
@@ -146,24 +149,53 @@ export const handleAmountInputChange = (
     inputValue = inputValue.substring(1)
   }
 
-  const dotIndex = inputValue.indexOf('.')
-  const commaIndex = inputValue.indexOf(',')
-
-  if (dotIndex !== -1 && commaIndex !== -1) {
-    inputValue = inputValue.replace(',', '')
-  }
-
-  if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {
-    inputValue = inputValue.slice(0, -1)
-  }
-
-  const parts = inputValue.split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-
-  if (parts[1] && parts[1].length > (possibleDecimals ?? 6)) {
+  if (inputValue === '' || inputValue === '.') {
+    e.target.value = inputValue
+    if (onChange) {
+      onChange(e)
+    }
     return
   }
-  e.target.value = parts.join('.')
+
+  let parts = inputValue.split('.')
+  if (!allowDecimals) {
+    inputValue = parts[0]
+    const numericValue = Number.parseFloat(parts.join('.'))
+    if (numericValue < 1 || Number.isNaN(numericValue)) {
+      inputValue = '1'
+      parts = ['1']
+    }
+  } else {
+    const dotIndex = inputValue.indexOf('.')
+    const commaIndex = inputValue.indexOf(',')
+
+    if (dotIndex !== -1 && commaIndex !== -1) {
+      inputValue = inputValue.replace(',', '')
+    }
+
+    if (inputValue.indexOf('.') !== inputValue.lastIndexOf('.')) {
+      inputValue = inputValue.slice(0, -1)
+    }
+
+    parts = inputValue.split('.')
+    if (parts[1] && parts[1].length > (possibleDecimals ?? 6)) {
+      return
+    }
+  }
+
+  const numericValue = Number.parseFloat(parts.join('.'))
+  if (
+    maxAmount !== undefined &&
+    !Number.isNaN(numericValue) &&
+    numericValue > maxAmount
+  ) {
+    inputValue = maxAmount.toFixed(0)
+    parts = inputValue.split('.')
+  }
+
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+
+  e.target.value = parts.join(allowDecimals ? '.' : '')
 
   if (onChange) {
     onChange(e)
@@ -235,6 +267,15 @@ export const splitECDSASignature = (signature: Hex): Signature => {
 
 export const formatTokenSymbol = (symbol: string | undefined): string =>
   symbol?.toUpperCase() ?? ''
+
+export const cutTokenSymbol = (symbol: string | undefined, length: number) => {
+  if (!symbol) return ''
+
+  const cutSymbol = symbol.slice(0, length)
+  const cutSymbolLength = cutSymbol.length
+
+  return `${cutSymbol}${cutSymbolLength < symbol.length ? '...' : ''}`
+}
 
 export const formatTokenBalance = (balance: number): string => {
   return balance < EPSILON ? '0' : balance.toString()
@@ -390,7 +431,13 @@ export const formatLPName = (name: string): string => {
   return formatPascal(name)
 }
 
-export const formatTinyAmount = (amount: string): string => {
+export const formatTinyAmount = (
+  amount: string,
+  isRounded?: boolean,
+): string => {
   if (Number(amount) < EPSILON) return '<0.000001'
+
+  if (isRounded) return String(roundAmount(amount))
+
   return amount
 }

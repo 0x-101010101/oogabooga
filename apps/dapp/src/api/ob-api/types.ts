@@ -12,6 +12,7 @@ import type {
   getTokenPrices,
   getTokenVolumeStats,
   getTradeData,
+  getTwapAccountData,
 } from './ob-api'
 
 export type GetTradeDataParams = Static<typeof querySwapSchema>
@@ -61,3 +62,5 @@ export type Swap = {
 export type Notification = Awaited<
   ReturnType<typeof getNotificationBanners>
 >[number]
+
+export type TwapAccount = ExtractElysiaReturn<typeof getTwapAccountData>

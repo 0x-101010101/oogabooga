@@ -1,3 +1,5 @@
+import { formatWithSpaces } from '@/lib/utils'
+
 type TokenBalanceProps = {
   balance?: number
 }
@@ -5,7 +7,7 @@ type TokenBalanceProps = {
 const TokenBalance = ({ balance }: TokenBalanceProps) => {
   return (
     <div className="flex justify-end text-[12px] text-mainblack-foreground">
-      <small> {balance?.toFixed(6)}</small>
+      <small> {formatWithSpaces(balance?.toFixed(6))}</small>
     </div>
   )
 }

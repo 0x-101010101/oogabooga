@@ -1,0 +1,39 @@
+import type { FrequencyType } from '@/app/strategies/lib/types'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from '@oogabooga/core/zod'
+import { useForm } from 'react-hook-form'
+
+export type DcaFormFields = {
+  fromTokenAmount: string
+  styledFromTokenAmount: string
+  frequency: string
+  frequencyType: FrequencyType
+  quantity: string
+  slippage: string
+  styledQuantity: string
+}
+
+export const DCA_FORM_DEFAULT_VALUES: DcaFormFields = {
+  fromTokenAmount: '0',
+  styledFromTokenAmount: '',
+  frequency: '1',
+  frequencyType: 'minute',
+  quantity: '1',
+  styledQuantity: '1',
+  slippage: DEFAULT_SLIPPAGE,
+}
+
+const schema = z.object({
+  fromTokenAmount: z.string(),
+  toTokenAmount: z.string(),
+})
+
+export const useDcaForm = () => {
+  return useForm<DcaFormFields>({
+    defaultValues: DCA_FORM_DEFAULT_VALUES,
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+  })
+}

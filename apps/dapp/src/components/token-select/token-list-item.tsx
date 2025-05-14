@@ -43,6 +43,7 @@ const TokenListItem = ({
     if (disabled) return
 
     const isPayType = amountControlType === TokenAmountControlTypes.Pay
+
     const isSameAddress =
       token.address === (isPayType ? toToken.address : fromToken.address)
 

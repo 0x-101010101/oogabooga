@@ -15,8 +15,9 @@ import { TokenAmountControlTypes } from '@/lib/types'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
+import { zeroAddress } from 'viem'
 
-const TokenSelectDialog = () => {
+const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const setIsSelectTokenDialogOpen = useOBStore.use.setIsSelectTokenDialogOpen()
 
@@ -46,11 +47,15 @@ const TokenSelectDialog = () => {
     }
   }, [isSelectTokenDialogOpen])
 
-  const featuredTokens = searchTokens?.filter((token) =>
+  const searchTokensFiltered = searchTokens.filter((token) => {
+    return !isTwap || token.address !== zeroAddress
+  })
+
+  const featuredTokens = searchTokensFiltered?.filter((token) =>
     token.tags?.includes('featured'),
   )
 
-  const filteredSearchTokens = searchTokens.filter(
+  const filteredSearchTokens = searchTokensFiltered.filter(
     (token) => !token.tags?.includes('featured'),
   )
 
@@ -112,7 +117,7 @@ const TokenSelectDialog = () => {
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
-          ) : !searchTokens?.length ? (
+          ) : !searchTokensFiltered?.length ? (
             <div className="max-h-[360px] md:h-72 flex flex-col gap-1 justify-center items-center">
               <Image
                 src="/crying-bera.png"

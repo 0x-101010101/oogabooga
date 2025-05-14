@@ -14,6 +14,9 @@ type ObInputProps<T extends FieldValues> = {
   type?: 'text' | 'number'
   placeholder?: string
   inputClassName?: string
+  maxDecimals?: number
+  allowDecimals?: boolean
+  maxAmount?: number
 }
 
 const ObInput = <T extends FieldValues>({
@@ -26,6 +29,9 @@ const ObInput = <T extends FieldValues>({
   type = 'number',
   placeholder = '',
   inputClassName = '',
+  maxDecimals = 6,
+  allowDecimals = true,
+  maxAmount,
 }: InputProps & ObInputProps<T>) => {
   const [isFocused, setIsFocused] = useState(false)
 
@@ -41,7 +47,14 @@ const ObInput = <T extends FieldValues>({
         name={field.name as string}
         onChange={
           type === 'number'
-            ? (e) => handleAmountInputChange(e, field.onChange)
+            ? (e) =>
+                handleAmountInputChange(
+                  e,
+                  field.onChange,
+                  maxDecimals,
+                  allowDecimals,
+                  maxAmount,
+                )
             : field.onChange
         }
         disabled={disabled}

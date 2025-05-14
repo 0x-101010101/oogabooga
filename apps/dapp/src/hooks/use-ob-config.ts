@@ -25,6 +25,10 @@ interface UseObConfigReturnType {
     label: NavigationLabels
     address: string
     imgSrc?: string
+    dropDownContent?: {
+      label: string
+      url: string
+    }[]
   }[]
   // Include other properties from account and currentChainConfig if needed
   [key: string]: any
@@ -66,6 +70,8 @@ export const useObConfig = (): UseObConfigReturnType => {
   const OOGA_REWARDS_ADDRESS =
     CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OOGA_REWARDS_ADDRESS
 
+  const HONEY_ADDRESS = CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].HONEY_ADDRESS
+
   const OOGA_AIRDROP_CONTRACT_ADDRESS =
     '0x32d13f7bc4DEe84b86AEd6B556e866c462f66273' as Address
 
@@ -95,6 +101,7 @@ export const useObConfig = (): UseObConfigReturnType => {
     label: NavigationLabels
     address: string
     imgSrc?: string
+    dropDownContent?: { label: string; url: string }[]
   }[] =
     isMainnet || !chainId
       ? [
@@ -102,12 +109,14 @@ export const useObConfig = (): UseObConfigReturnType => {
           { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
+          { label: NavigationLabels.TWAP, address: '/strategies' },
         ]
       : [
           { label: NavigationLabels.Trade, address: '/' },
           { label: NavigationLabels.Bond, address: '/bond' },
           { label: NavigationLabels.Explorer, address: '/explorer' },
           { label: NavigationLabels.Analytics, address: '/analytics' },
+          { label: NavigationLabels.TWAP, address: '/strategies' },
         ]
 
   return {
@@ -126,5 +135,6 @@ export const useObConfig = (): UseObConfigReturnType => {
     OOGA_AIRDROP_CONTRACT_ADDRESS,
     X_OOGA_REDEEMER_ADDRESS,
     X_OOGA_TOKEN_ADDRESS,
+    HONEY_ADDRESS,
   }
 }

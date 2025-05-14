@@ -9,10 +9,12 @@ import { useBalance } from 'wagmi'
 type useTokenBalanceParams = {
   token: Token | Address | undefined
   enabled?: boolean
+  refetchInterval?: number
 }
 export const useTokenBalance = ({
   token,
   enabled = true,
+  refetchInterval,
 }: useTokenBalanceParams) => {
   const { address, chainId } = useObConfig()
 
@@ -28,6 +30,7 @@ export const useTokenBalance = ({
     chainId,
     query: {
       enabled: !!address && enabled && !!token,
+      refetchInterval,
     },
   })
 

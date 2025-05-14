@@ -4,13 +4,12 @@ import {
   safeResult,
   safeTry,
 } from '@oogabooga/core'
-import { logger } from '@oogabooga/core/logger'
 import { type Address, ConsoleKit } from 'brahma-console-kit'
 import { type Hex, encodeFunctionData, erc20Abi } from 'viem'
 import {
   type TwapApiSupportedChainId,
   isTwapApiSupportedChainId as isSupportedChainId,
-} from '../../config'
+} from '../config'
 
 export class OBTwapOnboard {
   public kit: ConsoleKit
@@ -25,7 +24,6 @@ export class OBTwapOnboard {
     private readonly chainId: number,
   ) {
     if (!isSupportedChainId(this.chainId)) {
-      logger.error('[Twap Service]: Unsupported ChainId')
       throw new Error('[Twap Service]: Unsupported ChainId')
     }
     this.kit = new ConsoleKit(this.apiKey, this.baseUrl)
@@ -44,7 +42,6 @@ export class OBTwapOnboard {
     )
 
     if (error) {
-      logger.error('[Twap Service Error]', error.message)
       return safeError(error)
     }
     if (!data) {
@@ -67,7 +64,6 @@ export class OBTwapOnboard {
       }),
     )
     if (accountsError) {
-      logger.error('[Twap Service Error]', accountsError.message)
       return safeError(accountsError)
     }
     if (accounts.length === 0)
@@ -120,7 +116,6 @@ export class OBTwapOnboard {
     )
 
     if (subAccError) {
-      logger.error('[Twap Service Error]', subAccError.message)
       return safeError(subAccError)
     }
     if (!generateData) {
@@ -165,7 +160,6 @@ export class OBTwapOnboard {
     )
 
     if (deployError) {
-      logger.error('[Twap Service Error]', deployError.message)
       return safeError(deployError)
     }
     if (!deployData) {
@@ -208,7 +202,6 @@ export class OBTwapOnboard {
       }),
     )
     if (subscriptionError) {
-      logger.error('[Twap Service Error]', subscriptionError.message)
       return safeError(subscriptionError)
     }
 
@@ -222,7 +215,6 @@ export class OBTwapOnboard {
     )
 
     if (transactionError) {
-      logger.error('[Twap Service Error]', transactionError.message)
       return safeError(transactionError)
     }
     return safeResult(transactionData)
@@ -251,7 +243,6 @@ export class OBTwapOnboard {
     )
 
     if (cancelError) {
-      logger.error('[Twap Service Error]', cancelError.message)
       return safeError(cancelError)
     }
 
@@ -265,7 +256,6 @@ export class OBTwapOnboard {
     )
 
     if (transactionError) {
-      logger.error('[Twap Service Error]', transactionError.message)
       return safeError(transactionError)
     }
     return safeResult(transactionData)
@@ -280,7 +270,6 @@ export class OBTwapOnboard {
       this.automation.fetchSubscriptionsByRegistryID(eoa, registryId),
     )
     if (error) {
-      logger.error('[Twap Service Error]', error.message)
       return safeError(error)
     }
 
@@ -299,7 +288,6 @@ export class OBTwapOnboard {
       this.automation.fetchAutomationLogs(subscriptionId),
     )
     if (error) {
-      logger.error('[Twap Service Error]', error.message)
       return safeError(error)
     }
     return safeResult({ trades })
@@ -339,7 +327,6 @@ export class OBTwapOnboard {
       this.getTaskStatus(deploymentTaskId),
     )
     if (error) {
-      logger.error('[Twap Service Error]', error.message)
       return safeError(error)
     }
 

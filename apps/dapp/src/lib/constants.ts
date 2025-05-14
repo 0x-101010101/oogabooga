@@ -79,6 +79,16 @@ export const DEFAULT_FROM_TOKEN = {
   tags: ['bluechip'],
 } satisfies Token
 
+export const DEFAULT_DCA_FROM_TOKEN = {
+  decimals: 18,
+  symbol: 'WBERA',
+  name: 'Wrapped Bera',
+  isNative: false,
+  tokenURI: 'https://images.oogabooga.io/wbera.png',
+  address: '0x6969696969696969696969696969696969696969',
+  tags: ['bluechip'],
+} satisfies Token
+
 export const HONEY_TOKEN = {
   decimals: 18,
   symbol: 'HONEY',

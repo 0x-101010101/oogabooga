@@ -15,7 +15,7 @@ healthcheckPath = "/twap/health"
 sleepApplication = false
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10
-region = "us-west1"
+region = "us-east4"
 
 [environments.pr.deploy]
 sleepApplication = true

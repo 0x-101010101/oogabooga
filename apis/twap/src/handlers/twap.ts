@@ -1,6 +1,10 @@
 import { safeReliableTry } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
-import { isTwapApiSupportedChainId as isSupportedChainId } from '@oogabooga/twap'
+import { logger } from '@oogabooga/core/logger'
+import {
+  type TwapTradeHistory,
+  isTwapApiSupportedChainId as isSupportedChainId,
+} from '@oogabooga/twap'
 import { formatUnits } from 'viem'
 import { OVERRIDE_TOKEN_GATE } from '../config'
 import { twapService } from '../services'
@@ -94,6 +98,10 @@ export const twap = new Elysia()
             )
 
           if (automationsError) {
+            logger.error(
+              `[Twap API]: ${automationsError.message}`,
+              automationsError,
+            )
             return error(
               400,
               `[Twap API]: fetch automatios ${automationsError.message}`,
@@ -113,6 +121,7 @@ export const twap = new Elysia()
             await twapService.fetchTWAPTrades(subscriptionId)
 
           if (tradesError) {
+            logger.error(`[Twap API]: ${tradesError.message}`, tradesError)
             return error(400, `[Twap API]: fetch trades ${tradesError.message}`)
           }
 
@@ -152,7 +161,7 @@ export const twap = new Elysia()
           })
 
           const results = await Promise.all(tradeHistoryPromises)
-          return results
+          return results as TwapTradeHistory[]
         },
         { query: userAutomationsSchema },
       )
@@ -172,6 +181,7 @@ export const twap = new Elysia()
           )
 
           if (cancelError) {
+            logger.error(`[Twap API]: ${cancelError.message}`, cancelError)
             return error(400, `[Twap API]: cancel twap ${cancelError.message}`)
           }
 
@@ -253,6 +263,7 @@ export const twap = new Elysia()
             query.precomputedAddress,
           )
           if (metaError) {
+            logger.error(`[Twap API]: ${metaError.message}`, metaError)
             return error(
               400,
               `[Twap API]: new subscription ${metaError.message}`,
@@ -305,6 +316,7 @@ export const twap = new Elysia()
               query.existingConsoleAddress,
             )
           if (metaError) {
+            logger.error(`[Twap API]: ${metaError.message}`, metaError)
             return error(
               400,
               `[Twap API]: existing subscription ${metaError.message}`,
@@ -360,6 +372,10 @@ export const twap = new Elysia()
             )
 
           if (deploymentError) {
+            logger.error(
+              `[Twap API]: ${deploymentError.message}`,
+              deploymentError,
+            )
             return error(
               400,
               `[Twap API]: account deployment ${deploymentError.message}`,
@@ -378,18 +394,17 @@ export const twap = new Elysia()
           if (!isSupportedChainId(chainId)) {
             return error(400, '[Twap API]: invalid chainId')
           }
+          const [pollingError, pollStatus] =
+            await twapService.pollDeploymentStatus(taskId, chainId)
 
-          const [pollingError, status] = await twapService.pollDeploymentStatus(
-            taskId,
-            chainId,
-          )
           if (pollingError) {
+            logger.error(`[Twap API]: ${pollingError.message}`, pollingError)
             return error(
               400,
               `[Twap API]: deployment status ${pollingError.message}`,
             )
           }
-          return status
+          return pollStatus
         },
         { query: deploymentStatusSchema },
       )

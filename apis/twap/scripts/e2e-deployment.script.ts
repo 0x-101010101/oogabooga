@@ -7,19 +7,21 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { HONEY_ADDRESS, WNATIVE_ADDRESS } from '@oogabooga/graph'
-import { OBTwapUserActions } from '@oogabooga/twap'
 import { isTwapApiSupportedChainId } from '@oogabooga/twap'
 import { sleep } from 'bun'
 import type { Address, Hex, PublicClient } from 'viem'
 import { RPC_URL_MAINNET } from '../src/config'
 import type { BrahmaDeploymentParams } from '../src/types'
 import {
+  executeBrahmaTxRequest,
   getAutomationSubscriptionData,
   getTaskStatusData,
   getTwapDeployment,
   getTxIndexData,
   getUserMetaData,
   getUserTwapAccountData,
+  signAutomationDeployment,
+  transferToSubAccount,
 } from './utils'
 
 logger.init('twap-e2e-logger', '', '', '')
@@ -65,7 +67,7 @@ const main = async (
 
   if (accountError) return safeErrorStr(accountError)
 
-  // STEP 2 - If user has no existing account we handle oboard flow
+  // STEP 2- If user has no existing account we handle oboard flow
   if (userAccount && !userAccount.consoleAddress) {
     const amountAfterFee = (
       BigInt(totalAmount) - BigInt(userAccount.feeEstimate)
@@ -77,15 +79,14 @@ const main = async (
       boogaBalance: userAccount.boogaBalance,
     })
 
-    const [transferError, transfer] =
-      await OBTwapUserActions.transferToSubAccount(
-        userSigner,
-        client,
-        feeToken,
-        userAccount.precomputedAddress,
-        BigInt(totalAmount),
-        userAccount.feeEstimate,
-      )
+    const [transferError, transfer] = await transferToSubAccount(
+      userSigner,
+      client,
+      feeToken,
+      userAccount.precomputedAddress,
+      BigInt(totalAmount),
+      userAccount.feeEstimate,
+    )
 
     if (transferError) return safeErrorStr(transferError)
     logStep('Step 3: Transfer Transaction Sent', {
@@ -130,8 +131,10 @@ const main = async (
     // STEP 6 sign the deployment metadata
     logStep('Step 5: Sigining Account Deployment metadata')
 
-    const [sigError, signature] =
-      await OBTwapUserActions.signAutomationDeployment(userSigner, metaData)
+    const [sigError, signature] = await signAutomationDeployment(
+      userSigner,
+      metaData,
+    )
 
     if (sigError) return safeErrorStr(sigError)
     logStep('Step 6: EIP-712 Signature Obtained', { signature })
@@ -203,15 +206,14 @@ const main = async (
       account: userAccount.precomputedAddress,
     })
 
-    const [transferError, transfer] =
-      await OBTwapUserActions.transferToSubAccount(
-        userSigner,
-        client,
-        feeToken,
-        userAccount.consoleAddress,
-        BigInt(totalAmount),
-        '0',
-      )
+    const [transferError, transfer] = await transferToSubAccount(
+      userSigner,
+      client,
+      feeToken,
+      userAccount.consoleAddress,
+      BigInt(totalAmount),
+      '0',
+    )
 
     if (transferError) return safeErrorStr(transferError)
     logStep('Step 3: Transfer Transaction Sent', {
@@ -252,13 +254,13 @@ const main = async (
     logStep(
       'Step 4: Automation Subaccount Generated, Sending Transaction To Safe Account',
     )
-    const [txErrpr, txData] = await OBTwapUserActions.executeBrahmaTxRequest(
+    const [txError, txData] = await executeBrahmaTxRequest(
       userSigner,
       client,
       metaData as any,
     )
 
-    if (txErrpr) return safeErrorStr(txErrpr)
+    if (txError) return safeErrorStr(txError)
     if (!txData) return safeErrorStr('tx data undefined')
 
     // STEP 5 index user transaction (internal for braham ux)
