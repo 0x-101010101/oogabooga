@@ -7,6 +7,8 @@ import { ChainId } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
+  PYTH_ORACLE_ENDPOINT,
+  PYTH_RETRY_INTERVAL,
   isExtractorSupportedChainId,
   publicClientConfig,
 } from '@oogabooga/graph/config'
@@ -111,6 +113,8 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
   },
@@ -135,6 +139,8 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractV3: '0xfa0276F06161cC2f66Aa51f3500484EdF8Fc94bB',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: zeroAddress, // TODO
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
   },

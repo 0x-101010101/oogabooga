@@ -7,6 +7,8 @@ import type { EventType } from 'src/Bex/types.js'
 import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
+import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
+import type { PriceWatcherAssetUpdate } from 'src/PythPriceWatcher/types.js'
 import { TokenManager } from 'src/TokenManager.js'
 import invariant from 'tiny-invariant'
 import {
@@ -28,17 +30,16 @@ import type {
   HoneySwapV2State,
 } from '../types.js'
 import {
+  HoneyV2PriceFunctions,
+  honeyPriceFeedAbi,
+} from './HoneySwapPriceFeed.abi.js'
+import {
   HoneyV2FactoryEvents,
   HoneyV2FactoryFunctions,
   HoneyV2FnsToAbiMap,
   honeyV2EventsAbi,
   honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
-import {
-  HoneyV2PriceFunctions,
-  honeyPriceFeedAbi,
-} from './PriceUpdater/PriceUpdater.abi.js'
-import { PythPriceWatcher } from './PriceUpdater/PriceUpdater.js'
 import {
   getSlotForHoneySwapFeesMap,
   getSlotForHoneySwapLowerPegOffset,
@@ -96,6 +97,7 @@ export class HoneySwapExtractorV2 {
     factory: FactoryHoneySwapV2,
     cacheDir: string,
     logFilter: LogFilter2,
+    priceWatcher: PythPriceWatcher,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
@@ -103,11 +105,7 @@ export class HoneySwapExtractorV2 {
     this.client = client
     this.logFilter = logFilter
     this.taskCounter = new Counter(() => {})
-    this.priceWatcher = new PythPriceWatcher(
-      factory.pythBaseEndpoint,
-      factory.pythRetryInterval,
-    )
-
+    this.priceWatcher = priceWatcher
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
 
@@ -304,12 +302,18 @@ export class HoneySwapExtractorV2 {
     return 'eventIgnore'
   }
 
+  private handlePriceUpdate = (updatedAssets: PriceWatcherAssetUpdate[]) => {
+    this.updateRedeemBasketMode(this.isBasketModeEnabled(false, updatedAssets))
+    this.updateMintBasketMode(this.isBasketModeEnabled(true, updatedAssets))
+  }
+
   public start = async () => {
     const startTime = performance.now()
     if (this.tokenManager.tokens.size === 0) {
       await this.tokenManager.addCachedTokens()
     }
     await this.addPoolsFromFactory()
+    this.priceWatcher.addCallback(this.handlePriceUpdate)
 
     logger.info(
       `HSExt is started and ready(${Math.round(
@@ -514,16 +518,10 @@ export class HoneySwapExtractorV2 {
 
       honeySwapPools.forEach((pool) => {
         const asset = getAddress(pool.poolCode.token0.address)
-        this.priceWatcher.addFactoryPool(asset, pool, pool.feedId)
+        this.priceWatcher.addFactoryPool(asset, pool.feedId)
       })
 
       await this.updateAssetWeightsAndCaps()
-
-      this.priceWatcher.init(feedIds as Hex[], () => {
-        // cb to update BM after each price update
-        this.updateRedeemBasketMode(this.isBasketModeEnabled(false))
-        this.updateMintBasketMode(this.isBasketModeEnabled(true))
-      })
 
       logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
     } catch (e) {
@@ -605,7 +603,10 @@ export class HoneySwapExtractorV2 {
     return true
   }
 
-  private isBasketModeEnabled(isMint: boolean) {
+  private isBasketModeEnabled(
+    isMint: boolean,
+    updatedAssets: PriceWatcherAssetUpdate[],
+  ) {
     if (this.forcedBasketMode) {
       this.updateForcedBasketMode(true)
       return true
@@ -613,7 +614,7 @@ export class HoneySwapExtractorV2 {
     const assets = this.registeredAssets
 
     for (let i = 0; i < assets.length; i++) {
-      const isPegged = this.isPegged(assets[i]!)
+      const isPegged = this.isPegged(assets[i]!, updatedAssets)
 
       if (isMint) {
         const badCollateral = this.collateral.get(assets[i]!)
@@ -629,16 +630,15 @@ export class HoneySwapExtractorV2 {
     return !!isMint
   }
 
-  private isPegged(asset: Address) {
-    const priceMap = this.priceWatcher.assetPriceMap
-    const feedId = this.feedIds.get(asset)
-    if (!feedId) return false
+  private isPegged(asset: Address, updatedAssets: PriceWatcherAssetUpdate[]) {
+    const priceEntry = updatedAssets.find((update) => update.asset === asset)
+    if (!priceEntry) return false
 
-    const priceUnformatted = priceMap.get(feedId)
+    const priceUnformatted = priceEntry.price
     const lowerPeg = this.assetLowerPegOffsets.get(asset)
     const upperPeg = this.assetUpperPegOffsets.get(asset)
 
-    if (feedId && priceUnformatted && lowerPeg && upperPeg) {
+    if (priceEntry.feedId && priceUnformatted && lowerPeg && upperPeg) {
       const price = parseUnits(formatUnits(BigInt(priceUnformatted), 8), 18)
       return 1e18 - lowerPeg <= price && price <= 1e18 + upperPeg
     }

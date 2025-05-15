@@ -36,6 +36,7 @@ import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
 import { type FactoryPanda, PandaExtractor } from './Panda'
 import { type FactoryPendle, PendleExtractor } from './Pendle/PendleExtractor'
+import { PythPriceWatcher } from './PythPriceWatcher'
 import {
   type FactoryStaticPool,
   StaticPoolExtractor,
@@ -89,6 +90,8 @@ export type ExtractorConfig = {
   maxCallsInOneBatch?: number
   maxBatchesSimultaniously?: number
   debug?: boolean
+  pythBaseEndpoint: string
+  pythRetryInterval: number
 } & Record<string, any>
 
 // TODO: cache for not-existed pools?
@@ -140,6 +143,7 @@ export class Extractor {
   debug?: boolean
   config: ExtractorConfig
   gasPriceProvider: GasPriceProvider
+  priceWatcher: PythPriceWatcher
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -168,6 +172,10 @@ export class Extractor {
       `tokens-${this.multiCallAggregator.chainId}`,
     )
 
+    this.priceWatcher = new PythPriceWatcher(
+      args.pythBaseEndpoint,
+      args.pythRetryInterval,
+    )
     this.gasPriceProvider = new GasPriceProvider(this.client)
 
     this.logFilter = new LogFilter2(
@@ -177,6 +185,9 @@ export class Extractor {
       this.blockEmitter,
       args.logging,
     )
+
+    this.priceWatcher.init()
+
     if (args.factoriesV2 && args.factoriesV2.length > 0)
       this.extractorV2 = new UniV2Extractor(
         this.client,
@@ -192,6 +203,7 @@ export class Extractor {
         args.factoryBrownFi,
         args.cacheDir,
         this.logFilter,
+        this.priceWatcher,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -281,6 +293,7 @@ export class Extractor {
         args.factoryHoneySwapV2,
         args.cacheDir,
         this.logFilter,
+        this.priceWatcher,
         this.multiCallAggregator,
         this.tokenManager,
       )

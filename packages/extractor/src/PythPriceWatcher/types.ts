@@ -1,3 +1,15 @@
+import type { Address, Hex } from 'viem'
+
+export type PriceWatcherAssetUpdate = {
+  asset: Address
+  feedId: string
+  price: number
+}
+export type PriceWacherCb = (
+  updatedAssets: PriceWatcherAssetUpdate[],
+  updatedFeeData: Hex,
+) => void
+
 export interface Price {
   price: string
   conf: string
