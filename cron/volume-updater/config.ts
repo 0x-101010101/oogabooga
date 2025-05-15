@@ -28,7 +28,7 @@ export const {
   TOKENS_URL: z.string().url(),
   CODEX_API_KEY: z.string(),
   ROUTER_URL: z.string().url(),
-  PONDER_SCHEMA_ID: z.string().url(),
+  PONDER_SCHEMA_ID: z.string(),
 })
 
 export const isLocalRun = NODE_ENV === 'local'
