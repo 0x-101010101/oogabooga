@@ -2,7 +2,6 @@ import type { GetTradeDataParams } from '@/api/ob-api/types'
 import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
 import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
-import { toLowerCaseAddress } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
@@ -374,18 +373,24 @@ export const getSwapEvents = async (
   size: number,
   address?: Address,
   hash?: Hex,
+  token?: Address,
 ) => {
   const $query: {
     page?: number
     size?: number
     address?: Address
     hash?: Hex
+    token?: Address
   } = { page, size }
   if (address) {
     $query.address = address
   }
   if (hash) {
     $query.hash = hash
+  }
+
+  if (token) {
+    $query.token = token
   }
 
   const indexerClient = getIndexerClient(chainId)
@@ -411,13 +416,6 @@ export const getSwapEvents = async (
     timestamp: new Date(tx.timestamp).getTime(),
   }))
 }
-
-export const getUserSwapEvents = async (
-  chainId: SupportedChainIds,
-  page: number,
-  size: number,
-  address: Address,
-) => getSwapEvents(chainId, page, size, toLowerCaseAddress(address))
 
 export const getSwapEventByTxnHash = async (
   chainId: SupportedChainIds,

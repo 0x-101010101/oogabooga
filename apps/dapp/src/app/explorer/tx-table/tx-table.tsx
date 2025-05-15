@@ -10,15 +10,16 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useRef } from 'react'
-import type { Hash } from 'viem'
+import type { Address, Hash } from 'viem'
 import { useAccount } from 'wagmi'
 
 type TxTableProps = {
   currentTab: string
   hash: Hash | undefined
+  filterToken: string
 }
 
-const TxTable = ({ currentTab, hash }: TxTableProps) => {
+const TxTable = ({ currentTab, hash, filterToken }: TxTableProps) => {
   const { address } = useAccount()
 
   const { isMobile } = usePageSize()
@@ -32,7 +33,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ['routes', currentTab, hash],
+    queryKey: ['routes', currentTab, hash, filterToken, address],
     queryFn: (ctx) =>
       fetchSwaps(
         chainId ?? DEFAULT_CHAIN_ID,
@@ -40,6 +41,7 @@ const TxTable = ({ currentTab, hash }: TxTableProps) => {
         ctx.pageParam,
         currentTab === HISTORY_TABLE_TABS[1].value ? address : undefined,
         hash,
+        filterToken === '' ? undefined : (filterToken as Address),
       ),
     getNextPageParam: (lastGroup) => lastGroup.nextPage,
     initialPageParam: 0,

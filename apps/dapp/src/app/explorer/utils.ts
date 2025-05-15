@@ -1,8 +1,4 @@
-import {
-  getSwapEventByTxnHash,
-  getSwapEvents,
-  getUserSwapEvents,
-} from '@/api/ob-api/ob-api'
+import { getSwapEventByTxnHash, getSwapEvents } from '@/api/ob-api/ob-api'
 import type { TransactionHistoryItem } from '@/api/ob-api/types'
 import type { SupportedChainIds } from '@/config/env'
 import moment from 'moment-timezone'
@@ -25,15 +21,21 @@ export async function fetchSwaps(
   page = 0,
   address?: Address,
   hash?: Hash,
+  filterToken?: Address,
 ): Promise<{ rows: TransactionHistoryItem[]; nextPage: number | null }> {
   let rows: TransactionHistoryItem[] = []
 
   if (hash) {
     rows = await getSwapEventByTxnHash(chainId, page, size, hash)
-  } else if (address) {
-    rows = await getUserSwapEvents(chainId, page, size, address)
   } else {
-    rows = await getSwapEvents(chainId, page, size)
+    rows = await getSwapEvents(
+      chainId,
+      page,
+      size,
+      address,
+      undefined,
+      filterToken,
+    )
   }
 
   const hasNextPage = rows.length === size

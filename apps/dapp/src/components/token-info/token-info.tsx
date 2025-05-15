@@ -18,6 +18,8 @@ export type TokenInfoProps = {
   hideSymbol?: boolean
   disableExtraMt?: boolean
   isCutTokenSymbol?: boolean
+  linkClasses?: string
+  isLink?: boolean
 }
 
 const TokenInfo = ({
@@ -31,6 +33,8 @@ const TokenInfo = ({
   hideSymbol = false,
   disableExtraMt,
   isCutTokenSymbol,
+  linkClasses = '',
+  isLink = true,
 }: TokenInfoProps) => {
   const { breakpoint } = usePageSize()
   const isLg = breakpoint === 'lg'
@@ -41,48 +45,54 @@ const TokenInfo = ({
 
   if (!token) return null
 
-  return (
+  const content = (
+    <div className={`flex flex-row gap-2 items-center ${containerClasses}`}>
+      {hideIcon ? null : (
+        <div
+          className={`${hideName ? '' : 'mt-[3px]'} min-w-[${imageSize}px] ${disableExtraMt ? 'mt-0!' : ''}`}
+        >
+          <TokenAvatar
+            tokenImageUrl={token.tokenURI}
+            tokenName={token.name}
+            size={imageSize}
+          />
+        </div>
+      )}
+      {!hideSymbol && (
+        <div className="flex flex-col">
+          <p
+            className={`font-bold text-[10px] ${textClasses} relative group`}
+            style={{ fontSize: `${fontSize}px` }}
+          >
+            {isCutTokenSymbol && token.symbol.length > curLength ? (
+              <ObTooltip
+                trigger={cutTokenSymbol(
+                  formatTokenSymbol(token.symbol),
+                  curLength,
+                )}
+                text={formatTokenSymbol(token.symbol)}
+              />
+            ) : (
+              formatTokenSymbol(token.symbol)
+            )}
+          </p>
+          {!hideName && (
+            <p className={`text-[${fontSize}px]  opacity-60`}>{token.name}</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  return isLink ? (
     <Link
       href={token?.address ? buildLink(token.address) : ''}
-      className="hover:opacity-80"
+      className={`hover:opacity-80 ${linkClasses}`}
     >
-      <div className={`flex flex-row gap-2 items-center ${containerClasses}`}>
-        {hideIcon ? null : (
-          <div
-            className={`${hideName ? '' : 'mt-[3px]'} min-w-[${imageSize}px] ${disableExtraMt ? 'mt-0!' : ''}`}
-          >
-            <TokenAvatar
-              tokenImageUrl={token.tokenURI}
-              tokenName={token.name}
-              size={imageSize}
-            />
-          </div>
-        )}
-        {!hideSymbol && (
-          <div className="flex flex-col">
-            <p
-              className={`font-bold text-[10px] ${textClasses} relative group`}
-              style={{ fontSize: `${fontSize}px` }}
-            >
-              {isCutTokenSymbol && token.symbol.length > curLength ? (
-                <ObTooltip
-                  trigger={cutTokenSymbol(
-                    formatTokenSymbol(token.symbol),
-                    curLength,
-                  )}
-                  text={formatTokenSymbol(token.symbol)}
-                />
-              ) : (
-                formatTokenSymbol(token.symbol)
-              )}
-            </p>
-            {!hideName && (
-              <p className={`text-[${fontSize}px]  opacity-60`}>{token.name}</p>
-            )}
-          </div>
-        )}
-      </div>
+      {content}
     </Link>
+  ) : (
+    content
   )
 }
 
