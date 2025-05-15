@@ -5,6 +5,7 @@ import type {
   MultiRouteOB,
   Type,
 } from '@oogabooga/graph'
+import type { Address } from 'viem'
 
 export type OBRouteResult = {
   route: Omit<MultiRouteOB, 'legs'> & { legs: string }
@@ -43,8 +44,7 @@ export type WorkerMessage<T = unknown> = {
 }
 
 export type WorkerTaskParams = {
-  poolIds: string[]
-  deserializedPools: Buffer
+  deserializedPools: Uint8Array<ArrayBufferLike>
   chainId: number
   tokenIn: Type
   amountIn: bigint
@@ -52,6 +52,7 @@ export type WorkerTaskParams = {
   gasPrice: number
   liquidityProviders: LiquidityProviders[] | undefined
   obFlow: number | undefined
+  poolBlacklist: Address[] | undefined
 }
 
 export type WorkerPayload = {

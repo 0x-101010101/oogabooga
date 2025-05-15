@@ -1,6 +1,6 @@
 import { Value } from '@sinclair/typebox/value'
 import { ValidationError, t } from 'elysia'
-import { isAddress, isHex, maxUint256 } from 'viem'
+import { getAddress, isHex, maxUint256 } from 'viem'
 import {
   numberToStringLiteral,
   numberToStringLiterals,
@@ -22,8 +22,11 @@ export const tAddress = (options?: TemplateLiteralOptions) => {
       if (v === undefined) {
         return v
       }
-      if (!isAddress(v)) throw new ValidationError('property', schema, v)
-      return v
+      try {
+        return getAddress(v)
+      } catch {
+        throw new ValidationError('property', schema, v)
+      }
     })
     .Encode((v) => v)
 }

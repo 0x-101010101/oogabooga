@@ -47,6 +47,12 @@ export const swapQuery = t.Object({
         'Specify which liquidity sources to not use on path finding. Otherwise all will be used by default',
     }),
   ),
+  poolBlacklist: t.Optional(
+    t.Array(tAddress(), {
+      description:
+        'Specify which pool addresses to not use on path finding. Otherwise all will be used by default. Becareful as some pools share the same poolAddress and the blacklist will ignore multiple pools',
+    }),
+  ),
   referralCode: t.Optional(
     t.Number({
       description: 'Partner referral code',

@@ -73,6 +73,7 @@ const app = new Elysia({
           to: query.to,
           liquidityProviders,
           gasPrice,
+          poolBlacklist: query.poolBlacklist,
         })
 
         if (swapInfo.status === RouteStatus.NoWay) {

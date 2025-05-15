@@ -10,7 +10,7 @@ import type {
 } from './types'
 logger.init('worker-pool-logger', 'M/A', '', '')
 
-class WorkerPool {
+class WorkerPool<T> {
   public enableWorkers: boolean
   private workers: WorkerWithState[] = []
   private taskQueue: Task[] = []
@@ -55,7 +55,7 @@ class WorkerPool {
     }
   }
 
-  public enqueue<T>(taskData: T): SafePromise<OBRouteResult | null> {
+  public enqueue(taskData: T): SafePromise<OBRouteResult | null> {
     return safeTry(
       new Promise((resolve) => {
         const taskId = this.taskIdCounter++

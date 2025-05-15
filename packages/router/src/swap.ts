@@ -24,6 +24,7 @@ import type Redis from 'ioredis'
 import type { Address } from 'viem'
 import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
 import { getReferralFee } from './ReferralFee'
+import type { WorkerTaskParams } from './worker/types'
 import type WorkerPool from './worker/worker-pool'
 
 const swapCacheBodySchema = z.object({
@@ -40,6 +41,7 @@ type SwapCacheKeyParams = {
   tokenOut: Address
   amountIn: bigint
   liquidityProviders: LiquidityProviders[]
+  poolBlacklist: Address[]
 }
 
 type RouteResult = {
@@ -55,7 +57,7 @@ export class SwapService {
 
   constructor(
     readonly extractorClient: ExtractorClient,
-    readonly workerPool: WorkerPool,
+    readonly workerPool: WorkerPool<WorkerTaskParams>,
     readonly cache: Redis,
     readonly enableCache: boolean,
   ) {
@@ -63,7 +65,7 @@ export class SwapService {
   }
 
   private getSwapKey(params: SwapCacheKeyParams) {
-    return `swap:${params.chainId}:${params.tokenIn}:${params.tokenOut}:${params.amountIn}:${params.block}:${params.liquidityProviders}`
+    return `swap:${params.chainId}:${params.tokenIn}:${params.tokenOut}:${params.amountIn}:${params.block}:${params.liquidityProviders}:${params.poolBlacklist}`
   }
 
   private async getSwapCache(params: SwapCacheKeyParams) {
@@ -72,6 +74,7 @@ export class SwapService {
     }
     // Make sure they are unique before proceding
     params.liquidityProviders = _.unique(params.liquidityProviders).toSorted()
+    params.poolBlacklist = _.unique(params.poolBlacklist).toSorted()
 
     if (
       params.liquidityProviders.length ===
@@ -104,6 +107,7 @@ export class SwapService {
       tokenOut: Address
       amountIn: bigint
       liquidityProviders: LiquidityProviders[]
+      poolBlacklist: Address[]
     },
     result: SwapCacheBody,
   ) {
@@ -130,6 +134,7 @@ export class SwapService {
     liquidityProviders,
     config,
     gasPrice,
+    poolBlacklist,
   }: {
     tokenIn: Type
     tokenOut: Type
@@ -142,6 +147,7 @@ export class SwapService {
     to?: Address | undefined
     liquidityProviders?: LiquidityProviders[] | undefined
     config?: PoolFetcherConfig
+    poolBlacklist?: Address[]
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
     const { pools: poolCodesMap, poolsArray } =
       this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
@@ -160,6 +166,7 @@ export class SwapService {
       tokenOut: tokenOut.address,
       amountIn,
       liquidityProviders: liquidityProviders ?? [],
+      poolBlacklist: poolBlacklist ?? [],
     }
 
     const swapCache = await this.getSwapCache(swapCacheKeyParams)
@@ -185,6 +192,7 @@ export class SwapService {
           gasPrice,
           liquidityProviders,
           obFlow: config?.obFlow,
+          poolBlacklist,
         })
 
         if (error || !result) {
@@ -207,6 +215,7 @@ export class SwapService {
           gasPrice,
           liquidityProviders,
           config?.obFlow,
+          poolBlacklist,
         )
       }
       route = res.route

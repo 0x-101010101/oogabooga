@@ -58,6 +58,7 @@ export class RouterWorker {
         data.gasPrice,
         data.liquidityProviders,
         data?.obFlow,
+        data.poolBlacklist,
       )
 
       const result: OBRouteResult = {

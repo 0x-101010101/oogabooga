@@ -233,7 +233,7 @@ export class Router {
     gasPrice: number,
     providers?: LiquidityProviders[], // all providers if undefined
     obFlow?: number,
-    poolFilter?: PoolFilter,
+    poolBlacklist?: Address[],
   ): {
     route: MultiRouteOB
     bestCompetitorAmountOut: bigint
@@ -251,7 +251,8 @@ export class Router {
         p.address.toLowerCase() !==
           '0x02e5f501d658dded33af7a6f6c330a4be21f5a82' &&
         p.address.toLowerCase() !==
-          '0x71651368C85916710C4CB6E464a456c4e00273e8'.toLowerCase(),
+          '0x71651368C85916710C4CB6E464a456c4e00273e8'.toLowerCase() &&
+        !poolBlacklist?.includes(p.address),
       obFlow,
     )
 
@@ -315,7 +316,7 @@ export class Router {
         toToken,
         gasPrice,
         lps,
-        poolFilter,
+        (p) => !poolBlacklist?.includes(p.address),
         10,
       )
 

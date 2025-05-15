@@ -23,6 +23,7 @@ import {
 import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
+import type { WorkerTaskParams } from './worker/types'
 import type WorkerPool from './worker/worker-pool'
 
 const DEBUG_PRINT = false
@@ -58,7 +59,7 @@ export class ExtractorClient {
   poolWatcherCheckInterval: number
 
   broadcastListener?: BroadcastListener
-  workerPool: WorkerPool
+  workerPool: WorkerPool<WorkerTaskParams>
 
   constructor({
     chainId,
@@ -81,7 +82,7 @@ export class ExtractorClient {
     poolWatcherCheckTimeout: number
     poolWatcherCheckInterval: number
     debugPrint?: boolean
-    workerPool: WorkerPool
+    workerPool: WorkerPool<WorkerTaskParams>
   }) {
     this.chainId = chainId
     this.extractorServer = extractorServer
