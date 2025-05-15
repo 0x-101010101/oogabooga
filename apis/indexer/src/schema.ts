@@ -11,6 +11,7 @@ export const transactionHistoryQuerySchema = t.Object({
   page: t.Optional(t.Number({ default: 0 })),
   hash: t.Optional(tHex()),
   address: t.Optional(tAddress()),
+  token: t.Optional(tAddress()),
 })
 
 export const queryLeaderBoardSchema = t.Object({

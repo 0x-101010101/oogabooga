@@ -94,7 +94,11 @@ export const index = new Elysia()
           )
           .get(
             '/history',
-            ({ set, query: { page, size, address, hash }, swapAnalytics }) => {
+            ({
+              set,
+              query: { page, size, address, hash, token },
+              swapAnalytics,
+            }) => {
               set.headers['cache-control'] =
                 's-maxage=3, stale-while-revalidate=60'
               return swapAnalytics.getTransactionHistory(
@@ -102,6 +106,7 @@ export const index = new Elysia()
                 size ?? 10,
                 hash,
                 address,
+                token,
               )
             },
             {

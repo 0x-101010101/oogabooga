@@ -17,6 +17,7 @@ import {
   eq,
   gt,
   gte,
+  or,
   sql,
   sum,
 } from 'drizzle-orm'
@@ -339,6 +340,7 @@ export class SwapAnalytics {
     size: number,
     hash?: Hex,
     address?: Address,
+    tokenFilter?: Address,
   ) {
     return this.ponderDb
       .select({
@@ -356,6 +358,12 @@ export class SwapAnalytics {
       .offset(page * size)
       .where(
         and(
+          tokenFilter
+            ? or(
+                eq(obRouterSwap.inputToken, tokenFilter),
+                eq(obRouterSwap.outputToken, tokenFilter),
+              )
+            : undefined,
           hash ? eq(obRouterSwap.txnHash, hash) : undefined,
           address ? eq(obRouterSwap.sender, address) : undefined,
           eq(obRouterSwap.chainId, this.chainId),
