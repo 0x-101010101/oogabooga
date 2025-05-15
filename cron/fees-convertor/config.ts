@@ -18,6 +18,7 @@ export const {
   DRY_RUN,
   ONLY_STABLE,
   CHAIN_ID,
+  PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
   ROUTER_API_URL: z.string().url(),
   TOKEN_LIST_API_URL: z.string().url(),
@@ -27,6 +28,7 @@ export const {
   DRY_RUN: zBoolean({ defaultValue: false }),
   ONLY_STABLE: zBoolean({ defaultValue: false }),
   CHAIN_ID: z.coerce.number().refine(isConfigManagerSupportedChainId),
+  PONDER_SCHEMA_ID: z.string(),
 })
 
 export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 0.5

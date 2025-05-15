@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { USDC_ADDRESS } from '@oogabooga/graph'
 import { createPonderDb } from '@oogabooga/ponder'
+import { PONDER_SCHEMA_ID } from '../../apis/indexer/src/config'
 import {
   CHAIN_ID,
   ONLY_STABLE,
@@ -20,7 +21,7 @@ logger.init(
   SENTRY_ENVIRONMENT,
 )
 
-const ponderDb = createPonderDb(PONDER_DATABASE_URL)
+const ponderDb = createPonderDb(PONDER_DATABASE_URL, PONDER_SCHEMA_ID)
 let feesConvertor: FeesConvertor
 
 if (ONLY_STABLE) {

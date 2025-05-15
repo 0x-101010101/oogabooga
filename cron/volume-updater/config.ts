@@ -20,6 +20,7 @@ export const {
   CODEX_API_KEY,
   TOKENS_URL,
   ROUTER_URL,
+  PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
   RPC_URL: z.string().url(),
   DATABASE_URL: z.string(),
@@ -27,6 +28,7 @@ export const {
   TOKENS_URL: z.string().url(),
   CODEX_API_KEY: z.string(),
   ROUTER_URL: z.string().url(),
+  PONDER_SCHEMA_ID: z.string().url(),
 })
 
 export const isLocalRun = NODE_ENV === 'local'
@@ -42,7 +44,7 @@ logger.init(
   SENTRY_ENVIRONMENT,
 )
 
-export const ponderDb = createPonderDb(DATABASE_URL)
+export const ponderDb = createPonderDb(DATABASE_URL, PONDER_SCHEMA_ID)
 export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 export const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)

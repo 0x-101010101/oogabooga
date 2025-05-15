@@ -29,6 +29,7 @@ export const {
   TOKENS_URL,
   TWITTER_TOKEN,
   CORE_DATABASE_URL,
+  PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
   ROUTER_URL: z.string().url(),
@@ -40,6 +41,7 @@ export const {
   CORE_DATABASE_URL: z.string().url(),
   CHAIN_ID: z.coerce.number().refine(isIndexerSupportedChainId),
   TWITTER_TOKEN: z.string(),
+  PONDER_SCHEMA_ID: z.string(),
 })
 
 export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
