@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 import { USDC_ADDRESS } from '@oogabooga/graph'
 import { createPonderDb } from '@oogabooga/ponder'
-import { PONDER_SCHEMA_ID } from '../../apis/indexer/src/config'
 import {
   CHAIN_ID,
   ONLY_STABLE,
   PONDER_DATABASE_URL,
+  PONDER_SCHEMA_ID,
   PRIVATE_KEY,
   RPC_URL,
   SENTRY_DSN,
