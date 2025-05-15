@@ -62,6 +62,11 @@ createElysiaCore({
       if (res.every(([success]) => success)) {
         return 'All swaps successful'
       }
+
+      if (res.some(([, msg]) => msg.includes('timed out'))) {
+        return error(408, ['Some timeout', res])
+      }
+
       return error(400, ['Some failed', res])
     },
     {
@@ -111,6 +116,9 @@ createElysiaCore({
       )
 
       if (!success) {
+        if (res.includes('timed out')) {
+          error(408, ['Swap timeout', res])
+        }
         return error(400, ['Swap failed', res])
       }
       return ['Swap successful', res]
