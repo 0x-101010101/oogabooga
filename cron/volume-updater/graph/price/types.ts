@@ -16,3 +16,8 @@ export interface TokenPrice {
   volume?: string
   priceUsd: number
 }
+
+export interface Entry {
+  price: TokenPrice | null
+  token: TokenPriceInput
+}

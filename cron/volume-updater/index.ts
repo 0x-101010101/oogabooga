@@ -8,7 +8,7 @@ import { DateTime } from 'luxon'
 import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
 import { getDateBucketPonder } from './Utils'
 import { CHAIN_ID, coreDb, isLocalRun, ponderDb, publicClient } from './config'
-import type { TokenPriceInput } from './graph'
+import type { Entry, TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrice, getTokenPrices } from './graph/price'
 import type { TimeUnit } from './types'
 
@@ -91,11 +91,21 @@ export async function getPriceAndVolume(
   }))
 
   const fallbackEntries = await Promise.all(
-    allEntries.map(async (entry) => {
+    allEntries.map(async (entry: Entry) => {
       const tokenAddress = getAddress(entry.token.address)
+      const codexPrice = Number(entry.price?.priceUsd!)
 
+      if (entry.price && codexPrice > 10e12) entry.price = null
       if (entry.price !== null) return entry
-      logger.warning(`[Volume Cron]: no codex price for ${entry.token.address}`)
+
+      if (codexPrice >= 10e12) {
+        logger.warning(
+          `[Volume Cron]: unexpected large codex price for ${tokenAddress} ${codexPrice}`,
+        )
+      }
+      logger.warning(
+        `[Volume Cron]: invalid or missing codex price for ${entry.token.address}`,
+      )
 
       const [error, fallbackPrice] = await getTokenPrice(tokenAddress)
       if (error || !fallbackPrice) {
@@ -107,9 +117,9 @@ export async function getPriceAndVolume(
       }
 
       // log bad prices for sentry
-      if (Number(fallbackPrice) > 10e7) {
+      if (Number(fallbackPrice) >= 10e12) {
         logger.warning(
-          `[Volume Cron]: unexpected large price for ${tokenAddress} ${fallbackPrice}`,
+          `[Volume Cron]: unexpected large router price for ${tokenAddress} ${fallbackPrice}`,
         )
         return entry
       }
@@ -124,7 +134,10 @@ export async function getPriceAndVolume(
     }),
   )
 
-  const validEntries = fallbackEntries.filter((entry) => entry.price !== null)
+  const validEntries = fallbackEntries.filter(
+    (entry): entry is { price: TokenPrice; token: TokenPriceInput } =>
+      entry.price !== null,
+  )
 
   if (validEntries.length < tokens.length) {
     const invalidEntries = fallbackEntries

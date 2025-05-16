@@ -95,7 +95,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
     const [insertError, _] = await safeTry(
       coreDb.transaction(async (tx) => {
         await tx.insert(coreSchema.dailyVolume).values(
-          prices.map((entry) => ({
+          toInsert.map((entry) => ({
             asset_address: entry.address,
             chain_id: CHAIN_ID.toString(),
             date: new Date(entry.timestamp * 1000),
