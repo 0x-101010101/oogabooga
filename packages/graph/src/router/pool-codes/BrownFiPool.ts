@@ -14,11 +14,7 @@ import { PoolCode } from './PoolCode.js'
 
 export class BrownFiPoolCode extends PoolCode<BrownFiRPool> {
   constructor(pool: BrownFiRPool, liquidityProvider: LiquidityProviders) {
-    super(
-      pool,
-      liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) / 100}%`,
-    )
+    super(pool, liquidityProvider, `${liquidityProvider} ${pool?.fee || 0}%`)
   }
 
   override getStartPoint(): string {

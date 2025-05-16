@@ -51,7 +51,7 @@ export class BrownFiRPool extends RPool {
       address,
       token0,
       token1,
-      fee,
+      fee / 100,
       reserve0,
       reserve1,
       Number(BigInt(fee) * 10000n),
@@ -69,6 +69,8 @@ export class BrownFiRPool extends RPool {
     this.decimalShift = decimalShift
     this.qti = qti
   }
+
+  getfee = () => BigInt(this.fee * 100)
 
   override updateReserves(res0: bigint, res1: bigint) {
     this.reserve0 = res0
@@ -202,7 +204,7 @@ export class BrownFiRPool extends RPool {
       out: Number(
         this.mulDivRoundingUp(
           amountOut,
-          this.FEE_DENOMINATOR - BigInt(this.fee),
+          this.FEE_DENOMINATOR - this.getfee(),
           this.FEE_DENOMINATOR,
         ),
       ),
@@ -239,7 +241,7 @@ export class BrownFiRPool extends RPool {
     const amountOutWithFee = this.mulDivRoundingUp(
       amountOut,
       this.FEE_DENOMINATOR,
-      this.FEE_DENOMINATOR - BigInt(this.fee),
+      this.FEE_DENOMINATOR - this.getfee(),
     )
 
     if (amountOutWithFee * 10n >= reserveOut * 9n) {
@@ -319,9 +321,10 @@ export class BrownFiRPool extends RPool {
     direction: boolean,
     takeFeeIntoAccount: boolean,
   ): number {
+    const fee = this.getfee()
     return (
       this.calcCurrentPriceWithoutFee(direction) *
-      (takeFeeIntoAccount ? 1 - this.fee : 1)
+      (takeFeeIntoAccount ? 1 - Number(fee) : 1)
     )
   }
 
