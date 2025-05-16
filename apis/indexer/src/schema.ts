@@ -19,3 +19,9 @@ export const queryLeaderBoardSchema = t.Object({
   page: t.Optional(t.Number({ default: 0 })),
   user: tAddress(),
 })
+
+export const volumeCronSchema = t.Object({
+  chainId: t.Number(),
+  start: t.String(),
+  end: t.String(),
+})
