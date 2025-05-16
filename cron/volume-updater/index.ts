@@ -1,82 +1,39 @@
-import { AddressMap, safeError, safeResult, safeTry } from '@oogabooga/core'
+import { safeError, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { and, coreSchema, eq, gt, lt, ne, sum } from '@oogabooga/database'
+import { coreSchema, eq } from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
-import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
 import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
-import { getDateBucketPonder } from './Utils'
-import { CHAIN_ID, coreDb, isLocalRun, ponderDb, publicClient } from './config'
+import {
+  CHAIN_ID,
+  coreDb,
+  indexerAPIClient,
+  isLocalRun,
+  publicClient,
+} from './config'
 import type { Entry, TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrice, getTokenPrices } from './graph/price'
-import type { TimeUnit } from './types'
 
-const lastPriceMap: AddressMap<number> = new AddressMap()
+export const getAssetVolume = async (start: string, end: string) => {
+  const { data: volumesResult, error: volumesError } =
+    await indexerAPIClient.indexer.volume['user-volume'].get({
+      $query: {
+        start: start,
+        end: end,
+        chainId: CHAIN_ID,
+      },
+    })
 
-export const getAssetVolume = async (
-  start: number,
-  end: number,
-  interval: TimeUnit,
-) => {
-  const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
-
-  const [errorToken, tokenResult] = await safeTry(
-    ponderDb
-      .select({
-        dateBucketSql,
-        token: obRouterSwap.outputToken,
-        totalVolume: sum(obRouterSwap.amountOut),
-      })
-      .from(obRouterSwap)
-      .where(
-        and(
-          gt(obRouterSwap.timestamp, new Date(start)),
-          lt(obRouterSwap.timestamp, new Date(end)),
-          gt(obRouterSwap.amountOut, 0n),
-          eq(obRouterSwap.chainId, CHAIN_ID),
-          ne(obRouterSwap.outputToken, zeroAddress), // Exclude native
-        ),
-      )
-      .groupBy(dateBucketSql, obRouterSwap.outputToken)
-      .orderBy(dateBucketSql, obRouterSwap.outputToken),
-  )
-
-  const [errorNative, nativeResult] = await safeTry(
-    ponderDb
-      .select({
-        dateBucketSql,
-        token: obRouterSwap.outputToken,
-        totalVolume: sum(obRouterSwap.amountOut),
-      })
-      .from(obRouterSwap)
-      .where(
-        and(
-          gt(obRouterSwap.timestamp, new Date(start)),
-          lt(obRouterSwap.timestamp, new Date(end)),
-          gt(obRouterSwap.amountOut, 0n),
-          eq(obRouterSwap.chainId, CHAIN_ID),
-          eq(obRouterSwap.outputToken, zeroAddress),
-        ),
-      )
-      .groupBy(dateBucketSql, obRouterSwap.outputToken)
-      .orderBy(dateBucketSql, obRouterSwap.outputToken), // only native
-  )
-
-  if (errorNative) return safeError(errorNative)
-  if (errorToken) return safeError(errorToken)
-
-  return safeResult({
-    nativeVolumes: nativeResult,
-    tokenVolumes: tokenResult,
-  })
+  if (volumesError) return safeError(volumesError)
+  return safeResult(volumesResult)
 }
 
 export async function getPriceAndVolume(
   tokens: TokenPriceInput[],
   isNative: boolean,
 ) {
-  const [allPricesError, allPrices] = await getTokenPrices(
+  const [allPricesError, allPrices] = await await getTokenPrices(
     tokens.map((token) => ({
       address: isNative ? WNATIVE[CHAIN_ID].address : token.address,
       networkId: token.networkId,
@@ -174,7 +131,6 @@ export async function getPriceAndVolume(
       const priceBN = new BigNumber(price.priceUsd)
       const address = token.address
       const decimals = Number(decimalsResults[i].result) ?? 18
-      lastPriceMap.set(getAddress(address), price.priceUsd)
 
       const totalVolume = priceBN
         .multipliedBy(token.volume)
@@ -200,9 +156,8 @@ export const runDailyVolumeCron = async () => {
     .toJSDate()
 
   const [volumesError, volumesResult] = await getAssetVolume(
-    startTime.getTime(),
-    endTime.getTime(),
-    'hour',
+    startTime.toISOString(),
+    endTime.toISOString(),
   )
   if (volumesError) {
     logger.error(

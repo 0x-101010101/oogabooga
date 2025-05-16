@@ -445,6 +445,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
+        "@oogabooga/indexer": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "bignumber.js": "^9.1.2",

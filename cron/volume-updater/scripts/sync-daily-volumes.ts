@@ -13,9 +13,8 @@ const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
 export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   const [volumesError, volumesResult] = await getAssetVolume(
-    startTime.getTime(),
-    endTime.getTime(),
-    'hour',
+    startTime.toISOString(),
+    endTime.toISOString(),
   )
 
   if (volumesError) {
