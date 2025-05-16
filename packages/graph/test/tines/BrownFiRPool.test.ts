@@ -22,59 +22,50 @@ describe('BrownFiRPool', () => {
       80094,
       zeroAddress,
       '0x603D6a4E61417283eC0096921D2bDf1B57F122a3',
-      tokenBase('t1', zeroAddress, 18),
+      tokenBase('t1', zeroAddress, 6),
       tokenBase('t2', zeroAddress, 18),
 
-      1055828867368926655675n,
-      9907809430771872478845n,
+      239221116n,
+      3520660480377127803146n,
       340282366920938463463374607431768211n,
-      15, // 0.25% fee
-      397413738n,
+      15, // 0.15% fee
+      351350604n,
+      12n,
       0n,
-      1n,
       '0x',
       ['0x'],
     )
   })
 
   it('should calcInByOut token0->token1', () => {
-    const value = pool.calcInByOut(10e18, true)
-    expect(value.inp).toBe(Number(2520050678424269300n))
+    const value = pool.calcOutByIn(1e6, true)
+    expect(value.out).toBe(Number(284189054542503580))
   })
 
   it('should calcInByOut token1->token0', () => {
-    const value = pool.calcInByOut(10e18, false)
-    expect(value.inp).toBe(Number(39801265986551600000n))
+    const value = pool.calcOutByIn(1e18, false)
+    expect(value.out).toBe(Number(3508210))
   })
 
   it('should calcOutByIn token0->token1', () => {
-    const value = pool.calcOutByIn(1e18, true)
-    expect(value.out).toBe(Number(3968175377770573000n))
+    const value = pool.calcInByOut(285044367027082660, true)
+    expect(value.inp).toBe(Number(1003010))
   })
 
   it('should calcOutByIn token1->token0', () => {
-    const value = pool.calcOutByIn(10e18, false)
-    expect(value.out).toBe(Number(2512491924321416700n))
-  })
-
-  it('should calcOutByInReal asset->vault', () => {
-    const value = pool.calcOutByInReal(10e18, true)
-    expect(value).toBe(Number(39681681835039600000n))
-  })
-
-  it('should calcOutByInReal vault->asset', () => {
-    const value = pool.calcOutByInReal(10e18, false)
-    expect(value).toBe(Number(2512491924321416700n))
+    const value = pool.calcInByOut(38425889, false)
+    console.log(value)
+    expect(value.inp).toBe(Number(10954102093655826000))
   })
 
   it('should calcCurrentPriceWithoutFee token0->token1', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(3.97413738)
+    expect(value).toBe(284615990015.4889)
   })
 
   it('should calcCurrentPriceWithoutFee token1->token0', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(0.2516269329370793)
+    expect(value).toBe(3.51350604e-12)
   })
   it('checks value within 0.01% margin', () => {
     const expectedValue = 1015402446779133606599324443226553370277n

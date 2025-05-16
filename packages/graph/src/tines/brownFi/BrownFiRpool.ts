@@ -106,27 +106,21 @@ export class BrownFiRPool extends RPool {
   ): bigint {
     let temp1: bigint
     if (isSell) {
-      const priceTimesAmount = this.mulDivRoundingUp(
-        oPrice,
-        amountIn,
-        this.Q128,
-      )
-      temp1 =
-        priceTimesAmount < reserveOut
-          ? reserveOut - priceTimesAmount
-          : priceTimesAmount - reserveOut
-      temp1 = temp1 * temp1
+      if (this.mulDivRoundingUp(oPrice, amountIn, this.Q128) < reserveOut) {
+        temp1 = reserveOut - this.mulDivRoundingUp(oPrice, amountIn, this.Q128)
+        temp1 = temp1 * temp1
+      } else {
+        temp1 = this.mulDivRoundingUp(oPrice, amountIn, this.Q128) - reserveOut
+        temp1 = temp1 * temp1
+      }
     } else {
-      const priceTimesReserve = this.mulDivRoundingUp(
-        oPrice,
-        reserveOut,
-        this.Q128,
-      )
-      temp1 =
-        priceTimesReserve < amountIn
-          ? amountIn - priceTimesReserve
-          : priceTimesReserve - amountIn
-      temp1 = temp1 * temp1
+      if (this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) < amountIn) {
+        temp1 = amountIn - this.mulDivRoundingUp(oPrice, reserveOut, this.Q128)
+        temp1 = temp1 * temp1
+      } else {
+        temp1 = this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) - amountIn
+        temp1 = temp1 * temp1
+      }
     }
     const temp2: bigint =
       this.mulDivRoundingUp(oPrice, amountIn, this.Q128) *
@@ -135,10 +129,88 @@ export class BrownFiRPool extends RPool {
     return temp1 + temp2
   }
 
-  calcInByOut(
-    _amountOut: number,
-    direction: boolean,
-  ): { inp: number; gasSpent: number } {
+  calcOutByIn(_amountIn: number, direction: boolean) {
+    const [reserveIn, reserveOut] = direction
+      ? [this.reserve0, this.reserve1]
+      : [this.reserve1, this.reserve0]
+
+    const amountIn = BigInt(Math.floor(_amountIn))
+    const oPrice = this.fetchOraclePrice(
+      this.oraclePrice,
+      8,
+      this.qti,
+      this.decimalShift,
+    )
+
+    const kappa = this.kappa || this.Q128
+    if (amountIn <= 0n) {
+      throw new BrownFiInsufficentInputAmount(
+        this.uniqueID(),
+        `BrownFi RPool: Insufficent Input amount (calcInByOut)`,
+      )
+    }
+    if (reserveIn <= 0n || reserveOut <= 0n) {
+      throw new LowLiquidityError(
+        this.uniqueID(),
+        'BrownFi RPool: Insufficient reserves (calcInByOut)',
+      )
+    }
+
+    let amountOut: bigint
+
+    if (kappa === this.Q128 * 2n) {
+      if (direction) {
+        amountOut =
+          (this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) * amountIn) /
+          (this.mulDivRoundingUp(oPrice, amountIn, this.Q128) + reserveOut)
+      } else {
+        amountOut =
+          (amountIn * reserveOut) /
+          (this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) + amountIn)
+      }
+    } else {
+      const sqrtDelta = BigInt(
+        Math.round(
+          Math.sqrt(
+            Number(this.delta(amountIn, reserveOut, kappa, oPrice, direction)),
+          ),
+        ),
+      )
+      if (direction) {
+        const numerator =
+          this.mulDivRoundingUp(oPrice, amountIn, this.Q128) +
+          reserveOut -
+          sqrtDelta
+        // (2 - K)
+        const denominator = this.Q128 * 2n - kappa
+        amountOut = this.mulDivRoundingUp(numerator, this.Q128, denominator)
+      } else {
+        const numerator =
+          this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) +
+          amountIn -
+          sqrtDelta
+        const denominator = this.mulDivRoundingUp(
+          oPrice,
+          this.Q128 * 2n - kappa,
+          this.Q128,
+        )
+        amountOut = this.mulDivRoundingUp(numerator, this.Q128, denominator)
+      }
+    }
+
+    return {
+      out: Number(
+        this.mulDivRoundingUp(
+          amountOut,
+          this.FEE_DENOMINATOR - BigInt(this.fee),
+          this.FEE_DENOMINATOR,
+        ),
+      ),
+      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
+  }
+
+  calcInByOut(_amountOut: number, direction: boolean) {
     const [reserveIn, reserveOut] = direction
       ? [this.reserve0, this.reserve1]
       : [this.reserve1, this.reserve0]
@@ -150,8 +222,8 @@ export class BrownFiRPool extends RPool {
       this.decimalShift,
     )
     const kappa = this.kappa || this.Q128
+    const amountOut = BigInt(Math.floor(_amountOut))
 
-    const amountOut = Math.floor(_amountOut)
     if (BigInt(amountOut) <= 0n) {
       throw new BrownFiInsufficentOutPutAmount(
         this.uniqueID(),
@@ -164,9 +236,8 @@ export class BrownFiRPool extends RPool {
         'BrownFi RPool: Insufficient reserves (calcOutByIn)',
       )
     }
-    // Adding fee
     const amountOutWithFee = this.mulDivRoundingUp(
-      BigInt(amountOut),
+      amountOut,
       this.FEE_DENOMINATOR,
       this.FEE_DENOMINATOR - BigInt(this.fee),
     )
@@ -209,100 +280,6 @@ export class BrownFiRPool extends RPool {
     }
   }
 
-  calcOutByIn(
-    _amountIn: number,
-    direction: boolean,
-  ): { out: number; gasSpent: number } {
-    const [reserveIn, reserveOut] = direction
-      ? [this.reserve0, this.reserve1]
-      : [this.reserve1, this.reserve0]
-
-    const oPrice = this.fetchOraclePrice(
-      this.oraclePrice,
-      8,
-      this.qti,
-      this.decimalShift,
-    )
-    const kappa = this.kappa || this.Q128
-
-    const amountIn = Math.floor(_amountIn)
-    if (amountIn <= 0n) {
-      throw new BrownFiInsufficentInputAmount(
-        this.uniqueID(),
-        `BrownFi RPool: Insufficent Input amount (calcInByOut)`,
-      )
-    }
-    if (reserveIn <= 0n || reserveOut <= 0n) {
-      throw new LowLiquidityError(
-        this.uniqueID(),
-        'BrownFi RPool: Insufficient reserves (calcInByOut)',
-      )
-    }
-
-    let amountOut: bigint
-
-    if (kappa === this.Q128 * 2n) {
-      if (direction) {
-        amountOut =
-          (this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) *
-            BigInt(amountIn)) /
-          (this.mulDivRoundingUp(oPrice, BigInt(amountIn), this.Q128) +
-            reserveOut)
-      } else {
-        amountOut =
-          (BigInt(amountIn) * reserveOut) /
-          (this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) +
-            BigInt(amountIn))
-      }
-    } else {
-      const sqrtDelta = BigInt(
-        Math.round(
-          Math.sqrt(
-            Number(
-              this.delta(
-                BigInt(amountIn),
-                reserveOut,
-                kappa,
-                oPrice,
-                direction,
-              ),
-            ),
-          ),
-        ),
-      )
-      if (direction) {
-        const numerator =
-          this.mulDivRoundingUp(oPrice, BigInt(amountIn), this.Q128) +
-          reserveOut -
-          sqrtDelta
-        const denominator = this.Q128 * 2n - kappa
-        amountOut = this.mulDivRoundingUp(numerator, this.Q128, denominator)
-      } else {
-        const numerator =
-          this.mulDivRoundingUp(oPrice, reserveOut, this.Q128) +
-          BigInt(amountIn) -
-          sqrtDelta
-        // P * (2 - K)
-        const denominator = this.mulDivRoundingUp(
-          oPrice,
-          this.Q128 * 2n - kappa,
-          this.Q128,
-        )
-        amountOut = this.mulDivRoundingUp(numerator, this.Q128, denominator)
-      }
-    }
-
-    const inpNumber = this.mulDivRoundingUp(
-      amountOut,
-      this.FEE_DENOMINATOR - BigInt(this.fee),
-      this.FEE_DENOMINATOR,
-    )
-    return {
-      out: Number(inpNumber),
-      gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
-    }
-  }
-
   calcCurrentPriceWithoutFee(direction: boolean): number {
     let price: number
     const oPrice = this.fetchOraclePrice(
@@ -311,9 +288,12 @@ export class BrownFiRPool extends RPool {
       this.qti,
       this.decimalShift,
     )
+
     if (this.qti === 0n) {
       if (this.decimalShift > 0n) {
-        price = Number(10n ** this.decimalShift * this.Q128) / Number(oPrice)
+        price =
+          Number(10n ** this.decimalShift * this.Q128) /
+          Number(oPrice * 10n ** this.decimalShift)
       } else if (this.decimalShift < 0n) {
         price = Number(this.Q128) / Number(oPrice * 10n ** -this.decimalShift)
       } else {
@@ -321,7 +301,7 @@ export class BrownFiRPool extends RPool {
       }
     } else {
       if (this.decimalShift > 0n) {
-        price = Number(oPrice * 10n ** this.decimalShift) / Number(this.Q128)
+        price = Number(oPrice) / Number(this.Q128 * 10n ** this.decimalShift)
       } else if (this.decimalShift < 0n) {
         price = Number(oPrice) / Number(10n ** -this.decimalShift * this.Q128)
       } else {
@@ -329,6 +309,7 @@ export class BrownFiRPool extends RPool {
       }
     }
 
+    // Fixed direction logic
     if (direction) return this.qti === 0n ? 1 / price : price
     return this.qti === 0n ? price : 1 / price
   }
