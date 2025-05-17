@@ -7,11 +7,9 @@ export const useFetchTwapTokenGateFlag = () => {
   const { data, error } = useQuery({
     queryKey: ['TwapTokenGateFlag', chainId],
     queryFn: async () => {
-      if (!chainId) return false
-      return await getTwapTokenGateOverrideFlag(chainId)
+      return getTwapTokenGateOverrideFlag(chainId ?? 80094)
     },
-    enabled: !!chainId,
-    initialData: true,
+    initialData: false,
   })
 
   return { overrideTwapTokenGate: data, error }
