@@ -32,8 +32,8 @@
     "@oogabooga/info-api": "workspace:*",
     "@oogabooga/oogabucks-api": "workspace:*",
     "@tailwindcss/postcss": "4.1.6",
-    "@types/react": "18.3.20",
-    "@types/react-dom": "18.3.5",
+    "@types/react": "18.3.21",
+    "@types/react-dom": "18.3.7",
     "postcss": "8.5.3",
     "tailwindcss": "4.1.6"
   },
