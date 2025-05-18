@@ -48,7 +48,10 @@ type AutomationRowProps = {
   automation: AutomationSubscription<TwapMetadata>
   isExpanded: boolean
   toggleExpand: (id: string) => void
-  cancelTwap: (subAccountAddress: Address, idx: number) => void
+  cancelTwap: (
+    automation: AutomationSubscription<TwapMetadata>,
+    idx: number,
+  ) => void
   index: number
   isPending: boolean
   cancellationIndex: number | null
@@ -267,7 +270,7 @@ const AutomationRow = ({
                 isLoading={cancellationIndex === index && isPending}
                 onClick={(e) => {
                   e.stopPropagation()
-                  cancelTwap(automation.subAccountAddress, index)
+                  cancelTwap(automation, index)
                 }}
               >
                 Cancel

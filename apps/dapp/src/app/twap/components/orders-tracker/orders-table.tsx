@@ -15,7 +15,7 @@ import {
   useCallback,
   useState,
 } from 'react'
-import type { Address } from 'viem'
+import { getAddress } from 'viem'
 import { ORDER_TABLE_TABS, TWAP_PAGINATION_COUNT } from '../../lib/constants'
 import {
   OrderStatus,
@@ -113,8 +113,6 @@ const OrdersTable = ({
   const { isMobile } = usePageSize()
 
   const fromToken = useOBStore.use.fromToken()
-  const toToken = useOBStore.use.toToken()
-
   const isActiveOrdersTab = currentTab === ORDER_TABLE_TABS[0].value
 
   const [currentPage, setCurrentPage] = useState(1)
@@ -130,27 +128,24 @@ const OrdersTable = ({
   )
 
   const cancelTwap = useCallback(
-    (subAccountAddress: Address, idx: number) => {
+    (automation: AutomationSubscription<TwapMetadata>, idx: number) => {
+      if (!automation || !automation.metadata) return
+
+      const allocatedToken = getAddress(automation.metadata.sellToken)
+      const targetToken = getAddress(automation.metadata.buyToken)
       setCancellationIndex(idx % TWAP_PAGINATION_COUNT)
+
       cancelTwapAutomation({
         chainId: chainId!,
         existingConsoleAddress: twapAccount?.consoleAddress!,
         consoleAddress: twapAccount?.consoleAddress!,
-        subAccountAddress,
+        subAccountAddress: automation.subAccountAddress,
         eoa: address!,
-        allocatedToken: fromToken.address,
-        targetToken: toToken.address,
+        allocatedToken,
+        targetToken,
       })
     },
-    [
-      cancelTwapAutomation,
-      setCancellationIndex,
-      twapAccount,
-      chainId,
-      address,
-      fromToken.address,
-      toToken.address,
-    ],
+    [cancelTwapAutomation, setCancellationIndex, twapAccount, chainId, address],
   )
 
   const toggleRowExpansion = useCallback((id: string) => {
