@@ -92,8 +92,8 @@
         "NEXT_PUBLIC_GOOGLE_ANALYTICS",
         "PONDER_RPC_API_KEY_80094",
         "PONDER_RPC_URL_80094",
-        "PONDER_SCHEMA",
-        "RAILWAY_DEPLOYMENT_ID"
+        "PONDER_VIEW",
+        "PONDER_SCHEMA"
       ],
       "cache": false,
       "persistent": true
