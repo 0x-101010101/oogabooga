@@ -33,7 +33,7 @@ export async function getPriceAndVolume(
   tokens: TokenPriceInput[],
   isNative: boolean,
 ) {
-  const [allPricesError, allPrices] = await await getTokenPrices(
+  const [allPricesError, allPrices] = await getTokenPrices(
     tokens.map((token) => ({
       address: isNative ? WNATIVE[CHAIN_ID].address : token.address,
       networkId: token.networkId,

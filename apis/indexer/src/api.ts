@@ -1,8 +1,7 @@
-import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
-import { CHAIN_ID, OB_TRADING_LEDGER_CONTRACT } from './config'
+import { Elysia } from '@oogabooga/core/elysia'
+import { CHAIN_ID } from './config'
 import { coreDb, ponderDb } from './db'
 import {
-  queryLeaderBoardSchema,
   timeBasedAnalyticsQuerySchema,
   transactionHistoryQuerySchema,
   volumeCronSchema,
@@ -10,10 +9,6 @@ import {
 import { SwapAnalytics } from './service/analytics'
 import { APYCalculator } from './service/apy'
 import { getIntegrations } from './service/extractor'
-import {
-  OogaBucksAnalytics,
-  TradingCompetitionAnalytics,
-} from './service/ponder'
 import { VolumeCronAnalytics } from './service/volume-cron'
 
 export const index = new Elysia()
@@ -116,51 +111,6 @@ export const index = new Elysia()
             },
           ),
       )
-      .group(
-        '/oogabucks',
-        {
-          tags: ['OogaBucks'],
-        },
-        (app) =>
-          app
-            .decorate({
-              OogaBucksAnalyticsService: new OogaBucksAnalytics(ponderDb),
-            })
-            .get('/holders', async ({ OogaBucksAnalyticsService }) =>
-              OogaBucksAnalyticsService.getHolderAddresses(),
-            )
-            .get(
-              '/holders/cumulative',
-              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
-                OogaBucksAnalyticsService.getHoldersCumulative(interval),
-              { query: timeBasedAnalyticsQuerySchema },
-            )
-            .get('/convert/txn', async ({ OogaBucksAnalyticsService }) =>
-              OogaBucksAnalyticsService.getConvertTransactions(),
-            )
-            .get(
-              '/convert/volume',
-              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
-                OogaBucksAnalyticsService.getConvertVolume(interval),
-              {
-                query: timeBasedAnalyticsQuerySchema,
-              },
-            )
-            .get('/claim/txn', async ({ OogaBucksAnalyticsService }) =>
-              OogaBucksAnalyticsService.getClaimTransactions(),
-            )
-            .get(
-              '/claim/volume',
-              async ({ OogaBucksAnalyticsService, query: { interval } }) =>
-                OogaBucksAnalyticsService.getClaimVolume(interval),
-              {
-                query: timeBasedAnalyticsQuerySchema,
-              },
-            )
-            .get('/general', async ({ OogaBucksAnalyticsService }) => ({
-              holdingRate: await OogaBucksAnalyticsService.getHoldingStats(),
-            })),
-      )
       .get('/general/landing-page', async ({ error, set, swapAnalytics }) => {
         set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
         const [generalStats, integrations] = await Promise.all([
@@ -187,51 +137,16 @@ export const index = new Elysia()
 
         return generalStats
       })
-      .group('/trading', { tags: ['Trading-Competition'] }, (app) =>
+      .group('/admin', (app) =>
         app
           .decorate({
-            tradingCompetition: new TradingCompetitionAnalytics(
-              ponderDb,
-              OB_TRADING_LEDGER_CONTRACT,
-            ),
+            swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
           })
-          .get(
-            '/user',
-            async ({ tradingCompetition, query: { address }, error, set }) => {
-              set.headers['cache-control'] =
-                's-maxage=3, stale-while-revalidate=3'
-              const res = await tradingCompetition.getUserStats(address)
-              if (!res) {
-                return error(422, 'User not found')
-              }
-              return res
-            },
-            {
-              query: t.Object({
-                address: tAddress(),
-              }),
-            },
-          )
-          .get(
-            '/leaderboard',
-            async ({
-              tradingCompetition,
-              set,
-              query: { page, size, user },
-            }) => {
-              set.headers['cache-control'] =
-                's-maxage=3, stale-while-revalidate=3'
-              return tradingCompetition.getLeaderboard(user, page, size)
-            },
-            {
-              query: queryLeaderBoardSchema,
-            },
-          )
-          .get('/stats', async ({ tradingCompetition, set }) => {
-            set.headers['cache-control'] =
-              's-maxage=3, stale-while-revalidate=3'
-            return tradingCompetition.getStats()
-          }),
+          .get('/slippage', async ({ swapAnalytics }) => ({
+            totalPositiveSlippage:
+              await swapAnalytics.getTotalPositiveSlippageOfKnownTokens(),
+            totalVolume: await swapAnalytics.getTotalVolumeOfKnownTokens(),
+          })),
       ),
   )
   .group('/admin', (app) =>
