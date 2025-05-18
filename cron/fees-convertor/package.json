@@ -9,7 +9,7 @@
     "withdraw:feeVault": "bun run scripts/convert-fee-vault-tokens.ts"
   },
   "dependencies": {
-    "viem": "2.28.3",
+    "viem": "2.29.4",
     "@oogabooga/graph": "workspace:*",
     "drizzle-orm": "0.41.0",
     "@oogabooga/core": "workspace:*",
