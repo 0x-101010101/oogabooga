@@ -39,7 +39,7 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
     amountOut: event.args.amountOut,
     slippage: event.args.slippage,
     referralCode: event.args.referralCode,
-    chainId: context.network.chainId,
+    chainId: context.chain.id,
     logIndex: event.log.logIndex,
     contract: event.log.address,
     blockNumber: Number(event.block.number),
