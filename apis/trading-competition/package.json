@@ -13,7 +13,7 @@
     "start:dev": "bun run --hot ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@elysiajs/cors": "1.2.0",
+    "@elysiajs/cors": "1.3.0",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "oauth-1.0a": "^2.2.6",

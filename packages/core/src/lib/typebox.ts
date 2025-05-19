@@ -1,6 +1,5 @@
-import { Value } from '@sinclair/typebox/value'
 import { ValidationError, t } from 'elysia'
-import { getAddress, isHex, maxUint256 } from 'viem'
+import { getAddress, isHex } from 'viem'
 import {
   numberToStringLiteral,
   numberToStringLiterals,
@@ -53,36 +52,27 @@ export const tHex = (options?: TemplateLiteralOptions) => {
 
 type NumericOptions = Parameters<typeof t.Number>[0]
 export const tBigIntInput = (property?: NumericOptions) => {
+  const schema = t.Union(
+    [
+      t.String({
+        format: 'numeric',
+      }),
+      t.Number(property),
+    ],
+    property,
+  )
   return t
-    .Transform(
-      t.Union(
-        [
-          t.String({
-            format: 'numeric',
-          }),
-          t.Number(property),
-        ],
-        property,
-      ),
-    )
+    .Transform(schema)
     .Decode((v) => {
       if (v === undefined) {
         return v
       }
-      const schema = t.Number(property)
 
-      if (!Value.Check(schema, +v)) {
+      try {
+        return BigInt(v)
+      } catch {
         throw new ValidationError('property', schema, v)
       }
-
-      const bigValue = BigInt(v)
-
-      // Safe to assume it will never be greater than maxUint256
-      if (bigValue > maxUint256) {
-        throw new Error('Value provided is greater than maxUint256')
-      }
-
-      return bigValue
     })
     .Encode(String)
 }

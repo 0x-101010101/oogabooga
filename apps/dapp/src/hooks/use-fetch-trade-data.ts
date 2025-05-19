@@ -48,7 +48,7 @@ export const useFetchTradeData = () => {
     () => ({
       tokenIn: fromTokenAddress,
       tokenOut: toTokenAddress,
-      amount: tokenAmount,
+      amount: BigInt(tokenAmount),
       maxSlippage: debouncedSlippage / 100,
       to: address,
       liquidityProviders:
@@ -69,7 +69,7 @@ export const useFetchTradeData = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    if (params.amount !== '0' && data?.status !== ROUTE_UNDEFINED_MESSAGE) {
+    if (params.amount !== 0n && data?.status !== ROUTE_UNDEFINED_MESSAGE) {
       setIsParamsChangedFetching(true)
     }
   }, [params, fromTokenAmount])

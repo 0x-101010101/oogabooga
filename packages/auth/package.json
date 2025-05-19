@@ -11,7 +11,7 @@
   "dependencies": {
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "@elysiajs/bearer": "1.2.0",
+    "@elysiajs/bearer": "1.3.0",
     "drizzle-orm": "0.41.0"
   },
   "devDependencies": {
