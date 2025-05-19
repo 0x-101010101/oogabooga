@@ -81,6 +81,13 @@ export class IBeraRPool extends RPool {
     return 0
   }
 
+  override getReserve0() {
+    return this.deposits
+  }
+  override getReserve1() {
+    return this.totalSupply
+  }
+
   override calcOutByInReal(amountIn: number, direction: boolean): number {
     if (!direction)
       throw new SingleSideLiquidity(

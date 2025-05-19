@@ -96,13 +96,21 @@ export function findMultiRouteExactIn(
   baseTokenOrNetworks: RToken | NetworkInfo[],
   gasPrice?: number,
   flows?: number | number[],
+  isProd?: boolean,
 ): MultiRoute {
   try {
     pools = deduplicatePools(pools)
     checkChainId(pools, baseTokenOrNetworks)
     setTokenId(from, to)
     if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
-    const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice, 1000)
+    const g = new Graph(
+      pools,
+      from,
+      baseTokenOrNetworks,
+      gasPrice,
+      1000,
+      isProd,
+    )
 
     if (flows !== undefined)
       return g.findBestRouteExactIn(from, to, amountIn, flows)
@@ -160,6 +168,7 @@ export function findMultiRouteExactOut(
   baseTokenOrNetworks: RToken | NetworkInfo[],
   gasPrice?: number,
   flows?: number | number[],
+  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
@@ -169,7 +178,14 @@ export function findMultiRouteExactOut(
     amountOut = Number.parseInt(amountOut.toString())
   }
 
-  const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
+  const g = new Graph(
+    pools,
+    from,
+    baseTokenOrNetworks,
+    gasPrice,
+    undefined,
+    isProd,
+  )
 
   if (flows !== undefined)
     return g.findBestRouteExactOut(from, to, amountOut, flows)
@@ -198,12 +214,20 @@ export function findSingleRouteExactIn(
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
   gasPrice?: number,
+  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
   setTokenId(from, to)
   if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
-  const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
+  const g = new Graph(
+    pools,
+    from,
+    baseTokenOrNetworks,
+    gasPrice,
+    undefined,
+    isProd,
+  )
 
   const out = g.findBestRouteExactIn(from, to, amountIn, 1)
   return out
@@ -216,12 +240,20 @@ export function findSingleRouteExactOut(
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
   gasPrice?: number,
+  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
   setTokenId(from, to)
   if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
-  const g = new Graph(pools, from, baseTokenOrNetworks, gasPrice)
+  const g = new Graph(
+    pools,
+    from,
+    baseTokenOrNetworks,
+    gasPrice,
+    undefined,
+    isProd,
+  )
 
   if (typeof amountOut === 'bigint') {
     amountOut = Number.parseInt(amountOut.toString())
@@ -235,9 +267,10 @@ export function calcTokenPrices(
   pools: RPool[],
   baseToken: RToken,
   minPriceLiquidity = 0,
+  isProd?: boolean,
 ): Map<RToken, number> {
   setTokenId(baseToken)
-  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
+  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity, isProd)
   const res = new Map<RToken, number>()
   g.vertices.forEach((v) => {
     if (v.price !== 0) res.set(v.token, v.price)
@@ -260,9 +293,10 @@ export function calcTokenAddressPrices(
   pools: RPool[],
   baseToken: RToken,
   minPriceLiquidity = 0,
+  isProd?: boolean,
 ): Record<string, number> {
   setTokenId(baseToken)
-  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
+  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity, isProd)
   const res: Record<string, number> = {}
   g.vertices.forEach((v) => {
     if (v.price !== 0)

@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { type Address, isAddressEqual } from 'viem'
 import { BalancerV2Error } from '../error'
 import ExpiredMarketError from '../error/ExpiredMarketError'
 import LockedPoolError from '../error/LockedPoolError'
@@ -37,6 +37,10 @@ import {
 const unpricedTokens = new Set<string>()
 
 const ROUTER_DISTRIBUTION_PORTION = 65535
+
+const MAX_PATH_LENGTH = 3
+
+const MAX_PATHS_PER_TOKEN = 150
 
 export const routeLegSchema = z.object({
   poolType: z.nativeEnum(PoolType),
@@ -124,6 +128,19 @@ export interface NetworkInfo {
   baseToken: RToken // native coin of the blockchain, or its wrapper, for example: WETH, MATIC
   //baseTokenPrice: number // price of baseToke, in $ for example
   gasPrice: number // current gas price, in baseToken. For example, if gas costs 17Gwei then gasPrice is 17*1e9
+}
+type PricePath = {
+  price: number
+  confidence: number
+  pathId: string
+  pathDescription: string
+}
+
+type QueueEntry = {
+  vertex: Vertice
+  pathId: string
+  pathDescription: string
+  confidence: number
 }
 
 export class Edge {
@@ -459,6 +476,7 @@ export class Vertice {
   edges: Edge[]
 
   price: number
+  priceConfidence?: number
   gasPrice: number
 
   bestIncome: number // temp data used for findBestPath algorithm
@@ -466,6 +484,7 @@ export class Vertice {
   bestTotal: number // temp data used for findBestPath algorithm
   bestSource: Edge | undefined // temp data used for findBestPath algorithm
   checkLine: number // debug data
+  isConnected = false
 
   constructor(t: RToken) {
     this.token = t
@@ -525,6 +544,7 @@ export class Graph {
     baseTokenOrNetworks: RToken | NetworkInfo[],
     gasPriceSingleNetwork?: number,
     minPriceLiquidity = 0,
+    isProd = true,
   ) {
     const networks: NetworkInfo[] = Array.isArray(baseTokenOrNetworks)
       ? baseTokenOrNetworks
@@ -549,15 +569,15 @@ export class Graph {
       v1.edges.push(edge)
       this.edges.push(edge)
     })
-    // networks.forEach((n) => {
-    //   const baseVert = this.getVert(n.baseToken)
-    //   if (baseVert) {
-    //     this.setPricesStable(baseVert, n.baseTokenPrice, n.gasPrice, true)
-    //   }
-    // })
+
     const startV = this.getVert(start)
-    if (startV !== undefined)
-      this.setPricesStable(startV, 1, networks, minPriceLiquidity)
+    if (startV !== undefined) {
+      if (isProd) {
+        this.setPricesStable(startV, 1, networks, minPriceLiquidity)
+      } else {
+        this.setPricesStableEnhanced(startV, 1, networks, minPriceLiquidity)
+      }
+    }
   }
 
   getVert(t: RToken): Vertice | undefined {
@@ -568,83 +588,6 @@ export class Graph {
     this.edges.forEach((e) => e.cleanTmpData())
     this.vertices.forEach((v) => v.cleanTmpData())
   }
-
-  // Set prices using greedy algorithm
-  /*setPricesStable(
-    from: Vertice,
-    price: number,
-    networks: NetworkInfo[],
-    minLiquidity = 0,
-  ) {
-    const processedVert = new Set<Vertice>()
-    let nextEdges: Edge[] = []
-    const edgeValues = new Map<Edge, number>()
-    const value = (e: Edge): number => edgeValues.get(e) as number
-
-    function addVertice(v: Vertice, price: number) {
-      v.price = price
-      const newEdges = v.edges.filter((e) => {
-        if (processedVert.has(v.getNeibour(e) as Vertice)) return false
-        const liquidity = price * Number(e.reserve(v))
-        if (!e.pool.alwaysAppropriateForPricing() && liquidity < minLiquidity)
-          return false
-        edgeValues.set(e, liquidity)
-        return true
-      })
-      newEdges.sort((e1, e2) => value(e1) - value(e2))
-      const res: Edge[] = []
-      while (nextEdges.length && newEdges.length) {
-        if (value(nextEdges[0] as Edge) < value(newEdges[0] as Edge))
-          res.push(nextEdges.shift() as Edge)
-        else res.push(newEdges.shift() as Edge)
-      }
-      nextEdges = [...res, ...nextEdges, ...newEdges]
-      processedVert.add(v)
-    }
-
-      logger.info(`Pricing: Initial token ${from.token.symbol} price=${price}`)
-    addVertice(from, price)
-    while (nextEdges.length > 0) {
-      const bestEdge = nextEdges.pop() as Edge
-      const [vFrom, vTo] = processedVert.has(bestEdge.vert1)
-        ? [bestEdge.vert1, bestEdge.vert0]
-        : [bestEdge.vert0, bestEdge.vert1]
-      if (processedVert.has(vTo)) continue
-      const p = bestEdge.pool.calcCurrentPriceWithoutFee(
-        vFrom === bestEdge.vert1,
-      )
-        logger.info(
-          `Pricing: + Token ${vTo.token.symbol} price=${vFrom.price * p}` +
-            ` from ${vFrom.token.symbol} pool=${
-              bestEdge.pool.address
-            } liquidity=${edgeValues.get(bestEdge)}`,
-        )
-      addVertice(vTo, vFrom.price * p)
-    }
-
-    const gasPrice = new Map<number | string | undefined, number>()
-    networks.forEach((n) => {
-      const vPrice = this.getVert(n.baseToken)?.price || 0
-      gasPrice.set(n.chainId, n.gasPrice * vPrice)
-    })
-    processedVert.forEach((v) => {
-      const gasPriceChainId = gasPrice.get(v.token.chainId) as number
-      invariant(
-        gasPriceChainId !== undefined,
-        `Error 427: token {${v.token.address} ${v.token.symbol}}` +
-          ` has unknown chainId ${v.token.chainId} (${typeof v.token
-            .chainId}).` +
-          `Known chainIds: ${Array.from(gasPrice.keys()).map(
-            (k) => `"${k}"(${typeof k})`,
-          )}`,
-      )
-      invariant(
-        v.price !== 0,
-        `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
-      )
-      v.gasPrice = gasPriceChainId / v.price
-    })
-  }*/
 
   // Set prices using greedy algorithm
   setPricesStable(
@@ -731,101 +674,545 @@ export class Graph {
     })
   }
 
-  getPriceReasoning(
-    from: RToken,
+  setPricesStableEnhanced(
+    from: Vertice,
     price: number,
-    token: Address,
+    networks: NetworkInfo[],
     minLiquidity = 0,
-  ): string[] {
-    type PricingStepInfo = {
-      parent: PricingStepInfo | undefined
-      vert: Vertice
-      price: number
-      poolPrice: number
-      liquidity: number
-      edge: Edge | undefined
-    }
+    maxPathsPerToken = MAX_PATHS_PER_TOKEN,
+  ) {
+    this.identifyConnectedVertices(from)
 
-    const processedVert = new Set<Vertice>()
-    const vertToPricingInfo = new Map<Vertice | undefined, PricingStepInfo>()
-    type ValuedEdge = [number, Edge]
-    let nextEdges: ValuedEdge[] = []
-
-    function addVertice(
-      parent: Vertice | undefined,
-      v: Vertice,
-      price: number,
-      poolPrice: number,
-      liquidity: number,
-      edge: Edge | undefined,
-    ) {
-      const newEdges = v.edges
-        .filter((e) => !processedVert.has(v.getNeibour(e) as Vertice))
-        .map((e) => {
-          const liquidity = price * Number(e.reserve(v))
-          return [liquidity, e] as ValuedEdge
-        })
-        .filter(
-          ([liquidity, e]) =>
-            liquidity > minLiquidity || e.pool.alwaysAppropriateForPricing(),
-        )
-      nextEdges = fastArrayMerge(nextEdges, newEdges)
-      processedVert.add(v)
-      vertToPricingInfo.set(v, {
-        parent: vertToPricingInfo.get(parent),
-        vert: v,
-        price,
-        poolPrice,
-        liquidity,
-        edge,
-      })
-    }
-
-    setTokenId(from)
-    addVertice(
-      undefined,
-      this.tokens.get(from.tokenId as string) as Vertice,
-      price / 10 ** from.decimals,
-      1,
-      0,
-      undefined,
+    const tokenPricePaths = this.createPricePaths(
+      from,
+      price,
+      minLiquidity,
+      maxPathsPerToken,
     )
-    while (nextEdges.length > 0) {
-      const [liquidity, bestEdge] = nextEdges.pop() as ValuedEdge
-      const [vFrom, vTo] = processedVert.has(bestEdge.vert1)
-        ? [bestEdge.vert1, bestEdge.vert0]
-        : [bestEdge.vert0, bestEdge.vert1]
-      if (processedVert.has(vTo)) continue
-      const p = bestEdge.pool.calcCurrentPriceWithoutFee(
-        vFrom === bestEdge.vert1,
+
+    const pricingResults = this.aggregatePricesV2(tokenPricePaths)
+
+    for (const [tokenId, { price, confidence }] of pricingResults.entries()) {
+      const vertex = this.tokens.get(tokenId)
+      if (!vertex) continue
+      vertex.price = price
+      vertex.priceConfidence = confidence
+    }
+
+    const pricedTokensMap = new Map<string, boolean>()
+    const MAX_FALLBACK_PRICING_ROUNDS = 5
+    let totalNewlyPriced = 0
+    let fallbackRound = 1
+    let newlyPriced
+
+    do {
+      newlyPriced = this.applyFallbackPricing(pricedTokensMap)
+      totalNewlyPriced += newlyPriced
+      logger.debug(
+        `[FALLBACK PRICING] Round ${fallbackRound}: newly priced ${newlyPriced} tokens`,
       )
-      const pPrice = vertToPricingInfo.get(vFrom)?.price as number
-      addVertice(vFrom, vTo, pPrice * p, p, liquidity, bestEdge)
-      if (vTo.token.address === token) {
-        const lines: string[] = []
-        let t = vertToPricingInfo.get(vTo)
-        while (t !== undefined) {
-          const dec = t.vert.token.decimals
-          const parentDecExp = t.parent?.vert.token.decimals ?? dec
-          lines.push(
-            `Token ${t.vert.token.symbol} (${t.vert.token.address}) price is ${
-              t.price * 10 ** dec
-            }$`,
+      fallbackRound++
+    } while (newlyPriced > 0 && fallbackRound <= MAX_FALLBACK_PRICING_ROUNDS)
+
+    if (totalNewlyPriced > 0) {
+      logger.debug(
+        `[FALLBACK PRICING] Total newly priced tokens: ${totalNewlyPriced}`,
+      )
+    }
+
+    this.setGasPrices(networks)
+
+    DEBUG(() => {
+      const disconnectedCount = this.vertices.filter(
+        (v) => !v.isConnected,
+      ).length
+      const unpricedCount = this.vertices.filter(
+        (v) => !v.price && v.isConnected,
+      ).length
+
+      logger.debug(`\n[ENHANCED PRICING] === PRICING SUMMARY ===`)
+      logger.debug(
+        `Connected vertices: ${this.vertices.length - disconnectedCount} / ${this.vertices.length}`,
+      )
+      logger.debug(
+        `Priced tokens: ${this.vertices.filter((v) => v.price > 0).length} / ${this.vertices.length}`,
+      )
+      logger.debug(
+        `Connected but unpriced: ${unpricedCount} / ${this.vertices.length - disconnectedCount}`,
+      )
+      logger.debug('\n[ENHANCED PRICING] === PRICING SUMMARY ===')
+      logger.debug(
+        `Total tokens priced: ${this.vertices.filter((v) => v.price > 0).length} / ${this.vertices.length}`,
+      )
+      this.vertices
+        .filter((v) => v.price > 0)
+        .forEach((v) => {
+          logger.debug(
+            `${v.token.symbol}: ${v.price} (confidence: ${v.priceConfidence || 'N/A'})`,
           )
-          if (t.edge !== undefined) {
-            lines.push(
-              `Pool ${t.edge.pool.address} liquidity ${Math.round(
-                t.liquidity,
-              )}$ price ${(t.poolPrice / 10 ** parentDecExp) * 10 ** dec}`,
+        })
+    })
+
+    return {
+      getPriceReasoning: (tokenAddress: string): string[] => {
+        const vertex = this.vertices.find((v) =>
+          isAddressEqual(v.token.address as Address, tokenAddress as Address),
+        )
+
+        if (!vertex) {
+          return [`Token with address ${tokenAddress} not found in the graph`]
+        }
+
+        const priceData = tokenPricePaths.get(vertex.token.tokenId as string)
+        if (!priceData || priceData.length === 0) {
+          return [
+            `No price data available for ${vertex.token.symbol} (${tokenAddress})`,
+          ]
+        }
+
+        const lines: string[] = []
+        lines.push(
+          `Token ${vertex.token.symbol} (${vertex.token.address}) final price: ${vertex.price}`,
+        )
+        lines.push(`Confidence interval: ±${vertex.priceConfidence || 'N/A'}`)
+        lines.push(`\nPrices discovered through ${priceData.length} paths:`)
+
+        const sortedPaths = [...priceData].sort(
+          (a, b) => a.confidence - b.confidence,
+        )
+
+        sortedPaths.forEach((path, i) => {
+          lines.push(`\nPath ${i + 1}:`)
+          lines.push(`  Price: ${path.price}`)
+          lines.push(`  Confidence: ${path.confidence}`)
+          lines.push(`  Path: ${path.pathDescription}`)
+        })
+
+        return lines
+      },
+    }
+  }
+
+  applyFallbackPricing(pricedTokensMap: Map<string, boolean>): number {
+    let newlyPricedCount = 0
+    const confidenceDecreaseRate = 0.8
+    const defaultConfidence = 0.5
+
+    const unpricedConnectedVertices = this.vertices.filter((v) => {
+      return !v.price && v.isConnected && !pricedTokensMap.get(v.token.address)
+    })
+
+    for (const unpricedVertex of unpricedConnectedVertices) {
+      for (const edge of unpricedVertex.edges) {
+        const neighbor = unpricedVertex.getNeibour(edge)
+        if (!neighbor || neighbor.price === 0) continue
+
+        try {
+          const direction = unpricedVertex === edge.vert1
+          const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(direction)
+
+          const newPrice = direction
+            ? neighbor.price / exchangeRate
+            : neighbor.price * exchangeRate
+
+          unpricedVertex.price = newPrice
+
+          unpricedVertex.priceConfidence = neighbor.priceConfidence
+            ? neighbor.priceConfidence * confidenceDecreaseRate
+            : newPrice * defaultConfidence
+
+          pricedTokensMap.set(unpricedVertex.token.address, true)
+          newlyPricedCount++
+
+          logger.debug(
+            `[FALLBACK PRICING] Priced ${unpricedVertex.token.symbol} at ${newPrice} from ${neighbor.token.symbol}`,
+          )
+
+          break
+        } catch (err) {
+          if (
+            !(
+              err instanceof LowLiquidityError ||
+              err instanceof SingleSideLiquidity ||
+              err instanceof InsufficientSwapAmount ||
+              err instanceof BalancerV2Error ||
+              err instanceof BasketModeError ||
+              err instanceof ExpiredMarketError ||
+              err instanceof GlobalCapError ||
+              err instanceof RelativeCapError ||
+              err instanceof LockedPoolError
+            )
+          ) {
+            logger.debug(
+              `[ENHANCED PRICING] Error applying fallback price from ${unpricedVertex.token.symbol} to ${unpricedVertex.getNeibour(edge)}: ${edge.pool.address}`,
             )
           }
-          t = t.parent
         }
-        return lines.reverse()
       }
     }
 
-    return ['Token is not priced']
+    return newlyPricedCount
+  }
+
+  identifyConnectedVertices(startVertex: Vertice): void {
+    this.vertices.forEach((v) => {
+      v.isConnected = false
+    })
+
+    const visited = new Set<string>()
+    const queue: Vertice[] = [startVertex]
+
+    startVertex.isConnected = true
+    visited.add(startVertex.token.address)
+
+    while (queue.length > 0) {
+      const current = queue.shift()!
+
+      current.edges.forEach((edge) => {
+        const neighbor = current.getNeibour(edge)
+        if (!neighbor || !neighbor.token.address) return
+
+        const neighborAddress = neighbor.token.address
+        if (visited.has(neighborAddress)) return
+
+        neighbor.isConnected = true
+        visited.add(neighborAddress)
+        queue.push(neighbor)
+      })
+    }
+
+    const connectedCount = this.vertices.filter((v) => v.isConnected).length
+    logger.debug(
+      `[CONNECTIVITY] Identified ${connectedCount} connected vertices out of ${this.vertices.length}`,
+    )
+  }
+
+  createPricePaths(
+    from: Vertice,
+    price: number,
+    minLiquidity: number,
+    maxPathsPerToken: number,
+  ) {
+    const processedPaths = new Set<string>()
+    const tokenPricePaths = new Map<string, PricePath[]>()
+    const queue: QueueEntry[] = []
+
+    logger.debug(
+      `[ENHANCED PRICING] Starting price discovery from ${from.token.symbol} with initial price ${price}`,
+    )
+
+    tokenPricePaths.set(from.token.tokenId as string, [
+      {
+        price: price,
+        confidence: 0,
+        pathId: `${from.token.tokenId}`,
+        pathDescription: `Initial price for ${from.token.symbol}`,
+      },
+    ])
+
+    from.price = price
+
+    queue.push({
+      vertex: from,
+      pathId: `${from.token.tokenId}`,
+      pathDescription: `Initial ${from.token.symbol}`,
+      confidence: 0,
+    })
+
+    while (queue.length > 0) {
+      const { vertex, pathId, pathDescription } = queue.shift()!
+
+      const pathLength = pathId.split('-').length
+      if (pathLength > MAX_PATH_LENGTH - 1) {
+        logger.debug(
+          `[ENHANCED PRICING] Path too long, skipping further exploration: ${pathDescription}`,
+        )
+        continue
+      }
+
+      const vertexPathId = `${vertex.token.tokenId}-${pathId}`
+
+      if (processedPaths.has(vertexPathId)) continue
+      processedPaths.add(vertexPathId)
+
+      const prices = tokenPricePaths.get(vertex.token.tokenId as string) || []
+      const pricePath = prices.find((p) => p.pathId === pathId)
+      if (!pricePath) continue
+
+      const currentPrice = pricePath.price
+
+      logger.debug(
+        `[ENHANCED PRICING] Processing ${vertex.token.symbol} via path: ${pathDescription}`,
+      )
+      logger.debug(
+        `[ENHANCED PRICING] Current price: ${currentPrice}, exploring edges: ${vertex.edges.length}`,
+      )
+
+      const edgesByDestToken = new Map<
+        string,
+        Array<{
+          edge: Edge
+          newPrice: number
+          confidence: number
+        }>
+      >()
+
+      vertex.edges.forEach((edge) => {
+        const neighborVertex = vertex.getNeibour(edge)
+        if (!neighborVertex) return
+
+        if (pathId.includes(neighborVertex.token.tokenId as string)) {
+          logger.debug(
+            `[ENHANCED PRICING] Skipping edge that would create a cycle: ${vertex.token.symbol} -> ${neighborVertex.token.symbol}`,
+          )
+          return
+        }
+
+        try {
+          const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(
+            vertex === edge.vert1,
+          )
+
+          if (exchangeRate <= 0) return
+
+          const fromDecimals = vertex.token.decimals
+          const scaleFactor = BigInt(10 ** (18 - fromDecimals))
+
+          const scaledReserve =
+            edge.reserve(vertex) < 0n
+              ? 10n ** 24n // 1M in 18 decimals
+              : edge.reserve(vertex) * scaleFactor
+
+          const liquidity = currentPrice * Number(scaledReserve)
+
+          if (
+            liquidity < minLiquidity &&
+            !edge.pool.alwaysAppropriateForPricing()
+          ) {
+            logger.debug(
+              `[ENHANCED PRICING] Skipping low liquidity edge from ${vertex.token.symbol} to ${neighborVertex.token.symbol}, liquidity: ${liquidity}`,
+            )
+            return
+          }
+
+          const newPrice = currentPrice * exchangeRate
+
+          const neighborVertexId = neighborVertex.token.tokenId as string
+          if (!edgesByDestToken.has(neighborVertexId)) {
+            edgesByDestToken.set(neighborVertexId, [])
+          }
+
+          edgesByDestToken.get(neighborVertexId)!.push({
+            edge,
+            newPrice,
+            confidence: liquidity,
+          })
+        } catch (err) {
+          if (
+            !(
+              err instanceof LowLiquidityError ||
+              err instanceof SingleSideLiquidity ||
+              err instanceof InsufficientSwapAmount ||
+              err instanceof BalancerV2Error ||
+              err instanceof BasketModeError ||
+              err instanceof ExpiredMarketError ||
+              err instanceof GlobalCapError ||
+              err instanceof RelativeCapError ||
+              err instanceof LockedPoolError
+            )
+          ) {
+            logger.debug(
+              `[ENHANCED PRICING] Error calculating price from ${vertex.token.symbol} to ${neighborVertex.token.symbol}: ${edge.pool.address}`,
+            )
+          }
+        }
+      })
+
+      logger.debug(
+        `[ENHANCED PRICING] Vertex ${vertex.token.symbol} added token edges for: ${edgesByDestToken.keys().toArray().join(', ')}`,
+      )
+
+      const newPathsToAdd: QueueEntry[] = []
+
+      for (const [neighborVertexId, edges] of edgesByDestToken.entries()) {
+        if (edges.length === 0) continue
+
+        const neighborVertex = this.tokens.get(neighborVertexId)
+        if (!neighborVertex) continue
+
+        const tempAggregationMap = new Map<string, PricePath[]>()
+
+        const tempPaths: PricePath[] = []
+
+        edges.forEach(({ edge, newPrice, confidence }) => {
+          tempPaths.push({
+            price: newPrice,
+            confidence,
+            pathId: edge.pool.uniqueID(),
+            pathDescription: edge.pool.address,
+          })
+        })
+
+        tempAggregationMap.set(neighborVertexId, tempPaths)
+
+        const aggregationResult = this.aggregatePricesV2(tempAggregationMap)
+        const aggregatedData = aggregationResult.get(neighborVertexId)
+
+        if (!aggregatedData) continue
+
+        const poolIds = edges.map((e) => e.edge.pool.uniqueID()).join('+')
+        const newPathId = `${neighborVertexId}-${pathId}`
+        const newPathDescription = `${pathDescription} -> ${neighborVertex.token.symbol} (via ${edges.length} pools: ${poolIds})`
+
+        const neighborPaths = tokenPricePaths.get(neighborVertexId) || []
+
+        neighborPaths.push({
+          price: aggregatedData.price,
+          confidence: aggregatedData.confidence,
+          pathId: newPathId,
+          pathDescription: newPathDescription,
+        })
+
+        if (neighborPaths.length > maxPathsPerToken) {
+          neighborPaths.sort((a, b) => a.confidence - b.confidence)
+          neighborPaths.length = maxPathsPerToken
+        }
+
+        tokenPricePaths.set(neighborVertexId, neighborPaths)
+        if (pathLength <= MAX_PATH_LENGTH) {
+          newPathsToAdd.push({
+            vertex: neighborVertex,
+            pathId: newPathId,
+            pathDescription: newPathDescription,
+            confidence: aggregatedData.confidence,
+          })
+        }
+      }
+
+      if (newPathsToAdd.length > 0) {
+        queue.push(...newPathsToAdd)
+        queue.sort((a, b) => a.confidence - b.confidence)
+      }
+    }
+
+    logger.debug('\n[ENHANCED PRICING] === ALL DISCOVERED PRICE PATHS ===')
+    for (const [tokenId, paths] of tokenPricePaths.entries()) {
+      const tokenSymbol = this.tokens.get(tokenId)?.token.symbol || tokenId
+      logger.debug(
+        `\n[ENHANCED PRICING] Token: ${tokenSymbol} (${paths.length} paths)`,
+      )
+      paths.forEach((path, i) => {
+        logger.debug(
+          `  [${i + 1}] Price: ${path.price}, Confidence: ${path.confidence}`,
+        )
+        logger.debug(`      Path: ${path.pathDescription}`)
+      })
+    }
+
+    return tokenPricePaths
+  }
+
+  aggregatePricesV2(
+    tokenPricePaths: Map<string, PricePath[]>,
+  ): Map<string, Pick<PricePath, 'confidence' | 'price'>> {
+    const results = new Map<string, Pick<PricePath, 'confidence' | 'price'>>()
+
+    for (const [tokenId, priceData] of tokenPricePaths.entries()) {
+      if (priceData.length === 0) continue
+
+      const tokenSymbol = this.tokens.get(tokenId)?.token.symbol || tokenId
+
+      logger.debug(
+        `\n[ENHANCED PRICING] Aggregating ${priceData.length} prices for ${tokenSymbol}`,
+      )
+
+      const votes: Array<{ value: number; source: string }> = []
+
+      const maxConfidence = Math.max(...priceData.map((p) => p.confidence))
+
+      priceData.forEach(({ price, confidence, pathDescription }) => {
+        const normalizedConfidence = Math.min(
+          price * 0.1, // Cap at 10% of price
+          (confidence / maxConfidence) * price * 0.2, // Scale by max confidence, cap at 20% of price
+        )
+
+        logger.debug(
+          `[ENHANCED PRICING] ${tokenSymbol} price path: ${price}, confidence: ${confidence}, normalized: ${normalizedConfidence}`,
+        )
+
+        votes.push({ value: price, source: `${pathDescription} (center)` })
+        votes.push({
+          value: price - normalizedConfidence,
+          source: `${pathDescription} (lower)`,
+        })
+        votes.push({
+          value: price + normalizedConfidence,
+          source: `${pathDescription} (upper)`,
+        })
+      })
+
+      votes.sort((a, b) => a.value - b.value)
+
+      const medianIndex = Math.floor(votes.length / 2)
+      invariant(votes[medianIndex] !== undefined)
+      const finalPrice = votes[medianIndex].value
+
+      const lowerIndex = Math.floor(votes.length * 0.25)
+      const upperIndex = Math.floor(votes.length * 0.75)
+      invariant(votes[lowerIndex] !== undefined)
+      invariant(votes[upperIndex] !== undefined)
+      const lowerBound = votes[lowerIndex].value
+      const upperBound = votes[upperIndex].value
+
+      const lowerDistance = Math.abs(finalPrice - lowerBound)
+      const upperDistance = Math.abs(upperBound - finalPrice)
+      const confidence = Math.max(lowerDistance, upperDistance)
+
+      results.set(tokenId, { price: finalPrice, confidence })
+
+      const relativeConfidence = confidence / finalPrice
+      logger.debug(`[ENHANCED PRICING] ${tokenSymbol} final price calculation:`)
+      logger.debug(`  Total votes: ${votes.length}`)
+      logger.debug(
+        `  Median price (index ${medianIndex}): ${finalPrice} from ${votes[medianIndex]?.source}`,
+      )
+      logger.debug(
+        `  25th percentile (index ${lowerIndex}): ${lowerBound} from ${votes[lowerIndex]?.source}`,
+      )
+      logger.debug(
+        `  75th percentile (index ${upperIndex}): ${upperBound} from ${votes[upperIndex]?.source}`,
+      )
+      logger.debug(
+        `  Confidence interval: ${confidence} (${relativeConfidence * 100}% of price)`,
+      )
+    }
+
+    return results
+  }
+
+  setGasPrices(networks: NetworkInfo[]) {
+    const gasPrice = new Map<number | string | undefined, number>()
+    networks.forEach((n) => {
+      const vPrice = this.getVert(n.baseToken)?.price || 0
+      gasPrice.set(n.chainId, n.gasPrice * vPrice)
+    })
+
+    this.vertices.forEach((v) => {
+      const gasPriceChainId = gasPrice.get(v.token.chainId) as number
+      if (gasPriceChainId === undefined)
+        logger.error(
+          `Error 427: token {${v.token.address} ${v.token.symbol}}` +
+            ` has unknown chainId ${v.token.chainId}`,
+        )
+      if (v.price === 0)
+        if (!unpricedTokens.has(v.token.address.toLowerCase())) {
+          logger.error(
+            `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
+          )
+          unpricedTokens.add(v.token.address.toLowerCase())
+        }
+      v.gasPrice = gasPriceChainId / v.price
+    })
   }
 
   // Set prices using greedy algorithm
@@ -1869,5 +2256,102 @@ export class Graph {
       // biome-ignore lint/suspicious/noConsole: <explanation>
       console.table(edgesData)
     })
+  }
+
+  getPriceReasoning(
+    from: RToken,
+    price: number,
+    token: Address,
+    minLiquidity = 0,
+  ): string[] {
+    type PricingStepInfo = {
+      parent: PricingStepInfo | undefined
+      vert: Vertice
+      price: number
+      poolPrice: number
+      liquidity: number
+      edge: Edge | undefined
+    }
+
+    const processedVert = new Set<Vertice>()
+    const vertToPricingInfo = new Map<Vertice | undefined, PricingStepInfo>()
+    type ValuedEdge = [number, Edge]
+    let nextEdges: ValuedEdge[] = []
+
+    function addVertice(
+      parent: Vertice | undefined,
+      v: Vertice,
+      price: number,
+      poolPrice: number,
+      liquidity: number,
+      edge: Edge | undefined,
+    ) {
+      const newEdges = v.edges
+        .filter((e) => !processedVert.has(v.getNeibour(e) as Vertice))
+        .map((e) => {
+          const liquidity = price * Number(e.reserve(v))
+          return [liquidity, e] as ValuedEdge
+        })
+        .filter(
+          ([liquidity, e]) =>
+            liquidity > minLiquidity || e.pool.alwaysAppropriateForPricing(),
+        )
+      nextEdges = fastArrayMerge(nextEdges, newEdges)
+      processedVert.add(v)
+      vertToPricingInfo.set(v, {
+        parent: vertToPricingInfo.get(parent),
+        vert: v,
+        price,
+        poolPrice,
+        liquidity,
+        edge,
+      })
+    }
+
+    setTokenId(from)
+    addVertice(
+      undefined,
+      this.tokens.get(from.tokenId as string) as Vertice,
+      price / 10 ** from.decimals,
+      1,
+      0,
+      undefined,
+    )
+    while (nextEdges.length > 0) {
+      const [liquidity, bestEdge] = nextEdges.pop() as ValuedEdge
+      const [vFrom, vTo] = processedVert.has(bestEdge.vert1)
+        ? [bestEdge.vert1, bestEdge.vert0]
+        : [bestEdge.vert0, bestEdge.vert1]
+      if (processedVert.has(vTo)) continue
+      const p = bestEdge.pool.calcCurrentPriceWithoutFee(
+        vFrom === bestEdge.vert1,
+      )
+      const pPrice = vertToPricingInfo.get(vFrom)?.price as number
+      addVertice(vFrom, vTo, pPrice * p, p, liquidity, bestEdge)
+      if (vTo.token.address === token) {
+        const lines: string[] = []
+        let t = vertToPricingInfo.get(vTo)
+        while (t !== undefined) {
+          const dec = t.vert.token.decimals
+          const parentDecExp = t.parent?.vert.token.decimals ?? dec
+          lines.push(
+            `Token ${t.vert.token.symbol} (${t.vert.token.address}) price is ${
+              t.price * 10 ** dec
+            }$`,
+          )
+          if (t.edge !== undefined) {
+            lines.push(
+              `Pool ${t.edge.pool.address} liquidity ${Math.round(
+                t.liquidity,
+              )}$ price ${(t.poolPrice / 10 ** parentDecExp) * 10 ** dec}`,
+            )
+          }
+          t = t.parent
+        }
+        return lines.reverse()
+      }
+    }
+
+    return ['Token is not priced']
   }
 }

@@ -8,6 +8,7 @@ import type { Hex } from 'viem'
 import {
   ENABLE_CACHE,
   EXECUTOR_ADDRESS,
+  IS_PROD,
   ROUTER_ADDRESS,
   redis,
 } from '../../config'
@@ -27,6 +28,7 @@ const app = new Elysia({
       workerPool,
       redis,
       ENABLE_CACHE,
+      IS_PROD,
     ),
   })
   .get(

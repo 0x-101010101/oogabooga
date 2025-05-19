@@ -234,6 +234,7 @@ export class Router {
     providers?: LiquidityProviders[], // all providers if undefined
     obFlow?: number,
     poolBlacklist?: Address[],
+    isProd?: boolean,
   ): {
     route: MultiRouteOB
     bestCompetitorAmountOut: bigint
@@ -318,6 +319,7 @@ export class Router {
         lps,
         (p) => !poolBlacklist?.includes(p.address),
         10,
+        isProd,
       )
 
       return {
@@ -425,6 +427,7 @@ export class Router {
     providers?: LiquidityProviders[], // all providers if undefined
     poolFilter?: PoolFilter,
     flow?: number,
+    isProd?: boolean,
   ): MultiRoute {
     const networks: NetworkInfo[] = [
       {
@@ -462,6 +465,7 @@ export class Router {
       networks,
       gasPrice,
       flow,
+      isProd,
     )
 
     return {

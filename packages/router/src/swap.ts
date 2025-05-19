@@ -60,6 +60,7 @@ export class SwapService {
     readonly workerPool: WorkerPool<WorkerTaskParams>,
     readonly cache: Redis,
     readonly enableCache: boolean,
+    readonly isProd: boolean,
   ) {
     this.chainId = extractorClient.chainId
   }
@@ -216,6 +217,7 @@ export class SwapService {
           liquidityProviders,
           config?.obFlow,
           poolBlacklist,
+          this.isProd,
         )
       }
       route = res.route

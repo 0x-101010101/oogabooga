@@ -35,15 +35,18 @@ export class PriceProvider {
     [Currency.USD]: {},
     [Currency.NATIVE]: {},
   }
+  isProd?: boolean
   hasPrice = (input: number | undefined): input is number => input !== undefined
 
   constructor(
     extractorClient: ExtractorClient,
     priceConfig?: Record<string, any>,
+    isProd?: boolean,
   ) {
     this.extractorClient = extractorClient
     this.config = priceConfig
     this.chainId = extractorClient.chainId as ExtractorSupportedChainId
+    this.isProd = isProd
   }
 
   updatePriceForAllBase() {
@@ -159,6 +162,7 @@ export class PriceProvider {
         pools,
         base,
         minimumLiquidity * 0 ** base.decimals,
+        this.isProd,
         // minimumLiquidity * 10 ** base.decimals, TODO: revert back in mainnet
         // true,
       )
