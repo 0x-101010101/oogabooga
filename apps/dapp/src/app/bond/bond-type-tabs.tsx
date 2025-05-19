@@ -42,7 +42,7 @@ const BondTypeTabs = () => {
           activeTab={formType}
           tabs={BOND_FORM_TABS}
           handleTabChange={handleFormTypeChange}
-          containerClasses="border-none bg-black"
+          containerClasses="border-none bg-black w-full"
           buttonClasses="min-h-[26px] text-[13px] leading-[26px]"
           nameClasses="text-[13px] font-medium"
         />

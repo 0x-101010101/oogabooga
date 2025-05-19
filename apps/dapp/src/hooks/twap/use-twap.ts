@@ -156,14 +156,13 @@ export const useTwap = () => {
   )
 
   const hasSufficientBooga = useMemo(() => {
-    if (
+    return !(
       String(automationMeta?.error) === TwapApiErrors.InsufficientBooga ||
-      String(twapAccountMeta?.error) === TwapApiErrors.InsufficientBooga
-    ) {
-      return false
-    }
-    return true
-  }, [automationMeta?.error, twapAccountMeta?.error])
+      String(twapAccountMeta?.error) === TwapApiErrors.InsufficientBooga ||
+      !automationMeta ||
+      !twapAccountMeta
+    )
+  }, [automationMeta, twapAccountMeta])
 
   const handleWithdrawal = useCallback(
     async (params: UserWithdrawSchema) => {

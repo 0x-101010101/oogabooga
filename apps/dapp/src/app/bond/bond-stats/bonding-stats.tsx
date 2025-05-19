@@ -15,6 +15,7 @@ import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import {
   formatBigIntTokenAmount,
   formatLargeNumber,
+  formatTinyAmount,
   formatUsd,
   formatWithSpaces,
   roundAmount,
@@ -274,12 +275,16 @@ Therefore, sometimes even though the rewards have decreased compared to the prev
                   size={24}
                 />
                 <div className="text-[20px] font-semibold">
-                  {formatBigIntTokenAmount(
-                    oogaBalance?.value,
-                    OOGA_TOKEN_DETAILS?.decimals,
+                  {formatTinyAmount(
+                    formatBigIntTokenAmount(
+                      oogaBalance?.value,
+                      OOGA_TOKEN_DETAILS?.decimals,
+                      undefined,
+                      false,
+                      2,
+                    ),
                     undefined,
-                    false,
-                    2,
+                    0.01,
                   )}
                 </div>
               </div>

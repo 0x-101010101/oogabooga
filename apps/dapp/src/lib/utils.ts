@@ -434,8 +434,9 @@ export const formatLPName = (name: string): string => {
 export const formatTinyAmount = (
   amount: string,
   isRounded?: boolean,
+  customEpsilon = EPSILON,
 ): string => {
-  if (Number(amount) < EPSILON) return '<0.000001'
+  if (Number(amount) < customEpsilon) return `<${customEpsilon}`
 
   if (isRounded) return String(roundAmount(amount))
 
