@@ -17,7 +17,7 @@ export class BrownFiPoolCode extends PoolCode<BrownFiRPool> {
     super(
       pool,
       liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) / 100}%`,
+      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
     )
   }
 
