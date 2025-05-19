@@ -28,7 +28,7 @@ import {
   pythPriceFeedAbi,
 } from './BrownFi.abi.js'
 import { BrownFiEventsAbi, BrownFiPoolEventsAbi } from './BrownFiEvents.js'
-import { BROWN_FI_BLACK_LISTED_POOLS, PRICE_FEED_IDS } from './constants.js'
+import { PRICE_FEED_IDS } from './constants.js'
 import type {
   BrownFiFactory,
   BrownFiPoolCacheRecord,
@@ -81,7 +81,7 @@ export class BrownFiExtractor {
     this.pythConnection = new HermesClient(PYTH_BASE_URL, {})
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `BrownFi-Pools-V2-${this.multiCallAggregator.chainId}`,
+      `BrownFi-Pools-V3-${this.multiCallAggregator.chainId}`,
     )
 
     this.chainId = this.multiCallAggregator.chainId as BrownFiChainId
@@ -221,9 +221,6 @@ export class BrownFiExtractor {
     else poolStates = await this.getAllPools()
 
     const promises = poolStates.map(async (r) => {
-      if (BROWN_FI_BLACK_LISTED_POOLS.includes(getAddress(r.address))) {
-        return
-      }
       const token0 = this.tokenManager.getKnownToken(r.token0)
       const token1 = this.tokenManager.getKnownToken(r.token1)
 
