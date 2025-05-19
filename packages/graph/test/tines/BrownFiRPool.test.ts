@@ -30,8 +30,10 @@ describe('BrownFiRPool', () => {
       340282366920938463463374607431768211n,
       15, // 0.15% fee
       351350604n,
+      99951389n,
       12n,
       0n,
+      '0x',
       '0x',
       ['0x'],
     )
@@ -39,37 +41,40 @@ describe('BrownFiRPool', () => {
 
   it('should calcInByOut token0->token1', () => {
     const value = pool.calcOutByIn(1e6, true)
-    expect(value.out).toBe(Number(284189054542503580))
+    expect(value.out).toBe(Number(284050907493622080))
   })
 
   it('should calcInByOut token1->token0', () => {
     const value = pool.calcOutByIn(1e18, false)
-    expect(value.out).toBe(Number(3508210))
+    expect(value.out).toBe(Number(3509917))
   })
 
   it('should calcOutByIn token0->token1', () => {
     const value = pool.calcInByOut(285044367027082660, true)
-    expect(value.inp).toBe(Number(1003010))
+    expect(value.inp).toBe(Number(1003498))
   })
 
   it('should calcOutByIn token1->token0', () => {
     const value = pool.calcInByOut(38425889, false)
     console.log(value)
-    expect(value.inp).toBe(Number(10954102093655826000))
+    expect(value.inp).toBe(Number(10948777198440575000))
   })
 
   it('should calcCurrentPriceWithoutFee token0->token1', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(284615990015.4889)
+    expect(value).toBe(284477635423.715)
   })
 
   it('should calcCurrentPriceWithoutFee token1->token0', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(3.51350604e-12)
+    expect(value).toBe(3.51521482e-12)
   })
   it('checks value within 0.01% margin', () => {
-    const expectedValue = 1015402446779133606599324443226553370277n
-    const value = pool.fetchOraclePrice(BigInt(298279311), 8, 1n, 0n)
+    const expectedValue = 1080717088186208499203873954546033391569n
+    pool.qti = 1n
+    pool.decimalShift = 0n
+
+    const value = pool.fetchOraclePrice(BigInt(317500099), BigInt(99970368), 8)
 
     const lowerBound = (expectedValue * 999n) / 1000n
     const upperBound = (expectedValue * 1001n) / 1000n

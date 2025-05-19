@@ -183,11 +183,11 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.bigUInt(p.kappa, p.address, 'kappa')
-        stream.uint24(Math.floor(p.fee)) // can be optimized - usually 0.003
-        stream.bigUInt(p.oraclePrice, p.address, 'oraclePrice')
-        stream.bigUInt(p.decimalShift, p.address, 'decimalShift')
-        stream.bigUInt(p.qti, p.address, 'qti')
-        stream.bytes32(p.priceFeedId)
+        stream.uint24(Math.floor(p.fee * 1000))
+        stream.uint64(Number(p.baseOraclePrice))
+        stream.uint64(Number(p.quoteOraclePrice))
+        stream.uint8(Number(p.decimalShift))
+        stream.uint8(Number(p.qti))
 
         const input = p.updateFeeData[0]!
         const [chunks, originalLength] = SplitByteStream.splitBytes(input)
@@ -799,10 +799,11 @@ function readBrownFiPool(
   const reserve1 = stream.bigUInt()
   const kappa = stream.bigUInt()
   const fee = stream.uint24()
-  const oraclePrice = stream.bigUInt()
-  const decimalShift = stream.bigUInt()
-  const qti = stream.bigUInt()
-  const priceFeedId = stream.bytes32()
+  const baseOraclePrice = stream.uint64()
+  const quoteOraclePrice = stream.uint64()
+  const decimalShift = stream.uint8()
+  const qti = stream.uint8()
+
   const chunksLength = stream.uint24()
   const originalLength = stream.uint24()
 
@@ -828,10 +829,10 @@ function readBrownFiPool(
     reserve1,
     kappa,
     fee,
-    oraclePrice,
-    decimalShift,
-    qti,
-    priceFeedId,
+    BigInt(baseOraclePrice),
+    BigInt(quoteOraclePrice),
+    BigInt(decimalShift),
+    BigInt(qti),
     [updateFeeData],
   )
 }

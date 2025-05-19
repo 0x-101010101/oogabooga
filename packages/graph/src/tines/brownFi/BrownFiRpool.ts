@@ -1,4 +1,4 @@
-import type { Address, Hex } from 'viem'
+import type { Address } from 'viem'
 import type { BrownFiChainId } from '../../config/brownFi.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
@@ -23,10 +23,10 @@ export class BrownFiRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
   kappa: bigint
-  oraclePrice: bigint
+  baseOraclePrice: bigint
+  quoteOraclePrice: bigint
   decimalShift: bigint
   qti: bigint
-  priceFeedId: Hex
   updateFeeData: string[]
   router: Address
   chainId: BrownFiChainId
@@ -41,17 +41,17 @@ export class BrownFiRPool extends RPool {
     reserve1: bigint,
     kappa: bigint,
     fee: number,
-    oraclePrice: bigint,
+    baseOraclePrice: bigint,
+    quoteOraclePrice: bigint,
     decimalShift: bigint,
     qti: bigint,
-    priceFeedId: Hex,
     updateFeeData: string[],
   ) {
     super(
       address,
       token0,
       token1,
-      fee,
+      fee / 1000,
       reserve0,
       reserve1,
       Number(BigInt(fee) * 10000n),
@@ -61,14 +61,16 @@ export class BrownFiRPool extends RPool {
     this.chainId = chainId
     this.router = router
     this.updateFeeData = updateFeeData
-    this.priceFeedId = priceFeedId
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')
     this.kappa = kappa || this.Q128
-    this.oraclePrice = oraclePrice
+    this.baseOraclePrice = baseOraclePrice
+    this.quoteOraclePrice = quoteOraclePrice
     this.decimalShift = decimalShift
     this.qti = qti
   }
+
+  private fromatFee = () => BigInt(this.fee * 1000)
 
   override updateReserves(res0: bigint, res1: bigint) {
     this.reserve0 = res0
@@ -136,10 +138,9 @@ export class BrownFiRPool extends RPool {
 
     const amountIn = BigInt(Math.floor(_amountIn))
     const oPrice = this.fetchOraclePrice(
-      this.oraclePrice,
+      this.baseOraclePrice,
+      this.quoteOraclePrice,
       8,
-      this.qti,
-      this.decimalShift,
     )
 
     const kappa = this.kappa || this.Q128
@@ -202,7 +203,7 @@ export class BrownFiRPool extends RPool {
       out: Number(
         this.mulDivRoundingUp(
           amountOut,
-          this.FEE_DENOMINATOR - BigInt(this.fee),
+          this.FEE_DENOMINATOR - this.fromatFee(),
           this.FEE_DENOMINATOR,
         ),
       ),
@@ -216,10 +217,9 @@ export class BrownFiRPool extends RPool {
       : [this.reserve1, this.reserve0]
 
     const oPrice = this.fetchOraclePrice(
-      this.oraclePrice,
+      this.baseOraclePrice,
+      this.quoteOraclePrice,
       8,
-      this.qti,
-      this.decimalShift,
     )
     const kappa = this.kappa || this.Q128
     const amountOut = BigInt(Math.floor(_amountOut))
@@ -239,7 +239,7 @@ export class BrownFiRPool extends RPool {
     const amountOutWithFee = this.mulDivRoundingUp(
       amountOut,
       this.FEE_DENOMINATOR,
-      this.FEE_DENOMINATOR - BigInt(this.fee),
+      this.FEE_DENOMINATOR - this.fromatFee(),
     )
 
     if (amountOutWithFee * 10n >= reserveOut * 9n) {
@@ -283,10 +283,9 @@ export class BrownFiRPool extends RPool {
   calcCurrentPriceWithoutFee(direction: boolean): number {
     let price: number
     const oPrice = this.fetchOraclePrice(
-      this.oraclePrice,
+      this.baseOraclePrice,
+      this.quoteOraclePrice,
       8,
-      this.qti,
-      this.decimalShift,
     )
 
     if (this.qti === 0n) {
@@ -314,60 +313,56 @@ export class BrownFiRPool extends RPool {
     return this.qti === 0n ? price : 1 / price
   }
 
-  calcPrice(
-    _amountIn: number,
-    direction: boolean,
-    takeFeeIntoAccount: boolean,
-  ): number {
-    return (
-      this.calcCurrentPriceWithoutFee(direction) *
-      (takeFeeIntoAccount ? 1 - this.fee : 1)
-    )
-  }
-
-  fetchOraclePrice(
-    price: bigint,
-    decimals: number,
-    qti: bigint,
-    decimalShift: bigint,
-  ): bigint {
-    if (price < 0n) {
+  fetchOraclePrice(price1: bigint, price2: bigint, decimals: number): bigint {
+    if (price1 < 0n || price2 < 0n) {
       throw new Error('fetchOraclePrice: Negative price not supported')
     }
+    if (price2 === 0n) {
+      throw new Error('fetchOraclePrice: Division by zero in price ratio')
+    }
 
-    if (qti === 0n) {
-      if (decimalShift > 0n) {
-        return this.mulDivRoundingUp(
-          10n ** BigInt(decimals) * 10n ** decimalShift,
+    const price = (price1 * 10n ** BigInt(decimals)) / price2
+
+    if (this.qti === 0n) {
+      if (this.decimalShift > 0n) {
+        return this.mulDiv(
+          10n ** BigInt(decimals) * 10n ** this.decimalShift,
           this.Q128,
           price,
         )
-      } else if (decimalShift < 0n) {
-        return this.mulDivRoundingUp(
+      } else if (this.decimalShift < 0n) {
+        return this.mulDiv(
           10n ** BigInt(decimals),
           this.Q128,
-          price * 10n ** -decimalShift,
+          price * 10n ** -this.decimalShift,
         )
       } else {
-        return this.mulDivRoundingUp(10n ** BigInt(decimals), this.Q128, price)
+        return this.mulDiv(10n ** BigInt(decimals), this.Q128, price)
       }
     } else {
-      if (decimalShift > 0n) {
-        return this.mulDivRoundingUp(
+      if (this.decimalShift > 0n) {
+        return this.mulDiv(
           price,
           this.Q128,
-          10n ** BigInt(decimals) * 10n ** decimalShift,
+          10n ** BigInt(decimals) * 10n ** this.decimalShift,
         )
-      } else if (decimalShift < 0n) {
-        return this.mulDivRoundingUp(
-          price * 10n ** -decimalShift,
+      } else if (this.decimalShift < 0n) {
+        return this.mulDiv(
+          price * 10n ** -this.decimalShift,
           this.Q128,
           10n ** BigInt(decimals),
         )
       } else {
-        return this.mulDivRoundingUp(price, this.Q128, 10n ** BigInt(decimals))
+        return this.mulDiv(price, this.Q128, 10n ** BigInt(decimals))
       }
     }
+  }
+
+  private mulDiv(a: bigint, b: bigint, denominator: bigint): bigint {
+    if (denominator === 0n) {
+      throw new Error('mulDiv: Division by zero')
+    }
+    return (a * b) / denominator
   }
 
   calcInputByPrice(

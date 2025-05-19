@@ -10,10 +10,12 @@ export type BrownFiPoolState = {
   reserve1: bigint
   kappa: bigint
   fee: number
-  oraclePrice: bigint
+  baseOraclePrice: bigint
+  quoteOraclePrice: bigint
   decimalShift: bigint
   qti: bigint
-  priceFeedId: Hex
+  basePriceFeedId: Hex
+  quotePriceFeedId: Hex
   updateFeeData: string[]
 }
 
@@ -22,7 +24,8 @@ export interface BrownFiPoolCacheRecord {
   token0: Address
   token1: Address
   factory: Address
-  priceFeedId: Hex
+  basePriceFeedId: Hex
+  quotePriceFeedId: Hex
 }
 
 export interface BrownFiFactory {

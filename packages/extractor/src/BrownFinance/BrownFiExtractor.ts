@@ -81,7 +81,7 @@ export class BrownFiExtractor {
     this.pythConnection = new HermesClient(PYTH_BASE_URL, {})
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `BrownFi-Pools-${this.multiCallAggregator.chainId}`,
+      `BrownFi-Pools-V2-${this.multiCallAggregator.chainId}`,
     )
 
     this.chainId = this.multiCallAggregator.chainId as BrownFiChainId
@@ -135,9 +135,12 @@ export class BrownFiExtractor {
     if (this.poolState.size === 0) return
     for (const assetUpdate of updatedAssets) {
       for (const pc of this.poolState.values().toArray()) {
-        if (`0x${assetUpdate.feedId}` === pc.priceFeedId) {
-          pc.oraclePrice = BigInt(assetUpdate.price)
-          pc.updateFeeData = [updatedFeeData]
+        pc.updateFeeData = [updatedFeeData]
+        if (`0x${assetUpdate.feedId}` === pc.basePriceFeedId) {
+          pc.baseOraclePrice = BigInt(assetUpdate.price)
+        }
+        if (`0x${assetUpdate.feedId}` === pc.quotePriceFeedId) {
+          pc.quoteOraclePrice = BigInt(assetUpdate.price)
         }
       }
     }
@@ -233,22 +236,21 @@ export class BrownFiExtractor {
 
       try {
         const poolState = await this.fetchPoolState(r.address, token0, token1)
-        const priceFeedId = poolState.priceFeedId
-        const priceFeedAsset = PRICE_FEED_IDS[this.chainId][priceFeedId]
+        const { baseFeedInfo, quoteFeedInfo } = this.getPoolPriceFeedInfo(
+          poolState.basePriceFeedId,
+          poolState.quotePriceFeedId,
+        )
+        this.priceWatcher.addFactoryPool(baseFeedInfo.asset, baseFeedInfo.id)
+        this.priceWatcher.addFactoryPool(quoteFeedInfo.asset, quoteFeedInfo.id)
 
-        if (priceFeedAsset) {
-          this.priceWatcher.addFactoryPool(
-            priceFeedAsset,
-            poolState.priceFeedId,
-          )
-        }
         if (cachedRecords.length < 0) {
           this.poolPermanentCache.add({
             address: poolState.address,
             token0: poolState.token0.address as Address,
             token1: poolState.token1.address as Address,
             factory: this.factory.address,
-            priceFeedId: poolState.priceFeedId,
+            basePriceFeedId: poolState.basePriceFeedId,
+            quotePriceFeedId: poolState.quotePriceFeedId,
           })
         }
         ++this.watchedPools
@@ -296,19 +298,21 @@ export class BrownFiExtractor {
 
     try {
       const poolState = await this.fetchPoolState(pool, token0, token1)
-      const priceFeedId = poolState.priceFeedId
-      const priceFeedAsset = PRICE_FEED_IDS[this.chainId][priceFeedId]
+      const { baseFeedInfo, quoteFeedInfo } = this.getPoolPriceFeedInfo(
+        poolState.basePriceFeedId,
+        poolState.quotePriceFeedId,
+      )
+      this.priceWatcher.addFactoryPool(baseFeedInfo.asset, baseFeedInfo.id)
+      this.priceWatcher.addFactoryPool(quoteFeedInfo.asset, quoteFeedInfo.id)
 
-      if (priceFeedAsset) {
-        this.priceWatcher.addFactoryPool(priceFeedAsset, poolState.priceFeedId)
-      }
       if (addToCache) {
         this.poolPermanentCache.add({
           address: poolState.address,
           token0: poolState.token0.address as Address,
           token1: poolState.token1.address as Address,
           factory: this.factory.address,
-          priceFeedId: poolState.priceFeedId,
+          basePriceFeedId: poolState.basePriceFeedId,
+          quotePriceFeedId: poolState.quotePriceFeedId,
         })
       }
       ++this.watchedPools
@@ -326,15 +330,22 @@ export class BrownFiExtractor {
         functionName: 'priceFeed',
       })
 
-    const poolFeedId = await this.multiCallAggregator.client.readContract({
-      address: priceFeedContract,
-      abi: pythPriceFeedAbi,
-      functionName: 'baseTokenPriceId',
-    })
+    const functionNames = ['baseTokenPriceId', 'quoteTokenPriceId'] as const
+    const [basePriceFeedId, quotePriceFeedId] =
+      await this.multiCallAggregator.client.multicall({
+        allowFailure: false,
+        contracts: functionNames.map((functionName) => ({
+          address: priceFeedContract,
+          abi: pythPriceFeedAbi,
+          functionName,
+        })),
+      })
 
     const basePriceFeeds = Object.keys(PRICE_FEED_IDS[this.chainId])
     basePriceFeeds.forEach((f) => this.priceFeedIds.add(f as Hex))
-    this.priceFeedIds.add(poolFeedId)
+
+    this.priceFeedIds.add(basePriceFeedId)
+    this.priceFeedIds.add(quotePriceFeedId)
 
     const [reserves, kappa, fee, decimalShift, qti] =
       await this.multiCallAggregator.client.multicall({
@@ -384,10 +395,12 @@ export class BrownFiExtractor {
       reserve1: reserves[1],
       kappa,
       fee: Number(fee),
-      oraclePrice: 1n,
+      baseOraclePrice: 1n,
+      quoteOraclePrice: 1n,
       decimalShift,
       qti,
-      priceFeedId: poolFeedId,
+      basePriceFeedId,
+      quotePriceFeedId,
       updateFeeData: [`0x${priceFeedUpdateData.binary.data[0]}`],
     }
 
@@ -429,7 +442,7 @@ export class BrownFiExtractor {
         functionName: 'priceFeed',
       })
 
-    const [priceFeedId, token0, token1] =
+    const [basePriceFeedId, quotePriceFeedId, token0, token1] =
       await this.multiCallAggregator.client.multicall({
         allowFailure: false,
         contracts: [
@@ -437,6 +450,11 @@ export class BrownFiExtractor {
             address: priceFeedContract,
             abi: pythPriceFeedAbi,
             functionName: 'baseTokenPriceId',
+          },
+          {
+            address: priceFeedContract,
+            abi: pythPriceFeedAbi,
+            functionName: 'quoteTokenPriceId',
           },
           {
             address: pool,
@@ -455,7 +473,8 @@ export class BrownFiExtractor {
       token1,
       address: pool,
       factory: this.factory.address,
-      priceFeedId,
+      basePriceFeedId,
+      quotePriceFeedId,
     }
   }
 
@@ -496,14 +515,22 @@ export class BrownFiExtractor {
         pool.reserve1,
         pool.kappa,
         pool.fee,
-        pool.oraclePrice,
+        pool.baseOraclePrice,
+        pool.quoteOraclePrice,
         pool.decimalShift,
         pool.qti,
-        pool.priceFeedId,
         pool.updateFeeData,
       ),
       this.factory.provider,
     )
+  }
+
+  private getPoolPriceFeedInfo = (baseFeedId: Hex, quoteFeedId: Hex) => {
+    const pythFeedIds = PRICE_FEED_IDS[this.chainId]
+    return {
+      baseFeedInfo: pythFeedIds[baseFeedId],
+      quoteFeedInfo: pythFeedIds[quoteFeedId],
+    }
   }
 
   isStarted() {
