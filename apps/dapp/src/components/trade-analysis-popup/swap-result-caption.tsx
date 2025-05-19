@@ -24,6 +24,9 @@ const SwapResultCaption = ({ swapReceipt }: SwapReceiptProps) => {
             fromTokenAmount,
             fromToken?.decimals,
             fromToken?.symbol,
+            undefined,
+            undefined,
+            2,
           )}
         </p>
       </div>
@@ -39,6 +42,9 @@ const SwapResultCaption = ({ swapReceipt }: SwapReceiptProps) => {
             toTokenAmount,
             toToken?.decimals,
             toToken?.symbol,
+            undefined,
+            undefined,
+            2,
           )}
         </p>
       </div>

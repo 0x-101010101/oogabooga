@@ -47,6 +47,7 @@ export const getNonNativeTokenAddress = (
 export const roundAmount = (
   amount: number | string | undefined,
   decimals = 3,
+  bigAmountDecimals?: number,
 ): number => {
   if (!amount) return 0
 
@@ -61,7 +62,7 @@ export const roundAmount = (
     return Math.round(numAmount * multiplier) / multiplier
   }
 
-  return Number(numAmount.toFixed(decimals))
+  return Number(numAmount.toFixed(bigAmountDecimals ?? decimals))
 }
 
 // formats usd amount 234675 => $234,675
@@ -82,9 +83,14 @@ export const formatBigIntTokenAmount = (
   symbol?: string,
   spaces?: boolean,
   roundDecimals = 6,
+  bigAmountDecimals?: number,
 ): string => {
   let formattedNumber = String(
-    roundAmount(formatUnits(number ?? 0n, tokenDecimals ?? 18), roundDecimals),
+    roundAmount(
+      formatUnits(number ?? 0n, tokenDecimals ?? 18),
+      roundDecimals,
+      bigAmountDecimals,
+    ),
   )
 
   if (spaces) formattedNumber = formatWithSpaces(formattedNumber)

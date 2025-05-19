@@ -26,6 +26,10 @@ export const useLiqProviderVsReceiptPriceDiffs = ({
       const priceDiff = formatBigIntTokenAmount(
         (swapReceipt?.toTokenAmount ?? 0n) - competitor.amountOut,
         swapReceipt?.toToken?.decimals ?? 18,
+        undefined,
+        undefined,
+        undefined,
+        2,
       )
       const usdPriceDiff = Number(priceDiff) * (tokensPrices.prices![0] ?? 0)
 
