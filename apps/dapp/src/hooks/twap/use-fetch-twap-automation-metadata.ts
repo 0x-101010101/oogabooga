@@ -82,7 +82,7 @@ export const useFetchTwapAutomationMetaData = (
           sellToken: params.fromToken.address,
           ownerAddress: params.eoa,
           totalAmountIn: (
-            Number(inputAmount) - Number(params.twapAccount.feeEstimate)
+            BigInt(inputAmount) - BigInt(params.twapAccount.feeEstimate)
           ).toString(),
           totalOrderCount: Number(params.quantity),
         },
