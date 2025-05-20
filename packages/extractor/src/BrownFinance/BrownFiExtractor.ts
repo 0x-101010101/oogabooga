@@ -237,8 +237,11 @@ export class BrownFiExtractor {
           poolState.basePriceFeedId,
           poolState.quotePriceFeedId,
         )
-        this.priceWatcher.addFactoryPool(baseFeedInfo.asset, baseFeedInfo.id)
-        this.priceWatcher.addFactoryPool(quoteFeedInfo.asset, quoteFeedInfo.id)
+        this.priceWatcher.addFeedAssetPair(baseFeedInfo.asset, baseFeedInfo.id)
+        this.priceWatcher.addFeedAssetPair(
+          quoteFeedInfo.asset,
+          quoteFeedInfo.id,
+        )
 
         if (cachedRecords.length < 0) {
           this.poolPermanentCache.add({
@@ -299,8 +302,8 @@ export class BrownFiExtractor {
         poolState.basePriceFeedId,
         poolState.quotePriceFeedId,
       )
-      this.priceWatcher.addFactoryPool(baseFeedInfo.asset, baseFeedInfo.id)
-      this.priceWatcher.addFactoryPool(quoteFeedInfo.asset, quoteFeedInfo.id)
+      this.priceWatcher.addFeedAssetPair(baseFeedInfo.asset, baseFeedInfo.id)
+      this.priceWatcher.addFeedAssetPair(quoteFeedInfo.asset, quoteFeedInfo.id)
 
       if (addToCache) {
         this.poolPermanentCache.add({

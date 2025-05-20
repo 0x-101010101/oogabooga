@@ -518,7 +518,7 @@ export class HoneySwapExtractorV2 {
 
       honeySwapPools.forEach((pool) => {
         const asset = getAddress(pool.poolCode.token0.address)
-        this.priceWatcher.addFactoryPool(asset, pool.feedId)
+        this.priceWatcher.addFeedAssetPair(asset, pool.feedId)
       })
 
       await this.updateAssetWeightsAndCaps()

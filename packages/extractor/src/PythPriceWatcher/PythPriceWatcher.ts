@@ -1,5 +1,12 @@
-import { AddressMap, reliableFetch, safeTry } from '@oogabooga/core'
+import {
+  AddressMap,
+  reliableFetch,
+  safeError,
+  safeResult,
+  safeTry,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { jsonrepair } from 'jsonrepair'
 import * as _ from 'radash'
 import { type Address, type Hex, getAddress } from 'viem'
 import { PriceResSchema } from './pyth.schema'
@@ -7,153 +14,145 @@ import type { PriceWacherCb, PriceWatcherAssetUpdate } from './types'
 
 export class PythPriceWatcher {
   public readonly assetPriceMap: AddressMap<number> = new AddressMap()
-  public readonly assetFeedMap: AddressMap<Hex> = new AddressMap()
   public readonly poolToFeedIdMap: AddressMap<Address> = new AddressMap()
   public readonly pythBaseEndpoint: string
 
-  public streamUrl: string
-
+  private streamReader: ReadableStreamDefaultReader<any> | null
+  private callbacks: PriceWacherCb[]
+  private isInitialised: boolean
+  private isReadyForStreaming: boolean
   private retryInterval: number
-  public isInitialised: boolean
-  public isReadyForStreaming = false
-  private streamReader: ReadableStreamDefaultReader<any> | null = null
   private isStreaming: boolean
-  private callbacks: PriceWacherCb[] = []
-  private lock = false
+  private lock: boolean
 
   constructor(pythBaseEndpoint: string, retryInterval: number) {
     this.retryInterval = retryInterval
     this.isInitialised = false
     this.isStreaming = false
+    this.isReadyForStreaming = false
+    this.lock = false
+    this.streamReader = null
+    this.callbacks = []
     this.pythBaseEndpoint = pythBaseEndpoint
-    this.streamUrl = this.generateStreamUrl()
   }
 
-  public init = (assetIds?: Hex[]) => {
+  public init = () => {
     if (this.isInitialised) {
       throw new Error('[Pyth Price Watcher]: Already Initialised')
-    }
-    if (assetIds) {
-      assetIds.forEach((assetId) => {
-        this.assetFeedMap.set(assetId, assetId)
-        this.assetPriceMap.set(assetId, 0)
-      })
     }
     this.isInitialised = true
     this.streamAssetPrices()
   }
 
   private streamAssetPrices = async () => {
-    try {
-      if (!this.isInitialised) {
-        throw new Error('Price updater not initialized')
-      }
-      while (!this.isReadyForStreaming) {
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-      }
-      const decoder = new TextDecoder()
-      const [err, res] = await reliableFetch(
-        new Request(this.generateStreamUrl()),
+    if (!this.isInitialised) {
+      throw new Error('Price updater not initialized')
+    }
+
+    while (!this.isReadyForStreaming) {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+
+    const [err, res] = await reliableFetch(
+      new Request(this.generateStreamUrl()),
+    )
+    if (err || !res.body || typeof res.body.getReader !== 'function') {
+      logger.extractorWarning(
+        `[Pyth Price Watcher]: Response body is not streamable`,
       )
+      setTimeout(() => this.streamAssetPrices(), this.retryInterval)
+      return
+    }
 
-      if (err || !res.body) {
-        throw new Error(
-          `[Pyth Price Watcher]: HTTP error! Status: ${res?.status}`,
-        )
+    this.streamReader = res.body.getReader() as ReadableStreamDefaultReader
+    const decoder = new TextDecoder()
+    let buffer = ''
+    this.isStreaming = true
+
+    while (this.isStreaming) {
+      const { value, done } = await this.streamReader.read()
+      if (done) {
+        this.isStreaming = false
+        break
       }
-      if (typeof res.body.getReader !== 'function') {
-        throw new Error(
-          '[Pyth Price Watcher]: Response body is not streamable.',
-        )
-      }
-      this.streamReader =
-        res.body.getReader() as ReadableStreamDefaultReader<any>
+      if (!value) continue
 
-      let streamFinished = false
-      this.isStreaming = true
-      let buffer = ''
-      let braceCount = 0
+      buffer += decoder.decode(value, { stream: true })
+      while (buffer.length > 0) {
+        const [jsonStr, remainingBuffer] = this.extractPricesFromStream(buffer)
 
-      while (!streamFinished && this.isStreaming) {
-        const { value, done } = await this.streamReader?.read()!
+        if (!jsonStr) break
+        buffer = remainingBuffer
+        const [error] = await safeTry(this.processPriceUpdates(jsonStr))
 
-        streamFinished = done
-        if (!value) continue
-
-        const decodedStream = decoder.decode(value, { stream: true })
-        const stream = decodedStream.slice(5, decodedStream.length - 1)
-        buffer += stream
-
-        while (true) {
-          if (buffer.length === 0 || buffer[0] !== '{') {
-            buffer = buffer.slice(
-              buffer.indexOf('{') !== -1 ? buffer.indexOf('{') : buffer.length,
-            )
-            break // Wait for more data
-          }
-
-          braceCount = 1
-          let i = 1
-
-          for (; i < buffer.length; i++) {
-            if (buffer[i] === '{') {
-              braceCount++
-            } else if (buffer[i] === '}') {
-              braceCount--
-              if (braceCount !== 0) continue
-              const jsonStr = buffer.slice(0, i + 1)
-              buffer = buffer.slice(i + 1)
-
-              const parsedData = JSON.parse(jsonStr)
-              const parseResult = PriceResSchema.safeParse(parsedData)
-
-              if (!parseResult.success) {
-                throw new Error(
-                  `Failed to parse pyth price stream ${parseResult.error}`,
-                )
-              }
-              const data = parseResult.data
-              const updatedFeeData = `0x${data.binary.data[0]}` satisfies Hex
-              const updatedAssets: PriceWatcherAssetUpdate[] = []
-
-              for (const { id, price } of data.parsed) {
-                const asset = this.poolToFeedIdMap.get(`0x${id}`)
-                if (!asset) continue
-
-                const newPrice = Number(price.price)
-                this.assetPriceMap.set(asset, newPrice)
-                updatedAssets.push({ asset, feedId: id, price: newPrice })
-              }
-
-              if (updatedAssets.length > 0) {
-                const [error] = await safeTry(
-                  this.processCallbacks(updatedAssets, updatedFeeData),
-                )
-                if (error) {
-                  throw new Error(
-                    'Error while processing pyth pricewatcher callback',
-                  )
-                }
-              }
-              break
-            }
-          }
-
-          if (i === buffer.length && braceCount > 0) break
-          if (braceCount === 0 && i < buffer.length) {
-            buffer = buffer.slice(i)
-          } else {
-            buffer = ''
-            break
-          }
+        if (error) {
+          logger.extractorWarning(
+            `[Pyth Price Updater]: failed to update prices`,
+            error,
+          )
+          this.isStreaming = false
+          break
         }
       }
-    } catch (error) {
-      logger.extractorWarning(`HSV2: Updated Prices: Failed ${error}`)
-      setTimeout(() => this.streamAssetPrices(), this.retryInterval)
-    } finally {
-      this.isStreaming = false
     }
+    this.isStreaming = false
+    this.streamReader = null
+    setTimeout(() => this.streamAssetPrices(), this.retryInterval)
+  }
+
+  private extractPricesFromStream(buffer: string): [string | null, string] {
+    const startIndex = buffer.indexOf('{')
+    if (startIndex === -1) return [null, '']
+
+    let braceCount = 0
+    let endIndex = 0
+    buffer = buffer.slice(startIndex)
+
+    for (let i = 0; i < buffer.length; i++) {
+      if (buffer[i] === '{') braceCount++
+      else if (buffer[i] === '}') {
+        braceCount--
+        if (braceCount === 0) {
+          endIndex = i + 1
+          const jsonStr = buffer.slice(0, endIndex)
+          const remainingBuffer = buffer.slice(endIndex)
+          return [jsonStr, remainingBuffer]
+        }
+      }
+    }
+    return [null, buffer]
+  }
+
+  private async processPriceUpdates(jsonStr: string) {
+    const parsedData = JSON.parse(jsonrepair(jsonStr))
+    const parseResult = PriceResSchema.safeParse(parsedData)
+
+    if (!parseResult.success) {
+      logger.extractorWarning(
+        `[Pyth Price Watcher]: Failed to parse pyth price stream ${parseResult.error}`,
+      )
+      return safeError(new Error(parseResult.error.toString()))
+    }
+
+    const data = parseResult.data
+    const updatedFeeData: Hex = `0x${data.binary.data[0]}`
+    const updatedAssets: PriceWatcherAssetUpdate[] = []
+
+    for (const { id, price } of data.parsed) {
+      const asset = this.poolToFeedIdMap.get(`0x${id}`)
+      if (!asset) continue
+      const newPrice = Number(price.price)
+      this.assetPriceMap.set(asset, newPrice)
+      updatedAssets.push({ asset, feedId: id, price: newPrice })
+    }
+
+    if (updatedAssets.length > 0) {
+      const [error] = await safeTry(
+        this.processCallbacks(updatedAssets, updatedFeeData),
+      )
+      if (error) return safeError(error)
+    }
+    return safeResult(true)
   }
 
   private processCallbacks = async (
@@ -186,21 +185,16 @@ export class PythPriceWatcher {
     }
   }
 
-  public addRegisteredAsset = (asset: Address | Hex) => {
-    if (!this.assetPriceMap.has(asset)) {
-      this.assetPriceMap.set(asset, 0)
-      this.streamUrl = this.generateStreamUrl()
-      this.isReadyForStreaming = true
-    }
-  }
-
-  public addFactoryPool = (_asset: Address | string, feedId: Hex) => {
+  public addFeedAssetPair = (_asset: Address | string, feedId: Hex) => {
     const asset = getAddress(_asset)
-    if (!this.assetFeedMap.has(asset)) {
-      this.assetFeedMap.set(asset, feedId)
+    if (!this.poolToFeedIdMap.has(asset)) {
       this.poolToFeedIdMap.set(feedId, asset)
-      this.streamUrl = this.generateStreamUrl()
       this.isReadyForStreaming = true
+
+      if (this.streamReader) {
+        this.streamReader.cancel()
+        this.streamReader = null
+      }
     }
   }
 
@@ -214,7 +208,6 @@ export class PythPriceWatcher {
     if (this.streamReader) {
       this.streamReader.cancel()
     }
-
     this.isInitialised = false
     this.isReadyForStreaming = false
   }
