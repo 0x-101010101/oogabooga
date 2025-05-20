@@ -158,9 +158,7 @@ export const useTwap = () => {
   const hasSufficientBooga = useMemo(() => {
     return !(
       String(automationMeta?.error) === TwapApiErrors.InsufficientBooga ||
-      String(twapAccountMeta?.error) === TwapApiErrors.InsufficientBooga ||
-      !automationMeta ||
-      !twapAccountMeta
+      String(twapAccountMeta?.error) === TwapApiErrors.InsufficientBooga
     )
   }, [automationMeta, twapAccountMeta])
 
