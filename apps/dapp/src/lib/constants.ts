@@ -128,7 +128,7 @@ export const FOOTER_LINKS: FootLink[] = [
   },
   {
     text: 'SECURITY AUDIT',
-    subText: 'ZELIC REPORT',
+    subText: 'ZELLIC REPORT',
     link: 'https://github.com/Zellic/publications/blob/master/Ooga%20Booga%20-%20Zellic%20Audit%20Report.pdf',
   },
 ]
