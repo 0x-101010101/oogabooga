@@ -608,6 +608,11 @@ export class Graph {
           const liquidity = price * Number(e.reserve(v))
           return [liquidity, e] as ValuedEdge
         })
+        // Temporary filter to removed pools with messed up prices
+        .filter(
+          ([_, e]) =>
+            e.pool.address !== '0xD8dCB9Ef42bfd560f3da4763cd69b4df72E7BD58',
+        )
         // Remove pools with 0 liquidity
         .filter(
           ([liquidity, e]) =>
