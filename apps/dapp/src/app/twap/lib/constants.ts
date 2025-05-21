@@ -30,7 +30,7 @@ export const ORDER_TABLE_TABS: {
 ]
 
 export const TWAP_PAGINATION_COUNT = 10
-export const MAX_UINT_DECIMAL_AMOUNT = '9007199254740991'
+export const MAX_UINT_DECIMAL_AMOUNT = 9007199254740991n
 export const BOOGA_THRESHOLD = 5000
 
 export enum TwapApiErrors {

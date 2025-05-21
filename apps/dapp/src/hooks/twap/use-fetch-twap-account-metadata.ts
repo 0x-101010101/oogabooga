@@ -13,6 +13,7 @@ interface TwapGenerationParams {
   frequencyInSeconds: number
   fromToken: Token
   toToken: Token
+  slippage: string
   twapAccount: TwapAccount | undefined
 }
 
@@ -30,6 +31,7 @@ export const useFetchTwapGenerationMetaData = (
       params.quantity,
       params.frequencyInSeconds,
       params.fromToken.address,
+      params.slippage,
       params.toToken.address,
       params.twapAccount?.precomputedAddress,
       params.twapAccount?.feeEstimate,
@@ -41,6 +43,7 @@ export const useFetchTwapGenerationMetaData = (
         !params.quantity ||
         !params.frequencyInSeconds ||
         !params.fromToken ||
+        !params.slippage ||
         !params.toToken ||
         !params.twapAccount?.precomputedAddress ||
         !params.twapAccount?.feeEstimate
@@ -49,22 +52,21 @@ export const useFetchTwapGenerationMetaData = (
       }
 
       const fromTokenAmount = '0'
-      const inputAmount = String(
-        parseUnits(
-          String(Number(fromTokenAmount) * Number(params.quantity)),
-          params.fromToken.decimals,
-        ),
+      const inputAmount = parseUnits(
+        String(Number(fromTokenAmount) * Number(params.quantity)),
+        params.fromToken.decimals,
       )
 
-      const perIterationAmount = String(
-        parseUnits(fromTokenAmount, params.fromToken.decimals),
+      const perIterationAmount = parseUnits(
+        fromTokenAmount,
+        params.fromToken.decimals,
       )
 
       const metaDataParams: SubAccountDeploymentParams = {
         eoa: params.eoa,
         chainId,
         feeToken: params.fromToken.address,
-        feeEstimate: params.twapAccount.feeEstimate,
+        feeEstimate: BigInt(params.twapAccount.feeEstimate),
         inputToken: params.fromToken.address,
         inputAmount,
         perIterationAmount,
@@ -78,13 +80,14 @@ export const useFetchTwapGenerationMetaData = (
           duration: (
             Number(params.frequencyInSeconds) * Number(params.quantity)
           ).toString(),
-          perIterationAmountMax: perIterationAmount,
-          perIterationAmountMin: perIterationAmount,
+          slippage: Number(params.slippage) * 100,
+          perIterationAmountMax: perIterationAmount.toString(),
+          perIterationAmountMin: perIterationAmount.toString(),
           sellToken: params.fromToken.address,
           ownerAddress: params.eoa,
-          totalAmountIn: (
-            Number(inputAmount) - Number(params.twapAccount.feeEstimate)
-          ).toString(),
+          totalAmountIn: String(
+            inputAmount - BigInt(params.twapAccount.feeEstimate),
+          ),
           totalOrderCount: Number(params.quantity),
         },
         precomputedAddress: params.twapAccount.precomputedAddress,

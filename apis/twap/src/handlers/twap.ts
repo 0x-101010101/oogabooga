@@ -1,6 +1,7 @@
 import { safeReliableTry } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import {
   type TwapTradeHistory,
   isTwapApiSupportedChainId as isSupportedChainId,
@@ -14,6 +15,7 @@ import {
 } from '../utils/booga-balance'
 import { Errors } from '../utils/error'
 import {
+  TwapMetadataSchema,
   brahmaDeploymentParamsSchema,
   deploymentStatusSchema,
   indexTransactionSchema,
@@ -230,6 +232,22 @@ export const twap = new Elysia()
             return error(400, '[Twap API]: invalid chainId')
           }
 
+          const [parseError, parsedMetadata] = _.try(() =>
+            TwapMetadataSchema.safeParse(JSON.parse(query.metadata)),
+          )()
+
+          if (parseError) {
+            logger.error(`[Twap API] ${parseError.message}`, parseError)
+            return error(
+              400,
+              `[Twap API]: failed to parse metadata ${parseError.message}`,
+            )
+          }
+
+          if (!parsedMetadata.data) {
+            return error(400, `[Twap API]: parsed metadata is undefined`)
+          }
+
           const [boogaBalanceError, meetsBoogaThreshold] =
             await checkBoogaBalanceThreshold(query.eoa, query.chainId)
 
@@ -259,7 +277,7 @@ export const twap = new Elysia()
             query.perIterationAmount,
             query.outputToken,
             query.outputAmount,
-            JSON.parse(query.metadata),
+            parsedMetadata.data,
             query.precomputedAddress,
           )
           if (metaError) {
@@ -302,6 +320,22 @@ export const twap = new Elysia()
             }
           }
 
+          const [parseError, parsedMetadata] = _.try(() =>
+            TwapMetadataSchema.safeParse(JSON.parse(query.metadata)),
+          )()
+
+          if (parseError) {
+            logger.error(`[Twap API] ${parseError.message}`, parseError)
+            return error(
+              400,
+              `[Twap API]: failed to parse metadata ${parseError.message}`,
+            )
+          }
+
+          if (!parsedMetadata.data) {
+            return error(400, `[Twap API]: parsed metadata is undefined`)
+          }
+
           const [metaError, metaData] =
             await twapService.subscribeToAutomationWithExistingConsole(
               query.eoa,
@@ -312,7 +346,7 @@ export const twap = new Elysia()
               query.perIterationAmount,
               query.outputToken,
               query.outputAmount,
-              JSON.parse(query.metadata),
+              parsedMetadata.data,
               query.existingConsoleAddress,
             )
           if (metaError) {
@@ -368,7 +402,6 @@ export const twap = new Elysia()
               body.subAccountPolicyCommit,
               body.subscriptionDraftID,
               body.userSignature,
-              body.metadata ? JSON.parse(body.metadata) : {},
             )
 
           if (deploymentError) {

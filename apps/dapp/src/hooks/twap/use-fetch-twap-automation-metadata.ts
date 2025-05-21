@@ -8,8 +8,8 @@ import type { Address } from 'viem'
 
 interface TwapAutomationParams {
   eoa: Address
-  fromTokenAmount: string | undefined
-  perIterationAmount: string | undefined
+  fromTokenAmount: bigint | undefined
+  perIterationAmount: bigint | undefined
   slippage: string
   quantity: string | undefined
   frequencyInSeconds: number
@@ -30,8 +30,8 @@ export const useFetchTwapAutomationMetaData = (
       'TwapUserAutomationSubscription',
       chainId,
       params.eoa,
-      params.fromTokenAmount,
-      params.perIterationAmount,
+      params.fromTokenAmount?.toString(),
+      params.perIterationAmount?.toString(),
       params.quantity,
       params.slippage,
       params.frequencyInSeconds,
@@ -62,7 +62,7 @@ export const useFetchTwapAutomationMetaData = (
       const metaDataParams: SubscribeToAutomationeParams = {
         eoa: params.eoa,
         chainId,
-        feeEstimate: params.twapAccount.feeEstimate,
+        feeEstimate: BigInt(params.twapAccount.feeEstimate),
         inputToken: params.fromToken.address,
         inputAmount,
         perIterationAmount,
@@ -77,13 +77,13 @@ export const useFetchTwapAutomationMetaData = (
           duration: (
             Number(params.frequencyInSeconds) * Number(params.quantity)
           ).toString(),
-          perIterationAmountMax: perIterationAmount,
-          perIterationAmountMin: perIterationAmount,
+          perIterationAmountMax: perIterationAmount.toString(),
+          perIterationAmountMin: perIterationAmount.toString(),
           sellToken: params.fromToken.address,
           ownerAddress: params.eoa,
-          totalAmountIn: (
-            BigInt(inputAmount) - BigInt(params.twapAccount.feeEstimate)
-          ).toString(),
+          totalAmountIn: String(
+            inputAmount - BigInt(params.twapAccount.feeEstimate),
+          ),
           totalOrderCount: Number(params.quantity),
         },
         existingConsoleAddress: params.twapAccount.consoleAddress,

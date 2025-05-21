@@ -1,17 +1,32 @@
 import type { Address, Hex } from 'viem'
 import type { App } from '.'
 
+export type TwapMetadataSerialized = {
+  buyToken: string
+  chainId: number
+  consoleAddress: string
+  duration: string
+  every: string
+  ownerAddress: string
+  slippage: number
+  perIterationAmountMax: string
+  perIterationAmountMin: string
+  sellToken: string
+  totalAmountIn: string
+  totalOrderCount: number
+}
+
 export type SubAccountDeploymentParams = {
   eoa: Address
   chainId: number
   feeToken: Address
-  feeEstimate: string
+  feeEstimate: bigint
   inputToken: Address
-  inputAmount: string
-  perIterationAmount: string
+  inputAmount: bigint
+  perIterationAmount: bigint
   outputToken: string
-  outputAmount: string
-  metadata: Record<string, unknown>
+  outputAmount: bigint
+  metadata: TwapMetadataSerialized
   precomputedAddress: Address
 }
 
@@ -26,19 +41,19 @@ export type BrahmaDeploymentParams = {
   subAccountPolicyCommit: string
   subscriptionDraftID: string
   userSignature: Hex
-  metadata?: Record<string, unknown>
+  metadata?: TwapMetadataSerialized
 }
 
 export type SubscribeToAutomationeParams = {
   eoa: Address
   chainId: number
-  feeEstimate: string
+  feeEstimate: bigint
   inputToken: Address
-  inputAmount: string
-  perIterationAmount: string
+  inputAmount: bigint
+  perIterationAmount: bigint
   outputToken: string
-  outputAmount: string
-  metadata: Record<string, unknown>
+  outputAmount: bigint
+  metadata: TwapMetadataSerialized
   existingConsoleAddress: Address
 }
 

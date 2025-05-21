@@ -10,6 +10,7 @@ import {
   type TwapApiSupportedChainId,
   isTwapApiSupportedChainId as isSupportedChainId,
 } from '../config'
+import type { TwapMetadata } from '../types'
 
 export class OBTwapOnboard {
   public kit: ConsoleKit
@@ -81,16 +82,23 @@ export class OBTwapOnboard {
     eoa: Address,
     chainId: number,
     feeToken: Address,
-    feeEstimate: string,
+    feeEstimate: bigint,
     inputToken: Address,
-    inputAmount: string,
-    perIterationAmount: string,
+    inputAmount: bigint,
+    perIterationAmount: bigint,
     outputToken: string,
-    outputAmount: string,
-    metadata: Record<Address, unknown>,
+    outputAmount: bigint,
+    metadata: TwapMetadata,
     precomputedAddress: Address,
   ) {
-    const amountAfterFee = String(BigInt(inputAmount) - BigInt(feeEstimate))
+    const amountAfterFee = String(inputAmount - feeEstimate)
+
+    const formattedMetadata = {
+      ...metadata,
+      totalAmountIn: metadata.totalAmountIn.toString(),
+      perIterationAmountMax: metadata.perIterationAmountMax.toString(),
+      perIterationAmountMin: metadata.perIterationAmountMin.toString(),
+    }
 
     const [subAccError, generateData] = await safeTry(
       this.deployer.generateAutomationSubAccount(
@@ -99,19 +107,19 @@ export class OBTwapOnboard {
         chainId,
         this.registryId,
         feeToken,
-        feeEstimate,
+        feeEstimate.toString(),
         [inputToken],
         [amountAfterFee],
         {
           duration: 0,
           tokenInputs: { [inputToken]: amountAfterFee },
           tokenLimits: {
-            [inputToken]: perIterationAmount,
-            [outputToken]: outputAmount,
+            [inputToken]: perIterationAmount.toString(),
+            [outputToken]: outputAmount.toString(),
           },
           whitelistedAddresses: [eoa],
         },
-        metadata,
+        formattedMetadata,
       ),
     )
 
@@ -138,7 +146,6 @@ export class OBTwapOnboard {
     subAccountPolicyCommit: string,
     subscriptionDraftID: string,
     userSignature: Hex,
-    metadata: Record<string, unknown>,
   ) {
     const amountAfterFee = String(BigInt(inputAmount) - BigInt(feeEstimate))
 
@@ -154,8 +161,8 @@ export class OBTwapOnboard {
         [amountAfterFee],
         userSignature,
         feeEstimateSignature,
-        feeEstimate,
-        metadata,
+        feeEstimate.toString(),
+        {},
       ),
     )
 
@@ -172,25 +179,30 @@ export class OBTwapOnboard {
   public async subscribeToAutomationWithExistingConsole(
     eoa: Address,
     chainId: number,
-    feeEstimate: string,
+    feeEstimate: bigint,
     inputToken: Address,
-    inputAmount: string,
-    perIterationAmount: string,
+    inputAmount: bigint,
+    perIterationAmount: bigint,
     outputToken: string,
-    outputAmount: string,
-    metadata: Record<Address, unknown>,
+    outputAmount: bigint,
+    metadata: TwapMetadata,
     existingConsoleAddress: Address,
   ) {
-    const amountAfterFee = String(BigInt(inputAmount) - BigInt(feeEstimate))
+    const amountAfterFee = String(inputAmount - feeEstimate)
 
     const [subscriptionError, subscriptionResponse] = await safeTry(
       this.automation.subscribeToAutomation({
         data: {
-          metadata,
+          metadata: {
+            ...metadata,
+            totalAmountIn: metadata.totalAmountIn.toString(),
+            perIterationAmountMax: metadata.perIterationAmountMax.toString(),
+            perIterationAmountMin: metadata.perIterationAmountMin.toString(),
+          },
           tokenInputs: { [inputToken]: amountAfterFee },
           tokenLimits: {
-            [inputToken]: perIterationAmount,
-            [outputToken]: outputAmount,
+            [inputToken]: perIterationAmount.toString(),
+            [outputToken]: outputAmount.toString(),
           },
           registryID: this.registryId,
           chainId,

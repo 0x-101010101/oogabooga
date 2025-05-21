@@ -335,7 +335,6 @@ export const getTwapUserAccuoutDeploymentMetaData = async (
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap.deploy['sub-account'].post({
     ...params,
-    metadata: JSON.stringify(params.metadata),
   })
 
   if (error) throw error

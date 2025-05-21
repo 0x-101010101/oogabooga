@@ -1,4 +1,6 @@
-import { t, tAddress, tHex } from '@oogabooga/core/elysia'
+import { zBigInt } from '@oogabooga/core'
+import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
+import { z } from '@oogabooga/core/zod'
 
 export const userAccountSchema = t.Object({
   owner: tAddress(),
@@ -30,12 +32,12 @@ export const userSubAccountSchema = t.Object({
   eoa: tAddress(),
   chainId: t.Number(),
   feeToken: tAddress(),
-  feeEstimate: t.String(),
+  feeEstimate: tBigIntInput({ exclusiveMinimum: 0 }),
   inputToken: tAddress(),
-  inputAmount: t.String(),
-  perIterationAmount: t.String(),
+  inputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  perIterationAmount: tBigIntInput({ exclusiveMinimum: 0 }),
   outputToken: t.String(),
-  outputAmount: t.String(),
+  outputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
   metadata: t.String(),
   precomputedAddress: tAddress(),
 })
@@ -51,18 +53,17 @@ export const brahmaDeploymentParamsSchema = t.Object({
   subAccountPolicyCommit: t.String(),
   subscriptionDraftID: t.String(),
   userSignature: tHex(),
-  metadata: t.Optional(t.String()),
 })
 
 export const subscribeToAutomationSchema = t.Object({
   eoa: tAddress(),
   chainId: t.Number(),
-  feeEstimate: t.String(),
+  feeEstimate: tBigIntInput({ exclusiveMinimum: 0 }),
   inputToken: tAddress(),
-  inputAmount: t.String(),
-  perIterationAmount: t.String(),
+  inputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  perIterationAmount: tBigIntInput({ exclusiveMinimum: 0 }),
   outputToken: t.String(),
-  outputAmount: t.String(),
+  outputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
   metadata: t.String(),
   existingConsoleAddress: tAddress(),
 })
@@ -84,3 +85,22 @@ export const userWithdrawSchema = t.Object({
   consoleAddress: tAddress(),
   amount: t.String(),
 })
+
+export const TwapMetadataSchema = z.object({
+  buyToken: z.string(),
+  chainId: z.number().int(),
+  consoleAddress: z.string(),
+  duration: z.string(),
+  every: z.string(),
+  ownerAddress: z.string(),
+  slippage: z.number(),
+  perIterationAmountMax: zBigInt,
+  perIterationAmountMin: zBigInt,
+  sellToken: z.string(),
+  totalAmountIn: zBigInt,
+  totalOrderCount: z.number(),
+})
+export const OptionalTwapMetadataSchema = TwapMetadataSchema.optional()
+
+export type TwapMetadata = z.infer<typeof TwapMetadataSchema>
+export type OptionalTwapMetadata = z.infer<typeof OptionalTwapMetadataSchema>

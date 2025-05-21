@@ -132,6 +132,7 @@ export const useTwap = () => {
       eoa: address,
       quantity,
       frequencyInSeconds,
+      slippage,
       fromToken: fromToken,
       toToken: toToken,
       twapAccount,
@@ -142,8 +143,8 @@ export const useTwap = () => {
   const { automationMeta } = useFetchTwapAutomationMetaData(
     {
       eoa: address,
-      fromTokenAmount: String(totalAmount),
-      perIterationAmount: String(perIterationAmount),
+      fromTokenAmount: totalAmount,
+      perIterationAmount: perIterationAmount,
       slippage,
       quantity,
       frequencyInSeconds,

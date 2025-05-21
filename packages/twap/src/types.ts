@@ -16,11 +16,12 @@ export type TwapMetadata = {
   duration: string
   every: string
   ownerAddress: string
-  perIterationAmountMax: string
-  perIterationAmountMin: string
+  slippage: number
+  perIterationAmountMax: bigint
+  perIterationAmountMin: bigint
   sellToken: string
-  totalAmountIn: string
-  totalOrderCount: string
+  totalAmountIn: bigint
+  totalOrderCount: number
 }
 
 export type TwapTradeHistory = AutomationSubscription<TwapMetadata> & {
