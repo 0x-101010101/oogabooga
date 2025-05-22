@@ -53,51 +53,60 @@ export class PythPriceWatcher {
       await new Promise((resolve) => setTimeout(resolve, 1000))
     }
 
-    const [err, res] = await reliableFetch(
-      new Request(this.generateStreamUrl()),
-    )
-    if (err || !res.body || typeof res.body.getReader !== 'function') {
-      logger.extractorWarning(
-        `[Pyth Price Watcher]: Response body is not streamable`,
+    try {
+      const [err, res] = await reliableFetch(
+        new Request(this.generateStreamUrl()),
       )
-      setTimeout(() => this.streamAssetPrices(), this.retryInterval)
-      return
-    }
-
-    this.streamReader = res.body.getReader() as ReadableStreamDefaultReader
-    const decoder = new TextDecoder()
-    let buffer = ''
-    this.isStreaming = true
-
-    while (this.isStreaming) {
-      const { value, done } = await this.streamReader.read()
-      if (done) {
-        this.isStreaming = false
-        break
+      if (err || !res.body || typeof res.body.getReader !== 'function') {
+        logger.extractorWarning(
+          `[Pyth Price Watcher]: Response body is not streamable`,
+        )
+        setTimeout(() => this.streamAssetPrices(), this.retryInterval)
+        return
       }
-      if (!value) continue
 
-      buffer += decoder.decode(value, { stream: true })
-      while (buffer.length > 0) {
-        const [jsonStr, remainingBuffer] = this.extractPricesFromStream(buffer)
+      this.streamReader = res.body.getReader() as ReadableStreamDefaultReader
+      const decoder = new TextDecoder()
+      let buffer = ''
+      this.isStreaming = true
 
-        if (!jsonStr) break
-        buffer = remainingBuffer
-        const [error] = await safeTry(this.processPriceUpdates(jsonStr))
-
-        if (error) {
-          logger.extractorWarning(
-            `[Pyth Price Updater]: failed to update prices`,
-            error,
-          )
+      while (this.isStreaming) {
+        const { value, done } = await this.streamReader.read()
+        if (done) {
           this.isStreaming = false
           break
         }
+        if (!value) continue
+
+        buffer += decoder.decode(value, { stream: true })
+        while (buffer.length > 0) {
+          const [jsonStr, remainingBuffer] =
+            this.extractPricesFromStream(buffer)
+
+          if (!jsonStr) break
+          buffer = remainingBuffer
+          const [error] = await safeTry(this.processPriceUpdates(jsonStr))
+
+          if (error) {
+            logger.extractorWarning(
+              `[Pyth Price Updater]: failed to update prices`,
+              error,
+            )
+            this.isStreaming = false
+            break
+          }
+        }
       }
+    } catch (error) {
+      logger.extractorError(
+        '[Pyth PriceWatcher]: error in stream asset prcices',
+        error,
+      )
+    } finally {
+      this.isStreaming = false
+      this.streamReader = null
+      setTimeout(() => this.streamAssetPrices(), this.retryInterval)
     }
-    this.isStreaming = false
-    this.streamReader = null
-    setTimeout(() => this.streamAssetPrices(), this.retryInterval)
   }
 
   private extractPricesFromStream(buffer: string): [string | null, string] {
