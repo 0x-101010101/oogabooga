@@ -16,6 +16,7 @@ export class PythPriceWatcher {
   public readonly assetPriceMap: AddressMap<number> = new AddressMap()
   public readonly poolToFeedIdMap: AddressMap<Address> = new AddressMap()
   public readonly pythBaseEndpoint: string
+  private readonly MAX_BUFFER_LENGTH = 2 * (1024 * 1024) // 2MB;
 
   private streamReader: ReadableStreamDefaultReader<any> | null
   private callbacks: PriceWacherCb[]
@@ -95,6 +96,13 @@ export class PythPriceWatcher {
             this.isStreaming = false
             break
           }
+
+          if (buffer.length > this.MAX_BUFFER_LENGTH) {
+            logger.extractorWarning(
+              `[Pyth Price Watcher]: Buffer exceeded max size of ${this.MAX_BUFFER_LENGTH} characters, canceling stream`,
+            )
+            this.isStreaming = false
+          }
         }
       }
     } catch (error) {
@@ -104,7 +112,11 @@ export class PythPriceWatcher {
       )
     } finally {
       this.isStreaming = false
-      this.streamReader = null
+      // Await to ensure closure of current stream before restarting
+      if (this.streamReader) {
+        await this.streamReader.cancel()
+        this.streamReader = null
+      }
       setTimeout(() => this.streamAssetPrices(), this.retryInterval)
     }
   }
@@ -201,6 +213,7 @@ export class PythPriceWatcher {
       this.isReadyForStreaming = true
 
       if (this.streamReader) {
+        this.isStreaming = false
         this.streamReader.cancel()
         this.streamReader = null
       }
