@@ -22,7 +22,7 @@
     "posthog-js": "^1.223.4",
     "react": "^18",
     "react-dom": "^18",
-    "sharp": "0.34.1",
+    "sharp": "0.34.2",
     "tailwind-merge": "^3.0.0",
     "tailwindcss-animate": "^1.0.7"
   },
