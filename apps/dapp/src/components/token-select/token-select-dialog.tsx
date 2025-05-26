@@ -1,3 +1,4 @@
+import { BLACKLISTED_TWAP_TOKENS } from '@/app/twap/lib/constants'
 import { TokenListItem } from '@/components/token-select/token-list-item'
 import {
   Dialog,
@@ -12,6 +13,7 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
+import { isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -32,7 +34,7 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
     tags,
     activeCategory,
     setActiveCategory,
-  } = useTokenListSearch()
+  } = useTokenListSearch({ isTwap })
 
   const {
     fetchTokenListBalances,
@@ -47,8 +49,22 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
     }
   }, [isSelectTokenDialogOpen])
 
+  const filteredTags = tags.filter((tag) => (isTwap ? tag !== 'custom' : true))
+
   const searchTokensFiltered = searchTokens.filter((token) => {
-    return !isTwap || token.address !== zeroAddress
+    if (isTwap) {
+      const isBlackListed = BLACKLISTED_TWAP_TOKENS.some((t) =>
+        isEqualAddress(token.address, t),
+      )
+
+      return (
+        token.address !== zeroAddress &&
+        !token.tags?.includes('custom') &&
+        !isBlackListed
+      )
+    }
+
+    return true
   })
 
   const featuredTokens = searchTokensFiltered?.filter((token) =>
@@ -97,8 +113,8 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
             />
 
             <div className="flex flex-row gap-2 flex-wrap mb-2 mt-4">
-              {tags.length !== 0 &&
-                tags.map((tag) => (
+              {filteredTags.length !== 0 &&
+                filteredTags.map((tag) => (
                   <div
                     onClick={() => setActiveCategory(tag)}
                     key={tag}

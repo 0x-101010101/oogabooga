@@ -14,7 +14,11 @@ import { getAddress } from 'viem'
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
 
-export const useTokenListSearch = () => {
+type useTokenListSearchProps = {
+  isTwap: boolean
+}
+
+export const useTokenListSearch = ({ isTwap }: useTokenListSearchProps) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
   const tokens = useOBStore.use.tokenList()
   const setUserToken = useOBPersistedStore.use.addUserToken()
@@ -53,7 +57,8 @@ export const useTokenListSearch = () => {
     if (
       filteredTokens.length === 0 &&
       CONFIG.IS_CUSTOM_TOKENS_AVAILABLE &&
-      query.length === 42
+      query.length === 42 &&
+      !isTwap
     ) {
       try {
         const searchAddress = getAddress(debouncedSearchQuery.toLowerCase())
