@@ -127,11 +127,11 @@
       "cache": true
     },
     "db:migrate": {
-      "cache": true,
+      "cache": false,
       "env": ["DATABASE_URL"]
     },
     "db:migrate:core": {
-      "cache": true,
+      "cache": false,
       "env": ["DATABASE_URL"]
     },
     "withdraw:feeVault": {
