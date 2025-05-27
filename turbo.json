@@ -130,6 +130,10 @@
       "cache": true,
       "env": ["DATABASE_URL"]
     },
+    "db:migrate:core": {
+      "cache": true,
+      "env": ["DATABASE_URL"]
+    },
     "withdraw:feeVault": {
       "cache": false
     }
