@@ -49,6 +49,7 @@ const setTokenFromParams = (
             isNative: false,
             tags: ['custom'],
             tokenURI: undefined,
+            onTwap: false,
             ...DEFAULT_BALANCE_DATA,
           }
 

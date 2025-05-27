@@ -15,13 +15,14 @@ async function migrate() {
   // console.log(res.length)
 
   for (const token of res) {
-    await ts.addTokenWithTags(
-      CHAIN_ID,
-      publicClients[CHAIN_ID],
-      token.address,
-      token.tokenURI,
-      token.tags,
-    )
+    await ts.addTokenWithTags({
+      chainId: CHAIN_ID,
+      client: publicClients[CHAIN_ID],
+      address: token.address,
+      tokenURI: token.tokenURI,
+      tags: token.tags,
+      onTwap: true,
+    })
     // console.log(res)
   }
 }

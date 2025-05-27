@@ -33,13 +33,14 @@ async function migrate() {
 
   for (const token of allTokens) {
     logger.info('Migrating', token.symbol)
-    await tsDev.addTokenWithTags(
-      CHAIN_ID,
-      publicClients[CHAIN_ID],
-      token.address,
-      token.tokenURI,
-      token.tags,
-    )
+    await tsDev.addTokenWithTags({
+      chainId: CHAIN_ID,
+      client: publicClients[CHAIN_ID],
+      address: token.address,
+      tokenURI: token.tokenURI,
+      tags: token.tags,
+      onTwap: token.onTwap,
+    })
   }
 
   logger.info('Complete')

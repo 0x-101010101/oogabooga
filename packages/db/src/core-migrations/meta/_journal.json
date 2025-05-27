@@ -64,6 +64,13 @@
       "when": 1744745016468,
       "tag": "0008_chief_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1748342827471,
+      "tag": "0009_plain_bucky",
+      "breakpoints": true
     }
   ]
 }

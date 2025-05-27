@@ -43,13 +43,14 @@ async function migrate() {
 
   for (const token of notInProdTokens) {
     logger.info('Migrating', token.symbol)
-    await tsProd.addTokenWithTags(
-      CHAIN_ID,
-      publicClients[CHAIN_ID],
-      token.address,
-      token.tokenURI,
-      token.tags,
-    )
+    await tsProd.addTokenWithTags({
+      chainId: CHAIN_ID,
+      client: publicClients[CHAIN_ID],
+      address: token.address,
+      tokenURI: token.tokenURI,
+      tags: token.tags,
+      onTwap: token.onTwap,
+    })
   }
 
   logger.info('Complete')

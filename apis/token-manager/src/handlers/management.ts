@@ -83,15 +83,22 @@ export const management = new Elysia()
         async ({
           ts,
           publicClients,
-          body: { chainId = DEFAULT_CHAIN_ID, address, tokenURI, tags },
-        }) =>
-          ts.addTokenWithTags(
-            chainId,
-            publicClients[chainId],
+          body: {
+            chainId = DEFAULT_CHAIN_ID,
             address,
             tokenURI,
             tags,
-          ),
+            onTwap = true,
+          },
+        }) =>
+          ts.addTokenWithTags({
+            chainId,
+            client: publicClients[chainId],
+            address,
+            tokenURI,
+            tags,
+            onTwap,
+          }),
         {
           body: t.Object({
             chainId: t.Optional(
@@ -102,6 +109,7 @@ export const management = new Elysia()
             address: tAddress(),
             tokenURI: t.String({ default: `${IMAGE_DOMAIN}/` }),
             tags: t.Array(t.String()),
+            onTwap: t.Optional(t.BooleanString({ default: true })),
           }),
         },
       )

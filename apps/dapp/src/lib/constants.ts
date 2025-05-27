@@ -77,6 +77,7 @@ export const DEFAULT_FROM_TOKEN = {
   tokenURI: 'https://images.oogabooga.io/bera.png',
   address: zeroAddress,
   tags: ['bluechip'],
+  onTwap: false,
 } satisfies Token
 
 export const DEFAULT_DCA_FROM_TOKEN = {
@@ -87,6 +88,7 @@ export const DEFAULT_DCA_FROM_TOKEN = {
   tokenURI: 'https://images.oogabooga.io/wbera.png',
   address: '0x6969696969696969696969696969696969696969',
   tags: ['bluechip'],
+  onTwap: true,
 } satisfies Token
 
 export const HONEY_TOKEN = {
@@ -97,6 +99,7 @@ export const HONEY_TOKEN = {
   address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
   tokenURI: 'https://images.oogabooga.io/honey.png',
   tags: ['stablecoins'],
+  onTwap: true,
 } satisfies Token
 
 export const DEFAULT_TO_TOKEN = {
@@ -107,6 +110,7 @@ export const DEFAULT_TO_TOKEN = {
   tokenURI: '/ooga-logo-actual.png',
   address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
   tags: ['bluechip', 'featured'],
+  onTwap: true,
 } as Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {

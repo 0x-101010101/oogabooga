@@ -16,6 +16,7 @@
     "check": "turbo run check --cache=local:r,remote:r",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate": "turbo run db:migrate --filter @oogabooga/database",
+    "db:migrate:core": "turbo run db:migrate:core --filter @oogabooga/database",
     "dev": "turbo run dev --cache=local:r,remote:r --parallel --continue",
     "disable-remote-caching": "turbo unlink && rm -rf ./node_modules/.cache/turbo",
     "enable-remote-caching": "turbo link",

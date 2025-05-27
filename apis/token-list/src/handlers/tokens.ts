@@ -31,7 +31,10 @@ export const tokens = new Elysia().get(
       .getTokens(chainId)
       .then((tokens) => tokens.map((t) => ({ ...t, isNative: false })))
 
-    const combinedTokens = [Native.onChain(chainId), ...tokens]
+    const combinedTokens = [
+      { ...Native.onChain(chainId), onTwap: false },
+      ...tokens,
+    ]
 
     return combinedTokens.map((token) => ({
       decimals: token.decimals,
@@ -41,6 +44,7 @@ export const tokens = new Elysia().get(
       tokenURI: token.tokenURI,
       address: getAddress(token.address),
       tags: token.tags,
+      onTwap: token.onTwap,
     }))
   },
   { query: tokenListQuerySchema },

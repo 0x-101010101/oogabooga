@@ -77,6 +77,7 @@ export const useTokenListSearch = ({ isTwap }: useTokenListSearchProps) => {
               isNative: false,
               tags: ['custom'],
               tokenURI: undefined,
+              onTwap: false,
               ...DEFAULT_BALANCE_DATA,
             }
 

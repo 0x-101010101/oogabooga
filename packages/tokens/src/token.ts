@@ -23,6 +23,7 @@ export class TokenService {
         name: cs.tokens.name,
         tokenURI: cs.tokens.tokenURI,
         tags: sql<string[]>`ARRAY_AGG(${cs.tags.label})`,
+        onTwap: cs.tokens.onTwap,
       })
       .from(cs.tokens)
       .where(eq(cs.tokens.chainId, chainId))
@@ -66,26 +67,41 @@ export class TokenService {
       )
   }
 
-  async addTokenWithTags(
-    chainId: TokenListSupportedChain,
-    client: PublicClient,
-    address: Address,
-    tokenURI: string,
-    tags: string[],
-  ) {
-    await this.addToken(chainId, client, address, tokenURI)
+  async addTokenWithTags({
+    chainId,
+    client,
+    address,
+    tokenURI,
+    tags,
+    onTwap,
+  }: {
+    chainId: TokenListSupportedChain
+    client: PublicClient
+    address: Address
+    tokenURI: string
+    tags: string[]
+    onTwap: boolean
+  }) {
+    await this.addToken({ chainId, client, address, tokenURI, onTwap })
     for (const tag of tags) {
       await this.addTokenTag(chainId, address, tag)
     }
     return this.getToken(chainId, address)
   }
 
-  async addToken(
-    chainId: TokenListSupportedChain,
-    client: PublicClient,
-    address: Address,
-    tokenURI: string,
-  ) {
+  async addToken({
+    chainId,
+    client,
+    address,
+    tokenURI,
+    onTwap,
+  }: {
+    chainId: TokenListSupportedChain
+    client: PublicClient
+    address: Address
+    tokenURI: string
+    onTwap: boolean
+  }) {
     if (chainId !== client.chain?.id) throw new Error('ChainIds mismatch')
 
     const [decimals, symbol, name] = await Promise.all([
@@ -109,12 +125,13 @@ export class TokenService {
     return this.db
       .insert(cs.tokens)
       .values({
-        chainId: chainId,
-        address: address,
-        decimals: decimals,
-        symbol: symbol,
-        name: name,
+        chainId,
+        address,
+        decimals,
+        symbol,
+        name,
         tokenURI,
+        onTwap,
       })
       .onConflictDoNothing()
   }

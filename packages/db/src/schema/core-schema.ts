@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   decimal,
   index,
   integer,
@@ -25,28 +26,26 @@ export const dailyVolume = pgTable(
     total_volume: numeric('total_volume').notNull(),
     price: decimal('price').notNull(),
   },
-  (table) => ({
-    pk: [
-      primaryKey({
-        columns: [
-          table.asset_address,
-          table.chain_id,
-          table.date,
-          table.total_volume,
-        ],
-      }),
-    ],
-    idx_asset_date: index('idx_asset_date_volume').on(
+  (table) => [
+    primaryKey({
+      columns: [
+        table.asset_address,
+        table.chain_id,
+        table.date,
+        table.total_volume,
+      ],
+    }),
+    index('idx_asset_date_volume').on(
       table.asset_address,
       table.date,
       table.total_volume,
     ),
-    idx_chain_date: index('idx_chain_date_volume').on(
+    index('idx_chain_date_volume').on(
       table.chain_id,
       table.date,
       table.total_volume,
     ),
-  }),
+  ],
 )
 
 export const tokens = pgTable(
@@ -60,6 +59,7 @@ export const tokens = pgTable(
     name: text('name').notNull(),
     tokenURI: text('token_uri').notNull(),
     created_at: timestamp('created_at').defaultNow(),
+    onTwap: boolean('on_twap').notNull().default(true),
   },
   (t) => [unique().on(t.address, t.chainId)],
 )
@@ -119,22 +119,13 @@ export const feesData = pgTable(
     feeInAsset: numeric('fee_in_asset').notNull(),
     price: decimal('price'),
   },
-  (table) => ({
-    pk: [
-      primaryKey({
-        name: 'fees-pk',
-        columns: [table.txnHash],
-      }),
-    ],
-    uniqueIdx: uniqueIndex('unique_idx_asset').on(table.txnHash),
-    idx_asset_tx_hash: index('idx_asset_tx_hash').on(
-      table.outputToken,
-      table.txnHash,
-    ),
-    idx_asset_user: index('idx_asset_user').on(
-      table.outputToken,
-      table.sender,
-      table.txFrom,
-    ),
-  }),
+  (table) => [
+    primaryKey({
+      name: 'fees-pk',
+      columns: [table.txnHash],
+    }),
+    uniqueIndex('unique_idx_asset').on(table.txnHash),
+    index('idx_asset_tx_hash').on(table.outputToken, table.txnHash),
+    index('idx_asset_user').on(table.outputToken, table.sender, table.txFrom),
+  ],
 )

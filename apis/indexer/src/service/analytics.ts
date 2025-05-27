@@ -2,7 +2,7 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { type CoreDb, coreSchema } from '@oogabooga/database'
-import { ChainId, Native } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
@@ -616,7 +616,7 @@ export class SwapAnalytics {
         return null
       }
 
-      inMemoryCache.tokenList = [...data, Native.onChain(CHAIN_ID)]
+      inMemoryCache.tokenList = data
     }
 
     return inMemoryCache.tokenList
