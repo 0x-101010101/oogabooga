@@ -23,6 +23,7 @@ import {
   ConstantProductRPool,
   type CurveMultitokenCore,
   CurveMultitokenPool,
+  HoneySwapRPool,
   HoneySwapRPoolV2,
   IBeraRPool,
   IzumiPool,
@@ -55,6 +56,7 @@ import {
   BrownFiPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
+  HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   IBeraPoolCode,
   IzumiPoolCode,
@@ -308,6 +310,15 @@ export function serializePoolsBinary(
         stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
+      } else if (pc instanceof HoneySwapPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.HoneySwap)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
+        stream.bigUInt(p.reserve0)
       } else if (pc instanceof HoneySwapPoolCodeV2) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -660,6 +671,12 @@ export function deserializePoolsBinary(
           liquidityProvider as LiquidityProviders,
         )
         break
+      case PoolTypeIndex.HoneySwap:
+        pools[i++] = new HoneySwapPoolCode(
+          readHoneySwapRPool(stream, tokensArray),
+          liquidityProvider as LiquidityProviders,
+        )
+        break
       case PoolTypeIndex.HoneySwapV2:
         pools[i++] = new HoneySwapPoolCodeV2(
           readHoneySwapV2RPool(stream, tokensArray),
@@ -1004,6 +1021,19 @@ function readBerpRPool(
   const shareToAssetsPrice = stream.bigUInt()
 
   return new BerpRPool(address, token0, token1, reserve1, shareToAssetsPrice)
+}
+
+function readHoneySwapRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): HoneySwapRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const fee = stream.uint24() / FEE_FRACTIONS
+  const reserve0 = stream.bigUInt()
+
+  return new HoneySwapRPool(address, token0, token1, fee, reserve0)
 }
 
 function readHoneySwapV2RPool(

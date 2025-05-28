@@ -1,6 +1,16 @@
-import type { HoneySwapPoolCodeV2, LiquidityProviders } from '@oogabooga/graph'
+import type {
+  HoneySwapPoolCode,
+  HoneySwapPoolCodeV2,
+  LiquidityProviders,
+} from '@oogabooga/graph'
 import type { RToken } from '@oogabooga/graph/tines'
 import type { Address, Hex } from 'viem'
+
+export type FactoryHoneySwap = {
+  honeyFactory: Address
+  honey: Address
+  provider: LiquidityProviders
+}
 
 export type FactoryHoneySwapV2 = {
   honeyFactory: Address
@@ -14,6 +24,7 @@ type HoneySwapPool<TVersion> = {
   latestReserveBlock: number
 }
 
+export type HoneySwapPoolV1 = HoneySwapPool<HoneySwapPoolCode>
 export type HoneySwapPoolV2 = HoneySwapPool<HoneySwapPoolCodeV2>
 
 export type AssetCap = Record<

@@ -1,10 +1,12 @@
 // import EventEmitter from 'node:events'
 import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { IncrementalPricer } from '@oogabooga/graph'
 import type { ChainId } from '@oogabooga/graph/chain'
 import {
   ADDITIONAL_BASES,
   BASES_TO_CHECK_TRADES_AGAINST,
+  STABLES,
 } from '@oogabooga/graph/config'
 import {
   Native,
@@ -47,6 +49,7 @@ export class ExtractorClient {
   requestedPairs: Map<string, Set<string>> = new Map()
   fetchPoolsBetweenRequests: Set<string> = new Set()
   dataStateId = 0
+  pricer: IncrementalPricer
   debugPrint = false
   public lastProcessedBlock?: number
   public currentGasPrice?: number
@@ -90,6 +93,12 @@ export class ExtractorClient {
     this.poolWatcherCheckTimeout = poolWatcherCheckTimeout
     this.poolWatcherCheckInterval = poolWatcherCheckInterval
     this.workerPool = workerPool
+
+    this.pricer = new IncrementalPricer(
+      STABLES[chainId as keyof typeof STABLES].slice() ?? [],
+      STABLES[chainId as keyof typeof STABLES].map((_) => 1),
+      1000,
+    )
     this.debugPrint = debugPrint
 
     // Add in all the basic tokens first
@@ -260,7 +269,14 @@ export class ExtractorClient {
         allNewPools = allNewPools.concat(pools)
         poolNums.push(pools.length)
       }
-
+      // Disable this for now as we dont need
+      // const updatedPrices = this.pricer.updatePrices(
+      //   allNewPools.map((p) => p.pool),
+      //   () =>
+      //     Array.from(this.poolCodesMap.values())
+      //       .flat()
+      //       .map((p) => p.pool),
+      // )
       const timing = Math.round(performance.now() - start)
       logger.info(
         `update: ${poolNums.map((n) => n.toString()).join('+')}/${
@@ -400,7 +416,14 @@ export class ExtractorClient {
           poolNums.push(pools.length)
           this.dataStateId = stateId
         }
-
+        // Disabled currently
+        // const updatedPrices = this.pricer.updatePrices(
+        //   allNewPools.map((p) => p.pool),
+        //   () =>
+        //     Array.from(this.poolCodesMap.values())
+        //       .flat()
+        //       .map((p) => p.pool),
+        // )
         const timing = Math.round(performance.now() - start)
         logger.info(
           `update: ${poolNums.map((n) => n.toString()).join('+')}/${
@@ -578,8 +601,16 @@ export class ExtractorClient {
     return [...liquidityProviders]
   }
 
-  getPriceReasoning(_address: Address) {
-    return ['']
+  getPrice(address: Address) {
+    return this.pricer.prices[address]
+  }
+
+  getPriceReasoning(address: Address) {
+    return this.pricer.reasoning(address)
+  }
+
+  getPrices() {
+    return this.pricer.prices
   }
 
   // Only used for fetching pools for tokens, dont use this for anything else

@@ -13,6 +13,7 @@ import {
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  ROUTER_CONFIG,
   workerPath,
 } from './config'
 
@@ -34,4 +35,7 @@ export const extractorClient = new ExtractorClient({
   workerPool: workerPool,
 })
 
-export const priceProvider = new PriceProvider(extractorClient)
+export const priceProvider = new PriceProvider(
+  extractorClient,
+  ROUTER_CONFIG[CHAIN_ID],
+)

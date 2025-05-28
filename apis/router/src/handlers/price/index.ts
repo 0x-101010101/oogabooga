@@ -8,7 +8,7 @@ import {
 } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import { RequestStatistics } from '../../RequestStatistics.js'
-import { CHAIN_ID } from '../../config.js'
+import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
 import { extractorClient, priceProvider } from '../../services.js'
 import {
   Currency,
@@ -40,6 +40,15 @@ export const prices = new Elysia({ prefix: `/price/v1` })
         `maxage=${priceProvider.priceUpdateInterval}, s-maxage=${priceProvider.priceUpdateInterval}`
       priceStatistics.addAllRequest()
 
+      // Disable incremental mode for now
+      // if (
+      //   ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
+      //     true &&
+      //   oldPrices !== true
+      // ) {
+      //   return currency === Currency.USD ? extractorClient.getPrices() : {}
+      // }
+
       // Inject bera as zeroaddress on prices if it exists
       const prices = { ...priceProvider.prices[currency] }
       prices[Native.onChain(CHAIN_ID).address] =
@@ -58,32 +67,55 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       extractorClient,
       priceProvider,
       params: { address },
-      query: { currency = Currency.USD, reasoning },
+      query: { currency = Currency.USD, oldPrices, reasoning },
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}`
-
-      if (reasoning) {
-        return makeHTMLReasoning(
-          getTokenPriceReasoning(
-            extractorClient.getCurrentPoolCodes().map((p) => p.pool) as RPool[],
-            (USDT[CHAIN_ID as keyof typeof USDT] ??
-              USDC[CHAIN_ID as keyof typeof USDC] ??
-              STABLES[CHAIN_ID][0]) as RToken,
-            address,
-            1000,
-          ),
-        )
-      }
       if (
-        priceProvider.prices[currency] === undefined ||
-        priceProvider.prices[currency][address] === undefined
+        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
+          true &&
+        oldPrices !== true
       ) {
-        priceStatistics.addUnKnownRequest()
-        return
+        if (reasoning) {
+          return makeHTMLReasoning(
+            extractorClient.getPriceReasoning(address) ?? ['Internal Error'],
+          )
+        }
+        if (currency === Currency.USD) {
+          const price = extractorClient.getPrice(address)
+          if (price !== undefined) {
+            priceStatistics.addKnownRequest()
+            return price
+          } else {
+            priceStatistics.addUnKnownRequest()
+            return
+          }
+        } else return
+      } else {
+        if (reasoning) {
+          return makeHTMLReasoning(
+            getTokenPriceReasoning(
+              extractorClient
+                .getCurrentPoolCodes()
+                .map((p) => p.pool) as RPool[],
+              (USDT[CHAIN_ID as keyof typeof USDT] ??
+                USDC[CHAIN_ID as keyof typeof USDC] ??
+                STABLES[CHAIN_ID][0]) as RToken,
+              address,
+              1000,
+            ),
+          )
+        }
+        if (
+          priceProvider.prices[currency] === undefined ||
+          priceProvider.prices[currency][address] === undefined
+        ) {
+          priceStatistics.addUnKnownRequest()
+          return
+        }
+        priceStatistics.addKnownRequest()
+        return priceProvider.prices[currency][address]
       }
-      priceStatistics.addKnownRequest()
-      return priceProvider.prices[currency][address]
     },
     {
       params: paramPriceSchema,
