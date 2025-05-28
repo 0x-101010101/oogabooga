@@ -1,5 +1,4 @@
 import { DcaControlTypes, FrequencyTypeLabels } from '@/app/twap/lib/types'
-import type { Address } from 'viem'
 
 export const DCA_CONTROL_LABELS: Record<DcaControlTypes, string> = {
   [DcaControlTypes.Buy]: 'Buy',
@@ -72,8 +71,5 @@ export const OB_EXECUTOR_ADDRESSES = [
 
 export const DCA_EPSILON = 0.001
 
-export const BLACKLISTED_TWAP_TOKENS: Address[] = [
-  '0x41Fc191d145307667EA3e50F244B78de9CDDF53f',
-  '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21',
-  '0xC52957669c712a0B6e1a04Da541e76c573130697',
-]
+export const TWAP_BLACKLIST_TOOLTIP =
+  "This token is currently not supported for TWAP due to the custom implementation of the ERC20 token. We're working to expand support as market conditions improve."

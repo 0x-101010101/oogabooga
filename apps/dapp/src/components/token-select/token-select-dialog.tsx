@@ -1,4 +1,5 @@
-import { BLACKLISTED_TWAP_TOKENS } from '@/app/twap/lib/constants'
+import { TWAP_BLACKLIST_TOOLTIP } from '@/app/twap/lib/constants'
+import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
 import { TokenListItem } from '@/components/token-select/token-list-item'
 import {
   Dialog,
@@ -13,7 +14,6 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
-import { isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -51,21 +51,12 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
 
   const filteredTags = tags.filter((tag) => (isTwap ? tag !== 'custom' : true))
 
-  const searchTokensFiltered = searchTokens.filter((token) => {
-    if (isTwap) {
-      const isBlackListed = BLACKLISTED_TWAP_TOKENS.some((t) =>
-        isEqualAddress(token.address, t),
+  const searchTokensFiltered = isTwap
+    ? searchTokens.filter(
+        (token) =>
+          token.address !== zeroAddress && !token.tags?.includes('custom'),
       )
-
-      return (
-        token.address !== zeroAddress &&
-        !token.tags?.includes('custom') &&
-        !isBlackListed
-      )
-    }
-
-    return true
-  })
+    : searchTokens
 
   const featuredTokens = searchTokensFiltered?.filter((token) =>
     token.tags?.includes('featured'),
@@ -167,7 +158,7 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
                         isBalanceFetching={isBalanceFetching}
                         key={token.address}
                         token={token}
-                        disabled={
+                        isActive={
                           amountControlType === TokenAmountControlTypes.Pay
                             ? fromToken.address === token.address
                             : toToken.address === token.address
@@ -180,18 +171,33 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
                 <h3 className="mt-2 text-white opacity-60 text-[13px] font-medium">
                   All tokens{' '}
                 </h3>
-                {filteredSearchTokens.map((token) => (
-                  <TokenListItem
-                    isBalanceFetching={isBalanceFetching}
-                    key={token.address}
-                    token={token}
-                    disabled={
-                      amountControlType === TokenAmountControlTypes.Pay
-                        ? fromToken.address === token.address
-                        : toToken.address === token.address
-                    }
-                  />
-                ))}
+                {filteredSearchTokens.map((token) =>
+                  isTwap && !token.onTwap ? (
+                    <ObTooltip
+                      trigger={
+                        <TokenListItem
+                          isBalanceFetching={isBalanceFetching}
+                          token={token}
+                          disabled={true}
+                        />
+                      }
+                      key={token.address}
+                      text={TWAP_BLACKLIST_TOOLTIP}
+                      textClasses="text-[10px]"
+                    />
+                  ) : (
+                    <TokenListItem
+                      isActive={
+                        amountControlType === TokenAmountControlTypes.Pay
+                          ? fromToken.address === token.address
+                          : toToken.address === token.address
+                      }
+                      key={token.address}
+                      isBalanceFetching={isBalanceFetching}
+                      token={token}
+                    />
+                  ),
+                )}
               </div>
             </ScrollArea>
           )}

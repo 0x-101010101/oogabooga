@@ -20,12 +20,14 @@ type TokenItemProps = {
   token: Token & PriceData
   disabled?: boolean
   isBalanceFetching?: boolean
+  isActive?: boolean
 }
 
 const TokenListItem = ({
   token,
   disabled,
   isBalanceFetching,
+  isActive = false,
 }: TokenItemProps) => {
   const { reverseSwapDirection } = useReverseSwapDirection()
 
@@ -68,7 +70,7 @@ const TokenListItem = ({
 
   return (
     <div
-      className={`py-2 px-3 flex flex-row justify-between ${disabled ? ' cursor-default opacity-40 ' : ' cursor-pointer hover:bg-[#595959] '} text-white border rounded-lg `}
+      className={`py-2 px-3 flex flex-row justify-between ${disabled ? ' cursor-default opacity-40 ' : ' cursor-pointer hover:bg-[#595959] '} text-white border rounded-lg ${isActive ? 'bg-[#595959]' : ''} `}
       onClick={handleTokenItemClick}
     >
       <div className="flex flex-row gap-2 items-center">
@@ -101,7 +103,7 @@ const TokenListItem = ({
             className="relative h-[18px]"
           >
             <p
-              className={`text-[10px] transition-all duration-500 ease-in-out transform ${isHovered ? 'opacity-0 translate-y-[-10px]' : 'opacity-60'}`}
+              className={`text-left text-[10px] transition-all duration-500 ease-in-out transform ${isHovered ? 'opacity-0 translate-y-[-10px]' : 'opacity-60'}`}
             >
               {token.name}
             </p>
