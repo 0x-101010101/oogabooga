@@ -27,7 +27,6 @@ export type PriceRouterResponse = {
 }
 
 export class PriceProvider {
-  config: Record<string, any> | undefined
   extractorClient: ExtractorClient
   chainId: ExtractorSupportedChainId
   priceUpdateInterval = 6 // SECONDS
@@ -38,13 +37,8 @@ export class PriceProvider {
   isProd?: boolean
   hasPrice = (input: number | undefined): input is number => input !== undefined
 
-  constructor(
-    extractorClient: ExtractorClient,
-    priceConfig?: Record<string, any>,
-    isProd?: boolean,
-  ) {
+  constructor(extractorClient: ExtractorClient, isProd?: boolean) {
     this.extractorClient = extractorClient
-    this.config = priceConfig
     this.chainId = extractorClient.chainId as ExtractorSupportedChainId
     this.isProd = isProd
   }
@@ -67,31 +61,12 @@ export class PriceProvider {
             '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
         )
       this.prices[currency] = this.getPrices(this.chainId, currency, pools)
-      if (this.config?.['checkPricesIncrementalModeCorrectness'] === true) {
-        const [diff, checked] = this.checkPrices(
-          this.prices[currency],
-          this.extractorClient.getPrices(),
-          0.5,
-        )
-        if (diff > 1)
-          logger.error(
-            `${this.chainId}: Price check failed: ${diff.toFixed(
-              1,
-            )}% of prices differing more than 0.5%`,
-          )
-        logger.info(
-          `Price check: ${checked.toFixed(
-            1,
-          )}% prices are common, ${diff.toFixed(
-            1,
-          )}% of prices differing more than 0.5%`,
-        )
-      } else
-        logger.info(
-          `updatePrices(${currency}): ${pools.length} pools (${Math.round(
-            performance.now() - start,
-          )}ms cpu time)`,
-        )
+
+      logger.info(
+        `updatePrices(${currency}): ${pools.length} pools (${Math.round(
+          performance.now() - start,
+        )}ms cpu time)`,
+      )
     } catch (e) {
       if (e instanceof BalancerV2Error) {
       } else {
@@ -118,7 +93,6 @@ export class PriceProvider {
     const minimumLiquidity = currency === Currency.USD ? 1000 : 1
 
     const prices = this.calculateTokenPrices(bases, pools, minimumLiquidity)
-    //comparePrices(prices, extractorClient?.getPrices(), [0.01, 0.001])
     return prices
   }
 

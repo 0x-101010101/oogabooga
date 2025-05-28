@@ -1,7 +1,7 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import swapRequestStatistics from './SwapRequestStatistics.js'
-import { CHAIN_ID, ROUTER_CONFIG } from './config'
+import {} from './config'
 import { contracts } from './handlers/contracts'
 import { liquidityProviders } from './handlers/liquidityProviders'
 import { prices } from './handlers/price/index.js'
@@ -13,12 +13,7 @@ export async function start() {
   swapRequestStatistics.start()
 
   extractorClient.start()
-
-  if (
-    ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] !== true ||
-    ROUTER_CONFIG[CHAIN_ID]?.['checkPricesIncrementalModeCorrectness'] === true
-  )
-    priceProvider.updatePriceForAllBase()
+  priceProvider.updatePriceForAllBase()
 
   return createElysiaCore({
     logger,

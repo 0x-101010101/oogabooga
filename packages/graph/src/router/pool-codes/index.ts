@@ -12,7 +12,6 @@ export { BeradromeRedeemPoolCode } from './BeradromeRedeemPool.js'
 export { BexCrocSwapPoolCode } from './BexCrocSwapPool.js'
 export { BerpPoolCode } from './BerpPool.js'
 export {
-  HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   BasketModeError,
   GlobalCapError,

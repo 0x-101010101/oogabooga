@@ -5,7 +5,6 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
-  FactoryHoneySwap,
   FactoryHoneySwapV2,
   FactoryIBera,
   FactoryMarginal,
@@ -49,11 +48,9 @@ import {
   HENLO_DEX_INIT_CODE_HASH,
   HOLD_STATION_FACTORY_ADDRESS,
   HOLD_STATION_INIT_HASH,
-  HONEYSWAP_FACTORY_ADDRESS,
   HONEYSWAP_V2_FACTORY_ADDRESS,
   type HenloDexChainId,
   type HoldStationSupportedChainId,
-  type HoneySwapChainId,
   type HoneySwapV2ChainId,
   IBERA_CONVERT_ADDRESS,
   type IBeraSupportedChainId,
@@ -215,14 +212,6 @@ export function factoryBerp(): FactoryBerp {
     vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
     assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
     provider: LiquidityProviders.Berps,
-  }
-}
-
-export function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
-  return {
-    honey: HONEY[chainId].address,
-    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.HoneySwap,
   }
 }
 
