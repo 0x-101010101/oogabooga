@@ -63,7 +63,7 @@ export class NablaPoolCore {
             i,
             j,
             this.poolStates[i]!.pool,
-            routeGasEstimates.BALANCER_V2_STABLE_SELL,
+            routeGasEstimates.NABLA_SELL,
           ),
         )
       }
