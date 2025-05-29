@@ -31,6 +31,8 @@ import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
+import { type FactoryNabla, NablaExtractor } from './Nabla'
+import { NablaPriceWatcher } from './Nabla/NablaPriceWatcher'
 import { type FactoryObric, ObricExtractor } from './Obric'
 import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
@@ -78,6 +80,7 @@ export type ExtractorConfig = {
   extractorObric?: ObricExtractor
   factoryOpenState?: FactoryOpenState
   factoryIBera?: FactoryIBera
+  factoryNabla?: FactoryNabla
   factoryObric?: FactoryObric
   factoryStaticPool?: FactoryStaticPool
   tickHelperContractV3: Address
@@ -129,6 +132,7 @@ export class Extractor {
   extractorPendle?: PendleExtractor
   extractorObric?: ObricExtractor
   extractorStaticPool?: StaticPoolExtractor
+  extractorNabla?: NablaExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -144,6 +148,7 @@ export class Extractor {
   config: ExtractorConfig
   gasPriceProvider: GasPriceProvider
   priceWatcher: PythPriceWatcher
+  nablaPriceWatcher?: NablaPriceWatcher
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -176,6 +181,7 @@ export class Extractor {
       args.pythBaseEndpoint,
       args.pythRetryInterval,
     )
+
     this.gasPriceProvider = new GasPriceProvider(this.client)
 
     this.logFilter = new LogFilter2(
@@ -403,6 +409,20 @@ export class Extractor {
         args.factoryStaticPool,
       )
     }
+    if (args.factoryNabla) {
+      this.nablaPriceWatcher = new NablaPriceWatcher(
+        args.factoryNabla.pythOracleEndpoint,
+        args.factoryNabla.pythPollingInterval,
+      )
+      this.nablaPriceWatcher.init()
+      this.extractorNabla = new NablaExtractor(
+        this.client,
+        args.factoryNabla,
+        this.logFilter,
+        this.tokenManager,
+        this.nablaPriceWatcher,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -437,6 +457,7 @@ export class Extractor {
         this.extractorInfrared?.start(),
         this.extractorObric?.start(),
         this.extractorStaticPool?.start(),
+        this.extractorNabla?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -904,6 +925,13 @@ export class Extractor {
           )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorNabla) {
+        const { prefetched } = this.extractorNabla.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -998,6 +1026,7 @@ export class Extractor {
     const poolsInfrared = this.extractorInfrared?.getCurrentPoolCodes() ?? []
     const poolsObric = this.extractorObric?.getCurrentPoolCodes() ?? []
     const poolsStatic = this.extractorStaticPool?.getCurrentPoolCodes() ?? []
+    const poolsNabla = this.extractorNabla?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1022,6 +1051,7 @@ export class Extractor {
       .concat(poolsObric)
       .concat(poolsBrownFi)
       .concat(poolsStatic)
+      .concat(poolsNabla)
   }
 
   // side effect: updated pools list is cleared
@@ -1093,6 +1123,7 @@ export class Extractor {
     if (this.extractorObric && !this.extractorObric.isStarted) return false
     if (this.extractorStaticPool && !this.extractorStaticPool.isStarted)
       return false
+    if (this.extractorNabla && !this.extractorNabla.isStarted) return false
 
     return true
   }

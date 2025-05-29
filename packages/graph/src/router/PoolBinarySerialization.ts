@@ -28,6 +28,8 @@ import {
   IBeraRPool,
   IzumiPool,
   type LimitOrder,
+  NablaPoolCore,
+  type NablaPoolState,
   ObricRPool,
   OrigamiV2RPool,
   PandaRPool,
@@ -61,6 +63,7 @@ import {
   IBeraPoolCode,
   IzumiPoolCode,
   MarginalPoolCode,
+  NablaPoolCode,
   NativeWrapBridgePoolCode,
   ObricPoolCode,
   OrigamiV2PoolCode,
@@ -99,6 +102,7 @@ enum PoolTypeIndex {
   Obric = 24,
   BrownFi = 25,
   YBera = 26,
+  Nabla = 27,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -118,6 +122,7 @@ export function serializePoolsBinary(
   stream.float64(Number(pools[0]?.pool.token0.chainId ?? 0))
   const CurveCoreSerialized = new Set<string>()
   const BalV2CoreSerialized = new Set<string>()
+  const NablaCoreSerialized = new Set<string>()
 
   const tokenMap = new Map<string, RToken>()
   pools.forEach(({ pool: p }) => {
@@ -545,6 +550,42 @@ export function serializePoolsBinary(
         stream.uint8(PoolTypeIndex.YBera)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
+      } else if (pc instanceof NablaPoolCode) {
+        const p = pc.pool
+
+        if (NablaCoreSerialized.has(p.core.router)) return
+        NablaCoreSerialized.add(p.core.router)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Nabla)
+
+        stream.address(p.core.portal)
+        stream.address(p.core.router)
+        stream.uint24(p.core.poolStates.length)
+
+        for (const poolState of p.core.poolStates) {
+          stream.uint24(getValidTokenIndex(poolState.asset.address))
+          stream.address(poolState.pool)
+          stream.bigInt(poolState.curveBeta)
+          stream.bigInt(poolState.curveC)
+          stream.bigUInt(poolState.reserve)
+          stream.bigUInt(poolState.reserveWithSlippage)
+          stream.bigUInt(poolState.totalLiabilities)
+          stream.uint32(poolState.fee)
+          stream.uint32(poolState.lpFee)
+          stream.bigUInt(poolState.maxCoverageRatioForSwapIn)
+          stream.address(poolState.oracle)
+          stream.bigUInt(poolState.oraclePrice)
+
+          const input = poolState.priceData[0]!
+          const [chunks, originalLength] = SplitByteStream.splitBytes(input)
+          stream.uint24(chunks.length)
+          stream.uint24(originalLength)
+
+          for (const chunk of chunks) {
+            stream.bytes32(bytesToHex(chunk))
+          }
+        }
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -759,6 +800,16 @@ export function deserializePoolsBinary(
         )
         break
       }
+      case PoolTypeIndex.Nabla:
+        readNablaPoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new NablaPoolCode(
+              p,
+              liquidityProvider as LiquidityProviders,
+            )
+          })
+        break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -1427,6 +1478,61 @@ function readYBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new YBERAPool(token0, token1)
+}
+
+function readNablaPoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): NablaPoolCore {
+  const portal = stream.address()
+  const router = stream.address()
+
+  const poolStatesLength = stream.uint24()
+
+  const nablaPoolStates: Omit<NablaPoolState, 'router'>[] = []
+
+  for (let i = 0; i < poolStatesLength; ++i) {
+    const asset = tokensArray[stream.uint24()] as RToken
+    const pool = stream.address()
+    const curveBeta = stream.bigInt()
+    const curveC = stream.bigInt()
+    const reserve = stream.bigUInt()
+    const reserveWithSlippage = stream.bigUInt()
+    const totalLiabilities = stream.bigUInt()
+    const fee = stream.uint32()
+    const lpFee = stream.uint32()
+    const maxCoverageRatioForSwapIn = stream.bigUInt()
+    const oracle = stream.address()
+    const oraclePrice = stream.bigUInt()
+    const chunksLength = stream.uint24()
+    const originalLength = stream.uint24()
+    const chunks: Uint8Array[] = []
+    for (let _i = 0; _i < chunksLength; _i++) {
+      const chunk = stream.bytes32()
+      chunks.push(hexToBytes(chunk))
+    }
+
+    const updateFeeData = SplitByteStream.joinBytes(chunks, originalLength)
+    nablaPoolStates.push({
+      asset,
+      pool,
+      curveBeta,
+      curveC,
+      reserve,
+      reserveWithSlippage,
+      totalLiabilities,
+      fee,
+      lpFee,
+      maxCoverageRatioForSwapIn,
+      oracle,
+      oraclePrice,
+      priceData: [updateFeeData],
+    })
+  }
+
+  const core = new NablaPoolCore(portal, router, nablaPoolStates)
+
+  return core
 }
 
 export function comparePoolArrays(

@@ -7,7 +7,7 @@ import { BrownFiRPool } from '@oogabooga/graph/tines'
 import { HermesClient } from '@pythnetwork/hermes-client'
 import type { EventType } from 'src/Bex/types.js'
 import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceWatcherAssetUpdate } from 'src/PythPriceWatcher/types.js'
+import type { PriceWatcherCbParam } from 'src/PythPriceWatcher/types.js'
 import { UniV2EventsListenAbi } from 'src/UniV2Extractor/UniV2Events.js'
 import {
   type Address,
@@ -128,10 +128,10 @@ export class BrownFiExtractor {
     })
   }
 
-  private handlePriceUpdate = (
-    updatedAssets: PriceWatcherAssetUpdate[],
-    updatedFeeData: Hex,
-  ) => {
+  private handlePriceUpdate = ({
+    updatedAssets,
+    updatedFeeData,
+  }: PriceWatcherCbParam) => {
     if (this.poolState.size === 0) return
     for (const assetUpdate of updatedAssets) {
       for (const pc of this.poolState.values().toArray()) {

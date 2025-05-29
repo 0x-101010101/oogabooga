@@ -35,6 +35,7 @@ export enum LiquidityProviders {
   Obric = 'Obric',
   BrownFi = 'BrownFi',
   YBera = 'YBera',
+  Nabla = 'Nabla',
 }
 
 export abstract class LiquidityProvider {

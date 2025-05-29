@@ -9,6 +9,7 @@ import type {
   FactoryHoneySwapV2,
   FactoryIBera,
   FactoryMarginal,
+  FactoryNabla,
   FactoryObric,
   FactoryOpenState,
   FactoryOrigamiV2,
@@ -85,6 +86,7 @@ import {
   type WasabeeChainId,
   type WeberaSupportedChainId,
 } from '@oogabooga/graph/config'
+import type { Address } from 'viem'
 
 export function izumiFactory(chainId: IzumiChainId) {
   return {
@@ -362,5 +364,14 @@ export function factoryStaticPools(): FactoryStaticPool {
         YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
       },
     ],
+  }
+}
+
+export function factoryNabla(): FactoryNabla {
+  return {
+    liquidityProvider: LiquidityProviders.Nabla,
+    portal: '0x1F917Fe724F186a1fFA7744A73afed18C335b9eC' satisfies Address,
+    pythOracleEndpoint: 'https://antenna.nabla.fi/v1/updates/price/stream',
+    pythPollingInterval: 1_000,
   }
 }

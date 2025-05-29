@@ -5,10 +5,13 @@ export type PriceWatcherAssetUpdate = {
   feedId: string
   price: number
 }
-export type PriceWacherCb = (
-  updatedAssets: PriceWatcherAssetUpdate[],
-  updatedFeeData: Hex,
-) => void
+
+export type PriceWatcherCbParam = {
+  updatedAssets: PriceWatcherAssetUpdate[]
+  updatedFeeData: Hex
+}
+
+export type CallbackType<cbParam, cbReturn> = (p: cbParam) => cbReturn
 
 export interface Price {
   price: string

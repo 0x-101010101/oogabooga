@@ -33,6 +33,7 @@ import {
   BrownFiInsufficentInputAmount,
   BrownFiInsufficentOutPutAmount,
 } from './brownFi/errors'
+import { NablaError } from './nabla/NablaError'
 
 const unpricedTokens = new Set<string>()
 
@@ -845,6 +846,7 @@ export class Graph {
               err instanceof ExpiredMarketError ||
               err instanceof GlobalCapError ||
               err instanceof RelativeCapError ||
+              err instanceof NablaError ||
               err instanceof LockedPoolError
             )
           ) {
@@ -1023,6 +1025,7 @@ export class Graph {
               err instanceof ExpiredMarketError ||
               err instanceof GlobalCapError ||
               err instanceof RelativeCapError ||
+              err instanceof NablaError ||
               err instanceof LockedPoolError
             )
           ) {
@@ -1470,6 +1473,7 @@ export class Graph {
           } else if (_err instanceof RelativeCapError) {
           } else if (_err instanceof BrownFiInsufficentInputAmount) {
           } else if (_err instanceof BrownFiInsufficentOutPutAmount) {
+          } else if (_err instanceof NablaError) {
           } else if (_err instanceof LockedPoolError) {
           } else {
             logger.error('calcOutput error', _err, {

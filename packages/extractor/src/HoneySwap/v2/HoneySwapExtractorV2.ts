@@ -8,7 +8,10 @@ import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceWatcherAssetUpdate } from 'src/PythPriceWatcher/types.js'
+import type {
+  PriceWatcherAssetUpdate,
+  PriceWatcherCbParam,
+} from 'src/PythPriceWatcher/types.js'
 import { TokenManager } from 'src/TokenManager.js'
 import invariant from 'tiny-invariant'
 import {
@@ -302,7 +305,7 @@ export class HoneySwapExtractorV2 {
     return 'eventIgnore'
   }
 
-  private handlePriceUpdate = (updatedAssets: PriceWatcherAssetUpdate[]) => {
+  private handlePriceUpdate = ({ updatedAssets }: PriceWatcherCbParam) => {
     this.updateRedeemBasketMode(this.isBasketModeEnabled(false, updatedAssets))
     this.updateMintBasketMode(this.isBasketModeEnabled(true, updatedAssets))
   }
