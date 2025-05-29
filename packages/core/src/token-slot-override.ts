@@ -149,6 +149,31 @@ function getSlotForOZERC20BalanceWithOwner(address: Address) {
   )
 }
 
+function getSlotForWBTCBalance(address: Address) {
+  const slot = 5n
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
+  )
+}
+
+function getSlotForWBTCAllowance(owner: Address, recipient: Address) {
+  const slot = 6n
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
 function getSlotForOZUpERC20Allowance(owner: Address, recipient: Address) {
   const slot =
     hexToBigInt(
@@ -209,6 +234,15 @@ export function getUnlimitedBalanceStateOverrides(
           slot: getSlotForOZERC20BalanceWithOwner(owner),
           value: numberToHex(balance, { size: 32 }),
         },
+        {
+          slot: getSlotForWBTCBalance(owner),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+        {
+          slot: getSlotForWBTCAllowance(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+
         {
           slot: getSlotForOZUpERC20Allowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),
