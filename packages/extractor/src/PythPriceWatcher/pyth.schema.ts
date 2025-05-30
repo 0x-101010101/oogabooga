@@ -1,30 +1,15 @@
 import { z } from 'zod'
 
 const PriceSchema = z.object({
-  price: z.string(),
-  conf: z.string(),
-  expo: z.number(),
-  publish_time: z.number(),
-})
-
-const EmaPriceSchema = z.object({
-  price: z.string(),
-  conf: z.string(),
-  expo: z.number(),
-  publish_time: z.number(),
-})
-
-const MetadataSchema = z.object({
-  slot: z.number(),
-  proof_available_time: z.number(),
-  prev_publish_time: z.number(),
+  price: z.union([z.string(), z.number()]),
+  conf: z.optional(z.string()),
+  expo: z.optional(z.number()),
+  publish_time: z.union([z.number(), z.number()]),
 })
 
 const AssetSchema = z.object({
   id: z.string(),
   price: PriceSchema,
-  ema_price: EmaPriceSchema,
-  metadata: MetadataSchema,
 })
 
 const BinarySchema = z.object({

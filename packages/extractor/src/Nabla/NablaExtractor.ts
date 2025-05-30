@@ -13,6 +13,10 @@ import {
   isAddressEqual,
 } from 'viem'
 
+import type {
+  PriceWatcherCbParam,
+  PythPriceWatcher,
+} from 'src/PythPriceWatcher'
 import {
   NablaCurveAbiItems,
   NablaEvents,
@@ -21,8 +25,7 @@ import {
   NablaRouterAbiItems,
   NablaSwapPoolAbiItems,
 } from './NablaAbiItems'
-import type { NablaPriceWatcher } from './NablaPriceWatcher'
-import type { AssetPrice, FactoryNabla, PriceFeedUpdate } from './types'
+import type { AssetPrice, FactoryNabla } from './types'
 
 const isKnownToken = <T extends { asset: Token | undefined }>(
   elem: T,
@@ -40,7 +43,7 @@ export class NablaExtractor {
   readonly factory: FactoryNabla
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
-  readonly priceWatcher: NablaPriceWatcher
+  readonly priceWatcher: PythPriceWatcher
 
   pools: AddressMap<NablaPoolState> = new AddressMap()
   priceFeedIdMap: Map<Hex, Address> = new Map()
@@ -52,7 +55,7 @@ export class NablaExtractor {
     factory: FactoryNabla,
     logFilter: LogFilter2,
     tokenManager: TokenManager,
-    priceWatcher: NablaPriceWatcher,
+    priceWatcher: PythPriceWatcher,
   ) {
     this.client = client
     this.factory = factory
@@ -157,6 +160,7 @@ export class NablaExtractor {
           )
         }
         this.priceFeedIdMap.set(args.priceFeedId, args.token)
+        this.priceWatcher.addFeedAssetPair(args.token, args.priceFeedId)
         logger.debug(
           `Price feed id set for token: ${args.token}, new id: ${args.priceFeedId}`,
         )
@@ -283,6 +287,10 @@ export class NablaExtractor {
         this.priceFeedIdMap.set(
           priceFeedIds[i],
           tokenAssetsWithRouter[i].asset.address as Address,
+        )
+        this.priceWatcher.addFeedAssetPair(
+          tokenAssetsWithRouter[i].asset.address as Address,
+          priceFeedIds[i],
         )
       }
 
@@ -534,13 +542,15 @@ export class NablaExtractor {
     return 'eventKnown'
   }
 
-  private handlePriceUpdate = (priceFeedUpdate: PriceFeedUpdate) => {
-    for (const price of priceFeedUpdate.parsed) {
+  private handlePriceUpdate = ({
+    updatedAssets,
+    updatedFeeData,
+  }: PriceWatcherCbParam) => {
+    for (const price of updatedAssets) {
       const assetPrice: AssetPrice = {
-        price: price.price.price,
-        publish_time: price.price.publish_time,
+        price: BigInt(price.price),
       }
-      const asset = this.priceFeedIdMap.get(`0x${price.id}`)
+      const asset = this.priceFeedIdMap.get(`0x${price.feedId}`)
       if (!asset) {
         continue
       }
@@ -550,7 +560,7 @@ export class NablaExtractor {
           this.pools.set(poolsAddr, {
             ...poolState,
             oraclePrice: assetPrice.price,
-            priceData: priceFeedUpdate.binary.data,
+            priceData: [updatedFeeData],
           })
         }
       }

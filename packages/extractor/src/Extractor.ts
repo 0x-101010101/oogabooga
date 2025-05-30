@@ -32,7 +32,6 @@ import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
 import { type FactoryNabla, NablaExtractor } from './Nabla'
-import { NablaPriceWatcher } from './Nabla/NablaPriceWatcher'
 import { type FactoryObric, ObricExtractor } from './Obric'
 import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
@@ -148,7 +147,7 @@ export class Extractor {
   config: ExtractorConfig
   gasPriceProvider: GasPriceProvider
   priceWatcher: PythPriceWatcher
-  nablaPriceWatcher?: NablaPriceWatcher
+  nablaPriceWatcher?: PythPriceWatcher
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -191,8 +190,6 @@ export class Extractor {
       this.blockEmitter,
       args.logging,
     )
-
-    this.priceWatcher.init()
 
     if (args.factoriesV2 && args.factoriesV2.length > 0)
       this.extractorV2 = new UniV2Extractor(
@@ -410,11 +407,11 @@ export class Extractor {
       )
     }
     if (args.factoryNabla) {
-      this.nablaPriceWatcher = new NablaPriceWatcher(
+      this.nablaPriceWatcher = new PythPriceWatcher(
         args.factoryNabla.pythOracleEndpoint,
         args.factoryNabla.pythPollingInterval,
       )
-      this.nablaPriceWatcher.init()
+
       this.extractorNabla = new NablaExtractor(
         this.client,
         args.factoryNabla,
