@@ -43,4 +43,5 @@ export type PriceFeedUpdate = {
 
 export type AssetPrice = {
   price: bigint
+  publish_time: bigint
 }
