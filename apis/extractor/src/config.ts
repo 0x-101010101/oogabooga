@@ -111,7 +111,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryIBera: factoryIBera(ChainId.BERACHAIN),
     factoryObric: factoryObric(ChainId.BERACHAIN),
     factoryStaticPool: factoryStaticPools(),
-    factoryNabla: factoryNabla(),
+    factoryNabla: IS_PROD ? undefined : factoryNabla(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
