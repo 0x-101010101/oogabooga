@@ -1,5 +1,6 @@
 import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { z } from '@oogabooga/core/zod'
 import { HoneySwapPoolCodeV2 } from '@oogabooga/graph'
 import { PYTH_ORACLE_ADDRESS, type PythChainId } from '@oogabooga/graph/config'
 import { HoneySwapRPoolV2 } from '@oogabooga/graph/tines'
@@ -8,10 +9,8 @@ import { Counter } from 'src/Counter.js'
 import type { LogFilter2 } from 'src/LogFilter2.js'
 import { MultiCallAggregator } from 'src/MulticallAggregator.js'
 import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type {
-  PriceWatcherAssetUpdate,
-  PriceWatcherCbParam,
-} from 'src/PythPriceWatcher/types.js'
+import type { PriceResSchema } from 'src/PythPriceWatcher/pyth.schema.js'
+import type { PriceWatcherAssetUpdate } from 'src/PythPriceWatcher/types.js'
 import { TokenManager } from 'src/TokenManager.js'
 import invariant from 'tiny-invariant'
 import {
@@ -305,7 +304,16 @@ export class HoneySwapExtractorV2 {
     return 'eventIgnore'
   }
 
-  private handlePriceUpdate = ({ updatedAssets }: PriceWatcherCbParam) => {
+  private handlePriceUpdate = (priceRes: z.infer<typeof PriceResSchema>) => {
+    const updatedAssets: PriceWatcherAssetUpdate[] = []
+
+    for (const { id, price } of priceRes.parsed) {
+      const asset = this.priceWatcher.poolToFeedIdMap.get(`0x${id}`)
+      if (!asset) continue
+      const newPrice = Number(price.price)
+      updatedAssets.push({ asset, feedId: id, price: newPrice })
+    }
+
     this.updateRedeemBasketMode(this.isBasketModeEnabled(false, updatedAssets))
     this.updateMintBasketMode(this.isBasketModeEnabled(true, updatedAssets))
   }

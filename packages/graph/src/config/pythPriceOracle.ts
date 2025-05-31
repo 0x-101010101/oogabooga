@@ -3,8 +3,8 @@ import { ChainId } from '../chain/index.js'
 import {} from '../currency/token-addresses.js'
 
 export const PYTH_BASE_URL = 'https://hermes.pyth.network'
-export const PYTH_RETRY_INTERVAL = 1_000
-export const PYTH_ORACLE_ENDPOINT = `${PYTH_BASE_URL}/v2/updates/price/stream`
+export const PYTH_RETRY_INTERVAL = 500
+export const PYTH_ORACLE_ENDPOINT = `${PYTH_BASE_URL}/v2/updates/price/latest`
 
 export const PYTH_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN_CARTIO,

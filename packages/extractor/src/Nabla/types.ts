@@ -26,21 +26,6 @@ export const PriceFeedUpdateSchema = z.object({
   ),
 })
 
-export type PriceFeedUpdate = {
-  binary: {
-    data: `0x${string}`[]
-    encoding: string
-  }
-
-  parsed: {
-    id: string
-    price: {
-      price: bigint
-      publish_time: bigint
-    }
-  }[]
-}
-
 export type AssetPrice = {
   price: bigint
   publish_time: bigint

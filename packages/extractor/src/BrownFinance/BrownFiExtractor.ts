@@ -1,5 +1,6 @@
 import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { z } from '@oogabooga/core/zod'
 import { type BrownFiChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { BrownFiPoolCode } from '@oogabooga/graph/router'
@@ -7,7 +8,7 @@ import { BrownFiRPool } from '@oogabooga/graph/tines'
 import { HermesClient } from '@pythnetwork/hermes-client'
 import type { EventType } from 'src/Bex/types.js'
 import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceWatcherCbParam } from 'src/PythPriceWatcher/types.js'
+import type { PriceResSchema } from 'src/PythPriceWatcher/pyth.schema.js'
 import { UniV2EventsListenAbi } from 'src/UniV2Extractor/UniV2Events.js'
 import {
   type Address,
@@ -128,19 +129,24 @@ export class BrownFiExtractor {
     })
   }
 
-  private handlePriceUpdate = ({
-    updatedAssets,
-    updatedFeeData,
-  }: PriceWatcherCbParam) => {
+  private handlePriceUpdate = (priceRes: z.infer<typeof PriceResSchema>) => {
     if (this.poolState.size === 0) return
-    for (const assetUpdate of updatedAssets) {
-      for (const pc of this.poolState.values().toArray()) {
-        pc.updateFeeData = [updatedFeeData]
-        if (`0x${assetUpdate.feedId}` === pc.basePriceFeedId) {
-          pc.baseOraclePrice = BigInt(assetUpdate.price)
+
+    for (const { id, price } of priceRes.parsed) {
+      const feedId: Hex = `0x${id}`
+
+      const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
+      if (!asset) continue
+      const newPrice = Number(price.price)
+
+      for (const pc of this.poolState.values()) {
+        pc.updateFeeData = [`0x${priceRes.binary.data[0]}`]
+        if (feedId === pc.basePriceFeedId) {
+          pc.baseOraclePrice = BigInt(newPrice)
         }
-        if (`0x${assetUpdate.feedId}` === pc.quotePriceFeedId) {
-          pc.quoteOraclePrice = BigInt(assetUpdate.price)
+
+        if (feedId === pc.quotePriceFeedId) {
+          pc.quoteOraclePrice = BigInt(newPrice)
         }
       }
     }

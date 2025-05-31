@@ -13,6 +13,7 @@ import {
   isAddressEqual,
 } from 'viem'
 
+import type { z } from '@oogabooga/core/zod'
 import {
   NablaCurveAbiItems,
   NablaEvents,
@@ -22,7 +23,7 @@ import {
   NablaSwapPoolAbiItems,
 } from './NablaAbiItems'
 import type { NablaPriceWatcher } from './NablaPriceWatcher'
-import type { AssetPrice, FactoryNabla, PriceFeedUpdate } from './types'
+import type { AssetPrice, FactoryNabla, PriceFeedUpdateSchema } from './types'
 
 const isKnownToken = <T extends { asset: Token | undefined }>(
   elem: T,
@@ -534,7 +535,9 @@ export class NablaExtractor {
     return 'eventKnown'
   }
 
-  private handlePriceUpdate = (priceFeedUpdate: PriceFeedUpdate) => {
+  private handlePriceUpdate = (
+    priceFeedUpdate: z.infer<typeof PriceFeedUpdateSchema>,
+  ) => {
     for (const price of priceFeedUpdate.parsed) {
       const assetPrice: AssetPrice = {
         price: price.price.price,

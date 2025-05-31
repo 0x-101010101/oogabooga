@@ -192,8 +192,6 @@ export class Extractor {
       args.logging,
     )
 
-    this.priceWatcher.init()
-
     if (args.factoriesV2 && args.factoriesV2.length > 0)
       this.extractorV2 = new UniV2Extractor(
         this.client,
@@ -414,7 +412,6 @@ export class Extractor {
         args.factoryNabla.pythOracleEndpoint,
         args.factoryNabla.pythPollingInterval,
       )
-      this.nablaPriceWatcher.init()
       this.extractorNabla = new NablaExtractor(
         this.client,
         args.factoryNabla,
