@@ -17,7 +17,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "oauth-1.0a": "^2.2.6",
-    "viem": "2.30.1"
+    "viem": "2.30.5"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
