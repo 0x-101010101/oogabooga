@@ -507,7 +507,7 @@ export class BrownFiExtractor {
 
   getCurrentPoolCodes(): BrownFiPoolCode[] {
     if (
-      Date.now() - this.priceWatcher.lastUpdateTime >
+      Math.floor(Date.now() / 1000) - this.priceWatcher.lastUpdateTime >
       this.acceptableStaleness
     ) {
       return []
