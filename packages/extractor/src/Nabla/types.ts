@@ -20,7 +20,7 @@ export const PriceFeedUpdateSchema = z.object({
       id: z.string(),
       price: z.object({
         price: zBigInt,
-        publish_time: zBigInt,
+        publish_time: z.number(),
       }),
     }),
   ),
@@ -28,5 +28,5 @@ export const PriceFeedUpdateSchema = z.object({
 
 export type AssetPrice = {
   price: bigint
-  publish_time: bigint
+  publish_time: number
 }

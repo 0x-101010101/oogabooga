@@ -1,4 +1,5 @@
 import { AddressMap } from '@oogabooga/core'
+import type { z } from '@oogabooga/core/zod'
 import { type Address, type Hex, getAddress } from 'viem'
 import { PriceWatcher } from './PriceWatcher'
 import { PriceResSchema } from './pyth.schema'
@@ -32,5 +33,13 @@ export class PythPriceWatcher extends PriceWatcher<
       params.append('ids[]', feedId)
     })
     return `${this.pythBaseEndpoint}?${params.toString()}`
+  }
+
+  public updateLastUpdate(priceRes: z.infer<typeof PriceResSchema>) {
+    const publishTime = priceRes.parsed[0]
+
+    if (publishTime) {
+      this.lastUpdateTime = priceRes.parsed[0].price.publish_time
+    }
   }
 }

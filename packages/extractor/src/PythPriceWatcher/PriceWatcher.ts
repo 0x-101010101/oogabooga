@@ -9,22 +9,33 @@ export abstract class PriceWatcher<T extends z.ZodTypeAny, cbReturn> {
   protected logPrefix = '[Price Watcher]:'
   protected callbacks: CallbackType<z.infer<T>, cbReturn>[] = []
   protected lock = false
+  private _lastUpdateTime = 0
 
   public readonly pythBaseEndpoint: string
 
   abstract generateStreamUrl(): string
+  abstract updateLastUpdate(cbParam: z.infer<T>): cbReturn
 
   constructor(pythBaseEndpoint: string, retryInterval: number, priceSchema: T) {
     this.retryInterval = retryInterval
     this.pythBaseEndpoint = pythBaseEndpoint
     this.schema = priceSchema
-
     loopInterval(async () => {
       if (!logger.hasBeenInitializedValue) {
         return
       }
       this.streamAssetPrices()
     }, this.retryInterval)
+
+    this.addCallback(this.updateLastUpdate.bind(this))
+  }
+
+  public get lastUpdateTime(): number {
+    return this._lastUpdateTime
+  }
+
+  protected set lastUpdateTime(timestamp: number) {
+    this._lastUpdateTime = timestamp
   }
 
   private streamAssetPrices = async () => {

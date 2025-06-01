@@ -56,6 +56,7 @@ export class BrownFiExtractor {
   public watchedPools = 0
   public started = false
   public poolAddresses: Address[] = []
+  readonly acceptableStaleness = 3_000 // 3 s
 
   /// @param client
   /// @param factories list of supported factories
@@ -505,6 +506,12 @@ export class BrownFiExtractor {
   }
 
   getCurrentPoolCodes(): BrownFiPoolCode[] {
+    if (
+      Date.now() - this.priceWatcher.lastUpdateTime >
+      this.acceptableStaleness
+    ) {
+      return []
+    }
     const pools = Array.from(this.poolState.values())
     return pools.map((p) => this.getPoolCode(p))
   }

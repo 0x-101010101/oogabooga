@@ -42,6 +42,7 @@ export class NablaExtractor {
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
   readonly priceWatcher: NablaPriceWatcher
+  readonly acceptableStaleness = 1_500 // 1.5 s
 
   pools: AddressMap<NablaPoolState> = new AddressMap()
   priceFeedIdMap: Map<Hex, Address> = new Map()
@@ -449,7 +450,10 @@ export class NablaExtractor {
   }
 
   getCurrentPoolCodes(): NablaPoolCode[] {
-    if (!this.pools) {
+    if (
+      !this.pools ||
+      Date.now() - this.priceWatcher.lastUpdateTime > this.acceptableStaleness
+    ) {
       return []
     }
 

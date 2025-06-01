@@ -91,6 +91,7 @@ export class HoneySwapExtractorV2 {
   public referenceCollateral: string = zeroAddress
   public globalCap = 0n
   private started = false
+  readonly acceptableStaleness = 3_000 // 3 s
 
   /// @param client
   /// @param factories list of supported factories
@@ -821,6 +822,13 @@ export class HoneySwapExtractorV2 {
   }
 
   getCurrentPoolCodes(): HoneySwapPoolCodeV2[] {
+    if (
+      Date.now() - this.priceWatcher.lastUpdateTime >
+      this.acceptableStaleness
+    ) {
+      return []
+    }
+
     return this.poolMap
       .values()
       .toArray()
