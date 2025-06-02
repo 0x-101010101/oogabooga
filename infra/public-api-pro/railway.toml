@@ -1,0 +1,17 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./infra/public-api-pro/Dockerfile"
+watchPatterns = ["infra/public-api-pro/**"]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/health"
+sleepApplication = true
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+
+[environments.pr.deploy]
+sleepApplication = true
+
+[environments.production-testnet.deploy]
+sleepApplication = false

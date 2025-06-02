@@ -1,0 +1,98 @@
+{
+# global options
+	admin off
+	persist_config off
+	auto_https off
+	log {
+		format console
+	}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT} {
+	log {
+		format console
+	}
+
+	respond /health "ok"
+
+	redir / /docs
+
+	route {
+		@RestrictedPaths {
+			not method OPTIONS
+			not path /health
+			not path /docs
+			not path /docs/json
+		}
+
+		@FreeCORSPaths {
+			not method OPTIONS
+			not path /health
+			not path /docs
+		}
+
+
+		# Handle CORS preflight requests
+		@options {
+			method OPTIONS
+		}
+		handle @options {
+			header Access-Control-Allow-Origin "*"
+			header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+			header Access-Control-Allow-Headers "Content-Type, Authorization"
+			header Access-Control-Max-Age "3600"
+			respond "" 204
+		}
+
+		# Set CORS headers for all non-OPTIONS responses
+		header @FreeCORSPaths {
+			Access-Control-Allow-Origin *
+		}
+
+		rate_limit {header.Authorization} 5000r/m
+
+		map {$RAILWAY_REPLICA_REGION} {auth} {
+            us-west1 {$AUTH_HOST_US_WEST}
+            us-east4 {$AUTH_HOST_US_EAST}
+            europe-west4 {$AUTH_HOST_EU}
+            asia-southeast1 {$AUTH_HOST_ASIA}
+            asia-southeast1-eqsg3a {$AUTH_HOST_ASIA}
+            us-east4-eqdc4a {$AUTH_HOST_US_EAST}
+            europe-west4-drams3a {$AUTH_HOST_EU}
+            us-west2 {$AUTH_HOST_US_WEST}
+        }
+
+		forward_auth @RestrictedPaths {auth} {
+			uri /auth
+			copy_headers Authorization
+		}
+
+		handle_path /* {
+    		map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
+                us-west1 {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
+                us-east4 {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
+                europe-west4 {$ROUTER_HOST_EU} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_ASIA}
+                asia-southeast1 {$ROUTER_HOST_ASIA} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU}
+                asia-southeast1-eqsg3a {$ROUTER_HOST_ASIA} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU}
+                us-east4-eqdc4a {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
+                europe-west4-drams3a {$ROUTER_HOST_EU} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_ASIA}
+                us-west2 {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
+            }
+
+			reverse_proxy {
+    			to {backend} {backend2} {backend3} {backend4}
+                lb_policy first
+                lb_retries 2
+                lb_try_duration 5s
+                # Passive health check
+                fail_duration 5s
+    			transport http {
+    				response_header_timeout 10s
+    			}
+            }
+		}
+	}
+}
