@@ -823,7 +823,7 @@ export class HoneySwapExtractorV2 {
 
   getCurrentPoolCodes(): HoneySwapPoolCodeV2[] {
     if (
-      Math.floor(Date.now() / 1000) - this.priceWatcher.lastUpdateTime >
+      Date.now() - this.priceWatcher.lastUpdateTime * 1_000 >
       this.acceptableStaleness
     ) {
       return []
