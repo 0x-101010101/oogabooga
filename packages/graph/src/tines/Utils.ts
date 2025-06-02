@@ -2,7 +2,15 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { zeroAddress } from 'viem'
 import { Native, Token, type Type } from '../currency'
+import { BalancerV2Error } from '../error'
+import ExpiredMarketError from '../error/ExpiredMarketError'
+import LockedPoolError from '../error/LockedPoolError'
+import LowLiquidityError from '../error/LowLiquidityError'
+import InsufficientSwapAmount from '../error/LowSwapAmount'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError'
+import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 import type { RToken } from './RPool'
+import { NablaError } from './nabla/NablaError'
 
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
@@ -16,6 +24,32 @@ export function DEBUG(f: () => unknown) {
 }
 export function DEBUG_MODE_ON(on: boolean) {
   DEBUG_MODE = on
+}
+
+export function errorHandleWrap(
+  doTry: () => unknown,
+  doCatch: (err: unknown) => unknown,
+) {
+  try {
+    doTry()
+  } catch (err) {
+    if (
+      !(
+        err instanceof LowLiquidityError ||
+        err instanceof SingleSideLiquidity ||
+        err instanceof InsufficientSwapAmount ||
+        err instanceof BalancerV2Error ||
+        err instanceof BasketModeError ||
+        err instanceof ExpiredMarketError ||
+        err instanceof GlobalCapError ||
+        err instanceof RelativeCapError ||
+        err instanceof NablaError ||
+        err instanceof LockedPoolError
+      )
+    ) {
+      doCatch(err)
+    }
+  }
 }
 
 export function closeValues(
@@ -132,4 +166,47 @@ export const formatToken = (token: Type | RToken): Type => {
     symbol: token.symbol,
     name: token.name,
   })
+}
+
+export function insertSortByConfidence<T extends { confidence: number }>(
+  arr: T[],
+  item: T,
+  maxLen?: number,
+) {
+  let left = 0
+  let right = arr.length
+  while (left < right) {
+    const mid = (left + right) >> 1
+    if (arr[mid]!.confidence < item.confidence) left = mid + 1
+    else right = mid
+  }
+  arr.splice(left, 0, item)
+  if (maxLen !== undefined && arr.length > maxLen) arr.length = maxLen
+}
+
+export function mergeSortByConfidence<T extends { confidence: number }>(
+  a: T[],
+  b: T[],
+): T[] {
+  const result: T[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (a[i]!.confidence < b[j]!.confidence) {
+      result.push(a[i]!)
+      i++
+    } else {
+      result.push(b[j]!)
+      j++
+    }
+  }
+  while (i < a.length) {
+    result.push(a[i]!)
+    i++
+  }
+  while (j < b.length) {
+    result.push(b[j]!)
+    j++
+  }
+  return result
 }

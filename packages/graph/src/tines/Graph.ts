@@ -3,13 +3,7 @@ import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
-import { BalancerV2Error } from '../error'
-import ExpiredMarketError from '../error/ExpiredMarketError'
-import LockedPoolError from '../error/LockedPoolError'
-import LowLiquidityError from '../error/LowLiquidityError.js'
-import InsufficientSwapAmount from '../error/LowSwapAmount.js'
-import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
-import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
+import {} from '../router'
 import {
   calculateGasMargin,
   getTradeGasUnitEstimation,
@@ -26,14 +20,13 @@ import {
   ASSERT,
   DEBUG,
   closeValues,
+  errorHandleWrap,
   fastArrayMerge,
   getBigInt,
+  insertSortByConfidence,
+  mergeSortByConfidence,
 } from './Utils.js'
-import {
-  BrownFiInsufficentInputAmount,
-  BrownFiInsufficentOutPutAmount,
-} from './brownFi/errors'
-import { NablaError } from './nabla/NablaError'
+import {} from './brownFi/errors'
 
 const unpricedTokens = new Set<string>()
 
@@ -59,23 +52,7 @@ export const routeLegSchema = z.object({
   absolutePortion: z.number(),
 })
 
-// Routing info about each one swap
 export type RouteLeg = z.infer<typeof routeLegSchema>
-// {
-//   poolType: PoolType
-//   poolAddress: Address // which pool use for swap
-//   uniqueId: string // pool.uniqueId
-//   poolFee: number
-
-//   tokenFrom: RToken // from what token to swap
-//   tokenTo: RToken // to what token
-
-//   assumedAmountIn: number // assumed number of input token for swapping
-//   assumedAmountOut: number // assumed number of output token after swapping
-
-//   swapPortion: number // for router contract
-//   absolutePortion: number // to depict at webpage for user
-// }
 
 export enum RouteStatus {
   Success = 'Success',
@@ -126,9 +103,8 @@ export function NoWayMultiRoute(from: RToken, to: RToken) {
 // Tines input info about blockchains
 export interface NetworkInfo {
   chainId: number | string | undefined
-  baseToken: RToken // native coin of the blockchain, or its wrapper, for example: WETH, MATIC
-  //baseTokenPrice: number // price of baseToke, in $ for example
-  gasPrice: number // current gas price, in baseToken. For example, if gas costs 17Gwei then gasPrice is 17*1e9
+  baseToken: RToken
+  gasPrice: number
 }
 type PricePath = {
   price: number
@@ -698,32 +674,15 @@ export class Graph {
 
     const pricingResults = this.aggregatePricesV2(tokenPricePaths)
 
-    for (const [tokenId, { price, confidence }] of pricingResults.entries()) {
+    const fallbackPricingResults = this.getPricingResultsForUnpricedTokens()
+
+    const finalResults = new Map([...pricingResults, ...fallbackPricingResults])
+
+    for (const [tokenId, { price, confidence }] of finalResults.entries()) {
       const vertex = this.tokens.get(tokenId)
       if (!vertex) continue
       vertex.price = price
       vertex.priceConfidence = confidence
-    }
-
-    const pricedTokensMap = new Map<string, boolean>()
-    const MAX_FALLBACK_PRICING_ROUNDS = 5
-    let totalNewlyPriced = 0
-    let fallbackRound = 1
-    let newlyPriced
-
-    do {
-      newlyPriced = this.applyFallbackPricing(pricedTokensMap)
-      totalNewlyPriced += newlyPriced
-      logger.debug(
-        `[FALLBACK PRICING] Round ${fallbackRound}: newly priced ${newlyPriced} tokens`,
-      )
-      fallbackRound++
-    } while (newlyPriced > 0 && fallbackRound <= MAX_FALLBACK_PRICING_ROUNDS)
-
-    if (totalNewlyPriced > 0) {
-      logger.debug(
-        `[FALLBACK PRICING] Total newly priced tokens: ${totalNewlyPriced}`,
-      )
     }
 
     this.setGasPrices(networks)
@@ -799,62 +758,92 @@ export class Graph {
     }
   }
 
-  applyFallbackPricing(pricedTokensMap: Map<string, boolean>): number {
+  getPricingResultsForUnpricedTokens(): Map<
+    string,
+    { price: number; confidence: number }
+  > {
+    const pricingResults = new Map<
+      string,
+      { price: number; confidence: number }
+    >()
+    const MAX_FALLBACK_PRICING_ROUNDS = 5
+    let totalNewlyPriced = 0
+    let fallbackRound = 1
+    let newlyPriced
+
+    do {
+      newlyPriced = this.applyFallbackPricing(pricingResults)
+      totalNewlyPriced += newlyPriced
+      logger.debug(
+        `[FALLBACK PRICING] Round ${fallbackRound}: newly priced ${newlyPriced} tokens`,
+      )
+      fallbackRound++
+    } while (newlyPriced > 0 && fallbackRound <= MAX_FALLBACK_PRICING_ROUNDS)
+
+    if (totalNewlyPriced > 0) {
+      logger.debug(
+        `[FALLBACK PRICING] Total newly priced tokens: ${totalNewlyPriced}`,
+      )
+    }
+
+    return pricingResults
+  }
+
+  applyFallbackPricing(
+    pricingResults: Map<string, { price: number; confidence: number }>,
+  ): number {
     let newlyPricedCount = 0
     const confidenceDecreaseRate = 0.8
     const defaultConfidence = 0.5
 
     const unpricedConnectedVertices = this.vertices.filter((v) => {
-      return !v.price && v.isConnected && !pricedTokensMap.get(v.token.address)
+      return (
+        !v.price &&
+        v.isConnected &&
+        !pricingResults.has(v.token.tokenId as string)
+      )
     })
 
     for (const unpricedVertex of unpricedConnectedVertices) {
+      let shouldBreak = false
+
       for (const edge of unpricedVertex.edges) {
+        if (shouldBreak) break
+
         const neighbor = unpricedVertex.getNeibour(edge)
         if (!neighbor || neighbor.price === 0) continue
 
-        try {
-          const direction = unpricedVertex === edge.vert1
-          const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(direction)
+        errorHandleWrap(
+          () => {
+            const direction = unpricedVertex === edge.vert1
+            const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(direction)
 
-          const newPrice = direction
-            ? neighbor.price / exchangeRate
-            : neighbor.price * exchangeRate
+            const newPrice = direction
+              ? neighbor.price / exchangeRate
+              : neighbor.price * exchangeRate
 
-          unpricedVertex.price = newPrice
+            const newConfidence = neighbor.priceConfidence
+              ? neighbor.priceConfidence * confidenceDecreaseRate
+              : newPrice * defaultConfidence
 
-          unpricedVertex.priceConfidence = neighbor.priceConfidence
-            ? neighbor.priceConfidence * confidenceDecreaseRate
-            : newPrice * defaultConfidence
+            pricingResults.set(unpricedVertex.token.tokenId as string, {
+              price: newPrice,
+              confidence: newConfidence,
+            })
 
-          pricedTokensMap.set(unpricedVertex.token.address, true)
-          newlyPricedCount++
+            newlyPricedCount++
 
-          logger.debug(
-            `[FALLBACK PRICING] Priced ${unpricedVertex.token.symbol} at ${newPrice} from ${neighbor.token.symbol}`,
-          )
-
-          break
-        } catch (err) {
-          if (
-            !(
-              err instanceof LowLiquidityError ||
-              err instanceof SingleSideLiquidity ||
-              err instanceof InsufficientSwapAmount ||
-              err instanceof BalancerV2Error ||
-              err instanceof BasketModeError ||
-              err instanceof ExpiredMarketError ||
-              err instanceof GlobalCapError ||
-              err instanceof RelativeCapError ||
-              err instanceof NablaError ||
-              err instanceof LockedPoolError
-            )
-          ) {
             logger.debug(
-              `[ENHANCED PRICING] Error applying fallback price from ${unpricedVertex.token.symbol} to ${unpricedVertex.getNeibour(edge)}: ${edge.pool.address}`,
+              `[FALLBACK PRICING] Priced ${unpricedVertex.token.symbol} at ${newPrice} from ${neighbor.token.symbol}`,
             )
-          }
-        }
+            shouldBreak = true
+          },
+          () => {
+            logger.debug(
+              `[ENHANCED PRICING] Error applying fallback price from ${neighbor.token.symbol} to ${unpricedVertex.token.symbol}: ${edge.pool.address}`,
+            )
+          },
+        )
       }
     }
 
@@ -902,7 +891,7 @@ export class Graph {
   ) {
     const processedPaths = new Set<string>()
     const tokenPricePaths = new Map<string, PricePath[]>()
-    const queue: QueueEntry[] = []
+    let queue: QueueEntry[] = []
 
     logger.debug(
       `[ENHANCED PRICING] Starting price discovery from ${from.token.symbol} with initial price ${price}`,
@@ -975,65 +964,53 @@ export class Graph {
           return
         }
 
-        try {
-          const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(
-            vertex === edge.vert1,
-          )
-
-          if (exchangeRate <= 0) return
-
-          const fromDecimals = vertex.token.decimals
-          const scaleFactor = BigInt(10 ** (18 - fromDecimals))
-
-          const scaledReserve =
-            edge.reserve(vertex) < 0n
-              ? 10n ** 24n // 1M in 18 decimals
-              : edge.reserve(vertex) * scaleFactor
-
-          const liquidity = currentPrice * Number(scaledReserve)
-
-          if (
-            liquidity < minLiquidity &&
-            !edge.pool.alwaysAppropriateForPricing()
-          ) {
-            logger.debug(
-              `[ENHANCED PRICING] Skipping low liquidity edge from ${vertex.token.symbol} to ${neighborVertex.token.symbol}, liquidity: ${liquidity}`,
+        errorHandleWrap(
+          () => {
+            const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(
+              vertex === edge.vert1,
             )
-            return
-          }
 
-          const newPrice = currentPrice * exchangeRate
+            if (exchangeRate <= 0) return
 
-          const neighborVertexId = neighborVertex.token.tokenId as string
-          if (!edgesByDestToken.has(neighborVertexId)) {
-            edgesByDestToken.set(neighborVertexId, [])
-          }
+            const fromDecimals = vertex.token.decimals
+            const scaleFactor = BigInt(10 ** (18 - fromDecimals))
 
-          edgesByDestToken.get(neighborVertexId)!.push({
-            edge,
-            newPrice,
-            confidence: liquidity,
-          })
-        } catch (err) {
-          if (
-            !(
-              err instanceof LowLiquidityError ||
-              err instanceof SingleSideLiquidity ||
-              err instanceof InsufficientSwapAmount ||
-              err instanceof BalancerV2Error ||
-              err instanceof BasketModeError ||
-              err instanceof ExpiredMarketError ||
-              err instanceof GlobalCapError ||
-              err instanceof RelativeCapError ||
-              err instanceof NablaError ||
-              err instanceof LockedPoolError
-            )
-          ) {
+            const scaledReserve =
+              edge.reserve(vertex) < 0n
+                ? 10n ** 24n // 1M in 18 decimals
+                : edge.reserve(vertex) * scaleFactor
+
+            const liquidity = currentPrice * Number(scaledReserve)
+
+            if (
+              liquidity < minLiquidity &&
+              !edge.pool.alwaysAppropriateForPricing()
+            ) {
+              logger.debug(
+                `[ENHANCED PRICING] Skipping low liquidity edge from ${vertex.token.symbol} to ${neighborVertex.token.symbol}, liquidity: ${liquidity}`,
+              )
+              return
+            }
+
+            const newPrice = currentPrice * exchangeRate
+
+            const neighborVertexId = neighborVertex.token.tokenId as string
+            if (!edgesByDestToken.has(neighborVertexId)) {
+              edgesByDestToken.set(neighborVertexId, [])
+            }
+
+            edgesByDestToken.get(neighborVertexId)!.push({
+              edge,
+              newPrice,
+              confidence: liquidity,
+            })
+          },
+          () => {
             logger.debug(
               `[ENHANCED PRICING] Error calculating price from ${vertex.token.symbol} to ${neighborVertex.token.symbol}: ${edge.pool.address}`,
             )
-          }
-        }
+          },
+        )
       })
 
       logger.debug(
@@ -1074,12 +1051,16 @@ export class Graph {
 
         const neighborPaths = tokenPricePaths.get(neighborVertexId) || []
 
-        neighborPaths.push({
-          price: aggregatedData.price,
-          confidence: aggregatedData.confidence,
-          pathId: newPathId,
-          pathDescription: newPathDescription,
-        })
+        insertSortByConfidence(
+          neighborPaths,
+          {
+            price: aggregatedData.price,
+            confidence: aggregatedData.confidence,
+            pathId: newPathId,
+            pathDescription: newPathDescription,
+          },
+          maxPathsPerToken,
+        )
 
         if (neighborPaths.length > maxPathsPerToken) {
           neighborPaths.sort((a, b) => a.confidence - b.confidence)
@@ -1098,23 +1079,24 @@ export class Graph {
       }
 
       if (newPathsToAdd.length > 0) {
-        queue.push(...newPathsToAdd)
-        queue.sort((a, b) => a.confidence - b.confidence)
+        queue = mergeSortByConfidence(queue, newPathsToAdd)
       }
     }
 
     logger.debug('\n[ENHANCED PRICING] === ALL DISCOVERED PRICE PATHS ===')
-    for (const [tokenId, paths] of tokenPricePaths.entries()) {
-      const tokenSymbol = this.tokens.get(tokenId)?.token.symbol || tokenId
-      logger.debug(
-        `\n[ENHANCED PRICING] Token: ${tokenSymbol} (${paths.length} paths)`,
-      )
-      paths.forEach((path, i) => {
+    if (logger.level === 'debug') {
+      for (const [tokenId, paths] of tokenPricePaths.entries()) {
+        const tokenSymbol = this.tokens.get(tokenId)?.token.symbol || tokenId
         logger.debug(
-          `  [${i + 1}] Price: ${path.price}, Confidence: ${path.confidence}`,
+          `\n[ENHANCED PRICING] Token: ${tokenSymbol} (${paths.length} paths)`,
         )
-        logger.debug(`      Path: ${path.pathDescription}`)
-      })
+        paths.forEach((path, i) => {
+          logger.debug(
+            `  [${i + 1}] Price: ${path.price}, Confidence: ${path.confidence}`,
+          )
+          logger.debug(`      Path: ${path.pathDescription}`)
+        })
+      }
     }
 
     return tokenPricePaths
@@ -1296,78 +1278,6 @@ export class Graph {
     return vert
   }
 
-  /*exportPath(from: RToken, to: RToken) {
-
-    const fromVert = this.getVert(from) as Vertice
-    const toVert = this.getVert(to) as Vertice
-    const initValue = (fromVert.bestIncome * fromVert.price) / toVert.price
-
-    const route = new Set<Edge>()
-    for (let v = toVert; v !== fromVert; v = v.getNeibour(v.bestSource) as Vertice) {
-      if (v.bestSource) route.add(v.bestSource)
-    }
-
-    function edgeStyle(e: Edge) {
-      const finish = e.vert1.bestSource === e
-      const start = e.vert0.bestSource === e
-      let label
-      if (e.bestEdgeIncome === -1) label = 'label: "low_liq"'
-      if (e.bestEdgeIncome !== 0) label = `label: "${print((e.bestEdgeIncome / initValue - 1) * 100, 3)}%"`
-      const edgeValue = route.has(e) ? 'value: 2' : undefined
-      let arrow
-      if (finish && start) arrow = 'arrows: "from,to"'
-      if (finish) arrow = 'arrows: "to"'
-      if (start) arrow = 'arrows: "from"'
-      return ['', label, edgeValue, arrow].filter((a) => a !== undefined).join(', ')
-    }
-
-    function print(n: number, digits: number) {
-      let out
-      if (n === 0) out = '0'
-      else {
-        const n0 = n > 0 ? n : -n
-        const shift = digits - Math.ceil(Math.logger.info(n0) / Math.LN10)
-        if (shift <= 0) out = `${Math.round(n0)}`
-        else {
-          const mult = Math.pow(10, shift)
-          out = `${Math.round(n0 * mult) / mult}`
-        }
-        if (n < 0) out = -out
-      }
-      return out
-    }
-
-    function nodeLabel(v: Vertice) {
-      const value = (v.bestIncome * v.price) / toVert.price
-      const income = `${print(value, 3)}`
-      const total = `${print(v.bestTotal, 3)}`
-      // const income = `${print((value/initValue-1)*100, 3)}%`
-      // const total = `${print((v.bestTotal/initValue-1)*100, 3)}%`
-      const checkLine = v.checkLine === -1 ? undefined : `${v.checkLine}`
-      return [checkLine, income, total].filter((a) => a !== undefined).join(':')
-    }
-
-    const nodes = `var nodes = new vis.DataSet([
-      ${this.vertices.map((t) => `{ id: ${t.token.name}, label: "${nodeLabel(t)}"}`).join(',\n\t\t')}
-    ]);\n`
-    const edges = `var edges = new vis.DataSet([
-      ${this.edges
-        .map((p) => `{ from: ${p.vert0.token.name}, to: ${p.vert1.token.name}${edgeStyle(p)}}`)
-        .join(',\n\t\t')}
-    ]);\n`
-    const data = `var data = {
-        nodes: nodes,
-        edges: edges,
-    };\n`
-
-    // TODO: This should be removed, this pacakge will not be installable on a client while this remains.
-    const fs = require("fs");
-    fs.writeFileSync(
-      "D:/Info/Notes/GraphVisualization/data.js",
-      nodes + edges + data
-    );
-  }*/
-
   findBestPathExactIn(
     from: RToken,
     to: RToken,
@@ -1448,34 +1358,23 @@ export class Graph {
         )
           return
 
-        let newIncome: number
-        let gas
-        try {
-          const { out, gasSpent } = e.calcOutput(
-            closestVert as Vertice,
-            (closestVert as Vertice).bestIncome,
-          )
-          if (!Number.isFinite(out) || !Number.isFinite(gasSpent))
-            // Math errors protection
-            return
+        let newIncome = 0
+        let gas = 0
+        let skip = false
+        errorHandleWrap(
+          () => {
+            const { out, gasSpent } = e.calcOutput(
+              closestVert as Vertice,
+              (closestVert as Vertice).bestIncome,
+            )
+            if (!Number.isFinite(out) || !Number.isFinite(gasSpent))
+              // Math errors protection
+              return
 
-          newIncome = out
-          gas = gasSpent
-        } catch (_err) {
-          // Any arithmetic error or out-of-liquidity
-          if (_err instanceof LowLiquidityError) {
-          } else if (_err instanceof SingleSideLiquidity) {
-          } else if (_err instanceof InsufficientSwapAmount) {
-          } else if (_err instanceof BalancerV2Error) {
-          } else if (_err instanceof BasketModeError) {
-          } else if (_err instanceof ExpiredMarketError) {
-          } else if (_err instanceof GlobalCapError) {
-          } else if (_err instanceof RelativeCapError) {
-          } else if (_err instanceof BrownFiInsufficentInputAmount) {
-          } else if (_err instanceof BrownFiInsufficentOutPutAmount) {
-          } else if (_err instanceof NablaError) {
-          } else if (_err instanceof LockedPoolError) {
-          } else {
+            newIncome = out
+            gas = gasSpent
+          },
+          (_err) => {
             logger.error('calcOutput error', _err, {
               poolAddress: e.pool.address,
               amountIn,
@@ -1486,14 +1385,13 @@ export class Graph {
               reserve0: e.pool.getReserve0().toString(),
               reserve1: e.pool.getReserve1().toString(),
             })
-          }
-          e.bestEdgeIncome = -1
-          return
-        }
-        // if (e.checkMinimalLiquidityExceededAfterSwap(closestVert as Vertice, newIncome)) {
-        //   e.bestEdgeIncome = -1
-        //   return
-        // }
+            e.bestEdgeIncome = -1
+            skip = true
+          },
+        )
+
+        if (skip) return
+
         const newGasSpent = (closestVert as Vertice).gasSpent + gas
         const price = v2.price / finish.price
         const gasPrice = v2.gasPrice * price

@@ -34,6 +34,10 @@ export class LoggerProvider {
     return this.hasBeenInitialized
   }
 
+  get level() {
+    return process.env['PINO_LEVEL'] || 'info'
+  }
+
   /**
    * @description ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️ !IMPORTANT! Before using the logger, it must be initialized with this method at the top of the entry point file of a service.
    */
