@@ -14,7 +14,8 @@
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/analytics": "workspace:*",
-    "@oogabooga/auth": "workspace:*"
+    "@oogabooga/auth": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

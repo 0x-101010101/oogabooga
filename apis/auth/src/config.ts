@@ -1,9 +1,8 @@
-import { getEnv, getEnvOrThrow } from '@oogabooga/core'
+import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { z } from '@oogabooga/core/zod'
 
-/// What port to listen
-export const PORT = getEnv<number>('PORT', 83)
-
-export const SENTRY_DSN = getEnv('SENTRY_DSN') as string
-export const SENTRY_ENVIRONMENT = getEnv('SENTRY_ENVIRONMENT') as string
-
-export const DATABASE_URL = getEnvOrThrow('DATABASE_URL')
+export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, DATABASE_URL } =
+  getEnvVarsWithBase({
+    PORT: zPort(8080),
+    DATABASE_URL: z.string().url(),
+  })

@@ -1,4 +1,4 @@
-import { createDb } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import { DATABASE_URL } from './config'
 
-export const db = createDb(DATABASE_URL)
+export const db = createCoreDb(DATABASE_URL)

@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import type { Db } from '@oogabooga/database'
+import type { CoreDb } from '@oogabooga/database'
 import { requestLogs } from '@oogabooga/database/src/schema/main-schema'
 
 type Usage = {
@@ -17,12 +17,12 @@ type UsageParam = Omit<Usage, 'serviceId'>
 export class Analytics {
   readonly MAX_QUEUE_SIZE = 10000
   private batchCount
-  private db: Db
+  private db: CoreDb
   readonly serviceId: string
   private logQueue: Usage[] = []
   private debouncedSaveLogs: ReturnType<typeof _.debounce>
 
-  constructor(serviceId: string, db: Db, batchCount = 1000) {
+  constructor(serviceId: string, db: CoreDb, batchCount = 1000) {
     if (batchCount < 1 || batchCount > this.MAX_QUEUE_SIZE) {
       throw new Error(
         `Batch count must be greater than 0 and less than ${this.MAX_QUEUE_SIZE}`,

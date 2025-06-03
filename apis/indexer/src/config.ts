@@ -17,7 +17,6 @@ function isIndexerSupportedChainId(
 
 export const {
   CHAIN_ID,
-  DATABASE_URL,
   EXTRACTOR_URL,
   NODE_ENV,
   PONDER_DATABASE_URL,
@@ -36,7 +35,6 @@ export const {
   TOKENS_URL: z.string().url(),
   EXTRACTOR_URL: z.string().url(),
   RPC_URL: z.string().url(),
-  DATABASE_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
   CORE_DATABASE_URL: z.string().url(),
   CHAIN_ID: z.coerce.number().refine(isIndexerSupportedChainId),

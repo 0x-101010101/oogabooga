@@ -25,6 +25,7 @@ type CoreDb = ReturnType<typeof createCoreDb>
 export {
   analyticsSchema,
   coreSchema,
+  mainSchema,
   createDb,
   createCoreDb,
   createAnalyticsDb,

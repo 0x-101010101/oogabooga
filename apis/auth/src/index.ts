@@ -7,7 +7,7 @@ import bearer from '@elysiajs/bearer'
 import { Analytics } from '@oogabooga/analytics'
 import { hashApiKey } from '@oogabooga/auth'
 import { cache } from './cache.js'
-import { db } from './db.js'
+import { db } from './db'
 
 const analytics = new Analytics('auth-api', db)
 
