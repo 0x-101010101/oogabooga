@@ -14,7 +14,6 @@ import {
   text,
   timestamp,
   unique,
-  uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { address, blockNumber, numericInt } from './common'
 
@@ -131,31 +130,3 @@ export const oogaRewardsInfo = pgTable('ooga_rewards_info', {
   timestamp: integer('timestamp').notNull(),
   blockNumber: blockNumber('block_number').notNull(),
 })
-
-export const feesData = pgTable(
-  'user_fees_data',
-  {
-    outputToken: address('output_token').notNull(),
-    sender: address('sender').notNull(),
-    txFrom: address('tx_from').notNull(),
-    txnHash: text('txn_hash').notNull(),
-    timetsamp: timestamp('timetsamp').notNull(),
-    totalFee: numeric('total_fee').notNull(),
-    amountOut: numericInt('amount_out'),
-    positiveSlippage: numeric('positive_slippage').notNull(),
-    positiveSlippageInUsd: numeric('positive_slippage_in_usd').notNull(),
-    executorFee: numeric('executor_fee').notNull(),
-    executorFeeInUsd: numeric('executor_fee_in_usd').notNull(),
-    feeInAsset: numeric('fee_in_asset').notNull(),
-    price: decimal('price'),
-  },
-  (table) => [
-    primaryKey({
-      name: 'fees-pk',
-      columns: [table.txnHash],
-    }),
-    uniqueIndex('unique_idx_asset').on(table.txnHash),
-    index('idx_asset_tx_hash').on(table.outputToken, table.txnHash),
-    index('idx_asset_user').on(table.outputToken, table.sender, table.txFrom),
-  ],
-)
