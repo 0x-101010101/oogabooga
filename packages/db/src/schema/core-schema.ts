@@ -1,10 +1,12 @@
 import {
   bigint,
   boolean,
+  char,
   decimal,
   index,
   integer,
   numeric,
+  pgEnum,
   pgTable,
   primaryKey,
   serial,
@@ -15,6 +17,34 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { address, blockNumber, numericInt } from './common'
+
+export const apiTierEnum = pgEnum('api_tier', ['basic', 'pro'])
+
+export const apiKeys = pgTable('api_keys', {
+  hashedApiKey: char('hashed_api_key', {
+    length: 44,
+  }).primaryKey(),
+  note: text('note'),
+  tier: apiTierEnum('api_tier').default('basic'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const requestLogs = pgTable('request_logs', {
+  id: serial('id').primaryKey(),
+  clientIp: text('client_ip'),
+  clientUniqueId: text('client_unique_id'),
+  serviceId: text('service_id'),
+  route: text('route'),
+  responseCode: text('response_code'),
+  time: timestamp('time'),
+})
+
+export const notificationBanners = pgTable('notification_banners', {
+  id: serial('id').primaryKey(),
+  header: text('header'),
+  message: text('message').notNull(),
+})
 
 export const dailyVolume = pgTable(
   'daily_volume_data',
