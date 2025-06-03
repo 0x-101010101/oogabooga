@@ -168,3 +168,46 @@ export async function publicRouterSwapQuery(
       .toArray(),
   })
 }
+
+export async function publicRouterPriceQuery(publicRouter: PublicAPIClient) {
+  const [err, result] = await safeTimeoutPromise(
+    publicRouter.v1.prices.get({ query: {} }),
+    10000,
+  )
+
+  if (err) {
+    const res = '[price-checker]: Price request timed out failure public router'
+    logger.warning(res)
+    return safeErrorStr(res)
+  }
+
+  if (!result.data) {
+    const res = 'Price request failure'
+    logger.warning(res)
+    return safeErrorStr(res)
+  }
+
+  return safeResult(new Map(result.data.map((d) => [d.address, d.price])))
+}
+
+export async function internalRouterPriceQuery(router: RouterAPIClient) {
+  const [err, result] = await safeTimeoutPromise(
+    router.route.price.v1.get({ query: {} }),
+    10000,
+  )
+
+  if (err) {
+    const res =
+      '[price-checker]: Price request timed out failure internal router'
+    logger.warning(res)
+    return safeErrorStr(res)
+  }
+
+  if (!result.data) {
+    const res = 'Price request failure'
+    logger.warning(res)
+    return safeErrorStr(res)
+  }
+
+  return safeResult(new Map(Object.entries(result.data)))
+}

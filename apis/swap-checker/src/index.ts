@@ -21,6 +21,7 @@ import {
   getRouterAPIClient,
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
+import { testPricesReliability } from './price-checker'
 
 logger.init('swap-checker-api', 'n/a', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
@@ -252,6 +253,61 @@ createElysiaCore({
       return error(500, 'An unexpected error occurred while checking balances')
     }
   })
+  /* this endpoint is currently meant to be called only for 
+  amount 1 in the token in decimals denomination */
+  .get(
+    'prices',
+    async ({ error, query }) => {
+      const config = CONFIG[query.chainId]
+
+      const [success, res] = await testPricesReliability(
+        config.client,
+        getRouterAPIClient(config.devRouter),
+        getPublicAPIClient(config.prodRouter),
+        query.isPublicRouter ?? false,
+        query.tokenIn,
+        query.tokenOut,
+        query.amount,
+        query.sender ?? ACCOUNT,
+        query.env === 'production',
+        query.chainId,
+        query.slippage,
+        query.liquidityProviders,
+        query.deviationTolerance,
+      )
+
+      if (!success) {
+        logger.error(`Price reliability test failed`, undefined, res)
+        return error(400, ['Price reliability test failed', res])
+      }
+      return ['Price reliability test successful', res]
+    },
+    {
+      query: t.Object({
+        env: t.UnionEnum(['production', 'development']),
+        chainId: t.UnionEnum(['80094']),
+        slippage: t.Optional(
+          t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
+        ),
+        tokenIn: tAddress(),
+        tokenOut: tAddress(),
+        amount: tBigIntInput(),
+        sender: t.Optional(tAddress()),
+        liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+        deviationTolerance: t.Optional(
+          t.Number({
+            exclusiveMinimum: 0,
+            exclusiveMaximum: 1,
+          }),
+        ),
+        isPublicRouter: t.Optional(
+          t.BooleanString({
+            default: false,
+          }),
+        ),
+      }),
+    },
+  )
   .listen(PORT)
 
 logger.info(`Swap checker API started ${PORT}`)
