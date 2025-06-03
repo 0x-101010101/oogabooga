@@ -6,8 +6,9 @@ import {
   type PoolCode,
   Router,
   deserializePoolsBinary,
+  formatToken,
 } from '@oogabooga/graph'
-import { type RPool, formatToken } from '@oogabooga/graph/tines'
+import type { RPool } from '@oogabooga/graph/tines'
 import type {
   OBRouteResult,
   WorkerPayload,

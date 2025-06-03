@@ -3,11 +3,11 @@ import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
-import {} from '../router'
 import {
   calculateGasMargin,
   getTradeGasUnitEstimation,
 } from '../router/gas-helpers/gas-helper-config'
+import { errorHandleWrap, routingErrorHandleWrap } from './ErrorHandler.js'
 import {
   PoolType,
   type RPool,
@@ -20,13 +20,11 @@ import {
   ASSERT,
   DEBUG,
   closeValues,
-  errorHandleWrap,
   fastArrayMerge,
   getBigInt,
   insertSortByConfidence,
   mergeSortByConfidence,
 } from './Utils.js'
-import {} from './brownFi/errors'
 
 const unpricedTokens = new Set<string>()
 
@@ -1361,20 +1359,29 @@ export class Graph {
         let newIncome = 0
         let gas = 0
         let skip = false
-        errorHandleWrap(
+
+        routingErrorHandleWrap(
           () => {
             const { out, gasSpent } = e.calcOutput(
               closestVert as Vertice,
               (closestVert as Vertice).bestIncome,
             )
-            if (!Number.isFinite(out) || !Number.isFinite(gasSpent))
-              // Math errors protection
+            if (!Number.isFinite(out) || !Number.isFinite(gasSpent)) {
+              // Math errors protection - skip this edge
+              skip = true
               return
+            }
 
             newIncome = out
             gas = gasSpent
           },
           (_err) => {
+            // Known errors: no logging, but still mark edge as failed
+            e.bestEdgeIncome = -1
+            skip = true
+          },
+          (_err) => {
+            // Unknown errors: log and mark edge as failed
             logger.error('calcOutput error', _err, {
               poolAddress: e.pool.address,
               amountIn,

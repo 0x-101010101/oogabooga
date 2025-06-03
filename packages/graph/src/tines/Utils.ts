@@ -1,16 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { zeroAddress } from 'viem'
-import { Native, Token, type Type } from '../currency'
-import { BalancerV2Error } from '../error'
-import ExpiredMarketError from '../error/ExpiredMarketError'
-import LockedPoolError from '../error/LockedPoolError'
-import LowLiquidityError from '../error/LowLiquidityError'
-import InsufficientSwapAmount from '../error/LowSwapAmount'
-import SingleSideLiquidity from '../error/SingleSideLiquidityError'
-import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
-import type { RToken } from './RPool'
-import { NablaError } from './nabla/NablaError'
 
 export function ASSERT(f: () => boolean, t?: string) {
   if (process.env['NODE_ENV'] !== 'production') {
@@ -24,32 +13,6 @@ export function DEBUG(f: () => unknown) {
 }
 export function DEBUG_MODE_ON(on: boolean) {
   DEBUG_MODE = on
-}
-
-export function errorHandleWrap(
-  doTry: () => unknown,
-  doCatch: (err: unknown) => unknown,
-) {
-  try {
-    doTry()
-  } catch (err) {
-    if (
-      !(
-        err instanceof LowLiquidityError ||
-        err instanceof SingleSideLiquidity ||
-        err instanceof InsufficientSwapAmount ||
-        err instanceof BalancerV2Error ||
-        err instanceof BasketModeError ||
-        err instanceof ExpiredMarketError ||
-        err instanceof GlobalCapError ||
-        err instanceof RelativeCapError ||
-        err instanceof NablaError ||
-        err instanceof LockedPoolError
-      )
-    ) {
-      doCatch(err)
-    }
-  }
 }
 
 export function closeValues(
@@ -153,19 +116,6 @@ export function fastArrayMerge<T>(
     base.splice(low, 0, ins[i] as [number, T])
   }
   return base
-}
-
-export const formatToken = (token: Type | RToken): Type => {
-  if (token.address === zeroAddress) {
-    return Native.onChain(Number(token.chainId))
-  }
-  return new Token({
-    chainId: Number(token.chainId),
-    address: token.address,
-    decimals: token.decimals,
-    symbol: token.symbol,
-    name: token.name,
-  })
 }
 
 export function insertSortByConfidence<T extends { confidence: number }>(
