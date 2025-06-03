@@ -1,4 +1,4 @@
-import { auth } from '@oogabooga/auth'
+import { adminPanelAuth } from '@oogabooga/auth'
 import { createElysiaCore, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { erc20Abi } from 'viem'
@@ -13,6 +13,7 @@ import {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
+  VALID_ADMIN_PANEL_HASHED_KEYS,
   client,
 } from './config'
 import { db } from './db'
@@ -65,7 +66,7 @@ export const app = createElysiaCore({
       },
       (app) =>
         app
-          .use(auth(db))
+          .use(adminPanelAuth(VALID_ADMIN_PANEL_HASHED_KEYS))
           .post(
             '/create',
             async ({ db, body: { header, message } }) => {

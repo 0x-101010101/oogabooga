@@ -1,10 +1,6 @@
 import crypto from 'node:crypto'
 import bearer from '@elysiajs/bearer'
 import { Elysia } from '@oogabooga/core/elysia'
-import { logger } from '@oogabooga/core/logger'
-import type { Db } from '@oogabooga/database'
-import { oogaBuckApiKeys } from '@oogabooga/database/src/schema/main-schema'
-import { count, eq } from 'drizzle-orm'
 
 export const createApiKey = async () => {
   const apiKey = crypto.randomBytes(32).toString('base64url')
@@ -24,10 +20,9 @@ export const verifyApiKey = (apiKey: string, hashedApiKey: string) => {
   return hashApiKey(apiKey) === hashedApiKey
 }
 
-export const auth = (db: Db) =>
+export const adminPanelAuth = (validHashedKeys: string[]) =>
   new Elysia()
     .use(bearer())
-    .decorate({ db })
     .derive({ as: 'scoped' }, ({ bearer, error }) => {
       if (!bearer) {
         return error('Unauthorized')
@@ -36,14 +31,8 @@ export const auth = (db: Db) =>
         hashedApiKey: hashApiKey(bearer),
       }
     })
-    .onBeforeHandle({ as: 'scoped' }, async ({ db, hashedApiKey, error }) => {
-      const start = performance.now()
-      const [res] = await db
-        .select({ count: count() })
-        .from(oogaBuckApiKeys)
-        .where(eq(oogaBuckApiKeys.hashedApiKey, hashedApiKey))
-      logger.info(`Time passed ${performance.now() - start}`)
-      if (res.count === 0) {
+    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, error }) => {
+      if (!validHashedKeys.includes(hashedApiKey)) {
         return error('Unauthorized')
       }
     })
