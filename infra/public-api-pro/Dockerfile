@@ -7,7 +7,7 @@ FROM caddy:2.10.0-alpine@sha256:e2e3a089760c453bc51c4e718342bd7032d6714f15b437db
 
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
 
-COPY infra/public-api/Caddyfile /etc/caddy/Caddyfile
+COPY infra/public-api-pro/Caddyfile /etc/caddy/Caddyfile
 
 RUN caddy fmt --overwrite /etc/caddy/Caddyfile
 
