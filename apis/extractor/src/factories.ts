@@ -372,6 +372,6 @@ export function factoryNabla(): FactoryNabla {
     liquidityProvider: LiquidityProviders.Nabla,
     portal: '0x1F917Fe724F186a1fFA7744A73afed18C335b9eC' satisfies Address,
     pythOracleEndpoint: 'https://antenna.nabla.fi/v1/updates/price/latest',
-    pythPollingInterval: 500,
+    pythPollingInterval: 100,
   }
 }
