@@ -6,10 +6,33 @@ logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 import bearer from '@elysiajs/bearer'
 import { Analytics } from '@oogabooga/analytics'
 import { hashApiKey } from '@oogabooga/auth'
-import { cache } from './cache.js'
+import { and } from '@oogabooga/database'
+import { cache, cachePro } from './cache'
 import { db } from './db'
 
 const analytics = new Analytics('auth-api', db)
+
+export const verifyAuthPro = async (
+  token: string,
+): Promise<string | undefined> => {
+  const hashedApiKey = hashApiKey(token)
+  if (cachePro.has(hashedApiKey)) {
+    return hashedApiKey
+  }
+  const res = await db.query.apiKeys.findFirst({
+    columns: {
+      hashedApiKey: true,
+    },
+    where: (apiKeys, { eq }) =>
+      and(eq(apiKeys.hashedApiKey, hashedApiKey), eq(apiKeys.tier, 'pro')),
+  })
+  if (!res) {
+    return
+  }
+
+  cachePro.add(hashedApiKey)
+  return hashedApiKey
+}
 
 export const verifyAuth = async (
   token: string,
@@ -69,6 +92,30 @@ createElysiaCore({
       // TODO: handle metrics of response codes
       // responseCode: c.set.status?.toString() || '200',
       route: c.headers['x-forwarded-uri'] ?? 'unknown',
+      time: new Date(),
+    })
+
+    return 'ok'
+  })
+  .get('/auth/pro', async (c) => {
+    if (!c.bearer) {
+      return c.error(401, 'Unauthorized')
+    }
+
+    const start = performance.now()
+    const hashedApiKey = await verifyAuthPro(c.bearer)
+    logger.info(`Time passed ${performance.now() - start}`)
+
+    if (!hashedApiKey) {
+      return c.error(401, 'Unauthorized')
+    }
+
+    analytics.saveUsageData({
+      clientIp: c.request.headers.get('x-forwarded-for') ?? 'unknown',
+      clientUniqueId: hashedApiKey,
+      // TODO: handle metrics of response codes
+      // responseCode: c.set.status?.toString() || '200',
+      route: c.request.headers.get('x-forwarded-uri') ?? 'unknown',
       time: new Date(),
     })
 
