@@ -162,7 +162,7 @@ export const testSwapSingle = async (
   const tokenOutSymbol = simulationResult[0].calls[3].result
   const tokenOutDecimals = Number(simulationResult[0].calls[4].result)
 
-  if (firstCallError || (!firstCallResult.data && out.status === 'failure')) {
+  if ((firstCallError || !firstCallResult.data) && out.status === 'failure') {
     try {
       const res = decodeErrorResult({
         data: out.data,
