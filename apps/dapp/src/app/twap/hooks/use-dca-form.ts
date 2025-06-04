@@ -15,8 +15,8 @@ export type DcaFormFields = {
 }
 
 export const DCA_FORM_DEFAULT_VALUES: DcaFormFields = {
-  fromTokenAmount: '0',
-  styledFromTokenAmount: '',
+  fromTokenAmount: '1',
+  styledFromTokenAmount: '1',
   frequency: '1',
   frequencyType: 'minute',
   quantity: '1',
