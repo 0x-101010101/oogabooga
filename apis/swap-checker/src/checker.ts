@@ -2,6 +2,7 @@ import {
   getUnlimitedBalanceStateOverrides,
   safeReliableTry,
   safeTimeoutPromise,
+  safeTry,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
@@ -71,6 +72,16 @@ export const testSwapSingle = async (
     account,
     tokenIn,
     tradeData.routerAddr,
+  )
+
+  const [firstCallError, firstCallResult] = await safeTry(
+    client.call({
+      account,
+      to: tradeData.routerAddr,
+      value: BigInt(tradeData.routerArgs.value ?? 0),
+      data: tradeData.routerArgs.txdata as Hex,
+      stateOverride: stateOverrides,
+    }),
   )
 
   const simulationStart = performance.now()
@@ -151,7 +162,7 @@ export const testSwapSingle = async (
   const tokenOutSymbol = simulationResult[0].calls[3].result
   const tokenOutDecimals = Number(simulationResult[0].calls[4].result)
 
-  if (out.status === 'failure') {
+  if (firstCallError || (!firstCallResult.data && out.status === 'failure')) {
     try {
       const res = decodeErrorResult({
         data: out.data,
