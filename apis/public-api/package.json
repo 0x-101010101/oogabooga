@@ -12,10 +12,10 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@oogabooga/router": "workspace:*",
-    "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
+    "@oogabooga/router": "workspace:*",
     "viem": "2.30.5"
   },
   "devDependencies": {

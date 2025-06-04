@@ -22,10 +22,9 @@ import {
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
 import type { Address } from 'viem'
+import type { Pool } from 'workerpool'
 import type { ExtractorClient, PoolFetcherConfig } from './ExtractorClient'
 import { getReferralFee } from './ReferralFee'
-import type { WorkerTaskParams } from './worker/types'
-import type WorkerPool from './worker/worker-pool'
 
 const swapCacheBodySchema = z.object({
   route: multiRouteOBSchema,
@@ -57,10 +56,11 @@ export class SwapService {
 
   constructor(
     readonly extractorClient: ExtractorClient,
-    readonly workerPool: WorkerPool<WorkerTaskParams>,
+    readonly workerPool: Pool,
     readonly cache: Redis,
     readonly enableCache: boolean,
     readonly isProd: boolean,
+    readonly isWorkerEnabled: boolean,
   ) {
     this.chainId = extractorClient.chainId
   }
@@ -182,29 +182,37 @@ export class SwapService {
       route = swapCache.route
     } else {
       let res: RouteResult
-      if (this.workerPool.enableWorkers) {
+      if (this.isWorkerEnabled) {
         const deserializedPools = serializePoolsBinary(poolsArray, 0, 0) // dont need BN or gas
-        const [error, result] = await this.workerPool.enqueue({
-          deserializedPools,
-          chainId: this.chainId,
-          tokenIn,
-          amountIn,
-          tokenOut,
-          gasPrice,
-          liquidityProviders,
-          obFlow: config?.obFlow,
-          poolBlacklist,
-        })
 
-        if (error || !result) {
+        try {
+          const result = await this.workerPool.exec('swap', [
+            {
+              deserializedPools,
+              chainId: this.chainId,
+              tokenIn,
+              amountIn,
+              tokenOut,
+              gasPrice,
+              liquidityProviders,
+              obFlow: config?.obFlow,
+              poolBlacklist,
+            },
+          ])
+
+          if (!result) {
+            return { status: RouteStatus.NoWay }
+          }
+          res = {
+            ...result,
+            route: {
+              ...result.route,
+              legs: JSON.parse(result.route.legs),
+            },
+          }
+        } catch (err) {
+          logger.error('Swap failed on router', err)
           return { status: RouteStatus.NoWay }
-        }
-        res = {
-          ...result,
-          route: {
-            ...result.route,
-            legs: JSON.parse(result.route.legs),
-          },
         }
       } else {
         res = Router.findBestRouteOB(

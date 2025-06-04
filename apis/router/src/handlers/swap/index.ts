@@ -8,6 +8,7 @@ import swapRequestStatistics, {
 import {
   CHAIN_ID,
   ENABLE_CACHE,
+  ENABLE_WORKERS,
   IS_PROD,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   redis,
@@ -29,6 +30,7 @@ export const swapController = new Elysia({
       redis,
       ENABLE_CACHE,
       IS_PROD,
+      ENABLE_WORKERS,
     ),
   })
   .get(

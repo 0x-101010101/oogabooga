@@ -23,8 +23,6 @@ import {
 import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
-import type { WorkerTaskParams } from './worker/types'
-import type WorkerPool from './worker/worker-pool'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -59,7 +57,6 @@ export class ExtractorClient {
   poolWatcherCheckInterval: number
 
   broadcastListener?: BroadcastListener
-  workerPool: WorkerPool<WorkerTaskParams>
 
   constructor({
     chainId,
@@ -71,7 +68,6 @@ export class ExtractorClient {
     poolWatcherCheckTimeout,
     poolWatcherCheckInterval,
     debugPrint = false,
-    workerPool,
   }: {
     chainId: ChainId
     extractorServer: string
@@ -82,7 +78,6 @@ export class ExtractorClient {
     poolWatcherCheckTimeout: number
     poolWatcherCheckInterval: number
     debugPrint?: boolean
-    workerPool: WorkerPool<WorkerTaskParams>
   }) {
     this.chainId = chainId
     this.extractorServer = extractorServer
@@ -92,7 +87,6 @@ export class ExtractorClient {
     this.broadcastUrl = broadcastUrl
     this.poolWatcherCheckTimeout = poolWatcherCheckTimeout
     this.poolWatcherCheckInterval = poolWatcherCheckInterval
-    this.workerPool = workerPool
 
     this.pricer = new IncrementalPricer(
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],

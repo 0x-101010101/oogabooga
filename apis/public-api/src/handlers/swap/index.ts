@@ -7,6 +7,7 @@ import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
   ENABLE_CACHE,
+  ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
   IS_PROD,
   ROUTER_ADDRESS,
@@ -29,6 +30,7 @@ const app = new Elysia({
       redis,
       ENABLE_CACHE,
       IS_PROD,
+      ENABLE_WORKERS,
     ),
   })
   .get(

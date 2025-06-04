@@ -1,4 +1,3 @@
-import type { Worker } from 'node:worker_threads'
 import type {
   CompetitorOutcomes,
   LiquidityProviders,
@@ -13,36 +12,6 @@ export type OBRouteResult = {
   competitors: CompetitorOutcomes
 }
 
-export type WorkerResult =
-  | {
-      result: null
-      error: string
-      resultId: number
-    }
-  | {
-      result: OBRouteResult
-      error: null
-      resultId: number
-    }
-
-export type Task<T = unknown> = {
-  id: number
-  data: T
-}
-
-export type PendingTask = {
-  resolve: (result: OBRouteResult | null) => void
-}
-
-export interface WorkerWithState extends Worker {
-  isBusy: boolean
-}
-
-export type WorkerMessage<T = unknown> = {
-  resultId: number
-  result: T
-}
-
 export type WorkerTaskParams = {
   deserializedPools: Uint8Array<ArrayBufferLike>
   chainId: number
@@ -53,10 +22,4 @@ export type WorkerTaskParams = {
   liquidityProviders: LiquidityProviders[] | undefined
   obFlow: number | undefined
   poolBlacklist: Address[] | undefined
-}
-
-export type WorkerPayload = {
-  id: number
-  testMode: boolean
-  payload: WorkerTaskParams
 }

@@ -45,7 +45,7 @@ export const {
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
-  NUM_WORKERS: z.string(),
+  NUM_WORKERS: z.coerce.number().min(1).int(),
   BROADCAST_URL: z.string().url(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
