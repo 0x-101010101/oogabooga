@@ -3,6 +3,7 @@ import ExpiredMarketError from '../error/ExpiredMarketError'
 import LockedPoolError from '../error/LockedPoolError'
 import LowLiquidityError from '../error/LowLiquidityError'
 import InsufficientSwapAmount from '../error/LowSwapAmount'
+import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 import {
@@ -25,7 +26,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof BrownFiInsufficentInputAmount ||
     err instanceof BrownFiInsufficentOutPutAmount ||
     err instanceof NablaError ||
-    err instanceof LockedPoolError
+    err instanceof LockedPoolError ||
+    err instanceof PendleMathError
   )
 }
 

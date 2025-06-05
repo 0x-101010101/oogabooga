@@ -2,6 +2,7 @@ import { BigIntMath } from '@oogabooga/core'
 import invariant from 'tiny-invariant'
 import { type Address, maxUint256 } from 'viem'
 import ExpiredMarketError from '../../error/ExpiredMarketError'
+import PendleMathError from '../../error/PendleMathError'
 import { routeGasEstimates } from '../../router'
 import { PoolType, RPool, type RToken } from '../RPool'
 import {
@@ -71,57 +72,66 @@ export class PendleMarketRPool extends RPool {
     }
 
     const amountInB = BigInt(Math.floor(amountIn))
-    if (direction) {
-      // Deposit SY -> PT
-      const estimatedPtOut = estimateAmount(
-        this.marketState,
-        this.currTimestamp,
-        this.pyIndex,
-        amountInB,
-        true,
-      )
-      const approxState = initNoOffChain(
-        estimatedPtOut,
-        0n,
-        calcMaxPtOut(this.comp, this.marketState.totalPt),
-      )
+    try {
+      if (direction) {
+        // Deposit SY -> PT
+        const estimatedPtOut = estimateAmount(
+          this.marketState,
+          this.currTimestamp,
+          this.pyIndex,
+          amountInB,
+          true,
+        )
+        const approxState = initNoOffChain(
+          estimatedPtOut,
+          0n,
+          calcMaxPtOut(this.comp, this.marketState.totalPt),
+        )
 
-      for (let iter = 0; iter < approxState.maxIteration; iter++) {
+        for (let iter = 0; iter < approxState.maxIteration; iter++) {
+          const { netSyToAccount } = calcTrade(
+            this.marketState,
+            this.comp,
+            this.pyIndex,
+            approxState.curGuess,
+          )
+
+          const amountOut = BigIntMath.abs(netSyToAccount)
+
+          if (amountOut <= amountInB) {
+            if (
+              isSmallerApproxB(amountOut, amountInB, BigInt(approxState.eps))
+            ) {
+              return {
+                out: Number(approxState.curGuess),
+                gasSpent: this.swapGasCostBuy,
+              }
+            }
+            transitionUp(approxState, false)
+          } else {
+            transitionDown(approxState, true)
+          }
+        }
+
+        throw new Error('Max iterations reached')
+      } else {
+        // Redeem PT -> SY
         const { netSyToAccount } = calcTrade(
           this.marketState,
           this.comp,
           this.pyIndex,
-          approxState.curGuess,
+          -amountInB,
         )
-
-        const amountOut = BigIntMath.abs(netSyToAccount)
-
-        if (amountOut <= amountInB) {
-          if (isSmallerApproxB(amountOut, amountInB, BigInt(approxState.eps))) {
-            return {
-              out: Number(approxState.curGuess),
-              gasSpent: this.swapGasCostBuy,
-            }
-          }
-          transitionUp(approxState, false)
-        } else {
-          transitionDown(approxState, true)
+        return {
+          out: Math.round(Number(netSyToAccount)),
+          gasSpent: this.swapGasCostSell,
         }
       }
-
-      throw new Error('Max iterations reached')
-    } else {
-      // Redeem PT -> SY
-      const { netSyToAccount } = calcTrade(
-        this.marketState,
-        this.comp,
-        this.pyIndex,
-        -amountInB,
+    } catch (error) {
+      throw new PendleMathError(
+        this.uniqueID(),
+        error instanceof Error ? error?.message : 'unexpected error',
       )
-      return {
-        out: Math.round(Number(netSyToAccount)),
-        gasSpent: this.swapGasCostSell,
-      }
     }
   }
 
@@ -134,50 +144,57 @@ export class PendleMarketRPool extends RPool {
     }
 
     const amountOutB = BigInt(Math.floor(amountOut))
-    if (direction) {
-      // Buy SY -> PT
-      const { netSyToAccount } = calcTrade(
-        this.marketState,
-        this.comp,
-        this.pyIndex,
-        amountOutB,
-      )
-      return {
-        inp: -Math.round(Number(netSyToAccount)),
-        gasSpent: this.swapGasCostBuy,
-      }
-    } else {
-      // Sell PT -> SY
-      const approx = {
-        eps: 10n ** 14n,
-        guessMin: 0n,
-        guessMax: BigIntMath.min(
-          maxUint256,
-          calcMaxPtIn(this.marketState, this.comp),
-        ),
-      } satisfies ApproxParams
-      invariant(approx.guessMin < approx.guessMax)
-
-      for (let iter = 0; iter < 256; iter++) {
-        const guess = nextGuess(approx)
-
-        const { netSyToAccount: amountOut } = calcTrade(
+    try {
+      if (direction) {
+        // Buy SY -> PT
+        const { netSyToAccount } = calcTrade(
           this.marketState,
           this.comp,
           this.pyIndex,
-          -guess,
+          amountOutB,
         )
-
-        if (amountOut >= amountOutB) {
-          if (isSmallerApproxB(amountOut, amountOutB, BigInt(approx.eps))) {
-            return { inp: Number(guess), gasSpent: this.swapGasCostSell }
-          }
-          approx.guessMax = guess
-        } else {
-          approx.guessMin = guess
+        return {
+          inp: -Math.round(Number(netSyToAccount)),
+          gasSpent: this.swapGasCostBuy,
         }
+      } else {
+        // Sell PT -> SY
+        const approx = {
+          eps: 10n ** 14n,
+          guessMin: 0n,
+          guessMax: BigIntMath.min(
+            maxUint256,
+            calcMaxPtIn(this.marketState, this.comp),
+          ),
+        } satisfies ApproxParams
+        invariant(approx.guessMin < approx.guessMax)
+
+        for (let iter = 0; iter < 256; iter++) {
+          const guess = nextGuess(approx)
+
+          const { netSyToAccount: amountOut } = calcTrade(
+            this.marketState,
+            this.comp,
+            this.pyIndex,
+            -guess,
+          )
+
+          if (amountOut >= amountOutB) {
+            if (isSmallerApproxB(amountOut, amountOutB, BigInt(approx.eps))) {
+              return { inp: Number(guess), gasSpent: this.swapGasCostSell }
+            }
+            approx.guessMax = guess
+          } else {
+            approx.guessMin = guess
+          }
+        }
+        throw new Error('Max iterations reached')
       }
-      throw new Error('Max iterations reached')
+    } catch (error) {
+      throw new PendleMathError(
+        this.uniqueID(),
+        error instanceof Error ? error?.message : 'unexpected error',
+      )
     }
   }
 
