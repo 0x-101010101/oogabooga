@@ -11,6 +11,7 @@ import {
   formatUnits,
   hexToBigInt,
   parseAbiItem,
+  zeroAddress,
 } from 'viem'
 import type {
   PublicAPIClient,
@@ -77,22 +78,34 @@ export const testSwapSingle = async (
       allowFailure: false,
       contracts: [
         {
-          address: tokenIn,
+          address:
+            tokenIn === zeroAddress
+              ? '0x6969696969696969696969696969696969696969'
+              : tokenIn,
           abi: erc20Abi,
           functionName: 'symbol',
         },
         {
-          address: tokenIn,
+          address:
+            tokenIn === zeroAddress
+              ? '0x6969696969696969696969696969696969696969'
+              : tokenIn,
           abi: erc20Abi,
           functionName: 'decimals',
         },
         {
-          address: tokenOut,
+          address:
+            tokenOut === zeroAddress
+              ? '0x6969696969696969696969696969696969696969'
+              : tokenOut,
           abi: erc20Abi,
           functionName: 'symbol',
         },
         {
-          address: tokenOut,
+          address:
+            tokenOut === zeroAddress
+              ? '0x6969696969696969696969696969696969696969'
+              : tokenOut,
           abi: erc20Abi,
           functionName: 'decimals',
         },
@@ -127,9 +140,13 @@ export const testSwapSingle = async (
   )
   const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
     tokenInfoResult
+  const tokenInSymbolFormatted =
+    tokenIn === zeroAddress ? 'BERA' : tokenInSymbol
+  const tokenOutSymbolFormatted =
+    tokenOut === zeroAddress ? 'BERA' : tokenOutSymbol
 
   if (callError) {
-    const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${tradeData.liquidityProviders.join(',')}`
+    const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbolFormatted} ${tokenOutSymbolFormatted} ${tradeData.liquidityProviders.join(',')}`
 
     const callCode = await extractCallAndDecodeError(callError)
     if (!callCode) {
@@ -147,7 +164,7 @@ export const testSwapSingle = async (
         abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
       })
       if (res.errorName === 'SlippageExceeded') {
-        const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Slippage Failure ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${tradeData.liquidityProviders.join(', ')}`
+        const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Slippage Failure ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${tradeData.liquidityProviders.join(', ')}`
         logger.info(desc, tradeData)
         return [false, desc]
       }
@@ -165,7 +182,7 @@ export const testSwapSingle = async (
     }
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(callResult.data ?? '0x0'), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} ${formatUnits(hexToBigInt(callResult.data ?? '0x0'), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }
