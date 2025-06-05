@@ -1,9 +1,4 @@
-import {
-  getUnlimitedBalanceStateOverrides,
-  safeReliableTry,
-  safeTimeoutPromise,
-  safeTry,
-} from '@oogabooga/core'
+import { getUnlimitedBalanceStateOverrides, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
@@ -23,6 +18,7 @@ import type {
   SupportedChainId,
 } from './config'
 import { internalRouterSwapQuery, publicRouterSwapQuery } from './swap-query'
+import { extractCallAndDecodeError } from './utils'
 
 export const testSwapSingle = async (
   client: PublicClient,
@@ -68,104 +64,86 @@ export const testSwapSingle = async (
 
   const queryTime = performance.now() - queryStart
 
-  const stateOverrides = getUnlimitedBalanceStateOverrides(
+  const stateOverride = getUnlimitedBalanceStateOverrides(
     account,
     tokenIn,
     tradeData.routerAddr,
   )
 
-  const [firstCallError, firstCallResult] = await safeTry(
-    client.call({
-      account,
-      to: tradeData.routerAddr,
-      value: BigInt(tradeData.routerArgs.value ?? 0),
-      data: tradeData.routerArgs.txdata as Hex,
-      stateOverride: stateOverrides,
-    }),
-  )
-
   const simulationStart = performance.now()
 
-  const simulateWithTimeout = async () => {
-    const [error, result] = await safeTimeoutPromise(
-      client.simulateBlocks({
-        blockNumber: tradeData.blockNumber
-          ? BigInt(tradeData.blockNumber)
-          : undefined,
-        blocks: [
-          {
-            calls: [
-              {
-                from: account,
-                to: tradeData.routerAddr,
-                value: BigInt(tradeData.routerArgs.value ?? 0),
-                data: tradeData.routerArgs.txdata as Hex,
-              },
-              {
-                from: account,
-                to: tokenIn,
-                abi: erc20Abi,
-                functionName: 'symbol',
-              },
-              {
-                from: account,
-                to: tokenIn,
-                abi: erc20Abi,
-                functionName: 'decimals',
-              },
-              {
-                from: account,
-                to: tokenOut,
-                abi: erc20Abi,
-                functionName: 'symbol',
-              },
-              {
-                from: account,
-                to: tokenOut,
-                abi: erc20Abi,
-                functionName: 'decimals',
-              },
-            ],
-            stateOverrides,
-          },
-        ],
-      }),
-      8000,
-    )
-    if (error) {
-      throw error
-    }
-    return result
-  }
-
-  const [retryError, simulationResult] = await safeReliableTry(
-    simulateWithTimeout,
-    { times: 3, delay: 1000 },
+  const [tokenInfoErr, tokenInfoResult] = await safeTry(
+    client.multicall({
+      allowFailure: false,
+      contracts: [
+        {
+          address: tokenIn,
+          abi: erc20Abi,
+          functionName: 'symbol',
+        },
+        {
+          address: tokenIn,
+          abi: erc20Abi,
+          functionName: 'decimals',
+        },
+        {
+          address: tokenOut,
+          abi: erc20Abi,
+          functionName: 'symbol',
+        },
+        {
+          address: tokenOut,
+          abi: erc20Abi,
+          functionName: 'decimals',
+        },
+      ],
+    }),
   )
-
-  if (retryError) {
-    const res = `[swap-checker]: Simulation failure after retries ${isProd ? 'PROD' : 'DEV'}`
+  if (tokenInfoErr) {
+    const res = `[swap-checker]: Token info fetch failure ${isProd ? 'PROD' : 'DEV'}`
     logger.warning(res, {
-      retryError,
+      tokenInfoErr,
       tradeData,
     })
     return [false, res]
   }
 
-  const simulationTime = performance.now() - simulationStart
-  const out = simulationResult[0].calls[0]
-  logger.info(
-    `Gas: ${out.gasUsed}, Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+  const [callError, callResult] = await safeTry(
+    client.call({
+      account: account,
+      to: tradeData.routerAddr,
+      value: BigInt(tradeData.routerArgs.value ?? 0),
+      data: tradeData.routerArgs.txdata as Hex,
+      stateOverride,
+      blockNumber: tradeData.blockNumber
+        ? BigInt(tradeData.blockNumber)
+        : undefined,
+    }),
   )
-  const tokenInSymbol = simulationResult[0].calls[1].result
-  const tokenInDecimals = Number(simulationResult[0].calls[2].result)
-  const tokenOutSymbol = simulationResult[0].calls[3].result
-  const tokenOutDecimals = Number(simulationResult[0].calls[4].result)
 
-  if ((firstCallError || !firstCallResult.data) && out.status === 'failure') {
+  const simulationTime = performance.now() - simulationStart
+  logger.info(
+    `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
+  )
+  const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
+    tokenInfoResult
+
+  if (callError) {
+    const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${tradeData.liquidityProviders.join(',')}`
+
+    const callCode = await extractCallAndDecodeError(callError)
+    if (!callCode) {
+      const res = `[swap-checker]: Simulation failure unable to determine error ${isProd ? 'PROD' : 'DEV'} ${tradeDetailMsg}`
+      logger.warning(res, {
+        callError,
+        tradeData,
+      })
+      return [false, res]
+    }
+
     try {
       const res = decodeErrorResult({
-        data: out.data,
+        data: callCode.data as Hex,
         abi: [...OBRouterAbi, parseAbiItem('error InsufficientAllowance()')],
       })
       if (res.errorName === 'SlippageExceeded') {
@@ -173,17 +151,21 @@ export const testSwapSingle = async (
         logger.info(desc, tradeData)
         return [false, desc]
       }
-      const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${res.errorName} ${tradeData.liquidityProviders.join(',')}`
+
+      const desc = `👎 Simulation failure unexpected: ${isProd ? 'PROD' : 'DEV'} ${res.errorName} ${tradeDetailMsg}`
       logger.error(desc, { res, tradeData })
       return [false, desc]
-    } catch (e) {
-      const desc = `👎 Failed for unexpected: ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbol} ${tokenOutSymbol} ${e} ${tradeData.liquidityProviders.join(',')}`
-      logger.error(desc, { e, data: tradeData })
+    } catch (_e) {
+      const desc = `[swap-checker]: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} `
+      logger.error(desc, {
+        callError,
+        tradeData,
+      })
       return [false, desc]
     }
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(simulationResult[0].calls[0].data), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbol} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbol} ${formatUnits(hexToBigInt(callResult.data ?? '0x0'), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }
