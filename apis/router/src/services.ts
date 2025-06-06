@@ -11,6 +11,7 @@ import {
   CHAIN_ID,
   ENABLE_POOL_WATCHING,
   EXTRACTOR_SERVER,
+  MIN_WORKERS,
   NUM_WORKERS,
   POOL_UPDATE_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
@@ -21,6 +22,7 @@ import {
 } from './config'
 
 export const workerPool = workerpool.pool(workerPath, {
+  minWorkers: MIN_WORKERS,
   maxWorkers: NUM_WORKERS,
   emitStdStreams: false,
   onCreateWorker: (arg) => {

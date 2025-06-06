@@ -60,8 +60,6 @@ export async function initWorker({
           legs: JSON.stringify(bestRoute.route.legs),
         },
       }
-      // Garbage collection
-      Bun.gc(true)
       return result
     } catch (error) {
       logger.error('Error in worker:', error)

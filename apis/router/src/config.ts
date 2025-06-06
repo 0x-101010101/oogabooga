@@ -30,6 +30,7 @@ export const {
   BROADCAST_URL,
   ENABLE_WORKERS,
   NUM_WORKERS,
+  MIN_WORKERS,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -37,6 +38,7 @@ export const {
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
+  MIN_WORKERS: z.coerce.number().min(1).int().optional(),
   NUM_WORKERS: z.coerce.number().min(1).int(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.string().url(),
