@@ -1,16 +1,8 @@
 import { createDummyAPIIfInPREnv } from '@oogabooga/core/dummyApi'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import {
-  CHAIN_ID,
-  IS_PROD,
-  PORT,
-  PROD_DOMAIN,
-  SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
-} from './config'
+import { CHAIN_ID, IS_PROD, PORT, PROD_DOMAIN } from './config'
 
-logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 import { v1 } from './handlers'
 import { extractorClient, priceProvider } from './providers'
 

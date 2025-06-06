@@ -15,8 +15,13 @@ import {
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
   workerPath,
 } from './config'
+
+// Logger init here otherwise worker pool start crashes
+logger.init('public-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const workerPool = workerpool.pool(workerPath, {
   minWorkers: MIN_WORKERS,

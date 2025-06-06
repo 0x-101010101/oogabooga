@@ -1,4 +1,3 @@
-import {} from 'node:path'
 import { logger } from '@oogabooga/core/logger'
 import type { PublicClientConfigChainIds } from '@oogabooga/graph/config'
 import {
@@ -18,8 +17,13 @@ import {
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
   ROUTER_CONFIG,
+  SENTRY_DSN,
+  SENTRY_ENVIRONMENT,
   workerPath,
 } from './config'
+
+// Logger init here otherwise worker pool start crashes
+logger.init('router-api', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const workerPool = workerpool.pool(workerPath, {
   minWorkers: MIN_WORKERS,

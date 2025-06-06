@@ -11,7 +11,6 @@ import { extractorClient, priceProvider } from './services'
 
 export async function start() {
   swapRequestStatistics.start()
-
   extractorClient.start()
 
   if (
