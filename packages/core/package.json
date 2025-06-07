@@ -21,7 +21,7 @@
     "radash": "12.1.0",
     "tiny-invariant": "1.3.3",
     "viem": "2.30.6",
-    "zod": "3.25.49"
+    "zod": "3.25.56"
   },
   "devDependencies": {
     "msw": "2.8.7",
