@@ -30,7 +30,7 @@ const unpricedTokens = new Set<string>()
 
 const ROUTER_DISTRIBUTION_PORTION = 65535
 
-const MAX_PATH_LENGTH = 3
+const MAX_PATH_LENGTH = 4
 
 const MAX_PATHS_PER_TOKEN = 150
 
@@ -794,55 +794,104 @@ export class Graph {
     const confidenceDecreaseRate = 0.8
     const defaultConfidence = 0.5
 
-    const unpricedConnectedVertices = this.vertices.filter((v) => {
-      return (
-        !v.price &&
-        v.isConnected &&
-        !pricingResults.has(v.token.tokenId as string)
-      )
+    const processedVertices = new Set<string>()
+    type ValuedEdge = [number, Edge]
+    let nextEdges: ValuedEdge[] = []
+
+    function addVertice(v: Vertice, price: number) {
+      // Find edges to unpriced vertices
+      const newEdges = v.edges
+        .filter((e) => {
+          const neighbor = v.getNeibour(e)
+          return (
+            neighbor?.isConnected &&
+            !processedVertices.has(neighbor.token.tokenId as string) &&
+            neighbor.price === 0 &&
+            !pricingResults.has(neighbor.token.tokenId as string)
+          )
+        })
+        .map((e) => {
+          const liquidity = price * Number(e.reserve(v))
+          return [liquidity, e] as ValuedEdge
+        })
+      nextEdges = fastArrayMerge(nextEdges, newEdges)
+    }
+
+    // Start with all vertices that are already priced
+    this.vertices.forEach((v) => {
+      if (v.price > 0) {
+        processedVertices.add(v.token.tokenId as string)
+        addVertice(v, v.price)
+      }
     })
 
-    for (const unpricedVertex of unpricedConnectedVertices) {
-      let shouldBreak = false
-
-      for (const edge of unpricedVertex.edges) {
-        if (shouldBreak) break
-
-        const neighbor = unpricedVertex.getNeibour(edge)
-        if (!neighbor || neighbor.price === 0) continue
-
-        errorHandleWrap(
-          () => {
-            const direction = unpricedVertex === edge.vert1
-            const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(direction)
-
-            const newPrice = direction
-              ? neighbor.price / exchangeRate
-              : neighbor.price * exchangeRate
-
-            const newConfidence = neighbor.priceConfidence
-              ? neighbor.priceConfidence * confidenceDecreaseRate
-              : newPrice * defaultConfidence
-
-            pricingResults.set(unpricedVertex.token.tokenId as string, {
-              price: newPrice,
-              confidence: newConfidence,
-            })
-
-            newlyPricedCount++
-
-            logger.debug(
-              `[FALLBACK PRICING] Priced ${unpricedVertex.token.symbol} at ${newPrice} from ${neighbor.token.symbol}`,
-            )
-            shouldBreak = true
-          },
-          () => {
-            logger.debug(
-              `[ENHANCED PRICING] Error applying fallback price from ${neighbor.token.symbol} to ${unpricedVertex.token.symbol}: ${edge.pool.address}`,
-            )
-          },
-        )
+    // Also include vertices priced in this round
+    for (const [tokenId, { price }] of pricingResults.entries()) {
+      const vertex = this.tokens.get(tokenId)
+      if (vertex && !processedVertices.has(tokenId)) {
+        processedVertices.add(tokenId)
+        addVertice(vertex, price)
       }
+    }
+
+    // Process edges in order of liquidity (highest first)
+    while (nextEdges.length > 0) {
+      const [liquidity, bestEdge] = nextEdges.pop() as ValuedEdge
+      const [vFrom, vTo] = processedVertices.has(
+        bestEdge.vert1.token.tokenId as string,
+      )
+        ? [bestEdge.vert1, bestEdge.vert0]
+        : [bestEdge.vert0, bestEdge.vert1]
+
+      if (processedVertices.has(vTo.token.tokenId as string)) continue
+
+      errorHandleWrap(
+        () => {
+          const direction = vFrom === bestEdge.vert1
+          const exchangeRate =
+            bestEdge.pool.calcCurrentPriceWithoutFee(direction)
+          if (exchangeRate === 0) return
+
+          // Get the price and confidence of the source vertex
+          const fromPriceData = pricingResults.get(
+            vFrom.token.tokenId as string,
+          )
+          const fromPrice = vFrom.price || fromPriceData?.price
+          const fromConfidence =
+            vFrom.priceConfidence || fromPriceData?.confidence
+
+          if (!fromPrice) return
+
+          const newPrice = direction
+            ? fromPrice / exchangeRate
+            : fromPrice * exchangeRate
+
+          const newConfidence = fromConfidence
+            ? fromConfidence * confidenceDecreaseRate
+            : newPrice * defaultConfidence
+
+          pricingResults.set(vTo.token.tokenId as string, {
+            price: newPrice,
+            confidence: newConfidence,
+          })
+
+          processedVertices.add(vTo.token.tokenId as string)
+          newlyPricedCount++
+
+          logger.debug(
+            `[FALLBACK PRICING] Priced ${vTo.token.symbol} at ${newPrice} from ${vFrom.token.symbol}` +
+              ` via pool ${bestEdge.pool.address} (liquidity: ${liquidity})`,
+          )
+
+          // Add newly priced vertex to continue propagating prices
+          addVertice(vTo, newPrice)
+        },
+        () => {
+          logger.debug(
+            `[ENHANCED PRICING] Error applying fallback price from ${vFrom.token.symbol} to ${vTo.token.symbol}: ${bestEdge.pool.address}`,
+          )
+        },
+      )
     }
 
     return newlyPricedCount
