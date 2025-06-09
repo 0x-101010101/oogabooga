@@ -24,7 +24,7 @@
     "zod": "3.25.56"
   },
   "devDependencies": {
-    "msw": "2.8.7",
+    "msw": "2.10.2",
     "vitest": "2.1.9",
     "@oogabooga/typescript-config": "workspace:*"
   },
