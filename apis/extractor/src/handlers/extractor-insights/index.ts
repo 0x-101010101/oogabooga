@@ -10,20 +10,20 @@ export const extractorInsights = new Elysia()
   })
   .get(
     '/provider-insights',
-    ({ query: { provider }, error }) => {
-      if (!provider) {
-        return error(400, 'Provider query parameter is required')
+    ({ query: { providers }, error }) => {
+      if (!providers || providers.length === 0) {
+        return error(400, 'At least one provider must be specified')
       }
       return _.group(
         extractor
           .getCurrentPoolCodes()
-          .filter((poolCode) => poolCode.liquidityProvider === provider),
+          .filter((poolCode) => providers.includes(poolCode.liquidityProvider)),
         ({ liquidityProvider }) => liquidityProvider,
       )
     },
     {
       query: t.Object({
-        provider: t.Enum(LiquidityProviders),
+        providers: t.Array(t.Enum(LiquidityProviders)),
       }),
     },
   )

@@ -1,9 +1,18 @@
-import { safeErrorStr, safeResult, safeTimeoutPromise } from '@oogabooga/core'
+import {
+  safeErrorStr,
+  safeResult,
+  safeTimeoutPromise,
+  safeTry,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
-import type { PublicAPIClient, RouterAPIClient } from './config'
+import type {
+  ExtractorAPIClient,
+  PublicAPIClient,
+  RouterAPIClient,
+} from './config'
 import { PUBLIC_API_KEY } from './config'
 
 export async function internalRouterSwapQuery(
@@ -80,10 +89,43 @@ export async function internalRouterSwapQuery(
 
   return safeResult({
     ...tradeData,
-    liquidityProviders: new Set(tradeData.route.map((x) => x.liquidityProvider))
+    liquidityProviders: new Set(
+      tradeData.route.map((x) => x.liquidityProvider as LiquidityProviders),
+    )
       .values()
       .toArray(),
   })
+}
+
+export async function extractorInsightsQuery(
+  extractor: ExtractorAPIClient,
+  routedPools: Address[],
+  liquidityProviders: LiquidityProviders[],
+) {
+  const [err, insightsQuery] = await safeTry(
+    extractor['provider-insights'].get({
+      query: { providers: liquidityProviders },
+    }),
+  )
+
+  if (err) {
+    const res = `[swap-checker]: Failed to fetch insights for ${liquidityProviders}`
+    logger.error(res, err)
+    return safeErrorStr(res)
+  }
+
+  if (!insightsQuery.data) {
+    const res = 'Extractor Insights request failure'
+    logger.error(res)
+    return safeErrorStr(res)
+  }
+
+  // TO-DO filter pools faster
+  const filteredInsights = Object.values(insightsQuery.data)
+    .flat()
+    .filter((p) => routedPools.includes(p.pool.address))
+
+  return safeResult(filteredInsights)
 }
 
 export async function publicRouterSwapQuery(
@@ -163,7 +205,9 @@ export async function publicRouterSwapQuery(
   return safeResult({
     ...tradeData,
     routerArgs: { ...tradeData.routerParams, txdata: tradeData.tx.data },
-    liquidityProviders: new Set(tradeData.route.map((x) => x.liquiditySource))
+    liquidityProviders: new Set(
+      tradeData.route.map((x) => x.liquiditySource as LiquidityProviders),
+    )
       .values()
       .toArray(),
   })

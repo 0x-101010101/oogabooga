@@ -14,17 +14,23 @@ import {
   zeroAddress,
 } from 'viem'
 import type {
+  ExtractorAPIClient,
   PublicAPIClient,
   RouterAPIClient,
   SupportedChainId,
 } from './config'
-import { internalRouterSwapQuery, publicRouterSwapQuery } from './swap-query'
+import {
+  extractorInsightsQuery,
+  internalRouterSwapQuery,
+  publicRouterSwapQuery,
+} from './swap-query'
 import { extractCallAndDecodeError } from './utils'
 
 export const testSwapSingle = async (
   client: PublicClient,
   router: RouterAPIClient,
   publicRouter: PublicAPIClient,
+  extractor: ExtractorAPIClient,
   isPublicRouter: boolean,
   tokenIn: Address,
   tokenOut: Address,
@@ -146,6 +152,14 @@ export const testSwapSingle = async (
     tokenOut === zeroAddress ? 'BERA' : tokenOutSymbol
 
   if (callError) {
+    const routedPools = tradeData.route.map((r) => r.poolAddress)
+    const [insightsErr, insights] = await extractorInsightsQuery(
+      extractor,
+      routedPools,
+      tradeData.liquidityProviders,
+    )
+
+    if (insightsErr) return [false, insightsErr]
     const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbolFormatted} ${tokenOutSymbolFormatted} ${tradeData.liquidityProviders.join(',')}`
 
     const callCode = await extractCallAndDecodeError(callError)
@@ -154,6 +168,7 @@ export const testSwapSingle = async (
       logger.warning(res, {
         callError,
         tradeData,
+        insights,
       })
       return [false, res]
     }
@@ -165,18 +180,19 @@ export const testSwapSingle = async (
       })
       if (res.errorName === 'SlippageExceeded') {
         const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Slippage Failure ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} ${(((Number(tradeData.routerArgs.swapTokenInfo.outputQuote) - Number(res.args[0])) * 100) / Number(tradeData.routerArgs.swapTokenInfo.outputQuote)).toFixed(5)}% Expected: ${formatUnits(res.args[1], tokenOutDecimals)} Actual: ${formatUnits(res.args[0], tokenOutDecimals)}, Liquidity Sources: ${tradeData.liquidityProviders.join(', ')}`
-        logger.info(desc, tradeData)
+        logger.info(desc, [{ tradeData, insights }])
         return [false, desc]
       }
 
       const desc = `👎 Simulation failure unexpected: ${isProd ? 'PROD' : 'DEV'} ${res.errorName} ${tradeDetailMsg}`
-      logger.error(desc, { res, tradeData })
+      logger.error(desc, { res, tradeData, insights })
       return [false, desc]
     } catch (_e) {
       const desc = `[swap-checker]: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} `
       logger.error(desc, {
         callError,
         tradeData,
+        insights,
       })
       return [false, desc]
     }

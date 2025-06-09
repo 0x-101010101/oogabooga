@@ -1,6 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
+import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import { ChainId, HONEY_ADDRESS, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
 import type { PublicAPI } from '@oogabooga/public-api/types'
@@ -19,6 +20,8 @@ export const {
   SENTRY_ENVIRONMENT,
   ROUTER_URL_MAINNET_PROD,
   ROUTER_URL_MAINNET_DEV,
+  EXTRACTOR_URL_MAINNET_PROD,
+  EXTRACTOR_URL_MAINNET_DEV,
   RPC_URL_MAINNET,
   PUBLIC_API_KEY,
   PUBLIC_ROUTER_MAINNET_DEV,
@@ -27,6 +30,8 @@ export const {
   PORT: zPort(95),
   ROUTER_URL_MAINNET_PROD: z.string().url(),
   ROUTER_URL_MAINNET_DEV: z.string().url(),
+  EXTRACTOR_URL_MAINNET_PROD: z.string().url(),
+  EXTRACTOR_URL_MAINNET_DEV: z.string().url(),
   PUBLIC_ROUTER_MAINNET_DEV: z.string().url(),
   PUBLIC_ROUTER_MAINNET_PROD: z.string().url(),
   RPC_URL_MAINNET: z.string().url(),
@@ -50,6 +55,8 @@ type Config = {
   client: PublicClient
   prodRouter: string
   devRouter: string
+  prodExtractor: string
+  devExtractor: string
   devPublicRouter: string
   prodPublicRouter: string
 }
@@ -77,6 +84,8 @@ export const CONFIG = {
     }),
     prodRouter: ROUTER_URL_MAINNET_PROD,
     devRouter: ROUTER_URL_MAINNET_DEV,
+    prodExtractor: EXTRACTOR_URL_MAINNET_PROD,
+    devExtractor: EXTRACTOR_URL_MAINNET_DEV,
     devPublicRouter: PUBLIC_ROUTER_MAINNET_DEV,
     prodPublicRouter: PUBLIC_ROUTER_MAINNET_PROD,
   },
@@ -86,9 +95,13 @@ export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
 
 export const getPublicAPIClient = (url: string) => treaty<PublicAPI>(url)
 
+export const getExtractorAPIClient = (url: string) => treaty<ExtractorAPI>(url)
+
 export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
 
 export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>
+
+export type ExtractorAPIClient = ReturnType<typeof getExtractorAPIClient>
 
 export const BALANCE_TRACKING_ADDRESSES = [
   // rewards manager

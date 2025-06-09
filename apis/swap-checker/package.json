@@ -21,6 +21,7 @@
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/extractor-api": "workspace:*",
     "@oogabooga/public-api": "workspace:*"
   }
 }

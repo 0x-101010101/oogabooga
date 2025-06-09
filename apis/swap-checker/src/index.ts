@@ -17,6 +17,7 @@ import {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
+  getExtractorAPIClient,
   getPublicAPIClient,
   getRouterAPIClient,
 } from './config'
@@ -41,12 +42,16 @@ createElysiaCore({
           ? config.prodPublicRouter
           : config.devPublicRouter,
       )
+      const extractor = getExtractorAPIClient(
+        query.env === 'production' ? config.prodExtractor : config.devExtractor,
+      )
       const res = await Promise.all(
         config.trades.map((trade) =>
           testSwapSingle(
             config.client,
             router,
             publicRouter,
+            extractor,
             query.isPublicRouter ?? false,
             trade.tokenIn,
             trade.tokenOut,
@@ -101,10 +106,14 @@ createElysiaCore({
           ? config.prodPublicRouter
           : config.devPublicRouter,
       )
+      const extractor = getExtractorAPIClient(
+        query.env === 'production' ? config.prodExtractor : config.devExtractor,
+      )
       const [success, res] = await testSwapSingle(
         config.client,
         router,
         publicRouter,
+        extractor,
         query.isPublicRouter ?? false,
         query.tokenIn,
         query.tokenOut,

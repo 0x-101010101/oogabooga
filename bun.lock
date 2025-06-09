@@ -159,6 +159,7 @@
         "viem": "2.31.0",
       },
       "devDependencies": {
+        "@oogabooga/extractor-api": "workspace:*",
         "@oogabooga/public-api": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "@oogabooga/typescript-config": "workspace:*",
