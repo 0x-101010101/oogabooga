@@ -52,7 +52,7 @@
 			Access-Control-Allow-Origin *
 		}
 
-		rate_limit {header.Authorization} 5000r/m
+		rate_limit {header.Authorization} 10000r/m
 
 		map {$RAILWAY_REPLICA_REGION} {auth} {
             us-west1 {$AUTH_HOST_US_WEST}
