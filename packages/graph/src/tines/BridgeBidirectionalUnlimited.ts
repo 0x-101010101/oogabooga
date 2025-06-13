@@ -1,4 +1,4 @@
-import type { Address } from 'viem'
+import { type Address, maxUint256 } from 'viem'
 
 import { PoolType, RPool, type RToken } from './RPool.js'
 
@@ -22,6 +22,13 @@ export class BridgeUnlimited extends RPool {
       swapGasCostBuy,
       swapGasCostSell,
     )
+  }
+
+  override getReserve0() {
+    return maxUint256
+  }
+  override getReserve1() {
+    return maxUint256
   }
 
   calcOutByIn(
