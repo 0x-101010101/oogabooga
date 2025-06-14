@@ -1,4 +1,4 @@
-FROM oven/bun:1.2.15@sha256:8b5e8d3b6a734ae438c7c6f1bdc23e54eb9c35a0e2e3099ea2ca0ef781aca23b
+FROM oven/bun:1.2.16@sha256:ffd754d1d771513d7b21fb013b60bfc1e22e862d310e9727726d25d1827b6a06
 
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
