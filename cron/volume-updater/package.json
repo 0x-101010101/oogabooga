@@ -21,7 +21,7 @@
     "graphql-request": "^7.1.2",
     "luxon": "^3.5.0",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.31.0"
+    "viem": "2.31.2"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
