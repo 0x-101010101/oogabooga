@@ -119,16 +119,4 @@ export class NablaRPool extends RPool {
   override poolType(): PoolType {
     return PoolType.Nabla
   }
-
-  getPriceData(): [string, ...string[]] {
-    invariant(
-      this.core.poolStates[this.index0] &&
-        this.core.poolStates[this.index0]!.priceData.length > 0,
-    )
-
-    const [priceDataString, ...rest] =
-      this.core.poolStates[this.index0]!.priceData
-
-    return [priceDataString!, ...rest]
-  }
 }

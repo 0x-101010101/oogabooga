@@ -576,15 +576,6 @@ export function serializePoolsBinary(
           stream.bigUInt(poolState.maxCoverageRatioForSwapIn)
           stream.address(poolState.oracle)
           stream.bigUInt(poolState.oraclePrice)
-
-          const input = poolState.priceData[0]!
-          const [chunks, originalLength] = SplitByteStream.splitBytes(input)
-          stream.uint24(chunks.length)
-          stream.uint24(originalLength)
-
-          for (const chunk of chunks) {
-            stream.bytes32(bytesToHex(chunk))
-          }
         }
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
@@ -1504,15 +1495,6 @@ function readNablaPoolCore(
     const maxCoverageRatioForSwapIn = stream.bigUInt()
     const oracle = stream.address()
     const oraclePrice = stream.bigUInt()
-    const chunksLength = stream.uint24()
-    const originalLength = stream.uint24()
-    const chunks: Uint8Array[] = []
-    for (let _i = 0; _i < chunksLength; _i++) {
-      const chunk = stream.bytes32()
-      chunks.push(hexToBytes(chunk))
-    }
-
-    const updateFeeData = SplitByteStream.joinBytes(chunks, originalLength)
     nablaPoolStates.push({
       asset,
       pool,
@@ -1526,7 +1508,6 @@ function readNablaPoolCore(
       maxCoverageRatioForSwapIn,
       oracle,
       oraclePrice,
-      priceData: [updateFeeData],
     })
   }
 

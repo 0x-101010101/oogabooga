@@ -6,6 +6,7 @@ import type { EventType, LogFilter2, TokenManager } from 'src'
 import invariant from 'tiny-invariant'
 import {
   type Address,
+  type DecodeEventLogReturnType,
   type Hex,
   type Log,
   type PublicClient,
@@ -13,7 +14,6 @@ import {
   isAddressEqual,
 } from 'viem'
 
-import type { z } from '@oogabooga/core/zod'
 import {
   NablaCurveAbiItems,
   NablaEvents,
@@ -22,8 +22,7 @@ import {
   NablaRouterAbiItems,
   NablaSwapPoolAbiItems,
 } from './NablaAbiItems'
-import type { NablaPriceWatcher } from './NablaPriceWatcher'
-import type { AssetPrice, FactoryNabla, PriceFeedUpdateSchema } from './types'
+import type { AssetPrice, FactoryNabla } from './types'
 
 const isKnownToken = <T extends { asset: Token | undefined }>(
   elem: T,
@@ -41,7 +40,6 @@ export class NablaExtractor {
   readonly factory: FactoryNabla
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
-  readonly priceWatcher: NablaPriceWatcher
   readonly acceptableStaleness = 1_500 // 1.5 s
 
   pools: AddressMap<NablaPoolState> = new AddressMap()
@@ -54,14 +52,11 @@ export class NablaExtractor {
     factory: FactoryNabla,
     logFilter: LogFilter2,
     tokenManager: TokenManager,
-    priceWatcher: NablaPriceWatcher,
   ) {
     this.client = client
     this.factory = factory
     this.logFilter = logFilter
     this.tokenManager = tokenManager
-    this.priceWatcher = priceWatcher
-    this.priceWatcher.addCallback(this.handlePriceUpdate)
 
     logFilter.addFilter(NablaEvents, (logs) => {
       if (!logs) {
@@ -162,6 +157,10 @@ export class NablaExtractor {
         logger.debug(
           `Price feed id set for token: ${args.token}, new id: ${args.priceFeedId}`,
         )
+        break
+      }
+      case 'PriceFeedUpdate': {
+        eventType = this.handleOraclePriceUpdate(log.address, args)
         break
       }
       default: {
@@ -412,7 +411,6 @@ export class NablaExtractor {
           curveBeta: curveParams[index][0],
           curveC: curveParams[index][1],
           oraclePrice: 0n,
-          priceData: [],
         } as const
       })
     } catch (err) {
@@ -450,13 +448,6 @@ export class NablaExtractor {
   }
 
   getCurrentPoolCodes(): NablaPoolCode[] {
-    if (
-      !this.pools ||
-      Date.now() - this.priceWatcher.lastUpdateTime > this.acceptableStaleness
-    ) {
-      return []
-    }
-
     const routersToPools = new AddressMap<NablaPoolState[]>()
 
     for (const poolState of this.pools.values()) {
@@ -479,10 +470,6 @@ export class NablaExtractor {
     pools: NablaPoolState[],
   ): NablaPoolCode[] {
     const poolCore = new NablaPoolCore(this.factory.portal, router, pools)
-
-    if (poolCore.poolStates.some((ps) => !ps.priceData.length)) {
-      return []
-    }
 
     return poolCore
       .createRPool()
@@ -539,28 +526,34 @@ export class NablaExtractor {
     return 'eventKnown'
   }
 
-  private handlePriceUpdate = (
-    priceFeedUpdate: z.infer<typeof PriceFeedUpdateSchema>,
-  ) => {
-    for (const price of priceFeedUpdate.parsed) {
-      const assetPrice: AssetPrice = {
-        price: price.price.price,
-        publish_time: price.price.publish_time,
-      }
-      const asset = this.priceFeedIdMap.get(`0x${price.id}`)
-      if (!asset) {
-        continue
-      }
+  private handleOraclePriceUpdate(
+    logAddress: Address,
+    args: Extract<
+      DecodeEventLogReturnType<typeof NablaEvents>,
+      { eventName: 'PriceFeedUpdate' }
+    >['args'],
+  ): EventType {
+    const assetPrice: AssetPrice = {
+      price: args.price,
+      publish_time: Number(args.publishTime),
+    }
+    const asset = this.priceFeedIdMap.get(args.id)
+    if (!asset) {
+      return 'eventIgnore'
+    }
 
-      for (const [poolsAddr, poolState] of this.pools.entries()) {
-        if (isAddressEqual(poolState.asset.address as Address, asset)) {
-          this.pools.set(poolsAddr, {
-            ...poolState,
-            oraclePrice: assetPrice.price,
-            priceData: priceFeedUpdate.binary.data,
-          })
-        }
+    for (const [poolsAddr, poolState] of this.pools.entries()) {
+      if (
+        isAddressEqual(poolState.asset.address as Address, asset) &&
+        isAddressEqual(logAddress, poolState.oracle)
+      ) {
+        this.pools.set(poolsAddr, {
+          ...poolState,
+          oraclePrice: assetPrice.price,
+        })
       }
     }
+
+    return 'eventKnown'
   }
 }

@@ -15,5 +15,4 @@ export type NablaPoolState = {
   lpFee: number
   oraclePrice: bigint
   maxCoverageRatioForSwapIn: bigint
-  priceData: string[]
 }

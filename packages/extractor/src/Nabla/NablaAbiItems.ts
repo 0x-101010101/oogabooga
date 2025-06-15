@@ -29,6 +29,10 @@ export const NablaEvents = [
     abi: NablaEffectiveAbi,
     name: 'TokenRegistered',
   }),
+  getAbiItem({
+    abi: NablaOracleAbi,
+    name: 'PriceFeedUpdate',
+  }),
 ]
 
 export const NablaPortalAbiItems = [
