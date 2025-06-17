@@ -3,7 +3,7 @@ import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { PoolType, RPool } from '../RPool'
 import { NablaError } from './NablaError'
-import type { NablaPoolCore } from './NablaPoolCore'
+import { FEE_PRECISION, type NablaPoolCore } from './NablaPoolCore'
 
 export class NablaRPool extends RPool {
   flow0 = 0
@@ -22,7 +22,7 @@ export class NablaRPool extends RPool {
       singleSidedPool,
       core.poolStates[index0].asset,
       core.poolStates[index1].asset,
-      Number(core.poolStates[index0].fee),
+      Number(core.poolStates[index0].fee) / Number(FEE_PRECISION),
       core.poolStates[index0].reserve,
       core.poolStates[index1].reserve,
       undefined,
