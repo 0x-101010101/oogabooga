@@ -88,16 +88,6 @@ export class NablaPoolCore {
       )
     }
 
-    if (
-      BigInt(amountIn + this.currentFlow[index0]) +
-        this.poolStates[index0].reserve >
-      (this.poolStates[index0].maxCoverageRatioForSwapIn *
-        this.poolStates[index0].totalLiabilities) /
-        100n
-    ) {
-      throw new NablaError(this.router, 'Exceeds max coverage ration')
-    }
-
     // intiaize by direction
     const tokenIn = this.poolStates[index0].asset
     const tokenOut = this.poolStates[index1].asset
@@ -135,6 +125,18 @@ export class NablaPoolCore {
       reserveWithSlippageIn + BigInt(amountIn),
       BigInt(tokenIn.decimals),
     )
+
+    if (
+      effectiveAmountIn +
+        BigInt(this.currentFlow[index0]) +
+        this.poolStates[index0].reserve >
+      (this.poolStates[index0].maxCoverageRatioForSwapIn *
+        this.poolStates[index0].totalLiabilities) /
+        100n
+    ) {
+      throw new NablaError(this.router, 'Exceeds max coverage ration')
+    }
+
     // AMOUNT OUT BEFORE FEES AND OUT TOKEN POOL IMBALANCE
     let scalingFactor
     if (tokenIn.decimals > tokenOut.decimals) {
