@@ -185,6 +185,10 @@ export class NablaPoolCore {
       reserveWithSlippageAfterAmountOut = reserveWithSlippageOut
     }
 
+    if (reserveWithSlippageAfterAmountOut <= 0n) {
+      throw new NablaError(this.router, 'Exceeds min coverage ratio')
+    }
+
     return Number(reserveWithSlippageOut - reserveWithSlippageAfterAmountOut)
   }
 
