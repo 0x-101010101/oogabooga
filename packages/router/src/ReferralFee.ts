@@ -4,6 +4,7 @@ const referralFees = {
   // Bulla:
   2148000000: 0.001, // 0.1%
   // Add more fees here
+  2148000001: 0.01, // 1%
 } as const satisfies Record<number, number>
 
 type ReferralFeeId = keyof typeof referralFees
