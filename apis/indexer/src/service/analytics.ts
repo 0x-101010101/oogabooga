@@ -142,14 +142,17 @@ export class SwapAnalytics {
     }
 
     return _.sum(
-      results.map(
-        (result) =>
-          SwapAnalytics.getTokenWithPrice(
-            tokenPrices,
-            result.token,
-            BigInt(result.total ?? 0n),
-          ) ?? 0,
-      ),
+      results
+        .map(
+          (result) =>
+            SwapAnalytics.getTokenWithPrice(
+              tokenPrices,
+              result.token,
+              BigInt(result.total ?? 0n),
+            ) ?? 0,
+        )
+        // no price should be this big
+        .filter((price) => price < 10 * 10 ** 12),
     )
   }
 

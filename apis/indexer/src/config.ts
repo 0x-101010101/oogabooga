@@ -2,6 +2,7 @@ import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { globalConfigs } from '@oogabooga/config-manager/config'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
+import type { Address } from 'viem'
 
 export const INDEXER_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
 
@@ -60,7 +61,7 @@ export const OB_TRADING_DISTRIBUTION_AMOUNT =
 
 // balcklist to detect meme or scam tokens that distort volume calculations
 // https://berascan.com/tx/0x6af102104f42dd5578bc654b77b01fa9cac89b4c91c3a14d9b2d8f0a36d141a8
-export const OB_VOLUME_ADDRESS_BLACKLIST = [
+export const OB_VOLUME_ADDRESS_BLACKLIST: Address[] = [
   '0x4c94c067344963c2db3d8e7a70ea70aee26b0e4b',
   '0x45a852c3894530361897f05ba5cf96698fc2af01',
   '0x3887251eb209590a7515417efe8af637f8135326',
