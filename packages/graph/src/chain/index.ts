@@ -60,6 +60,16 @@ const RAW = [
     name: 'Berachain',
     shortName: 'bera',
   },
+  {
+    chainId: 999,
+    nativeCurrency: {
+      decimals: 18,
+      name: 'Hyperliquid',
+      symbol: 'HYPE',
+    },
+    name: 'Hyperliquid',
+    shortName: 'hype',
+  },
 ] as const
 
 type Data = (typeof RAW)[number]
