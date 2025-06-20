@@ -1,4 +1,3 @@
-import { zeroAddress } from 'viem'
 import { ChainId } from '../chain'
 
 const OB_EXECUTOR_SUPPORTED_CHAIN_IDS = [
@@ -21,6 +20,5 @@ export const OB_EXECUTOR_ADDRESS: Record<OBExecutorChainId, `0x${string}`> = {
   [ChainId.BERACHAIN_CARTIO]: '0x588082E8f000074d9d29516D0A058560b12d6b86',
   [ChainId.BERACHAIN]: '0x062a2b0eea575f659a1aaf18c1df5d93e0528245',
   [ChainId.BERACHAIN_BEPOLIA]: '0xC608a56d8B7766E85AC7F4626AEA7c0288D03fAe',
-  // TODO: add
-  [ChainId.HYPER_EVM]: zeroAddress,
+  [ChainId.HYPER_EVM]: '0xF543C5C92e17Df51F8Fa12B12F4454DF5bc5a19c',
 } as const

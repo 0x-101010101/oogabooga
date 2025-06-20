@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import type { ChainId } from '@oogabooga/graph/chain'
+import { ChainId } from '@oogabooga/graph/chain'
 import { isOBRouterSupportedChainId } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 
@@ -43,6 +43,9 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.string().url(),
 })
+
+export const COMPETITOR_FEE_ENABLED = CHAIN_ID !== ChainId.HYPER_EVM
+export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
 
 export const workerPath =
   NODE_ENV === 'local'

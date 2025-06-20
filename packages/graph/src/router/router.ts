@@ -235,6 +235,7 @@ export class Router {
     obFlow?: number,
     poolBlacklist?: Address[],
     isProd?: boolean,
+    enableCompetitorFee?: boolean,
   ): {
     route: MultiRouteOB
     bestCompetitorAmountOut: bigint
@@ -258,6 +259,14 @@ export class Router {
     )
 
     if (obRoute.status === 'NoWay') {
+      return {
+        route: getMultiRouteOB(poolCodes, obRoute),
+        bestCompetitorAmountOut: 0n,
+        competitors: [],
+      }
+    }
+
+    if (!enableCompetitorFee) {
       return {
         route: getMultiRouteOB(poolCodes, obRoute),
         bestCompetitorAmountOut: 0n,

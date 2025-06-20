@@ -22,4 +22,6 @@ export type WorkerTaskParams = {
   liquidityProviders: LiquidityProviders[] | undefined
   obFlow: number | undefined
   poolBlacklist: Address[] | undefined
+  isProd: boolean
+  enableCompetitorFee: boolean
 }

@@ -1,4 +1,3 @@
-import { logger } from '@oogabooga/core/logger'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { type MultiRoute, type RouteLeg, RouteStatus } from '../tines/index.js'
@@ -33,13 +32,6 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     const kodiakQuote = competitorQuotes.find(
       (c) => c.source === Competitor.Kodiak,
     )?.amountOut
-
-    if (bexQuote === undefined) {
-      logger.warning('No Bex quote found')
-    }
-    if (kodiakQuote === undefined) {
-      logger.warning('No Kodiak quote found')
-    }
 
     const hex = new HEXer()
       .address(toToken)

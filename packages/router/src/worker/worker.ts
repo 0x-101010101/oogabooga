@@ -51,6 +51,8 @@ export async function initWorker({
         data.liquidityProviders,
         data?.obFlow,
         data.poolBlacklist,
+        data.isProd,
+        data.enableCompetitorFee,
       )
 
       const result: OBRouteResult = {

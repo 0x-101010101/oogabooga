@@ -6,7 +6,9 @@ import swapRequestStatistics, {
   ResponseRejectReason,
 } from '../../SwapRequestStatistics'
 import {
+  ALL_TOKENS_AS_BASE,
   CHAIN_ID,
+  COMPETITOR_FEE_ENABLED,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   IS_PROD,
@@ -98,6 +100,10 @@ export const swapController = new Elysia({
           referralCode: 1,
           liquidityProviders,
           gasPrice,
+          config: {
+            useAllTokenAsBase: ALL_TOKENS_AS_BASE,
+            enableCompetitorFee: COMPETITOR_FEE_ENABLED,
+          },
         })
 
         swapRequestStatistics.requestWasProcessed(statistics, true)

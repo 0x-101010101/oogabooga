@@ -197,6 +197,8 @@ export class SwapService {
               liquidityProviders,
               obFlow: config?.obFlow,
               poolBlacklist,
+              isProd: this.isProd,
+              enableCompetitorFee: config?.enableCompetitorFee,
             },
           ])
 
@@ -226,6 +228,7 @@ export class SwapService {
           config?.obFlow,
           poolBlacklist,
           this.isProd,
+          config?.enableCompetitorFee,
         )
       }
       route = res.route

@@ -37,7 +37,6 @@ export const {
   ENABLE_WORKERS,
   MIN_WORKERS,
   NUM_WORKERS,
-  ALL_TOKENS_AS_BASE,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -47,7 +46,6 @@ export const {
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
-  ALL_TOKENS_AS_BASE: zBoolean({ defaultValue: false }),
   MIN_WORKERS: z.coerce.number().min(1).int().default(1),
   NUM_WORKERS: z.coerce.number().min(1).int(),
   BROADCAST_URL: z.string().url(),
@@ -57,6 +55,9 @@ export const {
 export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 export const IS_PROD = NODE_ENV === 'production'
+
+export const COMPETITOR_FEE_ENABLED = CHAIN_ID !== ChainId.HYPER_EVM
+export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
 
 export const workerPath =
   NODE_ENV === 'local'

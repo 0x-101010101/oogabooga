@@ -7,6 +7,7 @@ import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
   ALL_TOKENS_AS_BASE,
+  COMPETITOR_FEE_ENABLED,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
@@ -81,6 +82,7 @@ const app = new Elysia({
           poolBlacklist: query.poolBlacklist,
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
+            enableCompetitorFee: COMPETITOR_FEE_ENABLED,
           },
         })
 
