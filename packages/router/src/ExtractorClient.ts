@@ -32,6 +32,7 @@ export type PoolFetcherConfig = {
   customBases?: Type[]
   excludedTokens?: Address[]
   obFlow?: number
+  useAllTokenAsBase?: boolean
 }
 
 export class ExtractorClient {
@@ -483,6 +484,15 @@ export class ExtractorClient {
     this.fetchPoolsBetweenBin(t0, t1)
     const tokens = this._getTokenListSorted(t0, t1, config)
     const pools: Map<string, PoolCode> = new Map()
+
+    if (config?.useAllTokenAsBase) {
+      for (const poolCodes of this.poolCodesMap.values()) {
+        for (const pc of poolCodes) {
+          pools.set(pc.pool.uniqueID(), pc)
+        }
+      }
+      return { pools, poolsArray: Array.from(pools.values()) }
+    }
 
     for (const [t0, t1] of combinePairs(tokens)) {
       const tokenId = this.tokenPairId(t0, t1)

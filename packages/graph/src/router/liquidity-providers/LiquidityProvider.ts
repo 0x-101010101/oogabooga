@@ -36,6 +36,10 @@ export enum LiquidityProviders {
   BrownFi = 'BrownFi',
   YBera = 'YBera',
   Nabla = 'Nabla',
+  HyperSwapV2 = 'HyperSwapV2',
+  HyperSwapV3 = 'HyperSwapV3',
+  LaminarV2 = 'LaminarV2',
+  LaminarV3 = 'LaminarV3',
 }
 
 export abstract class LiquidityProvider {

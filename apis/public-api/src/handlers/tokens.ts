@@ -1,13 +1,13 @@
 import { Elysia, t, tAddress } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { HONEY_ADDRESS } from '@oogabooga/graph'
+import { WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { CHAIN_ID, tokenListApi } from '../config'
 
 const tokenListResponse = t.Array(
   t.Object(
     {
       address: tAddress({
-        example: HONEY_ADDRESS[CHAIN_ID],
+        example: WNATIVE_ADDRESS[CHAIN_ID],
       }),
       name: t.String({
         example: 'Honey',

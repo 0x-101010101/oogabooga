@@ -36,6 +36,26 @@ export function getBlockNumberCall(client: PublicClient) {
   } as const
 }
 
+export const hyperEvm = defineChain({
+  id: 999,
+  name: 'Hyper EVM',
+  nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.hyperliquid.xyz/evm'],
+    },
+    public: {
+      http: ['https://rpc.hyperliquid.xyz/evm'],
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 13051,
+    },
+  },
+})
+
 export const berachainTestnetcArtio = defineChain({
   id: 80000,
   name: 'Berachain cArtio',

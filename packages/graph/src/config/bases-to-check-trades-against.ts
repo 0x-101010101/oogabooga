@@ -676,4 +676,5 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Kodiak USD Mock',
     }),
   ],
+  [ChainId.HYPER_EVM]: [WNATIVE[ChainId.HYPER_EVM], USDT0[ChainId.HYPER_EVM]],
 }

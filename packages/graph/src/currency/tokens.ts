@@ -24,6 +24,7 @@ import {
   USDC_ADDRESS,
   USDT0_ADDRESS,
   USDT_ADDRESS,
+  WBERA_ADDRESS,
   WBTC_ADDRESS,
   WEHONEY_ADDRESS,
   WEIBERA_ADDRESS,
@@ -33,7 +34,7 @@ import {
   WEWBERA_LST_ADDRESS,
   WEWGBERA_ADDRESS,
   WGBERA_ADDRESS,
-  WNATIVE_ADDRESS,
+  WHYPE_ADDRESS,
   YBERA_ADDRESS,
 } from './token-addresses.js'
 
@@ -219,7 +220,7 @@ export const AWETH = addressMapToTokenMap(
   AWETH_ADDRESS,
 ) as Record<keyof typeof AWETH_ADDRESS, Token>
 
-export const WNATIVE = addressMapToTokenMap(
+export const WBERA = addressMapToTokenMap(
   {
     decimals: 18,
     symbol: 'WBERA',
@@ -227,8 +228,23 @@ export const WNATIVE = addressMapToTokenMap(
     tokenURI: `${OB_STATIC_IMAGE_URL}/wbera.png`,
     tags: ['bluechip'],
   },
-  WNATIVE_ADDRESS,
-) as Record<keyof typeof WNATIVE_ADDRESS, Token>
+  WBERA_ADDRESS,
+) as Record<keyof typeof WBERA_ADDRESS, Token>
+
+export const WHYPE = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'WHYPE',
+    name: 'Wrapped Hype',
+    tags: ['bluechip'],
+  },
+  WHYPE_ADDRESS,
+) as Record<keyof typeof WHYPE_ADDRESS, Token>
+
+export const WNATIVE = {
+  ...WBERA,
+  ...WHYPE,
+}
 
 export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
   addressMapToTokenMap(

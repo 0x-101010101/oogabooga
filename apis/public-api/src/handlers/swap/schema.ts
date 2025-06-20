@@ -1,5 +1,5 @@
 import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
-import { HONEY_ADDRESS, LiquidityProviders } from '@oogabooga/graph'
+import { LiquidityProviders, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '../../config'
@@ -12,7 +12,7 @@ export const swapQuery = t.Object({
   }),
   tokenOut: tAddress({
     description: 'Output token address',
-    default: HONEY_ADDRESS[CHAIN_ID],
+    default: WNATIVE_ADDRESS[CHAIN_ID],
   }),
   amount: tBigIntInput({
     description: 'Amount of input token',

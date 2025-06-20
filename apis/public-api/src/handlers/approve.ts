@@ -1,6 +1,6 @@
 import { getPublicClient, safeTry } from '@oogabooga/core'
 import { Elysia, t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
-import { HONEY_ADDRESS } from '@oogabooga/graph'
+import { WNATIVE_ADDRESS } from '@oogabooga/graph'
 
 import { encodeFunctionData, erc20Abi, maxUint256 } from 'viem'
 import { CHAIN_ID, ROUTER_ADDRESS, RPC_URL } from '../config'
@@ -35,7 +35,7 @@ const app = new Elysia({
         token: tAddress({
           description: 'Token to approve address',
           example: '0x7EeCA4205fF31f947EdBd49195a7A88E6A91161B',
-          default: HONEY_ADDRESS[CHAIN_ID],
+          default: WNATIVE_ADDRESS[CHAIN_ID],
         }),
         amount: t.Optional(
           tBigIntInput({
@@ -84,7 +84,7 @@ const app = new Elysia({
       query: t.Object({
         from: tAddress(),
         token: tAddress({
-          default: [HONEY_ADDRESS[CHAIN_ID]],
+          default: [WNATIVE_ADDRESS[CHAIN_ID]],
         }),
       }),
       response: {

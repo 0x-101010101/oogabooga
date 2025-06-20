@@ -3,7 +3,7 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import '@oogabooga/core/elysia'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import type { ExtractorConfig } from '@oogabooga/extractor'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId, LiquidityProviders } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
@@ -142,6 +142,49 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: zeroAddress, // TODO
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
+    cacheDir: './cache',
+    logDepth: 50,
+  },
+  [ChainId.HYPER_EVM]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.HYPER_EVM],
+      pollingInterval: 200,
+    }),
+    factoriesV2: [
+      {
+        address: '0x724412C00059bf7d6ee7d4a1d0D5cd4de3ea1C48',
+        provider: LiquidityProviders.HyperSwapV2,
+        fee: 0.003,
+        initCodeHash:
+          '0xc83d9df19c8c8a0a1229bd3122cbb86fd8ff56f79cc6781c15999d39425466e9',
+      },
+      {
+        address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
+        provider: LiquidityProviders.LaminarV2,
+        fee: 0.003,
+        initCodeHash:
+          '0xbdd90b67daecac120b3b831801afaa16a451740b3f12d29c57685e9357d87f3a',
+      },
+    ],
+    factoriesV3: [
+      {
+        address: '0xB1c0fa0B789320044A6F623cFe5eBda9562602E3',
+        provider: LiquidityProviders.HyperSwapV3,
+        initCodeHash:
+          '0xe3572921be1688dba92df30c6781b8770499ff274d20ae9b325f4242634774fb',
+      },
+      {
+        address: '0x40059a6f242c3de0e639693973004921b04d96ad',
+        provider: LiquidityProviders.LaminarV3,
+        initCodeHash:
+          '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
+      },
+    ],
+    tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
+    OBReader: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
+    tickHelperContractAlgebra: zeroAddress, // TODO
     cacheDir: './cache',
     logDepth: 50,
   },

@@ -37,6 +37,7 @@ export const {
   ENABLE_WORKERS,
   MIN_WORKERS,
   NUM_WORKERS,
+  ALL_TOKENS_AS_BASE,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
@@ -46,6 +47,7 @@ export const {
   REDIS_URL: z.string().url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
+  ALL_TOKENS_AS_BASE: zBoolean({ defaultValue: false }),
   MIN_WORKERS: z.coerce.number().min(1).int().default(1),
   NUM_WORKERS: z.coerce.number().min(1).int(),
   BROADCAST_URL: z.string().url(),
@@ -72,6 +74,11 @@ export const PROD_DOMAIN: Record<
   [ChainId.BERACHAIN_BEPOLIA]: {
     url: 'https://bepolia.api.oogabooga.io',
     description: 'Bepolia API',
+  },
+  // TODO:
+  [ChainId.HYPER_EVM]: {
+    url: 'TBD',
+    description: 'TBD',
   },
 }
 

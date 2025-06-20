@@ -6,6 +6,7 @@ import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
+  ALL_TOKENS_AS_BASE,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
@@ -78,6 +79,9 @@ const app = new Elysia({
           liquidityProviders,
           gasPrice,
           poolBlacklist: query.poolBlacklist,
+          config: {
+            useAllTokenAsBase: ALL_TOKENS_AS_BASE,
+          },
         })
 
         if (swapInfo.status === RouteStatus.NoWay) {
