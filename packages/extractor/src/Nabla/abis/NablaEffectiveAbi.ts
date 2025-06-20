@@ -38,7 +38,7 @@ export const NablaEffectiveAbi = [
       {
         name: 'newReserve',
         type: 'uint256',
-        indexed: true,
+        indexed: false,
         internalType: 'uint256',
       },
       {
