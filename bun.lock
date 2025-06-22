@@ -294,7 +294,7 @@
         "@types/d3": "7.4.3",
         "@types/d3-sankey": "0.12.4",
         "@types/howler": "2.2.12",
-        "@types/lodash": "4.17.17",
+        "@types/lodash": "4.17.18",
         "@types/react": "18.3.23",
         "@types/react-dom": "18.3.7",
         "postcss": "8.5.5",
@@ -1963,7 +1963,7 @@
 
     "@types/keyv": ["@types/keyv@3.1.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg=="],
 
-    "@types/lodash": ["@types/lodash@4.17.17", "", {}, "sha512-RRVJ+J3J+WmyOTqnz3PiBLA501eKwXl2noseKOrNo/6+XEHjTAxO4xHvxQB6QuNm+s4WRbn6rSiap8+EA+ykFQ=="],
+    "@types/lodash": ["@types/lodash@4.17.18", "", {}, "sha512-KJ65INaxqxmU6EoCiJmRPZC9H9RVWCRd349tXM2M3O5NA7cY6YL7c0bHAHQ93NOfTObEQ004kd2QVHs/r0+m4g=="],
 
     "@types/lodash.flatmap": ["@types/lodash.flatmap@4.5.9", "", { "dependencies": { "@types/lodash": "*" } }, "sha512-rACVyVCkf+YRthjL7wKb2e96nnZw+bRIEo2nl2ewP0GZLOuRP9QcB7FnyOj7aXI5Vrs6qONnc1lg66FdHVqCmQ=="],
 
