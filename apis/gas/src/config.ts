@@ -10,15 +10,20 @@ export const {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   RPC_URL_MAINNET,
+  RPC_URL_HYPER_EVM,
 } = getEnvVarsWithBase({
   PORT: zPort(88),
   RPC_URL_MAINNET: z.string().url(),
+  RPC_URL_HYPER_EVM: z.string().url(),
 })
 
 export const DEFAULT_CHAIN_ID = berachain.id.toString()
 export const CACHE_DURATION = 4000
 
-export const GAS_API_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
+export const GAS_API_SUPPORTED_CHAIN_IDS = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
 
 export type GasApiSupportedChainId =
   (typeof GAS_API_SUPPORTED_CHAIN_IDS)[number]
@@ -40,6 +45,15 @@ export const clientMap = {
         multicall: true,
       },
       chain: publicClientConfig[ChainId.BERACHAIN].chain,
+    }),
+  },
+  [ChainId.HYPER_EVM]: {
+    client: createPublicClient({
+      transport: http(RPC_URL_HYPER_EVM),
+      batch: {
+        multicall: true,
+      },
+      chain: publicClientConfig[ChainId.HYPER_EVM].chain,
     }),
   },
 } satisfies Record<GasApiSupportedChainId, Config>
