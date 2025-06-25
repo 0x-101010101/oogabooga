@@ -82,6 +82,7 @@ createElysiaCore({
           // '80000',
           // '80084',
           '80094',
+          '999',
         ]),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
@@ -140,6 +141,7 @@ createElysiaCore({
           // '80000',
           // '80084',
           '80094',
+          '999',
         ]),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
@@ -192,6 +194,7 @@ createElysiaCore({
           // '80000',
           // '80084',
           '80094',
+          '999',
         ]),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
@@ -231,6 +234,7 @@ createElysiaCore({
           // '80000',
           // '80084',
           '80094',
+          '999',
         ]),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
@@ -262,7 +266,7 @@ createElysiaCore({
       return error(500, 'An unexpected error occurred while checking balances')
     }
   })
-  /* this endpoint is currently meant to be called only for 
+  /* this endpoint is currently meant to be called only for
   amount 1 in the token in decimals denomination */
   .get(
     'prices',
@@ -294,7 +298,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(['80094']),
+        chainId: t.UnionEnum(['80094', '999']),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),

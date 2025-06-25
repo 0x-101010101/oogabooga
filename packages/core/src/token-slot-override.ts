@@ -156,6 +156,56 @@ function getSlotForWBTCBalance(address: Address) {
   )
 }
 
+function getSlotForUSDT0Balance(address: Address) {
+  const slot = 51n
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
+  )
+}
+
+function getSlotForUSDT0Allowance(owner: Address, recipient: Address) {
+  const slot = 52n
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
+function getSlotForWHYPEBalance(address: Address) {
+  const slot = 3n
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
+  )
+}
+
+function getSlotForWHYPEAllowance(owner: Address, recipient: Address) {
+  const slot = 4n
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
 function getSlotForWBTCAllowance(owner: Address, recipient: Address) {
   const slot = 6n
   return keccak256(
@@ -211,6 +261,14 @@ export function getUnlimitedBalanceStateOverrides(
       address: token,
       stateDiff: [
         {
+          slot: getSlotForWHYPEBalance(owner),
+          value: numberToHex(balance, { size: 32 }),
+        },
+        {
+          slot: getSlotForWHYPEAllowance(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+        {
           slot: getSlotForSoladyErc20Approval(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),
         },
@@ -259,6 +317,14 @@ export function getUnlimitedBalanceStateOverrides(
           slot: getSlotForUSDCBalance(owner),
           // Avoid the first bit which is used for blacklisting
           value: numberToHex(maxInt256, { size: 32 }),
+        },
+        {
+          slot: getSlotForUSDT0Balance(owner),
+          value: numberToHex(balance, { size: 32 }),
+        },
+        {
+          slot: getSlotForUSDT0Allowance(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
         },
       ],
     },
