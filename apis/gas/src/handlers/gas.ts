@@ -3,7 +3,6 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { Eip1559GasEstimator as gasEstimator } from '@oogabooga/gas-estimator/src/gasEstimators/eip1559GasEstimator'
 import {
-  CACHE_DURATION,
   type GasApiSupportedChainId,
   clientMap,
   isGasApiSupportedChainId,
@@ -51,9 +50,10 @@ export const gas = new Elysia()
       }
 
       const cachedGasPrice = cachedGasPriceResult.get(chainId)
+      const cacheDuration = clientMap[chainId].cacheDuration
       if (
         cachedGasPrice &&
-        Date.now() < cachedGasPrice.timestamp + CACHE_DURATION
+        Date.now() < cachedGasPrice.timestamp + cacheDuration
       ) {
         return cachedGasPrice.gasResult
       }
@@ -92,7 +92,8 @@ export const gas = new Elysia()
       }
 
       const cachedGas = cachedGasFeeResult.get(chainId)
-      if (cachedGas && Date.now() < cachedGas.timestamp + CACHE_DURATION) {
+      const cacheDuration = clientMap[chainId].cacheDuration
+      if (cachedGas && Date.now() < cachedGas.timestamp + cacheDuration) {
         return cachedGas.gasResult
       }
 

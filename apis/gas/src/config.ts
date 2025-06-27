@@ -18,7 +18,6 @@ export const {
 })
 
 export const DEFAULT_CHAIN_ID = berachain.id.toString()
-export const CACHE_DURATION = 4000
 
 export const GAS_API_SUPPORTED_CHAIN_IDS = [
   ChainId.BERACHAIN,
@@ -35,6 +34,7 @@ export const isGasApiSupportedChainId = (
 
 type Config = {
   client: PublicClient
+  cacheDuration: number
 }
 
 export const clientMap = {
@@ -46,6 +46,7 @@ export const clientMap = {
       },
       chain: publicClientConfig[ChainId.BERACHAIN].chain,
     }),
+    cacheDuration: 6000,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
@@ -55,5 +56,6 @@ export const clientMap = {
       },
       chain: publicClientConfig[ChainId.HYPER_EVM].chain,
     }),
+    cacheDuration: 3000,
   },
 } satisfies Record<GasApiSupportedChainId, Config>
