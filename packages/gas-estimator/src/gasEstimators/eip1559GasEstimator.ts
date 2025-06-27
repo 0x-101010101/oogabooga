@@ -133,11 +133,12 @@ export abstract class Eip1559GasEstimator {
     let blockNum = Number(oldestBlock)
 
     while (blockNum < Number(oldestBlock) + blocksCount) {
+      if (index >= reward.length) break
       blocks.push({
         number: blockNum,
         baseFeePerGas: Number(baseFeePerGas[index]),
         gasUsedRatio: Number(gasUsedRatio[index]),
-        priorityFeePerGas: reward?.[index].map((x: bigint) => x),
+        priorityFeePerGas: reward[index].map((x: bigint) => x),
       })
       blockNum += 1
       index += 1
