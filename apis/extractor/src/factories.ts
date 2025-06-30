@@ -375,3 +375,20 @@ export function factoryNabla(): FactoryNabla {
     pythPollingInterval: 100,
   }
 }
+
+export function factoryHybraV3(): FactoryV3 {
+  return {
+    provider: LiquidityProviders.HybraV3,
+    address: '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E' satisfies Address,
+    initCodeHash:
+      '0xd3d2cd1fa553b6de12b0fb3f9a90656e92bfa2ad3e66805559d4eb5ec1e71f8f',
+    feeSpacingMap: {
+      200: 4,
+      500: 10,
+      2500: 50,
+      3000: 60,
+      7500: 150,
+      10000: 200,
+    },
+  }
+}

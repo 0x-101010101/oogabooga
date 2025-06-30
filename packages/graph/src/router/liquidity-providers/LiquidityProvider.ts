@@ -40,6 +40,7 @@ export enum LiquidityProviders {
   HyperSwapV3 = 'HyperSwapV3',
   LaminarV2 = 'LaminarV2',
   LaminarV3 = 'LaminarV3',
+  HybraV3 = 'HybraV3',
 }
 
 export abstract class LiquidityProvider {

@@ -23,6 +23,7 @@ import {
   factoryBurrBearFx,
   factoryBurrBearMultiStable,
   factoryHoneySwapV2,
+  factoryHybraV3,
   factoryIBera,
   factoryMarginal,
   factoryObric,
@@ -178,6 +179,7 @@ export const EXTRACTOR_CONFIG: Record<
         initCodeHash:
           '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
       },
+      factoryHybraV3(),
     ],
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
