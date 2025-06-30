@@ -392,3 +392,55 @@ export function factoryHybraV3(): FactoryV3 {
     },
   }
 }
+
+export function factoryHyperSwapV2(): FactoryV2 {
+  return {
+    address: '0x724412C00059bf7d6ee7d4a1d0D5cd4de3ea1C48',
+    provider: LiquidityProviders.HyperSwapV2,
+    fee: 0.003,
+    initCodeHash:
+      '0xc83d9df19c8c8a0a1229bd3122cbb86fd8ff56f79cc6781c15999d39425466e9',
+  }
+}
+
+export function factoryLaminarV2(): FactoryV2 {
+  return {
+    address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
+    provider: LiquidityProviders.LaminarV2,
+    fee: 0.003,
+    initCodeHash:
+      '0xbdd90b67daecac120b3b831801afaa16a451740b3f12d29c57685e9357d87f3a',
+  }
+}
+
+export function factoryHyperSwapV3(): FactoryV3 {
+  return {
+    address: '0xB1c0fa0B789320044A6F623cFe5eBda9562602E3',
+    provider: LiquidityProviders.HyperSwapV3,
+    initCodeHash:
+      '0xe3572921be1688dba92df30c6781b8770499ff274d20ae9b325f4242634774fb',
+  }
+}
+
+export function factoryLaminarV3(): FactoryV3 {
+  return {
+    address: '0x40059a6f242c3de0e639693973004921b04d96ad',
+    provider: LiquidityProviders.LaminarV3,
+    initCodeHash:
+      '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
+  }
+}
+
+export function factoryGliquid(): FactoryAlgebra {
+  return {
+    provider: LiquidityProviders.GLiquid,
+    address: '0x10253594A832f967994b44f33411940533302ACb' satisfies Address,
+  }
+}
+
+export function factoryHypercat(): FactoryAlgebra {
+  return {
+    provider: LiquidityProviders.Hypercat,
+    address: '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585' satisfies Address,
+  }
+}

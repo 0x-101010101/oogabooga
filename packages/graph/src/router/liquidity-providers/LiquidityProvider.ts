@@ -42,6 +42,7 @@ export enum LiquidityProviders {
   LaminarV3 = 'LaminarV3',
   HybraV3 = 'HybraV3',
   GLiquid = 'GLiquid',
+  Hypercat = 'Hypercat',
 }
 
 export abstract class LiquidityProvider {
