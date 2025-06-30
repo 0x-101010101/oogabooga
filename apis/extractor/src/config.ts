@@ -181,11 +181,17 @@ export const EXTRACTOR_CONFIG: Record<
       },
       factoryHybraV3(),
     ],
+    factoriesAlgebra: [
+      {
+        address: '0x10253594A832f967994b44f33411940533302ACb',
+        provider: LiquidityProviders.GLiquid,
+      },
+    ],
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
-    tickHelperContractAlgebra: zeroAddress, // TODO
+    tickHelperContractAlgebra: '0x13fcE0acbe6Fb11641ab753212550574CaD31415',
     cacheDir: './cache',
     logDepth: 50,
   },
