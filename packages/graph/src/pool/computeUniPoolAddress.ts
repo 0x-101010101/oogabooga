@@ -4,6 +4,7 @@ import {
   type Hex,
   encodeAbiParameters,
   encodePacked,
+  getAddress,
   getContractAddress,
   keccak256,
   parseAbiParameters,
@@ -98,4 +99,58 @@ export function computeSushiSwapV3PoolAddress({
     salt: keccak256(params),
     bytecodeHash: initCodeHashManualOverride as Hex,
   })
+}
+
+export function computeUniV3ClonePoolAddress({
+  factoryAddress,
+  poolImplementation,
+  tokenA,
+  tokenB,
+  tickSpacing,
+}: {
+  factoryAddress: Address
+  poolImplementation: Address
+  tokenA: Token
+  tokenB: Token
+  tickSpacing: number
+}): Address {
+  const [token0, token1] = tokenA.sortsBefore(tokenB)
+    ? [tokenA, tokenB]
+    : [tokenB, tokenA] // does safety checks
+  const abiParams = parseAbiParameters('address,address,int24')
+  const params = encodeAbiParameters(abiParams, [
+    token0.address as Address,
+    token1.address as Address,
+    tickSpacing,
+  ])
+  return computeCloneDeterministicAddress(
+    poolImplementation,
+    keccak256(params),
+    factoryAddress,
+  )
+}
+
+/**
+ * Computes the address of a clone deployed using @openzeppelin/contracts/proxy/Clones.sol
+ * https://github.com/OpenZeppelin/openzeppelin-contracts/blob/release-v3.4/contracts/proxy/Clones.sol
+ * Taken from https://github.com/LuKks/predict-deterministic-address
+ *
+ * @param implementation the address of the master contract
+ * @param salt integer or string value of salt
+ * @param deployer the address of the factory contract
+ */
+function computeCloneDeterministicAddress(
+  implementation: Address,
+  salt: Hex,
+  deployer: Address,
+) {
+  const creationCode =
+    `0x3d602d80600a3d3981f3363d3d373d3d3d363d73${implementation.toLowerCase().slice(2)}5af43d82803e903d91602b57fd5bf3` satisfies Hex
+  const bytecode = keccak256(creationCode)
+
+  return getAddress(
+    `0x${keccak256(
+      `0xff${[deployer, salt, bytecode].map((x) => x.toLowerCase().slice(2)).join('')}`,
+    ).slice(-40)}`,
+  )
 }

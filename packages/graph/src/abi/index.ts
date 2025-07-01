@@ -1,4 +1,4 @@
-export { slot0Abi } from './slot0Abi.js'
+export { slot0Abi, slot0KittenSwapV3PoolAbi } from './slot0Abi.js'
 export { tickLensAbi } from './tickLensAbi.js'
 export { uniswapV2PairAbi } from './uniswapV2PairAbi.js'
 export { beradromeTokenAbi } from './beradromeTokenAbi.js'

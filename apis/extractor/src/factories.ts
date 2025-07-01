@@ -150,13 +150,16 @@ export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
   return {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.KodiakV3,
-    initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
     feeSpacingMap: {
       100: 1,
       500: 10,
       3000: 60,
       10_000: 200,
       20_000: 400,
+    },
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
     },
   } as const
 }
@@ -167,7 +170,10 @@ export function holdStationFactory(
   return {
     address: HOLD_STATION_FACTORY_ADDRESS[chainId],
     provider: LiquidityProviders.HoldStation,
-    initCodeHash: HOLD_STATION_INIT_HASH[chainId],
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash: HOLD_STATION_INIT_HASH[chainId],
+    },
   } as const
 }
 
@@ -380,8 +386,6 @@ export function factoryHybraV3(): FactoryV3 {
   return {
     provider: LiquidityProviders.HybraV3,
     address: '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E' satisfies Address,
-    initCodeHash:
-      '0xd3d2cd1fa553b6de12b0fb3f9a90656e92bfa2ad3e66805559d4eb5ec1e71f8f',
     feeSpacingMap: {
       200: 4,
       500: 10,
@@ -389,6 +393,11 @@ export function factoryHybraV3(): FactoryV3 {
       3000: 60,
       7500: 150,
       10000: 200,
+    },
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash:
+        '0xd3d2cd1fa553b6de12b0fb3f9a90656e92bfa2ad3e66805559d4eb5ec1e71f8f',
     },
   }
 }
@@ -417,8 +426,11 @@ export function factoryHyperSwapV3(): FactoryV3 {
   return {
     address: '0xB1c0fa0B789320044A6F623cFe5eBda9562602E3',
     provider: LiquidityProviders.HyperSwapV3,
-    initCodeHash:
-      '0xe3572921be1688dba92df30c6781b8770499ff274d20ae9b325f4242634774fb',
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash:
+        '0xe3572921be1688dba92df30c6781b8770499ff274d20ae9b325f4242634774fb',
+    },
   }
 }
 
@@ -426,8 +438,11 @@ export function factoryLaminarV3(): FactoryV3 {
   return {
     address: '0x40059a6f242c3de0e639693973004921b04d96ad',
     provider: LiquidityProviders.LaminarV3,
-    initCodeHash:
-      '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash:
+        '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
+    },
   }
 }
 
@@ -442,5 +457,22 @@ export function factoryHypercat(): FactoryAlgebra {
   return {
     provider: LiquidityProviders.Hypercat,
     address: '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585' satisfies Address,
+  }
+}
+
+export function factoryKittenSwapV3(): FactoryV3 {
+  return {
+    address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
+    provider: LiquidityProviders.KittenSwapV3,
+    feeSpacingMap: {
+      200: 1,
+      2500: 200,
+      7500: 2000,
+    },
+    deploymentConfig: {
+      kind: 'clone',
+      poolImplementation: '0xe5Ff71A87E4a1e959Ab8C9b0644363E2cA7222dc',
+    },
+    tickLens: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
   }
 }

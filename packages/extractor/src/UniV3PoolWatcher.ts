@@ -1,9 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
-import { slot0Abi } from '@oogabooga/graph/abi'
+import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  type LiquidityProviders,
+  LiquidityProviders,
   type PoolCode,
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
@@ -136,11 +136,15 @@ export class UniV3PoolWatcher extends EventEmitter {
       if (this.busyCounter) this.busyCounter.inc()
       try {
         for (;;) {
+          const abi =
+            this.provider === LiquidityProviders.KittenSwapV3
+              ? slot0KittenSwapV3PoolAbi
+              : slot0Abi
           const {
             blockNumber,
             returnValues: [slot0, tickSpacing, liquidity, balance0, balance1],
           } = await this.client.callSameBlock([
-            { address: this.address, abi: slot0Abi, functionName: 'slot0' },
+            { address: this.address, abi: abi, functionName: 'slot0' },
             {
               address: this.address,
               abi: tickSpacingAbi,
