@@ -20,6 +20,7 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
     bexQuote: event.args.bexQuote,
     kodiakQuote: event.args.kodiakQuote,
     blockNumber: Number(event.block.number),
+    chainId: context.chain.id,
     contract: event.log.address,
     logIndex: event.log.logIndex,
     timestamp: new Date(Number(event.block.timestamp) * 1000),

@@ -1,36 +1,49 @@
-import { onchainEnum, onchainTable, relations } from 'ponder'
+import { index, onchainEnum, onchainTable, relations } from 'ponder'
 
-export const swapFeeQuotes = onchainTable('swap_fee_quotes', (t) => ({
-  id: t.text().primaryKey(),
-  fee: t.bigint().notNull(),
-  quote: t.bigint().notNull(),
-  bexQuote: t.bigint().notNull(),
-  kodiakQuote: t.bigint().notNull(),
-  blockNumber: t.integer().notNull(),
-  contract: t.hex().notNull(),
-  logIndex: t.integer().notNull(),
-  timestamp: t.timestamp({ withTimezone: true }).notNull(),
-  txnHash: t.hex().notNull(),
-}))
+export const swapFeeQuotes = onchainTable(
+  'swap_fee_quotes',
+  (t) => ({
+    id: t.text().primaryKey(),
+    fee: t.bigint().notNull(),
+    quote: t.bigint().notNull(),
+    bexQuote: t.bigint().notNull(),
+    kodiakQuote: t.bigint().notNull(),
+    blockNumber: t.integer().notNull(),
+    chainId: t.integer().notNull(),
+    contract: t.hex().notNull(),
+    logIndex: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+  }),
+  (t) => ({
+    chainId: index('swap_fee_quotes_chain_id_index').on(t.chainId),
+  }),
+)
 
-export const obRouterSwap = onchainTable('ob_router_swap', (t) => ({
-  id: t.text().primaryKey(),
-  sender: t.hex().notNull(),
-  origin: t.hex().notNull(),
-  to: t.hex(),
-  inputToken: t.hex().notNull(),
-  outputToken: t.hex().notNull(),
-  inputAmount: t.bigint().notNull(),
-  amountOut: t.bigint().notNull(),
-  slippage: t.bigint(),
-  referralCode: t.int8({ mode: 'number' }),
-  logIndex: t.integer().notNull(),
-  chainId: t.integer().notNull(),
-  contract: t.hex().notNull(),
-  blockNumber: t.integer().notNull(),
-  timestamp: t.timestamp({ withTimezone: true }).notNull(),
-  txnHash: t.hex().notNull(),
-}))
+export const obRouterSwap = onchainTable(
+  'ob_router_swap',
+  (t) => ({
+    id: t.text().primaryKey(),
+    sender: t.hex().notNull(),
+    origin: t.hex().notNull(),
+    to: t.hex(),
+    inputToken: t.hex().notNull(),
+    outputToken: t.hex().notNull(),
+    inputAmount: t.bigint().notNull(),
+    amountOut: t.bigint().notNull(),
+    slippage: t.bigint(),
+    referralCode: t.int8({ mode: 'number' }),
+    logIndex: t.integer().notNull(),
+    chainId: t.integer().notNull(),
+    contract: t.hex().notNull(),
+    blockNumber: t.integer().notNull(),
+    timestamp: t.timestamp({ withTimezone: true }).notNull(),
+    txnHash: t.hex().notNull(),
+  }),
+  (t) => ({
+    chainId: index('ob_router_swap_chain_id_index').on(t.chainId),
+  }),
+)
 
 export enum BalancerPoolType {
   ComposableStable = 'ComposableStable',

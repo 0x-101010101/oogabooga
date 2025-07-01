@@ -8,10 +8,8 @@ import { CHAIN_ID, NODE_ENV, RPC_URL } from '../config'
 const YEAR_IN_DAYS = 365
 // const REWARDS_STATE = 'REWARDS_STATE'
 
-const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
-  CHAIN_ID,
-  NODE_ENV,
-)
+// here we ahrdcode the chain id to berachain as we only have ooga rewards and ooga token there
+const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(80094, NODE_ENV)
 const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
 export class APYCalculator {

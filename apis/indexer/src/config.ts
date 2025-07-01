@@ -4,7 +4,10 @@ import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import type { Address } from 'viem'
 
-export const INDEXER_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
+export const INDEXER_SUPPORTED_CHAIN_IDS = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
 
 type IndexerSupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
 

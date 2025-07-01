@@ -7,35 +7,53 @@ import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
 import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
 import { bOOGAAbi } from './abis/bOOGAAbi'
 
-export const getConfig = ({
-  beraRPC,
-}: {
-  beraRPC: HttpTransport
-}) =>
-  createConfig({
+export const getConfig = (
+  berachainRpc: HttpTransport,
+  hyperliquidRpc: HttpTransport,
+) => {
+  return createConfig({
+    ordering: 'multichain',
     chains: {
       berachain: {
         id: 80094,
-        rpc: beraRPC,
+        rpc: berachainRpc,
+      },
+      hyperliquid: {
+        id: 999,
+        rpc: hyperliquidRpc,
       },
     },
     contracts: {
       OBExecutor: {
-        chain: 'berachain',
+        chain: {
+          berachain: {
+            address: [
+              '0xE06D3D174474C2C8dCcb973296Ebed49e6f6Cb5b',
+              '0xa154CCD02848068ceC1c16B3126EBb2BE73553Ed',
+              '0xfAF1Cb8F11373E37931892DC23e0c634b612b177',
+              '0xa700f8e594098a3607fFb603c91e9DFd37017Cf7',
+            ],
+            startBlock: 324512,
+          },
+          hyperliquid: {
+            address: '0x0fa8Abbc9373e9C49B21E15B6101eD3D19B6CA33',
+            startBlock: 6654061,
+          },
+        },
         abi: OBExecutorAbi,
-        address: [
-          '0xE06D3D174474C2C8dCcb973296Ebed49e6f6Cb5b',
-          '0xa154CCD02848068ceC1c16B3126EBb2BE73553Ed',
-          '0xfAF1Cb8F11373E37931892DC23e0c634b612b177',
-          '0xa700f8e594098a3607fFb603c91e9DFd37017Cf7',
-        ],
-        startBlock: 324512,
       },
       OBRouterV1: {
-        chain: 'berachain',
+        chain: {
+          berachain: {
+            address: '0xFd88aD4849BA0F729D6fF4bC27Ff948Ab1Ac3dE7',
+            startBlock: 324008,
+          },
+          hyperliquid: {
+            address: '0xCDF52a14ec73C1C0358d43513Fa39c5cF4E1Ae1C',
+            startBlock: 6282017,
+          },
+        },
         abi: OBRouterV1Abi,
-        address: '0xFd88aD4849BA0F729D6fF4bC27Ff948Ab1Ac3dE7',
-        startBlock: 324008,
       },
       ComposableStablePoolFactory: {
         chain: 'berachain',
@@ -63,3 +81,4 @@ export const getConfig = ({
       },
     },
   })
+}
