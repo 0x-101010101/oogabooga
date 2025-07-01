@@ -1,14 +1,23 @@
 import type { Rpc } from '@/lib/types'
+import { getChain, hyperEvm } from '@oogabooga/core'
+import type { TokenListSupportedChain } from '@oogabooga/tokens'
 import type { Address } from 'viem'
-import { berachain } from 'viem/chains'
+import { berachain, berachainBepolia } from 'viem/chains'
+
+if (!process.env.NEXT_PUBLIC_APP_CHAIN_ID) {
+  throw new Error('Missing NEXT_PUBLIC_APP_CHAIN_ID')
+}
+
+export const DEFAULT_CHAIN_ID = Number(
+  process.env.NEXT_PUBLIC_APP_CHAIN_ID,
+) as TokenListSupportedChain
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'
 export const IS_STAKING_AVAILABLE =
   process.env.NEXT_PUBLIC_IS_STAKING_AVAILABLE === 'true'
 
-export const DEFAULT_CHAIN_ID = berachain.id
-export const DEFAULT_CHAIN = berachain
+export const DEFAULT_CHAIN = getChain(DEFAULT_CHAIN_ID)
 
 type ChainConfig = {
   OB_API_BASE_URL: string
@@ -20,8 +29,8 @@ type ChainConfig = {
   SPECIAL_TOKENS: Address[]
 }
 
-export const SUPPORTED_DEV_CHAINS = [berachain.id] as const
-export const SUPPORTED_PROD_CHAINS = [berachain.id] as const
+export const SUPPORTED_DEV_CHAINS = [DEFAULT_CHAIN_ID] as const
+export const SUPPORTED_PROD_CHAINS = [DEFAULT_CHAIN_ID] as const
 
 export const isSupportedChainId = (
   chainId: number | undefined,
@@ -53,6 +62,8 @@ export const getChainIdConfig = (chainId: SupportedChainIds): ChainConfig => {
 export const WRAPPED_NATIVE_TOKEN_ADDRESS: Record<SupportDevChainIds, Address> =
   {
     [berachain.id]: '0x6969696969696969696969696969696969696969',
+    [hyperEvm.id]: '0x5555555555555555555555555555555555555555',
+    [berachainBepolia.id]: '0x6969696969696969696969696969696969696969',
   }
 
 export const RPC_LIST: Record<SupportDevChainIds, Rpc[]> = {
@@ -60,6 +71,14 @@ export const RPC_LIST: Record<SupportDevChainIds, Rpc[]> = {
     { name: 'Berachain', url: 'https://rpc.berachain.com' },
     { name: 'DRPC', url: 'https://berachain.drpc.org' },
     { name: 'Blockpi', url: 'https://berachain.blockpi.network/v1/rpc/public' },
+  ],
+  [hyperEvm.id]: [
+    { name: 'HyperEVM', url: 'https://rpc.hyperliquid.xyz/evm' },
+    { name: 'hlfinance', url: 'https://rpc.hyperlend.finance' },
+    { name: 'DRPC', url: 'https://hyperliquid.drpc.org' },
+  ],
+  [berachainBepolia.id]: [
+    { name: 'Berachain Bepolia', url: 'https://bepolia.berachain.com' }, //todo to fill it right
   ],
 }
 
@@ -78,6 +97,29 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
       '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
     ],
   },
+  [berachainBepolia.id]: {
+    OB_API_BASE_URL:
+      'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+    BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
+    OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
+    CHAIN_NAME: 'Berachain',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [
+      '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
+      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
+    ],
+  },
+  [hyperEvm.id]: {
+    OB_API_BASE_URL: 'https://internal-gateway-hyperevm-dev.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x',
+    BOOGA_TOKEN_ADDRESS: '0x',
+    OOGA_REWARDS_ADDRESS: '0x',
+    CHAIN_NAME: 'HyperEVM',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [],
+  },
 }
 
 export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
@@ -93,6 +135,28 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
       '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
       '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
     ],
+  },
+  [berachainBepolia.id]: {
+    OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
+    OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+    BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
+    OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
+    CHAIN_NAME: 'Berachain',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [
+      '0xC52957669c712a0B6e1a04Da541e76c573130697', // berachain
+      '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
+      '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
+    ],
+  },
+  [hyperEvm.id]: {
+    OB_API_BASE_URL: 'https://internal-gateway-hyperevm-dev.up.railway.app',
+    OOGA_TOKEN_ADDRESS: '0x',
+    BOOGA_TOKEN_ADDRESS: '0x',
+    OOGA_REWARDS_ADDRESS: '0x',
+    CHAIN_NAME: 'HyperEVM',
+    HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
+    SPECIAL_TOKENS: [],
   },
 }
 

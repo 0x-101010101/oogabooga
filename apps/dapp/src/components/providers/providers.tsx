@@ -3,10 +3,12 @@ import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
 import {
   CONFIG,
+  DEFAULT_CHAIN,
   POSTHOG_KEY,
   RPC_LIST,
   WALLET_CONNECT_PROJECT_ID,
 } from '@/config/env'
+import { hyperEvm } from '@oogabooga/core'
 import { type Chain, getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
   berasigWallet,
@@ -25,7 +27,7 @@ import { http, WagmiProvider, fallback } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 
 //check wallet connect in case adding new chains - it could lead to a bug if transport is not added
-export const appChains: [Chain, ...Chain[]] = [berachain]
+export const appChains: [Chain, ...Chain[]] = [DEFAULT_CHAIN]
 
 export const config = getDefaultConfig({
   appName: 'Ooga Booga',
@@ -39,6 +41,7 @@ export const config = getDefaultConfig({
     [berachain.id]: fallback(
       RPC_LIST[berachain.id].map((rpc) => http(rpc.url)),
     ),
+    [hyperEvm.id]: fallback(RPC_LIST[hyperEvm.id].map((rpc) => http(rpc.url))),
   },
   wallets: [
     {
@@ -49,7 +52,7 @@ export const config = getDefaultConfig({
         binanceWallet,
         coinbaseWallet,
         rabbyWallet,
-        walletConnectWallet,
+        ...(DEFAULT_CHAIN.id === hyperEvm.id ? [] : [walletConnectWallet]),
       ],
     },
   ],

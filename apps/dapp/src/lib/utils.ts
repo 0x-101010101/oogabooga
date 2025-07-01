@@ -1,6 +1,7 @@
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
 import {
+  DEFAULT_CHAIN,
   DEFAULT_CHAIN_ID,
   IS_DEV_ENV,
   type SupportedChainIds,
@@ -9,7 +10,7 @@ import {
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
 import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
 import type { PriceData, Signature } from '@/lib/types'
-import { toLowerCaseAddress } from '@oogabooga/core'
+import { hyperEvm, toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { readContracts } from '@wagmi/core'
@@ -215,14 +216,18 @@ export const getExplorerLink = (
 ): string => {
   let explorerLink = ''
   const curChainId = Number(chainId)
-  if (curChainId === arbitrum.id) {
+  if (curChainId === hyperEvm.id) {
+    explorerLink = 'https://www.hyperscan.com'
+  } else if (curChainId === arbitrum.id) {
     explorerLink = arbitrum.blockExplorers.default.url
   } else if (curChainId === arbitrumSepolia.id) {
     explorerLink = arbitrumSepolia.blockExplorers.default.url
   } else if (curChainId === berachain.id) {
     explorerLink = berachain.blockExplorers.default.url
   } else {
-    explorerLink = berachain.blockExplorers.default.url
+    if (DEFAULT_CHAIN.blockExplorers?.default.url) {
+      explorerLink = DEFAULT_CHAIN.blockExplorers?.default.url
+    } else return '#'
   }
 
   if (type === 'address') {
@@ -406,8 +411,8 @@ export const getTwitterUsername = (twitterLink: string): string | null => {
   return match ? match[1] : null
 }
 
-export const isBerachainMainnet = (chainId: number | undefined) =>
-  chainId === berachain.id
+export const isAppChain = (chainId: number | undefined) =>
+  chainId === DEFAULT_CHAIN.id
 
 export const formatSourceName = (source: string) => {
   if (source === 'Bex') return 'BeraSwap'

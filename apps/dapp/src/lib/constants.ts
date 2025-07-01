@@ -1,6 +1,6 @@
 import type { Token } from '@/api/ob-api/types'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
-import {} from '@/config/env'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import {
   type ErrorType,
   type FootLink,
@@ -8,6 +8,7 @@ import {
   TokenAmountControlTypes,
   type TransactionStatus,
 } from '@/lib/types'
+import { hyperEvm } from '@oogabooga/core'
 import { zeroAddress } from 'viem'
 
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
@@ -69,16 +70,29 @@ export const TOAST_LABELS: Record<
   tokenNotification: 'Token Notification',
 }
 
-export const DEFAULT_FROM_TOKEN = {
-  decimals: 18,
-  symbol: 'BERA',
-  name: 'BERA Token',
-  isNative: true,
-  tokenURI: 'https://images.oogabooga.io/bera.png',
-  address: zeroAddress,
-  tags: ['bluechip'],
-  onTwap: false,
-} satisfies Token
+export const DEFAULT_FROM_TOKEN = (
+  DEFAULT_CHAIN_ID === hyperEvm.id
+    ? {
+        decimals: 18,
+        symbol: 'HYPE',
+        name: 'Hyperliquid',
+        isNative: true,
+        address: zeroAddress,
+        tokenURI: '',
+        tags: ['bluechip'],
+        onTwap: false,
+      }
+    : {
+        decimals: 18,
+        symbol: 'BERA',
+        name: 'BERA Token',
+        isNative: true,
+        tokenURI: 'https://images.oogabooga.io/bera.png',
+        address: zeroAddress,
+        tags: ['bluechip'],
+        onTwap: false,
+      }
+) satisfies Token
 
 export const DEFAULT_DCA_FROM_TOKEN = {
   decimals: 18,
@@ -102,16 +116,29 @@ export const HONEY_TOKEN = {
   onTwap: true,
 } satisfies Token
 
-export const DEFAULT_TO_TOKEN = {
-  decimals: 18,
-  symbol: 'OOGA',
-  name: 'OOGA BOOGA',
-  isNative: false,
-  tokenURI: '/ooga-logo-actual.png',
-  address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
-  tags: ['bluechip', 'featured'],
-  onTwap: true,
-} as Token
+export const DEFAULT_TO_TOKEN = (
+  DEFAULT_CHAIN_ID === hyperEvm.id
+    ? {
+        decimals: 6,
+        symbol: 'USD₮0',
+        name: 'USD₮0',
+        isNative: false,
+        tokenURI: '',
+        address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+        tags: ['stablecoins'],
+        onTwap: true,
+      }
+    : {
+        decimals: 18,
+        symbol: 'OOGA',
+        name: 'OOGA BOOGA',
+        isNative: false,
+        tokenURI: '/ooga-logo-actual.png',
+        address: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
+        tags: ['bluechip', 'featured'],
+        onTwap: true,
+      }
+) as Token
 
 export const SOCIAL_MEDIA_LINKS: Record<SocialMedia, string> = {
   twitter: 'https://twitter.com/0xoogabooga',

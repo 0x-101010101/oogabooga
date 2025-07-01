@@ -1,7 +1,6 @@
 'use client'
 
 import Confetti from '@/components/confeti/confetti'
-import TestnetBanner from '@/components/testbet-banner/testnet-banner'
 import TokenRoutes from '@/components/token-route/token-routes'
 import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
 import { useTradeData } from '@/hooks/trade-data/use-trade-data'
@@ -29,7 +28,6 @@ const SwapFormWrapper = () => {
     >
       <div className="flex flex-col lg:flex-row justify-center items-center">
         <div className="flex flex-col gap-1 px-2">
-          <TestnetBanner />
           <div className="flex flex-col lg:flex-row gap-3">
             <SwapForm
               tradeData={tradeData}

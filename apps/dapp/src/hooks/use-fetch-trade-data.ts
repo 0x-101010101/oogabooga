@@ -7,7 +7,7 @@ import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { mapData } from '@/lib/swap'
-import { isBerachainMainnet, isEqualAddress } from '@/lib/utils'
+import { isAppChain, isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 import { useQuery } from '@tanstack/react-query'
@@ -83,9 +83,7 @@ export const useFetchTradeData = () => {
     queryKey: ['TradeDataQueryKey', chainIdKey],
     queryFn: () => getTradeData(chainIdKey, params),
     enabled:
-      (IS_DEV_ENV
-        ? enabled
-        : (isBerachainMainnet(chainId) || !chainId) && enabled) &&
+      (IS_DEV_ENV ? enabled : (isAppChain(chainId) || !chainId) && enabled) &&
       !isFrozenTradeData &&
       tokenAmount !== '0',
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,

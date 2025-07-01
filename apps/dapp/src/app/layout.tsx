@@ -8,7 +8,7 @@ import NotificationBanner from '@/components/notification-banner/notification-ba
 import { Providers } from '@/components/providers/providers'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { Toaster } from '@/components/ui/toaster'
-import { CONFIG } from '@/config/env'
+import { CONFIG, DEFAULT_CHAIN } from '@/config/env'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -17,12 +17,12 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Ooga Booga',
-  description: 'Berachain’s Native Liquidity Aggregator',
+  description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
   metadataBase: new URL(CONFIG.OB_URL),
-  keywords: 'Berachain, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi',
+  keywords: `${DEFAULT_CHAIN.name}, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi`,
   robots: 'index, follow',
   openGraph: {
-    description: 'Berachain’s Native Liquidity Aggregator',
+    description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
     title: 'Ooga Booga',
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     title: 'Ooga Booga',
-    description: 'Berachain’s Native Liquidity Aggregator',
+    description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
     images: ['/social-preview.png'],
   },
 }

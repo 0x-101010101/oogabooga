@@ -1,5 +1,4 @@
 'use client'
-import ChainSelector from '@/components/chain-selector/chain-selector'
 import HeaderBanner from '@/components/header/header-banner'
 import MobileNavigation from '@/components/header/navigation/mobile-navigation'
 import { Navigation } from '@/components/header/navigation/navigation'
@@ -11,7 +10,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 export function Header() {
-  const { chainId, address, isChainSelector } = useObConfig()
+  const { address } = useObConfig()
 
   return (
     <>
@@ -38,17 +37,9 @@ export function Header() {
 
           <div className="flex flex-row gap-2 items-center">
             <div
-              className={`h-[50px] rounded-lg ${isChainSelector && 'lg:border'} justify-start items-center lg:p-2 flex flex-row gap-2`}
+              className={`h-[50px] rounded-lg justify-start items-center lg:p-2 flex flex-row gap-2`}
             >
               <SoundButton />
-              {isChainSelector && (
-                <>
-                  {chainId && (
-                    <div className="h-full border-r ml-1 hidden lg:flex" />
-                  )}
-                  <ChainSelector />
-                </>
-              )}
             </div>
 
             <ObConnectButton

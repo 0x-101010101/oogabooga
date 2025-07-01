@@ -3,7 +3,6 @@ import DcaFormBanner from '@/app/twap/components/dca-form-banner'
 import DcaForm from '@/app/twap/components/dca-form/dca-form'
 import OrdersTracker from '@/app/twap/components/orders-tracker/orders-tracker'
 import Confetti from '@/components/confeti/confetti'
-import TestnetBanner from '@/components/testbet-banner/testnet-banner'
 import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
 import { useTwap } from '@/hooks/twap/use-twap'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
@@ -43,7 +42,6 @@ const DcaFormWrapper = () => {
     <>
       <div className="px-5 md:px-0 flex flex-col lg:flex-row justify-center items-center">
         <div className="flex flex-col w-fit">
-          <TestnetBanner />
           <DcaFormBanner
             twapAccount={twapAccount}
             hasEnoughBooga={hasSufficientBooga}

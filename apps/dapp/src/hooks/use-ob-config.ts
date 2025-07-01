@@ -10,8 +10,8 @@ import {
   getChainIdConfig,
   isSupportedChainId,
 } from '@/config/env'
-import { isBerachainMainnet } from '@/lib/utils'
 import type { Address } from 'viem'
+import { berachain } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
 interface UseObConfigReturnType {
@@ -95,7 +95,7 @@ export const useObConfig = (): UseObConfigReturnType => {
 
   const chainIdKey = chainId ?? DEFAULT_CHAIN_ID
 
-  const isMainnet = isBerachainMainnet(chainId)
+  const isBerachain = chainId === berachain.id
 
   const HEADER_NAVIGATION_LINKS: {
     label: NavigationLabels
@@ -103,7 +103,7 @@ export const useObConfig = (): UseObConfigReturnType => {
     imgSrc?: string
     dropDownContent?: { label: string; url: string }[]
   }[] =
-    isMainnet || !chainId
+    isBerachain || !chainId
       ? [
           { label: NavigationLabels.Trade, address: '/' },
           { label: NavigationLabels.Bond, address: '/bond' },
@@ -113,10 +113,10 @@ export const useObConfig = (): UseObConfigReturnType => {
         ]
       : [
           { label: NavigationLabels.Trade, address: '/' },
-          { label: NavigationLabels.Bond, address: '/bond' },
-          { label: NavigationLabels.Explorer, address: '/explorer' },
-          { label: NavigationLabels.Analytics, address: '/analytics' },
-          { label: NavigationLabels.TWAP, address: '/twap' },
+          // { label: NavigationLabels.Bond, address: '/bond' },
+          // { label: NavigationLabels.Explorer, address: '/explorer' },
+          // { label: NavigationLabels.Analytics, address: '/analytics' },
+          // { label: NavigationLabels.TWAP, address: '/twap' },
         ]
 
   return {

@@ -88,6 +88,8 @@ export const getAccount = (privateKey: Hex) => privateKeyToAccount(privateKey)
 
 export const getChain = (chainId: number) => {
   for (const chain of Object.values(chains)) {
+    if (chainId === hyperEvm.id) return hyperEvm
+
     if ('id' in chain) {
       if (chain.id === chainId) {
         return chain

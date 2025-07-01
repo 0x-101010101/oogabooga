@@ -8,7 +8,7 @@ import {
   isSpecialToken,
   type mapData,
 } from '@/lib/swap'
-import { formatBigIntTokenAmount, isBerachainMainnet } from '@/lib/utils'
+import { formatBigIntTokenAmount, isAppChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
@@ -114,7 +114,7 @@ export const useSpecialTokensSimulation = (
       isSpecialTokens &&
       data?.status === 'Success' &&
       !!chainId &&
-      (IS_DEV_ENV ? true : isBerachainMainnet(chainId)),
+      (IS_DEV_ENV ? true : isAppChain(chainId)),
   })
 
   return {

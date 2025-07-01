@@ -29,10 +29,12 @@ export const workerPool = workerpool.pool(workerPath, {
   minWorkers: MIN_WORKERS,
   maxWorkers: NUM_WORKERS,
   emitStdStreams: false,
+  // @ts-ignore
   onCreateWorker: (arg) => {
     logger.info('Worker created')
     return arg
   },
+  // @ts-ignore
   onTerminateWorker: (arg) => {
     logger.info('Worker terminated')
     return arg

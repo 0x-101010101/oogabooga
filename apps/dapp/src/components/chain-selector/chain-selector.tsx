@@ -7,7 +7,7 @@ import {
 import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
-import { isBerachainMainnet } from '@/lib/utils'
+import { isAppChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import Image from 'next/image'
 import { useEffect } from 'react'
@@ -49,14 +49,14 @@ const ChainSelector = () => {
       onValueChange={changeChain}
     >
       <SelectTrigger
-        className={`${isBerachainMainnet(chainId) ? 'w-[150px]' : 'w-[130px]'} `}
+        className={`${isAppChain(chainId) ? 'w-[150px]' : 'w-[130px]'} `}
       >
         <div className="flex flex-row">
           <Image
-            src={`/logos/berachain.${isBerachainMainnet(chainId) ? 'png' : 'svg'}`}
+            src={`/logos/berachain.${isAppChain(chainId) ? 'png' : 'svg'}`}
             alt="Berachain"
-            width={isBerachainMainnet(chainId) ? 30 : 23}
-            height={isBerachainMainnet(chainId) ? 30 : 23}
+            width={isAppChain(chainId) ? 30 : 23}
+            height={isAppChain(chainId) ? 30 : 23}
             className="mr-2"
           />
           <p className="leading-[30px] m-0">
@@ -72,10 +72,10 @@ const ChainSelector = () => {
             <SelectItem key={curChainId} value={curChainId}>
               <div className="flex flex-row">
                 <Image
-                  src={`/logos/berachain.${isBerachainMainnet(curChainId) ? 'png' : 'svg'}`}
+                  src={`/logos/berachain.${isAppChain(curChainId) ? 'png' : 'svg'}`}
                   alt="Berachain"
-                  width={isBerachainMainnet(curChainId) ? 30 : 23}
-                  height={isBerachainMainnet(curChainId) ? 30 : 23}
+                  width={isAppChain(curChainId) ? 30 : 23}
+                  height={isAppChain(curChainId) ? 30 : 23}
                   className="mr-2"
                 />
                 <p className="leading-[30px] m-0">
