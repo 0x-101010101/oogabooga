@@ -302,7 +302,7 @@ createElysiaCore({
         query.env === 'production',
         query.chainId,
         query.slippage,
-        query.liquidityProviders,
+        query.liquidityProviders as LiquidityProviders,
         query.deviationTolerance,
       )
 
@@ -323,21 +323,7 @@ createElysiaCore({
         tokenOut: tAddress(),
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
-        liquidityProviders: t.Optional(
-          t.Array(
-            t.Enum(
-              Object.values(LIQUIDITY_PROVIDERS_BY_CHAIN).reduce(
-                (curr, acc) => {
-                  return {
-                    ...acc,
-                    curr,
-                  }
-                },
-                {},
-              ),
-            ),
-          ),
-        ),
+        liquidityProviders: t.Optional(tLiquidityProvidersAllSchema()),
         deviationTolerance: t.Optional(
           t.Number({
             exclusiveMinimum: 0,
