@@ -9,6 +9,7 @@ import { logger } from '@oogabooga/core/logger'
 import {
   ChainId,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
+  type LiquidityProviders,
   tLiquidityProvidersAllSchema,
 } from '@oogabooga/graph'
 import { checkBalances } from './balance-check'
@@ -125,7 +126,7 @@ createElysiaCore({
         query.env === 'production',
         query.chainId,
         query.slippage,
-        query.liquidityProviders,
+        query.liquidityProviders as LiquidityProviders,
       )
 
       if (!success) {

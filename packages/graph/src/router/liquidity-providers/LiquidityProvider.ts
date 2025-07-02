@@ -81,9 +81,13 @@ export function tLiquidityProvidersSchema(chainId: ChainId) {
 
 export function tLiquidityProvidersAllSchema() {
   return t.Union([
-    t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN])),
-    t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN_BEPOLIA])),
-    t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM])),
+    t.Array(
+      t.Enum({
+        ...LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN],
+        ...LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN_BEPOLIA],
+        ...LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM],
+      }),
+    ),
   ])
 }
 
