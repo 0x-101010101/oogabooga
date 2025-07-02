@@ -166,7 +166,7 @@ export class BexExtractor {
           factory.beraCrocMultiSwap,
         )
         return {
-          poolCode: new BexCrocSwapPoolCode(pool, factory.provider),
+          poolCode: new BexCrocSwapPoolCode(pool),
           latestBlock: poolData.blockNumber,
         }
       },

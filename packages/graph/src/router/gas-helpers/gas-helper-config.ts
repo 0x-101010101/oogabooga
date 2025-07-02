@@ -121,12 +121,8 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
 export function getExecutorPathId(
   inputToken: string,
   outputToken: string,
-  chainId: number,
 ): ExecutorPathId {
-  const wbera =
-    chainId === ChainId.BERACHAIN_BARTIO
-      ? WNATIVE[ChainId.BERACHAIN_BARTIO].address
-      : WNATIVE[ChainId.BERACHAIN].address
+  const wbera = WNATIVE[ChainId.BERACHAIN].address
 
   if (inputToken === zeroAddress && outputToken === wbera) {
     return executorPathIds[1]
@@ -152,9 +148,8 @@ export function getTradeGasUnitEstimation(
 ) {
   const inputToken = from.address
   const outputToken = to.address
-  const chainId = from.chainId as number
 
-  const poolId = getExecutorPathId(inputToken, outputToken, chainId)
+  const poolId = getExecutorPathId(inputToken, outputToken)
   const baseCostForTransaction = executorPathGas[poolId]
   return baseCostForTransaction + gasSpent
 }

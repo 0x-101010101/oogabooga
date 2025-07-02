@@ -1,6 +1,6 @@
 import type { WebAddress } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
-import type { BexCrocSwapPoolCode, LiquidityProviders } from '@oogabooga/graph'
+import type { BexCrocSwapPoolCode } from '@oogabooga/graph'
 import type { PoolIdx } from '@oogabooga/graph/tines'
 import { Address as zAddress } from 'abitype/zod'
 import type { Address } from 'viem'
@@ -17,7 +17,6 @@ export type FactoryBex = {
   crocSwapDex: Address
   // e.g subgraphUrl: https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn
   subgraphUrl: WebAddress
-  provider: LiquidityProviders.Bex
 }
 
 export type PoolCacheRecord = {

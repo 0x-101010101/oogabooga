@@ -1,5 +1,5 @@
 import { getLiquidityProvidersList } from '@/api/ob-api/ob-api'
-import type { LiquidityProvider } from '@/api/ob-api/types'
+import { type LiquidityProvider, isProviderInList } from '@/api/ob-api/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useQuery } from '@tanstack/react-query'
@@ -23,7 +23,8 @@ export const useFetchLiquidityProviders = () => {
   useEffect(() => {
     if (data) {
       const newLiquidityProviders = data.filter(
-        (provider: LiquidityProvider) => !liquidityProviders.includes(provider),
+        (provider: LiquidityProvider) =>
+          !isProviderInList(liquidityProviders, provider),
       )
 
       const updatedSelectedLiquidityProviders =
@@ -31,12 +32,14 @@ export const useFetchLiquidityProviders = () => {
           data.includes(provider),
         )
 
-      setLiquidityProviders([...data])
+      setLiquidityProviders(Object.assign([], data))
       // once user add liq providers first time, we should select all them by default, once we add new liq providers we adding it to the selected ones
-      setSelectedLiquidityProviders([
-        ...updatedSelectedLiquidityProviders,
-        ...newLiquidityProviders,
-      ])
+      setSelectedLiquidityProviders(
+        Object.assign(
+          [],
+          updatedSelectedLiquidityProviders.concat(newLiquidityProviders),
+        ),
+      )
     }
   }, [data])
 

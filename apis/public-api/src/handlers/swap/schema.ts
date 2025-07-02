@@ -1,5 +1,5 @@
 import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
-import { LiquidityProviders, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { WNATIVE_ADDRESS, tLiquidityProvidersSchema } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '../../config'
@@ -35,18 +35,8 @@ export const swapQuery = t.Object({
         'Slippage tolerance in decimal between 0 (0%) and 1 (100%), default 0.02 (=2%)',
     }),
   ),
-  liquiditySources: t.Optional(
-    t.Array(t.Enum(LiquidityProviders), {
-      description:
-        'Specify which liquidity sources to use on path finding. Otherwise all will be used by default',
-    }),
-  ),
-  liquiditySourcesBlacklist: t.Optional(
-    t.Array(t.Enum(LiquidityProviders), {
-      description:
-        'Specify which liquidity sources to not use on path finding. Otherwise all will be used by default',
-    }),
-  ),
+  liquiditySources: t.Optional(tLiquidityProvidersSchema(CHAIN_ID)),
+  liquiditySourcesBlacklist: t.Optional(tLiquidityProvidersSchema(CHAIN_ID)),
   poolBlacklist: t.Optional(
     t.Array(tAddress(), {
       description:

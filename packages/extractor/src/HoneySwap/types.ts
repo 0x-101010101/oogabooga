@@ -1,21 +1,32 @@
-import type {
-  HoneySwapPoolCode,
-  HoneySwapPoolCodeV2,
-  LiquidityProviders,
+import {
+  ChainId,
+  type ChainLiquidityProviders,
+  type HoneySwapPoolCode,
+  type HoneySwapPoolCodeV2,
 } from '@oogabooga/graph'
 import type { RToken } from '@oogabooga/graph/tines'
 import type { Address, Hex } from 'viem'
 
+export const HoneySwapSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type HoneySwapSupportedChainIds =
+  (typeof HoneySwapSupportedChainIds)[number]
+
+export const HoneySwapV2SupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type HoneySwapV2SupportedChainIds =
+  (typeof HoneySwapV2SupportedChainIds)[number]
+
 export type FactoryHoneySwap = {
   honeyFactory: Address
   honey: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<HoneySwapSupportedChainIds>
 }
 
 export type FactoryHoneySwapV2 = {
   honeyFactory: Address
   honey: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<HoneySwapV2SupportedChainIds>
 } & { pythBaseEndpoint: string; pythRetryInterval: number }
 
 type HoneySwapPool<TVersion> = {

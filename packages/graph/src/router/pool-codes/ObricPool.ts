@@ -1,15 +1,19 @@
 import { getAddress, isAddressEqual } from 'viem'
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, ObricRPool, RouteLeg } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-export class ObricPoolCode extends PoolCode<ObricRPool> {
+// Obric is only available on BERACHAIN chains
+type ObricChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class ObricPoolCode extends PoolCode<ObricRPool, ObricChainId> {
   constructor(pool: ObricRPool) {
     super(
       pool,
-      LiquidityProviders.Obric,
-      `${LiquidityProviders.Obric} ${pool.fee}`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Obric,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Obric} ${pool.fee}`,
     )
   }
 

@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
-import { computeSushiSwapV3PoolAddress } from '@oogabooga/graph'
+import { ChainId, computeSushiSwapV3PoolAddress } from '@oogabooga/graph'
 import type { Token } from '@oogabooga/graph/currency'
-import type { LiquidityProviders, PoolCode } from '@oogabooga/graph/router'
+import type { ChainLiquidityProviders, PoolCode } from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
 import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
@@ -26,9 +26,13 @@ const izumiFeeSpaceMap: FeeSpacingMap = {
   10_000: 200,
 }
 
+export const IzumiSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type IzumiSupportedChainIds = (typeof IzumiSupportedChainIds)[number]
+
 export interface FactoryIzumi {
   address: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<IzumiSupportedChainIds>
   initCodeHash: string
   deployer?: Address
   feeSpacingMap?: FeeSpacingMap

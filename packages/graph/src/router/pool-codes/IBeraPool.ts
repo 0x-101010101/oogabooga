@@ -1,11 +1,19 @@
+import { ChainId } from '../../chain/index.js'
 import type { IBeraRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class IBeraPoolCode extends PoolCode<IBeraRPool> {
+// IBera is only available on BERACHAIN chains
+type IBeraChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class IBeraPoolCode extends PoolCode<IBeraRPool, IBeraChainId> {
   constructor(pool: IBeraRPool) {
-    super(pool, LiquidityProviders.IBera, LiquidityProviders.IBera)
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].IBera,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].IBera,
+    )
   }
 
   override getStartPoint(): string {

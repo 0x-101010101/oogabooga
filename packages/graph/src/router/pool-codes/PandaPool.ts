@@ -1,14 +1,18 @@
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, PandaRPool, RouteLeg } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class PandaPoolCode extends PoolCode<PandaRPool> {
+// KodiakPanda is only available on BERACHAIN chains
+type PandaChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class PandaPoolCode extends PoolCode<PandaRPool, PandaChainId> {
   constructor(pool: PandaRPool) {
     super(
       pool,
-      LiquidityProviders.KodiakPanda,
-      `${LiquidityProviders.KodiakPanda} ${(pool?.buyFee || 0) * 100}|${(pool.sellFee || 0) * 100}%`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].KodiakPanda,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].KodiakPanda} ${(pool?.buyFee || 0) * 100}|${(pool.sellFee || 0) * 100}%`,
     )
   }
 

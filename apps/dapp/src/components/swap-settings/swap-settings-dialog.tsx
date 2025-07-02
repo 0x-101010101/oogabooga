@@ -46,7 +46,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
     }
 
     if (!selectedLiquidityProviders.length) {
-      setSelectedLiquidityProviders([...liquidityProviders])
+      setSelectedLiquidityProviders(Object.assign([], liquidityProviders))
     }
 
     setOpen(open)

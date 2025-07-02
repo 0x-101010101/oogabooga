@@ -64,3 +64,17 @@ export type Notification = Awaited<
 >[number]
 
 export type TwapAccount = ExtractElysiaReturn<typeof getTwapAccountData>
+
+export function isProviderInList(
+  providers: LiquidityProvidersType,
+  provider: LiquidityProvider,
+): boolean {
+  return (providers as readonly LiquidityProvider[]).includes(provider)
+}
+
+export function getProviderIndex(
+  providers: LiquidityProvidersType,
+  provider: LiquidityProvider,
+): number {
+  return (providers as readonly LiquidityProvider[]).indexOf(provider)
+}

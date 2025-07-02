@@ -32,7 +32,7 @@ export async function internalRouterSwapQuery(
     amount: bigint
     to: Address
     maxSlippage: number
-    liquidityProviders: LiquidityProviders[]
+    liquidityProviders: LiquidityProviders
     isProd: boolean
     chainId: string
   },
@@ -89,18 +89,16 @@ export async function internalRouterSwapQuery(
 
   return safeResult({
     ...tradeData,
-    liquidityProviders: new Set(
-      tradeData.route.map((x) => x.liquidityProvider as LiquidityProviders),
-    )
+    liquidityProviders: new Set(tradeData.route.map((x) => x.liquidityProvider))
       .values()
-      .toArray(),
+      .toArray() as LiquidityProviders,
   })
 }
 
 export async function extractorInsightsQuery(
   extractor: ExtractorAPIClient,
   routedPools: Address[],
-  liquidityProviders: LiquidityProviders[],
+  liquidityProviders: LiquidityProviders,
 ) {
   const [err, insightsQuery] = await safeTry(
     extractor['provider-insights'].get({
@@ -145,7 +143,7 @@ export async function publicRouterSwapQuery(
     amount: bigint
     to: Address
     maxSlippage: number
-    liquidityProviders: LiquidityProviders[]
+    liquidityProviders: LiquidityProviders
     isProd: boolean
     chainId: string
   },
@@ -205,11 +203,9 @@ export async function publicRouterSwapQuery(
   return safeResult({
     ...tradeData,
     routerArgs: { ...tradeData.routerParams, txdata: tradeData.tx.data },
-    liquidityProviders: new Set(
-      tradeData.route.map((x) => x.liquiditySource as LiquidityProviders),
-    )
+    liquidityProviders: new Set(tradeData.route.map((x) => x.liquiditySource))
       .values()
-      .toArray(),
+      .toArray() as LiquidityProviders,
   })
 }
 

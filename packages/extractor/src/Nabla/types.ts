@@ -1,10 +1,13 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph'
 import type { Address } from 'viem'
 
+export const NablaSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type NablaSupportedChainIds = (typeof NablaSupportedChainIds)[number]
+
 export type FactoryNabla = {
-  liquidityProvider: LiquidityProviders
   portal: Address
   pythOracleEndpoint: string
   pythPollingInterval: number

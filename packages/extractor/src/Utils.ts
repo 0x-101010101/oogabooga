@@ -1,4 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
+import type { ChainId } from '@oogabooga/graph'
+import type { PublicClient } from 'viem'
 
 export const DEFAULT_TIMEOUT = 30 * 1000
 
@@ -42,4 +44,19 @@ export async function repeat<RetType>(
     }
   }
   return await action()
+}
+
+export function getValidatedChainId<T extends ChainId = ChainId>(
+  client: PublicClient,
+  supportedChains: readonly T[],
+): T {
+  if (!client.chain) {
+    throw Error('Chain not available')
+  }
+
+  if (!supportedChains.includes(client.chain.id as T)) {
+    throw Error('Chain id not supported')
+  }
+
+  return client.chain.id as T
 }

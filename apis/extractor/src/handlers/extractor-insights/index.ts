@@ -1,6 +1,7 @@
+import { Elysia, t } from '@oogabooga/core/elysia'
 import { _ } from '@oogabooga/core/radash'
-import { LiquidityProviders } from '@oogabooga/graph'
-import { Elysia, t } from 'elysia'
+import { tLiquidityProvidersSchema } from '@oogabooga/graph'
+import { CHAIN_ID } from '../../config'
 import extractor from '../../extractor'
 
 export const extractorInsights = new Elysia()
@@ -15,15 +16,15 @@ export const extractorInsights = new Elysia()
         return error(400, 'At least one provider must be specified')
       }
       return _.group(
-        extractor
-          .getCurrentPoolCodes()
-          .filter((poolCode) => providers.includes(poolCode.liquidityProvider)),
+        extractor.getCurrentPoolCodes().filter((poolCode) => {
+          return (providers as string[]).includes(poolCode.liquidityProvider) // todo needs to change extractor typing to fully support this
+        }),
         ({ liquidityProvider }) => liquidityProvider,
       )
     },
     {
       query: t.Object({
-        providers: t.Array(t.Enum(LiquidityProviders)),
+        providers: tLiquidityProvidersSchema(CHAIN_ID),
       }),
     },
   )

@@ -4,7 +4,6 @@ import type { Token } from '@oogabooga/graph/currency'
 import {
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
-  LiquidityProviders,
 } from '@oogabooga/graph/router'
 import {
   BeradromeRPool,
@@ -30,7 +29,6 @@ import { repeat } from './Utils.js'
  */
 export interface FactoryBeradrome {
   address: Address
-  provider: LiquidityProviders
 }
 
 enum PoolStatus {
@@ -506,7 +504,7 @@ export class BeradromeExtractor {
     )
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
-      poolCode: new BeradromePoolCode(pool, LiquidityProviders.Beradrome),
+      poolCode: new BeradromePoolCode(pool),
     }
     this.poolMap.set(args.address.toLowerCase(), poolState)
     if (args.addToCache)
@@ -550,10 +548,7 @@ export class BeradromeExtractor {
       args.token1.toRToken,
       args.frReserve0,
     )
-    const redeemPoolCode = new BeradromeRedeemPoolCode(
-      redeemPool,
-      LiquidityProviders.Beradrome,
-    )
+    const redeemPoolCode = new BeradromeRedeemPoolCode(redeemPool)
     this.redeemPoolMap.set(args.address.toLowerCase(), redeemPoolCode)
     ++this.watchedPools
   }

@@ -1,4 +1,5 @@
 import { zeroAddress } from 'viem'
+import type { ChainId } from '../../chain/index.js'
 import {
   CurveMultitokenPool,
   type CurvePool,
@@ -6,13 +7,16 @@ import {
   type RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class CurvePoolCode extends PoolCode {
+export class CurvePoolCode<T extends ChainId = ChainId> extends PoolCode<
+  CurvePool | CurveMultitokenPool,
+  T
+> {
   constructor(
     pool: CurvePool | CurveMultitokenPool,
-    liquidityProvider: LiquidityProviders,
+    liquidityProvider: ChainLiquidityProviders<T>,
     providerName: string,
   ) {
     super(pool, liquidityProvider, `${providerName} ${(pool?.fee || 0) * 100}%`)

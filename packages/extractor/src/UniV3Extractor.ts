@@ -1,6 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
 import {
-  LiquidityProviders,
+  ChainId,
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
   type PoolCode,
   computeSushiSwapV3PoolAddress,
   computeUniV3ClonePoolAddress,
@@ -27,7 +29,11 @@ import {
   type QualityCheckerCallBackArg,
 } from './QualityChecker.js'
 import { TokenManager } from './TokenManager.js'
-import { UniV3EventsAbi, UniV3PoolWatcher } from './UniV3PoolWatcher.js'
+import {
+  UniV3EventsAbi,
+  UniV3PoolWatcher,
+  type UniV3SupportedChainIds,
+} from './UniV3PoolWatcher.js'
 
 export type FeeSpacingMap = Record<number, number>
 
@@ -40,7 +46,7 @@ export const uniswapFeeSpaceMap: FeeSpacingMap = {
 
 export interface FactoryV3 {
   address: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<UniV3SupportedChainIds>
   feeSpacingMap?: FeeSpacingMap
   deploymentConfig:
     | {
@@ -54,7 +60,6 @@ export interface FactoryV3 {
       }
   tickLens?: Address
 }
-
 interface PoolInfo {
   address: Address
   token0: Token
@@ -416,11 +421,13 @@ export class UniV3Extractor {
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
     const factoryAbi =
-      factory.provider === LiquidityProviders.KittenSwapV3
+      factory.provider ===
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
         ? KITTENSWAPV3_FACTORY_ABI
         : IUniswapV3Factory.abi
     const feeOrTickSpacing =
-      factory.provider === LiquidityProviders.KittenSwapV3
+      factory.provider ===
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
         ? factory.feeSpacingMap?.[fee]
         : fee
     invariant(feeOrTickSpacing, 'Tick spacing not found')

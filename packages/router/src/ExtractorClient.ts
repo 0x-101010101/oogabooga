@@ -3,11 +3,7 @@ import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { IncrementalPricer } from '@oogabooga/graph'
 import type { ChainId } from '@oogabooga/graph/chain'
-import {
-  ADDITIONAL_BASES,
-  BASES_TO_CHECK_TRADES_AGAINST,
-  STABLES,
-} from '@oogabooga/graph/config'
+import { BASES_TO_CHECK_TRADES_AGAINST, STABLES } from '@oogabooga/graph/config'
 import {
   Native,
   Token,
@@ -15,7 +11,7 @@ import {
   WNATIVE_ADDRESS,
 } from '@oogabooga/graph/currency'
 import {
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   type PoolCode,
   deserializePoolsBinary,
   getStaticPoolCodes,
@@ -551,10 +547,6 @@ export class ExtractorClient {
   ): Type[] {
     const common =
       config?.customBases || BASES_TO_CHECK_TRADES_AGAINST[this.chainId] || []
-    const additionalA =
-      ADDITIONAL_BASES[this.chainId]?.[t0.wrapped.address] ?? []
-    const additionalB =
-      ADDITIONAL_BASES[this.chainId]?.[t1.wrapped.address] ?? []
 
     const excludeSet = new Set<Address>(
       (config?.excludedTokens || []).map(toLowerCaseAddress),
@@ -565,8 +557,6 @@ export class ExtractorClient {
       t0.wrapped,
       t1.wrapped,
       ...common,
-      ...additionalA,
-      ...additionalB,
     ]
 
     const filteredTokens = initialTokens.filter(
@@ -596,7 +586,7 @@ export class ExtractorClient {
     return poolCodes.concat(staticPoolCodes)
   }
 
-  getLiquidityProviders(): LiquidityProviders[] {
+  getLiquidityProviders(): ChainLiquidityProviders[] {
     const poolCodes = this.getCurrentPoolCodes()
 
     const liquidityProviders = new Set(

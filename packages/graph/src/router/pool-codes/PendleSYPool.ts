@@ -1,11 +1,21 @@
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, PendleSYRPool, RouteLeg } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-export class PendleSYPoolCode extends PoolCode<PendleSYRPool> {
+// PendleSY is only available on BERACHAIN chains
+type PendleSYChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class PendleSYPoolCode extends PoolCode<PendleSYRPool, PendleSYChainId> {
   constructor(pool: PendleSYRPool) {
-    super(pool, LiquidityProviders.PendleSY, `${LiquidityProviders.PendleSY}`)
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSY,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSY}`,
+    )
   }
 
   override getStartPoint(): string {

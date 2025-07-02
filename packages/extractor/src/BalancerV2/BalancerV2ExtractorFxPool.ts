@@ -8,7 +8,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import {
   BalV2FxPoolPoolCode,
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
@@ -36,6 +36,7 @@ import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { ASSIMILATOR_ABI } from './abi/FxAssimilator.abi'
 import { ORACLE_ABI } from './abi/FxOracle.abi'
 import {
+  type BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type EventTypes,
   type FXAddingFields,
@@ -522,7 +523,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    provider: LiquidityProviders,
+    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalV2FxPoolPoolCode[] {
     const pools: BalV2FxPoolPoolCode[] = []
 
@@ -537,7 +538,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
               routeGasEstimates.BALANCER_V2_WEIGHTED_SELL,
             ),
-            provider,
           ),
         )
 

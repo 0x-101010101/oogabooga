@@ -4,7 +4,7 @@ import type { ChainId } from '../../chain/index.js'
 import type { Token, Type } from '../../currency/index.js'
 import type { MultiRoute } from '../../tines/index.js'
 import type { DataFetcher } from '../data-fetcher.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/LiquidityProvider.js'
 import { Router } from '../router.js'
 
 async function getAPIObject(
@@ -42,7 +42,7 @@ export async function quote1InchV5(
   toTokenAddress: string,
   amount: string,
   gasPrice: number,
-  providers?: LiquidityProviders[],
+  providers?: ChainLiquidityProviders<ChainId>[],
 ): Promise<string> {
   const protocolWhiteList = providers
     ? getProtocols(providers, chainId)
@@ -66,7 +66,7 @@ async function quote1InchV1_4(
   toTokenAddress: string,
   amount: string,
   gasPrice: number,
-  providers?: LiquidityProviders[],
+  providers?: ChainLiquidityProviders<ChainId>[],
 ): Promise<string> {
   const protocolWhiteList = providers
     ? getProtocols(providers, chainId)
@@ -98,7 +98,7 @@ async function route(
   to: Type,
   amount: string,
   gasPrice: number,
-  providers?: LiquidityProviders[],
+  providers?: ChainLiquidityProviders<ChainId>[],
 ): Promise<MultiRoute> {
   return Router.findBestRoute(
     env.dataFetcher.getCurrentPoolCodeMap(from, to),
@@ -111,7 +111,7 @@ async function route(
   )
 }
 
-function getProtocol(_lp: LiquidityProviders, _chainId: ChainId) {
+function getProtocol(_lp: ChainLiquidityProviders<ChainId>, _chainId: ChainId) {
   // let prefix
   // switch (chainId) {
   //   case ChainId.ETHEREUM:
@@ -135,7 +135,10 @@ function getProtocol(_lp: LiquidityProviders, _chainId: ChainId) {
   // }
 }
 
-function getProtocols(lp: LiquidityProviders[], chainId: ChainId): string {
+function getProtocols(
+  lp: ChainLiquidityProviders<ChainId>[],
+  chainId: ChainId,
+): string {
   return lp.map((l) => getProtocol(l, chainId)).join(',')
 }
 
@@ -145,7 +148,7 @@ export async function test(
   to: Type,
   amount: string,
   gasPrice: number,
-  providers?: LiquidityProviders[],
+  providers?: ChainLiquidityProviders<ChainId>[],
 ) {
   const fromAddress = from.isNative ? zeroAddress : (from as Token).address
   const toAddress = to.isNative ? zeroAddress : (to as Token).address

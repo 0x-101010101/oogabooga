@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph'
 import { bHoneyTokenAbi } from '@oogabooga/graph/abi'
-import { BerpPoolCode, type LiquidityProviders } from '@oogabooga/graph/router'
+import { BerpPoolCode } from '@oogabooga/graph/router'
 import { BerpRPool, type RToken } from '@oogabooga/graph/tines'
 import {
   type Address,
@@ -19,7 +19,6 @@ import { TokenManager } from './TokenManager.js'
 export interface FactoryBerp {
   vaultToken: Address
   assetToken: Address
-  provider: LiquidityProviders
 }
 
 const BerpVaultEventListenAbi = [
@@ -317,7 +316,7 @@ export class BerpExtractor {
         maxMint,
         shareToAssetsPrice,
       )
-      const poolCode = new BerpPoolCode(pool, factory.provider)
+      const poolCode = new BerpPoolCode(pool)
 
       this.poolMap.set(pool.address.toLowerCase(), poolCode)
     } catch (e) {

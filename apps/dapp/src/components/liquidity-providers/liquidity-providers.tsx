@@ -1,4 +1,8 @@
-import type { LiquidityProvider } from '@/api/ob-api/types'
+import {
+  type LiquidityProvider,
+  getProviderIndex,
+  isProviderInList,
+} from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatLPName } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -11,7 +15,7 @@ const LiquidityProviders = () => {
     useOBPersistedStore.use.setSelectedLiquidityProviders()
 
   const toggleProvider = (provider: LiquidityProvider) => {
-    const currentIndex = selectedLiquidityProviders.indexOf(provider)
+    const currentIndex = getProviderIndex(selectedLiquidityProviders, provider)
     const newSelected = [...selectedLiquidityProviders]
 
     if (currentIndex === -1) {
@@ -20,14 +24,14 @@ const LiquidityProviders = () => {
       newSelected.splice(currentIndex, 1)
     }
 
-    setSelectedLiquidityProviders([...newSelected])
+    setSelectedLiquidityProviders(Object.assign([], newSelected))
   }
 
   const toggleAllProviders = () => {
     if (selectedLiquidityProviders.length === liquidityProviders.length) {
       setSelectedLiquidityProviders([])
     } else {
-      setSelectedLiquidityProviders([...liquidityProviders])
+      setSelectedLiquidityProviders(Object.assign([], liquidityProviders))
     }
   }
 
@@ -53,7 +57,7 @@ const LiquidityProviders = () => {
           <div key={provider} className="flex items-center mb-2">
             <Checkbox
               id={provider}
-              checked={selectedLiquidityProviders.includes(provider)}
+              checked={isProviderInList(selectedLiquidityProviders, provider)}
               onCheckedChange={() => toggleProvider(provider)}
               className="form-checkbox h-5 w-5 text-blue-600 focus:ring-blue-500"
             />

@@ -3,8 +3,9 @@ import type { ChainId, TestnetChainId } from '../chain/index.js'
 import { publicClientConfig } from '../config/index.js'
 import type { Type } from '../currency/index.js'
 import {
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
   type LiquidityProvider,
-  LiquidityProviders,
 } from './liquidity-providers/LiquidityProvider.js'
 import type { PoolCode } from './pool-codes/index.js'
 
@@ -15,11 +16,20 @@ const isTest =
 
 // Gathers pools info, creates routing in 'incremental' mode
 // This means that new routing recalculates each time new pool fetching data comes
+type DataFetcherSupportedChains = Exclude<
+  ChainId,
+  TestnetChainId | typeof ChainId.HYPER_EVM
+>
+type DataFetcherSupportedLiquidityProviders =
+  ChainLiquidityProviders<DataFetcherSupportedChains>
 export class DataFetcher {
-  chainId: Exclude<ChainId, TestnetChainId>
-  providers: LiquidityProvider[] = []
+  chainId: DataFetcherSupportedChains
+  providers: LiquidityProvider<DataFetcherSupportedChains>[] = []
   // Provider to poolAddress to PoolCode
-  poolCodes: Map<LiquidityProviders, Map<string, PoolCode>> = new Map()
+  poolCodes: Map<
+    DataFetcherSupportedLiquidityProviders,
+    Map<string, PoolCode>
+  > = new Map()
   stateId = 0
   web3Client: PublicClient
 
@@ -52,7 +62,7 @@ export class DataFetcher {
   // }) {
 
   constructor(chainId: ChainId, publicClient?: PublicClient) {
-    this.chainId = chainId as Exclude<ChainId, TestnetChainId>
+    this.chainId = chainId as DataFetcherSupportedChains
     if (!publicClient && !publicClientConfig[this.chainId]) {
       throw new Error(
         `No public client given and no viem config found for chainId ${chainId}`,
@@ -77,15 +87,16 @@ export class DataFetcher {
   }
 
   _providerIsIncluded(
-    lp: LiquidityProviders,
-    liquidity?: LiquidityProviders[],
+    lp: DataFetcherSupportedLiquidityProviders,
+    liquidity?: DataFetcherSupportedLiquidityProviders[],
   ) {
     if (!liquidity) return true
-    if (lp === LiquidityProviders.NativeWrap) return true
+    if (lp === LIQUIDITY_PROVIDERS_BY_CHAIN[this.chainId].NativeWrap)
+      return true
     return liquidity.some((l) => l === lp)
   }
 
-  _setProviders(_providers?: LiquidityProviders[]) {
+  _setProviders(_providers?: DataFetcherSupportedLiquidityProviders[]) {
     // concrete providers
     // this.providers = [new NativeWrapProvider(this.chainId, this.web3Client)]
     // [].forEach((p) => {
@@ -106,7 +117,7 @@ export class DataFetcher {
 
   // Starts pool data fetching
   startDataFetching(
-    providers?: LiquidityProviders[], // all providers if undefined
+    providers?: DataFetcherSupportedLiquidityProviders[], // all providers if undefined
   ) {
     this.stopDataFetching()
     this._setProviders(providers)
@@ -132,7 +143,8 @@ export class DataFetcher {
     // ensure that we only fetch the native wrap pools if the token is the native currency and wrapped native currency
     if (currency0.wrapped.equals(currency1.wrapped)) {
       const provider = this.providers.find(
-        (p) => p.getType() === LiquidityProviders.NativeWrap,
+        (p) =>
+          p.getType() === LIQUIDITY_PROVIDERS_BY_CHAIN[this.chainId].NativeWrap,
       )
       if (provider) {
         await provider.fetchPoolsForToken(
@@ -180,7 +192,9 @@ export class DataFetcher {
   }
 
   // returns the last processed by all LP block number
-  getLastUpdateBlock(providers?: LiquidityProviders[]): number {
+  getLastUpdateBlock(
+    providers?: DataFetcherSupportedLiquidityProviders[],
+  ): number {
     let lastUpdateBlock: number | undefined
     this.providers.forEach((p) => {
       if (this._providerIsIncluded(p.getType(), providers)) {

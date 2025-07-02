@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   type PoolCode,
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
@@ -20,6 +20,7 @@ import {
   globalStateAbi,
   liquidityAbi,
 } from './Algebra.abi.js'
+import type { AlgebraSupportedChainIds } from './AlgebraExtractor.js'
 
 interface PoolSelfState {
   blockNumber: number
@@ -41,7 +42,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
   spacing = 1
   latestEventBlockNumber = 0
 
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: PoolSelfState
@@ -51,7 +52,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
   status: AlgebraPoolWatcherStatus = AlgebraPoolWatcherStatus.Nothing
 
   constructor(
-    provider: LiquidityProviders,
+    provider: ChainLiquidityProviders<AlgebraSupportedChainIds>,
     address: Address,
     tickHelperContract: Address,
     token0: Token,

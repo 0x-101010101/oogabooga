@@ -1,12 +1,20 @@
+import { ChainId } from '../../chain/index.js'
 import type { BerpRPool } from '../../tines/BerpRPool.js'
 import type { MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BerpPoolCode extends PoolCode<BerpRPool> {
-  constructor(pool: BerpRPool, liquidityProvider: LiquidityProviders) {
-    super(pool, liquidityProvider, `${liquidityProvider}`)
+// Berps is only available on BERACHAIN chains
+type BerpChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class BerpPoolCode extends PoolCode<BerpRPool, BerpChainId> {
+  constructor(pool: BerpRPool) {
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Berps,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Berps}`,
+    )
   }
 
   override getStartPoint(): string {

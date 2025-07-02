@@ -1,16 +1,20 @@
-import type { LiquidityProviders, Token } from '@oogabooga/graph'
+import {
+  ChainId,
+  type ChainLiquidityProviders,
+  type Token,
+} from '@oogabooga/graph'
 import type { Address } from 'abitype'
 import type { Hex } from 'viem'
 
 export interface FactoryWasabee {
   address: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
 }
 
 export interface FactoryWasabeeFull {
   address: Address
   deployer: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
   initCodeHash: Hex
 }
 
@@ -50,3 +54,7 @@ export interface WasabeePoolSelfState {
   liquidity: bigint
   sqrtPriceX96: bigint
 }
+
+export const WasabeeSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type WasabeeSupportedChainIds = (typeof WasabeeSupportedChainIds)[number]

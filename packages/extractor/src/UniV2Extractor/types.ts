@@ -1,5 +1,12 @@
-import type { ConstantProductPoolCode } from '@oogabooga/graph'
+import { ChainId, type ConstantProductPoolCode } from '@oogabooga/graph'
 import type { Address } from 'abitype'
+
+export const UniV2SupportedChainIds = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
+
+export type UniV2SupportedChainIds = (typeof UniV2SupportedChainIds)[number]
 
 export enum PoolStatus {
   NoPool = 'NoPool',
@@ -22,7 +29,7 @@ export interface PoolStateAddingPool {
 }
 export interface PoolStateValidPool {
   status: PoolStatus.ValidPool | PoolStatus.UpdatingPool
-  poolCode: ConstantProductPoolCode
+  poolCode: ConstantProductPoolCode<UniV2SupportedChainIds>
 }
 
 export interface PoolCacheRecord {

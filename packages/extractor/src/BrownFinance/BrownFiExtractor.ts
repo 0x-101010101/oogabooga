@@ -534,7 +534,6 @@ export class BrownFiExtractor {
         pool.qti,
         pool.updateFeeData,
       ),
-      this.factory.provider,
     )
   }
 

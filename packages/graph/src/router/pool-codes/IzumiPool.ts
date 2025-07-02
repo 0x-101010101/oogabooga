@@ -1,18 +1,18 @@
+import { ChainId } from '../../chain/index.js'
 import type { IzumiPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class IzumiPoolCode extends PoolCode {
-  constructor(
-    pool: IzumiPool,
-    liquidityProvider: LiquidityProviders,
-    providerName: string,
-  ) {
+// Izumi is only available on BERACHAIN chains
+type IzumiChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class IzumiPoolCode extends PoolCode<IzumiPool, IzumiChainId> {
+  constructor(pool: IzumiPool) {
     super(
       pool,
-      liquidityProvider,
-      `${providerName} ${((pool?.fee || 0) / 1000000) * 100}%`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Izumi,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Izumi} ${((pool?.fee || 0) / 1000000) * 100}%`,
     )
   }
 

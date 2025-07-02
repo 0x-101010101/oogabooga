@@ -1,9 +1,14 @@
 import { z } from '@oogabooga/core/zod'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { ChainId, type ChainLiquidityProviders } from '@oogabooga/graph'
 import type { BalV2PoolCore } from '@oogabooga/graph/tines'
 import { Address as zAddress } from 'abitype/zod'
 import type { Abi, Address, DecodeEventLogReturnType } from 'viem'
 import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
+
+export const BalancerV2SupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type BalancerV2SupportedChainIds =
+  (typeof BalancerV2SupportedChainIds)[number]
 
 export enum SupportedPoolTypes {
   ComposableStable = 'ComposableStable',
@@ -96,7 +101,7 @@ export type PoolCoreMetadata = {
 }
 export type FactoryBalancerV2 = {
   subgraphUrl: string
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>
   vault: Address
 }
 

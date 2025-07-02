@@ -6,8 +6,11 @@ import {
   tBigIntInput,
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from '@oogabooga/graph'
-import { LiquidityProviders } from '@oogabooga/graph/router'
+import {
+  ChainId,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+  tLiquidityProvidersAllSchema,
+} from '@oogabooga/graph'
 import { checkBalances } from './balance-check'
 import { testSwapSingle } from './checker'
 import {
@@ -23,7 +26,6 @@ import {
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
 import { testPricesReliability } from './price-checker'
-
 logger.init('swap-checker-api', 'n/a', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 createElysiaCore({
@@ -148,7 +150,7 @@ createElysiaCore({
         tokenOut: tAddress(),
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
-        liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+        liquidityProviders: t.Optional(tLiquidityProvidersAllSchema()),
         isPublicRouter: t.Optional(
           t.BooleanString({
             default: false,
@@ -241,7 +243,21 @@ createElysiaCore({
         tokenOut: tAddress(),
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
-        liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+        liquidityProviders: t.Optional(
+          t.Array(
+            t.Enum(
+              Object.values(LIQUIDITY_PROVIDERS_BY_CHAIN).reduce(
+                (curr, acc) => {
+                  return {
+                    ...acc,
+                    curr,
+                  }
+                },
+                {},
+              ),
+            ),
+          ),
+        ),
       }),
     },
   )
@@ -306,7 +322,21 @@ createElysiaCore({
         tokenOut: tAddress(),
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
-        liquidityProviders: t.Optional(t.Array(t.Enum(LiquidityProviders))),
+        liquidityProviders: t.Optional(
+          t.Array(
+            t.Enum(
+              Object.values(LIQUIDITY_PROVIDERS_BY_CHAIN).reduce(
+                (curr, acc) => {
+                  return {
+                    ...acc,
+                    curr,
+                  }
+                },
+                {},
+              ),
+            ),
+          ),
+        ),
         deviationTolerance: t.Optional(
           t.Number({
             exclusiveMinimum: 0,

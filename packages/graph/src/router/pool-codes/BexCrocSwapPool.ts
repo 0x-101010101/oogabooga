@@ -1,18 +1,25 @@
+import { ChainId } from '../../chain/index.js'
 import type {
   BexCrocSwapRPool,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapRPool> {
-  constructor(pool: BexCrocSwapRPool, liquidityProvider: LiquidityProviders) {
+// Bex is only available on BERACHAIN chains
+type BexChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class BexCrocSwapPoolCode extends PoolCode<
+  BexCrocSwapRPool,
+  BexChainId
+> {
+  constructor(pool: BexCrocSwapRPool) {
     super(
       pool,
-      liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bex,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bex} ${(pool?.fee || 0) * 100}%`,
     )
   }
 

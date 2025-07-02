@@ -26,7 +26,7 @@ export const testPricesReliability = async (
   isProd: boolean,
   chainId: `${SupportedChainId}`,
   maxSlippage = 0.001,
-  liquidityProviders: LiquidityProviders[] = [],
+  liquidityProviders: LiquidityProviders = [],
   deviationTollerance = 0.01,
 ) => {
   const [swapResults, pricesResults, tokenMetadataResults] = await Promise.all([

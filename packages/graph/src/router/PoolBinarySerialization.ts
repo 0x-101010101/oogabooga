@@ -21,8 +21,7 @@ import {
   ComposableStablePoolCore,
   ComposableStableRPool,
   ConstantProductRPool,
-  type CurveMultitokenCore,
-  CurveMultitokenPool,
+  type CurveMultitokenPool,
   HoneySwapRPool,
   HoneySwapRPoolV2,
   IBeraRPool,
@@ -45,7 +44,7 @@ import {
 } from '../tines/index.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
-import type { LiquidityProviders } from './liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from './liquidity-providers/LiquidityProvider.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import {
   BalV2FxPoolPoolCode,
@@ -648,107 +647,82 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Classic:
         pools[i++] = new ConstantProductPoolCode(
           readCPRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
+          liquidityProvider as ChainLiquidityProviders<ChainId>,
         )
         break
       case PoolTypeIndex.Concentrated:
         pools[i++] = new UniV3PoolCode(
           readUniV3Pool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
+          liquidityProvider as ChainLiquidityProviders<ChainId>,
         )
         break
       case PoolTypeIndex.Bridge:
         pools[i++] = new NativeWrapBridgePoolCode(
           readNativeWrapRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.Curve:
         readCurveRPools(stream, tokensArray).forEach((p) => {
           pools[i++] = new CurvePoolCode(
             p,
-            liquidityProvider as LiquidityProviders,
+            liquidityProvider as ChainLiquidityProviders<ChainId>,
             liquidityProvider,
           )
         })
         break
       case PoolTypeIndex.Izumi:
-        pools[i++] = new IzumiPoolCode(
-          readIzumiRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
-          liquidityProvider,
-        )
+        pools[i++] = new IzumiPoolCode(readIzumiRPool(stream, tokensArray))
         break
       case PoolTypeIndex.Beradrome:
         pools[i++] = new BeradromePoolCode(
           readBeradromeRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.BeradromeRedeem:
         pools[i++] = new BeradromeRedeemPoolCode(
           readBeradromeRedeemRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.Bex:
-        pools[i++] = new BexCrocSwapPoolCode(
-          readBexRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
-        )
+        pools[i++] = new BexCrocSwapPoolCode(readBexRPool(stream, tokensArray))
         break
       case PoolTypeIndex.Berp:
-        pools[i++] = new BerpPoolCode(
-          readBerpRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
-        )
+        pools[i++] = new BerpPoolCode(readBerpRPool(stream, tokensArray))
         break
       case PoolTypeIndex.HoneySwap:
         pools[i++] = new HoneySwapPoolCode(
           readHoneySwapRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.HoneySwapV2:
         pools[i++] = new HoneySwapPoolCodeV2(
           readHoneySwapV2RPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.Marginal:
         pools[i++] = new MarginalPoolCode(
           readMarginalRPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
         )
         break
       case PoolTypeIndex.BalancerV2ComposableStable:
         readBalV2ComposableStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV2ComposableStablePoolCode(
-              p,
-              liquidityProvider as LiquidityProviders,
-            )
+            pools[i++] = new BalancerV2ComposableStablePoolCode(p)
           })
         break
       case PoolTypeIndex.BalancerV2Fx:
         readBalV2FxPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalV2FxPoolPoolCode(
-              p,
-              liquidityProvider as LiquidityProviders,
-            )
+            pools[i++] = new BalV2FxPoolPoolCode(p)
           })
         break
       case PoolTypeIndex.BalancerV2Weighted:
         readBalV2WeightedPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV2WeightedPoolCode(
-              p,
-              liquidityProvider as LiquidityProviders,
-            )
+            pools[i++] = new BalancerV2WeightedPoolCode(p)
           })
         break
       case PoolTypeIndex.WeBera:
@@ -785,20 +759,14 @@ export function deserializePoolsBinary(
         pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
         break
       case PoolTypeIndex.BrownFi: {
-        pools[i++] = new BrownFiPoolCode(
-          readBrownFiPool(stream, tokensArray),
-          liquidityProvider as LiquidityProviders,
-        )
+        pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
         break
       }
       case PoolTypeIndex.Nabla:
         readNablaPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new NablaPoolCode(
-              p,
-              liquidityProvider as LiquidityProviders,
-            )
+            pools[i++] = new NablaPoolCode(p)
           })
         break
       default:
@@ -1551,76 +1519,21 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     ['liquidityProvider', 'poolName'],
     `Pool ${poolsA.pool.uniqueID()} mismatch`,
   )
-  if (poolsA instanceof ConstantProductPoolCode) {
-    if (!(poolsB instanceof ConstantProductPoolCode)) {
-      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
-      res = false
-    } else {
-      if (!(poolsA.pool instanceof ConstantProductRPool)) {
-        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
-        res = false
-      } else {
-        if (!(poolsB.pool instanceof ConstantProductRPool)) {
-          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
-          res = false
-        } else {
-          if (!compareConstantProductRPool(poolsA.pool, poolsB.pool))
-            res = false
-        }
-      }
-    }
-  } else if (poolsA instanceof UniV3PoolCode) {
-    if (!(poolsB instanceof UniV3PoolCode)) {
-      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
-      res = false
-    } else {
-      if (!(poolsA.pool instanceof UniV3Pool)) {
-        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
-        res = false
-      } else {
-        if (!(poolsB.pool instanceof UniV3Pool)) {
-          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
-          res = false
-        } else {
-          if (!compareUniV3Pool(poolsA.pool, poolsB.pool)) res = false
-        }
-      }
-    }
-  } else if (poolsA instanceof NativeWrapBridgePoolCode) {
-    if (!(poolsB instanceof NativeWrapBridgePoolCode)) {
-      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
-      res = false
-    } else {
-      if (!(poolsA.pool instanceof BridgeUnlimited)) {
-        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
-        res = false
-      } else {
-        if (!(poolsB.pool instanceof BridgeUnlimited)) {
-          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
-          res = false
-        } else {
-          if (!compareBridgeUnlimited(poolsA.pool, poolsB.pool)) res = false
-        }
-      }
-    }
-  } else if (poolsA instanceof CurvePoolCode) {
-    if (!(poolsB instanceof CurvePoolCode)) {
-      logger.info(`PoolCode ${poolsA.pool.uniqueID()} poolType mismatch`)
-      res = false
-    } else {
-      if (!(poolsA.pool instanceof CurveMultitokenPool)) {
-        logger.info(`Set 1 pool ${poolsA.pool.uniqueID()} poolType mismatch`)
-        res = false
-      } else {
-        if (!(poolsB.pool instanceof CurveMultitokenPool)) {
-          logger.info(`Set 2 pool ${poolsB.pool.uniqueID()} poolType mismatch`)
-          res = false
-        } else {
-          if (!compareCurveMultitokenPool(poolsA.pool, poolsB.pool)) res = false
-        }
-      }
-    }
-    // TODO: Add Beradrome and BeradromeRedeem
+  if (
+    poolsA instanceof ConstantProductPoolCode &&
+    poolsB instanceof ConstantProductPoolCode
+  ) {
+    res = compareConstantProductRPool(poolsA.pool, poolsB.pool)
+  } else if (
+    poolsA instanceof UniV3PoolCode &&
+    poolsB instanceof UniV3PoolCode
+  ) {
+    res = compareUniV3Pool(poolsA.pool, poolsB.pool)
+  } else if (
+    poolsA instanceof NativeWrapBridgePoolCode &&
+    poolsB instanceof NativeWrapBridgePoolCode
+  ) {
+    res = compareBridgeUnlimited(poolsA.pool, poolsB.pool)
   } else {
     logger.info('Unknown pool type')
   }
@@ -1684,52 +1597,6 @@ function compareBridgeUnlimited(
   return res
 }
 
-function compareCurveMultitokenPool(
-  poolA: CurveMultitokenPool,
-  poolB: CurveMultitokenPool,
-): boolean {
-  let res = cmpObj(
-    poolA,
-    poolB,
-    ['index0', 'index1'],
-    `CurveMultitokenPool ${poolA.address} mismatch`,
-  )
-  res = compareCurveMultitokenCore(poolA.core, poolB.core) && res
-  return res
-}
-
-function compareCurveMultitokenCore(
-  poolA: CurveMultitokenCore,
-  poolB: CurveMultitokenCore,
-): boolean {
-  let res = cmpObj(
-    poolA,
-    poolB,
-    ['address', 'fee', 'A'],
-    `CurveMultitokenCore ${poolA.address} mismatch`,
-  )
-  res =
-    cmpArrObj(
-      poolA.tokens,
-      poolB.tokens,
-      ['address', 'name', 'symbol', 'decimals'],
-      `CurveMultitokenCore ${poolA.address} mismatch tokens`,
-    ) && res
-  res =
-    cmpArrVal(
-      poolA.reserves,
-      poolB.reserves,
-      `CurveMultitokenCore ${poolA.address} mismatch reserves`,
-    ) && res
-  res =
-    cmpArrVal(
-      poolA.rates,
-      poolB.rates,
-      `CurveMultitokenCore ${poolA.address} mismatch rates`,
-    ) && res
-  return res
-}
-
 function compareTokens(
   tokenA: RToken,
   tokenB: RToken,
@@ -1760,14 +1627,6 @@ function cmpObj(
   let res = true
   fields.forEach((f) => {
     res = cmpVal(A[f], B[f], `${err} ${f}`) && res
-  })
-  return res
-}
-
-function cmpArrVal<T>(A: T[], B: T[], err: string): boolean {
-  let res = cmpVal(A.length, B.length, `${err} length`)
-  A.forEach((m, i) => {
-    res = cmpVal(m, B[i] as T, `${err} ${i}`) && res
   })
   return res
 }

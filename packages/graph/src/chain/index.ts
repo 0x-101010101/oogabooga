@@ -2,36 +2,6 @@ import type { ChainId } from './constants.js'
 
 const RAW = [
   {
-    chainId: 80084,
-    explorers: [
-      {
-        name: 'Beratrail',
-        url: 'https://bartio.rpc.berachain.com/',
-        standard: 'EIP3091',
-      },
-    ],
-    nativeCurrency: {
-      decimals: 18,
-      name: 'BERA Token',
-      symbol: 'BERA',
-      tokenURI: `https://images.oogabooga.io/bera.png`,
-    },
-    name: 'Berachain',
-    shortName: 'bera',
-  },
-  {
-    chainId: 80000,
-    explorers: [],
-    nativeCurrency: {
-      decimals: 18,
-      name: 'BERA Token',
-      symbol: 'BERA',
-      tokenURI: `https://images.oogabooga.io/bera.png`,
-    },
-    name: 'Berachain',
-    shortName: 'bera',
-  },
-  {
     chainId: 80094,
     explorers: [
       {

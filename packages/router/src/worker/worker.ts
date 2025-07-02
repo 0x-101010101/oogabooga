@@ -29,12 +29,13 @@ export async function initWorker({
 
   const swap = (data: WorkerTaskParams) => {
     const poolCodesMap = new Map<string, PoolCode<RPool>>()
-    const nativeProvider = new NativeWrapProvider(data.tokenIn.chainId)
     const { pools } = deserializePoolsBinary(data.deserializedPools)
 
     for (const pool of pools) {
       poolCodesMap.set(pool.pool.uniqueID(), pool)
     }
+
+    const nativeProvider = new NativeWrapProvider(data.tokenIn.chainId)
 
     nativeProvider
       .getCurrentPoolList()

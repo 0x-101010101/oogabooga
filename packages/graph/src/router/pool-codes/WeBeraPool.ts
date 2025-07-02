@@ -1,11 +1,19 @@
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, RouteLeg, WeBeraRPool } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class WeBeraPoolCode extends PoolCode<WeBeraRPool> {
+// WeBera is only available on BERACHAIN chains
+type WeBeraChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class WeBeraPoolCode extends PoolCode<WeBeraRPool, WeBeraChainId> {
   constructor(pool: WeBeraRPool) {
-    super(pool, LiquidityProviders.WeBera, LiquidityProviders.WeBera)
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WeBera,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WeBera,
+    )
   }
 
   override getStartPoint(): string {

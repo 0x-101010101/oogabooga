@@ -39,7 +39,7 @@ export const testSwapSingle = async (
   isProd: boolean,
   chainId: `${SupportedChainId}`,
   maxSlippage = 0.001,
-  liquidityProviders: LiquidityProviders[] = [],
+  liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
   const queryStart = performance.now()
 

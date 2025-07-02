@@ -6,18 +6,24 @@ import {
   encodeAbiParameters,
   encodePacked,
 } from 'viem'
+import { ChainId } from '../../chain/index.js'
 import { OB_ROUTER_ADDRESS } from '../../config/ob-router.js'
 import type { BrownFiRPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { SplitByteStream } from '../ByteStreamSplitter.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BrownFiPoolCode extends PoolCode<BrownFiRPool> {
-  constructor(pool: BrownFiRPool, liquidityProvider: LiquidityProviders) {
+// BrownFi is only available on BERACHAIN chains
+type BrownFiChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class BrownFiPoolCode extends PoolCode<BrownFiRPool, BrownFiChainId> {
+  constructor(pool: BrownFiRPool) {
     super(
       pool,
-      liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].BrownFi,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].BrownFi} ${(pool?.fee || 0) * 100}%`,
     )
   }
 

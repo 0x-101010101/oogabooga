@@ -1,15 +1,28 @@
+import { ChainId } from '../../chain/index.js'
 import type {
   BridgeUnlimited,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class NativeWrapBridgePoolCode extends PoolCode {
-  constructor(pool: BridgeUnlimited, liquidityProvider: LiquidityProviders) {
-    super(pool, liquidityProvider, 'Wrap')
+// NativeWrap is only available on BERACHAIN chains
+type NativeWrapChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class NativeWrapBridgePoolCode extends PoolCode<
+  BridgeUnlimited,
+  NativeWrapChainId
+> {
+  constructor(pool: BridgeUnlimited) {
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].NativeWrap,
+      'Wrap',
+    )
   }
 
   override getStartPoint(): string {

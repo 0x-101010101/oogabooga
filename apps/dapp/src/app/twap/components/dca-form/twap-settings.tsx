@@ -38,7 +38,7 @@ const TwapSettingsDialog = ({ open, setOpen }: TwapSettingsDialog) => {
     }
 
     if (!selectedLiquidityProviders.length) {
-      setSelectedLiquidityProviders([...liquidityProviders])
+      setSelectedLiquidityProviders(Object.assign([], liquidityProviders))
     }
 
     setOpen(open)

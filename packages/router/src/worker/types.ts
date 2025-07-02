@@ -1,6 +1,6 @@
 import type {
+  ChainLiquidityProviders,
   CompetitorOutcomes,
-  LiquidityProviders,
   MultiRouteOB,
   Type,
 } from '@oogabooga/graph'
@@ -19,7 +19,7 @@ export type WorkerTaskParams = {
   amountIn: bigint
   tokenOut: Type
   gasPrice: number
-  liquidityProviders: LiquidityProviders[] | undefined
+  liquidityProviders: ChainLiquidityProviders[] | undefined
   obFlow: number | undefined
   poolBlacklist: Address[] | undefined
   isProd: boolean

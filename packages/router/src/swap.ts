@@ -3,8 +3,9 @@ import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import {
   type ChainId,
+  type ChainLiquidityProviders,
   type CompetitorOutcomes,
-  LiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
   type MultiRouteOB,
   NativeWrapProvider,
   type RouteFail,
@@ -39,7 +40,7 @@ type SwapCacheKeyParams = {
   tokenIn: Address
   tokenOut: Address
   amountIn: bigint
-  liquidityProviders: LiquidityProviders[]
+  liquidityProviders: ChainLiquidityProviders[]
   poolBlacklist: Address[]
 }
 
@@ -79,7 +80,7 @@ export class SwapService {
 
     if (
       params.liquidityProviders.length ===
-      Object.values(LiquidityProviders).length
+      Object.values(LIQUIDITY_PROVIDERS_BY_CHAIN[this.chainId]).length
     ) {
       // Assign empty to save space
       params.liquidityProviders = []
@@ -107,7 +108,7 @@ export class SwapService {
       tokenIn: Address
       tokenOut: Address
       amountIn: bigint
-      liquidityProviders: LiquidityProviders[]
+      liquidityProviders: ChainLiquidityProviders[]
       poolBlacklist: Address[]
     },
     result: SwapCacheBody,
@@ -146,7 +147,7 @@ export class SwapService {
     referralCode: number
     gasPrice: number
     to?: Address | undefined
-    liquidityProviders?: LiquidityProviders[] | undefined
+    liquidityProviders?: ChainLiquidityProviders[] | undefined
     config?: PoolFetcherConfig
     poolBlacklist?: Address[]
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {

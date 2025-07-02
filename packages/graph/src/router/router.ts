@@ -7,13 +7,14 @@ import {
   type Address,
   type Hex,
   encodeFunctionData,
+  isAddressEqual,
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
 import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
 import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
-import type { ChainId } from '../chain/index.js'
+import { ChainId } from '../chain/index.js'
 import { Native, WNATIVE } from '../currency/index.js'
 import { Token, type Type } from '../currency/index.js'
 import {
@@ -29,7 +30,10 @@ import {
   rTokenSchema,
 } from '../tines/index.js'
 
-import { LiquidityProviders } from './liquidity-providers/index.js'
+import {
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+} from './liquidity-providers/LiquidityProvider.js'
 import type { PoolCode } from './pool-codes/index.js'
 import {
   type PermitData,
@@ -190,7 +194,7 @@ export type CompetitorOutcomes = z.infer<typeof competitorOutcomesSchema>
 
 type CompetitorRoute = {
   source: Competitor
-  liquidityProviders: LiquidityProviders[]
+  liquidityProviders: ChainLiquidityProviders<ChainId>[]
   route: MultiRoute
 }
 
@@ -231,7 +235,7 @@ export class Router {
     amountIn: bigint,
     toToken: Type,
     gasPrice: number,
-    providers?: LiquidityProviders[], // all providers if undefined
+    providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
     obFlow?: number,
     poolBlacklist?: Address[],
     isProd?: boolean,
@@ -250,10 +254,14 @@ export class Router {
       gasPrice,
       providers,
       (p) =>
-        p.address.toLowerCase() !==
-          '0x02e5f501d658dded33af7a6f6c330a4be21f5a82' &&
-        p.address.toLowerCase() !==
-          '0x71651368C85916710C4CB6E464a456c4e00273e8'.toLowerCase() &&
+        !isAddressEqual(
+          p.address,
+          '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+        ) &&
+        !isAddressEqual(
+          p.address,
+          '0x71651368C85916710C4CB6E464a456c4e00273e8',
+        ) &&
         !poolBlacklist?.includes(p.address),
       obFlow,
     )
@@ -274,24 +282,33 @@ export class Router {
       }
     }
 
-    const competitors: [Competitor, LiquidityProviders[]][] = [
-      [
-        Competitor.Bex,
+    let competitors: [
+      Competitor,
+      ChainLiquidityProviders<typeof ChainId.BERACHAIN>[],
+    ][]
+
+    if (chainId === ChainId.BERACHAIN) {
+      competitors = [
         [
-          LiquidityProviders.Bex,
-          LiquidityProviders.BerachainSwapComposableStable,
-          LiquidityProviders.BerachainSwapWeighted,
+          Competitor.Bex,
+          [
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Bex,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
+          ],
         ],
-      ],
-      [
-        Competitor.Kodiak,
         [
-          LiquidityProviders.KodiakV2,
-          LiquidityProviders.KodiakV3,
-          LiquidityProviders.KodiakPanda,
+          Competitor.Kodiak,
+          [
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV2,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV3,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakPanda,
+          ],
         ],
-      ],
-    ]
+      ]
+    } else {
+      competitors = []
+    }
 
     // Exception for wrapping and unwrapping
     if (isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })) {
@@ -433,7 +450,7 @@ export class Router {
     amountIn: bigint,
     toToken: Type,
     gasPrice: number,
-    providers?: LiquidityProviders[], // all providers if undefined
+    providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
     poolFilter?: PoolFilter,
     flow?: number,
     isProd?: boolean,
@@ -457,9 +474,13 @@ export class Router {
       poolCodes instanceof Map ? Array.from(poolCodes.values()) : poolCodes
     if (providers && providers.length > 0) {
       poolCodesList = poolCodesList.filter((pc) =>
-        [...providers, LiquidityProviders.NativeWrap].includes(
-          pc.liquidityProvider,
-        ),
+        (chainId !== ChainId.HYPER_EVM
+          ? [
+              ...providers,
+              LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].NativeWrap,
+            ]
+          : providers
+        ).includes(pc.liquidityProvider),
       )
     }
     let pools = poolCodesList.map(({ pool }) => pool)

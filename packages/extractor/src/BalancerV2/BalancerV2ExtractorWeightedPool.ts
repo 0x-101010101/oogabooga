@@ -8,7 +8,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2WeightedPoolCode,
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
@@ -27,6 +27,7 @@ import { WeightedPoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { WEIGHTED_POOL_ABI } from './abi/BalancerV2WeigthedPool.abi'
 import {
+  type BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type FactoryBalancerV2,
   PoolStatus,
@@ -217,7 +218,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    provider: LiquidityProviders,
+    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalancerV2WeightedPoolCode[] {
     const pools: BalancerV2WeightedPoolCode[] = []
 
@@ -232,7 +233,6 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
             ),
-            provider,
           ),
         )
 

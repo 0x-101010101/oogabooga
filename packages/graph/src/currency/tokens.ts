@@ -2,14 +2,8 @@ import { OB_STATIC_IMAGE_URL } from '../config/static-image-address.js'
 import { Token } from './Token.js'
 import type { TokenTag } from './Type'
 import {
-  AHONEY_ADDRESS,
-  AWBTC_ADDRESS,
-  AWETH_ADDRESS,
-  BHONEY_ADDRESS,
   BURR_ADDRESS,
   BYUSD_ADDRESS,
-  DAI_ADDRESS,
-  FBERA_ADDRESS,
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
@@ -19,11 +13,8 @@ import {
   OOGA_ADDRESS,
   ORIBGT_ADDRESS,
   OSBGT_ADDRESS,
-  STDYDX_ADDRESS,
-  TOOGA_ADDRESS,
   USDC_ADDRESS,
   USDT0_ADDRESS,
-  USDT_ADDRESS,
   WBERA_ADDRESS,
   WBTC_ADDRESS,
   WEHONEY_ADDRESS,
@@ -81,36 +72,6 @@ export const WBTC = addressMapToTokenMap(
   WBTC_ADDRESS,
 ) as Record<keyof typeof WBTC_ADDRESS, Token>
 
-export const AWBTC = addressMapToTokenMap(
-  {
-    decimals: 8,
-    symbol: 'aWBTC',
-    name: 'WBTC aToken',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/btc.png`,
-  },
-  AWBTC_ADDRESS,
-) as Record<keyof typeof AWBTC_ADDRESS, Token>
-
-export const STDYDX = addressMapToTokenMap(
-  {
-    decimals: 18,
-    symbol: 'stDYDX',
-    name: 'Union Bridged stDYDX',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/stdydx.png`,
-  },
-  STDYDX_ADDRESS,
-) as Record<keyof typeof STDYDX_ADDRESS, Token>
-
-export const FBERA = addressMapToTokenMap(
-  {
-    symbol: 'fBERA',
-    name: 'Fake Bera',
-    decimals: 18,
-    tokenURI: `${OB_STATIC_IMAGE_URL}/fbera.png`,
-  },
-  FBERA_ADDRESS,
-) as Record<keyof typeof FBERA_ADDRESS, Token>
-
 export const OOGA = addressMapToTokenMap(
   {
     symbol: 'OOGA',
@@ -124,17 +85,6 @@ export const OOGA = addressMapToTokenMap(
 /*
  * Meant only for internal testing purposes
  * */
-
-export const TOOGA = addressMapToTokenMap(
-  {
-    symbol: 'TOOGA',
-    name: 'Test OogaBooga Token',
-    decimals: 18,
-    tokenURI: `${OB_STATIC_IMAGE_URL}/ooga.png`,
-    tags: ['featured'],
-  },
-  TOOGA_ADDRESS,
-) as Record<keyof typeof TOOGA_ADDRESS, Token>
 
 export const WEHONEY = addressMapToTokenMap(
   {
@@ -210,16 +160,6 @@ export const WETH = addressMapToTokenMap(
   WETH_ADDRESS,
 ) as Record<keyof typeof WETH_ADDRESS, Token>
 
-export const AWETH = addressMapToTokenMap(
-  {
-    decimals: 18,
-    symbol: 'aWETH',
-    name: 'WETH aToken',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/eth.png`,
-  },
-  AWETH_ADDRESS,
-) as Record<keyof typeof AWETH_ADDRESS, Token>
-
 export const WBERA = addressMapToTokenMap(
   {
     decimals: 18,
@@ -258,28 +198,6 @@ export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =
     HONEY_ADDRESS,
   ) as Record<keyof typeof HONEY_ADDRESS, Token>
 
-export const AHONEY: Record<keyof typeof AHONEY_ADDRESS, Token> =
-  addressMapToTokenMap(
-    {
-      decimals: 18,
-      symbol: 'aHONEY',
-      name: 'Honey aToken',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
-    },
-    AHONEY_ADDRESS,
-  ) as Record<keyof typeof AHONEY_ADDRESS, Token>
-
-export const BHONEY: Record<keyof typeof BHONEY_ADDRESS, Token> =
-  addressMapToTokenMap(
-    {
-      decimals: 18,
-      symbol: 'bHONEY',
-      name: 'Honey bToken',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/honey.png`,
-    },
-    BHONEY_ADDRESS,
-  ) as Record<keyof typeof BHONEY_ADDRESS, Token>
-
 export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
   ...(addressMapToTokenMap(
     {
@@ -292,18 +210,6 @@ export const USDC: Record<keyof typeof USDC_ADDRESS, Token> = {
     USDC_ADDRESS,
   ) as Record<keyof typeof USDC_ADDRESS, Token>),
 } as const
-
-export const USDT: Record<keyof typeof USDT_ADDRESS, Token> =
-  addressMapToTokenMap(
-    {
-      decimals: 6,
-      symbol: 'USDT',
-      name: 'Tether USD',
-      tokenURI: `${OB_STATIC_IMAGE_URL}/tether.png`,
-      tags: ['stablecoins'],
-    },
-    USDT_ADDRESS,
-  ) as Record<keyof typeof USDT_ADDRESS, Token>
 
 export const USDT0: Record<keyof typeof USDT0_ADDRESS, Token> =
   addressMapToTokenMap(
@@ -329,17 +235,6 @@ export const BYUSD: Record<keyof typeof BYUSD_ADDRESS, Token> =
     },
     BYUSD_ADDRESS,
   ) as Record<keyof typeof BYUSD_ADDRESS, Token>
-
-export const DAI = addressMapToTokenMap(
-  {
-    decimals: 18,
-    symbol: 'DAI',
-    name: 'Dai Stablecoin',
-    tokenURI: `${OB_STATIC_IMAGE_URL}/dai.png`,
-    tags: ['stablecoins'],
-  },
-  DAI_ADDRESS,
-) as Record<keyof typeof DAI_ADDRESS, Token>
 
 export const MIM = addressMapToTokenMap(
   {

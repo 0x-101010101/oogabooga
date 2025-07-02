@@ -416,7 +416,7 @@ export class HoneySwapExtractor {
             normalizedReserves,
           )
 
-          const poolCode = new HoneySwapPoolCode(pool, this.factory.provider)
+          const poolCode = new HoneySwapPoolCode(pool)
           return {
             collateralVault: vault,
             poolCode,

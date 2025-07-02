@@ -1,17 +1,20 @@
 import invariant from 'tiny-invariant'
+import type { ChainId } from '../../chain/index.js'
 import type {
   ConstantProductRPool,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class ConstantProductPoolCode extends PoolCode {
+export class ConstantProductPoolCode<
+  T extends ChainId = ChainId,
+> extends PoolCode<ConstantProductRPool, T> {
   constructor(
     pool: ConstantProductRPool,
-    liquidityProvider: LiquidityProviders,
+    liquidityProvider: ChainLiquidityProviders<T>,
   ) {
     super(
       pool,

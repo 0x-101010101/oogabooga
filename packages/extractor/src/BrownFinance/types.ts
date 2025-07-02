@@ -1,6 +1,10 @@
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { ChainId, type ChainLiquidityProviders } from '@oogabooga/graph'
 import type { RToken } from '@oogabooga/graph/tines'
 import type { Address, Hex } from 'viem'
+
+export const BrownFiSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type BrownFiSupportedChainIds = (typeof BrownFiSupportedChainIds)[number]
 
 export type BrownFiPoolState = {
   address: Address
@@ -31,7 +35,7 @@ export interface BrownFiPoolCacheRecord {
 export interface BrownFiFactory {
   address: Address
   router: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<BrownFiSupportedChainIds>
   pythBaseEndpoint: string
   pythRetryInterval: number
 }

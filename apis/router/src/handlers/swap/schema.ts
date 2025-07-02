@@ -1,7 +1,8 @@
 import { t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
-import { LiquidityProviders } from '@oogabooga/graph/router'
+import { tLiquidityProvidersSchema } from '@oogabooga/graph'
+import { CHAIN_ID } from '../../config'
 
-export const liquidityProvidersSchema = t.Array(t.Enum(LiquidityProviders))
+export const liquidityProvidersSchema = tLiquidityProvidersSchema(CHAIN_ID)
 
 export const querySwapSchema = t.Object({
   tokenIn: tAddress(),

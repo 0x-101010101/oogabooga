@@ -851,7 +851,7 @@ export class HoneySwapExtractorV2 {
       pool.cappedRelative,
       this.assetRelativeCaps,
     )
-    return new HoneySwapPoolCodeV2(pc, this.factory.provider)
+    return new HoneySwapPoolCodeV2(pc)
   }
 
   isStarted() {

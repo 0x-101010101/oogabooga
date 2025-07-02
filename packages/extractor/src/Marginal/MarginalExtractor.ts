@@ -8,7 +8,8 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import {
-  type LiquidityProviders,
+  ChainId,
+  type ChainLiquidityProviders,
   MarginalPoolCode,
   type Token,
 } from '@oogabooga/graph'
@@ -30,10 +31,15 @@ import { TokenManager } from '../TokenManager'
 import { MarginalEventAbi } from './MarginalEvent.abi'
 import { MARGINAL_POOL_ABI } from './MarginalPool.abi'
 
+export const MarginalSupportedChainIds = [ChainId.BERACHAIN] as const
+
+export type MarginalSupportedChainIds =
+  (typeof MarginalSupportedChainIds)[number]
+
 export type FactoryMarginal = {
   factory: Address
   subgraphUrl: string
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<MarginalSupportedChainIds>
 }
 
 type PoolMetadata = {
@@ -373,7 +379,6 @@ export class MarginalExtractor {
             ? poolTracker.sqrtPriceX96
             : poolData.sqrtPriceX96,
         ),
-        this.factory.provider,
       ),
     })
     this.poolPermanentCache.add({
@@ -455,7 +460,7 @@ export class MarginalExtractor {
 
     this.poolMap.set(poolAddress, {
       status: PoolStatus.ValidPool,
-      poolCode: new MarginalPoolCode(poolInstance, this.factory.provider),
+      poolCode: new MarginalPoolCode(poolInstance),
       latestBlock: blockNumber,
     })
 
@@ -657,7 +662,7 @@ export class MarginalExtractor {
         )
 
         const poolTracker: ValidOrUpdatingPoolTracker = {
-          poolCode: new MarginalPoolCode(pool, this.factory.provider),
+          poolCode: new MarginalPoolCode(pool),
           latestBlock: poolData.blockNumber,
           status: PoolStatus.ValidPool,
         }

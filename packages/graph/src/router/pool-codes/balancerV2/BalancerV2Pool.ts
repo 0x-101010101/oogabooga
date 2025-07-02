@@ -1,3 +1,4 @@
+import type { ChainId } from '../../../chain/index.js'
 import type {
   BalV2PoolCore,
   BalV2RPool,
@@ -5,13 +6,21 @@ import type {
   RouteLeg,
 } from '../../../tines'
 import { HEXer } from '../../HEXer'
-import type { LiquidityProviders } from '../../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../../liquidity-providers/index.js'
 import { PoolCode } from '../PoolCode'
+
+// BalancerV2 is only available on BERACHAIN chains
+type BalancerV2ChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
 
 export abstract class BalancerV2PoolCode<
   T extends BalV2RPool<BalV2PoolCore>,
-> extends PoolCode<T> {
-  constructor(pool: T, liquidityProvider: LiquidityProviders) {
+> extends PoolCode<T, BalancerV2ChainId> {
+  constructor(
+    pool: T,
+    liquidityProvider: ChainLiquidityProviders<BalancerV2ChainId>,
+  ) {
     super(
       pool,
       liquidityProvider,

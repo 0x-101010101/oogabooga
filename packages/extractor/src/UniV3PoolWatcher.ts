@@ -1,10 +1,11 @@
 import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
+import { ChainId } from '@oogabooga/graph'
 import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  LiquidityProviders,
-  type PoolCode,
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
@@ -75,6 +76,13 @@ enum UniV3PoolWatcherStatus {
   All = 'All',
 }
 
+export const UniV3SupportedChainIds = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
+
+export type UniV3SupportedChainIds = (typeof UniV3SupportedChainIds)[number]
+
 // TODO: more ticks and priority depending on resources
 // TODO: gather statistics how often (blockNumber < this.latestEventBlockNumber)
 // event PoolCodeWasChanged is emitted each time getPoolCode() returns another pool (lastPoolCode changed)
@@ -87,17 +95,17 @@ export class UniV3PoolWatcher extends EventEmitter {
   spacing: number
   latestEventBlockNumber = 0
 
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<UniV3SupportedChainIds>
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: UniV3PoolSelfState
   updatePoolStateGuard = false
   busyCounter?: Counter
-  private lastPoolCode?: PoolCode
+  private lastPoolCode?: UniV3PoolCode
   status: UniV3PoolWatcherStatus = UniV3PoolWatcherStatus.Nothing
 
   constructor(
-    provider: LiquidityProviders,
+    provider: ChainLiquidityProviders<UniV3SupportedChainIds>,
     address: Address,
     tickHelperContract: Address,
     token0: Token,
@@ -137,7 +145,8 @@ export class UniV3PoolWatcher extends EventEmitter {
       try {
         for (;;) {
           const abi =
-            this.provider === LiquidityProviders.KittenSwapV3
+            this.provider ===
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
               ? slot0KittenSwapV3PoolAbi
               : slot0Abi
           const {
@@ -324,7 +333,7 @@ export class UniV3PoolWatcher extends EventEmitter {
     return data.eventName
   }
 
-  getPoolCode(): PoolCode | undefined {
+  getPoolCode(): UniV3PoolCode | undefined {
     if (this.lastPoolCode) return this.lastPoolCode
     if (this.state === undefined) return
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)

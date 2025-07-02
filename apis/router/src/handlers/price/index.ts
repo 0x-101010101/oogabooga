@@ -1,5 +1,5 @@
 import { Elysia } from '@oogabooga/core/elysia'
-import { Native, USDC, USDT, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { STABLES } from '@oogabooga/graph/config'
 import {
   type RPool,
@@ -98,8 +98,7 @@ export const prices = new Elysia({ prefix: `/price/v1` })
               extractorClient
                 .getCurrentPoolCodes()
                 .map((p) => p.pool) as RPool[],
-              (USDT[CHAIN_ID as keyof typeof USDT] ??
-                USDC[CHAIN_ID as keyof typeof USDC] ??
+              (USDC[CHAIN_ID as keyof typeof USDC] ??
                 STABLES[CHAIN_ID][0]) as RToken,
               address,
               1000,

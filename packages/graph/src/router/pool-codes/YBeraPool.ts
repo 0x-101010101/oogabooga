@@ -1,11 +1,19 @@
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, RouteLeg, YBERAPool } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class YBeraPoolCode extends PoolCode<YBERAPool> {
+// YBera is only available on BERACHAIN chains
+type YBeraChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class YBeraPoolCode extends PoolCode<YBERAPool, YBeraChainId> {
   constructor(pool: YBERAPool) {
-    super(pool, LiquidityProviders.YBera, LiquidityProviders.YBera)
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].YBera,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].YBera,
+    )
   }
 
   override getStartPoint(): string {

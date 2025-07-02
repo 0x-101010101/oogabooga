@@ -1,4 +1,5 @@
 import { type Address, encodeAbiParameters } from 'viem'
+import type { ChainId } from '../../chain/index.js'
 import {
   ConstantProductRPool,
   type MultiRoute,
@@ -7,7 +8,7 @@ import {
   StableSwapRPool,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
 function getPoolTypeTicker(pool: RPool): string {
@@ -16,10 +17,13 @@ function getPoolTypeTicker(pool: RPool): string {
   return ''
 }
 
-export class BentoPoolCode extends PoolCode {
+export class BentoPoolCode<T extends ChainId = ChainId> extends PoolCode<
+  RPool,
+  T
+> {
   constructor(
     pool: RPool,
-    liquidityProvider: LiquidityProviders,
+    liquidityProvider: ChainLiquidityProviders<T>,
     providerName: string,
   ) {
     super(

@@ -1,18 +1,27 @@
+import { ChainId } from '../../../../chain/index.js'
 import type {
   HoneySwapRPoolV2,
   MultiRoute,
   RouteLeg,
 } from '../../../../tines/index.js'
 import { HEXer } from '../../../HEXer.js'
-import type { LiquidityProviders } from '../../../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../../../liquidity-providers/index.js'
 import { PoolCode } from '../../PoolCode.js'
 
-export class HoneySwapPoolCodeV2 extends PoolCode<HoneySwapRPoolV2> {
-  constructor(pool: HoneySwapRPoolV2, liquidityProvider: LiquidityProviders) {
+// HoneySwap is only available on BERACHAIN chains
+type HoneySwapChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class HoneySwapPoolCodeV2 extends PoolCode<
+  HoneySwapRPoolV2,
+  HoneySwapChainId
+> {
+  constructor(pool: HoneySwapRPoolV2) {
     super(
       pool,
-      liquidityProvider,
-      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].HoneySwap,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].HoneySwap} ${(pool?.fee || 0) * 100}%`,
     )
   }
 

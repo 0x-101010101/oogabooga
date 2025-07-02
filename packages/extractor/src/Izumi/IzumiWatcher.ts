@@ -3,8 +3,8 @@ import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import {
+  type ChainLiquidityProviders,
   IzumiPoolCode,
-  LiquidityProviders,
   type PoolCode,
 } from '@oogabooga/graph/router'
 import { type CLTick, IzumiPool } from '@oogabooga/graph/tines'
@@ -13,6 +13,7 @@ import JSBI from 'jsbi'
 import { type Log, decodeEventLog, erc20Abi } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import type { IzumiSupportedChainIds } from './IzumiExtractor.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { swapX2Y } from './IzumiX2YSwap.js'
 import { swapY2X } from './IzumiY2XSwap.js'
@@ -112,7 +113,7 @@ export class IzumiWatcher extends EventEmitter {
   spacing: number
   latestEventBlockNumber = 0
 
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<IzumiSupportedChainIds>
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: IzumiPoolSelfState
@@ -121,7 +122,7 @@ export class IzumiWatcher extends EventEmitter {
   private lastPoolCode?: PoolCode
 
   constructor(
-    provider: LiquidityProviders,
+    provider: ChainLiquidityProviders<IzumiSupportedChainIds>,
     address: Address,
     token0: Token,
     token1: Token,
@@ -449,11 +450,7 @@ export class IzumiWatcher extends EventEmitter {
       orders[1],
     )
 
-    const pc = new IzumiPoolCode(
-      izPool,
-      LiquidityProviders.Izumi,
-      this.provider,
-    )
+    const pc = new IzumiPoolCode(izPool)
     this.lastPoolCode = pc
     return pc
   }

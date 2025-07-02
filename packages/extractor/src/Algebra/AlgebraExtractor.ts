@@ -6,8 +6,13 @@ import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/Algebr
 }
 
 import { logger } from '@oogabooga/core/logger'
+import { ChainId } from '@oogabooga/graph'
 import type { Token } from '@oogabooga/graph/currency'
-import { LiquidityProviders, type PoolCode } from '@oogabooga/graph/router'
+import {
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+  type PoolCode,
+} from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
 import {
   type Address,
@@ -69,13 +74,13 @@ export function getAlgebraPoolAddress(
 
 export interface FactoryAlgebra {
   address: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
 }
 
 interface FactoryAlgebraFull {
   address: Address
   deployer: Address
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
   initCodeHash: Hex
 }
 
@@ -98,6 +103,13 @@ interface PoolCacheRecord {
   token1: Address
   factory: Address
 }
+
+export const AlgebraSupportedChainIds = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
+
+export type AlgebraSupportedChainIds = (typeof AlgebraSupportedChainIds)[number]
 
 export class AlgebraExtractor {
   factories: FactoryAlgebra[]
@@ -205,7 +217,12 @@ export class AlgebraExtractor {
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }
     })
-    if (factories.some((f) => f.provider === LiquidityProviders.Bulla)) {
+    if (
+      factories.some(
+        (f) =>
+          f.provider === LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bulla,
+      )
+    ) {
       logFilter.addFilter(BullaFeePluginEventsAbi, (logs?: Log[]) => {
         if (!logs) {
           logger.extractorError('Algebra: Fee change log collecting failed')
@@ -239,7 +256,10 @@ export class AlgebraExtractor {
                     `Different fees in pool ${poolAddress} ${l.address}`,
                   )
                 }
-                if (pool.provider !== LiquidityProviders.Bulla) {
+                if (
+                  pool.provider !==
+                  LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bulla
+                ) {
                   return logger.extractorWarning(
                     `Pool ${poolAddress} ${l.address} is not Bulla`,
                   )

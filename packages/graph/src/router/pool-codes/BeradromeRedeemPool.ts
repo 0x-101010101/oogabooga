@@ -1,18 +1,28 @@
+import { ChainId } from '../../chain/index.js'
 import type {
   BeradromeRedeemRPool,
   MultiRoute,
   RouteLeg,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BeradromeRedeemPoolCode extends PoolCode<BeradromeRedeemRPool> {
-  constructor(
-    pool: BeradromeRedeemRPool,
-    liquidityProvider: LiquidityProviders,
-  ) {
-    super(pool, liquidityProvider, `Beradrome Redeem`)
+// Beradrome is only available on BERACHAIN
+type BeradromeChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class BeradromeRedeemPoolCode extends PoolCode<
+  BeradromeRedeemRPool,
+  BeradromeChainId
+> {
+  constructor(pool: BeradromeRedeemRPool) {
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Beradrome,
+      `Beradrome Redeem`,
+    )
   }
 
   override getStartPoint(): string {

@@ -8,7 +8,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2ComposableStablePoolCode,
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   routeGasEstimates,
 } from '@oogabooga/graph'
 import {
@@ -35,6 +35,7 @@ import { COMPOSABLE_STABLE_POOL_ABI } from './abi/BalancerV2ComposableStablePool
 import { ComposableStablePoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import {
+  type BalancerV2SupportedChainIds,
   type ComposableStableAddingFields,
   type EventHandlerMap,
   type EventTypes,
@@ -413,7 +414,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    provider: LiquidityProviders,
+    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalancerV2ComposableStablePoolCode[] {
     const pools: BalancerV2ComposableStablePoolCode[] = []
     const composableCore = core as ComposableStablePoolCore
@@ -432,7 +433,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
               routeGasEstimates.BALANCER_V2_STABLE_BUY,
               routeGasEstimates.BALANCER_V2_STABLE_SELL,
             ),
-            provider,
           ),
         )
       }

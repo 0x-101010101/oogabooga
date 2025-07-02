@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  type LiquidityProviders,
+  type ChainLiquidityProviders,
   type PoolCode,
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
@@ -16,7 +16,11 @@ import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
 import { WasabeePoolAbi } from './Wasabee.abi.js'
 import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
-import { type WasabeePoolSelfState, WasabeePoolWatcherStatus } from './types.js'
+import {
+  type WasabeePoolSelfState,
+  WasabeePoolWatcherStatus,
+  type WasabeeSupportedChainIds,
+} from './types.js'
 
 export class WasabeePoolWatcher extends EventEmitter {
   address: Address
@@ -28,7 +32,7 @@ export class WasabeePoolWatcher extends EventEmitter {
   plugin: Address
   pluginFee = 0
 
-  provider: LiquidityProviders
+  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: WasabeePoolSelfState
@@ -38,7 +42,7 @@ export class WasabeePoolWatcher extends EventEmitter {
   status: WasabeePoolWatcherStatus = WasabeePoolWatcherStatus.Nothing
 
   constructor(
-    provider: LiquidityProviders,
+    provider: ChainLiquidityProviders<WasabeeSupportedChainIds>,
     address: Address,
     tickHelperContract: Address,
     token0: Token,

@@ -1,10 +1,19 @@
+import type { ChainId } from '../../chain/constants.js'
 import type { MultiRoute, RouteLeg, UniV3Pool } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class UniV3PoolCode extends PoolCode {
-  constructor(pool: UniV3Pool, liquidityProvider: LiquidityProviders) {
+export class UniV3PoolCode extends PoolCode<
+  UniV3Pool,
+  Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
+> {
+  constructor(
+    pool: UniV3Pool,
+    liquidityProvider: ChainLiquidityProviders<
+      Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
+    >,
+  ) {
     super(
       pool,
       liquidityProvider,

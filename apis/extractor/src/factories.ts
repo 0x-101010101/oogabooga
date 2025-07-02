@@ -5,7 +5,6 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
-  FactoryHoneySwap,
   FactoryHoneySwapV2,
   FactoryIBera,
   FactoryMarginal,
@@ -20,19 +19,18 @@ import type {
   FactoryV3,
   FactoryWeBera,
 } from '@oogabooga/extractor'
+import type { FactoryWasabee } from '@oogabooga/extractor/dist/Wasabee/types'
 import {
   ChainId,
   HONEY,
   IBGT,
-  LiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
 } from '@oogabooga/graph'
 import {
-  ALGEBRA_FACTORY_ADDRESS,
-  type AlgebraChainId,
   BERACHAIN_SWAP_SUBGRAPH,
   BERACHAIN_SWAP_VAULT,
   BERADROME_FACTORY_ADDRESS,
@@ -46,21 +44,13 @@ import {
   type BrownFiChainId,
   type BullaSupportedChainId,
   type BurrBearSupportedChainIds,
-  HENLO_DEX_FACTORY_ADDRESS,
-  HENLO_DEX_INIT_CODE_HASH,
   HOLD_STATION_FACTORY_ADDRESS,
   HOLD_STATION_INIT_HASH,
-  HONEYSWAP_FACTORY_ADDRESS,
   HONEYSWAP_V2_FACTORY_ADDRESS,
-  type HenloDexChainId,
   type HoldStationSupportedChainId,
-  type HoneySwapChainId,
   type HoneySwapV2ChainId,
   IBERA_CONVERT_ADDRESS,
   type IBeraSupportedChainId,
-  IZUMI_FACTORY_ADDRESS,
-  IZUMI_INIT_CODE_HASH,
-  type IzumiChainId,
   KODIAK_V2_FACTORY_ADDRESS,
   KODIAK_V2_INIT_CODE_HASH,
   KODIAK_V3_FACTORY_ADDRESS,
@@ -69,10 +59,7 @@ import {
   type KodiakV3ChainId,
   MARGINAL_FACTORY_ADDRESS,
   MARGINAL_SUBGRAPH_URL,
-  MEMESWAP_FACTORY_ADDRESS,
-  MEMESWAP_INIT_HASH,
   type MarginalSupportedChainId,
-  type MemeSwapSupportedChainId,
   OBRIC_REGISTRY_ADDRESS,
   OB_EXECUTOR_ADDRESS,
   OPENSTATE_PSM_ADDRESS,
@@ -88,29 +75,11 @@ import {
 } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
-export function izumiFactory(chainId: IzumiChainId) {
-  return {
-    address: IZUMI_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Izumi,
-    initCodeHash: IZUMI_INIT_CODE_HASH[chainId],
-  } as const
-}
-
-// Honeypot
-export function henloDexFactory(chainId: HenloDexChainId): FactoryV2 {
-  return {
-    address: HENLO_DEX_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Honeypot,
-    fee: 0.003,
-    initCodeHash: HENLO_DEX_INIT_CODE_HASH[chainId],
-  } as const
-}
-
 // Kodiak V2
 export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
   return {
     address: KODIAK_V2_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.KodiakV2,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV2,
     fee: 0.003,
     initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
   } as const
@@ -120,26 +89,16 @@ export function brownFiFactory(chainId: BrownFiChainId): BrownFiFactory {
   return {
     address: BROWNFI_FACTORY_ADDRESS[chainId],
     router: BROWNFI_ROUTER_ADDRESSES[chainId],
-    provider: LiquidityProviders.BrownFi,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BrownFi,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
-  } as const
-}
-
-// Memeswap
-export function memeswapFactory(chainId: MemeSwapSupportedChainId): FactoryV2 {
-  return {
-    address: MEMESWAP_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Memeswap,
-    fee: 0.01,
-    initCodeHash: MEMESWAP_INIT_HASH[chainId],
   } as const
 }
 
 export function twinFactory(): FactoryV2 {
   return {
     address: '0xAE9EF0347D04D177B9b91094499ED4734FAc0689',
-    provider: LiquidityProviders.Twin,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Twin,
     fee: 0.003,
     initCodeHash:
       '0x1f09fd61e717b5f01cb9f12384a5e918e80bfab0215e2a381a4c6dd15e008b5d',
@@ -149,7 +108,7 @@ export function twinFactory(): FactoryV2 {
 export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
   return {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.KodiakV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV3,
     feeSpacingMap: {
       100: 1,
       500: 10,
@@ -169,7 +128,7 @@ export function holdStationFactory(
 ): FactoryV3 {
   return {
     address: HOLD_STATION_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.HoldStation,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].HoldStation,
     deploymentConfig: {
       kind: 'standard',
       initCodeHash: HOLD_STATION_INIT_HASH[chainId],
@@ -177,18 +136,10 @@ export function holdStationFactory(
   } as const
 }
 
-// Algebra - frontend called Grizzly
-export function algebraFactory(chainId: AlgebraChainId): FactoryAlgebra {
-  return {
-    address: ALGEBRA_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Grizzly,
-  } as const
-}
-
-export function wasabeeFactory(chainId: WasabeeChainId): FactoryAlgebra {
+export function wasabeeFactory(chainId: WasabeeChainId): FactoryWasabee {
   return {
     address: WASABEE_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Wasabee,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Wasabee,
   } as const
 }
 
@@ -196,14 +147,13 @@ export function wasabeeFactory(chainId: WasabeeChainId): FactoryAlgebra {
 export function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
   return {
     address: BULLA_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Bulla,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Bulla,
   } as const
 }
 
 export function factoryBeradrome(chainId: BeradromeChainId): FactoryBeradrome {
   return {
     address: BERADROME_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Beradrome,
   }
 }
 
@@ -214,7 +164,6 @@ export function factoryBex(): FactoryBex {
     crocQuery: '0x8685CE9Db06D40CBa73e3d09e6868FE476B5dC89',
     subgraphUrl:
       'https://api.goldsky.com/api/public/project_clq1h5ct0g4a201x18tfte5iv/subgraphs/bex-subgraph/v1/gn',
-    provider: LiquidityProviders.Bex,
   }
 }
 
@@ -222,15 +171,6 @@ export function factoryBerp(): FactoryBerp {
   return {
     vaultToken: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
     assetToken: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
-    provider: LiquidityProviders.Berps,
-  }
-}
-
-export function factoryHoneySwap(chainId: HoneySwapChainId): FactoryHoneySwap {
-  return {
-    honey: HONEY[chainId].address,
-    honeyFactory: HONEYSWAP_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.HoneySwap,
   }
 }
 
@@ -240,7 +180,7 @@ export function factoryHoneySwapV2(
   return {
     honey: HONEY[chainId].address,
     honeyFactory: HONEYSWAP_V2_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.HoneySwap,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].HoneySwap,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
   }
@@ -252,7 +192,7 @@ export function factoryMarginal(
   return {
     subgraphUrl: MARGINAL_SUBGRAPH_URL[chainId],
     factory: MARGINAL_FACTORY_ADDRESS[chainId],
-    provider: LiquidityProviders.Marginal,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Marginal,
   }
 }
 
@@ -262,7 +202,7 @@ export function factoryBexV2Weighted(
   return {
     subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
     vault: BERACHAIN_SWAP_VAULT[chainId],
-    provider: LiquidityProviders.BerachainSwapWeighted,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
   }
 }
 
@@ -272,7 +212,8 @@ export function factoryBexV2ComposableStable(
   return {
     subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
     vault: BERACHAIN_SWAP_VAULT[chainId],
-    provider: LiquidityProviders.BerachainSwapComposableStable,
+    provider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
   }
 }
 
@@ -282,7 +223,7 @@ export function factoryBurrBearMultiStable(
   return {
     subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
     vault: BURR_BEAR_VAULT[chainId],
-    provider: LiquidityProviders.BurrBearMultiStable,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BurrBearMultiStable,
   }
 }
 
@@ -292,7 +233,7 @@ export function factoryBurrBearGeneralized(
   return {
     subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
     vault: BURR_BEAR_VAULT[chainId],
-    provider: LiquidityProviders.BurrBearGeneralized,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BurrBearGeneralized,
   }
 }
 
@@ -302,7 +243,7 @@ export function factoryBurrBearFx(
   return {
     subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
     vault: BURR_BEAR_VAULT[chainId],
-    provider: LiquidityProviders.BurrBearFx,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BurrBearFx,
   }
 }
 
@@ -375,7 +316,6 @@ export function factoryStaticPools(): FactoryStaticPool {
 
 export function factoryNabla(): FactoryNabla {
   return {
-    liquidityProvider: LiquidityProviders.Nabla,
     portal: '0x1F917Fe724F186a1fFA7744A73afed18C335b9eC' satisfies Address,
     pythOracleEndpoint: 'https://antenna.nabla.fi/v1/updates/price/latest',
     pythPollingInterval: 100,
@@ -384,7 +324,7 @@ export function factoryNabla(): FactoryNabla {
 
 export function factoryHybraV3(): FactoryV3 {
   return {
-    provider: LiquidityProviders.HybraV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV3,
     address: '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E' satisfies Address,
     feeSpacingMap: {
       200: 4,
@@ -405,7 +345,7 @@ export function factoryHybraV3(): FactoryV3 {
 export function factoryHyperSwapV2(): FactoryV2 {
   return {
     address: '0x724412C00059bf7d6ee7d4a1d0D5cd4de3ea1C48',
-    provider: LiquidityProviders.HyperSwapV2,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperSwapV2,
     fee: 0.003,
     initCodeHash:
       '0xc83d9df19c8c8a0a1229bd3122cbb86fd8ff56f79cc6781c15999d39425466e9',
@@ -415,7 +355,7 @@ export function factoryHyperSwapV2(): FactoryV2 {
 export function factoryLaminarV2(): FactoryV2 {
   return {
     address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
-    provider: LiquidityProviders.LaminarV2,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].LaminarV2,
     fee: 0.003,
     initCodeHash:
       '0xbdd90b67daecac120b3b831801afaa16a451740b3f12d29c57685e9357d87f3a',
@@ -425,7 +365,7 @@ export function factoryLaminarV2(): FactoryV2 {
 export function factoryHyperSwapV3(): FactoryV3 {
   return {
     address: '0xB1c0fa0B789320044A6F623cFe5eBda9562602E3',
-    provider: LiquidityProviders.HyperSwapV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperSwapV3,
     deploymentConfig: {
       kind: 'standard',
       initCodeHash:
@@ -437,7 +377,7 @@ export function factoryHyperSwapV3(): FactoryV3 {
 export function factoryLaminarV3(): FactoryV3 {
   return {
     address: '0x40059a6f242c3de0e639693973004921b04d96ad',
-    provider: LiquidityProviders.LaminarV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].LaminarV3,
     deploymentConfig: {
       kind: 'standard',
       initCodeHash:
@@ -448,14 +388,14 @@ export function factoryLaminarV3(): FactoryV3 {
 
 export function factoryGliquid(): FactoryAlgebra {
   return {
-    provider: LiquidityProviders.GLiquid,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].GLiquid,
     address: '0x10253594A832f967994b44f33411940533302ACb' satisfies Address,
   }
 }
 
 export function factoryHypercat(): FactoryAlgebra {
   return {
-    provider: LiquidityProviders.Hypercat,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hypercat,
     address: '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585' satisfies Address,
   }
 }
@@ -463,7 +403,7 @@ export function factoryHypercat(): FactoryAlgebra {
 export function factoryKittenSwapV3(): FactoryV3 {
   return {
     address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
-    provider: LiquidityProviders.KittenSwapV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3,
     feeSpacingMap: {
       200: 1,
       2500: 200,

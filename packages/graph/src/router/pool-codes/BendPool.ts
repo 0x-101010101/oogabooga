@@ -1,4 +1,5 @@
 import type { Address } from 'viem'
+import { ChainId } from '../../chain/index.js'
 import {
   BridgeUnlimited,
   type MultiRoute,
@@ -7,12 +8,19 @@ import {
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import { routeGasEstimates } from '../gas-helpers/gas-helper-config.js'
-import type { LiquidityProviders } from '../liquidity-providers/index.js'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class BendPoolCode extends PoolCode<BridgeUnlimited> {
-  constructor(pool: BridgeUnlimited, liquidityProvider: LiquidityProviders) {
-    super(pool, liquidityProvider, `${liquidityProvider}`)
+// Bend is only available on BERACHAIN chains
+type BendChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class BendPoolCode extends PoolCode<BridgeUnlimited, BendChainId> {
+  constructor(pool: BridgeUnlimited) {
+    super(
+      pool,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bend,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bend}`,
+    )
   }
 
   static createRPool(

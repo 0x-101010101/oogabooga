@@ -8,7 +8,12 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId, LiquidityProviders, type Token } from '@oogabooga/graph'
+import {
+  ChainId,
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+  type Token,
+} from '@oogabooga/graph'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
@@ -20,6 +25,7 @@ import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
 import { PermanentCache } from 'src/PermanentCache'
 import type { TokenManager } from 'src/TokenManager'
+import { getValidatedChainId } from 'src/Utils'
 import invariant from 'tiny-invariant'
 import { type Log, type PublicClient, decodeEventLog } from 'viem'
 import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
@@ -28,6 +34,7 @@ import {
   type BasePoolAbi,
 } from './abi/BalancerV2Event.abi'
 import {
+  BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type EventTypes,
   type FactoryBalancerV2,
@@ -78,7 +85,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   ): SafePromise<(ConstParams & { blockNumber: number }) | undefined>
   protected abstract getPoolCodes(
     core: BalV2PoolCore,
-    provider: LiquidityProviders,
+    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalancerV2PoolCode<Pool>[]
   protected abstract createPoolCore(params: ConstParams): BalV2PoolCore
   protected abstract processSpecificLog(log: Log): void
@@ -528,8 +535,14 @@ export abstract class BalancerV2ExtractorPoolBase<
     // temporary fix for self hosted Berachain Swap subgraph in ponder
     if (
       this.client.chain?.id === ChainId.BERACHAIN &&
-      (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
-        factory.provider === LiquidityProviders.BerachainSwapWeighted)
+      (factory.provider ===
+        LIQUIDITY_PROVIDERS_BY_CHAIN[
+          getValidatedChainId(this.client, BalancerV2SupportedChainIds)
+        ].BerachainSwapComposableStable ||
+        factory.provider ===
+          LIQUIDITY_PROVIDERS_BY_CHAIN[
+            getValidatedChainId(this.client, BalancerV2SupportedChainIds)
+          ].BerachainSwapWeighted)
     ) {
       poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
     } else {
@@ -782,8 +795,14 @@ export abstract class BalancerV2ExtractorPoolBase<
     // temporary fix for self hosted Berachain Swap subgraph in ponder
     if (
       this.client.chain?.id === ChainId.BERACHAIN &&
-      (factory.provider === LiquidityProviders.BerachainSwapComposableStable ||
-        factory.provider === LiquidityProviders.BerachainSwapWeighted)
+      (factory.provider ===
+        LIQUIDITY_PROVIDERS_BY_CHAIN[
+          getValidatedChainId(this.client, BalancerV2SupportedChainIds)
+        ].BerachainSwapComposableStable ||
+        factory.provider ===
+          LIQUIDITY_PROVIDERS_BY_CHAIN[
+            getValidatedChainId(this.client, BalancerV2SupportedChainIds)
+          ].BerachainSwapWeighted)
     ) {
       const [err, poolsData] =
         await this.queryBerachainSwapPoolsMetadata(factory)

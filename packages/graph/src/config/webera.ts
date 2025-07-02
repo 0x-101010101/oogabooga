@@ -10,10 +10,7 @@ import {
   WNATIVE,
 } from '../currency/tokens.js'
 
-const WEBERA_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN_BARTIO,
-  ChainId.BERACHAIN,
-] as const
+const WEBERA_SUPPORTED_CHAIN_IDS = [ChainId.BERACHAIN] as const
 
 export type WeberaSupportedChainId = (typeof WEBERA_SUPPORTED_CHAIN_IDS)[number]
 
@@ -24,12 +21,6 @@ export const WEBERA_VAULTS: Record<
     asset: Address
   }[]
 > = {
-  [ChainId.BERACHAIN_BARTIO]: [
-    {
-      vault: WEHONEY[ChainId.BERACHAIN_BARTIO].address,
-      asset: HONEY[ChainId.BERACHAIN_BARTIO].address,
-    },
-  ],
   [ChainId.BERACHAIN]: [
     {
       vault: WEHONEY[ChainId.BERACHAIN].address,

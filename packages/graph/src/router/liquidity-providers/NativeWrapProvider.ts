@@ -5,7 +5,11 @@ import { WNATIVE, WNATIVE_ADDRESS } from '../../currency/index.js'
 import { Native } from '../../currency/index.js'
 import { BridgeUnlimited, type RToken } from '../../tines/index.js'
 import { NativeWrapBridgePoolCode, type PoolCode } from '../pool-codes/index.js'
-import { LiquidityProvider, LiquidityProviders } from './LiquidityProvider.js'
+import {
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+  LiquidityProvider,
+} from './LiquidityProvider.js'
 
 export class NativeWrapProvider extends LiquidityProvider {
   poolCodes: PoolCode[]
@@ -27,14 +31,12 @@ export class NativeWrapProvider extends LiquidityProvider {
       0,
       50_000,
     )
-    this.poolCodes = [
-      new NativeWrapBridgePoolCode(bridge, LiquidityProviders.NativeWrap),
-    ]
+    this.poolCodes = [new NativeWrapBridgePoolCode(bridge)]
     this.lastUpdateBlock = -1
   }
 
-  getType(): LiquidityProviders {
-    return LiquidityProviders.NativeWrap
+  getType(): ChainLiquidityProviders {
+    return LIQUIDITY_PROVIDERS_BY_CHAIN[this.chainId].NativeWrap
   }
 
   getPoolProviderName(): string {

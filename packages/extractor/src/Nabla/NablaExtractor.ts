@@ -473,10 +473,7 @@ export class NablaExtractor {
 
     return poolCore
       .createRPool()
-      .map(
-        (nablaRPool) =>
-          new NablaPoolCode(nablaRPool, this.factory.liquidityProvider),
-      )
+      .map((nablaRPool) => new NablaPoolCode(nablaRPool))
   }
 
   isStarted(): boolean {

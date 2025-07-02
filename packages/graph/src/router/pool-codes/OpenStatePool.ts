@@ -1,15 +1,24 @@
+import { ChainId } from '../../chain/index.js'
 import type { MultiRoute, RouteLeg } from '../../tines'
 import type { OpenStateRPool } from '../../tines/osBGT'
 import { HEXer } from '../HEXer'
-import { LiquidityProviders } from '../liquidity-providers'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class OpenStatePoolCode extends PoolCode<OpenStateRPool> {
+// OpenStateIBGTVault is only available on BERACHAIN chains
+type OpenStateChainId =
+  | typeof ChainId.BERACHAIN
+  | typeof ChainId.BERACHAIN_BEPOLIA
+
+export class OpenStatePoolCode extends PoolCode<
+  OpenStateRPool,
+  OpenStateChainId
+> {
   constructor(pool: OpenStateRPool) {
     super(
       pool,
-      LiquidityProviders.OpenStateIBGTVault,
-      LiquidityProviders.OpenStateIBGTVault,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].OpenStateIBGTVault,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].OpenStateIBGTVault,
     )
   }
 
