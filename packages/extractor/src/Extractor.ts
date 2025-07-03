@@ -46,6 +46,7 @@ import { TokenManager } from './TokenManager'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor/UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher'
+import { type FactoryValantis, ValantisExtractor } from './Valantis'
 import { WasabeeExtractor } from './Wasabee'
 import type { FactoryWasabee } from './Wasabee/types'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
@@ -82,6 +83,7 @@ export type ExtractorConfig = {
   factoryNabla?: FactoryNabla
   factoryObric?: FactoryObric
   factoryStaticPool?: FactoryStaticPool
+  factoryValantis?: FactoryValantis
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -132,6 +134,7 @@ export class Extractor {
   extractorObric?: ObricExtractor
   extractorStaticPool?: StaticPoolExtractor
   extractorNabla?: NablaExtractor
+  extractorValantis?: ValantisExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -413,6 +416,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryValantis) {
+      this.extractorValantis = new ValantisExtractor(
+        this.client,
+        args.factoryValantis,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -448,6 +459,7 @@ export class Extractor {
         this.extractorObric?.start(),
         this.extractorStaticPool?.start(),
         this.extractorNabla?.start(),
+        this.extractorValantis?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1017,6 +1029,7 @@ export class Extractor {
     const poolsObric = this.extractorObric?.getCurrentPoolCodes() ?? []
     const poolsStatic = this.extractorStaticPool?.getCurrentPoolCodes() ?? []
     const poolsNabla = this.extractorNabla?.getCurrentPoolCodes() ?? []
+    const poolsValantis = this.extractorValantis?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1042,6 +1055,7 @@ export class Extractor {
       .concat(poolsBrownFi)
       .concat(poolsStatic)
       .concat(poolsNabla)
+      .concat(poolsValantis)
   }
 
   // side effect: updated pools list is cleared
@@ -1114,6 +1128,8 @@ export class Extractor {
     if (this.extractorStaticPool && !this.extractorStaticPool.isStarted)
       return false
     if (this.extractorNabla && !this.extractorNabla.isStarted) return false
+    if (this.extractorValantis && !this.extractorValantis.isStarted())
+      return false
 
     return true
   }

@@ -17,6 +17,7 @@ import type {
   FactoryStaticPool,
   FactoryV2,
   FactoryV3,
+  FactoryValantis,
   FactoryWeBera,
 } from '@oogabooga/extractor'
 import type { FactoryWasabee } from '@oogabooga/extractor/dist/Wasabee/types'
@@ -68,6 +69,10 @@ import {
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
   type PandaSupportedChainId,
+  VALANTIS_STEX_AMM_ADDRESS,
+  VALANTIS_STEX_SOVERIGN_POOL_ADDRESS,
+  VALANTIS_SWAP_FEE_MODULE_ADDRESS,
+  VALANTIS_WITHDRAWAL_MODULE_ADDRESS,
   WASABEE_FACTORY_ADDRESS,
   WEBERA_VAULTS,
   type WasabeeChainId,
@@ -414,5 +419,15 @@ export function factoryKittenSwapV3(): FactoryV3 {
       poolImplementation: '0xe5Ff71A87E4a1e959Ab8C9b0644363E2cA7222dc',
     },
     tickLens: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
+  }
+}
+
+export function factoryValantis(): FactoryValantis {
+  return {
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
+    soverignPool: VALANTIS_STEX_SOVERIGN_POOL_ADDRESS[ChainId.HYPER_EVM],
+    stexAmm: VALANTIS_STEX_AMM_ADDRESS[ChainId.HYPER_EVM],
+    withdrawalModule: VALANTIS_WITHDRAWAL_MODULE_ADDRESS[ChainId.HYPER_EVM],
+    feeModule: VALANTIS_SWAP_FEE_MODULE_ADDRESS[ChainId.HYPER_EVM],
   }
 }

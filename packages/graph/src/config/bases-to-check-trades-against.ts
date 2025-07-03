@@ -10,6 +10,7 @@ import {
   OOGA,
   ORIBGT,
   OSBGT,
+  ST_HYPE,
   Token,
   USDC,
   USDT0,
@@ -370,5 +371,9 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Kodiak USD Mock',
     }),
   ],
-  [ChainId.HYPER_EVM]: [WNATIVE[ChainId.HYPER_EVM], USDT0[ChainId.HYPER_EVM]],
+  [ChainId.HYPER_EVM]: [
+    WNATIVE[ChainId.HYPER_EVM],
+    USDT0[ChainId.HYPER_EVM],
+    ST_HYPE[ChainId.HYPER_EVM],
+  ],
 }

@@ -111,3 +111,7 @@ export const LBGT_ADDRESS = {
 export const YBERA_ADDRESS = {
   [ChainId.BERACHAIN]: '0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4',
 } as const
+
+export const ST_HYPE_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
+} as const

@@ -36,6 +36,7 @@ import {
   PendleSYRPool,
   type RToken,
   UniV3Pool,
+  ValantisRPool,
   WeBeraRPool,
   WeightedPoolCore,
   YBERAPool,
@@ -71,6 +72,7 @@ import {
   PendleSYPoolCode,
   type PoolCode,
   UniV3PoolCode,
+  ValantisPoolCode,
   WeBeraPoolCode,
   YBeraPoolCode,
 } from './pool-codes/index.js'
@@ -102,6 +104,7 @@ enum PoolTypeIndex {
   BrownFi = 25,
   YBera = 26,
   Nabla = 27,
+  Valantis = 29,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -576,6 +579,22 @@ export function serializePoolsBinary(
           stream.address(poolState.oracle)
           stream.bigUInt(poolState.oraclePrice)
         }
+      } else if (pc instanceof ValantisPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Valantis)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(
+          p.amountToken1LendingPool,
+          p.address,
+          'amountToken1LendingPool',
+        )
+        stream.bigUInt(p.minThresholdToken1, p.address, 'minThresholdToken1')
+        stream.bigUInt(p.maxThresholdToken1, p.address, 'maxThresholdToken1')
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -769,6 +788,12 @@ export function deserializePoolsBinary(
             pools[i++] = new NablaPoolCode(p)
           })
         break
+      case PoolTypeIndex.Valantis: {
+        pools[i++] = new ValantisPoolCode(
+          readValantisRPool(stream, tokensArray),
+        )
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -1482,6 +1507,31 @@ function readNablaPoolCore(
   const core = new NablaPoolCore(portal, router, nablaPoolStates)
 
   return core
+}
+
+function readValantisRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): ValantisRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const amountToken1LendingPool = stream.bigUInt()
+  const minThresholdToken1 = stream.bigUInt()
+  const maxThresholdToken1 = stream.bigUInt()
+
+  return new ValantisRPool(
+    address,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    amountToken1LendingPool,
+    minThresholdToken1,
+    maxThresholdToken1,
+  )
 }
 
 export function comparePoolArrays(

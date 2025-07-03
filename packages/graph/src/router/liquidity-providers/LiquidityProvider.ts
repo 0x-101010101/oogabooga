@@ -54,6 +54,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Hypercat: 'Hypercat',
     KittenSwapV3: 'KittenSwapV3',
     NativeWrap: 'NativeWrap',
+    Valantis: 'Valantis',
   },
 } as const
 
