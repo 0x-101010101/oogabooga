@@ -375,5 +375,12 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     WNATIVE[ChainId.HYPER_EVM],
     USDT0[ChainId.HYPER_EVM],
     ST_HYPE[ChainId.HYPER_EVM],
+    new Token({
+      chainId: ChainId.BERACHAIN_BEPOLIA,
+      address: '0x5748ae796AE46A4F1348a1693de4b50560485562',
+      decimals: 18,
+      symbol: 'LHYPE',
+      name: 'Looped Hype',
+    }),
   ],
 }
