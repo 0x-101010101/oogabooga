@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PendleMarketRPool } from '../../src/tines'
 import { isApproximatelyEqual } from './utils'
 
@@ -17,6 +17,7 @@ describe('PendleMarketRPool', () => {
 
   beforeEach(() => {
     // 2904346 block number
+    vi.setSystemTime(new Date('2023-01-01T00:00:00Z'))
     market = new PendleMarketRPool(
       zeroAddress,
       tokenBase('x'),

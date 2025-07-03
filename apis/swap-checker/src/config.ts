@@ -158,3 +158,5 @@ export const BALANCE_TRACKING_ADDRESSES = [
 ] satisfies Address[]
 
 export const BALANCE_TRACKING_THRESHOLD = parseEther('0.01')
+export const SUPPORTED_CHAIN_IDS = ['80094', '999'] as const
+export const DEAFAULT_CHAIN_ID = SUPPORTED_CHAIN_IDS[0]

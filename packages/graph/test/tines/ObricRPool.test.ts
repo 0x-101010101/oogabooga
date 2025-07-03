@@ -5,7 +5,7 @@ import { ObricRPool } from '../../src/tines'
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
   decimals: 18,
-  chainId: 80084,
+  chainId: 80094,
   tokenId: '123',
   name: name,
   symbol: name,

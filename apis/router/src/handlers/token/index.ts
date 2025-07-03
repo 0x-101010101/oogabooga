@@ -37,7 +37,7 @@ export const token = new Elysia()
     {
       params: t.Object({
         address: tAddress(),
-        chainId: t.Numeric({ default: 80084 }),
+        chainId: t.Numeric({ default: 80094 }),
       }),
     },
   )

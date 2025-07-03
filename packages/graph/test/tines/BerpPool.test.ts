@@ -6,8 +6,8 @@ const HoneyToken = {
   symbol: 'HONEY',
   address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
   decimals: 18,
-  chainId: 80084,
-  tokenId: '80084_0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
+  chainId: 80094,
+  tokenId: '80094_0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
 }
 
 const bHoneyToken = {
@@ -15,8 +15,8 @@ const bHoneyToken = {
   symbol: 'bHONEY',
   address: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
   decimals: 18,
-  chainId: 80084,
-  tokenId: '80084_0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
+  chainId: 80094,
+  tokenId: '80094_0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',
 }
 
 let availableToMint: bigint

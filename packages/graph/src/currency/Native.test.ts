@@ -7,15 +7,15 @@ describe('Currency', () => {
   const ADDRESS_ZERO = '0x0000000000000000000000000000000000000000'
   const ADDRESS_ONE = '0x0000000000000000000000000000000000000001'
 
-  const t0 = new Token({ chainId: 80084, address: ADDRESS_ZERO, decimals: 18 })
-  const t1 = new Token({ chainId: 80084, address: ADDRESS_ONE, decimals: 18 })
+  const t0 = new Token({ chainId: 80094, address: ADDRESS_ZERO, decimals: 18 })
+  const t1 = new Token({ chainId: 80094, address: ADDRESS_ONE, decimals: 18 })
 
   describe('#equals', () => {
     it('ether on same chains is ether', () => {
-      expect(Native.onChain(80084).equals(Native.onChain(80084)))
+      expect(Native.onChain(80094).equals(Native.onChain(80094)))
     })
     it('ether is not token0', () => {
-      expect(Native.onChain(80084).equals(t0)).toStrictEqual(false)
+      expect(Native.onChain(80094).equals(t0)).toStrictEqual(false)
     })
     it('token1 is not token0', () => {
       expect(t1.equals(t0)).toStrictEqual(false)
@@ -27,7 +27,7 @@ describe('Currency', () => {
       expect(
         t0.equals(
           new Token({
-            chainId: 80084,
+            chainId: 80094,
             address: ADDRESS_ZERO,
             decimals: 18,
             symbol: 'symbol',

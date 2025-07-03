@@ -1,4 +1,3 @@
-import {} from '@oogabooga/core'
 import {
   createElysiaCore,
   t,
@@ -21,6 +20,7 @@ import {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
+  SUPPORTED_CHAIN_IDS,
   getExtractorAPIClient,
   getPublicAPIClient,
   getRouterAPIClient,
@@ -81,12 +81,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum([
-          // '80000',
-          // '80084',
-          '80094',
-          '999',
-        ]),
+        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
@@ -140,12 +135,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum([
-          // '80000',
-          // '80084',
-          '80094',
-          '999',
-        ]),
+        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
         tokenOut: tAddress(),
@@ -193,12 +183,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum([
-          // '80000',
-          // '80084',
-          '80094',
-          '999',
-        ]),
+        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
@@ -233,12 +218,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum([
-          // '80000',
-          // '80084',
-          '80094',
-          '999',
-        ]),
+        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
         tokenOut: tAddress(),
@@ -315,7 +295,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(['80094', '999']),
+        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),

@@ -5,7 +5,7 @@ import { BrownFiRPool } from '../../src/tines'
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
   decimals,
-  chainId: 80084,
+  chainId: 80094,
   tokenId: '123',
   name: name,
   symbol: name,

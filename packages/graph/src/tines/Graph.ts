@@ -587,10 +587,7 @@ export class Graph {
         .filter(
           ([_, e]) =>
             e.pool.address !== '0xD8dCB9Ef42bfd560f3da4763cd69b4df72E7BD58' &&
-            !isAddressEqual(
-              e.pool.address,
-              '0x6F37b7fd0D72821A43Ca4C74B27AA3c62ef262db',
-            ),
+            e.pool.address !== '0x6F37b7fd0D72821A43Ca4C74B27AA3c62ef262db',
         )
         // Remove pools with 0 liquidity
         .filter(

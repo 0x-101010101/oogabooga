@@ -6,8 +6,8 @@ const BeraticToken = {
   symbol: 'BEARTIC',
   address: '0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
   decimals: 18,
-  chainId: 80084,
-  tokenId: '80084_0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
+  chainId: 80094,
+  tokenId: '80094_0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
 }
 
 const WberaToken = {
@@ -15,8 +15,8 @@ const WberaToken = {
   symbol: 'WBERA',
   address: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
   decimals: 18,
-  chainId: 80084,
-  tokenId: '80084_0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
+  chainId: 80094,
+  tokenId: '80094_0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',
 }
 
 const TEST_POOL_ADDRESS = '0xf4E419796353E1f97b4E8d7279Cf8C353bB5A78a' // (BEARTIC/WBERA 5x on 1%)
