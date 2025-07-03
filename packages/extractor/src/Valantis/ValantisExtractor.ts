@@ -107,9 +107,14 @@ export class ValantisExtractor {
       })
       switch (eventName) {
         case 'Swap': {
-          this.poolState.reserve0 = args.amountIn
-          this.poolState.reserve1 = args.amountOut
-          logger.warning('Valantis Extractor: Reserves updated')
+          if (args.isZeroToOne) {
+            this.poolState.reserve0 = this.poolState.reserve0 + args.amountIn
+            this.poolState.reserve1 = this.poolState.reserve1 - args.amountOut
+          } else {
+            this.poolState.reserve0 = this.poolState.reserve0 - args.amountOut
+            this.poolState.reserve1 = this.poolState.reserve1 + args.amountIn
+          }
+          logger.info('Valantis Extractor: Reserves updated')
           return 'eventKnown'
         }
       }
