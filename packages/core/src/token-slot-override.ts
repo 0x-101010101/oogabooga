@@ -47,7 +47,44 @@ import {
 //   })
 // }
 
-// Solady wbera
+// Generic helper functions for slot generation
+function getStandardBalanceSlot(address: Address, slot: bigint): Hex {
+  return keccak256(
+    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
+  )
+}
+
+function getStandardAllowanceSlot(
+  owner: Address,
+  recipient: Address,
+  slot: bigint,
+): Hex {
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [
+        pad(recipient, { size: 32 }),
+        keccak256(
+          encodePacked(
+            ['bytes32', 'uint256'],
+            [pad(owner, { size: 32 }), slot],
+          ),
+        ),
+      ],
+    ),
+  )
+}
+
+function getCustomSlotWithAddress(address: Address, baseSlot: Hex): Hex {
+  return keccak256(
+    encodePacked(
+      ['bytes32', 'bytes32'],
+      [pad(address, { size: 32 }), baseSlot],
+    ),
+  )
+}
+
+// Solady functions (different pattern, keep as is)
 function getSlotForSoladyErc20Approval(owner: Address, recipient: Address) {
   const APPROVE_SLOT_SEED: Hex = '0x7f5e9f20'
   const body = concat([owner, pad(APPROVE_SLOT_SEED, { size: 12 }), recipient])
@@ -60,189 +97,79 @@ function getSlotForSoladyErc20Balance(owner: Address) {
   return keccak256(body)
 }
 
-function getSlotForOZERC20Allowance(owner: Address, recipient: Address) {
-  const slot = 1n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+// Standard ERC20 implementations using generic functions
+function getSlotForOZERC20Balance(address: Address) {
+  return getStandardBalanceSlot(address, 0n)
 }
 
-function getSlotForUSDCAllowance(owner: Address, recipient: Address) {
-  const slot = 10n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+function getSlotForOZERC20BalanceWithOwner(address: Address) {
+  return getStandardBalanceSlot(address, 1n)
+}
+
+function getSlotForUSDCBalance(address: Address) {
+  return getStandardBalanceSlot(address, 9n)
+}
+
+function getSlotForWBTCBalance(address: Address) {
+  return getStandardBalanceSlot(address, 5n)
+}
+
+function getSlotForUSDT0Balance(address: Address) {
+  return getStandardBalanceSlot(address, 51n)
+}
+
+function getSlotForWHYPEBalance(address: Address) {
+  return getStandardBalanceSlot(address, 3n)
+}
+
+function getSlotForOZERC20Allowance(owner: Address, recipient: Address) {
+  return getStandardAllowanceSlot(owner, recipient, 1n)
 }
 
 function getSlotForOZERC20AllowanceWithOwner(
   owner: Address,
   recipient: Address,
 ) {
-  const slot = 2n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+  return getStandardAllowanceSlot(owner, recipient, 2n)
 }
 
-function getSlotForOZUpERC20Balance(address: Address) {
-  const baseSlot =
-    '0x52c63247e1f47db19d5ce0460030c497f067ca4cebf71ba98eeadabe20bace00'
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [pad(address, { size: 32 }), baseSlot],
-    ),
-  )
-}
-
-function getSlotForUSDCBalance(address: Address) {
-  const slot = 9n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForOZERC20Balance(address: Address) {
-  const slot = 0n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForOZERC20BalanceWithOwner(address: Address) {
-  const slot = 1n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForWBTCBalance(address: Address) {
-  const slot = 5n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForUSDT0Balance(address: Address) {
-  const slot = 51n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForUSDT0Allowance(owner: Address, recipient: Address) {
-  const slot = 52n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
-}
-
-function getSlotForWHYPEBalance(address: Address) {
-  const slot = 3n
-  return keccak256(
-    encodePacked(['bytes32', 'uint256'], [pad(address, { size: 32 }), slot]),
-  )
-}
-
-function getSlotForWHYPEAllowance(owner: Address, recipient: Address) {
-  const slot = 4n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+function getSlotForUSDCAllowance(owner: Address, recipient: Address) {
+  return getStandardAllowanceSlot(owner, recipient, 10n)
 }
 
 function getSlotForWBTCAllowance(owner: Address, recipient: Address) {
-  const slot = 6n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+  return getStandardAllowanceSlot(owner, recipient, 6n)
+}
+
+function getSlotForUSDT0Allowance(owner: Address, recipient: Address) {
+  return getStandardAllowanceSlot(owner, recipient, 52n)
+}
+
+function getSlotForWHYPEAllowance(owner: Address, recipient: Address) {
+  return getStandardAllowanceSlot(owner, recipient, 4n)
+}
+
+// OpenZeppelin Upgradeable implementations (different pattern)
+function getSlotForOZUpERC20Balance(address: Address) {
+  const baseSlot: Hex =
+    '0x52c63247e1f47db19d5ce0460030c497f067ca4cebf71ba98eeadabe20bace00'
+  return getCustomSlotWithAddress(address, baseSlot)
 }
 
 function getSlotForOZUpERC20Allowance(owner: Address, recipient: Address) {
-  const slot =
+  const baseSlot =
     hexToBigInt(
       '0x52c63247e1f47db19d5ce0460030c497f067ca4cebf71ba98eeadabe20bace00',
     ) + 1n
-  return keccak256(
-    encodePacked(
-      ['bytes32', 'bytes32'],
-      [
-        pad(recipient, { size: 32 }),
-        keccak256(
-          encodePacked(
-            ['bytes32', 'uint256'],
-            [pad(owner, { size: 32 }), slot],
-          ),
-        ),
-      ],
-    ),
-  )
+  return getStandardAllowanceSlot(owner, recipient, baseSlot)
+}
+
+function getSlotForIBGTBalance(address: Address) {
+  return getStandardBalanceSlot(address, 2n)
+}
+
+function getSlotForIBGTAllowance(owner: Address, recipient: Address) {
+  return getStandardAllowanceSlot(owner, recipient, 3n)
 }
 
 export function getUnlimitedBalanceStateOverrides(
@@ -324,6 +251,14 @@ export function getUnlimitedBalanceStateOverrides(
         },
         {
           slot: getSlotForUSDT0Allowance(owner, approvalRecipient),
+          value: numberToHex(allowance, { size: 32 }),
+        },
+        {
+          slot: getSlotForIBGTBalance(owner),
+          value: numberToHex(balance, { size: 32 }),
+        },
+        {
+          slot: getSlotForIBGTAllowance(owner, approvalRecipient),
           value: numberToHex(allowance, { size: 32 }),
         },
       ],
