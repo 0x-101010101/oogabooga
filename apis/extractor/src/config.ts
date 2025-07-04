@@ -157,6 +157,10 @@ export const EXTRACTOR_CONFIG: Record<
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
       ...publicClientConfig[ChainId.HYPER_EVM],
+      transport: http(RPC_URL),
+      batch: {
+        multicall: true,
+      },
       pollingInterval: 200,
     }),
     factoriesV2: [factoryHyperSwapV2(), factoryLaminarV2()],
