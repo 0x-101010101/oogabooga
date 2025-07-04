@@ -1,4 +1,7 @@
-import { OOGA_REWARDS_ABI, getBaseConfig } from '@oogabooga/config-manager'
+import {
+  OOGA_REWARDS_ABI,
+  getSourceChainConfig,
+} from '@oogabooga/config-manager'
 import { getPublicClient } from '@oogabooga/core'
 import type { CoreDb } from '@oogabooga/database'
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/core-schema'
@@ -9,7 +12,10 @@ const YEAR_IN_DAYS = 365
 // const REWARDS_STATE = 'REWARDS_STATE'
 
 // here we ahrdcode the chain id to berachain as we only have ooga rewards and ooga token there
-const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(80094, NODE_ENV)
+const { oogaRewardsAddress, oogaTokenAddress } = getSourceChainConfig(
+  80094,
+  NODE_ENV,
+)
 const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
 export class APYCalculator {

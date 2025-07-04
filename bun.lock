@@ -381,6 +381,17 @@
         "@oogabooga/typescript-config": "workspace:*",
       },
     },
+    "cron/fees-relayer": {
+      "name": "@cron/fees-relayer",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "viem": "2.31.4",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
     "cron/ooga-rewards-updater": {
       "name": "@cron/ooga-rewards-updater",
       "dependencies": {
@@ -798,6 +809,8 @@
     "@commander-js/extra-typings": ["@commander-js/extra-typings@12.1.0", "", { "peerDependencies": { "commander": "~12.1.0" } }, "sha512-wf/lwQvWAA0goIghcb91dQYpkLBcyhOhQNqG/VgWhnKzgt+UOMvra7EX/2fv70arm5RW+PUHoQHHDa6/p77Eqg=="],
 
     "@cron/fees-convertor": ["@cron/fees-convertor@workspace:cron/fees-convertor"],
+
+    "@cron/fees-relayer": ["@cron/fees-relayer@workspace:cron/fees-relayer"],
 
     "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater"],
 

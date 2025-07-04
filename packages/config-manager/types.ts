@@ -8,13 +8,40 @@ export const isConfigManagerSupportedChainId = (
 ): chainId is SupportedChainId =>
   SUPPORTED_CHAINS.includes(chainId as SupportedChainId)
 
-export type BaseConfig = {
+export const COMMON_CONFIG_SUPPORTED_CHAINS = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
+export type CommonConfigSupportedChainId =
+  (typeof COMMON_CONFIG_SUPPORTED_CHAINS)[number]
+export const isCommonConfigSupportedChainId = (
+  chainId: number,
+): chainId is CommonConfigSupportedChainId =>
+  COMMON_CONFIG_SUPPORTED_CHAINS.includes(
+    chainId as CommonConfigSupportedChainId,
+  )
+
+export type CommonConfig = {
+  obFeeVault: Address
+  obFeeManager: Address
+  feeCollector: Address
+}
+
+export const FEE_RELAYER_SUPPORTED_CHAINS = [ChainId.HYPER_EVM] as const
+export type FeeRelayerChainId = (typeof FEE_RELAYER_SUPPORTED_CHAINS)[number]
+export const isFeeRelayerSupportedChainId = (
+  chainId: number,
+): chainId is FeeRelayerChainId =>
+  FEE_RELAYER_SUPPORTED_CHAINS.includes(chainId as FeeRelayerChainId)
+
+export type FeeRelayerConfig = {
+  remoteFeeManager: Address
+}
+
+export type SourceChainConfig = {
   oogaRewardsAddress: Address
   oogaStakedTokenAddress: Address
   oogaTokenAddress: Address
-  obFeeVaultAddress: Address
-  obFeeManager: Address
-  feeCollector: Address
   cycleDurationDays: number
   genesisCycleStartTime: number
 }

@@ -1,10 +1,20 @@
-import {
-  getEnvVarsWithBase,
-  isConfigManagerSupportedChainId,
-  zEVMPrivateKey,
-} from '@oogabooga/config-manager'
+import { getEnvVarsWithBase, zEVMPrivateKey } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
+import { ChainId } from '@oogabooga/graph'
 import type { Address } from 'viem'
+
+const FEE_CONVERTOR_SUPPORTED_CHAIN_IDS = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
+
+export type FeeConvertorChainId =
+  (typeof FEE_CONVERTOR_SUPPORTED_CHAIN_IDS)[number]
+
+export const isFeeConvertorSupportedChainId = (
+  chainId: number,
+): chainId is FeeConvertorChainId =>
+  FEE_CONVERTOR_SUPPORTED_CHAIN_IDS.includes(chainId as FeeConvertorChainId)
 
 export const {
   ROUTER_API_URL,
@@ -16,7 +26,6 @@ export const {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   DRY_RUN,
-  ONLY_STABLE,
   CHAIN_ID,
   PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
@@ -26,8 +35,7 @@ export const {
   RPC_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
   DRY_RUN: zBoolean({ defaultValue: false }),
-  ONLY_STABLE: zBoolean({ defaultValue: false }),
-  CHAIN_ID: z.coerce.number().refine(isConfigManagerSupportedChainId),
+  CHAIN_ID: z.coerce.number().refine(isFeeConvertorSupportedChainId),
   PONDER_SCHEMA_ID: z.string(),
 })
 

@@ -1,8 +1,10 @@
-import { type SupportedChainId, getBaseConfig } from '@oogabooga/config-manager'
+import {
+  type CommonConfigSupportedChainId,
+  getCommonConfig,
+} from '@oogabooga/config-manager'
 import {
   getPublicClient,
   getWalletClient,
-  isSameAddress,
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
@@ -64,30 +66,48 @@ export class FeesConvertor {
   walletClient: ReturnType<typeof getWalletClient>
   publicClient: ReturnType<typeof getPublicClient>
 
-  oogaTokenAddress: Address
-  obFeeVaultAddress: Address
+  oogaTokenAddress: Address | null = null
+  obFeeVault: Address
   obFeeManager: Address
   feeCollector: Address
   stableToken: Address
+  obRouter: Address
+  chainId: CommonConfigSupportedChainId
 
-  constructor(
-    ponderDb: PonderDb,
-    protected chainId: SupportedChainId,
-    rpcUrl: string,
-    privateKey: Hex,
-    stableToken: Address,
-  ) {
-    this.ponderDb = ponderDb
-    this.stableToken = stableToken
-    this.walletClient = getWalletClient(chainId, rpcUrl, privateKey)
+  constructor(options: {
+    ponderDb: PonderDb
+    chainId: CommonConfigSupportedChainId
+    rpcUrl: string
+    privateKey: Hex
+    oogaTokenAddress: Address | null
+    usdcAddress: Address | null
+    usdtAddress: Address | null
+  }) {
+    this.ponderDb = options.ponderDb
+
+    if (!options.usdcAddress && !options.usdtAddress) {
+      throw new Error('Either USDC or USDT address must be provided')
+    }
+
+    this.stableToken = (options.usdcAddress || options.usdtAddress) as Address
+    this.oogaTokenAddress = options.oogaTokenAddress
+
+    this.walletClient = getWalletClient(
+      options.chainId,
+      options.rpcUrl,
+      options.privateKey,
+    )
     logger.info(`Account set to ${this.walletClient.account.address}`)
-    this.publicClient = getPublicClient(chainId, rpcUrl)
-    const config = getBaseConfig(chainId, NODE_ENV)
 
-    this.oogaTokenAddress = config.oogaTokenAddress
-    this.obFeeVaultAddress = config.obFeeVaultAddress
+    this.publicClient = getPublicClient(options.chainId, options.rpcUrl)
+
+    const config = getCommonConfig(options.chainId, NODE_ENV)
+
+    this.obFeeVault = config.obFeeVault
     this.obFeeManager = config.obFeeManager
     this.feeCollector = config.feeCollector
+    this.obRouter = OB_ROUTER_ADDRESS[options.chainId]
+    this.chainId = options.chainId
   }
   /**
    * Fetch balances for provided tokens and owner
@@ -114,6 +134,7 @@ export class FeesConvertor {
       }),
     )
   }
+
   /**
    * Fetch token balances for obRouter and obFeeVault
    * @param erc20Tokens All tokens that have been historically traded
@@ -262,8 +283,8 @@ export class FeesConvertor {
 
     const feeBalances = await this.fetchCollectedTokens(
       erc20Tokens,
-      OB_ROUTER_ADDRESS[this.chainId],
-      this.obFeeVaultAddress,
+      this.obRouter,
+      this.obFeeVault,
     )
     logger.info('Successfully fetched fee balances', feeBalances.length)
 
@@ -450,6 +471,7 @@ export class FeesConvertor {
         tokenOut,
         to,
         maxSlippage: MAX_SLIPPAGE,
+        liquidityProviders: [],
       },
     })
 
@@ -529,7 +551,10 @@ export class FeesConvertor {
   ): Promise<
     NonNullable<Awaited<ReturnType<typeof this.getSwapRoutes>>>[] | null
   > {
-    if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+    if (!this.oogaTokenAddress) {
+      throw new Error('Ooga token address is not set')
+    }
+    if (isAddressEqual(tokenInfo.token, this.oogaTokenAddress)) {
       // Swap 40% to stable
       const amount = (tokenInfo.balance * STABLE_PERCENTAGE_SPLIT) / 100n
       const route = await this.getSwapRoutes(
@@ -540,7 +565,7 @@ export class FeesConvertor {
       )
 
       if (route) return [route]
-    } else if (isSameAddress(tokenInfo.token, this.stableToken)) {
+    } else if (isAddressEqual(tokenInfo.token, this.stableToken)) {
       // Swap 60% to OOGA
       const amount = (tokenInfo.balance * OOGA_PERCENTAGE_SPLIT) / 100n
       const route = await this.getSwapRoutes(
@@ -574,8 +599,29 @@ export class FeesConvertor {
     return null
   }
 
+  // this method is meant to be called on networks where we don't have ooga token (Hyperliquid)
+  async getStableSwapParams(tokenInfo: TokenSwapInfo) {
+    if (!this.stableToken) {
+      throw new Error('Stable token address is not set')
+    }
+
+    const route = await this.getSwapRoutes(
+      tokenInfo.token,
+      tokenInfo.balance,
+      this.stableToken,
+      this.obFeeManager,
+    )
+
+    if (route) return [route]
+
+    return null
+  }
+
   getOogaSwapContractParams(tokenInfo: TokenSwapInfo) {
-    if (!isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+    if (
+      this.oogaTokenAddress &&
+      !isAddressEqual(tokenInfo.token, this.oogaTokenAddress)
+    ) {
       throw new Error('Unsupported token')
     }
 
@@ -595,7 +641,10 @@ export class FeesConvertor {
       Awaited<ReturnType<typeof this.getSwapRoutes>>
     >[] = [],
   ) {
-    if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+    if (
+      this.oogaTokenAddress &&
+      isAddressEqual(tokenInfo.token, this.oogaTokenAddress)
+    ) {
       throw new Error('Unsupported token')
     }
     const functionName =
@@ -642,10 +691,15 @@ export class FeesConvertor {
 
       try {
         let contractParams
-        if (isSameAddress(tokenInfo.token, this.oogaTokenAddress)) {
+        if (
+          this.oogaTokenAddress &&
+          isAddressEqual(tokenInfo.token, this.oogaTokenAddress)
+        ) {
           contractParams = this.getOogaSwapContractParams(tokenInfo)
         } else {
-          const swapParams = await this.getSwapParams(tokenInfo)
+          const swapParams = this.oogaTokenAddress
+            ? await this.getSwapParams(tokenInfo)
+            : await this.getStableSwapParams(tokenInfo)
           if (swapParams === null) {
             logger.debug(`Could not get swap params for ${tokenInfo.token}`)
             continue

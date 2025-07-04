@@ -97,6 +97,8 @@ export const getChain = (chainId: number) => {
         return berachainTestnetcArtio
       } else if (chainId === chains.berachain.id) {
         return chains.berachain
+      } else if (chainId === hyperEvm.id) {
+        return hyperEvm
       }
     }
   }

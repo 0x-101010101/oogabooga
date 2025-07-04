@@ -1,9 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
-import { USDC_ADDRESS } from '@oogabooga/graph'
+import { OOGA_ADDRESS, USDC_ADDRESS, USDT0_ADDRESS } from '@oogabooga/graph'
 import { createPonderDb } from '@oogabooga/ponder'
 import {
   CHAIN_ID,
-  ONLY_STABLE,
   PONDER_DATABASE_URL,
   PONDER_SCHEMA_ID,
   PRIVATE_KEY,
@@ -12,7 +11,6 @@ import {
   SENTRY_ENVIRONMENT,
 } from './config'
 import { FeesConvertor } from './scripts/FeesConvertor'
-import { OnlyStableFeesConvertor } from './scripts/OnlyStableFeesConvertor'
 
 logger.init(
   'fees-convertor-cron',
@@ -22,24 +20,21 @@ logger.init(
 )
 
 const ponderDb = createPonderDb(PONDER_DATABASE_URL, PONDER_SCHEMA_ID)
-let feesConvertor: FeesConvertor
 
-if (ONLY_STABLE) {
-  feesConvertor = new OnlyStableFeesConvertor(
-    ponderDb,
-    CHAIN_ID,
-    RPC_URL,
-    PRIVATE_KEY,
-    USDC_ADDRESS[CHAIN_ID],
-  )
-} else {
-  feesConvertor = new FeesConvertor(
-    ponderDb,
-    CHAIN_ID,
-    RPC_URL,
-    PRIVATE_KEY,
-    USDC_ADDRESS[CHAIN_ID],
-  )
-}
+const feesConvertor: FeesConvertor = new FeesConvertor({
+  oogaTokenAddress: Object.keys(OOGA_ADDRESS).includes(CHAIN_ID.toString())
+    ? OOGA_ADDRESS[CHAIN_ID as keyof typeof OOGA_ADDRESS]
+    : null,
+  ponderDb: ponderDb,
+  chainId: CHAIN_ID,
+  rpcUrl: RPC_URL,
+  privateKey: PRIVATE_KEY,
+  usdcAddress: Object.keys(USDC_ADDRESS).includes(CHAIN_ID.toString())
+    ? USDC_ADDRESS[CHAIN_ID as keyof typeof USDC_ADDRESS]
+    : null,
+  usdtAddress: Object.keys(USDT0_ADDRESS).includes(CHAIN_ID.toString())
+    ? USDT0_ADDRESS[CHAIN_ID as keyof typeof USDT0_ADDRESS]
+    : null,
+})
 
 feesConvertor.start()

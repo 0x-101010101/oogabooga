@@ -1,4 +1,4 @@
-import { getBaseConfig } from '@oogabooga/config-manager'
+import { getSourceChainConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
 import { getBlockNumberCall, safeReliableTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
@@ -30,7 +30,7 @@ const publicClient = createPublicClient({
   },
 })
 
-const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
+const { oogaRewardsAddress, oogaTokenAddress } = getSourceChainConfig(
   CHAIN_ID,
   NODE_ENV,
 )

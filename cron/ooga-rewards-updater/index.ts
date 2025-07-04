@@ -1,4 +1,4 @@
-import { getBaseConfig } from '@oogabooga/config-manager'
+import { getSourceChainConfig } from '@oogabooga/config-manager'
 import { OOGA_REWARDS_ABI } from '@oogabooga/config-manager/abi/oogaRewardsAbi'
 import { getAccount, getPublicClient, getWalletClient } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
@@ -23,7 +23,7 @@ const updateRewardsInfo = async () => {
   logger.info(`Account set to ${account.address}`)
   const walletClient = getWalletClient(CHAIN_ID, RPC_URL, PRIVATE_KEY)
   const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
-  const { oogaRewardsAddress, oogaTokenAddress } = getBaseConfig(
+  const { oogaRewardsAddress, oogaTokenAddress } = getSourceChainConfig(
     CHAIN_ID,
     NODE_ENV,
   )

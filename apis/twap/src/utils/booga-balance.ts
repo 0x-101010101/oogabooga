@@ -1,4 +1,4 @@
-import { baseConfigs } from '@oogabooga/config-manager'
+import { getSourceChainConfig } from '@oogabooga/config-manager'
 import { safeError, safeResult, safeTry } from '@oogabooga/core'
 import type { TwapApiSupportedChainId } from '@oogabooga/twap'
 import { type Address, parseAbiItem } from 'viem'
@@ -23,7 +23,7 @@ export async function getBoogaBalance(
   const [err, baseBalance] = await safeTry(
     client.readContract({
       abi: bOogaBalanceAbi,
-      address: baseConfigs[NODE_ENV][chainId].oogaStakedTokenAddress,
+      address: getSourceChainConfig(chainId, NODE_ENV).oogaStakedTokenAddress,
       functionName: 'getBOogaBalance',
       args: [user],
     }),
