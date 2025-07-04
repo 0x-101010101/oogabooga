@@ -1,20 +1,30 @@
 import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { coreSchema, eq } from '@oogabooga/database'
+import { coreSchema } from '@oogabooga/database'
+import { ChainId } from '@oogabooga/graph'
 import { sleep } from 'bun'
 import { DateTime } from 'luxon'
 import { getAssetVolume, getPriceAndVolume } from '..'
-import { CHAIN_ID, coreDb, isLocalRun } from '../config'
+import { getInsertDetails } from '../Utils'
+import {
+  OVERRIDE_CHAIN_ID,
+  configMap,
+  coreDb,
+  filterRunChainIds,
+  isLocalRun,
+} from '../config'
 import type { TokenPriceInput } from '../graph'
 
 const now = new Date()
-const startTime = new Date('2025-02-06T00:00:00Z') // last sync date
+const startTime = configMap[OVERRIDE_CHAIN_ID ?? ChainId.BERACHAIN].startTime
 const today = DateTime.fromJSDate(now).startOf('hour').toJSDate()
 
 export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   const [volumesError, volumesResult] = await getAssetVolume(
-    startTime.toISOString(),
-    endTime.toISOString(),
+    startTime.getTime(),
+    endTime.getTime(),
+    'hour',
+    filterRunChainIds(),
   )
 
   if (volumesError) {
@@ -26,7 +36,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   }
   const nativeEntries: TokenPriceInput[] = volumesResult.nativeVolumes.map(
     (res) => ({
-      networkId: CHAIN_ID,
+      networkId: res.chainId,
       address: res.token.toLowerCase(),
       volume: res.totalVolume!,
       timestamp: new Date(res.dateBucketSql).getTime() / 1000,
@@ -34,7 +44,7 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   )
   const tokenEntries: TokenPriceInput[] = volumesResult.tokenVolumes.map(
     (res) => ({
-      networkId: CHAIN_ID,
+      networkId: res.chainId,
       address: res.token.toLowerCase(),
       volume: res.totalVolume!,
       timestamp: new Date(res.dateBucketSql).getTime() / 1000,
@@ -61,48 +71,28 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
   }
 
   const prices = [...nativePrice, ...tokenPrices]
-  // failSafe incase the sync script is ran over the same date from adding duplicate entries
-  const [existsError, existingEntries] = await safeTry(
-    coreDb
-      .select()
-      .from(coreSchema.dailyVolume)
-      .where(eq(coreSchema.dailyVolume.date, startTime))
-      .execute(),
-  )
-
-  if (existsError) {
-    logger.error(
-      `[Volume Cron]: ${existsError.message} ${startTime}`,
-      existsError,
-    )
-    return
-  }
-
-  const existingAssets = new Set(
-    existingEntries.map((entry: any) => entry.asset_address),
-  )
-
-  const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
-  if (toInsert.length === 0) {
-    logger.warning(
-      `[Volume Cron]: Skipping all entries. Adding no entries ${startTime}`,
-    )
+  if (prices.length === 0) {
+    logger.warning(`[Volume Cron]: No entries to add ${startTime}`)
     return
   }
 
   if (!isLocalRun) {
-    const [insertError, _] = await safeTry(
+    const [insertError, inserts] = await safeTry(
       coreDb.transaction(async (tx) => {
-        await tx.insert(coreSchema.dailyVolume).values(
-          toInsert.map((entry) => ({
-            asset_address: entry.address,
-            chain_id: CHAIN_ID.toString(),
-            date: new Date(entry.timestamp * 1000),
-            volume: entry.volume.toString(),
-            total_volume: entry.totalVolume.toString(),
-            price: entry.priceUsd.priceUsd.toString(),
-          })),
-        )
+        return await tx
+          .insert(coreSchema.dailyVolume)
+          .values(
+            prices.map((entry) => ({
+              asset_address: entry.address,
+              chain_id: entry.networkId.toString(),
+              date: new Date(entry.timestamp * 1000),
+              volume: entry.volume.toString(),
+              total_volume: entry.totalVolume.toString(),
+              price: entry.priceUsd.priceUsd.toString(),
+            })),
+          )
+          .returning({ chainId: coreSchema.dailyVolume.chain_id })
+          .onConflictDoNothing()
       }),
     )
     if (insertError) {
@@ -112,8 +102,12 @@ export const runDailyVolumeCron = async (startTime: Date, endTime: Date) => {
       )
       return
     }
+    logger.info(
+      `Added entries for ${inserts.length} assets on chains: ${getInsertDetails(inserts).join(', ')} at ${startTime}`,
+    )
+    return
   }
-  logger.info(`Added entries for ${toInsert.length} assets ${startTime}`)
+  logger.info(`Skipping DB insert for ${prices.length} assets ${startTime}`)
 }
 
 async function runVolumeUpdaterForPeriod(

@@ -34,6 +34,7 @@ export async function getTokenPrices(inputs: TGetTokenPrices[]) {
   const [error, results] = await safeTry<{ getTokenPrices: TokenPrice[] }[]>(
     Promise.all(promises),
   )
+
   if (error) return safeError(error)
 
   return safeResult(

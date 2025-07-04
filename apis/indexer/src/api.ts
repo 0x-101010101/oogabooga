@@ -4,12 +4,10 @@ import { coreDb, ponderDb } from './db'
 import {
   timeBasedAnalyticsQuerySchema,
   transactionHistoryQuerySchema,
-  volumeCronSchema,
 } from './schema'
 import { SwapAnalytics } from './service/analytics'
 import { APYCalculator } from './service/apy'
 import { getIntegrations } from './service/extractor'
-import { VolumeCronAnalytics } from './service/volume-cron'
 
 export const index = new Elysia()
   .decorate({
@@ -159,40 +157,4 @@ export const index = new Elysia()
           await swapAnalytics.getTotalPositiveSlippageOfKnownTokens(),
         totalVolume: await swapAnalytics.getTotalVolumeOfKnownTokens(),
       })),
-  )
-  .group('/volume', (app) =>
-    app
-      .decorate({
-        volumeAnalytics: new VolumeCronAnalytics(ponderDb, CHAIN_ID),
-      })
-      .get(
-        '/user-volume',
-        async ({ set, query, error, volumeAnalytics }) => {
-          set.headers['cache-control'] = 's-maxage=3, stale-while-revalidate=3'
-
-          const startTime = new Date(query.start).getTime()
-          const endTime = new Date(query.end).getTime()
-
-          if (endTime <= startTime) {
-            return error(
-              400,
-              '[Volume Analytics Error]: start date must be greater than end date',
-            )
-          }
-          const [volumesError, volumesResult] =
-            await volumeAnalytics.getAssetVolume(startTime, endTime, 'hour')
-
-          if (volumesError) {
-            return error(
-              400,
-              `[Volume Analytics Error]: ${volumesError.message} ${startTime}`,
-            )
-          }
-
-          return volumesResult
-        },
-        {
-          query: volumeCronSchema,
-        },
-      ),
   )

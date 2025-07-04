@@ -1,32 +1,94 @@
 import { safeError, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { coreSchema, eq } from '@oogabooga/database'
+import { _ } from '@oogabooga/core/radash'
+import {
+  type SQL,
+  and,
+  coreSchema,
+  eq,
+  gt,
+  lt,
+  ne,
+  sum,
+} from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
+import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
 import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
+import { getDateBucketPonder, getInsertDetails } from './Utils'
 import {
-  CHAIN_ID,
+  VOLUME_CRON_SUPPORTED_CHAIN_IDS,
+  type VolumeCronChainId,
+  configMap,
   coreDb,
-  indexerAPIClient,
+  filterRunChainIds,
   isLocalRun,
-  publicClient,
+  ponderDb,
 } from './config'
 import type { Entry, TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrice, getTokenPrices } from './graph/price'
+import type { TimeUnit } from './types'
 
-export const getAssetVolume = async (start: string, end: string) => {
-  const { data: volumesResult, error: volumesError } =
-    await indexerAPIClient.indexer.volume['user-volume'].get({
-      $query: {
-        start: start,
-        end: end,
-        chainId: CHAIN_ID,
-      },
-    })
+export const getAssetVolume = async (
+  start: number,
+  end: number,
+  interval: TimeUnit,
+  clause?: SQL<unknown>,
+) => {
+  const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
 
-  if (volumesError) return safeError(volumesError)
-  return safeResult(volumesResult)
+  const [errorToken, tokenResult] = await safeTry(
+    ponderDb
+      .select({
+        dateBucketSql,
+        chainId: obRouterSwap.chainId,
+        token: obRouterSwap.outputToken,
+        totalVolume: sum(obRouterSwap.amountOut),
+      })
+      .from(obRouterSwap)
+      .where(
+        and(
+          gt(obRouterSwap.timestamp, new Date(start)),
+          lt(obRouterSwap.timestamp, new Date(end)),
+          gt(obRouterSwap.amountOut, 0n),
+          ne(obRouterSwap.outputToken, zeroAddress), // Exclude native
+          clause,
+        ),
+      )
+      .groupBy(dateBucketSql, obRouterSwap.outputToken, obRouterSwap.chainId)
+      .orderBy(dateBucketSql, obRouterSwap.outputToken, obRouterSwap.chainId),
+  )
+
+  const [errorNative, nativeResult] = await safeTry(
+    ponderDb
+      .select({
+        dateBucketSql,
+        chainId: obRouterSwap.chainId,
+        token: obRouterSwap.outputToken,
+        totalVolume: sum(obRouterSwap.amountOut),
+      })
+      .from(obRouterSwap)
+      .where(
+        and(
+          gt(obRouterSwap.timestamp, new Date(start)),
+          lt(obRouterSwap.timestamp, new Date(end)),
+          gt(obRouterSwap.amountOut, 0n),
+          eq(obRouterSwap.outputToken, zeroAddress),
+          clause,
+        ),
+      )
+      .groupBy(dateBucketSql, obRouterSwap.outputToken, obRouterSwap.chainId)
+      .orderBy(dateBucketSql, obRouterSwap.outputToken, obRouterSwap.chainId), // only native
+  )
+
+  if (errorNative) return safeError(errorNative)
+  if (errorToken) return safeError(errorToken)
+
+  return safeResult({
+    nativeVolumes: nativeResult,
+    tokenVolumes: tokenResult,
+  })
 }
 
 export async function getPriceAndVolume(
@@ -35,13 +97,15 @@ export async function getPriceAndVolume(
 ) {
   const [allPricesError, allPrices] = await getTokenPrices(
     tokens.map((token) => ({
-      address: isNative ? WNATIVE[CHAIN_ID].address : token.address,
+      address: isNative
+        ? WNATIVE[token.networkId as VolumeCronChainId].address
+        : token.address,
       networkId: token.networkId,
       timestamp: token.timestamp,
     })),
   )
-  if (allPricesError) return safeError(allPricesError)
 
+  if (allPricesError) return safeError(allPricesError)
   const allEntries = allPrices.map((price, i) => ({
     price: price,
     token: tokens[i],
@@ -83,7 +147,7 @@ export async function getPriceAndVolume(
 
       entry.price = {
         priceUsd: Number(fallbackPrice),
-        networkId: CHAIN_ID,
+        networkId: entry.token.networkId,
         address: entry.token.address,
       }
 
@@ -110,17 +174,28 @@ export async function getPriceAndVolume(
     )
   }
 
-  const addresses = validEntries.map(({ price }) => price.address as Address)
-  const decimalsResults = await publicClient.multicall({
-    contracts: addresses.map((address) => ({
-      allowFailure: false,
-      batchSize: 0,
-      address: address as Address,
-      abi: erc20Abi,
-      functionName: 'decimals',
-      args: [],
-    })),
-  })
+  const groupedAddresses = _.group(
+    validEntries.map(({ price }) => price),
+    ({ networkId }) => networkId as VolumeCronChainId,
+  )
+
+  const decimalsResults = (
+    await Promise.all(
+      VOLUME_CRON_SUPPORTED_CHAIN_IDS.map((chainId: VolumeCronChainId) => {
+        if (!groupedAddresses[chainId]) return []
+        return configMap[chainId].client.multicall({
+          contracts: groupedAddresses[chainId].map((address) => ({
+            allowFailure: false,
+            batchSize: 0,
+            address: address.address as Address,
+            abi: erc20Abi,
+            functionName: 'decimals',
+            args: [],
+          })),
+        })
+      }),
+    )
+  ).flat()
 
   if (decimalsResults.find((r) => r.status !== 'success')) {
     return safeError(new Error('Decimals call failed'))
@@ -138,7 +213,7 @@ export async function getPriceAndVolume(
 
       return {
         address: isNative ? zeroAddress : (address as Address),
-        networkId: CHAIN_ID,
+        networkId: price.networkId,
         priceUsd: price,
         volume: BigInt(token.volume),
         totalVolume,
@@ -156,8 +231,10 @@ export const runDailyVolumeCron = async () => {
     .toJSDate()
 
   const [volumesError, volumesResult] = await getAssetVolume(
-    startTime.toISOString(),
-    endTime.toISOString(),
+    startTime.getTime(),
+    endTime.getTime(),
+    'hour',
+    filterRunChainIds(),
   )
   if (volumesError) {
     logger.error(
@@ -169,7 +246,7 @@ export const runDailyVolumeCron = async () => {
 
   const nativeEntries: TokenPriceInput[] = volumesResult.nativeVolumes.map(
     (res) => ({
-      networkId: CHAIN_ID,
+      networkId: res.chainId,
       address: res.token.toLowerCase(),
       volume: res.totalVolume!,
       timestamp: new Date(res.dateBucketSql).getTime() / 1000,
@@ -177,7 +254,7 @@ export const runDailyVolumeCron = async () => {
   )
   const tokenEntries: TokenPriceInput[] = volumesResult.tokenVolumes.map(
     (res) => ({
-      networkId: CHAIN_ID,
+      networkId: res.chainId,
       address: res.token.toLowerCase(),
       volume: res.totalVolume!,
       timestamp: new Date(res.dateBucketSql).getTime() / 1000,
@@ -204,46 +281,28 @@ export const runDailyVolumeCron = async () => {
   }
 
   const prices = [...nativePrice, ...tokenPrices]
-
-  const [existsError, existingEntries] = await safeTry(
-    coreDb
-      .select()
-      .from(coreSchema.dailyVolume)
-      .where(eq(coreSchema.dailyVolume.date, startTime))
-      .execute(),
-  )
-
-  if (existsError) {
-    logger.error(
-      `[Volume Cron Existing Values Error]: ${existsError.message} ${startTime}`,
-      existsError,
-    )
-    return
-  }
-
-  const existingAssets = new Set(
-    existingEntries.map((entry: any) => entry.asset_address),
-  )
-
-  const toInsert = prices.filter((entry) => !existingAssets.has(entry.address))
-  if (toInsert.length === 0) {
-    logger.warning(`[Volume Cron]: Skipping all entries. Adding no entries`)
+  if (prices.length === 0) {
+    logger.warning(`[Volume Cron]: No entries to add ${startTime}`)
     return
   }
 
   if (!isLocalRun) {
-    const [insertError, _] = await safeTry(
+    const [insertError, inserts] = await safeTry(
       coreDb.transaction(async (tx) => {
-        await tx.insert(coreSchema.dailyVolume).values(
-          prices.map((entry) => ({
-            asset_address: entry.address,
-            chain_id: CHAIN_ID.toString(),
-            date: new Date(entry.timestamp * 1000),
-            volume: entry.volume.toString(),
-            total_volume: entry.totalVolume.toString(),
-            price: entry.priceUsd.priceUsd.toString(),
-          })),
-        )
+        return await tx
+          .insert(coreSchema.dailyVolume)
+          .values(
+            prices.map((entry) => ({
+              asset_address: entry.address,
+              chain_id: entry.networkId.toString(),
+              date: new Date(entry.timestamp * 1000),
+              volume: entry.volume.toString(),
+              total_volume: entry.totalVolume.toString(),
+              price: entry.priceUsd.priceUsd.toString(),
+            })),
+          )
+          .returning({ chainId: coreSchema.dailyVolume.chain_id })
+          .onConflictDoNothing()
       }),
     )
     if (insertError) {
@@ -253,9 +312,14 @@ export const runDailyVolumeCron = async () => {
       )
       return
     }
+
+    logger.info(
+      `Added entries for ${inserts.length} assets on chains: ${getInsertDetails(inserts).join(', ')} at ${startTime}`,
+    )
+    return
   }
   logger.info(
-    `Added entries for ${toInsert.length} assets ${new Date(prices[0].timestamp * 1000)}`,
+    `Added entries for ${prices.length} assets ${new Date(prices[0].timestamp * 1000)}`,
   )
 }
 
