@@ -294,7 +294,7 @@
         "@types/d3": "7.4.3",
         "@types/d3-sankey": "0.12.4",
         "@types/howler": "2.2.12",
-        "@types/lodash": "4.17.19",
+        "@types/lodash": "4.17.20",
         "@types/react": "18.3.23",
         "@types/react-dom": "18.3.7",
         "postcss": "8.5.6",
@@ -1976,7 +1976,7 @@
 
     "@types/keyv": ["@types/keyv@3.1.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg=="],
 
-    "@types/lodash": ["@types/lodash@4.17.19", "", {}, "sha512-NYqRyg/hIQrYPT9lbOeYc3kIRabJDn/k4qQHIXUpx88CBDww2fD15Sg5kbXlW86zm2XEW4g0QxkTI3/Kfkc7xQ=="],
+    "@types/lodash": ["@types/lodash@4.17.20", "", {}, "sha512-H3MHACvFUEiujabxhaI/ImO6gUrd8oOurg7LQtS7mbwIXA/cUqWrvBsaeJ23aZEPk1TAYkurjfMbSELfoCXlGA=="],
 
     "@types/lodash.flatmap": ["@types/lodash.flatmap@4.5.9", "", { "dependencies": { "@types/lodash": "*" } }, "sha512-rACVyVCkf+YRthjL7wKb2e96nnZw+bRIEo2nl2ewP0GZLOuRP9QcB7FnyOj7aXI5Vrs6qONnc1lg66FdHVqCmQ=="],
 
