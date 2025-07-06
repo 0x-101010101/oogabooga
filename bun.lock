@@ -444,7 +444,7 @@
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
-        "@types/k6": "1.0.2",
+        "@types/k6": "1.1.0",
       },
     },
     "packages/analytics": {
@@ -1972,7 +1972,7 @@
 
     "@types/json-schema": ["@types/json-schema@7.0.15", "", {}, "sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA=="],
 
-    "@types/k6": ["@types/k6@1.0.2", "", {}, "sha512-bpja1c7OXIJk06aPGN+Aw5f3QhP0PjvgX2Fwfa3rJUaUI+O1ZE3491g9hMjhH21ZlTaAhz7h6veyxaz/RqPUTg=="],
+    "@types/k6": ["@types/k6@1.1.0", "", {}, "sha512-PsC9JBjp93WUxfbKzA3qc8zltkY+ulnc8lVcFcUpAk/MQAP44XJ3U/OYx6qGvOR++v8HYxTsJmBqAr5MpFRZvQ=="],
 
     "@types/keyv": ["@types/keyv@3.1.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg=="],
 
