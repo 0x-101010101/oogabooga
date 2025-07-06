@@ -1,13 +1,4 @@
 'use client'
-import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
-import { SwapFormProvider } from '@/components/providers/swap-form-provider'
-import {
-  CONFIG,
-  DEFAULT_CHAIN,
-  POSTHOG_KEY,
-  RPC_LIST,
-  WALLET_CONNECT_PROJECT_ID,
-} from '@/config/env'
 import { hyperEvm } from '@oogabooga/core'
 import { type Chain, getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
@@ -23,8 +14,17 @@ import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { useEffect } from 'react'
 import { berachain } from 'viem/chains'
-import { http, WagmiProvider, fallback } from 'wagmi'
+import { fallback, http, WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
+import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
+import { SwapFormProvider } from '@/components/providers/swap-form-provider'
+import {
+  CONFIG,
+  DEFAULT_CHAIN,
+  POSTHOG_KEY,
+  RPC_LIST,
+  WALLET_CONNECT_PROJECT_ID,
+} from '@/config/env'
 
 //check wallet connect in case adding new chains - it could lead to a bug if transport is not added
 export const appChains: [Chain, ...Chain[]] = [DEFAULT_CHAIN]

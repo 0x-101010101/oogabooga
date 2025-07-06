@@ -1,8 +1,8 @@
+import { useMemo } from 'react'
+import { useReadContract, useReadContracts } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
-import { useMemo } from 'react'
-import { useReadContract, useReadContracts } from 'wagmi'
 
 type UseUserRedeemsProps = {
   refetchInterval?: number

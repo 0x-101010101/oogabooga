@@ -1,7 +1,7 @@
+import Image from 'next/image'
 import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
 import type { PriceDiff } from '@/lib/types'
 import { formatSourceName, formatUsd } from '@/lib/utils'
-import Image from 'next/image'
 
 type ComparisonTabProps = {
   priceDiff: PriceDiff

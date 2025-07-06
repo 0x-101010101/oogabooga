@@ -10,7 +10,7 @@ import {
 import { type CLTick, IzumiPool } from '@oogabooga/graph/tines'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
 import JSBI from 'jsbi'
-import { type Log, decodeEventLog, erc20Abi } from 'viem'
+import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import type { IzumiSupportedChainIds } from './IzumiExtractor.js'

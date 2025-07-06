@@ -1,18 +1,18 @@
+import type { Address } from 'viem'
+import { berachain } from 'viem/chains'
+import { useAccount } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import { NavigationLabels } from '@/components/header/navigation/constant'
 import {
   CONFIG,
   DEFAULT_CHAIN_ID,
+  getChainIdConfig,
   IS_DEV_ENV,
+  isSupportedChainId,
   SUPPORTED_DEV_CHAINS,
   SUPPORTED_PROD_CHAINS,
   type SupportedChainIds,
-  getChainIdConfig,
-  isSupportedChainId,
 } from '@/config/env'
-import type { Address } from 'viem'
-import { berachain } from 'viem/chains'
-import { useAccount } from 'wagmi'
 
 interface UseObConfigReturnType {
   OOGA_TOKEN_DETAILS: Token

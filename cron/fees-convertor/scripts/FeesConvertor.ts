@@ -9,7 +9,7 @@ import {
 } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import { WNATIVE_ADDRESS, isPromiseFulfilled } from '@oogabooga/graph'
+import { isPromiseFulfilled, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
@@ -21,17 +21,17 @@ import {
   type Address,
   BaseError,
   ContractFunctionRevertedError,
-  type Hex,
   erc20Abi,
   getAddress,
+  type Hex,
   isAddressEqual,
   zeroAddress,
 } from 'viem'
 import {
   DRY_RUN,
   IGNORED_TOKENS,
-  MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   MAX_SLIPPAGE,
+  MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   MINIMUM_VALUE_FOR_TOKEN_EXCHANGE,
   NODE_ENV,
   OOGA_PERCENTAGE_SPLIT,
@@ -45,10 +45,10 @@ import {
   type FeeHolderTokenBalance,
   type FunctionParams,
   NATIVE_TOKEN_ADDRESS,
-  type TokenBalance,
-  type TokenSwapInfo,
   nativeTokens,
   prepareFunctionParams,
+  type TokenBalance,
+  type TokenSwapInfo,
 } from '../types'
 
 export class FeesConvertor {

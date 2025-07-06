@@ -1,24 +1,24 @@
 import { logger } from '@oogabooga/core/logger'
-import { type Token, ValantisPoolCode, containsToken } from '@oogabooga/graph'
+import { containsToken, type Token, ValantisPoolCode } from '@oogabooga/graph'
 import { ValantisRPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
-import {
-  ValantisEventsAbi,
-  ValantisSoverignPoolEventsAbi,
-} from './ValantisEvents'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,
 } from './abi'
 import { valantisSoverignPoolAbi } from './abi/soverign-pool.abi'
 import type { FactoryValantis, ValantisPoolState } from './types'
+import {
+  ValantisEventsAbi,
+  ValantisSoverignPoolEventsAbi,
+} from './ValantisEvents'
 
 export class ValantisExtractor {
   readonly client: PublicClient

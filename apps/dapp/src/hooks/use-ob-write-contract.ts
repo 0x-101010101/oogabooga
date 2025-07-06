@@ -1,9 +1,9 @@
+import { useEffect, useMemo } from 'react'
+import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { isArbitrum } from '@/lib/utils'
-import { useEffect, useMemo } from 'react'
-import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 
 type useObWriteContractProps = {
   onSuccess?: () => void
@@ -49,7 +49,7 @@ export const useObWriteContract = ({
     [waitForReceiptError, writeContractError],
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isConfirmed) {
       onSuccess?.()

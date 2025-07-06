@@ -1,9 +1,9 @@
-import { ENS_MAINNET_RESOLVER_ABI } from '@/lib/abi/ens-mainnet-resolver'
 import { useMemo } from 'react'
 import { type Abi, type Address, toHex } from 'viem'
 import { mainnet } from 'viem/chains'
 import { packetToBytes } from 'viem/ens'
 import { useReadContracts } from 'wagmi'
+import { ENS_MAINNET_RESOLVER_ABI } from '@/lib/abi/ens-mainnet-resolver'
 
 const constructReverseName = (address: string) =>
   `${address.toLowerCase().replace(/^0x/, '')}.addr.reverse`

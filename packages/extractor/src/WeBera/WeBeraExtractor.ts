@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { type Token, WeBeraPoolCode, containsToken } from '@oogabooga/graph'
+import { containsToken, type Token, WeBeraPoolCode } from '@oogabooga/graph'
 import { WeBeraRPool } from '@oogabooga/graph/tines'
 import {
   type EventType,
@@ -9,9 +9,9 @@ import {
 } from 'src'
 import {
   type Address,
+  decodeEventLog,
   type Log,
   type PublicClient,
-  decodeEventLog,
   parseAbiItem,
 } from 'viem'
 import { WeBeraVaultAbi } from './WeBeraVaultAbi'

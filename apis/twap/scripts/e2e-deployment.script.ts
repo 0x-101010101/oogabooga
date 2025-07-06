@@ -168,7 +168,7 @@ const main = async (
     }
 
     // STEP 8 - poll the deployment status (optional could bundle this in the http req)
-    let txHash = undefined
+    let txHash
     while (true) {
       const [statusError, status] = await getTaskStatusData(
         deployment.taskId,

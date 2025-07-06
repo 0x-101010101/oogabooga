@@ -1,7 +1,8 @@
-import AlgebraFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' assert {
+import AlgebraFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' with {
   type: 'json',
 }
-import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' assert {
+
+import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' with {
   type: 'json',
 }
 
@@ -16,13 +17,13 @@ import {
 import type { Abi } from 'abitype'
 import {
   type Address,
-  type Hex,
-  type Log,
-  type PublicClient,
   decodeEventLog,
   encodeAbiParameters,
   getAddress,
+  type Hex,
   keccak256,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'

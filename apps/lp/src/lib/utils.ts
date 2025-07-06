@@ -1,6 +1,6 @@
-import { SM_SCREEN_WIDTH, XL_2_SCREEN_WIDTH } from '@/lib/constants'
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { SM_SCREEN_WIDTH, XL_2_SCREEN_WIDTH } from '@/lib/constants'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

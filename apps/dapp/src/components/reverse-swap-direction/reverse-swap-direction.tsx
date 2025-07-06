@@ -1,5 +1,5 @@
-import { useReverseSwapDirection } from '@/hooks/use-reverse-swap-direction'
 import Image from 'next/image'
+import { useReverseSwapDirection } from '@/hooks/use-reverse-swap-direction'
 
 const ReverseSwapDirection = () => {
   const { reverseSwapDirection } = useReverseSwapDirection()

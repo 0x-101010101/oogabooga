@@ -1,7 +1,7 @@
+import type { Address } from 'viem'
 import TokenInfo from '@/components/token-info/token-info'
 import { isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import type { Address } from 'viem'
 
 type FieldValueProps = {
   fieldName: string

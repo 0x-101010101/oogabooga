@@ -1,3 +1,6 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Controller } from 'react-hook-form'
+import type { GetBalanceData } from 'wagmi/query'
 import type { Token } from '@/api/ob-api/types'
 import CurrentTokenValue from '@/app/twap/components/dca-form/token-amount-control/current-token-value'
 import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
@@ -20,9 +23,6 @@ import {
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
-import { useEffect, useMemo, useState } from 'react'
-import { Controller } from 'react-hook-form'
-import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlProps = {
   type: TokenAmountControlTypes
@@ -63,7 +63,7 @@ const DcaTokenAmountControl = ({
   const fromTokenAmount = dcaForm.watch('fromTokenAmount')
   const styledFromTokenAmount = dcaForm.watch('styledFromTokenAmount')
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!styledFromTokenAmount) return
 

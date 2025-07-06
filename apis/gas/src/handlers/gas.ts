@@ -3,8 +3,8 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { Eip1559GasEstimator as gasEstimator } from '@oogabooga/gas-estimator/src/gasEstimators/eip1559GasEstimator'
 import {
-  type GasApiSupportedChainId,
   clientMap,
+  type GasApiSupportedChainId,
   isGasApiSupportedChainId,
 } from '../config'
 import type { GasFeesCacheResponse, GasPriceCacheResponse } from '../types'

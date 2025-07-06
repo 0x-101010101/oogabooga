@@ -1,6 +1,6 @@
+import type { SankeyLink } from 'd3-sankey'
 import LegendItem from '@/components/token-route/sankey/legend/legend-item'
 import type { Link } from '@/components/token-route/sankey/types'
-import type { SankeyLink } from 'd3-sankey'
 
 type LegendProps = {
   links: SankeyLink<Node, Link>[]

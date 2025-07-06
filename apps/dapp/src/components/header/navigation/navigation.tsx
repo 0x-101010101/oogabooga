@@ -1,8 +1,8 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import NavigationLink from '@/components/header/navigation-link'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { usePathname } from 'next/navigation'
 
 export function Navigation() {
   const path = usePathname()

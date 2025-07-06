@@ -1,7 +1,7 @@
-import { BOND_FORM_STEPS, UN_BOND_FORM_STEPS } from '@/app/bond/constant'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
+import { BOND_FORM_STEPS, UN_BOND_FORM_STEPS } from '@/app/bond/constant'
 
 export type BondFormFields = {
   tokenAmount: string

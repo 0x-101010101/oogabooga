@@ -1,3 +1,7 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { hexToBigInt } from 'viem'
+import { usePublicClient } from 'wagmi'
 import { IS_DEV_ENV } from '@/config/env'
 import { useAllowance } from '@/hooks/use-allowance'
 import { useObConfig } from '@/hooks/use-ob-config'
@@ -10,10 +14,6 @@ import {
 } from '@/lib/swap'
 import { formatBigIntTokenAmount, isAppChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
-import { hexToBigInt } from 'viem'
-import { usePublicClient } from 'wagmi'
 
 export const useSpecialTokensSimulation = (
   data: ReturnType<typeof mapData>,

@@ -1,7 +1,7 @@
-import type { Token } from '@/api/ob-api/types'
-import type { SupportedChainIds } from '@/config/env'
 import type { Hash, Hex } from 'viem'
 import type { arbitrum, arbitrumSepolia } from 'viem/chains'
+import type { Token } from '@/api/ob-api/types'
+import type { SupportedChainIds } from '@/config/env'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',

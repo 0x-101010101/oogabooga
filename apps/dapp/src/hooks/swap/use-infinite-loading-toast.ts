@@ -1,6 +1,6 @@
+import type { Hash } from 'viem'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
-import type { Hash } from 'viem'
 
 export const useInfiniteLoadingToast = () => {
   const { toast } = useToast()

@@ -5,8 +5,8 @@ import {
   type Address,
   BaseError,
   ContractFunctionRevertedError,
-  type Hex,
   erc20Abi,
+  type Hex,
 } from 'viem'
 import { RemoteFeeManagerAbi } from '../abi/RemoteFeeManagerAbi'
 import {

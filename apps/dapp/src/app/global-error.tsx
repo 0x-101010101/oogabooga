@@ -1,10 +1,10 @@
 'use client'
 
-import ErrorMessage from '@/components/error-message/error-message'
-import { isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
 import NextError from 'next/error'
 import { useEffect } from 'react'
+import ErrorMessage from '@/components/error-message/error-message'
+import { isExcludedError } from '@/lib/utils'
 
 export default function GlobalError({
   reset,

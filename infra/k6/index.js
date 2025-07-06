@@ -1,7 +1,6 @@
 import { check, sleep } from 'k6'
 import http from 'k6/http'
-import { Rate } from 'k6/metrics'
-import { Trend } from 'k6/metrics'
+import { Rate, Trend } from 'k6/metrics'
 
 // Create custom metrics
 const rateLimitErrors = new Rate('rate_limit_errors')

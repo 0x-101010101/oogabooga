@@ -1,7 +1,7 @@
+import { useMemo } from 'react'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import type { SwapReceipt } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import { useMemo } from 'react'
 
 type UseLiquidityProviderVsReceiptDiffParams = {
   swapReceipt: SwapReceipt
@@ -18,7 +18,7 @@ export const useLiqProviderVsReceiptPriceDiffs = ({
   )
   const tokensPrices = useTokenUsdPrices(tokens)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const priceDiffs = useMemo(() => {
     if (!competitors || !swapReceipt?.toTokenAmount) return []
 

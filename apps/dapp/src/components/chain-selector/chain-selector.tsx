@@ -1,18 +1,18 @@
+import Image from 'next/image'
+import { useEffect } from 'react'
+import { berachain } from 'viem/chains'
+import { useSwitchChain } from 'wagmi'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { CONFIG, type SupportedChainIds, getChainIdConfig } from '@/config/env'
+import { CONFIG, getChainIdConfig, type SupportedChainIds } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import { isAppChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
-import { useEffect } from 'react'
-import { berachain } from 'viem/chains'
-import { useSwitchChain } from 'wagmi'
 
 const ChainSelector = () => {
   const { chainId } = useObConfig()
@@ -21,7 +21,7 @@ const ChainSelector = () => {
   const setFromToken = useOBStore.use.setFromToken()
   const setToToken = useOBStore.use.setToToken()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (chainId) {
       setFromToken(DEFAULT_FROM_TOKEN)

@@ -23,17 +23,17 @@ import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,
+  decodeEventLog,
   type Hex,
   type Log,
   type PublicClient,
-  decodeEventLog,
   toHex,
 } from 'viem'
-import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { COMPOSABLE_STABLE_POOL_ABI } from './abi/BalancerV2ComposableStablePool.abi'
 import { ComposableStablePoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
+import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
   type BalancerV2SupportedChainIds,
   type ComposableStableAddingFields,

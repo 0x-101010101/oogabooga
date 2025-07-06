@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { MAX_TOKEN_PATH_LENGTH } from '@/components/token-route/constant'
 import {
   getSankeyHeight,
@@ -5,7 +6,6 @@ import {
 } from '@/components/token-route/sankey/sankey-helpers'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useOBStore } from '@/store/store'
-import { useMemo } from 'react'
 
 export const useSankeySize = () => {
   const { breakpoint } = usePageSize()

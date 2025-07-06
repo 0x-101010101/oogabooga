@@ -1,8 +1,8 @@
+import Image from 'next/image'
+import { berachain } from 'viem/chains'
 import ObWrapper from '@/components/ob-wrapper/ob-wrapper'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import Image from 'next/image'
-import { berachain } from 'viem/chains'
 
 const TestnetBanner = () => {
   const { chainId } = useObConfig()

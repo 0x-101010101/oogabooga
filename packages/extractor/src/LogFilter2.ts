@@ -4,11 +4,11 @@ import type { AbiEvent, Address } from 'abitype'
 import type { BlockEmitter } from 'src'
 import {
   type Block,
+  encodeEventTopics,
   type Filter,
   type Log,
   type PublicClient,
   type WatchBlocksReturnType,
-  encodeEventTopics,
 } from 'viem'
 import { repeatAsync } from './Utils'
 

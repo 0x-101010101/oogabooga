@@ -1,6 +1,6 @@
 import {
-  type SafePromise,
   reliableFetchJson,
+  type SafePromise,
   safeError,
   safeReliableTry,
   safeResult,
@@ -15,19 +15,19 @@ import {
 } from '@oogabooga/graph'
 import {
   BexCrocSwapRPool,
+  isValidPoolIdx,
   type PoolIdx,
   PoolIdxList,
   type RToken,
-  isValidPoolIdx,
 } from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
 import {
   type Address,
-  type Log,
-  type PublicClient,
   decodeAbiParameters,
   decodeEventLog,
   getAddress,
+  type Log,
+  type PublicClient,
   zeroAddress,
 } from 'viem'
 import { Counter } from '../Counter'

@@ -1,5 +1,5 @@
-import TimerItem from '@/components/timer/timer-item'
 import { useEffect, useState } from 'react'
+import TimerItem from '@/components/timer/timer-item'
 
 type TimerProps = {
   endTime: number

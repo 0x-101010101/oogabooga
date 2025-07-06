@@ -1,6 +1,5 @@
-import type { Address } from 'viem'
-
 import invariant from 'tiny-invariant'
+import type { Address } from 'viem'
 import { PoolType, RPool, type RToken } from './RPool.js'
 import { type BridgeState, getStarGateFeesV04 } from './StarGateFeesV04.js'
 import { getBigInt } from './Utils.js'

@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "description": "Ooga Booga Router API",
-  "keywords": ["router", "api"],
+  "keywords": [
+    "router",
+    "api"
+  ],
   "license": "MIT",
   "type": "module",
   "scripts": {

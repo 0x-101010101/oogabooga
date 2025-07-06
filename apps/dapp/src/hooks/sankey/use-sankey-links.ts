@@ -1,3 +1,5 @@
+import type React from 'react'
+import { useState } from 'react'
 import { SANKEY_HOVER_PALETTES } from '@/components/token-route/color-settings/palette'
 import {
   MOBILE_SANKEY_HEIGHT,
@@ -11,8 +13,6 @@ import {
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import type React from 'react'
-import { useState } from 'react'
 
 type UseSankeyLinksResult = {
   activeIndexes?: number[]

@@ -1,8 +1,8 @@
+import moment from 'moment-timezone'
+import type { Address, Hash } from 'viem'
 import { getSwapEventByTxnHash, getSwapEvents } from '@/api/ob-api/ob-api'
 import type { TransactionHistoryItem } from '@/api/ob-api/types'
 import type { SupportedChainIds } from '@/config/env'
-import moment from 'moment-timezone'
-import type { Address, Hash } from 'viem'
 
 export const formatTimestamp = (timestamp: number): string => {
   return moment

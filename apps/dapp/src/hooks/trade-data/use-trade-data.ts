@@ -1,11 +1,11 @@
+import { useEffect, useMemo } from 'react'
+import { encodeFunctionData } from 'viem'
 import { useSpecialTokensSimulation } from '@/hooks/trade-data/use-special-tokens-simulation'
 import { useEstimateGasCost } from '@/hooks/use-estimate-gas-cost'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useEffect, useMemo } from 'react'
-import { encodeFunctionData } from 'viem'
 import { useFetchTradeData } from '../use-fetch-trade-data'
 import { useTokenUsdPrices } from '../use-token-usd-prices'
 
@@ -27,9 +27,10 @@ export const useTradeData = () => {
     isTradeDataRequestFetching,
   } = useFetchTradeData()
 
-  const {
-    prices: [fromTokenPrice, toTokenPrice] = [],
-  } = useTokenUsdPrices([fromToken, toToken] as const)
+  const { prices: [fromTokenPrice, toTokenPrice] = [] } = useTokenUsdPrices([
+    fromToken,
+    toToken,
+  ] as const)
 
   const { isSpecialTokens, simulationResult } = useSpecialTokensSimulation(data)
 
@@ -126,7 +127,7 @@ export const useTradeData = () => {
     toTokenPrice,
   ])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (data) {
       setRouteData({

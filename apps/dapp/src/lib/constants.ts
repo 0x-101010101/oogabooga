@@ -1,3 +1,5 @@
+import { hyperEvm } from '@oogabooga/core'
+import { zeroAddress } from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
@@ -8,8 +10,6 @@ import {
   TokenAmountControlTypes,
   type TransactionStatus,
 } from '@/lib/types'
-import { hyperEvm } from '@oogabooga/core'
-import { zeroAddress } from 'viem'
 
 export const HIGH_PRICE_IMPACT_VALUE = 0.05
 

@@ -1,3 +1,6 @@
+import Image from 'next/image'
+import { useEffect } from 'react'
+import { zeroAddress } from 'viem'
 import { TWAP_BLACKLIST_TOOLTIP } from '@/app/twap/lib/constants'
 import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
 import { TokenListItem } from '@/components/token-select/token-list-item'
@@ -15,9 +18,6 @@ import { useTokenListBalances } from '@/hooks/use-token-list-balances'
 import { useTokenListSearch } from '@/hooks/use-token-list-search'
 import { TokenAmountControlTypes } from '@/lib/types'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
-import { useEffect } from 'react'
-import { zeroAddress } from 'viem'
 
 const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
   const isSelectTokenDialogOpen = useOBStore.use.isSelectTokenDialogOpen()
@@ -42,7 +42,7 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
     isLoading: isBalanceLoading,
   } = useTokenListBalances()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isSelectTokenDialogOpen) {
       fetchTokenListBalances()

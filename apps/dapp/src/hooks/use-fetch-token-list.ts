@@ -1,3 +1,6 @@
+import { ClientService } from '@oogabooga/token-list-api/types'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
 import { getTokenList } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
 import { useErrorToast } from '@/hooks/use-error-toast'
@@ -7,9 +10,6 @@ import type { PriceData } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { ClientService } from '@oogabooga/token-list-api/types'
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
 
 type useTokenListResult = {
   tokens: (Token & PriceData)[]
@@ -18,7 +18,9 @@ type useTokenListResult = {
 
 export const useFetchTokenList = ({
   client = ClientService.SWAP,
-}: { client?: ClientService }): useTokenListResult => {
+}: {
+  client?: ClientService
+}): useTokenListResult => {
   const setTokenList = useOBStore.use.setTokenList()
   const userTokens = useOBPersistedStore.use.userTokens()
   const removeMainListDuplicates =
@@ -48,14 +50,14 @@ export const useFetchTokenList = ({
   )
 
   // set final tokens list to store
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setTokenList([...tokens, ...userTokens])
   }, [tokens, userTokens])
   // set final tokens list to store end
 
   // remove duplicates from user tokens
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     removeMainListDuplicates(tokens)
   }, [tokens])
@@ -63,7 +65,7 @@ export const useFetchTokenList = ({
 
   // errors handling
   const { showErrorToast } = useErrorToast()
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (getTokenListError) {
       showErrorToast(

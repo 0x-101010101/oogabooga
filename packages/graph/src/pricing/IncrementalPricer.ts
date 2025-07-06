@@ -1,17 +1,16 @@
+import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import type { Token } from '../currency'
-
-import { logger } from '@oogabooga/core/logger'
 import {
+  calcTokenAddressPrices,
   type RPool,
   type RToken,
-  calcTokenAddressPrices,
 } from '../tines/index.js'
 import {
+  makePoolTokenGraph,
   type PoolEdge,
   type TokenVert,
-  makePoolTokenGraph,
 } from './PoolTokenGraph.js'
 
 // for debugging
@@ -379,7 +378,7 @@ export class IncrementalPricer {
       if (tokens[i] === undefined) continue // just for optimization
 
       // finding firstChangedToken
-      let firstChangedToken: TokenInfo | undefined = undefined
+      let firstChangedToken: TokenInfo | undefined
       for (
         let token: TokenInfo | undefined = tokens[i];
         token !== undefined;

@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/postgres-js'
 import * as analyticsSchema from './schema/analytics-schema'
 import * as coreSchema from './schema/core-schema'
 import * as mainSchema from './schema/main-schema'
+
 export * from 'drizzle-orm'
 
 export type * from './schema/core-schema'

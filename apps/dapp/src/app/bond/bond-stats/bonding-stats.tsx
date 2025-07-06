@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { useMemo } from 'react'
 import { useAvailableRewardsAmount } from '@/app/bond/hooks/use-available-rewards-amount'
 import { useBoogaAllocation } from '@/app/bond/hooks/use-booga-allocation'
 import { useClaim } from '@/app/bond/hooks/use-claim'
@@ -20,8 +22,6 @@ import {
   formatWithSpaces,
   roundAmount,
 } from '@/lib/utils'
-import Image from 'next/image'
-import { useMemo } from 'react'
 import { useAPY } from '../hooks/use-apy'
 
 const REWARDS_EPSILON = 1e-6

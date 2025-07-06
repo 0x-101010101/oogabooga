@@ -1,5 +1,5 @@
-import { BREAKPOINTS, Breakpoints } from '@/lib/constants'
 import { useEffect, useState } from 'react'
+import { BREAKPOINTS, Breakpoints } from '@/lib/constants'
 
 type WindowDimension = {
   width: number | undefined

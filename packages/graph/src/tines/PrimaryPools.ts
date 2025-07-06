@@ -3,6 +3,7 @@ import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
+import { computeHybridLiquidity } from './functions/index.js'
 import {
   PoolType,
   RPool,
@@ -10,7 +11,6 @@ import {
   TYPICAL_MINIMAL_LIQUIDITY,
 } from './RPool.js'
 import { getBigInt, revertPositive } from './Utils.js'
-import { computeHybridLiquidity } from './functions/index.js'
 
 export class ConstantProductRPool extends RPool {
   reserve0Number: number

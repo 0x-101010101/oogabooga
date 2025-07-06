@@ -14,6 +14,7 @@ const instance = autocannon(
       },
     ],
   },
+  // biome-ignore lint/suspicious/noConsole: test file
   console.log,
 )
 

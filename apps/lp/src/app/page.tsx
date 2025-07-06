@@ -1,7 +1,7 @@
+import Image from 'next/image'
 import OpenAppButton from '@/components/open-app-button/open-app-button'
 import Stats from '@/components/stats/stats'
 import { CONFIG } from '@/config/env'
-import Image from 'next/image'
 
 export default function Home() {
   return (

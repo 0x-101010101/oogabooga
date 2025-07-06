@@ -5,9 +5,9 @@ import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
+  isOBRouterSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
-  isOBRouterSupportedChainId,
 } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'

@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 import type { Token } from '@/api/ob-api/types'
 import CurrentTokenValue from '@/app/twap/components/dca-form/token-amount-control/current-token-value'
 import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
@@ -16,8 +18,6 @@ import {
   isEqualAddress,
   roundAmount,
 } from '@/lib/utils'
-import { useMemo, useState } from 'react'
-import type { GetBalanceData } from 'wagmi/query'
 
 type ToTokenAmountControl = {
   type: TokenAmountControlTypes

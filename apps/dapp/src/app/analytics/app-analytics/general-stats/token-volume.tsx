@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+import type { Address } from 'viem'
 import type { VolumeData } from '@/api/ob-api/types'
 import Message from '@/components/message/message'
 import ObLoader from '@/components/ob-loader/ob-loader'
@@ -11,8 +13,6 @@ import {
   numberBigintStringValue,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useMemo, useState } from 'react'
-import type { Address } from 'viem'
 
 type TokenVolumeProps = {
   data: VolumeData | undefined
@@ -48,7 +48,7 @@ const TokenVolume = ({ data, isLoading, isError }: TokenVolumeProps) => {
       : aValue - bValue
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const sortedData = useMemo(() => {
     if (!data) return []
 

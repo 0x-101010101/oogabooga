@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import BondForm from '@/app/bond/bond-form/bond-form'
 import BondingStats from '@/app/bond/bond-stats/bonding-stats'
 import {
@@ -12,7 +13,6 @@ import UnbondForm from '@/app/bond/unbond-form/unbond-form'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { useEffect } from 'react'
 
 const BondTypeTabs = () => {
   const bondForm = useBondFormContext()
@@ -23,7 +23,7 @@ const BondTypeTabs = () => {
     bondForm.setValue('formType', formType)
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     bondForm.setValue('redeemFormStep', UN_BOND_FORM_STEPS[0].name)
     bondForm.setValue('bondFormStep', BOND_FORM_STEPS[0].name)

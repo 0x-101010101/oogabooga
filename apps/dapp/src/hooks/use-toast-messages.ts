@@ -1,10 +1,10 @@
+import type { DefaultError } from '@tanstack/query-core'
+import { useEffect } from 'react'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { DEFAULT_ERROR_MESSAGE } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { ErrorType } from '@/lib/types'
-import type { DefaultError } from '@tanstack/query-core'
-import { useEffect } from 'react'
 
 type UseToastProps = {
   type: ErrorType
@@ -14,7 +14,7 @@ type UseToastProps = {
 export const useToastMessages = ({ type, errors }: UseToastProps) => {
   const { toast } = useToast()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (type === 'apiError' && errors?.length) {
       errors.forEach((error) => {

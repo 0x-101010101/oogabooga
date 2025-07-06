@@ -1,10 +1,10 @@
 import invariant from 'tiny-invariant'
 import {
   type Address,
-  type Hex,
   bytesToHex,
   encodeAbiParameters,
   encodePacked,
+  type Hex,
 } from 'viem'
 import { ChainId } from '../../chain/index.js'
 import { OB_ROUTER_ADDRESS } from '../../config/ob-router.js'

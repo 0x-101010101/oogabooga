@@ -7,16 +7,16 @@ import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
   ConstantProductRPool,
+  closeValues,
+  getBigInt,
   HybridRPool,
   type MultiRoute,
   type NetworkInfo,
-  type RPool,
-  type RToken,
   type RouteLeg,
   RouteStatus,
+  type RPool,
+  type RToken,
   StableSwapRPool,
-  closeValues,
-  getBigInt,
 } from '../../src/tines/index.js'
 
 const MIN_TOKEN_PRICE = 1e-6

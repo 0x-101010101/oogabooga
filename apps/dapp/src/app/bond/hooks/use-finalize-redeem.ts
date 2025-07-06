@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
+import { erc20Abi } from 'viem'
+import { useReadContract } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
@@ -7,10 +11,6 @@ import { useToastMessages } from '@/hooks/use-toast-messages'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
 import { getErrorArray } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo } from 'react'
-import { erc20Abi } from 'viem'
-import { useReadContract } from 'wagmi'
 
 type useFinalizeRedeemParams = {
   onSuccess?: () => void
@@ -26,7 +26,7 @@ export const useFinalizeRedeem = ({ onSuccess }: useFinalizeRedeemParams) => {
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { playOogaBooga } = useObSound()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const onClaimSuccess = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['balance'] })
     onSuccess?.()

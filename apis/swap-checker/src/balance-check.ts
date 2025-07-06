@@ -1,5 +1,5 @@
 import { _ } from '@oogabooga/core/radash'
-import { type Address, type PublicClient, formatEther } from 'viem'
+import { type Address, formatEther, type PublicClient } from 'viem'
 import { BALANCE_TRACKING_THRESHOLD } from './config'
 
 export async function checkBalances(client: PublicClient, accounts: Address[]) {

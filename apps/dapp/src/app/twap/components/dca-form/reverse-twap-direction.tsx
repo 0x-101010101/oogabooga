@@ -1,5 +1,5 @@
-import { useReverseTwapSwapDirection } from '@/hooks/twap/use-reverse-twap-direction'
 import Image from 'next/image'
+import { useReverseTwapSwapDirection } from '@/hooks/twap/use-reverse-twap-direction'
 
 const ReverseTwapDirection = () => {
   const { reverseTwapDirection } = useReverseTwapSwapDirection()

@@ -1,7 +1,7 @@
 'use client'
 
-import Tab from '@/components/swap-settings/tabs/tab'
 import { type ReactNode, useState } from 'react'
+import Tab from '@/components/swap-settings/tabs/tab'
 
 const CUSTOM_TAB_VALUE: string = 'Custom'
 

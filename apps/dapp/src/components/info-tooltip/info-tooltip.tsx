@@ -1,12 +1,12 @@
 'use client'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useState } from 'react'
 
 type InfoTooltipProps = {
   size?: number

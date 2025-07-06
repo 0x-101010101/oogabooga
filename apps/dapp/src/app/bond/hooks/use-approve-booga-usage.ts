@@ -1,3 +1,6 @@
+import { useMemo } from 'react'
+import { parseUnits } from 'viem'
+import { useReadContract } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { useErrorToast } from '@/hooks/use-error-toast'
@@ -6,9 +9,6 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import { useMemo } from 'react'
-import { parseUnits } from 'viem'
-import { useReadContract } from 'wagmi'
 
 export const useApproveBoogaUsage = () => {
   const {

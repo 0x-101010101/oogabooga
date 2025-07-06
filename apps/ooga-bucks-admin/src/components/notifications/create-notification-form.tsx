@@ -1,3 +1,6 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Controller } from 'react-hook-form'
 import { createNotification } from '@/api/ob-api/ob-api'
 import Toast from '@/components/toast/toast'
 import { Button } from '@/components/ui/button'
@@ -5,9 +8,6 @@ import { Input } from '@/components/ui/input'
 import { useRewardsFormContext } from '@/hooks/use-rewards-form-context'
 import { useToast } from '@/hooks/use-toast'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Controller } from 'react-hook-form'
 
 const CreateNotificationForm = () => {
   const queryClient = useQueryClient()

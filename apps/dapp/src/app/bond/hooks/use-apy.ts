@@ -1,10 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { getAPY } from '@/api/ob-api/ob-api'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
 
 export const useAPY = () => {
   const { chainIdKey } = useObConfig()

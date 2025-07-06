@@ -1,8 +1,8 @@
+import type { GasTiers, IGasFee } from '@oogabooga/gas-estimator'
+import { useQuery } from '@tanstack/react-query'
 import { getFeesGasData } from '@/api/ob-api/ob-api'
 import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import type { GasTiers, IGasFee } from '@oogabooga/gas-estimator'
-import { useQuery } from '@tanstack/react-query'
 
 interface GasPrices {
   slow: IGasFee

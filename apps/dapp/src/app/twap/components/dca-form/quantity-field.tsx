@@ -1,13 +1,13 @@
-import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
-import ObInput from '@/components/ob-input/ob-input'
 import { useEffect } from 'react'
 import { Controller } from 'react-hook-form'
+import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
+import ObInput from '@/components/ob-input/ob-input'
 
 const QuantityField = () => {
   const dcaForm = useDcaFormContext()
 
   const styledQuantity = dcaForm.watch('styledQuantity')
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     dcaForm.setValue('quantity', styledQuantity.replace(/\s+/g, ''))
   }, [styledQuantity])

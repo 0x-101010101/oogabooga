@@ -2,13 +2,13 @@ import { safeError, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import {
-  type SQL,
   and,
   coreSchema,
   eq,
   gt,
   lt,
   ne,
+  type SQL,
   sum,
 } from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
@@ -16,19 +16,19 @@ import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
 import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
-import { getDateBucketPonder, getInsertDetails } from './Utils'
 import {
-  VOLUME_CRON_SUPPORTED_CHAIN_IDS,
-  type VolumeCronChainId,
   configMap,
   coreDb,
   filterRunChainIds,
   isLocalRun,
   ponderDb,
+  VOLUME_CRON_SUPPORTED_CHAIN_IDS,
+  type VolumeCronChainId,
 } from './config'
 import type { Entry, TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrice, getTokenPrices } from './graph/price'
 import type { TimeUnit } from './types'
+import { getDateBucketPonder, getInsertDetails } from './Utils'
 
 export const getAssetVolume = async (
   start: number,

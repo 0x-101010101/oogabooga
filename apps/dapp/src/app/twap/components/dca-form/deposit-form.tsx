@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { useEffect, useMemo, useState } from 'react'
 import type { TwapAccount } from '@/api/ob-api/types'
 import DepositDetails from '@/app/twap/components/dca-form/deposit-details/deposit-details'
 import FormHeader from '@/app/twap/components/dca-form/form-header'
@@ -16,13 +18,10 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
-import { DEFAULT_DCA_FROM_TOKEN } from '@/lib/constants'
-import { Breakpoints } from '@/lib/constants'
+import { Breakpoints, DEFAULT_DCA_FROM_TOKEN } from '@/lib/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
 import TwapButton from '../twap-button/twap-button'
 import ReverseTwapDirection from './reverse-twap-direction'
 import TwapSettingsDialog from './twap-settings'
@@ -85,7 +84,7 @@ const DepositForm = ({
   const setFromToken = useOBStore.use.setFromToken()
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setFromToken(DEFAULT_DCA_FROM_TOKEN)
   }, [])

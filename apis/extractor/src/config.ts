@@ -6,13 +6,13 @@ import type { ExtractorConfig } from '@oogabooga/extractor'
 import { ChainId } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
+  isExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
-  isExtractorSupportedChainId,
   publicClientConfig,
 } from '@oogabooga/graph/config'
-import { http, createPublicClient, zeroAddress } from 'viem'
+import { createPublicClient, http, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
 import {
   brownFiFactory,
@@ -25,9 +25,9 @@ import {
   factoryGliquid,
   factoryHoneySwapV2,
   factoryHybraV3,
+  factoryHypercat,
   factoryHyperSwapV2,
   factoryHyperSwapV3,
-  factoryHypercat,
   factoryIBera,
   factoryKittenSwapV3,
   factoryLaminarV2,

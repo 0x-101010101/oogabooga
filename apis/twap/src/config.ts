@@ -3,11 +3,11 @@ import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
 import {
-  type TwapApiSupportedChainId,
   getBrahmaBaseUrl,
   getBrahmaRegistryId,
+  type TwapApiSupportedChainId,
 } from '@oogabooga/twap'
-import { http, type PublicClient, createPublicClient } from 'viem'
+import { createPublicClient, http, type PublicClient } from 'viem'
 
 export const {
   NODE_ENV,

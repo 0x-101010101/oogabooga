@@ -1,4 +1,4 @@
-import { http, type PublicClient, createPublicClient } from 'viem'
+import { createPublicClient, http, type PublicClient } from 'viem'
 import type { ChainId, TestnetChainId } from '../chain/index.js'
 import { publicClientConfig } from '../config/index.js'
 import type { Type } from '../currency/index.js'

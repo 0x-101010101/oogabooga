@@ -1,5 +1,6 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { getGeneralAnalytics } from '@/api/ob-api/ob-api'
 import AnalyticsHighlights from '@/app/analytics/app-analytics/general-stats/highlights/analytics-highlights'
 import TokenVolume from '@/app/analytics/app-analytics/general-stats/token-volume'
@@ -9,7 +10,6 @@ import ObCard from '@/components/ob-card/ob-card'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import { useQuery } from '@tanstack/react-query'
 
 const GeneralStats = () => {
   const { isMobile } = usePageSize()

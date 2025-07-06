@@ -23,24 +23,24 @@ import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
-import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { FxAggregatorAbi, FxPoolAbi } from './abi/BalancerV2Event.abi'
 import { FX_POOL_ABI } from './abi/BalancerV2FxPool.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { ASSIMILATOR_ABI } from './abi/FxAssimilator.abi'
 import { ORACLE_ABI } from './abi/FxOracle.abi'
+import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
   type BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type EventTypes,
-  type FXAddingFields,
   type FactoryBalancerV2,
+  type FXAddingFields,
   PoolStatus,
   SupportedPoolTypes,
   type ValidOrUpdatingOrAddingPoolTracker,

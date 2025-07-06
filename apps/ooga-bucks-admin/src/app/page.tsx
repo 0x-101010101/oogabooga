@@ -1,9 +1,9 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import AdminPage from '@/components/admin-page/admin-page'
 import ObWrapper from '@/components/ob-wrapper/ob-wrapper'
 import OpenAppButton from '@/components/open-app-button/open-app-button'
 import { CONFIG } from '@/config/env'
-import Image from 'next/image'
-import Link from 'next/link'
 
 export default function Home() {
   return (

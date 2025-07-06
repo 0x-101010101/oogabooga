@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { Analytics } from '@vercel/analytics/next'
+import type { ReactNode } from 'react'
 import GoogleAnalytics from '@/components/google-analytics/google-analytics'
 import Bears from '@/components/lp/bears'
 import { Providers } from '@/components/providers/providers'
 import { CONFIG } from '@/config/env'
-import { Analytics } from '@vercel/analytics/next'
-import type { ReactNode } from 'react'
 
 const inter = Inter({ subsets: ['latin'] })
 

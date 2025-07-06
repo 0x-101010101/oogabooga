@@ -1,5 +1,5 @@
-import type { TimeFrame } from '@/lib/types'
 import type { TimeUnit } from '@oogabooga/indexer/types'
+import type { TimeFrame } from '@/lib/types'
 
 export type AnalyticsFieldFormat = 'number' | 'usd' | 'percent'
 

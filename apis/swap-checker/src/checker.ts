@@ -4,12 +4,12 @@ import type { LiquidityProviders } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import {
   type Address,
-  type Hex,
-  type PublicClient,
   decodeErrorResult,
   erc20Abi,
   formatUnits,
+  type Hex,
   hexToBigInt,
+  type PublicClient,
   parseAbiItem,
   zeroAddress,
 } from 'viem'

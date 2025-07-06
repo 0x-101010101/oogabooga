@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { abs } from '../../src/math/index.js'
 import {
-  StableSwapRPool,
   closeValues,
   getBigInt,
+  StableSwapRPool,
 } from '../../src/tines/index.js'
 
 const token0 = {

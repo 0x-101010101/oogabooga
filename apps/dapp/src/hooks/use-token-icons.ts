@@ -1,5 +1,5 @@
-import { useOBStore } from '@/store/store'
 import { useMemo } from 'react'
+import { useOBStore } from '@/store/store'
 
 export const useTokenIcons = () => {
   const tokensData = useOBStore.use.tokenList()

@@ -1,6 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { logger } from '@/lib/pino'
 import { convertBlobToDataURL } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
 
 type TokenIconProps = {
   url: string | undefined

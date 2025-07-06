@@ -2,9 +2,9 @@ import invariant from 'tiny-invariant'
 import { type Address, zeroAddress } from 'viem'
 import {
   type MultiRoute,
-  type RToken,
   type RouteLeg,
   RouteStatus,
+  type RToken,
 } from '../tines/index.js'
 import type {
   CompetitorOutcomes,

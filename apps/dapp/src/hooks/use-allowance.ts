@@ -1,13 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { type Address, erc20Abi } from 'viem'
+import { useAccount, useReadContract } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
-import { type Address, erc20Abi } from 'viem'
-import { useAccount, useReadContract } from 'wagmi'
 import useEstimateGasFees from './use-estimate-gas-prices'
 
 const REFETCH_INTERVAL = 1000

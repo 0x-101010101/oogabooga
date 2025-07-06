@@ -1,3 +1,4 @@
+import type { Address } from 'viem'
 import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 import {
   getTextProps,
@@ -8,7 +9,6 @@ import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { NodeDataPoint } from '@/components/token-route/sankey/types'
 import { useTokenIcons } from '@/hooks/use-token-icons'
 import { isEqualAddress } from '@/lib/utils'
-import type { Address } from 'viem'
 
 interface SankeyNodeLabelsProps {
   nodes: NodeDataPoint[]

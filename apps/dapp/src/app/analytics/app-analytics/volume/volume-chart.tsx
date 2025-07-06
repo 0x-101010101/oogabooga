@@ -1,4 +1,16 @@
 'use client'
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { getTokenVolumeStats } from '@/api/ob-api/ob-api'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
 import ObLoader from '@/components/ob-loader/ob-loader'
@@ -13,18 +25,6 @@ import {
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { numberBigintStringValue } from '@/lib/utils'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import {
-  Bar,
-  CartesianGrid,
-  Cell,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from 'recharts'
 
 const chartConfig = {
   volume: {

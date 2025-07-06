@@ -1,7 +1,7 @@
-import { indexTwapTransaction } from '@/api/ob-api/ob-api'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { Hex } from 'viem'
+import { indexTwapTransaction } from '@/api/ob-api/ob-api'
 import { useObConfig } from '../use-ob-config'
 
 export const useIndexTwapTransaction = (

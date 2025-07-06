@@ -3,9 +3,9 @@ import { type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import {
   type MultiRoute,
-  type RToken,
   type RouteLeg,
   RouteStatus,
+  type RToken,
 } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
 import { PoolCode } from './pool-codes/PoolCode.js'

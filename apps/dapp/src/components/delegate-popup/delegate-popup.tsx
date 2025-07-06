@@ -1,4 +1,6 @@
 'use client'
+import Image from 'next/image'
+import { useEffect, useState } from 'react'
 import CopyLabel from '@/components/copy-label/copy-label'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -6,8 +8,6 @@ import { usePageSize } from '@/hooks/use-page-size'
 import { formatAddressString } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
-import { useEffect, useState } from 'react'
 
 const DELEGATION_ADDRESS = '0xF804Eeec339330cAbd56184512E11Db04e5fcdd6'
 
@@ -26,7 +26,7 @@ const DelegatePopup = () => {
     setIsMounted(true)
   }, [])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isDontShowDelegatePopup || isMobile) {
       setShowDelegatePopup(false)

@@ -1,9 +1,9 @@
+import Image from 'next/image'
+import type React from 'react'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Button } from '@/components/ui/button'
 import { useObConfig } from '@/hooks/use-ob-config'
-import Image from 'next/image'
-import type React from 'react'
 
 type SuccessMessageProps = {
   tokenAmount: string

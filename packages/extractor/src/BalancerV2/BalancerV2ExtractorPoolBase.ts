@@ -1,8 +1,8 @@
 import {
-  type SafePromise,
   isSameAddress,
   parseHex,
   reliableFetchJson,
+  type SafePromise,
   safeError,
   safeResult,
   toLowerCaseAddress,
@@ -27,7 +27,7 @@ import { PermanentCache } from 'src/PermanentCache'
 import type { TokenManager } from 'src/TokenManager'
 import { getValidatedChainId } from 'src/Utils'
 import invariant from 'tiny-invariant'
-import { type Log, type PublicClient, decodeEventLog } from 'viem'
+import { decodeEventLog, type Log, type PublicClient } from 'viem'
 import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
 import {
   BalancerV2EventAbiBase,
@@ -42,11 +42,11 @@ import {
   PoolStatus,
   type PoolSubgraphData,
   type PoolTracker,
+  poolSubgraphBerachainSwapResponseSchema,
+  poolSubgraphDataResponseSchema,
   type SupportedPoolTypes,
   type ValidOrUpdatingOrAddingPoolTracker,
   type ValidOrUpdatingPoolTracker,
-  poolSubgraphBerachainSwapResponseSchema,
-  poolSubgraphDataResponseSchema,
 } from './types'
 
 function readyForRouting(
@@ -382,14 +382,12 @@ export abstract class BalancerV2ExtractorPoolBase<
       status: PoolStatus.AddingPool,
       factory,
       address: poolAddress,
-      tokens: new Array<Address>(),
-      deltas: new Array<bigint>(),
-      swapEntries: new Array<
-        Omit<
-          EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
-          'poolId'
-        >
-      >(),
+      tokens: [] as Address[],
+      deltas: [] as bigint[],
+      swapEntries: [] as Omit<
+        EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
+        'poolId'
+      >[],
     })
 
     const [err, data] = await this.queryOnChainData(poolAddress, factory)
@@ -903,14 +901,12 @@ export abstract class BalancerV2ExtractorPoolBase<
       status: PoolStatus.AddingPool,
       factory,
       address: poolCoreMetadata.address,
-      tokens: new Array<Address>(),
-      deltas: new Array<bigint>(),
-      swapEntries: new Array<
-        Omit<
-          EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
-          'poolId'
-        >
-      >(),
+      tokens: [] as Address[],
+      deltas: [] as bigint[],
+      swapEntries: [] as Omit<
+        EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
+        'poolId'
+      >[],
     })
 
     const [poolOnChainDataErr, poolOnChainData] = await this.queryOnChainData(

@@ -1,11 +1,11 @@
+import { useEffect, useState } from 'react'
+import { type Abi, parseAbi } from 'viem'
+import { useReadContracts } from 'wagmi'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { MAX_SUCCESS_TOAST_DURATION } from '@/lib/constants'
 import type { ToastObj } from '@/lib/types'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
-import { type Abi, parseAbi } from 'viem'
-import { useReadContracts } from 'wagmi'
 
 const MEMESWAP_FUNCTION_ABI = {
   abi: parseAbi([
@@ -39,7 +39,7 @@ export const useMemeSwapNotification = () => {
     ToastObj | undefined
   >(undefined)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!data) return
 

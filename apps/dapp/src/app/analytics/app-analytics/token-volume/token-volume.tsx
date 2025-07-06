@@ -1,4 +1,8 @@
 'use client'
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import type { Address } from 'viem'
 import { getTokenVolumeStats } from '@/api/ob-api/ob-api'
 import type { TokenVolumeStats } from '@/api/ob-api/types'
 import MultiLineChart from '@/app/analytics/app-analytics/token-volume/multi-line-chart'
@@ -9,10 +13,6 @@ import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useOBStore } from '@/store/store'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import type { Address } from 'viem'
 
 const transformData = (data: TokenVolumeStats) => {
   const transformed: { [key: string]: { [key: string]: number | string } } = {}

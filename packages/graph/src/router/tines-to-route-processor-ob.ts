@@ -8,7 +8,7 @@ import {
   type CompetitorOutcomes,
   type MultiRouteOB,
 } from './router.js'
-import { TokenType, getTokenType } from './tines-to-route-processor-2.js'
+import { getTokenType, TokenType } from './tines-to-route-processor-2.js'
 import { TinesToRouteProcessor4 } from './tines-to-route-processor-4.js'
 
 class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {

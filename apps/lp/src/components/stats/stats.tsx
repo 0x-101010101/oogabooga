@@ -1,9 +1,9 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { getAnalytics } from '@/api/ob-api/ob-api'
 import StatsItem from '@/components/stats/stats-item'
 import { useBeraPrice } from '@/hooks/use-bera-price'
-import { useQuery } from '@tanstack/react-query'
 
 const Stats = () => {
   const { isLoading, data, isError } = useQuery({

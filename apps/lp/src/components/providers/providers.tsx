@@ -1,10 +1,10 @@
 'use client'
 
-import { CONFIG, POSTHOG_KEY } from '@/config/env'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import posthog from 'posthog-js'
 import { PostHogProvider as PHProvider } from 'posthog-js/react'
 import { type ReactNode, useEffect } from 'react'
+import { CONFIG, POSTHOG_KEY } from '@/config/env'
 
 const queryClient = new QueryClient()
 

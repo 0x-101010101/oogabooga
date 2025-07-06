@@ -1,9 +1,9 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteNotification, getNotificationsList } from '@/api/ob-api/ob-api'
 import Toast from '@/components/toast/toast'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import ObLoader from '../ob-loader/ob-loader'
 
 const NotificationsList = () => {

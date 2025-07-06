@@ -1,7 +1,7 @@
 'use client'
-import RewardsFormProvider from '@/components/providers/rewards-form-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import RewardsFormProvider from '@/components/providers/rewards-form-provider'
 
 const queryClient = new QueryClient()
 

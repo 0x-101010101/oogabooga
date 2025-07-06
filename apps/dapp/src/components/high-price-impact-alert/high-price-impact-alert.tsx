@@ -1,6 +1,6 @@
+import { Controller } from 'react-hook-form'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { Controller } from 'react-hook-form'
 
 const HighPriceImpactAlert = () => {
   const { control } = useSwapFormContext()

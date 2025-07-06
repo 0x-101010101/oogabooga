@@ -1,26 +1,28 @@
 import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
-import { calculateGasMargin } from '../../src/router/index.js'
-import { getTradeGasUnitEstimation } from '../../src/router/index.js'
-import type { RPool } from '../../src/tines/RPool.js'
 import {
+  calculateGasMargin,
+  getTradeGasUnitEstimation,
+} from '../../src/router/index.js'
+import {
+  findMultiRouteExactIn,
+  findSingleRouteExactIn,
   Graph,
   type MultiRoute,
   RouteStatus,
-  findMultiRouteExactIn,
-  findSingleRouteExactIn,
 } from '../../src/tines/index.js'
+import type { RPool } from '../../src/tines/RPool.js'
 import { checkRouteResult } from './snapshots/snapshot.js'
 import {
-  MAX_POOL_IMBALANCE,
-  type Network,
-  type TToken,
   atomPrice,
   checkRoute,
   chooseRandomTokensForSwap,
   createNetwork,
   expectCloseValues,
   getRandom,
+  MAX_POOL_IMBALANCE,
+  type Network,
+  type TToken,
 } from './utils.js'
 
 const testSeed = '1' // Change it to change random generator values

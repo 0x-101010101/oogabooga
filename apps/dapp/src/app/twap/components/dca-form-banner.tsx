@@ -1,11 +1,11 @@
+import Image from 'next/image'
+import { useMemo } from 'react'
 import type { TwapAccount } from '@/api/ob-api/types'
 import ObCard from '@/components/ob-card/ob-card'
 import { useFetchTwapTokenGateFlag } from '@/hooks/twap/use-fetch-twap-token-gate-flag'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import Image from 'next/image'
-import { useMemo } from 'react'
 import { BOOGA_THRESHOLD } from '../lib/constants'
 
 interface DcaBannerProps {

@@ -1,8 +1,8 @@
-import { CONFIG } from '@/config/env'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
 import { isAddress } from 'viem'
+import { CONFIG } from '@/config/env'
 
 export type SwapFormFields = {
   fromTokenAmount?: string

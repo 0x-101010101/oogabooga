@@ -1,5 +1,5 @@
-import type { SortingType } from '@/lib/constants'
 import Image from 'next/image'
+import type { SortingType } from '@/lib/constants'
 
 type SortingHeaderProps = {
   header: string

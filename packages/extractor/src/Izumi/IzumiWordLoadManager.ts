@@ -1,9 +1,7 @@
 import { EventEmitter } from 'node:events'
-import type { CLTick } from '@oogabooga/graph/tines'
-import type { LimitOrder } from '@oogabooga/graph/tines'
-import type { Address } from 'abitype'
-
 import { logger } from '@oogabooga/core/logger'
+import type { CLTick, LimitOrder } from '@oogabooga/graph/tines'
+import type { Address } from 'abitype'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { getLimitOrders, getLiquidities } from './IzumiLiquidityFunctions.js'

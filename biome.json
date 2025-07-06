@@ -1,31 +1,32 @@
 {
   "$schema": "node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "ignore": [
-      "_cjs",
-      "_esm",
-      "_types",
-      ".turbo",
-      ".next",
-      ".mesh",
-      ".graphclient",
-      ".storybook",
-      "storybook-static",
-      "node_modules",
-      "**/node_modules",
-      "CHANGELOG.md",
-      "dist",
-      "artifacts",
-      "cache",
-      "coverage",
-      "deployments",
-      "test-results",
-      "test/contracts",
-      "typechain",
-      "tsconfig.json",
-      "tsconfig.*.json",
-      "packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
-      "ponder-env.d.ts"
+    "includes": [
+      "**",
+      "!**/_cjs",
+      "!**/_esm",
+      "!**/_types",
+      "!**/.turbo",
+      "!**/.next",
+      "!**/.mesh",
+      "!**/.graphclient",
+      "!**/.storybook",
+      "!**/storybook-static",
+      "!**/node_modules",
+      "!**/node_modules",
+      "!**/CHANGELOG.md",
+      "!**/dist",
+      "!**/artifacts",
+      "!**/cache",
+      "!**/coverage",
+      "!**/deployments",
+      "!**/test-results",
+      "!**/test/contracts",
+      "!**/typechain",
+      "!**/tsconfig.json",
+      "!**/tsconfig.*.json",
+      "!**/packages/wagmi/src/hooks/exploits/data/rp2-approvals.json",
+      "!**/ponder-env.d.ts"
     ]
   },
   "formatter": {
@@ -44,7 +45,8 @@
         "useKeyWithClickEvents": "off",
         "useKeyWithMouseEvents": "off",
         "useButtonType": "off",
-        "useValidAnchor": "off"
+        "useValidAnchor": "off",
+        "noStaticElementInteractions": "off"
       },
       "correctness": {
         "noUnusedVariables": "error",
@@ -57,9 +59,19 @@
       "style": {
         "noNonNullAssertion": "off",
         "noParameterAssign": "off",
-        "useShorthandArrayType": "error",
         "noUselessElse": "off",
-        "noUnusedTemplateLiteral": "off"
+        "noUnusedTemplateLiteral": "off",
+        "useAsConstAssertion": "error",
+        "useDefaultParameterLast": "error",
+        "useEnumInitializers": "error",
+        "useSelfClosingElements": "error",
+        "useSingleVarDeclarator": "error",
+        "useNumberNamespace": "error",
+        "noInferrableTypes": "error",
+        "useConsistentArrayType": {
+          "level": "error",
+          "options": { "syntax": "shorthand" }
+        }
       },
       "suspicious": {
         "noArrayIndexKey": "off",
@@ -86,9 +98,7 @@
       "semicolons": "asNeeded"
     }
   },
-  "organizeImports": {
-    "enabled": true
-  },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -96,7 +106,12 @@
   },
   "overrides": [
     {
-      "include": ["*.test.ts", "*.test.tsx", "packages/db", "*.script.ts"],
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/packages/db/**",
+        "**/*.script.ts"
+      ],
       "linter": {
         "rules": {
           "suspicious": {

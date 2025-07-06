@@ -10,7 +10,7 @@ import {
 } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
 import { type Abi, type Address, parseAbiItem } from 'abitype'
-import { type Log, decodeEventLog, erc20Abi } from 'viem'
+import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from './Counter.js'
 import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { WordLoadManager } from './WordLoadManager.js'

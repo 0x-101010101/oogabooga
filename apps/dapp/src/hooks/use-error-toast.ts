@@ -1,7 +1,7 @@
-import Toast from '@/components/toast/toast'
-import { useToast } from '@/components/ui/use-toast'
 import * as Sentry from '@sentry/nextjs'
 import type { Hash } from 'viem'
+import Toast from '@/components/toast/toast'
+import { useToast } from '@/components/ui/use-toast'
 
 export const useErrorToast = () => {
   const { toast } = useToast()

@@ -1,7 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { ChainId, OOGA_ADDRESS } from '@oogabooga/graph'
-import { http, createPublicClient } from 'viem'
+import { createPublicClient, http } from 'viem'
 import { berachain } from 'viem/chains'
 
 /// What port to listen

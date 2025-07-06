@@ -1,14 +1,14 @@
 import { getBlockNumberCall } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { OrigamiV2PoolCode, type Token, containsToken } from '@oogabooga/graph'
+import { containsToken, OrigamiV2PoolCode, type Token } from '@oogabooga/graph'
 import { OrigamiV2RPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import {
   OrigamiV2EventsAbi,

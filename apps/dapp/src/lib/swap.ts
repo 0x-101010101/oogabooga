@@ -1,7 +1,7 @@
+import { type Address, encodeFunctionData, type Hex } from 'viem'
 import type { TradeDataResult } from '@/api/ob-api/types'
-import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
+import { getChainIdConfig, type SupportedChainIds } from '@/config/env'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
-import { type Address, type Hex, encodeFunctionData } from 'viem'
 
 export const mapData = (rawData: TradeDataResult | undefined) => {
   if (!rawData || rawData.status === 'NoWay') {

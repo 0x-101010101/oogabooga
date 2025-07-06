@@ -8,14 +8,13 @@ import {
   type PoolCode,
 } from '@oogabooga/graph/router'
 import { ConstantProductRPool, type RToken } from '@oogabooga/graph/tines'
-import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
+import { type Address, decodeEventLog, type Log, type PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
 import { repeat } from '../Utils.js'
-import { UniV2EventsListenAbi, UniV2FactoryAbi } from './UniV2Events.js'
 import {
   type PoolCacheRecord,
   type PoolState,
@@ -23,6 +22,7 @@ import {
   PoolStatus,
   type UniV2SupportedChainIds,
 } from './types.js'
+import { UniV2EventsListenAbi, UniV2FactoryAbi } from './UniV2Events.js'
 
 export interface FactoryV2 {
   address: Address

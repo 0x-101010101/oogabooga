@@ -1,10 +1,10 @@
+import type { GasTiers } from '@oogabooga/gas-estimator'
+import { fromWeiToGwei } from '@oogabooga/gas-estimator/src/Utils'
+import { useCallback, useEffect, useMemo } from 'react'
 import useEstimateGasFees from '@/hooks/use-estimate-gas-prices'
 import { TX_SPEED_TABS } from '@/lib/constants'
 import { roundAmount } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import type { GasTiers } from '@oogabooga/gas-estimator'
-import { fromWeiToGwei } from '@oogabooga/gas-estimator/src/Utils'
-import { useCallback, useEffect, useMemo } from 'react'
 import SettingsTabs from '../swap-settings/tabs/settings-tabs'
 
 const getGasFeeSpeed = (name: string) => {

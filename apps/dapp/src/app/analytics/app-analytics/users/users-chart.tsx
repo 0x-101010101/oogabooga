@@ -1,3 +1,7 @@
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { Bar, CartesianGrid, Cell, ComposedChart, XAxis, YAxis } from 'recharts'
 import { getUsersStats } from '@/api/ob-api/ob-api'
 import { USERS_LABELS } from '@/app/analytics/constant'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
@@ -13,10 +17,6 @@ import {
 } from '@/components/ui/chart'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
-import { Bar, CartesianGrid, Cell, ComposedChart, XAxis, YAxis } from 'recharts'
 
 const chartConfig = {
   returningUsers: {

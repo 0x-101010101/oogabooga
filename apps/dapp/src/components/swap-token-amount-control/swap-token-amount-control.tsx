@@ -1,3 +1,6 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Controller } from 'react-hook-form'
+import type { GetBalanceData } from 'wagmi/query'
 import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import CurrentTokenValue from '@/components/swap-token-amount-control/current-token-value'
@@ -25,9 +28,6 @@ import {
   roundAmount,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useMemo, useState } from 'react'
-import { Controller } from 'react-hook-form'
-import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlPops = {
   type: TokenAmountControlTypes
@@ -72,7 +72,7 @@ const SwapTokenAmountControl = ({
     )
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!styledTokenAmount) return
 

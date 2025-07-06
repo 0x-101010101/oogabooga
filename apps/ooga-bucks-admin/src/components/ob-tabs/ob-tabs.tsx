@@ -1,7 +1,7 @@
-import Tab from '@/components/ob-tabs/tab'
-import type { TabItem } from '@/lib/types'
 import type { TimeUnit } from '@oogabooga/indexer/types'
 import { useEffect, useState } from 'react'
+import Tab from '@/components/ob-tabs/tab'
+import type { TabItem } from '@/lib/types'
 
 type ObTabsProps = {
   tabs: TabItem[]

@@ -1,6 +1,6 @@
-import ObLoader from '@/components/ob-loader/ob-loader'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
+import ObLoader from '@/components/ob-loader/ob-loader'
 
 const TOAST_LABELS: Record<
   'notification' | 'success' | 'pending' | 'error' | 'apiError' | 'warning',

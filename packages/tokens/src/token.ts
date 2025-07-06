@@ -1,11 +1,11 @@
 import {
-  type CoreDb,
   and,
+  type CoreDb,
   coreSchema as cs,
   eq,
   sql,
 } from '@oogabooga/database'
-import { type Address, type PublicClient, erc20Abi } from 'viem'
+import { type Address, erc20Abi, type PublicClient } from 'viem'
 import type { TokenListSupportedChain } from './supported-chains'
 
 export class TokenService {

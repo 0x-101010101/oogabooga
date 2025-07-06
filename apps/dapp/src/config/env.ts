@@ -1,8 +1,8 @@
-import type { Rpc } from '@/lib/types'
 import { getChain, hyperEvm } from '@oogabooga/core'
 import type { TokenListSupportedChain } from '@oogabooga/tokens'
 import type { Address } from 'viem'
 import { berachain, berachainBepolia } from 'viem/chains'
+import type { Rpc } from '@/lib/types'
 
 if (!process.env.NEXT_PUBLIC_APP_CHAIN_ID) {
   throw new Error('Missing NEXT_PUBLIC_APP_CHAIN_ID')

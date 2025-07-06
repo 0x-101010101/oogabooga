@@ -1,7 +1,7 @@
-import { getTwapUserAutomationsData } from '@/api/ob-api/ob-api'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { getBrahmaRegistryId } from '@oogabooga/twap'
 import { useQuery } from '@tanstack/react-query'
+import { getTwapUserAutomationsData } from '@/api/ob-api/ob-api'
+import { useObConfig } from '@/hooks/use-ob-config'
 
 export const useFetchTwapAutomations = () => {
   const { chainId, address } = useObConfig()

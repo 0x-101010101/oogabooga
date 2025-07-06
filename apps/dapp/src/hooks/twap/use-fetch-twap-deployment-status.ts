@@ -1,9 +1,9 @@
-import { getTwapDeployementStatus } from '@/api/ob-api/ob-api'
-import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { useQuery } from '@tanstack/react-query'
 import type { TaskStatusData } from 'brahma-console-kit'
 import { useEffect, useState } from 'react'
 import type { Hex } from 'viem'
+import { getTwapDeployementStatus } from '@/api/ob-api/ob-api'
+import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { useObConfig } from '../use-ob-config'
 
 export const usePollDeploymentStatus = (

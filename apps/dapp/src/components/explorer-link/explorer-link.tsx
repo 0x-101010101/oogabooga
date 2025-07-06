@@ -1,8 +1,8 @@
-import { useObConfig } from '@/hooks/use-ob-config'
-import { getExplorerLink } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Address, Hash } from 'viem'
+import { useObConfig } from '@/hooks/use-ob-config'
+import { getExplorerLink } from '@/lib/utils'
 
 type ExplorerLinkProps = {
   address: Hash | Address

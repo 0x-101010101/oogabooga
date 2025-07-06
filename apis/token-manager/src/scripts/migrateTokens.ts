@@ -1,7 +1,7 @@
 import { ChainId } from '@oogabooga/graph'
 import { BASES_TO_CHECK_TRADES_AGAINST } from '@oogabooga/graph/config'
 import { TokenService } from '@oogabooga/tokens'
-import { IMAGE_DOMAIN, db, publicClients } from '../config'
+import { db, IMAGE_DOMAIN, publicClients } from '../config'
 
 const CHAIN_ID = ChainId.BERACHAIN
 

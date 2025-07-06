@@ -4,7 +4,7 @@ import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph'
 import { type TokenListSupportedChain, TokenService } from '@oogabooga/tokens'
-import { http, type PublicClient, createPublicClient } from 'viem'
+import { createPublicClient, http, type PublicClient } from 'viem'
 import { berachain, berachainBepolia } from 'viem/chains'
 
 export const {

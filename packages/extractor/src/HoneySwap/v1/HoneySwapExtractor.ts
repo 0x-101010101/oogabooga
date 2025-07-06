@@ -9,10 +9,10 @@ import { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,
-  type Log,
-  type PublicClient,
   decodeEventLog,
   erc20Abi,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import type { FactoryHoneySwap, HoneySwapPoolV1 } from '../types'
 import {

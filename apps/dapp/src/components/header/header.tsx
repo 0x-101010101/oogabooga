@@ -1,4 +1,6 @@
 'use client'
+import Image from 'next/image'
+import Link from 'next/link'
 import HeaderBanner from '@/components/header/header-banner'
 import MobileNavigation from '@/components/header/navigation/mobile-navigation'
 import { Navigation } from '@/components/header/navigation/navigation'
@@ -6,8 +8,6 @@ import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import SoundButton from '@/components/sound-button/sound-button'
 import { CONFIG } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import Image from 'next/image'
-import Link from 'next/link'
 
 export function Header() {
   const { address } = useObConfig()

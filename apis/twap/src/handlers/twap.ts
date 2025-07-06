@@ -3,8 +3,8 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import {
-  type TwapTradeHistory,
   isTwapApiSupportedChainId as isSupportedChainId,
+  type TwapTradeHistory,
 } from '@oogabooga/twap'
 import { formatUnits } from 'viem'
 import { OVERRIDE_TOKEN_GATE } from '../config'
@@ -15,11 +15,11 @@ import {
 } from '../utils/booga-balance'
 import { Errors } from '../utils/error'
 import {
-  TwapMetadataSchema,
   brahmaDeploymentParamsSchema,
   deploymentStatusSchema,
   indexTransactionSchema,
   subscribeToAutomationSchema,
+  TwapMetadataSchema,
   userAccountSchema,
   userAutomationsSchema,
   userCancellationSchema,

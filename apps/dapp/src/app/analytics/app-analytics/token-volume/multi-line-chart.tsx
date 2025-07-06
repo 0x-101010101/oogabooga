@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts'
+import type { Address } from 'viem'
 import {
   colorPalette,
   formatDateTick,
@@ -16,9 +19,6 @@ import {
 import { DEFAULT_FROM_TOKEN, HONEY_TOKEN } from '@/lib/constants'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
-import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts'
-import type { Address } from 'viem'
 
 const chartConfig = {} satisfies ChartConfig
 

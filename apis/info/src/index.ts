@@ -3,6 +3,7 @@ import { createElysiaCore, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { erc20Abi } from 'viem'
 import {
+  client,
   OB_COMMUNITY_INCENTIVES,
   OB_ECOSYSTEM,
   OB_INVESTORS,
@@ -14,7 +15,6 @@ import {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   VALID_ADMIN_PANEL_HASHED_KEYS,
-  client,
 } from './config'
 import { db } from './db'
 import { createNotification, deleteNotification } from './service'

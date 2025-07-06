@@ -1,3 +1,6 @@
+import Image from 'next/image'
+import type { Address } from 'viem'
+import { useWalletClient } from 'wagmi'
 import Toast from '@/components/toast/toast'
 import {
   Tooltip,
@@ -8,9 +11,6 @@ import {
 import { toast } from '@/components/ui/use-toast'
 import { USER_REJECTED_ERROR_MESSAGE } from '@/lib/constants'
 import { logger } from '@/lib/pino'
-import Image from 'next/image'
-import type { Address } from 'viem'
-import { useWalletClient } from 'wagmi'
 
 type AddToWalletProps = {
   size?: number

@@ -1,5 +1,5 @@
 import { getUnlimitedBalanceStateOverrides, safeTry } from '@oogabooga/core'
-import { http, createPublicClient, zeroAddress } from 'viem'
+import { createPublicClient, http, zeroAddress } from 'viem'
 import { berachain } from 'viem/chains'
 import { extractCallAndDecodeError } from '~/utils'
 

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import type { Address } from 'viem'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { usePlugSound } from '@/hooks/use-plug-sound'
@@ -5,8 +7,6 @@ import { MAX_SUCCESS_TOAST_DURATION } from '@/lib/constants'
 import type { ToastObj } from '@/lib/types'
 import { isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
-import type { Address } from 'viem'
 
 const PLUG_TOKEN_ADDRESS =
   '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21' as Address
@@ -23,7 +23,7 @@ export const usePlugTokenNotification = () => {
     ToastObj | undefined
   >(undefined)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (
       isEqualAddress(fromToken.address, PLUG_TOKEN_ADDRESS) ||

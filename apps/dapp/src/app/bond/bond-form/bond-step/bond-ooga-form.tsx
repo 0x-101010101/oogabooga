@@ -1,3 +1,6 @@
+import Image from 'next/image'
+import { useEffect, useMemo } from 'react'
+import { formatUnits, parseUnits } from 'viem'
 import BondFormFields from '@/app/bond/bond-form/bond-form-fields'
 import UnbondingCooldownPeriodField from '@/app/bond/bond-form/bond-step/unbonding-cooldown-period-field'
 import { BOND_FORM_STEPS, UN_BOND_FORM_STEPS } from '@/app/bond/constant'
@@ -14,9 +17,6 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import Image from 'next/image'
-import { useEffect, useMemo } from 'react'
-import { formatUnits, parseUnits } from 'viem'
 
 type BondFormContentProps = {
   type: 'bond' | 'unbond'
@@ -143,7 +143,7 @@ const BondOogaForm = ({
 
   const debouncedBondButtonText = useDebouncedValue(bondButtonText, 1000)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!debouncedBondButtonText) return
 

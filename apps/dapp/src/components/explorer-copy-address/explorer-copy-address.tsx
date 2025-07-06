@@ -1,9 +1,9 @@
+import type { Address } from 'viem'
+import { useChainId, useEnsName } from 'wagmi'
 import CopyLabel from '@/components/copy-label/copy-label'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { formatAddressString } from '@/lib/utils'
-import type { Address } from 'viem'
-import { useChainId, useEnsName } from 'wagmi'
 
 type ExplorerCopyAddressProps = {
   address: Address

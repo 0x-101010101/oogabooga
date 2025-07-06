@@ -1,8 +1,8 @@
+import Image from 'next/image'
 import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
 import TokenFilter from '@/app/explorer/explorer-filters/token-filter'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
 import { Input } from '@/components/ui/input'
-import Image from 'next/image'
 
 interface ExplorerFiltersProps {
   currentTab: string

@@ -1,4 +1,10 @@
 'use client'
+import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
+import { switchChain } from '@wagmi/core'
+import Image from 'next/image'
+import { useEffect } from 'react'
+import { type Chain, extractChain } from 'viem'
+import { useEnsName } from 'wagmi'
 import { appChains, config } from '@/components/providers/providers'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,12 +13,6 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { BERANAMES_DOMAIN_END } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { AllowedChainID } from '@/lib/types'
-import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
-import { switchChain } from '@wagmi/core'
-import Image from 'next/image'
-import { useEffect } from 'react'
-import { type Chain, extractChain } from 'viem'
-import { useEnsName } from 'wagmi'
 
 type ObConnectButtonProps = {
   showNativeBalance?: boolean
@@ -57,7 +57,7 @@ const ObConnectButton = ({
 
   const { accountModalOpen } = useAccountModal()
 
-  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  //biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (accountModalOpen) {
       const profileTitleElement = document.getElementById('rk_profile_title')

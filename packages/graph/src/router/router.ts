@@ -5,8 +5,8 @@ import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import {
   type Address,
-  type Hex,
   encodeFunctionData,
+  type Hex,
   isAddressEqual,
   prepareEncodeFunctionData,
   zeroAddress,
@@ -15,18 +15,17 @@ import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
 import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
 import { ChainId } from '../chain/index.js'
-import { Native, WNATIVE } from '../currency/index.js'
-import { Token, type Type } from '../currency/index.js'
+import { Native, Token, type Type, WNATIVE } from '../currency/index.js'
 import {
+  findMultiRouteExactIn,
+  getBigInt,
   type MultiRoute,
   type NetworkInfo,
   NoWayMultiRoute,
   PoolType,
+  RouteStatus,
   type RPool,
   type RToken,
-  RouteStatus,
-  findMultiRouteExactIn,
-  getBigInt,
   rTokenSchema,
 } from '../tines/index.js'
 
@@ -36,9 +35,9 @@ import {
 } from './liquidity-providers/LiquidityProvider.js'
 import type { PoolCode } from './pool-codes/index.js'
 import {
+  getRouteProcessor2Code,
   type PermitData,
   RouterLiquiditySource,
-  getRouteProcessor2Code,
 } from './tines-to-route-processor-2.js'
 import { getRouteProcessor4Code } from './tines-to-route-processor-4.js'
 import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'

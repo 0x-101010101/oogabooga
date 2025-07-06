@@ -12,10 +12,10 @@ import { publicClientConfig } from '@oogabooga/graph/config'
 import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import {
-  http,
   type Address,
-  type PublicClient,
   createPublicClient,
+  http,
+  type PublicClient,
   parseEther,
   parseUnits,
 } from 'viem'

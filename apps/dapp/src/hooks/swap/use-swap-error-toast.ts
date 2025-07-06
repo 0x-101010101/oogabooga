@@ -1,3 +1,4 @@
+import type { Hash } from 'viem'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import {
   EXCLUDED_ERROR_MESSAGES,
@@ -5,7 +6,6 @@ import {
   USER_REJECTED_ERROR_MESSAGE,
 } from '@/lib/constants'
 import { isExcludedError } from '@/lib/utils'
-import type { Hash } from 'viem'
 
 export const useSwapErrorToast = () => {
   const { showErrorToast } = useErrorToast()

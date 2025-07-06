@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useState } from 'react'
 import AllocateOogaForm from '@/app/bond/bond-form/allocate-step/allocate-ooga-form'
 import BondOogaForm from '@/app/bond/bond-form/bond-step/bond-ooga-form'
 import { BOND_FORM_TABS, UN_BOND_FORM_STEPS } from '@/app/bond/constant'
@@ -6,7 +7,6 @@ import SuccessMessage from '@/app/bond/success-message'
 import ObCard from '@/components/ob-card/ob-card'
 import Stepper from '@/components/stepper/stepper'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
-import { useEffect, useState } from 'react'
 
 const UnbondForm = () => {
   const bondForm = useBondFormContext()
@@ -17,7 +17,7 @@ const UnbondForm = () => {
     bondForm.setValue('formType', BOND_FORM_TABS[2].value)
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     bondForm.resetField('bondedTokenAmount')
     bondForm.resetField('styledTokenAmount')

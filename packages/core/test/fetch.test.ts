@@ -1,7 +1,9 @@
+import { HttpResponse, http } from 'msw'
+import { setupServer } from 'msw/node'
 import {
-  assert,
   afterAll,
   afterEach,
+  assert,
   beforeAll,
   beforeEach,
   describe,
@@ -11,9 +13,6 @@ import {
 } from 'vitest'
 import z from 'zod'
 import { reliableFetch, reliableFetchJson } from '../src/fetch'
-
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
 
 function useUnreliableServer(
   successObj = { message: 'Hello World' },

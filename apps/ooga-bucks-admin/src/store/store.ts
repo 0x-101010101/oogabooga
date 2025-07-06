@@ -1,5 +1,5 @@
-import { createSelectors } from '@/store/create-selectors'
 import { create } from 'zustand'
+import { createSelectors } from '@/store/create-selectors'
 
 interface OBState {
   code: string

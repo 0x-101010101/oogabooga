@@ -1,3 +1,8 @@
+import { useEffect, useState } from 'react'
+import { Controller } from 'react-hook-form'
+import { formatUnits } from 'viem'
+import { berachain } from 'viem/chains'
+import type { GetBalanceData } from 'wagmi/query'
 import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import LinkIcon from '@/components/link-icon/link-icon'
@@ -14,11 +19,6 @@ import {
   type BondedTokenAmountControlTypes,
 } from '@/lib/constants'
 import { formatWithSpaces, handleAmountInputChange } from '@/lib/utils'
-import { useEffect, useState } from 'react'
-import { Controller } from 'react-hook-form'
-import { formatUnits } from 'viem'
-import { berachain } from 'viem/chains'
-import type { GetBalanceData } from 'wagmi/query'
 
 type TokenAmountControlPops = {
   token: Token | undefined
@@ -61,7 +61,7 @@ const BondedTokenAmountControl = ({
     )
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     bondForm.setValue(
       BONDED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES[type],

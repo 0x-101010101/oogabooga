@@ -1,3 +1,14 @@
+import type { AutomationSubscription } from 'brahma-console-kit'
+import Image from 'next/image'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  type Address,
+  decodeEventLog,
+  erc20Abi,
+  formatUnits,
+  getAddress,
+  type Hex,
+} from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import FieldValue from '@/app/twap/components/orders-tracker/field-value'
 import {
@@ -21,17 +32,6 @@ import {
 } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import type { AutomationSubscription } from 'brahma-console-kit'
-import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
-import {
-  type Address,
-  type Hex,
-  decodeEventLog,
-  erc20Abi,
-  formatUnits,
-  getAddress,
-} from 'viem'
 import { OBROUTER_ABI } from '../../lib/ob-abi'
 import type {
   OrderStatusKey,
@@ -39,9 +39,9 @@ import type {
   TwapTradeTransactionData,
 } from '../../lib/types'
 import {
-  GreenDot,
   calculateExpiry,
   calculateFilledPercentage,
+  GreenDot,
 } from './orders-table'
 
 type AutomationRowProps = {

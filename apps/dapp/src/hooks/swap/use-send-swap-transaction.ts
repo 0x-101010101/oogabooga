@@ -1,3 +1,5 @@
+import { useCallback, useEffect } from 'react'
+import { useSendTransaction } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import { takeSvgScreenShot } from '@/components/token-route/sankey/sankey-helpers'
 import { useSwapToasts } from '@/hooks/swap/use-swap-toasts'
@@ -6,8 +8,6 @@ import { logger } from '@/lib/pino'
 import type { Competitor, SwapReceipt } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useCallback, useEffect } from 'react'
-import { useSendTransaction } from 'wagmi'
 import useEstimateGasFees from '../use-estimate-gas-prices'
 
 type SendSwapTransactionParams = {
@@ -72,7 +72,7 @@ export const useSendSwapTransaction = ({
     [sendTransactionAsync, gasFees, addSwapReceipt],
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setIsFrozenTradeData(isPending)
   }, [isPending])

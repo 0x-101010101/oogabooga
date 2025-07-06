@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useMemo } from 'react'
 import HighPriceImpactAlert from '@/components/high-price-impact-alert/high-price-impact-alert'
 import ObCard from '@/components/ob-card/ob-card'
 import ReverseSwapDirection from '@/components/reverse-swap-direction/reverse-swap-direction'
@@ -27,7 +28,6 @@ import {
   getConversionRates,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useMemo } from 'react'
 
 type SwapFormProps = {
   tradeData: TradeData
@@ -92,7 +92,7 @@ const SwapForm = ({
     estimatedGasAmount: gasEstimation.estimatedGasAmount,
   })
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (tradeData?.assumedAmountOut && Number(fromTokenStyledAmount) !== 0) {
       const toTokenAmountValue = Number(

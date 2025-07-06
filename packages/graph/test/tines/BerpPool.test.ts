@@ -77,9 +77,9 @@ describe('BerpRPool', () => {
   })
 
   it('should calcOutByIn real params', () => {
-    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
+    // biome-ignore lint/correctness/noPrecisionLoss: ok
     const amountIn = 1013157730549498240
-    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
+    // biome-ignore lint/correctness/noPrecisionLoss: ok
     const expectedAmountOut = 1026488477747857389
 
     pool.updateShareToAssetsPrice(987013251987389904n)
@@ -90,9 +90,9 @@ describe('BerpRPool', () => {
   })
 
   it('should calcInByOut real params', () => {
-    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
+    // biome-ignore lint/correctness/noPrecisionLoss: ok
     const amountOut = 1026488477747857389
-    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
+    // biome-ignore lint/correctness/noPrecisionLoss: ok
     const expectedAmountIn = 1013157730549498240
 
     pool.updateShareToAssetsPrice(987013251987389904n)

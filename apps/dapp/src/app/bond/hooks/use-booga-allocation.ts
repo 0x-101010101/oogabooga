@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { formatUnits } from 'viem'
+import { useReadContracts } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
@@ -8,10 +12,6 @@ import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
 import { getErrorArray, roundAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
-import { formatUnits } from 'viem'
-import { useReadContracts } from 'wagmi'
 
 type UseUsageAllocationParams = {
   isAllocation: boolean

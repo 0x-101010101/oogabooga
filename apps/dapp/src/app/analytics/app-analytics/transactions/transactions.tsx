@@ -1,9 +1,9 @@
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import { useState } from 'react'
 import TransactionChart from '@/app/analytics/app-analytics/transactions/transactions-chart'
 import { DEFAULT_TIMEFRAME, TIMEFRAME_OPTIONS } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObTabs from '@/components/ob-tabs/ob-tabs'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import { useState } from 'react'
 
 const Transactions = () => {
   const [timeframe, setTimeframe] = useState<TimeUnit>(DEFAULT_TIMEFRAME)

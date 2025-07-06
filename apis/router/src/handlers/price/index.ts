@@ -2,17 +2,17 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { STABLES } from '@oogabooga/graph/config'
 import {
+  getTokenPriceReasoning,
   type RPool,
   type RToken,
-  getTokenPriceReasoning,
 } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
-import { RequestStatistics } from '../../RequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
+import { RequestStatistics } from '../../RequestStatistics.js'
 import { extractorClient, priceProvider } from '../../services.js'
 import {
-  Currency,
   allPricesSchema,
+  Currency,
   paramPriceSchema,
   singleAddressSchema,
 } from './schema.js'

@@ -1,12 +1,12 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import type { Address } from 'viem'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
 import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
-import type { Address } from 'viem'
 
 type UseRedeemParams = {
   onSuccess?: () => void
@@ -21,7 +21,7 @@ export const useBoogaUnbond = ({ onSuccess }: UseRedeemParams) => {
 
   const queryClient = useQueryClient()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const onUnbondingSuccess = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['balance'] })
 

@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import {
   Tooltip,
   TooltipContent,
@@ -7,8 +9,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import type { FootLink } from '@/lib/types'
-import Image from 'next/image'
-import Link from 'next/link'
 
 type FooterLinkProps = { link: FootLink; visibleXs?: boolean }
 

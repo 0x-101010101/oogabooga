@@ -1,16 +1,16 @@
 'use client'
 
-import { usePageSize } from '@/hooks/use-page-size'
-import { useOBStore } from '@/store/store'
 import { useEffect } from 'react'
 import ReactConfetti from 'react-confetti'
+import { usePageSize } from '@/hooks/use-page-size'
+import { useOBStore } from '@/store/store'
 
 const Confetti = () => {
   const isConfettiVisible = useOBStore.use.isConfettiVisible()
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { documentDimension, windowDimension, isMobile } = usePageSize()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isConfettiVisible) {
       setConfettiVisible(false)

@@ -12,9 +12,9 @@ import {
 } from '@oogabooga/graph/currency'
 import {
   type ChainLiquidityProviders,
-  type PoolCode,
   deserializePoolsBinary,
   getStaticPoolCodes,
+  type PoolCode,
 } from '@oogabooga/graph/router'
 import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, zeroAddress } from 'viem'
@@ -292,7 +292,11 @@ export class ExtractorClient {
     blockNumber,
     gasPrice,
     pools,
-  }: { blockNumber: number; gasPrice: number; pools: PoolCode[] }) {
+  }: {
+    blockNumber: number
+    gasPrice: number
+    pools: PoolCode[]
+  }) {
     const start = performance.now()
 
     if (blockNumber < (this.lastProcessedBlock ?? 0)) {

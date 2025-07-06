@@ -1,6 +1,6 @@
+import { useEffect, useState } from 'react'
 import type { Token } from '@/api/ob-api/types'
 import { BERA_EPSILON } from '@/lib/constants'
-import { useEffect, useState } from 'react'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {
@@ -48,7 +48,7 @@ const PercentSlider = ({
   const [isChangedBySlider, setIsChangedBySlider] = useState(false)
   const [isChangedByInput, setIsChangedByInput] = useState(true)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isChangedByInput) {
       setIsChangedByInput(false)
@@ -59,7 +59,7 @@ const PercentSlider = ({
     setIsChangedBySlider(true)
   }, [sliderValue])
 
-  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  //biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isChangedBySlider) {
       setIsChangedBySlider(false)

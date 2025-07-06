@@ -1,7 +1,7 @@
 import seedrandom from 'seedrandom'
 
 import { describe, expect, it } from 'vitest'
-import { BridgeBento, type RToken, getBigInt } from '../../src/tines/index.js'
+import { BridgeBento, getBigInt, type RToken } from '../../src/tines/index.js'
 
 function calcPrecision(a: number, b: number): number {
   if (a === b) return 0

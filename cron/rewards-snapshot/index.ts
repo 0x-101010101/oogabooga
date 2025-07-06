@@ -5,7 +5,7 @@ import { logger } from '@oogabooga/core/logger'
 import { createCoreDb } from '@oogabooga/database'
 import { oogaRewardsInfo } from '@oogabooga/database/src/schema/core-schema'
 import { publicClientConfig } from '@oogabooga/graph/config'
-import { http, createPublicClient } from 'viem'
+import { createPublicClient, http } from 'viem'
 import {
   CHAIN_ID,
   DATABASE_URL,

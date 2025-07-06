@@ -1,8 +1,8 @@
+import { getBrahmaRegistryId } from '@oogabooga/twap'
+import { useQuery } from '@tanstack/react-query'
 import { getTwapUserFullTradeHistoryData } from '@/api/ob-api/ob-api'
 import { IS_DEV_ENV } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { getBrahmaRegistryId } from '@oogabooga/twap'
-import { useQuery } from '@tanstack/react-query'
 
 export const useFetchTwapFullTradeHistory = () => {
   const { chainId, address } = useObConfig()

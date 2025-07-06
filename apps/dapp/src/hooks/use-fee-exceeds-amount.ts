@@ -1,8 +1,8 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 import { BERA_EPSILON } from '@/lib/constants'
 import { formatBigIntTokenAmount, roundAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useMemo, useState } from 'react'
-import type { GetBalanceData } from 'wagmi/query'
 import { useSwapFormContext } from './use-swap-form-context'
 
 type UseFeeExceedsAmountParams = {
@@ -41,7 +41,7 @@ export const useFeeExceedsAmount = ({
     )
   }, [fromTokenAmount, tokenBalance, fromToken.isNative])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!isFirstFromTokenBalance) {
       if (!tokenBalance) {

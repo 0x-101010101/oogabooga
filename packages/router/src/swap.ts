@@ -5,20 +5,20 @@ import {
   type ChainId,
   type ChainLiquidityProviders,
   type CompetitorOutcomes,
+  competitorOutcomesSchema,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   type MultiRouteOB,
-  NativeWrapProvider,
-  type RouteFail,
-  type RouteMetadata,
-  type RouteSuccess,
-  type RouteSuccessWithExecution,
-  Router,
-  type Type,
-  competitorOutcomesSchema,
   makeAPIOBObject,
   makeAPIOBObjectFull,
   multiRouteOBSchema,
+  NativeWrapProvider,
+  type RouteFail,
+  type RouteMetadata,
+  Router,
+  type RouteSuccess,
+  type RouteSuccessWithExecution,
   serializePoolsBinary,
+  type Type,
 } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
@@ -276,8 +276,12 @@ export class SwapService {
 
   static makeInternalRouteMetadata(routeMetadata: RouteMetadata) {
     // Leaving out competitorAmountOut
-    const { competitorAmountOut, primaryPrice, route, ...metadata } =
-      routeMetadata
+    const {
+      competitorAmountOut: _competitorAmountOut,
+      primaryPrice: _primaryPrice,
+      route,
+      ...metadata
+    } = routeMetadata
 
     return {
       ...metadata,

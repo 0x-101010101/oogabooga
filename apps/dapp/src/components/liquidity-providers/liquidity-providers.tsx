@@ -1,7 +1,7 @@
 import {
-  type LiquidityProvider,
   getProviderIndex,
   isProviderInList,
+  type LiquidityProvider,
 } from '@/api/ob-api/types'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatLPName } from '@/lib/utils'

@@ -1,5 +1,5 @@
 import type { Address } from 'abitype'
-import { type Hex, encodeAbiParameters, getAddress, keccak256 } from 'viem'
+import { encodeAbiParameters, getAddress, type Hex, keccak256 } from 'viem'
 
 export function getWasabeePoolAddress(
   PoolDeployerAddress: string,

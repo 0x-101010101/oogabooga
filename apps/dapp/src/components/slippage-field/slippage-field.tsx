@@ -1,7 +1,7 @@
+import type React from 'react'
 import { Input } from '@/components/ui/input'
 import { handleAmountInputChange } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import type React from 'react'
 
 const SlippageField = () => {
   const slippage = useOBPersistedStore.use.slippage()

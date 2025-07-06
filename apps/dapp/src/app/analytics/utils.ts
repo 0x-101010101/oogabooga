@@ -1,6 +1,6 @@
-import { formatLargeNumber } from '@/lib/utils'
 import { format } from 'date-fns'
 import { type Address, zeroAddress } from 'viem'
+import { formatLargeNumber } from '@/lib/utils'
 
 export const formatNumberTick = (value: number, isUSD?: boolean) => {
   const formattedValue =

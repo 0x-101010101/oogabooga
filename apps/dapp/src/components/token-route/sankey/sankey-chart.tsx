@@ -28,34 +28,32 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
   if (!nodes || !links) return null
 
   return (
-    <>
-      <div style={{ width }} id="sankey-chart-route">
-        <svg width={width} height={height}>
-          <SankeyLinks
-            links={links}
-            activeIndexes={activeIndexes}
-            onMouseMove={handleLinkMouseMove}
-            handleMouseOver={handleLinkMouseOver}
-            setActiveIndexes={setActiveIndexes}
-            sankeyHoverColors={sankeyHoverColors}
-          />
-          <SankeyNodes nodes={nodes} />
-          <SankeyNodeLabels nodes={nodes} sankeyWidth={width} />
-          {!isLegendHovered && activeIndexes?.length && (
-            <Tooltip
-              activeIndexes={activeIndexes}
-              links={links}
-              tooltipPosition={tooltipPosition}
-            />
-          )}
-        </svg>
-        <Legend
+    <div style={{ width }} id="sankey-chart-route">
+      <svg width={width} height={height}>
+        <SankeyLinks
           links={links}
+          activeIndexes={activeIndexes}
+          onMouseMove={handleLinkMouseMove}
+          handleMouseOver={handleLinkMouseOver}
           setActiveIndexes={setActiveIndexes}
-          setIsLegendHovered={setIsLegendHovered}
-          handleMouseOver={handleLegendMouseOver}
+          sankeyHoverColors={sankeyHoverColors}
         />
-      </div>
-    </>
+        <SankeyNodes nodes={nodes} />
+        <SankeyNodeLabels nodes={nodes} sankeyWidth={width} />
+        {!isLegendHovered && activeIndexes?.length && (
+          <Tooltip
+            activeIndexes={activeIndexes}
+            links={links}
+            tooltipPosition={tooltipPosition}
+          />
+        )}
+      </svg>
+      <Legend
+        links={links}
+        setActiveIndexes={setActiveIndexes}
+        setIsLegendHovered={setIsLegendHovered}
+        handleMouseOver={handleLegendMouseOver}
+      />
+    </div>
   )
 }

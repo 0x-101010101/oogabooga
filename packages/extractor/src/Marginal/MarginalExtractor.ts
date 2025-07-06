@@ -1,6 +1,6 @@
 import {
-  type SafePromise,
   reliableFetchJson,
+  type SafePromise,
   safeError,
   safeReliableTry,
   safeResult,
@@ -20,10 +20,10 @@ import type { EventType } from 'src/Bex'
 import { PermanentCache } from 'src/PermanentCache'
 import {
   type Address,
-  type Log,
-  type PublicClient,
   decodeEventLog,
   getAddress,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import type { LogFilter2 } from '../LogFilter2'
 import { MultiCallAggregator } from '../MulticallAggregator'

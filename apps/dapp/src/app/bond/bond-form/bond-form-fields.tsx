@@ -1,11 +1,11 @@
+import { useEffect } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 import BondedTokenAmountControl from '@/app/bond/bond-form/bond-token-amount-control'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { BondedTokenAmountControlTypes } from '@/lib/constants'
 import { formatWithSpaces } from '@/lib/utils'
-import { useEffect } from 'react'
-import type { GetBalanceData } from 'wagmi/query'
 
 type BondFormFieldsProps = {
   type: 'bond' | 'unbond' | 'allocate' | 'unAllocate'
@@ -27,7 +27,7 @@ const BondFormFields = ({
   const tokenAmount = bondForm.watch('tokenAmount')
   const cooldownRatio = bondForm.watch('cooldownRatio')
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     let bondedTokenAmount = tokenAmount
 

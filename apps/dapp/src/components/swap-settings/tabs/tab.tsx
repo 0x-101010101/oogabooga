@@ -1,7 +1,7 @@
+import { type ReactNode, useState } from 'react'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Value from '@/components/swap-settings/tabs/value'
 import { usePageSize } from '@/hooks/use-page-size'
-import { type ReactNode, useState } from 'react'
 
 type TabProps = {
   isActive: boolean

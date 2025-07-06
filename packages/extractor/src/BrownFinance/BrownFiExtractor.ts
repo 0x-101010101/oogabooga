@@ -12,12 +12,12 @@ import type { PriceResSchema } from 'src/PythPriceWatcher/pyth.schema.js'
 import { UniV2EventsListenAbi } from 'src/UniV2Extractor/UniV2Events.js'
 import {
   type Address,
-  type Hex,
-  type Log,
-  type PublicClient,
   decodeEventLog,
   getAddress,
+  type Hex,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'

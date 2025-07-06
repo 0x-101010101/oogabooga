@@ -1,10 +1,10 @@
+import * as Sentry from '@sentry/nextjs'
+import { useEffect, useMemo } from 'react'
+import { useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
 import { logger } from '@/lib/pino'
 import { isExcludedError } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import * as Sentry from '@sentry/nextjs'
-import { useEffect, useMemo } from 'react'
-import { useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
 import useEstimateGasFees from './use-estimate-gas-prices'
 
 type UseObSendTransactionProps = {
@@ -72,7 +72,7 @@ export const useObSendTransaction = ({
     [waitForReceiptError, sendTransactionError],
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (error && onError) onError()
     if (error && !isExcludedError(error)) {
@@ -91,7 +91,7 @@ export const useObSendTransaction = ({
     }
   }, [error])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isConfirmed && onSuccess) {
       onSuccess()

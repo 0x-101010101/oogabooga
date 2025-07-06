@@ -1,8 +1,8 @@
 'use client'
 
 import { Check, ChevronDown } from 'lucide-react'
+import Image from 'next/image'
 import * as React from 'react'
-
 import TokenInfo from '@/components/token-info/token-info'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
 
 type TokenFilterProps = {
   filterToken: string

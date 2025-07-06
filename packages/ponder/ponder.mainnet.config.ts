@@ -1,11 +1,11 @@
 import { createConfig } from 'ponder'
 import type { HttpTransport } from 'viem'
 import { BalancerVaultAbi } from './abis/BalancerVaultAbi'
+import { bOOGAAbi } from './abis/bOOGAAbi'
 import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFactory'
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
 import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
-import { bOOGAAbi } from './abis/bOOGAAbi'
 
 export const getConfig = (
   berachainRpc: HttpTransport,

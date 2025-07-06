@@ -1,3 +1,6 @@
+import Image from 'next/image'
+import { useState } from 'react'
+import type { Address } from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import CopyLabel from '@/components/copy-label/copy-label'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
@@ -12,9 +15,6 @@ import {
 } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import Image from 'next/image'
-import { useState } from 'react'
-import type { Address } from 'viem'
 
 type TokenItemProps = {
   token: Token & PriceData

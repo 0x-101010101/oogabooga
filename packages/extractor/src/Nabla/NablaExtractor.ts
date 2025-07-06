@@ -1,17 +1,17 @@
 import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { NablaPoolCode, type Token, containsToken } from '@oogabooga/graph'
+import { containsToken, NablaPoolCode, type Token } from '@oogabooga/graph'
 import { NablaPoolCore, type NablaPoolState } from '@oogabooga/graph/tines'
 import type { EventType, LogFilter2, TokenManager } from 'src'
 import invariant from 'tiny-invariant'
 import {
   type Address,
   type DecodeEventLogReturnType,
+  decodeEventLog,
   type Hex,
+  isAddressEqual,
   type Log,
   type PublicClient,
-  decodeEventLog,
-  isAddressEqual,
 } from 'viem'
 
 import {

@@ -1,7 +1,7 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { type CLTick, CL_MAX_TICK, CL_MIN_TICK } from './CLPool.js'
+import { CL_MAX_TICK, CL_MIN_TICK, type CLTick } from './CLPool.js'
 import {
   PoolType,
   RPool,

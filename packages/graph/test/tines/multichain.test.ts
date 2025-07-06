@@ -1,16 +1,16 @@
 import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
 import {
-  type NetworkInfo,
   findMultiRouteExactIn,
+  type NetworkInfo,
 } from '../../src/tines/index.js'
 import {
-  type Network,
-  type TToken,
   checkRoute,
   createMultipleNetworks,
   createMultipleNetworksWithStargateBridge,
   getRandom,
+  type Network,
+  type TToken,
 } from './utils.js'
 
 function chooseRandomTokenWithChainId(

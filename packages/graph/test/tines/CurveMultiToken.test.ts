@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import {
   type CurveMultitokenPool,
   CurvePool,
-  type RToken,
   closeValues,
   createCurvePoolsForMultipool,
   getBigInt,
+  type RToken,
 } from '../../src/tines/index.js'
 
 const token0 = {

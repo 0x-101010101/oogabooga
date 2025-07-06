@@ -1,5 +1,5 @@
 import { hyperEvm } from '@oogabooga/core'
-import { http, type Chain, type PublicClientConfig, type Transport } from 'viem'
+import { type Chain, http, type PublicClientConfig, type Transport } from 'viem'
 import { berachain, berachainBepolia } from 'viem/chains'
 import { ChainId, type TestnetChainId } from '../chain/index.js'
 

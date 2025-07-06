@@ -1,3 +1,4 @@
+import { Controller } from 'react-hook-form'
 import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
 import { FrequencyTypeLabels } from '@/app/twap/lib/types'
 import {
@@ -6,7 +7,6 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { Controller } from 'react-hook-form'
 
 const FrequencyTypeField = () => {
   const dcaForm = useDcaFormContext()

@@ -1,3 +1,5 @@
+import { type Address, erc20Abi, zeroAddress } from 'viem'
+import { useReadContracts } from 'wagmi'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
@@ -12,8 +14,6 @@ import {
 } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { type Address, erc20Abi, zeroAddress } from 'viem'
-import { useReadContracts } from 'wagmi'
 
 type TokenAmountProps = {
   tokenAddress: Address

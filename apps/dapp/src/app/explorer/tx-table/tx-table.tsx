@@ -1,3 +1,8 @@
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { useEffect, useRef } from 'react'
+import type { Address, Hash } from 'viem'
+import { useAccount } from 'wagmi'
 import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
 import TxTableMobileRow from '@/app/explorer/tx-table/tx-table-mobile-row'
 import TxTableRow from '@/app/explorer/tx-table/tx-table-row'
@@ -7,11 +12,6 @@ import ObLoader from '@/components/ob-loader/ob-loader'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import { useInfiniteQuery } from '@tanstack/react-query'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { useEffect, useRef } from 'react'
-import type { Address, Hash } from 'viem'
-import { useAccount } from 'wagmi'
 
 type TxTableProps = {
   currentTab: string
@@ -64,7 +64,7 @@ const TxTable = ({ currentTab, hash, filterToken }: TxTableProps) => {
     },
   })
 
-  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  //biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const [lastItem] = [...rowVirtualizer.getVirtualItems()].reverse()
 
@@ -155,23 +155,19 @@ const TxTable = ({ currentTab, hash, filterToken }: TxTableProps) => {
                       hasNextPage ? (
                         'Loading more...'
                       ) : null
+                    ) : isMobile ? (
+                      <TxTableMobileRow
+                        route={route}
+                        address={address}
+                        currentTab={currentTab}
+                      />
                     ) : (
-                      <>
-                        {isMobile ? (
-                          <TxTableMobileRow
-                            route={route}
-                            address={address}
-                            currentTab={currentTab}
-                          />
-                        ) : (
-                          <TxTableRow
-                            route={route}
-                            address={address}
-                            currentTab={currentTab}
-                            isMobile={isMobile}
-                          />
-                        )}
-                      </>
+                      <TxTableRow
+                        route={route}
+                        address={address}
+                        currentTab={currentTab}
+                        isMobile={isMobile}
+                      />
                     )}
                   </div>
                 )

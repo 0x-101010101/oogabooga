@@ -1,7 +1,7 @@
 import type JSBI from 'jsbi'
+import { Consts } from './library/consts'
 import type { Orders } from './library/Orders'
 import type { SwapQuery } from './library/State'
-import { Consts } from './library/consts'
 
 export class iZiSwapPool {
   private readonly _state: SwapQuery.State

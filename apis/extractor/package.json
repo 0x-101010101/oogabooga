@@ -3,7 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "description": "OogaBooga Extractor API",
-  "keywords": ["@oogabooga/graph", "extractor", "api"],
+  "keywords": [
+    "@oogabooga/graph",
+    "extractor",
+    "api"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/0xoogabooga/oogabooga.git",

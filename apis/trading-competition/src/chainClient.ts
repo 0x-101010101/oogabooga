@@ -1,4 +1,4 @@
-import { http, createPublicClient } from 'viem'
+import { createPublicClient, http } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 import { RPC_URL } from './config'
 

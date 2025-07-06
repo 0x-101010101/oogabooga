@@ -1,9 +1,9 @@
+import { useEffect, useState } from 'react'
+import { Controller } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useRewardsFormContext } from '@/hooks/use-rewards-form-context'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import { useEffect, useState } from 'react'
-import { Controller } from 'react-hook-form'
 
 const ApiKeyField = () => {
   const currentApiKey = useOBPersistedStore.use.apiKey()
@@ -14,7 +14,7 @@ const ApiKeyField = () => {
 
   const apiKey = rewardsForm.watch('apiKey')
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     rewardsForm.setValue('apiKey', currentApiKey)
   }, [currentApiKey])

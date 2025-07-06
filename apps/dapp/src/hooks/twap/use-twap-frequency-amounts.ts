@@ -1,8 +1,8 @@
+import { useCallback, useMemo } from 'react'
+import { parseUnits } from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
 import { getFrequencyInSeconds } from '@/app/twap/lib/types'
-import { useCallback, useMemo } from 'react'
-import { parseUnits } from 'viem'
 
 export const useTwapFrequencyAmounts = (fromToken: Token) => {
   const dcaForm = useDcaFormContext()

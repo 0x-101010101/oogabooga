@@ -1,6 +1,6 @@
 import {
-  OOGA_REWARDS_ABI,
   getSourceChainConfig,
+  OOGA_REWARDS_ABI,
 } from '@oogabooga/config-manager'
 import { getPublicClient } from '@oogabooga/core'
 import type { CoreDb } from '@oogabooga/database'

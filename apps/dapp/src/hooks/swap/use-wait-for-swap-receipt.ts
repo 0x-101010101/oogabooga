@@ -1,12 +1,12 @@
+import { waitForTransactionReceipt } from '@wagmi/core'
+import { useEffect, useState } from 'react'
+import { parseEventLogs } from 'viem'
 import { config } from '@/components/providers/providers'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { ObRouterAbi } from '@/lib/abi/ob-router-abi'
 import { logger } from '@/lib/pino'
 import { useOBStore } from '@/store/store'
-import { waitForTransactionReceipt } from '@wagmi/core'
-import { useEffect, useState } from 'react'
-import { parseEventLogs } from 'viem'
 
 type UseWaitForSwapReceiptParams = {
   onSuccess: (isNative: boolean) => void
@@ -28,7 +28,7 @@ export const useWaitForSwapReceipt = ({
 
   const [isTransactionPending, setIsTransactionPending] = useState(false)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const currentSwapReceiptIndex = swapReceipts.length - 1
     if (

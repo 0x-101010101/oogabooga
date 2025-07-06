@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
+import { getBalance, readContracts } from '@wagmi/core'
+import { useState } from 'react'
+import { erc20Abi } from 'viem'
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import type { Token } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
@@ -12,10 +16,6 @@ import {
   isEqualAddress,
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useQuery } from '@tanstack/react-query'
-import { getBalance, readContracts } from '@wagmi/core'
-import { useState } from 'react'
-import { erc20Abi } from 'viem'
 
 export const useTokenListBalances = () => {
   const { address, chainId } = useObConfig()

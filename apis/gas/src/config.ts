@@ -2,7 +2,7 @@ import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
-import { http, type PublicClient, createPublicClient } from 'viem'
+import { createPublicClient, http, type PublicClient } from 'viem'
 import { berachain } from 'viem/chains'
 export const {
   NODE_ENV,

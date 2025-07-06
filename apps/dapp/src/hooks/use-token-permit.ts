@@ -1,10 +1,10 @@
+import { useEffect, useState } from 'react'
+import { useAccount, useReadContract } from 'wagmi'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { ERC20_WITH_PERMIT_ABI } from '@/lib/abi/erc20WithPermitAbi'
 import { signGaslessPermit } from '@/lib/permit/permit'
 import type { Eip2612Props } from '@/lib/types'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
-import { useAccount, useReadContract } from 'wagmi'
 
 export function useTokenPermit() {
   const { address } = useAccount()
@@ -16,7 +16,7 @@ export function useTokenPermit() {
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<Error>()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setPermit(undefined)
   }, [contractAddress, setPermit])

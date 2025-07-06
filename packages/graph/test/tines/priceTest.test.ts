@@ -2,10 +2,10 @@ import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
 import { calcTokenPrices } from '../../src/tines/index.js'
 import {
-  MAX_POOL_IMBALANCE,
-  type TToken,
   createNetwork,
   expectCloseValues,
+  MAX_POOL_IMBALANCE,
+  type TToken,
 } from './utils.js'
 
 const GAS_PRICE = 50 * 1e-9

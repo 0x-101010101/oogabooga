@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { zeroAddress } from 'viem'
 import type { ChainId } from '../../chain/index.js'
-import { WNATIVE, WNATIVE_ADDRESS } from '../../currency/index.js'
-import { Native } from '../../currency/index.js'
+import { Native, WNATIVE, WNATIVE_ADDRESS } from '../../currency/index.js'
 import { BridgeUnlimited, type RToken } from '../../tines/index.js'
 import { NativeWrapBridgePoolCode, type PoolCode } from '../pool-codes/index.js'
 import {

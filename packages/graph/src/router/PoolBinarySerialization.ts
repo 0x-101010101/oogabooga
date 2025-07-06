@@ -8,11 +8,10 @@ import {
   BinReadStream,
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
-import { MarginalRPool } from '../tines/MarginalPool.js'
 import {
   BalV2FXPoolCore,
-  BeradromeRPool,
   BeradromeRedeemRPool,
+  BeradromeRPool,
   BerpRPool,
   BexCrocSwapRPool,
   BridgeUnlimited,
@@ -22,10 +21,12 @@ import {
   ComposableStableRPool,
   ConstantProductRPool,
   type CurveMultitokenPool,
+  createCurvePoolsForMultipool,
   HoneySwapRPool,
   HoneySwapRPoolV2,
   IBeraRPool,
   IzumiPool,
+  isValidPoolIdx,
   type LimitOrder,
   NablaPoolCore,
   type NablaPoolState,
@@ -40,17 +41,15 @@ import {
   WeBeraRPool,
   WeightedPoolCore,
   YBERAPool,
-  createCurvePoolsForMultipool,
-  isValidPoolIdx,
 } from '../tines/index.js'
+import { MarginalRPool } from '../tines/MarginalPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/LiquidityProvider.js'
-import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import {
-  BalV2FxPoolPoolCode,
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
+  BalV2FxPoolPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
   BerpPoolCode,
@@ -76,6 +75,7 @@ import {
   WeBeraPoolCode,
   YBeraPoolCode,
 } from './pool-codes/index.js'
+import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 
 enum PoolTypeIndex {
   Bridge = 0,

@@ -1,9 +1,8 @@
+import Image from 'next/image'
 import * as React from 'react'
-
+import { useRef } from 'react'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import { useRef } from 'react'
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {

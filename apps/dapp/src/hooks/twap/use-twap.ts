@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { encodeFunctionData, erc20Abi, type Hex } from 'viem'
+import { useSignTypedData } from 'wagmi'
 import {
   TwapApiErrors,
   TwapNotificationMessages,
@@ -12,10 +16,6 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useObSendTransaction } from '@/hooks/use-ob-send-transaction'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { type Hex, encodeFunctionData, erc20Abi } from 'viem'
-import { useSignTypedData } from 'wagmi'
 import { useFetchTwapAutomations } from './get-orders/use-fetch-user-automations'
 import { useFetchCancelTwapData } from './use-fetch-cancel-twap-data'
 import { useFetchTwapConsoleAccount } from './use-fetch-console-account'

@@ -1,6 +1,6 @@
-import { useOBPersistedStore } from '@/store/persisted-store'
 import { Howl } from 'howler'
 import { useCallback, useRef } from 'react'
+import { useOBPersistedStore } from '@/store/persisted-store'
 
 export const usePlugSound = () => {
   const isSound = useOBPersistedStore.use.isSound()

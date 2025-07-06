@@ -8,7 +8,7 @@ import {
 } from '@oogabooga/graph'
 import type { BrownFiChainId } from '@oogabooga/graph/config'
 import type { Address } from 'abitype'
-import { type Hex, getAddress } from 'viem'
+import { getAddress, type Hex } from 'viem'
 
 export const PRICE_FEED_IDS: Record<
   BrownFiChainId,

@@ -1,9 +1,9 @@
-import { getPriceGasData } from '@/api/ob-api/ob-api'
-import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { formatEther } from 'viem'
+import { getPriceGasData } from '@/api/ob-api/ob-api'
+import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
+import { useObConfig } from '@/hooks/use-ob-config'
 import { useBeraPrice } from './use-bera-price'
 
 export const useEstimateGasCost = (gasCost: bigint | undefined) => {

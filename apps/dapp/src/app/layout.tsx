@@ -1,5 +1,8 @@
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { Analytics } from '@vercel/analytics/next'
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import DelegatePopup from '@/components/delegate-popup/delegate-popup'
 import Footer from '@/components/footer/footer'
 import GoogleAnalytics from '@/components/google-analytics/google-analytics'
@@ -9,9 +12,6 @@ import { Providers } from '@/components/providers/providers'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { Toaster } from '@/components/ui/toaster'
 import { CONFIG, DEFAULT_CHAIN } from '@/config/env'
-import { Analytics } from '@vercel/analytics/next'
-import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
 
 const inter = Inter({ subsets: ['latin'] })
 

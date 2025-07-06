@@ -1,7 +1,7 @@
-import Toast from '@/components/toast/toast'
-import { useToast } from '@/hooks/use-toast'
 import Image from 'next/image'
 import type React from 'react'
+import Toast from '@/components/toast/toast'
+import { useToast } from '@/hooks/use-toast'
 
 type CopyLabelProps = {
   labelText?: string

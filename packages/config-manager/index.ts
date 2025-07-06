@@ -6,10 +6,10 @@ import type {
   SupportedChainId,
 } from './types'
 
+export * from './abi'
+export * from './config'
 export * from './env-vars'
 export * from './types'
-export * from './config'
-export * from './abi'
 
 export const getSourceChainConfig = (
   chainId: SupportedChainId,

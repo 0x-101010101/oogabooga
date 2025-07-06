@@ -1,3 +1,6 @@
+import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
+import type { Hash } from 'viem'
+import { create } from 'zustand'
 import type { Token, TradeToken } from '@/api/ob-api/types'
 import type { DcaControlTypes } from '@/app/twap/lib/types'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
@@ -10,9 +13,6 @@ import type {
   TokenAmountControlTypes,
 } from '@/lib/types'
 import { createSelectors } from '@/store/create-selectors'
-import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
-import type { Hash } from 'viem'
-import { create } from 'zustand'
 
 export type RouteData = {
   tokens: TradeToken[]

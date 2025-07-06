@@ -1,8 +1,8 @@
+import { useMemo } from 'react'
+import { Controller } from 'react-hook-form'
 import FrequencyTypeField from '@/app/twap/components/dca-form/frequency-type-field'
 import { useDcaFormContext } from '@/app/twap/hooks/use-dca-form-context'
 import ObInput from '@/components/ob-input/ob-input'
-import { useMemo } from 'react'
-import { Controller } from 'react-hook-form'
 import { FrequencyTypeLimits } from '../../lib/constants'
 
 const FrequencyField = () => {

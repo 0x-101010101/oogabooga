@@ -7,7 +7,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { ObricPoolCode, type Token, containsToken } from '@oogabooga/graph'
+import { containsToken, ObricPoolCode, type Token } from '@oogabooga/graph'
 import {
   ObricRPool,
   type ObricState,
@@ -16,10 +16,10 @@ import {
 import type { Address } from 'abitype'
 import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import { ObricEvents } from './ObricEvents'
 import { OBRIC_POOL_ABI } from './ObricPool.abi'

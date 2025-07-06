@@ -1,11 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
 import {
   type ChainId,
+  deserializePoolsBinary,
+  formatToken,
   NativeWrapProvider,
   type PoolCode,
   Router,
-  deserializePoolsBinary,
-  formatToken,
 } from '@oogabooga/graph'
 import type { RPool } from '@oogabooga/graph/tines'
 import type {

@@ -1,10 +1,10 @@
 import JSBI from 'jsbi'
 import { AmountMath } from './AmountMath'
+import { Consts } from './consts'
 import { LogPowMath } from './LogPowMath'
 import { MaxMinMath } from './MaxMinMath'
 import { MulDivMath } from './MulDivMath'
 import type { SwapQuery } from './State'
-import { Consts } from './consts'
 
 export namespace SwapMathY2X {
   export interface RangeRetState {

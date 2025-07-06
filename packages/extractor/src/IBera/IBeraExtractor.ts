@@ -6,24 +6,24 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
+  containsToken,
   IBeraPoolCode,
   Native,
   type Token,
-  containsToken,
 } from '@oogabooga/graph'
 import { IBeraRPool, type RToken } from '@oogabooga/graph/tines'
 import type {
-  EventType,
   EventsPendingPatch,
+  EventType,
   LogFilter2,
   TokenManager,
 } from 'src'
 import invariant from 'tiny-invariant'
 import {
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import { IBeraAbi } from './IBeraAbi'
 import { IBeraEvents } from './IBeraEvents'

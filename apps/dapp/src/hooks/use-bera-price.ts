@@ -1,3 +1,6 @@
+import { toLowerCaseAddress } from '@oogabooga/core'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { getTokenPrices } from '@/api/ob-api/ob-api'
 import {
   DEFAULT_CHAIN_ID,
@@ -7,9 +10,6 @@ import {
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
-import { toLowerCaseAddress } from '@oogabooga/core'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
 
 export const useBeraPrice = () => {
   const { chainId } = useObConfig()

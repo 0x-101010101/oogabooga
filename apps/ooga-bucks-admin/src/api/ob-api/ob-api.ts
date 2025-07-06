@@ -1,6 +1,6 @@
-import { CONFIG } from '@/config/env'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { InfoApi } from '@oogabooga/info-api'
+import { CONFIG } from '@/config/env'
 
 const infoClient = edenTreaty<InfoApi>(`${CONFIG.OB_API_BASE_URL}`)
 

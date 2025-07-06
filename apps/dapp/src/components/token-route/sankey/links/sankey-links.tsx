@@ -1,7 +1,7 @@
+import type React from 'react'
 import { getLinkPath } from '@/components/token-route/sankey/links/helpers'
 import { SankeyLink } from '@/components/token-route/sankey/links/sankey-link'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
-import type React from 'react'
 
 type SankeyLinksProps = {
   links: LinkDataPoint[]

@@ -1,9 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useObWriteContract } from '@/hooks/use-ob-write-contract'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
 
 type UseOogaBondParams = {
   onSuccess?: () => void
@@ -15,7 +15,7 @@ export const useOogaBond = ({ onSuccess }: UseOogaBondParams) => {
 
   const { BONDED_OOGA_TOKEN_DETAILS } = useObConfig()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const onBondingSuccess = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['balance'] })
 

@@ -10,6 +10,7 @@ import {
   WeightedRPool,
 } from '../../src/tines'
 import { isApproximatelyEqual } from './utils'
+
 function createBalV2ComposableStableRPoolsForMultiPool(
   vault: Address,
   tokens: RToken[],

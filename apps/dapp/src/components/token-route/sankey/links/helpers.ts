@@ -1,10 +1,10 @@
+import { sankeyLinkHorizontal } from 'd3-sankey'
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type {
   Link,
   LinkDataPoint,
   Node,
 } from '@/components/token-route/sankey/types'
-import { sankeyLinkHorizontal } from 'd3-sankey'
 
 export const getLinkPath = (link: LinkDataPoint) => {
   const sankeyPathGenerator = sankeyLinkHorizontal<Node, Link>()

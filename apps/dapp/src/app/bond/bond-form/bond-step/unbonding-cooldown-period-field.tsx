@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { Controller } from 'react-hook-form'
 import { useVestingData } from '@/app/bond/hooks/use-vesting-data'
 import { Input } from '@/components/ui/input'
 import { LargeSlider } from '@/components/ui/large-slider'
@@ -5,8 +7,6 @@ import { CONFIG, IS_STAKING_AVAILABLE } from '@/config/env'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
 import { handleAmountInputChange } from '@/lib/utils'
-import { useEffect, useState } from 'react'
-import { Controller } from 'react-hook-form'
 
 const UnbondingCooldownPeriodField = () => {
   const bondForm = useBondFormContext()
@@ -15,7 +15,7 @@ const UnbondingCooldownPeriodField = () => {
 
   const [sliderValue, setSliderValue] = useState<number[]>([0])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const durationInSeconds =
       Number.parseInt((duration || '0').replace(/\s+/g, '')) *
@@ -27,7 +27,7 @@ const UnbondingCooldownPeriodField = () => {
     setSliderValue([Number(duration)])
   }, [duration])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const value = sliderValue[0]
     if (value && Number(duration) !== value) {
@@ -43,7 +43,7 @@ const UnbondingCooldownPeriodField = () => {
     minRedeemRatio,
   } = useVestingData()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     bondForm.setValue(
       'minDuration',

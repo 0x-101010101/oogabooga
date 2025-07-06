@@ -93,6 +93,7 @@ const instance = autocannon(
       },
     ],
   },
+  // biome-ignore lint/suspicious/noConsole: testfile
   console.log,
 )
 

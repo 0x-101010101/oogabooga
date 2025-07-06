@@ -6,7 +6,7 @@ import { Currency } from './Currency.js'
 import type { Token } from './Token.js'
 import type { TokenTag, Type } from './Type.js'
 import { WNATIVE } from './tokens.js'
-import { type SerializedNative, nativeSchema } from './zod.js'
+import { nativeSchema, type SerializedNative } from './zod.js'
 
 export class Native extends Currency {
   public readonly id: string

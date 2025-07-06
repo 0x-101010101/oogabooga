@@ -1,6 +1,6 @@
+import { formatUnits } from 'viem'
 import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
 import { useOBStore } from '@/store/store'
-import { formatUnits } from 'viem'
 
 type UseFeeAmountProps = {
   amountOutFee: bigint

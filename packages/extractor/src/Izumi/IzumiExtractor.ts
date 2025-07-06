@@ -10,8 +10,10 @@ import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
 import type { FeeSpacingMap } from '../UniV3Extractor.js'
-import IiZumiFactory from './IiZiSwapFactory.json' assert { type: 'json' }
-import IiZumiPool from './IiZiSwapPool.json' assert { type: 'json' }
+import IiZumiFactory from './IiZiSwapFactory.json' with { type: 'json' }
+
+import IiZumiPool from './IiZiSwapPool.json' with { type: 'json' }
+
 import {
   PoolSyncState,
   QualityChecker,

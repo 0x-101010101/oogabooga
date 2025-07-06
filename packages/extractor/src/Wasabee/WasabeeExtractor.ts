@@ -1,7 +1,8 @@
-import WasabeeFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' assert {
+import WasabeeFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' with {
   type: 'json',
 }
-import WasabeePool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' assert {
+
+import WasabeePool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' with {
   type: 'json',
 }
 
@@ -15,13 +16,6 @@ import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
-import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
-import { WasabeePoolWatcher } from './WasabeePoolWatcher.js'
-import {
-  PoolSyncState,
-  type QualityCheckerCallBackArg,
-  WasabeeQualityChecker,
-} from './WasabeeQualityChecker.js'
 import {
   type FactoryWasabee,
   type FactoryWasabeeFull,
@@ -30,6 +24,13 @@ import {
   type PoolInfo,
 } from './types.js'
 import { getWasabeePoolAddress } from './utils.js'
+import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
+import { WasabeePoolWatcher } from './WasabeePoolWatcher.js'
+import {
+  PoolSyncState,
+  type QualityCheckerCallBackArg,
+  WasabeeQualityChecker,
+} from './WasabeeQualityChecker.js'
 
 export class WasabeeExtractor {
   factories: FactoryWasabee[]

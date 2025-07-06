@@ -7,9 +7,9 @@ import {
 import { WNATIVE } from '@oogabooga/graph/currency'
 import { BalancerV2Error } from '@oogabooga/graph/error'
 import {
+  calcTokenAddressPrices,
   type RPool,
   type RToken,
-  calcTokenAddressPrices,
 } from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'

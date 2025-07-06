@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import AllocateOogaForm from '@/app/bond/bond-form/allocate-step/allocate-ooga-form'
 import BondOogaForm from '@/app/bond/bond-form/bond-step/bond-ooga-form'
 import { BOND_FORM_STEPS } from '@/app/bond/constant'
@@ -9,7 +10,6 @@ import Stepper from '@/components/stepper/stepper'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { useEffect, useState } from 'react'
 
 const BondForm = () => {
   const { BONDED_OOGA_TOKEN_DETAILS } = useObConfig()
@@ -23,7 +23,7 @@ const BondForm = () => {
     token: BONDED_OOGA_TOKEN_DETAILS,
   })
   const [isBalanceChecked, setIsBalanceChecked] = useState(false)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (
       !isBalanceChecked &&
@@ -36,7 +36,7 @@ const BondForm = () => {
     }
   }, [bOogaBalance])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     bondForm.setValue('bondedTokenAmount', '')
     bondForm.setValue('styledTokenAmount', '')

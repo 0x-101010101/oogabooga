@@ -4,9 +4,9 @@ import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   CurvePool,
-  type RToken,
   closeValues,
   getBigInt,
+  type RToken,
 } from '../../src/tines/index.js'
 
 const token0 = {

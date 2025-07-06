@@ -1,8 +1,8 @@
+import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { HEADER_BANNERS } from '@/components/header/constant'
 import { getBannerType } from '@/components/header/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import Image from 'next/image'
-import { usePathname } from 'next/navigation'
 
 const HeaderBanner = () => {
   const setShowBanner = useOBPersistedStore.use.setIsShowBanner()

@@ -1,6 +1,6 @@
 import { ChainId } from '../../chain/index.js'
-import type { MarginalRPool } from '../../tines/MarginalPool.js'
 import type { MultiRoute, RouteLeg } from '../../tines/index.js'
+import type { MarginalRPool } from '../../tines/MarginalPool.js'
 import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'

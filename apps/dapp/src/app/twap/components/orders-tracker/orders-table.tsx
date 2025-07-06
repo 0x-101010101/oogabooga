@@ -1,10 +1,3 @@
-import Message from '@/components/message/message'
-import ObLoader from '@/components/ob-loader/ob-loader'
-import { Button } from '@/components/ui/button'
-import { useFetchTwapConsoleAccount } from '@/hooks/twap/use-fetch-console-account'
-import { useObConfig } from '@/hooks/use-ob-config'
-import { usePageSize } from '@/hooks/use-page-size'
-import { useOBStore } from '@/store/store'
 import type {
   AutomationLogResponse,
   AutomationSubscription,
@@ -16,6 +9,13 @@ import {
   useState,
 } from 'react'
 import { getAddress } from 'viem'
+import Message from '@/components/message/message'
+import ObLoader from '@/components/ob-loader/ob-loader'
+import { Button } from '@/components/ui/button'
+import { useFetchTwapConsoleAccount } from '@/hooks/twap/use-fetch-console-account'
+import { useObConfig } from '@/hooks/use-ob-config'
+import { usePageSize } from '@/hooks/use-page-size'
+import { useOBStore } from '@/store/store'
 import { ORDER_TABLE_TABS, TWAP_PAGINATION_COUNT } from '../../lib/constants'
 import {
   OrderStatus,

@@ -1,5 +1,5 @@
-import { capitalizeFirstLetter } from '@/lib/utils'
 import type { ReactNode } from 'react'
+import { capitalizeFirstLetter } from '@/lib/utils'
 
 type CustomFieldProps = {
   isActive: boolean

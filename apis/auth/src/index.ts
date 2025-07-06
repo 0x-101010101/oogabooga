@@ -1,6 +1,7 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
+
 logger.init('auth-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 import bearer from '@elysiajs/bearer'

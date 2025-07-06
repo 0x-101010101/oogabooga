@@ -1,5 +1,5 @@
-import { isExcludedError } from '@/lib/utils'
 import * as Sentry from '@sentry/nextjs'
+import { isExcludedError } from '@/lib/utils'
 
 const pino = require('pino')
 

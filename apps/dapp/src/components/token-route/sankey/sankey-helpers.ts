@@ -1,4 +1,6 @@
 'use-client'
+import { type SankeyLayout, sankey, sankeyJustify } from 'd3-sankey'
+import * as htmlToImage from 'html-to-image'
 import {
   DEFAULT_SANKEY_WIDTH,
   MOBILE_SANKEY_HEIGHT,
@@ -13,9 +15,6 @@ import type {
 } from '@/components/token-route/sankey/types'
 import { Breakpoints } from '@/lib/constants'
 import type { RouteData } from '@/store/store'
-import { type SankeyLayout, sankey, sankeyJustify } from 'd3-sankey'
-import * as htmlToImage from 'html-to-image'
-;('use-client')
 
 export const getSankeyGenerator = ({
   width,

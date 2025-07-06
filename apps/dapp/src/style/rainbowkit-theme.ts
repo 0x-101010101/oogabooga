@@ -1,6 +1,6 @@
 'use client'
 
-import { type Theme, darkTheme } from '@rainbow-me/rainbowkit'
+import { darkTheme, type Theme } from '@rainbow-me/rainbowkit'
 import { merge } from 'lodash'
 
 export const theme = merge(darkTheme(), {

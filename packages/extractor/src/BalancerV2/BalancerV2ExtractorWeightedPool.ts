@@ -20,12 +20,12 @@ import {
 import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
 import type { TokenManager } from 'src/TokenManager'
-import { type Address, type Log, type PublicClient, decodeEventLog } from 'viem'
-import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
+import { type Address, decodeEventLog, type Log, type PublicClient } from 'viem'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { WeightedPoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { WEIGHTED_POOL_ABI } from './abi/BalancerV2WeigthedPool.abi'
+import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
   type BalancerV2SupportedChainIds,
   type EventHandlerMap,

@@ -17,16 +17,17 @@ import {
   ACCOUNT,
   BALANCE_TRACKING_ADDRESSES,
   CONFIG,
+  getExtractorAPIClient,
+  getPublicAPIClient,
+  getRouterAPIClient,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   SUPPORTED_CHAIN_IDS,
-  getExtractorAPIClient,
-  getPublicAPIClient,
-  getRouterAPIClient,
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
 import { testPricesReliability } from './price-checker'
+
 logger.init('swap-checker-api', 'n/a', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 createElysiaCore({

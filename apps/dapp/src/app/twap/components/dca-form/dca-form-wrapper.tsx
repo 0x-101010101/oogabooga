@@ -1,6 +1,7 @@
 'use client'
-import DcaFormBanner from '@/app/twap/components/dca-form-banner'
+import { useEffect } from 'react'
 import DcaForm from '@/app/twap/components/dca-form/dca-form'
+import DcaFormBanner from '@/app/twap/components/dca-form-banner'
 import OrdersTracker from '@/app/twap/components/orders-tracker/orders-tracker'
 import Confetti from '@/components/confeti/confetti'
 import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
@@ -8,7 +9,6 @@ import { useTwap } from '@/hooks/twap/use-twap'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { DEFAULT_DCA_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
 import { useOBStore } from '@/store/store'
-import { useEffect } from 'react'
 
 const DcaFormWrapper = () => {
   useFetchTokenList({})
@@ -32,7 +32,7 @@ const DcaFormWrapper = () => {
   const setFromToken = useOBStore.use.setFromToken()
   const setToToken = useOBStore.use.setToToken()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setFromToken(DEFAULT_DCA_FROM_TOKEN)
     setToToken(DEFAULT_TO_TOKEN)

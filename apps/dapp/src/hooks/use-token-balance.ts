@@ -1,10 +1,10 @@
+import { useMemo } from 'react'
+import type { Address } from 'viem'
+import { useBalance } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
-import { useMemo } from 'react'
-import type { Address } from 'viem'
-import { useBalance } from 'wagmi'
 
 type useTokenBalanceParams = {
   token: Token | Address | undefined

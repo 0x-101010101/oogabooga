@@ -1,16 +1,15 @@
 import JSBI from 'jsbi'
 import type { Address } from 'viem'
+import LowLiquidityError from '../error/LowLiquidityError.js'
+import InsufficientSwapAmount from '../error/LowSwapAmount.js'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
+import type { CLTick } from './CLPool.js'
 import { iZiSwapPool } from './izumi/swapQuery/iZiSwapPool.js'
 import { LogPowMath } from './izumi/swapQuery/library/LogPowMath.js'
 import type { Orders } from './izumi/swapQuery/library/Orders.js'
 import type { SwapQuery } from './izumi/swapQuery/library/State.js'
 import { SwapX2YModule } from './izumi/swapQuery/swapX2YModule.js'
 import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
-
-import LowLiquidityError from '../error/LowLiquidityError.js'
-import InsufficientSwapAmount from '../error/LowSwapAmount.js'
-import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import type { CLTick } from './CLPool.js'
 import {
   PoolType,
   RPool,

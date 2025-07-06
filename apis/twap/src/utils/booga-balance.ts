@@ -4,9 +4,9 @@ import type { TwapApiSupportedChainId } from '@oogabooga/twap'
 import { type Address, parseAbiItem } from 'viem'
 import {
   BOOGA_THRESHOLD,
+  clientMap,
   NODE_ENV,
   OVERRIDE_TOKEN_GATE,
-  clientMap,
 } from '../config'
 
 const bOogaBalanceAbi = [

@@ -1,7 +1,7 @@
+import type React from 'react'
 import ClaimButton from '@/app/bond/cooldowns/claim-button'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { formatBigIntTokenAmount } from '@/lib/utils'
-import type React from 'react'
 
 interface CooldownItemProps {
   oogaAmount: bigint

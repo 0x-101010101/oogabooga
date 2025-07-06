@@ -208,6 +208,10 @@
   }
 }
 
+button {
+  cursor: pointer;
+}
+
 @layer utilities {
   @keyframes spin {
     0% {
@@ -357,8 +361,4 @@
   100% {
     background-size: 110%;
   }
-}
-
-button {
-  cursor: pointer;
 }

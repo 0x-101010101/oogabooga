@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import {
   ConstantProductRPool,
-  RouteStatus,
   findMultiRouteExactIn,
+  RouteStatus,
 } from '../../src/tines/index.js'
 
 // Reason of fail: too big Gas price

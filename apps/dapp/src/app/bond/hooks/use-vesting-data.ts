@@ -1,8 +1,8 @@
+import { useMemo } from 'react'
+import { useReadContracts } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { BOOGA_ABI } from '@/lib/abi/bOoga-abi'
-import { useMemo } from 'react'
-import { useReadContracts } from 'wagmi'
 
 export const useVestingData = () => {
   const { BONDED_OOGA_TOKEN_DETAILS } = useObConfig()

@@ -1,6 +1,11 @@
-import { type FeeHistory, type PublicClient, formatUnits } from 'viem'
-
 import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
+import { type FeeHistory, formatUnits, type PublicClient } from 'viem'
+import { getDefaultChainOps, PRIORITY_FEE_BOUNDARY } from '../config/constants'
+import {
+  type EstimateAllFeesOptions,
+  type EstimateFeesOptions,
+  txSpeeds,
+} from '../types/eip1559'
 import {
   avgerage,
   findMax,
@@ -8,12 +13,6 @@ import {
   getEIP1559GasFee,
   getMedian,
 } from '../Utils'
-import { PRIORITY_FEE_BOUNDARY, getDefaultChainOps } from '../config/constants'
-import {
-  type EstimateAllFeesOptions,
-  type EstimateFeesOptions,
-  txSpeeds,
-} from '../types/eip1559'
 
 export abstract class Eip1559GasEstimator {
   public static estimateGasFees(options: EstimateFeesOptions) {

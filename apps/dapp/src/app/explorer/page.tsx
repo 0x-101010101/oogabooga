@@ -1,4 +1,7 @@
 'use client'
+import * as React from 'react'
+import { useState } from 'react'
+import { isHash } from 'viem'
 import { HISTORY_TABLE_TABS } from '@/app/explorer/constant'
 import ExplorerFilters from '@/app/explorer/explorer-filters/explorer-filters'
 import TxTable from '@/app/explorer/tx-table/tx-table'
@@ -6,9 +9,6 @@ import PatternLayout from '@/components/layouts/pattern-layout'
 import ObCard from '@/components/ob-card/ob-card'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
-import { useState } from 'react'
-import * as React from 'react'
-import { isHash } from 'viem'
 
 const Page = () => {
   useFetchTokenList({})

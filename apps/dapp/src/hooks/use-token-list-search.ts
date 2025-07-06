@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { getAddress } from 'viem'
 import type { Tag, Token } from '@/api/ob-api/types'
 import { CONFIG } from '@/config/env'
 import useDebouncedValue from '@/hooks/use-debounced-value'
@@ -8,8 +10,6 @@ import type { PriceData } from '@/lib/types'
 import { fetchTokenData } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
-import { getAddress } from 'viem'
 
 type DefaultTag = 'all'
 const DEFAULT_TAG: DefaultTag = 'all'
@@ -35,7 +35,7 @@ export const useTokenListSearch = ({ isTwap }: useTokenListSearchProps) => {
     DEFAULT_TAG,
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const query = debouncedSearchQuery?.toLowerCase()
 

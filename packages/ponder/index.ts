@@ -1,4 +1,4 @@
-import { Table, is } from 'drizzle-orm'
+import { is, Table } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import * as schema from './ponder.schema'
 

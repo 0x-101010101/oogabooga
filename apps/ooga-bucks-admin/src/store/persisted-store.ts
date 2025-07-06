@@ -1,6 +1,6 @@
-import { createSelectors } from '@/store/create-selectors'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { createSelectors } from '@/store/create-selectors'
 
 interface ObPersistedState {
   apiKey: string

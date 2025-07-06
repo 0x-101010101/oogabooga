@@ -1,6 +1,6 @@
+import { type ReactNode, useState } from 'react'
 import Value from '@/components/ob-tabs/value'
 import type { TabItem } from '@/lib/types'
-import { type ReactNode, useState } from 'react'
 
 type TabProps = {
   isActive: boolean

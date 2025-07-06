@@ -3,10 +3,10 @@ import { default as seedrandom } from 'seedrandom'
 import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
-  CLRPool,
-  type CLTick,
   CL_MAX_TICK,
   CL_MIN_TICK,
+  CLRPool,
+  type CLTick,
   getBigInt,
 } from '../../src/tines/index.js'
 
@@ -125,7 +125,7 @@ function getRandomCLPool(
 function getMaxInputApprox(pool: CLRPool, direction: boolean): number {
   let prevOutput = -1
   let input = 10
-  // biome-ignore lint/correctness/noConstantCondition: <explanation>
+  // biome-ignore lint/correctness/noConstantCondition: ok
   while (1) {
     const output = pool.calcOutByIn(input, direction).out
     if (output === prevOutput) {

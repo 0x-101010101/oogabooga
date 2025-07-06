@@ -1,8 +1,8 @@
+import { signTypedData } from '@wagmi/core'
 import { config } from '@/components/providers/providers'
 import { PERMIT_VERSION } from '@/lib/constants'
 import { PRIMARY_TYPE, types } from '@/lib/permit/constant'
 import { splitECDSASignature } from '@/lib/utils'
-import { signTypedData } from '@wagmi/core'
 import type { Domain, Eip2612Props, PermitData, PermitMessage } from '../types'
 
 export const signGaslessPermit = async ({

@@ -1,5 +1,5 @@
-import { GOOGLE_ANALYTICS } from '@/config/env'
 import Script from 'next/script'
+import { GOOGLE_ANALYTICS } from '@/config/env'
 
 const GoogleAnalytics = () => {
   return (

@@ -1,3 +1,5 @@
+import type React from 'react'
+import type { ReactNode } from 'react'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   Card,
@@ -6,8 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import type React from 'react'
-import type { ReactNode } from 'react'
 
 interface ObCardProps {
   header?: string

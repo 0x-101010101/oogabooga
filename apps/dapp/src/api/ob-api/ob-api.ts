@@ -1,7 +1,3 @@
-import type { GetTradeDataParams } from '@/api/ob-api/types'
-import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
-import { type SupportedChainIds, getChainIdConfig } from '@/config/env'
-import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
@@ -19,7 +15,11 @@ import type {
   TwapAPI,
   UserWithdrawParams,
 } from '@oogabooga/twap-api/types'
-import { type Address, type Hex, getAddress } from 'viem'
+import { type Address, getAddress, type Hex } from 'viem'
+import type { GetTradeDataParams } from '@/api/ob-api/types'
+import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
+import { getChainIdConfig, type SupportedChainIds } from '@/config/env'
+import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 
 const getInfoClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId)?.OB_API_BASE_URL

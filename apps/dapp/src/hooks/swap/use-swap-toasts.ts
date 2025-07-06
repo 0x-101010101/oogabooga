@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { useToastDuration } from '@/hooks/swap/use-toast-duration'
@@ -5,7 +6,6 @@ import { MAX_LOADING_DURATION } from '@/lib/constants'
 import type { SwapReceipt } from '@/lib/types'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useEffect, useState } from 'react'
 
 export const useSwapToasts = () => {
   const swapReceipts = useOBStore.use.swapReceipts()
@@ -21,7 +21,7 @@ export const useSwapToasts = () => {
   >(undefined)
   const [pendingReceipts, setPendingReceipts] = useState<any[]>([])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (swapReceipts.length === 0) return
 
@@ -70,7 +70,7 @@ export const useSwapToasts = () => {
   }, [swapReceipts])
 
   const { duration } = useToastDuration()
-  //biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  //biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!confirmedReceipt) return
 

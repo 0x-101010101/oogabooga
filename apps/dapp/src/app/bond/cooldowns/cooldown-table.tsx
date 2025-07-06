@@ -1,8 +1,8 @@
+import { formatDuration, intervalToDuration } from 'date-fns'
 import CooldownItem from '@/app/bond/cooldowns/cooldown-item'
 import { useUserRedeems } from '@/app/bond/hooks/use-user-redeems'
 import ContentLoader from '@/components/ob-loader/content-loader'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { formatDuration, intervalToDuration } from 'date-fns'
 
 const CooldownTable = () => {
   const { isConnected } = useObConfig()

@@ -1,5 +1,5 @@
 import type { ChainId } from '../../chain/index.js'
-import type { MultiRoute, RPool, RouteLeg } from '../../tines/index.js'
+import type { MultiRoute, RouteLeg, RPool } from '../../tines/index.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 
 // RPool extention for RP coding

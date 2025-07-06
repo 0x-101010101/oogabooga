@@ -1,4 +1,16 @@
 'use client'
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { getTransactionsStats } from '@/api/ob-api/ob-api'
 import { formatDateTick, formatNumberTick } from '@/app/analytics/utils'
 import Message from '@/components/message/message'
@@ -13,18 +25,6 @@ import {
 } from '@/components/ui/chart'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import {
-  Bar,
-  CartesianGrid,
-  Cell,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from 'recharts'
 
 const chartConfig = {
   totalTransactions: {

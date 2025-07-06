@@ -1,10 +1,10 @@
+import { useMemo } from 'react'
+import { useReadContract } from 'wagmi'
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { OOGA_REWARDS_ABI } from '@/lib/abi/ooga-rewards-abi'
 import { getErrorArray } from '@/lib/utils'
-import { useMemo } from 'react'
-import { useReadContract } from 'wagmi'
 
 type UseAvailableRewardsAmountProps = {
   refetchInterval?: number

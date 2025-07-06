@@ -1,4 +1,4 @@
-import { ValidationError, t } from 'elysia'
+import { t, ValidationError } from 'elysia'
 import { getAddress, isHex } from 'viem'
 import {
   numberToStringLiteral,
@@ -9,6 +9,7 @@ import {
 type TemplateLiteralOptions = Parameters<typeof t.TemplateLiteral>[1]
 
 export const tAddress = (options?: TemplateLiteralOptions) => {
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: typebox specific
   const schema = t.TemplateLiteral('0x${string}', {
     description: 'EVM Address',
     title: 'EVM Address',
@@ -31,6 +32,7 @@ export const tAddress = (options?: TemplateLiteralOptions) => {
 }
 
 export const tHex = (options?: TemplateLiteralOptions) => {
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: used for typebox
   const schema = t.TemplateLiteral('0x${string}', {
     description: 'Hex',
     title: 'Hex',

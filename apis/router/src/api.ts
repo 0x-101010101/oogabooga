@@ -1,12 +1,12 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import swapRequestStatistics from './SwapRequestStatistics.js'
 import { CHAIN_ID, ROUTER_CONFIG } from './config'
 import { contracts } from './handlers/contracts'
 import { liquidityProviders } from './handlers/liquidityProviders'
 import { prices } from './handlers/price/index.js'
 import { swapController } from './handlers/swap'
 import { token } from './handlers/token'
+import swapRequestStatistics from './SwapRequestStatistics.js'
 import { extractorClient, priceProvider } from './services'
 
 export async function start() {

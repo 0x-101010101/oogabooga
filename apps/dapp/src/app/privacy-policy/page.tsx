@@ -1,5 +1,5 @@
-import PatternLayout from '@/components/layouts/pattern-layout'
 import Link from 'next/link'
+import PatternLayout from '@/components/layouts/pattern-layout'
 
 const Page = () => {
   return (

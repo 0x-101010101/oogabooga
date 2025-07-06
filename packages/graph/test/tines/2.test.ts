@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import {
   ConstantProductRPool,
-  RouteStatus,
   findMultiRouteExactIn,
+  RouteStatus,
 } from '../../src/tines/index.js'
 
 // Tests that Tines doesn't fail if input token == output token

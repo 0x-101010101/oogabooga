@@ -1,11 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect } from 'react'
 import { useSendSwapTransaction } from '@/hooks/swap/use-send-swap-transaction'
 import { useSwapErrorToast } from '@/hooks/swap/use-swap-error-toast'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { logger } from '@/lib/pino'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect } from 'react'
 import type { TradeData } from '../trade-data/use-trade-data'
 
 type UseSwapProps = {
@@ -27,7 +27,7 @@ export const useSwapTransaction = ({
   const isConcurrentTransactionsMode =
     useOBPersistedStore.use.concurrentTransactionsMode()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   const onSuccess = useCallback(
     (isNative: boolean) => {
       queryClient.invalidateQueries({ queryKey: ['balance'] })
@@ -49,7 +49,7 @@ export const useSwapTransaction = ({
 
   const { showSwapErrorToast } = useSwapErrorToast()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (error) {
       logger.error('transaction error', { error })

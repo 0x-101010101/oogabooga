@@ -1,4 +1,4 @@
-import { SDKModule, iZiSwapError } from '../error/types'
+import { iZiSwapError, SDKModule } from '../error/types'
 
 export enum SwapQueryErrCode {
   AMOUNT_ZERO_ERROR = 'AMOUNT_ZERO_ERROR',

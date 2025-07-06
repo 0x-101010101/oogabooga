@@ -1,3 +1,5 @@
+import { useEffect, useMemo } from 'react'
+import { formatUnits, parseUnits } from 'viem'
 import BondFormFields from '@/app/bond/bond-form/bond-form-fields'
 import { BOND_FORM_STEPS } from '@/app/bond/constant'
 import { useApproveBoogaUsage } from '@/app/bond/hooks/use-approve-booga-usage'
@@ -11,8 +13,6 @@ import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
 import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
-import { useEffect, useMemo } from 'react'
-import { formatUnits, parseUnits } from 'viem'
 
 type AllocateOogaFormContentProps = {
   onSuccess?: () => void
@@ -85,7 +85,7 @@ const AllocateOogaForm = ({
 
   const debouncedBondButtonText = useDebouncedValue(bondButtonText, 700)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (type === 'unAllocate') return
 

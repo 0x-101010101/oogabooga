@@ -1,11 +1,11 @@
+import Link from 'next/link'
+import type { Address } from 'viem'
 import { buildLink } from '@/app/analytics/utils'
 import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
 import { usePageSize } from '@/hooks/use-page-size'
 import { cutTokenSymbol, formatTokenSymbol, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import Link from 'next/link'
-import type { Address } from 'viem'
 
 export type TokenInfoProps = {
   address: Address

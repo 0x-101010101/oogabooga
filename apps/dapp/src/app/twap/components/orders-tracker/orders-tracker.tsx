@@ -1,7 +1,7 @@
-import Orders from '@/app/twap/components/orders-tracker/orders'
-import ObCard from '@/components/ob-card/ob-card'
 import type { QueryObserverResult, RefetchOptions } from '@tanstack/react-query'
 import type { AutomationSubscription } from 'brahma-console-kit'
+import Orders from '@/app/twap/components/orders-tracker/orders'
+import ObCard from '@/components/ob-card/ob-card'
 import type { TwapMetadata } from '../../lib/types'
 
 type TwapOrdersProps = {

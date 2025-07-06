@@ -3,8 +3,8 @@ import type { ChainId } from '../../chain/index.js'
 import {
   ConstantProductRPool,
   type MultiRoute,
-  type RPool,
   type RouteLeg,
+  type RPool,
   StableSwapRPool,
 } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'

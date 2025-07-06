@@ -2,17 +2,17 @@ import type { Hex } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import {
   type MultiRoute,
-  type RToken,
   type RouteLeg,
   RouteStatus,
+  type RToken,
 } from '../tines/index.js'
 import type { PoolCode } from './pool-codes/PoolCode.js'
 import {
+  getTokenType,
   type PermitData,
   RouterLiquiditySource,
   TinesToRouteProcessor2,
   TokenType,
-  getTokenType,
 } from './tines-to-route-processor-2.js'
 
 export class TinesToRouteProcessor4 extends TinesToRouteProcessor2 {

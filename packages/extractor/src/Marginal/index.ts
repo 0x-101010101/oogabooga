@@ -1,1 +1,1 @@
-export { MarginalExtractor, type FactoryMarginal } from './MarginalExtractor'
+export { type FactoryMarginal, MarginalExtractor } from './MarginalExtractor'

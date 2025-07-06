@@ -1,7 +1,7 @@
-import { useToastMessages } from '@/hooks/use-toast-messages'
-import { getErrorArray } from '@/lib/utils'
 import { type QueryFunction, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useToastMessages } from '@/hooks/use-toast-messages'
+import { getErrorArray } from '@/lib/utils'
 
 type UseObQueryProps<T> = {
   queryFn: QueryFunction<T, string[], never>

@@ -1,11 +1,11 @@
+import type { SubAccountDeploymentParams } from '@oogabooga/twap-api/types'
+import { useQuery } from '@tanstack/react-query'
+import type { Address } from 'viem'
+import { parseUnits } from 'viem'
 import { getTwapUserAccountGenerationMetaData } from '@/api/ob-api/ob-api'
 import type { Token, TwapAccount } from '@/api/ob-api/types'
 import { MAX_UINT_DECIMAL_AMOUNT } from '@/app/twap/lib/constants'
 import { useObConfig } from '@/hooks/use-ob-config'
-import type { SubAccountDeploymentParams } from '@oogabooga/twap-api/types'
-import { useQuery } from '@tanstack/react-query'
-import { parseUnits } from 'viem'
-import type { Address } from 'viem'
 
 interface TwapGenerationParams {
   eoa: Address

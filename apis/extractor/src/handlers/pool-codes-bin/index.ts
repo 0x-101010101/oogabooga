@@ -2,9 +2,9 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  type PoolCode,
   comparePoolArrays,
   deserializePoolsBinary,
+  type PoolCode,
   serializePoolsBinary,
 } from '@oogabooga/graph/router'
 import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config'
@@ -29,7 +29,7 @@ interface State {
 }
 
 const states: State[] = []
-let AllPoolsState: State | undefined = undefined
+let AllPoolsState: State | undefined
 
 export const poolCodesBin = new Elysia()
   .decorate({

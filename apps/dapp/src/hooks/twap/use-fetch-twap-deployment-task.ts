@@ -1,7 +1,7 @@
-import { getTwapUserAccuoutDeploymentMetaData } from '@/api/ob-api/ob-api'
-import { useObConfig } from '@/hooks/use-ob-config'
 import type { BrahmaDeploymentParams } from '@oogabooga/twap-api/types'
 import { useMutation } from '@tanstack/react-query'
+import { getTwapUserAccuoutDeploymentMetaData } from '@/api/ob-api/ob-api'
+import { useObConfig } from '@/hooks/use-ob-config'
 
 export const usePostDeploymentTaskId = (
   onSuccessCallback: (taskId: string) => void,

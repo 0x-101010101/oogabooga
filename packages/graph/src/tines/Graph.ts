@@ -18,8 +18,8 @@ import {
 import { StableSwapRPool } from './StableSwapPool.js'
 import {
   ASSERT,
-  DEBUG,
   closeValues,
+  DEBUG,
   fastArrayMerge,
   getBigInt,
   insertSortByConfidence,
@@ -2085,7 +2085,7 @@ export class Graph {
   }
 
   removeWeakestEdge(verts: Vertice[]) {
-    let minVert: Vertice | undefined = undefined
+    let minVert: Vertice | undefined
     let minVertNext: Vertice
     let minOutput = Number.MAX_VALUE
     verts.forEach((v1, i) => {
@@ -2188,9 +2188,9 @@ export class Graph {
       `${address.slice(0, 6)}...${address.slice(-4)}`
 
     // Print overall statistics
-    // biome-ignore lint/suspicious/noConsole: <explanation>
+    // biome-ignore lint/suspicious/noConsole: debug only
     console.log('\n=== Graph Statistics ===')
-    // biome-ignore lint/suspicious/noConsole: <explanation>
+    // biome-ignore lint/suspicious/noConsole: debug only
     console.table({
       'Total Tokens': this.vertices.length,
       'Total Pools': this.edges.length,
@@ -2198,13 +2198,13 @@ export class Graph {
 
     // For each vertex, create a table of its edges
     this.vertices.forEach((vertex) => {
-      // biome-ignore lint/suspicious/noConsole: <explanation>
+      // biome-ignore lint/suspicious/noConsole: debug long
       console.log(
         `\n=== Token: ${vertex.token.symbol} (${formatAddress(vertex.token.address)}) ===`,
       )
 
       if (vertex.edges.length === 0) {
-        // biome-ignore lint/suspicious/noConsole: <explanation>
+        // biome-ignore lint/suspicious/noConsole: debug only
         console.log('No connections')
         return
       }
@@ -2217,7 +2217,7 @@ export class Graph {
         'Pool Type': edge.pool.poolType(),
       }))
 
-      // biome-ignore lint/suspicious/noConsole: <explanation>
+      // biome-ignore lint/suspicious/noConsole: debug only
       console.table(edgesData)
     })
   }

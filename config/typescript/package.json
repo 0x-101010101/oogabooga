@@ -2,5 +2,9 @@
   "name": "@oogabooga/typescript-config",
   "version": "0.1.0",
   "description": "Ooga Booga TypeScript Config",
-  "keywords": ["@oogabooga/graph", "typescript", "config"]
+  "keywords": [
+    "@oogabooga/graph",
+    "typescript",
+    "config"
+  ]
 }

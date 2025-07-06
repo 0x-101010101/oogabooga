@@ -1,5 +1,5 @@
-import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 import { useEffect, useState } from 'react'
+import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 
 type UseSwgImageUrlProps = {
   url?: string

@@ -1,6 +1,6 @@
 import { getBlockNumberCall } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { OpenStatePoolCode, type Token, containsToken } from '@oogabooga/graph'
+import { containsToken, OpenStatePoolCode, type Token } from '@oogabooga/graph'
 import { OpenStateRPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import type {
@@ -19,10 +19,10 @@ import {
   OrigamiV2VaultAbi,
 } from 'src/OrigamiV2/OrigamiV2VaultAbi'
 import {
-  type Log,
-  type PublicClient,
   decodeEventLog,
   isAddressEqual,
+  type Log,
+  type PublicClient,
 } from 'viem'
 import { OsBGTEventsAbi, OsBGTPSMEventsAbi } from './OpenStateEvents'
 import { OsBGTPsmAbi } from './OpenStateVaultAbi'

@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import { erc20Abi_bytes32 } from '@oogabooga/graph/abi'
 import type { ChainId } from '@oogabooga/graph/chain'
 import { Token } from '@oogabooga/graph/currency'
-import { type Address, type Hex, erc20Abi, hexToString, trim } from 'viem'
+import { type Address, erc20Abi, type Hex, hexToString, trim } from 'viem'
 import type { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 

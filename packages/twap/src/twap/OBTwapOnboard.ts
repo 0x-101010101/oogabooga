@@ -5,10 +5,10 @@ import {
   safeTry,
 } from '@oogabooga/core'
 import { type Address, ConsoleKit } from 'brahma-console-kit'
-import { type Hex, encodeFunctionData, erc20Abi } from 'viem'
+import { encodeFunctionData, erc20Abi, type Hex } from 'viem'
 import {
-  type TwapApiSupportedChainId,
   isTwapApiSupportedChainId as isSupportedChainId,
+  type TwapApiSupportedChainId,
 } from '../config'
 import type { TwapMetadata } from '../types'
 

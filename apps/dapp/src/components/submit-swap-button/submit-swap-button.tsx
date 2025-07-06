@@ -1,12 +1,12 @@
+import { debounce } from 'lodash'
+import { useMemo } from 'react'
+import type { GetBalanceData } from 'wagmi/query'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import { Button } from '@/components/ui/button'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { getNumberFromBigIntTokenAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { debounce } from 'lodash'
-import { useMemo } from 'react'
-import type { GetBalanceData } from 'wagmi/query'
 
 type SubmitSwapButtonProps = {
   handleClick: () => void

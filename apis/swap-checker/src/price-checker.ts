@@ -1,7 +1,7 @@
 import { safeReliableTry, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
-import { type Address, type PublicClient, erc20Abi } from 'viem'
+import { type Address, erc20Abi, type PublicClient } from 'viem'
 import type {
   PublicAPIClient,
   RouterAPIClient,

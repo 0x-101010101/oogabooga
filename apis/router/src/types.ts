@@ -2,9 +2,8 @@ import type { Address } from 'viem'
 import type { start } from './api'
 
 export type * from './handlers/price/schema'
-export type * from './handlers/swap/schema'
-
 export { Currency } from './handlers/price/schema'
+export type * from './handlers/swap/schema'
 
 export enum TokenAmountControlTypes {
   Pay = 'pay',

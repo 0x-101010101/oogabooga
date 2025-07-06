@@ -1,6 +1,6 @@
 import { AddressMap } from '@oogabooga/core'
 import type { z } from '@oogabooga/core/zod'
-import { type Address, type Hex, getAddress } from 'viem'
+import { type Address, getAddress, type Hex } from 'viem'
 import { PriceWatcher } from './PriceWatcher'
 import { PriceResSchema } from './pyth.schema'
 

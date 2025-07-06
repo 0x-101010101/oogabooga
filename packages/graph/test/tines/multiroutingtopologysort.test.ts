@@ -2,14 +2,14 @@ import seedrandom from 'seedrandom'
 
 import type { Address } from 'viem'
 import { expect, it } from 'vitest'
-import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
-import type { RToken } from '../../src/tines/RPool.js'
 import {
   type Edge,
   Graph,
-  type Vertice,
   getBigInt,
+  type Vertice,
 } from '../../src/tines/index.js'
+import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
+import type { RToken } from '../../src/tines/RPool.js'
 
 type Topology = [number, number[][]]
 

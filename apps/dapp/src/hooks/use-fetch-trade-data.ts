@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { parseUnits } from 'viem'
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
@@ -10,9 +13,6 @@ import { mapData } from '@/lib/swap'
 import { isAppChain, isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
-import { parseUnits } from 'viem'
 
 export const useFetchTradeData = () => {
   const swapForm = useSwapFormContext()
@@ -67,7 +67,7 @@ export const useFetchTradeData = () => {
     ],
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (params.amount !== 0n && data?.status !== ROUTE_UNDEFINED_MESSAGE) {
       setIsParamsChangedFetching(true)
@@ -89,18 +89,18 @@ export const useFetchTradeData = () => {
     refetchInterval: TRADE_DATA_POLLING_INTERVAL,
   })
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (tokenAmount !== '0') refetch()
   }, [params])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     setIsParamsChangedFetching(false)
   }, [data])
 
   const { showErrorToast } = useErrorToast()
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (error) {
       showErrorToast(

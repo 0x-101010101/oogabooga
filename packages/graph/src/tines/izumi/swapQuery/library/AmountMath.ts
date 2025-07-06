@@ -1,7 +1,7 @@
 import JSBI from 'jsbi'
+import { Consts } from './consts'
 import { LogPowMath } from './LogPowMath'
 import { MulDivMath } from './MulDivMath'
-import { Consts } from './consts'
 
 export namespace AmountMath {
   export function _getAmountY(

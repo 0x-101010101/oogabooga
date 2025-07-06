@@ -5,15 +5,15 @@ import { ChainId } from '@oogabooga/graph'
 import { sleep } from 'bun'
 import { DateTime } from 'luxon'
 import { getAssetVolume, getPriceAndVolume } from '..'
-import { getInsertDetails } from '../Utils'
 import {
-  OVERRIDE_CHAIN_ID,
   configMap,
   coreDb,
   filterRunChainIds,
   isLocalRun,
+  OVERRIDE_CHAIN_ID,
 } from '../config'
 import type { TokenPriceInput } from '../graph'
+import { getInsertDetails } from '../Utils'
 
 const now = new Date()
 const startTime = configMap[OVERRIDE_CHAIN_ID ?? ChainId.BERACHAIN].startTime

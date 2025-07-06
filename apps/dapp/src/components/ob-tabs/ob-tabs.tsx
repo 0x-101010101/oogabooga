@@ -1,11 +1,10 @@
+import type { TimeUnit } from '@oogabooga/indexer/types'
+import * as Switch from '@radix-ui/react-switch'
+import { useEffect, useState } from 'react'
 import UpdateTwapHistoryButton from '@/app/twap/components/orders-tracker/refresh-trades-button'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import Tab from '@/components/swap-settings/tabs/tab'
 import { useOBPersistedStore } from '@/store/persisted-store'
-import type { TimeUnit } from '@oogabooga/indexer/types'
-import * as Switch from '@radix-ui/react-switch'
-import type {} from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 
 const ToggleUsd = () => {
   const isUsd = useOBPersistedStore.use.isUsd()

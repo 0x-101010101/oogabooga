@@ -1,11 +1,11 @@
 import {
-  http,
   type Address,
-  type Hex,
-  type PublicClient,
   createPublicClient,
   createWalletClient,
   defineChain,
+  type Hex,
+  http,
+  type PublicClient,
   publicActions,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'

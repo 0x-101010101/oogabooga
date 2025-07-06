@@ -1,3 +1,6 @@
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { type Address, getAddress } from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
@@ -10,9 +13,6 @@ import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import { fetchTokenData, formatWithSpaces, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { type Address, getAddress } from 'viem'
 
 const setTokenFromParams = (
   tokenAddressParam: Address | null,
@@ -83,7 +83,7 @@ export const useFillFormWithSearchParams = () => {
   const setFromToken = useOBStore.use.setFromToken()
   const setToToken = useOBStore.use.setToToken()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (!tokens?.length) return
 
@@ -116,7 +116,7 @@ export const useFillFormWithSearchParams = () => {
 
   const router = useRouter()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const fromTokenAddress = fromToken?.address?.toUpperCase()
     const toTokenAddress = toToken?.address?.toUpperCase()

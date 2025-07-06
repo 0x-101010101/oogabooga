@@ -1,6 +1,5 @@
 import type { Address } from 'viem'
 import { ChainId } from '../chain/index.js'
-import {} from '../currency/token-addresses.js'
 
 export const PYTH_BASE_URL = 'https://hermes.pyth.network'
 export const PYTH_RETRY_INTERVAL = 500

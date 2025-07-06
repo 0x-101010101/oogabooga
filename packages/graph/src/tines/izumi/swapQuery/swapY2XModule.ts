@@ -1,12 +1,12 @@
 import JSBI from 'jsbi'
 import { SwapQueryErrCode, swapQueryInvariant } from './error'
 import type { iZiSwapPool } from './iZiSwapPool'
+import { Consts } from './library/consts'
 import { LogPowMath } from './library/LogPowMath'
 import { MulDivMath } from './library/MulDivMath'
 import { Orders } from './library/Orders'
 import { SwapMathY2X } from './library/SwapMathY2X'
 import { SwapMathY2XDesire } from './library/SwapMathY2XDesire'
-import { Consts } from './library/consts'
 
 export namespace SwapY2XModule {
   export function swapY2X(

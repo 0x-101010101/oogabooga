@@ -1,3 +1,10 @@
+import type {
+  SendTransactionErrorType,
+  WaitForTransactionReceiptErrorType,
+  WriteContractErrorType,
+} from '@wagmi/core'
+import { useEffect, useState } from 'react'
+import { useChainId } from 'wagmi'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { useToastDuration } from '@/hooks/swap/use-toast-duration'
@@ -10,13 +17,6 @@ import {
 import { logger } from '@/lib/pino'
 import type { ToastObj } from '@/lib/types'
 import { isExcludedError } from '@/lib/utils'
-import type {
-  SendTransactionErrorType,
-  WaitForTransactionReceiptErrorType,
-  WriteContractErrorType,
-} from '@wagmi/core'
-import { useEffect, useState } from 'react'
-import { useChainId } from 'wagmi'
 
 type UseTransactionToastParams = {
   isPending: boolean
@@ -52,7 +52,7 @@ export const useTransactionToast = ({
     ToastObj | undefined
   >(undefined)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isPending) {
       const currentToast = toast({
@@ -71,7 +71,7 @@ export const useTransactionToast = ({
     }
   }, [isPending])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (error && !isExcludedError(error)) {
       if (currentErrorToast) {
@@ -103,7 +103,7 @@ export const useTransactionToast = ({
     }
   }, [error])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     if (isConfirmed) {
       toast({

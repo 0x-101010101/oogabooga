@@ -1,7 +1,7 @@
-import SubSteps from '@/components/stepper/sub-steps'
-import type { Step } from '@/lib/types'
 import Image from 'next/image'
 import React from 'react'
+import SubSteps from '@/components/stepper/sub-steps'
+import type { Step } from '@/lib/types'
 
 interface StepperProps {
   steps: Step[]

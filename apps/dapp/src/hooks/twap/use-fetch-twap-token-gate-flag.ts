@@ -1,6 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { getTwapTokenGateOverrideFlag } from '@/api/ob-api/ob-api'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { useQuery } from '@tanstack/react-query'
 
 export const useFetchTwapTokenGateFlag = () => {
   const { chainId } = useObConfig()

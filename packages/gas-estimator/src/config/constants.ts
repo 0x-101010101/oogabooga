@@ -1,5 +1,3 @@
-import {} from 'viem/chains'
-
 export const ChainId = {
   BERACHAIN: 80094,
   HYPER_EVM: 999,

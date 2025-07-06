@@ -2,13 +2,13 @@ import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   ConstantProductRPool,
-  type RPool,
-  type RToken,
-  RouteStatus,
   closeValues,
   findMultiRouteExactIn,
   findMultiRouteExactOut,
   getBigInt,
+  RouteStatus,
+  type RPool,
+  type RToken,
 } from '../../src/tines/index.js'
 
 const gasPrice = 1 * 200 * 1e-9
