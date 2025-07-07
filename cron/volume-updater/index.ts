@@ -179,33 +179,49 @@ export async function getPriceAndVolume(
     ({ networkId }) => networkId as VolumeCronChainId,
   )
 
-  const decimalsResults = (
-    await Promise.all(
-      VOLUME_CRON_SUPPORTED_CHAIN_IDS.map((chainId: VolumeCronChainId) => {
-        if (!groupedAddresses[chainId]) return []
-        return configMap[chainId].client.multicall({
-          contracts: groupedAddresses[chainId].map((address) => ({
-            allowFailure: false,
-            batchSize: 0,
-            address: address.address as Address,
-            abi: erc20Abi,
-            functionName: 'decimals',
-            args: [],
-          })),
-        })
-      }),
-    )
-  ).flat()
+  const decimalsPerChain = await Promise.all(
+    VOLUME_CRON_SUPPORTED_CHAIN_IDS.map(async (chainId: VolumeCronChainId) => {
+      if (!groupedAddresses[chainId]) return { chainId, results: [] }
+      const results = await configMap[chainId].client.multicall({
+        contracts: groupedAddresses[chainId].map((addressObj) => ({
+          allowFailure: false,
+          batchSize: 0,
+          address: addressObj.address as Address,
+          abi: erc20Abi,
+          functionName: 'decimals',
+          args: [],
+        })),
+      })
+      return { chainId, results }
+    }),
+  )
 
-  if (decimalsResults.find((r) => r.status !== 'success')) {
-    return safeError(new Error('Decimals call failed'))
+  for (const { results } of decimalsPerChain) {
+    for (const result of results) {
+      if (result.status === 'failure') {
+        return safeError(new Error('Decimals call failed'))
+      }
+    }
   }
 
+  const decimalsMap = new Map<string, number>()
+  decimalsPerChain.forEach(({ chainId, results }) => {
+    if (groupedAddresses[chainId]) {
+      groupedAddresses[chainId].forEach((addressObj, index) => {
+        const address = addressObj.address
+        const decimal = Number(results[index].result)
+        decimalsMap.set(`${chainId}-${address}`, decimal)
+      })
+    }
+  })
+
   return safeResult(
-    validEntries.map(({ price, token }, i) => {
+    validEntries.map(({ price, token }) => {
       const priceBN = new BigNumber(price.priceUsd)
       const address = token.address
-      const decimals = Number(decimalsResults[i].result) ?? 18
+      const chainId = price.networkId
+      const decimal = decimalsMap.get(`${chainId}-${address}`)
+      const decimals = decimal !== undefined ? Number(decimal) : 18
 
       const totalVolume = priceBN
         .multipliedBy(token.volume)
