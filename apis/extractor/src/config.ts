@@ -3,7 +3,7 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import '@oogabooga/core/elysia'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import type { ExtractorConfig } from '@oogabooga/extractor'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId, LIQUIDITY_PROVIDERS_BY_CHAIN } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
   isExtractorSupportedChainId,
@@ -22,7 +22,6 @@ import {
   factoryBexV2Weighted,
   factoryBurrBearFx,
   factoryBurrBearMultiStable,
-  factoryGliquid,
   factoryHoneySwapV2,
   factoryHybraV3,
   factoryHypercat,
@@ -170,8 +169,12 @@ export const EXTRACTOR_CONFIG: Record<
       factoryHybraV3(),
       factoryKittenSwapV3(),
     ],
-    factoriesAlgebra: [factoryGliquid(), factoryHypercat()],
+    factoriesAlgebra: [factoryHypercat()],
     factoryValantis: factoryValantis(),
+    factoryWasabee: {
+      address: '0x10253594A832f967994b44f33411940533302ACb',
+      provider: LIQUIDITY_PROVIDERS_BY_CHAIN[999].GLiquid,
+    },
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

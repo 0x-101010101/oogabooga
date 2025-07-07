@@ -55,6 +55,9 @@ export interface WasabeePoolSelfState {
   sqrtPriceX96: bigint
 }
 
-export const WasabeeSupportedChainIds = [ChainId.BERACHAIN] as const
+export const WasabeeSupportedChainIds = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+] as const
 
 export type WasabeeSupportedChainIds = (typeof WasabeeSupportedChainIds)[number]
