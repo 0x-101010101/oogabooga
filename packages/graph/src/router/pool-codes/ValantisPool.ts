@@ -1,6 +1,5 @@
-import { type Address, isAddressEqual } from 'viem'
+import { getAddress, isAddressEqual } from 'viem'
 import { ChainId } from '../../chain'
-import { WHYPE_ADDRESS } from '../../currency'
 import type { MultiRoute, RouteLeg, ValantisRPool } from '../../tines'
 import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
@@ -29,8 +28,8 @@ export class ValantisPoolCode extends PoolCode<ValantisRPool> {
     to: string,
   ): string {
     const isBuy = isAddressEqual(
-      _route.toToken.address as Address,
-      WHYPE_ADDRESS[ChainId.HYPER_EVM],
+      getAddress(_leg.tokenTo.address),
+      getAddress(this.pool.token0.address),
     )
 
     const code = new HEXer()
@@ -38,7 +37,7 @@ export class ValantisPoolCode extends PoolCode<ValantisRPool> {
       .address(this.pool.address)
       .uint8(isBuy ? 1 : 0)
       .address(to)
-      .address(_route.toToken.address)
+      .address(_leg.tokenTo.address)
       .toString()
     return code
   }
