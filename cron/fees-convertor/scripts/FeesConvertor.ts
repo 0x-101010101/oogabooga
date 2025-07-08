@@ -471,7 +471,6 @@ export class FeesConvertor {
         tokenOut,
         to,
         maxSlippage: MAX_SLIPPAGE,
-        liquidityProviders: [],
       },
     })
 
