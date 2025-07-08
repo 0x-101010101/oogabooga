@@ -1,5 +1,5 @@
-import { Elysia } from '@oogabooga/core/elysia'
-import { CHAIN_ID } from './config'
+import { Elysia, t } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import { coreDb, ponderDb } from './db'
 import {
   timeBasedAnalyticsQuerySchema,
@@ -22,25 +22,48 @@ export const index = new Elysia()
   .group('/analytics', (app) =>
     app
       .decorate({
-        swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
+        swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
       })
       .group('/users', (appUser) =>
         appUser
           .get(
             '/returning',
-            ({ query: { interval }, set, swapAnalytics }) => {
+            async ({ query, status, set, swapAnalytics }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
-              return swapAnalytics.getReturningUsers(interval)
+
+              const [error, users] = await swapAnalytics.getReturningUsers(
+                query.interval,
+                query.chainId,
+              )
+
+              if (error) {
+                logger.error('[Analytics API]: Failed to fetch users', error)
+                return status(500, 'Failed to fetch users')
+              }
+              return users
             },
             { query: timeBasedAnalyticsQuerySchema },
           )
           .get(
             '/new',
-            ({ query: { interval }, set, swapAnalytics }) => {
+            async ({ query, status, set, swapAnalytics }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
-              return swapAnalytics.getNewUsers(interval)
+
+              const [error, users] = await swapAnalytics.getNewUsers(
+                query.interval,
+                query.chainId,
+              )
+
+              if (error) {
+                logger.error(
+                  '[Analytics API]: Failed to fetch new users',
+                  error,
+                )
+                return status(500, 'Failed to fetch new users')
+              }
+              return users
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -48,10 +71,22 @@ export const index = new Elysia()
           )
           .get(
             '/total',
-            ({ query: { interval }, set, swapAnalytics }) => {
+            async ({ query, status, set, swapAnalytics }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
-              return swapAnalytics.getTotalUsers(interval)
+
+              const [error, users] = await swapAnalytics.getTotalUsers(
+                query.interval,
+              )
+
+              if (error) {
+                logger.error(
+                  '[Analytics API]: Failed to fetch new users',
+                  error,
+                )
+                return status(500, 'Failed to fetch new users')
+              }
+              return users
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -60,14 +95,14 @@ export const index = new Elysia()
       )
       .get(
         '/tokens-volume',
-        async ({ query: { interval }, error, set, swapAnalytics }) => {
+        async ({ query: { interval }, status, set, swapAnalytics }) => {
           set.headers['cache-control'] =
             's-maxage=300, stale-while-revalidate=86400'
           const volumesByToken =
             await swapAnalytics.getTotalVolumeByToken(interval)
 
           if (volumesByToken === null) {
-            return error(500, 'Analytics could not be calculated')
+            return status(500, 'Analytics could not be calculated')
           }
 
           return volumesByToken
@@ -78,10 +113,23 @@ export const index = new Elysia()
         appTx
           .get(
             '',
-            ({ query: { interval }, set, swapAnalytics }) => {
+            async ({ query, set, status, swapAnalytics }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
-              return swapAnalytics.getTransactionCount(interval)
+
+              const [error, txns] = await swapAnalytics.getTransactionCount(
+                query.interval,
+                query.chainId,
+              )
+
+              if (error) {
+                logger.error(
+                  '[Analytics API]: Failed to fetch transactions',
+                  error,
+                )
+                return status(500, 'Failed to fetch transactions')
+              }
+              return txns
             },
             {
               query: timeBasedAnalyticsQuerySchema,
@@ -89,56 +137,73 @@ export const index = new Elysia()
           )
           .get(
             '/history',
-            ({
-              set,
-              query: { page, size, address, hash, token },
-              swapAnalytics,
-            }) => {
+            async ({ set, query, status, swapAnalytics }) => {
               set.headers['cache-control'] =
                 's-maxage=3, stale-while-revalidate=60'
-              return swapAnalytics.getTransactionHistory(
-                page ?? 0,
-                size ?? 10,
-                hash,
-                address,
-                token,
-              )
+
+              const [error, history] =
+                await swapAnalytics.getTransactionHistory(
+                  query.page ?? 0,
+                  query.size ?? 10,
+                  query.hash,
+                  query.address,
+                  query.token,
+                  query.chainId,
+                )
+              if (error) {
+                logger.error('[Analytics API]: Failed to fetch history', error)
+                return status(500, 'Failed to fetch history')
+              }
+              return history
             },
             {
               query: transactionHistoryQuerySchema,
             },
           ),
       )
-      .get('/general/landing-page', async ({ error, set, swapAnalytics }) => {
-        set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
-        const [generalStats, integrations] = await Promise.all([
-          swapAnalytics.getLandingPageStats(),
-          getIntegrations(),
-        ])
+      .get(
+        '/general/landing-page',
+        async ({ status, query, set, swapAnalytics }) => {
+          set.headers['cache-control'] =
+            's-maxage=15, stale-while-revalidate=120'
 
-        if (generalStats === null) {
-          return error(500, 'Analytics could not be calculated')
-        }
+          const [generalStats, integrations] = await Promise.all([
+            swapAnalytics.getLandingPageStats(query.chainId),
+            getIntegrations(),
+          ])
 
-        return {
-          ...generalStats,
-          integrations,
-        }
-      })
-      .get('/general', async ({ error, set, swapAnalytics }) => {
-        set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
-        const generalStats = await swapAnalytics.getGeneralStats()
+          if (generalStats === null) {
+            return status(500, 'Analytics could not be calculated')
+          }
 
-        if (generalStats === null) {
-          return error(500, 'Analytics could not be calculated')
-        }
+          return {
+            ...generalStats,
+            integrations,
+          }
+        },
+        { query: t.Object({ chainId: t.Optional(t.Number()) }) },
+      )
+      .get(
+        '/general',
+        async ({ status, query, set, swapAnalytics }) => {
+          set.headers['cache-control'] =
+            's-maxage=15, stale-while-revalidate=120'
+          const generalStats = await swapAnalytics.getGeneralStats(
+            query.chainId,
+          )
 
-        return generalStats
-      })
+          if (generalStats === null) {
+            return status(500, 'Analytics could not be calculated')
+          }
+
+          return generalStats
+        },
+        { query: t.Object({ chainId: t.Optional(t.Number()) }) },
+      )
       .group('/admin', (app) =>
         app
           .decorate({
-            swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
+            swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
           })
           .get('/slippage', async ({ swapAnalytics }) => ({
             totalPositiveSlippage:
@@ -150,7 +215,7 @@ export const index = new Elysia()
   .group('/admin', (app) =>
     app
       .decorate({
-        swapAnalytics: new SwapAnalytics(coreDb, ponderDb, CHAIN_ID),
+        swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
       })
       .get('/slippage', async ({ swapAnalytics }) => ({
         totalPositiveSlippage:

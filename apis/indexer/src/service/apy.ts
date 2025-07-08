@@ -21,7 +21,7 @@ const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 export class APYCalculator {
   constructor(private readonly coreDb: CoreDb) {}
 
-  public async getAPY() {
+  public async getAPY(chainId?: number) {
     const [historicalData, [[currentDistributionAmount], totalAllocation]] =
       await Promise.all([
         this.coreDb
@@ -33,7 +33,7 @@ export class APYCalculator {
           .from(oogaRewardsInfo)
           .where(
             and(
-              eq(oogaRewardsInfo.chainId, CHAIN_ID),
+              chainId ? eq(oogaRewardsInfo.chainId, chainId) : undefined,
               eq(oogaRewardsInfo.oogaRewards, oogaRewardsAddress),
             ),
           ),

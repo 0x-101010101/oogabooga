@@ -69,3 +69,8 @@ export const OB_VOLUME_ADDRESS_BLACKLIST: Address[] = [
   '0x45a852c3894530361897f05ba5cf96698fc2af01',
   '0x3887251eb209590a7515417efe8af637f8135326',
 ]
+
+export const ANALYTICS_SUPPORTED_CHAIN_IDS = [
+  ChainId.HYPER_EVM,
+  ChainId.BERACHAIN,
+] as const
