@@ -1,9 +1,12 @@
-export * from './chain/index.js'
+export * from './router'
+
+// gap to prevent ordering of exports
+
+export * from './chain'
 // export * from './config.js'
-export * from './currency/index.js'
-export * from './math/index.js'
+export * from './currency'
+export * from './math'
 export * from './pool'
-export * from './pricing/index.js'
-export * from './router/index.js'
-export * from './serializer/BinarySerialization.js'
-export * from './validate/index.js'
+export * from './pricing'
+export * from './serializer/BinarySerialization'
+export * from './validate'
