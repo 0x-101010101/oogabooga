@@ -29,7 +29,7 @@ export class ValantisPoolCode extends PoolCode<ValantisRPool> {
   ): string {
     const isBuy = isAddressEqual(
       getAddress(_leg.tokenTo.address),
-      getAddress(this.pool.token0.address),
+      getAddress(this.pool.token1.address),
     )
 
     const code = new HEXer()
