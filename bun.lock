@@ -433,6 +433,20 @@
         "@types/luxon": "3.4.2",
       },
     },
+    "cron/twitter-fee-reporter": {
+      "name": "@cron/twitter-fee-reporter",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "@oogabooga/ponder": "workspace:*",
+        "twitter-api-v2": "1.24.0",
+        "viem": "2.31.7",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
     "cron/volume-updater": {
       "name": "@cron/volume-updater",
       "dependencies": {
@@ -844,6 +858,8 @@
     "@cron/received-rewards-distributor": ["@cron/received-rewards-distributor@workspace:cron/received-rewards-distributor"],
 
     "@cron/rewards-snapshot": ["@cron/rewards-snapshot@workspace:cron/rewards-snapshot"],
+
+    "@cron/twitter-fee-reporter": ["@cron/twitter-fee-reporter@workspace:cron/twitter-fee-reporter"],
 
     "@cron/volume-updater": ["@cron/volume-updater@workspace:cron/volume-updater"],
 
@@ -4266,6 +4282,8 @@
     "tween-functions": ["tween-functions@1.2.0", "", {}, "sha512-PZBtLYcCLtEcjL14Fzb1gSxPBeL7nWvGhO5ZFPGqziCcr8uvHp0NDmdjBchp6KHL+tExcg0m3NISmKxhU394dA=="],
 
     "tweetnacl": ["tweetnacl@0.14.5", "", {}, "sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA=="],
+
+    "twitter-api-v2": ["twitter-api-v2@1.24.0", "", {}, "sha512-RDEiuNwnFirvf4c5f1sysgg0rfMQgekXgKt+/UdbNu+Bs5bJ1VbXkqKzdd2a2lPMlDVDbdGUoe2pOd4n25fFVQ=="],
 
     "type": ["type@2.7.3", "", {}, "sha512-8j+1QmAbPvLZow5Qpi6NCaN8FB60p/6x8/vfNqOk/hC+HuvFZhL4+WfekuhQLiqFZXOgQdrs3B+XxEmCc6b3FQ=="],
 

@@ -1,0 +1,20 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./cron/twitter-fee-reporter/Dockerfile"
+watchPatterns = [
+    "cron/twitter-fee-reporter/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lock",
+    "package.json",
+]
+
+[deploy]
+cronSchedule = "0 0 * * FRI"
+region = "europe-west4"
+
+[environments.pr.deploy]
+cronSchedule = ""
+
+[environments.pr.build]
+dockerfilePath = "./infra/dummy/Dockerfile.cron"

@@ -1,0 +1,22 @@
+{
+  "name": "@cron/twitter-fee-reporter",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts 2>&1 | bunx pino-pretty",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "dependencies": {
+    "viem": "2.31.7",
+    "@oogabooga/graph": "workspace:*",
+    "twitter-api-v2": "1.24.0",
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/ponder": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "type": "module"
+}
