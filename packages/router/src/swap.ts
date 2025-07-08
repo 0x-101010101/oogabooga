@@ -90,15 +90,21 @@ export class SwapService {
     if (!res) {
       return
     }
-    const { success, data, error } = swapCacheBodySchema.safeParse(
-      JSON.parse(res),
-    )
-    if (!success) {
-      logger.error('Swap cache parsing error', error)
+
+    try {
+      const { success, data, error } = swapCacheBodySchema.safeParse(
+        JSON.parse(res),
+      )
+      if (!success) {
+        logger.error('Swap cache parsing error', error)
+        return
+      }
+      logger.debug('Cache hit', params, data)
+      return data
+    } catch (error) {
+      logger.error('Swap cache causing unexpected error', error)
       return
     }
-    logger.debug('Cache hit', params, data)
-    return data
   }
 
   private async setSwapCache(
