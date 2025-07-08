@@ -20,6 +20,14 @@ export const swapFeeQuotes = onchainTable(
   }),
 )
 
+export const obRewards = onchainTable('ob_rewards', (t) => ({
+  id: t.text().primaryKey(),
+  amount: t.bigint().notNull(),
+  timestamp: t.timestamp({ withTimezone: true }).notNull(),
+  txnHash: t.hex().notNull(),
+  token: t.hex().notNull(),
+}))
+
 export const obRouterSwap = onchainTable(
   'ob_router_swap',
   (t) => ({
