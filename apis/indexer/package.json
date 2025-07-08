@@ -11,6 +11,7 @@
     "start:dev": "bun run --watch src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
+    "@oogabooga/extractor-api": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",

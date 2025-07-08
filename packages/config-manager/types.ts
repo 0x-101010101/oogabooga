@@ -2,6 +2,7 @@ import { ChainId } from '@oogabooga/graph'
 import type { Address, Chain } from 'viem'
 
 export const SUPPORTED_CHAINS = [ChainId.BERACHAIN] as const
+
 export type SupportedChainId = (typeof SUPPORTED_CHAINS)[number]
 export const isConfigManagerSupportedChainId = (
   chainId: number,

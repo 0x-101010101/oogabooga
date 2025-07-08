@@ -10,7 +10,7 @@ logger.info(`Extractor API started on port ${PORT}`)
 
 app.listen(PORT)
 
-export type App = typeof app
+export type ExtractorAPI = typeof app
 
 process.on('SIGTERM', (code) => {
   logger.info(`About to exit with code: ${code}`)

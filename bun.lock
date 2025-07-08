@@ -74,6 +74,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",
+        "@oogabooga/extractor-api": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
         "@oogabooga/router-api": "workspace:*",

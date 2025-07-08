@@ -1,7 +1,8 @@
-import { Elysia, t } from '@oogabooga/core/elysia'
+import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { coreDb, ponderDb } from './db'
 import {
+  analyticsChainIdQuery,
   timeBasedAnalyticsQuerySchema,
   transactionHistoryQuerySchema,
 } from './schema'
@@ -169,7 +170,7 @@ export const index = new Elysia()
 
           const [generalStats, integrations] = await Promise.all([
             swapAnalytics.getLandingPageStats(query.chainId),
-            getIntegrations(),
+            getIntegrations(query.chainId),
           ])
 
           if (generalStats === null) {
@@ -181,7 +182,7 @@ export const index = new Elysia()
             integrations,
           }
         },
-        { query: t.Object({ chainId: t.Optional(t.Number()) }) },
+        { query: analyticsChainIdQuery },
       )
       .get(
         '/general',
@@ -198,7 +199,7 @@ export const index = new Elysia()
 
           return generalStats
         },
-        { query: t.Object({ chainId: t.Optional(t.Number()) }) },
+        { query: analyticsChainIdQuery },
       )
       .group('/admin', (app) =>
         app

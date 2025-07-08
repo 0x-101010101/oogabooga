@@ -1,18 +1,23 @@
-import { logger } from '@oogabooga/core/logger'
-import { EXTRACTOR_URL } from '../config'
+import { ChainId } from '@oogabooga/graph'
+import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
+import { getExtractorClient } from '../config'
 
-// TODO once extractor is migrated to Elysia, implement using eden client
-export const getIntegrations = async (): Promise<string> => {
-  const response = await fetch(`${EXTRACTOR_URL}/integrations`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+export const getIntegrations = async (
+  _chainId?: ExtractorSupportedChainId,
+): Promise<string> => {
+  const chainId = _chainId ?? ChainId.BERACHAIN
+  const extractorClient = getExtractorClient(chainId)
+
+  const { data, error } = await extractorClient.integrations.get({
+    $query: { chainId },
   })
-  if (!response.ok) {
-    logger.error(`Failed to fetch integrations: ${response.statusText}`)
-    return ''
+  if (error) {
+    throw error
   }
 
-  return response.text()
+  if (!data) {
+    throw new Error('Failed to get Extractor integrations')
+  }
+
+  return data
 }

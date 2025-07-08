@@ -1,7 +1,10 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { globalConfigs } from '@oogabooga/config-manager/config'
+import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
+import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import { ChainId } from '@oogabooga/graph'
+import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
 export const INDEXER_SUPPORTED_CHAIN_IDS = [
@@ -33,11 +36,13 @@ export const {
   TWITTER_TOKEN,
   CORE_DATABASE_URL,
   PONDER_SCHEMA_ID,
+  EXTRACTOR_URL_HYPER_EVM,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
   ROUTER_URL: z.string().url(),
   TOKENS_URL: z.string().url(),
   EXTRACTOR_URL: z.string().url(),
+  EXTRACTOR_URL_HYPER_EVM: z.string().url(),
   RPC_URL: z.string().url(),
   PONDER_DATABASE_URL: z.string().url(),
   CORE_DATABASE_URL: z.string().url(),
@@ -45,6 +50,13 @@ export const {
   TWITTER_TOKEN: z.string(),
   PONDER_SCHEMA_ID: z.string(),
 })
+
+export const ANALYTICS_SUPPORTED_CHAIN_IDS = [
+  ChainId.HYPER_EVM,
+  ChainId.BERACHAIN,
+] as const
+
+export type AnalyticsChainId = (typeof ANALYTICS_SUPPORTED_CHAIN_IDS)[number]
 
 export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
 
@@ -62,6 +74,16 @@ export const OB_TRADING_LEDGER_CONTRACT =
 export const OB_TRADING_DISTRIBUTION_AMOUNT =
   globalConfigs[NODE_ENV].tradingCompetitionStartingBalance
 
+export const ExtractorUrlToChainId: Record<ExtractorSupportedChainId, string> =
+  {
+    [ChainId.BERACHAIN]: EXTRACTOR_URL,
+    [ChainId.BERACHAIN_BEPOLIA]: EXTRACTOR_URL,
+    [ChainId.HYPER_EVM]: EXTRACTOR_URL_HYPER_EVM,
+  }
+export const getExtractorClient = (chainId: ExtractorSupportedChainId) => {
+  return edenTreaty<ExtractorAPI>(ExtractorUrlToChainId[chainId])
+}
+
 // balcklist to detect meme or scam tokens that distort volume calculations
 // https://berascan.com/tx/0x6af102104f42dd5578bc654b77b01fa9cac89b4c91c3a14d9b2d8f0a36d141a8
 export const OB_VOLUME_ADDRESS_BLACKLIST: Address[] = [
@@ -69,8 +91,3 @@ export const OB_VOLUME_ADDRESS_BLACKLIST: Address[] = [
   '0x45a852c3894530361897f05ba5cf96698fc2af01',
   '0x3887251eb209590a7515417efe8af637f8135326',
 ]
-
-export const ANALYTICS_SUPPORTED_CHAIN_IDS = [
-  ChainId.HYPER_EVM,
-  ChainId.BERACHAIN,
-] as const

@@ -1,11 +1,11 @@
 import { getStaticProviderCount } from '@oogabooga/graph'
 import { Elysia } from 'elysia'
-import { CHAIN_ID } from '../../config'
 import extractor from '../../extractor'
+import { extractorChainIdQuery } from './schema'
 
-export const integrations = new Elysia()
-  .decorate({ extractor })
-  .get('/integrations', ({ extractor }) => {
+export const integrations = new Elysia().decorate({ extractor }).get(
+  '/integrations',
+  ({ extractor, query }) => {
     const providers = new Set(
       extractor
         .getCurrentPoolCodes()
@@ -15,7 +15,9 @@ export const integrations = new Elysia()
     const totalProviders =
       1 + // NativeWrapBridge
       providers.size +
-      getStaticProviderCount(CHAIN_ID)
+      getStaticProviderCount(query.chainId)
 
     return totalProviders.toString()
-  })
+  },
+  { query: extractorChainIdQuery },
+)
