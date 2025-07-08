@@ -373,6 +373,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/indexer": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/swap-helper": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
         "drizzle-orm": "0.41.0",
         "viem": "2.31.7",
@@ -401,6 +402,19 @@
       },
       "devDependencies": {
         "@oogabooga/core": "workspace:*",
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
+    "cron/received-rewards-distributor": {
+      "name": "@cron/received-rewards-distributor",
+      "dependencies": {
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "@oogabooga/swap-helper": "workspace:*",
+        "viem": "2.31.4",
+      },
+      "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
       },
     },
@@ -592,6 +606,19 @@
         "tiny-invariant": "1.3.3",
         "viem": "2.31.7",
         "workerpool": "9.3.3",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
+    "packages/swap-helper": {
+      "name": "@oogabooga/swap-helper",
+      "version": "0.0.1",
+      "dependencies": {
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "@oogabooga/router-api": "workspace:*",
+        "viem": "2.31.4",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -813,6 +840,8 @@
     "@cron/fees-relayer": ["@cron/fees-relayer@workspace:cron/fees-relayer"],
 
     "@cron/ooga-rewards-updater": ["@cron/ooga-rewards-updater@workspace:cron/ooga-rewards-updater"],
+
+    "@cron/received-rewards-distributor": ["@cron/received-rewards-distributor@workspace:cron/received-rewards-distributor"],
 
     "@cron/rewards-snapshot": ["@cron/rewards-snapshot@workspace:cron/rewards-snapshot"],
 
@@ -1281,6 +1310,8 @@
     "@oogabooga/router-api": ["@oogabooga/router-api@workspace:apis/router"],
 
     "@oogabooga/swap-checker-api": ["@oogabooga/swap-checker-api@workspace:apis/swap-checker"],
+
+    "@oogabooga/swap-helper": ["@oogabooga/swap-helper@workspace:packages/swap-helper"],
 
     "@oogabooga/token-list-api": ["@oogabooga/token-list-api@workspace:apis/token-list"],
 

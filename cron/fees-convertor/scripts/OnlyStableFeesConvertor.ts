@@ -1,4 +1,6 @@
 import { isSameAddress } from '@oogabooga/core'
+import { getSwapRoutes } from '@oogabooga/swap-helper'
+import { MAX_SLIPPAGE, PRICE_IMPACT_THRESHOLD, ROUTER_API_URL } from '../config'
 import type { TokenSwapInfo } from '../types'
 import { FeesConvertor } from './FeesConvertor'
 
@@ -10,25 +12,25 @@ export class OnlyStableFeesConvertor extends FeesConvertor {
    */
   override async getSwapParams(
     tokenInfo: TokenSwapInfo,
-  ): Promise<
-    NonNullable<Awaited<ReturnType<typeof this.getSwapRoutes>>>[] | null
-  > {
+  ): Promise<NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>[] | null> {
     const { balance, token } = tokenInfo
 
     if (isSameAddress(token, this.stableToken)) {
       return [] // directly transfer stable token
     }
-    {
-      // swap entire amount to stable
-      const route = await this.getSwapRoutes(
-        token,
-        balance,
-        this.stableToken,
-        this.feeCollector,
-      )
+    // swap entire amount to stable
+    const route = await getSwapRoutes({
+      token,
+      amount: balance,
+      tokenOut: this.stableToken,
+      to: this.feeCollector,
+      chainId: this.chainId,
+      routerApiUrl: ROUTER_API_URL,
+      maxSlippage: MAX_SLIPPAGE,
+      priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+    })
 
-      if (route) return [route]
-    }
+    if (route) return [route]
 
     return null
   }

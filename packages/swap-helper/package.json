@@ -1,0 +1,20 @@
+{
+  "name": "@oogabooga/swap-helper",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w"
+  },
+  "dependencies": {
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "viem": "2.31.4"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  }
+}

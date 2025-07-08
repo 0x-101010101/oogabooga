@@ -9,12 +9,23 @@ import {
 } from '@oogabooga/core'
 import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import { isPromiseFulfilled, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { isPromiseFulfilled } from '@oogabooga/graph'
 import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
+import {
+  FeeHolder,
+  type FeeHolderTokenBalance,
+  getGasParameters,
+  getSwapRoutes,
+  NATIVE_TOKEN_ADDRESS,
+  nativeTokens,
+  prepareFunctionParams,
+  type TokenBalance,
+  type TokenSwapInfo,
+} from '@oogabooga/swap-helper'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { eq } from 'drizzle-orm'
 import {
@@ -40,16 +51,6 @@ import {
   STABLE_PERCENTAGE_SPLIT,
   TOKEN_LIST_API_URL,
 } from '../config'
-import {
-  FeeHolder,
-  type FeeHolderTokenBalance,
-  type FunctionParams,
-  NATIVE_TOKEN_ADDRESS,
-  nativeTokens,
-  prepareFunctionParams,
-  type TokenBalance,
-  type TokenSwapInfo,
-} from '../types'
 
 export class FeesConvertor {
   swapStats = {
@@ -449,148 +450,70 @@ export class FeesConvertor {
   }
 
   /**
-   * Calls router API in order to get data for swapping two tokens
-   * @param token Input token
-   * @param amount Amount of input token
-   * @param tokenOut Output token
-   * @param to Receiver of the swap result
-   */
-  async getSwapRoutes(
-    token: Address,
-    amount: bigint,
-    tokenOut: Address,
-    to: Address,
-  ) {
-    const routeAPIClient = edenTreaty<RouterAPI>(ROUTER_API_URL)
-    const { data: route, error } = await routeAPIClient.route.swap.v1.get({
-      $query: {
-        amount,
-        tokenIn: nativeTokens.includes(token)
-          ? WNATIVE_ADDRESS[this.chainId]
-          : token, // this is necessary because the contract automatically wraps native tokens into wrapped tokens before submitting the swap request
-        tokenOut,
-        to,
-        maxSlippage: MAX_SLIPPAGE,
-      },
-    })
-
-    // Ignore the case for NoWay no need to log
-    if (route?.status === 'NoWay') {
-      logger.info('No way found for token', { token })
-      return null
-    }
-
-    if (
-      error ||
-      !route ||
-      route.status !== 'Success' ||
-      !route.hasExecutionArgs
-    ) {
-      logger.error('Failed to get swap route', { token, error })
-      return null
-    }
-
-    if (route.priceImpact < PRICE_IMPACT_THRESHOLD) {
-      this.swapStats.priceImpactTooHigh++
-      logger.warning('Price impact too high', token)
-      return null
-    }
-
-    return {
-      swapTokenInfo: route.routerArgs.swapTokenInfo,
-      pathDefinition: route.routerArgs.pathDefinition as Hex,
-      executor: route.routerArgs.executor,
-      referralCode: route.routerArgs.referralCode,
-    }
-  }
-
-  /**
-   * Calculate gas parameters for conversion execution.
-   * We increase the priority fee in order to avoid slippage problems
-   * We increase gas limit because transactions sometimes run out of gas
-   * @param swapParams Swap parameters that are about to be passed to the smart contract
-   * @param tokenInfo Token metadata that will be used in order to pass the contract the token to be withdrawn
-   * @returns Gas parameters that will be passed to viem's writeContract function
-   */
-  async getGasParameters(
-    contractParams: FunctionParams<typeof OBFeeManagerV2Abi>,
-  ) {
-    const gasEstimate = await this.publicClient.estimateContractGas({
-      account: this.walletClient.account,
-      address: this.obFeeManager,
-      ...contractParams,
-    })
-
-    const feeEstimates = await this.publicClient.estimateFeesPerGas()
-
-    const adjustedGas = gasEstimate + (gasEstimate * 10n) / 100n
-
-    const adjustedMaxPriorityFeePerGas = feeEstimates.maxPriorityFeePerGas
-      ? (feeEstimates.maxPriorityFeePerGas * 15n) / 10n
-      : undefined
-
-    const adjustedMaxFeePerGas = feeEstimates.maxFeePerGas
-      ? (feeEstimates.maxFeePerGas * 15n) / 10n
-      : undefined
-
-    return {
-      gas: adjustedGas,
-      maxPriorityFeePerGas: adjustedMaxPriorityFeePerGas,
-      maxFeePerGas: adjustedMaxFeePerGas,
-    }
-  }
-
-  /**
    * Map typescript enum value to solidity enum value
    * @param tokenInfo Object that contains the metadata about a token that should be swapped
    * @returns Array of swap parameters that will be used for swap call inside OBFeeManager contract
    */
   async getSwapParams(
     tokenInfo: TokenSwapInfo,
-  ): Promise<
-    NonNullable<Awaited<ReturnType<typeof this.getSwapRoutes>>>[] | null
-  > {
+  ): Promise<NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>[] | null> {
     if (!this.oogaTokenAddress) {
       throw new Error('Ooga token address is not set')
     }
     if (isAddressEqual(tokenInfo.token, this.oogaTokenAddress)) {
       // Swap 40% to stable
       const amount = (tokenInfo.balance * STABLE_PERCENTAGE_SPLIT) / 100n
-      const route = await this.getSwapRoutes(
-        tokenInfo.token,
+      const route = await getSwapRoutes({
+        token: tokenInfo.token,
         amount,
-        this.stableToken,
-        this.feeCollector,
-      )
+        tokenOut: this.stableToken,
+        to: this.feeCollector,
+        chainId: this.chainId,
+        routerApiUrl: ROUTER_API_URL,
+        maxSlippage: MAX_SLIPPAGE,
+        priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+      })
 
       if (route) return [route]
     } else if (isAddressEqual(tokenInfo.token, this.stableToken)) {
       // Swap 60% to OOGA
       const amount = (tokenInfo.balance * OOGA_PERCENTAGE_SPLIT) / 100n
-      const route = await this.getSwapRoutes(
-        tokenInfo.token,
+      const route = await getSwapRoutes({
+        token: tokenInfo.token,
         amount,
-        this.oogaTokenAddress,
-        this.obFeeManager,
-      )
+        tokenOut: this.oogaTokenAddress,
+        to: this.obFeeManager,
+        chainId: this.chainId,
+        routerApiUrl: ROUTER_API_URL,
+        maxSlippage: MAX_SLIPPAGE,
+        priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+      })
       if (route) return [route]
     } else {
       // Split 40/60 between stable and OOGA
       const stableAmount = (tokenInfo.balance * STABLE_PERCENTAGE_SPLIT) / 100n
       const oogaAmount = tokenInfo.balance - stableAmount
 
-      const stableRoute = await this.getSwapRoutes(
-        tokenInfo.token,
-        stableAmount,
-        this.stableToken,
-        this.feeCollector,
-      )
-      const oogaRoute = await this.getSwapRoutes(
-        tokenInfo.token,
-        oogaAmount,
-        this.oogaTokenAddress,
-        this.obFeeManager,
-      )
+      const stableRoute = await getSwapRoutes({
+        token: tokenInfo.token,
+        amount: stableAmount,
+        tokenOut: this.stableToken,
+        to: this.feeCollector,
+        chainId: this.chainId,
+        routerApiUrl: ROUTER_API_URL,
+        maxSlippage: MAX_SLIPPAGE,
+        priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+      })
+      const oogaRoute = await getSwapRoutes({
+        token: tokenInfo.token,
+        amount: oogaAmount,
+        tokenOut: this.oogaTokenAddress,
+        to: this.obFeeManager,
+        chainId: this.chainId,
+        routerApiUrl: ROUTER_API_URL,
+        maxSlippage: MAX_SLIPPAGE,
+        priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+      })
 
       if (stableRoute && oogaRoute) return [stableRoute, oogaRoute]
     }
@@ -604,12 +527,16 @@ export class FeesConvertor {
       throw new Error('Stable token address is not set')
     }
 
-    const route = await this.getSwapRoutes(
-      tokenInfo.token,
-      tokenInfo.balance,
-      this.stableToken,
-      this.obFeeManager,
-    )
+    const route = await getSwapRoutes({
+      token: tokenInfo.token,
+      amount: tokenInfo.balance,
+      tokenOut: this.stableToken,
+      to: this.obFeeManager,
+      chainId: this.chainId,
+      routerApiUrl: ROUTER_API_URL,
+      maxSlippage: MAX_SLIPPAGE,
+      priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
+    })
 
     if (route) return [route]
 
@@ -636,9 +563,7 @@ export class FeesConvertor {
 
   getRegularSwapContractParams(
     tokenInfo: TokenSwapInfo,
-    swapParams: NonNullable<
-      Awaited<ReturnType<typeof this.getSwapRoutes>>
-    >[] = [],
+    swapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>[] = [],
   ) {
     if (
       this.oogaTokenAddress &&
@@ -717,7 +642,12 @@ export class FeesConvertor {
 
           if (!DRY_RUN) {
             const { gas, maxFeePerGas, maxPriorityFeePerGas } =
-              await this.getGasParameters(contractParams)
+              await getGasParameters(
+                contractParams,
+                this.publicClient,
+                this.walletClient,
+                this.obFeeManager,
+              )
 
             request.gas = gas
             request.maxFeePerGas = maxFeePerGas

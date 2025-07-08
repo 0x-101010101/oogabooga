@@ -42,6 +42,7 @@ export type SourceChainConfig = {
   oogaRewardsAddress: Address
   oogaStakedTokenAddress: Address
   oogaTokenAddress: Address
+  remoteFeeReceiver: Address
   cycleDurationDays: number
   genesisCycleStartTime: number
 }

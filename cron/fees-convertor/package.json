@@ -17,7 +17,8 @@
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "@oogabooga/config-manager": "workspace:*"
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/swap-helper": "workspace:*"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
