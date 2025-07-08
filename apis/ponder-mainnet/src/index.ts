@@ -6,6 +6,7 @@ import {
   bondingRedemptionCancellations,
   bondingRedemptionCreations,
   bondingRedemptionFinalizations,
+  obRewards,
   obRouterSwap,
   swapFeeQuotes,
 } from 'ponder:schema'
@@ -121,6 +122,16 @@ ponder.on('bOOGA:CancelRedeem', async ({ event, context }) => {
     bOogaAmount: event.args.bOOGAAmount,
     blockNumber: Number(event.block.number),
     contract: event.log.address,
+    timestamp: new Date(Number(event.block.timestamp) * 1000),
+    txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('OogaRewards:RewardsAddedToPending', async ({ event, context }) => {
+  await context.db.insert(obRewards).values({
+    id: event.id,
+    amount: event.args.amount,
+    token: event.args.token,
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
   })

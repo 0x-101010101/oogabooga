@@ -5,6 +5,7 @@ import { bOOGAAbi } from './abis/bOOGAAbi'
 import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFactory'
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
+import { OogaRewardsAbi } from './abis/OogaRewardsAbi'
 import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
 
 export const getConfig = (
@@ -78,6 +79,12 @@ export const getConfig = (
         abi: bOOGAAbi,
         address: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
         startBlock: 3649204,
+      },
+      OogaRewards: {
+        chain: 'berachain',
+        abi: OogaRewardsAbi,
+        address: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
+        startBlock: 3650489,
       },
     },
   })
