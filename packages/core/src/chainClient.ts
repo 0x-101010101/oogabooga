@@ -5,6 +5,8 @@ import {
   defineChain,
   type Hex,
   http,
+  type MulticallParameters,
+  type MulticallReturnType,
   type PublicClient,
   publicActions,
 } from 'viem'
@@ -127,4 +129,25 @@ export const getWalletClient = (
     transport: http(rpcUrl),
     chain: getChain(chainId),
   }).extend(publicActions)
+}
+
+export const multicallWithBlock = async <
+  const contracts extends readonly unknown[],
+>(
+  client: PublicClient,
+  args: MulticallParameters<contracts, false>,
+) => {
+  const [blockNumber, ...results] = await client.multicall({
+    ...args,
+    allowFailure: false,
+    // @ts-ignore
+    contracts: [getBlockNumberCall(client), ...args.contracts],
+  })
+  return {
+    blockNumber: blockNumber as bigint,
+    results: results as MulticallReturnType<contracts, false>,
+  } satisfies {
+    blockNumber: bigint
+    results: MulticallReturnType<contracts, false>
+  }
 }
