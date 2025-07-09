@@ -77,6 +77,8 @@ export const useFillFormWithSearchParams = () => {
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
 
   const tokens = useOBStore.use.tokenList()
+  // biome-ignore lint/suspicious/noConsole: <explanation>
+  console.log('useFillFormWithSearchParams', { tokens })
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 

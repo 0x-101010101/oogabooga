@@ -19,8 +19,12 @@ const nextConfig = {
         hostname: 'dev.internal.oogabooga.io',
         pathname: '/static/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.oogabooga.io',
+        pathname: '/**',
+      },
     ],
-    domains: ['images.oogabooga.io'],
   },
   async headers() {
     return [
