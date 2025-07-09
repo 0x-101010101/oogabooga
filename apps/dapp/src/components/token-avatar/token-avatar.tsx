@@ -8,8 +8,6 @@ type TokenAvatarProps = {
 }
 
 const TokenAvatar = ({ tokenImageUrl, tokenName, size }: TokenAvatarProps) => {
-  // biome-ignore lint/suspicious/noConsole: <explanation>
-  console.log('tokenAvatar', { tokenImageUrl })
   return (
     <div className="flex items-center justify-center w-fit h-fit">
       {tokenImageUrl ? (

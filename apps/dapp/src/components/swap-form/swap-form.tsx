@@ -56,9 +56,6 @@ const SwapForm = ({
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 
-  // biome-ignore lint/suspicious/noConsole: <explanation>
-  console.log('swap form', { toToken })
-
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
   const { prices: usdPrices } = useTokenUsdPrices([fromToken, toToken])

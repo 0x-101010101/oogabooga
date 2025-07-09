@@ -12,6 +12,7 @@ import {
 import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import { fetchTokenData, formatWithSpaces, isEqualAddress } from '@/lib/utils'
+import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 
 const setTokenFromParams = (
@@ -23,14 +24,10 @@ const setTokenFromParams = (
 ) => {
   if (!tokenAddressParam) return currentToken.address
 
-  // biome-ignore lint/suspicious/noConsole: <explanation>
-  console.log('tokens', { tokens })
   const paramToken = tokens.find((token) =>
     isEqualAddress(token.address, tokenAddressParam),
   )
 
-  // biome-ignore lint/suspicious/noConsole: <explanation>
-  console.log('setTokenFromParams', { paramToken })
   if (paramToken && !isEqualAddress(paramToken.address, currentToken.address)) {
     setToken(paramToken)
     return paramToken.address
@@ -82,8 +79,7 @@ export const useFillFormWithSearchParams = () => {
   const fromTokenAmount = swapForm.watch('fromTokenAmount')
 
   const tokens = useOBStore.use.tokenList()
-  // biome-ignore lint/suspicious/noConsole: <explanation>
-  console.log('useFillFormWithSearchParams', { tokens })
+  const userTokens = useOBPersistedStore.use.userTokens()
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
 
@@ -92,7 +88,7 @@ export const useFillFormWithSearchParams = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
-    if (!tokens?.length) return
+    if (!tokens?.length || tokens.length === userTokens.length) return
 
     const fromTokenSetAddress = setTokenFromParams(
       fromTokenAddressParam,
