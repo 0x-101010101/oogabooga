@@ -86,7 +86,8 @@ export const tEnumNumberLiteral = <T extends readonly [number, ...number[]]>(
 ) => {
   const schema = t.UnionEnum(numberToStringLiterals(numbers), {
     ...property,
-    default: defaultNumber,
+    // needs to be a string literal to work with union enum
+    default: defaultNumber ? numberToStringLiteral(defaultNumber) : undefined,
   })
 
   return t
