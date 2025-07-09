@@ -1,7 +1,7 @@
 import type { Address } from 'abitype'
 import { encodeAbiParameters, getAddress, type Hex, keccak256 } from 'viem'
 
-export function getWasabeePoolAddress(
+export function getAlgebraDymamicFeePoolAddress(
   PoolDeployerAddress: string,
   tokenA: Address,
   tokenB: Address,

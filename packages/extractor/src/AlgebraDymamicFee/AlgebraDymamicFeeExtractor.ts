@@ -1,8 +1,8 @@
-import WasabeeFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' with {
+import AlgebraDymamicFeeFactory from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraFactory.sol/AlgebraFactory.json' with {
   type: 'json',
 }
 
-import WasabeePool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' with {
+import AlgebraDymamicFeePool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' with {
   type: 'json',
 }
 
@@ -16,38 +16,38 @@ import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
+import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
+import { AlgebraDymamicFeePoolWatcher } from './AlgebraDymamicFeePoolWatcher.js'
 import {
-  type FactoryWasabee,
-  type FactoryWasabeeFull,
+  AlgebraDymamicFeeQualityChecker,
+  PoolSyncState,
+  type QualityCheckerCallBackArg,
+} from './AlgebraDymamicFeeQualityChecker.js'
+import {
+  type FactoryAlgebraDymamicFee,
+  type FactoryAlgebraDymamicFeeFull,
   LogsProcessing,
   type PoolCacheRecord,
   type PoolInfo,
 } from './types.js'
-import { getWasabeePoolAddress } from './utils.js'
-import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
-import { WasabeePoolWatcher } from './WasabeePoolWatcher.js'
-import {
-  PoolSyncState,
-  type QualityCheckerCallBackArg,
-  WasabeeQualityChecker,
-} from './WasabeeQualityChecker.js'
+import { getAlgebraDymamicFeePoolAddress } from './utils.js'
 
-export class WasabeeExtractor {
-  factories: FactoryWasabee[]
-  factoriesFull: FactoryWasabeeFull[] = []
-  factoryMap: Map<string, FactoryWasabeeFull> = new Map()
+export class AlgebraDymamicFeeExtractor {
+  factories: FactoryAlgebraDymamicFee[]
+  factoriesFull: FactoryAlgebraDymamicFeeFull[] = []
+  factoryMap: Map<string, FactoryAlgebraDymamicFeeFull> = new Map()
   tickHelperContract: Address
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
-  poolMap: Map<Address, WasabeePoolWatcher> = new Map()
-  poolMapUpdated: Map<string, WasabeePoolWatcher> = new Map()
+  poolMap: Map<Address, AlgebraDymamicFeePoolWatcher> = new Map()
+  poolMapUpdated: Map<string, AlgebraDymamicFeePoolWatcher> = new Map()
   emptyAddressSet: Set<Address> = new Set()
   poolPermanentCache: PermanentCache<PoolCacheRecord>
   otherFactoryPoolSet: Set<Address> = new Set()
   logFilter: LogFilter2
   logProcessingStatus = LogsProcessing.NotStarted
   taskCounter: Counter
-  qualityChecker: WasabeeQualityChecker
+  qualityChecker: AlgebraDymamicFeeQualityChecker
   lastProcessdBlock = -1
   watchedPools = 0
   started = false
@@ -55,7 +55,7 @@ export class WasabeeExtractor {
   constructor(
     client: PublicClient,
     tickHelperContract: Address,
-    factories: FactoryWasabee[],
+    factories: FactoryAlgebraDymamicFee[],
     cacheDir: string,
     logFilter: LogFilter2,
     multiCallAggregator?: MultiCallAggregator,
@@ -68,16 +68,16 @@ export class WasabeeExtractor {
       new TokenManager(
         this.multiCallAggregator,
         cacheDir,
-        `WasabeeTokens-${this.multiCallAggregator.chainId}`,
+        `AlgebraDynamicFeeTokens-${this.multiCallAggregator.chainId}`,
       )
     this.tickHelperContract = tickHelperContract
     this.factories = factories
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `WasabeePools-${this.multiCallAggregator.chainId}`,
+      `AlgebraDynamicFeePools-${this.multiCallAggregator.chainId}`,
     )
     this.taskCounter = new Counter(() => {})
-    this.qualityChecker = new WasabeeQualityChecker(
+    this.qualityChecker = new AlgebraDymamicFeeQualityChecker(
       200,
       (arg: QualityCheckerCallBackArg) => {
         const addr = arg.ethalonPool.address.toLowerCase() as Address
@@ -87,7 +87,7 @@ export class WasabeeExtractor {
           this.poolMapUpdated.set(addr, arg.correctPool)
           arg.correctPool.on('PoolCodeWasChanged', (w) => {
             this.poolMapUpdated.set(
-              (w as WasabeePoolWatcher).address.toLowerCase(),
+              (w as AlgebraDymamicFeePoolWatcher).address.toLowerCase(),
               w,
             )
           })
@@ -111,7 +111,7 @@ export class WasabeeExtractor {
     )
 
     this.logFilter = logFilter
-    logFilter.addFilter(WasabeePoolEventsAbi, (logs?: Log[]) => {
+    logFilter.addFilter(AlgebraDymamicFeePoolEventsAbi, (logs?: Log[]) => {
       if (logs) {
         const blockNumber =
           logs.length > 0
@@ -131,7 +131,7 @@ export class WasabeeExtractor {
         }
       } else {
         logger.extractorError(
-          'Wasabee: Log collecting failed. Pools refetching',
+          'AlgebraDymamicFee: Log collecting failed. Pools refetching',
         )
         Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
       }
@@ -148,16 +148,16 @@ export class WasabeeExtractor {
         await this.tokenManager.addCachedTokens()
 
       this.factoriesFull = await Promise.all(
-        this.factories.map(async (f): Promise<FactoryWasabeeFull> => {
+        this.factories.map(async (f): Promise<FactoryAlgebraDymamicFeeFull> => {
           const [deployer, initCodeHash] = await Promise.all([
             this.multiCallAggregator.callValue(
               f.address,
-              WasabeeFactory.abi as Abi,
+              AlgebraDymamicFeeFactory.abi as Abi,
               'poolDeployer',
             ),
             this.multiCallAggregator.callValue(
               f.address,
-              WasabeeFactory.abi as Abi,
+              AlgebraDymamicFeeFactory.abi as Abi,
               'POOL_INIT_CODE_HASH',
             ),
           ])
@@ -191,7 +191,7 @@ export class WasabeeExtractor {
       const promises = Array.from(cachedPools.values())
         .map((p) => this.addPoolWatching(p, 'cache', false))
         .filter((w) => w !== undefined)
-        .map((w) => (w as WasabeePoolWatcher).downloadFinished())
+        .map((w) => (w as AlgebraDymamicFeePoolWatcher).downloadFinished())
       Promise.allSettled(promises).then((promises) => {
         let failed = 0
         promises.forEach((p) => {
@@ -199,7 +199,7 @@ export class WasabeeExtractor {
         })
         this.started = true
         this.consoleLog(
-          `ExtractorWasabee is ready, ${failed}/${
+          `ExtractorAlgebraDymamicFee is ready, ${failed}/${
             promises.length
           } pools failed (${Math.round(performance.now() - startTime)}ms)`,
         )
@@ -208,7 +208,7 @@ export class WasabeeExtractor {
       this.consoleLog(
         `${
           this.multiCallAggregator.chainId
-        }: ExtractorAlg is started (${Math.round(
+        }: ExtractorAlgebraDymamicFee is started (${Math.round(
           performance.now() - startTime,
         )}ms)`,
       )
@@ -253,14 +253,18 @@ export class WasabeeExtractor {
       : [p.token1, p.token0]
 
     startTime = startTime || performance.now()
-    const expectedPoolAddress = this.computeWasabeeAddress(p.factory, t0, t1)
+    const expectedPoolAddress = this.computeAlgebraDymamicFeeAddress(
+      p.factory,
+      t0,
+      t1,
+    )
     if (addrL !== expectedPoolAddress.toLowerCase()) {
       this.consoleLog(`FakePool: ${p.address}`)
       this.otherFactoryPoolSet.add(addrL)
       return
     }
 
-    const watcher = new WasabeePoolWatcher(
+    const watcher = new AlgebraDymamicFeePoolWatcher(
       p.factory.provider,
       expectedPoolAddress,
       this.tickHelperContract,
@@ -290,7 +294,7 @@ export class WasabeeExtractor {
     })
     watcher.on('PoolCodeWasChanged', (w) => {
       this.poolMapUpdated.set(
-        (w as WasabeePoolWatcher).address.toLowerCase(),
+        (w as AlgebraDymamicFeePoolWatcher).address.toLowerCase(),
         w,
       )
     })
@@ -298,12 +302,12 @@ export class WasabeeExtractor {
   }
 
   getWatchersForTokens(tokensUnique: Token[]): {
-    prefetched: WasabeePoolWatcher[]
-    fetching: Promise<WasabeePoolWatcher | undefined>[]
+    prefetched: AlgebraDymamicFeePoolWatcher[]
+    fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[]
   } {
     const startTime = performance.now()
-    const prefetched: WasabeePoolWatcher[] = []
-    const fetching: Promise<WasabeePoolWatcher | undefined>[] = []
+    const prefetched: AlgebraDymamicFeePoolWatcher[] = []
+    const fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[] = []
     for (let i = 0; i < tokensUnique.length; ++i) {
       const t0 = tokensUnique[i]
       this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
@@ -326,12 +330,12 @@ export class WasabeeExtractor {
     tokensUnique1: Token[],
     tokensUnique2: Token[],
   ): {
-    prefetched: WasabeePoolWatcher[]
-    fetching: Promise<WasabeePoolWatcher | undefined>[]
+    prefetched: AlgebraDymamicFeePoolWatcher[]
+    fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[]
   } {
     const startTime = performance.now()
-    const prefetched: WasabeePoolWatcher[] = []
-    const fetching: Promise<WasabeePoolWatcher | undefined>[] = []
+    const prefetched: AlgebraDymamicFeePoolWatcher[] = []
+    const fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[] = []
     for (let i = 0; i < tokensUnique1.length; ++i) {
       const t0 = tokensUnique1[i]
       this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
@@ -351,21 +355,26 @@ export class WasabeeExtractor {
   }
 
   getWatchersForTokenPair(
-    factory: FactoryWasabeeFull,
+    factory: FactoryAlgebraDymamicFeeFull,
     t0: Token,
     t1: Token,
     startTime: number,
-  ): undefined | WasabeePoolWatcher | Promise<WasabeePoolWatcher | undefined> {
-    const addr = this.computeWasabeeAddress(factory, t0, t1)
+  ):
+    | undefined
+    | AlgebraDymamicFeePoolWatcher
+    | Promise<AlgebraDymamicFeePoolWatcher | undefined> {
+    const addr = this.computeAlgebraDymamicFeeAddress(factory, t0, t1)
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
     const promise = this.multiCallAggregator
-      .callValue(factory.address, WasabeeFactory.abi as Abi, 'poolByPair', [
-        t0.address,
-        t1.address,
-      ])
+      .callValue(
+        factory.address,
+        AlgebraDymamicFeeFactory.abi as Abi,
+        'poolByPair',
+        [t0.address, t1.address],
+      )
       .then(
         (checkedAddress) => {
           if (checkedAddress === '0x0000000000000000000000000000000000000000') {
@@ -393,7 +402,7 @@ export class WasabeeExtractor {
       const startTime = performance.now()
       const factoryAddress = await this.multiCallAggregator.callValue(
         address,
-        WasabeePool.abi as Abi,
+        AlgebraDymamicFeePool.abi as Abi,
         'factory',
       )
       const factory = this.factoryMap.get(
@@ -403,12 +412,12 @@ export class WasabeeExtractor {
         const [token0Address, token1Address] = await Promise.all([
           this.multiCallAggregator.callValue(
             address,
-            WasabeePool.abi as Abi,
+            AlgebraDymamicFeePool.abi as Abi,
             'token0',
           ),
           this.multiCallAggregator.callValue(
             address,
-            WasabeePool.abi as Abi,
+            AlgebraDymamicFeePool.abi as Abi,
             'token1',
           ),
         ])
@@ -470,15 +479,15 @@ export class WasabeeExtractor {
   }
 
   readonly addressCache: Map<string, Address> = new Map()
-  computeWasabeeAddress(
-    factory: FactoryWasabeeFull,
+  computeAlgebraDymamicFeeAddress(
+    factory: FactoryAlgebraDymamicFeeFull,
     tokenA: Token,
     tokenB: Token,
   ): Address {
     const key = `${tokenA.address}${tokenB.address}${factory.address}`
     const cached = this.addressCache.get(key)
     if (cached) return cached
-    const addr = getWasabeePoolAddress(
+    const addr = getAlgebraDymamicFeePoolAddress(
       factory.deployer,
       tokenA.address as Address,
       tokenB.address as Address,
@@ -489,7 +498,7 @@ export class WasabeeExtractor {
   }
 
   consoleLog(log: string) {
-    logger.info(`Wasabee-${this.multiCallAggregator.chainId}: ${log}`)
+    logger.info(`AlgebraDymamicFee-${this.multiCallAggregator.chainId}: ${log}`)
   }
 
   isStarted() {

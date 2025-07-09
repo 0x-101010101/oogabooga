@@ -20,7 +20,7 @@ import type {
   FactoryValantis,
   FactoryWeBera,
 } from '@oogabooga/extractor'
-import type { FactoryWasabee } from '@oogabooga/extractor/dist/Wasabee/types'
+import type { FactoryAlgebraDymamicFee } from '@oogabooga/extractor/src/AlgebraDymamicFee/types'
 import {
   ChainId,
   HONEY,
@@ -141,7 +141,9 @@ export function holdStationFactory(
   } as const
 }
 
-export function wasabeeFactory(chainId: WasabeeChainId): FactoryWasabee {
+export function wasabeeFactory(
+  chainId: WasabeeChainId,
+): FactoryAlgebraDymamicFee {
   return {
     address: WASABEE_FACTORY_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Wasabee,
@@ -391,7 +393,7 @@ export function factoryLaminarV3(): FactoryV3 {
   }
 }
 
-export function factoryGliquid(): FactoryAlgebra {
+export function factoryGliquid(): FactoryAlgebraDymamicFee {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].GLiquid,
     address: '0x10253594A832f967994b44f33411940533302ACb' satisfies Address,

@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import type { Log } from 'viem'
-import { WasabeePoolWatcher } from './WasabeePoolWatcher.js'
+import { AlgebraDymamicFeePoolWatcher } from './AlgebraDymamicFeePoolWatcher.js'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -17,17 +17,17 @@ export enum PoolSyncState {
 }
 
 export type QualityCheckerCallBackArg = {
-  ethalonPool: WasabeePoolWatcher
-  correctPool?: WasabeePoolWatcher
+  ethalonPool: AlgebraDymamicFeePoolWatcher
+  correctPool?: AlgebraDymamicFeePoolWatcher
   status: PoolSyncState
 }
 
 type QualityCheckerCallBack = (arg: QualityCheckerCallBackArg) => boolean
 
-export class WasabeeQualityChecker {
+export class AlgebraDymamicFeeQualityChecker {
   readonly checkAfterLogsNumber: number
   readonly callBack
-  checkingPools: Map<string, WasabeePoolWatcher> = new Map()
+  checkingPools: Map<string, AlgebraDymamicFeePoolWatcher> = new Map()
   poolsLogCounter: Map<string, number> = new Map()
   totalCheckCounter = 0
   totalMatchCounter = 0
@@ -38,9 +38,11 @@ export class WasabeeQualityChecker {
   }
 
   async check(
-    pool: WasabeePoolWatcher,
-    newPool: WasabeePoolWatcher,
-  ): Promise<[WasabeePoolWatcher | undefined, PoolSyncState, number, number]> {
+    pool: AlgebraDymamicFeePoolWatcher,
+    newPool: AlgebraDymamicFeePoolWatcher,
+  ): Promise<
+    [AlgebraDymamicFeePoolWatcher | undefined, PoolSyncState, number, number]
+  > {
     try {
       await newPool.updatePoolState()
       for (let i = 0; i < 3600; ++i) {
@@ -95,7 +97,7 @@ export class WasabeeQualityChecker {
     return [undefined, PoolSyncState.CheckFailed, 0, 0]
   }
 
-  processLog(l: Log, pool: WasabeePoolWatcher) {
+  processLog(l: Log, pool: AlgebraDymamicFeePoolWatcher) {
     const addr = l.address.toLowerCase()
     const checkingPool = this.checkingPools.get(addr)
     if (checkingPool) checkingPool.processLog(l)
@@ -104,7 +106,7 @@ export class WasabeeQualityChecker {
       if (counter < this.checkAfterLogsNumber)
         this.poolsLogCounter.set(addr, counter + 1)
       else {
-        const newPool = new WasabeePoolWatcher(
+        const newPool = new AlgebraDymamicFeePoolWatcher(
           pool.provider,
           pool.address,
           pool.tickHelperContract,

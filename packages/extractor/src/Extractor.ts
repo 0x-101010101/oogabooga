@@ -8,6 +8,8 @@ import {
   AlgebraPoolWatcher,
   type FactoryAlgebra,
 } from './Algebra'
+import { AlgebraDymamicFeeExtractor } from './AlgebraDymamicFee'
+import type { FactoryAlgebraDymamicFee } from './AlgebraDymamicFee/types'
 import {
   BalancerV2ExtractorComposableStablePool,
   BalancerV2ExtractorFxPool,
@@ -47,8 +49,6 @@ import { type FactoryV2, UniV2Extractor } from './UniV2Extractor/UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher'
 import { type FactoryValantis, ValantisExtractor } from './Valantis'
-import { WasabeeExtractor } from './Wasabee'
-import type { FactoryWasabee } from './Wasabee/types'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
@@ -62,7 +62,7 @@ export type ExtractorConfig = {
   factoryBrownFi?: BrownFiFactory
   factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
-  factoryWasabee?: FactoryWasabee
+  factoryAlgebraDynamicfee?: FactoryAlgebraDymamicFee[]
   factoriesIzumi?: FactoryIzumi[]
   // tickHelperContractIzumi: Address
   poolsBeradrome?: FactoryBeradrome[]
@@ -114,7 +114,7 @@ export class Extractor {
   extractorV3?: UniV3Extractor
   extractorBrownFi?: BrownFiExtractor
   extractorAlg?: AlgebraExtractor
-  extractorWasabee?: WasabeeExtractor
+  extractorAlgebraDynamicfee?: AlgebraDymamicFeeExtractor
   extractorIz?: IzumiExtractor
   extractorBeradrome?: BeradromeExtractor
   extractorBerp?: BerpExtractor
@@ -232,11 +232,11 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
-    if (args.factoryWasabee) {
-      this.extractorWasabee = new WasabeeExtractor(
+    if (args.factoryAlgebraDynamicfee) {
+      this.extractorAlgebraDynamicfee = new AlgebraDymamicFeeExtractor(
         this.client,
         args.tickHelperContractAlgebra,
-        [args.factoryWasabee],
+        args.factoryAlgebraDynamicfee,
         args.cacheDir,
         this.logFilter,
         this.multiCallAggregator,
@@ -439,7 +439,7 @@ export class Extractor {
         this.extractorV3?.start(),
         this.extractorBrownFi?.start(),
         this.extractorAlg?.start(),
-        this.extractorWasabee?.start(),
+        this.extractorAlgebraDynamicfee?.start(),
         this.extractorIz?.start(),
         this.extractorBeradrome?.start(),
         this.extractorBex?.start(),
@@ -603,12 +603,13 @@ export class Extractor {
             .fetching,
         )
       }
-      if (this.extractorWasabee) {
+      if (this.extractorAlgebraDynamicfee) {
         fetching = fetching.concat(
-          this.extractorWasabee.getWatchersForTokens(baseUnique).fetching,
+          this.extractorAlgebraDynamicfee.getWatchersForTokens(baseUnique)
+            .fetching,
         )
         fetching = fetching.concat(
-          this.extractorWasabee.getWatchersBetweenTokenSets(
+          this.extractorAlgebraDynamicfee.getWatchersBetweenTokenSets(
             baseUnique,
             addUnique,
           ).fetching,
@@ -776,9 +777,9 @@ export class Extractor {
         )
         fetchingAll = fetchingAll.concat(fetching)
       }
-      if (this.extractorWasabee) {
+      if (this.extractorAlgebraDynamicfee) {
         const { prefetched, fetching } =
-          this.extractorWasabee.getWatchersBetweenTokenSets(
+          this.extractorAlgebraDynamicfee.getWatchersBetweenTokenSets(
             tokens1Unique,
             tokens2Unique,
           )
@@ -986,8 +987,8 @@ export class Extractor {
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
-    const poolsWasabee = this.extractorWasabee
-      ? this.extractorWasabee.getCurrentPoolCodes()
+    const poolsAlgebraDynamicfee = this.extractorAlgebraDynamicfee
+      ? this.extractorAlgebraDynamicfee.getCurrentPoolCodes()
       : []
     const poolsIz = this.extractorIz
       ? this.extractorIz.getCurrentPoolCodes()
@@ -1034,7 +1035,7 @@ export class Extractor {
     return pools2
       .concat(pools3)
       .concat(poolsAlg)
-      .concat(poolsWasabee)
+      .concat(poolsAlgebraDynamicfee)
       .concat(poolsIz)
       .concat(poolsBeradrome)
       .concat(poolsBex)
@@ -1063,7 +1064,8 @@ export class Extractor {
     const pools2 = this.extractorV2?.getUpdatedPoolCodes() ?? []
     const pools3 = this.extractorV3?.getUpdatedPoolCodes() ?? []
     const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
-    const poolsWasabee = this.extractorWasabee?.getUpdatedPoolCodes() ?? []
+    const poolsAlgebraDynamicfee =
+      this.extractorAlgebraDynamicfee?.getUpdatedPoolCodes() ?? []
     // TODO: add updated pool codes for Izumi
     // TODO: add updated pool codes for Beradrome
     // TODO: addd updated pool codes for Bex
@@ -1077,7 +1079,7 @@ export class Extractor {
     // TODO: add updated pool codes for Panda
     // TODO: add updated pool codes for OrigamiV2
     // TODO: add updated pool codes for Pendle
-    return pools2.concat(pools3).concat(poolsAlg).concat(poolsWasabee)
+    return pools2.concat(pools3).concat(poolsAlg).concat(poolsAlgebraDynamicfee)
   }
 
   isStarted(): boolean {
@@ -1087,7 +1089,10 @@ export class Extractor {
       return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false
-    if (this.extractorWasabee && !this.extractorWasabee.isStarted())
+    if (
+      this.extractorAlgebraDynamicfee &&
+      !this.extractorAlgebraDynamicfee.isStarted()
+    )
       return false
     if (this.extractorIz && !this.extractorIz.isStarted()) return false
     if (this.extractorBeradrome && !this.extractorBeradrome.isStarted())

@@ -13,15 +13,15 @@ import { decodeEventLog, erc20Abi, type Log, zeroAddress } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
+import { AlgebraDymamicFeePoolAbi } from './AlgebraDymamicFee.abi.js'
+import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
 import {
-  type WasabeePoolSelfState,
-  WasabeePoolWatcherStatus,
-  type WasabeeSupportedChainIds,
+  type AlgebraDymamicFeePoolSelfState,
+  AlgebraDymamicFeePoolWatcherStatus,
+  type AlgebraDymamicFeeSupportedChainIds,
 } from './types.js'
-import { WasabeePoolAbi } from './Wasabee.abi.js'
-import { WasabeePoolEventsAbi } from './WasabeeEvents.js'
 
-export class WasabeePoolWatcher extends EventEmitter {
+export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   address: Address
   tickHelperContract: Address
   token0: Token
@@ -31,17 +31,18 @@ export class WasabeePoolWatcher extends EventEmitter {
   plugin: Address
   pluginFee = 0
 
-  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
+  provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
-  state?: WasabeePoolSelfState
+  state?: AlgebraDymamicFeePoolSelfState
   updatePoolStateGuard = false
   busyCounter?: Counter
   private lastPoolCode?: PoolCode
-  status: WasabeePoolWatcherStatus = WasabeePoolWatcherStatus.Nothing
+  status: AlgebraDymamicFeePoolWatcherStatus =
+    AlgebraDymamicFeePoolWatcherStatus.Nothing
 
   constructor(
-    provider: ChainLiquidityProviders<WasabeeSupportedChainIds>,
+    provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>,
     address: Address,
     tickHelperContract: Address,
     token0: Token,
@@ -90,12 +91,12 @@ export class WasabeePoolWatcher extends EventEmitter {
           } = await this.client.callSameBlock([
             {
               address: this.address,
-              abi: WasabeePoolAbi,
+              abi: AlgebraDymamicFeePoolAbi,
               functionName: 'globalState',
             },
             {
               address: this.address,
-              abi: WasabeePoolAbi,
+              abi: AlgebraDymamicFeePoolAbi,
               functionName: 'liquidity',
             },
             {
@@ -112,7 +113,7 @@ export class WasabeePoolWatcher extends EventEmitter {
             },
             {
               address: this.address,
-              abi: WasabeePoolAbi,
+              abi: AlgebraDymamicFeePoolAbi,
               functionName: 'fee',
               args: [],
             },
@@ -132,14 +133,16 @@ export class WasabeePoolWatcher extends EventEmitter {
           }
           this._poolWasChanged()
 
-          if (this.getStatus() === WasabeePoolWatcherStatus.Nothing) {
+          if (this.getStatus() === AlgebraDymamicFeePoolWatcherStatus.Nothing) {
             this.wordLoadManager.once('ticksChanged', () => {
-              if (this.getStatus() === WasabeePoolWatcherStatus.Nothing)
-                this.setStatus(WasabeePoolWatcherStatus.Something)
+              if (
+                this.getStatus() === AlgebraDymamicFeePoolWatcherStatus.Nothing
+              )
+                this.setStatus(AlgebraDymamicFeePoolWatcherStatus.Something)
             })
           }
           this.wordLoadManager.once('isUpdated', () => {
-            this.setStatus(WasabeePoolWatcherStatus.All)
+            this.setStatus(AlgebraDymamicFeePoolWatcherStatus.All)
             this.emit('isUpdated')
           })
           this.wordLoadManager.onPoolTickChange(this.state.tick, true)
@@ -147,7 +150,7 @@ export class WasabeePoolWatcher extends EventEmitter {
         }
       } catch (e) {
         logger.extractorError(`Alg Pool ${this.address} update failed`, e)
-        this.setStatus(WasabeePoolWatcherStatus.Failed)
+        this.setStatus(AlgebraDymamicFeePoolWatcherStatus.Failed)
       }
       if (this.busyCounter) this.busyCounter.dec()
       this.updatePoolStateGuard = false
@@ -166,7 +169,7 @@ export class WasabeePoolWatcher extends EventEmitter {
 
     if (l.blockNumber == null) return 'Error!'
     const data = decodeEventLog({
-      abi: WasabeePoolEventsAbi,
+      abi: AlgebraDymamicFeePoolEventsAbi,
       data: l.data,
       topics: l.topics,
     })
@@ -345,20 +348,20 @@ export class WasabeePoolWatcher extends EventEmitter {
     )
   }
 
-  getStatus(): WasabeePoolWatcherStatus {
+  getStatus(): AlgebraDymamicFeePoolWatcherStatus {
     return this.status
   }
 
-  setStatus(status: WasabeePoolWatcherStatus) {
+  setStatus(status: AlgebraDymamicFeePoolWatcherStatus) {
     if (status === this.status) return
     this.status = status
     if (
-      status === WasabeePoolWatcherStatus.Failed &&
+      status === AlgebraDymamicFeePoolWatcherStatus.Failed &&
       this.downloadFinishedPromiseReject
     )
       this.downloadFinishedPromiseReject()
     if (
-      status === WasabeePoolWatcherStatus.All &&
+      status === AlgebraDymamicFeePoolWatcherStatus.All &&
       this.downloadFinishedPromiseResolve
     )
       this.downloadFinishedPromiseResolve()
@@ -368,8 +371,10 @@ export class WasabeePoolWatcher extends EventEmitter {
   downloadFinishedPromiseResolve?: () => void
   downloadFinishedPromiseReject?: () => void
   async downloadFinished(): Promise<void> {
-    if (this.status === WasabeePoolWatcherStatus.All) return Promise.resolve()
-    if (this.status === WasabeePoolWatcherStatus.Failed) return Promise.reject()
+    if (this.status === AlgebraDymamicFeePoolWatcherStatus.All)
+      return Promise.resolve()
+    if (this.status === AlgebraDymamicFeePoolWatcherStatus.Failed)
+      return Promise.reject()
     if (this.downloadFinishedPromise !== undefined)
       return this.downloadFinishedPromise
     this.downloadFinishedPromise = new Promise((resolve, reject) => {

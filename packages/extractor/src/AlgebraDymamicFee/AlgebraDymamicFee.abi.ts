@@ -1,4 +1,4 @@
-export const WasabeePoolAbi = [
+export const AlgebraDymamicFeePoolAbi = [
   {
     inputs: [],
     name: 'alreadyInitialized',

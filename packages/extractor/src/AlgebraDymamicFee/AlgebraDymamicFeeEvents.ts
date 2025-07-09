@@ -1,6 +1,6 @@
 import { parseAbiItem } from 'abitype'
 
-export const WasabeePoolEventsAbi = [
+export const AlgebraDymamicFeePoolEventsAbi = [
   parseAbiItem(
     'event Mint(address sender, address indexed owner, int24 indexed bottomTick, int24 indexed topTick, uint128 liquidityAmount, uint256 amount0, uint256 amount1)',
   ),

@@ -6,15 +6,15 @@ import {
 import type { Address } from 'abitype'
 import type { Hex } from 'viem'
 
-export interface FactoryWasabee {
+export interface FactoryAlgebraDymamicFee {
   address: Address
-  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
+  provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
 }
 
-export interface FactoryWasabeeFull {
+export interface FactoryAlgebraDymamicFeeFull {
   address: Address
   deployer: Address
-  provider: ChainLiquidityProviders<WasabeeSupportedChainIds>
+  provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
   initCodeHash: Hex
 }
 
@@ -22,7 +22,7 @@ export interface PoolInfo {
   address: Address
   token0: Token
   token1: Token
-  factory: FactoryWasabeeFull
+  factory: FactoryAlgebraDymamicFeeFull
 }
 
 export enum LogsProcessing {
@@ -38,14 +38,14 @@ export interface PoolCacheRecord {
   factory: Address
 }
 
-export enum WasabeePoolWatcherStatus {
+export enum AlgebraDymamicFeePoolWatcherStatus {
   Failed = 'Failed',
   Nothing = 'Nothing',
   Something = 'Something',
   All = 'All',
 }
 
-export interface WasabeePoolSelfState {
+export interface AlgebraDymamicFeePoolSelfState {
   blockNumber: number
   fee: number // in 1/1_000_000
   reserve0: bigint
@@ -55,9 +55,10 @@ export interface WasabeePoolSelfState {
   sqrtPriceX96: bigint
 }
 
-export const WasabeeSupportedChainIds = [
+export const AlgebraDymamicFeeSupportedChainIds = [
   ChainId.BERACHAIN,
   ChainId.HYPER_EVM,
 ] as const
 
-export type WasabeeSupportedChainIds = (typeof WasabeeSupportedChainIds)[number]
+export type AlgebraDymamicFeeSupportedChainIds =
+  (typeof AlgebraDymamicFeeSupportedChainIds)[number]
