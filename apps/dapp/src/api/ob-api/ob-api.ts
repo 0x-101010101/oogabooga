@@ -380,7 +380,8 @@ export const getSwapEvents = async (
     address?: Address
     hash?: Hex
     token?: Address
-  } = { page, size }
+    chainId: SupportedChainIds
+  } = { page, size, chainId }
   if (address) {
     $query.address = address
   }
@@ -458,7 +459,9 @@ export const checkAddress = async (address: Address) => {
 export const getGeneralAnalytics = async (chainId: SupportedChainIds) => {
   const indexerClient = getIndexerClient(chainId)
   const { data, error } = await indexerClient.indexer.analytics.general.get({
-    $query: {},
+    $query: {
+      chainId,
+    },
   })
 
   if (error) {
@@ -480,13 +483,13 @@ export const getUsersStats = async (
   const [totalUsersResult, newUsersResult, returningUsersResult] =
     await Promise.all([
       indexerClient.indexer.analytics.users.total.get({
-        $query: { interval },
+        $query: { interval, chainId },
       }),
       indexerClient.indexer.analytics.users.new.get({
-        $query: { interval },
+        $query: { interval, chainId },
       }),
       indexerClient.indexer.analytics.users.returning.get({
-        $query: { interval },
+        $query: { interval, chainId },
       }),
     ])
 
@@ -528,7 +531,7 @@ export const getTransactionsStats = async (
   const indexerClient = getIndexerClient(chainId)
   const { data: transactionsData, error: transactionsError } =
     await indexerClient.indexer.analytics['transactions'].get({
-      $query: { interval },
+      $query: { interval, chainId },
     })
 
   if (transactionsError) {
@@ -549,7 +552,7 @@ export const getTokenVolumeStats = async (
   const indexerClient = getIndexerClient(chainId)
   const { data: volumeData, error: volumeError } =
     await indexerClient.indexer.analytics['tokens-volume'].get({
-      $query: { interval },
+      $query: { interval, chainId },
     })
 
   if (volumeError) {
