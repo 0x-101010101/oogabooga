@@ -935,6 +935,13 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorValantis) {
+        const { prefetched } = this.extractorValantis.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
