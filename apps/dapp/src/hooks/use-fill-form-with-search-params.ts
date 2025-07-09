@@ -23,9 +23,14 @@ const setTokenFromParams = (
 ) => {
   if (!tokenAddressParam) return currentToken.address
 
+  // biome-ignore lint/suspicious/noConsole: <explanation>
+  console.log('tokens', { tokens })
   const paramToken = tokens.find((token) =>
     isEqualAddress(token.address, tokenAddressParam),
   )
+
+  // biome-ignore lint/suspicious/noConsole: <explanation>
+  console.log('setTokenFromParams', { paramToken })
   if (paramToken && !isEqualAddress(paramToken.address, currentToken.address)) {
     setToken(paramToken)
     return paramToken.address
