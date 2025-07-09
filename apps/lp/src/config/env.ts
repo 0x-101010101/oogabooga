@@ -1,5 +1,5 @@
 import type { Address } from 'viem'
-import { berachainTestnetbArtio } from 'viem/chains'
+import { berachain } from 'viem/chains'
 
 type ConfigType = {
   POSTHOG_HOST: string
@@ -12,8 +12,9 @@ type ConfigType = {
   BOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
   UNSTAKE_VESTING_BASE_UNIT: number
-  CHAIN_ID: number
 }
+
+export const DEFAULT_CHAIN_ID = berachain.id
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 
@@ -32,7 +33,6 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   OOGA_REWARDS_ADDRESS: '0x83D676CdE6C1B9E3004b8984e223567A321E82c0',
   // UNSTAKE_VESTING_BASE_UNIT: 60, // number of seconds in an hour - contract intervals are set to hours
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
-  CHAIN_ID: berachainTestnetbArtio.id,
 }
 
 const PRODUCTION_CONFIG: ConfigType = {
@@ -46,7 +46,6 @@ const PRODUCTION_CONFIG: ConfigType = {
   BOOGA_TOKEN_ADDRESS: '0xf1614E3DFf809CAA5360a1B0609A7BAf39943445',
   OOGA_REWARDS_ADDRESS: '0x1F58d9B7abe665488191A0b4fe963d34A8d76956',
   UNSTAKE_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
-  CHAIN_ID: berachainTestnetbArtio.id,
 }
 
 export const CONFIG = IS_DEV_ENV ? DEVELOPMENT_CONFIG : PRODUCTION_CONFIG
