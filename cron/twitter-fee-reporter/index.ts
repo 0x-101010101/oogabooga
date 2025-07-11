@@ -37,8 +37,6 @@ const client = new Client({
   ponderDb,
 })
 
-logger.info('Creating tweet')
-
 client
   .start()
   .then(() => {
@@ -46,6 +44,6 @@ client
     process.exit(0)
   })
   .catch((e) => {
-    logger.error('Error encountered during tweet creation', e)
+    logger.error(`Error encountered during tweet creation: ${e}`)
     process.exit(-1)
   })

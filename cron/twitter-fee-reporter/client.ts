@@ -26,7 +26,7 @@ export class Client {
     this.dryRun = options.dryRun
     this.ponderDb = options.ponderDb
     this.oogaToken = sourceChainConfigs[NODE_ENV][80094].oogaTokenAddress
-    logger.info('Ooga token: %s', this.oogaToken)
+    logger.info(`Ooga token: ${this.oogaToken}`)
   }
 
   private async getFees(): Promise<bigint> {
@@ -46,14 +46,14 @@ export class Client {
         ),
       )
 
-    logger.info('Fees', { fees })
+    logger.info(`Fees: ${fees[0].sum}`)
     return BigInt(fees[0].sum ?? 0n)
   }
 
   private async createTweet(fees: bigint) {
-    const text = `Oogabooga fees for the last 7 days: ${formatEther(fees)} OOGA`
+    const text = `Oogabooga fees for the last 7 days: ${Number.parseFloat(formatEther(fees)).toFixed(2)} OOGA`
     if (this.dryRun) {
-      logger.info('Dry run: Would have created tweet', { text })
+      logger.info(`Dry run: Would have created tweet: ${text}`)
       return text
     }
     try {
