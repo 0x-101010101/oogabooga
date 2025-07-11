@@ -36,6 +36,7 @@ import {
   PendleMarketRPool,
   PendleSYRPool,
   type RToken,
+  StablePairRPool,
   UniV3Pool,
   ValantisRPool,
   WeBeraRPool,
@@ -72,6 +73,7 @@ import {
   type PoolCode,
   UniV3PoolCode,
   ValantisPoolCode,
+  VelodromePoolCode,
   WeBeraPoolCode,
   YBeraPoolCode,
 } from './pool-codes/index.js'
@@ -105,6 +107,7 @@ enum PoolTypeIndex {
   YBera = 26,
   Nabla = 27,
   Valantis = 29,
+  Velodrome = 30,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -595,6 +598,17 @@ export function serializePoolsBinary(
         )
         stream.bigUInt(p.minThresholdToken1, p.address, 'minThresholdToken1')
         stream.bigUInt(p.maxThresholdToken1, p.address, 'maxThresholdToken1')
+      } else if (pc instanceof VelodromePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Velodrome)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.uint16(Math.floor(p.fee * SMALL_FEE_FRACTION))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint8(p instanceof StablePairRPool ? 1 : 0)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -791,6 +805,14 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Valantis: {
         pools[i++] = new ValantisPoolCode(
           readValantisRPool(stream, tokensArray),
+        )
+        break
+      }
+      case PoolTypeIndex.Velodrome: {
+        pools[i++] = readVelodrome(
+          stream,
+          tokensArray,
+          liquidityProvider as ChainLiquidityProviders,
         )
         break
       }
@@ -1532,6 +1554,30 @@ function readValantisRPool(
     minThresholdToken1,
     maxThresholdToken1,
   )
+}
+
+function readVelodrome(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+  liquidityProvider: ChainLiquidityProviders,
+): VelodromePoolCode {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const fee = stream.uint24() / SMALL_FEE_FRACTION
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const isStable = stream.uint8() > 0
+  return VelodromePoolCode.from({
+    address,
+    token0,
+    token1,
+    fee,
+    reserve0,
+    reserve1,
+    isStable,
+    liquidityProvider,
+  })
 }
 
 export function comparePoolArrays(

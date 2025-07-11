@@ -35,6 +35,7 @@ export function getBlockNumberCall(client: PublicClient) {
     address: getMulticall3Address(client),
     abi: multicall3BlockNumberAbi,
     functionName: 'getBlockNumber',
+    args: [],
   } as const
 }
 
@@ -133,21 +134,28 @@ export const getWalletClient = (
 
 export const multicallWithBlock = async <
   const contracts extends readonly unknown[],
+  allowFailure extends boolean = true,
 >(
   client: PublicClient,
-  args: MulticallParameters<contracts, false>,
+  args: MulticallParameters<contracts, allowFailure>,
 ) => {
+  const blockNumberCall = getBlockNumberCall(client)
   const [blockNumber, ...results] = await client.multicall({
     ...args,
-    allowFailure: false,
     // @ts-ignore
-    contracts: [getBlockNumberCall(client), ...args.contracts],
+    contracts: [blockNumberCall, ...args.contracts],
   })
   return {
-    blockNumber: blockNumber as bigint,
-    results: results as MulticallReturnType<contracts, false>,
+    blockNumber: blockNumber as MulticallReturnType<
+      (typeof blockNumberCall)[],
+      allowFailure
+    >[0],
+    results: results as MulticallReturnType<contracts, allowFailure>,
   } satisfies {
-    blockNumber: bigint
-    results: MulticallReturnType<contracts, false>
+    blockNumber: MulticallReturnType<
+      (typeof blockNumberCall)[],
+      allowFailure
+    >[0]
+    results: MulticallReturnType<contracts, allowFailure>
   }
 }

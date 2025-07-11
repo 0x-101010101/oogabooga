@@ -29,6 +29,7 @@ import {
   factoryHyperSwapV2,
   factoryHyperSwapV3,
   factoryIBera,
+  factoryKittenSwap,
   factoryKittenSwapV3,
   factoryLaminarV2,
   factoryLaminarV3,
@@ -175,6 +176,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryValantis: factoryValantis(),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [factoryGliquid()],
+    factoryVelodrome: [factoryKittenSwap()],
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

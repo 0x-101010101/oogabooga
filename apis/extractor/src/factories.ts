@@ -1,6 +1,7 @@
 import type {
   BrownFiFactory,
   FactoryAlgebra,
+  FactoryAlgebraDymamicFee,
   FactoryBalancerV2,
   FactoryBeradrome,
   FactoryBerp,
@@ -18,9 +19,9 @@ import type {
   FactoryV2,
   FactoryV3,
   FactoryValantis,
+  FactoryVelodrome,
   FactoryWeBera,
 } from '@oogabooga/extractor'
-import type { FactoryAlgebraDymamicFee } from '@oogabooga/extractor/src/AlgebraDymamicFee/types'
 import {
   ChainId,
   HONEY,
@@ -400,6 +401,18 @@ export function factoryGliquid(): FactoryAlgebraDymamicFee {
   }
 }
 
+export function factoryKittenSwap(): FactoryVelodrome {
+  return {
+    address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
+    initCodeHash:
+      '0xbdd90b67daecac120b3b831801afaa16a451740b3f12d29c57685e9357d87f3a',
+    stableLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapStable,
+    volatileLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapVolatile,
+  }
+}
+
 export function factoryHypercat(): FactoryAlgebra {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hypercat,
@@ -410,7 +423,7 @@ export function factoryHypercat(): FactoryAlgebra {
 export function factoryKittenSwapV3(): FactoryV3 {
   return {
     address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3,
     feeSpacingMap: {
       200: 1,
       2500: 200,

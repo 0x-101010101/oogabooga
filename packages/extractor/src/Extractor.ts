@@ -49,6 +49,7 @@ import { type FactoryV2, UniV2Extractor } from './UniV2Extractor/UniV2Extractor'
 import { type FactoryV3, UniV3Extractor } from './UniV3Extractor'
 import { UniV3PoolWatcher } from './UniV3PoolWatcher'
 import { type FactoryValantis, ValantisExtractor } from './Valantis'
+import { type FactoryVelodrome, VelodromeExtractor } from './Velodrome'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
@@ -84,6 +85,7 @@ export type ExtractorConfig = {
   factoryObric?: FactoryObric
   factoryStaticPool?: FactoryStaticPool
   factoryValantis?: FactoryValantis
+  factoryVelodrome?: FactoryVelodrome[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -135,6 +137,7 @@ export class Extractor {
   extractorStaticPool?: StaticPoolExtractor
   extractorNabla?: NablaExtractor
   extractorValantis?: ValantisExtractor
+  extractorVelodrome?: VelodromeExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -424,6 +427,15 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryVelodrome) {
+      this.extractorVelodrome = new VelodromeExtractor(
+        this.client,
+        args.factoryVelodrome,
+        this.logFilter,
+        this.tokenManager,
+        this.cacheDir,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -460,6 +472,7 @@ export class Extractor {
         this.extractorStaticPool?.start(),
         this.extractorNabla?.start(),
         this.extractorValantis?.start(),
+        this.extractorVelodrome?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -697,6 +710,13 @@ export class Extractor {
       // Pendle no prefetch required
       // Obric no prefetch
       // StaticPools no prefretch
+      // TODO: Add prefetch for Velodrome
+      if (this.extractorVelodrome) {
+        fetching.push(
+          ...this.extractorVelodrome.getPoolsForTokens(baseUnique).fetching,
+        )
+        // AddUnique no longer needed
+      }
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
     } catch (e) {
@@ -942,6 +962,15 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorVelodrome) {
+        const { prefetched, fetching } =
+          this.extractorVelodrome.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(...fetching)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -1038,6 +1067,7 @@ export class Extractor {
     const poolsStatic = this.extractorStaticPool?.getCurrentPoolCodes() ?? []
     const poolsNabla = this.extractorNabla?.getCurrentPoolCodes() ?? []
     const poolsValantis = this.extractorValantis?.getCurrentPoolCodes() ?? []
+    const poolsVelodrome = this.extractorVelodrome?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1064,6 +1094,7 @@ export class Extractor {
       .concat(poolsStatic)
       .concat(poolsNabla)
       .concat(poolsValantis)
+      .concat(poolsVelodrome)
   }
 
   // side effect: updated pools list is cleared
@@ -1141,6 +1172,8 @@ export class Extractor {
       return false
     if (this.extractorNabla && !this.extractorNabla.isStarted) return false
     if (this.extractorValantis && !this.extractorValantis.isStarted())
+      return false
+    if (this.extractorVelodrome && !this.extractorVelodrome.isStarted())
       return false
 
     return true

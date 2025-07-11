@@ -1,2 +1,2 @@
 export * from './BexExtractor'
-export * from './types'
+export type { EventType, FactoryBex } from './types'

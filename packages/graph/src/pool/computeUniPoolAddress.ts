@@ -47,6 +47,36 @@ export const computeSushiSwapV2PoolAddress = ({
   })
 }
 
+export const computeVelodromePoolAddress = ({
+  factoryAddress,
+  tokenA,
+  tokenB,
+  isStable,
+  initCodeHashManualOverride,
+}: {
+  factoryAddress: Address
+  tokenA: Token
+  tokenB: Token
+  isStable: boolean
+  initCodeHashManualOverride: Hex
+}): Address => {
+  const [token0, token1] = tokenA.sortsBefore(tokenB)
+    ? [tokenA, tokenB]
+    : [tokenB, tokenA] // does safety checks
+  invariant(token0.chainId === token1.chainId, 'CHAIN_ID')
+  return getContractAddress({
+    from: factoryAddress as Address,
+    opcode: 'CREATE2',
+    salt: keccak256(
+      encodePacked(
+        ['address', 'address', 'bool'],
+        [token0.address, token1.address, isStable],
+      ),
+    ),
+    bytecodeHash: initCodeHashManualOverride,
+  })
+}
+
 /**
  * The default factory enabled fee amounts, denominated in hundredths of bips.
  */

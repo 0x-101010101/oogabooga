@@ -52,9 +52,11 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HybraV3: 'HybraV3',
     GLiquid: 'GLiquid',
     Hypercat: 'Hypercat',
-    KittenSwapV3: 'KittenSwapV3',
+    KittenswapV3: 'KittenswapV3',
     NativeWrap: 'NativeWrap',
     Valantis: 'Valantis',
+    KittenswapStable: 'KittenswapStable',
+    KittenswapVolatile: 'KittenswapVolatile',
   },
 } as const
 

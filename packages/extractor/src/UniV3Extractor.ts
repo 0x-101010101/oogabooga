@@ -422,12 +422,12 @@ export class UniV3Extractor {
     if (this.emptyAddressSet.has(addr)) return
     const factoryAbi =
       factory.provider ===
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
         ? KITTENSWAPV3_FACTORY_ABI
         : IUniswapV3Factory.abi
     const feeOrTickSpacing =
       factory.provider ===
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
         ? factory.feeSpacingMap?.[fee]
         : fee
     invariant(feeOrTickSpacing, 'Tick spacing not found')

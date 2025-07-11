@@ -146,7 +146,7 @@ export class UniV3PoolWatcher extends EventEmitter {
         for (;;) {
           const abi =
             this.provider ===
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenSwapV3
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
               ? slot0KittenSwapV3PoolAbi
               : slot0Abi
           const {
