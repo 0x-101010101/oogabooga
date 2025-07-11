@@ -1,0 +1,21 @@
+{
+  "name": "@cron/stablecoin-volumizer",
+  "module": "index.ts",
+  "scripts": {
+    "start": "bun run index.ts 2>&1 | bunx pino-pretty",
+    "build:bin": "bun build index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "dependencies": {
+    "viem": "2.31.4",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/swap-helper": "workspace:*"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "type": "module"
+}

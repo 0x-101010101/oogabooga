@@ -22,6 +22,14 @@ export const isCommonConfigSupportedChainId = (
     chainId as CommonConfigSupportedChainId,
   )
 
+export const VOLUMIZER_SUPPORTED_CHAINS = [ChainId.HYPER_EVM] as const
+export type VolumizerSupportedChainId =
+  (typeof VOLUMIZER_SUPPORTED_CHAINS)[number]
+export const isVolumizerSupportedChainId = (
+  chainId: number,
+): chainId is VolumizerSupportedChainId =>
+  VOLUMIZER_SUPPORTED_CHAINS.includes(chainId as VolumizerSupportedChainId)
+
 export type CommonConfig = {
   obFeeVault: Address
   obFeeManager: Address
