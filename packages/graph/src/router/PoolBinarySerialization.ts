@@ -1564,7 +1564,7 @@ function readVelodrome(
   const address = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / SMALL_FEE_FRACTION
+  const fee = stream.uint16() / SMALL_FEE_FRACTION
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
   const isStable = stream.uint8() > 0
