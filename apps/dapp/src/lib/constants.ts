@@ -79,7 +79,7 @@ export const DEFAULT_FROM_TOKEN = (
         isNative: true,
         address: zeroAddress,
         tags: ['bluechip'],
-        tokenURI: 'https://app.hyperliquid.xyz/coins/HYPE.svg',
+        tokenURI: 'https://images.oogabooga.io/whype.png',
         onTwap: false,
       }
     : {
