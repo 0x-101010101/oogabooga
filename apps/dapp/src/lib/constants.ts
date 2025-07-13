@@ -78,8 +78,8 @@ export const DEFAULT_FROM_TOKEN = (
         name: 'Hyperliquid',
         isNative: true,
         address: zeroAddress,
-        tokenURI: '',
         tags: ['bluechip'],
+        tokenURI: 'https://app.hyperliquid.xyz/coins/HYPE.svg',
         onTwap: false,
       }
     : {
