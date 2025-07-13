@@ -10,11 +10,7 @@ watchPatterns = [
 ]
 
 [deploy]
-cronSchedule = "*/15 * * * *"
 region = "europe-west4"
-
-[environments.pr.deploy]
-cronSchedule = ""
 
 [environments.pr.build]
 dockerfilePath = "./infra/dummy/Dockerfile.cron"

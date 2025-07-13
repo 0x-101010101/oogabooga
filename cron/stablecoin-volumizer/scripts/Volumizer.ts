@@ -13,6 +13,7 @@ import {
   erc20Abi,
   formatUnits,
   type Hex,
+  maxUint256,
 } from 'viem'
 import { VolumizerAbi } from '../abi/VolumizerAbi'
 import {
@@ -21,6 +22,7 @@ import {
   MAX_SLIPPAGE,
   PRICE_IMPACT_THRESHOLD,
   ROUTER_API_URL,
+  SLEEP_INTERVAL_MS,
   STABLE_SWAP_AMOUNT,
 } from '../config'
 
@@ -59,15 +61,74 @@ export class Volumizer {
     this.chainId = options.chainId
   }
 
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
   async start() {
     try {
-      await this.executeVolumizer()
-      logger.info('Fees conversion cron job has finished successfully')
-    } catch (err) {
-      logger.error(
-        'Error encountered while running fees conversion and deposit cron job',
-        err,
+      logger.info(
+        `Starting volumizer with ${SLEEP_INTERVAL_MS}ms sleep interval`,
       )
+
+      logger.info('Approving stable token for volumizer')
+
+      const { request: approveRequest } =
+        await this.publicClient.simulateContract({
+          account: this.walletClient.account,
+          address: this.stableToken,
+          abi: erc20Abi,
+          functionName: 'approve',
+          args: [this.volumizer, maxUint256],
+        })
+
+      const { gas, maxFeePerGas, maxPriorityFeePerGas } =
+        await getGasParameters(
+          {
+            abi: erc20Abi,
+            functionName: 'approve',
+            args: [this.volumizer, maxUint256],
+          },
+          this.publicClient,
+          this.walletClient,
+          this.stableToken,
+        )
+
+      approveRequest.gas = gas
+      approveRequest.maxFeePerGas = maxFeePerGas
+      approveRequest.maxPriorityFeePerGas = maxPriorityFeePerGas
+
+      const approveHash = await this.walletClient.writeContract(approveRequest)
+      const { status: approveStatus } =
+        await this.walletClient.waitForTransactionReceipt({
+          hash: approveHash,
+        })
+
+      if (approveStatus === 'success') {
+        logger.info(`Approval transaction ${approveHash} successful`)
+      } else {
+        logger.error(`Approval transaction ${approveHash} failed`)
+        throw new Error('Approval transaction failed')
+      }
+
+      while (true) {
+        try {
+          await this.executeVolumizer()
+          logger.info(
+            `Volumizer execution completed. Sleeping for ${SLEEP_INTERVAL_MS}ms`,
+          )
+          await this.sleep(SLEEP_INTERVAL_MS)
+        } catch (err) {
+          logger.error(
+            'Error encountered while running volumizer execution',
+            err,
+          )
+          logger.info(`Sleeping for ${SLEEP_INTERVAL_MS}ms before retry`)
+          await this.sleep(SLEEP_INTERVAL_MS)
+        }
+      }
+    } catch (err) {
+      logger.error(`Fatal error encountered while running volumizer: ${err}`)
     }
   }
 
@@ -88,7 +149,7 @@ export class Volumizer {
         to: this.volumizer,
         chainId: this.chainId,
         routerApiUrl: ROUTER_API_URL,
-        maxSlippage: MAX_SLIPPAGE,
+        maxSlippage: 0,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })
 
@@ -128,68 +189,13 @@ export class Volumizer {
         return
       }
 
+      const minReceivedAmount = STABLE_SWAP_AMOUNT - diff
+
       const contractParams = this.buildContractCallData(
         firstSwapRoute,
         secondSwapRoute,
+        minReceivedAmount,
       )
-
-      // Check current allowance first
-      const currentAllowance = await this.publicClient.readContract({
-        address: this.stableToken,
-        abi: erc20Abi,
-        functionName: 'allowance',
-        args: [this.walletClient.account.address, this.volumizer],
-      })
-
-      // Only approve if current allowance is insufficient
-      if (currentAllowance < STABLE_SWAP_AMOUNT) {
-        logger.info('Approving stable token for volumizer')
-
-        const { request: approveRequest } =
-          await this.publicClient.simulateContract({
-            account: this.walletClient.account,
-            address: this.stableToken,
-            abi: erc20Abi,
-            functionName: 'approve',
-            args: [this.volumizer, STABLE_SWAP_AMOUNT],
-          })
-
-        if (!DRY_RUN) {
-          const { gas, maxFeePerGas, maxPriorityFeePerGas } =
-            await getGasParameters(
-              {
-                abi: erc20Abi,
-                functionName: 'approve',
-                args: [this.volumizer, STABLE_SWAP_AMOUNT],
-              },
-              this.publicClient,
-              this.walletClient,
-              this.stableToken,
-            )
-
-          approveRequest.gas = gas
-          approveRequest.maxFeePerGas = maxFeePerGas
-          approveRequest.maxPriorityFeePerGas = maxPriorityFeePerGas
-
-          const approveHash =
-            await this.walletClient.writeContract(approveRequest)
-          const { status: approveStatus } =
-            await this.walletClient.waitForTransactionReceipt({
-              hash: approveHash,
-            })
-
-          if (approveStatus === 'success') {
-            logger.info(`Approval transaction ${approveHash} successful`)
-          } else {
-            logger.error(`Approval transaction ${approveHash} failed`)
-            return
-          }
-        } else {
-          logger.info('Dry run mode: skipping approval transaction')
-        }
-      } else {
-        logger.info('Sufficient allowance already exists')
-      }
 
       const { request } = await this.publicClient.simulateContract({
         account: this.walletClient.account,
@@ -237,20 +243,20 @@ export class Volumizer {
         if (revertError instanceof ContractFunctionRevertedError) {
           const errorName = revertError.data?.errorName ?? ''
           if (!errorName) {
-            logger.error('Error name cannot be identified', err, blockNumber)
+            logger.error('Error name cannot be identified', blockNumber)
           } else {
             if (errorName === 'SlippageExceeded') {
               logger.error(
                 'Slippage exceeded during volumizer operation. Consider adjusting slippage tolerance or retrying with a smaller amount.',
-                { errorName, err, blockNumber },
+                { errorName, blockNumber },
               )
             } else if (errorName === 'PriceImpactExceeded') {
               logger.error(
                 'Price impact exceeded during volumizer operation.',
-                { errorName, err, blockNumber },
+                { errorName, blockNumber },
               )
             } else {
-              logger.error(errorName, err, blockNumber)
+              logger.error(errorName, blockNumber)
             }
           }
         } else {
@@ -269,6 +275,7 @@ export class Volumizer {
   buildContractCallData(
     firstSwapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>,
     secondSwapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>,
+    minReceivedAmount: bigint,
   ) {
     const args = [
       [
@@ -290,6 +297,7 @@ export class Volumizer {
       ],
       [secondSwapParams.pathDefinition],
       firstSwapParams.executor,
+      minReceivedAmount,
     ] as const
 
     return prepareFunctionParams({

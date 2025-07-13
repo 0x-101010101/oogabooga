@@ -27,11 +27,6 @@ export const VolumizerAbi = [
             type: 'address',
             internalType: 'address',
           },
-          {
-            name: 'maxPriceImpact',
-            type: 'uint256',
-            internalType: 'uint256',
-          },
         ],
       },
     ],
@@ -166,22 +161,14 @@ export const VolumizerAbi = [
         type: 'address',
         internalType: 'address',
       },
-    ],
-    outputs: [],
-    stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
-    name: 'maxPriceImpact',
-    inputs: [],
-    outputs: [
       {
-        name: '',
+        name: 'minReceivedAmount',
         type: 'uint256',
         internalType: 'uint256',
       },
     ],
-    stateMutability: 'view',
+    outputs: [],
+    stateMutability: 'nonpayable',
   },
   {
     type: 'function',
@@ -240,11 +227,6 @@ export const VolumizerAbi = [
             type: 'address',
             internalType: 'address',
           },
-          {
-            name: 'maxPriceImpact',
-            type: 'uint256',
-            internalType: 'uint256',
-          },
         ],
       },
     ],
@@ -293,12 +275,6 @@ export const VolumizerAbi = [
         indexed: false,
         internalType: 'address',
       },
-      {
-        name: 'maxPriceImpact',
-        type: 'uint256',
-        indexed: false,
-        internalType: 'uint256',
-      },
     ],
     anonymous: false,
   },
@@ -344,7 +320,7 @@ export const VolumizerAbi = [
         internalType: 'uint256',
       },
       {
-        name: 'priceImpact',
+        name: 'minReceivedAmount',
         type: 'uint256',
         indexed: false,
         internalType: 'uint256',
@@ -391,15 +367,15 @@ export const VolumizerAbi = [
   },
   {
     type: 'error',
-    name: 'PriceImpactExceeded',
+    name: 'SlippageExceeded',
     inputs: [
       {
-        name: 'actualImpact',
+        name: 'finalStableAmount',
         type: 'uint256',
         internalType: 'uint256',
       },
       {
-        name: 'maxImpact',
+        name: 'minReceivedAmount',
         type: 'uint256',
         internalType: 'uint256',
       },

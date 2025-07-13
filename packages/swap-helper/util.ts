@@ -111,6 +111,8 @@ export async function getSwapRoutes(options: {
     return null
   }
 
+  logger.debug(`Route: ${JSON.stringify(route.route)}`)
+
   return {
     swapTokenInfo: route.routerArgs.swapTokenInfo,
     pathDefinition: route.routerArgs.pathDefinition as Hex,
