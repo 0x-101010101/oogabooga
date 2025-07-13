@@ -15,6 +15,7 @@ export interface FactoryVelodrome<
   initCodeHash: Hex
   stableLiquidityProvider: ChainLiquidityProviders<T>
   volatileLiquidityProvider: ChainLiquidityProviders<T>
+  isGlobalFees?: boolean // default to false
 }
 export type IsSuccess = boolean
 
@@ -54,4 +55,9 @@ export type VelodromePoolTracker =
 export interface PoolCacheRecord {
   address: Address
   factory: Address
+}
+
+export type VelodromeGlobalFee = {
+  stableFee: number
+  volatileFee: number
 }

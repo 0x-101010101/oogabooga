@@ -410,6 +410,20 @@ export function factoryKittenSwap(): FactoryVelodrome {
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapStable,
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapVolatile,
+    isGlobalFees: false,
+  }
+}
+
+export function factoryHybraV2(): FactoryVelodrome {
+  return {
+    address: '0x9c7397c9C5ecC400992843408D3A283fE9108009',
+    initCodeHash:
+      '0xacf91715fc9ebfdee3c71c19f6f435248634be0b8adc0034420455b302d8dde9',
+    stableLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Stable,
+    volatileLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Volatile,
+    isGlobalFees: true,
   }
 }
 

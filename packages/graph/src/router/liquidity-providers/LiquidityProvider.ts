@@ -57,6 +57,8 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Valantis: 'Valantis',
     KittenswapStable: 'KittenswapStable',
     KittenswapVolatile: 'KittenswapVolatile',
+    HybraV2Stable: 'HybraV2Stable',
+    HybraV2Volatile: 'HybraV2Volatile',
   },
 } as const
 

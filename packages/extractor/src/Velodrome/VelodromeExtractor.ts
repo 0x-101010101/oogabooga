@@ -22,11 +22,13 @@ import {
   type PublicClient,
 } from 'viem'
 import { VelodromeFactoryAbi } from './abi/VelodromeFactory.abi'
+import { VelodromeFactoryGlobalFeeAbi } from './abi/VelodromeFactoryGlobalFee.abi'
 import { VelodromePoolAbi } from './abi/VelodromePool.abi'
 import type {
   FactoryVelodrome,
   IsSuccess,
   PoolCacheRecord,
+  VelodromeGlobalFee,
   VelodromePoolState,
   VelodromePoolTracker,
   VelodromePoolTrackerActive,
@@ -40,6 +42,7 @@ export class VelodromeExtractor {
   readonly pools = new AddressMap<VelodromePoolTracker>([])
   readonly addressCache = new Map<string, Address>()
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
+  readonly globalFees = new Map<Address, VelodromeGlobalFee>()
   started = false
 
   constructor(
@@ -131,6 +134,44 @@ export class VelodromeExtractor {
   ) {
     const [poolTracker] = await this.getPools(pool.factory, [pool.address])
     this.upsertPoolTracker(poolTracker)
+  }
+
+  async getOrUpdateGlobalFee(
+    factory: FactoryVelodrome,
+  ): Promise<VelodromeGlobalFee> {
+    if (!factory.isGlobalFees) throw new Error('Not a global fees factory')
+
+    const globalFees = this.globalFees.get(factory.address)
+
+    if (globalFees) {
+      return globalFees
+    }
+
+    const [stableFee, volatileFee] = await this.client.multicall({
+      contracts: [
+        {
+          address: factory.address,
+          abi: VelodromeFactoryGlobalFeeAbi,
+          functionName: 'getFee',
+          args: [true],
+        },
+        {
+          address: factory.address,
+          abi: VelodromeFactoryGlobalFeeAbi,
+          functionName: 'getFee',
+          args: [false],
+        },
+      ],
+      allowFailure: false,
+    })
+
+    const globalFee = {
+      stableFee: Number(stableFee) / FEE_DECIMALS,
+      volatileFee: Number(volatileFee) / FEE_DECIMALS,
+    }
+    this.globalFees.set(factory.address, globalFee)
+
+    return globalFee
   }
 
   private updatePoolState(
@@ -391,30 +432,49 @@ export class VelodromeExtractor {
         ),
       },
     )
+
     if (blockNumber.status === 'failure') {
       logger.error('VelodromeExt: Failed to multicall with blockNumber')
       return []
     }
 
-    const poolFees = await this.client.multicall({
-      // Did not add blockNumber on purpose as it fails on rpcs in hyperevm
-      allowFailure: true,
-      contracts: _.zip(pools, poolMetadata).map(
-        ([address, { result }]) =>
-          ({
-            address: factory.address,
-            abi: VelodromeFactoryAbi,
-            functionName: 'getFee',
-            // Adding placeholder is fine if the pool doesnt exist
-            args: [address, result?.[4] ?? false],
-          }) as const,
-      ),
-    })
+    let poolFees: (number | undefined)[] = []
+    if (factory.isGlobalFees) {
+      const globalFees = await this.getOrUpdateGlobalFee(factory)
+      poolFees = poolMetadata.map((metadata) => {
+        if (metadata.status === 'failure') return undefined
+        const isStable = metadata.result[4]
+        return isStable ? globalFees.stableFee : globalFees.volatileFee
+      })
+    } else {
+      poolFees = await this.client
+        .multicall({
+          // Did not add blockNumber on purpose as it fails on rpcs in hyperevm
+          allowFailure: true,
+          contracts: _.zip(pools, poolMetadata).map(
+            ([address, { result }]) =>
+              ({
+                address: factory.address,
+                abi: VelodromeFactoryAbi,
+                functionName: 'getFee',
+                // Adding placeholder is fine if the pool doesnt exist
+                args: [address, result?.[4] ?? false],
+              }) as const,
+          ),
+        })
+        .then((result) =>
+          result.map((fee) =>
+            fee.status === 'success'
+              ? Number(fee.result) / FEE_DECIMALS
+              : undefined,
+          ),
+        )
+    }
 
     return Promise.all(
       _.zip(pools, poolMetadata, poolFees).map(
         async ([address, metadata, fee]) => {
-          if (metadata.status === 'failure' || fee.status === 'failure')
+          if (metadata.status === 'failure' || !fee)
             return {
               status: 'EMPTY',
               address,
@@ -435,7 +495,7 @@ export class VelodromeExtractor {
               isStable,
               reserve0: reserve0,
               reserve1: reserve1,
-              fee: Number(fee.result) / FEE_DECIMALS,
+              fee,
             },
             blockNumber: blockNumber.result,
             factory,
