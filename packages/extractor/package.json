@@ -35,7 +35,7 @@
     "abitype": "1.0.8",
     "iziswap-sdk": "^2.0.0",
     "jsbi": "^4.3.0",
-    "jsonrepair": "3.12.0",
+    "jsonrepair": "3.13.0",
     "tiny-invariant": "1.3.3",
     "viem": "2.31.7"
   },
