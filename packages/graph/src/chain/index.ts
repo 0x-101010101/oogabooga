@@ -36,6 +36,7 @@ const RAW = [
       decimals: 18,
       name: 'Hyperliquid',
       symbol: 'HYPE',
+      tokenURI: 'https://images.oogabooga.io/whype.png',
     },
     name: 'Hyperliquid',
     shortName: 'hype',
