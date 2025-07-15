@@ -78,6 +78,7 @@ export const index = new Elysia()
 
               const [error, users] = await swapAnalytics.getTotalUsers(
                 query.interval,
+                query.chainId,
               )
 
               if (error) {
@@ -96,11 +97,18 @@ export const index = new Elysia()
       )
       .get(
         '/tokens-volume',
-        async ({ query: { interval }, status, set, swapAnalytics }) => {
+        async ({
+          query: { interval, chainId },
+          status,
+          set,
+          swapAnalytics,
+        }) => {
           set.headers['cache-control'] =
             's-maxage=300, stale-while-revalidate=86400'
-          const volumesByToken =
-            await swapAnalytics.getTotalVolumeByToken(interval)
+          const volumesByToken = await swapAnalytics.getTotalVolumeByToken(
+            interval,
+            chainId,
+          )
 
           if (volumesByToken === null) {
             return status(500, 'Analytics could not be calculated')
