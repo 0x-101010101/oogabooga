@@ -111,6 +111,7 @@ const app = new Elysia({
 
           price: swapInfo.routeMetadata.swapPrice!,
           priceImpact: swapInfo.routeMetadata.priceImpact!,
+          gas: swapInfo.routeMetadata.gasSpent,
 
           amountIn: swapInfo.routeMetadata.amountIn,
           amountOutFee: swapInfo.routeMetadata.amountOutFee,

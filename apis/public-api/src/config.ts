@@ -76,10 +76,9 @@ export const PROD_DOMAIN: Record<
     url: 'https://bepolia.api.oogabooga.io',
     description: 'Bepolia API',
   },
-  // TODO:
   [ChainId.HYPER_EVM]: {
-    url: 'TBD',
-    description: 'TBD',
+    url: 'https://hyperevm.api.oogabooga.io',
+    description: 'HyperEVM API',
   },
 }
 

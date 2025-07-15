@@ -140,6 +140,10 @@ const tradeMetadata = (options?: ObjectOptions) =>
       }),
       price: t.Number({ example: 280 }),
       priceImpact: t.Number({ example: -0.025 }),
+      gas: t.Number({
+        example: 100000,
+        description: 'Gas required for the transaction',
+      }),
       tokens: t.Array(tokenResponse, {
         description: 'Array of tokens used in the swap route',
       }),
