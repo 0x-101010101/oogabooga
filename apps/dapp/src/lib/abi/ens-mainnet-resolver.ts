@@ -267,4 +267,4 @@ export const ENS_MAINNET_RESOLVER_ABI = [
     stateMutability: 'nonpayable',
     type: 'function',
   },
-]
+] as const

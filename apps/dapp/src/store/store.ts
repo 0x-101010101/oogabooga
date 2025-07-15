@@ -3,8 +3,11 @@ import type { Hash } from 'viem'
 import { create } from 'zustand'
 import type { Token, TradeToken } from '@/api/ob-api/types'
 import type { DcaControlTypes } from '@/app/twap/lib/types'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { getThemeByChainId, getThemeClassName } from '@/lib/theme'
 import type {
+  AppTheme,
   Competitor,
   PermitData,
   PriceData,
@@ -38,6 +41,7 @@ interface OBState {
   isFrozenTradeData: boolean
   isRefreshing: boolean
   showDelegationPopup: boolean
+  theme: AppTheme
 }
 
 type OBAction = {
@@ -63,10 +67,13 @@ type OBAction = {
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
   setShowDelegationPopup: (showDelegationPopup: boolean) => void
+  setTheme: (theme: AppTheme) => void
+  getThemeClassName: () => string
+  initializeTheme: () => void
 }
 
 export const useStore = create<OBState & OBAction>(
-  (set) =>
+  (set, get) =>
     ({
       fromToken: DEFAULT_FROM_TOKEN,
       toToken: DEFAULT_TO_TOKEN,
@@ -89,6 +96,7 @@ export const useStore = create<OBState & OBAction>(
       isFrozenTradeData: false,
       isRefreshing: false,
       showDelegationPopup: false,
+      theme: getThemeByChainId(DEFAULT_CHAIN_ID),
 
       setShowDelegationPopup: (showDelegationPopup: boolean) =>
         set(() => ({ showDelegationPopup })),
@@ -153,6 +161,19 @@ export const useStore = create<OBState & OBAction>(
               : receipt,
           ),
         }))
+      },
+      setTheme: (theme: AppTheme) => {
+        set(() => ({ theme }))
+        if (typeof document !== 'undefined') {
+          const html = document.documentElement
+          html.className = html.className.replace(/theme-\w+/g, '').trim()
+          html.classList.add(getThemeClassName(theme))
+        }
+      },
+      getThemeClassName: () => getThemeClassName(get().theme),
+      initializeTheme: () => {
+        const theme = getThemeByChainId(DEFAULT_CHAIN_ID)
+        get().setTheme(theme)
       },
     }) as const,
 )

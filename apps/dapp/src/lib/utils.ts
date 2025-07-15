@@ -217,7 +217,7 @@ export const getExplorerLink = (
   let explorerLink = ''
   const curChainId = Number(chainId)
   if (curChainId === hyperEvm.id) {
-    explorerLink = 'https://www.hyperscan.com'
+    explorerLink = 'https://hyperevmscan.io'
   } else if (curChainId === arbitrum.id) {
     explorerLink = arbitrum.blockExplorers.default.url
   } else if (curChainId === arbitrumSepolia.id) {
@@ -453,3 +453,6 @@ export const formatTinyAmount = (
 
   return amount
 }
+
+export const isBeraChain = (chainId: number | undefined) =>
+  chainId === berachain.id

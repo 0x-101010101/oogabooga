@@ -15,7 +15,7 @@ export const formatDateTick = (value: string) => {
   return format(new Date(value), 'MMM dd, yyyy')
 }
 
-export const colorPalette = [
+export const beraColors = [
   '#BFBF40',
   '#BF6A40',
   '#BF9540',
@@ -38,6 +38,25 @@ export const colorPalette = [
   '#40BF40',
   '#95BF40',
   '#7D7D36',
+]
+
+export const hyperliquidColors = [
+  '#26A69A',
+  '#00BCD4',
+  '#FFC107',
+  '#009688',
+  '#4DD0E1',
+  '#4DB6AC',
+  '#8BC34A',
+  '#0097A7',
+  '#80CBC4',
+  '#2196F3',
+  '#00796B',
+  '#26C6DA',
+  '#FF9800',
+  '#006064',
+  '#3F51B5',
+  '#64FFDA',
 ]
 
 export const buildLink = (toToken: Address) => {

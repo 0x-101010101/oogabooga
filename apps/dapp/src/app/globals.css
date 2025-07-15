@@ -123,8 +123,23 @@ button {
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 0, 0%, 25%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+
+    --error: 0, 87%, 68%;
+
+    --text-secondary: #787878;
+  }
+
+  .theme-berachain {
     --primary: 43 90% 61%;
-    --primary-foreground: 32 33% 23%;
+    --primary-foreground: 43 100% 71%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 41 100% 96%;
@@ -135,14 +150,34 @@ button {
     --accent: 210 40% 96.1%;
     --accent-foreground: 32, 33%, 23%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --main-gray: 0, 0%, 100%;
+    --main-gray-foreground: 0, 0%, 100%;
 
-    --border: 0, 0%, 25%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --main-black: 0, 0%, 8%;
+    --main-black-foreground: 0, 0%, 47%;
 
-    --radius: 0.5rem;
+    --main-brown: 217.2 32.6% 17.5%;
+    --main-brown-foreground: 217.2 32.6% 17.5%;
+
+    --input-bg: 0, 0%, 25%;
+    --input-bg-foreground: 0, 0%, 100%;
+
+    --switch-checked-bg: #514a2f;
+    --button-active-bg: #514a2f;
+  }
+
+  .theme-hyperliquid {
+    --primary: 172 70% 33%;
+    --primary-foreground: 172 80% 33%;
+
+    --secondary: 270 30% 15%;
+    --secondary-foreground: 180 100% 80%;
+
+    --muted: 240 20% 10%;
+    --muted-foreground: 180 30% 60%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 32, 33%, 23%;
 
     --main-gray: 0, 0%, 100%;
     --main-gray-foreground: 0, 0%, 100%;
@@ -150,12 +185,14 @@ button {
     --main-black: 0, 0%, 8%;
     --main-black-foreground: 0, 0%, 47%;
 
+    --main-brown: 217.2 32.6% 17.5%;
+    --main-brown-foreground: 217.2 32.6% 17.5%;
+
     --input-bg: 0, 0%, 25%;
     --input-bg-foreground: 0, 0%, 100%;
 
-    --error: 0, 87%, 68%;
-
-    --text-secondary: #787878;
+    --switch-checked-bg: #2f4a51;
+    --button-active-bg: #2f4a51;
   }
 
   .dark {
@@ -168,6 +205,15 @@ button {
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+
+  .dark.theme-berachain {
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
@@ -180,13 +226,6 @@ button {
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-
     --main-gray: 0, 0%, 100%;
     --main-gray-foreground: 0, 0%, 100%;
 
@@ -196,9 +235,37 @@ button {
     --input-bg: 0, 0%, 25%;
     --input-bg-foreground: 0, 0%, 100%;
 
-    --error: 0, 87%, 68%;
+    --switch-checked-bg: #6b5d3a;
+    --button-active-bg: #6b5d3a;
+  }
 
-    --text-secondary: #787878;
+  /* HyperLiquid Dark Theme */
+  .dark.theme-hyperliquid {
+    --primary: 172 59% 57%;
+    --primary-foreground: 0 0% 0%;
+
+    --secondary: 270 40% 8%;
+    --secondary-foreground: 180 100% 85%;
+
+    --muted: 240 30% 5%;
+    --muted-foreground: 180 40% 50%;
+
+    --accent: 120 100% 60%;
+    --accent-foreground: 0 0% 0%;
+
+    --border: 108, 22%, 30%;
+
+    --main-gray: 240, 30%, 4%;
+    --main-gray-foreground: 180, 100%, 85%;
+
+    --main-brown: 270 50% 5%;
+    --main-brown-foreground: 270 50% 5%;
+
+    --input-bg: 240, 35%, 8%;
+    --input-bg-foreground: 180, 100%, 80%;
+
+    --switch-checked-bg: #3a5d6b;
+    --button-active-bg: #3a5d6b;
   }
 }
 
@@ -283,7 +350,7 @@ button {
   }
 
   .sankey-scrollbar::-webkit-scrollbar-thumb {
-    background: #fdd677;
+    background: var(--color-primary);
   }
 
   .sankey-scrollbar::-webkit-scrollbar-thumb:hover {
@@ -292,7 +359,7 @@ button {
 
   .sankey-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #fdd677 #191919;
+    scrollbar-color: var(--color-primary) #191919;
     padding-bottom: 10px;
   }
 
@@ -357,7 +424,8 @@ button {
   width: 120px;
   height: 8px;
   border-radius: 8px;
-  background: linear-gradient(#f5c142 0 0) 0 / 0% no-repeat #404040;
+  background:
+    linear-gradient(var(--color-primary) 0 0) 0 / 0% no-repeat #404040;
   animation: l2 3s infinite steps(50);
 }
 @keyframes l2 {

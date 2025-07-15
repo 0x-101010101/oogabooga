@@ -33,7 +33,7 @@ const chartConfig = {
   },
   cumulativeTransactions: {
     label: 'Cumulative Transactions',
-    color: '#F5C142',
+    color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig
 

@@ -2,6 +2,7 @@
 
 import * as Switch from '@radix-ui/react-switch'
 import Image from 'next/image'
+import { SoundOnIcon } from '@/components/sound-button/sound-on-icon'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 const SoundButton = () => {
@@ -10,7 +11,7 @@ const SoundButton = () => {
 
   return (
     <Switch.Root
-      className="relative w-[60px] h-[30px] rounded-full bg-[#404040] px-2 py-1 data-[state=checked]:bg-[#514a2f] hidden lg:flex"
+      className="relative w-[60px] h-[30px] rounded-full bg-[#404040] px-2 py-1 data-[state=checked]:bg-[var(--switch-checked-bg)] hidden lg:flex"
       onCheckedChange={toggleSound}
       checked={isSound}
     >
@@ -26,12 +27,7 @@ const SoundButton = () => {
             height={15}
           />
         ) : (
-          <Image
-            src="/icons/sound-on.svg"
-            alt="Sound on"
-            width={15}
-            height={15}
-          />
+          <SoundOnIcon />
         )}
       </div>
     </Switch.Root>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import PatternLayout from '@/components/layouts/pattern-layout'
+import { DEFAULT_CHAIN } from '@/config/env'
 
 const Page = () => {
   return (
@@ -101,20 +102,22 @@ const Page = () => {
               enforceable by law, the common law or equity.
             </li>
             <li className="mb-4">
-              <strong>&quot;BERA&quot;</strong> means the utility token of the
-              Berachain Blockchain that may be used to purchase computational
-              resources to run decentralised applications or perform actions on
-              such Blockchain.
+              <strong>&quot;{DEFAULT_CHAIN.nativeCurrency.name}&quot;</strong>{' '}
+              means the utility token of the
+              {DEFAULT_CHAIN.name} Blockchain that may be used to purchase
+              computational resources to run decentralised applications or
+              perform actions on such Blockchain.
             </li>
             <li className="mb-4">
-              <strong>&quot;Berachain Address&quot;</strong> means the unique
-              public key cryptographic identifier that points to a
-              Berachain-compatible wallet to which BERA may be sent or stored.
+              <strong>&quot;{DEFAULT_CHAIN.name} Address&quot;</strong> means
+              the unique public key cryptographic identifier that points to a
+              {DEFAULT_CHAIN.name}-compatible wallet to which{' '}
+              {DEFAULT_CHAIN.nativeCurrency.name} may be sent or stored.
             </li>
             <li className="mb-4">
-              <strong>&quot;Berachain Blockchain&quot;</strong> means the
-              underlying blockchain infrastructure OogaBooga leverages to offer
-              its Services.
+              <strong>&quot;{DEFAULT_CHAIN.name} Blockchain&quot;</strong> means
+              the underlying blockchain infrastructure OogaBooga leverages to
+              offer its Services.
             </li>
             <li className="mb-4">
               <strong>&quot;Governmental Authority&quot;</strong> means the
@@ -133,7 +136,7 @@ const Page = () => {
               </Link>{' '}
               and all associated sites linked thereto by OogaBooga and its
               Affiliates, including OogaBooga&apos;s decentralised application
-              layer on the Berachain Blockchain.
+              layer on the {DEFAULT_CHAIN.name} Blockchain.
             </li>
             <li className="mb-4">
               <strong>&quot;Services&quot;</strong> The Products offered by
@@ -267,18 +270,23 @@ const Page = () => {
             to cease from using OogaBooga&apos;s Services at once.
           </p>
           <h2 className="text-4xl font-bold mb-6">SERVICES</h2>
-          <h3 className="text-2xl font-bold mb-4">4.1 Berachain Gas Fees</h3>
+          <h3 className="text-2xl font-bold mb-4">
+            4.1 {DEFAULT_CHAIN.name} Gas Fees
+          </h3>
           <p className="mb-4">
             OogaBooga&apos;s Services involve the use of the Blockchain, which
-            requires the payment of a fee, commonly known as the &quot;Berachain
-            Gas Fee,&quot; paid through BERA, for the computational resources
+            requires the payment of a fee, commonly known as the &quot;
+            {DEFAULT_CHAIN.name} Gas Fee,&quot; paid through{' '}
+            {DEFAULT_CHAIN.nativeCurrency.name}, for the computational resources
             required to conduct a transaction on the Blockchain successfully.
             You acknowledge and agree that OogaBooga has no control over: (1)
             any Blockchain transactions; (2) The method of payment of any
-            Berachain Gas Fees; and (3) Any actual payments of Berachain Gas
-            Fees. Accordingly, the User must ensure that he has a sufficient
-            balance of BERA stored at his Berachain Address to complete a
-            Berachain Blockchain transaction.
+            {DEFAULT_CHAIN.name} Gas Fees; and (3) Any actual payments of{' '}
+            {DEFAULT_CHAIN.name} Gas Fees. Accordingly, the User must ensure
+            that he has a sufficient balance of{' '}
+            {DEFAULT_CHAIN.nativeCurrency.name} stored at his{' '}
+            {DEFAULT_CHAIN.name} Address to complete a{DEFAULT_CHAIN.name}{' '}
+            Blockchain transaction.
           </p>
           <h3 className="text-2xl font-bold mb-4">
             4.2 Conditions and Restrictions
@@ -311,8 +319,8 @@ const Page = () => {
             or Services for lawful purposes, and in accordance with these Terms;
             (b) Ensure that, at all times, all information that the User
             provides on the Portal is current, complete and accurate; and (c)
-            Maintain the security and confidentiality of his Berachain public
-            and private keys.
+            Maintain the security and confidentiality of his{' '}
+            {DEFAULT_CHAIN.name} public and private keys.
           </p>
           <h3 className="text-2xl font-bold mb-4">
             4.5 Unacceptable Use or Conduct
@@ -735,9 +743,10 @@ const Page = () => {
             expense, including without limitation reasonable attorneys&apos;
             fees, arising out of or relating to: (a) The User&apos;s use of, or
             conduct in connection with, the Portal or the Services; (b)
-            Berachain Blockchain assets associated with the User&apos;s
-            Berachain Address; (c) Any feedback or user content the User
-            provides to the Portal if any; (d) The User&apos;s violation of
+            {DEFAULT_CHAIN.name} Blockchain assets associated with the
+            User&apos;s
+            {DEFAULT_CHAIN.name} Address; (c) Any feedback or user content the
+            User provides to the Portal if any; (d) The User&apos;s violation of
             these Terms; or (e) The User&apos;s infringement or misappropriation
             of the rights of any other person or entity.
           </p>
@@ -789,15 +798,15 @@ const Page = () => {
             with the Portal and the Services (and any of their content and
             functionality), any execution or settlement of a transaction, any
             performance or non-performance of the Services, the User&apos;s
-            BERA, Product outcome, Service or other item provided by or on
-            behalf of OogaBooga, whether under contract, tort (including
-            negligence), civil liability, statute, strict liability, breach of
-            warranties, or under any other theory of liability, and whether or
-            not OogaBooga has been advised of, knew of or should have known of
-            the possibility of such damages and notwithstanding any failure of
-            the essential purpose of these Terms or any limited remedy
-            hereunder. This limitation of liability shall apply to the fullest
-            extent permitted by law.
+            {DEFAULT_CHAIN.nativeCurrency.name}, Product outcome, Service or
+            other item provided by or on behalf of OogaBooga, whether under
+            contract, tort (including negligence), civil liability, statute,
+            strict liability, breach of warranties, or under any other theory of
+            liability, and whether or not OogaBooga has been advised of, knew of
+            or should have known of the possibility of such damages and
+            notwithstanding any failure of the essential purpose of these Terms
+            or any limited remedy hereunder. This limitation of liability shall
+            apply to the fullest extent permitted by law.
           </p>
           <h3 className="text-2xl font-bold mb-4">16. RELEASE OF CLAIMS</h3>
           <p className="mb-4">

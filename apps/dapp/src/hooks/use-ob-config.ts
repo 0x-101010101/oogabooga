@@ -95,29 +95,28 @@ export const useObConfig = (): UseObConfigReturnType => {
 
   const chainIdKey = chainId ?? DEFAULT_CHAIN_ID
 
-  const isBerachain = chainId === berachain.id
+  const isBerachain = DEFAULT_CHAIN_ID === berachain.id
 
   const HEADER_NAVIGATION_LINKS: {
     label: NavigationLabels
     address: string
     imgSrc?: string
     dropDownContent?: { label: string; url: string }[]
-  }[] =
-    isBerachain || !chainId
-      ? [
-          { label: NavigationLabels.Trade, address: '/' },
-          { label: NavigationLabels.Bond, address: '/bond' },
-          { label: NavigationLabels.Explorer, address: '/explorer' },
-          { label: NavigationLabels.Analytics, address: '/analytics' },
-          { label: NavigationLabels.TWAP, address: '/twap' },
-        ]
-      : [
-          { label: NavigationLabels.Trade, address: '/' },
-          // { label: NavigationLabels.Bond, address: '/bond' },
-          // { label: NavigationLabels.Explorer, address: '/explorer' },
-          // { label: NavigationLabels.Analytics, address: '/analytics' },
-          // { label: NavigationLabels.TWAP, address: '/twap' },
-        ]
+  }[] = isBerachain
+    ? [
+        { label: NavigationLabels.Trade, address: '/' },
+        { label: NavigationLabels.Bond, address: '/bond' },
+        { label: NavigationLabels.Explorer, address: '/explorer' },
+        { label: NavigationLabels.Analytics, address: '/analytics' },
+        { label: NavigationLabels.TWAP, address: '/twap' },
+      ]
+    : [
+        { label: NavigationLabels.Trade, address: '/' },
+        // { label: NavigationLabels.Bond, address: '/bond' },
+        { label: NavigationLabels.Explorer, address: '/explorer' },
+        { label: NavigationLabels.Analytics, address: '/analytics' },
+        // { label: NavigationLabels.TWAP, address: '/twap' },
+      ]
 
   return {
     ...account,

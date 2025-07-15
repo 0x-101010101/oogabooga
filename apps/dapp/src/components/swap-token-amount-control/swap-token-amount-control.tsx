@@ -1,3 +1,4 @@
+import { hyperEvm } from '@oogabooga/core'
 import { useEffect, useMemo, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import type { GetBalanceData } from 'wagmi/query'
@@ -10,6 +11,7 @@ import { TokenSelectButton } from '@/components/token-select/token-select-button
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import {
@@ -56,6 +58,8 @@ const SwapTokenAmountControl = ({
   tokenSelectDisabled,
   hideSlider,
 }: TokenAmountControlPops) => {
+  const isHyperEvm = DEFAULT_CHAIN_ID === hyperEvm.id
+
   const { address, chainId } = useObConfig()
   const swapForm = useSwapFormContext()
   const styledTokenAmount = swapForm.watch(
@@ -126,7 +130,7 @@ const SwapTokenAmountControl = ({
       </div>
 
       <div
-        className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden ${errorMessage ? 'border-error' : ''}`}
+        className={`flex flex-row gap-[1px] border rounded-lg ${isFocused ? 'border-mainblack-foreground' : ''} overflow-hidden ${errorMessage ? 'border-error' : ''} ${isHyperEvm ? 'border-[#404040]!' : ''}`}
       >
         <TokenSelectButton
           token={token}
@@ -143,7 +147,7 @@ const SwapTokenAmountControl = ({
                   {...field}
                   onChange={(e) => handleAmountInputChange(e, field.onChange)}
                   disabled={disabled}
-                  className="rounded-l-none w-full pr-[75px] md:pr-[125px]"
+                  className={`rounded-l-none w-full pr-[75px] md:pr-[125px]  ${isHyperEvm ? 'border-[#404040]!' : ''}`}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   isSkeleton={isRefreshing}

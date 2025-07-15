@@ -12,6 +12,7 @@ import { Providers } from '@/components/providers/providers'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { Toaster } from '@/components/ui/toaster'
 import { CONFIG, DEFAULT_CHAIN } from '@/config/env'
+import { getCurrentThemeClassName } from '@/lib/theme'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -52,8 +53,10 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode
 }>) {
+  const themeClassName = getCurrentThemeClassName()
+
   return (
-    <html lang="en">
+    <html lang="en" className={themeClassName}>
       <GoogleAnalytics />
       <body className={inter.className}>
         <Providers>

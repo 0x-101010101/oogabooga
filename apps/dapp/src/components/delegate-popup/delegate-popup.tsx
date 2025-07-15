@@ -1,9 +1,11 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
+import { berachain } from 'viem/chains'
 import CopyLabel from '@/components/copy-label/copy-label'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { usePageSize } from '@/hooks/use-page-size'
 import { formatAddressString } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -28,6 +30,8 @@ const DelegatePopup = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
+    if (DEFAULT_CHAIN_ID !== berachain.id) return
+
     if (isDontShowDelegatePopup || isMobile) {
       setShowDelegatePopup(false)
     } else {

@@ -34,7 +34,7 @@ const getTokenListClient = (chainId: SupportedChainIds) => {
 }
 
 const getIndexerClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
+  const currentApiBaseUrl = getChainIdConfig(chainId).ANALYTICS_API_BASE_URL
 
   return edenTreaty<IndexerAPI>(currentApiBaseUrl)
 }

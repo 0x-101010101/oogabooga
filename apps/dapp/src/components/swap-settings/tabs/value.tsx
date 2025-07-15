@@ -19,9 +19,7 @@ const Value = ({
       customValueComponent
     ) : null
   ) : (
-    <p
-      className={`text-[13px] ${isActive ? 'text-primary-foreground' : 'text-white'}`}
-    >
+    <p className={`text-[13px] ${isActive ? 'text-black' : 'text-white'}`}>
       {typeof tab === 'string'
         ? (measure ?? '')
         : capitalizeFirstLetter(tab.value)}{' '}

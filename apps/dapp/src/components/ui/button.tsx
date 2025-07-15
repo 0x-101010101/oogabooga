@@ -1,8 +1,10 @@
+import { hyperEvm } from '@oogabooga/core'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import * as React from 'react'
-
+import { twMerge } from 'tailwind-merge'
 import ObLoader from '@/components/ob-loader/ob-loader'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
@@ -10,12 +12,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'border-t border-[#FFD366] bg-primary text-primary-foreground hover:bg-[#FDD677] text-semibold text-base px-3 sm:px-6 round-lg text-accent-foreground hover:bg-primary!',
+        default: twMerge(
+          'border-t border-primary-foreground bg-primary text-primary-foreground hover:bg-primary-foreground! text-semibold text-base px-3 lg:px-6 round-lg text-accent-foreground',
+          DEFAULT_CHAIN_ID === hyperEvm.id ? 'text-black!' : '',
+        ),
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border border-mainblack-foreground! border-input bg-transparent hover:border-[#FFD366]! px-3',
+          'border border-mainblack-foreground! border-input bg-transparent hover:border-primary! px-3',
         secondary:
           'bg-[#404040] text-white hover:bg-secondary/80 px-3 hover:bg-[#404040]/80',
         ghost:
@@ -24,6 +28,7 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-[46px] py-4 rounded-lg',
+        xs: 'h-[32px] rounded-md px-2 min-w-[32px]',
         sm: 'h-[40px] rounded-lg px-2 min-w-[40px]',
         lg: 'h-11 rounded-md px-8',
         icon: 'h-10 w-10',

@@ -46,7 +46,7 @@ const GasSpeedSettings = () => {
 
   return (
     <div className="text-white flex flex-col gap-2.5 max-w-[350px]">
-      <p className="text-[14px] ">Gas Speed Settings (Bwei)</p>
+      <p className="text-[14px] ">Gas Speed Settings (Gwei)</p>
 
       <SettingsTabs
         columns={4}

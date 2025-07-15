@@ -1,5 +1,7 @@
 import type React from 'react'
 import type { ReactNode } from 'react'
+import { twMerge } from 'tailwind-merge'
+import { berachain } from 'viem/chains'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
   Card,
@@ -8,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { isBeraChain } from '@/lib/utils'
 
 interface ObCardProps {
   header?: string
@@ -38,7 +41,12 @@ const ObCard: React.FC<ObCardProps> = ({
         <>
           {header && (
             <CardHeader className="p-2 lg:px-3.5 xl:px-7 sm:py-3 xl:pt-3 xl:pb-4 border-b flex flex-row justify-between items-center">
-              <CardTitle className="text-[15px] sm:text-[20px] xl:text-[26px] font-medium sm:font-normal">
+              <CardTitle
+                className={twMerge(
+                  'text-[15px] sm:text-[20px] xl:text-[26px] font-medium sm:font-normal',
+                  isBeraChain(berachain.id) ? 'text-white' : '',
+                )}
+              >
                 {header}
               </CardTitle>
               {headerEndAdornment}

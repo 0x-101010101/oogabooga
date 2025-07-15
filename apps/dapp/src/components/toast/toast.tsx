@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import type { Token } from '@/api/ob-api/types'
 import AddToWallet from '@/components/add-to-wallet/add-to-wallet'
 import ExplorerLink from '@/components/explorer-link/explorer-link'
+import { AnalyticsIco } from '@/components/imgs/analytics'
+import { InfoIcon } from '@/components/imgs/info'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { TOAST_LABELS } from '@/lib/constants'
 import type { ToastType } from '@/lib/types'
@@ -82,14 +84,7 @@ const Toast = ({
         <div
           className={`flex flex-row gap-1 ${tokenInfo && type === 'success' ? 'items-start' : 'items-center'} w-full`}
         >
-          {type === 'notification' && (
-            <Image
-              src="/icons/notification.png"
-              alt="Notification"
-              width={20}
-              height={20}
-            />
-          )}
+          {type === 'notification' && <InfoIcon width={20} height={20} />}
           <p
             className={`pb-0! sankey-scrollbar ${action ? 'min-w-[250px] max-w-[250px]' : 'min-w-[310px] max-w-[310px]'} font-medium ${type === 'notification' || !headerMessage ? 'text-[15px]' : 'text-[12px]'}`}
           >
@@ -122,11 +117,9 @@ const Toast = ({
       </div>
 
       {action && (
-        <Image
-          src="/icons/share.svg"
+        <AnalyticsIco
           width={30}
           height={30}
-          alt="Trade analytics"
           className="cursor-pointer hover:opacity-70 mr-[20px]"
           onClick={(e) => {
             e.stopPropagation()

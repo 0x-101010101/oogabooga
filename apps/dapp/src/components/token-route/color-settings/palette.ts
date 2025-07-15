@@ -1,3 +1,6 @@
+import { hyperEvm } from '@oogabooga/core'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+
 export const LINK_COLORS_1 = [
   '#007F73',
   '#FFC700',
@@ -187,17 +190,230 @@ export const LINK_HOVER_COLORS_5 = {
   '#A6FF96': '#85CC78',
 }
 
-export const SANKEY_PALETTES = [
-  LINK_COLORS_1,
-  LINK_COLORS_2,
-  LINK_COLORS_3,
-  LINK_COLORS_4,
-  LINK_COLORS_5,
+export const HYPERLIQUID_LINK_COLORS_5 = [
+  '#50D2C1',
+  '#3C5749',
+  '#2A4A3E',
+  '#66E6D3',
+  '#1B3D33',
+  '#7DEAD5',
+  '#0F2E26',
+  '#94F0E7',
+  '#458B74',
+  '#22382F',
+  '#5B9B8A',
+  '#6DFFEB',
+  '#2D5A47',
+  '#4DD4C3',
+  '#1A3B31',
+  '#85E8D8',
 ]
-export const SANKEY_HOVER_PALETTES = [
-  LINK_HOVER_COLORS_1,
-  LINK_HOVER_COLORS_2,
-  LINK_HOVER_COLORS_3,
-  LINK_HOVER_COLORS_4,
-  LINK_HOVER_COLORS_5,
+
+export const HYPERLIQUID_LINK_COLORS_1 = [
+  '#B2D98C',
+  '#1C655D',
+  '#061611',
+  '#84C27A',
+  '#2D7F63',
+  '#0E3A29',
+  '#C8E5AD',
+  '#3E8F7E',
+  '#182D25',
+  '#94B674',
+  '#175A4F',
+  '#293F37',
+  '#A6CC80',
+  '#2A7469',
+  '#0D241E',
+  '#D6EFC0',
+]
+
+export const HYPERLIQUID_LINK_COLORS_3 = [
+  '#4ECDC4',
+  '#52796F',
+  '#6A994E',
+  '#7FB069',
+  '#2F3E46',
+  '#84A98C',
+  '#A7C957',
+  '#CAD2C5',
+  '#354F52',
+  '#5F8A8B',
+  '#90A955',
+  '#B7CE63',
+  '#3A5A40',
+  '#6B9080',
+  '#8FBC8F',
+  '#98D8C8',
+]
+
+export const HYPERLIQUID_LINK_COLORS_4 = [
+  '#006466',
+  '#065A60',
+  '#0B525B',
+  '#144552',
+  '#1B3A4B',
+  '#212F45',
+  '#272640',
+  '#312244',
+  '#3E1F47',
+  '#4D194D',
+  '#5A1458',
+  '#681464',
+  '#7B2D26',
+  '#8E3B46',
+  '#A14A76',
+  '#B565A7',
+]
+
+export const HYPERLIQUID_LINK_COLORS_2 = [
+  '#00F5FF',
+  '#20B2AA',
+  '#48CAE4',
+  '#00CED1',
+  '#40E0D0',
+  '#00FFFF',
+  '#AFEEEE',
+  '#B0E0E6',
+  '#87CEEB',
+  '#5F9EA0',
+  '#4682B4',
+  '#6495ED',
+  '#7B68EE',
+  '#8A2BE2',
+  '#9932CC',
+  '#BA55D3',
+]
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_5 = {
+  '#50D2C1': '#3FB59F',
+  '#3C5749': '#2F453A',
+  '#2A4A3E': '#223B32',
+  '#66E6D3': '#52B8AA',
+  '#1B3D33': '#15312A',
+  '#7DEAD5': '#64B8AA',
+  '#0F2E26': '#0C261F',
+  '#94F0E7': '#79C3B9',
+  '#458B74': '#376E5D',
+  '#22382F': '#1C2D25',
+  '#5B9B8A': '#4A7C6E',
+  '#6DFFEB': '#57CCB8',
+  '#2D5A47': '#25483A',
+  '#4DD4C3': '#3DAA9C',
+  '#1A3B31': '#152F28',
+  '#85E8D8': '#6BBAA8',
+}
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_1 = {
+  '#B2D98C': '#8FAD70',
+  '#1C655D': '#16514A',
+  '#061611': '#05110D',
+  '#84C27A': '#6A9B61',
+  '#2D7F63': '#24664F',
+  '#0E3A29': '#0B2E21',
+  '#C8E5AD': '#A0B88A',
+  '#3E8F7E': '#327265',
+  '#182D25': '#13241E',
+  '#94B674': '#76925C',
+  '#175A4F': '#12483F',
+  '#293F37': '#21322C',
+  '#A6CC80': '#85A366',
+  '#2A7469': '#225D54',
+  '#0D241E': '#0A1D18',
+  '#D6EFC0': '#ABC099',
+}
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_3 = {
+  '#4ECDC4': '#3EA39D',
+  '#52796F': '#426159',
+  '#6A994E': '#557A3E',
+  '#7FB069': '#658D54',
+  '#2F3E46': '#263238',
+  '#84A98C': '#6A8770',
+  '#A7C957': '#85A145',
+  '#CAD2C5': '#A1A89D',
+  '#354F52': '#2A3F42',
+  '#5F8A8B': '#4C6E6F',
+  '#90A955': '#738744',
+  '#B7CE63': '#92A54F',
+  '#3A5A40': '#2E4833',
+  '#6B9080': '#567366',
+  '#8FBC8F': '#729672',
+  '#98D8C8': '#7AAD9F',
+}
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_4 = {
+  '#006466': '#005052',
+  '#065A60': '#05484C',
+  '#0B525B': '#094149',
+  '#144552': '#103742',
+  '#1B3A4B': '#162E3C',
+  '#212F45': '#1A2637',
+  '#272640': '#1F1E33',
+  '#312244': '#271B37',
+  '#3E1F47': '#321939',
+  '#4D194D': '#3E143E',
+  '#5A1458': '#481047',
+  '#681464': '#531050',
+  '#7B2D26': '#62241E',
+  '#8E3B46': '#712F38',
+  '#A14A76': '#813B5E',
+  '#B565A7': '#915186',
+}
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_2 = {
+  '#00F5FF': '#00C4CC',
+  '#20B2AA': '#1A8F88',
+  '#48CAE4': '#3AA2B6',
+  '#00CED1': '#00A5A7',
+  '#40E0D0': '#33B3A6',
+  '#00FFFF': '#00CCCC',
+  '#AFEEEE': '#8CBEBE',
+  '#B0E0E6': '#8DB3B8',
+  '#87CEEB': '#6CA5BC',
+  '#5F9EA0': '#4C7E80',
+  '#4682B4': '#38688A',
+  '#6495ED': '#5077BE',
+  '#7B68EE': '#6253BE',
+  '#8A2BE2': '#6E22B5',
+  '#9932CC': '#7A28A3',
+  '#BA55D3': '#9544A9',
+}
+
+export const HYPERLIQUID_SANKEY_PALETTES = [
+  HYPERLIQUID_LINK_COLORS_1,
+  HYPERLIQUID_LINK_COLORS_2,
+  HYPERLIQUID_LINK_COLORS_3,
+  HYPERLIQUID_LINK_COLORS_4,
+  HYPERLIQUID_LINK_COLORS_5,
+]
+
+export const HYPERLIQUID_SANKEY_HOVER_PALETTES = [
+  HYPERLIQUID_LINK_HOVER_COLORS_1,
+  HYPERLIQUID_LINK_HOVER_COLORS_2,
+  HYPERLIQUID_LINK_HOVER_COLORS_3,
+  HYPERLIQUID_LINK_HOVER_COLORS_4,
+  HYPERLIQUID_LINK_HOVER_COLORS_5,
 ] as { [key: string]: string }[]
+
+export const SANKEY_PALETTES =
+  DEFAULT_CHAIN_ID === hyperEvm.id
+    ? HYPERLIQUID_SANKEY_PALETTES
+    : [
+        LINK_COLORS_1,
+        LINK_COLORS_2,
+        LINK_COLORS_3,
+        LINK_COLORS_4,
+        LINK_COLORS_5,
+      ]
+
+export const SANKEY_HOVER_PALETTES =
+  DEFAULT_CHAIN_ID === hyperEvm.id
+    ? HYPERLIQUID_SANKEY_HOVER_PALETTES
+    : ([
+        LINK_HOVER_COLORS_1,
+        LINK_HOVER_COLORS_2,
+        LINK_HOVER_COLORS_3,
+        LINK_HOVER_COLORS_4,
+        LINK_HOVER_COLORS_5,
+      ] as { [key: string]: string }[])

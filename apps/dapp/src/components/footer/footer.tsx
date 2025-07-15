@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import FooterLink from '@/components/footer/footer-link'
+import { Logo } from '@/components/imgs/logo'
 import SocialButtons from '@/components/social-buttons/social-buttons'
 import { FOOTER_LINKS } from '@/lib/constants'
 
@@ -39,12 +39,14 @@ const Footer = () => {
 
         <div className="flex flex-col items-center sm:items-end gap-2">
           <div className="hidden sm:flex flex-row gap-2 items-center">
-            <p className="audiowide-regular text-[18px] leading-[18px]  text-primary text-left sm:text-right">
+            <p
+              className={`audiowide-regular text-[18px] leading-[18px]  text-primary text-left sm:text-right`}
+            >
               OOGA
               <br />
               BOOGA
             </p>
-            <Image src="/logo.svg" alt="Logo" width={31} height={37} />
+            <Logo height={37} width={31} />
           </div>
           <p className="text-[10px] text-white sm:text-mainblack-foreground py-1">
             2024 OOGA BOOGA. ALL RIGHTS RESERVED

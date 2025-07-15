@@ -21,6 +21,7 @@ export const DEFAULT_CHAIN = getChain(DEFAULT_CHAIN_ID)
 
 type ChainConfig = {
   OB_API_BASE_URL: string
+  ANALYTICS_API_BASE_URL: string
   OOGA_TOKEN_ADDRESS: Address
   BOOGA_TOKEN_ADDRESS: Address
   OOGA_REWARDS_ADDRESS: Address
@@ -92,6 +93,8 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
       '0x231A6BD8eB88Cfa42776B7Ac575CeCAf82bf1E21', // beraplug
       '0x804CF700De1e18f2411Bd05aad5fa10d60e1900f', // aSUGAR
     ],
+    ANALYTICS_API_BASE_URL:
+      'https://internal-gateway-hyperevm-dev.up.railway.app',
   },
   [hyperEvm.id]: {
     OB_API_BASE_URL: 'https://internal-gateway-hyperevm-dev.up.railway.app',
@@ -101,6 +104,8 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
     CHAIN_NAME: 'HyperEVM',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [],
+    ANALYTICS_API_BASE_URL:
+      'https://internal-gateway-hyperevm-dev.up.railway.app',
   },
 }
 
@@ -110,6 +115,8 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
     OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
+    ANALYTICS_API_BASE_URL:
+      'https://indexer-mainnet-dev-development-testnet.up.railway.app',
     CHAIN_NAME: 'Berachain',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [
@@ -123,6 +130,8 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
     OOGA_TOKEN_ADDRESS: '0x',
     BOOGA_TOKEN_ADDRESS: '0x',
     OOGA_REWARDS_ADDRESS: '0x',
+    ANALYTICS_API_BASE_URL:
+      'https://indexer-mainnet-dev-development-testnet.up.railway.app',
     CHAIN_NAME: 'HyperEVM',
     HONEY_ADDRESS: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
     SPECIAL_TOKENS: [],

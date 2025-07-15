@@ -17,19 +17,20 @@ import {
 } from '@/components/ui/chart'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { isBeraChain } from '@/lib/utils'
 
 const chartConfig = {
   returningUsers: {
     label: 'Returning Users',
-    color: '#BF9540',
+    color: isBeraChain(DEFAULT_CHAIN_ID) ? '#BF9540' : '#0c9f88',
   },
   newUsers: {
     label: 'New Users',
-    color: '#BF6A40',
+    color: isBeraChain(DEFAULT_CHAIN_ID) ? '#BF6A40' : '#14b8a6',
   },
   totalUsers: {
     label: 'Total Users',
-    color: '#BFBF40',
+    color: isBeraChain(DEFAULT_CHAIN_ID) ? '#BFBF40' : '#5eead4',
   },
 } satisfies ChartConfig
 

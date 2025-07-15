@@ -1,5 +1,6 @@
 import { hyperEvm } from '@oogabooga/core'
 import { zeroAddress } from 'viem'
+import { berachain } from 'viem/chains'
 import type { Token } from '@/api/ob-api/types'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
@@ -78,8 +79,8 @@ export const DEFAULT_FROM_TOKEN = (
         name: 'Hyperliquid',
         isNative: true,
         address: zeroAddress,
+        tokenURI: '/hyper-logos/hype.png',
         tags: ['bluechip'],
-        tokenURI: 'https://images.oogabooga.io/whype.png',
         onTwap: false,
       }
     : {
@@ -123,7 +124,7 @@ export const DEFAULT_TO_TOKEN = (
         symbol: 'USD₮0',
         name: 'USD₮0',
         isNative: false,
-        tokenURI: '',
+        tokenURI: '/hyper-logos/usdt0.svg',
         address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
         tags: ['stablecoins'],
         onTwap: true,
@@ -173,9 +174,11 @@ export const TRADE_INFO_TOOlTIPS = {
     'Slippage tolerance is the percentage of price movement a trader is willing to endure from the executed price to the expected trade price.',
   MIN_AMOUNT_OUT:
     'Minimum amount out is the least amount of tokens you will receive from the swap.',
-  GAS_FEES:
-    'Gas fees are the costs required to successfully conduct a transaction or execute a contract on the Berachain blockchain.',
-  FEES: "On every transaction of which Ooga Booga beats BeraSwap and Kodiak's quote by at least 0.15%, a 0.069% transaction fee is taken.",
+  GAS_FEES: `Gas fees are the costs required to successfully conduct a transaction or execute a contract on the ${DEFAULT_CHAIN_ID === berachain.id ? 'Berachain' : 'HyperEVM'} blockchain.`,
+  FEES:
+    DEFAULT_CHAIN_ID === berachain.id
+      ? "On every transaction of which Ooga Booga beats BeraSwap and Kodiak's quote by at least 0.15%, a 0.069% transaction fee is taken."
+      : "We don't charge fees right now!",
 }
 
 export const DEFAULT_BALANCE_DATA = {

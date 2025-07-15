@@ -18,6 +18,7 @@ import { fallback, http, WagmiProvider } from 'wagmi'
 import { structuralSharing } from 'wagmi/query'
 import ObRainbowKitProvider from '@/components/providers/ob-rainbow-kit-provider'
 import { SwapFormProvider } from '@/components/providers/swap-form-provider'
+import { ThemeProvider } from '@/components/providers/theme-provider'
 import {
   CONFIG,
   DEFAULT_CHAIN,
@@ -77,14 +78,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}>
-        <PostHogProvider client={posthog}>
-          <ObRainbowKitProvider>
-            <SwapFormProvider>{children}</SwapFormProvider>
-          </ObRainbowKitProvider>
-        </PostHogProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <ThemeProvider>
+      <WagmiProvider config={config}>
+        <QueryClientProvider client={queryClient}>
+          <PostHogProvider client={posthog}>
+            <ObRainbowKitProvider>
+              <SwapFormProvider>{children}</SwapFormProvider>
+            </ObRainbowKitProvider>
+          </PostHogProvider>
+        </QueryClientProvider>
+      </WagmiProvider>
+    </ThemeProvider>
   )
 }

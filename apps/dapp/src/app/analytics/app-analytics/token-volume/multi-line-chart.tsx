@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts'
 import type { Address } from 'viem'
 import {
-  colorPalette,
+  beraColors,
   formatDateTick,
   formatNumberTick,
   getRgbaColor,
+  hyperliquidColors,
 } from '@/app/analytics/utils'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import {
@@ -16,7 +17,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { DEFAULT_FROM_TOKEN, HONEY_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { AppTheme } from '@/lib/types'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 
@@ -34,15 +36,18 @@ const MultiLineChart = ({
   tokens,
 }: TransactionsChartProps) => {
   const tokenList = useOBStore.use.tokenList()
+  const theme = useOBStore.use.theme()
 
   const [hiddenTokens, setHiddenTokens] = useState<string[]>([])
   const [hoveredToken, setHoveredToken] = useState<string>('')
+
+  const colors = theme === AppTheme.HYPERLIQUID ? hyperliquidColors : beraColors
 
   useEffect(() => {
     setHiddenTokens(
       tokens.filter(
         (token) =>
-          !isEqualAddress(token as Address, HONEY_TOKEN.address) &&
+          !isEqualAddress(token as Address, DEFAULT_TO_TOKEN.address) &&
           !isEqualAddress(token as Address, DEFAULT_FROM_TOKEN.address),
       ),
     )
@@ -134,8 +139,8 @@ const MultiLineChart = ({
                   hoveredToken === token
                     ? '#F5C142'
                     : hoveredToken.length > 0
-                      ? getRgbaColor(colorPalette[i % colorPalette.length], 0.5)
-                      : colorPalette[i % colorPalette.length]
+                      ? getRgbaColor(colors[i % colors.length], 0.5)
+                      : colors[i % colors.length]
                 }
                 strokeWidth={2}
                 yAxisId="right"

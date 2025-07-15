@@ -5,14 +5,17 @@ import Image from 'next/image'
 import { useEffect } from 'react'
 import { type Chain, extractChain } from 'viem'
 import { useEnsName } from 'wagmi'
+import { Wallet } from '@/components/imgs/wallet'
 import { appChains, config } from '@/components/providers/providers'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DEFAULT_CHAIN, DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
+import { usePageSize } from '@/hooks/use-page-size'
 import { BERANAMES_DOMAIN_END } from '@/lib/constants'
 import { logger } from '@/lib/pino'
 import type { AllowedChainID } from '@/lib/types'
+import { isBeraChain } from '@/lib/utils'
 
 type ObConnectButtonProps = {
   showNativeBalance?: boolean
@@ -36,6 +39,7 @@ const ObConnectButton = ({
   customChainIds,
 }: ObConnectButtonProps) => {
   const { allowedChainIDs, address, chainId } = useObConfig()
+  const { isMobile } = usePageSize()
 
   const allowedButtonChains =
     ((customChainIds ? customChainIds : allowedChainIDs)?.map((chainId) =>
@@ -109,13 +113,10 @@ const ObConnectButton = ({
                     }
                     onClick={openConnectModal}
                   >
-                    <Image
-                      width={20}
-                      height={20}
-                      src="/icons/wallet.svg"
-                      alt="Funny bear"
-                      className="xl:mr-2"
-                    />
+                    {(isBeraChain(DEFAULT_CHAIN_ID) ||
+                      (isMobile && hideTextXs)) && (
+                      <Wallet width={20} height={20} className="xl:mr-2" />
+                    )}
                     <span className={hideTextXs ? `hidden lg:inline` : ''}>
                       {!mounted ? 'Connecting...' : 'Connect Wallet'}
                     </span>

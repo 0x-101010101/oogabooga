@@ -11,7 +11,7 @@ const ObLoader = ({ size = 32, horizontal = false }: ObLoaderProps) => {
       ) : (
         <svg
           aria-hidden="true"
-          className="inline text-[#404040] animate-spin fill-[#F5C142]"
+          className="inline  animate-spin fill-primary text-[#404040]"
           width={size}
           height={size}
           viewBox="0 0 100 101"

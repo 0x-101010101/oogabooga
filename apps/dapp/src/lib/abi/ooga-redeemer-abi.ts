@@ -208,4 +208,4 @@ export const OOGA_REDEEMER_ABI = [
   { type: 'error', name: 'NoHandoverRequest', inputs: [] },
   { type: 'error', name: 'Reentrancy', inputs: [] },
   { type: 'error', name: 'Unauthorized', inputs: [] },
-]
+] as const

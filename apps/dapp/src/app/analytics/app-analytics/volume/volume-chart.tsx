@@ -33,7 +33,7 @@ const chartConfig = {
   },
   cumulativeVolume: {
     label: 'Cumulative Volume',
-    color: '#F5C142',
+    color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig
 

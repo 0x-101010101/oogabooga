@@ -1,6 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useRef } from 'react'
+import { Logo } from '@/components/imgs/logo'
 import RoutesVsReceiptComparison from '@/components/trade-analysis-popup/routes-vs-receipt-comparison'
 import SwapResultCaption from '@/components/trade-analysis-popup/swap-result-caption'
 import { usePageSize } from '@/hooks/use-page-size'
@@ -27,7 +28,7 @@ const TradeAnalysisPopup = () => {
         <DialogHeader className="text-white text-left">
           <DialogTitle className="text-medium text-white text-[26px] ">
             <div className="flex flex-row gap-2 items-center">
-              <Image src="/logo.svg" alt="Logo" width={31} height={37} />
+              <Logo width={31} height={37} />
               <p className="audiowide-regular text-[18px] leading-[18px]  text-primary text-left">
                 OOGA
                 <br />

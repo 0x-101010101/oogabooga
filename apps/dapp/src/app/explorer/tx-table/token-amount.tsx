@@ -32,7 +32,7 @@ export const TokenAmount = ({
 
   const token =
     tokenAddress === OLD_BERA_ADDRESS
-      ? allTokens.find((token) => token.address === zeroAddress)
+      ? allTokens.find((token) => isEqualAddress(token.address, zeroAddress))
       : allTokens.find((token) => isEqualAddress(token.address, tokenAddress))
 
   const { prices, isFetching: isPriceFetching } = useTokenUsdPrices(

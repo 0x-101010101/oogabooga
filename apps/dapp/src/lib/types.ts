@@ -158,3 +158,8 @@ export type ToastObj = {
 }
 
 export type Rpc = { name: string; url: string }
+
+export enum AppTheme {
+  BERACHAIN = 'berachain',
+  HYPERLIQUID = 'hyperliquid',
+}

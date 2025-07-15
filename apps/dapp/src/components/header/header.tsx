@@ -1,9 +1,9 @@
 'use client'
-import Image from 'next/image'
 import Link from 'next/link'
 import HeaderBanner from '@/components/header/header-banner'
 import MobileNavigation from '@/components/header/navigation/mobile-navigation'
 import { Navigation } from '@/components/header/navigation/navigation'
+import { Logo } from '@/components/imgs/logo'
 import ObConnectButton from '@/components/ob-connect-button/ob-connect-button'
 import SoundButton from '@/components/sound-button/sound-button'
 import { CONFIG } from '@/config/env'
@@ -21,13 +21,7 @@ export function Header() {
             <div className="items-center">
               <div className="hover:opacity-80">
                 <Link href={CONFIG.LP_URL ?? '/'}>
-                  <Image
-                    width={25}
-                    height={30}
-                    src="/logo.svg"
-                    alt="Ooga booga"
-                    className="ml-1 cursor-pointer"
-                  />
+                  <Logo className="ml-1 cursor-pointer" />
                 </Link>
               </div>
             </div>
