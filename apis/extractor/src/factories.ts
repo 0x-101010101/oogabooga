@@ -451,6 +451,25 @@ export function factoryKittenSwapV3(): FactoryV3 {
   }
 }
 
+export function factoryProjectXV3(): FactoryV3 {
+  return {
+    address: '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].ProjectXV3,
+    // Uses default univ3
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      3000: 60,
+      10000: 200,
+    },
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash:
+        '0x7ef2b01a451cbf890790278981756372e549443802ece149dc0b592cbc114ee9',
+    },
+  }
+}
+
 export function factoryValantis(): FactoryValantis {
   return {
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
