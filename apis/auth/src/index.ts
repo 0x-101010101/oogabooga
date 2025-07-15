@@ -11,7 +11,7 @@ import { and } from '@oogabooga/database'
 import { cache, cachePro } from './cache'
 import { db } from './db'
 
-const analytics = new Analytics('auth-api', db)
+const analytics = new Analytics(db)
 
 export const verifyAuthPro = async (
   token: string,
@@ -75,24 +75,7 @@ createElysiaCore({
     }
 
     analytics.saveUsageData({
-      // TODO: handle advanced logging with IP tracking
-      clientIp: c.request.headers.get('x-forwarded-for') ?? 'unknown',
-      //   c.request.headers.get('x-real-ip') ||
-      //   c.request.headers.get('x-client-ip') ||
-      //   c.request.headers.get('x-cluster-client-ip') ||
-      //   c.request.headers.get('x-via') ||
-      //   c.request.headers.get('x-forwarded') ||
-      //   c.request.headers.get('forwarded-for') ||
-      //   c.request.headers.get('real-ip') ||
-      //   c.request.headers.get('client-ip') ||
-      //   c.request.headers.get('cluster-client-ip') ||
-      //   c.request.headers.get('via') ||
-      //   c.request.headers.get('forwarded') ||
-      //   'unknown',
       clientUniqueId: hashedApiKey,
-      // TODO: handle metrics of response codes
-      // responseCode: c.set.status?.toString() || '200',
-      route: c.headers['x-forwarded-uri'] ?? 'unknown',
       time: new Date(),
     })
 
@@ -112,11 +95,7 @@ createElysiaCore({
     }
 
     analytics.saveUsageData({
-      clientIp: c.request.headers.get('x-forwarded-for') ?? 'unknown',
       clientUniqueId: hashedApiKey,
-      // TODO: handle metrics of response codes
-      // responseCode: c.set.status?.toString() || '200',
-      route: c.request.headers.get('x-forwarded-uri') ?? 'unknown',
       time: new Date(),
     })
 

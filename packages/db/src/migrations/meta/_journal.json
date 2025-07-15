@@ -64,6 +64,13 @@
       "when": 1738854627902,
       "tag": "0008_large_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1752584416504,
+      "tag": "0009_bumpy_vermin",
+      "breakpoints": true
     }
   ]
 }
