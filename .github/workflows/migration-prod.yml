@@ -25,4 +25,4 @@ jobs:
         uses: ./.github/actions/install
 
       - name: Run migration
-        run: bun run db:migrate
+        run: bun run db:migrate:core

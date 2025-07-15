@@ -1,1 +1,0 @@
-ALTER TABLE "fees_price_evolution" ADD COLUMN "chainId" integer NOT NULL;

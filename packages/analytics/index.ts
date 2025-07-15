@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import type { CoreDb } from '@oogabooga/database'
-import { requestLogs } from '@oogabooga/database/src/schema/main-schema'
+import { requestLogs } from '@oogabooga/database/src/schema/core-schema'
 
 type Usage = {
   clientUniqueId: string

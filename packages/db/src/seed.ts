@@ -1,5 +1,5 @@
-import { createDb } from '.'
-import * as schema from './schema/main-schema'
+import { createCoreDb } from '.'
+import * as schema from './schema/core-schema'
 
 const main = async () => {
   const DATABASE_URL = process.env['DATABASE_URL']
@@ -7,7 +7,7 @@ const main = async () => {
     throw new Error('DATABASE_URL is not set')
   }
 
-  const db = createDb(DATABASE_URL)
+  const db = createCoreDb(DATABASE_URL)
 
   try {
     console.log('Seeding database')

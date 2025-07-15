@@ -1,11 +1,11 @@
 import { createApiKey } from '@oogabooga/auth'
 import { getEnvOrThrow } from '@oogabooga/core'
-import { createDb } from '@oogabooga/database'
-import { apiKeys } from '@oogabooga/database/src/schema/main-schema'
+import { createCoreDb } from '@oogabooga/database'
+import { apiKeys } from '@oogabooga/database/src/schema/core-schema'
 
 const PROD_DATABASE_URL = getEnvOrThrow('PROD_DATABASE_URL')
 
-const db = createDb(PROD_DATABASE_URL)
+const db = createCoreDb(PROD_DATABASE_URL)
 
 const batch = 7
 const keysCount = 50

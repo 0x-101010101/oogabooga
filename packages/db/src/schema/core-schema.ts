@@ -31,11 +31,7 @@ export const apiKeys = pgTable('api_keys', {
 
 export const requestLogs = pgTable('request_logs', {
   id: serial('id').primaryKey(),
-  clientIp: text('client_ip'),
   clientUniqueId: text('client_unique_id'),
-  serviceId: text('service_id'),
-  route: text('route'),
-  responseCode: text('response_code'),
   time: timestamp('time'),
 })
 

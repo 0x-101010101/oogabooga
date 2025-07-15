@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { notificationBanners } from '@oogabooga/database/src/schema/main-schema'
+import { notificationBanners } from '@oogabooga/database/src/schema/core-schema'
 import { eq } from 'drizzle-orm'
 import type { db } from './db'
 
