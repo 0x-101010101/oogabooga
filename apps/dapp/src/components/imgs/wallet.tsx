@@ -1,6 +1,6 @@
 export const Wallet = ({
   className,
-  fill = 'white',
+  fill = 'hsl(var(--accent-foreground))',
   width = 20,
   height = 20,
   onClick,
