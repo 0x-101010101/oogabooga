@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import type { Log } from 'viem'
-import { UniV3PoolWatcher } from './UniV3PoolWatcher.js'
+import { UniV3PoolWatcher } from './UniV3'
 
 const delay = async (ms: number) => new Promise((res) => setTimeout(res, ms))
 
@@ -110,7 +110,6 @@ export class QualityChecker {
           pool.tickHelperContract,
           pool.token0,
           pool.token1,
-          pool.fee,
           pool.spacing,
           pool.client,
           pool.busyCounter,

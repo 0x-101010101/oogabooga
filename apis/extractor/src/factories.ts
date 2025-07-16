@@ -440,6 +440,7 @@ export function factoryKittenSwapV3(): FactoryV3 {
   return {
     address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3,
+    useTickSpacingAsKey: true,
     feeSpacingMap: {
       200: 1,
       2500: 200,
@@ -468,6 +469,26 @@ export function factoryProjectXV3(): FactoryV3 {
       kind: 'standard',
       initCodeHash:
         '0x7ef2b01a451cbf890790278981756372e549443802ece149dc0b592cbc114ee9',
+    },
+  }
+}
+
+export function factoryRamsesV3(): FactoryV3 {
+  return {
+    address: '0xA87c8308722237F6442Ef4762B7287afB84fB191',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV3,
+    useTickSpacingAsKey: true,
+    feeSpacingMap: {
+      100: 1,
+      250: 5,
+      500: 10,
+      3000: 50,
+      10000: 100,
+      20000: 200,
+    },
+    deploymentConfig: {
+      kind: 'ramses',
+      deployer: '0x2Bef16A0081565E72100D73CBe19B1Bd2d802380',
     },
   }
 }

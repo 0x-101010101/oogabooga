@@ -1,10 +1,9 @@
 import { logger } from '@oogabooga/core/logger'
 import {
-  ChainId,
   type ChainLiquidityProviders,
+  computeRamsesPoolAddress,
   computeSushiSwapV3PoolAddress,
   computeUniV3ClonePoolAddress,
-  LIQUIDITY_PROVIDERS_BY_CHAIN,
   type PoolCode,
 } from '@oogabooga/graph'
 import type { Token } from '@oogabooga/graph/currency'
@@ -18,17 +17,17 @@ import IUniswapV3Pool from '@uniswap/v3-core/artifacts/contracts/UniswapV3Pool.s
 import type { Abi } from 'abitype'
 import invariant from 'tiny-invariant'
 import type { Address, Hex, Log, PublicClient } from 'viem'
-import { Counter } from './Counter.js'
-import { KITTENSWAPV3_FACTORY_ABI } from './Kittenswap/KittenSwapV3Factory.abi.js'
-import type { LogFilter2 } from './LogFilter2.js'
-import { MultiCallAggregator } from './MulticallAggregator.js'
-import { PermanentCache } from './PermanentCache.js'
+import { Counter } from '../Counter.js'
+import { KITTENSWAPV3_FACTORY_ABI } from '../Kittenswap/KittenSwapV3Factory.abi.js'
+import type { LogFilter2 } from '../LogFilter2.js'
+import { MultiCallAggregator } from '../MulticallAggregator.js'
+import { PermanentCache } from '../PermanentCache.js'
 import {
   PoolSyncState,
   QualityChecker,
   type QualityCheckerCallBackArg,
-} from './QualityChecker.js'
-import { TokenManager } from './TokenManager.js'
+} from '../QualityChecker.js'
+import { TokenManager } from '../TokenManager.js'
 import {
   UniV3EventsAbi,
   UniV3PoolWatcher,
@@ -48,6 +47,7 @@ export interface FactoryV3 {
   address: Address
   provider: ChainLiquidityProviders<UniV3SupportedChainIds>
   feeSpacingMap?: FeeSpacingMap
+  useTickSpacingAsKey?: boolean
   deploymentConfig:
     | {
         kind: 'standard'
@@ -58,6 +58,10 @@ export interface FactoryV3 {
         kind: 'clone'
         poolImplementation: Address
       }
+    | {
+        kind: 'ramses'
+        deployer: Address
+      }
   tickLens?: Address
 }
 interface PoolInfo {
@@ -65,6 +69,7 @@ interface PoolInfo {
   token0: Token
   token1: Token
   fee: number
+  tickSpacing: number
   factory: FactoryV3
 }
 
@@ -79,6 +84,7 @@ interface PoolCacheRecord {
   token0: Address
   token1: Address
   fee: number
+  tickSpacing: number
   factory: Address
 }
 
@@ -210,6 +216,7 @@ export class UniV3Extractor {
             token0,
             token1,
             fee: r.fee,
+            tickSpacing: r.tickSpacing,
             factory,
           })
       })
@@ -302,7 +309,6 @@ export class UniV3Extractor {
       p.factory.tickLens ?? this.defaultTickHelperContract,
       t0,
       t1,
-      p.fee,
       spacing,
       this.multiCallAggregator,
       this.taskCounter,
@@ -316,6 +322,7 @@ export class UniV3Extractor {
         token0: t0.address as Address,
         token1: t1.address as Address,
         fee: p.fee,
+        tickSpacing: p.tickSpacing,
         factory: p.factory.address,
       })
     watcher.once('isUpdated', () => {
@@ -420,17 +427,12 @@ export class UniV3Extractor {
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
     if (this.emptyAddressSet.has(addr)) return
-    const factoryAbi =
-      factory.provider ===
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
-        ? KITTENSWAPV3_FACTORY_ABI
-        : IUniswapV3Factory.abi
-    const feeOrTickSpacing =
-      factory.provider ===
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
-        ? factory.feeSpacingMap?.[fee]
-        : fee
-    invariant(feeOrTickSpacing, 'Tick spacing not found')
+    const factoryAbi = factory.useTickSpacingAsKey
+      ? KITTENSWAPV3_FACTORY_ABI
+      : IUniswapV3Factory.abi
+    const tickSpacing = (factory.feeSpacingMap ?? uniswapFeeSpaceMap)?.[fee]
+    invariant(tickSpacing, 'Tick spacing not found')
+    const feeOrTickSpacing = factory.useTickSpacingAsKey ? tickSpacing : fee
 
     const promise = this.multiCallAggregator
       .callValue(factory.address, factoryAbi as Abi, 'getPool', [
@@ -445,7 +447,14 @@ export class UniV3Extractor {
             return
           }
           const watcher = this.addPoolWatching(
-            { address: addr, token0: t0, token1: t1, fee, factory },
+            {
+              address: addr,
+              token0: t0,
+              token1: t1,
+              fee,
+              factory,
+              tickSpacing,
+            },
             'request',
             true,
             startTime,
@@ -476,30 +485,43 @@ export class UniV3Extractor {
         (factoryAddress as Address).toLowerCase(),
       )
       if (factory !== undefined) {
-        const [token0Address, token1Address, fee] = await Promise.all([
-          this.multiCallAggregator.callValue(
-            address,
-            IUniswapV3Pool.abi as Abi,
-            'token0',
-          ),
-          this.multiCallAggregator.callValue(
-            address,
-            IUniswapV3Pool.abi as Abi,
-            'token1',
-          ),
-          this.multiCallAggregator.callValue(
-            address,
-            IUniswapV3Pool.abi as Abi,
-            'fee',
-          ),
-        ])
+        const [token0Address, token1Address, fee, tickSpacing] =
+          await Promise.all([
+            this.multiCallAggregator.callValue(
+              address,
+              IUniswapV3Pool.abi as Abi,
+              'token0',
+            ),
+            this.multiCallAggregator.callValue(
+              address,
+              IUniswapV3Pool.abi as Abi,
+              'token1',
+            ),
+            this.multiCallAggregator.callValue(
+              address,
+              IUniswapV3Pool.abi as Abi,
+              'fee',
+            ),
+            this.multiCallAggregator.callValue(
+              address,
+              IUniswapV3Pool.abi as Abi,
+              'tickSpacing',
+            ),
+          ])
         const [token0, token1] = await Promise.all([
           this.tokenManager.findToken(token0Address as Address),
           this.tokenManager.findToken(token1Address as Address),
         ])
         if (token0 && token1) {
           this.addPoolWatching(
-            { address, token0, token1, fee: fee as number, factory },
+            {
+              address,
+              token0,
+              token1,
+              fee: fee as number,
+              factory,
+              tickSpacing: tickSpacing as number,
+            },
             'logs',
             true,
             startTime,
@@ -564,25 +586,42 @@ export class UniV3Extractor {
     if (cached) return cached
 
     let addr: Address
-    if (factory.deploymentConfig.kind === 'clone') {
-      const tickSpacing = factory.feeSpacingMap?.[fee]
-      invariant(tickSpacing, 'Tick spacing not found')
-      addr = computeUniV3ClonePoolAddress({
-        factoryAddress: factory.address,
-        tokenA,
-        tokenB,
-        tickSpacing,
-        poolImplementation: factory.deploymentConfig.poolImplementation,
-      })
-    } else {
-      const poolCreator = factory.deploymentConfig.deployer ?? factory.address
-      addr = computeSushiSwapV3PoolAddress({
-        factoryAddress: poolCreator,
-        tokenA,
-        tokenB,
-        fee,
-        initCodeHashManualOverride: factory.deploymentConfig.initCodeHash,
-      }) as Address
+    // Due to addr being potentially unassigned this code becomes safe if new kinds get added
+    switch (factory.deploymentConfig.kind) {
+      case 'clone': {
+        const tickSpacing = factory.feeSpacingMap?.[fee]
+        invariant(tickSpacing, 'Tick spacing not found')
+        addr = computeUniV3ClonePoolAddress({
+          factoryAddress: factory.address,
+          tokenA,
+          tokenB,
+          tickSpacing,
+          poolImplementation: factory.deploymentConfig.poolImplementation,
+        })
+        break
+      }
+      case 'standard': {
+        const poolCreator = factory.deploymentConfig.deployer ?? factory.address
+        addr = computeSushiSwapV3PoolAddress({
+          factoryAddress: poolCreator,
+          tokenA,
+          tokenB,
+          fee,
+          initCodeHashManualOverride: factory.deploymentConfig.initCodeHash,
+        })
+        break
+      }
+      case 'ramses': {
+        const tickSpacing = factory.feeSpacingMap?.[fee]
+        invariant(tickSpacing, 'Tick spacing not found')
+        addr = computeRamsesPoolAddress({
+          deployer: factory.deploymentConfig.deployer,
+          tokenA,
+          tokenB,
+          tickSpacing,
+        })
+        break
+      }
     }
     this.addressCache.set(key, addr)
     return addr

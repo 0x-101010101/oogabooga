@@ -184,3 +184,65 @@ function computeCloneDeterministicAddress(
     ).slice(-40)}`,
   )
 }
+
+export function computeRamsesPoolAddress({
+  deployer,
+  tokenA,
+  tokenB,
+  tickSpacing,
+}: {
+  deployer: Address
+  tokenA: Token
+  tokenB: Token
+  tickSpacing: number
+}) {
+  const [token0, token1] = tokenA.sortsBefore(tokenB)
+    ? [tokenA, tokenB]
+    : [tokenB, tokenA] // does safety checks
+  // Step 1: Calculate the salt exactly as the contract does
+  // salt = keccak256(abi.encode(token0, token1, tickSpacing))
+  const encodedParams = encodeAbiParameters(
+    parseAbiParameters('address, address, int24'),
+    [token0.address, token1.address, tickSpacing],
+  )
+
+  const salt = keccak256(encodedParams)
+
+  // Step 2: Reconstruct the exact 55-byte bytecode from the assembly
+  // Let's break down the assembly operations more carefully:
+
+  // mstore(0x00, 0x638a3f6b0460e01b60005260006000600460006000335af16000600060006000)
+  const part1 =
+    '0x638a3f6b0460e01b60005260006000600460006000335af16000600060006000'
+
+  // mstore(0x20, shl(72, 0x60003d600060003e6000515af43d600060003e3d6000f3))
+  // shl(72, x) means shift left by 72 bits (9 bytes)
+  // Original: 0x60003d600060003e6000515af43d600060003e3d6000f3
+  // This is 23 bytes, when shifted left by 72 bits (9 bytes), the result fills a 32-byte slot
+
+  // Let me reconstruct this step by step:
+  // Original value: 60003d600060003e6000515af43d600060003e3d6000f3
+  // Shift left by 72 bits means: 60003d600060003e6000515af43d600060003e3d6000f3000000000000000000
+  // But we only need the first 23 bytes for our 55-byte total (32 + 23 = 55)
+
+  const originalPart2 = '60003d600060003e6000515af43d600060003e3d6000f3'
+  // The shl(72, ...) operation shifts left by 9 bytes, so we get:
+  const part2 = originalPart2 + '000000000000000000' // Add 9 bytes of zeros
+
+  // Now we take exactly what we need for 55 bytes total
+  // part1 is 32 bytes, we need 23 more bytes
+  const part2Truncated = part2.slice(0, 46) // 23 bytes = 46 hex characters
+
+  // Combine to form the complete 55-byte bytecode
+  const bytecode: Hex = `0x${part1.slice(2)}${part2Truncated}`
+
+  // Step 3: Calculate CREATE2 address using viem
+  const poolAddress = getContractAddress({
+    bytecode,
+    from: deployer,
+    opcode: 'CREATE2',
+    salt,
+  })
+
+  return poolAddress
+}

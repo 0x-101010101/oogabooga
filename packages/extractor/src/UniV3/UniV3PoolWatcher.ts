@@ -9,11 +9,12 @@ import {
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
-import { type Abi, type Address, parseAbiItem } from 'abitype'
+import { type Address, parseAbiItem } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
-import type { Counter } from './Counter.js'
-import type { MultiCallAggregator } from './MulticallAggregator.js'
-import { WordLoadManager } from './WordLoadManager.js'
+import type { Counter } from '../Counter.js'
+import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import { WordLoadManager } from '../WordLoadManager.js'
+import { UniV3PoolAbi } from './UniV3Pool.abi.js'
 
 interface UniV3PoolSelfState {
   blockNumber: number
@@ -22,27 +23,8 @@ interface UniV3PoolSelfState {
   tick: number
   liquidity: bigint
   sqrtPriceX96: bigint
+  fee: number
 }
-
-const liquidityAbi: Abi = [
-  {
-    inputs: [],
-    name: 'liquidity',
-    outputs: [{ internalType: 'uint128', name: '', type: 'uint128' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
-
-const tickSpacingAbi: Abi = [
-  {
-    inputs: [],
-    name: 'tickSpacing',
-    outputs: [{ internalType: 'int24', name: '', type: 'int24' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
 
 export const UniV3EventsAbi = [
   parseAbiItem(
@@ -67,6 +49,8 @@ export const UniV3EventsAbi = [
   parseAbiItem(
     'event CollectProtocol(address indexed sender, address indexed recipient, uint128 amount0, uint128 amount1)',
   ),
+  // Specific for Ramses
+  parseAbiItem('event FeeAdjustment(uint24 oldFee, uint24 newFee)'),
 ]
 
 enum UniV3PoolWatcherStatus {
@@ -91,7 +75,6 @@ export class UniV3PoolWatcher extends EventEmitter {
   tickHelperContract: Address
   token0: Token
   token1: Token
-  fee: number
   spacing: number
   latestEventBlockNumber = 0
 
@@ -110,7 +93,6 @@ export class UniV3PoolWatcher extends EventEmitter {
     tickHelperContract: Address,
     token0: Token,
     token1: Token,
-    fee: number,
     spacing: number,
     client: MultiCallAggregator,
     busyCounter?: Counter,
@@ -121,7 +103,6 @@ export class UniV3PoolWatcher extends EventEmitter {
     this.tickHelperContract = tickHelperContract
     this.token0 = token0
     this.token1 = token1
-    this.fee = fee
     this.spacing = spacing
 
     this.client = client
@@ -151,17 +132,24 @@ export class UniV3PoolWatcher extends EventEmitter {
               : slot0Abi
           const {
             blockNumber,
-            returnValues: [slot0, tickSpacing, liquidity, balance0, balance1],
+            returnValues: [
+              slot0,
+              tickSpacing,
+              liquidity,
+              balance0,
+              balance1,
+              fee,
+            ],
           } = await this.client.callSameBlock([
             { address: this.address, abi: abi, functionName: 'slot0' },
             {
               address: this.address,
-              abi: tickSpacingAbi,
+              abi: UniV3PoolAbi,
               functionName: 'tickSpacing',
             },
             {
               address: this.address,
-              abi: liquidityAbi,
+              abi: UniV3PoolAbi,
               functionName: 'liquidity',
             },
             {
@@ -175,6 +163,12 @@ export class UniV3PoolWatcher extends EventEmitter {
               abi: erc20Abi,
               functionName: 'balanceOf',
               args: [this.address],
+            },
+            {
+              address: this.address as Address,
+              abi: UniV3PoolAbi,
+              functionName: 'fee',
+              args: [],
             },
           ])
           if (blockNumber < this.latestEventBlockNumber) continue // later events already have came
@@ -192,6 +186,7 @@ export class UniV3PoolWatcher extends EventEmitter {
             tick: Math.floor(tick / this.spacing) * this.spacing,
             liquidity: liquidity as bigint,
             sqrtPriceX96: sqrtPriceX96 as bigint,
+            fee: fee as number,
           }
           this._poolWasChanged()
 
@@ -327,6 +322,17 @@ export class UniV3PoolWatcher extends EventEmitter {
         this._poolWasChanged()
         break
       }
+      // Support for fees specific for ramses
+      case 'FeeAdjustment': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          this.state.fee = data.args.newFee
+        }
+        this._poolWasChanged()
+        break
+      }
       default:
     }
 
@@ -343,7 +349,7 @@ export class UniV3PoolWatcher extends EventEmitter {
       this.address,
       this.token0.toRToken,
       this.token1.toRToken,
-      this.fee / 1_000_000,
+      this.state.fee / 1_000_000,
       this.state.reserve0,
       this.state.reserve1,
       this.state.tick,
