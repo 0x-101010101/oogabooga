@@ -3,7 +3,6 @@ import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { type CoreDb, coreSchema } from '@oogabooga/database'
-import { ChainId } from '@oogabooga/graph'
 import type { PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
@@ -198,7 +197,7 @@ export class SwapAnalytics {
     let totalVolume = historicalResults
 
     // TO-DO add support for current period volume granularity on HL
-    if (interval === 'hour' && chainId !== ChainId.HYPER_EVM) {
+    if (interval === 'hour') {
       const currentTimestamp =
         historicalResults[historicalResults.length - 1].dateBucket
 
