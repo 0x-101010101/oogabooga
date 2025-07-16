@@ -472,14 +472,12 @@ export class Router {
     let poolCodesList =
       poolCodes instanceof Map ? Array.from(poolCodes.values()) : poolCodes
     if (providers && providers.length > 0) {
+      const liquidityProviders = [
+        ...providers,
+        LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].NativeWrap,
+      ]
       poolCodesList = poolCodesList.filter((pc) =>
-        (chainId !== ChainId.HYPER_EVM
-          ? [
-              ...providers,
-              LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].NativeWrap,
-            ]
-          : providers
-        ).includes(pc.liquidityProvider),
+        liquidityProviders.includes(pc.liquidityProvider),
       )
     }
     let pools = poolCodesList.map(({ pool }) => pool)
