@@ -1,0 +1,566 @@
+import {
+  AddressMap,
+  multicallWithBlock,
+  type SafePromise,
+  safeError,
+  safeResult,
+} from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
+import {
+  CurveStablePoolCode,
+  containsToken,
+  type Token,
+} from '@oogabooga/graph'
+import { CurveStablePoolCore } from '@oogabooga/graph/tines'
+import type { Address } from 'abitype'
+import type { EventType, LogFilter2, TokenManager } from 'src'
+import { OBReaderAbi } from 'src/OBReader.abi'
+import invariant from 'tiny-invariant'
+import {
+  decodeEventLog,
+  isAddressEqual,
+  type Log,
+  type PublicClient,
+  type ReadContractReturnType,
+} from 'viem'
+import { CURVE_STABLE_POOL_NG_FACTORY_ABI } from './abis/CurveStablePoolNGFactory.abi'
+import {
+  curveStablePoolNGEvents,
+  curveStablePoolNGFactoryEvents,
+} from './CurveEvents'
+import type { CURVE_STABLE_POOL_NG_ABI } from './CurveStablePool.abi'
+import type { EventTypes } from './types'
+
+export type FactoryCurveStable = {
+  stablePoolFactory: Address
+}
+
+export type CurveStablePoolState = {
+  latestSnapshotBlock: number
+  core: CurveStablePoolCore // Stores all pool state and provides update methods
+}
+
+const isSupportedPool = (
+  poolData: ReadContractReturnType<
+    typeof OBReaderAbi,
+    'getCurveStableNGPoolByAddress'
+  >,
+) => {
+  return !poolData.isMeta && poolData.poolAssetTypes.every((type) => type === 0)
+}
+
+export class CurveStableExtractor {
+  readonly client: PublicClient
+  readonly factory: FactoryCurveStable
+  readonly tokenManager: TokenManager
+  readonly logFilter: LogFilter2
+
+  // Key is the pool address
+  pools = new AddressMap<CurveStablePoolState>()
+  started = false
+
+  constructor(
+    client: PublicClient,
+    factory: FactoryCurveStable,
+    logFilter: LogFilter2,
+    tokenManager: TokenManager,
+    readonly OBReader: Address,
+  ) {
+    this.client = client
+    this.factory = factory
+    this.logFilter = logFilter
+    this.tokenManager = tokenManager
+
+    logFilter.addFilter(
+      [...curveStablePoolNGEvents, ...curveStablePoolNGFactoryEvents],
+      (logs) => {
+        if (!logs) {
+          logger.warning(
+            'CurveStableExt: Log collecting failed. Pools refetching',
+          )
+          return this.addMarketsFromFactory()
+        }
+
+        const eventTypeCount = {
+          eventKnown: 0,
+          eventUnknown: 0,
+          eventIgnore: 0,
+          eventRemoved: 0,
+        } satisfies Record<EventType, number>
+
+        for (const log of logs) {
+          const eventType = this.processLog(log)
+          eventTypeCount[eventType] += 1
+        }
+
+        const blockNumber =
+          logs.length > 0
+            ? Number(logs[logs.length - 1].blockNumber || 0)
+            : '<undefined>'
+        const { eventKnown, eventIgnore, eventUnknown, eventRemoved } =
+          eventTypeCount
+        const eventInfo = [
+          eventKnown > 0 ? `${eventKnown} known` : '',
+          eventIgnore > 0 ? `${eventIgnore} ignore` : '',
+          eventUnknown > 0 ? `${eventUnknown} unknown` : '',
+          eventRemoved > 0 ? `${eventRemoved} removed` : '',
+        ]
+          .filter((e) => e !== '')
+          .join(', ')
+
+        logger.info(
+          `CurveStableExt: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
+        )
+      },
+    )
+  }
+
+  private processLog(log: Log): EventType {
+    if (log.blockNumber === null || log.blockHash === null) {
+      logger.warning('CurveStableExt: Log blockNumber is null', { log })
+      return 'eventIgnore'
+    }
+
+    try {
+      const { eventName, args } = decodeEventLog({
+        abi: [...curveStablePoolNGEvents, ...curveStablePoolNGFactoryEvents],
+        data: log.data,
+        topics: log.topics,
+      })
+
+      const pool = this.pools.get(log.address)
+      if (!pool && log.address !== this.factory.stablePoolFactory) {
+        return 'eventIgnore'
+      }
+
+      if (log.removed) {
+        if (!pool) {
+          this.addMarketsFromFactory()
+        } else {
+          this.addMarketByPoolAddress(log.address)
+        }
+        return 'eventRemoved'
+      }
+
+      switch (eventName) {
+        case 'TokenExchange':
+        case 'TokenExchangeUnderlying':
+          return this.handleTokenExchange(log, args)
+
+        case 'AddLiquidity':
+          return this.handleAddLiquidity(log, args)
+
+        case 'RemoveLiquidity':
+          return this.handleRemoveLiquidity(log, args)
+
+        case 'RemoveLiquidityOne':
+          return this.handleRemoveLiquidityOne(log, args)
+
+        case 'RemoveLiquidityImbalance':
+          return this.handleRemoveLiquidityImbalance(log, args)
+
+        case 'RampA':
+          return this.handleRampA(log, args)
+
+        case 'StopRampA':
+          return this.handleStopRampA(log, args)
+
+        case 'ApplyNewFee':
+          return this.handleApplyNewFee(log, args)
+        case 'PlainPoolDeployed':
+          return this.handlePlainPoolDeployed(log, args)
+        default:
+          logger.warning(`CurveStableExt: Unknown event ${eventName}`)
+          return 'eventUnknown'
+      }
+    } catch (error) {
+      logger.warning('CurveStableExt: Failed to decode log', { error, log })
+      return 'eventUnknown'
+    }
+  }
+
+  private handleTokenExchange(
+    log: Log,
+    args:
+      | EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['TokenExchange']['args']
+      | EventTypes<
+          typeof CURVE_STABLE_POOL_NG_ABI
+        >['TokenExchangeUnderlying']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    pool.core.updateReserve(
+      Number(args.sold_id),
+      pool.core.reserves[Number(args.sold_id)] + args.tokens_sold,
+    )
+    pool.core.updateReserve(
+      Number(args.bought_id),
+      pool.core.reserves[Number(args.bought_id)] - args.tokens_bought,
+    )
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+
+    return 'eventKnown'
+  }
+
+  private handleAddLiquidity(
+    log: Log,
+    args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['AddLiquidity']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    invariant(args.token_amounts.length === pool.core.reserves.length)
+
+    const tokenAmounts = args.token_amounts
+    for (let i = 0; i < pool.core.reserves.length; i++) {
+      pool.core.updateReserve(i, pool.core.reserves[i] + tokenAmounts[i])
+    }
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleRemoveLiquidity(
+    log: Log,
+    args: EventTypes<
+      typeof CURVE_STABLE_POOL_NG_ABI
+    >['RemoveLiquidity']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    invariant(args.token_amounts.length === pool.core.reserves.length)
+    const tokenAmounts = args.token_amounts
+    for (let i = 0; i < pool.core.reserves.length; i++) {
+      pool.core.updateReserve(i, pool.core.reserves[i] - tokenAmounts[i])
+    }
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleRemoveLiquidityOne(
+    log: Log,
+    args: EventTypes<
+      typeof CURVE_STABLE_POOL_NG_ABI
+    >['RemoveLiquidityOne']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    const coinIndex = Number(args.token_id)
+    const coinAmount = args.coin_amount
+    pool.core.updateReserve(
+      coinIndex,
+      pool.core.reserves[coinIndex] - coinAmount,
+    )
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleRemoveLiquidityImbalance(
+    log: Log,
+    args: EventTypes<
+      typeof CURVE_STABLE_POOL_NG_ABI
+    >['RemoveLiquidityImbalance']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    invariant(args.token_amounts.length === pool.core.reserves.length)
+    const tokenAmounts = args.token_amounts
+    for (let i = 0; i < pool.core.reserves.length; i++) {
+      pool.core.updateReserve(i, pool.core.reserves[i] - tokenAmounts[i])
+    }
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleRampA(
+    log: Log,
+    args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['RampA']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    const newA = args.new_A
+    const futureTime = args.future_time
+    pool.core.rampA(newA, futureTime)
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleStopRampA(
+    log: Log,
+    _args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['StopRampA']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    pool.core.stopRampA()
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handleApplyNewFee(
+    log: Log,
+    args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['ApplyNewFee']['args'],
+  ): EventType {
+    const pool = this.pools.get(log.address)
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
+    pool.core.setFee(args.fee)
+    pool.core.setOffpegFeeMultiplier(args.offpeg_fee_multiplier)
+    pool.latestSnapshotBlock = Number(log.blockNumber)
+    return 'eventKnown'
+  }
+
+  private handlePlainPoolDeployed(
+    log: Log,
+    args: EventTypes<
+      typeof CURVE_STABLE_POOL_NG_FACTORY_ABI
+    >['PlainPoolDeployed']['args'],
+  ): EventType {
+    if (isAddressEqual(log.address, this.factory.stablePoolFactory)) {
+      logger.warning(
+        `CurveStableExt: PlainPoolDeployed event on non-factory address ${log.address}`,
+      )
+      return 'eventIgnore'
+    }
+
+    this.addMarketByPoolAddress(args.pool)
+
+    return 'eventKnown'
+  }
+
+  async start() {
+    const startTime = performance.now()
+    if (this.tokenManager.tokens.size === 0)
+      await this.tokenManager.addCachedTokens()
+
+    const [err] = await this.addMarketsFromFactory()
+    if (err) {
+      throw err
+    }
+
+    this.started = true
+
+    logger.info(
+      `CurveStableExt is started and ready(${Math.round(
+        performance.now() - startTime,
+      )}ms) ${this.pools.size} pools`,
+    )
+  }
+
+  private async addMarketsFromFactory(): SafePromise<void> {
+    try {
+      const poolCount = await this.client.readContract({
+        abi: CURVE_STABLE_POOL_NG_FACTORY_ABI,
+        address: this.factory.stablePoolFactory,
+        functionName: 'pool_count',
+      })
+
+      logger.info(`CurveStableExt: Found ${poolCount} pools in factory`)
+
+      if (poolCount === 0n) {
+        return safeResult(undefined)
+      }
+
+      const { blockNumber, results } = await multicallWithBlock(this.client, {
+        allowFailure: true,
+        contracts: [
+          {
+            abi: OBReaderAbi,
+            address: this.OBReader,
+            functionName: 'getCurveStableNGPools',
+            args: [
+              this.factory.stablePoolFactory,
+              0n, // skip
+              poolCount, // limit
+            ],
+          },
+        ],
+      })
+
+      if (blockNumber.error) {
+        return safeError(blockNumber.error)
+      }
+
+      if (results[0].error) {
+        return safeError(results[0].error)
+      }
+
+      for (const pool of results[0].result) {
+        if (isSupportedPool(pool)) {
+          const poolAddress = pool.pool
+
+          if (this.pools.has(poolAddress)) {
+            logger.info(
+              `CurveStableExt: Pool ${poolAddress} already exists, skipping`,
+            )
+            continue
+          }
+
+          const tokens = await Promise.all(
+            pool.coins.map((t) => this.tokenManager.findToken(t)),
+          )
+          if (tokens.some((t) => t === undefined)) {
+            logger.error(
+              `CurveStableExt: Invalid tokens in pool ${poolAddress}`,
+            )
+            continue
+          }
+
+          const core = new CurveStablePoolCore({
+            poolAddress,
+            tokens: tokens.map((t) => t!.toRToken),
+            fee: pool.fee,
+            reserves: [...pool.balances],
+            rateMultipliers: tokens.map((t) => 10n ** BigInt(36 - t!.decimals)),
+            offpegFeeMultiplier: pool.offPegFeeMultiplier,
+            initialA: pool.initialA,
+            futureA: pool.futureA,
+            initialATime: pool.initialATime,
+            futureATime: pool.futureATime,
+          })
+
+          this.pools.set(poolAddress, {
+            latestSnapshotBlock: Number(blockNumber.result),
+            core,
+          })
+        }
+      }
+    } catch (error) {
+      logger.error('CurveStableExt: Error in addMarketsFromFactory', { error })
+      return safeError(
+        error instanceof Error ? error : new Error(String(error)),
+      )
+    }
+
+    return safeResult(undefined)
+  }
+
+  private async addMarketByPoolAddress(addresses: Address): SafePromise<void> {
+    const { blockNumber, results } = await multicallWithBlock(this.client, {
+      allowFailure: true,
+      contracts: [
+        {
+          abi: OBReaderAbi,
+          address: this.OBReader,
+          functionName: 'getCurveStableNGPoolByAddress',
+          args: [addresses, this.factory.stablePoolFactory],
+        },
+      ],
+    })
+
+    if (blockNumber.error) {
+      return safeError(blockNumber.error)
+    }
+
+    if (results[0].error) {
+      logger.error(
+        'CurveStableExt: Failed to fetch pool data',
+        results[0].error,
+      )
+      return safeError(results[0].error)
+    }
+
+    const poolData = results[0].result
+
+    if (!isSupportedPool(poolData)) {
+      logger.info(
+        `CurveStableExt: Pool ${addresses} is not supported, skipping`,
+      )
+      return safeResult(undefined)
+    }
+
+    const tokens = await Promise.all(
+      poolData.coins.map((t) => this.tokenManager.findToken(t)),
+    )
+    if (tokens.some((t) => t === undefined)) {
+      logger.error(`CurveStableExt: Invalid tokens in pool ${poolData.pool}`)
+    }
+
+    const core = new CurveStablePoolCore({
+      poolAddress: poolData.pool,
+      tokens: tokens.map((t) => t!.toRToken),
+      fee: poolData.fee,
+      reserves: [...poolData.balances],
+      rateMultipliers: tokens.map((t) => 10n ** BigInt(36 - t!.decimals)),
+      offpegFeeMultiplier: poolData.offPegFeeMultiplier,
+      initialA: poolData.initialA,
+      futureA: poolData.futureA,
+      initialATime: poolData.initialATime,
+      futureATime: poolData.futureATime,
+    })
+
+    this.pools.set(poolData.pool, {
+      latestSnapshotBlock: Number(blockNumber.result),
+      core,
+    })
+
+    return safeResult(undefined)
+  }
+
+  getPoolsBetweenTokenSets(
+    tokens0: Token[],
+    tokens1: Token[],
+  ): {
+    prefetched: CurveStablePoolCode[]
+    fetching: Promise<CurveStablePoolCode>[]
+  } {
+    const prefetched: CurveStablePoolCode[] = []
+
+    for (const { core } of this.pools.values()) {
+      if (
+        core.tokens.some((t) => containsToken(tokens0, t)) &&
+        core.tokens.some((t) => containsToken(tokens1, t))
+      ) {
+        prefetched.push(
+          ...core.createRPool().map((rPool) => new CurveStablePoolCode(rPool)),
+        )
+      }
+    }
+
+    return {
+      prefetched,
+      fetching: [],
+    }
+  }
+
+  getCurrentPoolCodes(): CurveStablePoolCode[] {
+    const poolCodes: CurveStablePoolCode[] = []
+    for (const { core } of this.pools.values()) {
+      const rPools = core.createRPool()
+
+      for (const rPool of rPools) {
+        poolCodes.push(new CurveStablePoolCode(rPool))
+      }
+    }
+
+    return poolCodes
+  }
+
+  getCurrentPoolsState() {
+    return this.pools.values()
+  }
+
+  isStarted(): boolean {
+    return this.started
+  }
+}

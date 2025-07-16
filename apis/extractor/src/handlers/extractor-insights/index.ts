@@ -28,3 +28,6 @@ export const extractorInsights = new Elysia()
       }),
     },
   )
+  .get('/extractor-state', () => {
+    return extractor.getCurrentPoolState()
+  })

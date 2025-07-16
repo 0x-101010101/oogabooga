@@ -22,6 +22,7 @@ import type {
   FactoryVelodrome,
   FactoryWeBera,
 } from '@oogabooga/extractor'
+import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveStableExtractor'
 import {
   ChainId,
   HONEY,
@@ -63,6 +64,7 @@ import {
   MARGINAL_SUBGRAPH_URL,
   type MarginalSupportedChainId,
   OB_EXECUTOR_ADDRESS,
+  OB_READER_ADDRESS,
   OBRIC_REGISTRY_ADDRESS,
   type ObricSupportedChainId,
   OPENSTATE_PSM_ADDRESS,
@@ -447,7 +449,7 @@ export function factoryKittenSwapV3(): FactoryV3 {
       kind: 'clone',
       poolImplementation: '0xe5Ff71A87E4a1e959Ab8C9b0644363E2cA7222dc',
     },
-    tickLens: OB_EXECUTOR_ADDRESS[ChainId.HYPER_EVM],
+    tickLens: OB_READER_ADDRESS[ChainId.HYPER_EVM],
   }
 }
 
@@ -477,5 +479,11 @@ export function factoryValantis(): FactoryValantis {
     stexAmm: VALANTIS_STEX_AMM_ADDRESS[ChainId.HYPER_EVM],
     withdrawalModule: VALANTIS_WITHDRAWAL_MODULE_ADDRESS[ChainId.HYPER_EVM],
     feeModule: VALANTIS_SWAP_FEE_MODULE_ADDRESS[ChainId.HYPER_EVM],
+  }
+}
+
+export function factoryCurveStable(): FactoryCurveStable {
+  return {
+    stablePoolFactory: '0x604388Bb1159AFd21eB5191cE22b4DeCdEE2Ae22',
   }
 }

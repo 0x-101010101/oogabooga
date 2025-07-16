@@ -21,6 +21,7 @@ import {
   ComposableStableRPool,
   ConstantProductRPool,
   type CurveMultitokenPool,
+  CurveStablePoolCore,
   createCurvePoolsForMultipool,
   HoneySwapRPool,
   HoneySwapRPoolV2,
@@ -58,6 +59,7 @@ import {
   BrownFiPoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
+  CurveStablePoolCode,
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   IBeraPoolCode,
@@ -108,6 +110,7 @@ enum PoolTypeIndex {
   Nabla = 27,
   Valantis = 29,
   Velodrome = 30,
+  CurveStable = 31,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -128,6 +131,7 @@ export function serializePoolsBinary(
   const CurveCoreSerialized = new Set<string>()
   const BalV2CoreSerialized = new Set<string>()
   const NablaCoreSerialized = new Set<string>()
+  const CurveStableCoreSerialized = new Set<string>()
 
   const tokenMap = new Map<string, RToken>()
   pools.forEach(({ pool: p }) => {
@@ -609,6 +613,32 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint8(p instanceof StablePairRPool ? 1 : 0)
+      } else if (pc instanceof CurveStablePoolCode) {
+        const p = pc.pool
+
+        if (CurveStableCoreSerialized.has(p.core.poolAddress)) return
+        CurveStableCoreSerialized.add(p.core.poolAddress)
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.CurveStable)
+        stream.address(p.core.poolAddress)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(getValidTokenIndex(t.address))
+        })
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.uint24(p.core.rateMultipliers.length)
+        p.core.rateMultipliers.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.bigUInt(p.core.fee)
+        stream.bigUInt(p.core.offpegFeeMultiplier)
+        stream.bigUInt(p.core.initialA)
+        stream.bigUInt(p.core.futureA)
+        stream.bigUInt(p.core.initialATime)
+        stream.bigUInt(p.core.futureATime)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -814,6 +844,14 @@ export function deserializePoolsBinary(
           tokensArray,
           liquidityProvider as ChainLiquidityProviders,
         )
+        break
+      }
+      case PoolTypeIndex.CurveStable: {
+        readCurveStablePoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new CurveStablePoolCode(p)
+          })
         break
       }
       default:
@@ -1578,6 +1616,51 @@ function readVelodrome(
     isStable,
     liquidityProvider,
   })
+}
+
+function readCurveStablePoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): CurveStablePoolCore {
+  const poolAddress = stream.address()
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+  const ratesLength = stream.uint24()
+  const rateMultipliers: bigint[] = []
+  for (let i = 0; i < ratesLength; ++i) {
+    rateMultipliers.push(stream.bigUInt())
+  }
+  const fee = stream.bigUInt()
+
+  const offpegFeeMultiplier = stream.bigUInt()
+  const initialA = stream.bigUInt()
+  const futureA = stream.bigUInt()
+  const initialATime = stream.bigUInt()
+  const futureATime = stream.bigUInt()
+
+  const core = new CurveStablePoolCore({
+    poolAddress,
+    tokens,
+    fee,
+    reserves,
+    rateMultipliers,
+    offpegFeeMultiplier,
+    initialA,
+    futureA,
+    initialATime,
+    futureATime,
+  })
+
+  return core
 }
 
 export function comparePoolArrays(

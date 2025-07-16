@@ -20,6 +20,8 @@ import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
+import type { FactoryCurveStable } from './Curve/CurveStableExtractor'
+import { CurveStableExtractor } from './Curve/CurveStableExtractor'
 import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
 import {
   type FactoryHoneySwap,
@@ -86,6 +88,7 @@ export type ExtractorConfig = {
   factoryStaticPool?: FactoryStaticPool
   factoryValantis?: FactoryValantis
   factoryVelodrome?: FactoryVelodrome[]
+  factoryCurveStable?: FactoryCurveStable
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -138,6 +141,7 @@ export class Extractor {
   extractorNabla?: NablaExtractor
   extractorValantis?: ValantisExtractor
   extractorVelodrome?: VelodromeExtractor
+  extractorCurveStable?: CurveStableExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -436,6 +440,15 @@ export class Extractor {
         this.cacheDir,
       )
     }
+    if (args.factoryCurveStable) {
+      this.extractorCurveStable = new CurveStableExtractor(
+        this.client,
+        args.factoryCurveStable,
+        this.logFilter,
+        this.tokenManager,
+        args.OBReader,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -473,6 +486,7 @@ export class Extractor {
         this.extractorNabla?.start(),
         this.extractorValantis?.start(),
         this.extractorVelodrome?.start(),
+        this.extractorCurveStable?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -972,6 +986,15 @@ export class Extractor {
         fetchingAll.push(...fetching)
       }
 
+      if (this.extractorCurveStable) {
+        const { prefetched } =
+          this.extractorCurveStable.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1068,6 +1091,8 @@ export class Extractor {
     const poolsNabla = this.extractorNabla?.getCurrentPoolCodes() ?? []
     const poolsValantis = this.extractorValantis?.getCurrentPoolCodes() ?? []
     const poolsVelodrome = this.extractorVelodrome?.getCurrentPoolCodes() ?? []
+    const poolsCurveStable =
+      this.extractorCurveStable?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1095,6 +1120,7 @@ export class Extractor {
       .concat(poolsNabla)
       .concat(poolsValantis)
       .concat(poolsVelodrome)
+      .concat(poolsCurveStable)
   }
 
   // side effect: updated pools list is cleared
@@ -1175,7 +1201,16 @@ export class Extractor {
       return false
     if (this.extractorVelodrome && !this.extractorVelodrome.isStarted())
       return false
+    if (this.extractorCurveStable && !this.extractorCurveStable.isStarted())
+      return false
 
     return true
+  }
+
+  /*
+  Only meant for dev debugging purposes.
+  */
+  getCurrentPoolState() {
+    return this.extractorCurveStable?.getCurrentPoolsState() || []
   }
 }

@@ -28,6 +28,7 @@ export enum PoolType {
   Concentrated = 'Concentrated',
   Stable = 'Stable',
   Curve = 'Curve',
+  CurveStable = 'CurveStable',
   Unknown = 'Unknown',
   Izumi = 'Izumi',
   BondingCurve = 'BondingCurve',

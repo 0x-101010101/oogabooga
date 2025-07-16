@@ -62,6 +62,7 @@ export const routeIds = [
   'VELODROME_STABLE_SELL',
   'VELODROME_VOLATILE_BUY',
   'VELODROME_VOLATILE_SELL',
+  'CURVE_SWAP',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -128,6 +129,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     VELODROME_STABLE_SELL: 162706,
     VELODROME_VOLATILE_BUY: 234325,
     VELODROME_VOLATILE_SELL: 162706,
+    CURVE_SWAP: 185013,
   }
 
 export function getExecutorPathId(

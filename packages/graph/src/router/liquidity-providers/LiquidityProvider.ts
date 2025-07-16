@@ -38,11 +38,13 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     BrownFi: 'BrownFi',
     YBera: 'YBera',
     Nabla: 'Nabla',
+    Curve: 'Curve',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     KodiakV2: 'KodiakV2',
     KodiakV3: 'KodiakV3',
     NativeWrap: 'NativeWrap',
+    Curve: 'Curve',
   },
   [ChainId.HYPER_EVM]: {
     HyperSwapV2: 'HyperSwapV2',
@@ -60,6 +62,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HybraV2Stable: 'HybraV2Stable',
     HybraV2Volatile: 'HybraV2Volatile',
     ProjectXV3: 'ProjectXV3',
+    Curve: 'Curve',
   },
 } as const
 
