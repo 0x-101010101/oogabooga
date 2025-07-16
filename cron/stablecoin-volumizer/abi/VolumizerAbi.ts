@@ -13,16 +13,6 @@ export const VolumizerAbi = [
         internalType: 'struct Volumizer.Configuration',
         components: [
           {
-            name: 'stableToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'destinationToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
             name: 'obRouter',
             type: 'address',
             internalType: 'address',
@@ -33,17 +23,20 @@ export const VolumizerAbi = [
     stateMutability: 'nonpayable',
   },
   {
-    type: 'function',
-    name: 'destinationToken',
-    inputs: [],
-    outputs: [
+    type: 'error',
+    name: 'SlippageExceeded',
+    inputs: [
       {
-        name: '',
-        type: 'address',
-        internalType: 'address',
+        name: 'amountOut',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'outputMin',
+        type: 'uint256',
+        internalType: 'uint256',
       },
     ],
-    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -74,8 +67,8 @@ export const VolumizerAbi = [
     inputs: [
       {
         name: '_tokenInfo1',
-        type: 'tuple[]',
-        internalType: 'struct IOBRouter.swapTokenInfo[]',
+        type: 'tuple',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           {
             name: 'inputToken',
@@ -111,13 +104,13 @@ export const VolumizerAbi = [
       },
       {
         name: '_pathDefinition1',
-        type: 'bytes[]',
-        internalType: 'bytes[]',
+        type: 'bytes',
+        internalType: 'bytes',
       },
       {
         name: '_tokenInfo2',
-        type: 'tuple[]',
-        internalType: 'struct IOBRouter.swapTokenInfo[]',
+        type: 'tuple',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           {
             name: 'inputToken',
@@ -153,8 +146,8 @@ export const VolumizerAbi = [
       },
       {
         name: '_pathDefinition2',
-        type: 'bytes[]',
-        internalType: 'bytes[]',
+        type: 'bytes',
+        internalType: 'bytes',
       },
       {
         name: 'executor',
@@ -213,16 +206,6 @@ export const VolumizerAbi = [
         internalType: 'struct Volumizer.Configuration',
         components: [
           {
-            name: 'stableToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'destinationToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
             name: 'obRouter',
             type: 'address',
             internalType: 'address',
@@ -232,19 +215,6 @@ export const VolumizerAbi = [
     ],
     outputs: [],
     stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
-    name: 'stableToken',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -258,25 +228,6 @@ export const VolumizerAbi = [
     ],
     outputs: [],
     stateMutability: 'nonpayable',
-  },
-  {
-    type: 'event',
-    name: 'ConfigurationUpdated',
-    inputs: [
-      {
-        name: 'stableToken',
-        type: 'address',
-        indexed: false,
-        internalType: 'address',
-      },
-      {
-        name: 'destinationToken',
-        type: 'address',
-        indexed: false,
-        internalType: 'address',
-      },
-    ],
-    anonymous: false,
   },
   {
     type: 'event',
@@ -330,6 +281,22 @@ export const VolumizerAbi = [
   },
   {
     type: 'error',
+    name: 'FinalAmountLowerThanMinReceivedAmount',
+    inputs: [
+      {
+        name: 'finalStableAmount',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'minReceivedAmount',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+  },
+  {
+    type: 'error',
     name: 'InsufficientTokenBalance',
     inputs: [],
   },
@@ -342,6 +309,22 @@ export const VolumizerAbi = [
     type: 'error',
     name: 'InvalidSwapInput',
     inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'OutputQuoteLowerThanMinReceivedAmount',
+    inputs: [
+      {
+        name: 'outputQuote',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'minReceivedAmount',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
   },
   {
     type: 'error',
@@ -362,22 +345,6 @@ export const VolumizerAbi = [
         name: 'account',
         type: 'address',
         internalType: 'address',
-      },
-    ],
-  },
-  {
-    type: 'error',
-    name: 'SlippageExceeded',
-    inputs: [
-      {
-        name: 'finalStableAmount',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-      {
-        name: 'minReceivedAmount',
-        type: 'uint256',
-        internalType: 'uint256',
       },
     ],
   },

@@ -61,7 +61,7 @@ export async function getSwapRoutes(options: {
   chainId: number
   routerApiUrl: string
   maxSlippage: number
-  priceImpactThreshold: number
+  priceImpactThreshold?: number
 }) {
   const {
     token,
@@ -102,7 +102,7 @@ export async function getSwapRoutes(options: {
     return null
   }
 
-  if (route.priceImpact < priceImpactThreshold) {
+  if (priceImpactThreshold && route.priceImpact < priceImpactThreshold) {
     logger.warning('Price impact too high', {
       token,
       priceImpact: route.priceImpact,
@@ -112,6 +112,7 @@ export async function getSwapRoutes(options: {
   }
 
   logger.debug(`Route: ${JSON.stringify(route.route)}`)
+  logger.debug(`Price impact: ${route.priceImpact}`)
 
   return {
     swapTokenInfo: route.routerArgs.swapTokenInfo,

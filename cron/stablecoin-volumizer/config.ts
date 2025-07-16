@@ -12,8 +12,9 @@ export const {
   VOLUMIZER_ADDRESS,
   DESTINATION_TOKEN,
   STABLE_SWAP_AMOUNT,
-  MAX_DIFFERENCE,
   SLEEP_INTERVAL_MS,
+  MAX_SLIPPAGE_PERCENTAGE,
+  LOWER_BOUND_SWAP_PERCENTAGE,
 } = getEnvVarsWithBase({
   ROUTER_API_URL: z.string().url(),
   PRIVATE_KEY: zEVMPrivateKey,
@@ -21,10 +22,8 @@ export const {
   DRY_RUN: zBoolean({ defaultValue: false }),
   STABLE_SWAP_AMOUNT: z.coerce.bigint().default(100000n),
   VOLUMIZER_ADDRESS: zAddress,
+  MAX_SLIPPAGE_PERCENTAGE: z.coerce.number().min(0).max(1).default(0.01),
+  LOWER_BOUND_SWAP_PERCENTAGE: z.coerce.number().min(0).max(100).default(95),
   DESTINATION_TOKEN: zAddress,
-  MAX_DIFFERENCE: z.coerce.bigint().default(10000n),
   SLEEP_INTERVAL_MS: z.coerce.number().default(60000), // Default to 1 minute
 })
-
-export const PRICE_IMPACT_THRESHOLD = -0.02
-export const MAX_SLIPPAGE = 0.01
