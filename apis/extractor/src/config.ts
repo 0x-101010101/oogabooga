@@ -44,6 +44,7 @@ import {
   factoryPanda,
   factoryPendle,
   factoryProjectXV3,
+  factoryRamsesV2,
   factoryRamsesV3,
   factoryStaticPools,
   factoryValantis,
@@ -184,7 +185,11 @@ export const EXTRACTOR_CONFIG: Record<
     factoryCurveStable: IS_PROD ? undefined : factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [factoryGliquid()],
-    factoryVelodrome: [factoryKittenSwap(), factoryHybraV2()],
+    factoryVelodrome: [
+      factoryKittenSwap(),
+      factoryHybraV2(),
+      factoryRamsesV2(),
+    ],
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

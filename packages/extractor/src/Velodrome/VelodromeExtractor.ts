@@ -139,7 +139,8 @@ export class VelodromeExtractor {
   async getOrUpdateGlobalFee(
     factory: FactoryVelodrome,
   ): Promise<VelodromeGlobalFee> {
-    if (!factory.isGlobalFees) throw new Error('Not a global fees factory')
+    if (factory.feeType !== 'global')
+      throw new Error('Not a global fees factory')
 
     const globalFees = this.globalFees.get(factory.address)
 
@@ -439,36 +440,65 @@ export class VelodromeExtractor {
     }
 
     let poolFees: (number | undefined)[] = []
-    if (factory.isGlobalFees) {
-      const globalFees = await this.getOrUpdateGlobalFee(factory)
-      poolFees = poolMetadata.map((metadata) => {
-        if (metadata.status === 'failure') return undefined
-        const isStable = metadata.result[4]
-        return isStable ? globalFees.stableFee : globalFees.volatileFee
-      })
-    } else {
-      poolFees = await this.client
-        .multicall({
-          // Did not add blockNumber on purpose as it fails on rpcs in hyperevm
-          allowFailure: true,
-          contracts: _.zip(pools, poolMetadata).map(
-            ([address, { result }]) =>
-              ({
-                address: factory.address,
-                abi: VelodromeFactoryAbi,
-                functionName: 'getFee',
-                // Adding placeholder is fine if the pool doesnt exist
-                args: [address, result?.[4] ?? false],
-              }) as const,
-          ),
+    switch (factory.feeType) {
+      case 'global': {
+        const globalFees = await this.getOrUpdateGlobalFee(factory)
+        poolFees = poolMetadata.map((metadata) => {
+          if (metadata.status === 'failure') return undefined
+          const isStable = metadata.result[4]
+          return isStable ? globalFees.stableFee : globalFees.volatileFee
         })
-        .then((result) =>
-          result.map((fee) =>
-            fee.status === 'success'
-              ? Number(fee.result) / FEE_DECIMALS
-              : undefined,
-          ),
-        )
+        break
+      }
+      case 'getFee': {
+        poolFees = await this.client
+          .multicall({
+            // Did not add blockNumber on purpose as it fails on rpcs in hyperevm
+            allowFailure: true,
+            contracts: _.zip(pools, poolMetadata).map(
+              ([address, { result }]) =>
+                ({
+                  address: factory.address,
+                  abi: VelodromeFactoryAbi,
+                  functionName: 'getFee',
+                  // Adding placeholder is fine if the pool doesnt exist
+                  args: [address, result?.[4] ?? false],
+                }) as const,
+            ),
+          })
+          .then((result) =>
+            result.map((fee) =>
+              fee.status === 'success'
+                ? Number(fee.result) / FEE_DECIMALS
+                : undefined,
+            ),
+          )
+        break
+      }
+      case 'pairFee': {
+        poolFees = await this.client
+          .multicall({
+            // Did not add blockNumber on purpose as it fails on rpcs in hyperevm
+            allowFailure: true,
+            contracts: pools.map(
+              (poolAddress) =>
+                ({
+                  address: factory.address,
+                  abi: VelodromeFactoryAbi,
+                  functionName: 'pairFee',
+                  args: [poolAddress],
+                }) as const,
+            ),
+          })
+          .then((result) =>
+            result.map((fee) =>
+              fee.status === 'success'
+                ? Number(fee.result) / FEE_DECIMALS
+                : undefined,
+            ),
+          )
+        break
+      }
     }
 
     return Promise.all(

@@ -15,7 +15,7 @@ export interface FactoryVelodrome<
   initCodeHash: Hex
   stableLiquidityProvider: ChainLiquidityProviders<T>
   volatileLiquidityProvider: ChainLiquidityProviders<T>
-  isGlobalFees?: boolean // default to false
+  feeType: 'global' | 'getFee' | 'pairFee' // default to 'getFee'
 }
 export type IsSuccess = boolean
 

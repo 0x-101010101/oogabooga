@@ -163,6 +163,13 @@ export const VelodromeFactoryAbi = [
     type: 'function',
   },
   {
+    inputs: [{ internalType: 'address', name: '_pair', type: 'address' }],
+    name: 'pairFee',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
     inputs: [],
     name: 'MAX_FEE',
     outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],

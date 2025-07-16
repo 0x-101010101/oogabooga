@@ -412,7 +412,7 @@ export function factoryKittenSwap(): FactoryVelodrome {
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapStable,
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapVolatile,
-    isGlobalFees: false,
+    feeType: 'getFee',
   }
 }
 
@@ -425,7 +425,20 @@ export function factoryHybraV2(): FactoryVelodrome {
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Stable,
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Volatile,
-    isGlobalFees: true,
+    feeType: 'global',
+  }
+}
+
+export function factoryRamsesV2(): FactoryVelodrome {
+  return {
+    address: '0x83341F891f898cb5E0cacC8a70501BBa83d9CecF',
+    initCodeHash:
+      '0x5546cce10bd67c7681ecf6470a8cc44719f7e6a350329bafcd77d2854491f6c2',
+    stableLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2,
+    volatileLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2,
+    feeType: 'pairFee',
   }
 }
 
