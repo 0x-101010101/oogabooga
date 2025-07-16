@@ -7,7 +7,7 @@ import { TokenService } from '@oogabooga/tokens'
 import type { Address } from 'viem'
 import { publicClients } from '../config'
 
-const CHAIN_ID = ChainId.BERACHAIN
+const CHAIN_ID = ChainId.HYPER_EVM
 
 logger.init('Script', CHAIN_ID.toString(), '', '')
 
@@ -57,3 +57,5 @@ async function migrate() {
 }
 
 await migrate()
+
+process.exit(0)

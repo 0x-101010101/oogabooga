@@ -5,7 +5,7 @@ import { ChainId } from '@oogabooga/graph'
 import { TokenService } from '@oogabooga/tokens'
 import { publicClients } from '../config'
 
-const CHAIN_ID = ChainId.BERACHAIN
+const CHAIN_ID = ChainId.HYPER_EVM
 
 logger.init('New service', CHAIN_ID.toString(), '', '')
 
@@ -47,3 +47,5 @@ async function migrate() {
 }
 
 await migrate()
+
+process.exit(0)
