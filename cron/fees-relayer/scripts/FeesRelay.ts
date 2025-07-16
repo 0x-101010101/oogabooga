@@ -7,6 +7,7 @@ import {
   ContractFunctionRevertedError,
   erc20Abi,
   type Hex,
+  parseEther,
 } from 'viem'
 import { RemoteFeeManagerAbi } from '../abi/RemoteFeeManagerAbi'
 import {
@@ -80,6 +81,7 @@ export class FeesRelay {
         address: this.remoteFeeManager,
         abi: RemoteFeeManagerAbi,
         functionName: 'bridge',
+        value: parseEther('0.001'),
       })
 
       if (!DRY_RUN) {

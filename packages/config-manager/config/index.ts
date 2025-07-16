@@ -132,17 +132,17 @@ export const feeRelayerConfigs: Record<
 > = {
   local: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0x212A441835d855D5C6f320A668876f7a04a94294',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
   development: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0x212A441835d855D5C6f320A668876f7a04a94294',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
   production: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0x212A441835d855D5C6f320A668876f7a04a94294',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
 }

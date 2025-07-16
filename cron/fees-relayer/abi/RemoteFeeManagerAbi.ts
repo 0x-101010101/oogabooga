@@ -97,7 +97,7 @@ export const RemoteFeeManagerAbi = [
     name: 'bridge',
     inputs: [],
     outputs: [],
-    stateMutability: 'nonpayable',
+    stateMutability: 'payable',
   },
   {
     type: 'function',
@@ -507,7 +507,17 @@ export const RemoteFeeManagerAbi = [
   },
   {
     type: 'error',
+    name: 'FailedToRebateNativeFee',
+    inputs: [],
+  },
+  {
+    type: 'error',
     name: 'FeeCollectorShareTooHigh',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'InsufficientNativeFee',
     inputs: [],
   },
   {
@@ -552,6 +562,11 @@ export const RemoteFeeManagerAbi = [
         internalType: 'address',
       },
     ],
+  },
+  {
+    type: 'error',
+    name: 'ReentrancyGuardReentrantCall',
+    inputs: [],
   },
   {
     type: 'error',
