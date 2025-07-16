@@ -153,4 +153,35 @@ export class HEXer {
 
     return this
   }
+
+  int128(data: bigint): HEXer {
+    // int128 range: [-2^127, 2^127 - 1]
+    const MIN_INT128 = -(2n ** 127n)
+    const MAX_INT128 = 2n ** 127n - 1n
+
+    if (data > MAX_INT128 || data < MIN_INT128) {
+      throw new Error(`Wrong int128: ${data.toString()}`)
+    }
+
+    // Convert negative values to their two's complement representation
+    let hexValue: bigint
+    if (data < 0n) {
+      // Two's complement: add 2^128 to negative values
+      hexValue = data + 2n ** 128n
+    } else {
+      hexValue = data
+    }
+
+    // Convert to hex and pad to 32 characters (128 bits / 4 bits per hex char)
+    const hex = hexValue.toString(16).padStart(32, '0')
+
+    // Ensure the result is exactly 32 characters
+    if (hex.length > 32) {
+      throw new Error(`Wrong int128 encoding: ${data.toString()}`)
+    }
+
+    this.hex += hex
+
+    return this
+  }
 }

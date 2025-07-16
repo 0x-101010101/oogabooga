@@ -59,8 +59,8 @@ export class CurveStablePoolCode extends PoolCode<
       .address(this.pool.address)
       .address(to)
 
-      .uint8(fromIndex)
-      .uint8(toIndex)
+      .int128(BigInt(fromIndex))
+      .int128(BigInt(toIndex))
       .toString()
   }
 }
