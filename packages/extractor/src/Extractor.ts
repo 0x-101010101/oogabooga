@@ -86,7 +86,7 @@ export type ExtractorConfig = {
   factoryNabla?: FactoryNabla
   factoryObric?: FactoryObric
   factoryStaticPool?: FactoryStaticPool
-  factoryValantis?: FactoryValantis
+  factoryValantis?: FactoryValantis[]
   factoryVelodrome?: FactoryVelodrome[]
   factoryCurveStable?: FactoryCurveStable
   tickHelperContractV3: Address

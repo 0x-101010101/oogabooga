@@ -47,7 +47,8 @@ import {
   factoryRamsesV2,
   factoryRamsesV3,
   factoryStaticPools,
-  factoryValantis,
+  factoryValantisKHype,
+  factoryValantisStHype,
   factoryWeBera,
   holdStationFactory,
   kodiakV2Factory,
@@ -181,7 +182,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryRamsesV3(),
     ],
     factoriesAlgebra: [factoryHypercat()],
-    factoryValantis: factoryValantis(),
+    factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [factoryGliquid()],

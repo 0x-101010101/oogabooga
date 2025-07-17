@@ -1,14 +1,9 @@
+import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { containsToken, type Token, ValantisPoolCode } from '@oogabooga/graph'
 import { ValantisRPool } from '@oogabooga/graph/tines'
-import type { Address } from 'abitype'
 import type { EventType, LogFilter2, TokenManager } from 'src'
-import {
-  decodeEventLog,
-  isAddressEqual,
-  type Log,
-  type PublicClient,
-} from 'viem'
+import { decodeEventLog, type Log, type PublicClient } from 'viem'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,
@@ -25,13 +20,14 @@ export class ValantisExtractor {
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
 
-  readonly factory: FactoryValantis
+  readonly factories: FactoryValantis[]
+  started = false
 
-  poolState?: ValantisPoolState
+  pools = new AddressMap<ValantisPoolState>()
 
   constructor(
     client: PublicClient,
-    factory: FactoryValantis,
+    factories: FactoryValantis[],
     logFilter: LogFilter2,
     tokenManager: TokenManager,
   ) {
@@ -39,14 +35,12 @@ export class ValantisExtractor {
 
     this.tokenManager = tokenManager
     this.logFilter = logFilter
-    this.factory = factory
+    this.factories = factories
 
     logFilter.addFilter(ValantisEventsAbi, (logs) => {
       if (!logs) {
-        logger.warning(
-          'Valantis Extractor: Log collecting failed. Pools refetching',
-        )
-        return this.updatePool()
+        this.addOrUpdateVaultFromFactories()
+        return
       }
 
       const eventTypeCount = {
@@ -87,51 +81,37 @@ export class ValantisExtractor {
       logger.warning('Valantis Extractor: Log blockNumber is null', { log })
       return 'eventIgnore'
     }
-    if (!this.poolState) {
-      logger.warning('Valantis Extractor: Vault state is not initialized', {
-        log,
-      })
-      return 'eventIgnore'
-    }
     if (log.removed) {
       // Should be applied to specific vault
-      this.updatePool()
+      this.addOrUpdateVaultFromFactories()
       return 'eventRemoved'
     }
 
-    if (isAddressEqual(log.address, this.poolState.address)) {
-      const { args, eventName } = decodeEventLog({
-        abi: ValantisSoverignPoolEventsAbi,
-        data: log.data,
-        topics: log.topics,
-      })
-      switch (eventName) {
-        case 'Swap': {
-          if (args.isZeroToOne) {
-            this.poolState.reserve0 = this.poolState.reserve0 + args.amountIn
-            this.poolState.reserve1 = this.poolState.reserve1 - args.amountOut
-          } else {
-            this.poolState.reserve0 = this.poolState.reserve0 - args.amountOut
-            this.poolState.reserve1 = this.poolState.reserve1 + args.amountIn
-          }
-          logger.info('Valantis Extractor: Reserves updated')
-          return 'eventKnown'
+    const pool = this.pools.get(log.address)
+
+    if (!pool) return 'eventUnknown'
+
+    const { args, eventName } = decodeEventLog({
+      abi: ValantisSoverignPoolEventsAbi,
+      data: log.data,
+      topics: log.topics,
+    })
+
+    switch (eventName) {
+      case 'Swap': {
+        if (args.isZeroToOne) {
+          pool.reserve0 += args.amountIn
+          pool.reserve1 -= args.amountOut
+        } else {
+          pool.reserve0 -= args.amountOut
+          pool.reserve1 += args.amountIn
         }
+        return 'eventKnown'
       }
+      // Enforces exhaustive switch
+      default:
+        throw eventName satisfies never
     }
-
-    return 'eventIgnore'
-  }
-
-  private async updatePool() {
-    if (!this.poolState) {
-      logger.warning(
-        'OriV2Ext: Cannot update vault as it is not initialized yet',
-      )
-      return
-    }
-
-    await this.queryVaultDataOnChain(this.factory.soverignPool)
   }
 
   async start() {
@@ -139,20 +119,24 @@ export class ValantisExtractor {
     if (this.tokenManager.tokens.size === 0)
       await this.tokenManager.addCachedTokens()
 
-    await this.addVaultFromFactory()
+    await this.addOrUpdateVaultFromFactories()
+
+    this.started = true
 
     logger.info(
       `Valantis Extractor is started and ready(${Math.round(
         performance.now() - startTime,
-      )}ms) 1 pools`,
+      )}ms) ${this.pools.size} pools`,
     )
   }
 
-  private async addVaultFromFactory() {
-    await this.queryVaultDataOnChain(this.factory.soverignPool)
+  private async addOrUpdateVaultFromFactories() {
+    return Promise.all(
+      this.factories.map((factory) => this.upsertVaultDataOnChain(factory)),
+    )
   }
 
-  private async queryVaultDataOnChain(pool: Address) {
+  private async upsertVaultDataOnChain(factory: FactoryValantis) {
     const [
       tokens,
       reserves,
@@ -164,32 +148,32 @@ export class ValantisExtractor {
       allowFailure: false,
       contracts: [
         {
-          address: pool,
+          address: factory.soverignPool,
           abi: valantisSoverignPoolAbi,
           functionName: 'getTokens',
         },
         {
-          address: pool,
+          address: factory.soverignPool,
           abi: valantisSoverignPoolAbi,
           functionName: 'getReserves',
         },
         {
-          address: pool,
+          address: factory.soverignPool,
           abi: valantisSoverignPoolAbi,
           functionName: 'getPoolManagerFees',
         },
         {
-          address: this.factory.withdrawalModule,
+          address: factory.withdrawalModule,
           abi: valantisWithdrawalModuleAbi,
           functionName: 'amountToken1LendingPool',
         },
         {
-          address: this.factory.feeModule,
+          address: factory.feeModule,
           abi: valantisStepWiseFeeModuleAbi,
           functionName: 'minThresholdToken1',
         },
         {
-          address: this.factory.feeModule,
+          address: factory.feeModule,
           abi: valantisStepWiseFeeModuleAbi,
           functionName: 'maxThresholdToken1',
         },
@@ -208,8 +192,8 @@ export class ValantisExtractor {
     if (!token1) {
       throw new Error(`Valantis Extractor: unknown token1 ${token1Address}`)
     }
-    this.poolState = {
-      address: pool,
+    this.pools.set(factory.soverignPool, {
+      address: factory.soverignPool,
       token0: token0.toRToken,
       token1: token1.toRToken,
       reserve0,
@@ -217,7 +201,7 @@ export class ValantisExtractor {
       amountToken1LendingPool,
       minThresholdToken1,
       maxThresholdToken1,
-    }
+    })
 
     return { token0, token1, reserve0, reserve1, fees }
   }
@@ -244,42 +228,32 @@ export class ValantisExtractor {
     prefetched: ValantisPoolCode[]
     fetching: Promise<ValantisPoolCode | undefined>[]
   } {
-    if (!this.poolState) {
-      return {
-        prefetched: [],
-        fetching: [],
-      }
-    }
-    if (
-      containsToken(tokens0, this.poolState.token0) &&
-      containsToken(tokens1, this.poolState.token1)
-    ) {
-      return {
-        prefetched: [this.getPoolCode(this.poolState)],
-        fetching: [],
-      }
-    }
+    const prefetched = this.pools
+      .values()
+      .filter(
+        (p) =>
+          (containsToken(tokens0, p.token0) &&
+            containsToken(tokens1, p.token1)) ||
+          (containsToken(tokens1, p.token0) &&
+            containsToken(tokens0, p.token1)),
+      )
+      .map((pool) => this.getPoolCode(pool))
+      .toArray()
 
-    if (
-      containsToken(tokens1, this.poolState.token0) &&
-      containsToken(tokens0, this.poolState.token1)
-    ) {
-      return {
-        prefetched: [this.getPoolCode(this.poolState)],
-        fetching: [],
-      }
-    }
     return {
-      prefetched: [],
+      prefetched,
       fetching: [],
     }
   }
 
   getCurrentPoolCodes(): ValantisPoolCode[] {
-    return this.poolState ? [this.getPoolCode(this.poolState)] : []
+    return this.pools
+      .values()
+      .map((poolState) => this.getPoolCode(poolState))
+      .toArray()
   }
 
   isStarted(): boolean {
-    return this.poolState !== undefined
+    return this.started
   }
 }

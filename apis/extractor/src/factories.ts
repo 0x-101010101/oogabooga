@@ -506,13 +506,23 @@ export function factoryRamsesV3(): FactoryV3 {
   }
 }
 
-export function factoryValantis(): FactoryValantis {
+export function factoryValantisStHype(): FactoryValantis {
   return {
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
     soverignPool: VALANTIS_STEX_SOVERIGN_POOL_ADDRESS[ChainId.HYPER_EVM],
     stexAmm: VALANTIS_STEX_AMM_ADDRESS[ChainId.HYPER_EVM],
     withdrawalModule: VALANTIS_WITHDRAWAL_MODULE_ADDRESS[ChainId.HYPER_EVM],
     feeModule: VALANTIS_SWAP_FEE_MODULE_ADDRESS[ChainId.HYPER_EVM],
+  }
+}
+
+export function factoryValantisKHype(): FactoryValantis {
+  return {
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
+    soverignPool: '0x88B214eC94276B825E641820D5C97a9042F9Dd60',
+    stexAmm: '0xbf747D2959F03332dbd25249dB6f00F62c6Cb526',
+    withdrawalModule: '0xd939975c3b24f5Cc8F5cd794204378a5A34e55aa',
+    feeModule: '0x14EFe613b8a1fce7142286D0bC70723519bc4485',
   }
 }
 
