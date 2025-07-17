@@ -489,7 +489,7 @@ export class NablaExtractor {
     reserveWithSlippage: bigint,
     totalLiabilities: bigint,
   ): EventType {
-    if (this.pools.has(poolAddress)) {
+    if (!this.pools.has(poolAddress)) {
       return 'eventIgnore'
     }
 
