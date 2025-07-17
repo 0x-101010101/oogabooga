@@ -182,7 +182,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesAlgebra: [factoryHypercat()],
     factoryValantis: factoryValantis(),
-    factoryCurveStable: IS_PROD ? undefined : factoryCurveStable(),
+    factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [factoryGliquid()],
     factoryVelodrome: [
