@@ -63,7 +63,8 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HybraV2Volatile: 'HybraV2Volatile',
     ProjectXV3: 'ProjectXV3',
     Curve: 'Curve',
-    RamsesV2: 'RamsesV2',
+    RamsesV2Stable: 'RamsesV2Stable',
+    RamsesV2Volatile: 'RamsesV2Volatile',
     RamsesV3: 'RamsesV3',
   },
 } as const

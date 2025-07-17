@@ -435,9 +435,9 @@ export function factoryRamsesV2(): FactoryVelodrome {
     initCodeHash:
       '0x5546cce10bd67c7681ecf6470a8cc44719f7e6a350329bafcd77d2854491f6c2',
     stableLiquidityProvider:
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2Stable,
     volatileLiquidityProvider:
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2Volatile,
     feeType: 'pairFee',
   }
 }
