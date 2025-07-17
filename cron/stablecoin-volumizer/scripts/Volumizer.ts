@@ -193,6 +193,7 @@ export class Volumizer {
         chainId: this.chainId,
         routerApiUrl: ROUTER_API_URL,
         maxSlippage: 1,
+        liquidityProviders: ['Curve'],
       })
 
       if (!firstSwapRoute) {
@@ -208,6 +209,7 @@ export class Volumizer {
         chainId: this.chainId,
         routerApiUrl: ROUTER_API_URL,
         maxSlippage: 1,
+        liquidityProviders: ['Curve'],
       })
 
       if (!secondSwapRoute) {
