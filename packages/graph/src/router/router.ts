@@ -263,6 +263,7 @@ export class Router {
         ) &&
         !poolBlacklist?.includes(p.address),
       obFlow,
+      isProd,
     )
 
     if (obRoute.status === 'NoWay') {

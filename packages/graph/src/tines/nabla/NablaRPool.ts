@@ -54,7 +54,7 @@ export class NablaRPool extends RPool {
   }
 
   override uniqueID(): string {
-    return `${this.core.router}_${this.address}`
+    return `${this.address}_${this.index0}_${this.index1}`
   }
 
   override calcOutByIn(
