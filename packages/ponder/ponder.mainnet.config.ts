@@ -37,8 +37,8 @@ export const getConfig = (
             startBlock: 324512,
           },
           hyperliquid: {
-            address: '0xFe85fc5AB7f39405917ec8CecD7F1610eD0dD2D4',
-            startBlock: 6282139,
+            address: '0xdA8acE832DF851669851E756Ba9bd996844cF528',
+            startBlock: 8665216,
           },
         },
         abi: OBExecutorAbi,
