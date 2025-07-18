@@ -115,7 +115,14 @@ const ObConnectButton = ({
                   >
                     {(isBeraChain(DEFAULT_CHAIN_ID) ||
                       (isMobile && hideTextXs)) && (
-                      <Wallet width={20} height={20} className="xl:mr-2" />
+                      <Wallet
+                        width={20}
+                        height={20}
+                        className="xl:mr-2"
+                        fill={
+                          isBeraChain(DEFAULT_CHAIN_ID) ? undefined : 'black'
+                        }
+                      />
                     )}
                     <span className={hideTextXs ? `hidden lg:inline` : ''}>
                       {!mounted ? 'Connecting...' : 'Connect Wallet'}
