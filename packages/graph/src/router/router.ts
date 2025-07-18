@@ -263,7 +263,6 @@ export class Router {
         ) &&
         !poolBlacklist?.includes(p.address),
       obFlow,
-      isProd,
     )
 
     if (obRoute.status === 'NoWay') {
@@ -496,9 +495,7 @@ export class Router {
       isProd,
     )
 
-    return {
-      ...route,
-    }
+    return route
   }
 
   static routeProcessor2Params({
