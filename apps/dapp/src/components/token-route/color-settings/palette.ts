@@ -191,25 +191,6 @@ export const LINK_HOVER_COLORS_5 = {
 }
 
 export const HYPERLIQUID_LINK_COLORS_5 = [
-  '#50D2C1',
-  '#3C5749',
-  '#2A4A3E',
-  '#66E6D3',
-  '#1B3D33',
-  '#7DEAD5',
-  '#0F2E26',
-  '#94F0E7',
-  '#458B74',
-  '#22382F',
-  '#5B9B8A',
-  '#6DFFEB',
-  '#2D5A47',
-  '#4DD4C3',
-  '#1A3B31',
-  '#85E8D8',
-]
-
-export const HYPERLIQUID_LINK_COLORS_1 = [
   '#B2D98C',
   '#1C655D',
   '#061611',
@@ -226,6 +207,25 @@ export const HYPERLIQUID_LINK_COLORS_1 = [
   '#2A7469',
   '#0D241E',
   '#D6EFC0',
+]
+
+export const HYPERLIQUID_LINK_COLORS_1 = [
+  '#50D2C1',
+  '#3C5749',
+  '#2A4A3E',
+  '#66E6D3',
+  '#1B3D33',
+  '#7DEAD5',
+  '#0F2E26',
+  '#94F0E7',
+  '#458B74',
+  '#22382F',
+  '#5B9B8A',
+  '#6DFFEB',
+  '#2D5A47',
+  '#4DD4C3',
+  '#1A3B31',
+  '#85E8D8',
 ]
 
 export const HYPERLIQUID_LINK_COLORS_3 = [
@@ -286,25 +286,6 @@ export const HYPERLIQUID_LINK_COLORS_2 = [
 ]
 
 export const HYPERLIQUID_LINK_HOVER_COLORS_5 = {
-  '#50D2C1': '#3FB59F',
-  '#3C5749': '#2F453A',
-  '#2A4A3E': '#223B32',
-  '#66E6D3': '#52B8AA',
-  '#1B3D33': '#15312A',
-  '#7DEAD5': '#64B8AA',
-  '#0F2E26': '#0C261F',
-  '#94F0E7': '#79C3B9',
-  '#458B74': '#376E5D',
-  '#22382F': '#1C2D25',
-  '#5B9B8A': '#4A7C6E',
-  '#6DFFEB': '#57CCB8',
-  '#2D5A47': '#25483A',
-  '#4DD4C3': '#3DAA9C',
-  '#1A3B31': '#152F28',
-  '#85E8D8': '#6BBAA8',
-}
-
-export const HYPERLIQUID_LINK_HOVER_COLORS_1 = {
   '#B2D98C': '#8FAD70',
   '#1C655D': '#16514A',
   '#061611': '#05110D',
@@ -321,6 +302,25 @@ export const HYPERLIQUID_LINK_HOVER_COLORS_1 = {
   '#2A7469': '#225D54',
   '#0D241E': '#0A1D18',
   '#D6EFC0': '#ABC099',
+}
+
+export const HYPERLIQUID_LINK_HOVER_COLORS_1 = {
+  '#50D2C1': '#3FB59F',
+  '#3C5749': '#2F453A',
+  '#2A4A3E': '#223B32',
+  '#66E6D3': '#52B8AA',
+  '#1B3D33': '#15312A',
+  '#7DEAD5': '#64B8AA',
+  '#0F2E26': '#0C261F',
+  '#94F0E7': '#79C3B9',
+  '#458B74': '#376E5D',
+  '#22382F': '#1C2D25',
+  '#5B9B8A': '#4A7C6E',
+  '#6DFFEB': '#57CCB8',
+  '#2D5A47': '#25483A',
+  '#4DD4C3': '#3DAA9C',
+  '#1A3B31': '#152F28',
+  '#85E8D8': '#6BBAA8',
 }
 
 export const HYPERLIQUID_LINK_HOVER_COLORS_3 = {
