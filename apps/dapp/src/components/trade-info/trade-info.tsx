@@ -20,6 +20,8 @@ type TradeInfoProps = {
 }
 
 const MIN_GAS_COST = 0.00001
+const BASIS_POINTS = 10000
+const PERCENTAGE_TO_BASIS_POINTS = 100
 
 const TradeInfo = ({
   tradeData,
@@ -40,10 +42,25 @@ const TradeInfo = ({
     ? -1 * Number(tradeData?.priceImpact)
     : undefined
 
-  const minAmountOut =
-    isTokenAmount && tradeData?.hasExecutionArgs
-      ? tradeData?.routerArgs?.swapTokenInfo.outputMin
-      : undefined
+  const minAmountOut = tradeData?.hasExecutionArgs
+    ? formatBigIntTokenAmount(
+        tradeData?.routerArgs?.swapTokenInfo.outputMin,
+        toToken.decimals,
+        toToken.symbol,
+        true,
+      )
+    : formatBigIntTokenAmount(
+        tradeData?.assumedAmountOut
+          ? (tradeData.assumedAmountOut *
+              BigInt(
+                BASIS_POINTS - Number(slippage) * PERCENTAGE_TO_BASIS_POINTS,
+              )) /
+              BigInt(BASIS_POINTS)
+          : 0n,
+        toToken.decimals,
+        toToken.symbol,
+        true,
+      )
 
   const { feeAmount } = useFeeAmount({
     amountOutFee: tradeData?.amountOutFee ?? 0n,
@@ -95,16 +112,7 @@ const TradeInfo = ({
         {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
-          <p>
-            {minAmountOut
-              ? formatBigIntTokenAmount(
-                  minAmountOut,
-                  toToken.decimals,
-                  toToken.symbol,
-                  true,
-                )
-              : '-'}
-          </p>
+          <p>{isTokenAmount ? minAmountOut : '-'}</p>
         )}
       </div>
       <div className="flex justify-between">
