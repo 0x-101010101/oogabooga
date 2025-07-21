@@ -1,5 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { ANALYTICS_SUPPORTED_CHAIN_IDS } from './config'
 import { coreDb, ponderDb } from './db'
 import {
   analyticsChainIdQuery,
@@ -191,6 +192,33 @@ export const index = new Elysia()
           }
         },
         { query: analyticsChainIdQuery },
+      )
+      .get(
+        '/general/landing-page-combined',
+        async ({ status, set, swapAnalytics }) => {
+          set.headers['cache-control'] =
+            's-maxage=15, stale-while-revalidate=120'
+
+          const integrationsQuery = ANALYTICS_SUPPORTED_CHAIN_IDS.map((c) =>
+            getIntegrations(c),
+          )
+
+          const [generalStats, ...integrationResults] = await Promise.all([
+            swapAnalytics.getLandingPageStats(),
+            ...integrationsQuery,
+          ])
+
+          if (generalStats === null) {
+            return status(500, 'Analytics could not be calculated')
+          }
+
+          return {
+            ...generalStats,
+            integrations: integrationResults
+              .reduce((sum, val) => sum + Number(val), 0)
+              .toString(),
+          }
+        },
       )
       .get(
         '/general',
