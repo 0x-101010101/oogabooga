@@ -261,6 +261,10 @@ export class Router {
           p.address,
           '0x71651368C85916710C4CB6E464a456c4e00273e8',
         ) &&
+        !isAddressEqual(
+          p.address,
+          '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+        ) &&
         !poolBlacklist?.includes(p.address),
       obFlow,
     )
