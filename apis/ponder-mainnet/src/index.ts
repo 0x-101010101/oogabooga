@@ -30,24 +30,27 @@ ponder.on('OBExecutor:Fee', async ({ event, context }) => {
 })
 
 ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
-  await context.db.insert(obRouterSwap).values({
-    id: event.id,
-    sender: event.args.sender,
-    origin: event.transaction.from,
-    to: event.args.to,
-    inputToken: event.args.inputToken,
-    outputToken: event.args.outputToken,
-    inputAmount: event.args.inputAmount,
-    amountOut: event.args.amountOut,
-    slippage: event.args.slippage,
-    referralCode: event.args.referralCode,
-    chainId: context.chain.id,
-    logIndex: event.log.logIndex,
-    contract: event.log.address,
-    blockNumber: Number(event.block.number),
-    timestamp: new Date(Number(event.block.timestamp) * 1000),
-    txnHash: event.transaction.hash,
-  })
+  await context.db
+    .insert(obRouterSwap)
+    .values({
+      id: event.id,
+      sender: event.args.sender,
+      origin: event.transaction.from,
+      to: event.args.to,
+      inputToken: event.args.inputToken,
+      outputToken: event.args.outputToken,
+      inputAmount: event.args.inputAmount,
+      amountOut: event.args.amountOut,
+      slippage: event.args.slippage,
+      referralCode: event.args.referralCode,
+      chainId: context.chain.id,
+      logIndex: event.log.logIndex,
+      contract: event.log.address,
+      blockNumber: Number(event.block.number),
+      timestamp: new Date(Number(event.block.timestamp) * 1000),
+      txnHash: event.transaction.hash,
+    })
+    .onConflictDoNothing()
 })
 
 ponder.on(
