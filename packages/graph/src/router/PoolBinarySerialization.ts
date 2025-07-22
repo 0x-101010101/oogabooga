@@ -42,12 +42,14 @@ import {
   ValantisRPool,
   WeBeraRPool,
   WeightedPoolCore,
+  WoofiPoolCore,
   YBERAPool,
 } from '../tines/index.js'
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
+import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
-import type { ChainLiquidityProviders } from './liquidity-providers/LiquidityProvider.js'
+import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
 import {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
@@ -77,6 +79,7 @@ import {
   ValantisPoolCode,
   VelodromePoolCode,
   WeBeraPoolCode,
+  WooFiPoolCode,
   YBeraPoolCode,
 } from './pool-codes/index.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
@@ -111,6 +114,7 @@ enum PoolTypeIndex {
   Valantis = 29,
   Velodrome = 30,
   CurveStable = 31,
+  WooFi = 32,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -132,6 +136,7 @@ export function serializePoolsBinary(
   const BalV2CoreSerialized = new Set<string>()
   const NablaCoreSerialized = new Set<string>()
   const CurveStableCoreSerialized = new Set<string>()
+  const WooFiCoreSerialized = new Set<string>()
 
   const tokenMap = new Map<string, RToken>()
   pools.forEach(({ pool: p }) => {
@@ -639,6 +644,33 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.futureA)
         stream.bigUInt(p.core.initialATime)
         stream.bigUInt(p.core.futureATime)
+      } else if (pc instanceof WooFiPoolCode) {
+        const p = pc.pool
+
+        if (WooFiCoreSerialized.has(p.core.router)) return
+        WooFiCoreSerialized.add(p.core.router)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.WooFi)
+
+        stream.address(p.core.portal)
+        stream.address(p.core.router)
+        stream.address(p.core.quoteToken)
+        stream.uint24(p.core.tokenStates.length)
+
+        for (const poolState of p.core.tokenStates) {
+          stream.uint24(getValidTokenIndex(poolState.token.address))
+          stream.address(poolState.router)
+          stream.bigUInt(poolState.price)
+          stream.bigUInt(poolState.spread)
+          stream.bigUInt(poolState.coeff)
+          stream.uint8(poolState.woFeasible ? 1 : 0)
+          stream.bigUInt(poolState.reserve)
+          stream.bigUInt(poolState.feeRate)
+          stream.bigUInt(poolState.maxGamma)
+          stream.bigUInt(poolState.maxNotionalSwap)
+          stream.bigUInt(poolState.capBal)
+        }
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -851,6 +883,14 @@ export function deserializePoolsBinary(
           .createRPool()
           .forEach((p) => {
             pools[i++] = new CurveStablePoolCode(p)
+          })
+        break
+      }
+      case PoolTypeIndex.WooFi: {
+        readWoofiPoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new WooFiPoolCode(p)
           })
         break
       }
@@ -1661,6 +1701,48 @@ function readCurveStablePoolCore(
   })
 
   return core
+}
+
+function readWoofiPoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): WoofiPoolCore {
+  const portal = stream.address()
+  const router = stream.address()
+  const quoteToken = stream.address()
+
+  const poolStatesLength = stream.uint24()
+
+  const woofioolStates: WOOFiTokenState[] = []
+
+  for (let i = 0; i < poolStatesLength; ++i) {
+    const asset = tokensArray[stream.uint24()] as RToken
+    const router = stream.address()
+    const price = stream.bigUInt()
+    const spread = stream.bigUInt()
+    const coeff = stream.bigUInt()
+    const woFeasible = stream.uint8() > 0
+    const reserve = stream.bigUInt()
+    const feeRate = stream.bigUInt()
+    const maxGamma = stream.bigUInt()
+    const maxNotionalSwap = stream.bigUInt()
+    const capBal = stream.bigUInt()
+    woofioolStates.push({
+      token: asset,
+      router,
+      price,
+      spread,
+      coeff,
+      woFeasible,
+      reserve,
+      maxGamma,
+      feeRate,
+      capBal,
+      maxNotionalSwap,
+    })
+  }
+
+  return new WoofiPoolCore(portal, router, quoteToken, woofioolStates)
 }
 
 export function comparePoolArrays(

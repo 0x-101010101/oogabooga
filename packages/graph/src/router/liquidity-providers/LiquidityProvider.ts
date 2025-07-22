@@ -38,6 +38,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     BrownFi: 'BrownFi',
     YBera: 'YBera',
     Nabla: 'Nabla',
+    WooFi: 'WooFi',
     Curve: 'Curve',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {

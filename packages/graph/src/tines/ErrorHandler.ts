@@ -11,6 +11,7 @@ import {
   BrownFiInsufficentOutPutAmount,
 } from './brownFi/errors'
 import { NablaError } from './nabla/NablaError'
+import { WooFiError } from './woofi/error'
 
 // Centralized function to check if an error is a known liquidity/trading error
 function isKnownTradingError(err: unknown): boolean {
@@ -27,7 +28,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof BrownFiInsufficentOutPutAmount ||
     err instanceof NablaError ||
     err instanceof LockedPoolError ||
-    err instanceof PendleMathError
+    err instanceof PendleMathError ||
+    err instanceof WooFiError
   )
 }
 

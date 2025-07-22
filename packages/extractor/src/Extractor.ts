@@ -53,6 +53,8 @@ import { UniV3PoolWatcher } from './UniV3/UniV3PoolWatcher'
 import { type FactoryValantis, ValantisExtractor } from './Valantis'
 import { type FactoryVelodrome, VelodromeExtractor } from './Velodrome'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
+import type { FactoryWoofi } from './Woofi/types'
+import { WoofiExtractor } from './Woofi/WoofiExtractor'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 
@@ -89,6 +91,7 @@ export type ExtractorConfig = {
   factoryValantis?: FactoryValantis[]
   factoryVelodrome?: FactoryVelodrome[]
   factoryCurveStable?: FactoryCurveStable
+  factoryWoofi?: FactoryWoofi
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -142,6 +145,7 @@ export class Extractor {
   extractorValantis?: ValantisExtractor
   extractorVelodrome?: VelodromeExtractor
   extractorCurveStable?: CurveStableExtractor
+  extractorWoofi?: WoofiExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -449,6 +453,15 @@ export class Extractor {
         args.OBReader,
       )
     }
+
+    if (args.factoryWoofi) {
+      this.extractorWoofi = new WoofiExtractor(
+        this.client,
+        args.factoryWoofi,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -487,6 +500,7 @@ export class Extractor {
         this.extractorValantis?.start(),
         this.extractorVelodrome?.start(),
         this.extractorCurveStable?.start(),
+        this.extractorWoofi?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1093,6 +1107,7 @@ export class Extractor {
     const poolsVelodrome = this.extractorVelodrome?.getCurrentPoolCodes() ?? []
     const poolsCurveStable =
       this.extractorCurveStable?.getCurrentPoolCodes() ?? []
+    const poolsWoofi = this.extractorWoofi?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1121,6 +1136,7 @@ export class Extractor {
       .concat(poolsValantis)
       .concat(poolsVelodrome)
       .concat(poolsCurveStable)
+      .concat(poolsWoofi)
   }
 
   // side effect: updated pools list is cleared
@@ -1203,7 +1219,7 @@ export class Extractor {
       return false
     if (this.extractorCurveStable && !this.extractorCurveStable.isStarted())
       return false
-
+    if (this.extractorWoofi && !this.extractorWoofi.isStarted) return false
     return true
   }
 

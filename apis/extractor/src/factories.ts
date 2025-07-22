@@ -21,6 +21,7 @@ import type {
   FactoryValantis,
   FactoryVelodrome,
   FactoryWeBera,
+  FactoryWoofi,
 } from '@oogabooga/extractor'
 import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveStableExtractor'
 import {
@@ -80,6 +81,9 @@ import {
   type WasabeeChainId,
   WEBERA_VAULTS,
   type WeberaSupportedChainId,
+  WOOFI_POOL_ADDRESS,
+  WOOFI_QUOTE_TOKEN_ADDRESS,
+  WOOFI_ROUTER_ADDRESS,
 } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
@@ -529,5 +533,17 @@ export function factoryValantisKHype(): FactoryValantis {
 export function factoryCurveStable(): FactoryCurveStable {
   return {
     stablePoolFactory: '0x604388Bb1159AFd21eB5191cE22b4DeCdEE2Ae22',
+  }
+}
+
+export function factoryWoofi(): FactoryWoofi {
+  return {
+    quoteToken: WOOFI_QUOTE_TOKEN_ADDRESS[ChainId.BERACHAIN],
+    router: WOOFI_ROUTER_ADDRESS[ChainId.BERACHAIN],
+    pool: WOOFI_POOL_ADDRESS[ChainId.BERACHAIN],
+    woofiApiEndpoint:
+      'https://api.woofi.com/integration/pool_states?network=berachain',
+    woofiAcceptableStaleness: 3000,
+    woofiPollingInterval: 3000,
   }
 }

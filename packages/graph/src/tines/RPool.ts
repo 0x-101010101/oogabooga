@@ -43,6 +43,7 @@ export enum PoolType {
   BrownFi = 'BrownFi',
   Nabla = 'Nabla',
   Valantis = 'Valantis',
+  WooFi = 'WooFi',
 }
 
 export abstract class RPool {
