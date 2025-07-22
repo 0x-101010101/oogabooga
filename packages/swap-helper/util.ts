@@ -1,7 +1,7 @@
 import type { getPublicClient, getWalletClient } from '@oogabooga/core'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import type { ChainLiquidityProviders } from '@oogabooga/graph'
+import type { LiquidityProviders } from '@oogabooga/graph'
 import { WNATIVE_ADDRESS } from '@oogabooga/graph'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { Address, Hex } from 'viem'
@@ -62,7 +62,7 @@ export async function getSwapRoutes(options: {
   chainId: number
   routerApiUrl: string
   maxSlippage: number
-  liquidityProviders?: ChainLiquidityProviders[]
+  liquidityProviders?: LiquidityProviders
   priceImpactThreshold?: number
 }) {
   const {
@@ -76,9 +76,9 @@ export async function getSwapRoutes(options: {
     priceImpactThreshold,
     liquidityProviders,
   } = options
-  const routeAPIClient = edenTreaty<RouterAPI>(routerApiUrl)
+  const routeAPIClient = treaty<RouterAPI>(routerApiUrl)
   const { data: route, error } = await routeAPIClient.route.swap.v1.get({
-    $query: {
+    query: {
       amount,
       tokenIn: nativeTokens.includes(token)
         ? WNATIVE_ADDRESS[chainId as keyof typeof WNATIVE_ADDRESS]
@@ -86,7 +86,7 @@ export async function getSwapRoutes(options: {
       tokenOut,
       to,
       maxSlippage,
-      liquidityProviders: (liquidityProviders as any) ?? undefined,
+      liquidityProviders,
     },
   })
 
