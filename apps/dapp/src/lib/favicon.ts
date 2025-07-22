@@ -7,6 +7,7 @@ export function getFaviconPath(): string {
     case hyperEvm.id:
       return '/favicon-hl.ico'
     case berachain.id:
+      return '/favicon.ico'
     default:
       return '/favicon.ico'
   }

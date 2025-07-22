@@ -34,7 +34,7 @@ const app = new Elysia({
     const { data: tokens, error: tokenErr } = await tokenListApi[
       'token-list'
     ].tokens.get({
-      $query: {
+      query: {
         chainId: CHAIN_ID,
       },
     })

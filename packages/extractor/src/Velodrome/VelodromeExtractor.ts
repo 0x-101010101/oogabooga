@@ -379,40 +379,6 @@ export class VelodromeExtractor {
     this.started = true
   }
 
-  private async getAllFactoryPools(factory: Address): Promise<Address[]> {
-    const length = await this.client.readContract({
-      address: factory,
-      abi: VelodromeFactoryAbi,
-      functionName: 'allPairsLength',
-      args: [],
-    })
-
-    return this.client.multicall({
-      allowFailure: false,
-      contracts: _.range(0, Number(length) - 1)
-        .toArray()
-        .map(
-          (i) =>
-            ({
-              address: factory,
-              abi: VelodromeFactoryAbi,
-              functionName: 'allPairs',
-              args: [BigInt(i)],
-            }) as const,
-        ),
-    })
-  }
-
-  private async getPoolsFromFactories(factory: FactoryVelodrome) {
-    const poolAddresses = await this.getAllFactoryPools(factory.address)
-    const poolStates = await this.getPools(factory, poolAddresses)
-
-    // Update state accordingly
-    for (const poolState of poolStates) {
-      this.upsertPoolTracker(poolState)
-    }
-  }
-
   private async getPools(
     factory: FactoryVelodrome,
     pools: Address[],

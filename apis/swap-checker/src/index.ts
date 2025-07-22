@@ -11,11 +11,13 @@ import {
   type LiquidityProviders,
   tLiquidityProvidersAllSchema,
 } from '@oogabooga/graph'
-import { checkBalances } from './balance-check'
+import { checkBalances, checkBalancesMaximum } from './balance-check'
 import { testSwapSingle } from './checker'
 import {
   ACCOUNT,
+  BALANCE_MAXIMUM,
   BALANCE_TRACKING_ADDRESSES,
+  BALANCE_TRACKING_MAX_ADDRESSES,
   CONFIG,
   getExtractorAPIClient,
   getPublicAPIClient,
@@ -257,6 +259,28 @@ createElysiaCore({
 
       return {
         message: 'All accounts have sufficient balance',
+        balances: allBalances,
+      }
+    } catch (err) {
+      logger.error('Error occurred while checking balances:', err)
+      return error(500, 'An unexpected error occurred while checking balances')
+    }
+  })
+  .get('balances/max', async ({ error }) => {
+    try {
+      const [allBalances, exceededBalances] = await checkBalancesMaximum(
+        CONFIG[ChainId.BERACHAIN].client,
+        BALANCE_TRACKING_MAX_ADDRESSES,
+        BALANCE_MAXIMUM,
+      )
+
+      if (exceededBalances.length > 0) {
+        logger.warning('Balances exceeded maximum threshold:', exceededBalances)
+        return error(400, exceededBalances)
+      }
+
+      return {
+        message: 'All accounts have balance under threshold',
         balances: allBalances,
       }
     } catch (err) {

@@ -227,7 +227,7 @@ export function computeRamsesPoolAddress({
 
   const originalPart2 = '60003d600060003e6000515af43d600060003e3d6000f3'
   // The shl(72, ...) operation shifts left by 9 bytes, so we get:
-  const part2 = originalPart2 + '000000000000000000' // Add 9 bytes of zeros
+  const part2 = `${originalPart2}000000000000000000` /* Add 9 bytes of zeros*/
 
   // Now we take exactly what we need for 55 bytes total
   // part1 is 32 bytes, we need 23 more bytes

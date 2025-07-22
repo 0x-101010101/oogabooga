@@ -7,7 +7,7 @@ import {
   getWalletClient,
   toLowerCaseAddress,
 } from '@oogabooga/core'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { isPromiseFulfilled } from '@oogabooga/graph'
 import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
@@ -406,10 +406,10 @@ export class FeesConvertor {
    * @returns Map of all prices by tokens tracked by our protocol
    */
   async getTokenPrices() {
-    const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_API_URL)
+    const routerAPIClient = treaty<RouterAPI>(ROUTER_API_URL)
 
     const { data, error } = await routerAPIClient.route.price.v1.get({
-      $query: {},
+      query: {},
     })
 
     if (error) {
@@ -429,10 +429,10 @@ export class FeesConvertor {
    * @returns List of token metadata
    */
   async getTokenList() {
-    const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKEN_LIST_API_URL)
+    const tokenListAPIClient = treaty<TokenListAPI>(TOKEN_LIST_API_URL)
 
     const { data, error } = await tokenListAPIClient['token-list'].tokens.get({
-      $query: {
+      query: {
         chainId: this.chainId,
       },
     })

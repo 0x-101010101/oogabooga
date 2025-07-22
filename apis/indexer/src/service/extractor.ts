@@ -9,7 +9,7 @@ export const getIntegrations = async (
   const extractorClient = getExtractorClient(chainId)
 
   const { data, error } = await extractorClient.integrations.get({
-    $query: { chainId },
+    query: { chainId },
   })
   if (error) {
     throw error

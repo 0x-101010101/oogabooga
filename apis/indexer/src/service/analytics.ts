@@ -1,5 +1,5 @@
 import { safeTry } from '@oogabooga/core'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { type CoreDb, coreSchema } from '@oogabooga/database'
@@ -41,8 +41,8 @@ const inMemoryCache: {
 const OLD_NATIVE_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
 const token = sql<Address>`CASE WHEN ${obRouterSwap.outputToken} = ${OLD_NATIVE_ADDRESS} THEN ${zeroAddress} ELSE ${obRouterSwap.outputToken} END`
 
-const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)
-const tokenListAPIClient = edenTreaty<TokenListAPI>(TOKENS_URL)
+const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
+const tokenListAPIClient = treaty<TokenListAPI>(TOKENS_URL)
 
 export class SwapAnalytics {
   constructor(
@@ -472,7 +472,7 @@ export class SwapAnalytics {
     if (!inMemoryCache.tokenList) {
       const { data, error } = await tokenListAPIClient['token-list'].tokens.get(
         {
-          $query: {
+          query: {
             chainId: CHAIN_ID,
           },
         },
@@ -493,7 +493,7 @@ export class SwapAnalytics {
     const [{ data: prices, error: pricesError }, tokenList] = await Promise.all(
       [
         routerAPIClient.route.price.v1.get({
-          $query: {
+          query: {
             currency: currency,
             oldPrices: false,
           },

@@ -1,4 +1,4 @@
-import { safeError, safeResult } from '@oogabooga/core'
+import { safeErrorStr, safeResult } from '@oogabooga/core'
 import { _ } from '@oogabooga/core/radash'
 import { Token } from '@oogabooga/graph'
 import {
@@ -12,12 +12,12 @@ export async function getTokens(
   chainId: ExtractorSupportedChainId,
 ) {
   const { data, error } = await api['token-list'].tokens.get({
-    $query: {
+    query: {
       chainId: chainId,
     },
   })
   if (error) {
-    return safeError(error)
+    return safeErrorStr(error.value.message ?? 'get tokens failed')
   }
 
   const tokens = _.unique(

@@ -48,12 +48,12 @@ export async function getTokenPrices(inputs: TGetTokenPrices[]) {
 export const getTokenPrice = async (token: Address) => {
   const { data: tokenPrices, error: pricesError } =
     await routerAPIClient.route.price.v1.get({
-      $query: {
+      query: {
         currency: 'USD',
         oldPrices: false,
       },
     })
 
-  if (pricesError) return safeError(pricesError)
+  if (pricesError) return safeError(new Error(pricesError.value.message))
   return safeResult(tokenPrices[token.toLowerCase() as Address])
 }

@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import {
@@ -82,6 +82,6 @@ export const PROD_DOMAIN: Record<
   },
 }
 
-export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
+export const tokenListApi = treaty<TokenListAPI>(TOKEN_LIST_API)
 
 export const redis = new ioredis.Redis(REDIS_URL)

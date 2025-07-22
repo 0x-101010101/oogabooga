@@ -157,6 +157,15 @@ export const BALANCE_TRACKING_ADDRESSES = [
   '0xCFb576BE02ecCFecBcEFF13F2b7192B33e90B458',
 ] satisfies Address[]
 
+export const BALANCE_TRACKING_MAX_ADDRESSES = [
+  // OBRouter
+  '0xFd88aD4849BA0F729D6fF4bC27Ff948Ab1Ac3dE7',
+  // OB fee vault
+  '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+] satisfies Address[]
+
+export const BALANCE_MAXIMUM = parseEther('1')
+
 export const BALANCE_TRACKING_THRESHOLD = parseEther('0.01')
 export const SUPPORTED_CHAIN_IDS = ['80094', '999'] as const
 export const DEAFAULT_CHAIN_ID = SUPPORTED_CHAIN_IDS[0]

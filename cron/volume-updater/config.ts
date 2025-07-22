@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase } from '@oogabooga/config-manager'
 import { getPublicClient } from '@oogabooga/core'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb, eq, type SQL } from '@oogabooga/database'
@@ -62,7 +62,7 @@ logger.init('update-daily-volume-info-cron', '', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const ponderDb = createPonderDb(PONDER_DATABASE_URL, PONDER_SCHEMA_ID)
-export const routerAPIClient = edenTreaty<RouterAPI>(ROUTER_URL)
+export const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
 
 export const filterRunChainIds = (): SQL<unknown> | undefined => {
   if (!OVERRIDE_CHAIN_ID) return undefined

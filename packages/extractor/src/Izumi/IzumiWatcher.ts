@@ -119,7 +119,6 @@ export class IzumiWatcher extends EventEmitter {
   state?: IzumiPoolSelfState
   updatePoolStateGuard = false
   busyCounter?: Counter
-  private lastPoolCode?: PoolCode
 
   constructor(
     provider: ChainLiquidityProviders<IzumiSupportedChainIds>,
@@ -146,9 +145,6 @@ export class IzumiWatcher extends EventEmitter {
       client,
       busyCounter,
     )
-    this.wordLoadManager.on('pointsChanged', () => {
-      this.lastPoolCode = undefined
-    })
     this.busyCounter = busyCounter
   }
 
@@ -210,7 +206,6 @@ export class IzumiWatcher extends EventEmitter {
             sqrtPriceX96: sqrtPriceX96,
           }
 
-          this.lastPoolCode = undefined
           this.wordLoadManager.onPoolTickChange(
             point,
             {
@@ -276,7 +271,6 @@ export class IzumiWatcher extends EventEmitter {
             -BigInt(liquidity),
           )
         }
-        this.lastPoolCode = undefined
         break
       }
       case 'Burn': {
@@ -303,7 +297,6 @@ export class IzumiWatcher extends EventEmitter {
           )
           this.wordLoadManager.addTick(l.blockNumber, rightPoint, liquidity)
         }
-        this.lastPoolCode = undefined
         break
       }
       // case 'Collect':
@@ -318,7 +311,6 @@ export class IzumiWatcher extends EventEmitter {
             this.state.reserve1 -= amountY
           }
         }
-        this.lastPoolCode = undefined
         break
       }
       case 'Flash': {
@@ -332,7 +324,6 @@ export class IzumiWatcher extends EventEmitter {
             this.state.reserve1 += paidY
           }
         }
-        this.lastPoolCode = undefined
         break
       }
       case 'Swap': {
@@ -451,7 +442,6 @@ export class IzumiWatcher extends EventEmitter {
     )
 
     const pc = new IzumiPoolCode(izPool)
-    this.lastPoolCode = pc
     return pc
   }
 

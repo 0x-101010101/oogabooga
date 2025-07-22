@@ -22,3 +22,28 @@ export async function checkBalances(client: PublicClient, accounts: Address[]) {
 
   return [allBalances, insufficientBalances]
 }
+
+export async function checkBalancesMaximum(
+  client: PublicClient,
+  accounts: Address[],
+  amountMax: bigint,
+) {
+  const balances = await Promise.all(
+    accounts.map((account) =>
+      client.getBalance({
+        address: account,
+      }),
+    ),
+  )
+  const accountBalances = _.zip(accounts, balances)
+
+  const balancesExceedMaximum = accountBalances
+    .filter(([, balance]) => balance > amountMax)
+    .map(([address, balances]) => [address, formatEther(balances)] as const)
+
+  const allBalances = accountBalances.map(
+    ([address, balances]) => [address, formatEther(balances)] as const,
+  )
+
+  return [allBalances, balancesExceedMaximum]
+}

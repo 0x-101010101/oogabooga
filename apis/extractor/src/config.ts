@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
 import '@oogabooga/core/elysia'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import type { ExtractorConfig } from '@oogabooga/extractor'
 import { ChainId } from '@oogabooga/graph'
@@ -76,7 +76,7 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: true }),
 })
 
-export const tokenListApi = edenTreaty<TokenListAPI>(TOKEN_LIST_API)
+export const tokenListApi = treaty<TokenListAPI>(TOKEN_LIST_API)
 export type TokenApi = typeof tokenListApi
 
 export const IS_PROD = NODE_ENV === 'production'

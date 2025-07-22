@@ -1,4 +1,4 @@
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
@@ -24,35 +24,35 @@ import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 const getInfoClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId)?.OB_API_BASE_URL
 
-  return edenTreaty<InfoApi>(currentApiBaseUrl)
+  return treaty<InfoApi>(currentApiBaseUrl)
 }
 
 const getTokenListClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
-  return edenTreaty<TokenListAPI>(currentApiBaseUrl)
+  return treaty<TokenListAPI>(currentApiBaseUrl)
 }
 
 const getIndexerClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).ANALYTICS_API_BASE_URL
 
-  return edenTreaty<IndexerAPI>(currentApiBaseUrl)
+  return treaty<IndexerAPI>(currentApiBaseUrl)
 }
 
 const getRouterClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
-  return edenTreaty<RouterAPI>(currentApiBaseUrl)
+  return treaty<RouterAPI>(currentApiBaseUrl)
 }
 
 const getGasClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
-  return edenTreaty<GasAPI>(currentApiBaseUrl)
+  return treaty<GasAPI>(currentApiBaseUrl)
 }
 
 const getTwapClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
-  return edenTreaty<TwapAPI>(currentApiBaseUrl)
+  return treaty<TwapAPI>(currentApiBaseUrl)
 }
 
 export const getTokenList = async (
@@ -61,7 +61,7 @@ export const getTokenList = async (
 ) => {
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
-    $query: {
+    query: {
       chainId: chainId,
       client,
     },
@@ -76,7 +76,7 @@ export const getToken = async (
 ) => {
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
-    $query: {
+    query: {
       chainId: chainId,
       client,
     },
@@ -110,7 +110,7 @@ export const getTokenPrices = async (chainId: SupportedChainIds) => {
   const routerClient = getRouterClient(chainId)
 
   const { data, error } = await routerClient.route.price.v1.get({
-    $query: {},
+    query: {},
   })
 
   if (error) {
@@ -209,10 +209,10 @@ export const getTwapAccountData = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const res = await twapClient.twap.user['account'].get({
-    $query: { chainId, owner, feeToken },
+    query: { chainId, owner, feeToken },
   })
 
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw new Error(res.error.value.toString())
   return res.data
 }
 
@@ -226,7 +226,7 @@ export const indexTwapTransaction = async (
     txHash,
   })
 
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw new Error(res.error.value.toString())
   return res.data
 }
 
@@ -238,7 +238,7 @@ export const getTwapUserAutomationsData = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap.user['automations'].get({
-    $query: { eoa, status, registryId },
+    query: { eoa, status, registryId },
   })
 
   if (error) throw error
@@ -251,7 +251,7 @@ export const getTwapUserTradeHistoryData = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap.user['trade-history'].get({
-    $query: { subscriptionId },
+    query: { subscriptionId },
   })
 
   if (error) throw error
@@ -266,7 +266,7 @@ export const getTwapUserFullTradeHistoryData = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap.user['full-trade-history'].get({
-    $query: { eoa, registryId, status },
+    query: { eoa, registryId, status },
   })
 
   if (error) throw error
@@ -293,10 +293,10 @@ export const getTwapUserAccountGenerationMetaData = async (
   const res = await twapClient.twap.generate[
     'get-new-account-subscription-meta'
   ].get({
-    $query: { ...params, metadata: JSON.stringify(params.metadata) },
+    query: { ...params, metadata: JSON.stringify(params.metadata) },
   })
 
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw new Error(res.error.value.toString())
   return res.data
 }
 
@@ -308,7 +308,7 @@ export const getTwapUserAccuoutAutomationMetaData = async (
   const { data, error } = await twapClient.twap.generate[
     'get-existing-account-subscription-meta'
   ].get({
-    $query: { ...params, metadata: JSON.stringify(params.metadata) },
+    query: { ...params, metadata: JSON.stringify(params.metadata) },
   })
 
   if (error) throw error
@@ -321,7 +321,7 @@ export const getTwapDeployementStatus = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap.deploy['status'].get({
-    $query: { chainId, taskId },
+    query: { chainId, taskId },
   })
 
   if (error) throw error
@@ -346,7 +346,7 @@ export const getTwapTokenGateOverrideFlag = async (
 ) => {
   const twapClient = getTwapClient(chainId)
   const { data, error } = await twapClient.twap['override-booga-flag'].get({
-    $query: {},
+    query: {},
   })
 
   if (error) throw error
@@ -374,7 +374,7 @@ export const getSwapEvents = async (
   hash?: Hex,
   token?: Address,
 ) => {
-  const $query: {
+  const query: {
     page?: number
     size?: number
     address?: Address
@@ -383,21 +383,21 @@ export const getSwapEvents = async (
     chainId: SupportedChainIds
   } = { page, size, chainId }
   if (address) {
-    $query.address = address
+    query.address = address
   }
   if (hash) {
-    $query.hash = hash
+    query.hash = hash
   }
 
   if (token) {
-    $query.token = token
+    query.token = token
   }
 
   const indexerClient = getIndexerClient(chainId)
 
   const { data: txData, error: txError } =
     await indexerClient.indexer.analytics.transactions.history.get({
-      $query,
+      query,
     })
 
   if (txError) {
@@ -459,7 +459,7 @@ export const checkAddress = async (address: Address) => {
 export const getGeneralAnalytics = async (chainId: SupportedChainIds) => {
   const indexerClient = getIndexerClient(chainId)
   const { data, error } = await indexerClient.indexer.analytics.general.get({
-    $query: {
+    query: {
       chainId,
     },
   })
@@ -483,13 +483,13 @@ export const getUsersStats = async (
   const [totalUsersResult, newUsersResult, returningUsersResult] =
     await Promise.all([
       indexerClient.indexer.analytics.users.total.get({
-        $query: { interval, chainId },
+        query: { interval, chainId },
       }),
       indexerClient.indexer.analytics.users.new.get({
-        $query: { interval, chainId },
+        query: { interval, chainId },
       }),
       indexerClient.indexer.analytics.users.returning.get({
-        $query: { interval, chainId },
+        query: { interval, chainId },
       }),
     ])
 
@@ -531,7 +531,7 @@ export const getTransactionsStats = async (
   const indexerClient = getIndexerClient(chainId)
   const { data: transactionsData, error: transactionsError } =
     await indexerClient.indexer.analytics['transactions'].get({
-      $query: { interval, chainId },
+      query: { interval, chainId },
     })
 
   if (transactionsError) {
@@ -552,7 +552,7 @@ export const getTokenVolumeStats = async (
   const indexerClient = getIndexerClient(chainId)
   const { data: volumeData, error: volumeError } =
     await indexerClient.indexer.analytics['tokens-volume'].get({
-      $query: { interval, chainId },
+      query: { interval, chainId },
     })
 
   if (volumeError) {

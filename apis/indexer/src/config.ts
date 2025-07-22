@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { globalConfigs } from '@oogabooga/config-manager/config'
-import { edenTreaty } from '@oogabooga/core/edenTreaty'
+import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import { ChainId } from '@oogabooga/graph'
@@ -81,7 +81,7 @@ export const ExtractorUrlToChainId: Record<ExtractorSupportedChainId, string> =
     [ChainId.HYPER_EVM]: EXTRACTOR_URL_HYPER_EVM,
   }
 export const getExtractorClient = (chainId: ExtractorSupportedChainId) => {
-  return edenTreaty<ExtractorAPI>(ExtractorUrlToChainId[chainId])
+  return treaty<ExtractorAPI>(ExtractorUrlToChainId[chainId])
 }
 
 // balcklist to detect meme or scam tokens that distort volume calculations
