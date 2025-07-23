@@ -352,6 +352,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       return 'eventUnknown'
     }
 
+    // biome-ignore lint: this is intended
     handler(poolTracker, args as any)
     return 'eventKnown'
   }

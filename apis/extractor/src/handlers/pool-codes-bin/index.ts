@@ -223,15 +223,15 @@ class TestClient {
     this.checking = true
     const states = getStateList(blockNumber, this.state)
     for (let i = 0; i < states.length; ++i) {
-      const {
-        pools,
-        extraData: { stateId, prevStateId },
-        finish,
-      } = deserializePoolsBinary(
+      const { pools, extraData, finish } = deserializePoolsBinary(
         states[i]?.diff as Uint8Array,
         0,
         (addr: string) => this.tokenMap.get(addr),
       )
+      const { stateId, prevStateId } = extraData as {
+        stateId: number
+        prevStateId: number
+      }
       if (pools.length > 0) {
         if (this.chainId === undefined)
           this.chainId = pools[0]?.pool.token0.chainId

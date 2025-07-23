@@ -104,7 +104,7 @@ export type ExtractorConfig = {
   debug?: boolean
   pythBaseEndpoint: string
   pythRetryInterval: number
-} & Record<string, any>
+} & Record<string, unknown>
 
 // TODO: cache for not-existed pools?
 // TODO: to fill address cache from pool cache

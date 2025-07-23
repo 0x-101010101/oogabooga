@@ -22,7 +22,7 @@ import {
   getUserTwapAccountData,
   signAutomationDeployment,
   transferToSubAccount,
-} from './utils'
+} from './utils.script'
 
 logger.init('twap-e2e-logger', '', '', '')
 
@@ -35,7 +35,7 @@ const { PRIVATE_KEY } = scriptEnvSchema.parse(process.env)
 // to use this script make sure yu have at least 1 HONEY on mainnet
 // and pace your EOA private key in env and run bun run test:e2e
 // this is just a temp file and will remove before mergeing to dev
-function logStep(step: string, data?: any): void {
+function logStep(step: string, data?: unknown): void {
   logger.info(`\n[${step}]`)
   if (data) logger.info(JSON.stringify(data, null, 2))
 }

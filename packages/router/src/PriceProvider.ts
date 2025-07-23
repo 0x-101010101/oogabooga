@@ -27,7 +27,7 @@ export type PriceRouterResponse = {
 }
 
 export class PriceProvider {
-  config: Record<string, any> | undefined
+  config: Record<string, unknown> | undefined
   extractorClient: ExtractorClient
   chainId: ExtractorSupportedChainId
   priceUpdateInterval = 6 // SECONDS
@@ -40,7 +40,7 @@ export class PriceProvider {
 
   constructor(
     extractorClient: ExtractorClient,
-    priceConfig?: Record<string, any>,
+    priceConfig?: Record<string, unknown>,
     isProd?: boolean,
   ) {
     this.extractorClient = extractorClient

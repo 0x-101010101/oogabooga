@@ -25,6 +25,7 @@ const getBlockNumberAbi: Abi = [
 export class MultiCallAggregator {
   client: PublicClient
   pendingCalls: ContractFunctionParameters[] = []
+  // biome-ignore lint/suspicious/noExplicitAny: we dont care about what data is stored inside
   pendingResolves: ((arg: any) => void)[] = []
   pendingRejects: ((arg: unknown) => void)[] = []
   timer?: NodeJS.Timeout

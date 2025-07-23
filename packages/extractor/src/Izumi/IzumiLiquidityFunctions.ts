@@ -118,6 +118,7 @@ const getRawDeltaLiquidities = async (
   const deltaLiquidities = [] as bigint[]
   const point = [] as number[]
 
+  // biome-ignore lint: ok
   const rawDLiquidities = rawDeltaLiquidities as any[]
   for (const i in rawDLiquidities) {
     const idx = Number(i)
@@ -222,7 +223,7 @@ export const getLimitOrders = async (
   pointDelta: number,
   batchSize: number,
 ): Promise<{
-  [x: string]: any
+  [x: string]: unknown
   sellingX: bigint[]
   sellingXPoint: number[]
   sellingY: bigint[]
@@ -271,6 +272,7 @@ export const getLimitOrders = async (
       },
     ])
 
+    // biome-ignore lint: intended
     const data = rawData as any[]
     for (let j = 0; j < data.length; j++) {
       const sellingXStr = data[j].sellingX.toString()

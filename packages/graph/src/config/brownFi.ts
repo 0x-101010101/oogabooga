@@ -17,7 +17,9 @@ export type BrownFiSupportedChainId =
   (typeof BROWNFI_SUPPORTED_CHAIN_IDS)[number]
 
 export const isSupportedBrownFiChainid = (
-  chainId: any,
+  chainId: number,
 ): chainId is BrownFiSupportedChainId => {
-  return BROWNFI_SUPPORTED_CHAIN_IDS.includes(chainId)
+  return BROWNFI_SUPPORTED_CHAIN_IDS.includes(
+    chainId as BrownFiSupportedChainId,
+  )
 }

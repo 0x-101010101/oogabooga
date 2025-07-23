@@ -361,15 +361,14 @@ export class ExtractorClient {
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
         while (pos < data.byteLength) {
-          const {
-            pools,
-            blockNumber,
-            gasPrice,
-            extraData: { stateId, prevStateId },
-            finish,
-          } = deserializePoolsBinary(data, pos, (addr: string) => {
-            return this.tokenMap.get(addr.toLowerCase())
-          })
+          const { pools, blockNumber, gasPrice, extraData, finish } =
+            deserializePoolsBinary(data, pos, (addr: string) => {
+              return this.tokenMap.get(addr.toLowerCase())
+            })
+          const { stateId, prevStateId } = extraData as {
+            stateId: number
+            prevStateId: number
+          }
 
           pos = finish
           this.lastProcessedBlock = blockNumber

@@ -125,7 +125,7 @@ export function serializePoolsBinary(
   pools: PoolCode[],
   blockNumber: number,
   gasPrice: number,
-  extraData?: any,
+  extraData?: unknown,
 ): Uint8Array {
   const stream = new BinWriteStream()
   stream.str16(JSON.stringify(extraData ?? {}))
@@ -697,7 +697,7 @@ export function deserializePoolsBinary(
   // existedTokensNumber: number
   blockNumber: number
   gasPrice: number
-  extraData: any
+  extraData: unknown
   finish: number
 } {
   const stream = new BinReadStream(data)
@@ -1217,6 +1217,7 @@ function readHoneySwapV2RPool(
     cappedGlobalMint,
     cappedGlobalRedeem,
     cappedRelative,
+    // biome-ignore lint/suspicious/noExplicitAny: object already validated
     deserializedObj as any,
   )
 }
@@ -1880,7 +1881,9 @@ function cmpVal<T>(valA: T, valB: T, err: string): boolean {
 }
 
 function cmpObj(
+  // biome-ignore lint/suspicious/noExplicitAny: specific helper code
   A: Record<string, any>,
+  // biome-ignore lint/suspicious/noExplicitAny: specific helper code
   B: Record<string, any>,
   fields: string[],
   err: string,
@@ -1892,6 +1895,7 @@ function cmpObj(
   return res
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: test code
 function cmpArrObj<T extends Record<string, any>>(
   A: T[],
   B: T[],

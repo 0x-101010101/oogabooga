@@ -86,7 +86,6 @@
       },
       "suspicious": {
         "noArrayIndexKey": "off",
-        "noExplicitAny": "off",
         "noImplicitAnyLet": "off",
         "noConsole": "error"
       },
@@ -116,6 +115,16 @@
     "useIgnoreFile": true
   },
   "overrides": [
+    {
+      "includes": ["apps/**", "**/*.script.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    },
     {
       "includes": [
         "**/*.test.ts",

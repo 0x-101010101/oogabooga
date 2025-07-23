@@ -164,7 +164,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return 'eventUnknown'
     }
 
-    handler(poolTracker, args as any)
+    handler(poolTracker, args)
     return 'eventKnown'
   }
 

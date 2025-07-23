@@ -341,8 +341,8 @@ export const signAutomationDeployment = async (
   const signature = await signer.signTypedData({
     account: signer.account,
     domain: {
-      verifyingContract: signaturePayload.domain.verifyingContract,
-      chainId: Number(signaturePayload.domain.chainId),
+      verifyingContract: signaturePayload.domain!.verifyingContract,
+      chainId: Number(signaturePayload.domain!.chainId),
     },
     types: signaturePayload.types,
     primaryType: signaturePayload.primaryType,

@@ -15,7 +15,7 @@ export function isInArray<T, A extends T>(
 
 export type RetryConfigParams = Parameters<typeof _.retry>[0]
 
-export type GenericAsyncFunction<TResponse, TParams extends any[] = []> = (
+export type GenericAsyncFunction<TResponse, TParams extends unknown[] = []> = (
   ...args: TParams
 ) => Promise<TResponse>
 
@@ -40,6 +40,7 @@ type NumberArrayToStringArray<T extends readonly number[]> = {
 export function numberToStringLiterals<T extends readonly number[]>(
   arr: T,
 ): NumberArrayToStringArray<T> {
+  // biome-ignore lint: this is intended
   return arr.map((num) => `${num}`) as any
 }
 
@@ -61,5 +62,6 @@ export function numberToStringLiteral<T extends number>(num: T): `${T}` {
 export function stringLiteralToNumber<T extends string>(
   str: T,
 ): T extends `${infer N extends number}` ? N : never {
+  // biome-ignore lint: this is intended
   return Number(str) as any
 }

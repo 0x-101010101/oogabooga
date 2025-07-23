@@ -254,7 +254,7 @@ export class HoneySwapExtractor {
 
   getPoolsForTokens(tokensUnique: Token[]): {
     prefetched: HoneySwapPoolCode[]
-    fetching: any
+    fetching: Promise<HoneySwapPoolCode>[]
   } {
     const prefetched: HoneySwapPoolCode[] = []
     for (let i = 0; i < tokensUnique.length; ++i) {
@@ -278,7 +278,7 @@ export class HoneySwapExtractor {
     tokensUnique2: Token[],
   ): {
     prefetched: HoneySwapPoolCode[]
-    fetching: any
+    fetching: Promise<HoneySwapPoolCode>[]
   } {
     const prefetched: HoneySwapPoolCode[] = []
     for (let i = 0; i < tokensUnique1.length; ++i) {

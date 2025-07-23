@@ -194,6 +194,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return 'eventUnknown'
     }
 
+    // biome-ignore lint: This is a valid handler function
     handler(poolTracker, args as any)
     return 'eventKnown'
   }

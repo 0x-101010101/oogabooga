@@ -82,7 +82,7 @@ export const safeTimeoutPromise = async <T>(
   return safeResult(result)
 }
 
-export async function safeReliableTry<TResponse, TParams extends any[]>(
+export async function safeReliableTry<TResponse, TParams extends unknown[]>(
   func: GenericAsyncFunction<TResponse, TParams>,
   ...args: [...TParams, RetryConfigParams?]
 ): SafePromise<Awaited<TResponse>> {

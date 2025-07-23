@@ -5,7 +5,7 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { ChainLiquidityProviders } from '@oogabooga/graph'
+import type { LiquidityProviders } from '@oogabooga/graph'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address, Hex, PublicClient } from 'viem'
 import type { RouterAPIClient } from './config'
@@ -19,7 +19,7 @@ export const testGasEstimateSingle = async (
   account: Address,
   isProd: boolean,
   maxSlippage = 0.001,
-  liquidityProviders: ChainLiquidityProviders[] = [],
+  liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
   const queryStart = performance.now()
 
@@ -31,7 +31,7 @@ export const testGasEstimateSingle = async (
         amount,
         to: account,
         maxSlippage,
-        liquidityProviders: liquidityProviders as any[],
+        liquidityProviders,
       },
     }),
     10000,

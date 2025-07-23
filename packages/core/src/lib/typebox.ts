@@ -90,8 +90,11 @@ export const tEnumNumberLiteral = <T extends readonly [number, ...number[]]>(
     default: defaultNumber ? numberToStringLiteral(defaultNumber) : undefined,
   })
 
-  return t
-    .Transform(schema)
-    .Decode((v) => stringLiteralToNumber(v))
-    .Encode((v) => numberToStringLiteral(v) as any)
+  return (
+    t
+      .Transform(schema)
+      .Decode((v) => stringLiteralToNumber(v))
+      // biome-ignore lint: used for typebox
+      .Encode((v) => numberToStringLiteral(v) as any)
+  )
 }

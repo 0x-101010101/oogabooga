@@ -15,7 +15,7 @@ type CompositeKey<K extends string> = {
   params?: ParamObject
 }
 
-export class CacheService<K extends string, V extends Record<K, any>> {
+export class CacheService<K extends string, V extends Record<K, unknown>> {
   private cache: Map<string, CacheEntry<V[K]>>
   private config: CacheConfig<K>
   private defaultTTL: number

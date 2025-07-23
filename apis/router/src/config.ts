@@ -54,7 +54,7 @@ export const workerPath =
 
 export const IS_PROD = NODE_ENV === 'production'
 
-export const ROUTER_CONFIG: Record<number, Record<string, any>> = {
+export const ROUTER_CONFIG: Record<number, Record<string, unknown>> = {
   // [ChainId.BSC]: {
   //   experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated
   //   checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)

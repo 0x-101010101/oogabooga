@@ -171,8 +171,8 @@ export class LoggerProvider {
   //   return `${year}-${month}-${day}T${hours}:${min}:${sec}`
   // }
 
-  private errMessageCache = new Map<any, string>()
-  private _cutLongMessage(error: any): string {
+  private errMessageCache = new Map<unknown, string>()
+  private _cutLongMessage(error: unknown): string {
     let msg = this.errMessageCache.get(error)
     if (msg) return msg
     const errStr = `${error}`
