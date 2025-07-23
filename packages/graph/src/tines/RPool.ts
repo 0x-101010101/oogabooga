@@ -41,6 +41,7 @@ export enum PoolType {
   PendlePTMarket = 'PendlePTMarket',
   IBera = 'IBera',
   BrownFi = 'BrownFi',
+  BrownFiV2 = 'BrownFiV2',
   Nabla = 'Nabla',
   Valantis = 'Valantis',
   WooFi = 'WooFi',

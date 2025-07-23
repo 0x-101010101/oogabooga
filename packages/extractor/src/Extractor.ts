@@ -20,6 +20,7 @@ import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
+import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import type { FactoryCurveStable } from './Curve/CurveStableExtractor'
 import { CurveStableExtractor } from './Curve/CurveStableExtractor'
 import { CurveV2Extractor, type FactoryCurveV2 } from './Curve/CurveV2Extractor'
@@ -66,6 +67,7 @@ export type ExtractorConfig = {
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
   factoryBrownFi?: BrownFiFactory
+  factoryBrownFiV2?: BrownFiV2Factory
   factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoryAlgebraDynamicfee?: FactoryAlgebraDymamicFee[]
@@ -123,6 +125,7 @@ export class Extractor {
   extractorV2?: UniV2Extractor
   extractorV3?: UniV3Extractor
   extractorBrownFi?: BrownFiExtractor
+  extractorBrownFiV2?: BrownFiV2Extractor
   extractorAlg?: AlgebraExtractor
   extractorAlgebraDynamicfee?: AlgebraDymamicFeeExtractor
   extractorIz?: IzumiExtractor
@@ -224,6 +227,15 @@ export class Extractor {
         this.logFilter,
         this.priceWatcher,
         this.multiCallAggregator,
+        this.tokenManager,
+      )
+    if (args.factoryBrownFiV2)
+      this.extractorBrownFiV2 = new BrownFiV2Extractor(
+        this.client,
+        this.multiCallAggregator,
+        args.factoryBrownFiV2,
+        this.logFilter,
+        this.priceWatcher,
         this.tokenManager,
       )
     if (args.factoriesV3 && args.factoriesV3.length > 0)
@@ -488,6 +500,7 @@ export class Extractor {
         this.extractorV2?.start(),
         this.extractorV3?.start(),
         this.extractorBrownFi?.start(),
+        this.extractorBrownFiV2?.start(),
         this.extractorAlg?.start(),
         this.extractorAlgebraDynamicfee?.start(),
         this.extractorIz?.start(),
@@ -1078,6 +1091,9 @@ export class Extractor {
     const poolsBrownFi = this.extractorBrownFi
       ? this.extractorBrownFi.getCurrentPoolCodes()
       : []
+    const poolsBrownFiV2 = this.extractorBrownFiV2
+      ? this.extractorBrownFiV2.getCurrentPoolCodes()
+      : []
     const poolsAlg = this.extractorAlg
       ? this.extractorAlg.getCurrentPoolCodes()
       : []
@@ -1153,6 +1169,7 @@ export class Extractor {
       .concat(poolsInfrared)
       .concat(poolsObric)
       .concat(poolsBrownFi)
+      .concat(poolsBrownFiV2)
       .concat(poolsStatic)
       .concat(poolsNabla)
       .concat(poolsValantis)
@@ -1189,6 +1206,8 @@ export class Extractor {
     if (!this.gasPriceProvider.ready()) return false
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
     if (this.extractorBrownFi && !this.extractorBrownFi.isStarted())
+      return false
+    if (this.extractorBrownFiV2 && !this.extractorBrownFiV2.isStarted())
       return false
     if (this.extractorV3 && !this.extractorV3.isStarted()) return false
     if (this.extractorAlg && !this.extractorAlg.isStarted()) return false

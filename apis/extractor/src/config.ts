@@ -17,6 +17,7 @@ import { createPublicClient, http, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
 import {
   brownFiFactory,
+  brownFiV2Factory,
   bullaFactory,
   factoryBeradrome,
   factoryBexV2ComposableStable,
@@ -102,6 +103,7 @@ export const EXTRACTOR_CONFIG: Record<
       twinFactory(),
     ],
     factoryBrownFi: brownFiFactory(ChainId.BERACHAIN),
+    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
@@ -194,6 +196,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryHybraV2(),
       factoryRamsesV2(),
     ],
+    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: IS_PROD ? undefined : factoryCurveV2(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],

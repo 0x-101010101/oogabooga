@@ -1,7 +1,14 @@
 import { zBigInt } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { type Address, type Hex, hexToBigInt, numberToHex } from 'viem'
+import {
+  type Address,
+  bytesToHex,
+  type Hex,
+  hexToBigInt,
+  hexToBytes,
+  numberToHex,
+} from 'viem'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
@@ -11,6 +18,7 @@ const MAX_BYTE8_VALUE = 2 ** 64 - 1
 const INT24_SHIFT = 1 << 23
 const TWO64 = 2n ** 64n
 const MAX_BYTES32_BIGINT = 2n ** 256n - 1n
+const MAX_BYTES3_VALUE = 2 ** 24 - 1
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
@@ -93,6 +101,18 @@ export class BinWriteStream {
     }
   }
 
+  bytes(bytes: Hex) {
+    // determine length and write it as uint24, throw if overflow
+    const len = bytes.length
+    if (len > MAX_BYTES3_VALUE) {
+      logger.error(`bytes serialization error ${len}`)
+    }
+    this.uint24(len)
+    this.ensurePlace(len)
+    this.data.set(hexToBytes(bytes), this.position)
+    this.position += len
+  }
+
   bytes32(bytes: Hex) {
     const bigIntNumber = hexToBigInt(bytes, { size: 32 })
 
@@ -101,7 +121,7 @@ export class BinWriteStream {
       'Bytes length exceeds max bigint serialization capacity',
     )
 
-    return this.bigInt(bigIntNumber)
+    return this.bigUInt(bigIntNumber)
   }
 
   float64(num: number) {
@@ -327,9 +347,17 @@ export class BinReadStream {
   }
 
   bytes32(): Hex {
-    const hexAsBigInt = this.bigInt()
+    const hexAsBigInt = this.bigUInt()
 
     return numberToHex(hexAsBigInt, { size: 32 })
+  }
+
+  bytes(): Hex {
+    const len = this.uint24()
+    this.ensurePlace(len)
+    const bytes = this.data.subarray(this.position, this.position + len)
+    this.position += len
+    return bytesToHex(bytes)
   }
 
   bigUInt(): bigint {

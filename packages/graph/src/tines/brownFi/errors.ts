@@ -1,10 +1,10 @@
-export class BrownFiInsufficentOutPutAmount extends Error {
+export class BrownFiInsufficientOutPutAmount extends Error {
   constructor(poolIdentifier: string, message: string) {
     super(`[${poolIdentifier}] ${message}`)
   }
 }
 
-export class BrownFiInsufficentInputAmount extends Error {
+export class BrownFiInsufficientInputAmount extends Error {
   constructor(poolIdentifier: string, message: string) {
     super(`[${poolIdentifier}] ${message}`)
   }

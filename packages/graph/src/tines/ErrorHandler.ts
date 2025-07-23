@@ -7,9 +7,13 @@ import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 import {
-  BrownFiInsufficentInputAmount,
-  BrownFiInsufficentOutPutAmount,
+  BrownFiInsufficientInputAmount,
+  BrownFiInsufficientOutPutAmount,
 } from './brownFi/errors'
+import {
+  BrownFiV2InsufficientInputAmount,
+  BrownFiV2InsufficientOutPutAmount,
+} from './brownFiV2/errors'
 import { NablaError } from './nabla/NablaError'
 import { WooFiError } from './woofi/error'
 
@@ -24,12 +28,14 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof ExpiredMarketError ||
     err instanceof GlobalCapError ||
     err instanceof RelativeCapError ||
-    err instanceof BrownFiInsufficentInputAmount ||
-    err instanceof BrownFiInsufficentOutPutAmount ||
+    err instanceof BrownFiInsufficientInputAmount ||
+    err instanceof BrownFiInsufficientOutPutAmount ||
     err instanceof NablaError ||
     err instanceof LockedPoolError ||
     err instanceof PendleMathError ||
-    err instanceof WooFiError
+    err instanceof WooFiError ||
+    err instanceof BrownFiV2InsufficientInputAmount ||
+    err instanceof BrownFiV2InsufficientOutPutAmount
   )
 }
 

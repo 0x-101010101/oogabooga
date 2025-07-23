@@ -1,5 +1,6 @@
 import type {
   BrownFiFactory,
+  BrownFiV2Factory,
   FactoryAlgebra,
   FactoryAlgebraDymamicFee,
   FactoryBalancerV2,
@@ -42,8 +43,11 @@ import {
   type BerachainSwapSupportedChainIds,
   type BeradromeChainId,
   BROWNFI_FACTORY_ADDRESS,
+  BROWNFI_FACTORY_V2_ADDRESS,
   BROWNFI_ROUTER_ADDRESSES,
+  BROWNFI_ROUTER_V2_ADDRESS,
   type BrownFiChainId,
+  type BrownFiV2ChainId,
   BULLA_FACTORY_ADDRESS,
   BURR_BEAR_SUBGRAPH,
   BURR_BEAR_VAULT,
@@ -103,6 +107,16 @@ export function brownFiFactory(chainId: BrownFiChainId): BrownFiFactory {
     address: BROWNFI_FACTORY_ADDRESS[chainId],
     router: BROWNFI_ROUTER_ADDRESSES[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BrownFi,
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
+  } as const
+}
+
+export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
+  return {
+    router: BROWNFI_ROUTER_V2_ADDRESS[chainId],
+    address: BROWNFI_FACTORY_V2_ADDRESS[chainId],
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BrownFiV2,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
   } as const

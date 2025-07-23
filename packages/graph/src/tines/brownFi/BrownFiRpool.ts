@@ -4,8 +4,8 @@ import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
 import {
-  BrownFiInsufficentInputAmount,
-  BrownFiInsufficentOutPutAmount,
+  BrownFiInsufficientInputAmount,
+  BrownFiInsufficientOutPutAmount,
 } from './errors.js'
 
 export interface BrownFiPoolParams {
@@ -145,9 +145,9 @@ export class BrownFiRPool extends RPool {
 
     const kappa = this.kappa || this.Q128
     if (amountIn <= 0n) {
-      throw new BrownFiInsufficentInputAmount(
+      throw new BrownFiInsufficientInputAmount(
         this.uniqueID(),
-        `BrownFi RPool: Insufficent Input amount (calcInByOut)`,
+        `BrownFi RPool: Insufficient Input amount (calcInByOut)`,
       )
     }
     if (reserveIn <= 0n || reserveOut <= 0n) {
@@ -225,9 +225,9 @@ export class BrownFiRPool extends RPool {
     const amountOut = BigInt(Math.floor(_amountOut))
 
     if (BigInt(amountOut) <= 0n) {
-      throw new BrownFiInsufficentOutPutAmount(
+      throw new BrownFiInsufficientOutPutAmount(
         this.uniqueID(),
-        `BrownFi RPool: Insufficent Output amount (calcOutByIn)`,
+        `BrownFi RPool: Insufficient Output amount (calcOutByIn)`,
       )
     }
     if (reserveIn <= 0n || reserveOut <= 0n) {
@@ -243,9 +243,9 @@ export class BrownFiRPool extends RPool {
     )
 
     if (amountOutWithFee * 10n >= reserveOut * 9n) {
-      throw new BrownFiInsufficentOutPutAmount(
+      throw new BrownFiInsufficientOutPutAmount(
         this.uniqueID(),
-        `BrownFi RPool: Insufficent Output amount (calcOutByIn)`,
+        `BrownFi RPool: Insufficient Output amount (calcOutByIn)`,
       )
     }
 

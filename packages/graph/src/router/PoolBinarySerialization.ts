@@ -3,6 +3,10 @@ import invariant from 'tiny-invariant'
 import { type Address, bytesToHex, hexToBytes } from 'viem'
 import type { ChainId } from '../chain/index.js'
 import { isSupportedBrownFiChainid } from '../config/brownFi.js'
+import {
+  type BrownFiV2ChainId,
+  isSupportedBrownFiV2Chainid,
+} from '../config/brownFiV2.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -17,6 +21,7 @@ import {
   BexCrocSwapRPool,
   BridgeUnlimited,
   BrownFiRPool,
+  BrownFiV2RPool,
   type CLTick,
   ComposableStablePoolCore,
   ComposableStableRPool,
@@ -60,6 +65,7 @@ import {
   BerpPoolCode,
   BexCrocSwapPoolCode,
   BrownFiPoolCode,
+  BrownFiV2PoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   CurveStablePoolCode,
@@ -118,6 +124,7 @@ enum PoolTypeIndex {
   CurveStable = 31,
   WooFi = 32,
   CurveV2 = 33,
+  BrownFiV2 = 34,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -219,6 +226,24 @@ export function serializePoolsBinary(
         for (const chunk of chunks) {
           stream.bytes32(bytesToHex(chunk))
         }
+      } else if (pc instanceof BrownFiV2PoolCode) {
+        const p = pc.pool as BrownFiV2RPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BrownFiV2)
+        stream.uint24(p.chainId)
+        stream.address(p.router)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.bigUInt(p.price0, p.address, 'price0')
+        stream.bigUInt(p.price1, p.address, 'price1')
+        stream.bigUInt(p.kappa, p.address, 'kappa')
+        stream.bigUInt(p.lambda, p.address, 'lambda')
+        stream.uint24(Math.floor(p.fee * 1000))
+        stream.uint8(Number(p.isWETH))
+        stream.bytes(p.updateFeeData)
       } else if (pc instanceof UniV3PoolCode) {
         const p = pc.pool as UniV3Pool
         stream.str16(pc.liquidityProvider)
@@ -878,6 +903,12 @@ export function deserializePoolsBinary(
         pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
         break
       }
+      case PoolTypeIndex.BrownFiV2: {
+        pools[i++] = new BrownFiV2PoolCode(
+          readBrownFiV2Pool(stream, tokensArray),
+        )
+        break
+      }
       case PoolTypeIndex.Nabla:
         readNablaPoolCore(stream, tokensArray)
           .createRPool()
@@ -997,6 +1028,46 @@ function readBrownFiPool(
   )
 }
 
+function readBrownFiV2Pool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BrownFiV2RPool {
+  const chainId = stream.uint24() as BrownFiV2ChainId
+  const router = stream.address()
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const price0 = stream.bigUInt()
+  const price1 = stream.bigUInt()
+  const kappa = stream.bigUInt()
+  const lambda = stream.bigUInt()
+  const fee = stream.uint24() / FEE_FRACTIONS
+  const isWeth = stream.uint8() > 0
+  const updateFeeData = stream.bytes()
+
+  if (!isSupportedBrownFiV2Chainid(chainId)) {
+    logger.error(`BrownFiV2 Pool Serialisation: Unsupported ChainId ${chainId}`)
+    throw new Error('unsupported BrownFiV2 ChainId')
+  }
+  return new BrownFiV2RPool(
+    chainId,
+    router,
+    address,
+    token0,
+    token1,
+    BigInt(price0),
+    BigInt(price1),
+    reserve0,
+    reserve1,
+    kappa,
+    lambda,
+    fee,
+    updateFeeData,
+    isWeth,
+  )
+}
 function readUniV3Pool(
   stream: BinReadStream,
   tokensArray: RToken[],

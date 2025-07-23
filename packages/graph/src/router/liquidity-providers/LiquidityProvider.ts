@@ -36,6 +36,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     IBera: 'IBera',
     Obric: 'Obric',
     BrownFi: 'BrownFi',
+    BrownFiV2: 'BrownFiV2',
     YBera: 'YBera',
     Nabla: 'Nabla',
     WooFi: 'WooFi',
@@ -67,6 +68,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     RamsesV2Stable: 'RamsesV2Stable',
     RamsesV2Volatile: 'RamsesV2Volatile',
     RamsesV3: 'RamsesV3',
+    BrownFiV2: 'BrownFiV2',
     CurveTwoCrypto: 'CurveTwoCrypto',
   },
 } as const
