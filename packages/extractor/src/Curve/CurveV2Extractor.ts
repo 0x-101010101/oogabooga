@@ -192,6 +192,10 @@ export class CurveV2Extractor {
         : pool.rPool.reserve1 - args.tokens_bought
 
     pool.rPool.updateReserves(newReserve0, newReserve1)
+
+    // Update price scale from the event
+    pool.rPool.updatePriceScale(args.packed_price_scale)
+
     pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
@@ -211,6 +215,10 @@ export class CurveV2Extractor {
     const newReserve1 = pool.rPool.reserve1 + args.token_amounts[1]
 
     pool.rPool.updateReserves(newReserve0, newReserve1)
+
+    // Update price scale from the event
+    pool.rPool.updatePriceScale(args.packed_price_scale)
+
     pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
@@ -251,6 +259,9 @@ export class CurveV2Extractor {
       const newReserve1 = pool.rPool.reserve1 - args.coin_amount
       pool.rPool.updateReserves(pool.rPool.reserve0, newReserve1)
     }
+
+    // Update price scale from the event
+    pool.rPool.updatePriceScale(args.packed_price_scale)
 
     pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'

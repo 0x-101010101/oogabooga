@@ -375,4 +375,12 @@ export class CurveV2RPool extends RPool {
   updateD(newD: bigint): void {
     this.D = newD
   }
+
+  /**
+   * Update price scale from event data
+   * @param priceScale New price scale value
+   */
+  updatePriceScale(priceScale: bigint): void {
+    this.priceScale = priceScale
+  }
 }
