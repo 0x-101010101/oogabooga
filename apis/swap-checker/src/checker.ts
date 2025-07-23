@@ -154,8 +154,8 @@ export const testSwapSingle = async (
 
     const callCode = await extractCallAndDecodeError(callError)
     if (!callCode) {
-      const res = `[swap-checker]: Simulation failure unable to determine error ${isProd ? 'PROD' : 'DEV'} ${tradeDetailMsg}`
-      logger.warning(res, {
+      const res = `🚫 Simulation failure unable to determine error ${isProd ? 'PROD' : 'DEV'} ${tradeDetailMsg}`
+      logger.info(res, {
         callError,
         tradeData,
         insights,
@@ -178,7 +178,7 @@ export const testSwapSingle = async (
       logger.info(desc, { callError, tradeData, insights })
       return [false, desc]
     } catch (_e) {
-      const desc = `🚫: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} `
+      const desc = `🚫: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} ${tradeDetailMsg}`
       logger.info(desc, {
         callError,
         tradeData,
