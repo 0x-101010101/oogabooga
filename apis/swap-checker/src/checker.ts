@@ -185,11 +185,11 @@ export const testSwapSingle = async (
       }
 
       const desc = `👎 Simulation failure unexpected: ${isProd ? 'PROD' : 'DEV'} ${res.errorName} ${tradeDetailMsg}`
-      logger.error(desc, undefined, { callError, tradeData, insights })
+      logger.info(desc, { callError, tradeData, insights })
       return [false, desc]
     } catch (_e) {
-      const desc = `[swap-checker]: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} `
-      logger.error(desc, undefined, {
+      const desc = `🚫: Simulation failure unexpected ${isProd ? 'PROD' : 'DEV'} ${callCode?.name ?? 'unknown failure'} ${callCode?.code} `
+      logger.info(desc, {
         callError,
         tradeData,
         insights,
