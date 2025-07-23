@@ -188,6 +188,151 @@ export const OBReaderAbi = [
   },
   {
     type: 'function',
+    name: 'getCurveV2Pool',
+    inputs: [
+      { name: 'factory', type: 'address', internalType: 'address' },
+      { name: 'index', type: 'uint256', internalType: 'uint256' },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'tuple',
+        internalType: 'struct OBReader.CurveV2PoolInfo',
+        components: [
+          { name: 'pool', type: 'address', internalType: 'address' },
+          {
+            name: 'coins',
+            type: 'address[2]',
+            internalType: 'address[2]',
+          },
+          {
+            name: 'balances',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'A', type: 'uint256', internalType: 'uint256' },
+          { name: 'gamma', type: 'uint256', internalType: 'uint256' },
+          { name: 'midFee', type: 'uint256', internalType: 'uint256' },
+          { name: 'outFee', type: 'uint256', internalType: 'uint256' },
+          {
+            name: 'feeGamma',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'priceScale',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'precisions',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'D', type: 'uint256', internalType: 'uint256' },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'getCurveV2PoolByAddress',
+    inputs: [{ name: 'poolAddress', type: 'address', internalType: 'address' }],
+    outputs: [
+      {
+        name: 'poolInfo',
+        type: 'tuple',
+        internalType: 'struct OBReader.CurveV2PoolInfo',
+        components: [
+          { name: 'pool', type: 'address', internalType: 'address' },
+          {
+            name: 'coins',
+            type: 'address[2]',
+            internalType: 'address[2]',
+          },
+          {
+            name: 'balances',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'A', type: 'uint256', internalType: 'uint256' },
+          { name: 'gamma', type: 'uint256', internalType: 'uint256' },
+          { name: 'midFee', type: 'uint256', internalType: 'uint256' },
+          { name: 'outFee', type: 'uint256', internalType: 'uint256' },
+          {
+            name: 'feeGamma',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'priceScale',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'precisions',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'D', type: 'uint256', internalType: 'uint256' },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'getCurveV2Pools',
+    inputs: [
+      { name: 'factory', type: 'address', internalType: 'address' },
+      { name: 'skip', type: 'uint256', internalType: 'uint256' },
+      { name: 'limit', type: 'uint256', internalType: 'uint256' },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'tuple[]',
+        internalType: 'struct OBReader.CurveV2PoolInfo[]',
+        components: [
+          { name: 'pool', type: 'address', internalType: 'address' },
+          {
+            name: 'coins',
+            type: 'address[2]',
+            internalType: 'address[2]',
+          },
+          {
+            name: 'balances',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'A', type: 'uint256', internalType: 'uint256' },
+          { name: 'gamma', type: 'uint256', internalType: 'uint256' },
+          { name: 'midFee', type: 'uint256', internalType: 'uint256' },
+          { name: 'outFee', type: 'uint256', internalType: 'uint256' },
+          {
+            name: 'feeGamma',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'priceScale',
+            type: 'uint256',
+            internalType: 'uint256',
+          },
+          {
+            name: 'precisions',
+            type: 'uint256[2]',
+            internalType: 'uint256[2]',
+          },
+          { name: 'D', type: 'uint256', internalType: 'uint256' },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'getPandaPool',
     inputs: [{ name: 'poolAddr', type: 'address', internalType: 'address' }],
     outputs: [

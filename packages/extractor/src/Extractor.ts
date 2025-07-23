@@ -22,6 +22,7 @@ import { BexExtractor, type FactoryBex } from './Bex'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
 import type { FactoryCurveStable } from './Curve/CurveStableExtractor'
 import { CurveStableExtractor } from './Curve/CurveStableExtractor'
+import { CurveV2Extractor, type FactoryCurveV2 } from './Curve/CurveV2Extractor'
 import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
 import {
   type FactoryHoneySwap,
@@ -92,6 +93,7 @@ export type ExtractorConfig = {
   factoryVelodrome?: FactoryVelodrome[]
   factoryCurveStable?: FactoryCurveStable
   factoryWoofi?: FactoryWoofi
+  factoryCurveV2?: FactoryCurveV2
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -146,6 +148,7 @@ export class Extractor {
   extractorVelodrome?: VelodromeExtractor
   extractorCurveStable?: CurveStableExtractor
   extractorWoofi?: WoofiExtractor
+  extractorCurveV2?: CurveV2Extractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -462,6 +465,15 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryCurveV2) {
+      this.extractorCurveV2 = new CurveV2Extractor(
+        this.client,
+        args.factoryCurveV2,
+        this.logFilter,
+        this.tokenManager,
+        args.OBReader,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -501,6 +513,7 @@ export class Extractor {
         this.extractorVelodrome?.start(),
         this.extractorCurveStable?.start(),
         this.extractorWoofi?.start(),
+        this.extractorCurveV2?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1009,6 +1022,14 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
 
+      if (this.extractorCurveV2) {
+        const { prefetched } = this.extractorCurveV2.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1108,6 +1129,7 @@ export class Extractor {
     const poolsCurveStable =
       this.extractorCurveStable?.getCurrentPoolCodes() ?? []
     const poolsWoofi = this.extractorWoofi?.getCurrentPoolCodes() ?? []
+    const poolsCurveV2 = this.extractorCurveV2?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1137,6 +1159,7 @@ export class Extractor {
       .concat(poolsVelodrome)
       .concat(poolsCurveStable)
       .concat(poolsWoofi)
+      .concat(poolsCurveV2)
   }
 
   // side effect: updated pools list is cleared
@@ -1220,6 +1243,9 @@ export class Extractor {
     if (this.extractorCurveStable && !this.extractorCurveStable.isStarted())
       return false
     if (this.extractorWoofi && !this.extractorWoofi.isStarted) return false
+    if (this.extractorCurveV2 && !this.extractorCurveV2.isStarted())
+      return false
+
     return true
   }
 
@@ -1227,6 +1253,11 @@ export class Extractor {
   Only meant for dev debugging purposes.
   */
   getCurrentPoolState() {
-    return this.extractorCurveStable?.getCurrentPoolsState() || []
+    return {
+      curveStable: Array.from(
+        this.extractorCurveStable?.getCurrentPoolsState() || [],
+      ),
+      curveV2: Array.from(this.extractorCurveV2?.getCurrentPoolsState() || []),
+    }
   }
 }

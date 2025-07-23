@@ -8,6 +8,7 @@ import {
   BinReadStream,
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
+import { CurveV2RPool } from '../tines/curve/CurveV2RPool.js'
 import {
   BalV2FXPoolCore,
   BeradromeRedeemRPool,
@@ -62,6 +63,7 @@ import {
   ConstantProductPoolCode,
   CurvePoolCode,
   CurveStablePoolCode,
+  CurveV2PoolCode,
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   IBeraPoolCode,
@@ -115,6 +117,7 @@ enum PoolTypeIndex {
   Velodrome = 30,
   CurveStable = 31,
   WooFi = 32,
+  CurveV2 = 33,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -671,6 +674,24 @@ export function serializePoolsBinary(
           stream.bigUInt(poolState.maxNotionalSwap)
           stream.bigUInt(poolState.capBal)
         }
+      } else if (pc instanceof CurveV2PoolCode) {
+        const p = pc.pool as CurveV2RPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.CurveV2)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address)
+        stream.bigUInt(p.reserve1, p.address)
+        stream.bigUInt(p.D, p.address)
+        stream.bigUInt(p.priceScale, p.address)
+        stream.bigUInt(p.midFee, p.address)
+        stream.bigUInt(p.outFee, p.address)
+        stream.bigUInt(p.feeGamma, p.address)
+        stream.bigUInt(p.initialAGamma, p.address)
+        stream.bigUInt(p.futureAGamma, p.address)
+        stream.bigUInt(p.initialAGammaTime, p.address)
+        stream.bigUInt(p.futureAGammaTime, p.address)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -892,6 +913,10 @@ export function deserializePoolsBinary(
           .forEach((p) => {
             pools[i++] = new WooFiPoolCode(p)
           })
+        break
+      }
+      case PoolTypeIndex.CurveV2: {
+        pools[i++] = new CurveV2PoolCode(readCurveV2RPool(stream, tokensArray))
         break
       }
       default:
@@ -1744,6 +1769,43 @@ function readWoofiPoolCore(
   }
 
   return new WoofiPoolCore(portal, router, quoteToken, woofioolStates)
+}
+
+function readCurveV2RPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): CurveV2RPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const D = stream.bigUInt()
+  const priceScale = stream.bigUInt()
+  const midFee = stream.bigUInt()
+  const outFee = stream.bigUInt()
+  const feeGamma = stream.bigUInt()
+  const initialAGamma = stream.bigUInt()
+  const futureAGamma = stream.bigUInt()
+  const initialAGammaTime = stream.bigUInt()
+  const futureAGammaTime = stream.bigUInt()
+
+  return new CurveV2RPool(
+    address,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    D,
+    priceScale,
+    midFee,
+    outFee,
+    feeGamma,
+    initialAGamma,
+    futureAGamma,
+    initialAGammaTime,
+    futureAGammaTime,
+  )
 }
 
 export function comparePoolArrays(

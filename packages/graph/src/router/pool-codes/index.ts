@@ -15,6 +15,7 @@ export {
 export { ConstantProductPoolCode } from './ConstantProductPool.js'
 export { CurvePoolCode } from './CurvePool.js'
 export { CurveStablePoolCode } from './CurveStablePool'
+export { CurveV2PoolCode } from './CurveV2Pool'
 export {
   BasketModeError,
   GlobalCapError,

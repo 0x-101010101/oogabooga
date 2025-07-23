@@ -6,6 +6,7 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
+  FactoryCurveV2,
   FactoryHoneySwapV2,
   FactoryIBera,
   FactoryMarginal,
@@ -545,5 +546,11 @@ export function factoryWoofi(): FactoryWoofi {
       'https://api.woofi.com/integration/pool_states?network=berachain',
     woofiAcceptableStaleness: 3000,
     woofiPollingInterval: 3000,
+  }
+}
+
+export function factoryCurveV2(): FactoryCurveV2 {
+  return {
+    twoCryptoPoolFactory: '0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F',
   }
 }

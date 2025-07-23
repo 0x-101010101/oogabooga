@@ -16,5 +16,5 @@ export const isOBExecutorSupportedChainId = (
 export const OB_EXECUTOR_ADDRESS: Record<OBExecutorChainId, `0x${string}`> = {
   [ChainId.BERACHAIN]: '0x76059A959A84BdCD47cb3c5112Cc3519bEfb6E41',
   [ChainId.BERACHAIN_BEPOLIA]: '0xC608a56d8B7766E85AC7F4626AEA7c0288D03fAe',
-  [ChainId.HYPER_EVM]: '0xdF90E29d435E492f26CAc53a52fc4cDe6327E63E',
+  [ChainId.HYPER_EVM]: '0x54157E4A48762520FDAa7c8F56dcdc04fDF10616',
 } as const
