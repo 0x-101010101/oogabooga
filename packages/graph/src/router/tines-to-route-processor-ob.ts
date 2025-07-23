@@ -23,6 +23,8 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
   private processBaseArgs(
     route: MultiRoute,
     feeCode: number,
+    feeSplitCode: number,
+    slippageSplitFeeCode: number,
     competitorQuotes: CompetitorOutcomes,
   ): Hex {
     const toToken = route.toToken.address || zeroAddress
@@ -36,6 +38,8 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     const hex = new HEXer()
       .address(toToken)
       .uint8(feeCode)
+      .uint8(feeSplitCode)
+      .uint8(slippageSplitFeeCode)
       .uint(route.amountOutBI)
       .uint(bexQuote ?? 0n)
       .uint(kodiakQuote ?? 0n)
@@ -47,13 +51,22 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     route: MultiRouteOB,
     executor: Address,
     feeCode: number,
+    feeSplitCode: number,
+    slippageSplitFeeCode: number,
     competitorQuotes: CompetitorOutcomes,
-  ): Hex | '' {
+  ): Hex {
     // 0. Check for no route
-    if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
+    if (route.status === RouteStatus.NoWay || route.legs.length === 0)
+      return '0x'
 
     this.calcTokenOutputLegs(route)
-    let res: Hex = this.processBaseArgs(route, feeCode, competitorQuotes)
+    let res: Hex = this.processBaseArgs(
+      route,
+      feeCode,
+      feeSplitCode,
+      slippageSplitFeeCode,
+      competitorQuotes,
+    )
 
     const processedTokens = new Set<string | undefined>()
     route.legs.forEach((l) => {
@@ -90,8 +103,10 @@ export function getRouteProcessorOBCode(
   executor: Address,
   pools: Map<string, PoolCode>,
   feeCode: number,
+  feeSplitCode: number,
+  slippageSplitFeeCode: number,
   competitorQuotes: CompetitorOutcomes,
-): string {
+): Hex {
   // Use executor as base between swaps
   const rpc = new TinesToRouteProcessorOB(
     executor,
@@ -99,5 +114,12 @@ export function getRouteProcessorOBCode(
     pools,
   )
   // Always send back to the executor to be processed internally
-  return rpc.getOBRouteProcessorCode(route, executor, feeCode, competitorQuotes)
+  return rpc.getOBRouteProcessorCode(
+    route,
+    executor,
+    feeCode,
+    feeSplitCode,
+    slippageSplitFeeCode,
+    competitorQuotes,
+  )
 }

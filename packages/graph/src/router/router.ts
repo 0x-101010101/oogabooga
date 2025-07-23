@@ -28,7 +28,7 @@ import {
   type RToken,
   rTokenSchema,
 } from '../tines/index.js'
-
+import { FEE_SPLIT_CODE } from './fee-share.js'
 import {
   type ChainLiquidityProviders,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
@@ -675,14 +675,18 @@ export class Router {
 
     // Constant fee applied
     const feeCode = route.amountOutFee > 0 ? FEE_CODE : 0
+    const feeSplitCode = FEE_SPLIT_CODE[referralCode] ?? 0
+    const slippageSplitFeeCode = FEE_SPLIT_CODE[referralCode] ?? 0
 
     const pathDefinition = getRouteProcessorOBCode(
       route,
       executor,
       poolCodesMap,
       feeCode,
+      feeSplitCode,
+      slippageSplitFeeCode,
       competitors,
-    ) as Hex
+    )
     const data = encodeFunctionData({
       ...RPOBprocessRouteEncodeData,
       args: [swapTokenInfo, pathDefinition, executor, referralCode],
