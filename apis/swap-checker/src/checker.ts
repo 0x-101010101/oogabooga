@@ -41,8 +41,6 @@ export const testSwapSingle = async (
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
-  const queryStart = performance.now()
-
   const [swapQueryError, tradeData] = isPublicRouter
     ? await publicRouterSwapQuery(publicRouter, {
         tokenIn,
@@ -69,15 +67,11 @@ export const testSwapSingle = async (
     return [false, swapQueryError]
   }
 
-  const queryTime = performance.now() - queryStart
-
   const stateOverride = getUnlimitedBalanceStateOverrides(
     account,
     tokenIn,
     tradeData.routerAddr,
   )
-
-  const simulationStart = performance.now()
 
   const [tokenInfoErr, tokenInfoResult] = await safeTry(
     client.multicall({
@@ -140,10 +134,6 @@ export const testSwapSingle = async (
     }),
   )
 
-  const simulationTime = performance.now() - simulationStart
-  logger.info(
-    `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
-  )
   const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
     tokenInfoResult
   const tokenInSymbolFormatted =
