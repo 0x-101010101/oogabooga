@@ -95,8 +95,10 @@ export class WooFiRPool extends RPool {
     throw new WooFiError(this.uniqueID(), 'Not supported')
   }
 
-  calcCurrentPriceWithoutFee(_direction: boolean): number {
-    return this.core.calcCurrentPriceWithoutFee(this.index0, this.index1)
+  calcCurrentPriceWithoutFee(direction: boolean): number {
+    const token0 = direction ? this.index0 : this.index1
+    const token1 = direction ? this.index1 : this.index0
+    return this.core.calcCurrentPriceWithoutFee(token0, token1)
   }
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {

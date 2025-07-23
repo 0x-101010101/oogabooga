@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant'
 
-import { type Address, getAddress } from 'viem'
+import { type Address, getAddress, isAddressEqual } from 'viem'
 import { WooFiError } from './error'
 import type { WOOFiTokenState } from './types'
 import { WooFiRPool } from './WooFiRPool'
@@ -54,9 +54,7 @@ export class WoofiPoolCore {
     const woofiRPools: WooFiRPool[] = []
 
     for (let i = 0; i < this.tokenStates.length; ++i) {
-      for (let j = 0; j < this.tokenStates.length; ++j) {
-        if (i === j) continue
-
+      for (let j = i + 1; j < this.tokenStates.length; ++j) {
         woofiRPools.push(
           new WooFiRPool(
             this,
@@ -120,28 +118,28 @@ export class WoofiPoolCore {
   calcCurrentPriceWithoutFee(index0: number, index1: number): number {
     const token0State = this.tokenStates[index0]!
     const token1State = this.tokenStates[index1]!
-    const fromToken = token0State.token.address
-    const toToken = token1State.token.address
+    const fromToken = getAddress(token0State.token.address)
+    const toToken = getAddress(token1State.token.address)
     const fromDecimals = BigInt(token0State.token.decimals)
     const toDecimals = BigInt(token1State.token.decimals)
 
-    if (fromToken === this.quoteToken) {
+    if (isAddressEqual(fromToken, this.quoteToken)) {
       // toToken is baseToken
       return (
         Number(this.sellQuoteInput(index1, 10n ** fromDecimals)) /
-        Number(10n ** toDecimals)
+        Number(10n ** (fromDecimals - toDecimals))
       )
-    } else if (toToken === this.quoteToken) {
+    } else if (isAddressEqual(toToken, this.quoteToken)) {
       // fromToken is baseToken
       return (
         Number(this.sellBaseInput(index0, 10n ** fromDecimals)) /
-        Number(10n ** toDecimals)
+        Number(10n ** (fromDecimals - toDecimals))
       )
     } else {
       // fromToken and toToken both are baseToken
       return (
         Number(this.swapBaseToBaseInput(index0, index1, 10n ** fromDecimals)) /
-        Number(10n ** toDecimals)
+        Number(10n ** (fromDecimals - toDecimals))
       )
     }
   }

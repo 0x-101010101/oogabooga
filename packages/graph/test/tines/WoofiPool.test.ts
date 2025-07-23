@@ -10,25 +10,25 @@ describe('WooFi Rpool', () => {
     poolCore = new WoofiPoolCore(zeroAddress, zeroAddress, zeroAddress, [
       {
         token: WBERA[80094].toRToken,
-        router: zeroAddress,
-        price: 370918954436n,
-        spread: 830924699567102n,
-        coeff: 866725656n,
+        router: '0x4c4AF8DBc524681930a27b2F1Af5bcC8062E6fB7',
+        price: 238621586n,
+        spread: 3895996646405321n,
+        coeff: 3939937814422n,
         woFeasible: true,
-        reserve: 7870258306266729399n,
+        reserve: 4139829672239354188074n,
         feeRate: 25n,
         maxGamma: 3000000000000000n,
         maxNotionalSwap: 3000000000n,
-        capBal: 6966253989443722543104n,
+        capBal: 6004740639592497020928n,
       },
       {
         token: WETH[80094].toRToken,
-        router: zeroAddress,
-        price: 363770508203n,
-        spread: 1392506015812944n,
-        coeff: 90000000000000n,
+        router: '0x4c4AF8DBc524681930a27b2F1Af5bcC8062E6fB7',
+        price: 372261678503n,
+        spread: 1107483541582597n,
+        coeff: 1075237319n,
         woFeasible: true,
-        reserve: 10136497130454434966n,
+        reserve: 6100102627959869238n,
         feeRate: 25n,
         maxGamma: 3000000000000000n,
         maxNotionalSwap: 50000000000n,
@@ -39,11 +39,16 @@ describe('WooFi Rpool', () => {
 
   it('should calcOutByIn TOKEN0->TOKEN1 POOL-CORE', () => {
     const value = poolCore.calcOutByIn(Number(parseUnits('0.001', 18)), 1, 0)
-    expect(value).toBe(977433316640667)
+    expect(value).toBe(1547508224303126500)
   })
 
   it('should calcOutByIn TOKEN0->TOKEN1 POOL-CORE', () => {
     const value = poolCore.calcOutByIn(Number(parseUnits('0.001', 18)), 0, 1)
-    expect(value).toBe(1016219612713393)
+    expect(value).toBe(635774039777)
+  })
+
+  it('should calcOutByIn TOKEN0->TOKEN1 POOL-CORE', () => {
+    const value = poolCore.calcCurrentPriceWithoutFee(0, 1)
+    expect(value).toBe(635854847811420)
   })
 })
