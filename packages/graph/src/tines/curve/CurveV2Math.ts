@@ -127,6 +127,114 @@ function _cbrt(x: bigint): bigint {
   return a * scale_factor
 }
 
+// Exact replication of Vyper newton_D function
+export function newton_D(
+  ANN: bigint,
+  gamma: bigint,
+  x_unsorted: [bigint, bigint],
+  K0_prev = 0n,
+): bigint {
+  // Safety checks
+  if (ANN <= MIN_A - 1n || ANN >= MAX_A + 1n) throw new Error('Unsafe values A')
+  if (gamma <= MIN_GAMMA - 1n || gamma >= MAX_GAMMA + 1n)
+    throw new Error('Unsafe values gamma')
+
+  // Initial value of invariant D is that for constant-product invariant
+  const x: [bigint, bigint] =
+    x_unsorted[0] < x_unsorted[1]
+      ? [x_unsorted[1], x_unsorted[0]]
+      : [...x_unsorted]
+
+  if (x[0] <= 10n ** 9n - 1n || x[0] >= 10n ** 15n * 10n ** 18n + 1n)
+    throw new Error('Unsafe values x[0]')
+  if ((x[1] * 10n ** 18n) / x[0] <= 10n ** 14n - 1n)
+    throw new Error('Unsafe values x[i] (input)')
+
+  const S = x[0] + x[1]
+
+  let D: bigint
+  if (K0_prev === 0n) {
+    D = N_COINS * isqrt(x[0] * x[1])
+  } else {
+    D = isqrt(((4n * x[0] * x[1]) / K0_prev) * 10n ** 18n)
+    if (S < D) {
+      D = S
+    }
+  }
+
+  const __g1k0 = gamma + 10n ** 18n
+  let diff = 0n
+
+  for (let i = 0; i < 255; i++) {
+    const D_prev = D
+    if (D === 0n) throw new Error('D is zero')
+
+    // K0 = (10**18 * N_COINS**2) * x[0] * x[1] / D / D
+    const K0 = (((10n ** 18n * N_COINS ** 2n * x[0]) / D) * x[1]) / D
+
+    let _g1k0 = __g1k0
+    if (_g1k0 > K0) {
+      _g1k0 = _g1k0 - K0 + 1n
+    } else {
+      _g1k0 = K0 - _g1k0 + 1n
+    }
+
+    // D / (A * N**N) * _g1k0**2 / gamma**2
+    const mul1 =
+      (((((10n ** 18n * D) / gamma) * _g1k0) / gamma) * _g1k0 * A_MULTIPLIER) /
+      ANN
+
+    // 2*N*K0 / _g1k0
+    const mul2 = (2n * 10n ** 18n * N_COINS * K0) / _g1k0
+
+    // calculate neg_fprime
+    const neg_fprime =
+      S +
+      (S * mul2) / 10n ** 18n +
+      (mul1 * N_COINS) / K0 -
+      (mul2 * D) / 10n ** 18n
+
+    // D -= f / fprime
+    const D_plus = (D * (neg_fprime + S)) / neg_fprime
+    let D_minus = (D * D) / neg_fprime
+
+    if (10n ** 18n > K0) {
+      D_minus +=
+        (((D * (mul1 / neg_fprime)) / 10n ** 18n) * (10n ** 18n - K0)) / K0
+    } else {
+      D_minus -=
+        (((D * (mul1 / neg_fprime)) / 10n ** 18n) * (K0 - 10n ** 18n)) / K0
+    }
+
+    if (D_plus > D_minus) {
+      D = D_plus - D_minus
+    } else {
+      D = (D_minus - D_plus) / 2n
+    }
+
+    diff = D > D_prev ? D - D_prev : D_prev - D
+
+    if (diff * 10n ** 14n < max(10n ** 16n, D)) {
+      // Verify result
+      for (const _x of x) {
+        const frac = (_x * 10n ** 18n) / D
+        if (
+          frac <= 10n ** 16n / N_COINS - 1n ||
+          frac >= 10n ** 20n / N_COINS + 1n
+        )
+          throw new Error('Unsafe values x[i]')
+      }
+      return D
+    }
+  }
+
+  throw new Error('Did not converge')
+}
+
+function max(a: bigint, b: bigint): bigint {
+  return a > b ? a : b
+}
+
 // Exact replication of Vyper get_y function
 export function get_y(
   _ANN: bigint,

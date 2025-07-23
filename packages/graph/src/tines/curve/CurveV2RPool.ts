@@ -1,7 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { RPool, type RToken } from '../RPool'
-import { get_y } from './CurveV2Math'
+import { get_y, newton_D } from './CurveV2Math'
 
 const PRECISION = 10n ** 18n
 
@@ -349,6 +349,8 @@ export class CurveV2RPool extends RPool {
     this.futureAGamma = (futureA << 128n) | futureGamma
     this.initialAGammaTime = initialTime
     this.futureAGammaTime = futureTime
+    // D doesn't need recalculation here - it will be recalculated
+    // during the next swap/liquidity operation
   }
 
   /**
@@ -377,10 +379,36 @@ export class CurveV2RPool extends RPool {
   }
 
   /**
-   * Update price scale from event data
+   * Update price scale from event data and recalculate D
+   * Note: In the contract, D is recalculated in tweak_price before price_scale is updated,
+   * but since we're getting the final price_scale from events, we need to recalculate D
+   * using the new price_scale and updated reserves
    * @param priceScale New price scale value
    */
   updatePriceScale(priceScale: bigint): void {
     this.priceScale = priceScale
+    this.recalculateD()
+  }
+
+  /**
+   * Recalculate D (invariant) based on current reserves and parameters
+   * This should be called after state changes that affect D
+   */
+  recalculateD(): void {
+    const [A, gamma] = this._A_gamma()
+
+    // Convert reserves to xp (scaled by precisions and price_scale)
+    const xp: [bigint, bigint] = [
+      this.reserve0 * this.precisions[0],
+      (this.reserve1 * this.priceScale * this.precisions[1]) / PRECISION,
+    ]
+
+    try {
+      this.D = newton_D(A, gamma, xp, 0n)
+    } catch {
+      // If newton_D fails to converge, keep the old D value
+      // This can happen in extreme cases during high volatility
+      // The old D value is still a reasonable approximation
+    }
   }
 }

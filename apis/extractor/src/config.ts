@@ -194,7 +194,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryHybraV2(),
       factoryRamsesV2(),
     ],
-    factoryCurveV2: factoryCurveV2(),
+    factoryCurveV2: IS_PROD ? undefined : factoryCurveV2(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

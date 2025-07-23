@@ -180,16 +180,18 @@ export class CurveV2Extractor {
     }
 
     // Update reserves based on the swap
-    // For token exchange: sold_id gains tokens_sold, bought_id loses tokens_bought
+    // For token exchange:
+    // - sold_id gains tokens_sold
+    // - bought_id loses (tokens_bought + fee) because tokens_bought is already fee-deducted
     const newReserve0 =
       args.sold_id === 0n
         ? pool.rPool.reserve0 + args.tokens_sold
-        : pool.rPool.reserve0 - args.tokens_bought
+        : pool.rPool.reserve0 - (args.tokens_bought + args.fee)
 
     const newReserve1 =
       args.sold_id === 1n
         ? pool.rPool.reserve1 + args.tokens_sold
-        : pool.rPool.reserve1 - args.tokens_bought
+        : pool.rPool.reserve1 - (args.tokens_bought + args.fee)
 
     pool.rPool.updateReserves(newReserve0, newReserve1)
 
