@@ -12,6 +12,7 @@ import {
   ALL_TOKENS_AS_BASE,
   CHAIN_ID,
   COMPETITOR_FEE_ENABLED,
+  DEFAULT_BLACKLIST_POOLS,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
@@ -88,7 +89,9 @@ const app = new Elysia({
           to: query.to,
           liquidityProviders,
           gasPrice,
-          poolBlacklist: query.poolBlacklist,
+          poolBlacklist: DEFAULT_BLACKLIST_POOLS.concat(
+            query.poolBlacklist ?? [],
+          ),
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
             enableCompetitorFee: COMPETITOR_FEE_ENABLED,

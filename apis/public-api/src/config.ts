@@ -1,5 +1,9 @@
 import path from 'node:path'
-import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import {
+  getEnvVarsWithBase,
+  routerConfig,
+  zPort,
+} from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
@@ -87,3 +91,5 @@ export const tokenListApi = treaty<TokenListAPI>(TOKEN_LIST_API)
 export const redis = new ioredis.Redis(REDIS_URL)
 
 export const OB_FLOW = CHAIN_ID === ChainId.HYPER_EVM ? 35 : undefined
+
+export const DEFAULT_BLACKLIST_POOLS = routerConfig[CHAIN_ID].blacklistPools

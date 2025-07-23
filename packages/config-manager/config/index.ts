@@ -1,5 +1,6 @@
 import { ChainId } from '@oogabooga/graph'
-import { parseEther } from 'viem'
+import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
+import { type Address, getAddress, parseEther } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 import type { NodeEnv } from '../env-vars'
 import type {
@@ -144,5 +145,26 @@ export const feeRelayerConfigs: Record<
     [ChainId.HYPER_EVM]: {
       remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
+  },
+}
+
+export const routerConfig: Record<
+  ExtractorSupportedChainId,
+  { blacklistPools: Address[] }
+> = {
+  [ChainId.BERACHAIN]: {
+    blacklistPools: [
+      '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+      '0x71651368C85916710C4CB6E464a456c4e00273e8',
+      '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+    ].map((x) => getAddress(x)),
+  },
+  [ChainId.HYPER_EVM]: {
+    blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
+      getAddress(x),
+    ),
+  },
+  [ChainId.BERACHAIN_BEPOLIA]: {
+    blacklistPools: [].map((x) => getAddress(x)),
   },
 }

@@ -7,7 +7,6 @@ import {
   type Address,
   encodeFunctionData,
   type Hex,
-  isAddressEqual,
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
@@ -252,20 +251,7 @@ export class Router {
       toToken,
       gasPrice,
       providers,
-      (p) =>
-        !isAddressEqual(
-          p.address,
-          '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
-        ) &&
-        !isAddressEqual(
-          p.address,
-          '0x71651368C85916710C4CB6E464a456c4e00273e8',
-        ) &&
-        !isAddressEqual(
-          p.address,
-          '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
-        ) &&
-        !poolBlacklist?.includes(p.address),
+      (p) => !poolBlacklist?.includes(p.address),
       obFlow,
     )
 
