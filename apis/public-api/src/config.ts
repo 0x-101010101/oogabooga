@@ -85,3 +85,5 @@ export const PROD_DOMAIN: Record<
 export const tokenListApi = treaty<TokenListAPI>(TOKEN_LIST_API)
 
 export const redis = new ioredis.Redis(REDIS_URL)
+
+export const OB_FLOW = CHAIN_ID === ChainId.HYPER_EVM ? 35 : undefined

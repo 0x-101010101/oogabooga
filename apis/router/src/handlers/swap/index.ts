@@ -10,6 +10,7 @@ import {
   ENABLE_WORKERS,
   IS_PROD,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
+  OB_FLOW,
   redis,
 } from '../../config'
 import swapRequestStatistics, {
@@ -103,6 +104,7 @@ export const swapController = new Elysia({
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
             enableCompetitorFee: COMPETITOR_FEE_ENABLED,
+            obFlow: OB_FLOW,
           },
         })
 

@@ -16,6 +16,7 @@ import {
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
   IS_PROD,
+  OB_FLOW,
   ROUTER_ADDRESS,
   redis,
 } from '../../config'
@@ -91,6 +92,7 @@ const app = new Elysia({
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
             enableCompetitorFee: COMPETITOR_FEE_ENABLED,
+            obFlow: OB_FLOW,
           },
         })
 
