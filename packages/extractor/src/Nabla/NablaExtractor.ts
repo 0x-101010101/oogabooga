@@ -511,7 +511,7 @@ export class NablaExtractor {
     fee: bigint,
     lpFee: bigint,
   ): EventType {
-    if (this.pools.has(poolAddress)) {
+    if (!this.pools.has(poolAddress)) {
       return 'eventIgnore'
     }
 
