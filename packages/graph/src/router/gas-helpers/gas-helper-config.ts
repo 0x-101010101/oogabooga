@@ -66,6 +66,7 @@ export const routeIds = [
   'WOOFI_SELL',
   'CURVE_SWAP',
   'CURVE_V2_SWAP',
+  'SWBERA_DEPOSIT',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -136,6 +137,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     WOOFI_SELL: 241907,
     CURVE_SWAP: 185013,
     CURVE_V2_SWAP: 186522,
+    SWBERA_DEPOSIT: 100023,
   }
 
 export function getExecutorPathId(

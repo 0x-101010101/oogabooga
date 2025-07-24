@@ -14,6 +14,7 @@ import {
   ORIBGT_ADDRESS,
   OSBGT_ADDRESS,
   ST_HYPE_ADDRESS,
+  SWBERA_ADDRESS,
   USDC_ADDRESS,
   USDT0_ADDRESS,
   WBERA_ADDRESS,
@@ -322,6 +323,15 @@ export const YBERA = addressMapToTokenMap(
   },
   YBERA_ADDRESS,
 ) as Record<keyof typeof YBERA_ADDRESS, Token>
+
+export const SWBERA = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'sWBERA',
+    name: 'POL Staked WBERA',
+  },
+  SWBERA_ADDRESS,
+) as Record<keyof typeof SWBERA_ADDRESS, Token>
 
 export const ST_HYPE = addressMapToTokenMap(
   {

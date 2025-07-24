@@ -33,6 +33,7 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
+  SWBERA_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
 } from '@oogabooga/graph'
@@ -338,6 +339,11 @@ export function factoryStaticPools(): FactoryStaticPool {
         type: 'YBERA',
         WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
         YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
+      },
+      {
+        type: 'sWBERA',
+        WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+        sWBERA: SWBERA_ADDRESS[ChainId.BERACHAIN],
       },
     ],
   }

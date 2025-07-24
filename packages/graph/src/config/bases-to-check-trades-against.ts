@@ -11,6 +11,7 @@ import {
   ORIBGT,
   OSBGT,
   ST_HYPE,
+  SWBERA,
   Token,
   USDC,
   USDT0,
@@ -359,6 +360,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'BREAD',
       name: 'Bread',
     }),
+    SWBERA[ChainId.BERACHAIN],
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
     WNATIVE[ChainId.BERACHAIN_BEPOLIA],

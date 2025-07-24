@@ -41,6 +41,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Nabla: 'Nabla',
     WooFi: 'WooFi',
     Curve: 'Curve',
+    sWBera: 'sWBERA',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     KodiakV2: 'KodiakV2',

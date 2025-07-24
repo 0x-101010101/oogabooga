@@ -44,6 +44,7 @@ import {
   PendleSYRPool,
   type RToken,
   StablePairRPool,
+  SWBERARPool,
   UniV3Pool,
   ValantisRPool,
   WeBeraRPool,
@@ -83,6 +84,7 @@ import {
   PendleMarketPoolCode,
   PendleSYPoolCode,
   type PoolCode,
+  SWBeraPoolCode,
   UniV3PoolCode,
   ValantisPoolCode,
   VelodromePoolCode,
@@ -125,6 +127,7 @@ enum PoolTypeIndex {
   WooFi = 32,
   CurveV2 = 33,
   BrownFiV2 = 34,
+  SWBera = 35,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -717,6 +720,12 @@ export function serializePoolsBinary(
         stream.bigUInt(p.futureAGamma, p.address)
         stream.bigUInt(p.initialAGammaTime, p.address)
         stream.bigUInt(p.futureAGammaTime, p.address)
+      } else if (pc instanceof SWBeraPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.SWBera)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -950,6 +959,9 @@ export function deserializePoolsBinary(
         pools[i++] = new CurveV2PoolCode(readCurveV2RPool(stream, tokensArray))
         break
       }
+      case PoolTypeIndex.SWBera:
+        pools[i++] = new SWBeraPoolCode(readSWBeraRPool(stream, tokensArray))
+        break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -1659,6 +1671,16 @@ function readYBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new YBERAPool(token0, token1)
+}
+
+function readSWBeraRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): SWBERARPool {
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  return new SWBERARPool(token0, token1)
 }
 
 function readNablaPoolCore(
