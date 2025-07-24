@@ -87,9 +87,12 @@ import {
   type WasabeeChainId,
   WEBERA_VAULTS,
   type WeberaSupportedChainId,
+  WOOFI_FEE_API_ENDPOINT,
+  WOOFI_FEE_RECEIVER,
   WOOFI_POOL_ADDRESS,
   WOOFI_QUOTE_TOKEN_ADDRESS,
   WOOFI_ROUTER_ADDRESS,
+  type WoofiChainId,
 } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
@@ -557,15 +560,15 @@ export function factoryCurveStable(): FactoryCurveStable {
   }
 }
 
-export function factoryWoofi(): FactoryWoofi {
+export function factoryWoofi(chainId: WoofiChainId): FactoryWoofi {
   return {
-    quoteToken: WOOFI_QUOTE_TOKEN_ADDRESS[ChainId.BERACHAIN],
-    router: WOOFI_ROUTER_ADDRESS[ChainId.BERACHAIN],
-    pool: WOOFI_POOL_ADDRESS[ChainId.BERACHAIN],
-    woofiApiEndpoint:
-      'https://api.woofi.com/integration/pool_states?network=berachain',
+    quoteToken: WOOFI_QUOTE_TOKEN_ADDRESS[chainId],
+    router: WOOFI_ROUTER_ADDRESS[chainId],
+    pool: WOOFI_POOL_ADDRESS[chainId],
+    woofiApiEndpoint: WOOFI_FEE_API_ENDPOINT[chainId],
     woofiAcceptableStaleness: 3000,
     woofiPollingInterval: 3000,
+    feeReceiver: WOOFI_FEE_RECEIVER[chainId],
   }
 }
 

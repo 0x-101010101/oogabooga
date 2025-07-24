@@ -389,6 +389,7 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
       this.factory.pool,
       this.factory.router,
       this.factory.quoteToken,
+      this.factory.feeReceiver,
       tokenStates,
     )
 
@@ -431,6 +432,7 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
       this.factory.pool,
       router,
       this.factory.quoteToken,
+      this.factory.feeReceiver,
       convertedTokenStates,
     )
 

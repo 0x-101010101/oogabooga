@@ -8,6 +8,7 @@ export type FactoryWoofi = {
   woofiApiEndpoint: string
   woofiAcceptableStaleness: number
   woofiPollingInterval: number
+  feeReceiver: Address
 }
 
 export interface WOOFiTokenState {

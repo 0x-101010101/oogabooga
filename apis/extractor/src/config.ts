@@ -133,7 +133,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryObric: factoryObric(ChainId.BERACHAIN),
     factoryStaticPool: factoryStaticPools(),
     factoryNabla: factoryNabla(),
-    factoryWoofi: IS_PROD ? undefined : factoryWoofi(),
+    factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN], // todo change me
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
@@ -198,6 +198,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: IS_PROD ? undefined : factoryCurveV2(),
+    factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

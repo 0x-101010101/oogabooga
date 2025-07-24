@@ -14,18 +14,21 @@ export class WoofiPoolCore {
   portal: Address
   quoteToken: Address
   currentFlow: number[]
+  feeReceiver: Address
   tokenStates: WOOFiTokenState[]
 
   constructor(
     portal: Address,
     router: Address,
     quoteToken: Address,
+    feeReceiver: Address,
     nablaPoolStates: WOOFiTokenState[],
   ) {
     this.tokenStates = nablaPoolStates
     this.router = router
     this.portal = portal
     this.quoteToken = quoteToken
+    this.feeReceiver = feeReceiver
     this.currentFlow = this.tokenStates.map(() => 0)
   }
 

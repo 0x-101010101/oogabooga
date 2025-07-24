@@ -687,6 +687,7 @@ export function serializePoolsBinary(
         stream.address(p.core.portal)
         stream.address(p.core.router)
         stream.address(p.core.quoteToken)
+        stream.address(p.core.feeReceiver)
         stream.uint24(p.core.tokenStates.length)
 
         for (const poolState of p.core.tokenStates) {
@@ -1829,6 +1830,7 @@ function readWoofiPoolCore(
   const portal = stream.address()
   const router = stream.address()
   const quoteToken = stream.address()
+  const feeReceiver = stream.address()
 
   const poolStatesLength = stream.uint24()
 
@@ -1861,7 +1863,13 @@ function readWoofiPoolCore(
     })
   }
 
-  return new WoofiPoolCore(portal, router, quoteToken, woofioolStates)
+  return new WoofiPoolCore(
+    portal,
+    router,
+    quoteToken,
+    feeReceiver,
+    woofioolStates,
+  )
 }
 
 function readCurveV2RPool(

@@ -1,4 +1,3 @@
-import { zeroAddress } from 'viem'
 import { ChainId } from '../../chain'
 import type { MultiRoute, RouteLeg, WooFiRPool } from '../../tines'
 import { HEXer } from '../HEXer'
@@ -32,7 +31,7 @@ export class WooFiPoolCode extends PoolCode<WooFiRPool> {
       .address(this.pool.core.router)
       .address(_leg.tokenTo.address)
       .address(to)
-      .address(zeroAddress) // TODO: replace with actual rebate address
+      .address(this.pool.core.feeReceiver)
       .toString()
     return code
   }
