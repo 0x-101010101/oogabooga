@@ -3,13 +3,7 @@ import type { BrownFiV2ChainId } from '../../config/brownFiV2.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
 
-export interface BrownFiV2PoolParams {
-  kappa: bigint
-  fee: number
-  oraclePrice: bigint
-  decimalShift: bigint
-  qti: bigint
-}
+const FEE_DECIMALS = 1e8
 
 export class BrownFiV2RPool extends RPool {
   private readonly Q128 = 1n << 128n
@@ -25,6 +19,7 @@ export class BrownFiV2RPool extends RPool {
   price1: bigint
   lambda: bigint
   isWETH: boolean
+  rawFee: bigint
   constructor(
     chainId: BrownFiV2ChainId,
     router: Address,
@@ -45,7 +40,7 @@ export class BrownFiV2RPool extends RPool {
       address,
       token0,
       token1,
-      fee / 1000,
+      fee / FEE_DECIMALS,
       reserve0,
       reserve1,
       undefined,
@@ -60,6 +55,7 @@ export class BrownFiV2RPool extends RPool {
     this.lambda = lambda
     this.kappa = kappa || this.Q128
     this.isWETH = isWETH
+    this.rawFee = BigInt(fee)
   }
 
   override updateReserves(res0: bigint, res1: bigint) {
@@ -236,7 +232,7 @@ export class BrownFiV2RPool extends RPool {
     amountIn = this.mulDiv(
       parsedAmountIn,
       this.PRECISION,
-      this.PRECISION + BigInt(this.fee),
+      this.PRECISION + this.rawFee,
     )
 
     let amountOut: bigint
@@ -345,7 +341,7 @@ export class BrownFiV2RPool extends RPool {
     // Apply fee
     amountIn = this.mulDiv(
       amountIn,
-      this.PRECISION + BigInt(this.fee),
+      this.PRECISION + this.rawFee,
       this.PRECISION,
     )
 

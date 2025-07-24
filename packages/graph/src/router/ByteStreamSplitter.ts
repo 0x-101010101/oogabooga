@@ -1,4 +1,4 @@
-import { bytesToHex, hexToBytes } from 'viem'
+import { bytesToHex, type Hex, hexToBytes } from 'viem'
 
 export class SplitByteStream {
   static splitBytes(hexData: string): [Uint8Array[], number] {
@@ -21,6 +21,18 @@ export class SplitByteStream {
   }
 
   static joinBytes(chunks: Uint8Array[], originalLength: number): string {
+    const result = new Uint8Array(originalLength)
+    let offset = 0
+    for (const chunk of chunks) {
+      const bytesToCopy = Math.min(32, originalLength - offset)
+      result.set(chunk.slice(0, bytesToCopy), offset)
+      offset += bytesToCopy
+      if (offset >= originalLength) break
+    }
+    return bytesToHex(result)
+  }
+
+  static joinBytesHex(chunks: Uint8Array[], originalLength: number): Hex {
     const result = new Uint8Array(originalLength)
     let offset = 0
     for (const chunk of chunks) {

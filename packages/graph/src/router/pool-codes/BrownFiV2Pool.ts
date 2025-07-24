@@ -1,8 +1,15 @@
-import { type Address, encodePacked, type Hex } from 'viem'
+import {
+  type Address,
+  bytesToHex,
+  encodeAbiParameters,
+  encodePacked,
+  type Hex,
+} from 'viem'
 import { ChainId } from '../../chain/index.js'
 import { OB_ROUTER_ADDRESS } from '../../config/ob-router.js'
 import { WNATIVE_ADDRESS } from '../../currency/token-addresses.js'
 import type { BrownFiV2RPool, MultiRoute, RouteLeg } from '../../tines/index.js'
+import { SplitByteStream } from '../ByteStreamSplitter.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
@@ -34,9 +41,39 @@ export class BrownFiV2PoolCode extends PoolCode<
     to: Address,
     updateFeeData: Hex,
   ): Hex {
+    const [chunks, originalLength] = SplitByteStream.splitBytes(updateFeeData)
+
+    const hexedChunks: Hex[] = []
+    for (const chunk of chunks) {
+      hexedChunks.push(bytesToHex(chunk))
+    }
+
+    const encodedChunks = encodeAbiParameters(
+      [{ type: 'bytes32[]' }],
+      [hexedChunks],
+    )
+
     const encoded = encodePacked(
-      ['uint8', 'address', 'address', 'address', 'bool', 'bool', 'bytes'],
-      [poolType, router, tokenOut, to, isWETH, direction, updateFeeData],
+      [
+        'uint8',
+        'address',
+        'address',
+        'address',
+        'bool',
+        'bool',
+        'uint256',
+        'bytes',
+      ],
+      [
+        poolType,
+        router,
+        tokenOut,
+        to,
+        isWETH,
+        direction,
+        BigInt(originalLength),
+        encodedChunks,
+      ],
     )
     return encoded
   }
@@ -58,13 +95,13 @@ export class BrownFiV2PoolCode extends PoolCode<
     //in case of WETH transfer, direction is true when the token0 is WETH, otherwise false
     const direction =
       this.pool.isWETH &&
-      this.pool.token0.address === WNATIVE_ADDRESS[this.pool.chainId]
+      _route.fromToken.address === WNATIVE_ADDRESS[this.pool.chainId]
     return this.encodeRoute(
       34,
       this.pool.router,
       this.pool.isWETH,
       direction,
-      this.pool.token1.address as Address,
+      _route.toToken.address as Address,
       OB_ROUTER_ADDRESS[this.pool.chainId],
       this.pool.updateFeeData,
     )

@@ -244,9 +244,18 @@ export function serializePoolsBinary(
         stream.bigUInt(p.price1, p.address, 'price1')
         stream.bigUInt(p.kappa, p.address, 'kappa')
         stream.bigUInt(p.lambda, p.address, 'lambda')
-        stream.uint24(Math.floor(p.fee * 1000))
+        stream.uint24(Number(p.rawFee))
         stream.uint8(Number(p.isWETH))
-        stream.bytes(p.updateFeeData)
+
+        const [chunks, originalLength] = SplitByteStream.splitBytes(
+          p.updateFeeData,
+        )
+        stream.uint24(chunks.length)
+        stream.uint24(originalLength)
+
+        for (const chunk of chunks) {
+          stream.bytes32(bytesToHex(chunk))
+        }
       } else if (pc instanceof UniV3PoolCode) {
         const p = pc.pool as UniV3Pool
         stream.str16(pc.liquidityProvider)
@@ -1056,9 +1065,19 @@ function readBrownFiV2Pool(
   const price1 = stream.bigUInt()
   const kappa = stream.bigUInt()
   const lambda = stream.bigUInt()
-  const fee = stream.uint24() / FEE_FRACTIONS
+  const fee = stream.uint24()
   const isWeth = stream.uint8() > 0
-  const updateFeeData = stream.bytes()
+
+  const chunksLength = stream.uint24()
+  const originalLength = stream.uint24()
+
+  const chunks: Uint8Array[] = []
+  for (let _i = 0; _i < chunksLength; _i++) {
+    const chunk = stream.bytes32()
+    chunks.push(hexToBytes(chunk))
+  }
+
+  const updateFeeData = SplitByteStream.joinBytesHex(chunks, originalLength)
 
   if (!isSupportedBrownFiV2Chainid(chainId)) {
     logger.error(`BrownFiV2 Pool Serialisation: Unsupported ChainId ${chainId}`)
