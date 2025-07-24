@@ -10,6 +10,8 @@ import type { NablaPoolState } from './types'
 // Oracle precision scaling factor (2^96)
 export const PRICE_SCALING_FACTOR = BigInt(1e12)
 export const FEE_PRECISION = BigInt(1e6)
+export const FAILURE_THRESHOLD_PERCENTAGE_ADAPTER = 50n // 0.5%
+export const FAILURE_THRESHOLD_PRECISION = BigInt(1e4)
 
 export class NablaPoolCore {
   router: Address
@@ -126,11 +128,15 @@ export class NablaPoolCore {
       BigInt(tokenIn.decimals),
     )
 
+    const enforcedRestrictionMaxCoverageRatio =
+      (this.poolStates[index0].maxCoverageRatioForSwapIn *
+        (FAILURE_THRESHOLD_PRECISION - FAILURE_THRESHOLD_PERCENTAGE_ADAPTER)) /
+      FAILURE_THRESHOLD_PRECISION
     if (
       effectiveAmountIn +
         BigInt(this.currentFlow[index0]) +
         this.poolStates[index0].reserve >
-      (this.poolStates[index0].maxCoverageRatioForSwapIn *
+      (enforcedRestrictionMaxCoverageRatio *
         this.poolStates[index0].totalLiabilities) /
         100n
     ) {
@@ -184,8 +190,14 @@ export class NablaPoolCore {
     if (reserveWithSlippageAfterAmountOut > reserveWithSlippageOut) {
       reserveWithSlippageAfterAmountOut = reserveWithSlippageOut
     }
+    // 0.5% of total liabilities
+    const minReserveWithSlippageAfterAmountOut =
+      (FAILURE_THRESHOLD_PERCENTAGE_ADAPTER * totalLiabilitiesIn) /
+      FAILURE_THRESHOLD_PRECISION
 
-    if (reserveWithSlippageAfterAmountOut <= 0n) {
+    if (
+      reserveWithSlippageAfterAmountOut <= minReserveWithSlippageAfterAmountOut
+    ) {
       throw new NablaError(this.router, 'Exceeds min coverage ratio')
     }
 
