@@ -197,7 +197,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryRamsesV2(),
     ],
     factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
-    factoryCurveV2: IS_PROD ? undefined : factoryCurveV2(),
+    factoryCurveV2: factoryCurveV2(),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
