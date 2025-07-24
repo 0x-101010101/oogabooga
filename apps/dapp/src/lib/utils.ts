@@ -439,6 +439,7 @@ export const formatLPName = (name: string): string => {
   if (name === 'IBera') return 'iBera'
   if (name === 'YBera') return 'yBera'
   if (name === 'CurveStableNG') return 'Curve Stable NG'
+  if (name === 'sWBera') return 'sWBERA'
 
   return formatPascal(name)
 }
