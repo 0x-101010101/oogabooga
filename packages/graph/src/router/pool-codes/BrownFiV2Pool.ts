@@ -6,7 +6,6 @@ import {
   type Hex,
 } from 'viem'
 import { ChainId } from '../../chain/index.js'
-import { OB_ROUTER_ADDRESS } from '../../config/ob-router.js'
 import { WNATIVE_ADDRESS } from '../../currency/token-addresses.js'
 import type { BrownFiV2RPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { SplitByteStream } from '../ByteStreamSplitter.js'
@@ -90,7 +89,7 @@ export class BrownFiV2PoolCode extends PoolCode<
   override getSwapCodeForRouteProcessor2(
     leg: RouteLeg,
     _route: MultiRoute,
-    _to: string,
+    to: string,
   ): string {
     //in case of WETH transfer, direction is true when the token0 is WETH, otherwise false
     const shouldUnwrap =
@@ -101,7 +100,7 @@ export class BrownFiV2PoolCode extends PoolCode<
       this.pool.isWETH,
       shouldUnwrap,
       leg.tokenTo.address as Address,
-      OB_ROUTER_ADDRESS[this.pool.chainId],
+      to as Address,
       this.pool.updateFeeData,
     )
   }
