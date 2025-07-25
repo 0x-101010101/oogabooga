@@ -132,7 +132,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryIBera: factoryIBera(ChainId.BERACHAIN),
     factoryObric: factoryObric(ChainId.BERACHAIN),
     factoryStaticPool: factoryStaticPools(),
-    factoryNabla: factoryNabla(),
+    factoryNabla: IS_PROD ? undefined : factoryNabla(),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.BERACHAIN),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN], // todo change me
