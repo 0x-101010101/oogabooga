@@ -129,14 +129,14 @@ export class BrownFiV2Extractor {
   private handlePriceUpdate = (priceRes: z.infer<typeof PriceResSchema>) => {
     if (this.poolState.size === 0) return
 
-    for (const { id, ema_price } of priceRes.parsed) {
+    for (const { id, price } of priceRes.parsed) {
       const feedId: Hex = `0x${id}`
 
       const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
       if (!asset) continue
 
-      const newPrice = ema_price.price
-      const expo = BigInt(ema_price.expo)
+      const newPrice = price.price
+      const expo = BigInt(price.expo)
 
       for (const pc of this.poolState.values()) {
         pc.updateFeeData = `0x${priceRes.binary.data[0]}`
