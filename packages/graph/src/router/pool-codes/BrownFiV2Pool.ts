@@ -36,7 +36,7 @@ export class BrownFiV2PoolCode extends PoolCode<
     poolType: number,
     router: Address,
     isWETH: boolean,
-    direction: boolean,
+    shouldUnwrap: boolean,
     tokenOut: Address,
     to: Address,
     updateFeeData: Hex,
@@ -70,7 +70,7 @@ export class BrownFiV2PoolCode extends PoolCode<
         tokenOut,
         to,
         isWETH,
-        direction,
+        shouldUnwrap,
         BigInt(originalLength),
         encodedChunks,
       ],
@@ -88,20 +88,19 @@ export class BrownFiV2PoolCode extends PoolCode<
   }
 
   override getSwapCodeForRouteProcessor2(
-    _leg: RouteLeg,
+    leg: RouteLeg,
     _route: MultiRoute,
     _to: string,
   ): string {
     //in case of WETH transfer, direction is true when the token0 is WETH, otherwise false
-    const direction =
-      this.pool.isWETH &&
-      _route.fromToken.address === WNATIVE_ADDRESS[this.pool.chainId]
+    const shouldUnwrap =
+      leg.tokenFrom.address === WNATIVE_ADDRESS[this.pool.chainId]
     return this.encodeRoute(
       34,
       this.pool.router,
       this.pool.isWETH,
-      direction,
-      _route.toToken.address as Address,
+      shouldUnwrap,
+      leg.tokenTo.address as Address,
       OB_ROUTER_ADDRESS[this.pool.chainId],
       this.pool.updateFeeData,
     )

@@ -1,16 +1,16 @@
 import { z } from 'zod'
 
 const PriceSchema = z.object({
-  price: z.string(),
+  price: z.coerce.bigint(),
   conf: z.string(),
-  expo: z.number(),
+  expo: z.coerce.number(),
   publish_time: z.number(),
 })
 
 const EmaPriceSchema = z.object({
-  price: z.string(),
+  price: z.coerce.bigint(),
   conf: z.string(),
-  expo: z.number(),
+  expo: z.coerce.number(),
   publish_time: z.number(),
 })
 

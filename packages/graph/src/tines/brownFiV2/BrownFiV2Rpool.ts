@@ -6,7 +6,6 @@ import { PoolType, RPool, type RToken } from '../RPool.js'
 const FEE_DECIMALS = 1e8
 
 export class BrownFiV2RPool extends RPool {
-  private readonly Q128 = 1n << 128n
   private readonly Q64 = 1n << 64n
   private readonly PRECISION = 100000000n // 10^8
   private readonly DECIMALS = 18n
@@ -53,7 +52,7 @@ export class BrownFiV2RPool extends RPool {
     this.price0 = price0
     this.price1 = price1
     this.lambda = lambda
-    this.kappa = kappa || this.Q128
+    this.kappa = kappa
     this.isWETH = isWETH
     this.rawFee = BigInt(fee)
   }
