@@ -95,6 +95,7 @@ import {
   type WoofiChainId,
 } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
+import { IS_PROD } from './config'
 
 // Kodiak V2
 export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
@@ -343,11 +344,15 @@ export function factoryStaticPools(): FactoryStaticPool {
         WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
         YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
       },
-      {
-        type: 'sWBERA',
-        WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
-        sWBERA: SWBERA_ADDRESS[ChainId.BERACHAIN],
-      },
+      ...(IS_PROD
+        ? []
+        : [
+            {
+              type: 'sWBERA',
+              WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+              sWBERA: SWBERA_ADDRESS[ChainId.BERACHAIN],
+            } as const,
+          ]),
     ],
   }
 }
