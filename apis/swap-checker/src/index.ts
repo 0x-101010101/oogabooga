@@ -129,7 +129,10 @@ createElysiaCore({
 
       if (!success) {
         if (res.includes('timed out')) {
-          error(408, ['Swap timeout', res])
+          return error(408, ['Swap timeout', res])
+        }
+        if (query.expectNoWay && res.includes('No way')) {
+          return ['Swap expected NoWay', res]
         }
         return error(400, ['Swap failed', res])
       }
@@ -145,11 +148,8 @@ createElysiaCore({
         amount: tBigIntInput(),
         sender: t.Optional(tAddress()),
         liquidityProviders: t.Optional(tLiquidityProvidersAllSchema()),
-        isPublicRouter: t.Optional(
-          t.BooleanString({
-            default: false,
-          }),
-        ),
+        expectNoWay: t.Optional(t.BooleanString({ default: false })),
+        isPublicRouter: t.Optional(t.BooleanString({ default: false })),
       }),
     },
   )
