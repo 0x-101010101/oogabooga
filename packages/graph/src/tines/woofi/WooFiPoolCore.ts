@@ -83,6 +83,13 @@ export class WoofiPoolCore {
 
     const amountInBigInt = BigInt(Math.floor(amountIn))
 
+    if (
+      this.tokenStates[index0]?.reserve! + amountInBigInt >
+      this.tokenStates[index0]?.capBal!
+    ) {
+      throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
+    }
+
     if (fromToken === this.quoteToken) {
       // toToken is baseToken
       return Number(this.sellQuoteInput(index1, amountInBigInt))
@@ -106,16 +113,27 @@ export class WoofiPoolCore {
 
     const amountOutBigInt = BigInt(Math.floor(amountOut))
 
+    let amountIn = 0
     if (fromToken === this.quoteToken) {
       // toToken is baseToken
-      return Number(this.sellQuoteOutput(index1, amountOutBigInt))
+      amountIn = Number(this.sellQuoteOutput(index1, amountOutBigInt))
     } else if (toToken === this.quoteToken) {
       // fromToken is baseToken
-      return Number(this.sellBaseOutput(index0, amountOutBigInt))
+      amountIn = Number(this.sellBaseOutput(index0, amountOutBigInt))
     } else {
       // fromToken and toToken both are baseToken
-      return Number(this.swapBaseToBaseOutput(index0, index1, amountOutBigInt))
+      amountIn = Number(
+        this.swapBaseToBaseOutput(index0, index1, amountOutBigInt),
+      )
     }
+
+    if (
+      this.tokenStates[index0]?.reserve! + BigInt(Math.floor(amountIn)) >
+      this.tokenStates[index0]?.capBal!
+    ) {
+      throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
+    }
+    return amountIn
   }
 
   calcCurrentPriceWithoutFee(index0: number, index1: number): number {

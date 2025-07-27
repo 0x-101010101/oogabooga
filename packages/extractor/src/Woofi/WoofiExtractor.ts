@@ -237,7 +237,7 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
 
     switch (eventName) {
       case 'WooSwap': {
-        const { fromToken, toToken, fromAmount, toAmount, swapFee } = args
+        const { fromToken, toToken } = args
 
         // Get token states for both tokens involved in the swap
         const fromTokenState = this.tokenState.get(fromToken)
@@ -250,19 +250,9 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
           })
           return 'eventIgnore'
         }
-
-        if (log.removed) {
-          // Handle reverted transaction - reverse the reserve changes
-          this.updateTokenReserve(fromTokenState, fromAmount, swapFee, true)
-          this.updateTokenReserve(toTokenState, toAmount, 0n, false)
-          return 'eventRemoved'
-        }
-
         // Handle successful swap
-        this.updateTokenReserve(fromTokenState, fromAmount, swapFee, false)
-        this.updateTokenReserve(toTokenState, toAmount, 0n, true)
-
-        return 'eventKnown'
+        this.pollPoolStates()
+        return log.removed ? 'eventRemoved' : 'eventKnown'
       }
       default:
         return 'eventUnknown'
@@ -402,17 +392,6 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
   }
 
   getCurrentPoolCodes(): WooFiPoolCode[] {
-    if (
-      Date.now() - this.lastUpdateTime * 1000 >
-      this.factory.woofiAcceptableStaleness
-    ) {
-      logger.warning(
-        'Woofi Extractor: Token states are stale, skipping pool code creation',
-      )
-      return []
-    }
-
-    // Convert token states to array for getPoolCodesForRouter
     const tokenStates = Array.from(this.tokenState.values())
 
     return this.getPoolCodesForRouter(this.factory.router, tokenStates)

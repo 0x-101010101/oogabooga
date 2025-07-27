@@ -572,7 +572,7 @@ export function factoryWoofi(chainId: WoofiChainId): FactoryWoofi {
     pool: WOOFI_POOL_ADDRESS[chainId],
     woofiApiEndpoint: WOOFI_FEE_API_ENDPOINT[chainId],
     woofiAcceptableStaleness: 3000,
-    woofiPollingInterval: 3000,
+    woofiPollingInterval: 1500,
     feeReceiver: WOOFI_FEE_RECEIVER[chainId],
   }
 }
