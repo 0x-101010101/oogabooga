@@ -26,6 +26,7 @@ import {
   factoryBurrBearMultiStable,
   factoryCurveStable,
   factoryCurveV2,
+  factoryERC4626,
   factoryGliquid,
   factoryHoneySwapV2,
   factoryHybraV2,
@@ -97,11 +98,7 @@ export const EXTRACTOR_CONFIG: Record<
       },
       pollingInterval: 400,
     }),
-    factoriesV2: [
-      kodiakV2Factory(ChainId.BERACHAIN),
-      // memeswapFactory(ChainId.BERACHAIN),
-      twinFactory(),
-    ],
+    factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN), twinFactory()],
     factoryBrownFi: brownFiFactory(ChainId.BERACHAIN),
     factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
@@ -134,8 +131,9 @@ export const EXTRACTOR_CONFIG: Record<
     factoryStaticPool: factoryStaticPools(),
     factoryNabla: IS_PROD ? undefined : factoryNabla(),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.BERACHAIN),
+    factoryERC4626: factoryERC4626(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
-    OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN], // todo change me
+    OBReader: OB_READER_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
@@ -153,13 +151,6 @@ export const EXTRACTOR_CONFIG: Record<
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN_BEPOLIA)],
     factoriesV3: [kodiakV3Factory(ChainId.BERACHAIN_BEPOLIA)],
-    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
-    // factoriesWeightedBalancerV2: [
-    //   factoryBexV2Weighted(ChainId.BERACHAIN),
-    // ],
-    // factoriesComposableStableBalancerV2: [
-    //   factoryBexV2ComposableStable(ChainId.BERACHAIN),
-    // ],
     tickHelperContractV3: '0xfa0276F06161cC2f66Aa51f3500484EdF8Fc94bB',
     OBReader: OB_EXECUTOR_ADDRESS[ChainId.BERACHAIN_BEPOLIA],
     tickHelperContractAlgebra: zeroAddress, // TODO

@@ -24,6 +24,10 @@ import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import type { FactoryCurveStable } from './Curve/CurveStableExtractor'
 import { CurveStableExtractor } from './Curve/CurveStableExtractor'
 import { CurveV2Extractor, type FactoryCurveV2 } from './Curve/CurveV2Extractor'
+import {
+  ERC4626Extractor,
+  type FactoryERC4626,
+} from './ERC4626/ERC4626Extractor'
 import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
 import {
   type FactoryHoneySwap,
@@ -96,6 +100,7 @@ export type ExtractorConfig = {
   factoryCurveStable?: FactoryCurveStable
   factoryWoofi?: FactoryWoofi
   factoryCurveV2?: FactoryCurveV2
+  factoryERC4626?: FactoryERC4626
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -152,6 +157,7 @@ export class Extractor {
   extractorCurveStable?: CurveStableExtractor
   extractorWoofi?: WoofiExtractor
   extractorCurveV2?: CurveV2Extractor
+  extractorERC4626?: ERC4626Extractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -486,6 +492,15 @@ export class Extractor {
         args.OBReader,
       )
     }
+    if (args.factoryERC4626) {
+      this.extractorERC4626 = new ERC4626Extractor(
+        this.client,
+        args.factoryERC4626,
+        this.tokenManager,
+        this.blockEmitter,
+        args.OBReader,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -527,6 +542,7 @@ export class Extractor {
         this.extractorCurveStable?.start(),
         this.extractorWoofi?.start(),
         this.extractorCurveV2?.start(),
+        this.extractorERC4626?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -764,7 +780,7 @@ export class Extractor {
       // Pendle no prefetch required
       // Obric no prefetch
       // StaticPools no prefretch
-      // TODO: Add prefetch for Velodrome
+      // ERC4626 no prefetch
       if (this.extractorVelodrome) {
         fetching.push(
           ...this.extractorVelodrome.getPoolsForTokens(baseUnique).fetching,
@@ -1042,6 +1058,7 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      // No need for erc4626
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -1146,6 +1163,7 @@ export class Extractor {
       this.extractorCurveStable?.getCurrentPoolCodes() ?? []
     const poolsWoofi = this.extractorWoofi?.getCurrentPoolCodes() ?? []
     const poolsCurveV2 = this.extractorCurveV2?.getCurrentPoolCodes() ?? []
+    const poolsERC4626 = this.extractorERC4626?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1177,6 +1195,7 @@ export class Extractor {
       .concat(poolsCurveStable)
       .concat(poolsWoofi)
       .concat(poolsCurveV2)
+      .concat(poolsERC4626)
   }
 
   // side effect: updated pools list is cleared
@@ -1263,6 +1282,8 @@ export class Extractor {
       return false
     if (this.extractorWoofi && !this.extractorWoofi.isStarted) return false
     if (this.extractorCurveV2 && !this.extractorCurveV2.isStarted())
+      return false
+    if (this.extractorERC4626 && !this.extractorERC4626.isStarted())
       return false
 
     return true

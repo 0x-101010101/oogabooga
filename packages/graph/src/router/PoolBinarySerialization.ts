@@ -29,6 +29,8 @@ import {
   type CurveMultitokenPool,
   CurveStablePoolCore,
   createCurvePoolsForMultipool,
+  ERC4626RPool,
+  type ERC4626SupportedDirection,
   HoneySwapRPool,
   HoneySwapRPoolV2,
   IBeraRPool,
@@ -71,6 +73,7 @@ import {
   CurvePoolCode,
   CurveStablePoolCode,
   CurveV2PoolCode,
+  ERC4626PoolCode,
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   IBeraPoolCode,
@@ -128,6 +131,7 @@ enum PoolTypeIndex {
   CurveV2 = 33,
   BrownFiV2 = 34,
   SWBera = 35,
+  ERC4626 = 37,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -736,6 +740,19 @@ export function serializePoolsBinary(
         stream.uint8(PoolTypeIndex.SWBera)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
+      } else if (pc instanceof ERC4626PoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.ERC4626)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0)
+        stream.bigUInt(p.reserve1)
+        // Unlikely any gas uses beyond uint24
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
+        stream.uint8(p.supportedDirection)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -971,6 +988,12 @@ export function deserializePoolsBinary(
       }
       case PoolTypeIndex.SWBera:
         pools[i++] = new SWBeraPoolCode(readSWBeraRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.ERC4626:
+        pools[i++] = new ERC4626PoolCode(
+          readERC4626RPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders,
+        )
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -1701,6 +1724,31 @@ function readSWBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new SWBERARPool(token0, token1)
+}
+
+function readERC4626RPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): ERC4626RPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const res0 = stream.bigUInt()
+  const res1 = stream.bigUInt()
+  const swapGasCostBuy = stream.uint24()
+  const swapGasCostSell = stream.uint24()
+  const supportedDirection = stream.uint8() as ERC4626SupportedDirection
+
+  return new ERC4626RPool(
+    address,
+    token0,
+    token1,
+    res0,
+    res1,
+    swapGasCostBuy,
+    swapGasCostSell,
+    supportedDirection,
+  )
 }
 
 function readNablaPoolCore(

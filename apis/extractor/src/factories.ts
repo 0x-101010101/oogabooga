@@ -8,6 +8,7 @@ import type {
   FactoryBerp,
   FactoryBex,
   FactoryCurveV2,
+  FactoryERC4626,
   FactoryHoneySwapV2,
   FactoryIBera,
   FactoryMarginal,
@@ -33,6 +34,7 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
+  routeGasEstimates,
   SWBERA_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
@@ -94,6 +96,7 @@ import {
   WOOFI_ROUTER_ADDRESS,
   type WoofiChainId,
 } from '@oogabooga/graph/config'
+import { ERC4626SupportedDirection } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import { IS_PROD } from './config'
 
@@ -580,5 +583,21 @@ export function factoryWoofi(chainId: WoofiChainId): FactoryWoofi {
 export function factoryCurveV2(): FactoryCurveV2 {
   return {
     twoCryptoPoolFactory: '0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F',
+  }
+}
+
+export function factoryERC4626(): FactoryERC4626 {
+  return {
+    vaults: [
+      {
+        address: SWBERA_ADDRESS[ChainId.BERACHAIN],
+        supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+        liquidityProvider:
+          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].sWBera,
+        swapGasCostBuy: routeGasEstimates.SWBERA_DEPOSIT,
+        // Not used
+        swapGasCostSell: 0,
+      },
+    ],
   }
 }

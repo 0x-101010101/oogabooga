@@ -1,8 +1,18 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { PoolType, RPool, type RToken } from './RPool'
 
+// Making enum for ease of serialization.
+export enum ERC4626SupportedDirection {
+  BOTH = 0,
+  DEPOSIT = 1,
+  REDEEM = 2,
+}
+
 export class ERC4626RPool extends RPool {
+  supportedDirection: ERC4626SupportedDirection
+
   constructor(
     address: Address,
     // asset
@@ -15,6 +25,7 @@ export class ERC4626RPool extends RPool {
     reserve1: bigint,
     swapCostBuy: number,
     swapCostSell: number,
+    supportedDirection: ERC4626SupportedDirection,
   ) {
     super(
       address,
@@ -27,6 +38,7 @@ export class ERC4626RPool extends RPool {
       swapCostBuy,
       swapCostSell,
     )
+    this.supportedDirection = supportedDirection
   }
 
   override poolType(): PoolType {
@@ -48,6 +60,14 @@ export class ERC4626RPool extends RPool {
     return (shares * this.totalAssets()) / this.totalSupply()
   }
 
+  protected canDeposit(): boolean {
+    return this.supportedDirection !== ERC4626SupportedDirection.REDEEM
+  }
+
+  protected canRedeem(): boolean {
+    return this.supportedDirection !== ERC4626SupportedDirection.DEPOSIT
+  }
+
   calcOutByIn(
     amountIn: number,
     direction: boolean,
@@ -55,12 +75,24 @@ export class ERC4626RPool extends RPool {
     const inp = BigInt(Math.round(amountIn))
     if (direction) {
       // deposit
+      if (!this.canDeposit())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Deposit not supported',
+        )
+
       return {
         out: Math.round(Number(this.convertToShares(inp))),
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
       // redeem
+      if (!this.canRedeem())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Redeem not supported',
+        )
+
       const out = this.convertToAssets(inp)
       if (out > this.totalAssets()) {
         throw new LowLiquidityError(this.uniqueID(), 'Not enough assets')
@@ -79,12 +111,22 @@ export class ERC4626RPool extends RPool {
     const out = BigInt(Math.round(amountOut))
     if (direction) {
       // mint
+      if (!this.canDeposit())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Deposit not supported',
+        )
       return {
         inp: Number(this.convertToAssets(out)),
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     } else {
       // withdraw
+      if (!this.canRedeem())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Redeem not supported',
+        )
       if (out > this.totalSupply()) {
         return {
           inp: Number.POSITIVE_INFINITY,
@@ -101,9 +143,19 @@ export class ERC4626RPool extends RPool {
   calcCurrentPriceWithoutFee(direction: boolean): number {
     if (direction) {
       // buy
+      if (!this.canDeposit())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Deposit not supported',
+        )
       return Number(this.totalSupply()) / Number(this.totalAssets())
     } else {
       // sell
+      if (!this.canRedeem())
+        throw new SingleSideLiquidity(
+          this.uniqueID(),
+          'ERC4626: Redeem not supported',
+        )
       return Number(this.totalAssets()) / Number(this.totalSupply())
     }
   }
