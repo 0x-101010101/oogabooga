@@ -219,13 +219,17 @@ export class BrownFiV2RPool extends RPool {
       reserveOut,
     )
     // Get prices with skewness adjustment
-    const [priceIn, priceOut] = this.getSkewnessPrice(
-      direction ? this.price0 : this.price1,
-      direction ? this.price1 : this.price0,
+    const [adjustedPrice0, adjustedPrice1] = this.getSkewnessPrice(
+      this.price0,
+      this.price1,
       this.parseRawToDefaultDecimals(this.token0.decimals, this.reserve0),
       this.parseRawToDefaultDecimals(this.token1.decimals, this.reserve1),
       this.lambda,
     )
+
+    const [priceIn, priceOut] = direction
+      ? [adjustedPrice0, adjustedPrice1]
+      : [adjustedPrice1, adjustedPrice0]
 
     // Apply fee to amount in
     amountIn = this.mulDiv(
