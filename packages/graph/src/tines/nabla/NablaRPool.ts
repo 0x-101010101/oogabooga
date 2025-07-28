@@ -19,7 +19,7 @@ export class NablaRPool extends RPool {
     invariant(core.poolStates[index0], 'Index0 token is undefined')
     invariant(core.poolStates[index1], 'Index1 token is undefined')
     super(
-      singleSidedPool,
+      core.router, // unique address across all single sided pools
       core.poolStates[index0].asset,
       core.poolStates[index1].asset,
       Number(core.poolStates[index0].fee) / Number(FEE_PRECISION),
