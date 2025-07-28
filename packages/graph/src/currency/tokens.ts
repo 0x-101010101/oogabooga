@@ -4,6 +4,7 @@ import type { TokenTag } from './Type'
 import {
   BURR_ADDRESS,
   BYUSD_ADDRESS,
+  eWBERA4_ADDRESS,
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
@@ -333,6 +334,15 @@ export const SWBERA = addressMapToTokenMap(
   },
   SWBERA_ADDRESS,
 ) as Record<keyof typeof SWBERA_ADDRESS, Token>
+
+export const eWBERA4 = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'eWBERA-4',
+    name: 'EVK Vault eWBERA-4',
+  },
+  eWBERA4_ADDRESS,
+) as Record<keyof typeof eWBERA4_ADDRESS, Token>
 
 export const ST_HYPE = addressMapToTokenMap(
   {

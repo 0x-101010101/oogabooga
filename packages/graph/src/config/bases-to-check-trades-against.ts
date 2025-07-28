@@ -1,6 +1,7 @@
 import { ChainId } from '../chain/index.js'
 import {
   BYUSD,
+  eWBERA4,
   HONEY,
   IBERA,
   IBGT,
@@ -41,7 +42,6 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     MIM[ChainId.BERACHAIN],
     WEWBERA_LST[ChainId.BERACHAIN],
     WEWBERA_LEND[ChainId.BERACHAIN],
-    // WEIBERA[ChainId.BERACHAIN],
     WEWGBERA[ChainId.BERACHAIN],
     WGBERA[ChainId.BERACHAIN],
     WEHONEY[ChainId.BERACHAIN],
@@ -361,6 +361,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Bread',
     }),
     SWBERA[ChainId.BERACHAIN],
+    eWBERA4[ChainId.BERACHAIN],
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [
     WNATIVE[ChainId.BERACHAIN_BEPOLIA],

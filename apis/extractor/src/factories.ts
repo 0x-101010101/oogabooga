@@ -30,6 +30,7 @@ import type {
 import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveStableExtractor'
 import {
   ChainId,
+  eWBERA4_ADDRESS,
   HONEY,
   IBGT,
   K_HYPE,
@@ -591,6 +592,14 @@ export function factoryERC4626(): FactoryERC4626 {
         swapGasCostBuy: routeGasEstimates.SWBERA_DEPOSIT,
         // Not used
         swapGasCostSell: 0,
+      },
+      {
+        address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
+        supportedDirection: ERC4626SupportedDirection.BOTH,
+        liquidityProvider:
+          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
+        swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
+        swapGasCostSell: routeGasEstimates.eWBERA4_REDEEM,
       },
     ],
   }
