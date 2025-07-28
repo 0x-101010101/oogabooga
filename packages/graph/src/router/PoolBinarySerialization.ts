@@ -46,7 +46,6 @@ import {
   PendleSYRPool,
   type RToken,
   StablePairRPool,
-  SWBERARPool,
   UniV3Pool,
   ValantisRPool,
   WeBeraRPool,
@@ -87,7 +86,6 @@ import {
   PendleMarketPoolCode,
   PendleSYPoolCode,
   type PoolCode,
-  SWBeraPoolCode,
   UniV3PoolCode,
   ValantisPoolCode,
   VelodromePoolCode,
@@ -130,7 +128,6 @@ enum PoolTypeIndex {
   WooFi = 32,
   CurveV2 = 33,
   BrownFiV2 = 34,
-  SWBera = 35,
   ERC4626 = 37,
 }
 
@@ -734,12 +731,6 @@ export function serializePoolsBinary(
         stream.bigUInt(p.futureAGamma, p.address)
         stream.bigUInt(p.initialAGammaTime, p.address)
         stream.bigUInt(p.futureAGammaTime, p.address)
-      } else if (pc instanceof SWBeraPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.SWBera)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
       } else if (pc instanceof ERC4626PoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -986,9 +977,6 @@ export function deserializePoolsBinary(
         pools[i++] = new CurveV2PoolCode(readCurveV2RPool(stream, tokensArray))
         break
       }
-      case PoolTypeIndex.SWBera:
-        pools[i++] = new SWBeraPoolCode(readSWBeraRPool(stream, tokensArray))
-        break
       case PoolTypeIndex.ERC4626:
         pools[i++] = new ERC4626PoolCode(
           readERC4626RPool(stream, tokensArray),
@@ -1714,16 +1702,6 @@ function readYBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new YBERAPool(token0, token1)
-}
-
-function readSWBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): SWBERARPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new SWBERARPool(token0, token1)
 }
 
 function readERC4626RPool(
