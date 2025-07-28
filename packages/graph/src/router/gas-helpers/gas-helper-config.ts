@@ -142,8 +142,8 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     CURVE_V2_SWAP: 186522,
     SWBERA_DEPOSIT: 100023,
     BROWNFI_V2_SWAP: 530776,
-    eWBERA4_DEPOSIT: 99871,
-    eWBERA4_REDEEM: 153422,
+    eWBERA4_DEPOSIT: 195974,
+    eWBERA4_REDEEM: 249304,
   }
 
 export function getExecutorPathId(
