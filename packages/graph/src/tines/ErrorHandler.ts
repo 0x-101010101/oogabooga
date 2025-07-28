@@ -14,6 +14,8 @@ import {
   BrownFiV2InsufficientInputAmount,
   BrownFiV2InsufficientOutPutAmount,
 } from './brownFiV2/errors'
+import { KhypeError } from './kHype/error'
+// import { KhypeError } from './kHype/error'
 import { NablaError } from './nabla/NablaError'
 import { WooFiError } from './woofi/error'
 
@@ -35,7 +37,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof PendleMathError ||
     err instanceof WooFiError ||
     err instanceof BrownFiV2InsufficientInputAmount ||
-    err instanceof BrownFiV2InsufficientOutPutAmount
+    err instanceof BrownFiV2InsufficientOutPutAmount ||
+    err instanceof KhypeError
   )
 }
 

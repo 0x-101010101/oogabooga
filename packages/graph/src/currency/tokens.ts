@@ -7,6 +7,7 @@ import {
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
+  KHYPE_ADDRESS,
   LBGT_ADDRESS,
   MIM_ADDRESS,
   NECT_ADDRESS,
@@ -341,3 +342,12 @@ export const ST_HYPE = addressMapToTokenMap(
   },
   ST_HYPE_ADDRESS,
 ) as Record<keyof typeof ST_HYPE_ADDRESS, Token>
+
+export const K_HYPE = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'kHYPE',
+    name: 'Kinetiq Staked HYPE',
+  },
+  KHYPE_ADDRESS,
+) as Record<keyof typeof KHYPE_ADDRESS, Token>

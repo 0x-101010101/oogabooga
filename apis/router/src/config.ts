@@ -67,6 +67,6 @@ export const ROUTER_CONFIG: Record<number, Record<string, unknown>> = {
 
 export const redis = new ioredis.Redis(REDIS_URL)
 
-export const OB_FLOW = CHAIN_ID === ChainId.HYPER_EVM ? 35 : undefined
+export const OB_FLOW = undefined
 
 export const BLACKLIST_POOLS = routerConfig[CHAIN_ID].blacklistPools

@@ -36,6 +36,7 @@ import {
   IBeraRPool,
   IzumiPool,
   isValidPoolIdx,
+  KhypeRPool,
   type LimitOrder,
   NablaPoolCore,
   type NablaPoolState,
@@ -77,6 +78,7 @@ import {
   HoneySwapPoolCodeV2,
   IBeraPoolCode,
   IzumiPoolCode,
+  KHypePoolCode,
   MarginalPoolCode,
   NablaPoolCode,
   NativeWrapBridgePoolCode,
@@ -129,6 +131,7 @@ enum PoolTypeIndex {
   CurveV2 = 33,
   BrownFiV2 = 34,
   ERC4626 = 37,
+  KHype = 36,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -743,6 +746,20 @@ export function serializePoolsBinary(
         stream.uint24(p.swapGasCostBuy)
         stream.uint24(p.swapGasCostSell)
         stream.uint8(p.supportedDirection)
+      } else if (pc instanceof KHypePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.KHype)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.totalStaked, p.address, 'totalStaked')
+        stream.bigUInt(p.tokenSupply, p.address, 'tokenSupply')
+        stream.bigUInt(p.totalClaimed, p.address, 'totalClaimed')
+        stream.bigUInt(p.minStakeAmount, p.address, 'minStakeAmount')
+        stream.bigUInt(p.maxStakeAmount, p.address, 'maxStakeAmount')
+        stream.bigUInt(p.totalSlashing, p.address, 'totalSlashing')
+        stream.bigUInt(p.totalRewards, p.address, 'totalRewards')
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -982,6 +999,10 @@ export function deserializePoolsBinary(
           liquidityProvider as ChainLiquidityProviders,
         )
         break
+      case PoolTypeIndex.KHype: {
+        pools[i++] = new KHypePoolCode(readKHypePool(stream, tokensArray))
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -1948,6 +1969,36 @@ function readCurveV2RPool(
     futureAGamma,
     initialAGammaTime,
     futureAGammaTime,
+  )
+}
+
+function readKHypePool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): KhypeRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  const totalStaked = stream.bigUInt()
+  const tokenSupply = stream.bigUInt()
+  const totalClaimed = stream.bigUInt()
+  const minStakeAmount = stream.bigUInt()
+  const maxStakeAmount = stream.bigUInt()
+  const totalSlashing = stream.bigUInt()
+  const totalRewards = stream.bigUInt()
+
+  return new KhypeRPool(
+    address,
+    token0,
+    token1,
+    totalStaked,
+    tokenSupply,
+    totalClaimed,
+    minStakeAmount,
+    maxStakeAmount,
+    totalSlashing,
+    totalRewards,
   )
 }
 

@@ -27,6 +27,7 @@ export {
 } from './honeyswap'
 export { IBeraPoolCode } from './IBeraPool'
 export { IzumiPoolCode } from './IzumiPool.js'
+export { KHypePoolCode } from './KHypePool'
 export { MarginalPoolCode } from './MarginalPool.js'
 export { NablaPoolCode } from './NablaPool'
 export { NativeWrapBridgePoolCode } from './NativeWrapBridge.js'

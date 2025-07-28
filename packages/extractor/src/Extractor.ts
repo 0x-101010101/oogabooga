@@ -38,6 +38,7 @@ import {
 import type { FactoryIBera } from './IBera'
 import { IBeraExtractor } from './IBera/IBeraExtractor'
 import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
+import { type FactoryKHype, KhypeExtractor } from './Khype'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
@@ -101,6 +102,7 @@ export type ExtractorConfig = {
   factoryWoofi?: FactoryWoofi
   factoryCurveV2?: FactoryCurveV2
   factoryERC4626?: FactoryERC4626
+  factoryKhype?: FactoryKHype
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -158,6 +160,7 @@ export class Extractor {
   extractorWoofi?: WoofiExtractor
   extractorCurveV2?: CurveV2Extractor
   extractorERC4626?: ERC4626Extractor
+  extractorKhype?: KhypeExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -501,6 +504,14 @@ export class Extractor {
         args.OBReader,
       )
     }
+    if (args.factoryKhype) {
+      this.extractorKhype = new KhypeExtractor(
+        this.client,
+        args.factoryKhype,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -543,6 +554,7 @@ export class Extractor {
         this.extractorWoofi?.start(),
         this.extractorCurveV2?.start(),
         this.extractorERC4626?.start(),
+        this.extractorKhype?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1060,6 +1072,14 @@ export class Extractor {
       }
       // No need for erc4626
 
+      if (this.extractorKhype) {
+        const { prefetched } = this.extractorKhype.getPoolsBetweenTokenSets(
+          tokens1Unique,
+          tokens2Unique,
+        )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1164,6 +1184,7 @@ export class Extractor {
     const poolsWoofi = this.extractorWoofi?.getCurrentPoolCodes() ?? []
     const poolsCurveV2 = this.extractorCurveV2?.getCurrentPoolCodes() ?? []
     const poolsERC4626 = this.extractorERC4626?.getCurrentPoolCodes() ?? []
+    const poolskHype = this.extractorKhype?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1196,6 +1217,7 @@ export class Extractor {
       .concat(poolsWoofi)
       .concat(poolsCurveV2)
       .concat(poolsERC4626)
+      .concat(poolskHype)
   }
 
   // side effect: updated pools list is cleared
@@ -1285,6 +1307,7 @@ export class Extractor {
       return false
     if (this.extractorERC4626 && !this.extractorERC4626.isStarted())
       return false
+    if (this.extractorKhype && !this.extractorKhype.isStarted()) return false
 
     return true
   }

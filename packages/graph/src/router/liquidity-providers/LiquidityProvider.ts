@@ -71,6 +71,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     RamsesV3: 'RamsesV3',
     BrownFiV2: 'BrownFiV2',
     CurveTwoCrypto: 'CurveTwoCrypto',
+    Khype: 'Khype',
   },
 } as const
 

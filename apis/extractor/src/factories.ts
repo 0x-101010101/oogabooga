@@ -11,6 +11,7 @@ import type {
   FactoryERC4626,
   FactoryHoneySwapV2,
   FactoryIBera,
+  FactoryKHype,
   FactoryMarginal,
   FactoryNabla,
   FactoryObric,
@@ -31,6 +32,7 @@ import {
   ChainId,
   HONEY,
   IBGT,
+  K_HYPE,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
@@ -63,6 +65,8 @@ import {
   type HoneySwapV2ChainId,
   IBERA_CONVERT_ADDRESS,
   type IBeraSupportedChainId,
+  KHYPE_STAKING_MANAGER_ADDRESS,
+  KHYPE_VALIDATOR_MANAGER_ADDRESS,
   KODIAK_V2_FACTORY_ADDRESS,
   KODIAK_V2_INIT_CODE_HASH,
   KODIAK_V3_FACTORY_ADDRESS,
@@ -589,5 +593,14 @@ export function factoryERC4626(): FactoryERC4626 {
         swapGasCostSell: 0,
       },
     ],
+  }
+}
+
+export function factoryKHype(): FactoryKHype {
+  return {
+    stakingManager: KHYPE_STAKING_MANAGER_ADDRESS[ChainId.HYPER_EVM],
+    validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
+    khype: K_HYPE[ChainId.HYPER_EVM].address,
+    whype: WNATIVE_ADDRESS[ChainId.HYPER_EVM],
   }
 }

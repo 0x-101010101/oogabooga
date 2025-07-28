@@ -119,3 +119,7 @@ export const SWBERA_ADDRESS = {
 export const ST_HYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
 } as const
+
+export const KHYPE_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0xfD739d4e423301CE9385c1fb8850539D657C296D',
+} as const
