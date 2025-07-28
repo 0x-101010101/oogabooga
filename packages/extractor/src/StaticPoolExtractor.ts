@@ -2,26 +2,19 @@ import { logger } from '@oogabooga/core/logger'
 import {
   containsToken,
   type PoolCode,
-  SWBeraPoolCode,
   type Token,
   YBeraPoolCode,
 } from '@oogabooga/graph'
-import { SWBERARPool, YBERAPool } from '@oogabooga/graph/tines'
+import { YBERAPool } from '@oogabooga/graph/tines'
 import type { TokenManager } from 'src'
 import type { Address } from 'viem'
 
 // Add more in the future with type union
-type StaticPoolMetadata =
-  | {
-      type: 'YBERA'
-      WBERA: Address
-      YBERA: Address
-    }
-  | {
-      type: 'sWBERA'
-      WBERA: Address
-      sWBERA: Address
-    }
+type StaticPoolMetadata = {
+  type: 'YBERA'
+  WBERA: Address
+  YBERA: Address
+}
 
 export interface FactoryStaticPool {
   poolMetadata: StaticPoolMetadata[]
@@ -63,22 +56,6 @@ export class StaticPoolExtractor {
 
           this.pools.push(
             new YBeraPoolCode(new YBERAPool(token0.toRToken, token1.toRToken)),
-          )
-          break
-        }
-        case 'sWBERA': {
-          const token0 = this.tokenManager.getKnownToken(metadata.WBERA)
-          const token1 = this.tokenManager.getKnownToken(metadata.sWBERA)
-          if (!token0 || !token1) {
-            throw new Error(
-              `Missing token for sWBERA pool: ${metadata.sWBERA} or ${metadata.WBERA}`,
-            )
-          }
-
-          this.pools.push(
-            new SWBeraPoolCode(
-              new SWBERARPool(token0.toRToken, token1.toRToken),
-            ),
           )
           break
         }
