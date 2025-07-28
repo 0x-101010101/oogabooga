@@ -17,7 +17,6 @@ export class BrownFiV2RPool extends RPool {
   price0: bigint
   price1: bigint
   lambda: bigint
-  isWETH: boolean
   rawFee: bigint
   constructor(
     chainId: BrownFiV2ChainId,
@@ -33,7 +32,6 @@ export class BrownFiV2RPool extends RPool {
     lambda: bigint,
     fee: number,
     updateFeeData: Hex,
-    isWETH: boolean,
   ) {
     super(
       address,
@@ -43,8 +41,8 @@ export class BrownFiV2RPool extends RPool {
       reserve0,
       reserve1,
       undefined,
-      routeGasEstimates.BROWN_FI_BUY,
-      routeGasEstimates.BROWN_FI_SELL,
+      routeGasEstimates.BROWNFI_V2_SWAP,
+      routeGasEstimates.BROWNFI_V2_SWAP,
     )
     this.chainId = chainId
     this.router = router
@@ -53,7 +51,6 @@ export class BrownFiV2RPool extends RPool {
     this.price1 = price1
     this.lambda = lambda
     this.kappa = kappa
-    this.isWETH = isWETH
     this.rawFee = BigInt(fee)
   }
 

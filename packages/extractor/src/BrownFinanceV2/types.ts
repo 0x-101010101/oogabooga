@@ -21,7 +21,6 @@ export type BrownFiV2PoolState = {
   priceFeedId0: Hex
   priceFeedId1: Hex
   updateFeeData: Hex
-  isWeth: boolean
 }
 
 export interface BrownFiV2Factory {

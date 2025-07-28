@@ -246,7 +246,6 @@ export function serializePoolsBinary(
         stream.bigUInt(p.kappa, p.address, 'kappa')
         stream.bigUInt(p.lambda, p.address, 'lambda')
         stream.uint24(Number(p.rawFee))
-        stream.uint8(Number(p.isWETH))
 
         const [chunks, originalLength] = SplitByteStream.splitBytes(
           p.updateFeeData,
@@ -1077,7 +1076,6 @@ function readBrownFiV2Pool(
   const kappa = stream.bigUInt()
   const lambda = stream.bigUInt()
   const fee = stream.uint24()
-  const isWeth = stream.uint8() > 0
 
   const chunksLength = stream.uint24()
   const originalLength = stream.uint24()
@@ -1108,7 +1106,6 @@ function readBrownFiV2Pool(
     lambda,
     fee,
     updateFeeData,
-    isWeth,
   )
 }
 function readUniV3Pool(

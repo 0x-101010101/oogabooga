@@ -3,7 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { z } from '@oogabooga/core/zod'
 import { type BrownFiV2ChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
-import { containsToken, WNATIVE_ADDRESS } from '@oogabooga/graph/currency'
+import { containsToken } from '@oogabooga/graph/currency'
 import { BrownFiV2PoolCode } from '@oogabooga/graph/router'
 import { BrownFiV2RPool } from '@oogabooga/graph/tines'
 import { HermesClient } from '@pythnetwork/hermes-client'
@@ -314,11 +314,6 @@ export class BrownFiV2Extractor {
       this.priceFeedIds.values().toArray(),
     )
 
-    //TODO: check if it should be set in either direction
-    const isWeth =
-      token0.address === WNATIVE_ADDRESS[this.chainId] ||
-      token1.address === WNATIVE_ADDRESS[this.chainId]
-
     if (reserves.error) {
       throw new Error(`Failed to get reserves for pool: ${pool}`)
     }
@@ -341,7 +336,6 @@ export class BrownFiV2Extractor {
       priceFeedId0: priceFeedId0,
       priceFeedId1: priceFeedId1,
       updateFeeData: `0x${priceFeedUpdateData.binary.data[0]}`,
-      isWeth: isWeth,
     }
   }
 
@@ -464,7 +458,6 @@ export class BrownFiV2Extractor {
         pool.lambda,
         pool.fee,
         pool.updateFeeData,
-        pool.isWeth,
       ),
     )
   }

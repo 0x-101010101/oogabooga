@@ -6,7 +6,6 @@ import {
   type Hex,
 } from 'viem'
 import { ChainId } from '../../chain/index.js'
-import { WNATIVE_ADDRESS } from '../../currency/token-addresses.js'
 import type { BrownFiV2RPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { SplitByteStream } from '../ByteStreamSplitter.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
@@ -34,8 +33,6 @@ export class BrownFiV2PoolCode extends PoolCode<
   encodeRoute(
     poolType: number,
     router: Address,
-    isWETH: boolean,
-    shouldUnwrap: boolean,
     tokenOut: Address,
     to: Address,
     updateFeeData: Hex,
@@ -53,26 +50,8 @@ export class BrownFiV2PoolCode extends PoolCode<
     )
 
     const encoded = encodePacked(
-      [
-        'uint8',
-        'address',
-        'address',
-        'address',
-        'bool',
-        'bool',
-        'uint256',
-        'bytes',
-      ],
-      [
-        poolType,
-        router,
-        tokenOut,
-        to,
-        isWETH,
-        shouldUnwrap,
-        BigInt(originalLength),
-        encodedChunks,
-      ],
+      ['uint8', 'address', 'address', 'address', 'uint256', 'bytes'],
+      [poolType, router, tokenOut, to, BigInt(originalLength), encodedChunks],
     )
     return encoded
   }
@@ -91,14 +70,9 @@ export class BrownFiV2PoolCode extends PoolCode<
     _route: MultiRoute,
     to: string,
   ): string {
-    //in case of WETH transfer, direction is true when the token0 is WETH, otherwise false
-    const shouldUnwrap =
-      leg.tokenFrom.address === WNATIVE_ADDRESS[this.pool.chainId]
     return this.encodeRoute(
       34,
       this.pool.router,
-      this.pool.isWETH,
-      shouldUnwrap,
       leg.tokenTo.address as Address,
       to as Address,
       this.pool.updateFeeData,
