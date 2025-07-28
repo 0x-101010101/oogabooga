@@ -1,7 +1,9 @@
 import type { Address, Hex } from 'viem'
 import type { BrownFiV2ChainId } from '../../config/brownFiV2.js'
+import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
+import { BrownFiV2InsufficientInputAmount } from './errors.js'
 
 const FEE_DECIMALS = 1e8
 
@@ -191,7 +193,10 @@ export class BrownFiV2RPool extends RPool {
 
   calcOutByIn(_amountIn: number, direction: boolean) {
     if (_amountIn <= 0)
-      throw new Error('BrownFiV2Library: INSUFFICIENT_INPUT_AMOUNT')
+      throw new BrownFiV2InsufficientInputAmount(
+        this.uniqueID(),
+        'INSUFFICIENT_LIQUIDITY',
+      )
 
     const [_reserveIn, reserveOut] = direction
       ? [this.reserve0, this.reserve1]
@@ -202,7 +207,7 @@ export class BrownFiV2RPool extends RPool {
       : [this.token1.decimals, this.token0.decimals]
 
     if (reserveOut <= 0n)
-      throw new Error('BrownFiV2Library: INSUFFICIENT_LIQUIDITY')
+      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
 
     let amountIn = BigInt(Math.floor(_amountIn))
 
@@ -284,7 +289,10 @@ export class BrownFiV2RPool extends RPool {
 
   calcInByOut(_amountOut: number, direction: boolean) {
     if (_amountOut <= 0)
-      throw new Error('BrownFiV2Library: INSUFFICIENT_OUTPUT_AMOUNT')
+      throw new BrownFiV2InsufficientInputAmount(
+        this.uniqueID(),
+        'INSUFFICIENT_LIQUIDITY',
+      )
 
     const amountOut = BigInt(Math.floor(_amountOut))
 
@@ -298,12 +306,11 @@ export class BrownFiV2RPool extends RPool {
       : [this.token1.decimals, this.token0.decimals]
 
     if (reserveOut <= 0n)
-      throw new Error('BrownFiV2Library: INSUFFICIENT_LIQUIDITY')
+      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
 
     // Check max 80% of reserve constraint
-    if (amountOut * 10n >= reserveOut * 8n) {
-      throw new Error('BrownFiV2Library: MAX_80_PERCENT_OF_RESERVE')
-    }
+    if (amountOut * 10n >= reserveOut * 8n)
+      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
 
     // Parse to default decimals
     const parsedAmountOut = this.parseRawToDefaultDecimals(
