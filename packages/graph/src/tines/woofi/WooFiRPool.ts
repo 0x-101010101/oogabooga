@@ -19,7 +19,7 @@ export class WooFiRPool extends RPool {
     invariant(core.tokenStates[index0], 'Index0 token is undefined')
     invariant(core.tokenStates[index1], 'Index1 token is undefined')
     super(
-      singleSidedPool,
+      core.router,
       core.tokenStates[index0].token,
       core.tokenStates[index1].token,
       Number(core.tokenStates[index0].feeRate),
@@ -54,7 +54,7 @@ export class WooFiRPool extends RPool {
   }
 
   override uniqueID(): string {
-    return `${this.core.router}_${this.address}`
+    return `${this.address}_${this.index0}_${this.index1}`
   }
 
   override calcOutByIn(
