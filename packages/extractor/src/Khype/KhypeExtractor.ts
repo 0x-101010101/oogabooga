@@ -108,12 +108,12 @@ export class KhypeExtractor {
       switch (eventName) {
         case 'StakeReceived': {
           this.vaultState.totalStaked += args.amount
-          logger.warning('KHype Extractor: Stake Added', args.amount)
+          logger.info('KHype Extractor: Stake Added', args.amount)
           return 'eventKnown'
         }
         case 'WithdrawalConfirmed': {
           this.vaultState.totalClaimed += args.amount
-          logger.warning('KHype Extractor: Stake removed', args.amount)
+          logger.info('KHype Extractor: Stake removed', args.amount)
           return 'eventKnown'
         }
       }
@@ -127,12 +127,12 @@ export class KhypeExtractor {
       switch (eventName) {
         case 'SlashingEventReported': {
           this.vaultState.totalSlashing += args.amount
-          logger.warning('KHype Extractor: Stake Added', args.amount)
+          logger.info('KHype Extractor: Stake Added', args.amount)
           return 'eventKnown'
         }
         case 'RewardEventReported': {
           this.vaultState.totalRewards += args.amount
-          logger.warning('KHype Extractor: Stake removed', args.amount)
+          logger.info('KHype Extractor: Stake removed', args.amount)
           return 'eventKnown'
         }
       }
