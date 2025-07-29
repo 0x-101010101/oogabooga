@@ -16,7 +16,6 @@ import {
 import { createPublicClient, http, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
 import {
-  brownFiFactory,
   brownFiV2Factory,
   bullaFactory,
   factoryBeradrome,
@@ -100,7 +99,6 @@ export const EXTRACTOR_CONFIG: Record<
       pollingInterval: 400,
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN), twinFactory()],
-    factoryBrownFi: brownFiFactory(ChainId.BERACHAIN),
     factoryBrownFiV2: brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
