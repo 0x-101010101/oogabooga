@@ -78,7 +78,11 @@ export async function internalRouterSwapQuery(
 
   if (tradeData.status === RouteStatus.NoWay) {
     const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] Failure ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut}`
-    logger.info(res)
+    logger.info(res, [
+      {
+        liquidityProviders,
+      },
+    ])
     return safeErrorStr(res)
   }
 
