@@ -290,14 +290,14 @@ export const getTwapUserAccountGenerationMetaData = async (
   chainId: SupportedChainIds,
 ) => {
   const twapClient = getTwapClient(chainId)
-  const res = await twapClient.twap.generate[
+  const { data, error } = await twapClient.twap.generate[
     'get-new-account-subscription-meta'
   ].get({
     query: { ...params, metadata: JSON.stringify(params.metadata) },
   })
 
-  if (res.error) throw new Error(res.error.value.toString())
-  return res.data
+  if (error) throw error
+  return data
 }
 
 export const getTwapUserAccuoutAutomationMetaData = async (

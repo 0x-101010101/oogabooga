@@ -62,12 +62,12 @@ export const useFetchTwapAutomationMetaData = (
       const metaDataParams: SubscribeToAutomationeParams = {
         eoa: params.eoa,
         chainId,
-        feeEstimate: BigInt(params.twapAccount.feeEstimate),
+        feeEstimate: params.twapAccount.feeEstimate,
         inputToken: params.fromToken.address,
-        inputAmount,
-        perIterationAmount,
+        inputAmount: inputAmount.toString(),
+        perIterationAmount: perIterationAmount.toString(),
         outputToken: params.toToken.address,
-        outputAmount: MAX_UINT_DECIMAL_AMOUNT,
+        outputAmount: MAX_UINT_DECIMAL_AMOUNT.toString(),
         metadata: {
           buyToken: params.toToken.address,
           chainId,

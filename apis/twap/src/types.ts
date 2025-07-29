@@ -20,12 +20,12 @@ export type SubAccountDeploymentParams = {
   eoa: Address
   chainId: number
   feeToken: Address
-  feeEstimate: bigint
+  feeEstimate: string
   inputToken: Address
-  inputAmount: bigint
-  perIterationAmount: bigint
+  inputAmount: string
+  perIterationAmount: string
   outputToken: string
-  outputAmount: bigint
+  outputAmount: string
   metadata: TwapMetadataSerialized
   precomputedAddress: Address
 }
@@ -47,12 +47,12 @@ export type BrahmaDeploymentParams = {
 export type SubscribeToAutomationeParams = {
   eoa: Address
   chainId: number
-  feeEstimate: bigint
+  feeEstimate: string
   inputToken: Address
-  inputAmount: bigint
-  perIterationAmount: bigint
+  inputAmount: string
+  perIterationAmount: string
   outputToken: string
-  outputAmount: bigint
+  outputAmount: string
   metadata: TwapMetadataSerialized
   existingConsoleAddress: Address
 }

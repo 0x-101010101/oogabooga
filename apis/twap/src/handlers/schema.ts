@@ -1,5 +1,5 @@
 import { zBigInt } from '@oogabooga/core'
-import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
+import { t, tAddress, tHex } from '@oogabooga/core/elysia'
 import { z } from '@oogabooga/core/zod'
 
 export const userAccountSchema = t.Object({
@@ -32,12 +32,12 @@ export const userSubAccountSchema = t.Object({
   eoa: tAddress(),
   chainId: t.Number(),
   feeToken: tAddress(),
-  feeEstimate: tBigIntInput({ exclusiveMinimum: 0 }),
+  feeEstimate: t.String(),
   inputToken: tAddress(),
-  inputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
-  perIterationAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  inputAmount: t.String(),
+  perIterationAmount: t.String(),
   outputToken: t.String(),
-  outputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  outputAmount: t.String(),
   metadata: t.String(),
   precomputedAddress: tAddress(),
 })
@@ -58,12 +58,12 @@ export const brahmaDeploymentParamsSchema = t.Object({
 export const subscribeToAutomationSchema = t.Object({
   eoa: tAddress(),
   chainId: t.Number(),
-  feeEstimate: tBigIntInput({ exclusiveMinimum: 0 }),
+  feeEstimate: t.String(),
   inputToken: tAddress(),
-  inputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
-  perIterationAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  inputAmount: t.String(),
+  perIterationAmount: t.String(),
   outputToken: t.String(),
-  outputAmount: tBigIntInput({ exclusiveMinimum: 0 }),
+  outputAmount: t.String(),
   metadata: t.String(),
   existingConsoleAddress: tAddress(),
 })
