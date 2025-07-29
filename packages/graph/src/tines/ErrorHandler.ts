@@ -6,14 +6,7 @@ import InsufficientSwapAmount from '../error/LowSwapAmount'
 import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
-import {
-  BrownFiInsufficientInputAmount,
-  BrownFiInsufficientOutPutAmount,
-} from './brownFi/errors'
-import {
-  BrownFiV2InsufficientInputAmount,
-  BrownFiV2InsufficientOutPutAmount,
-} from './brownFiV2/errors'
+
 import { KhypeError } from './kHype/error'
 // import { KhypeError } from './kHype/error'
 import { NablaError } from './nabla/NablaError'
@@ -30,14 +23,10 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof ExpiredMarketError ||
     err instanceof GlobalCapError ||
     err instanceof RelativeCapError ||
-    err instanceof BrownFiInsufficientInputAmount ||
-    err instanceof BrownFiInsufficientOutPutAmount ||
     err instanceof NablaError ||
     err instanceof LockedPoolError ||
     err instanceof PendleMathError ||
     err instanceof WooFiError ||
-    err instanceof BrownFiV2InsufficientInputAmount ||
-    err instanceof BrownFiV2InsufficientOutPutAmount ||
     err instanceof KhypeError
   )
 }

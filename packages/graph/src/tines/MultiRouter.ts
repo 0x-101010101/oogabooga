@@ -98,43 +98,61 @@ export function findMultiRouteExactIn(
   flows?: number | number[],
   isProd?: boolean,
 ): MultiRoute {
-  try {
-    pools = deduplicatePools(pools)
-    checkChainId(pools, baseTokenOrNetworks)
-    setTokenId(from, to)
-    if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
-    const g = new Graph(
-      pools,
-      from,
-      baseTokenOrNetworks,
-      gasPrice,
-      1000,
-      isProd,
-    )
+  if (Number(amountIn) <= 0) return NoWayMultiRoute(from, to)
 
+  pools = deduplicatePools(pools)
+  checkChainId(pools, baseTokenOrNetworks)
+  setTokenId(from, to)
+  if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
+
+  let g: Graph
+  try {
+    g = new Graph(pools, from, baseTokenOrNetworks, gasPrice, 1000, isProd)
+  } catch (e) {
+    logger.error(
+      `error while creating graph for exactIn, attempting to swap ${amountIn} from ${from.symbol} to ${to.symbol}`,
+      e,
+    )
+    return NoWayMultiRoute(from, to)
+  }
+
+  let outSingle: MultiRoute | undefined
+  let bestFlowNumber: number = defaultFlowNumber
+  try {
     if (flows !== undefined)
       return g.findBestRouteExactIn(from, to, amountIn, flows)
 
-    const outSingle = g.findBestRouteExactIn(from, to, amountIn, 1)
+    outSingle = g.findBestRouteExactIn(from, to, amountIn, 1)
+
     // Possible optimization of timing
     // if (g.findBestPathExactIn(from, to, amountIn/100 + 10_000, 0)?.gasSpent === 0) return outSingle
     g.cleanTmpData()
 
-    const bestFlowNumber = calcBestFlowNumber(
+    bestFlowNumber = calcBestFlowNumber(
       outSingle,
       amountIn,
       g.getVert(from)?.gasPrice,
     )
     if (bestFlowNumber === 1) return outSingle
+  } catch (e) {
+    logger.error(
+      `error while finding single route exactIn, attempting to swap ${amountIn} from ${from.symbol} to ${to.symbol}`,
+      e,
+    )
+  }
 
+  try {
     const outMulti = g.findBestRouteExactIn(from, to, amountIn, bestFlowNumber)
+    // Use outMulti if outSingle doesn't work
+    if (!outSingle) return outMulti
+
     return getBetterRouteExactIn(outSingle, outMulti)
   } catch (e) {
     logger.error(
       `error while finding multi route exactIn, attempting to swap ${amountIn} from ${from.symbol} to ${to.symbol}`,
       e,
     )
-    return NoWayMultiRoute(from, to)
+    return outSingle ?? NoWayMultiRoute(from, to)
   }
 }
 

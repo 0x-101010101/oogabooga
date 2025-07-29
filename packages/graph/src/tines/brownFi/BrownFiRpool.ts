@@ -3,10 +3,6 @@ import type { BrownFiChainId } from '../../config/brownFi.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
-import {
-  BrownFiInsufficientInputAmount,
-  BrownFiInsufficientOutPutAmount,
-} from './errors.js'
 
 export interface BrownFiPoolParams {
   kappa: bigint
@@ -145,10 +141,10 @@ export class BrownFiRPool extends RPool {
 
     const kappa = this.kappa || this.Q128
     if (amountIn <= 0n) {
-      throw new BrownFiInsufficientInputAmount(
-        this.uniqueID(),
-        `BrownFi RPool: Insufficient Input amount (calcInByOut)`,
-      )
+      return {
+        out: 0,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
     if (reserveIn <= 0n || reserveOut <= 0n) {
       throw new LowLiquidityError(
@@ -212,6 +208,13 @@ export class BrownFiRPool extends RPool {
   }
 
   calcInByOut(_amountOut: number, direction: boolean) {
+    // Using 1 due to potential rounding
+    if (_amountOut < 1)
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
+
     const [reserveIn, reserveOut] = direction
       ? [this.reserve0, this.reserve1]
       : [this.reserve1, this.reserve0]
@@ -224,17 +227,12 @@ export class BrownFiRPool extends RPool {
     const kappa = this.kappa || this.Q128
     const amountOut = BigInt(Math.floor(_amountOut))
 
-    if (BigInt(amountOut) <= 0n) {
-      throw new BrownFiInsufficientOutPutAmount(
-        this.uniqueID(),
-        `BrownFi RPool: Insufficient Output amount (calcOutByIn)`,
-      )
-    }
     if (reserveIn <= 0n || reserveOut <= 0n) {
-      throw new LowLiquidityError(
-        this.uniqueID(),
-        'BrownFi RPool: Insufficient reserves (calcOutByIn)',
-      )
+      // BrownFi RPool: Insufficient reserves (calcOutByIn)
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
     const amountOutWithFee = this.mulDivRoundingUp(
       amountOut,
@@ -243,10 +241,11 @@ export class BrownFiRPool extends RPool {
     )
 
     if (amountOutWithFee * 10n >= reserveOut * 9n) {
-      throw new BrownFiInsufficientOutPutAmount(
-        this.uniqueID(),
-        `BrownFi RPool: Insufficient Output amount (calcOutByIn)`,
-      )
+      // BrownFi RPool: Insufficient Output amount (calcOutByIn)
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
     }
 
     const r = this.mulDivRoundingUp(

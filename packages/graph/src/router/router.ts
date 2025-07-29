@@ -281,7 +281,6 @@ export class Router {
         [
           Competitor.Bex,
           [
-            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Bex,
             LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
             LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
           ],
@@ -444,13 +443,13 @@ export class Router {
     flow?: number,
     isProd?: boolean,
   ): MultiRoute {
-    const networks: NetworkInfo[] = [
+    const networks = [
       {
         chainId: Number(chainId),
-        baseToken: WNATIVE[chainId] as RToken,
-        gasPrice: gasPrice as number,
+        baseToken: WNATIVE[chainId].toRToken,
+        gasPrice: gasPrice,
       },
-    ]
+    ] satisfies NetworkInfo[]
 
     let poolCodesMap: Map<string, PoolCode>
     if (poolCodes instanceof Map) poolCodesMap = poolCodes
@@ -474,7 +473,7 @@ export class Router {
 
     if (poolFilter) pools = pools.filter(poolFilter)
 
-    const route = findMultiRouteExactIn(
+    return findMultiRouteExactIn(
       TokenToRToken(fromToken),
       TokenToRToken(toToken),
       amountIn,
@@ -484,8 +483,6 @@ export class Router {
       flow,
       isProd,
     )
-
-    return route
   }
 
   static routeProcessor2Params({

@@ -3,7 +3,6 @@ import type { BrownFiV2ChainId } from '../../config/brownFiV2.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
-import { BrownFiV2InsufficientInputAmount } from './errors.js'
 
 const FEE_DECIMALS = 1e8
 
@@ -193,10 +192,10 @@ export class BrownFiV2RPool extends RPool {
 
   calcOutByIn(_amountIn: number, direction: boolean) {
     if (_amountIn <= 0)
-      throw new BrownFiV2InsufficientInputAmount(
-        this.uniqueID(),
-        'INSUFFICIENT_LIQUIDITY',
-      )
+      return {
+        out: 0,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
 
     const [_reserveIn, reserveOut] = direction
       ? [this.reserve0, this.reserve1]
@@ -288,11 +287,12 @@ export class BrownFiV2RPool extends RPool {
   }
 
   calcInByOut(_amountOut: number, direction: boolean) {
-    if (_amountOut <= 0)
-      throw new BrownFiV2InsufficientInputAmount(
-        this.uniqueID(),
-        'INSUFFICIENT_LIQUIDITY',
-      )
+    // Using 1 due to potential rounding
+    if (_amountOut < 1)
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
 
     const amountOut = BigInt(Math.floor(_amountOut))
 
@@ -305,12 +305,20 @@ export class BrownFiV2RPool extends RPool {
       ? [this.token0.decimals, this.token1.decimals]
       : [this.token1.decimals, this.token0.decimals]
 
-    if (reserveOut <= 0n)
-      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
+    if (reserveOut <= 0n) {
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
+    }
 
     // Check max 80% of reserve constraint
-    if (amountOut * 10n >= reserveOut * 8n)
-      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
+    if (amountOut * 10n >= reserveOut * 8n) {
+      return {
+        inp: Number.POSITIVE_INFINITY,
+        gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+      }
+    }
 
     // Parse to default decimals
     const parsedAmountOut = this.parseRawToDefaultDecimals(
