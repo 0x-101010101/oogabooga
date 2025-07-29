@@ -20,4 +20,5 @@ export type ValantisPoolState = {
   amountToken1LendingPool: bigint
   minThresholdToken1: bigint
   maxThresholdToken1: bigint
+  feeStepsBitwise: readonly number[]
 }

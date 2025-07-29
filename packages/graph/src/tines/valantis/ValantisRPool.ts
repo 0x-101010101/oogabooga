@@ -1,28 +1,7 @@
 import { type Address, getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { RPool, type RToken } from '../RPool'
-
-export const FEE_STEPS_BITWISE = [
-  1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 5, 6, 6, 7, 7, 8, 9, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-  10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 13, 16, 20, 23, 26, 30, 33,
-  37, 40, 43, 47, 50, 53, 57, 60, 64, 67, 70, 74, 77, 80, 84, 87, 91, 94, 97,
-  101, 104, 108, 111, 114, 118, 121, 124, 128, 131, 135, 138, 141, 145, 148,
-  151, 155, 158, 162, 165, 168, 172, 175, 178, 182, 185, 189, 192, 195, 199,
-  202, 206, 209, 212, 216, 219, 222, 226, 229, 233, 236, 239, 243, 246, 249,
-  253, 256, 260, 263, 266, 270, 273, 276, 280, 283, 287, 290, 293, 297, 300,
-  304, 307, 310, 314, 317, 320, 324, 327, 331, 334, 337, 341, 344, 347, 351,
-  354, 358, 361, 364, 368, 371, 374, 378, 381, 385, 388, 391, 395, 398, 402,
-  405, 408, 412, 415, 418, 422, 425, 429, 432, 435, 439, 442, 445, 449, 452,
-  456, 459, 462, 466, 469, 472, 476, 479, 483, 486, 489, 493, 496,
-] as const
+import { ValantisError } from './error'
 
 export class ValantisRPool extends RPool {
   amountToken1LendingPool: bigint
@@ -30,6 +9,7 @@ export class ValantisRPool extends RPool {
   MAX_SWAP_FEE_IN_BIPS = 10_000n
   minThresholdToken1: bigint
   maxThresholdToken1: bigint
+  feeStepsBitwise: bigint[]
 
   constructor(
     address: Address,
@@ -40,6 +20,7 @@ export class ValantisRPool extends RPool {
     amountToken1LendingPool: bigint,
     minThresholdToken1: bigint,
     maxThresholdToken1: bigint,
+    feeStepsBitwise: readonly number[],
   ) {
     super(
       address,
@@ -54,7 +35,8 @@ export class ValantisRPool extends RPool {
     this.amountToken1LendingPool = amountToken1LendingPool
     this.minThresholdToken1 = minThresholdToken1
     this.maxThresholdToken1 = maxThresholdToken1
-    this.numStepsToken0FeeCurve = BigInt(FEE_STEPS_BITWISE.length)
+    this.numStepsToken0FeeCurve = BigInt(feeStepsBitwise.length)
+    this.feeStepsBitwise = feeStepsBitwise.map((f) => BigInt(f))
   }
 
   private convertToToken1 = (_amountToken0: bigint) => {
@@ -74,7 +56,13 @@ export class ValantisRPool extends RPool {
     let feeInBips: bigint
 
     if (amount1AfterSwap > this.maxThresholdToken1) {
-      feeInBips = BigInt(FEE_STEPS_BITWISE[0])
+      if (!this.feeStepsBitwise[0]) {
+        throw new ValantisError(
+          'Valantis.getSwapFeeInBips error: feeSteps index out of bounds',
+          this.uniqueID(),
+        )
+      }
+      feeInBips = BigInt(this.feeStepsBitwise[0])
       return (
         (this.MAX_SWAP_FEE_IN_BIPS * feeInBips) /
         (this.MAX_SWAP_FEE_IN_BIPS - feeInBips)
@@ -90,10 +78,10 @@ export class ValantisRPool extends RPool {
 
     if (tickNumber >= this.numStepsToken0FeeCurve) {
       feeInBips = BigInt(
-        FEE_STEPS_BITWISE[Number(this.numStepsToken0FeeCurve - 1n)]!,
+        this.feeStepsBitwise[Number(this.numStepsToken0FeeCurve - 1n)]!,
       )
     } else {
-      feeInBips = BigInt(FEE_STEPS_BITWISE[Number(tickNumber)]!)
+      feeInBips = BigInt(this.feeStepsBitwise[Number(tickNumber)]!)
     }
 
     return (

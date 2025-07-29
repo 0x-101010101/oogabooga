@@ -8,8 +8,8 @@ import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 
 import { KhypeError } from './kHype/error'
-// import { KhypeError } from './kHype/error'
 import { NablaError } from './nabla/NablaError'
+import { ValantisError } from './valantis'
 import { WooFiError } from './woofi/error'
 
 // Centralized function to check if an error is a known liquidity/trading error
@@ -27,7 +27,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof LockedPoolError ||
     err instanceof PendleMathError ||
     err instanceof WooFiError ||
-    err instanceof KhypeError
+    err instanceof KhypeError ||
+    err instanceof ValantisError
   )
 }
 

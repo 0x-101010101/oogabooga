@@ -650,6 +650,11 @@ export function serializePoolsBinary(
         )
         stream.bigUInt(p.minThresholdToken1, p.address, 'minThresholdToken1')
         stream.bigUInt(p.maxThresholdToken1, p.address, 'maxThresholdToken1')
+        stream.uint16(p.feeStepsBitwise.length)
+
+        for (const feeBit of p.feeStepsBitwise) {
+          stream.uint16(Number(feeBit))
+        }
       } else if (pc instanceof VelodromePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1804,6 +1809,12 @@ function readValantisRPool(
   const amountToken1LendingPool = stream.bigUInt()
   const minThresholdToken1 = stream.bigUInt()
   const maxThresholdToken1 = stream.bigUInt()
+  const feeBitArrayLen = stream.uint16()
+  const feeBitArray: number[] = []
+
+  for (let i = 0; i < feeBitArrayLen; i++) {
+    feeBitArray.push(stream.uint16())
+  }
 
   return new ValantisRPool(
     address,
@@ -1814,6 +1825,7 @@ function readValantisRPool(
     amountToken1LendingPool,
     minThresholdToken1,
     maxThresholdToken1,
+    feeBitArray,
   )
 }
 

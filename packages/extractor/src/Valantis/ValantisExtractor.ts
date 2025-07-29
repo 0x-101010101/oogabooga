@@ -144,6 +144,7 @@ export class ValantisExtractor {
       amountToken1LendingPool,
       minThresholdToken1,
       maxThresholdToken1,
+      getToken0FeeInBips,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
@@ -177,6 +178,11 @@ export class ValantisExtractor {
           abi: valantisStepWiseFeeModuleAbi,
           functionName: 'maxThresholdToken1',
         },
+        {
+          address: factory.feeModule,
+          abi: valantisStepWiseFeeModuleAbi,
+          functionName: 'getToken0FeeInBips',
+        },
       ],
     })
 
@@ -201,6 +207,7 @@ export class ValantisExtractor {
       amountToken1LendingPool,
       minThresholdToken1,
       maxThresholdToken1,
+      feeStepsBitwise: getToken0FeeInBips,
     })
 
     return { token0, token1, reserve0, reserve1, fees }
@@ -217,6 +224,7 @@ export class ValantisExtractor {
         pool.amountToken1LendingPool,
         pool.minThresholdToken1,
         pool.maxThresholdToken1,
+        pool.feeStepsBitwise,
       ),
     )
   }
