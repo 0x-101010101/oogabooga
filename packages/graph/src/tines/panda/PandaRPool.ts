@@ -82,18 +82,19 @@ export class PandaRPool extends RPool {
   }
 
   calcOutByIn(
-    amountIn: number,
+    _amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
+    const amountIn = BigInt(Math.floor(_amountIn))
     if (direction) {
-      this.checkMinTradeSize(BigInt(amountIn))
+      this.checkMinTradeSize(amountIn)
       if (amountIn > this.getAmountInBuyRemainingTokens()) {
         throw new LowLiquidityError(
           this.uniqueID(),
           'Panda: Insufficient Liquidity',
         )
       }
-      const deltaBaseReserve = BigInt(amountIn * (1 - this.buyFee))
+      const deltaBaseReserve = BigInt(Math.floor(_amountIn * (1 - this.buyFee)))
 
       const baseReserveNew = this.reserve0 + deltaBaseReserve
       const sqrtPNew = BigIntMath.min(
@@ -146,7 +147,7 @@ export class PandaRPool extends RPool {
         throw new LowLiquidityError(this.uniqueID(), 'Panda: Low liquidity')
       }
 
-      const pandaReserveNew = this.reserve1 - BigInt(amountOut)
+      const pandaReserveNew = this.reserve1 - BigInt(Math.floor(amountOut))
       const sqrtNew = BigIntMath.min(
         (this.liquidity * this.sqrtPb) /
           (pandaReserveNew * this.sqrtPb + this.liquidity),
