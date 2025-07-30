@@ -22,7 +22,7 @@ export class WooFiRPool extends RPool {
       core.router,
       core.tokenStates[index0].token,
       core.tokenStates[index1].token,
-      Number(core.tokenStates[index0].feeRate),
+      Number(core.tokenStates[index0].feeRate) / 1000,
       core.tokenStates[index0].reserve,
       core.tokenStates[index1].reserve,
       undefined,
