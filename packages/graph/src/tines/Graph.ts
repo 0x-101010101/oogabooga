@@ -2056,7 +2056,6 @@ export class Graph {
           'Internal Error 563-2',
           new Error('Internal Error 563-2'),
           {
-            graph: this,
             from,
             to,
             result,
