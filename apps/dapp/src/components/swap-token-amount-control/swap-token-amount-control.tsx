@@ -19,7 +19,7 @@ import {
   TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   TOKEN_AMOUNT_CONTROL_LABELS,
   TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
 import {
   formatBigIntTokenAmount,

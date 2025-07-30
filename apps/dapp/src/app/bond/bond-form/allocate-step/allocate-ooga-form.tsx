@@ -12,7 +12,7 @@ import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { MAX_UINT256_MINUS_ONE } from '@/lib/constants'
+import { MAX_UINT256_MINUS_ONE } from '@/lib/constants/constants'
 
 type AllocateOogaFormContentProps = {
   onSuccess?: () => void

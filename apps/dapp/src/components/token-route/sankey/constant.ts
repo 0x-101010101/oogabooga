@@ -1,7 +1,5 @@
 export const NODE_COLOR = '#404040'
 
-export const HOVER_LINK_COLOR = '#f5c242'
-
 export const TOOLTIP_HEIGHT = 95
 export const TOOLTIP_WIDTH = 250
 export const TOOLTIP_OFFSET = 15

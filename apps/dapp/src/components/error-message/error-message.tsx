@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
+import { SOCIAL_MEDIA_LINKS } from '@/lib/constants/constants'
 
 type ErrorProps = {
   error: Error & { digest?: string }

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { SOCIAL_MEDIA_LINKS } from '@/lib/constants'
+import { SOCIAL_MEDIA_LINKS } from '@/lib/constants/constants'
 
 type SocialButtonsProps = {
   size?: number

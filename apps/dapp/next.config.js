@@ -4,6 +4,16 @@ const nextConfig = {
     WALLET_CONNECT_PROJECT_ID: process.env.WALLET_CONNECT_PROJECT_ID,
   },
   reactStrictMode: true,
+  transpilePackages: [
+    '@oogabooga/core',
+    '@oogabooga/gas-api',
+    '@oogabooga/gas-estimator',
+    '@oogabooga/indexer',
+    '@oogabooga/info-api',
+    '@oogabooga/router-api',
+    '@oogabooga/token-list-api',
+    '@oogabooga/twap-api',
+  ],
   webpack: (config) => {
     config.externals.push('pino-pretty', 'lokijs', 'encoding')
     return config
@@ -117,10 +127,6 @@ const nextConfig = {
       },
     ]
   },
-  experimental: {
-    missingSuspenseWithCSRBailout: false,
-  },
-  transpilePackages: ['@oogabooga/core'],
 }
 
 // Injected content via Sentry wizard below

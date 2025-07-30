@@ -8,7 +8,7 @@ import {
   DEFAULT_BALANCE_DATA,
   DEFAULT_FROM_TOKEN,
   DEFAULT_TO_TOKEN,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import { fetchTokenData, formatWithSpaces, isEqualAddress } from '@/lib/utils'

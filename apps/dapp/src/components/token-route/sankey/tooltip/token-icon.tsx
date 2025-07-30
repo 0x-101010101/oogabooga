@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { fetchImageData } from '@/components/token-route/sankey/tooltip/helpers'
 import { logger } from '@/lib/pino'
-import { convertBlobToDataURL } from '@/lib/utils'
 
 type TokenIconProps = {
   url: string | undefined
@@ -8,20 +8,6 @@ type TokenIconProps = {
   height: number
   x: number
   y: number
-}
-
-const fetchImageData = async (url: string): Promise<string> => {
-  try {
-    const response = await fetch(url)
-    const blob = await response.blob()
-
-    return convertBlobToDataURL(blob)
-  } catch (error) {
-    logger.error('Error fetching image:', error)
-    const defaultPic = await fetch('/icons/default-token-pic.svg')
-    const blob = await defaultPic.blob()
-    return convertBlobToDataURL(blob)
-  }
 }
 
 const TokenIcon = ({ url, width, height, y, x }: TokenIconProps) => {

@@ -17,7 +17,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants/constants'
 import { AppTheme } from '@/lib/types'
 import { formatUsd, isEqualAddress } from '@/lib/utils'
 import { useOBStore } from '@/store/store'

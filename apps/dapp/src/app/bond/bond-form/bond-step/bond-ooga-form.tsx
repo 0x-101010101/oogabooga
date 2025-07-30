@@ -15,7 +15,7 @@ import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useTokenBalance } from '@/hooks/use-token-balance'
-import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
+import { SECOND_TO_TIME_UNIT } from '@/lib/constants/constants'
 import { formatBigIntTokenAmount } from '@/lib/utils'
 
 type BondFormContentProps = {

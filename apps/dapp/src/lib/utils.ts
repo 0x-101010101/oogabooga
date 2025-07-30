@@ -27,7 +27,7 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
-import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
+import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants/constants'
 import type { PriceData, Signature } from '@/lib/types'
 
 export function cn(...inputs: ClassValue[]) {

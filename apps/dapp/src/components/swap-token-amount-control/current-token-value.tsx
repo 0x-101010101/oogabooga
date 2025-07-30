@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePageSize } from '@/hooks/use-page-size'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { TOKEN_AMOUNT_CONTROL_FIELD_NAMES } from '@/lib/constants'
+import { TOKEN_AMOUNT_CONTROL_FIELD_NAMES } from '@/lib/constants/constants'
 import type { TokenAmountControlTypes } from '@/lib/types'
 import { formatLargeNumber, formatWithSpaces, roundAmount } from '@/lib/utils'
 

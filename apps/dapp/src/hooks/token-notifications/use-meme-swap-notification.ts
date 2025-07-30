@@ -3,7 +3,7 @@ import { type Abi, parseAbi } from 'viem'
 import { useReadContracts } from 'wagmi'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
-import { MAX_SUCCESS_TOAST_DURATION } from '@/lib/constants'
+import { MAX_SUCCESS_TOAST_DURATION } from '@/lib/constants/constants'
 import type { ToastObj } from '@/lib/types'
 import { useOBStore } from '@/store/store'
 

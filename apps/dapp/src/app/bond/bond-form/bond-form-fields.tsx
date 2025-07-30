@@ -4,7 +4,7 @@ import BondedTokenAmountControl from '@/app/bond/bond-form/bond-token-amount-con
 import { IS_STAKING_AVAILABLE } from '@/config/env'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { BondedTokenAmountControlTypes } from '@/lib/constants'
+import { BondedTokenAmountControlTypes } from '@/lib/constants/constants'
 import { formatWithSpaces } from '@/lib/utils'
 
 type BondFormFieldsProps = {

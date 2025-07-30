@@ -7,7 +7,7 @@ import type { Token } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { DEFAULT_BALANCE_DATA } from '@/lib/constants'
+import { DEFAULT_BALANCE_DATA } from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 import type { PriceData } from '@/lib/types'
 import {

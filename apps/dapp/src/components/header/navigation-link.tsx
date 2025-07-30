@@ -40,17 +40,17 @@ const NavigationLink = ({
         </HoverCardTrigger>
         <HoverCardContent side="bottom" className="min-w-[120px]">
           {dropDownContent.map((item, i) => (
-            <Link href={item.url} legacyBehavior passHref key={i}>
-              <a
-                onClick={
-                  pathname === address
-                    ? () => window.location.reload()
-                    : undefined
-                }
-                className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
-              >
-                {item.label}
-              </a>
+            <Link
+              href={item.url}
+              key={i}
+              onClick={
+                pathname === address
+                  ? () => window.location.reload()
+                  : undefined
+              }
+              className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+            >
+              {item.label}
             </Link>
           ))}
         </HoverCardContent>
@@ -58,24 +58,23 @@ const NavigationLink = ({
     )
 
   return (
-    <Link href={address} legacyBehavior passHref>
-      <a
-        onClick={
-          pathname === address ? () => window.location.reload() : undefined
-        }
-        className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
-      >
-        {text}
-        {imgSrc && (
-          <Image
-            src={imgSrc}
-            alt="Ooga Bucks"
-            width={imgSize ?? 20}
-            height={imgSize ?? 20}
-            className={`ml-1 ${imgClasses}`}
-          />
-        )}
-      </a>
+    <Link
+      href={address}
+      onClick={
+        pathname === address ? () => window.location.reload() : undefined
+      }
+      className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+    >
+      {text}
+      {imgSrc && (
+        <Image
+          src={imgSrc}
+          alt="Ooga Bucks"
+          width={imgSize ?? 20}
+          height={imgSize ?? 20}
+          className={`ml-1 ${imgClasses}`}
+        />
+      )}
     </Link>
   )
 }

@@ -13,7 +13,7 @@ import {
   MAX_LOADING_DURATION,
   TRANSACTION_ERROR_MESSAGE,
   USER_REJECTED_ERROR_MESSAGE,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 import type { ToastObj } from '@/lib/types'
 import { isExcludedError } from '@/lib/utils'

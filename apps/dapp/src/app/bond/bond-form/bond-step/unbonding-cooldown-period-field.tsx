@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { LargeSlider } from '@/components/ui/large-slider'
 import { CONFIG, IS_STAKING_AVAILABLE } from '@/config/env'
 import { useBondFormContext } from '@/hooks/use-bond-form-context'
-import { SECOND_TO_TIME_UNIT } from '@/lib/constants'
+import { SECOND_TO_TIME_UNIT } from '@/lib/constants/constants'
 import { handleAmountInputChange } from '@/lib/utils'
 
 const UnbondingCooldownPeriodField = () => {

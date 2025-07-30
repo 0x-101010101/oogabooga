@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select'
 import { CONFIG, getChainIdConfig, type SupportedChainIds } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants/constants'
 import { isAppChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 

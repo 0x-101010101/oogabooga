@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Token } from '@/api/ob-api/types'
-import { BERA_EPSILON } from '@/lib/constants'
+import { BERA_EPSILON } from '@/lib/constants/constants'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {

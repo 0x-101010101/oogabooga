@@ -7,8 +7,8 @@ import {
 import { SankeyNodeLabel } from '@/components/token-route/sankey/nodes/sankey-node-label'
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import type { NodeDataPoint } from '@/components/token-route/sankey/types'
-import { useTokenIcons } from '@/hooks/use-token-icons'
 import { isEqualAddress } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
 
 interface SankeyNodeLabelsProps {
   nodes: NodeDataPoint[]
@@ -19,7 +19,7 @@ export const SankeyNodeLabels = ({
   nodes,
   sankeyWidth,
 }: SankeyNodeLabelsProps) => {
-  const { data } = useTokenIcons()
+  const tokens = useOBStore.use.tokenList()
   return (
     <g>
       {nodes.map((node) => {
@@ -28,9 +28,9 @@ export const SankeyNodeLabels = ({
         //@ts-ignore
         const text = node.symbol ?? ''
         const iconUrl =
-          data?.find((token) =>
+          tokens?.find((token) =>
             isEqualAddress(token.address, node.name as Address),
-          )?.iconUrl ?? DEFAULT_TOKEN_ICON
+          )?.tokenURI ?? DEFAULT_TOKEN_ICON
 
         const textProps = getTextProps(node, !!iconUrl)
 

@@ -10,19 +10,15 @@ const Confetti = () => {
   const setConfettiVisible = useOBStore.use.setConfettiVisible()
   const { documentDimension, windowDimension, isMobile } = usePageSize()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: ok
-  useEffect(() => {
-    if (isConfettiVisible) {
-      setConfettiVisible(false)
-    }
-  }, [])
-
   useEffect(() => {
     if (isConfettiVisible) {
       const timeout = setTimeout(() => {
         setConfettiVisible(false)
       }, 5000)
-      return () => clearTimeout(timeout)
+      return () => {
+        setConfettiVisible(false)
+        clearTimeout(timeout)
+      }
     }
   }, [isConfettiVisible, setConfettiVisible])
 

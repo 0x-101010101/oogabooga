@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs'
 import { IS_DEV_ENV } from '@/config/env'
-import { EXCLUDED_ERROR_MESSAGES } from '@/lib/constants'
+import { EXCLUDED_ERROR_MESSAGES } from '@/lib/constants/constants'
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,

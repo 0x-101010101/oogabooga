@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { toast } from '@/components/ui/use-toast'
-import { USER_REJECTED_ERROR_MESSAGE } from '@/lib/constants'
+import { USER_REJECTED_ERROR_MESSAGE } from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 
 type AddToWalletProps = {

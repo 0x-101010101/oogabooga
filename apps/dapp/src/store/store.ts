@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import type { Token, TradeToken } from '@/api/ob-api/types'
 import type { DcaControlTypes } from '@/app/twap/lib/types'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
-import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants/constants'
 import { getThemeByChainId, getThemeClassName } from '@/lib/theme'
 import type {
   AppTheme,
@@ -40,7 +40,6 @@ interface OBState {
   shownSwapReceiptIndex: number
   isFrozenTradeData: boolean
   isRefreshing: boolean
-  showDelegationPopup: boolean
   theme: AppTheme
 }
 
@@ -66,7 +65,6 @@ type OBAction = {
   setShownSwapReceiptIndex: (index: number) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
-  setShowDelegationPopup: (showDelegationPopup: boolean) => void
   setTheme: (theme: AppTheme) => void
   getThemeClassName: () => string
   initializeTheme: () => void
@@ -95,11 +93,8 @@ export const useStore = create<OBState & OBAction>(
       shownSwapReceiptIndex: -1,
       isFrozenTradeData: false,
       isRefreshing: false,
-      showDelegationPopup: false,
       theme: getThemeByChainId(DEFAULT_CHAIN_ID),
 
-      setShowDelegationPopup: (showDelegationPopup: boolean) =>
-        set(() => ({ showDelegationPopup })),
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),

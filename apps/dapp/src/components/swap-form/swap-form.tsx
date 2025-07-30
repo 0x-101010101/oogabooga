@@ -12,21 +12,15 @@ import TradeInfo from '@/components/trade-info/trade-info'
 import type { TradeData } from '@/hooks/trade-data/use-trade-data'
 import { useFeeExceedsAmount } from '@/hooks/use-fee-exceeds-amount'
 import { useFillFormWithSearchParams } from '@/hooks/use-fill-form-with-search-params'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwap } from '@/hooks/use-swap'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
-import { useTokenBalance } from '@/hooks/use-token-balance'
-import { useTokenUsdPrices } from '@/hooks/use-token-usd-prices'
+import { useSwapFormPriceData } from '@/hooks/use-swap-form-price-data'
 import {
   FEE_EXCEEDS_AMOUNT_MESSAGE,
   HIGH_PRICE_IMPACT_VALUE,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { TokenAmountControlTypes } from '@/lib/types'
-import {
-  formatBigIntTokenAmount,
-  formatWithSpaces,
-  getConversionRates,
-} from '@/lib/utils'
+import { formatBigIntTokenAmount, formatWithSpaces } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 
 type SwapFormProps = {
@@ -46,10 +40,9 @@ const SwapForm = ({
   gasEstimation,
   isFetching,
 }: SwapFormProps) => {
-  const swapForm = useSwapFormContext()
   useFillFormWithSearchParams()
 
-  const { chainId } = useObConfig()
+  const swapForm = useSwapFormContext()
 
   const fromTokenStyledAmount = swapForm.watch('fromTokenStyledAmount')
 
@@ -58,27 +51,14 @@ const SwapForm = ({
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  const { prices: usdPrices } = useTokenUsdPrices([fromToken, toToken])
-  const [fromTokenUsdPrice, toTokenUsdPrice] = [usdPrices?.[0], usdPrices?.[1]]
-
-  const { data: fromTokenBalance } = useTokenBalance({
-    token: fromToken,
-    enabled: !!chainId,
-  })
-  const { data: toTokenBalance } = useTokenBalance({
-    token: toToken,
-    enabled: !!chainId,
-  })
-
-  const [fromTokenConversionRate, toTokenConversionRate] = useMemo(() => {
-    if (!tradeData) return [undefined, undefined]
-
-    return getConversionRates(
-      tradeData?.swapPrice ?? 0,
-      fromToken.decimals,
-      toToken.decimals,
-    )
-  }, [fromToken.decimals, toToken.decimals, tradeData])
+  const {
+    fromTokenUsdPrice,
+    toTokenUsdPrice,
+    fromTokenBalance,
+    toTokenBalance,
+    fromTokenConversionRate,
+    toTokenConversionRate,
+  } = useSwapFormPriceData({ tradeData })
 
   const {
     isSufficientAllowance,

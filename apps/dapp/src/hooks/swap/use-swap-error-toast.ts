@@ -4,7 +4,7 @@ import {
   EXCLUDED_ERROR_MESSAGES,
   TRANSACTION_ERROR_MESSAGE,
   USER_REJECTED_ERROR_MESSAGE,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { isExcludedError } from '@/lib/utils'
 
 export const useSwapErrorToast = () => {

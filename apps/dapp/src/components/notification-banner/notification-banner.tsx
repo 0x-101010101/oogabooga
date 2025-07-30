@@ -8,7 +8,10 @@ import { useToast } from '@/components/ui/use-toast'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import { DEFAULT_HEADER_MESSAGE, MAX_LOADING_DURATION } from '@/lib/constants'
+import {
+  DEFAULT_HEADER_MESSAGE,
+  MAX_LOADING_DURATION,
+} from '@/lib/constants/constants'
 
 const HIDDEN_NOTIFICATION_MESSAGE =
   "We're aware of minor visual bugs affecting the Sankey diagram due to a recent Chrome update. We're actively working on a fix!"

@@ -1,10 +1,14 @@
+import { Suspense } from 'react'
 import PatternLayout from '@/components/layouts/pattern-layout'
-import SwapFormWrapper from '@/components/swap-form/swap-form-wrapper'
+import ContentLoader from '@/components/ob-loader/content-loader'
+import TradePage from '@/components/swap-form/trade-page'
 
 export default function Home() {
   return (
     <PatternLayout>
-      <SwapFormWrapper />
+      <Suspense fallback={<ContentLoader />}>
+        <TradePage />
+      </Suspense>
     </PatternLayout>
   )
 }

@@ -2,7 +2,7 @@ import type { DefaultError } from '@tanstack/query-core'
 import { useEffect } from 'react'
 import Toast from '@/components/toast/toast'
 import { useToast } from '@/components/ui/use-toast'
-import { DEFAULT_ERROR_MESSAGE } from '@/lib/constants'
+import { DEFAULT_ERROR_MESSAGE } from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 import type { ErrorType } from '@/lib/types'
 

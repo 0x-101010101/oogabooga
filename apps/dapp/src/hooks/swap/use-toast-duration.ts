@@ -1,7 +1,7 @@
 import {
   MAX_SUCCESS_TOAST_DURATION,
   SUCCESS_TOAST_DURATION,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 export const useToastDuration = () => {

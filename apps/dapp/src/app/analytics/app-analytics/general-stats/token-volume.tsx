@@ -6,7 +6,7 @@ import ObLoader from '@/components/ob-loader/ob-loader'
 import SortingHeader from '@/components/sorting-header/sorting-header'
 import TokenInfo from '@/components/token-info/token-info'
 import { usePageSize } from '@/hooks/use-page-size'
-import type { SortingType } from '@/lib/constants'
+import type { SortingType } from '@/lib/constants/constants'
 import {
   formatLargeNumber,
   formatUsd,

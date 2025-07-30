@@ -17,7 +17,7 @@ import {
   BONDED_TOKEN_AMOUNT_CONTROL_FIELD_NAMES,
   BONDED_TOKEN_AMOUNT_CONTROL_STYLED_FIELD_NAMES,
   type BondedTokenAmountControlTypes,
-} from '@/lib/constants'
+} from '@/lib/constants/constants'
 import { formatWithSpaces, handleAmountInputChange } from '@/lib/utils'
 
 type TokenAmountControlPops = {

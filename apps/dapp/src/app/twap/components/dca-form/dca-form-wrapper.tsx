@@ -7,7 +7,10 @@ import Confetti from '@/components/confeti/confetti'
 import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
 import { useTwap } from '@/hooks/twap/use-twap'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
-import { DEFAULT_DCA_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants'
+import {
+  DEFAULT_DCA_FROM_TOKEN,
+  DEFAULT_TO_TOKEN,
+} from '@/lib/constants/constants'
 import { useOBStore } from '@/store/store'
 
 const DcaFormWrapper = () => {

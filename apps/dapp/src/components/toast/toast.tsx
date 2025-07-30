@@ -6,7 +6,7 @@ import ExplorerLink from '@/components/explorer-link/explorer-link'
 import { AnalyticsIco } from '@/components/imgs/analytics'
 import { InfoIcon } from '@/components/imgs/info'
 import ObLoader from '@/components/ob-loader/ob-loader'
-import { TOAST_LABELS } from '@/lib/constants'
+import { TOAST_LABELS } from '@/lib/constants/constants'
 import type { ToastType } from '@/lib/types'
 
 type ToastProps = {

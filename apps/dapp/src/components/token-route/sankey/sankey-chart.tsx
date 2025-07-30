@@ -3,16 +3,20 @@ import { SankeyLinks } from '@/components/token-route/sankey/links/sankey-links'
 import { SankeyNodeLabels } from '@/components/token-route/sankey/nodes/sankey-node-labels'
 import { SankeyNodes } from '@/components/token-route/sankey/nodes/sankey-nodes'
 import Tooltip from '@/components/token-route/sankey/tooltip/tooltip'
-import { useSankey } from '@/hooks/sankey/use-sankey'
+import type {
+  LinkDataPoint,
+  NodeDataPoint,
+} from '@/components/token-route/sankey/types'
 import { useSankeyLinks } from '@/hooks/sankey/use-sankey-links'
 
 interface SankeyChartProps {
+  links: LinkDataPoint[]
+  nodes: NodeDataPoint[]
   width: number
   height: number
 }
 
-export const SankeyChart = ({ width, height }: SankeyChartProps) => {
-  const { nodes, links } = useSankey({ width, height })
+const SankeyChart = ({ links, nodes, width, height }: SankeyChartProps) => {
   const {
     activeIndexes,
     setActiveIndexes,
@@ -24,8 +28,6 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
     handleLegendMouseOver,
     sankeyHoverColors,
   } = useSankeyLinks({ links })
-
-  if (!nodes || !links) return null
 
   return (
     <div style={{ width }} id="sankey-chart-route">
@@ -57,3 +59,5 @@ export const SankeyChart = ({ width, height }: SankeyChartProps) => {
     </div>
   )
 }
+
+export default SankeyChart

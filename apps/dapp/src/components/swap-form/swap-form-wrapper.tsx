@@ -1,11 +1,8 @@
 'use client'
 
 import Confetti from '@/components/confeti/confetti'
-import TokenRoutes from '@/components/token-route/token-routes'
-import { useTokenNotifications } from '@/hooks/token-notifications/use-token-notifications'
+import TokenRoute from '@/components/token-route/token-route'
 import { useTradeData } from '@/hooks/trade-data/use-trade-data'
-import { useFetchLiquidityProviders } from '@/hooks/use-fetch-liquidity-providers'
-import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import SwapForm from './swap-form'
 
 const SwapFormWrapper = () => {
@@ -17,17 +14,8 @@ const SwapFormWrapper = () => {
     isFetching,
   } = useTradeData()
 
-  useFetchLiquidityProviders()
-  useFetchTokenList({})
-  useTokenNotifications()
-
   return (
-    <div
-      className="flex flex-1 justify-center items-center"
-      style={{
-        background: `url('/pattern.png') repeat black`,
-      }}
-    >
+    <div className="flex flex-1 justify-center items-center">
       <div className="flex flex-col lg:flex-row justify-center items-center">
         <div className="flex flex-col gap-1 px-2">
           <div className="flex flex-col lg:flex-row gap-3">
@@ -37,7 +25,7 @@ const SwapFormWrapper = () => {
               gasEstimation={gasEstimation}
               isFetching={isFetching || isLoading}
             />
-            <TokenRoutes isLoading={isLoading} />
+            <TokenRoute isLoading={isLoading} />
           </div>
         </div>
       </div>

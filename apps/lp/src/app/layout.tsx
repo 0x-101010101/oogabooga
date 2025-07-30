@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import type { ReactNode } from 'react'
@@ -7,8 +6,6 @@ import GoogleAnalytics from '@/components/google-analytics/google-analytics'
 import Bears from '@/components/lp/bears'
 import { Providers } from '@/components/providers/providers'
 import { CONFIG } from '@/config/env'
-
-const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Ooga Booga',
@@ -50,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <GoogleAnalytics />
-      <body className={inter.className}>
+      <body>
         <Providers>
           <div
             className="bg-slate-100 fullheight  z-0"

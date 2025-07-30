@@ -13,7 +13,7 @@ import type {
   Node,
   SankeyData,
 } from '@/components/token-route/sankey/types'
-import { Breakpoints } from '@/lib/constants'
+import { Breakpoints } from '@/lib/constants/constants'
 import type { RouteData } from '@/store/store'
 
 export const getSankeyGenerator = ({

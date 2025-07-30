@@ -2,7 +2,7 @@
 
 import ColorSettings from '@/components/token-route/color-settings/color-settings'
 import SadBera from '@/components/token-route/sankey/sad-bera'
-import { SankeyChart } from '@/components/token-route/sankey/sankey-chart'
+import { SankeyChartWrapper } from '@/components/token-route/sankey/sankey-chart-wrapper'
 import {
   Dialog,
   DialogContent,
@@ -38,7 +38,7 @@ const TokenRouteDialog = ({ open, setOpen }: TokenRouteDialogProps) => {
           <SadBera message="We haven't found any routes for this pair. Please try again later." />
         ) : (
           <div className="sankey-scrollbar w-full  flex flex-col justify-center overflow-x-scroll text-white py-6">
-            <SankeyChart width={width} height={height} />
+            <SankeyChartWrapper width={width} height={height} />
           </div>
         )}
       </DialogContent>

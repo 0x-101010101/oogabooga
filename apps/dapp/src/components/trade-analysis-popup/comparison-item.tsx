@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants'
+import { LIQUIDITY_PROVIDERS_LOGO } from '@/lib/constants/constants'
 import { formatSourceName, formatUsd } from '@/lib/utils'
 
 type ComparisonItemProps = {

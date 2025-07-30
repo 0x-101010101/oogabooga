@@ -2,7 +2,7 @@ import Link from 'next/link'
 import FooterLink from '@/components/footer/footer-link'
 import { Logo } from '@/components/imgs/logo'
 import SocialButtons from '@/components/social-buttons/social-buttons'
-import { FOOTER_LINKS } from '@/lib/constants'
+import { FOOTER_LINKS } from '@/lib/constants/constants'
 
 const Footer = () => {
   return (

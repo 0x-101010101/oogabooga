@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { VALIDATION_MESSAGES } from '@/lib/assets/validation-messages'
-import { DEFAULT_SLIPPAGE } from '@/lib/constants'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants/constants'
 import { useOBPersistedStore } from '@/store/persisted-store'
 
 type TwapSettingsDialog = {

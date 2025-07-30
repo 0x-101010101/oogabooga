@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { GetBalanceData } from 'wagmi/query'
-import { BERA_EPSILON } from '@/lib/constants'
+import { BERA_EPSILON } from '@/lib/constants/constants'
 import { formatBigIntTokenAmount, roundAmount } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { useSwapFormContext } from './use-swap-form-context'

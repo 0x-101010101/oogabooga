@@ -1,8 +1,9 @@
 'use client'
+
 import { ConnectButton, useAccountModal } from '@rainbow-me/rainbowkit'
 import { switchChain } from '@wagmi/core'
 import Image from 'next/image'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { type Chain, extractChain } from 'viem'
 import { useEnsName } from 'wagmi'
 import { Wallet } from '@/components/imgs/wallet'
@@ -12,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { DEFAULT_CHAIN, DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { usePageSize } from '@/hooks/use-page-size'
-import { BERANAMES_DOMAIN_END } from '@/lib/constants'
+import { BERANAMES_DOMAIN_END } from '@/lib/constants/constants'
 import { logger } from '@/lib/pino'
 import type { AllowedChainID } from '@/lib/types'
 import { isBeraChain } from '@/lib/utils'
@@ -29,168 +30,177 @@ type ObConnectButtonProps = {
 }
 
 const ObConnectButton = ({
-  showNativeBalance,
-  buttonClassName,
-  fullWidth,
+  showNativeBalance = false,
+  buttonClassName = '',
+  fullWidth = false,
   label,
-  hideTextXs,
-  connectedButtonClasses,
+  hideTextXs = false,
+  connectedButtonClasses = '',
   wrongNetworkLabel,
   customChainIds,
 }: ObConnectButtonProps) => {
   const { allowedChainIDs, address, chainId } = useObConfig()
   const { isMobile } = usePageSize()
+  const { accountModalOpen } = useAccountModal()
 
-  const allowedButtonChains =
-    ((customChainIds ? customChainIds : allowedChainIDs)?.map((chainId) =>
-      extractChain({
-        chains: appChains,
-        id: chainId ?? DEFAULT_CHAIN_ID,
-      }),
-    ) as Chain[]) ?? []
+  const allowedButtonChains = useMemo(() => {
+    const chainIds = customChainIds || allowedChainIDs
+    return (
+      (chainIds?.map((id) =>
+        extractChain({
+          chains: appChains,
+          id: id ?? DEFAULT_CHAIN_ID,
+        }),
+      ) as Chain[]) || []
+    )
+  }, [customChainIds, allowedChainIDs])
 
   const { data: ensName, isFetching: isEnsNameFetching } = useEnsName({
     address,
-    chainId: chainId,
+    chainId,
     query: {
-      enabled: !!chainId,
+      enabled: !!chainId && isBeraChain(DEFAULT_CHAIN_ID),
     },
   })
 
-  const beranamesDomain = ensName?.replace('.bera', BERANAMES_DOMAIN_END)
+  const beranamesDomain = useMemo(
+    () => ensName?.replace('.bera', BERANAMES_DOMAIN_END),
+    [ensName],
+  )
 
-  const { accountModalOpen } = useAccountModal()
+  const buttonClasses = useMemo(
+    () => (fullWidth ? `w-full ${buttonClassName}` : buttonClassName),
+    [fullWidth, buttonClassName],
+  )
 
-  //biome-ignore lint/correctness/useExhaustiveDependencies: ok
+  const shouldShowWalletIcon = useMemo(
+    () => isBeraChain(DEFAULT_CHAIN_ID) || (isMobile && hideTextXs),
+    [isMobile, hideTextXs],
+  )
+
   useEffect(() => {
-    if (accountModalOpen) {
+    if (accountModalOpen && beranamesDomain) {
       const profileTitleElement = document.getElementById('rk_profile_title')
-      if (profileTitleElement && beranamesDomain) {
+      if (profileTitleElement) {
         profileTitleElement.textContent = beranamesDomain
       }
     }
-  }, [accountModalOpen])
+  }, [accountModalOpen, beranamesDomain])
+
+  const switchToDefaultChain = async () => {
+    const defaultChainId = allowedChainIDs[0] ?? DEFAULT_CHAIN_ID
+    try {
+      await switchChain(config, { chainId: defaultChainId })
+    } catch (error) {
+      logger.error('Failed to switch chain:', error)
+    }
+  }
+
+  const isChainUnsupported = (chain: any) => {
+    if (chain?.unsupported) return true
+
+    if (allowedButtonChains?.length) {
+      return !allowedButtonChains.find(
+        (allowedChain) => chain?.id === allowedChain.id,
+      )
+    }
+
+    return false
+  }
+
+  const ConnectWalletButton = ({ onConnect }: { onConnect: () => void }) => (
+    <Button size="sm" className={buttonClasses} onClick={onConnect}>
+      {shouldShowWalletIcon && (
+        <Wallet
+          width={20}
+          height={20}
+          className="xl:mr-2"
+          fill={isBeraChain(DEFAULT_CHAIN_ID) ? undefined : 'black'}
+        />
+      )}
+      <span className={hideTextXs ? 'hidden lg:inline' : ''}>
+        Connect Wallet
+      </span>
+    </Button>
+  )
+
+  const SwitchNetworkButton = () => {
+    const networkName =
+      wrongNetworkLabel ||
+      `Switch network to ${allowedButtonChains[0]?.name ?? DEFAULT_CHAIN.name}`
+
+    return (
+      <Button className={buttonClasses} onClick={switchToDefaultChain}>
+        {networkName}
+      </Button>
+    )
+  }
+
+  const ConnectedAccountButton = ({
+    account,
+    onOpenAccountModal,
+  }: {
+    account: any
+    onOpenAccountModal: () => void
+  }) => {
+    const displayName = beranamesDomain || account.displayName
+
+    return (
+      <div style={{ display: 'flex', gap: 12 }}>
+        <div
+          onClick={onOpenAccountModal}
+          className={`flex flex-row h-[40px] cursor-pointer text-center bg-card xl:bg-transparent rounded-lg xl:rounded-none px-3 xl:px-0 justify-center items-center ${connectedButtonClasses}`}
+        >
+          {label && (
+            <p className="text-xs text-mainblack-foreground">{label}</p>
+          )}
+          <div className="flex flex-row gap-1">
+            {isEnsNameFetching ? (
+              <Skeleton className="h-[23px] w-[100px]" />
+            ) : (
+              <p className="font-medium text-[13px] xl:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
+                {displayName}
+              </p>
+            )}
+            <Image
+              width={20}
+              height={20}
+              src="/icons/dropdown-icon.svg"
+              alt="Dropdown"
+              className="hidden xl:flex"
+            />
+          </div>
+        </div>
+        {showNativeBalance && account.displayBalance && (
+          <span>{` (${account.displayBalance})`}</span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <ConnectButton.Custom>
       {({ account, chain, openAccountModal, openConnectModal, mounted }) => {
         const connected = mounted && account && chain
 
-        const switchToDefaultChain = async () => {
-          const defaultChainId = allowedChainIDs[0] ?? DEFAULT_CHAIN_ID
-          try {
-            await switchChain(config, { chainId: defaultChainId })
-          } catch (error) {
-            logger.error(error)
-          }
+        if (account && beranamesDomain) {
+          account.displayName = beranamesDomain
         }
 
-        if (account) {
-          account.displayName = beranamesDomain
-            ? beranamesDomain
-            : account.displayName
-        }
+        const containerStyle = fullWidth ? { width: '100%' } : {}
 
         return (
-          <div
-            {...(fullWidth
-              ? {
-                  style: {
-                    width: '100%',
-                  },
-                }
-              : {})}
-          >
-            {(() => {
-              if (!connected) {
-                return (
-                  <Button
-                    size="sm"
-                    className={
-                      fullWidth
-                        ? `w-full ${buttonClassName ?? ''}`
-                        : (buttonClassName ?? '')
-                    }
-                    onClick={openConnectModal}
-                  >
-                    {(isBeraChain(DEFAULT_CHAIN_ID) ||
-                      (isMobile && hideTextXs)) && (
-                      <Wallet
-                        width={20}
-                        height={20}
-                        className="xl:mr-2"
-                        fill={
-                          isBeraChain(DEFAULT_CHAIN_ID) ? undefined : 'black'
-                        }
-                      />
-                    )}
-                    <span className={hideTextXs ? `hidden lg:inline` : ''}>
-                      {!mounted ? 'Connecting...' : 'Connect Wallet'}
-                    </span>
-                  </Button>
-                )
-              }
+          <div style={containerStyle}>
+            {!connected && <ConnectWalletButton onConnect={openConnectModal} />}
 
-              if (
-                chain?.unsupported ||
-                (allowedButtonChains?.length
-                  ? allowedButtonChains.find(
-                      (allowedChain) => chain?.id === allowedChain.id,
-                    ) === undefined
-                  : false)
-              ) {
-                return (
-                  <Button
-                    className={
-                      fullWidth
-                        ? `w-full ${buttonClassName ?? ''}`
-                        : (buttonClassName ?? '')
-                    }
-                    onClick={switchToDefaultChain}
-                  >
-                    {wrongNetworkLabel
-                      ? wrongNetworkLabel
-                      : `Switch network to ${
-                          allowedButtonChains[0]?.name ?? DEFAULT_CHAIN.name
-                        }`}
-                  </Button>
-                )
-              }
+            {connected && isChainUnsupported(chain) && <SwitchNetworkButton />}
 
-              return (
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <div
-                    onClick={openAccountModal}
-                    className={`flex flex-row h-[40px] cursor-pointer text-center bg-card xl:bg-transparent rounded-lg xl:rounded-none px-3 xl:px-0 justify-center items-center ${connectedButtonClasses}`}
-                  >
-                    {label && (
-                      <p className="text-xs text-mainblack-foreground">
-                        {label}
-                      </p>
-                    )}
-                    <div className="flex flex-row gap-1">
-                      {isEnsNameFetching ? (
-                        <Skeleton className="h-[23px] w-[100px]" />
-                      ) : (
-                        <p className="font-medium text-[13px] xl:text-2xl text-white cursor-pointer text-secondary-foreground hover:text-primary">
-                          {account.displayName}{' '}
-                        </p>
-                      )}{' '}
-                      <Image
-                        width={20}
-                        height={20}
-                        src="/icons/dropdown-icon.svg"
-                        alt="Success"
-                        className="hidden xl:flex"
-                      />
-                    </div>
-                  </div>
-                  {showNativeBalance && account.displayBalance
-                    ? ` (${account.displayBalance})`
-                    : ''}
-                </div>
-              )
-            })()}
+            {connected && !isChainUnsupported(chain) && (
+              <ConnectedAccountButton
+                account={account}
+                onOpenAccountModal={openAccountModal}
+              />
+            )}
           </div>
         )
       }}

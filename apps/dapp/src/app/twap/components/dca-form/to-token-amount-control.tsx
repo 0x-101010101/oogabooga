@@ -9,7 +9,7 @@ import { TokenSelectButton } from '@/components/token-select/token-select-button
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { DEFAULT_FROM_TOKEN } from '@/lib/constants'
+import { DEFAULT_FROM_TOKEN } from '@/lib/constants/constants'
 import type { TokenAmountControlTypes } from '@/lib/types'
 import {
   formatBigIntTokenAmount,

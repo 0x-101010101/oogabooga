@@ -3,7 +3,7 @@ import { useState } from 'react'
 import ColorSettingsDialog from '@/components/token-route/color-settings/color-settings-dialog'
 import { Button } from '@/components/ui/button'
 import { usePageSize } from '@/hooks/use-page-size'
-import { Breakpoints } from '@/lib/constants'
+import { Breakpoints } from '@/lib/constants/constants'
 
 const ColorSettings = () => {
   const { breakpoint } = usePageSize()

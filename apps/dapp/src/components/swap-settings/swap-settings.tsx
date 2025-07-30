@@ -6,7 +6,7 @@ import SwapSettingsDialog from '@/components/swap-settings/swap-settings-dialog'
 import { Button } from '@/components/ui/button'
 import UpdateTradeDataButton from '@/components/update-trade-data-button/update-trade-data-button'
 import { usePageSize } from '@/hooks/use-page-size'
-import { Breakpoints } from '@/lib/constants'
+import { Breakpoints } from '@/lib/constants/constants'
 
 const SwapSettings = () => {
   const { breakpoint } = usePageSize()

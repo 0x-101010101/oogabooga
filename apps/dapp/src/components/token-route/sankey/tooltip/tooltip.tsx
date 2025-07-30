@@ -2,8 +2,8 @@ import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
 import type { LinkDataPoint } from '@/components/token-route/sankey/types'
-import { useTokenIcons } from '@/hooks/use-token-icons'
 import { formatLPName, isEqualAddress } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
 
 type TooltipProps = {
   activeIndexes?: number[]
@@ -12,7 +12,7 @@ type TooltipProps = {
 }
 
 const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
-  const { data } = useTokenIcons()
+  const tokensData = useOBStore.use.tokenList()
 
   const source = links.find(
     (link) =>
@@ -30,15 +30,15 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   )
 
   const sourceImg =
-    data?.find((token) =>
+    tokensData?.find((token) =>
       //@ts-ignore
       isEqualAddress(token.address, source?.source.name),
-    )?.iconUrl ?? DEFAULT_TOKEN_ICON
+    )?.tokenURI ?? DEFAULT_TOKEN_ICON
   const targetImg =
-    data?.find((token) =>
+    tokensData?.find((token) =>
       //@ts-ignore
       isEqualAddress(token.address, target?.target.name),
-    )?.iconUrl ?? DEFAULT_TOKEN_ICON
+    )?.tokenURI ?? DEFAULT_TOKEN_ICON
 
   const sourceX = 35
   const targetX = 140

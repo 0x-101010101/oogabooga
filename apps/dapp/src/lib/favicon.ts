@@ -5,7 +5,7 @@ import { DEFAULT_CHAIN_ID } from '@/config/env'
 export function getFaviconPath(): string {
   switch (DEFAULT_CHAIN_ID) {
     case hyperEvm.id:
-      return '/favicon-hl.ico'
+      return '/favicon-hl.png'
     case berachain.id:
       return '/favicon.ico'
     default:

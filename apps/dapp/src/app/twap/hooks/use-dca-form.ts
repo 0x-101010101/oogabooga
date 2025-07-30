@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
 import type { FrequencyType } from '@/app/twap/lib/types'
-import { DEFAULT_SLIPPAGE } from '@/lib/constants'
+import { DEFAULT_SLIPPAGE } from '@/lib/constants/constants'
 
 export type DcaFormFields = {
   fromTokenAmount: string

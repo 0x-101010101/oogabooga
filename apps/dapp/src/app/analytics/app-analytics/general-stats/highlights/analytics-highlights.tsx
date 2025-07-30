@@ -4,7 +4,7 @@ import type { AnalyticsFieldFormat } from '@/app/analytics/constant'
 import ObCard from '@/components/ob-card/ob-card'
 import ObLoader from '@/components/ob-loader/ob-loader'
 import { usePageSize } from '@/hooks/use-page-size'
-import { Breakpoints } from '@/lib/constants'
+import { Breakpoints } from '@/lib/constants/constants'
 
 type AnalyticsHighlightsProps = {
   data: Record<string, number>
