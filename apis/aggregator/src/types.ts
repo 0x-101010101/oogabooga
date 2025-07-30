@@ -1,0 +1,52 @@
+import { t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
+import { ChainId } from '@oogabooga/graph'
+import { CHAIN_ID } from './config'
+
+export const aggregatorIds = [
+  'hyperBloom',
+  'liquidSwap',
+  'openOcean',
+  'kyberSwap',
+  'glueX',
+  'oogaBooga',
+] as const
+
+export type AggregatorId = (typeof aggregatorIds)[number]
+
+export const AGGREGATORS_BY_CHAIN = {
+  [ChainId.HYPER_EVM]: [
+    'hyperBloom',
+    'openOcean',
+    'liquidSwap',
+    'kyberSwap',
+    'glueX',
+    'oogaBooga',
+  ],
+  [ChainId.BERACHAIN]: ['oogaBooga'],
+} as const satisfies Partial<Record<ChainId, AggregatorId[]>>
+
+export function tAggregatorSchema(chainId: ChainId) {
+  if (chainId === ChainId.HYPER_EVM) {
+    const aggregators = AGGREGATORS_BY_CHAIN[chainId]
+    const enumObject = Object.fromEntries(aggregators.map((agg) => [agg, agg]))
+    return t.Array(t.Enum(enumObject))
+  }
+
+  throw new Error(`ChainId ${chainId} not supported`)
+}
+
+export const querySwapSchema = t.Object({
+  tokenIn: tAddress(),
+  tokenOut: tAddress(),
+  amount: tBigIntInput({
+    exclusiveMinimum: 0,
+  }),
+  to: t.Optional(tAddress()),
+  maxSlippage: t.Numeric({ gt: 0, lte: 1, default: 0.01 }),
+  aggregators: t.Optional(tAggregatorSchema(CHAIN_ID)),
+})
+
+export type ChainAggregators<T extends ChainId = ChainId> =
+  T extends keyof typeof AGGREGATORS_BY_CHAIN
+    ? (typeof AGGREGATORS_BY_CHAIN)[T][number]
+    : never

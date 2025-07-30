@@ -1,0 +1,28 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "./apis/aggregator/Dockerfile"
+watchPatterns = [
+    "apis/aggregator/**",
+    "packages/**",
+    "!/*.md",
+    "bun.lock",
+    "package.json",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/health"
+sleepApplication = false
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"
+
+# [environments.pr.deploy]
+# sleepApplication = true
+# healthcheckPath = ""
+
+# [environments.pr.build]
+# dockerfilePath = "./infra/dummy/Dockerfile.api"
+
+[environments.production-testnet.deploy]
+sleepApplication = false

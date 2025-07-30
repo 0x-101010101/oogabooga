@@ -1,0 +1,36 @@
+import { ChainId } from '@oogabooga/graph'
+import { type AggregatorSupportedChainId, HYPERBLOOM_API_KEY } from '../config'
+import type { ChainAggregators } from '../types'
+import type { AggregatorConnector } from './base'
+import { HyperbloomConnector } from './hyperbloom/connector'
+import { KyberSwapConnector } from './kyberswap/connector'
+import { LiquidSwapConnector } from './liquid-swap/connector'
+import { OBRouterConnector } from './ob-router/connector'
+import { OpenOceanConnector } from './openocean/connector'
+
+export * from './base'
+
+export const CONNECTORS: Record<
+  AggregatorSupportedChainId,
+  Partial<
+    Record<ChainAggregators<AggregatorSupportedChainId>, AggregatorConnector>
+  >
+> = {
+  [ChainId.BERACHAIN]: {
+    oogaBooga: new OBRouterConnector(ChainId.BERACHAIN),
+  },
+  [ChainId.HYPER_EVM]: {
+    oogaBooga: new OBRouterConnector(ChainId.HYPER_EVM),
+    hyperBloom: new HyperbloomConnector(HYPERBLOOM_API_KEY),
+    liquidSwap: new LiquidSwapConnector(),
+    openOcean: new OpenOceanConnector(ChainId.HYPER_EVM),
+    kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
+  },
+}
+
+export function getConnector(
+  chainId: AggregatorSupportedChainId,
+  name: ChainAggregators<AggregatorSupportedChainId>,
+): AggregatorConnector | undefined {
+  return CONNECTORS[chainId]?.[name]
+}

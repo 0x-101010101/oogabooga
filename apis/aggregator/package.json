@@ -1,0 +1,38 @@
+{
+  "name": "@oogabooga/aggregator-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OogaBooga Aggregator API",
+  "keywords": [
+    "aggregator",
+    "api"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xoogabooga/oogabooga.git",
+    "directory": "apis/aggregator"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w",
+    "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
+    "start-debug": "bun --inspect-brk src/index.ts"
+  },
+  "dependencies": {
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/router-api": "workspace:*",
+    "viem": "2.33.0"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "exports": {
+    "./types": "./src/types.ts"
+  }
+}

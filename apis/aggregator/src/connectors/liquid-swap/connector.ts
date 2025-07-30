@@ -1,0 +1,101 @@
+import {
+  reliableFetchJson,
+  type SafePromise,
+  safeError,
+  safeResult,
+  safeTimeoutPromise,
+} from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
+import { formatUnits } from 'viem'
+import { DEFAULT_TIMEOUT } from '../../config'
+import type {
+  AggregatorConnector,
+  SwapQuoteParams,
+  SwapQuoteResponse,
+} from '../base'
+import { liquidSwapQuoteResponseSchema } from './types'
+
+export class LiquidSwapConnector implements AggregatorConnector {
+  name = 'liquidSwap' as const
+  private readonly baseUrl = 'https://api.liqd.ag'
+
+  async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
+    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+
+    const queryParams = new URLSearchParams({
+      tokenIn: tokenIn,
+      tokenOut: tokenOut,
+      amountIn: formatUnits(amount, 18).toString(), // replace with actual decimals if needed
+      multihop: 'true', // TODO: make sure this doesnt bust on gas
+      slippage: (maxSlippage * 100).toString(),
+    })
+
+    const requestUrl = `${this.baseUrl}/v2/route?${queryParams}`
+    logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
+
+    const [timeoutErr, fetchRes] = await safeTimeoutPromise(
+      reliableFetchJson(liquidSwapQuoteResponseSchema, new Request(requestUrl)),
+      DEFAULT_TIMEOUT,
+    )
+
+    if (timeoutErr) {
+      const result = `[${this.name}]: Swap request timed out`
+      logger.warning(result, {
+        tokenIn,
+        tokenOut,
+        amount,
+        to,
+      })
+      return safeError(timeoutErr)
+    }
+
+    const [err, res] = fetchRes
+
+    if (err) {
+      const res = `[${this.name}]: Swap request timed out failure on internal router`
+      logger.warning(res, {
+        tokenIn,
+        tokenOut,
+        amount,
+        to,
+      })
+      return safeError(err)
+    }
+
+    if (!res.success) {
+      const msg = `[${this.name}]: Swap request failed, success is false`
+      logger.warning(msg, {
+        tokenIn,
+        tokenOut,
+        amount,
+        to,
+      })
+      return safeError(new Error('Response unsuccessful'))
+    }
+
+    const priceImpact = Number.parseFloat(res.averagePriceImpact)
+
+    const hopSwaps = res.execution.details.hopSwaps.flat()
+    logger.debug(`[${this.name}]: Hop swaps: ${JSON.stringify(hopSwaps)}`)
+
+    const totalFee = hopSwaps.reduce((acc, hop) => {
+      return acc + hop.fee
+    }, 0)
+
+    logger.debug(`[${this.name}]: Total fee: ${totalFee}`)
+
+    return safeResult({
+      status: 'Success',
+      amountIn: amount,
+      amountOut: hopSwaps[hopSwaps.length - 1].amountOut,
+      priceImpact,
+      fee: BigInt(totalFee),
+      gas: 0n, // TODO: estimate gas
+      route: hopSwaps,
+      routerAddr: res.execution.to,
+      calldata: res.execution.calldata,
+      hasExecutionArgs: !!(res.execution.to && res.execution.calldata),
+      aggregator: this.name,
+    })
+  }
+}
