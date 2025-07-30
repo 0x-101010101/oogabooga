@@ -41,7 +41,7 @@ export class BrownFiV2Extractor {
   private priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
-  readonly acceptableStaleness = 3_000 // 3 s
+  readonly acceptableStaleness = 5_000 // 5 s
 
   /// @param client
   /// @param factories list of supported factories

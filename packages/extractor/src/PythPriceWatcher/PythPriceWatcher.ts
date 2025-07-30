@@ -36,10 +36,15 @@ export class PythPriceWatcher extends PriceWatcher<
   }
 
   public updateLastUpdate(priceRes: z.infer<typeof PriceResSchema>) {
-    const publishTime = priceRes.parsed[0]
+    const response = priceRes.parsed[0]
 
-    if (publishTime) {
-      this.lastUpdateTime = priceRes.parsed[0].price.publish_time
+    if (response) {
+      const newPublishTime = response.price.publish_time
+
+      // Only update if the new publish time is more recent than the current lastUpdateTime
+      if (!this.lastUpdateTime || newPublishTime > this.lastUpdateTime) {
+        this.lastUpdateTime = newPublishTime
+      }
     }
   }
 }
