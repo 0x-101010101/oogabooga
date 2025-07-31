@@ -238,7 +238,7 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
       return 'eventIgnore'
     }
 
-    const { args, eventName } = decodeEventLog({
+    const { eventName } = decodeEventLog({
       abi: WoofiEventsAbi,
       data: log.data,
       topics: log.topics,
@@ -246,20 +246,6 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
 
     switch (eventName) {
       case 'WooSwap': {
-        const { fromToken, toToken } = args
-
-        // Get token states for both tokens involved in the swap
-        const fromTokenState = this.tokenState.get(fromToken)
-        const toTokenState = this.tokenState.get(toToken)
-
-        if (!fromTokenState || !toTokenState) {
-          logger.warning('Woofi Extractor: Unknown tokens in WooSwap event', {
-            fromToken,
-            toToken,
-          })
-          return 'eventIgnore'
-        }
-        // Handle successful swap
         this.pollPoolStates()
         return log.removed ? 'eventRemoved' : 'eventKnown'
       }
