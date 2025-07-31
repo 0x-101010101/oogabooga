@@ -1,5 +1,5 @@
 {
-  "name": "@oogabooga/ooga-bucks-admin",
+  "name": "@oogabooga/admin",
   "version": "0.1.0",
   "private": true,
   "scripts": {

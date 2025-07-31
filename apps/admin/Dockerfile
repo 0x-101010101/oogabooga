@@ -14,6 +14,6 @@ ENV NEXT_PUBLIC_ENV_VARIANT=$NEXT_PUBLIC_ENV_VARIANT
 
 RUN printenv > .env
 
-RUN bun turbo build --filter @oogabooga/ooga-bucks-admin
+RUN bun turbo build --filter @oogabooga/admin
 
-CMD bun turbo start --filter @oogabooga/ooga-bucks-admin -- -p $PORT
+CMD bun turbo start --filter @oogabooga/admin -- -p $PORT

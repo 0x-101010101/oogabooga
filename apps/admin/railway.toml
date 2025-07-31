@@ -1,8 +1,8 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apps/ooga-bucks-admin/Dockerfile"
+dockerfilePath = "./apps/admin/Dockerfile"
 watchPatterns = [
-    "apps/ooga-bucks-admin/**",
+    "apps/admin/**",
     "packages/**",
     "!/*.md",
     "bun.lock",
