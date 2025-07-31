@@ -47,6 +47,7 @@ import {
   PendleSYRPool,
   type RToken,
   StablePairRPool,
+  StHypeRPool,
   UniV3Pool,
   ValantisRPool,
   WeBeraRPool,
@@ -88,6 +89,7 @@ import {
   PendleMarketPoolCode,
   PendleSYPoolCode,
   type PoolCode,
+  STHypePoolCode,
   UniV3PoolCode,
   ValantisPoolCode,
   VelodromePoolCode,
@@ -130,8 +132,9 @@ enum PoolTypeIndex {
   WooFi = 32,
   CurveV2 = 33,
   BrownFiV2 = 34,
-  ERC4626 = 37,
   KHype = 36,
+  ERC4626 = 37,
+  STHype = 38,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -765,6 +768,13 @@ export function serializePoolsBinary(
         stream.bigUInt(p.maxStakeAmount, p.address, 'maxStakeAmount')
         stream.bigUInt(p.totalSlashing, p.address, 'totalSlashing')
         stream.bigUInt(p.totalRewards, p.address, 'totalRewards')
+      } else if (pc instanceof STHypePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.STHype)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1008,6 +1018,9 @@ export function deserializePoolsBinary(
         pools[i++] = new KHypePoolCode(readKHypePool(stream, tokensArray))
         break
       }
+      case PoolTypeIndex.STHype:
+        pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
+        break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -2012,6 +2025,17 @@ function readKHypePool(
     totalSlashing,
     totalRewards,
   )
+}
+
+function readSTHypePool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): StHypeRPool {
+  const stakingManager = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  return new StHypeRPool(stakingManager, token0, token1)
 }
 
 export function comparePoolArrays(

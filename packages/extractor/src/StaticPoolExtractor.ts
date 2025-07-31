@@ -2,19 +2,27 @@ import { logger } from '@oogabooga/core/logger'
 import {
   containsToken,
   type PoolCode,
+  STHypePoolCode,
   type Token,
   YBeraPoolCode,
 } from '@oogabooga/graph'
-import { YBERAPool } from '@oogabooga/graph/tines'
+import { StHypeRPool, YBERAPool } from '@oogabooga/graph/tines'
 import type { TokenManager } from 'src'
 import type { Address } from 'viem'
 
 // Add more in the future with type union
-type StaticPoolMetadata = {
-  type: 'YBERA'
-  WBERA: Address
-  YBERA: Address
-}
+type StaticPoolMetadata =
+  | {
+      type: 'YBERA'
+      WBERA: Address
+      YBERA: Address
+    }
+  | {
+      type: 'STHYPE'
+      WHYPE: Address
+      STHYPE: Address
+      stakingManager: Address
+    }
 
 export interface FactoryStaticPool {
   poolMetadata: StaticPoolMetadata[]
@@ -56,6 +64,26 @@ export class StaticPoolExtractor {
 
           this.pools.push(
             new YBeraPoolCode(new YBERAPool(token0.toRToken, token1.toRToken)),
+          )
+          break
+        }
+        case 'STHYPE': {
+          const token0 = this.tokenManager.getKnownToken(metadata.WHYPE)
+          const token1 = this.tokenManager.getKnownToken(metadata.STHYPE)
+          if (!token0 || !token1) {
+            throw new Error(
+              `Missing token for stHYPE pool: ${metadata.WHYPE} or ${metadata.STHYPE}`,
+            )
+          }
+
+          this.pools.push(
+            new STHypePoolCode(
+              new StHypeRPool(
+                metadata.stakingManager,
+                token0.toRToken,
+                token1.toRToken,
+              ),
+            ),
           )
           break
         }

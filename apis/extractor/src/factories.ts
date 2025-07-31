@@ -38,6 +38,7 @@ import {
   ORIBGT,
   OSBGT,
   routeGasEstimates,
+  ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
@@ -343,13 +344,26 @@ export function factoryObric(chainId: ObricSupportedChainId): FactoryObric {
   }
 }
 
-export function factoryStaticPools(): FactoryStaticPool {
+export function factoryStaticPoolsBeraChain(): FactoryStaticPool {
   return {
     poolMetadata: [
       {
         type: 'YBERA',
         WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
         YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
+      },
+    ],
+  }
+}
+
+export function factoryStaticPoolsHyperEvm(): FactoryStaticPool {
+  return {
+    poolMetadata: [
+      {
+        type: 'STHYPE',
+        WHYPE: WNATIVE_ADDRESS[ChainId.HYPER_EVM],
+        STHYPE: ST_HYPE_ADDRESS[ChainId.HYPER_EVM],
+        stakingManager: '0xB96f07367e69e86d6e9C3F29215885104813eeAE',
       },
     ],
   }

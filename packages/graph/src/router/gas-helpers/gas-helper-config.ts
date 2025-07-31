@@ -70,6 +70,7 @@ export const routeIds = [
   'BROWNFI_V2_SWAP',
   'eWBERA4_DEPOSIT',
   'eWBERA4_REDEEM',
+  'STHYPE_DEPOSIT',
 ] as const
 
 export type RouteIds = (typeof routeIds)[number]
@@ -144,6 +145,7 @@ export const routeGasEstimates: { [key in (typeof routeIds)[number]]: number } =
     BROWNFI_V2_SWAP: 530776,
     eWBERA4_DEPOSIT: 195974,
     eWBERA4_REDEEM: 249304,
+    STHYPE_DEPOSIT: 153867,
   }
 
 export function getExecutorPathId(
