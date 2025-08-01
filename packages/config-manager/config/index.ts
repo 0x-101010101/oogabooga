@@ -156,19 +156,19 @@ const nonProdRouterConfig = {
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
-    newPricing: true,
+    newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
       getAddress(x),
     ),
     gasLimit: 2_000_000,
-    newPricing: true,
+    newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
-    newPricing: true,
+    newPricing: false,
   },
 }
 

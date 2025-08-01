@@ -140,6 +140,10 @@ const tradeMetadata = (options?: ObjectOptions) =>
       }),
       price: t.Number({ example: 280 }),
       priceImpact: t.Number({ example: -0.025 }),
+      gasPrice: t.Number({
+        example: 100000,
+        description: 'Price per unit of gas for the transaction',
+      }),
       gas: t.Number({
         example: 100000,
         description: 'Gas required for the transaction',
