@@ -1,4 +1,9 @@
-import { commonConfigs, feeRelayerConfigs, sourceChainConfigs } from './config'
+import {
+  commonConfigs,
+  feeRelayerConfigs,
+  routerConfig,
+  sourceChainConfigs,
+} from './config'
 import type { NodeEnv } from './env-vars'
 import type {
   CommonConfigSupportedChainId,
@@ -25,3 +30,8 @@ export const getFeeRelayerConfig = (
   chainId: FeeRelayerChainId,
   environment: NodeEnv,
 ) => feeRelayerConfigs[environment][chainId]
+
+export const getRouterConfig = (
+  chainId: SupportedChainId,
+  environment: NodeEnv,
+) => routerConfig[environment][chainId]

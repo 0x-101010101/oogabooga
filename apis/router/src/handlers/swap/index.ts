@@ -4,7 +4,6 @@ import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { SwapService } from '@oogabooga/router'
 import {
   ALL_TOKENS_AS_BASE,
-  BLACKLIST_POOLS,
   CHAIN_ID,
   COMPETITOR_FEE_ENABLED,
   ENABLE_CACHE,
@@ -12,6 +11,7 @@ import {
   IS_PROD,
   MAX_TIME_WITHOUT_NETWORK_UPDATE,
   OB_FLOW,
+  ROUTER_CONFIG,
   redis,
 } from '../../config'
 import swapRequestStatistics, {
@@ -101,7 +101,7 @@ export const swapController = new Elysia({
           maxSlippage: maxSlippage ?? 0.02,
           referralCode: 1,
           liquidityProviders,
-          poolBlacklist: BLACKLIST_POOLS,
+          routerConfig: ROUTER_CONFIG,
           gasPrice,
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,

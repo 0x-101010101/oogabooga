@@ -1,5 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
+import type { RouterConfig } from '../config/'
 import {
   Graph,
   type MultiRoute,
@@ -94,9 +95,9 @@ export function findMultiRouteExactIn(
   amountIn: bigint | number,
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
+  routerConfig: RouterConfig,
   gasPrice?: number,
   flows?: number | number[],
-  isProd?: boolean,
 ): MultiRoute {
   if (Number(amountIn) <= 0) return NoWayMultiRoute(from, to)
 
@@ -107,7 +108,14 @@ export function findMultiRouteExactIn(
 
   let g: Graph
   try {
-    g = new Graph(pools, from, baseTokenOrNetworks, gasPrice, 1000, isProd)
+    g = new Graph(
+      pools,
+      from,
+      baseTokenOrNetworks,
+      gasPrice,
+      1000,
+      routerConfig.newPricing,
+    )
   } catch (e) {
     logger.error(
       `error while creating graph for exactIn, attempting to swap ${amountIn} from ${from.symbol} to ${to.symbol}`,
@@ -120,9 +128,9 @@ export function findMultiRouteExactIn(
   let bestFlowNumber: number = defaultFlowNumber
   try {
     if (flows !== undefined)
-      return g.findBestRouteExactIn(from, to, amountIn, flows)
+      return g.findBestRouteExactIn(from, to, amountIn, flows, routerConfig)
 
-    outSingle = g.findBestRouteExactIn(from, to, amountIn, 1)
+    outSingle = g.findBestRouteExactIn(from, to, amountIn, 1, routerConfig)
 
     // Possible optimization of timing
     // if (g.findBestPathExactIn(from, to, amountIn/100 + 10_000, 0)?.gasSpent === 0) return outSingle
@@ -142,7 +150,13 @@ export function findMultiRouteExactIn(
   }
 
   try {
-    const outMulti = g.findBestRouteExactIn(from, to, amountIn, bestFlowNumber)
+    const outMulti = g.findBestRouteExactIn(
+      from,
+      to,
+      amountIn,
+      bestFlowNumber,
+      routerConfig,
+    )
     // Use outMulti if outSingle doesn't work
     if (!outSingle) return outMulti
 
@@ -231,6 +245,7 @@ export function findSingleRouteExactIn(
   amountIn: bigint | number,
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
+  routerConfig: RouterConfig,
   gasPrice?: number,
   isProd?: boolean,
 ): MultiRoute {
@@ -247,7 +262,7 @@ export function findSingleRouteExactIn(
     isProd,
   )
 
-  const out = g.findBestRouteExactIn(from, to, amountIn, 1)
+  const out = g.findBestRouteExactIn(from, to, amountIn, 1, routerConfig)
   return out
 }
 

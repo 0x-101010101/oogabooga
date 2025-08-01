@@ -4,6 +4,7 @@ import {
   findMultiRouteExactIn,
   RouteStatus,
 } from '../../src/tines/index.js'
+import { defaultRouterConfig } from './utils.js'
 
 // Reason of fail: too big Gas price
 it('real fail from production 1', () => {
@@ -41,6 +42,7 @@ it('real fail from production 1', () => {
     1000000,
     [pool1, pool2],
     token1,
+    defaultRouterConfig,
     750000000000, // 750 GWei
   )
 

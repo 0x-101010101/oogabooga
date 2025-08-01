@@ -20,6 +20,7 @@ import {
   serializePoolsBinary,
   type Type,
 } from '@oogabooga/graph'
+import type { RouterConfig } from '@oogabooga/graph/config'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
 import type { Address } from 'viem'
@@ -44,7 +45,7 @@ type SwapCacheKeyParams = {
   poolBlacklist: Address[]
 }
 
-type RouteResult = {
+export type RouteResult = {
   route: MultiRouteOB
   bestCompetitorAmountOut: bigint
   competitors: CompetitorOutcomes
@@ -138,11 +139,12 @@ export class SwapService {
     executorAddress,
     maxSlippage,
     referralCode,
+    routerConfig,
     to,
     liquidityProviders,
     config,
     gasPrice,
-    poolBlacklist,
+    additionalPoolBlacklist,
   }: {
     tokenIn: Type
     tokenOut: Type
@@ -152,13 +154,17 @@ export class SwapService {
     maxSlippage: number
     referralCode: number
     gasPrice: number
+    routerConfig: RouterConfig
     to?: Address | undefined
     liquidityProviders?: ChainLiquidityProviders[] | undefined
     config?: PoolFetcherConfig
-    poolBlacklist?: Address[]
+    additionalPoolBlacklist?: Address[]
   }): Promise<RouteFail | RouteSuccessWithExecution | RouteSuccess> {
     const { pools: poolCodesMap, poolsArray } =
       this.extractorClient.getKnownPoolsForTokens(tokenIn, tokenOut, config)
+    const poolBlacklist = routerConfig.blacklistPools.concat(
+      additionalPoolBlacklist ?? [],
+    )
 
     const nativeProvider = new NativeWrapProvider(this.chainId)
 
@@ -201,10 +207,10 @@ export class SwapService {
               amountIn,
               tokenOut,
               gasPrice,
+              routerConfig,
               liquidityProviders,
               obFlow: config?.obFlow,
               poolBlacklist,
-              isProd: this.isProd,
               enableCompetitorFee: config?.enableCompetitorFee,
             },
           ])
@@ -231,10 +237,10 @@ export class SwapService {
           amountIn,
           tokenOut,
           gasPrice,
+          routerConfig,
           liquidityProviders,
           config?.obFlow,
           poolBlacklist,
-          this.isProd,
           config?.enableCompetitorFee,
         )
       }

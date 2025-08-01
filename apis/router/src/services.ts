@@ -16,7 +16,6 @@ import {
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
-  ROUTER_CONFIG,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   workerPath,
@@ -29,12 +28,10 @@ export const workerPool = workerpool.pool(workerPath, {
   minWorkers: MIN_WORKERS,
   maxWorkers: NUM_WORKERS,
   emitStdStreams: false,
-  // @ts-ignore
   onCreateWorker: (arg) => {
     logger.info('Worker created')
     return arg
   },
-  // @ts-ignore
   onTerminateWorker: (arg) => {
     logger.info('Worker terminated')
     return arg
@@ -53,7 +50,4 @@ export const extractorClient = new ExtractorClient({
   broadcastUrl: BROADCAST_URL,
 })
 
-export const priceProvider = new PriceProvider(
-  extractorClient,
-  ROUTER_CONFIG[CHAIN_ID],
-)
+export const priceProvider = new PriceProvider(extractorClient)

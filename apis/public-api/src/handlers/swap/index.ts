@@ -12,13 +12,13 @@ import {
   ALL_TOKENS_AS_BASE,
   CHAIN_ID,
   COMPETITOR_FEE_ENABLED,
-  DEFAULT_BLACKLIST_POOLS,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
   IS_PROD,
   OB_FLOW,
   ROUTER_ADDRESS,
+  ROUTER_CONFIG,
   redis,
 } from '../../config'
 import { extractorClient, workerPool } from '../../providers'
@@ -89,9 +89,8 @@ const app = new Elysia({
           to: query.to,
           liquidityProviders,
           gasPrice,
-          poolBlacklist: DEFAULT_BLACKLIST_POOLS.concat(
-            query.poolBlacklist ?? [],
-          ),
+          routerConfig: ROUTER_CONFIG,
+          additionalPoolBlacklist: query.poolBlacklist,
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
             enableCompetitorFee: COMPETITOR_FEE_ENABLED,

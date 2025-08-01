@@ -58,15 +58,8 @@ export const workerPath =
 
 export const IS_PROD = NODE_ENV === 'production'
 
-export const ROUTER_CONFIG: Record<number, Record<string, unknown>> = {
-  // [ChainId.BSC]: {
-  //   experimantalPriceIncrementalMode: true, // Only prices of changed pools are recalculated
-  //   checkPricesIncrementalModeCorrectness: true, // if experimantalPriceIncrementalMode then make correctness check (resourcefull)
-  // },
-}
-
 export const redis = new ioredis.Redis(REDIS_URL)
 
 export const OB_FLOW = undefined
 
-export const BLACKLIST_POOLS = routerConfig[CHAIN_ID].blacklistPools
+export const ROUTER_CONFIG = routerConfig[NODE_ENV][CHAIN_ID]

@@ -18,6 +18,7 @@ import {
   checkRoute,
   chooseRandomTokensForSwap,
   createNetwork,
+  defaultRouterConfig,
   expectCloseValues,
   getRandom,
   MAX_POOL_IMBALANCE,
@@ -165,6 +166,7 @@ it(`Multirouter for ${network.tokens.length} tokens and ${network.pools.length} 
       amountIn,
       network.pools,
       tBase,
+      defaultRouterConfig,
       gasPrice,
     )
     checkRoute(route, network, t0, t1, amountIn, tBase, gasPrice)
@@ -192,6 +194,7 @@ it(`Multirouter-100 for ${network.tokens.length} tokens and ${network.pools.leng
       amountIn,
       network.pools,
       tBase,
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -224,6 +227,7 @@ it('Multirouter path quantity check', () => {
         amountIn,
         network.pools,
         tBase,
+        defaultRouterConfig,
         gasPrice,
         s,
       )
@@ -246,7 +250,15 @@ function makeTestForTiming(tokens: number, density: number, tests: number) {
       const amountIn = getRandom(rnd, 1e6, 1e24)
       const gasPrice = getBasePrice(network2, tBase)
 
-      findMultiRouteExactIn(t0, t1, amountIn, network2.pools, tBase, gasPrice)
+      findMultiRouteExactIn(
+        t0,
+        t1,
+        amountIn,
+        network2.pools,
+        tBase,
+        defaultRouterConfig,
+        gasPrice,
+      )
     }
   })
 }
@@ -279,6 +291,7 @@ it(`Singlerouter for ${network.tokens.length} tokens and ${network.pools.length}
       amountIn,
       network.pools,
       tBase,
+      defaultRouterConfig,
       gasPrice,
     )
     expect(route.amountOut).toBeLessThanOrEqual(route2.amountOut * 1.001)

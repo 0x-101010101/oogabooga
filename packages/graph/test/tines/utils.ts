@@ -19,6 +19,12 @@ import {
   StableSwapRPool,
 } from '../../src/tines/index.js'
 
+export const defaultRouterConfig = {
+  gasLimit: undefined,
+  newPricing: false,
+  blacklistPools: [],
+}
+
 const MIN_TOKEN_PRICE = 1e-6
 const MAX_TOKEN_PRICE = 1e6
 const STABLE_TOKEN_PRICE = 1

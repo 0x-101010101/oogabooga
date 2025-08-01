@@ -1,8 +1,10 @@
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
+import type { RouterConfig } from '../config'
 import {
   calculateGasMargin,
   getTradeGasUnitEstimation,
@@ -142,6 +144,11 @@ export class Edge {
     this.spentGas = 0
     this.spentGasNew = 0
     this.bestEdgeIncome = 0
+  }
+
+  toVertice(): Vertice | null {
+    if (this.amountInPrevious === 0) return null
+    return this.direction ? this.vert1 : this.vert0
   }
 
   cleanTmpData() {
@@ -482,8 +489,7 @@ export class Vertice {
     this.checkLine = -1
   }
 
-  getNeibour(e?: Edge) {
-    if (!e) return undefined
+  getNeibour(e: Edge) {
     return e.vert0 === this ? e.vert1 : e.vert0
   }
 
@@ -519,7 +525,7 @@ export class Graph {
     baseTokenOrNetworks: RToken | NetworkInfo[],
     gasPriceSingleNetwork?: number,
     minPriceLiquidity = 0,
-    isProd = true,
+    newPricing = false,
   ) {
     const networks: NetworkInfo[] = Array.isArray(baseTokenOrNetworks)
       ? baseTokenOrNetworks
@@ -547,10 +553,10 @@ export class Graph {
 
     const startV = this.getVert(start)
     if (startV !== undefined) {
-      if (isProd) {
-        this.setPricesStable(startV, 1, networks, minPriceLiquidity)
-      } else {
+      if (newPricing) {
         this.setPricesStableEnhanced(startV, 1, networks, minPriceLiquidity)
+      } else {
+        this.setPricesStable(startV, 1, networks, minPriceLiquidity)
       }
     }
   }
@@ -1643,11 +1649,20 @@ export class Graph {
     return p
   }
 
+  calcTotalGasUsed(): { totalGasUsed: number; edgeCount: number } {
+    const edgesUsed = this.vertices.flatMap((v) => v.getOutputEdges())
+    return {
+      totalGasUsed: _.sum(edgesUsed.map((e) => e.spentGas)),
+      edgeCount: edgesUsed.length,
+    }
+  }
+
   findBestRouteExactIn(
     from: RToken,
     to: RToken,
     amountIn: bigint | number,
     mode: number | number[],
+    routerConfig: RouterConfig,
   ): MultiRoute {
     let amountInBI: bigint
     if (typeof amountIn === 'bigint') {
@@ -1698,8 +1713,14 @@ export class Graph {
 
     this.removeEdgesWithLowFlow(0.001)
 
-    const fromVert = this.getVert(from) as Vertice
-    const toVert = this.getVert(to) as Vertice
+    if (routerConfig.gasLimit) {
+      this.removeEdgesExceedingGas(routerConfig.gasLimit)
+    }
+
+    const fromVert = this.getVert(from)
+    const toVert = this.getVert(to)
+    invariant(fromVert && toVert, 'Invalid vertices')
+
     this.edges.forEach((e) => e.pool.cleanTmpData())
     const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert)
     // this.edges.forEach((e) => e.pool.cleanTmpData())
@@ -1918,35 +1939,134 @@ export class Graph {
       : { vert: e.vert1, amount: e.amountOutPrevious }
   }
 
+  edgeTo(e: Edge): { vert: Vertice; amount: number } | undefined {
+    if (e.amountInPrevious === 0) return undefined
+    return e.direction
+      ? { vert: e.vert0, amount: e.amountInPrevious }
+      : { vert: e.vert1, amount: e.amountOutPrevious }
+  }
+
   // Removes all edges that have lesser than minFraction portion of vertex output liquidity
   // Such edges can appear as an accumulation of forward and backward streams
   // They spend more gas than provide slippage reduction
   // They confuse users
   // Also, route processor can fail trying to process them
   removeEdgesWithLowFlow(minFraction: number): number {
-    const weakEdgeList: Edge[] = []
-    this.vertices.forEach((v) => {
+    const weakEdgeList = this.vertices.flatMap((v) => {
       const outEdges = v.getOutputEdges()
-      if (outEdges.length <= 1) return
+      if (outEdges.length <= 1) return []
+
       const amounts = outEdges.map((e) => {
         const data = this.edgeFrom(e)
-        if (data !== undefined) return data.amount
-        logger.error('Tines: Internal Error 1123')
-        return undefined
-      }) as number[]
-      const totalOut = amounts.reduce((a, b) => {
-        a += b
-        return a
-      }, 0)
-      outEdges.forEach((e, i) => {
-        if ((amounts[i] as number) / totalOut < minFraction)
-          weakEdgeList.push(e)
+        invariant(data, 'Tines: Internal Error 1123')
+        return data.amount
       })
+
+      const totalOut = _.sum(amounts)
+
+      const weakEdges = _.zip(outEdges, amounts)
+        .filter(([, amount]) => amount / totalOut < minFraction)
+        .map(([e]) => e)
+
+      return weakEdges
     })
-    weakEdgeList.forEach((e) => {
-      e.canBeUsed = false
+
+    const removedEdgesCount = _.sum(
+      weakEdgeList.map((e) => {
+        // Applying stateful operations
+        e.canBeUsed = false
+        const toVert = e.toVertice()
+        invariant(toVert, 'Removing edges with low flow toVert not found')
+        const removedOrphanEdges = this.removeOrphanEdges(toVert)
+
+        // Extra one is because we are removing the edge itself
+        return 1 + removedOrphanEdges
+      }),
+    )
+
+    return removedEdgesCount
+  }
+
+  findSmallestForkEdge(): { edge: Edge; proportion: number } | null {
+    return _.min(
+      this.vertices.flatMap((v) => {
+        const outEdges = v.getOutputEdges()
+        if (outEdges.length <= 1) return []
+
+        const amounts = outEdges.map((e) => {
+          const data = this.edgeFrom(e)
+          invariant(data, 'Tines: Internal Error 1123')
+          return data.amount
+        })
+        const totalOut = _.sum(amounts)
+
+        return _.zip(outEdges, amounts).map(([edge, amount]) => ({
+          edge,
+          proportion: amount / totalOut,
+        }))
+      }),
+      ({ proportion }) => proportion,
+    )
+  }
+
+  removeEdgesExceedingGas(gasLimit: number): number {
+    let removedEdges = 0
+    let { totalGasUsed } = this.calcTotalGasUsed()
+    logger.debug('[GAS_REMOVAL] Gas before removing excess', {
+      totalGasUsed,
+      gasLimit,
     })
-    return weakEdgeList.length
+
+    // Keep on removing edges until we have enough gas
+    while (totalGasUsed > gasLimit) {
+      const smallestForkEdge = this.findSmallestForkEdge()
+      // Means no more forks to remove
+      if (!smallestForkEdge) break
+
+      const { edge: smallestEdge } = smallestForkEdge
+
+      smallestEdge.canBeUsed = false
+      const toVert = smallestEdge.toVertice()
+      invariant(toVert, 'Removing edges with exceeding gas toVert not found')
+      removedEdges += 1 + this.removeOrphanEdges(toVert)
+
+      const gasInfo = this.calcTotalGasUsed()
+      totalGasUsed = gasInfo.totalGasUsed
+      logger.info(`[GAS_REMOVAL] Gas after removing edge ${totalGasUsed}`)
+    }
+
+    return removedEdges
+  }
+
+  /**
+   * BFS Removing all edges that are no longer have incoming edges
+   * @param startVert - where bfs begins
+   * @returns number of edges removed
+   */
+  removeOrphanEdges(startVert: Vertice): number {
+    let removedEdges = 0
+    const verticesToTraverse = [startVert]
+
+    do {
+      const vert = verticesToTraverse.shift()
+      invariant(vert !== undefined, 'Internal Error: vertice not found')
+
+      const inputEdges = vert.getInputEdges()
+
+      if (inputEdges.length > 0)
+        // There is more ways into this node so fine to continue
+        continue
+
+      // otherwise it means the only way to reach this vert has been broken
+      const outputEdges = vert.getOutputEdges()
+      for (const edge of outputEdges) {
+        edge.canBeUsed = false
+        removedEdges++
+        const toVert = vert.getNeibour(edge)
+        verticesToTraverse.push(toVert)
+      }
+    } while (verticesToTraverse.length > 0)
+    return removedEdges
   }
 
   // returns route output
@@ -1973,7 +2093,7 @@ export class Graph {
       amounts.set(l.tokenFrom.tokenId as string, (inputTotal as number) - input)
       const output = pool.calcOutByInReal(input, direction)
 
-      const vertNext = (vert as Vertice).getNeibour(edge) as Vertice
+      const vertNext = (vert as Vertice).getNeibour(edge)
       const prevAmount = amounts.get(vertNext.token.tokenId as string)
       amounts.set(vertNext.token.tokenId as string, (prevAmount || 0) + output)
 
@@ -2131,10 +2251,8 @@ export class Graph {
       vertState.set(current, 1)
 
       let successors2Exist = false
-      const outEdges = current.getOutputEdges()
-      for (let i = 0; i < outEdges.length; ++i) {
-        const e = outEdges[i]
-        const res = topSortRecursive(current.getNeibour(e) as Vertice)
+      for (const e of current.getOutputEdges()) {
+        const res = topSortRecursive(current.getNeibour(e))
         if (res === 0) return 0
         if (res === 1) {
           if (foundCycle[0] === current) return 0

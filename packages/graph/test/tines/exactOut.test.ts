@@ -10,6 +10,7 @@ import {
   type RPool,
   type RToken,
 } from '../../src/tines/index.js'
+import { defaultRouterConfig } from './utils.js'
 
 const gasPrice = 1 * 200 * 1e-9
 
@@ -63,6 +64,7 @@ function checkExactOut(
     amountIn,
     poolList,
     tokenBase,
+    defaultRouterConfig,
     gasPrice,
   )
 

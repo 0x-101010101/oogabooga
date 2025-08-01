@@ -1,6 +1,6 @@
 import { ChainId } from '@oogabooga/graph'
-import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
-import { type Address, getAddress, parseEther } from 'viem'
+import type { RouterConfig } from '@oogabooga/graph/config'
+import { getAddress, parseEther } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
 import type { NodeEnv } from '../env-vars'
 import type {
@@ -148,23 +148,56 @@ export const feeRelayerConfigs: Record<
   },
 }
 
-export const routerConfig: Record<
-  ExtractorSupportedChainId,
-  { blacklistPools: Address[] }
-> = {
+const nonProdRouterConfig = {
   [ChainId.BERACHAIN]: {
     blacklistPools: [
       '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       '0x71651368C85916710C4CB6E464a456c4e00273e8',
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
     ].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    newPricing: true,
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
       getAddress(x),
     ),
+    gasLimit: 2_000_000,
+    newPricing: true,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    newPricing: true,
   },
+}
+
+const prodRouterConfig = {
+  [ChainId.BERACHAIN]: {
+    blacklistPools: [
+      '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+      '0x71651368C85916710C4CB6E464a456c4e00273e8',
+      '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+    ].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    newPricing: false,
+  },
+  [ChainId.HYPER_EVM]: {
+    blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
+      getAddress(x),
+    ),
+    gasLimit: undefined,
+    newPricing: false,
+  },
+  [ChainId.BERACHAIN_BEPOLIA]: {
+    blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    newPricing: false,
+  },
+}
+
+export const routerConfig: Record<NodeEnv, Record<ChainId, RouterConfig>> = {
+  local: nonProdRouterConfig,
+  development: nonProdRouterConfig,
+  production: prodRouterConfig,
 }

@@ -1,6 +1,7 @@
 import https from 'node:https'
 import { zeroAddress } from 'viem'
 import type { ChainId } from '../../chain/index.js'
+import type { RouterConfig } from '../../config/router-config-types.js'
 import type { Token, Type } from '../../currency/index.js'
 import type { MultiRoute } from '../../tines/index.js'
 import type { DataFetcher } from '../data-fetcher.js'
@@ -97,6 +98,7 @@ async function route(
   from: Type,
   to: Type,
   amount: string,
+  routerConfig: RouterConfig,
   gasPrice: number,
   providers?: ChainLiquidityProviders<ChainId>[],
 ): Promise<MultiRoute> {
@@ -107,6 +109,7 @@ async function route(
     BigInt(amount),
     to,
     gasPrice,
+    routerConfig,
     providers,
   )
 }
@@ -148,6 +151,7 @@ export async function test(
   to: Type,
   amount: string,
   gasPrice: number,
+  routerConfig: RouterConfig,
   providers?: ChainLiquidityProviders<ChainId>[],
 ) {
   const fromAddress = from.isNative ? zeroAddress : (from as Token).address
@@ -166,7 +170,7 @@ export async function test(
       gasPrice,
       providers,
     ),
-    route(env, from, to, amount, gasPrice, providers),
+    route(env, from, to, amount, routerConfig, gasPrice, providers),
   ])
   return [Number.parseInt(res2), res3.amountOut]
 }

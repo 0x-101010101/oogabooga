@@ -4,6 +4,7 @@ import type {
   MultiRouteOB,
   Type,
 } from '@oogabooga/graph'
+import type { RouterConfig } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
 export type OBRouteResult = {
@@ -19,9 +20,9 @@ export type WorkerTaskParams = {
   amountIn: bigint
   tokenOut: Type
   gasPrice: number
-  liquidityProviders: ChainLiquidityProviders[] | undefined
-  obFlow: number | undefined
-  poolBlacklist: Address[] | undefined
-  isProd: boolean
+  routerConfig: RouterConfig
+  liquidityProviders?: ChainLiquidityProviders[] | undefined
+  obFlow?: number | undefined
+  poolBlacklist?: Address[] | undefined
   enableCompetitorFee: boolean
 }

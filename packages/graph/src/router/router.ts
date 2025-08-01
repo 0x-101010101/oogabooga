@@ -14,6 +14,7 @@ import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
 import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
 import { ChainId } from '../chain/index.js'
+import type { RouterConfig } from '../config/index.js'
 import { Native, Token, type Type, WNATIVE } from '../currency/index.js'
 import {
   findMultiRouteExactIn,
@@ -233,10 +234,10 @@ export class Router {
     amountIn: bigint,
     toToken: Type,
     gasPrice: number,
+    routerConfig: RouterConfig,
     providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
     obFlow?: number,
     poolBlacklist?: Address[],
-    isProd?: boolean,
     enableCompetitorFee?: boolean,
   ): {
     route: MultiRouteOB
@@ -250,6 +251,7 @@ export class Router {
       amountIn,
       toToken,
       gasPrice,
+      routerConfig,
       providers,
       (p) => !poolBlacklist?.includes(p.address),
       obFlow,
@@ -330,10 +332,10 @@ export class Router {
         amountIn,
         toToken,
         gasPrice,
+        routerConfig,
         lps,
         (p) => !poolBlacklist?.includes(p.address),
         10,
-        isProd,
       )
 
       return {
@@ -438,10 +440,10 @@ export class Router {
     amountIn: bigint,
     toToken: Type,
     gasPrice: number,
+    routerConfig: RouterConfig,
     providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
     poolFilter?: PoolFilter,
     flow?: number,
-    isProd?: boolean,
   ): MultiRoute {
     const networks = [
       {
@@ -479,9 +481,9 @@ export class Router {
       amountIn,
       pools,
       networks,
+      routerConfig,
       gasPrice,
       flow,
-      isProd,
     )
   }
 

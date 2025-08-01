@@ -11,6 +11,7 @@ import {
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
 import type { RToken } from '../../src/tines/RPool.js'
 import { checkRouteResult } from './snapshots/snapshot.js'
+import { defaultRouterConfig } from './utils.js'
 
 const gasPrice = 1 * 200 * 1e-9
 
@@ -148,6 +149,7 @@ describe('Multirouting for bridge topology', () => {
       10000,
       testPools,
       { ...tokens[2] },
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -178,6 +180,7 @@ describe('Multirouting for bridge topology', () => {
       20000,
       testPools,
       tokens[4],
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -217,6 +220,7 @@ describe('Multirouting for bridge topology', () => {
         ),
       ],
       WNATIVE,
+      defaultRouterConfig,
       20 * 1e9,
     )
 
@@ -232,6 +236,7 @@ describe('Multirouting for bridge topology', () => {
       20000,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -258,6 +263,7 @@ describe('Multirouting for bridge topology', () => {
       1000000,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -289,6 +295,7 @@ describe('Multirouting for bridge topology', () => {
       10000,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
     )
@@ -321,6 +328,7 @@ describe('Multirouting for bridge topology', () => {
         10000,
         testPools,
         tokens[2],
+        defaultRouterConfig,
         gasPrice,
         s,
       )
@@ -352,6 +360,7 @@ describe('Multirouting for bridge topology', () => {
       10000,
       testPools2,
       tokens2[2],
+      defaultRouterConfig,
       gasPrice,
       100,
     )
@@ -384,6 +393,7 @@ describe('Multirouting for bridge topology', () => {
         10000,
         testPools2,
         tokens2[2],
+        defaultRouterConfig,
         gasPrice,
         s,
       )
@@ -422,7 +432,15 @@ describe('Multirouting for bridge topology', () => {
       decimals: 18,
     }
     const pool = getPool([token0, token1], 0, 1, [1, 2], 1e18, 0.03, 0)
-    const res = findMultiRouteExactIn(token0, token1, 100, [pool], token1, 200)
+    const res = findMultiRouteExactIn(
+      token0,
+      token1,
+      100,
+      [pool],
+      token1,
+      defaultRouterConfig,
+      200,
+    )
     expect(res.amountOut).toBeGreaterThan(0)
     expect(res.priceImpact).toBeGreaterThan(0)
 

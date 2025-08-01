@@ -90,6 +90,6 @@ export const tokenListApi = treaty<TokenListAPI>(TOKEN_LIST_API)
 
 export const redis = new ioredis.Redis(REDIS_URL)
 
-export const OB_FLOW = CHAIN_ID === ChainId.HYPER_EVM ? 35 : undefined
+export const OB_FLOW = undefined
 
-export const DEFAULT_BLACKLIST_POOLS = routerConfig[CHAIN_ID].blacklistPools
+export const ROUTER_CONFIG = routerConfig[NODE_ENV][CHAIN_ID]

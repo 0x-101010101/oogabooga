@@ -14,6 +14,46 @@ import type {
 } from '@oogabooga/router/src/worker/types'
 import { workerPool } from './worker-pool'
 
+export const workerSwap = (data: WorkerTaskParams) => {
+  const { pools } = deserializePoolsBinary(data.deserializedPools)
+
+  const poolsWithNativeProvider = pools.concat(
+    new NativeWrapProvider(data.tokenIn.chainId).getCurrentPoolList(),
+  )
+
+  const poolCodesMap = new Map<string, PoolCode<RPool>>(
+    poolsWithNativeProvider.map((pool) => [pool.pool.uniqueID(), pool]),
+  )
+
+  try {
+    const bestRoute = Router.findBestRouteOB(
+      poolCodesMap,
+      data.chainId as ChainId,
+      formatToken(data.tokenIn),
+      data.amountIn,
+      formatToken(data.tokenOut),
+      data.gasPrice,
+      data.routerConfig,
+      data.liquidityProviders,
+      data?.obFlow,
+      data.poolBlacklist,
+      data.enableCompetitorFee,
+    )
+
+    const result: OBRouteResult = {
+      ...bestRoute,
+      route: {
+        ...bestRoute.route,
+        legs: JSON.stringify(bestRoute.route.legs),
+      },
+    }
+    return result
+  } catch (error) {
+    logger.error('Error in worker:', error)
+    throw error
+  }
+}
+
 export async function initWorker({
   serviceName,
   chainId,
@@ -27,50 +67,7 @@ export async function initWorker({
 }) {
   logger.init(serviceName, chainId, sentryDsn, sentryEnvironment)
 
-  const swap = (data: WorkerTaskParams) => {
-    const poolCodesMap = new Map<string, PoolCode<RPool>>()
-    const { pools } = deserializePoolsBinary(data.deserializedPools)
-
-    for (const pool of pools) {
-      poolCodesMap.set(pool.pool.uniqueID(), pool)
-    }
-
-    const nativeProvider = new NativeWrapProvider(data.tokenIn.chainId)
-
-    nativeProvider
-      .getCurrentPoolList()
-      .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
-
-    try {
-      const bestRoute = Router.findBestRouteOB(
-        poolCodesMap,
-        data.chainId as ChainId,
-        formatToken(data.tokenIn),
-        data.amountIn,
-        formatToken(data.tokenOut),
-        data.gasPrice,
-        data.liquidityProviders,
-        data?.obFlow,
-        data.poolBlacklist,
-        data.isProd,
-        data.enableCompetitorFee,
-      )
-
-      const result: OBRouteResult = {
-        ...bestRoute,
-        route: {
-          ...bestRoute.route,
-          legs: JSON.stringify(bestRoute.route.legs),
-        },
-      }
-      return result
-    } catch (error) {
-      logger.error('Error in worker:', error)
-      throw error
-    }
-  }
-
   workerPool.worker({
-    swap,
+    swap: workerSwap,
   })
 }

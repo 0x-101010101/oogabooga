@@ -8,6 +8,7 @@ import {
   checkRoute,
   createMultipleNetworks,
   createMultipleNetworksWithStargateBridge,
+  defaultRouterConfig,
   getRandom,
   type Network,
   type TToken,
@@ -94,6 +95,7 @@ it('two chains with pool bridge', () => {
         amountIn,
         pools,
         networksInfo,
+        defaultRouterConfig,
       )
       checkRoute(route, network, fromToken, toToken, amountIn, networksInfo)
     }
@@ -152,6 +154,7 @@ it('two chains with Stargate bridge', () => {
         amountIn,
         pools,
         networksInfo,
+        defaultRouterConfig,
       )
 
       // const bridge = route.legs.filter((l) => l.poolAddress.startsWith('Bridge'))

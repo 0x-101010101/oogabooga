@@ -4,6 +4,7 @@ import {
   findMultiRouteExactIn,
   RouteStatus,
 } from '../../src/tines/index.js'
+import { defaultRouterConfig } from './utils.js'
 
 // Tests that Tines doesn't fail if input token == output token
 it('token0 = token1', () => {
@@ -41,6 +42,7 @@ it('token0 = token1', () => {
     1000000,
     [pool1, pool2],
     token1,
+    defaultRouterConfig,
     750000000000, // 750 GWei
   )
 

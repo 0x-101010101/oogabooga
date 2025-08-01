@@ -1,13 +1,9 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { STABLES } from '@oogabooga/graph/config'
-import {
-  getTokenPriceReasoning,
-  type RPool,
-  type RToken,
-} from '@oogabooga/graph/tines'
+import { getTokenPriceReasoning, type RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
-import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
+import { CHAIN_ID } from '../../config.js'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { extractorClient, priceProvider } from '../../services.js'
 import {
@@ -67,54 +63,27 @@ export const prices = new Elysia({ prefix: `/price/v1` })
       extractorClient,
       priceProvider,
       params: { address },
-      query: { currency = Currency.USD, oldPrices, reasoning },
+      query: { currency = Currency.USD, reasoning },
     }) => {
       set.headers['cache-control'] =
         `maxage=${priceProvider.priceUpdateInterval}`
-      if (
-        ROUTER_CONFIG[CHAIN_ID]?.['experimantalPriceIncrementalMode'] ===
-          true &&
-        oldPrices !== true
-      ) {
-        if (reasoning) {
-          return makeHTMLReasoning(
-            extractorClient.getPriceReasoning(address) ?? ['Internal Error'],
-          )
-        }
-        if (currency === Currency.USD) {
-          const price = extractorClient.getPrice(address)
-          if (price !== undefined) {
-            priceStatistics.addKnownRequest()
-            return price
-          } else {
-            priceStatistics.addUnKnownRequest()
-            return
-          }
-        } else return
-      } else {
-        if (reasoning) {
-          return makeHTMLReasoning(
-            getTokenPriceReasoning(
-              extractorClient
-                .getCurrentPoolCodes()
-                .map((p) => p.pool) as RPool[],
-              (USDC[CHAIN_ID as keyof typeof USDC] ??
-                STABLES[CHAIN_ID][0]) as RToken,
-              address,
-              1000,
-            ),
-          )
-        }
-        if (
-          priceProvider.prices[currency] === undefined ||
-          priceProvider.prices[currency][address] === undefined
-        ) {
-          priceStatistics.addUnKnownRequest()
-          return
-        }
-        priceStatistics.addKnownRequest()
-        return priceProvider.prices[currency][address]
+      if (reasoning) {
+        return makeHTMLReasoning(
+          getTokenPriceReasoning(
+            extractorClient.getCurrentPoolCodes().map((p) => p.pool),
+            (USDC[CHAIN_ID as keyof typeof USDC] ??
+              STABLES[CHAIN_ID][0]) as RToken,
+            address,
+            1000,
+          ),
+        )
       }
+      if (priceProvider.prices[currency]?.[address] === undefined) {
+        priceStatistics.addUnKnownRequest()
+        return
+      }
+      priceStatistics.addKnownRequest()
+      return priceProvider.prices[currency][address]
     },
     {
       params: paramPriceSchema,
