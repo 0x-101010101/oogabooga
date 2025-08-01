@@ -7,7 +7,7 @@ export const openOceanQuoteResponseSchema = z.object({
     .object({
       inAmount: z.string(),
       outAmount: z.string(),
-      estimatedGas: z.string(),
+      estimatedGas: z.coerce.number(),
       price_impact: z.string(),
       to: z.string().optional(),
       data: z.string().optional(),

@@ -37,3 +37,5 @@ export const {
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
+
+export const IS_DEV = NODE_ENV === 'development'

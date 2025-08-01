@@ -6,8 +6,10 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { DEFAULT_TIMEOUT } from '../../config'
+import { formatUnits } from 'viem'
+import { DEFAULT_TIMEOUT, IS_DEV } from '../../config'
 import { OPEN_OCEAN_BASE_URL } from '../../constants'
+import tokenDecimalsCache from '../../services/token-decimals-cache'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -35,17 +37,32 @@ export class OpenOceanConnector implements AggregatorConnector {
     params: SwapQuoteParams,
   ): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, maxSlippage } = params
+
+    const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
+
+    if (tokenInDecimals === null) {
+      const msg = `Failed to get decimals for token: ${tokenIn}`
+      logger.error(msg, {
+        tokenIn,
+      })
+      return safeError(new Error(msg))
+    }
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
-      amount: amount.toString(),
+      amount: Number(formatUnits(amount, tokenInDecimals)),
       slippage: (maxSlippage * 100).toString(),
       gasPrice: '5',
     })
 
+    const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`
+    if (IS_DEV) {
+      logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
+    }
+
     const [err, res] = await reliableFetchJson(
       openOceanQuoteResponseSchema,
-      new Request(`${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`),
+      new Request(requestUrl),
     )
 
     if (err || res.code !== 200 || !res.data) {
@@ -54,6 +71,7 @@ export class OpenOceanConnector implements AggregatorConnector {
         tokenIn,
         tokenOut,
         amount,
+        error: err,
       })
       return safeError(err || new Error('OpenOcean quote request failed'))
     }
@@ -76,20 +94,31 @@ export class OpenOceanConnector implements AggregatorConnector {
     params: SwapQuoteParams,
   ): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
+
+    if (tokenInDecimals === null) {
+      const msg = `Failed to get decimals for token: ${tokenIn}`
+      logger.error(msg, {
+        tokenIn,
+      })
+      return safeError(new Error(msg))
+    }
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
-      amount: amount.toString(),
+      amount: Number(formatUnits(amount, tokenInDecimals)),
       slippage: (maxSlippage * 100).toString(),
-      gasPrice: '5', // todo add call to gas price API
-      account: to!,
+      gasPrice: '5', // todo add
+      account: to!, // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
     })
 
+    const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/swap?${queryParams}`
+    if (IS_DEV) {
+      logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
+    }
+
     const [timeoutErr, fetchRes] = await safeTimeoutPromise(
-      reliableFetchJson(
-        openOceanQuoteResponseSchema,
-        new Request(`${OPEN_OCEAN_BASE_URL}/${this.chain}/swap?${queryParams}`),
-      ),
+      reliableFetchJson(openOceanQuoteResponseSchema, new Request(requestUrl)),
       DEFAULT_TIMEOUT,
     )
 
@@ -128,6 +157,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       route: res.data.path,
       routerAddr: res.data.to,
       calldata: res.data.data,
+      hasExecutionArgs: !!(res.data.to && res.data.data),
       aggregator: this.name,
     })
   }
