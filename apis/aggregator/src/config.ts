@@ -23,11 +23,17 @@ export const {
   NODE_ENV,
   ROUTER_API_URL,
   HYPERBLOOM_API_KEY,
+  TOKEN_LIST_URL,
+  RPC_URL,
+  LIFI_API_KEY,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
   ROUTER_API_URL: z.string().url(),
   HYPERBLOOM_API_KEY: z.string(),
+  TOKEN_LIST_URL: z.string().url(),
+  RPC_URL: z.string().url(),
+  LIFI_API_KEY: z.string(),
 })
 
-export const DEFAULT_TIMEOUT = 2_000 // 2 seconds
+export const DEFAULT_TIMEOUT = 4_000 // 4 seconds

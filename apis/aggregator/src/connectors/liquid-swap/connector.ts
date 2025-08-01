@@ -8,6 +8,8 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { formatUnits } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
+import { LIQUID_SWAP_BASE_URL } from '../../constants'
+import tokenDecimalsCache from '../../services/token-decimals-cache'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -17,20 +19,28 @@ import { liquidSwapQuoteResponseSchema } from './types'
 
 export class LiquidSwapConnector implements AggregatorConnector {
   name = 'liquidSwap' as const
-  private readonly baseUrl = 'https://api.liqd.ag'
-
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+
+    const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
+
+    if (tokenInDecimals === null) {
+      const msg = `Failed to get decimals for token: ${tokenIn}`
+      logger.error(msg, {
+        tokenIn,
+      })
+      return safeError(new Error(msg))
+    }
 
     const queryParams = new URLSearchParams({
       tokenIn: tokenIn,
       tokenOut: tokenOut,
-      amountIn: formatUnits(amount, 18).toString(), // replace with actual decimals if needed
+      amountIn: formatUnits(amount, tokenInDecimals).toString(),
       multihop: 'true', // TODO: make sure this doesnt bust on gas
       slippage: (maxSlippage * 100).toString(),
     })
 
-    const requestUrl = `${this.baseUrl}/v2/route?${queryParams}`
+    const requestUrl = `${LIQUID_SWAP_BASE_URL}/v2/route?${queryParams}`
     logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
     const [timeoutErr, fetchRes] = await safeTimeoutPromise(

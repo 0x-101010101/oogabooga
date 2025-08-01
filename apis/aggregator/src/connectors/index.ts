@@ -1,9 +1,14 @@
 import { ChainId } from '@oogabooga/graph'
-import { type AggregatorSupportedChainId, HYPERBLOOM_API_KEY } from '../config'
+import {
+  type AggregatorSupportedChainId,
+  HYPERBLOOM_API_KEY,
+  LIFI_API_KEY,
+} from '../config'
 import type { ChainAggregators } from '../types'
 import type { AggregatorConnector } from './base'
 import { HyperbloomConnector } from './hyperbloom/connector'
 import { KyberSwapConnector } from './kyberswap/connector'
+import { LiFiConnector } from './lifi/connector'
 import { LiquidSwapConnector } from './liquid-swap/connector'
 import { OBRouterConnector } from './ob-router/connector'
 import { OpenOceanConnector } from './openocean/connector'
@@ -25,6 +30,7 @@ export const CONNECTORS: Record<
     liquidSwap: new LiquidSwapConnector(),
     openOcean: new OpenOceanConnector(ChainId.HYPER_EVM),
     kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
+    lifi: new LiFiConnector(ChainId.HYPER_EVM, LIFI_API_KEY),
   },
 }
 

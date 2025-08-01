@@ -23,10 +23,12 @@
     "start-debug": "bun --inspect-brk src/index.ts"
   },
   "dependencies": {
+    "@lifi/sdk": "3.8.8",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
     "viem": "2.33.0"
   },
   "devDependencies": {

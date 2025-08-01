@@ -7,6 +7,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { DEFAULT_TIMEOUT } from '../../config'
+import { HYPERBLOOM_BASE_URL } from '../../constants'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -17,7 +18,6 @@ import { hyperBloomQuoteResponseSchema } from './types'
 export class HyperbloomConnector implements AggregatorConnector {
   name = 'hyperBloom' as const
   private readonly apiKey: string
-  private readonly baseUrl = 'https://api.hyperbloom.xyz'
 
   constructor(apiKey: string) {
     this.apiKey = apiKey
@@ -37,7 +37,7 @@ export class HyperbloomConnector implements AggregatorConnector {
       queryParams.append('takerAddress', params.to)
     }
 
-    const requestUrl = `${this.baseUrl}/swap/v1/quote?${queryParams}`
+    const requestUrl = `${HYPERBLOOM_BASE_URL}/swap/v1/quote?${queryParams}`
     logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
     const [timeoutErr, fetchRes] = await safeTimeoutPromise(

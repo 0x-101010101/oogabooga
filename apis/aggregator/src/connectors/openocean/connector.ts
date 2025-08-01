@@ -7,6 +7,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { DEFAULT_TIMEOUT } from '../../config'
+import { OPEN_OCEAN_BASE_URL } from '../../constants'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -19,7 +20,6 @@ import {
 
 export class OpenOceanConnector implements AggregatorConnector {
   name = 'openOcean' as const
-  private readonly baseUrl = 'https://open-api.openocean.finance/v4'
 
   constructor(readonly chain: OpenOceanSupportedChainId) {}
 
@@ -45,7 +45,7 @@ export class OpenOceanConnector implements AggregatorConnector {
 
     const [err, res] = await reliableFetchJson(
       openOceanQuoteResponseSchema,
-      new Request(`${this.baseUrl}/${this.chain}/quote?${queryParams}`),
+      new Request(`${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`),
     )
 
     if (err || res.code !== 200 || !res.data) {
@@ -88,7 +88,7 @@ export class OpenOceanConnector implements AggregatorConnector {
     const [timeoutErr, fetchRes] = await safeTimeoutPromise(
       reliableFetchJson(
         openOceanQuoteResponseSchema,
-        new Request(`${this.baseUrl}/${this.chain}/swap?${queryParams}`),
+        new Request(`${OPEN_OCEAN_BASE_URL}/${this.chain}/swap?${queryParams}`),
       ),
       DEFAULT_TIMEOUT,
     )

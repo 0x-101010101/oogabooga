@@ -8,6 +8,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
 import { DEFAULT_TIMEOUT } from '../../config'
+import { KYBERSWAP_BASE_URL } from '../../constants'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -29,7 +30,7 @@ export class KyberSwapConnector implements AggregatorConnector {
     if (this.chainId === ChainId.HYPER_EVM) {
       chainPath = 'hyperevm'
     }
-    return `https://aggregator-api.kyberswap.com/${chainPath}/api/v1`
+    return `${KYBERSWAP_BASE_URL}/${chainPath}/api/v1`
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
