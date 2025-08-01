@@ -183,11 +183,13 @@ export class AlgebraExtractor {
           arg.status !== PoolSyncState.Match &&
           arg.status !== PoolSyncState.ReservesMismatch
         )
-          logger.extractorError(
-            `Pool ${arg.ethalonPool.address} quality check: ${arg.status} ` +
-              `${arg.correctPool ? 'pool was updated ' : ''}` +
-              `(${this.qualityChecker.totalMatchCounter}/${this.qualityChecker.totalCheckCounter})`,
-          )
+          logger.warning('AlgebraExt: Pool quality check mismatch', {
+            poolAddress: arg.ethalonPool.address,
+            status: arg.status,
+            correctPool: arg.correctPool,
+            totalMatchCounter: this.qualityChecker.totalMatchCounter,
+            totalCheckCounter: this.qualityChecker.totalCheckCounter,
+          })
         return true
       },
     )
