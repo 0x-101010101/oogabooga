@@ -50,7 +50,7 @@ export class OpenOceanConnector implements AggregatorConnector {
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
-      amount: Number(formatUnits(amount, tokenInDecimals)),
+      amount: formatUnits(amount, tokenInDecimals),
       slippage: (maxSlippage * 100).toString(),
       gasPrice: '5',
     })
@@ -106,7 +106,7 @@ export class OpenOceanConnector implements AggregatorConnector {
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
-      amount: Number(formatUnits(amount, tokenInDecimals)),
+      amount: formatUnits(amount, tokenInDecimals),
       slippage: (maxSlippage * 100).toString(),
       gasPrice: '5', // todo add
       account: to!, // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
