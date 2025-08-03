@@ -50,7 +50,7 @@ export const initApi = async () => {
       reliableFetch(
         new Request(`${BROADCAST_URL}/publish/${CHAIN_ID}`, {
           method: 'POST',
-          body: poolsBlob,
+          body: poolsBlob as unknown as ArrayBuffer,
         }),
       ).catch((err) =>
         logger.error(`Failed to publish pool data ${blockNumber}`, err),
