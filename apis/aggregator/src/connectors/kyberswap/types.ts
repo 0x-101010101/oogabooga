@@ -1,12 +1,14 @@
+import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
+import { Address as zAddress } from 'abitype/zod'
 
 const routeSummarySchema = z.object({
-  tokenIn: z.string(),
-  amountIn: z.string(),
+  tokenIn: zAddress,
+  amountIn: zBigInt,
   amountInUsd: z.string(),
-  tokenOut: z.string(),
-  amountOut: z.string(),
+  tokenOut: zAddress,
+  amountOut: zBigInt,
   amountOutUsd: z.string(),
   gas: z.string(),
   gasPrice: z.string(),
@@ -16,7 +18,7 @@ const routeSummarySchema = z.object({
     feeAmount: z.string(),
     chargeFeeBy: z.string(),
     isInBps: z.boolean(),
-    feeReceiver: z.string(),
+    feeReceiver: z.string().optional(),
   }),
   route: z.array(z.array(z.any())), // we dont care about the route details since we won't use them
   routeID: z.string(),
@@ -29,7 +31,7 @@ export const kyberSwapRoutesResponseSchema = z.object({
   message: z.string(),
   data: z.object({
     routeSummary: routeSummarySchema,
-    routerAddress: z.string(),
+    routerAddress: zAddress,
   }),
   requestId: z.string(),
 })
@@ -38,9 +40,9 @@ export const kyberSwapBuildResponseSchema = z.object({
   code: z.number(),
   message: z.string(),
   data: z.object({
-    amountIn: z.string(),
+    amountIn: zBigInt,
     amountInUsd: z.string(),
-    amountOut: z.string(),
+    amountOut: zBigInt,
     amountOutUsd: z.string(),
     gas: z.string(),
     gasUsd: z.string(),
@@ -51,9 +53,9 @@ export const kyberSwapBuildResponseSchema = z.object({
       percent: z.number(),
       level: z.number(),
     }),
-    data: z.string(),
-    routerAddress: z.string(),
-    transactionValue: z.string(),
+    data: zHex,
+    routerAddress: zAddress,
+    transactionValue: zBigInt,
   }),
   requestId: z.string(),
 })

@@ -141,11 +141,17 @@ export class OpenOceanConnector implements AggregatorConnector {
         tokenOut,
         amount,
         to,
+        error: err,
       })
       return safeError(err || new Error('OpenOcean swap request failed'))
     }
 
     const priceImpact = Number.parseFloat(res.data.price_impact) / 100
+
+    if (IS_DEV) {
+      logger.debug(`[${this.name}]: calldata: ${res.data.data}`)
+      logger.debug(`[${this.name}]: route: ${res.data.to}`)
+    }
 
     return safeResult({
       status: 'Success',

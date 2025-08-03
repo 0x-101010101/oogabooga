@@ -7,7 +7,8 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { DEFAULT_TIMEOUT } from '../../config'
+import type { Address, Hex } from 'viem'
+import { DEFAULT_TIMEOUT, IS_DEV } from '../../config'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -128,9 +129,15 @@ export class LiFiConnector implements AggregatorConnector {
         aggregator: this.name,
       }
 
+      if (IS_DEV) {
+        logger.debug(
+          `[${this.name}]: routerAddr: ${quote.transactionRequest?.to}`,
+        )
+      }
+
       if (to && quote.transactionRequest) {
-        response.routerAddr = quote.transactionRequest.to
-        response.calldata = quote.transactionRequest.data
+        response.routerAddr = quote.transactionRequest.to as Address
+        response.calldata = quote.transactionRequest.data as Hex
       }
 
       return safeResult(response)

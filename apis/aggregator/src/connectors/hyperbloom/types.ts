@@ -1,12 +1,14 @@
+import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
+import { Address as zAddress } from 'abitype/zod'
 
 export const hyperBloomQuoteResponseSchema = z.object({
   guaranteedPrice: z.string().optional(),
-  to: z.string().optional(),
-  data: z.string().optional(),
+  to: zAddress.optional(),
+  data: zHex.optional(),
   price: z.string(),
   estimatedPriceImpact: z.string(),
-  value: z.string(),
+  value: zBigInt,
   gas: z.string(),
   gasPrice: z.string(),
   buyAmount: z.string(),

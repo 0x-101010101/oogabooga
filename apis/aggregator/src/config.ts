@@ -1,6 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
+import type { AggregatorId } from './types'
 
 export const AGGREGATOR_SUPPORTED_CHAIN_IDS = [
   ChainId.HYPER_EVM,
@@ -37,5 +38,35 @@ export const {
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
+
+// Constants for referral codes
+export const DEFAULT_REFERRAL_CODE = 3
+
+// Constants for aggregator codes (matching Solidity Codes.sol)
+// Do not change these values without updating the OBExecutor.sol contract
+export const AGGREGATOR_CODES = {
+  HYPERBLOOM: 1,
+  KYBER: 2,
+  LIQUID: 3,
+  OPENOCEAN: 4,
+  GLUEX: 5,
+  LIFI: 6,
+  OOGABOOGA: 7,
+} as const
+
+export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
+  hyperBloom: AGGREGATOR_CODES.HYPERBLOOM,
+  kyberSwap: AGGREGATOR_CODES.KYBER,
+  liquidSwap: AGGREGATOR_CODES.LIQUID,
+  openOcean: AGGREGATOR_CODES.OPENOCEAN,
+  glueX: AGGREGATOR_CODES.GLUEX,
+  lifi: AGGREGATOR_CODES.LIFI,
+  oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
+}
+
+// Alias for the aggregator command code
+// This is the code for the aggregator command in the OBExecutor.sol contract
+// Do not change this value without updating the OBExecutor.sol contract
+export const AGGREGATOR_COMMAND_CODE = 5
 
 export const IS_DEV = NODE_ENV === 'development'

@@ -6,6 +6,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph'
+import type { Hex } from 'viem'
 import { DEFAULT_TIMEOUT, ROUTER_API_URL } from '../../config'
 import type {
   AggregatorConnector,
@@ -84,7 +85,7 @@ export class OBRouterConnector implements AggregatorConnector {
       result = {
         ...result,
         routerAddr: swapData.routerAddr,
-        calldata: swapData.routerArgs.txdata,
+        calldata: swapData.routerArgs.txdata as Hex,
       }
     }
 

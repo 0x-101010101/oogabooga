@@ -1,5 +1,7 @@
+import { zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
+import { Address as zAddress } from 'abitype/zod'
 
 export const openOceanQuoteResponseSchema = z.object({
   code: z.number(),
@@ -9,8 +11,8 @@ export const openOceanQuoteResponseSchema = z.object({
       outAmount: z.string(),
       estimatedGas: z.coerce.number(),
       price_impact: z.string(),
-      to: z.string().optional(),
-      data: z.string().optional(),
+      to: zAddress.optional(),
+      data: zHex.optional(),
       path: z.any().optional(), // we dont care about the route details since we won't use them
     })
     .optional(),

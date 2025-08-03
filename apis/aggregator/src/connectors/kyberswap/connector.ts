@@ -129,6 +129,7 @@ export class KyberSwapConnector implements AggregatorConnector {
         tokenOut,
         amount,
         to,
+        error: routeErr,
       })
       return safeError(routeErr || new Error('KyberSwap route request failed'))
     }

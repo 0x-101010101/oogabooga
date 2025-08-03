@@ -1,5 +1,5 @@
 import type { Safe, SafePromise, SafeResult } from '@oogabooga/core'
-import type { Address } from 'viem'
+import type { Address, Hex } from 'viem'
 import type { AggregatorId } from '../types'
 
 export type SwapQuoteParams = {
@@ -20,8 +20,9 @@ export type SwapQuoteResponse =
       fee: bigint
       gas: bigint
       route: unknown
-      routerAddr?: string
-      calldata?: string
+      value?: bigint
+      routerAddr?: Address
+      calldata?: Hex
       blockNumber?: number
     }
   | {

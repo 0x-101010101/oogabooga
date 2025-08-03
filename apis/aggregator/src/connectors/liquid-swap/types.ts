@@ -1,7 +1,9 @@
+import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
+import { Address as zAddress } from 'abitype/zod'
 
 const tokenSchema = z.object({
-  address: z.string(),
+  address: zAddress,
   symbol: z.string(),
   name: z.string(),
   decimals: z.number(),
@@ -13,36 +15,36 @@ const tokensSchema = z.object({
 })
 
 const hopSwapSchema = z.object({
-  tokenIn: z.string(),
-  tokenOut: z.string(),
+  tokenIn: zAddress,
+  tokenOut: zAddress,
   routerIndex: z.number(),
   routerName: z.string(),
   fee: z.number(),
-  amountIn: z.coerce.bigint(),
-  amountOut: z.coerce.bigint(),
+  amountIn: zBigInt,
+  amountOut: zBigInt,
   stable: z.boolean(),
   priceImpact: z.string(),
 })
 
 const executionDetailsSchema = z.object({
   path: z.array(z.string()),
-  amountIn: z.coerce.bigint(),
-  amountOut: z.coerce.bigint(),
-  minAmountOut: z.coerce.bigint(),
+  amountIn: zBigInt,
+  amountOut: zBigInt,
+  minAmountOut: zBigInt,
   hopSwaps: z.array(z.array(hopSwapSchema)),
 })
 
 const executionSchema = z.object({
-  to: z.string(),
-  calldata: z.string(),
+  to: zAddress,
+  calldata: zHex,
   details: executionDetailsSchema,
 })
 
 export const liquidSwapQuoteResponseSchema = z.object({
   success: z.boolean(),
   tokens: tokensSchema,
-  amountIn: z.string(),
-  amountOut: z.string(),
+  amountIn: zBigInt,
+  amountOut: zBigInt,
   averagePriceImpact: z.string(),
   execution: executionSchema,
 })
