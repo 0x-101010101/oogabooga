@@ -6,7 +6,6 @@
   "main": "src/index.ts",
   "scripts": {
     "build:bin": "bun build ./src/index.ts --compile --outfile ./bin --sourcemap",
-    "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "tsc -w",
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty",
