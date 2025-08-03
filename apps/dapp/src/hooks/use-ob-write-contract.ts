@@ -1,9 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
-import { CONFIG } from '@/config/env'
-import { useObConfig } from '@/hooks/use-ob-config'
 import { useTransactionToast } from '@/hooks/use-transaction-toast'
-import { isArbitrum } from '@/lib/utils'
 
 type useObWriteContractProps = {
   onSuccess?: () => void
@@ -14,21 +11,12 @@ export const useObWriteContract = ({
   onSuccess,
   successMessage,
 }: useObWriteContractProps) => {
-  const { chainId } = useObConfig()
-
   const {
     data: hash,
-    writeContract: originalWriteContract,
+    writeContract,
     isPending: isWriteContractPending,
     error: writeContractError,
   } = useWriteContract()
-
-  const writeContractWithPriority: typeof originalWriteContract = (
-    vars,
-    options,
-  ) => {
-    return originalWriteContract(vars, options)
-  }
 
   const {
     isLoading: isConfirming,
@@ -65,10 +53,7 @@ export const useObWriteContract = ({
   })
 
   return {
-    writeContract:
-      CONFIG.IS_PRIORITY_TRANSACTIONS && !isArbitrum(chainId)
-        ? writeContractWithPriority
-        : originalWriteContract,
+    writeContract,
     isPending,
     error,
   }

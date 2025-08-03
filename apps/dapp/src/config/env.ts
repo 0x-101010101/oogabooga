@@ -143,7 +143,6 @@ type ConfigType = {
   IS_CUSTOM_TOKENS_AVAILABLE: boolean
   OB_URL: string
   UNBOND_VESTING_BASE_UNIT: number
-  IS_PRIORITY_TRANSACTIONS: boolean
   CHAIN_CONFIG:
     | Record<SupportDevChainIds, ChainConfig>
     | Record<SupportProdChainIds, ChainConfig>
@@ -158,7 +157,6 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://oogabooga-dapp.vercel.app/',
   UNBOND_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
-  IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: DEV_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
   TRADING_LEDGER_CONTRACT: '0xe7aBe081Ed729746309810c8E8FB568Ce80bD675',
@@ -171,7 +169,6 @@ const PRODUCTION_CONFIG: ConfigType = {
   IS_CUSTOM_TOKENS_AVAILABLE: true,
   OB_URL: 'https://app.oogabooga.io/',
   UNBOND_VESTING_BASE_UNIT: 60 * 60 * 24, // number of seconds in a day - contract intervals are set to days
-  IS_PRIORITY_TRANSACTIONS: true,
   CHAIN_CONFIG: PROD_CHAIN_CONFIG,
   IS_CONCURRENT_TRANSACTIONS: true,
   TRADING_LEDGER_CONTRACT: '0xB2C89ea4020c239CbF0A4fFe39b900d36910E481',

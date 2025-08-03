@@ -22,7 +22,6 @@ import { config } from '@/components/providers/providers'
 import {
   DEFAULT_CHAIN,
   DEFAULT_CHAIN_ID,
-  IS_DEV_ENV,
   type SupportedChainIds,
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/config/env'
@@ -372,9 +371,6 @@ export const formatAddressString = (
 
 export const numberBigintStringValue = (value: string) =>
   Number(value.split('.')[0])
-
-export const isArbitrum = (chainId: number | undefined) =>
-  IS_DEV_ENV ? chainId === arbitrumSepolia.id : chainId === arbitrum.id
 
 export const fetchTokenData = (
   address: Address,
