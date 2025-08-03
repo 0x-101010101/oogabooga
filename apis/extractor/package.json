@@ -31,7 +31,7 @@
     "@oogabooga/extractor": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "ioredis": "5.6.1",
+    "ioredis": "5.7.0",
     "viem": "2.33.2"
   },
   "devDependencies": {
