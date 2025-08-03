@@ -32,7 +32,7 @@
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "ioredis": "5.6.1",
-    "viem": "2.33.1"
+    "viem": "2.33.2"
   },
   "devDependencies": {
     "autocannon": "8.0.0",

@@ -8,7 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "viem": "2.33.1",
+    "viem": "2.33.2",
     "@oogabooga/graph": "workspace:*",
     "twitter-api-v2": "1.24.0",
     "@oogabooga/core": "workspace:*",

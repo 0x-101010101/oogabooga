@@ -16,7 +16,7 @@
     "@neondatabase/serverless": "1.0.0",
     "drizzle-orm": "0.41.0",
     "postgres": "3.4.7",
-    "viem": "2.33.1"
+    "viem": "2.33.2"
   },
   "devDependencies": {
     "drizzle-kit": "0.30.6",

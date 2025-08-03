@@ -29,7 +29,7 @@
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "viem": "2.33.0"
+    "viem": "2.33.2"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
