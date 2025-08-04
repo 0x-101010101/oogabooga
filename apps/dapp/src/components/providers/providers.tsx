@@ -48,12 +48,12 @@ export const config = getDefaultConfig({
     {
       groupName: 'Popular',
       wallets: [
-        berasigWallet,
         metaMaskWallet,
         binanceWallet,
         coinbaseWallet,
         rabbyWallet,
-        ...(DEFAULT_CHAIN.id === hyperEvm.id ? [] : [walletConnectWallet]),
+        walletConnectWallet,
+        ...(DEFAULT_CHAIN.id === hyperEvm.id ? [] : [berasigWallet]),
       ],
     },
   ],

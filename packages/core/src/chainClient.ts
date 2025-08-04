@@ -41,7 +41,7 @@ export function getBlockNumberCall(client: PublicClient) {
 
 export const hyperEvm = defineChain({
   id: 999,
-  name: 'Hyper EVM',
+  name: 'HyperEVM',
   nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },
   rpcUrls: {
     default: {

@@ -9,13 +9,13 @@ const getSocialPreviewUrl = (): string => {
 
 export const SITE_METADATA: Metadata = {
   title: 'Ooga Booga',
-  description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
+  description: `${DEFAULT_CHAIN.name} Liquidity Aggregator`,
   metadataBase: new URL(CONFIG.OB_URL),
   keywords: `${DEFAULT_CHAIN.name}, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi`,
   robots: 'index, follow',
   ...getFaviconMetadata(),
   openGraph: {
-    description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
+    description: `${DEFAULT_CHAIN.name} Liquidity Aggregator`,
     title: 'Ooga Booga',
     images: [
       {
@@ -29,7 +29,7 @@ export const SITE_METADATA: Metadata = {
   },
   twitter: {
     title: 'Ooga Booga',
-    description: `${DEFAULT_CHAIN.name} Native Liquidity Aggregator`,
+    description: `${DEFAULT_CHAIN.name} Liquidity Aggregator`,
     images: [getSocialPreviewUrl()],
   },
 }

@@ -103,14 +103,13 @@ const Page = () => {
             </li>
             <li className="mb-4">
               <strong>&quot;{DEFAULT_CHAIN.nativeCurrency.name}&quot;</strong>{' '}
-              means the utility token of the
-              {DEFAULT_CHAIN.name} Blockchain that may be used to purchase
-              computational resources to run decentralised applications or
-              perform actions on such Blockchain.
+              means the utility token of the {DEFAULT_CHAIN.name} Blockchain
+              that may be used to purchase computational resources to run
+              decentralised applications or perform actions on such Blockchain.
             </li>
             <li className="mb-4">
               <strong>&quot;{DEFAULT_CHAIN.name} Address&quot;</strong> means
-              the unique public key cryptographic identifier that points to a
+              the unique public key cryptographic identifier that points to a{' '}
               {DEFAULT_CHAIN.name}-compatible wallet to which{' '}
               {DEFAULT_CHAIN.nativeCurrency.name} may be sent or stored.
             </li>
