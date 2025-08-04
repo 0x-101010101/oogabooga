@@ -74,6 +74,22 @@
             }
         }
 
+
+        handle /aggregator/* {
+            map {$RAILWAY_REPLICA_REGION} {backend} {
+                europe-west4 {$AGGREGATOR_HOST_EU} 
+            }
+
+            reverse_proxy {
+                to {backend}
+                lb_policy first
+                lb_retries 2
+                lb_try_duration 5s
+                # Passive health check
+                fail_duration 5s
+            }
+        }
+
         handle /indexer/* {
             reverse_proxy {$INDEXER_HOST}
         }
@@ -86,7 +102,7 @@
             reverse_proxy {$GAS_HOST}
         }
 
-         handle /twap/* {
+        handle /twap/* {
             reverse_proxy {$TWAP_HOST}
         }
     }
