@@ -368,18 +368,26 @@ export class BrownFiV2RPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    // Get prices with skewness adjustment (assuming lambda = 0 for now)
-    const [price0, price1] = this.getSkewnessPrice(
+    const [adjustedPrice0, adjustedPrice1] = this.getSkewnessPrice(
       this.price0,
       this.price1,
       this.parseRawToDefaultDecimals(this.token0.decimals, this.reserve0),
       this.parseRawToDefaultDecimals(this.token1.decimals, this.reserve1),
-      0n,
+      this.lambda,
     )
 
-    return direction
-      ? Number(price0) / Number(price1)
-      : Number(price1) / Number(price0)
+    const adjustedPrice0Num = Number(
+      this.parseRawToDefaultDecimals(this.token0.decimals, adjustedPrice0),
+    )
+    const adjustedPrice1Num = Number(
+      this.parseRawToDefaultDecimals(this.token1.decimals, adjustedPrice1),
+    )
+
+    const price = direction
+      ? adjustedPrice0Num / adjustedPrice1Num
+      : adjustedPrice1Num / adjustedPrice0Num
+
+    return price
   }
 
   getLiquidity() {

@@ -125,4 +125,44 @@ describe('BrownFiV2RPool', () => {
     const value = pool.calcOutByIn(0.5e18, true)
     expect(value.out).toBe(Number(parseEther('0.221975679523428441')))
   })
+  it('should calcCurrentPriceWithoutFee token1->token0', () => {
+    pool = new BrownFiV2RPool(
+      80094,
+      zeroAddress,
+      '0x603D6a4E61417283eC0096921D2bDf1B57F122a3',
+      tokenBase('t1', zeroAddress, 18),
+      tokenBase('t2', zeroAddress, 6),
+      2n * Q64, //price0
+      1n * Q64, //price1
+      100000000000000000000n, // reserve0
+      200000000000000000000n, // reserve1
+      2n * Q64, // kappa
+      0n, //lambda
+      250000, // 0.25% fee
+      '0x', //updateFeeData
+      false, //isWETH
+    )
+    const value = pool.calcCurrentPriceWithoutFee(false)
+    expect(value).toBe(0.5e12)
+  })
+  it('should calcCurrentPriceWithoutFee token0->token1', () => {
+    pool = new BrownFiV2RPool(
+      80094,
+      zeroAddress,
+      '0x603D6a4E61417283eC0096921D2bDf1B57F122a3',
+      tokenBase('t1', zeroAddress, 18),
+      tokenBase('t2', zeroAddress, 6),
+      2n * Q64, //price0
+      1n * Q64, //price1
+      100000000000000000000n, // reserve0
+      200000000000000000000n, // reserve1
+      2n * Q64, // kappa
+      0n, //lambda
+      250000, // 0.25% fee
+      '0x', //updateFeeData
+      false, //isWETH
+    )
+    const value = pool.calcCurrentPriceWithoutFee(true)
+    expect(value).toBe(2e-12)
+  })
 })
