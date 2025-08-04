@@ -43,5 +43,8 @@
     "@biomejs/biome",
     "@playwright/browser-chromium",
     "aws-sdk"
-  ]
+  ],
+  "resolutions": {
+    "graphql": "~16.11.0"
+  }
 }
