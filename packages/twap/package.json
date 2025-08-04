@@ -22,6 +22,6 @@
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*",
-    "vitest": "2.1.9"
+    "vitest": "3.2.4"
   }
 }
