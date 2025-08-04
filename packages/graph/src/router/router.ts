@@ -285,6 +285,7 @@ export class Router {
           [
             LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
             LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].sWBera,
           ],
         ],
         [
