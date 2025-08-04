@@ -1,4 +1,4 @@
-import { t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
+import { type Static, t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
 import { ChainId } from '@oogabooga/graph'
 import { CHAIN_ID } from './config'
 
@@ -7,7 +7,6 @@ export const aggregatorIds = [
   'liquidSwap',
   'openOcean',
   'kyberSwap',
-  'glueX',
   'oogaBooga',
   'lifi',
 ] as const
@@ -20,7 +19,6 @@ export const AGGREGATORS_BY_CHAIN = {
     'openOcean',
     'liquidSwap',
     'kyberSwap',
-    'glueX',
     'oogaBooga',
     'lifi',
   ],
@@ -47,6 +45,8 @@ export const querySwapSchema = t.Object({
   maxSlippage: t.Numeric({ gt: 0, lte: 1, default: 0.01 }),
   aggregators: t.Optional(tAggregatorSchema(CHAIN_ID)),
 })
+
+export type QuerySwapParams = Static<typeof querySwapSchema>
 
 export type ChainAggregators<T extends ChainId = ChainId> =
   T extends keyof typeof AGGREGATORS_BY_CHAIN

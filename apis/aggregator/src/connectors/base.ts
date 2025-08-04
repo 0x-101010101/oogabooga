@@ -34,7 +34,6 @@ export type SwapQuoteResponse =
 export interface AggregatorConnector {
   name: AggregatorId
   getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse>
-  // getTokens(): SafePromise<Omit<RToken, 'tokenId'>[]>
 }
 
 export type SuccessfulQuote = Extract<SwapQuoteResponse, { status: 'Success' }>

@@ -1,7 +1,7 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config'
-import { aggregatorsHandler, swapHandler } from './handlers'
+import { aggregatorsHandler, quoteStreamHandler, swapHandler } from './handlers'
 import tokenDecimalsCache from './services/token-decimals-cache'
 
 logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
@@ -12,6 +12,7 @@ export const app = createElysiaCore({
 })
   .use(swapHandler)
   .use(aggregatorsHandler)
+  .use(quoteStreamHandler)
 
 logger.info(`Aggregator API started on port ${PORT}`)
 

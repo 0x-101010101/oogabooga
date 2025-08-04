@@ -49,7 +49,6 @@ export const AGGREGATOR_CODES = {
   KYBER: 2,
   LIQUID: 3,
   OPENOCEAN: 4,
-  GLUEX: 5,
   LIFI: 6,
   OOGABOOGA: 7,
 } as const
@@ -59,7 +58,6 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   kyberSwap: AGGREGATOR_CODES.KYBER,
   liquidSwap: AGGREGATOR_CODES.LIQUID,
   openOcean: AGGREGATOR_CODES.OPENOCEAN,
-  glueX: AGGREGATOR_CODES.GLUEX,
   lifi: AGGREGATOR_CODES.LIFI,
   oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
 }

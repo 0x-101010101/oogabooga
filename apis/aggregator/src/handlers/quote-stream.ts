@@ -1,0 +1,223 @@
+import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
+import { CHAIN_ID } from '../config'
+import { getConnector, type SwapQuoteResponse } from '../connectors'
+import {
+  AGGREGATORS_BY_CHAIN,
+  type AggregatorId,
+  type QuerySwapParams,
+  querySwapSchema,
+} from '../types'
+
+const POLLING_INTERVAL_MS = 2000
+const HEARTBEAT_INTERVAL_MS = 30000
+const MAX_POLLS = Math.floor((60 * 1000) / POLLING_INTERVAL_MS) // 1 minutes
+const MAX_STREAM_DURATION_MS = 2 * 60 * 1000 // 2 minutes
+
+type QuoteStreamEvent = {
+  aggregator: AggregatorId
+  quote: SwapQuoteResponse
+  timestamp: number
+}
+
+type ErrorEvent = {
+  aggregator: AggregatorId
+  message: string
+  timestamp: number
+}
+
+type SSEEvent = {
+  event: 'connected' | 'quote' | 'error' | 'heartbeat'
+  data: string
+}
+
+async function fetchQuote(
+  aggregatorId: AggregatorId,
+  params: QuerySwapParams,
+): Promise<SSEEvent> {
+  const connector = getConnector(CHAIN_ID, aggregatorId)
+
+  if (!connector) {
+    logger.warning(`Connector not found for ${aggregatorId}`)
+    return createErrorEvent(aggregatorId, 'Connector not found')
+  }
+
+  try {
+    const [error, quote] = await connector.getSwapQuote(params)
+
+    if (error) {
+      logger.error(`Error getting quote from ${aggregatorId}`, { error })
+      return createErrorEvent(aggregatorId, 'Failed to fetch quote')
+    }
+
+    return createQuoteEvent(aggregatorId, quote)
+  } catch (error) {
+    logger.error(`Failed to get quote from ${aggregatorId}`, { error })
+    return createErrorEvent(aggregatorId, 'Failed to fetch quote')
+  }
+}
+
+function createQuoteEvent(
+  aggregator: AggregatorId,
+  quote: SwapQuoteResponse,
+): SSEEvent {
+  const event: QuoteStreamEvent = {
+    aggregator,
+    quote,
+    timestamp: Date.now(),
+  }
+
+  return {
+    event: 'quote',
+    data: JSON.stringify(event),
+  }
+}
+
+const createErrorEvent = (
+  aggregator: AggregatorId,
+  message: string,
+): SSEEvent => {
+  const error: ErrorEvent = {
+    aggregator,
+    message,
+    timestamp: Date.now(),
+  }
+
+  return {
+    event: 'error',
+    data: JSON.stringify(error),
+  }
+}
+
+const createHeartbeatEvent = (): SSEEvent => ({
+  event: 'heartbeat',
+  data: JSON.stringify({ timestamp: Date.now() }),
+})
+
+const createConnectedEvent = (aggregators: AggregatorId[]): SSEEvent => ({
+  event: 'connected',
+  data: JSON.stringify({
+    message: 'Connected to quote stream',
+    aggregators,
+  }),
+})
+
+async function* generateQuoteStream(
+  params: QuerySwapParams,
+  aggregators: AggregatorId[],
+  signal?: AbortSignal,
+): AsyncGenerator<string> {
+  yield formatSSEMessage(createConnectedEvent(aggregators))
+
+  const streamStartTime = Date.now()
+  let lastHeartbeat = Date.now()
+  const pollCounters = new Map<AggregatorId, number>()
+  const activePollers = new Set<AggregatorId>(aggregators)
+
+  for (const aggregator of aggregators) {
+    pollCounters.set(aggregator, 0)
+  }
+
+  const resultQueue: string[] = []
+
+  const pollAggregator = async (aggregatorId: AggregatorId) => {
+    while (
+      activePollers.has(aggregatorId) &&
+      Date.now() - streamStartTime < MAX_STREAM_DURATION_MS &&
+      !signal?.aborted
+    ) {
+      const currentCount = pollCounters.get(aggregatorId) || 0
+
+      if (currentCount >= MAX_POLLS) {
+        activePollers.delete(aggregatorId)
+        break
+      }
+
+      pollCounters.set(aggregatorId, currentCount + 1)
+
+      try {
+        const result = await fetchQuote(aggregatorId, params)
+        resultQueue.push(formatSSEMessage(result))
+      } catch (error) {
+        logger.error(`Error in polling loop for ${aggregatorId}`, { error })
+        resultQueue.push(
+          formatSSEMessage(createErrorEvent(aggregatorId, 'Polling error')),
+        )
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, POLLING_INTERVAL_MS))
+    }
+  }
+
+  const pollerPromises = aggregators.map(pollAggregator)
+
+  while (
+    activePollers.size > 0 &&
+    Date.now() - streamStartTime < MAX_STREAM_DURATION_MS &&
+    !signal?.aborted
+  ) {
+    while (resultQueue.length > 0) {
+      const result = resultQueue.shift()
+      if (result) yield result
+    }
+
+    const now = Date.now()
+    if (now - lastHeartbeat > HEARTBEAT_INTERVAL_MS) {
+      yield formatSSEMessage(createHeartbeatEvent())
+      lastHeartbeat = now
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+
+  await Promise.all(pollerPromises)
+
+  while (resultQueue.length > 0) {
+    const result = resultQueue.shift()
+    if (result) yield result
+  }
+
+  const isTimedOut = Date.now() - streamStartTime >= MAX_STREAM_DURATION_MS
+  const wasAborted = signal?.aborted || false
+
+  yield formatSSEMessage({
+    event: 'complete',
+    data: JSON.stringify({
+      message: wasAborted
+        ? 'Stream completed (client disconnected)'
+        : isTimedOut
+          ? 'Stream completed (timed out)'
+          : 'Stream completed',
+      timestamp: Date.now(),
+      duration: Date.now() - streamStartTime,
+      timedOut: isTimedOut,
+      aborted: wasAborted,
+    }),
+  })
+}
+
+function formatSSEMessage(
+  event: SSEEvent | { event: string; data: string },
+): string {
+  return `event: ${event.event}\ndata: ${event.data}\n\n`
+}
+
+export const quoteStreamHandler = new Elysia({
+  prefix: '/stream',
+}).get(
+  '/swap',
+  ({ query, set, request }) => {
+    const selectedAggregators =
+      query.aggregators || AGGREGATORS_BY_CHAIN[CHAIN_ID]
+
+    // Set SSE headers
+    set.headers['content-type'] = 'text/event-stream'
+    set.headers['cache-control'] = 'no-cache'
+    set.headers['connection'] = 'keep-alive'
+
+    return generateQuoteStream(query, selectedAggregators, request.signal)
+  },
+  {
+    query: querySwapSchema,
+  },
+)
