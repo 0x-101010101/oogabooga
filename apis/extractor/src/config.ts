@@ -199,7 +199,7 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: '0x13fcE0acbe6Fb11641ab753212550574CaD31415',
     cacheDir: './cache',
     logDepth: 50,
-    maxCallsInOneBatch: 100,
+    maxCallsInOneBatch: 50,
   },
 }
 
