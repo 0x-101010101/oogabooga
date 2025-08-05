@@ -5,8 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { CHAIN_ID, DEFAULT_TIMEOUT } from '../../config'
+import { DEFAULT_TIMEOUT } from '../../config'
 import { HYPERBLOOM_BASE_URL } from '../../constants'
 import type {
   AggregatorConnector,
@@ -32,10 +31,6 @@ export class HyperbloomConnector implements AggregatorConnector {
       sellAmount: amount.toString(),
       slippagePercentage: (maxSlippage * 100).toString(),
     })
-
-    if (params.to) {
-      queryParams.append('takerAddress', OB_EXECUTOR_ADDRESS[CHAIN_ID])
-    }
 
     const requestUrl = `${HYPERBLOOM_BASE_URL}/swap/v1/quote?${queryParams}`
     logger.debug(`[${this.name}]: Making request to ${requestUrl}`)

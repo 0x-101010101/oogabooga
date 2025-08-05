@@ -7,31 +7,34 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph'
 import type { Hex } from 'viem'
-import { DEFAULT_TIMEOUT, ROUTER_API_URL } from '../../config'
+import { DEFAULT_TIMEOUT, PUBLIC_API_KEY, PUBLIC_API_URL } from '../../config'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
   SwapQuoteResponse,
 } from '../base'
-import { getRouterAPIClient, type RouterAPIClient } from './types'
+import { getPublicAPIClient, type PublicAPIClient } from './types'
 
 export class OBRouterConnector implements AggregatorConnector {
   name = 'oogaBooga' as const
-  routerClient: RouterAPIClient
+  routerClient: PublicAPIClient
   constructor(readonly chainId: ChainId) {
-    this.routerClient = getRouterAPIClient(ROUTER_API_URL)
+    this.routerClient = getPublicAPIClient(PUBLIC_API_URL)
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
     const [err, swapQuery] = await safeTimeoutPromise(
-      this.routerClient.route.swap.v1.get({
+      this.routerClient.v1.swap.get({
         query: {
           tokenIn,
           tokenOut,
           amount,
           to,
-          maxSlippage,
+          slippage: maxSlippage,
+        },
+        headers: {
+          Authorization: `Bearer ${PUBLIC_API_KEY}`,
         },
       }),
       DEFAULT_TIMEOUT,
@@ -76,16 +79,17 @@ export class OBRouterConnector implements AggregatorConnector {
       amountOut: BigInt(swapData.assumedAmountOut),
       priceImpact: swapData.priceImpact,
       fee: BigInt(swapData.amountOutFee),
-      gas: BigInt(swapData.gasSpent),
-      route: swapData.route,
+      gas: BigInt(swapData.gas),
       blockNumber: swapData.blockNumber,
+      route: [],
     }
 
-    if (swapData.hasExecutionArgs) {
+    if (swapData.hasExecutionParams) {
       result = {
         ...result,
+        route: swapData.route,
         routerAddr: swapData.routerAddr,
-        calldata: swapData.routerArgs.txdata as Hex,
+        calldata: swapData.routerParams.pathDefinition as Hex,
       }
     }
 

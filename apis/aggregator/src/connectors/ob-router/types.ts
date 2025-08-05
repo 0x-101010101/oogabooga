@@ -1,6 +1,6 @@
 import { treaty } from '@oogabooga/core/edenTreaty'
-import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 
-export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
+export const getPublicAPIClient = (url: string) => treaty<PublicAPI>(url)
 
-export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
+export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>

@@ -19,7 +19,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/gas-api": "workspace:*",
         "@oogabooga/graph": "workspace:*",
-        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/public-api": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
         "viem": "2.33.2",
       },

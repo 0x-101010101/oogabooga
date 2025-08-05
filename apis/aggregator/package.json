@@ -27,7 +27,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/gas-api": "workspace:*",
     "viem": "2.33.2"

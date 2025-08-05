@@ -142,14 +142,15 @@ export class KyberSwapConnector implements AggregatorConnector {
     )
 
     if (buildErr || buildRes.code !== 0 || !buildRes.data) {
-      const result = `[${this.name}]: Swap build request failed`
-      logger.warning(result, {
+      logger.error(`[${this.name}]: Swap build request failed`, buildErr, {
         tokenIn,
         tokenOut,
         amount,
         to,
       })
-      return safeError(buildErr || new Error('KyberSwap build request failed'))
+      return safeError(
+        buildErr || new Error('KyberSwap swap build request failed'),
+      )
     }
 
     const { routeSummary } = response.data
