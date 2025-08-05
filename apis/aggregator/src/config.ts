@@ -53,6 +53,7 @@ export const AGGREGATOR_CODES = {
   OPENOCEAN: 4,
   LIFI: 6,
   OOGABOOGA: 7,
+  BEBOP: 8,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -62,6 +63,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   openOcean: AGGREGATOR_CODES.OPENOCEAN,
   lifi: AGGREGATOR_CODES.LIFI,
   oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
+  bebop: AGGREGATOR_CODES.BEBOP,
 }
 
 // Alias for the aggregator command code

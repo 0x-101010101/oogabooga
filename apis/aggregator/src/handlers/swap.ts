@@ -113,6 +113,7 @@ export const swapHandler = new Elysia({
         route: quote.route,
         hasExecutionArgs: true,
         gas: quote.gas,
+        value: quote.value || 0n,
         priceImpact: quote.priceImpact,
         routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
         calldata: obRouterCalldata,

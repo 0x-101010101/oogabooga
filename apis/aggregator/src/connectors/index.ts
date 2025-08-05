@@ -6,6 +6,7 @@ import {
 } from '../config'
 import type { ChainAggregators } from '../types'
 import type { AggregatorConnector } from './base'
+import { BebopConnector } from './bebop/connector'
 import { HyperbloomConnector } from './hyperbloom/connector'
 import { KyberSwapConnector } from './kyberswap/connector'
 import { LiFiConnector } from './lifi/connector'
@@ -31,6 +32,7 @@ export const CONNECTORS: Record<
     openOcean: new OpenOceanConnector(ChainId.HYPER_EVM),
     kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
     lifi: new LiFiConnector(ChainId.HYPER_EVM, LIFI_API_KEY),
+    bebop: new BebopConnector(ChainId.HYPER_EVM),
   },
 }
 
