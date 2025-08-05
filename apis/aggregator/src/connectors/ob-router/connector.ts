@@ -7,7 +7,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph'
 import type { Hex } from 'viem'
-import { DEFAULT_TIMEOUT, PUBLIC_API_KEY, PUBLIC_API_URL } from '../../config'
+import { DEFAULT_TIMEOUT, PUBLIC_API_URL } from '../../config'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -32,9 +32,6 @@ export class OBRouterConnector implements AggregatorConnector {
           amount,
           to,
           slippage: maxSlippage,
-        },
-        headers: {
-          Authorization: `Bearer ${PUBLIC_API_KEY}`,
         },
       }),
       DEFAULT_TIMEOUT,
