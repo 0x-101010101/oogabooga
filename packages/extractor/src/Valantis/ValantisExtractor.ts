@@ -1,9 +1,20 @@
 import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { containsToken, type Token, ValantisPoolCode } from '@oogabooga/graph'
+import {
+  ChainId,
+  containsToken,
+  ST_HYPE,
+  type Token,
+  ValantisPoolCode,
+} from '@oogabooga/graph'
 import { ValantisRPool } from '@oogabooga/graph/tines'
 import type { EventType, LogFilter2, TokenManager } from 'src'
-import { decodeEventLog, type Log, type PublicClient } from 'viem'
+import {
+  decodeEventLog,
+  isAddressEqual,
+  type Log,
+  type PublicClient,
+} from 'viem'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,
@@ -208,6 +219,10 @@ export class ValantisExtractor {
       minThresholdToken1,
       maxThresholdToken1,
       feeStepsBitwise: getToken0FeeInBips,
+      singleSidedFee: isAddressEqual(
+        token0.address,
+        ST_HYPE[ChainId.HYPER_EVM].address,
+      ),
     })
 
     return { token0, token1, reserve0, reserve1, fees }
@@ -224,6 +239,7 @@ export class ValantisExtractor {
         pool.amountToken1LendingPool,
         pool.minThresholdToken1,
         pool.maxThresholdToken1,
+        pool.singleSidedFee,
         pool.feeStepsBitwise,
       ),
     )

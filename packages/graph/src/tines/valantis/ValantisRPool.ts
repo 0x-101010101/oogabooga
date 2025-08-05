@@ -1,4 +1,4 @@
-import { type Address, getAddress } from 'viem'
+import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { RPool, type RToken } from '../RPool'
 import { ValantisError } from './error'
@@ -10,6 +10,7 @@ export class ValantisRPool extends RPool {
   minThresholdToken1: bigint
   maxThresholdToken1: bigint
   feeStepsBitwise: bigint[]
+  singleSidedFee: boolean
 
   constructor(
     address: Address,
@@ -20,6 +21,7 @@ export class ValantisRPool extends RPool {
     amountToken1LendingPool: bigint,
     minThresholdToken1: bigint,
     maxThresholdToken1: bigint,
+    singleSidedFee: boolean,
     feeStepsBitwise: readonly number[],
   ) {
     super(
@@ -37,17 +39,14 @@ export class ValantisRPool extends RPool {
     this.maxThresholdToken1 = maxThresholdToken1
     this.numStepsToken0FeeCurve = BigInt(feeStepsBitwise.length)
     this.feeStepsBitwise = feeStepsBitwise.map((f) => BigInt(f))
+    this.singleSidedFee = singleSidedFee
   }
 
   private convertToToken1 = (_amountToken0: bigint) => {
     return _amountToken0
   }
 
-  public getSwapFeeInBips = (_amountIn: bigint, _tokenIn: string) => {
-    if (getAddress(_tokenIn) !== getAddress(this.token0.address)) {
-      return 0n
-    }
-
+  public getSwapFeeInBips = (_amountIn: bigint) => {
     const expectedToken1Out = this.convertToToken1(_amountIn)
     const reserve1Total = this.reserve1 + this.amountToken1LendingPool
     const amount1AfterSwap =
@@ -90,12 +89,8 @@ export class ValantisRPool extends RPool {
     )
   }
 
-  public calculateAmountOutAfterFee = (
-    amountIn: bigint,
-    direction: boolean,
-  ) => {
-    const tokenIn = direction ? this.token0 : this.token1
-    const feeInBips = this.getSwapFeeInBips(amountIn, tokenIn.address)
+  public calculateAmountOutAfterFee = (amountIn: bigint) => {
+    const feeInBips = this.getSwapFeeInBips(amountIn)
     return Number(
       (amountIn * this.MAX_SWAP_FEE_IN_BIPS) /
         (this.MAX_SWAP_FEE_IN_BIPS + feeInBips),
@@ -116,20 +111,13 @@ export class ValantisRPool extends RPool {
     amountIn: number,
     direction: boolean,
   ): { out: number; gasSpent: number } {
-    if (direction) {
-      const amountMinusfee = this.calculateAmountOutAfterFee(
-        BigInt(Math.floor(amountIn)),
-        true,
-      )
-      return {
-        out: amountMinusfee,
-        gasSpent: this.swapGasCostSell,
-      }
-    } else {
-      return {
-        out: amountIn,
-        gasSpent: this.swapGasCostBuy,
-      }
+    const amountMinusfee = this.calculateAmountOutAfterFee(
+      BigInt(Math.floor(amountIn)),
+    )
+
+    return {
+      out: !direction && this.singleSidedFee ? amountIn : amountMinusfee,
+      gasSpent: this.swapGasCostSell,
     }
   }
 
@@ -139,20 +127,13 @@ export class ValantisRPool extends RPool {
     amountOut: number,
     direction: boolean,
   ): { inp: number; gasSpent: number } {
-    if (direction) {
-      return {
-        inp: amountOut,
-        gasSpent: this.swapGasCostSell,
-      }
-    } else {
-      const amountMinusfee = this.calculateAmountOutAfterFee(
-        BigInt(Math.floor(amountOut)),
-        true,
-      )
-      return {
-        inp: amountMinusfee,
-        gasSpent: this.swapGasCostBuy,
-      }
+    const amountMinusfee = this.calculateAmountOutAfterFee(
+      BigInt(Math.floor(amountOut)),
+    )
+
+    return {
+      inp: direction && this.singleSidedFee ? amountOut : amountMinusfee,
+      gasSpent: this.swapGasCostSell,
     }
   }
 

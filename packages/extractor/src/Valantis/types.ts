@@ -21,4 +21,5 @@ export type ValantisPoolState = {
   minThresholdToken1: bigint
   maxThresholdToken1: bigint
   feeStepsBitwise: readonly number[]
+  singleSidedFee: boolean
 }

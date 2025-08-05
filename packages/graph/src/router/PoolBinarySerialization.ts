@@ -653,6 +653,7 @@ export function serializePoolsBinary(
         )
         stream.bigUInt(p.minThresholdToken1, p.address, 'minThresholdToken1')
         stream.bigUInt(p.maxThresholdToken1, p.address, 'maxThresholdToken1')
+        stream.uint8(p.singleSidedFee ? 1 : 0)
         stream.uint16(p.feeStepsBitwise.length)
 
         for (const feeBit of p.feeStepsBitwise) {
@@ -1822,6 +1823,7 @@ function readValantisRPool(
   const amountToken1LendingPool = stream.bigUInt()
   const minThresholdToken1 = stream.bigUInt()
   const maxThresholdToken1 = stream.bigUInt()
+  const singleSidedfee = stream.uint8() > 0
   const feeBitArrayLen = stream.uint16()
   const feeBitArray: number[] = []
 
@@ -1838,6 +1840,7 @@ function readValantisRPool(
     amountToken1LendingPool,
     minThresholdToken1,
     maxThresholdToken1,
+    singleSidedfee,
     feeBitArray,
   )
 }
