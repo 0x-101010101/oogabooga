@@ -48,7 +48,10 @@ export class KhypeRPool extends RPool {
         gasSpent: this.swapGasCostSell,
       }
     }
-    throw new Error('unstaking not supported')
+    throw new KhypeError(
+      this.uniqueID(),
+      `KhypeRPool.calcOutByIn unstaking not supported`,
+    )
   }
 
   calcInByOut(
@@ -68,7 +71,10 @@ export class KhypeRPool extends RPool {
         gasSpent: this.swapGasCostSell,
       }
     }
-    throw new Error('unstaking not supported')
+    throw new KhypeError(
+      this.uniqueID(),
+      `KhypeRPool.calcInByOut unstaking not supported`,
+    )
   }
 
   getExchangeRatio(): bigint {
