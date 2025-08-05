@@ -14,7 +14,7 @@ export const WOOFI_ROUTER_ADDRESS: Record<WoofiChainId, `0x${string}`> = {
 
 export const WOOFI_QUOTE_TOKEN_ADDRESS: Record<WoofiChainId, `0x${string}`> = {
   [ChainId.BERACHAIN]: '0x549943e04f40284185054145c6E4e9568C1D3241',
-  [ChainId.HYPER_EVM]: '0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb',
+  [ChainId.HYPER_EVM]: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
 }
 
 export const WOOFI_POOL_ADDRESS: Record<WoofiChainId, `0x${string}`> = {
