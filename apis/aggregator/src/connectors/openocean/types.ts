@@ -1,4 +1,4 @@
-import { zHex } from '@oogabooga/core'
+import { zBigInt, zHex } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { GasAPI } from '@oogabooga/gas-api/types'
@@ -16,6 +16,7 @@ export const openOceanQuoteResponseSchema = z.object({
       price_impact: z.string(),
       to: zAddress.optional(),
       data: zHex.optional(),
+      value: zBigInt.optional(),
       path: z.any().optional(), // we dont care about the route details since we won't use them
     })
     .optional(),

@@ -5,6 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { isAddressEqual, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { HYPERBLOOM_BASE_URL } from '../../constants'
 import type {
@@ -12,7 +13,7 @@ import type {
   SwapQuoteParams,
   SwapQuoteResponse,
 } from '../base'
-import { hyperBloomQuoteResponseSchema } from './types'
+import { hyperBloomQuoteResponseSchema, NATIVE_TOKEN_ADDRESS } from './types'
 
 export class HyperbloomConnector implements AggregatorConnector {
   name = 'hyperBloom' as const
@@ -26,8 +27,12 @@ export class HyperbloomConnector implements AggregatorConnector {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
 
     const queryParams = new URLSearchParams({
-      sellToken: tokenIn,
-      buyToken: tokenOut,
+      sellToken: isAddressEqual(tokenIn, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenIn,
+      buyToken: isAddressEqual(tokenOut, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenOut,
       sellAmount: amount.toString(),
       slippagePercentage: (maxSlippage * 100).toString(),
     })
@@ -65,6 +70,7 @@ export class HyperbloomConnector implements AggregatorConnector {
       priceImpact,
       fee: 0n,
       gas: BigInt(res.gas),
+      value: res.value,
       route: res.sources,
       routerAddr: res.to,
       calldata: res.data,

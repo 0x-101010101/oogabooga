@@ -7,6 +7,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import { isAddressEqual, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { KYBERSWAP_BASE_URL } from '../../constants'
 import type {
@@ -19,6 +20,7 @@ import {
   type KyberSwapSupportedChainId,
   kyberSwapBuildResponseSchema,
   kyberSwapRoutesResponseSchema,
+  NATIVE_TOKEN_ADDRESS,
 } from './types'
 
 export class KyberSwapConnector implements AggregatorConnector {
@@ -46,8 +48,12 @@ export class KyberSwapConnector implements AggregatorConnector {
   ): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount } = params
     const queryParams = new URLSearchParams({
-      tokenIn,
-      tokenOut,
+      tokenIn: isAddressEqual(tokenIn, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenIn,
+      tokenOut: isAddressEqual(tokenOut, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenOut,
       amountIn: amount.toString(),
     })
 
@@ -64,7 +70,7 @@ export class KyberSwapConnector implements AggregatorConnector {
 
     if (err || res.code !== 0 || !res.data) {
       const result = `[${this.name}]: Quote request failed`
-      logger.warning(result, {
+      logger.error(result, err, {
         tokenIn,
         tokenOut,
         amount,
@@ -94,8 +100,12 @@ export class KyberSwapConnector implements AggregatorConnector {
 
     // First get the route summary
     const queryParams = new URLSearchParams({
-      tokenIn,
-      tokenOut,
+      tokenIn: isAddressEqual(tokenIn, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenIn,
+      tokenOut: isAddressEqual(tokenOut, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenOut,
       amountIn: amount.toString(),
     })
 
@@ -112,7 +122,7 @@ export class KyberSwapConnector implements AggregatorConnector {
 
     if (error || response.code !== 0 || !response.data) {
       const result = `[${this.name}]: Route request failed`
-      logger.warning(result, {
+      logger.error(result, error, {
         tokenIn,
         tokenOut,
         amount,
@@ -162,6 +172,7 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountOut: BigInt(buildData.amountOut),
       priceImpact: 0, // Not provided in API responses
       fee: 0n,
+      value: buildData.transactionValue,
       gas: BigInt(buildData.gas),
       route: routeSummary.route,
       routerAddr: buildData.routerAddress,

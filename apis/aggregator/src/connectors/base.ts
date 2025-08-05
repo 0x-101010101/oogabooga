@@ -19,7 +19,7 @@ export type SwapQuoteResponse =
       priceImpact: number
       fee: bigint
       gas: bigint
-      route: unknown
+      route?: unknown
       value?: bigint
       routerAddr?: Address
       calldata?: Hex

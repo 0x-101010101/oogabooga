@@ -128,6 +128,9 @@ export class LiFiConnector implements AggregatorConnector {
         gas: gasCost,
         route: quote,
         aggregator: this.name,
+        value: quote.transactionRequest?.value
+          ? BigInt(quote.transactionRequest.value)
+          : 0n,
       }
 
       logger.debug(

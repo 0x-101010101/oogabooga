@@ -54,12 +54,33 @@ export class OpenOceanConnector implements AggregatorConnector {
       })
       return safeError(new Error(msg))
     }
+    const [errGas, respGas] = await safeTimeoutPromise(
+      this.gasAPIClient.gas['gas-price'].get({
+        query: {
+          chainId: this.chain,
+        },
+      }),
+      GAS_FETCH_TIMEOUT,
+    )
+
+    if (errGas || respGas.error) {
+      logger.error(
+        `[${this.name}]: Failed to fetch gas price`,
+        errGas || new Error(respGas.error?.value),
+        {
+          chainId: this.chain,
+        },
+      )
+
+      return safeError(errGas || new Error(respGas.error?.value))
+    }
+
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
       amount: formatUnits(amount, tokenInDecimals),
       slippage: (maxSlippage * 100).toString(),
-      gasPrice: '5',
+      gasPrice: respGas.data.gasPrice.toString(),
     })
 
     const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`
@@ -172,6 +193,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       priceImpact,
       fee: 0n,
       gas: BigInt(res.data.estimatedGas),
+      value: res.data.value,
       route: res.data.path,
       routerAddr: res.data.to,
       calldata: res.data.data,

@@ -5,7 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { formatUnits } from 'viem'
+import { formatUnits, isAddressEqual, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { LIQUID_SWAP_BASE_URL } from '../../constants'
 import tokenDecimalsCache from '../../services/token-decimals-cache'
@@ -14,7 +14,7 @@ import type {
   SwapQuoteParams,
   SwapQuoteResponse,
 } from '../base'
-import { liquidSwapQuoteResponseSchema } from './types'
+import { liquidSwapQuoteResponseSchema, NATIVE_TOKEN_ADDRESS } from './types'
 
 export class LiquidSwapConnector implements AggregatorConnector {
   name = 'liquidSwap' as const
@@ -32,8 +32,12 @@ export class LiquidSwapConnector implements AggregatorConnector {
     }
 
     const queryParams = new URLSearchParams({
-      tokenIn: tokenIn,
-      tokenOut: tokenOut,
+      tokenIn: isAddressEqual(tokenIn, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenIn,
+      tokenOut: isAddressEqual(tokenOut, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenOut,
       amountIn: formatUnits(amount, tokenInDecimals).toString(),
       multihop: 'true', // TODO: make sure this doesnt bust on gas
       slippage: (maxSlippage * 100).toString(),
@@ -51,7 +55,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
 
     if (error) {
       const result = `[${this.name}]: Swap request failed`
-      logger.warning(result, {
+      logger.error(result, error, {
         tokenIn,
         tokenOut,
         amount,
@@ -95,6 +99,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
       routerAddr: res.execution.to,
       calldata: res.execution.calldata,
       hasExecutionArgs: !!(res.execution.to && res.execution.calldata),
+      value: isAddressEqual(tokenIn, zeroAddress) ? amount : 0n,
       aggregator: this.name,
     })
   }

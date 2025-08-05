@@ -5,7 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { type Address, zeroAddress } from 'viem'
+import { type Address, isAddressEqual, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { BEBOP_BASE_URL } from '../../constants'
 import type {
@@ -13,7 +13,11 @@ import type {
   SwapQuoteParams,
   SwapQuoteResponse,
 } from '../base'
-import { type BebopSupportedChainId, bebopQuoteResponseSchema } from './types'
+import {
+  type BebopSupportedChainId,
+  bebopQuoteResponseSchema,
+  NATIVE_TOKEN_ADDRESS,
+} from './types'
 
 export class BebopConnector implements AggregatorConnector {
   name = 'bebop' as const
@@ -36,8 +40,12 @@ export class BebopConnector implements AggregatorConnector {
     const takerAddress = isSwap ? to! : zeroAddress
 
     const queryParams = new URLSearchParams({
-      sell_tokens: tokenIn,
-      buy_tokens: tokenOut,
+      sell_tokens: isAddressEqual(tokenIn, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenIn,
+      buy_tokens: isAddressEqual(tokenOut, zeroAddress)
+        ? NATIVE_TOKEN_ADDRESS
+        : tokenOut,
       sell_amounts: amount.toString(),
       taker_address: takerAddress,
       approval_type: 'Standard',
@@ -100,7 +108,10 @@ export class BebopConnector implements AggregatorConnector {
 
     const buyTokenAddress = buyTokenAddresses[0]
     const buyToken = res.buyTokens[buyTokenAddress]
-    const sellToken = res.sellTokens[tokenIn]
+    const sellToken =
+      res.sellTokens[
+        isAddressEqual(tokenIn, zeroAddress) ? NATIVE_TOKEN_ADDRESS : tokenIn
+      ]
 
     if (!buyToken) {
       const result = `[${this.name}]: Buy token not found in response`

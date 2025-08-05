@@ -2,6 +2,10 @@ import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
 import { Address as zAddress } from 'abitype/zod'
+import type { Address } from 'viem'
+
+export const NATIVE_TOKEN_ADDRESS =
+  '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' satisfies Address
 
 export const bebopQuoteResponseSchema = z.object({
   requestId: z.string(),
