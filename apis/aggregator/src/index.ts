@@ -19,7 +19,7 @@ logger.info(`Aggregator API started on port ${PORT}`)
 app.listen(PORT)
 
 tokenDecimalsCache.preloadTokens().catch((error) => {
-  logger.error('Failed to preload token decimals', { error })
+  logger.error('Failed to preload token decimals', error)
 })
 
 export type AggregatorAPI = typeof app

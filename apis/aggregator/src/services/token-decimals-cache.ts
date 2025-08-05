@@ -72,8 +72,7 @@ class TokenDecimalsCache {
         let [err, data] = await this.fetchTokenList()
 
         if (err) {
-          logger.error('Error fetching token list for decimals', {
-            error: err,
+          logger.error('Error fetching token list for decimals', err, {
             tokenAddress: normalizedAddress,
             chainId: this.chainId,
           })
@@ -103,8 +102,7 @@ class TokenDecimalsCache {
           })
 
           if (rpcErr) {
-            logger.error('Failed to fetch decimals from blockchain', {
-              error: rpcErr,
+            logger.error('Failed to fetch decimals from blockchain', rpcErr, {
               tokenAddress: normalizedAddress,
               chainId: this.chainId,
             })
@@ -129,8 +127,7 @@ class TokenDecimalsCache {
     const [err, data] = await this.fetchTokenList()
 
     if (err) {
-      logger.error('Error preloading token decimals', {
-        error: err,
+      logger.error('Error preloading token decimals', err, {
         chainId: this.chainId,
       })
       return

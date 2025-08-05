@@ -6,8 +6,9 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { formatUnits } from 'viem'
-import { DEFAULT_TIMEOUT, IS_DEV } from '../../config'
+import { DEFAULT_TIMEOUT, GAS_API_URL } from '../../config'
 import { OPEN_OCEAN_BASE_URL } from '../../constants'
 import tokenDecimalsCache from '../../services/token-decimals-cache'
 import type {
@@ -16,6 +17,9 @@ import type {
   SwapQuoteResponse,
 } from '../base'
 import {
+  GAS_FETCH_TIMEOUT,
+  type GasAPIClient,
+  getGasAPIClient,
   type OpenOceanSupportedChainId,
   openOceanQuoteResponseSchema,
 } from './types'
@@ -23,7 +27,10 @@ import {
 export class OpenOceanConnector implements AggregatorConnector {
   name = 'openOcean' as const
 
-  constructor(readonly chain: OpenOceanSupportedChainId) {}
+  gasAPIClient: GasAPIClient
+  constructor(readonly chain: OpenOceanSupportedChainId) {
+    this.gasAPIClient = getGasAPIClient(GAS_API_URL)
+  }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
     // If 'to' param is provided, call swap endpoint; otherwise call quote endpoint
@@ -42,7 +49,7 @@ export class OpenOceanConnector implements AggregatorConnector {
 
     if (tokenInDecimals === null) {
       const msg = `Failed to get decimals for token: ${tokenIn}`
-      logger.error(msg, {
+      logger.error(msg, null, {
         tokenIn,
       })
       return safeError(new Error(msg))
@@ -56,13 +63,13 @@ export class OpenOceanConnector implements AggregatorConnector {
     })
 
     const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`
-    if (IS_DEV) {
-      logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
-    }
+    logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
     const [err, res] = await reliableFetchJson(
       openOceanQuoteResponseSchema,
       new Request(requestUrl),
+      undefined,
+      DEFAULT_TIMEOUT,
     )
 
     if (err || res.code !== 200 || !res.data) {
@@ -98,42 +105,52 @@ export class OpenOceanConnector implements AggregatorConnector {
 
     if (tokenInDecimals === null) {
       const msg = `Failed to get decimals for token: ${tokenIn}`
-      logger.error(msg, {
+      logger.error(msg, null, {
         tokenIn,
       })
       return safeError(new Error(msg))
     }
+
+    const [errGas, respGas] = await safeTimeoutPromise(
+      this.gasAPIClient.gas['gas-price'].get({
+        query: {
+          chainId: this.chain,
+        },
+      }),
+      GAS_FETCH_TIMEOUT,
+    )
+
+    if (errGas || respGas.error) {
+      logger.error(
+        `[${this.name}]: Failed to fetch gas price`,
+        errGas || new Error(respGas.error?.value),
+        {
+          chainId: this.chain,
+        },
+      )
+
+      return safeError(errGas || new Error(respGas.error?.value))
+    }
+
     const queryParams = new URLSearchParams({
       inTokenAddress: tokenIn,
       outTokenAddress: tokenOut,
       amount: formatUnits(amount, tokenInDecimals),
       slippage: (maxSlippage * 100).toString(),
-      gasPrice: '5', // todo add
-      account: to!, // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
+      gasPrice: respGas.data.gasPrice.toString(),
+      account: OB_EXECUTOR_ADDRESS[this.chain], // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
     })
 
     const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/swap?${queryParams}`
-    if (IS_DEV) {
-      logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
-    }
+    logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
-    const [timeoutErr, fetchRes] = await safeTimeoutPromise(
-      reliableFetchJson(openOceanQuoteResponseSchema, new Request(requestUrl)),
+    const [err, res] = await reliableFetchJson(
+      openOceanQuoteResponseSchema,
+      new Request(requestUrl),
+      undefined,
       DEFAULT_TIMEOUT,
     )
 
-    if (timeoutErr) {
-      const result = `[${this.name}]: Swap request timed out`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-      })
-      return safeError(timeoutErr)
-    }
-
-    const [err, res] = fetchRes
     if (err || res.code !== 200 || !res.data) {
       const result = `[${this.name}]: Swap request failed`
       logger.warning(result, {
@@ -147,11 +164,6 @@ export class OpenOceanConnector implements AggregatorConnector {
     }
 
     const priceImpact = Number.parseFloat(res.data.price_impact) / 100
-
-    if (IS_DEV) {
-      logger.debug(`[${this.name}]: calldata: ${res.data.data}`)
-      logger.debug(`[${this.name}]: route: ${res.data.to}`)
-    }
 
     return safeResult({
       status: 'Success',

@@ -17,11 +17,14 @@ export class LoggerProvider {
     {
       level: process.env['PINO_LEVEL'] || 'info',
     },
-    pino.multistream([
-      { level: 'error', stream: process.stderr },
-      { level: 'fatal', stream: process.stderr },
-      { level: 'debug', stream: process.stdout },
-    ]),
+    pino.multistream(
+      [
+        { level: 'error', stream: process.stderr },
+        { level: 'fatal', stream: process.stderr },
+        { level: 'debug', stream: process.stdout },
+      ],
+      { dedupe: true },
+    ),
   )
   private hasBeenInitialized = false
   private _chainId: string | undefined

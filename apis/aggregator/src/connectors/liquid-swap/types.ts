@@ -43,8 +43,8 @@ const executionSchema = z.object({
 export const liquidSwapQuoteResponseSchema = z.object({
   success: z.boolean(),
   tokens: tokensSchema,
-  amountIn: zBigInt,
-  amountOut: zBigInt,
+  amountIn: z.string(),
+  amountOut: z.string(),
   averagePriceImpact: z.string(),
   execution: executionSchema,
 })

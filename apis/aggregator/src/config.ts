@@ -25,6 +25,7 @@ export const {
   ROUTER_API_URL,
   HYPERBLOOM_API_KEY,
   TOKEN_LIST_URL,
+  GAS_API_URL,
   RPC_URL,
   LIFI_API_KEY,
 } = getEnvVarsWithBase({
@@ -33,6 +34,7 @@ export const {
   ROUTER_API_URL: z.string().url(),
   HYPERBLOOM_API_KEY: z.string(),
   TOKEN_LIST_URL: z.string().url(),
+  GAS_API_URL: z.string().url(),
   RPC_URL: z.string().url(),
   LIFI_API_KEY: z.string(),
 })
@@ -66,5 +68,3 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
 // This is the code for the aggregator command in the OBExecutor.sol contract
 // Do not change this value without updating the OBExecutor.sol contract
 export const AGGREGATOR_COMMAND_CODE = 5
-
-export const IS_DEV = NODE_ENV === 'development'

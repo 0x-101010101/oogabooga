@@ -3,7 +3,6 @@ import {
   type SafePromise,
   safeError,
   safeResult,
-  safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { formatUnits } from 'viem'
@@ -26,7 +25,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
 
     if (tokenInDecimals === null) {
       const msg = `Failed to get decimals for token: ${tokenIn}`
-      logger.error(msg, {
+      logger.error(msg, null, {
         tokenIn,
       })
       return safeError(new Error(msg))
@@ -43,33 +42,22 @@ export class LiquidSwapConnector implements AggregatorConnector {
     const requestUrl = `${LIQUID_SWAP_BASE_URL}/v2/route?${queryParams}`
     logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
-    const [timeoutErr, fetchRes] = await safeTimeoutPromise(
-      reliableFetchJson(liquidSwapQuoteResponseSchema, new Request(requestUrl)),
+    const [error, res] = await reliableFetchJson(
+      liquidSwapQuoteResponseSchema,
+      new Request(requestUrl),
+      undefined,
       DEFAULT_TIMEOUT,
     )
 
-    if (timeoutErr) {
-      const result = `[${this.name}]: Swap request timed out`
+    if (error) {
+      const result = `[${this.name}]: Swap request failed`
       logger.warning(result, {
         tokenIn,
         tokenOut,
         amount,
         to,
       })
-      return safeError(timeoutErr)
-    }
-
-    const [err, res] = fetchRes
-
-    if (err) {
-      const res = `[${this.name}]: Swap request timed out failure on internal router`
-      logger.warning(res, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-      })
-      return safeError(err)
+      return safeError(error)
     }
 
     if (!res.success) {
@@ -83,7 +71,9 @@ export class LiquidSwapConnector implements AggregatorConnector {
       return safeError(new Error('Response unsuccessful'))
     }
 
-    const priceImpact = Number.parseFloat(res.averagePriceImpact)
+    const priceImpact = Number.parseFloat(
+      res.averagePriceImpact.replace('%', ''),
+    )
 
     const hopSwaps = res.execution.details.hopSwaps.flat()
     logger.debug(`[${this.name}]: Hop swaps: ${JSON.stringify(hopSwaps)}`)

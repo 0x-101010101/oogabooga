@@ -17,6 +17,7 @@
         "@lifi/sdk": "3.8.9",
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
+        "@oogabooga/gas-api": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",

@@ -42,19 +42,13 @@ async function fetchQuote(
     return createErrorEvent(aggregatorId, 'Connector not found')
   }
 
-  try {
-    const [error, quote] = await connector.getSwapQuote(params)
+  const [error, quote] = await connector.getSwapQuote(params)
 
-    if (error) {
-      logger.error(`Error getting quote from ${aggregatorId}`, { error })
-      return createErrorEvent(aggregatorId, 'Failed to fetch quote')
-    }
-
-    return createQuoteEvent(aggregatorId, quote)
-  } catch (error) {
-    logger.error(`Failed to get quote from ${aggregatorId}`, { error })
+  if (error) {
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')
   }
+
+  return createQuoteEvent(aggregatorId, quote)
 }
 
 function createQuoteEvent(
@@ -139,7 +133,7 @@ async function* generateQuoteStream(
         const result = await fetchQuote(aggregatorId, params)
         resultQueue.push(formatSSEMessage(result))
       } catch (error) {
-        logger.error(`Error in polling loop for ${aggregatorId}`, { error })
+        logger.error(`Error in polling loop for ${aggregatorId}`, error)
         resultQueue.push(
           formatSSEMessage(createErrorEvent(aggregatorId, 'Polling error')),
         )

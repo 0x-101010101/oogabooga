@@ -7,8 +7,9 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import type { Address, Hex } from 'viem'
-import { DEFAULT_TIMEOUT, IS_DEV } from '../../config'
+import { DEFAULT_TIMEOUT } from '../../config'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -45,8 +46,8 @@ export class LiFiConnector implements AggregatorConnector {
             fromToken: tokenIn,
             toToken: tokenOut,
             fromAmount: amount.toString(),
-            fromAddress: to,
-            toAddress: to, // Same address for same-chain swaps
+            fromAddress: OB_EXECUTOR_ADDRESS[this.chainId],
+            toAddress: OB_EXECUTOR_ADDRESS[this.chainId], // Same address for same-chain swaps
             slippage: maxSlippage, // LiFi expects slippage as a decimal (0.01 = 1%)
           }),
           DEFAULT_TIMEOUT,
@@ -129,11 +130,9 @@ export class LiFiConnector implements AggregatorConnector {
         aggregator: this.name,
       }
 
-      if (IS_DEV) {
-        logger.debug(
-          `[${this.name}]: routerAddr: ${quote.transactionRequest?.to}`,
-        )
-      }
+      logger.debug(
+        `[${this.name}]: routerAddr: ${quote.transactionRequest?.to}`,
+      )
 
       if (to && quote.transactionRequest) {
         response.routerAddr = quote.transactionRequest.to as Address
@@ -143,8 +142,7 @@ export class LiFiConnector implements AggregatorConnector {
       return safeResult(response)
     } catch (error) {
       const result = `[${this.name}]: Unexpected error during quote request`
-      logger.error(result, {
-        error,
+      logger.error(result, error, {
         tokenIn,
         tokenOut,
         amount: amount.toString(),

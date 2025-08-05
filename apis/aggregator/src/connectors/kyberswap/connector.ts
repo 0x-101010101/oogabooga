@@ -3,10 +3,10 @@ import {
   type SafePromise,
   safeError,
   safeResult,
-  safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { KYBERSWAP_BASE_URL } from '../../constants'
 import type {
@@ -58,6 +58,8 @@ export class KyberSwapConnector implements AggregatorConnector {
           Accept: 'application/json',
         },
       }),
+      undefined,
+      DEFAULT_TIMEOUT, // Use half the timeout for quote requests
     )
 
     if (err || res.code !== 0 || !res.data) {
@@ -97,41 +99,27 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountIn: amount.toString(),
     })
 
-    const [timeoutErr, fetchRes] = await safeTimeoutPromise(
-      reliableFetchJson(
-        kyberSwapRoutesResponseSchema,
-        new Request(`${this.baseUrl}/routes?${queryParams}`, {
-          headers: {
-            Accept: 'application/json',
-          },
-        }),
-      ),
-      DEFAULT_TIMEOUT,
+    const [error, response] = await reliableFetchJson(
+      kyberSwapRoutesResponseSchema,
+      new Request(`${this.baseUrl}/routes?${queryParams}`, {
+        headers: {
+          Accept: 'application/json',
+        },
+      }),
+      undefined,
+      DEFAULT_TIMEOUT / 2, // Use half the timeout for swap requests
     )
 
-    if (timeoutErr) {
-      const result = `[${this.name}]: Swap request timed out`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-      })
-      return safeError(timeoutErr)
-    }
-
-    const [routeErr, routeRes] = fetchRes
-
-    if (routeErr || routeRes.code !== 0 || !routeRes.data) {
+    if (error || response.code !== 0 || !response.data) {
       const result = `[${this.name}]: Route request failed`
       logger.warning(result, {
         tokenIn,
         tokenOut,
         amount,
         to,
-        error: routeErr,
+        error: error || response,
       })
-      return safeError(routeErr || new Error('KyberSwap route request failed'))
+      return safeError(error || new Error('KyberSwap route request failed'))
     }
 
     // Build the swap transaction
@@ -144,11 +132,13 @@ export class KyberSwapConnector implements AggregatorConnector {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          routeSummary: routeRes.data.routeSummary,
+          routeSummary: response.data.routeSummary,
           slippageTolerance: maxSlippage * 10000, // Convert to basis points
-          recipient: to,
+          recipient: OB_EXECUTOR_ADDRESS[this.chainId],
         }),
       }),
+      undefined,
+      DEFAULT_TIMEOUT / 2, // Use half the timeout for build requests
     )
 
     if (buildErr || buildRes.code !== 0 || !buildRes.data) {
@@ -162,7 +152,7 @@ export class KyberSwapConnector implements AggregatorConnector {
       return safeError(buildErr || new Error('KyberSwap build request failed'))
     }
 
-    const { routeSummary } = routeRes.data
+    const { routeSummary } = response.data
     const buildData = buildRes.data
 
     return safeResult({

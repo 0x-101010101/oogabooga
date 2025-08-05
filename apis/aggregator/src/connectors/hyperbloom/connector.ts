@@ -3,10 +3,10 @@ import {
   type SafePromise,
   safeError,
   safeResult,
-  safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { DEFAULT_TIMEOUT } from '../../config'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import { CHAIN_ID, DEFAULT_TIMEOUT } from '../../config'
 import { HYPERBLOOM_BASE_URL } from '../../constants'
 import type {
   AggregatorConnector,
@@ -34,46 +34,31 @@ export class HyperbloomConnector implements AggregatorConnector {
     })
 
     if (params.to) {
-      queryParams.append('takerAddress', params.to)
+      queryParams.append('takerAddress', OB_EXECUTOR_ADDRESS[CHAIN_ID])
     }
 
     const requestUrl = `${HYPERBLOOM_BASE_URL}/swap/v1/quote?${queryParams}`
     logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
 
-    const [timeoutErr, fetchRes] = await safeTimeoutPromise(
-      reliableFetchJson(
-        hyperBloomQuoteResponseSchema,
-        new Request(requestUrl, {
-          headers: {
-            'api-key': this.apiKey,
-          },
-        }),
-      ),
+    const [error, res] = await reliableFetchJson(
+      hyperBloomQuoteResponseSchema,
+      new Request(requestUrl, {
+        headers: {
+          'api-key': this.apiKey,
+        },
+      }),
+      undefined,
       DEFAULT_TIMEOUT,
     )
 
-    if (timeoutErr) {
-      const result = `[${this.name}]: Swap request timed out`
-      logger.warning(result, {
+    if (error) {
+      logger.error(`[${this.name}]: Error fetching quote`, error, {
         tokenIn,
         tokenOut,
         amount,
         to,
       })
-      return safeError(timeoutErr)
-    }
-
-    const [err, res] = fetchRes
-
-    if (err) {
-      const res = `[${this.name}]: Swap request timed out failure on internal router`
-      logger.warning(res, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-      })
-      return safeError(err)
+      return safeError(error)
     }
 
     const priceImpact = Number.parseFloat(res.estimatedPriceImpact)
