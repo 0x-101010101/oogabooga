@@ -6,7 +6,16 @@ import {
   getSwapRoutes,
   prepareFunctionParams,
 } from '@oogabooga/swap-helper'
-import { type Address, erc20Abi, formatUnits, type Hex, maxUint256 } from 'viem'
+import {
+  type Address,
+  BaseError,
+  ContractFunctionRevertedError,
+  encodeFunctionData,
+  erc20Abi,
+  formatUnits,
+  type Hex,
+  maxUint256,
+} from 'viem'
 import { VolumizerAbi } from '../abi/VolumizerAbi'
 import {
   DRY_RUN,
@@ -193,7 +202,6 @@ export class Volumizer {
         chainId: this.chainId,
         routerApiUrl: ROUTER_API_URL,
         maxSlippage: 1,
-        liquidityProviders: ['Curve'],
       })
 
       if (!firstSwapRoute) {
@@ -209,7 +217,6 @@ export class Volumizer {
         chainId: this.chainId,
         routerApiUrl: ROUTER_API_URL,
         maxSlippage: 1,
-        liquidityProviders: ['Curve'],
       })
 
       if (!secondSwapRoute) {
@@ -252,6 +259,8 @@ export class Volumizer {
         minReceivedAmount,
       )
 
+      logger.debug(encodeFunctionData(contractParams))
+
       const { request } = await this.publicClient.simulateContract({
         account: this.walletClient.account,
         address: this.volumizer,
@@ -286,9 +295,25 @@ export class Volumizer {
       }
       logger.info('Volumizer execution completed successfully')
     } catch (err) {
-      logger.error(
-        `Volumizer error: ${err instanceof Error ? err.message : String(err)}`,
-      )
+      if (err instanceof BaseError) {
+        const revertError = err.walk(
+          (err) => err instanceof ContractFunctionRevertedError,
+        )
+        if (revertError instanceof ContractFunctionRevertedError) {
+          const errorName = revertError.data?.errorName ?? ''
+          if (!errorName) {
+            logger.error('Error name cannot be identified', err)
+          } else {
+            if (errorName === 'SlippageExceeded') {
+            }
+            logger.error(errorName, err)
+          }
+        } else {
+          logger.error('Non contract revert error encountered', err)
+        }
+      } else {
+        logger.error('Something went wrong during swap', err)
+      }
     }
   }
 

@@ -23,22 +23,6 @@ export const VolumizerAbi = [
     stateMutability: 'nonpayable',
   },
   {
-    type: 'error',
-    name: 'SlippageExceeded',
-    inputs: [
-      {
-        name: 'amountOut',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-      {
-        name: 'outputMin',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
-  },
-  {
     type: 'function',
     name: 'emergencyWithdraw',
     inputs: [
