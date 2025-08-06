@@ -62,6 +62,7 @@ export class KyberSwapConnector implements AggregatorConnector {
       new Request(`${this.baseUrl}/routes?${queryParams}`, {
         headers: {
           Accept: 'application/json',
+          'x-client-id': 'oogabooga0608',
         },
       }),
       undefined,
