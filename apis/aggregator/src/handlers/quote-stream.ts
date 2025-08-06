@@ -1,5 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { CHAIN_ID } from '../config'
 import { getConnector, type SwapQuoteResponse } from '../connectors'
 import {
@@ -8,6 +9,7 @@ import {
   type QuerySwapParams,
   querySwapSchema,
 } from '../types'
+import { type WrappedQuote, wrapQuoteCalldata } from '../utils'
 
 const POLLING_INTERVAL_MS = 2000
 const HEARTBEAT_INTERVAL_MS = 30000
@@ -42,22 +44,54 @@ async function fetchQuote(
     return createErrorEvent(aggregatorId, 'Connector not found')
   }
 
-  const [error, quote] = await connector.getSwapQuote(params)
+  const [error, quote] = await connector.getSwapQuote({
+    ...params,
+    to:
+      connector.name === 'oogaBooga'
+        ? params.to
+        : OB_EXECUTOR_ADDRESS[CHAIN_ID],
+  })
 
   if (error) {
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')
   }
 
-  return createQuoteEvent(aggregatorId, quote)
+  return createQuoteEvent(aggregatorId, quote, params)
 }
 
 function createQuoteEvent(
   aggregator: AggregatorId,
   quote: SwapQuoteResponse,
+  params: QuerySwapParams,
 ): SSEEvent {
+  let wrappedQuote: WrappedQuote | null = null
+  // If 'to' parameter is provided and quote is successful, try to wrap calldata
+  if (
+    params.to &&
+    quote.status === 'Success' &&
+    quote.calldata &&
+    quote.routerAddr
+  ) {
+    const successfulQuote = quote as Extract<
+      SwapQuoteResponse,
+      { status: 'Success' }
+    >
+
+    wrappedQuote = wrapQuoteCalldata({
+      quote: successfulQuote,
+      tokenIn: params.tokenIn,
+      tokenOut: params.tokenOut,
+      to: params.to,
+      maxSlippage: params.maxSlippage,
+      competitorOneQuote: 0n,
+      competitorTwoQuote: 0n,
+    })
+  }
+
+  // Return the original quote (either no 'to' parameter, failed quote, or wrapping not needed)
   const event: QuoteStreamEvent = {
     aggregator,
-    quote,
+    quote: wrappedQuote || quote,
     timestamp: Date.now(),
   }
 
