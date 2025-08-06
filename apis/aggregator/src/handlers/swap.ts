@@ -36,7 +36,7 @@ export const swapHandler = new Elysia({
             tokenIn,
             tokenOut,
             amount,
-            to,
+            to: OB_EXECUTOR_ADDRESS[CHAIN_ID],
             maxSlippage,
           }),
         ),

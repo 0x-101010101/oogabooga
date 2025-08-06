@@ -56,6 +56,7 @@ export class BebopConnector implements AggregatorConnector {
       fee: '0',
       is_ui: 'false',
       slippage: (maxSlippage * 100).toString(),
+      source: 'OogaBooga',
     })
 
     const requestUrl = `${BEBOP_BASE_URL}/pmm/hyperevm/v3/quote?${queryParams}`
