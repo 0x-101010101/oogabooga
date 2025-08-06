@@ -38,11 +38,11 @@ export const aggregatorInfo: Record<
   openOcean: {
     id: 'openOcean',
     displayName: 'OpenOcean',
-    logoUrl: 'https://assets-agg.oogabooga.io/openOcean.png',
+    logoUrl: 'https://assets-agg.oogabooga.io/openOcean.svg',
   },
   lifi: {
     id: 'lifi',
     displayName: 'Li.Fi',
-    logoUrl: 'https://assets-agg.oogabooga.io/lifi.png',
+    logoUrl: 'https://assets-agg.oogabooga.io/lifi.svg',
   },
 }
