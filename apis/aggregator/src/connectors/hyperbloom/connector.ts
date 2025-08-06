@@ -34,7 +34,7 @@ export class HyperbloomConnector implements AggregatorConnector {
         ? NATIVE_TOKEN_ADDRESS
         : tokenOut,
       sellAmount: amount.toString(),
-      slippagePercentage: (maxSlippage * 100).toString(),
+      slippagePercentage: maxSlippage.toString(),
     })
 
     const requestUrl = `${HYPERBLOOM_BASE_URL}/swap/v1/quote?${queryParams}`
