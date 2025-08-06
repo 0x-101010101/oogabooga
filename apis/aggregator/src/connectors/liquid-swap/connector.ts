@@ -5,7 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { formatUnits, isAddressEqual, zeroAddress } from 'viem'
+import { formatUnits, isAddressEqual, parseUnits, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT } from '../../config'
 import { LIQUID_SWAP_BASE_URL } from '../../constants'
 import tokenDecimalsCache from '../../services/token-decimals-cache'
@@ -21,12 +21,16 @@ export class LiquidSwapConnector implements AggregatorConnector {
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
 
-    const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
+    const [tokenInDecimals, tokenOutDecimals] = await Promise.all([
+      tokenDecimalsCache.getDecimals(tokenIn),
+      tokenDecimalsCache.getDecimals(tokenOut),
+    ])
 
-    if (tokenInDecimals === null) {
-      const msg = `Failed to get decimals for token: ${tokenIn}`
+    if (tokenInDecimals === null || tokenOutDecimals === null) {
+      const msg = `Failed to get decimals for token: ${tokenInDecimals === null ? tokenIn : tokenOut}`
       logger.error(msg, null, {
         tokenIn,
+        tokenOut,
       })
       return safeError(new Error(msg))
     }
@@ -91,7 +95,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
     return safeResult({
       status: 'Success',
       amountIn: amount,
-      amountOut: hopSwaps[hopSwaps.length - 1].amountOut,
+      amountOut: parseUnits(res.amountOut, tokenOutDecimals),
       priceImpact,
       fee: BigInt(totalFee),
       gas: 0n, // TODO: estimate gas
