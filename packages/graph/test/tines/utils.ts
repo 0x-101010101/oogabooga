@@ -2,7 +2,8 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { expect } from 'vitest'
-import { getTradeGasUnitEstimation, removeGasMargin } from '../../src/router'
+import type { RouterConfig } from '../../src/config/router-config-types.js'
+import { getOBRouterBaseGasCost, removeGasMargin } from '../../src/router'
 import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
@@ -23,7 +24,8 @@ export const defaultRouterConfig = {
   gasLimit: undefined,
   newPricing: false,
   blacklistPools: [],
-}
+  gasMargin: 40,
+} as const satisfies RouterConfig
 
 const MIN_TOKEN_PRICE = 1e-6
 const MAX_TOKEN_PRICE = 1e6
@@ -102,7 +104,7 @@ function createRandomToken(
   const decimals = price === STABLE_TOKEN_PRICE ? getRandomDecimals(rnd) : 18
   return {
     name,
-    address: name,
+    address: name as Address,
     price,
     decimals,
     symbol: name,
@@ -625,23 +627,19 @@ export function checkRoute(
   // doing a hard comparison isnt possible because the final gas could
   // be combinations of the two numbers. so instead we check against a margin
   const margin = 0.05 // INCREASE IF NEEDED
-  const expectedGasSpentBuy = getTradeGasUnitEstimation(
-    route.fromToken,
-    route.toToken,
+  const expectedGasSpentBuy =
+    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
     route.legs.reduce(
       (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostBuy as number),
       0,
-    ),
-  )
+    )
 
-  const expectedGasSpentSell = getTradeGasUnitEstimation(
-    route.fromToken,
-    route.toToken,
+  const expectedGasSpentSell =
+    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
     route.legs.reduce(
       (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostSell as number),
       0,
-    ),
-  )
+    )
 
   const buyMin = expectedGasSpentBuy * (1 - margin)
   const buyMax = expectedGasSpentBuy * (1 + margin)

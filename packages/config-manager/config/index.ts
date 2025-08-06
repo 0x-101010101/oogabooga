@@ -13,7 +13,7 @@ import type {
   SupportedChainId,
 } from '../types'
 
-export const globalConfigs: Record<NodeEnv, GlobalConfig> = {
+export const globalConfigs = {
   local: {
     tradingCompetitionContractDomain: {
       chain: berachainTestnetbArtio,
@@ -47,12 +47,9 @@ export const globalConfigs: Record<NodeEnv, GlobalConfig> = {
       SuperBera: parseEther('5'),
     },
   },
-}
+} as const satisfies Record<NodeEnv, GlobalConfig>
 
-export const sourceChainConfigs: Record<
-  NodeEnv,
-  Record<SupportedChainId, SourceChainConfig>
-> = {
+export const sourceChainConfigs = {
   local: {
     [ChainId.BERACHAIN]: {
       oogaRewardsAddress: '0xe8FeED179049b5275A7C94DD2AF685d4975f2183',
@@ -83,70 +80,73 @@ export const sourceChainConfigs: Record<
       genesisCycleStartTime: 1744552678,
     },
   },
-}
+} as const satisfies Record<
+  NodeEnv,
+  Record<SupportedChainId, SourceChainConfig>
+>
 
-export const commonConfigs: Record<
+export const commonConfigs = {
+  local: {
+    [ChainId.BERACHAIN]: {
+      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+    [ChainId.HYPER_EVM]: {
+      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
+      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+  },
+  development: {
+    [ChainId.BERACHAIN]: {
+      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+    [ChainId.HYPER_EVM]: {
+      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
+      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+  },
+  production: {
+    [ChainId.BERACHAIN]: {
+      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+    [ChainId.HYPER_EVM]: {
+      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
+      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
+      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+    },
+  },
+} as const satisfies Record<
   NodeEnv,
   Record<CommonConfigSupportedChainId, CommonConfig>
-> = {
+>
+
+export const feeRelayerConfigs = {
   local: {
-    [ChainId.BERACHAIN]: {
-      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
-    },
     [ChainId.HYPER_EVM]: {
-      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
   development: {
-    [ChainId.BERACHAIN]: {
-      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
-    },
     [ChainId.HYPER_EVM]: {
-      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
   production: {
-    [ChainId.BERACHAIN]: {
-      obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
-    },
     [ChainId.HYPER_EVM]: {
-      obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x1BDFDbE30461A0E6576effCF77645Ab711b6c629',
-      feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
+      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
     },
   },
-}
-
-export const feeRelayerConfigs: Record<
+} as const satisfies Record<
   NodeEnv,
   Record<FeeRelayerChainId, FeeRelayerConfig>
-> = {
-  local: {
-    [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
-    },
-  },
-  development: {
-    [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
-    },
-  },
-  production: {
-    [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xFB438e47C2Ef3a9D65A0d6Ab8EF6EE5E0dd5D63F',
-    },
-  },
-}
+>
 
 const nonProdRouterConfig = {
   [ChainId.BERACHAIN]: {
@@ -156,21 +156,27 @@ const nonProdRouterConfig = {
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
+    gasMargin: 40,
     newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
       getAddress(x),
     ),
-    gasLimit: 2_000_000,
+    gasLimit: {
+      beforeMargin: 1_900_000,
+      hardLimit: 2_000_000,
+    },
+    gasMargin: 15,
     newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
+    gasMargin: 40,
     newPricing: false,
   },
-}
+} satisfies Record<ChainId, RouterConfig>
 
 const prodRouterConfig = {
   [ChainId.BERACHAIN]: {
@@ -180,24 +186,28 @@ const prodRouterConfig = {
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
+    gasMargin: 40,
     newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
       getAddress(x),
     ),
+    // TODO: handle gas limits
     gasLimit: undefined,
+    gasMargin: 40,
     newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
+    gasMargin: 40,
     newPricing: false,
   },
-}
+} as const satisfies Record<ChainId, RouterConfig>
 
-export const routerConfig: Record<NodeEnv, Record<ChainId, RouterConfig>> = {
+export const routerConfig = {
   local: nonProdRouterConfig,
   development: nonProdRouterConfig,
   production: prodRouterConfig,
-}
+} as const satisfies Record<NodeEnv, Record<ChainId, RouterConfig>>

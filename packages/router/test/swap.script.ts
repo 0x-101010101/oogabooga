@@ -37,7 +37,11 @@ async function test() {
     routerConfig: {
       blacklistPools: [],
       newPricing: false,
-      gasLimit: 2_000_000,
+      gasLimit: {
+        beforeMargin: 1_850_000,
+        hardLimit: 2_000_000,
+      },
+      gasMargin: 40,
     },
     tokenIn: TOKEN_IN,
     tokenOut: TOKEN_OUT,

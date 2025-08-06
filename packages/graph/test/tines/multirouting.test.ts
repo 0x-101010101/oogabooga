@@ -17,13 +17,13 @@ const gasPrice = 1 * 200 * 1e-9
 
 const USDC: RToken = {
   name: 'USDC',
-  address: 'USDC',
+  address: 'USDC' as Address,
   symbol: 'USDC',
   decimals: 18,
 }
 const WNATIVE: RToken = {
   name: 'WNATIVE',
-  address: 'WNATIVE',
+  address: 'WNATIVE' as Address,
   symbol: 'WNATIVE',
   decimals: 18,
 }
@@ -56,7 +56,7 @@ function getPool(
 const price = [1, 1, 1, 1, 1]
 const tokens = price.map((_, i) => ({
   name: `${i + 1}`,
-  address: `token_addres ${i + 1}`,
+  address: `token_addres ${i + 1}` as Address,
   symbol: `${i + 1}`,
   decimals: 18,
 }))
@@ -79,7 +79,7 @@ const testPools = [
 const price2 = [1, 2, 2.2, 15, 0.01]
 const tokens2 = price2.map((_, i) => ({
   name: `${i + 1}`,
-  address: `token_addres ${i + 1}`,
+  address: `token_addres ${i + 1}` as Address,
   symbol: `${i + 1}`,
   decimals: 18,
 }))
@@ -166,6 +166,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
     )
     checkExactOut(res, res2)
@@ -197,6 +198,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut,
       testPools,
       tokens[4],
+      defaultRouterConfig,
       gasPrice,
     )
     checkExactOut(res, res2)
@@ -249,6 +251,7 @@ describe('Multirouting for bridge topology', () => {
       10000,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
     )
     expect(res2).toBeDefined()
@@ -280,6 +283,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut * 2,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
     )
     expect(res2).toBeDefined()
@@ -311,6 +315,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut,
       testPools,
       tokens[2],
+      defaultRouterConfig,
       gasPrice,
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
     )
@@ -344,6 +349,7 @@ describe('Multirouting for bridge topology', () => {
         res.amountOut,
         testPools,
         tokens[2],
+        defaultRouterConfig,
         gasPrice,
         s,
       )
@@ -377,6 +383,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut,
       testPools2,
       tokens2[2],
+      defaultRouterConfig,
       gasPrice,
     )
     checkExactOut(res, res2)
@@ -409,6 +416,7 @@ describe('Multirouting for bridge topology', () => {
         res.amountOut,
         testPools2,
         tokens2[2],
+        defaultRouterConfig,
         gasPrice,
         s,
       )
@@ -421,13 +429,13 @@ describe('Multirouting for bridge topology', () => {
   it('very small swap', () => {
     const token0 = {
       name: 'Token0',
-      address: 'Token0Address',
+      address: 'Token0Address' as Address,
       symbol: 'Token0Symbol',
       decimals: 18,
     }
     const token1 = {
       name: 'Token1',
-      address: 'Token1Address',
+      address: 'Token1Address' as Address,
       symbol: 'Token1Symbol',
       decimals: 18,
     }
@@ -450,6 +458,7 @@ describe('Multirouting for bridge topology', () => {
       res.amountOut,
       [pool],
       token1,
+      defaultRouterConfig,
       200,
     )
     checkExactOut(res, res2)

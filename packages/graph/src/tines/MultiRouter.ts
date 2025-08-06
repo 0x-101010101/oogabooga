@@ -198,6 +198,7 @@ export function findMultiRouteExactOut(
   amountOut: bigint | number,
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
+  routerConfig: RouterConfig,
   gasPrice?: number,
   flows?: number | number[],
   isProd?: boolean,
@@ -220,9 +221,9 @@ export function findMultiRouteExactOut(
   )
 
   if (flows !== undefined)
-    return g.findBestRouteExactOut(from, to, amountOut, flows)
+    return g.findBestRouteExactOut(from, to, amountOut, flows, routerConfig)
 
-  const inSingle = g.findBestRouteExactOut(from, to, amountOut, 1)
+  const inSingle = g.findBestRouteExactOut(from, to, amountOut, 1, routerConfig)
   // Possible optimization of timing
   // if (g.findBestPathExactOut(from, to, amountOut/100 + 10_000, 0)?.gasSpent === 0) return inSingle
   g.cleanTmpData()
@@ -235,7 +236,13 @@ export function findMultiRouteExactOut(
   )
   if (bestFlowNumber === 1) return inSingle
 
-  const inMulti = g.findBestRouteExactOut(from, to, amountOut, bestFlowNumber)
+  const inMulti = g.findBestRouteExactOut(
+    from,
+    to,
+    amountOut,
+    bestFlowNumber,
+    routerConfig,
+  )
   return getBetterRouteExactOut(inSingle, inMulti, fromV?.gasPrice || 0)
 }
 
@@ -272,6 +279,7 @@ export function findSingleRouteExactOut(
   amountOut: bigint | number,
   pools: RPool[],
   baseTokenOrNetworks: RToken | NetworkInfo[],
+  routerConfig: RouterConfig,
   gasPrice?: number,
   isProd?: boolean,
 ): MultiRoute {
@@ -292,7 +300,7 @@ export function findSingleRouteExactOut(
     amountOut = Number.parseInt(amountOut.toString())
   }
 
-  const out = g.findBestRouteExactOut(from, to, amountOut, 1)
+  const out = g.findBestRouteExactOut(from, to, amountOut, 1, routerConfig)
   return out
 }
 

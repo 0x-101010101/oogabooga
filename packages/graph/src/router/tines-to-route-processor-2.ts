@@ -78,7 +78,7 @@ export class TinesToRouteProcessor2 {
       processedTokens.add(token.tokenId)
 
       if (i > 0) {
-        if (token.address === '')
+        if (token.address.length === 0)
           throw new Error(`unexpected native inside the route: ${token.symbol}`)
         if (this.isOnePoolOptimization(token, route))
           res += this.processOnePoolCode(token, route, toAddress)
@@ -86,7 +86,7 @@ export class TinesToRouteProcessor2 {
           res += this.processERC20Code(true, token, route, toAddress)
         else res += this.processBentoCode(token, route, toAddress)
       } else {
-        if (token.address === '')
+        if (token.address.length === 0)
           res += this.processNativeCode(token, route, toAddress)
         else
           res += this.processERC20Code(

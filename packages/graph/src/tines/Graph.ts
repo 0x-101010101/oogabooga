@@ -7,7 +7,7 @@ import { type Address, isAddressEqual } from 'viem'
 import type { RouterConfig } from '../config'
 import {
   calculateGasMargin,
-  getTradeGasUnitEstimation,
+  getOBRouterBaseGasCost,
 } from '../router/gas-helpers/gas-helper-config'
 import { errorHandleWrap, routingErrorHandleWrap } from './ErrorHandler.js'
 import {
@@ -1649,10 +1649,14 @@ export class Graph {
     return p
   }
 
-  calcTotalGasUsed(): { totalGasUsed: number; edgeCount: number } {
+  calcTotalGasUsed(
+    from: RToken,
+    to: RToken,
+  ): { totalGasUsed: number; edgeCount: number } {
+    const baseCost = getOBRouterBaseGasCost(from.address, to.address)
     const edgesUsed = this.vertices.flatMap((v) => v.getOutputEdges())
     return {
-      totalGasUsed: _.sum(edgesUsed.map((e) => e.spentGas)),
+      totalGasUsed: baseCost + _.sum(edgesUsed.map((e) => e.spentGas)),
       edgeCount: edgesUsed.length,
     }
   }
@@ -1687,7 +1691,7 @@ export class Graph {
       e.pool.cleanTmpData()
     })
     let output = 0
-    let gasSpentInit = 0
+    let gasSpentInit = getOBRouterBaseGasCost(from.address, to.address)
     let totalOutput = 0
     let totalrouted = 0
     let primaryPrice
@@ -1712,10 +1716,7 @@ export class Graph {
     else status = RouteStatus.Success
 
     let edgesRemoved = this.removeEdgesWithLowFlow(0.001)
-
-    if (routerConfig.gasLimit) {
-      edgesRemoved += this.removeEdgesExceedingGas(routerConfig.gasLimit)
-    }
+    edgesRemoved += this.removeEdgesExceedingGas(from, to, routerConfig)
 
     const fromVert = this.getVert(from)
     const toVert = this.getVert(to)
@@ -1755,8 +1756,6 @@ export class Graph {
       /* skip division by 0 errors*/
     }
 
-    const baseTradeGasEstimate = getTradeGasUnitEstimation(from, to, gasSpent)
-
     return {
       status,
       fromToken: from,
@@ -1772,7 +1771,7 @@ export class Graph {
       amountOut: output,
       amountOutBI: getBigInt(output),
       legs,
-      gasSpent: calculateGasMargin(baseTradeGasEstimate, 40),
+      gasSpent: calculateGasMargin(gasSpent, routerConfig),
       totalAmountOut: totalOutput,
       totalAmountOutBI: getBigInt(totalOutput),
       flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
@@ -1784,6 +1783,7 @@ export class Graph {
     to: RToken,
     amountOut: number,
     mode: number | number[],
+    routerConfig: RouterConfig,
   ): MultiRoute {
     let routeValues: number[] = []
     if (Array.isArray(mode)) {
@@ -1799,7 +1799,7 @@ export class Graph {
       e.direction = true
     })
     let input = 0
-    let gasSpentInit = 0
+    let gasSpentInit = getOBRouterBaseGasCost(from.address, to.address)
     //let totalInput = 0
     let totalrouted = 0
     let primaryPrice
@@ -1852,7 +1852,6 @@ export class Graph {
     } catch (_e) {
       /* skip division by 0 errors*/
     }
-    const baseTradeGasEstimate = getTradeGasUnitEstimation(from, to, gasSpent)
     return {
       status,
       fromToken: from,
@@ -1865,7 +1864,7 @@ export class Graph {
       amountOut: amountOut * totalrouted,
       amountOutBI: getBigInt(amountOut * totalrouted),
       legs,
-      gasSpent: calculateGasMargin(baseTradeGasEstimate, 40),
+      gasSpent: calculateGasMargin(gasSpent, routerConfig),
       totalAmountOut: amountOut - gasSpent * toVert.gasPrice, // TODO: should be totalAmountIn instead !!!!
       totalAmountOutBI: getBigInt(amountOut - gasSpent * toVert.gasPrice), // TODO: should be totalAmountInBI instead !!!!
       flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
@@ -1884,7 +1883,7 @@ export class Graph {
   } {
     const { vertices, topologyWasChanged } = this.cleanTopology(from, to)
     const legs: RouteLeg[] = []
-    let gasSpent = 0
+    let gasSpent = getOBRouterBaseGasCost(from.token.address, to.token.address)
     vertices.forEach((n) => {
       const outEdges = n.getOutputEdges().map((e) => {
         const from = this.edgeFrom(e)
@@ -2021,16 +2020,22 @@ export class Graph {
     )
   }
 
-  removeEdgesExceedingGas(gasLimit: number): number {
+  removeEdgesExceedingGas(
+    from: RToken,
+    to: RToken,
+    routerConfig: RouterConfig,
+  ): number {
+    if (routerConfig.gasLimit === undefined) return 0
+
     let removedEdges = 0
-    let { totalGasUsed } = this.calcTotalGasUsed()
+    let { totalGasUsed } = this.calcTotalGasUsed(from, to)
     logger.debug('[GAS_REMOVAL] Gas before removing excess', {
       totalGasUsed,
-      gasLimit,
+      routerConfig,
     })
 
     // Keep on removing edges until we have enough gas
-    while (totalGasUsed > gasLimit) {
+    while (totalGasUsed > routerConfig.gasLimit.beforeMargin) {
       const smallestForkEdge = this.findSmallestForkEdge()
       // Means no more forks to remove
       if (!smallestForkEdge) break
@@ -2042,9 +2047,9 @@ export class Graph {
       invariant(toVert, 'Removing edges with exceeding gas toVert not found')
       removedEdges += 1 + this.removeOrphanEdges(toVert)
 
-      const gasInfo = this.calcTotalGasUsed()
+      const gasInfo = this.calcTotalGasUsed(from, to)
       totalGasUsed = gasInfo.totalGasUsed
-      logger.info(`[GAS_REMOVAL] Gas after removing edge ${totalGasUsed}`)
+      logger.debug(`[GAS_REMOVAL] Gas after removing edge ${totalGasUsed}`)
     }
 
     return removedEdges

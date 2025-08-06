@@ -1,4 +1,4 @@
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { Address } from 'viem'
 
 export const TYPICAL_SWAP_GAS_COST = 63_000
@@ -7,7 +7,7 @@ export const TYPICAL_MINIMAL_LIQUIDITY = 1000
 export const rTokenSchema = z.object({
   name: z.string(),
   symbol: z.string(),
-  address: z.string(),
+  address: zAddress,
   decimals: z.number(),
   chainId: z.union([z.number(), z.string(), z.undefined()]),
   tokenId: z.string().optional(),

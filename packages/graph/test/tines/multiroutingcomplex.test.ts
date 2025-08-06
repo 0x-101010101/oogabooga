@@ -2,7 +2,7 @@ import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
 import {
   calculateGasMargin,
-  getTradeGasUnitEstimation,
+  getOBRouterBaseGasCost,
 } from '../../src/router/index.js'
 import {
   findMultiRouteExactIn,
@@ -103,12 +103,12 @@ function simulateRouting(network: Network, route: MultiRoute) {
       expect(amount).toBeLessThan(1) // rounding dust
     }
   })
-  gasSpentTotal = getTradeGasUnitEstimation(
-    route.fromToken,
-    route.toToken,
-    gasSpentTotal,
+  gasSpentTotal =
+    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
+    gasSpentTotal
+  expect(route.gasSpent).toEqual(
+    calculateGasMargin(gasSpentTotal, defaultRouterConfig),
   )
-  expect(route.gasSpent).toEqual(calculateGasMargin(gasSpentTotal, 40))
 
   return {
     out: amounts.get(route.toToken.tokenId as string),
@@ -281,6 +281,7 @@ it(`Singlerouter for ${network.tokens.length} tokens and ${network.pools.length}
       amountIn,
       network.pools,
       tBase,
+      defaultRouterConfig,
       gasPrice,
     )
     checkRoute(route, network, t0, t1, amountIn, tBase, gasPrice)
