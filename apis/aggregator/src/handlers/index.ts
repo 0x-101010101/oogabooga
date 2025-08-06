@@ -1,3 +1,5 @@
 export { aggregatorsHandler } from './aggregators'
+export { compareHandler } from './compare'
+export { compareHistoryHandler } from './compare-history'
 export { quoteStreamHandler } from './quote-stream'
 export { swapHandler } from './swap'

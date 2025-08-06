@@ -56,7 +56,7 @@ export class BebopConnector implements AggregatorConnector {
       fee: '0',
       is_ui: 'false',
       slippage: (maxSlippage * 100).toString(),
-      source: 'OogaBooga',
+      source: 'oogabooga',
     })
 
     const requestUrl = `${BEBOP_BASE_URL}/pmm/hyperevm/v3/quote?${queryParams}`
@@ -65,7 +65,11 @@ export class BebopConnector implements AggregatorConnector {
 
     const [error, res] = await reliableFetchJson(
       bebopQuoteResponseSchema,
-      new Request(requestUrl),
+      new Request(requestUrl, {
+        headers: {
+          'source-auth': '8bba4df1-0bea-47ae-baff-fea517f57e16',
+        },
+      }),
       undefined,
       DEFAULT_TIMEOUT,
     )

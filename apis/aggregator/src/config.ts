@@ -1,6 +1,8 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
+import { ComparisonDatabase } from './services/comparison-db'
 import type { AggregatorId } from './types'
 
 export const AGGREGATOR_SUPPORTED_CHAIN_IDS = [
@@ -70,3 +72,9 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
 // This is the code for the aggregator command in the OBExecutor.sol contract
 // Do not change this value without updating the OBExecutor.sol contract
 export const AGGREGATOR_COMMAND_CODE = 5
+
+logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
+
+export const comparisonDb = new ComparisonDatabase()
+
+export const IS_DEV = NODE_ENV === 'development'
