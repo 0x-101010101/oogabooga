@@ -1711,10 +1711,10 @@ export class Graph {
     if (step < routeValues.length) status = RouteStatus.Partial
     else status = RouteStatus.Success
 
-    this.removeEdgesWithLowFlow(0.001)
+    let edgesRemoved = this.removeEdgesWithLowFlow(0.001)
 
     if (routerConfig.gasLimit) {
-      this.removeEdgesExceedingGas(routerConfig.gasLimit)
+      edgesRemoved += this.removeEdgesExceedingGas(routerConfig.gasLimit)
     }
 
     const fromVert = this.getVert(from)
@@ -1722,7 +1722,7 @@ export class Graph {
     invariant(fromVert && toVert, 'Invalid vertices')
 
     this.edges.forEach((e) => e.pool.cleanTmpData())
-    const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert)
+    const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert, edgesRemoved)
     // this.edges.forEach((e) => e.pool.cleanTmpData())
     invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
@@ -1832,6 +1832,7 @@ export class Graph {
     const { legs, gasSpent, topologyWasChanged } = this.getRouteLegs(
       fromVert,
       toVert,
+      removedEdgesNumber,
     )
     invariant(gasSpent <= gasSpentInit, 'Internal Error 491')
 
@@ -1874,6 +1875,8 @@ export class Graph {
   getRouteLegs(
     from: Vertice,
     to: Vertice,
+    // Temp
+    edgesRemoved: number,
   ): {
     legs: RouteLeg[]
     gasSpent: number
@@ -1918,10 +1921,19 @@ export class Graph {
           swapPortion: quantity,
           absolutePortion: p / total,
         })
-        gasSpent += edge.pool.calcOutByIn(
-          edge.direction ? edge.amountInPrevious : edge.amountOutPrevious,
-          edge.direction,
-        ).gasSpent
+        try {
+          gasSpent += edge.pool.calcOutByIn(
+            edge.direction ? edge.amountInPrevious : edge.amountOutPrevious,
+            edge.direction,
+          ).gasSpent
+        } catch (e) {
+          logger.error('Error getRouteLegs', e, {
+            topologyWasChanged,
+            verticesAffected: vertices.map((v) => v.token.symbol),
+            edgesRemoved,
+          })
+          throw e
+        }
         // logger.info('before amountOut mutation', { total, outAmount })
         outAmount -= p
         // logger.info('after amountOut mutation', { total, outAmount })
