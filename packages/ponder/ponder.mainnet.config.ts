@@ -59,13 +59,19 @@ export const getConfig = (
       ComposableStablePoolFactory: {
         chain: 'berachain',
         abi: ComposableStablePoolFactoryAbi,
-        address: '0xDfA30BDa0375d4763711AB0CC8D91B20bfCC87E1',
+        address: [
+          '0xDfA30BDa0375d4763711AB0CC8D91B20bfCC87E1',
+          '0x978bacA1a90e6e6a9d61708414b1b2f5bC26d6f7',
+        ],
         startBlock: 9464,
       },
       WeightedPoolFactory: {
         chain: 'berachain',
         abi: WeightedPoolFactoryAbi,
-        address: '0xa966fA8F2d5B087FFFA499C0C1240589371Af409',
+        address: [
+          '0xa966fA8F2d5B087FFFA499C0C1240589371Af409',
+          '0x5A17a84AeD9cC71FaE5359162D55e9Df5467bA5e',
+        ],
         startBlock: 9449,
       },
       Vault: {
