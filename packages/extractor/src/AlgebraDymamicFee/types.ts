@@ -9,6 +9,8 @@ import type { Hex } from 'viem'
 export interface FactoryAlgebraDymamicFee {
   address: Address
   provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
+  buyGasCost: number
+  sellGasCost: number
 }
 
 export interface FactoryAlgebraDymamicFeeFull {
@@ -16,6 +18,8 @@ export interface FactoryAlgebraDymamicFeeFull {
   deployer: Address
   provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
   initCodeHash: Hex
+  buyGasCost: number
+  sellGasCost: number
 }
 
 export interface PoolInfo {

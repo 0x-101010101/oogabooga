@@ -513,6 +513,8 @@ export class VelodromeExtractor {
       liquidityProvider: pool.state.isStable
         ? pool.factory.stableLiquidityProvider
         : pool.factory.volatileLiquidityProvider,
+      buyGasCost: pool.factory.buyGasCost,
+      sellGasCost: pool.factory.sellGasCost,
     })
   }
 

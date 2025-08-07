@@ -4,7 +4,6 @@ import { ChainId } from '@oogabooga/graph'
 import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
 import type { Token } from '@oogabooga/graph/currency'
 import {
-  type ChainLiquidityProviders,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   UniV3PoolCode,
 } from '@oogabooga/graph/router'
@@ -14,6 +13,7 @@ import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
+import type { FactoryV3 } from './UniV3Extractor.js'
 import { UniV3PoolAbi } from './UniV3Pool.abi.js'
 
 interface UniV3PoolSelfState {
@@ -78,7 +78,7 @@ export class UniV3PoolWatcher extends EventEmitter {
   spacing: number
   latestEventBlockNumber = 0
 
-  provider: ChainLiquidityProviders<UniV3SupportedChainIds>
+  factory: FactoryV3
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: UniV3PoolSelfState
@@ -88,7 +88,7 @@ export class UniV3PoolWatcher extends EventEmitter {
   status: UniV3PoolWatcherStatus = UniV3PoolWatcherStatus.Nothing
 
   constructor(
-    provider: ChainLiquidityProviders<UniV3SupportedChainIds>,
+    factory: FactoryV3,
     address: Address,
     tickHelperContract: Address,
     token0: Token,
@@ -98,7 +98,7 @@ export class UniV3PoolWatcher extends EventEmitter {
     busyCounter?: Counter,
   ) {
     super()
-    this.provider = provider
+    this.factory = factory
     this.address = address
     this.tickHelperContract = tickHelperContract
     this.token0 = token0
@@ -126,7 +126,7 @@ export class UniV3PoolWatcher extends EventEmitter {
       try {
         for (;;) {
           const abi =
-            this.provider ===
+            this.factory.provider ===
             LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
               ? slot0KittenSwapV3PoolAbi
               : slot0Abi
@@ -356,8 +356,10 @@ export class UniV3PoolWatcher extends EventEmitter {
       this.state.liquidity,
       this.state.sqrtPriceX96,
       ticks,
+      this.factory.buyGasCost,
+      this.factory.sellGasCost,
     )
-    const pc = new UniV3PoolCode(v3Pool, this.provider)
+    const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
     this.lastPoolCode = pc
     return pc
   }

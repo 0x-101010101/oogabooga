@@ -112,6 +112,8 @@ export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV2,
     fee: 0.003,
     initCodeHash: KODIAK_V2_INIT_CODE_HASH[chainId],
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   } as const
 }
 
@@ -142,6 +144,8 @@ export function twinFactory(): FactoryV2 {
     fee: 0.003,
     initCodeHash:
       '0x1f09fd61e717b5f01cb9f12384a5e918e80bfab0215e2a381a4c6dd15e008b5d',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   } as const
 }
 
@@ -160,6 +164,8 @@ export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
       kind: 'standard',
       initCodeHash: KODIAK_V3_INIT_CODE_HASH[chainId],
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
 
@@ -173,6 +179,8 @@ export function holdStationFactory(
       kind: 'standard',
       initCodeHash: HOLD_STATION_INIT_HASH[chainId],
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
 
@@ -182,6 +190,8 @@ export function wasabeeFactory(
   return {
     address: WASABEE_FACTORY_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Wasabee,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
 
@@ -190,6 +200,8 @@ export function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
   return {
     address: BULLA_FACTORY_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Bulla,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
 
@@ -394,6 +406,8 @@ export function factoryHybraV3(): FactoryV3 {
       initCodeHash:
         '0xd3d2cd1fa553b6de12b0fb3f9a90656e92bfa2ad3e66805559d4eb5ec1e71f8f',
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -404,6 +418,8 @@ export function factoryHyperSwapV2(): FactoryV2 {
     fee: 0.003,
     initCodeHash:
       '0xc83d9df19c8c8a0a1229bd3122cbb86fd8ff56f79cc6781c15999d39425466e9',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
 
@@ -414,6 +430,8 @@ export function factoryLaminarV2(): FactoryV2 {
     fee: 0.003,
     initCodeHash:
       '0xbdd90b67daecac120b3b831801afaa16a451740b3f12d29c57685e9357d87f3a',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
 
@@ -426,6 +444,8 @@ export function factoryHyperSwapV3(): FactoryV3 {
       initCodeHash:
         '0xe3572921be1688dba92df30c6781b8770499ff274d20ae9b325f4242634774fb',
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -438,6 +458,8 @@ export function factoryLaminarV3(): FactoryV3 {
       initCodeHash:
         '0x37dc715da5db6e8a4a7c5306fa01aad3ce7450a2013b27b10119c0e85dcf602b',
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -445,6 +467,8 @@ export function factoryGliquid(): FactoryAlgebraDymamicFee {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].GLiquid,
     address: '0x10253594A832f967994b44f33411940533302ACb' satisfies Address,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -458,6 +482,8 @@ export function factoryKittenSwap(): FactoryVelodrome {
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapVolatile,
     feeType: 'getFee',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
 
@@ -471,6 +497,8 @@ export function factoryHybraV2(): FactoryVelodrome {
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Volatile,
     feeType: 'global',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
 
@@ -484,13 +512,17 @@ export function factoryRamsesV2(): FactoryVelodrome {
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2Volatile,
     feeType: 'pairFee',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
 
 export function factoryHypercat(): FactoryAlgebra {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hypercat,
-    address: '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585' satisfies Address,
+    address: '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585',
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -509,6 +541,8 @@ export function factoryKittenSwapV3(): FactoryV3 {
       poolImplementation: '0xe5Ff71A87E4a1e959Ab8C9b0644363E2cA7222dc',
     },
     tickLens: OB_READER_ADDRESS[ChainId.HYPER_EVM],
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -528,6 +562,8 @@ export function factoryProjectXV3(): FactoryV3 {
       initCodeHash:
         '0x7ef2b01a451cbf890790278981756372e549443802ece149dc0b592cbc114ee9',
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 
@@ -548,6 +584,8 @@ export function factoryRamsesV3(): FactoryV3 {
       kind: 'ramses',
       deployer: '0x2Bef16A0081565E72100D73CBe19B1Bd2d802380',
     },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
 }
 

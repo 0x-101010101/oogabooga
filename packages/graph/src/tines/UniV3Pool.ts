@@ -1,6 +1,5 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
-import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { CL_MAX_TICK, CL_MIN_TICK, type CLTick } from './CLPool.js'
 import {
   PoolType,
@@ -96,6 +95,8 @@ export class UniV3Pool extends RPool {
     liquidity: bigint,
     sqrtPriceX96: bigint,
     ticks: CLTick[],
+    buyGasCost: number,
+    sellGasCost: number,
     nearestTick?: number,
   ) {
     super(
@@ -106,8 +107,8 @@ export class UniV3Pool extends RPool {
       reserve0,
       reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      routeGasEstimates.UNIV3_BUY,
-      routeGasEstimates.UNIV3_SELL,
+      buyGasCost,
+      sellGasCost,
     )
     this.ticks = ticks
     if (address !== undefined) {

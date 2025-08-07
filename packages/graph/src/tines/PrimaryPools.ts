@@ -2,7 +2,6 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
-import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
 import { computeHybridLiquidity } from './functions/index.js'
 import {
   PoolType,
@@ -23,6 +22,8 @@ export class ConstantProductRPool extends RPool {
     fee: number,
     reserve0: bigint,
     reserve1: bigint,
+    buyGasCost: number,
+    sellGasCost: number,
   ) {
     super(
       address,
@@ -32,8 +33,8 @@ export class ConstantProductRPool extends RPool {
       reserve0,
       reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      routeGasEstimates.UNIV2_BUY,
-      routeGasEstimates.UNIV2_SELL,
+      buyGasCost,
+      sellGasCost,
     )
     this.reserve0Number = Number(reserve0 || '0')
     this.reserve1Number = Number(reserve1 || '0')

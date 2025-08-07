@@ -2,11 +2,7 @@ import { EventEmitter } from 'node:events'
 
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
-import {
-  type ChainLiquidityProviders,
-  type PoolCode,
-  UniV3PoolCode,
-} from '@oogabooga/graph/router'
+import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log, zeroAddress } from 'viem'
@@ -18,7 +14,7 @@ import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
 import {
   type AlgebraDymamicFeePoolSelfState,
   AlgebraDymamicFeePoolWatcherStatus,
-  type AlgebraDymamicFeeSupportedChainIds,
+  type FactoryAlgebraDymamicFee,
 } from './types.js'
 
 export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
@@ -31,7 +27,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   plugin: Address
   pluginFee = 0
 
-  provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>
+  factory: FactoryAlgebraDymamicFee
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: AlgebraDymamicFeePoolSelfState
@@ -42,7 +38,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     AlgebraDymamicFeePoolWatcherStatus.Nothing
 
   constructor(
-    provider: ChainLiquidityProviders<AlgebraDymamicFeeSupportedChainIds>,
+    factory: FactoryAlgebraDymamicFee,
     address: Address,
     tickHelperContract: Address,
     token0: Token,
@@ -51,7 +47,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     busyCounter?: Counter,
   ) {
     super()
-    this.provider = provider
+    this.factory = factory
     this.address = address
     this.tickHelperContract = tickHelperContract
     this.token0 = token0
@@ -331,8 +327,10 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
       this.state.liquidity,
       this.state.sqrtPriceX96,
       ticks,
+      this.factory.buyGasCost,
+      this.factory.sellGasCost,
     )
-    const pc = new UniV3PoolCode(v3Pool, this.provider)
+    const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
     this.lastPoolCode = pc
     return pc
   }

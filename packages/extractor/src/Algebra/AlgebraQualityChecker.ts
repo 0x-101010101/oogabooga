@@ -105,7 +105,7 @@ export class AlgebraQualityChecker {
         this.poolsLogCounter.set(addr, counter + 1)
       else {
         const newPool = new AlgebraPoolWatcher(
-          pool.provider,
+          pool.factory,
           pool.address,
           pool.tickHelperContract,
           pool.token0,

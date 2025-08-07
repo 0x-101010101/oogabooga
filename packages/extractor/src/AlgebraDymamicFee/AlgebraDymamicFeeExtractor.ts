@@ -268,7 +268,7 @@ export class AlgebraDymamicFeeExtractor {
     }
 
     const watcher = new AlgebraDymamicFeePoolWatcher(
-      p.factory.provider,
+      p.factory,
       expectedPoolAddress,
       this.tickHelperContract,
       t0,

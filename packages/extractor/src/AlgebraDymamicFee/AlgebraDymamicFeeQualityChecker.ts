@@ -107,7 +107,7 @@ export class AlgebraDymamicFeeQualityChecker {
         this.poolsLogCounter.set(addr, counter + 1)
       else {
         const newPool = new AlgebraDymamicFeePoolWatcher(
-          pool.provider,
+          pool.factory,
           pool.address,
           pool.tickHelperContract,
           pool.token0,

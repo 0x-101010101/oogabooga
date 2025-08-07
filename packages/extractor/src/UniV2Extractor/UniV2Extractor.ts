@@ -29,6 +29,8 @@ export interface FactoryV2 {
   provider: ChainLiquidityProviders<UniV2SupportedChainIds>
   fee: number
   initCodeHash: string
+  buyGasCost: number
+  sellGasCost: number
 }
 
 function readyForRouting(status?: PoolStatus) {
@@ -550,6 +552,8 @@ export class UniV2Extractor {
       args.factory.fee,
       args.reserve0,
       args.reserve1,
+      args.factory.buyGasCost,
+      args.factory.sellGasCost,
     )
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,

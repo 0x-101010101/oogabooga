@@ -63,6 +63,8 @@ export interface FactoryV3 {
         deployer: Address
       }
   tickLens?: Address
+  buyGasCost: number
+  sellGasCost: number
 }
 interface PoolInfo {
   address: Address
@@ -306,7 +308,7 @@ export class UniV3Extractor {
     }
 
     const watcher = new UniV3PoolWatcher(
-      p.factory.provider,
+      p.factory,
       expectedPoolAddress,
       p.factory.tickLens ?? this.defaultTickHelperContract,
       t0,

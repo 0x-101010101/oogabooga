@@ -2,11 +2,7 @@ import { EventEmitter } from 'node:events'
 
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
-import {
-  type ChainLiquidityProviders,
-  type PoolCode,
-  UniV3PoolCode,
-} from '@oogabooga/graph/router'
+import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
@@ -20,7 +16,7 @@ import {
   globalStateAbi,
   liquidityAbi,
 } from './Algebra.abi.js'
-import type { AlgebraSupportedChainIds } from './AlgebraExtractor.js'
+import type { FactoryAlgebra } from './AlgebraExtractor.js'
 
 interface PoolSelfState {
   blockNumber: number
@@ -42,7 +38,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
   spacing = 1
   latestEventBlockNumber = 0
 
-  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
+  factory: FactoryAlgebra
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: PoolSelfState
@@ -52,7 +48,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
   status: AlgebraPoolWatcherStatus = AlgebraPoolWatcherStatus.Nothing
 
   constructor(
-    provider: ChainLiquidityProviders<AlgebraSupportedChainIds>,
+    factory: FactoryAlgebra,
     address: Address,
     tickHelperContract: Address,
     token0: Token,
@@ -61,7 +57,7 @@ export class AlgebraPoolWatcher extends EventEmitter {
     busyCounter?: Counter,
   ) {
     super()
-    this.provider = provider
+    this.factory = factory
     this.address = address
     this.tickHelperContract = tickHelperContract
     this.token0 = token0
@@ -294,8 +290,10 @@ export class AlgebraPoolWatcher extends EventEmitter {
       this.state.liquidity,
       this.state.sqrtPriceX96,
       ticks,
+      this.factory.buyGasCost,
+      this.factory.sellGasCost,
     )
-    const pc = new UniV3PoolCode(v3Pool, this.provider)
+    const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
     this.lastPoolCode = pc
     return pc
   }

@@ -16,6 +16,8 @@ export interface FactoryVelodrome<
   stableLiquidityProvider: ChainLiquidityProviders<T>
   volatileLiquidityProvider: ChainLiquidityProviders<T>
   feeType: 'global' | 'getFee' | 'pairFee' // default to 'getFee'
+  buyGasCost: number
+  sellGasCost: number
 }
 export type IsSuccess = boolean
 

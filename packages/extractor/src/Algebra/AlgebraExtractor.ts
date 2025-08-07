@@ -76,6 +76,8 @@ export function getAlgebraPoolAddress(
 export interface FactoryAlgebra {
   address: Address
   provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
+  buyGasCost: number
+  sellGasCost: number
 }
 
 interface FactoryAlgebraFull {
@@ -83,6 +85,8 @@ interface FactoryAlgebraFull {
   deployer: Address
   provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
   initCodeHash: Hex
+  buyGasCost: number
+  sellGasCost: number
 }
 
 interface PoolInfo {
@@ -260,7 +264,7 @@ export class AlgebraExtractor {
                   )
                 }
                 if (
-                  pool.provider !==
+                  pool.factory.provider !==
                   LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Bulla
                 ) {
                   return logger.extractorWarning(
@@ -400,7 +404,7 @@ export class AlgebraExtractor {
       return
     }
     const watcher = new AlgebraPoolWatcher(
-      p.factory.provider,
+      p.factory,
       expectedPoolAddress,
       this.tickHelperContract,
       t0,

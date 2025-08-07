@@ -1,5 +1,4 @@
 import type { Address } from 'viem'
-import { routeGasEstimates } from '../router'
 import { RPool, type RToken } from './RPool'
 
 const ONE: bigint = 10n ** 18n
@@ -22,6 +21,8 @@ export class StablePairRPool extends RPool {
     fee: number,
     reserve0: bigint,
     reserve1: bigint,
+    buyGasCost: number,
+    sellGasCost: number,
   ) {
     // TODO: Fill in the remaining optional parameters
     super(
@@ -32,8 +33,8 @@ export class StablePairRPool extends RPool {
       reserve0,
       reserve1,
       undefined,
-      routeGasEstimates.VELODROME_STABLE_BUY,
-      routeGasEstimates.VELODROME_STABLE_SELL,
+      buyGasCost,
+      sellGasCost,
     )
     this.decimals0 = 10n ** BigInt(this.token0.decimals)
     this.decimals1 = 10n ** BigInt(this.token1.decimals)

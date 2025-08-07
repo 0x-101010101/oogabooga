@@ -51,6 +51,8 @@ export class VelodromePoolCode extends PoolCode<
     reserve1: bigint
     isStable: boolean
     liquidityProvider: ChainLiquidityProviders
+    buyGasCost: number
+    sellGasCost: number
   }) {
     if (state.isStable) {
       return new VelodromePoolCode(
@@ -61,6 +63,8 @@ export class VelodromePoolCode extends PoolCode<
           state.fee,
           state.reserve0,
           state.reserve1,
+          state.buyGasCost,
+          state.sellGasCost,
         ),
         state.liquidityProvider,
       )
@@ -74,6 +78,8 @@ export class VelodromePoolCode extends PoolCode<
         state.fee,
         state.reserve0,
         state.reserve1,
+        state.buyGasCost,
+        state.sellGasCost,
       ),
       state.liquidityProvider,
     )

@@ -210,6 +210,8 @@ export function serializePoolsBinary(
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof BrownFiPoolCode) {
         const p = pc.pool as BrownFiRPool
         stream.str16(pc.liquidityProvider)
@@ -281,6 +283,8 @@ export function serializePoolsBinary(
           stream.int24(t.index)
           stream.bigInt(t.DLiquidity)
         })
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof NativeWrapBridgePoolCode) {
         const p = pc.pool as BridgeUnlimited
         // Native wrappers for example
@@ -670,6 +674,8 @@ export function serializePoolsBinary(
         stream.bigUInt(p.reserve0, p.address, 'res0')
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.uint8(p instanceof StablePairRPool ? 1 : 0)
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof CurveStablePoolCode) {
         const p = pc.pool
 
@@ -1039,6 +1045,8 @@ function readCPRPool(
   const fee = stream.uint24() / FEE_FRACTIONS
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
+  const swapGasCostSell = stream.uint24()
+  const swapGasCostBuy = stream.uint24()
   return new ConstantProductRPool(
     address,
     token0,
@@ -1046,6 +1054,8 @@ function readCPRPool(
     fee,
     reserve0,
     reserve1,
+    swapGasCostBuy,
+    swapGasCostSell,
   )
 }
 
@@ -1168,6 +1178,8 @@ function readUniV3Pool(
     const DLiquidity = stream.bigInt()
     ticks[i] = { index, DLiquidity }
   }
+  const swapBuyGas = stream.uint24()
+  const swapSellGas = stream.uint24()
   return new UniV3Pool(
     address,
     token0,
@@ -1179,6 +1191,8 @@ function readUniV3Pool(
     liquidity,
     sqrtPriceX96,
     ticks,
+    swapBuyGas,
+    swapSellGas,
     nearestTick,
   )
 }
@@ -1857,6 +1871,8 @@ function readVelodrome(
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
   const isStable = stream.uint8() > 0
+  const buyGasCost = stream.uint24()
+  const sellGasCost = stream.uint24()
   return VelodromePoolCode.from({
     address,
     token0,
@@ -1866,6 +1882,8 @@ function readVelodrome(
     reserve1,
     isStable,
     liquidityProvider,
+    buyGasCost,
+    sellGasCost,
   })
 }
 

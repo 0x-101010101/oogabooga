@@ -52,6 +52,8 @@ describe('Wasabee Rpool', () => {
           DLiquidity: 0n,
         },
       ],
+      0,
+      0,
     )
   })
 
