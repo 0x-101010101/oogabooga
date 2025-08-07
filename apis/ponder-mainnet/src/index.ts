@@ -10,7 +10,10 @@ import {
   obRouterSwap,
   swapFeeQuotes,
 } from 'ponder:schema'
-import { BalancerVaultAbi } from '@oogabooga/ponder/abis'
+import {
+  BalancerV2PoolFactoryBaseAbi,
+  BalancerVaultAbi,
+} from '@oogabooga/ponder/abis'
 import type { Address } from 'viem'
 
 ponder.on('OBExecutor:Fee', async ({ event, context }) => {
@@ -56,20 +59,33 @@ ponder.on('OBRouterV1:Swap', async ({ event, context }) => {
 ponder.on(
   'ComposableStablePoolFactory:PoolCreated',
   async ({ event, context }) => {
+    const vault = await context.client.readContract({
+      abi: BalancerV2PoolFactoryBaseAbi,
+      functionName: 'getVault',
+      address: event.log.address,
+    })
     await context.db.insert(balancerFactoryPoolCreation).values({
       id: event.id,
       address: event.args.pool,
       factory: event.log.address,
+      vault,
       poolType: BalancerPoolType.ComposableStable,
     })
   },
 )
 
 ponder.on('WeightedPoolFactory:PoolCreated', async ({ event, context }) => {
+  const vault = await context.client.readContract({
+    abi: BalancerV2PoolFactoryBaseAbi,
+    functionName: 'getVault',
+    address: event.log.address,
+  })
+
   await context.db.insert(balancerFactoryPoolCreation).values({
     id: event.id,
     address: event.args.pool,
     factory: event.log.address,
+    vault,
     poolType: BalancerPoolType.Weighted,
   })
 })

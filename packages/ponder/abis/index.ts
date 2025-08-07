@@ -1,3 +1,4 @@
+export { BalancerV2PoolFactoryBaseAbi } from './BalancerV2PoolFactoryBaseAbi'
 export { BalancerVaultAbi } from './BalancerVaultAbi'
 export { ComposableStablePoolFactoryAbi } from './ComposableStablePoolFactory'
 export { OBExecutorAbi } from './OBExecutorAbi'

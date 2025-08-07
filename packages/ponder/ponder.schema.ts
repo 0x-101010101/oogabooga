@@ -69,6 +69,7 @@ export const balancerFactoryPoolCreation = onchainTable(
     id: t.text().primaryKey(),
     factory: t.hex().notNull(),
     address: t.hex().notNull(),
+    vault: t.hex().notNull(),
     poolType: balancerPoolType().notNull(),
   }),
 )
