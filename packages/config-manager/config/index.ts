@@ -160,9 +160,11 @@ const nonProdRouterConfig = {
     newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
-    blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
-      getAddress(x),
-    ),
+    blacklistPools: [
+      '0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5',
+      // usde<>usol
+      '0x6930e68F310952B39fC7aB14b8dD8bE77942a796',
+    ].map((x) => getAddress(x)),
     gasLimit: {
       beforeMargin: 1_900_000,
       hardLimit: 2_000_000,
@@ -190,9 +192,11 @@ const prodRouterConfig = {
     newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
-    blacklistPools: ['0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5'].map((x) =>
-      getAddress(x),
-    ),
+    blacklistPools: [
+      '0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5',
+      // usde<>usol
+      '0x6930e68F310952B39fC7aB14b8dD8bE77942a796',
+    ].map((x) => getAddress(x)),
     // TODO: handle gas limits
     gasLimit: undefined,
     gasMargin: 40,
