@@ -49,6 +49,6 @@ export const liquidSwapQuoteResponseSchema = z.object({
   tokens: tokensSchema,
   amountIn: z.string(),
   amountOut: z.string(),
-  averagePriceImpact: z.string(),
+  averagePriceImpact: z.string().regex(/^\d+(\.\d+)?%$/),
   execution: executionSchema,
 })

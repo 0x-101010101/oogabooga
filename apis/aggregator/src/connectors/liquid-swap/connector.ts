@@ -43,7 +43,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
         ? NATIVE_TOKEN_ADDRESS
         : tokenOut,
       amountIn: formatUnits(amount, tokenInDecimals).toString(),
-      multihop: 'true', // TODO: make sure this doesnt bust on gas
+      multihop: 'true',
       slippage: (maxSlippage * 100).toString(),
     })
 
@@ -79,9 +79,8 @@ export class LiquidSwapConnector implements AggregatorConnector {
       return safeError(new Error('Response unsuccessful'))
     }
 
-    const priceImpact = Number.parseFloat(
-      res.averagePriceImpact.replace('%', ''),
-    )
+    const priceImpact =
+      Number.parseFloat(res.averagePriceImpact.replace('%', '')) / 100
 
     const hopSwaps = res.execution.details.hopSwaps.flat()
     logger.debug(`[${this.name}]: Hop swaps: ${JSON.stringify(hopSwaps)}`)
