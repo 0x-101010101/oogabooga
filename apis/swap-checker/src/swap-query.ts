@@ -77,12 +77,8 @@ export async function internalRouterSwapQuery(
   const tradeData = swapQuery.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut}`
-    logger.info(res, [
-      {
-        liquidityProviders,
-      },
-    ])
+    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut} ${liquidityProviders}`
+    logger.info(res)
     return safeErrorStr(res)
   }
 
@@ -194,7 +190,7 @@ export async function publicRouterSwapQuery(
   const tradeData = result.data
 
   if (tradeData.status === RouteStatus.NoWay) {
-    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut}`
+    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut} ${liquidityProviders}`
     logger.info(res)
     return safeErrorStr(res)
   }
