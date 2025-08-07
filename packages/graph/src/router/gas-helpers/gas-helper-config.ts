@@ -2,19 +2,19 @@ import type { Address } from 'viem'
 import type { RouterConfig } from '../../config'
 import { Native } from '../../currency'
 
-// OBRouter
 /**
- * OBRouter only
+ * OBRouter + OBExecutor
  * Raw values before margins
  */
-const obRouterBaseCost = {
-  NATIVE_UNWRAP: 62_223,
-  NATIVE_WRAP: 56_052,
-  ERC20_ERC20: 67_922,
+const baseGasCost = {
+  NATIVE_WRAP: 72_368,
+  NATIVE_UNWRAP: 74_383,
+  ERC20_ERC20: 103_824,
 } as const satisfies Record<string, number>
 
 /**
  * Raw values before margins added
+ * Doesnt take into account OBExecutor, purely the swap cost
  */
 export const routeGasEstimates = {
   BALANCER_V2_WEIGHTED_BUY: 177_681,
@@ -80,8 +80,8 @@ export const routeGasEstimates = {
   eWBERA4_REDEEM: 189_321,
   STHYPE_DEPOSIT: 118_694,
   // TODO:
-  HYPERSWAPV2_BUY: 0,
-  HYPERSWAPV2_SELL: 0,
+  HYPERSWAPV2_BUY: 56_426,
+  HYPERSWAPV2_SELL: 56_426,
   LAMINARV2_BUY: 0,
   LAMINARV2_SELL: 0,
   LAMINARV3_BUY: 0,
@@ -102,17 +102,14 @@ export const routeGasEstimates = {
   GLIQUID_SELL: 0,
 } as const satisfies Record<string, number>
 
-export function getOBRouterBaseGasCost(
-  input: Address,
-  output: Address,
-): number {
+export function getBaseGasCost(input: Address, output: Address): number {
   // Using raw comparison on purpose because some tests will fail as viem#isAddressEqual is too strict
   if (input.toLowerCase() === Native.address.toLowerCase()) {
-    return obRouterBaseCost.NATIVE_WRAP
+    return baseGasCost.NATIVE_WRAP
   } else if (output.toLowerCase() === Native.address.toLowerCase()) {
-    return obRouterBaseCost.NATIVE_UNWRAP
+    return baseGasCost.NATIVE_UNWRAP
   } else {
-    return obRouterBaseCost.ERC20_ERC20
+    return baseGasCost.ERC20_ERC20
   }
 }
 

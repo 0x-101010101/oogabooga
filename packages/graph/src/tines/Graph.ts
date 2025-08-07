@@ -7,7 +7,7 @@ import { type Address, isAddressEqual } from 'viem'
 import type { RouterConfig } from '../config'
 import {
   calculateGasMargin,
-  getOBRouterBaseGasCost,
+  getBaseGasCost,
 } from '../router/gas-helpers/gas-helper-config'
 import { errorHandleWrap, routingErrorHandleWrap } from './ErrorHandler.js'
 import {
@@ -1653,7 +1653,7 @@ export class Graph {
     from: RToken,
     to: RToken,
   ): { totalGasUsed: number; edgeCount: number } {
-    const baseCost = getOBRouterBaseGasCost(from.address, to.address)
+    const baseCost = getBaseGasCost(from.address, to.address)
     const edgesUsed = this.vertices.flatMap((v) => v.getOutputEdges())
     return {
       totalGasUsed: baseCost + _.sum(edgesUsed.map((e) => e.spentGas)),
@@ -1691,7 +1691,7 @@ export class Graph {
       e.pool.cleanTmpData()
     })
     let output = 0
-    let gasSpentInit = getOBRouterBaseGasCost(from.address, to.address)
+    let gasSpentInit = getBaseGasCost(from.address, to.address)
     let totalOutput = 0
     let totalrouted = 0
     let primaryPrice
@@ -1799,7 +1799,7 @@ export class Graph {
       e.direction = true
     })
     let input = 0
-    let gasSpentInit = getOBRouterBaseGasCost(from.address, to.address)
+    let gasSpentInit = getBaseGasCost(from.address, to.address)
     //let totalInput = 0
     let totalrouted = 0
     let primaryPrice
@@ -1883,7 +1883,7 @@ export class Graph {
   } {
     const { vertices, topologyWasChanged } = this.cleanTopology(from, to)
     const legs: RouteLeg[] = []
-    let gasSpent = getOBRouterBaseGasCost(from.token.address, to.token.address)
+    let gasSpent = getBaseGasCost(from.token.address, to.token.address)
     vertices.forEach((n) => {
       const outEdges = n.getOutputEdges().map((e) => {
         const from = this.edgeFrom(e)
