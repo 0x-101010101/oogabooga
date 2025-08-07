@@ -1,6 +1,8 @@
 import { getPublicClient } from '@oogabooga/core'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
+import { Native } from '@oogabooga/graph/currency'
 import type { Address, Hex } from 'viem'
+import { isAddressEqual } from 'viem'
 import {
   AGGREGATOR_TYPE_MAP,
   CHAIN_ID,
@@ -13,6 +15,7 @@ import { RouteFactory, type SwapTokenInfo } from './services/routeFactory'
 export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
 export interface WrapCalldataParams {
+  amountIn: bigint
   quote: SuccessfulQuote
   tokenIn: Address
   tokenOut: Address
@@ -34,9 +37,7 @@ export interface WrappedQuote
  * @param params - Parameters for wrapping the calldata
  * @returns The wrapped quote with OBRouter calldata, or null if wrapping is not needed
  */
-export function wrapQuoteCalldata(
-  params: WrapCalldataParams,
-): WrappedQuote | null {
+export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   const {
     quote,
     tokenIn,
@@ -45,16 +46,35 @@ export function wrapQuoteCalldata(
     maxSlippage,
     competitorOneQuote,
     competitorTwoQuote,
+    amountIn,
   } = params
-
-  // No need to wrap calldata for OBRouter
-  if (quote.aggregator === 'oogaBooga') {
-    return null
-  }
 
   // Check if quote has execution data
   if (!quote.calldata || !quote.routerAddr) {
-    return null
+    throw new Error('Quote has no calldata or router address')
+  }
+
+  // No need to wrap calldata for OBRouter
+  if (quote.aggregator === 'oogaBooga') {
+    return {
+      ...quote,
+      hasExecutionArgs: true,
+      routerAddr: quote.routerAddr,
+      calldata: quote.calldata,
+    }
+  }
+
+  if (quote.amountIn !== amountIn) {
+    throw new Error('Quote amountIn does not match amountIn')
+  }
+
+  if (
+    isAddressEqual(tokenIn, Native.address) &&
+    (!quote.value || quote.value !== quote.amountIn)
+  ) {
+    throw new Error(
+      'Quote value does not match amountIn for native token origin swap',
+    )
   }
 
   const routeFactory = new RouteFactory()

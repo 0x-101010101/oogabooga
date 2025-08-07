@@ -75,24 +75,29 @@ export const swapHandler = new Elysia({
       sortedQuotes.length > 1 ? sortedQuotes[1]?.amountOut || 0n : 0n
 
     // Encode calldata for each quote with execution data
-    const quotesWithCalldata = quotesWithExecutionData.map((quote) => {
-      const wrappedQuote = wrapQuoteCalldata({
-        quote,
-        tokenIn,
-        tokenOut,
-        to,
-        maxSlippage,
-        competitorOneQuote,
-        competitorTwoQuote,
+    const quotesWithCalldata = quotesWithExecutionData
+      .map((quote): SuccessfulQuote | null => {
+        try {
+          const wrappedQuote = wrapQuoteCalldata({
+            amountIn: amount,
+            quote,
+            tokenIn,
+            tokenOut,
+            to,
+            maxSlippage,
+            competitorOneQuote,
+            competitorTwoQuote,
+          })
+          return wrappedQuote
+        } catch (error) {
+          logger.error(
+            `Error in wrapQuoteCalldata for ${quote.aggregator}`,
+            error,
+          )
+          return null
+        }
       })
-
-      // If wrapping is not needed (e.g., for oogaBooga), return the original quote
-      if (!wrappedQuote) {
-        return quote
-      }
-
-      return wrappedQuote
-    })
+      .filter((quote) => !!quote)
 
     return quotesWithCalldata
   },

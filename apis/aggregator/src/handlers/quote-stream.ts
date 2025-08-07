@@ -64,20 +64,22 @@ function createQuoteEvent(
   quote: SwapQuoteResponse,
   params: QuerySwapParams,
 ): SSEEvent {
-  let wrappedQuote: WrappedQuote | null = null
-  // If 'to' parameter is provided and quote is successful, try to wrap calldata
   if (
-    params.to &&
-    quote.status === 'Success' &&
-    quote.calldata &&
-    quote.routerAddr
+    !params.to ||
+    quote.status !== 'Success' ||
+    !quote.calldata ||
+    !quote.routerAddr
   ) {
-    const successfulQuote = quote as Extract<
-      SwapQuoteResponse,
-      { status: 'Success' }
-    >
+    return createErrorEvent(aggregator, 'Invalid quote')
+  }
+  const successfulQuote = quote as Extract<
+    SwapQuoteResponse,
+    { status: 'Success' }
+  >
 
-    wrappedQuote = wrapQuoteCalldata({
+  try {
+    const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
+      amountIn: params.amount,
       quote: successfulQuote,
       tokenIn: params.tokenIn,
       tokenOut: params.tokenOut,
@@ -86,18 +88,20 @@ function createQuoteEvent(
       competitorOneQuote: 0n,
       competitorTwoQuote: 0n,
     })
-  }
+    // Return the original quote (either no 'to' parameter, failed quote, or wrapping not needed)
+    const event: QuoteStreamEvent = {
+      aggregator,
+      quote: wrappedQuote,
+      timestamp: Date.now(),
+    }
 
-  // Return the original quote (either no 'to' parameter, failed quote, or wrapping not needed)
-  const event: QuoteStreamEvent = {
-    aggregator,
-    quote: wrappedQuote || quote,
-    timestamp: Date.now(),
-  }
-
-  return {
-    event: 'quote',
-    data: JSON.stringify(event),
+    return {
+      event: 'quote',
+      data: JSON.stringify(event),
+    }
+  } catch (error) {
+    logger.error(`Error in createQuoteEvent for ${aggregator}`, error)
+    return createErrorEvent(aggregator, 'Failed to wrap quote')
   }
 }
 

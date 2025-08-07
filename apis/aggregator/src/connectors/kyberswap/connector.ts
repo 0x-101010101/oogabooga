@@ -87,6 +87,7 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountIn: BigInt(routeSummary.amountIn),
       amountOut: BigInt(routeSummary.amountOut),
       priceImpact: 0, // Not provided in routes endpoint
+      value: routeSummary.value,
       fee: 0n,
       gas: BigInt(routeSummary.gas),
       route: routeSummary.route,
