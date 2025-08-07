@@ -18,7 +18,7 @@ export const aggregatorInfo: Record<
   bebop: {
     id: 'bebop',
     displayName: 'Bebop',
-    logoUrl: 'https://assets-agg.oogabooga.io/bebop.png',
+    logoUrl: 'https://assets-agg.oogabooga.io/bebop.svg',
   },
   hyperBloom: {
     id: 'hyperBloom',
