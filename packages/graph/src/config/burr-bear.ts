@@ -8,7 +8,7 @@ export type BurrBearSupportedChainIds =
 
 export const BURR_BEAR_SUBGRAPH: Record<BurrBearSupportedChainIds, string> = {
   [ChainId.BERACHAIN]:
-    'https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/berachain/prod/gn',
+    'https://ponder-mainnet-indexer-production-testnet.up.railway.app/graphql',
 }
 
 export const BURR_BEAR_VAULT: Record<BurrBearSupportedChainIds, Address> = {

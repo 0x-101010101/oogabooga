@@ -1,14 +1,12 @@
 import { z } from '@oogabooga/core/zod'
-import { ChainId, type ChainLiquidityProviders } from '@oogabooga/graph'
+import type {
+  BalancerV2SupportedChainIds,
+  ChainLiquidityProviders,
+} from '@oogabooga/graph'
 import type { BalV2PoolCore } from '@oogabooga/graph/tines'
 import { Address as zAddress } from 'abitype/zod'
 import type { Abi, Address, DecodeEventLogReturnType } from 'viem'
 import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
-
-export const BalancerV2SupportedChainIds = [ChainId.BERACHAIN] as const
-
-export type BalancerV2SupportedChainIds =
-  (typeof BalancerV2SupportedChainIds)[number]
 
 export enum SupportedPoolTypes {
   ComposableStable = 'ComposableStable',
@@ -33,15 +31,21 @@ export enum PoolStatus {
 
 type BaseAddingFields = {
   status: PoolStatus.AddingPool
-  deltas: bigint[]
-  tokens: Address[]
-  swapEntries: Omit<
+  deltaEntries: {
+    deltas: bigint[]
+    tokens: Address[]
+    blockNumber: number
+  }[]
+  swapEntries: (Omit<
     EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
     'poolId'
-  >[]
+  > & { blockNumber: number })[]
   address: Address
   factory: FactoryBalancerV2
-  fee?: bigint
+  feeEntry?: {
+    blockNumber: number
+    fee: bigint
+  }
 }
 
 export type ComposableStableAddingFields = {
@@ -49,20 +53,20 @@ export type ComposableStableAddingFields = {
   endAmpValue: bigint
   startAmpTime: bigint
   endAmpTime: bigint
-  tokenRateCache: bigint[]
-}
-
-export type WeightedAddingFields = {
-  weights: bigint[]
+  tokenRateCache: { rate: bigint; index: number; lastBlock: number }[]
+  ampValueLastBlockSnapshot: number
 }
 
 export type FXAddingFields = {
-  alpha: bigint
-  beta: bigint
-  delta: bigint
-  epsilon: bigint
-  lambda: bigint
-  fxOraclePrice: bigint[]
+  parametersEntry: {
+    alpha: bigint
+    beta: bigint
+    delta: bigint
+    epsilon: bigint
+    lambda: bigint
+    blockNumber: number
+  }
+  fxOraclePrice: { price: bigint; blockNumber: number; oracle: Address }[]
 }
 
 export type PoolTracker<TCustomFields = Record<never, never>> =
@@ -112,6 +116,7 @@ export type EventHandlerMap<
   [K in EventNames<TAbi>]: (
     poolTracker: ValidOrUpdatingOrAddingPoolTracker<TCustomFields>,
     args: EventInfo<TAbi, K>['args'],
+    blockNumber: number,
   ) => void
 }
 

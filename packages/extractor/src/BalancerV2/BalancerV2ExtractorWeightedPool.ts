@@ -1,12 +1,13 @@
 import {
+  multicallWithBlock,
   type SafePromise,
   safeError,
   safeReliableTry,
   safeResult,
-  toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
+  type BalancerV2SupportedChainIds,
   BalancerV2WeightedPoolCode,
   type ChainLiquidityProviders,
   routeGasEstimates,
@@ -27,24 +28,18 @@ import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { WEIGHTED_POOL_ABI } from './abi/BalancerV2WeigthedPool.abi'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
-  type BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type FactoryBalancerV2,
   PoolStatus,
   SupportedPoolTypes,
-  type WeightedAddingFields,
 } from './types'
 
 export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase<
   typeof WeightedPoolAbi,
   WeightedPoolCoreConstructorParams,
-  WeightedRPool,
-  WeightedAddingFields
+  WeightedRPool
 > {
-  protected _specificHandlers: EventHandlerMap<
-    typeof WeightedPoolAbi,
-    WeightedAddingFields
-  >
+  protected _specificHandlers: EventHandlerMap<typeof WeightedPoolAbi>
   protected poolType = SupportedPoolTypes.Weighted
   constructor(
     client: PublicClient,
@@ -82,7 +77,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       } satisfies Record<EventType, number>
 
       for (const log of logs) {
-        const eventType = this.processSpecificLog(log) // todo this might be a problem
+        const eventType = this.processSpecificLog(log)
         eventTypeCount[eventType] += 1
       }
 
@@ -102,7 +97,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
         .join(', ')
 
       logger.info(
-        `${this.logPrefix}:: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
+        `${this.logPrefix}: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
   }
@@ -120,7 +115,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       return 'eventUnknown'
     }
 
-    const poolTracker = this.poolMap.get(toLowerCaseAddress(log.address))
+    const poolTracker = this.poolMap.get(log.address)
 
     if (!poolTracker || poolTracker.status === PoolStatus.NoPool) {
       return 'eventIgnore'
@@ -141,7 +136,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       return 'eventUnknown'
     }
 
-    handler(poolTracker, args)
+    handler(poolTracker, args, Number(log.blockNumber))
     return 'eventKnown'
   }
 
@@ -163,8 +158,8 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       return safeError(poolIdErr)
     }
 
-    const [resultsErr, results] = await safeReliableTry(() =>
-      this.client.multicall({
+    const [resultsErr, resultsData] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
         allowFailure: false,
         contracts: [
           {
@@ -189,8 +184,8 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
 
     if (resultsErr) return safeError(resultsErr)
 
-    const [[tokens, [...reserves], lastChangeBlock], fee, [...weights]] =
-      results
+    const { blockNumber, results } = resultsData
+    const [[tokens, [...reserves]], fee, [...weights]] = results
 
     const knownTokens = (
       await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
@@ -211,14 +206,14 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
       poolId,
       fee,
       reserves,
-      blockNumber: Number(lastChangeBlock),
+      blockNumber: Number(blockNumber),
       weights,
     })
   }
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalancerV2WeightedPoolCode[] {
     const pools: BalancerV2WeightedPoolCode[] = []
 
@@ -233,6 +228,7 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
             ),
+            provider,
           ),
         )
 

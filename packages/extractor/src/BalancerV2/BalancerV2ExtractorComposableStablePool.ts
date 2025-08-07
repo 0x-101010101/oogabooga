@@ -1,13 +1,14 @@
 import {
+  multicallWithBlock,
   type SafePromise,
   safeError,
   safeReliableTry,
   safeResult,
-  toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2ComposableStablePoolCode,
+  type BalancerV2SupportedChainIds,
   type ChainLiquidityProviders,
   routeGasEstimates,
 } from '@oogabooga/graph'
@@ -35,7 +36,6 @@ import { ComposableStablePoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
-  type BalancerV2SupportedChainIds,
   type ComposableStableAddingFields,
   type EventHandlerMap,
   type EventTypes,
@@ -173,7 +173,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return 'eventUnknown'
     }
 
-    const poolTracker = this.poolMap.get(toLowerCaseAddress(log.address))
+    const poolTracker = this.poolMap.get(log.address)
 
     if (!poolTracker || poolTracker.status === PoolStatus.NoPool) {
       return 'eventIgnore'
@@ -194,8 +194,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return 'eventUnknown'
     }
 
-    // biome-ignore lint: This is a valid handler function
-    handler(poolTracker, args as any)
+    handler(poolTracker, args as any, Number(log.blockNumber))
     return 'eventKnown'
   }
 
@@ -204,12 +203,14 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     args: EventTypes<
       typeof ComposableStablePoolAbi
     >['AmpUpdateStarted']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
       poolTracker.startAmpTime = args.startTime
       poolTracker.endAmpTime = args.endTime
       poolTracker.startAmpValue = args.startValue
       poolTracker.endAmpValue = args.endValue
+      poolTracker.ampValueLastBlockSnapshot = blockNumber
 
       return
     }
@@ -222,6 +223,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       args.startTime,
       args.endTime,
     )
+
+    poolTracker.latestBlock = blockNumber
   }
 
   handleAmpUpdateStopped(
@@ -229,12 +232,16 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     args: EventTypes<
       typeof ComposableStablePoolAbi
     >['AmpUpdateStopped']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
       poolTracker.endAmpValue = args.currentValue
+      poolTracker.ampValueLastBlockSnapshot = blockNumber
+
       return
     }
     invariant(poolTracker.core instanceof ComposableStablePoolCore)
+    poolTracker.latestBlock = blockNumber
 
     poolTracker.core.handleAmplificationValueStopped(args.currentValue)
   }
@@ -244,13 +251,23 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     args: EventTypes<
       typeof ComposableStablePoolAbi
     >['TokenRateCacheUpdated']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
       if (Array.isArray(poolTracker.tokenRateCache)) {
-        poolTracker.tokenRateCache[Number(args.tokenIndex)] = args.rate
+        poolTracker.tokenRateCache.push({
+          rate: args.rate,
+          index: Number(args.tokenIndex),
+          lastBlock: blockNumber,
+        })
       } else {
-        poolTracker.tokenRateCache = []
-        poolTracker.tokenRateCache[Number(args.tokenIndex)] = args.rate
+        poolTracker.tokenRateCache = [
+          {
+            rate: args.rate,
+            index: Number(args.tokenIndex),
+            lastBlock: blockNumber,
+          },
+        ]
       }
 
       return
@@ -261,6 +278,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       Number(args.tokenIndex),
       args.rate,
     )
+    poolTracker.latestBlock = blockNumber
   }
 
   protected async queryOnChainData(
@@ -282,8 +300,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return safeError(poolIdErr)
     }
 
-    const [resultsErr, resultsData] = await safeReliableTry(() =>
-      this.client.multicall({
+    const [resultsErr, resultsResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
         allowFailure: false,
         contracts: [
           {
@@ -310,8 +328,9 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return safeError(resultsErr)
     }
 
+    const { blockNumber, results: resultsData } = resultsResponse
     const [
-      [tokens, [...balances], lastChangeBlock],
+      [tokens, [...balances]],
       swapFeePercentage,
       [
         amplificationParameterValue,
@@ -369,10 +388,11 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return safeResult(undefined)
     }
 
-    const [tokenRatesCacheErr, tokenRatesCacheData] = await safeReliableTry(
+    const [tokenRatesCacheErr, tokenRatesCacheResponse] = await safeReliableTry(
       () =>
-        this.client.multicall({
+        multicallWithBlock(this.client, {
           allowFailure: false,
+          blockNumber,
           contracts: knownTokens.map(
             ({ address }) =>
               ({
@@ -386,6 +406,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     )
 
     if (tokenRatesCacheErr) return safeError(tokenRatesCacheErr)
+
+    const { results: tokenRatesCacheData } = tokenRatesCacheResponse
     const tokenRatesCache: bigint[] = []
 
     for (const [index, tokenRateCache] of tokenRatesCacheData.entries()) {
@@ -408,14 +430,14 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       startAmplificationValue,
       endAmplificationChangeTime,
       endAmplificationValue,
-      blockNumber: Number(lastChangeBlock),
+      blockNumber: Number(blockNumber),
       tokenRatesCache,
     })
   }
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalancerV2ComposableStablePoolCode[] {
     const pools: BalancerV2ComposableStablePoolCode[] = []
     const composableCore = core as ComposableStablePoolCore
@@ -434,6 +456,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
               routeGasEstimates.BALANCER_V2_STABLE_BUY,
               routeGasEstimates.BALANCER_V2_STABLE_SELL,
             ),
+            provider,
           ),
         )
       }
@@ -452,9 +475,12 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       ValidOrUpdatingOrAddingPoolTracker<ComposableStableAddingFields>,
       { status: PoolStatus.AddingPool }
     >,
-    data: ComposableStablePoolCoreConstructorParams,
-  ): ComposableStablePoolCoreConstructorParams | undefined {
+    data: ComposableStablePoolCoreConstructorParams & { blockNumber: number },
+  ):
+    | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
+    | undefined {
     const patchedData = super.patchOnChainData(addingPoolTracker, data)
+    let latestBlockNumber = data.blockNumber
 
     if (patchedData === undefined) {
       return patchedData
@@ -462,12 +488,16 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
 
     if (Array.isArray(addingPoolTracker.tokenRateCache)) {
       addingPoolTracker.tokenRateCache.forEach((r, i) => {
-        if (r !== undefined) {
-          patchedData.tokenRatesCache[i] = r
+        if (r !== undefined && r.lastBlock > patchedData.blockNumber) {
+          patchedData.tokenRatesCache[i] = r.rate
+          latestBlockNumber = Math.max(latestBlockNumber, r.lastBlock)
         }
       })
     }
 
-    return patchedData
+    return {
+      ...patchedData,
+      blockNumber: Math.max(patchedData.blockNumber, latestBlockNumber),
+    }
   }
 }

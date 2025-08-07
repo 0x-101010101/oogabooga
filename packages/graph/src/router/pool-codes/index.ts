@@ -10,6 +10,7 @@ export { BrownFiPoolCode } from './BrownFiPool.js'
 export { BrownFiV2PoolCode } from './BrownFiV2Pool.js'
 export {
   BalancerV2ComposableStablePoolCode,
+  BalancerV2SupportedChainIds,
   BalancerV2WeightedPoolCode,
   BalV2FxPoolPoolCode,
 } from './balancerV2'

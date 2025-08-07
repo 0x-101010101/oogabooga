@@ -1,6 +1,5 @@
-import { toLowerCaseAddress } from '@oogabooga/core'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { type Address, isAddressEqual } from 'viem'
 import { BalancerV2Error } from '../../../error'
 import { routeGasEstimates } from '../../../router'
 import {
@@ -229,10 +228,8 @@ export class BalV2FXPoolCore extends BalV2PoolCore {
 
   public updatePrice(tokenAddresses: Address[], price: bigint) {
     tokenAddresses.forEach((tokenAddress) => {
-      const tokenIndex = this.tokens.findIndex(
-        ({ address }) =>
-          toLowerCaseAddress(address as Address) ===
-          toLowerCaseAddress(tokenAddress),
+      const tokenIndex = this.tokens.findIndex(({ address }) =>
+        isAddressEqual(address as Address, tokenAddress),
       )
       if (tokenIndex !== -1) {
         this.tokenLatestFxPrices[tokenIndex] = price

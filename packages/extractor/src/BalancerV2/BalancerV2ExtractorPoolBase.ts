@@ -1,6 +1,6 @@
 import {
+  AddressMap,
   isSameAddress,
-  parseHex,
   reliableFetchJson,
   type SafePromise,
   safeError,
@@ -8,11 +8,10 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import {
-  ChainId,
-  type ChainLiquidityProviders,
-  LIQUIDITY_PROVIDERS_BY_CHAIN,
-  type Token,
+import type {
+  BalancerV2SupportedChainIds,
+  ChainLiquidityProviders,
+  Token,
 } from '@oogabooga/graph'
 import {
   type BalV2PoolConstructorParams,
@@ -25,16 +24,19 @@ import type { EventType } from 'src'
 import type { LogFilter2 } from 'src/LogFilter2'
 import { PermanentCache } from 'src/PermanentCache'
 import type { TokenManager } from 'src/TokenManager'
-import { getValidatedChainId } from 'src/Utils'
 import invariant from 'tiny-invariant'
-import { decodeEventLog, type Log, type PublicClient } from 'viem'
+import {
+  decodeEventLog,
+  isAddressEqual,
+  type Log,
+  type PublicClient,
+} from 'viem'
 import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
 import {
   BalancerV2EventAbiBase,
   type BasePoolAbi,
 } from './abi/BalancerV2Event.abi'
 import {
-  BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type EventTypes,
   type FactoryBalancerV2,
@@ -43,7 +45,6 @@ import {
   type PoolSubgraphData,
   type PoolTracker,
   poolSubgraphBerachainSwapResponseSchema,
-  poolSubgraphDataResponseSchema,
   type SupportedPoolTypes,
   type ValidOrUpdatingOrAddingPoolTracker,
   type ValidOrUpdatingPoolTracker,
@@ -65,7 +66,8 @@ export abstract class BalancerV2ExtractorPoolBase<
   TCustomFields = Record<never, never>,
 > {
   private readonly factories: FactoryBalancerV2[]
-  private readonly factoryMap: Map<Address, FactoryBalancerV2> = new Map()
+  private readonly factoryMap: AddressMap<FactoryBalancerV2> =
+    new AddressMap<FactoryBalancerV2>()
   private readonly poolPermanentCache: PermanentCache<PoolCoreMetadata>
   private readonly _baseHandlers: EventHandlerMap<typeof BalancerV2EventAbiBase>
   private started = false
@@ -90,7 +92,8 @@ export abstract class BalancerV2ExtractorPoolBase<
   protected abstract createPoolCore(params: ConstParams): BalV2PoolCore
   protected abstract processSpecificLog(log: Log): void
 
-  public readonly poolMap: Map<Address, PoolTracker<TCustomFields>> = new Map()
+  public readonly poolMap: AddressMap<PoolTracker<TCustomFields>> =
+    new AddressMap<PoolTracker<TCustomFields>>()
 
   constructor(
     client: PublicClient,
@@ -114,7 +117,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     for (const factory of factories) {
-      this.factoryMap.set(toLowerCaseAddress(factory.vault), factory)
+      this.factoryMap.set(factory.vault, factory)
     }
 
     this.logFilter = logFilter
@@ -209,6 +212,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   private handleSwap(
     poolTracker: ValidOrUpdatingOrAddingPoolTracker,
     args: EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
       poolTracker.swapEntries = [
@@ -219,23 +223,19 @@ export abstract class BalancerV2ExtractorPoolBase<
           tokenOut: args.tokenOut,
           amountIn: args.amountIn,
           amountOut: args.amountOut,
+          blockNumber,
         },
       ]
-
       return
     }
 
     const { tokens } = poolTracker.core
 
-    const tokenInIndex = tokens.findIndex(
-      (t) =>
-        toLowerCaseAddress(t.address as Address) ===
-        toLowerCaseAddress(args.tokenIn as Address),
+    const tokenInIndex = tokens.findIndex((t) =>
+      isAddressEqual(t.address as Address, args.tokenIn as Address),
     )
-    const tokenOutIndex = tokens.findIndex(
-      (t) =>
-        toLowerCaseAddress(t.address as Address) ===
-        toLowerCaseAddress(args.tokenOut as Address),
+    const tokenOutIndex = tokens.findIndex((t) =>
+      isAddressEqual(t.address as Address, args.tokenOut as Address),
     )
 
     if (tokenInIndex !== -1) {
@@ -245,6 +245,8 @@ export abstract class BalancerV2ExtractorPoolBase<
     if (tokenOutIndex !== -1) {
       poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
     }
+
+    poolTracker.latestBlock = blockNumber
   }
 
   private handlePoolBalanceChanged(
@@ -252,15 +254,23 @@ export abstract class BalancerV2ExtractorPoolBase<
     args: EventTypes<
       typeof BalancerV2EventAbiBase
     >['PoolBalanceChanged']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
-      if (!poolTracker.deltas.length && !poolTracker.tokens.length) {
-        poolTracker.deltas = args.deltas as bigint[]
-        poolTracker.tokens = args.tokens as Address[]
+      if (!Array.isArray(poolTracker.deltaEntries)) {
+        poolTracker.deltaEntries = [
+          {
+            blockNumber,
+            deltas: [...args.deltas],
+            tokens: [...args.tokens],
+          },
+        ]
       } else {
-        for (let i = 0; i < args.deltas.length; ++i) {
-          poolTracker.deltas[i] += args.deltas[i] as bigint
-        }
+        poolTracker.deltaEntries.push({
+          blockNumber,
+          deltas: [...args.deltas],
+          tokens: [...args.tokens],
+        })
       }
 
       return
@@ -274,10 +284,8 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     const tokenIndexes = args.tokens
       .map((argToken) =>
-        tokens.findIndex(
-          (t) =>
-            toLowerCaseAddress(t.address as Address) ===
-            toLowerCaseAddress(argToken as Address),
+        tokens.findIndex((t) =>
+          isAddressEqual(t.address as Address, argToken as Address),
         ),
       )
       .filter((i) => i !== -1)
@@ -292,18 +300,26 @@ export abstract class BalancerV2ExtractorPoolBase<
     for (let i = 0; i < tokenIndexes.length; ++i) {
       poolTracker.core.applyReserveDelta(tokenIndexes[i], args.deltas[i])
     }
+
+    poolTracker.latestBlock = blockNumber
   }
 
   protected handleSwapFeePercentageChanges(
     poolTracker: ValidOrUpdatingOrAddingPoolTracker,
     args: EventTypes<typeof BasePoolAbi>['SwapFeePercentageChanged']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
-      poolTracker.fee = args.swapFeePercentage
+      poolTracker.feeEntry = {
+        blockNumber,
+        fee: args.swapFeePercentage,
+      }
+
       return
     }
 
     poolTracker.core.updateFee(args.swapFeePercentage)
+    poolTracker.latestBlock = blockNumber
   }
 
   processLog(log: Log): EventType {
@@ -319,7 +335,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       return 'eventUnknown'
     }
 
-    const factory = this.factoryMap.get(toLowerCaseAddress(log.address)) // vault address
+    const factory = this.factoryMap.get(log.address) // vault address
 
     logger.debug(`Factory: ${factory?.provider} ${log.address}`)
     if (!factory) {
@@ -353,7 +369,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
 
     // biome-ignore lint: this is intended
-    handler(poolTracker, args as any)
+    handler(poolTracker, args as any, blockNumber)
     return 'eventKnown'
   }
 
@@ -383,12 +399,8 @@ export abstract class BalancerV2ExtractorPoolBase<
       status: PoolStatus.AddingPool,
       factory,
       address: poolAddress,
-      tokens: [] as Address[],
-      deltas: [] as bigint[],
-      swapEntries: [] as Omit<
-        EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
-        'poolId'
-      >[],
+      deltaEntries: [],
+      swapEntries: [],
     })
 
     const [err, data] = await this.queryOnChainData(poolAddress, factory)
@@ -488,65 +500,11 @@ export abstract class BalancerV2ExtractorPoolBase<
       | undefined
   }
 
-  private async fetchBalancerGraphPoolType(
-    poolAddress: Address,
-    factory: FactoryBalancerV2,
-  ): Promise<SupportedPoolTypes | undefined> {
-    const [err, res] = await reliableFetchJson(
-      poolSubgraphDataResponseSchema,
-      new Request(factory.subgraphUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query: `{
-              pools(where: {address: "${toLowerCaseAddress(poolAddress)}"}) {
-                id
-                address
-                poolType
-                tokens {
-                  address
-                }
-              }
-            }`,
-        }),
-      }),
-    )
-
-    if (err) {
-      logger.error(
-        `BalancerV2: Failed to fetch pool type for ${poolAddress}`,
-        err,
-      )
-      return
-    }
-
-    return res.data.pools[0]?.poolType as SupportedPoolTypes | undefined
-  }
-
   private async fetchPoolType(
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): Promise<SupportedPoolTypes | undefined> {
-    let poolType: SupportedPoolTypes | undefined
-
-    // temporary fix for self hosted Berachain Swap subgraph in ponder
-    if (
-      this.client.chain?.id === ChainId.BERACHAIN &&
-      (factory.provider ===
-        LIQUIDITY_PROVIDERS_BY_CHAIN[
-          getValidatedChainId(this.client, BalancerV2SupportedChainIds)
-        ].BerachainSwapComposableStable ||
-        factory.provider ===
-          LIQUIDITY_PROVIDERS_BY_CHAIN[
-            getValidatedChainId(this.client, BalancerV2SupportedChainIds)
-          ].BerachainSwapWeighted)
-    ) {
-      poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
-    } else {
-      poolType = await this.fetchBalancerGraphPoolType(poolAddress, factory)
-    }
+    const poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
 
     if (!poolType) {
       logger.warning(`BalancerV2: No pool found with address ${poolAddress}`)
@@ -558,48 +516,73 @@ export abstract class BalancerV2ExtractorPoolBase<
 
   protected patchOnChainData(
     {
-      deltas,
+      deltaEntries,
       swapEntries,
-      fee,
+      feeEntry,
     }: Extract<PoolTracker, { status: PoolStatus.AddingPool }>,
-    data: ConstParams,
-  ): ConstParams | undefined {
+    data: ConstParams & { blockNumber: number },
+  ): (ConstParams & { blockNumber: number }) | undefined {
     const patchedData = { ...data }
-    for (let i = 0; i < deltas.length; ++i) {
-      patchedData.reserves[i] += deltas[i]
+    const fetchBlockNumber = data.blockNumber
+    let latestBlockNumber = fetchBlockNumber
+
+    for (let i = 0; i < deltaEntries.length; ++i) {
+      if (deltaEntries[i].blockNumber > fetchBlockNumber) {
+        for (const [index, delta] of deltaEntries[i].deltas.entries()) {
+          patchedData.reserves[index] += delta
+        }
+        latestBlockNumber = Math.max(
+          latestBlockNumber,
+          deltaEntries[i].blockNumber,
+        )
+      }
     }
 
-    if (fee !== undefined) {
-      data.fee = fee
+    // Only apply fee change if it happened after our data fetch
+    if (feeEntry !== undefined && feeEntry.blockNumber > fetchBlockNumber) {
+      patchedData.fee = feeEntry.fee
+      latestBlockNumber = Math.max(latestBlockNumber, feeEntry.blockNumber)
     }
 
     for (let i = 0; i < swapEntries.length; ++i) {
-      const tokenInIndex = patchedData.tokens.findIndex(
-        (t) =>
-          toLowerCaseAddress(t.address as Address) ===
-          toLowerCaseAddress(swapEntries[i].tokenIn),
-      )
-      const tokenOutIndex = patchedData.tokens.findIndex(
-        (t) =>
-          toLowerCaseAddress(t.address as Address) ===
-          toLowerCaseAddress(swapEntries[i].tokenOut),
-      )
+      if (swapEntries[i].blockNumber > fetchBlockNumber) {
+        const tokenInIndex = patchedData.tokens.findIndex((t) =>
+          isAddressEqual(
+            t.address as Address,
+            swapEntries[i].tokenIn as Address,
+          ),
+        )
+        const tokenOutIndex = patchedData.tokens.findIndex((t) =>
+          isAddressEqual(
+            t.address as Address,
+            swapEntries[i].tokenOut as Address,
+          ),
+        )
 
-      if (tokenInIndex === -1 || tokenOutIndex === -1) {
-        return
+        if (tokenInIndex === -1 || tokenOutIndex === -1) {
+          return
+        }
+
+        patchedData.reserves[tokenInIndex] += swapEntries[i].amountIn
+        patchedData.reserves[tokenOutIndex] -= swapEntries[i].amountOut
+        latestBlockNumber = Math.max(
+          latestBlockNumber,
+          swapEntries[i].blockNumber,
+        )
       }
-
-      patchedData.reserves[tokenInIndex] += swapEntries[i].amountIn
-      patchedData.reserves[tokenOutIndex] -= swapEntries[i].amountOut
     }
-    return patchedData
+
+    return {
+      ...patchedData,
+      blockNumber: latestBlockNumber,
+    }
   }
 
   private isValidCachedPoolRecord(cacheRecord: PoolCoreMetadata): boolean {
     return (
       !!cacheRecord.address &&
       !!cacheRecord.vault &&
-      this.factoryMap.has(toLowerCaseAddress(cacheRecord.vault))
+      this.factoryMap.has(cacheRecord.vault)
     )
   }
 
@@ -633,15 +616,11 @@ export abstract class BalancerV2ExtractorPoolBase<
       const pools = Array.from(this.poolMap.values())
         .filter(readyForRouting)
         .filter(({ core }) => {
-          core.tokens.find(
-            (t) =>
-              toLowerCaseAddress(t.address as Address) ===
-              toLowerCaseAddress(token0.address),
+          core.tokens.find((t) =>
+            isAddressEqual(t.address as Address, token0.address as Address),
           ) &&
-            core.tokens.find(
-              (t) =>
-                toLowerCaseAddress(t.address as Address) ===
-                toLowerCaseAddress(token1.address),
+            core.tokens.find((t) =>
+              isAddressEqual(t.address as Address, token1.address as Address),
             )
         })
         .flatMap(({ core, factory }) =>
@@ -684,7 +663,7 @@ export abstract class BalancerV2ExtractorPoolBase<
         balancerFactoryPoolCreations(
           limit: 1000,
           ${endCursor ? `after: "${endCursor}",` : ''}
-          where: { poolType: ${this.poolType} }
+          where: { poolType: ${this.poolType}, , vault: "${toLowerCaseAddress(factory.vault)}" }
         ) {
           items {
             id
@@ -737,86 +716,16 @@ export abstract class BalancerV2ExtractorPoolBase<
     return safeResult(pools)
   }
 
-  private async queryBalancerGraphPoolsMetadata(
-    factory: FactoryBalancerV2,
-  ): SafePromise<PoolSubgraphData[]> {
-    const pools: PoolSubgraphData[] = []
-    let curr = 0
-
-    while (true) {
-      const request = new Request(factory.subgraphUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query: `{
-            pools(first: 1000, skip: ${curr}, where: {poolType: "${this.poolType}"}) {
-              id
-              address
-              poolType
-              tokens {
-                address
-              }
-            }
-          }`,
-        }),
-      })
-
-      const [err, res] = await reliableFetchJson(
-        poolSubgraphDataResponseSchema,
-        request,
-      )
-
-      if (err) return safeError(err)
-      pools.push(
-        ...res.data.pools.map((poolMetadata) => ({
-          ...poolMetadata,
-          poolType: poolMetadata.poolType as SupportedPoolTypes,
-          id: parseHex(poolMetadata.id),
-        })),
-      )
-      if (res.data.pools.length < 1000) {
-        break
-      }
-
-      curr += 1000
-    }
-
-    return safeResult(pools)
-  }
-
   private async queryPoolsMetadata(
     factory: FactoryBalancerV2,
   ): SafePromise<PoolSubgraphData[]> {
     let pools: PoolSubgraphData[] = []
 
-    // temporary fix for self hosted Berachain Swap subgraph in ponder
-    if (
-      this.client.chain?.id === ChainId.BERACHAIN &&
-      (factory.provider ===
-        LIQUIDITY_PROVIDERS_BY_CHAIN[
-          getValidatedChainId(this.client, BalancerV2SupportedChainIds)
-        ].BerachainSwapComposableStable ||
-        factory.provider ===
-          LIQUIDITY_PROVIDERS_BY_CHAIN[
-            getValidatedChainId(this.client, BalancerV2SupportedChainIds)
-          ].BerachainSwapWeighted)
-    ) {
-      const [err, poolsData] =
-        await this.queryBerachainSwapPoolsMetadata(factory)
+    const [err, poolsData] = await this.queryBerachainSwapPoolsMetadata(factory)
 
-      if (err) return safeError(err)
+    if (err) return safeError(err)
 
-      pools = poolsData
-    } else {
-      const [err, poolsData] =
-        await this.queryBalancerGraphPoolsMetadata(factory)
-
-      if (err) return safeError(err)
-
-      pools = poolsData
-    }
+    pools = poolsData
 
     return safeResult(pools)
   }
@@ -859,10 +768,7 @@ export abstract class BalancerV2ExtractorPoolBase<
         if (cachedPools.has(r.address.toLowerCase())) return
         cachedPools.add(r.address.toLowerCase())
         try {
-          await this.addPool(
-            r,
-            this.factoryMap.get(toLowerCaseAddress(r.vault))!,
-          )
+          await this.addPool(r, this.factoryMap.get(r.vault)!)
         } catch (e) {
           logger.extractorError(
             `${this.logPrefix}: Pool ${r.address} reading from cache failed`,
@@ -902,12 +808,8 @@ export abstract class BalancerV2ExtractorPoolBase<
       status: PoolStatus.AddingPool,
       factory,
       address: poolCoreMetadata.address,
-      tokens: [] as Address[],
-      deltas: [] as bigint[],
-      swapEntries: [] as Omit<
-        EventTypes<typeof BalancerV2EventAbiBase>['Swap']['args'],
-        'poolId'
-      >[],
+      deltaEntries: [],
+      swapEntries: [],
     })
 
     const [poolOnChainDataErr, poolOnChainData] = await this.queryOnChainData(
@@ -993,13 +895,13 @@ export abstract class BalancerV2ExtractorPoolBase<
       for (const { poolsMetadataResult, factory } of allPoolsMetadata) {
         for (const poolMetadata of poolsMetadataResult[1]!) {
           if (
-            poolMetadata.tokens.some(
-              ({ address }) => address === toLowerCaseAddress(token0.address),
+            poolMetadata.tokens.some(({ address }) =>
+              isAddressEqual(address, token0.address),
             ) &&
-            poolMetadata.tokens.some(
-              ({ address }) => address === toLowerCaseAddress(token1.address),
+            poolMetadata.tokens.some(({ address }) =>
+              isAddressEqual(address, token1.address),
             ) &&
-            this.factoryMap.has(toLowerCaseAddress(factory.vault))
+            this.factoryMap.has(factory.vault)
           ) {
             eligiblePoolsMetadata.push({
               poolMetadata,
@@ -1018,8 +920,7 @@ export abstract class BalancerV2ExtractorPoolBase<
         status: PoolStatus.AddingPool,
         address: poolMetadata.address,
         swapEntries: [],
-        deltas: [],
-        tokens: [],
+        deltaEntries: [],
         factory,
       })
     })

@@ -60,6 +60,7 @@ import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
+import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.js'
 import {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
@@ -914,21 +915,30 @@ export function deserializePoolsBinary(
         readBalV2ComposableStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV2ComposableStablePoolCode(p)
+            pools[i++] = new BalancerV2ComposableStablePoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+            )
           })
         break
       case PoolTypeIndex.BalancerV2Fx:
         readBalV2FxPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalV2FxPoolPoolCode(p)
+            pools[i++] = new BalV2FxPoolPoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+            )
           })
         break
       case PoolTypeIndex.BalancerV2Weighted:
         readBalV2WeightedPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV2WeightedPoolCode(p)
+            pools[i++] = new BalancerV2WeightedPoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+            )
           })
         break
       case PoolTypeIndex.WeBera:

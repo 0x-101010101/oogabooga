@@ -1,12 +1,15 @@
 import {
+  AddressMap,
+  AddressSet,
+  multicallWithBlock,
   type SafePromise,
   safeError,
   safeReliableTry,
   safeResult,
-  toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
+  type BalancerV2SupportedChainIds,
   BalV2FxPoolPoolCode,
   type ChainLiquidityProviders,
   routeGasEstimates,
@@ -36,7 +39,6 @@ import { ASSIMILATOR_ABI } from './abi/FxAssimilator.abi'
 import { ORACLE_ABI } from './abi/FxOracle.abi'
 import { BalancerV2ExtractorPoolBase } from './BalancerV2ExtractorPoolBase'
 import {
-  type BalancerV2SupportedChainIds,
   type EventHandlerMap,
   type EventTypes,
   type FactoryBalancerV2,
@@ -54,8 +56,8 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 > {
   protected _specificHandlers: EventHandlerMap<typeof FxPoolAbi, FXAddingFields>
   protected poolType = SupportedPoolTypes.FX
-  private readonly tokenOracleAggregatorMap: Map<Address, Set<Address>> =
-    new Map()
+  private readonly tokenOracleAggregatorMap: AddressMap<AddressSet> =
+    new AddressMap<AddressSet>()
 
   constructor(
     client: PublicClient,
@@ -93,7 +95,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       } satisfies Record<EventType, number>
 
       for (const log of logs) {
-        const eventType = this.processSpecificLog(log) // todo add these to other pools as well
+        const eventType = this.processSpecificLog(log)
         eventTypeCount[eventType] += 1
       }
 
@@ -134,8 +136,8 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     if (eventName === 'AnswerUpdated') {
       logger.debug('Received aggregator price update')
       // we do this because events are not coming from the pool
-      if (this.tokenOracleAggregatorMap.has(toLowerCaseAddress(log.address))) {
-        this.handleAnswerUpdated(log.address, args)
+      if (this.tokenOracleAggregatorMap.has(log.address)) {
+        this.handleAnswerUpdated(log.address, args, Number(log.blockNumber))
 
         return 'eventKnown'
       }
@@ -143,14 +145,14 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return 'eventIgnore'
     }
 
-    const poolTracker = this.poolMap.get(toLowerCaseAddress(log.address))
+    const poolTracker = this.poolMap.get(log.address)
 
     if (!poolTracker || poolTracker.status === PoolStatus.NoPool) {
       return 'eventIgnore'
     }
 
     if (poolTracker && log.removed) {
-      this.fetchLatestPool(poolTracker) // check if this works
+      this.fetchLatestPool(poolTracker)
       return 'eventRemoved'
     }
 
@@ -164,7 +166,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return 'eventUnknown'
     }
 
-    handler(poolTracker, args)
+    handler(poolTracker, args, Number(log.blockNumber))
     return 'eventKnown'
   }
 
@@ -186,22 +188,28 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return safeError(poolIdErr)
     }
 
-    const [poolTokensErr, poolTokensData] = await safeReliableTry(() =>
-      this.client.readContract({
-        address: factory.vault,
-        abi: BALANCERV2_VAULT_ABI,
-        functionName: 'getPoolTokens',
-        args: [poolId],
+    const [poolTokensErr, poolTokensResult] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        contracts: [
+          {
+            address: factory.vault,
+            abi: BALANCERV2_VAULT_ABI,
+            functionName: 'getPoolTokens',
+            args: [poolId],
+          },
+        ],
       }),
     )
 
     if (poolTokensErr) return safeError(poolTokensErr)
-    let [tokens, [...reserves], lastChangeBlock] = poolTokensData
+    const { blockNumber, results: poolTokensData } = poolTokensResult
+    let [tokens, [...reserves]] = poolTokensData[0]
 
     logger.debug('Successfully fetched vault poolTokens', {
       tokens,
       reserves,
-      lastChangeBlock,
+      blockNumber,
     })
 
     if (tokens.length !== 2) {
@@ -211,9 +219,10 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return safeResult(undefined)
     }
 
-    const [fxPoolErr, fxPoolResults] = await safeReliableTry(() =>
-      this.client.multicall({
+    const [fxPoolErr, fxPoolResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
         allowFailure: false,
+        blockNumber,
         contracts: [
           {
             address: poolAddress,
@@ -250,6 +259,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
     if (fxPoolErr) return safeError(fxPoolErr)
 
+    const { results: fxPoolResults } = fxPoolResponse
     const [
       [...curve],
       baseAssimilator,
@@ -316,9 +326,10 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       lambda,
     })
 
-    const [oraclesErr, oracles] = await safeReliableTry(() =>
-      this.client.multicall({
+    const [oraclesErr, oraclesResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
         allowFailure: false,
+        blockNumber,
         contracts: [
           {
             address: baseAssimilator,
@@ -336,13 +347,15 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
     if (oraclesErr) return safeError(oraclesErr)
 
+    const { results: oracles } = oraclesResponse
     const [baseOracle, quoteOracle] = oracles
 
     logger.debug('Successfully fetched oracles', { baseOracle, quoteOracle })
 
-    const [oraclesDataErr, oraclesData] = await safeReliableTry(() =>
-      this.client.multicall({
+    const [oraclesDataErr, oraclesDataResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
         allowFailure: false,
+        blockNumber,
         contracts: [
           {
             address: baseOracle,
@@ -370,6 +383,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
     if (oraclesDataErr) return safeError(oraclesDataErr)
 
+    const { results: oraclesData } = oraclesDataResponse
     const [
       [...[, baseAnswer]],
       [...[, quoteAnswer]],
@@ -389,11 +403,12 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       tokens[1],
       baseOracle,
       quoteOracle,
+      blockNumber,
     )
 
     return safeResult({
       fee: 0n,
-      blockNumber: Number(lastChangeBlock),
+      blockNumber: Number(blockNumber),
       vault: factory.vault,
       tokens: knownTokens,
       poolId,
@@ -413,27 +428,31 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     quoteToken: Address,
     baseOracle: Address,
     quoteOracle: Address,
+    blockNumber: bigint,
   ) {
-    const [aggregatorsDataErr, aggregatorsData] = await safeReliableTry(() =>
-      this.client.multicall({
-        allowFailure: false,
-        contracts: [
-          {
-            address: baseOracle,
-            abi: ORACLE_ABI,
-            functionName: 'aggregator',
-          },
-          {
-            address: quoteOracle,
-            abi: ORACLE_ABI,
-            functionName: 'aggregator',
-          },
-        ],
-      }),
+    const [aggregatorsDataErr, aggregatorsDataResponse] = await safeReliableTry(
+      () =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          blockNumber,
+          contracts: [
+            {
+              address: baseOracle,
+              abi: ORACLE_ABI,
+              functionName: 'aggregator',
+            },
+            {
+              address: quoteOracle,
+              abi: ORACLE_ABI,
+              functionName: 'aggregator',
+            },
+          ],
+        }),
     )
 
     if (aggregatorsDataErr) return safeError(aggregatorsDataErr)
 
+    const { results: aggregatorsData } = aggregatorsDataResponse
     const [baseAggregator, quoteAggregator] = aggregatorsData
 
     logger.debug('Successfully fetched aggregators', {
@@ -446,20 +465,15 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
   }
 
   private registerTokenAggregator(aggregator: Address, token: Address) {
-    const tokenSet = this.tokenOracleAggregatorMap.get(
-      toLowerCaseAddress(aggregator),
-    )
+    const tokenSet = this.tokenOracleAggregatorMap.get(aggregator)
 
     if (tokenSet) {
       logger.debug('Set aggregator for token', { aggregator, token })
-      tokenSet.add(toLowerCaseAddress(token))
+      tokenSet.add(token)
       return
     }
 
-    this.tokenOracleAggregatorMap.set(
-      toLowerCaseAddress(aggregator),
-      new Set<Address>([toLowerCaseAddress(token)]),
-    )
+    this.tokenOracleAggregatorMap.set(aggregator, new AddressSet([token]))
 
     logger.debug('Set aggregator for token', { aggregator, token })
   }
@@ -473,13 +487,17 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       epsilon,
       lambda,
     }: EventTypes<typeof FxPoolAbi>['ParametersSet']['args'],
+    blockNumber: number,
   ) {
     if (poolTracker.status === PoolStatus.AddingPool) {
-      poolTracker.alpha = alpha
-      poolTracker.beta = beta
-      poolTracker.delta = delta
-      poolTracker.epsilon = epsilon
-      poolTracker.lambda = lambda
+      poolTracker.parametersEntry = {
+        alpha,
+        beta,
+        delta,
+        epsilon,
+        lambda,
+        blockNumber,
+      }
 
       return
     }
@@ -487,15 +505,15 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     invariant(poolTracker.core instanceof BalV2FXPoolCore)
 
     poolTracker.core.updateGreeks({ alpha, beta, delta, epsilon, lambda })
+    poolTracker.latestBlock = blockNumber
   }
 
   handleAnswerUpdated(
     logAddress: Address,
     args: EventTypes<typeof FxAggregatorAbi>['AnswerUpdated']['args'],
+    blockNumber: number,
   ) {
-    const tokenSet = this.tokenOracleAggregatorMap.get(
-      toLowerCaseAddress(logAddress),
-    )
+    const tokenSet = this.tokenOracleAggregatorMap.get(logAddress)
 
     invariant(tokenSet, `${this.logPrefix}: Token set not found`)
 
@@ -517,13 +535,85 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
         logger.debug(`PoolTracker ${value.address} status: ${value.status}`, {
           newValue: value.core.tokenLatestFxPrices,
         })
+        value.latestBlock = blockNumber
+      } else {
+        if (Array.isArray(value.fxOraclePrice)) {
+          value.fxOraclePrice.push({
+            price: args.current,
+            oracle: logAddress,
+            blockNumber,
+          })
+        } else {
+          value.fxOraclePrice = [
+            {
+              price: args.current,
+              oracle: logAddress,
+              blockNumber,
+            },
+          ]
+        }
       }
+    }
+  }
+
+  protected override patchOnChainData(
+    addingPoolTracker: Extract<
+      ValidOrUpdatingOrAddingPoolTracker<FXAddingFields>,
+      { status: PoolStatus.AddingPool }
+    >,
+    data: BalV2FXPoolCoreConstructorParams & { blockNumber: number },
+  ): (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined {
+    const patchedData = super.patchOnChainData(addingPoolTracker, data)
+    let latestBlockNumber = data.blockNumber
+    if (patchedData === undefined) {
+      return patchedData
+    }
+
+    if (
+      addingPoolTracker.parametersEntry &&
+      addingPoolTracker.parametersEntry.blockNumber > data.blockNumber
+    ) {
+      patchedData.alpha = addingPoolTracker.parametersEntry.alpha
+      patchedData.beta = addingPoolTracker.parametersEntry.beta
+      patchedData.delta = addingPoolTracker.parametersEntry.delta
+      patchedData.epsilon = addingPoolTracker.parametersEntry.epsilon
+      patchedData.lambda = addingPoolTracker.parametersEntry.lambda
+      patchedData.blockNumber = addingPoolTracker.parametersEntry.blockNumber
+      latestBlockNumber = Math.max(
+        latestBlockNumber,
+        addingPoolTracker.parametersEntry.blockNumber,
+      )
+    }
+
+    if (Array.isArray(addingPoolTracker.fxOraclePrice)) {
+      for (const entry of addingPoolTracker.fxOraclePrice) {
+        if (entry.blockNumber > data.blockNumber) {
+          const tokenSet = this.tokenOracleAggregatorMap.get(entry.oracle)
+          invariant(tokenSet, `${this.logPrefix}: Token set not found`)
+          patchedData.tokenLatestFxPrices.push(entry.price)
+
+          Array.from(tokenSet).forEach((tokenAddress) => {
+            const tokenIndex = patchedData.tokens.findIndex(({ address }) =>
+              isAddressEqual(address as Address, tokenAddress),
+            )
+            if (tokenIndex !== -1) {
+              patchedData.tokenLatestFxPrices[tokenIndex] = entry.price
+            }
+          })
+          latestBlockNumber = Math.max(latestBlockNumber, entry.blockNumber)
+        }
+      }
+    }
+
+    return {
+      ...patchedData,
+      blockNumber: Math.max(patchedData.blockNumber, latestBlockNumber),
     }
   }
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    _provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
   ): BalV2FxPoolPoolCode[] {
     const pools: BalV2FxPoolPoolCode[] = []
 
@@ -538,6 +628,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
               routeGasEstimates.BALANCER_V2_WEIGHTED_BUY,
               routeGasEstimates.BALANCER_V2_WEIGHTED_SELL,
             ),
+            provider,
           ),
         )
 
