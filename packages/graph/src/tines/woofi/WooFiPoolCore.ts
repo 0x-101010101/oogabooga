@@ -16,6 +16,7 @@ export class WoofiPoolCore {
   currentFlow: number[]
   feeReceiver: Address
   tokenStates: WOOFiTokenState[]
+  quoteReserve: bigint
 
   constructor(
     portal: Address,
@@ -30,6 +31,10 @@ export class WoofiPoolCore {
     this.quoteToken = quoteToken
     this.feeReceiver = feeReceiver
     this.currentFlow = this.tokenStates.map(() => 0)
+    this.quoteReserve =
+      this.tokenStates.find((s) =>
+        isAddressEqual(s.token.address, this.quoteToken),
+      )?.reserve ?? 0n
   }
 
   applyReserveChange(index: number, diff: number) {
@@ -191,6 +196,14 @@ export class WoofiPoolCore {
       baseDecimals,
     )
 
+    const baseReserve = token1State.reserve
+    if (baseAmount > baseReserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientBaseReserve',
+      )
+    }
+
     return baseAmount
   }
 
@@ -222,6 +235,14 @@ export class WoofiPoolCore {
 
   private sellQuoteOutput(index1: number, baseAmount: bigint): bigint {
     const token1State = this.tokenStates[index1]!
+
+    const baseReserve = token1State.reserve
+    if (baseAmount > baseReserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientBaseReserve',
+      )
+    }
 
     const baseFeeRate = token1State.feeRate
     const baseMaxGamma = token1State.maxGamma
@@ -262,6 +283,14 @@ export class WoofiPoolCore {
 
     const quoteAmount =
       (quoteAmountAfterFee * BASE_FEE_RATE) / (BASE_FEE_RATE - baseFeeRate)
+
+    const quoteReserve = token0State.reserve
+    if (quoteAmount > quoteReserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientQuoteReserve',
+      )
+    }
 
     return this.calcQuoteAmountSellBaseOutput(
       quoteAmount,
@@ -543,6 +572,13 @@ export class WoofiPoolCore {
     )
 
     const swapFee = (quoteAmount * feeRate) / BASE_FEE_RATE
+
+    if (swapFee > this.quoteReserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientQuoteReserveAsSwapFee',
+      )
+    }
     const quoteAmountAfterFee = quoteAmount - swapFee
 
     const base2Amount = this.calcBaseAmountSellQuoteInput(
@@ -556,6 +592,14 @@ export class WoofiPoolCore {
       base2Decimals,
     )
 
+    const base2Reserve = token1State.reserve
+    if (base2Amount > base2Reserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientBase2Reserve',
+      )
+    }
+
     return base2Amount
   }
 
@@ -566,6 +610,14 @@ export class WoofiPoolCore {
   ): bigint {
     const token0State = this.tokenStates[index0]!
     const token1State = this.tokenStates[index1]!
+
+    const base2Reserve = token0State.reserve
+    if (base2Amount > base2Reserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientBase2Reserve',
+      )
+    }
 
     const base1FeeRate = token0State.feeRate
     const base2FeeRate = token1State.feeRate
@@ -599,6 +651,14 @@ export class WoofiPoolCore {
     )
     const quoteAmount =
       (quoteAmountAfterFee * BASE_FEE_RATE) / (BASE_FEE_RATE - feeRate)
+
+    const swapFee = quoteAmount - quoteAmountAfterFee
+    if (swapFee > this.quoteReserve) {
+      throw new WooFiError(
+        this.uniqueID(),
+        'WOOFiSwapLib: InsufficientQuoteReserveAsSwapFee',
+      )
+    }
 
     const base1Amount = this.calcQuoteAmountSellBaseOutput(
       quoteAmount,

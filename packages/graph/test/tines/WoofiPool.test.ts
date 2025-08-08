@@ -39,6 +39,24 @@ describe('WooFi Rpool', () => {
           maxNotionalSwap: 50000000000n,
           capBal: 15000000000000000000n,
         },
+        {
+          token: {
+            symbol: 'QUOTE',
+            name: 'QUOTE_TOKEN',
+            address: zeroAddress,
+            decimals: 6,
+          },
+          router: '0x4c4AF8DBc524681930a27b2F1Af5bcC8062E6fB7',
+          price: 0n,
+          spread: 0n,
+          coeff: 0n,
+          woFeasible: true,
+          reserve: 6159869238n,
+          feeRate: 0n,
+          maxGamma: 0n,
+          maxNotionalSwap: 0n,
+          capBal: 0n,
+        },
       ],
     )
   })

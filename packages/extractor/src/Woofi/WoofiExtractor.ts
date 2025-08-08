@@ -1,7 +1,6 @@
 import { AddressMap, loopInterval, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from '@oogabooga/graph'
-import { type Token, WBTC_ADDRESS } from '@oogabooga/graph/currency'
+import type { Token } from '@oogabooga/graph/currency'
 import { WooFiPoolCode } from '@oogabooga/graph/router'
 import { WoofiPoolCore } from '@oogabooga/graph/tines'
 import type { EventType } from 'src/Bex/types.js'
@@ -148,14 +147,6 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
     }
 
     for (const [tokenAddress, poolData] of Object.entries(pool_states)) {
-      if (
-        isAddressEqual(
-          getAddress(tokenAddress),
-          WBTC_ADDRESS[ChainId.BERACHAIN],
-        )
-      ) {
-        continue
-      }
       const address = getAddress(tokenAddress)
       const token = await this.tokenManager.findToken(address)
 
@@ -319,14 +310,6 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
     const { pool_states } = apiResponse.data
 
     for (const [tokenAddress, poolData] of Object.entries(pool_states)) {
-      if (
-        isAddressEqual(
-          getAddress(tokenAddress),
-          WBTC_ADDRESS[ChainId.BERACHAIN],
-        )
-      ) {
-        continue
-      }
       const address = getAddress(tokenAddress)
       const token = await this.tokenManager.findToken(address)
 
