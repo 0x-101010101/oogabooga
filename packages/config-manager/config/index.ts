@@ -169,7 +169,7 @@ const nonProdRouterConfig = {
       beforeMargin: 1_900_000,
       hardLimit: 2_000_000,
     },
-    gasMargin: 20,
+    gasMargin: 30,
     newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
