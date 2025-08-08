@@ -61,7 +61,7 @@ export class HyperbloomConnector implements AggregatorConnector {
       return safeError(error)
     }
 
-    const priceImpact = Number.parseFloat(res.estimatedPriceImpact)
+    const priceImpact = Number.parseFloat(res.estimatedPriceImpact) / 100
 
     return safeResult({
       status: 'Success',

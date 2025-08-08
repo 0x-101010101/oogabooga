@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { formatUnits, isAddressEqual, parseUnits, zeroAddress } from 'viem'
-import { DEFAULT_TIMEOUT } from '../../config'
+import { DEFAULT_TIMEOUT, FEE_COLLECTOR } from '../../config'
 import { LIQUID_SWAP_BASE_URL } from '../../constants'
 import tokenDecimalsCache from '../../services/token-decimals-cache'
 import type {
@@ -45,6 +45,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
       amountIn: formatUnits(amount, tokenInDecimals).toString(),
       multihop: 'true',
       slippage: (maxSlippage * 100).toString(),
+      feeRecipient: FEE_COLLECTOR,
     })
 
     const requestUrl = `${LIQUID_SWAP_BASE_URL}/v2/route?${queryParams}`

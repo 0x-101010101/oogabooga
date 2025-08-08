@@ -1,4 +1,8 @@
-import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import {
+  getCommonConfig,
+  getEnvVarsWithBase,
+  zPort,
+} from '@oogabooga/config-manager'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph'
@@ -78,3 +82,5 @@ logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 export const comparisonDb = new ComparisonDatabase()
 
 export const IS_DEV = NODE_ENV === 'development'
+
+export const FEE_COLLECTOR = getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
