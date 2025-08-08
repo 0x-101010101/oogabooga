@@ -1,9 +1,6 @@
 import seedrandom from 'seedrandom'
 import { expect, it } from 'vitest'
-import {
-  calculateGasMargin,
-  getOBRouterBaseGasCost,
-} from '../../src/router/index.js'
+import { calculateGasMargin, getBaseGasCost } from '../../src/router/index.js'
 import {
   findMultiRouteExactIn,
   findSingleRouteExactIn,
@@ -104,7 +101,7 @@ function simulateRouting(network: Network, route: MultiRoute) {
     }
   })
   gasSpentTotal =
-    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
+    getBaseGasCost(route.fromToken.address, route.toToken.address) +
     gasSpentTotal
   expect(route.gasSpent).toEqual(
     calculateGasMargin(gasSpentTotal, defaultRouterConfig),

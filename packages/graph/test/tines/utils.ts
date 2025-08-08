@@ -3,7 +3,7 @@ import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { expect } from 'vitest'
 import type { RouterConfig } from '../../src/config/router-config-types.js'
-import { getOBRouterBaseGasCost, removeGasMargin } from '../../src/router'
+import { getBaseGasCost, removeGasMargin } from '../../src/router'
 import {
   BridgeStargateV04OneWay,
   BridgeUnlimited,
@@ -214,6 +214,8 @@ function getCPPool(rnd: () => number, t0: TToken, t1: TToken) {
     fee,
     getBigInt(reserve0 * 10 ** (t0.decimals - 6)),
     getBigInt(reserve1 * 10 ** (t1.decimals - 6)),
+    0,
+    0,
   )
 }
 
@@ -628,14 +630,14 @@ export function checkRoute(
   // be combinations of the two numbers. so instead we check against a margin
   const margin = 0.05 // INCREASE IF NEEDED
   const expectedGasSpentBuy =
-    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
+    getBaseGasCost(route.fromToken.address, route.toToken.address) +
     route.legs.reduce(
       (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostBuy as number),
       0,
     )
 
   const expectedGasSpentSell =
-    getOBRouterBaseGasCost(route.fromToken.address, route.toToken.address) +
+    getBaseGasCost(route.fromToken.address, route.toToken.address) +
     route.legs.reduce(
       (a, b) => a + (poolMap.get(b.poolAddress)?.swapGasCostSell as number),
       0,
