@@ -64,14 +64,21 @@ function createQuoteEvent(
   quote: SwapQuoteResponse,
   params: QuerySwapParams,
 ): SSEEvent {
-  if (
-    !params.to ||
-    quote.status !== 'Success' ||
-    !quote.calldata ||
-    !quote.routerAddr
-  ) {
+  if (quote.status !== 'Success') {
     return createErrorEvent(aggregator, 'Invalid quote')
   }
+
+  if (!params.to) {
+    return {
+      event: 'quote',
+      data: JSON.stringify({
+        aggregator,
+        quote,
+        timestamp: Date.now(),
+      }),
+    }
+  }
+
   const successfulQuote = quote as Extract<
     SwapQuoteResponse,
     { status: 'Success' }
