@@ -118,17 +118,8 @@ export class CurveV2Extractor {
         topics: log.topics,
       })
 
-      const pool = this.pools.get(log.address)
-      if (!pool && log.address !== this.factory.twoCryptoPoolFactory) {
-        return 'eventIgnore'
-      }
-
       if (log.removed) {
-        if (!pool) {
-          this.addOrUpdateMarketsFromFactory()
-        } else {
-          this.addMarketByPoolAddress(log.address)
-        }
+        this.addMarketByPoolAddress(log.address)
         return 'eventRemoved'
       }
 
@@ -175,7 +166,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['TokenExchange']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -207,7 +204,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['AddLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -229,7 +232,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RemoveLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -251,7 +260,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RemoveLiquidityOne']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -277,7 +292,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['NewParameters']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -291,7 +312,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RampAgamma']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -312,7 +339,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['StopRampA']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -326,7 +359,13 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['ClaimAdminFee']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -420,9 +459,7 @@ export class CurveV2Extractor {
         await this.processPoolInfo(poolInfo, Number(blockNumber.result))
       }
     } catch (error) {
-      logger.error('CurveV2Ext: Error in addMarketsFromFactory', {
-        error,
-      })
+      logger.error('CurveV2Ext: Error in addMarketsFromFactory', error)
       return safeError(
         error instanceof Error ? error : new Error(String(error)),
       )
@@ -461,8 +498,7 @@ export class CurveV2Extractor {
 
       await this.processPoolInfo(poolData, Number(blockNumber.result))
     } catch (error) {
-      logger.error('CurveV2Ext: Error in addMarketByPoolAddress', {
-        error,
+      logger.error('CurveV2Ext: Error in addMarketByPoolAddress', error, {
         poolAddress,
       })
       return safeError(
@@ -537,8 +573,7 @@ export class CurveV2Extractor {
 
       logger.info(`CurveV2Ext: Added pool ${poolAddress}`)
     } catch (error) {
-      logger.error('CurveV2Ext: Error in processPoolInfo', {
-        error,
+      logger.error('CurveV2Ext: Error in processPoolInfo', error, {
         poolInfo,
       })
       return safeError(

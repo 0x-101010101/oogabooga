@@ -128,17 +128,8 @@ export class CurveStableExtractor {
         topics: log.topics,
       })
 
-      const pool = this.pools.get(log.address)
-      if (!pool && log.address !== this.factory.stablePoolFactory) {
-        return 'eventIgnore'
-      }
-
       if (log.removed) {
-        if (!pool) {
-          this.addMarketsFromFactory()
-        } else {
-          this.addMarketByPoolAddress(log.address)
-        }
+        this.addMarketByPoolAddress(log.address)
         return 'eventRemoved'
       }
 
@@ -188,7 +179,13 @@ export class CurveStableExtractor {
         >['TokenExchangeUnderlying']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -209,7 +206,13 @@ export class CurveStableExtractor {
     args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['AddLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -230,7 +233,13 @@ export class CurveStableExtractor {
     >['RemoveLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -250,7 +259,13 @@ export class CurveStableExtractor {
     >['RemoveLiquidityOne']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -271,7 +286,13 @@ export class CurveStableExtractor {
     >['RemoveLiquidityImbalance']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -289,7 +310,13 @@ export class CurveStableExtractor {
     args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['RampA']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -305,7 +332,13 @@ export class CurveStableExtractor {
     _args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['StopRampA']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -319,7 +352,13 @@ export class CurveStableExtractor {
     args: EventTypes<typeof CURVE_STABLE_POOL_NG_ABI>['ApplyNewFee']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+
+    if (!pool) {
+      this.addMarketByPoolAddress(log.address)
+      return 'eventKnown'
+    }
+
+    if (Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
