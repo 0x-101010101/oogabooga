@@ -82,11 +82,16 @@ export class KyberSwapConnector implements AggregatorConnector {
     const routeRes = res as KyberSwapRoutesResponse
     const { routeSummary } = routeRes.data
 
+    const amountInUsd = Number(routeSummary.amountInUsd)
+    const amountOutUsd = Number(routeSummary.amountOutUsd)
+
+    const priceImpact = (amountOutUsd - amountInUsd) / amountInUsd
+
     return safeResult({
       status: 'Success',
       amountIn: BigInt(routeSummary.amountIn),
       amountOut: BigInt(routeSummary.amountOut),
-      priceImpact: 0, // Not provided in routes endpoint
+      priceImpact,
       value: routeSummary.value,
       fee: 0n,
       gas: BigInt(routeSummary.gas),
@@ -168,11 +173,15 @@ export class KyberSwapConnector implements AggregatorConnector {
     const { routeSummary } = response.data
     const buildData = buildRes.data
 
+    const amountInUsd = Number(routeSummary.amountInUsd)
+    const amountOutUsd = Number(routeSummary.amountOutUsd)
+    const priceImpact = (amountOutUsd - amountInUsd) / amountInUsd
+
     return safeResult({
       status: 'Success',
       amountIn: BigInt(buildData.amountIn),
       amountOut: BigInt(buildData.amountOut),
-      priceImpact: 0, // Not provided in API responses
+      priceImpact,
       fee: 0n,
       value: buildData.transactionValue,
       gas: BigInt(buildData.gas),
