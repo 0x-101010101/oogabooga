@@ -77,7 +77,7 @@ export type PoolTracker<TCustomFields = Record<never, never>> =
       core: BalV2PoolCore
       address: Address
       factory: FactoryBalancerV2
-      latestBlock: number
+      latestSnapshotBlock: number
       status: PoolStatus.UpdatingPool | PoolStatus.ValidPool
     }
 

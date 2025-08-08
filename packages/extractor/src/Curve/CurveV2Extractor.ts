@@ -175,7 +175,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['TokenExchange']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -198,7 +198,6 @@ export class CurveV2Extractor {
     // Update price scale from the event
     pool.rPool.updatePriceScale(args.packed_price_scale)
 
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -208,7 +207,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['AddLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -222,7 +221,6 @@ export class CurveV2Extractor {
     // The updatePriceScale method will also recalculate D with the new reserves and price_scale
     pool.rPool.updatePriceScale(args.packed_price_scale)
 
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -231,7 +229,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RemoveLiquidity']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -245,7 +243,6 @@ export class CurveV2Extractor {
     // We need to recalculate D based on the new reserves
     pool.rPool.recalculateD()
 
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -254,7 +251,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RemoveLiquidityOne']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -272,7 +269,6 @@ export class CurveV2Extractor {
     // The updatePriceScale method will also recalculate D with the new reserves and price_scale
     pool.rPool.updatePriceScale(args.packed_price_scale)
 
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -281,13 +277,12 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['NewParameters']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
     // Update fee parameters using the setFeeParameters method
     pool.rPool.setFeeParameters(args.mid_fee, args.out_fee, args.fee_gamma)
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -296,7 +291,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['RampAgamma']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -309,7 +304,6 @@ export class CurveV2Extractor {
       args.initial_time,
       args.future_time,
     )
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -318,13 +312,12 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['StopRampA']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
     // StopRampA event provides unpacked values: current_A, current_gamma, time
     pool.rPool.setStopRampA(args.current_A, args.current_gamma, args.time)
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 
@@ -333,7 +326,7 @@ export class CurveV2Extractor {
     args: EventTypes<typeof curveV2Events>['ClaimAdminFee']['args'],
   ): EventType {
     const pool = this.pools.get(log.address)
-    if (!pool || Number(log.blockNumber) < pool.latestSnapshotBlock) {
+    if (!pool || Number(log.blockNumber) <= pool.latestSnapshotBlock) {
       return 'eventIgnore'
     }
 
@@ -348,7 +341,6 @@ export class CurveV2Extractor {
     // We need to recalculate D based on the new reserves
     pool.rPool.recalculateD()
 
-    pool.latestSnapshotBlock = Number(log.blockNumber)
     return 'eventKnown'
   }
 

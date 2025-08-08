@@ -200,7 +200,6 @@ export class CurveStableExtractor {
       Number(args.bought_id),
       pool.core.reserves[Number(args.bought_id)] - args.tokens_bought,
     )
-    pool.latestSnapshotBlock = Number(log.blockNumber)
 
     return 'eventKnown'
   }
@@ -220,7 +219,7 @@ export class CurveStableExtractor {
     for (let i = 0; i < pool.core.reserves.length; i++) {
       pool.core.updateReserve(i, pool.core.reserves[i] + tokenAmounts[i])
     }
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -240,7 +239,7 @@ export class CurveStableExtractor {
     for (let i = 0; i < pool.core.reserves.length; i++) {
       pool.core.updateReserve(i, pool.core.reserves[i] - tokenAmounts[i])
     }
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -261,7 +260,7 @@ export class CurveStableExtractor {
       coinIndex,
       pool.core.reserves[coinIndex] - coinAmount,
     )
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -281,7 +280,7 @@ export class CurveStableExtractor {
     for (let i = 0; i < pool.core.reserves.length; i++) {
       pool.core.updateReserve(i, pool.core.reserves[i] - tokenAmounts[i])
     }
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -297,7 +296,7 @@ export class CurveStableExtractor {
     const newA = args.new_A
     const futureTime = args.future_time
     pool.core.rampA(newA, futureTime)
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -311,7 +310,7 @@ export class CurveStableExtractor {
     }
 
     pool.core.stopRampA()
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 
@@ -326,7 +325,7 @@ export class CurveStableExtractor {
 
     pool.core.setFee(args.fee)
     pool.core.setOffpegFeeMultiplier(args.offpeg_fee_multiplier)
-    pool.latestSnapshotBlock = Number(log.blockNumber)
+
     return 'eventKnown'
   }
 

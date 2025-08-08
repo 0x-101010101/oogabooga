@@ -215,6 +215,10 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       return
     }
 
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     invariant(poolTracker.core instanceof ComposableStablePoolCore)
 
     poolTracker.core.setAmplificationParameterChange(
@@ -223,8 +227,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
       args.startTime,
       args.endTime,
     )
-
-    poolTracker.latestBlock = blockNumber
   }
 
   handleAmpUpdateStopped(
@@ -240,8 +242,11 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
 
       return
     }
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     invariant(poolTracker.core instanceof ComposableStablePoolCore)
-    poolTracker.latestBlock = blockNumber
 
     poolTracker.core.handleAmplificationValueStopped(args.currentValue)
   }
@@ -272,13 +277,17 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
 
       return
     }
+
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     invariant(poolTracker.core instanceof ComposableStablePoolCore)
 
     poolTracker.core.handleTokenRateCacheChanged(
       Number(args.tokenIndex),
       args.rate,
     )
-    poolTracker.latestBlock = blockNumber
   }
 
   protected async queryOnChainData(
@@ -480,24 +489,19 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
     | undefined {
     const patchedData = super.patchOnChainData(addingPoolTracker, data)
-    let latestBlockNumber = data.blockNumber
 
     if (patchedData === undefined) {
       return patchedData
     }
 
     if (Array.isArray(addingPoolTracker.tokenRateCache)) {
-      addingPoolTracker.tokenRateCache.forEach((r, i) => {
+      addingPoolTracker.tokenRateCache.forEach((r) => {
         if (r !== undefined && r.lastBlock > patchedData.blockNumber) {
-          patchedData.tokenRatesCache[i] = r.rate
-          latestBlockNumber = Math.max(latestBlockNumber, r.lastBlock)
+          patchedData.tokenRatesCache[r.index] = r.rate
         }
       })
     }
 
-    return {
-      ...patchedData,
-      blockNumber: Math.max(patchedData.blockNumber, latestBlockNumber),
-    }
+    return patchedData
   }
 }

@@ -502,10 +502,13 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       return
     }
 
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     invariant(poolTracker.core instanceof BalV2FXPoolCore)
 
     poolTracker.core.updateGreeks({ alpha, beta, delta, epsilon, lambda })
-    poolTracker.latestBlock = blockNumber
   }
 
   handleAnswerUpdated(
@@ -527,6 +530,9 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       }
 
       if (value.status !== PoolStatus.AddingPool) {
+        if (blockNumber <= value.latestSnapshotBlock) {
+          continue
+        }
         invariant(value.core instanceof BalV2FXPoolCore)
         logger.debug(`PoolTracker ${value.address} status: ${value.status}`, {
           oldValue: value.core.tokenLatestFxPrices,
@@ -535,7 +541,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
         logger.debug(`PoolTracker ${value.address} status: ${value.status}`, {
           newValue: value.core.tokenLatestFxPrices,
         })
-        value.latestBlock = blockNumber
       } else {
         if (Array.isArray(value.fxOraclePrice)) {
           value.fxOraclePrice.push({
@@ -564,7 +569,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     data: BalV2FXPoolCoreConstructorParams & { blockNumber: number },
   ): (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined {
     const patchedData = super.patchOnChainData(addingPoolTracker, data)
-    let latestBlockNumber = data.blockNumber
     if (patchedData === undefined) {
       return patchedData
     }
@@ -579,10 +583,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       patchedData.epsilon = addingPoolTracker.parametersEntry.epsilon
       patchedData.lambda = addingPoolTracker.parametersEntry.lambda
       patchedData.blockNumber = addingPoolTracker.parametersEntry.blockNumber
-      latestBlockNumber = Math.max(
-        latestBlockNumber,
-        addingPoolTracker.parametersEntry.blockNumber,
-      )
     }
 
     if (Array.isArray(addingPoolTracker.fxOraclePrice)) {
@@ -590,7 +590,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
         if (entry.blockNumber > data.blockNumber) {
           const tokenSet = this.tokenOracleAggregatorMap.get(entry.oracle)
           invariant(tokenSet, `${this.logPrefix}: Token set not found`)
-          patchedData.tokenLatestFxPrices.push(entry.price)
 
           Array.from(tokenSet).forEach((tokenAddress) => {
             const tokenIndex = patchedData.tokens.findIndex(({ address }) =>
@@ -600,15 +599,11 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
               patchedData.tokenLatestFxPrices[tokenIndex] = entry.price
             }
           })
-          latestBlockNumber = Math.max(latestBlockNumber, entry.blockNumber)
         }
       }
     }
 
-    return {
-      ...patchedData,
-      blockNumber: Math.max(patchedData.blockNumber, latestBlockNumber),
-    }
+    return patchedData
   }
 
   protected getPoolCodes(

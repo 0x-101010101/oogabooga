@@ -203,6 +203,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     this.updatePool(poolTracker.core, poolData)
 
     poolTracker.status = PoolStatus.ValidPool
+    poolTracker.latestSnapshotBlock = poolData.blockNumber
   }
 
   private updatePool(core: BalV2PoolCore, poolData: ConstParams): void {
@@ -229,6 +230,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     const { tokens } = poolTracker.core
 
     const tokenInIndex = tokens.findIndex((t) =>
@@ -245,8 +250,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     if (tokenOutIndex !== -1) {
       poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
     }
-
-    poolTracker.latestBlock = blockNumber
   }
 
   private handlePoolBalanceChanged(
@@ -276,6 +279,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     invariant(
       args.tokens.length === args.deltas.length,
       `${this.logPrefix}: Balances length does not match tokens length`,
@@ -300,8 +307,6 @@ export abstract class BalancerV2ExtractorPoolBase<
     for (let i = 0; i < tokenIndexes.length; ++i) {
       poolTracker.core.applyReserveDelta(tokenIndexes[i], args.deltas[i])
     }
-
-    poolTracker.latestBlock = blockNumber
   }
 
   protected handleSwapFeePercentageChanges(
@@ -318,8 +323,11 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
+    if (blockNumber <= poolTracker.latestSnapshotBlock) {
+      return
+    }
+
     poolTracker.core.updateFee(args.swapFeePercentage)
-    poolTracker.latestBlock = blockNumber
   }
 
   processLog(log: Log): EventType {
@@ -436,7 +444,7 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     this.poolMap.set(poolAddress, {
       status: PoolStatus.ValidPool,
-      latestBlock: blockNumber,
+      latestSnapshotBlock: blockNumber,
       address: poolAddress,
       core: poolCore,
       factory,
@@ -453,7 +461,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
   }
 
-  private async fetchBerachainSwapPoolType(
+  private async fetchPonderPoolType(
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): Promise<SupportedPoolTypes | undefined> {
@@ -504,7 +512,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     poolAddress: Address,
     factory: FactoryBalancerV2,
   ): Promise<SupportedPoolTypes | undefined> {
-    const poolType = await this.fetchBerachainSwapPoolType(poolAddress, factory)
+    const poolType = await this.fetchPonderPoolType(poolAddress, factory)
 
     if (!poolType) {
       logger.warning(`BalancerV2: No pool found with address ${poolAddress}`)
@@ -524,24 +532,18 @@ export abstract class BalancerV2ExtractorPoolBase<
   ): (ConstParams & { blockNumber: number }) | undefined {
     const patchedData = { ...data }
     const fetchBlockNumber = data.blockNumber
-    let latestBlockNumber = fetchBlockNumber
 
     for (let i = 0; i < deltaEntries.length; ++i) {
       if (deltaEntries[i].blockNumber > fetchBlockNumber) {
         for (const [index, delta] of deltaEntries[i].deltas.entries()) {
           patchedData.reserves[index] += delta
         }
-        latestBlockNumber = Math.max(
-          latestBlockNumber,
-          deltaEntries[i].blockNumber,
-        )
       }
     }
 
     // Only apply fee change if it happened after our data fetch
     if (feeEntry !== undefined && feeEntry.blockNumber > fetchBlockNumber) {
       patchedData.fee = feeEntry.fee
-      latestBlockNumber = Math.max(latestBlockNumber, feeEntry.blockNumber)
     }
 
     for (let i = 0; i < swapEntries.length; ++i) {
@@ -560,22 +562,15 @@ export abstract class BalancerV2ExtractorPoolBase<
         )
 
         if (tokenInIndex === -1 || tokenOutIndex === -1) {
-          return
+          continue
         }
 
         patchedData.reserves[tokenInIndex] += swapEntries[i].amountIn
         patchedData.reserves[tokenOutIndex] -= swapEntries[i].amountOut
-        latestBlockNumber = Math.max(
-          latestBlockNumber,
-          swapEntries[i].blockNumber,
-        )
       }
     }
 
-    return {
-      ...patchedData,
-      blockNumber: latestBlockNumber,
-    }
+    return patchedData
   }
 
   private isValidCachedPoolRecord(cacheRecord: PoolCoreMetadata): boolean {
@@ -652,7 +647,7 @@ export abstract class BalancerV2ExtractorPoolBase<
     }
   }
 
-  private async queryBerachainSwapPoolsMetadata(
+  private async queryPonderPoolsMetadata(
     factory: FactoryBalancerV2,
   ): SafePromise<PoolSubgraphData[]> {
     const pools: PoolSubgraphData[] = []
@@ -721,7 +716,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   ): SafePromise<PoolSubgraphData[]> {
     let pools: PoolSubgraphData[] = []
 
-    const [err, poolsData] = await this.queryBerachainSwapPoolsMetadata(factory)
+    const [err, poolsData] = await this.queryPonderPoolsMetadata(factory)
 
     if (err) return safeError(err)
 
@@ -754,6 +749,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   private getPoolTracker(poolAddress: Address): PoolTracker | undefined {
     return this.poolMap.get(poolAddress)
   }
+
   async start() {
     logger.debug(`Debugging is enabled`)
     const startTime = performance.now()
@@ -841,7 +837,7 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     this.poolMap.set(poolCoreMetadata.address, {
       status: PoolStatus.ValidPool,
-      latestBlock,
+      latestSnapshotBlock: latestBlock,
       core: this.createPoolCore(onChainData as unknown as ConstParams),
       factory,
       address: poolCoreMetadata.address,
@@ -965,7 +961,7 @@ export abstract class BalancerV2ExtractorPoolBase<
           core,
           factory,
           address: poolMetadata.address,
-          latestBlock,
+          latestSnapshotBlock: latestBlock,
           status: PoolStatus.ValidPool,
         }
 
