@@ -166,6 +166,8 @@ const nonProdRouterConfig = {
       '0x6930e68F310952B39fC7aB14b8dD8bE77942a796',
       // HyperswapV3 hbhype <> usde
       '0xec14884b6245D286D02F988adC7C93e4124C8e45',
+      // kdkv2 wbera <> burr pool
+      '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
     ].map((x) => getAddress(x)),
     gasLimit: {
       beforeMargin: 1_900_000,
@@ -188,6 +190,8 @@ const prodRouterConfig = {
       '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       '0x71651368C85916710C4CB6E464a456c4e00273e8',
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+      // kdkv2 wbera <> burr pool
+      '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,
