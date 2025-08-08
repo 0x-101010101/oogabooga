@@ -180,6 +180,7 @@ export const swapResponse = t.Union(
         title: 'Successful Swap Response',
       }),
       t.Object({
+        route: routeResponse,
         hasExecutionParams: t.Literal(false),
       }),
     ]),
