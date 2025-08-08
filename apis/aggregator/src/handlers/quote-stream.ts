@@ -3,6 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { CHAIN_ID } from '../config'
 import { getConnector, type SwapQuoteResponse } from '../connectors'
+import { isQuoteValid } from '../services/quote-simulator'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
@@ -56,14 +57,14 @@ async function fetchQuote(
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')
   }
 
-  return createQuoteEvent(aggregatorId, quote, params)
+  return await createQuoteEvent(aggregatorId, quote, params)
 }
 
-function createQuoteEvent(
+async function createQuoteEvent(
   aggregator: AggregatorId,
   quote: SwapQuoteResponse,
   params: QuerySwapParams,
-): SSEEvent {
+): Promise<SSEEvent> {
   if (quote.status !== 'Success') {
     return createErrorEvent(aggregator, 'Invalid quote')
   }
@@ -85,6 +86,24 @@ function createQuoteEvent(
   >
 
   try {
+    const isValid = await isQuoteValid(
+      successfulQuote,
+      params.tokenIn,
+      params.tokenOut,
+      params.amount,
+      params.to,
+    )
+
+    if (!isValid) {
+      logger.info(`Quote filtered out due to failed simulation`, {
+        aggregator,
+        tokenIn: params.tokenIn,
+        tokenOut: params.tokenOut,
+        amount: params.amount.toString(),
+      })
+      return createErrorEvent(aggregator, 'Quote simulation failed')
+    }
+
     const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
       amountIn: params.amount,
       quote: successfulQuote,
@@ -95,7 +114,6 @@ function createQuoteEvent(
       competitorOneQuote: 0n,
       competitorTwoQuote: 0n,
     })
-    // Return the original quote (either no 'to' parameter, failed quote, or wrapping not needed)
     const event: QuoteStreamEvent = {
       aggregator,
       quote: wrappedQuote,
