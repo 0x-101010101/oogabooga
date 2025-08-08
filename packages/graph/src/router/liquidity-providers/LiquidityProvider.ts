@@ -75,6 +75,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Khype: 'Khype',
     STHype: 'STHype',
     WooFi: 'WooFi',
+    HyperBeat: 'HyperBeat',
   },
 } as const
 

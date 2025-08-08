@@ -31,6 +31,8 @@ import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveSt
 import {
   ChainId,
   eWBERA4_ADDRESS,
+  HBHYPE_ADDRESS,
+  HBUBTC_ADDRESS,
   HONEY,
   IBGT,
   K_HYPE,
@@ -633,28 +635,55 @@ export function factoryCurveV2(): FactoryCurveV2 {
   }
 }
 
-export function factoryERC4626(): FactoryERC4626 {
-  return {
-    vaults: [
-      {
-        address: SWBERA_ADDRESS[ChainId.BERACHAIN],
-        supportedDirection: ERC4626SupportedDirection.DEPOSIT,
-        liquidityProvider:
-          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].sWBera,
-        swapGasCostBuy: routeGasEstimates.SWBERA_DEPOSIT,
-        // Not used
-        swapGasCostSell: 0,
-      },
-      {
-        address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
-        supportedDirection: ERC4626SupportedDirection.BOTH,
-        liquidityProvider:
-          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
-        swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
-        swapGasCostSell: routeGasEstimates.eWBERA4_REDEEM,
-      },
-    ],
+export function factoryERC4626(
+  chainId: typeof ChainId.BERACHAIN | typeof ChainId.HYPER_EVM,
+): FactoryERC4626 {
+  const factories = {
+    [ChainId.BERACHAIN]: {
+      vaults: [
+        {
+          address: SWBERA_ADDRESS[ChainId.BERACHAIN],
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].sWBera,
+          swapGasCostBuy: routeGasEstimates.SWBERA_DEPOSIT,
+          // Not used
+          swapGasCostSell: 0,
+        },
+        {
+          address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
+          supportedDirection: ERC4626SupportedDirection.BOTH,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
+          swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
+          swapGasCostSell: routeGasEstimates.eWBERA4_REDEEM,
+        },
+      ],
+    },
+    [ChainId.HYPER_EVM]: {
+      vaults: [
+        {
+          address: HBHYPE_ADDRESS[ChainId.HYPER_EVM],
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperBeat,
+          swapGasCostBuy: routeGasEstimates.HYPERBEAT_HBHYPE_BUY,
+          // Not used
+          swapGasCostSell: routeGasEstimates.HYPERBEAT_HBHYPE_SELL,
+        },
+        {
+          address: HBUBTC_ADDRESS[ChainId.HYPER_EVM],
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperBeat,
+          swapGasCostBuy: routeGasEstimates.HYPERBEAT_HBBTC_BUY,
+          // Not used
+          swapGasCostSell: routeGasEstimates.HYPERBEAT_HBBTC_SELL,
+        },
+      ],
+    },
   }
+  return factories[chainId]
 }
 
 export function factoryKHype(): FactoryKHype {

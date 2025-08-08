@@ -5,6 +5,8 @@ import {
   BURR_ADDRESS,
   BYUSD_ADDRESS,
   eWBERA4_ADDRESS,
+  HBHYPE_ADDRESS,
+  HBUBTC_ADDRESS,
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
@@ -17,6 +19,7 @@ import {
   OSBGT_ADDRESS,
   ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
+  UBTC_ADDRESS,
   USDC_ADDRESS,
   USDT0_ADDRESS,
   WBERA_ADDRESS,
@@ -361,3 +364,30 @@ export const K_HYPE = addressMapToTokenMap(
   },
   KHYPE_ADDRESS,
 ) as Record<keyof typeof KHYPE_ADDRESS, Token>
+
+export const HB_HYPE = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'hbHYPE',
+    name: 'Hyperbeat Ultra HYPE',
+  },
+  HBHYPE_ADDRESS,
+) as Record<keyof typeof HBHYPE_ADDRESS, Token>
+
+export const HB_BTC = addressMapToTokenMap(
+  {
+    decimals: 8,
+    symbol: 'hbBTC',
+    name: 'Hyperbeat Ultra uBTC',
+  },
+  HBUBTC_ADDRESS,
+) as Record<keyof typeof HBUBTC_ADDRESS, Token>
+
+export const U_BTC = addressMapToTokenMap(
+  {
+    decimals: 8,
+    symbol: 'uBTC',
+    name: 'Unit Bitcoin',
+  },
+  UBTC_ADDRESS,
+) as Record<keyof typeof HBUBTC_ADDRESS, Token>

@@ -127,3 +127,15 @@ export const ST_HYPE_ADDRESS = {
 export const KHYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0xfD739d4e423301CE9385c1fb8850539D657C296D',
 } as const
+
+export const HBHYPE_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB',
+} as const
+
+export const HBUBTC_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0xc061d38903b99aC12713B550C2CB44B221674F94',
+} as const
+
+export const UBTC_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0x9FDBdA0A5e284c32744D2f17Ee5c74B284993463',
+} as const
