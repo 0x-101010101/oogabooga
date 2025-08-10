@@ -1,4 +1,11 @@
-import { AddressMap } from '@oogabooga/core'
+import {
+  AddressMap,
+  multicallWithBlock,
+  type SafePromise,
+  safeError,
+  safeReliableTry,
+  safeResult,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { containsToken, NablaPoolCode, type Token } from '@oogabooga/graph'
 import { NablaPoolCore, type NablaPoolState } from '@oogabooga/graph/tines'
@@ -40,9 +47,9 @@ export class NablaExtractor {
   readonly factory: FactoryNabla
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
-  readonly acceptableStaleness = 1_500 // 1.5 s
 
-  pools: AddressMap<NablaPoolState> = new AddressMap()
+  pools: AddressMap<NablaPoolState & { latestSnapshotBlock: number }> =
+    new AddressMap()
   priceFeedIdMap: Map<Hex, Address> = new Map()
 
   started = false
@@ -116,6 +123,12 @@ export class NablaExtractor {
       return 'eventRemoved'
     }
 
+    const pool = this.pools.get(log.address)
+
+    if (pool && Number(log.blockNumber) <= pool.latestSnapshotBlock) {
+      return 'eventIgnore'
+    }
+
     let eventType: EventType
 
     switch (eventName) {
@@ -160,7 +173,7 @@ export class NablaExtractor {
         break
       }
       case 'PriceFeedUpdate': {
-        eventType = this.handleOraclePriceUpdate(log.address, args)
+        eventType = this.handleOraclePriceUpdate(log, args)
         break
       }
       default: {
@@ -173,9 +186,9 @@ export class NablaExtractor {
   }
 
   private async updateNablaState() {
-    const onChainData = await this.queryOnChainData()
+    const [err, onChainData] = await this.queryOnChainData()
 
-    if (!onChainData) {
+    if (err || !onChainData) {
       logger.debug(`${this.logPrefix} on chain data was not fetched`)
       return
     }
@@ -201,7 +214,9 @@ export class NablaExtractor {
     )
   }
 
-  private async queryOnChainData(): Promise<NablaPoolState[] | undefined> {
+  private async queryOnChainData(): SafePromise<
+    (NablaPoolState & { latestSnapshotBlock: number })[] | undefined
+  > {
     try {
       const routers = await this.client.readContract({
         address: this.factory.portal,
@@ -209,32 +224,46 @@ export class NablaExtractor {
         functionName: 'getRouters',
       })
 
-      const [routerAssets, routerOracles] = await Promise.all([
-        this.client.multicall({
+      // Get initial router data with block number
+      const [err, routerAssetsAndOracles] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
           allowFailure: false,
-          contracts: routers.map((router) => {
-            return {
-              address: this.factory.portal,
-              abi: NablaPortalAbiItems,
-              functionName: 'getRouterAssets',
-              args: [router],
-            } as const
-          }),
+          contracts: [
+            ...routers.map(
+              (router) =>
+                ({
+                  address: this.factory.portal,
+                  abi: NablaPortalAbiItems,
+                  functionName: 'getRouterAssets',
+                  args: [router],
+                }) as const,
+            ),
+            ...routers.map(
+              (router) =>
+                ({
+                  address: router,
+                  abi: NablaRouterAbiItems,
+                  functionName: 'oracleAdapter',
+                }) as const,
+            ),
+          ],
         }),
-        this.client.multicall({
-          allowFailure: false,
-          contracts: routers.map((router) => {
-            return {
-              address: router,
-              abi: NablaRouterAbiItems,
-              functionName: 'oracleAdapter',
-            } as const
-          }),
-        }),
-      ])
+      )
+      if (err) {
+        return safeError(err)
+      }
+
+      const { blockNumber, results: routerData } = routerAssetsAndOracles
+
+      const routerAssets = routerData
+        .slice(0, routers.length)
+        .map((r) => r as Address[])
+      const routerOracles = routerData
+        .slice(routers.length)
+        .map((r) => r as Address)
 
       const assetsWithRouter = routers.flatMap((router, index) =>
-        routerAssets[index].map((asset) => ({
+        routerAssets[index].map((asset: Address) => ({
           router,
           asset,
           oracle: routerOracles[index],
@@ -256,29 +285,63 @@ export class NablaExtractor {
         .filter(isKnownToken)
         .map((tar) => ({ ...tar, asset: tar.asset.toRToken }))
 
-      const oracleAssetStrings = await this.client.multicall({
-        allowFailure: false,
-        contracts: tokenAssetsWithRouter.map(({ oracle, asset }) => {
-          return {
-            address: oracle,
-            abi: NablaOracleAbiItems,
-            functionName: 'addressToAsset',
-            args: [asset.address],
-          } as const
-        }),
-      })
+      const [addressToAssetErr, addressToAssetResult] = await safeReliableTry(
+        () =>
+          multicallWithBlock(this.client, {
+            allowFailure: false,
+            blockNumber,
+            contracts: tokenAssetsWithRouter.map(
+              ({ oracle, asset }) =>
+                ({
+                  address: oracle,
+                  abi: NablaOracleAbiItems,
+                  functionName: 'addressToAsset',
+                  args: [asset.address],
+                }) as const,
+            ),
+          }),
+      )
+      if (addressToAssetErr) {
+        return safeError(addressToAssetErr)
+      }
 
-      const priceFeedIds = await this.client.multicall({
-        allowFailure: false,
-        contracts: oracleAssetStrings.map((oracleAsset, index) => {
-          return {
-            address: tokenAssetsWithRouter[index].oracle,
-            abi: NablaOracleAbiItems,
-            functionName: 'assetToPriceFeedId',
-            args: [oracleAsset],
-          } as const
+      const [oracleDataErr, oracleDataResults] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          blockNumber,
+          contracts: [
+            ...addressToAssetResult.results.map(
+              (oracleAsset, index) =>
+                ({
+                  address: tokenAssetsWithRouter[index].oracle,
+                  abi: NablaOracleAbiItems,
+                  functionName: 'assetToPriceFeedId',
+                  args: [oracleAsset],
+                }) as const,
+            ),
+            ...tokenAssetsWithRouter.map(
+              ({ router, asset }) =>
+                ({
+                  address: router,
+                  abi: NablaRouterAbiItems,
+                  functionName: 'poolByAsset',
+                  args: [asset.address],
+                }) as const,
+            ),
+          ],
         }),
-      })
+      )
+
+      if (oracleDataErr) {
+        return safeError(oracleDataErr)
+      }
+
+      const { results: oracleData } = oracleDataResults
+      const tokenCount = tokenAssetsWithRouter.length
+
+      const priceFeedIds = oracleData.slice(0, tokenCount).map((r) => r as Hex)
+
+      const pools = oracleData.slice(tokenCount).map((r) => r as Address)
 
       for (let i = 0; i < priceFeedIds.length; ++i) {
         this.priceFeedIdMap.set(
@@ -287,18 +350,6 @@ export class NablaExtractor {
         )
       }
 
-      const pools = await this.client.multicall({
-        allowFailure: false,
-        contracts: tokenAssetsWithRouter.map(({ router, asset }) => {
-          return {
-            address: router,
-            abi: NablaRouterAbiItems,
-            functionName: 'poolByAsset',
-            args: [asset.address],
-          } as const
-        }),
-      })
-
       const poolsWithassetsWithRouter = tokenAssetsWithRouter.map(
         (assetsWithRouter, index) => ({
           ...assetsWithRouter,
@@ -306,82 +357,91 @@ export class NablaExtractor {
         }),
       )
 
-      const [
-        poolReserves,
-        poolReservesWithSlippage,
-        totalLiabilities,
-        swapFees,
-        slippageCurves,
-        maxCoverageRatiosForSwapIn,
-      ] = await Promise.all([
-        this.client.multicall({
+      const [poolsInfoErr, poolsInfoResult] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
           allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'reserve',
-            } as const
-          }),
+          blockNumber,
+          contracts: [
+            ...poolsWithassetsWithRouter.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'reserve',
+                }) as const,
+            ),
+            ...poolsWithassetsWithRouter.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'reserveWithSlippage',
+              } as const
+            }),
+            ...poolsWithassetsWithRouter.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'totalLiabilities',
+              } as const
+            }),
+            ...poolsWithassetsWithRouter.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'swapFees',
+              } as const
+            }),
+            ...poolsWithassetsWithRouter.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'slippageCurve',
+                }) as const,
+            ),
+            ...poolsWithassetsWithRouter.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'maxCoverageRatioForSwapIn',
+                }) as const,
+            ),
+          ],
         }),
+      )
+      if (poolsInfoErr) {
+        return safeError(poolsInfoErr)
+      }
 
-        this.client.multicall({
-          allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            invariant(pool)
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'reserveWithSlippage',
-            } as const
-          }),
-        }),
-        this.client.multicall({
-          allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            invariant(pool)
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'totalLiabilities',
-            } as const
-          }),
-        }),
-        this.client.multicall({
-          allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            invariant(pool)
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'swapFees',
-            } as const
-          }),
-        }),
-        this.client.multicall({
-          allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'slippageCurve',
-            } as const
-          }),
-        }),
-        this.client.multicall({
-          allowFailure: false,
-          contracts: poolsWithassetsWithRouter.map(({ pool }) => {
-            return {
-              address: pool,
-              abi: NablaSwapPoolAbiItems,
-              functionName: 'maxCoverageRatioForSwapIn',
-            } as const
-          }),
-        }),
-      ])
+      const { results: poolStateData } = poolsInfoResult
+
+      const poolCount = poolsWithassetsWithRouter.length
+      const poolReserves = poolStateData
+        .slice(0, poolCount)
+        .map((r) => r as bigint)
+      const poolReservesWithSlippage = poolStateData
+        .slice(poolCount, poolCount * 2)
+        .map((r) => r as bigint)
+      const totalLiabilities = poolStateData
+        .slice(poolCount * 2, poolCount * 3)
+        .map((r) => r as bigint)
+      const swapFees = poolStateData
+        .slice(poolCount * 3, poolCount * 4)
+        .map((r) => r as readonly [bigint, bigint, bigint])
+      const slippageCurves = poolStateData
+        .slice(poolCount * 4, poolCount * 5)
+        .map((r) => r as Address)
+      const maxCoverageRatiosForSwapIn = poolStateData
+        .slice(poolCount * 5)
+        .map((r) => r as bigint)
 
       const poolsWithMetadata = poolsWithassetsWithRouter.map((par, index) => {
         const [lpFee, backstopFee, protocolFee] = swapFees[index]
+        const oracleAssetString = addressToAssetResult.results[index] as string
         return {
           ...par,
           reserve: poolReserves[index],
@@ -391,28 +451,47 @@ export class NablaExtractor {
           lpFee: Number(lpFee),
           curve: slippageCurves[index],
           maxCoverageRatioForSwapIn: maxCoverageRatiosForSwapIn[index],
+          oracleAssetString,
         }
       })
 
-      const curveParams = await this.client.multicall({
-        allowFailure: false,
-        contracts: poolsWithMetadata.map(({ curve }) => {
+      const [poolsCurveErr, poolsCurveResult] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          blockNumber,
+          contracts: [
+            ...poolsWithMetadata.map(
+              ({ curve }) =>
+                ({
+                  address: curve,
+                  abi: NablaCurveAbiItems,
+                  functionName: 'params',
+                }) as const,
+            ),
+          ],
+        }),
+      )
+      if (poolsCurveErr) {
+        return safeError(poolsCurveErr)
+      }
+
+      const { results: finalData } = poolsCurveResult
+
+      const curveParams = finalData
+        .slice(0, poolsWithMetadata.length)
+        .map((r) => r as readonly [bigint, bigint])
+
+      return safeResult(
+        poolsWithMetadata.map((p, index) => {
           return {
-            address: curve,
-            abi: NablaCurveAbiItems,
-            functionName: 'params',
+            ...p,
+            curveBeta: curveParams[index][0],
+            curveC: curveParams[index][1],
+            latestSnapshotBlock: Number(blockNumber),
+            oraclePrice: 0n, // Initial price is 0, will be updated on first oracle event
           } as const
         }),
-      })
-
-      return poolsWithMetadata.map((p, index) => {
-        return {
-          ...p,
-          curveBeta: curveParams[index][0],
-          curveC: curveParams[index][1],
-          oraclePrice: 0n,
-        } as const
-      })
+      )
     } catch (err) {
       logger.error(
         `${this.logPrefix} Error encountered during on chain data querying`,
@@ -420,7 +499,7 @@ export class NablaExtractor {
       )
     }
 
-    return []
+    return safeResult([])
   }
 
   getPoolsBetweenTokenSets(
@@ -524,7 +603,7 @@ export class NablaExtractor {
   }
 
   private handleOraclePriceUpdate(
-    logAddress: Address,
+    log: Log,
     args: Extract<
       DecodeEventLogReturnType<typeof NablaEvents>,
       { eventName: 'PriceFeedUpdate' }
@@ -541,8 +620,9 @@ export class NablaExtractor {
 
     for (const [poolsAddr, poolState] of this.pools.entries()) {
       if (
+        Number(log.blockNumber) > poolState.latestSnapshotBlock &&
         isAddressEqual(poolState.asset.address as Address, asset) &&
-        isAddressEqual(logAddress, poolState.oracle)
+        isAddressEqual(log.address, poolState.oracle)
       ) {
         this.pools.set(poolsAddr, {
           ...poolState,

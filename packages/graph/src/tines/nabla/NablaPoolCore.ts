@@ -192,7 +192,7 @@ export class NablaPoolCore {
     }
     // 0.5% of total liabilities
     const minReserveWithSlippageAfterAmountOut =
-      (FAILURE_THRESHOLD_PERCENTAGE_ADAPTER * totalLiabilitiesIn) /
+      (FAILURE_THRESHOLD_PERCENTAGE_ADAPTER * totalLiabilitiesOut) /
       FAILURE_THRESHOLD_PRECISION
 
     if (
