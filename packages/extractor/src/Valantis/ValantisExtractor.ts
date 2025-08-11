@@ -9,8 +9,11 @@ import {
 } from '@oogabooga/graph'
 import { ValantisRPool } from '@oogabooga/graph/tines'
 import type { EventType, LogFilter2, TokenManager } from 'src'
+import { stakingManagerAbi, validatorManagerAbi } from 'src/Khype/abi'
+import { KHypeEventsAbi } from 'src/Khype/KhypeEvents'
 import {
   decodeEventLog,
+  erc20Abi,
   isAddressEqual,
   type Log,
   type PublicClient,
@@ -102,6 +105,52 @@ export class ValantisExtractor {
 
     if (!pool) return 'eventUnknown'
 
+    const stakingManagers = this.factories.map((f) => f.stakingAccountant)
+    const validatorManagers = this.factories.map((f) => f.validatorManager)
+
+    if (stakingManagers.includes(log.address)) {
+      const { args, eventName } = decodeEventLog({
+        abi: KHypeEventsAbi,
+        data: log.data,
+        topics: log.topics,
+      })
+      switch (eventName) {
+        case 'StakeReceived': {
+          pool.totalStaked += args.amount
+          this.pools.set(log.address, pool)
+          logger.info('KHype Extractor: Stake Added', args.amount)
+          return 'eventKnown'
+        }
+        case 'WithdrawalConfirmed': {
+          pool.totalClaimed += args.amount
+          this.pools.set(log.address, pool)
+          logger.info('KHype Extractor: Stake removed', args.amount)
+          return 'eventKnown'
+        }
+      }
+    }
+    if (validatorManagers.includes(log.address)) {
+      const { args, eventName } = decodeEventLog({
+        abi: KHypeEventsAbi,
+        data: log.data,
+        topics: log.topics,
+      })
+      switch (eventName) {
+        case 'SlashingEventReported': {
+          pool.totalSlashing += args.amount
+          this.pools.set(log.address, pool)
+          logger.info('KHype Extractor: Stake Added', args.amount)
+          return 'eventKnown'
+        }
+        case 'RewardEventReported': {
+          pool.totalRewards += args.amount
+          this.pools.set(log.address, pool)
+          logger.info('KHype Extractor: Stake removed', args.amount)
+          return 'eventKnown'
+        }
+      }
+    }
+
     const { args, eventName } = decodeEventLog({
       abi: ValantisSoverignPoolEventsAbi,
       data: log.data,
@@ -117,6 +166,7 @@ export class ValantisExtractor {
           pool.reserve0 -= args.amountOut
           pool.reserve1 += args.amountIn
         }
+        this.pools.set(log.address, pool)
         return 'eventKnown'
       }
       // Enforces exhaustive switch
@@ -156,6 +206,11 @@ export class ValantisExtractor {
       minThresholdToken1,
       maxThresholdToken1,
       getToken0FeeInBips,
+      totalStaked,
+      totalClaimed,
+      totalSlashing,
+      totalRewards,
+      totalSupply,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
@@ -194,6 +249,31 @@ export class ValantisExtractor {
           abi: valantisStepWiseFeeModuleAbi,
           functionName: 'getToken0FeeInBips',
         },
+        {
+          address: factory.stakingAccountant,
+          abi: stakingManagerAbi,
+          functionName: 'totalStaked',
+        },
+        {
+          address: factory.stakingAccountant,
+          abi: stakingManagerAbi,
+          functionName: 'totalClaimed',
+        },
+        {
+          address: factory.validatorManager,
+          abi: validatorManagerAbi,
+          functionName: 'totalSlashing',
+        },
+        {
+          address: factory.validatorManager,
+          abi: validatorManagerAbi,
+          functionName: 'totalRewards',
+        },
+        {
+          address: factory.vaultAsset,
+          abi: erc20Abi,
+          functionName: 'totalSupply',
+        },
       ],
     })
 
@@ -219,6 +299,11 @@ export class ValantisExtractor {
       minThresholdToken1,
       maxThresholdToken1,
       feeStepsBitwise: getToken0FeeInBips,
+      totalStaked,
+      totalClaimed,
+      totalSlashing,
+      totalRewards,
+      totalSupply,
       singleSidedFee: isAddressEqual(
         token0.address,
         ST_HYPE[ChainId.HYPER_EVM].address,
@@ -240,6 +325,11 @@ export class ValantisExtractor {
         pool.minThresholdToken1,
         pool.maxThresholdToken1,
         pool.singleSidedFee,
+        pool.totalStaked,
+        pool.totalClaimed,
+        pool.totalSlashing,
+        pool.totalRewards,
+        pool.totalSupply,
         pool.feeStepsBitwise,
       ),
     )

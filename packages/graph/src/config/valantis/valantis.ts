@@ -31,3 +31,17 @@ export const VALANTIS_SWAP_FEE_MODULE_ADDRESS: Record<
 > = {
   [ChainId.HYPER_EVM]: '0x75d85d081E189F72d5C189e94d1c2cc0026AFB70',
 }
+
+export const VALANTIS_STAKING_MANAGER_ADDRESS: Record<
+  ValantisV2ChainId,
+  `0x${string}`
+> = {
+  [ChainId.HYPER_EVM]: '0x393D0B87Ed38fc779FD9611144aE649BA6082109',
+}
+
+export const VALANTIS_VALIDATOR_MANAGER_ADDRESS: Record<
+  ValantisV2ChainId,
+  `0x${string}`
+> = {
+  [ChainId.HYPER_EVM]: '0x4b797A93DfC3D18Cf98B7322a2b142FA8007508f',
+}

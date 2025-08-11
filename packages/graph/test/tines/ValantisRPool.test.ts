@@ -51,12 +51,17 @@ describe('ValantisRPool STHYpe', () => {
       10000000000000000000000n,
       674668323399406364856682n,
       true,
+      26549645766895830000000000n,
+      108236862929146903603235n,
+      0n,
+      25041092325259100000000n,
+      26429040850893150875472393n,
       FEE_STEPS_BITWISE,
     )
   })
 
   it('should calculate correct swapFee token0', () => {
-    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18))
+    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18), true)
     expect(fee).toBe(999900009999000000)
   })
 
@@ -99,18 +104,23 @@ describe('ValantisRPool KHype', () => {
       10000000000000000000000n,
       674668323399406364856682n,
       false,
+      26549645766895830000000000n,
+      108236862929146903603235n,
+      0n,
+      25041092325259100000000n,
+      26429040850893150875472393n,
       FEE_STEPS_BITWISE,
     )
   })
 
   it('should calculate correct swapFee token0', () => {
-    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18))
+    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18), false)
     expect(fee).toBe(999900009999000000)
   })
 
   it('should calcOutByIn token0->token1', () => {
     const value = pool.calcOutByIn(1e18, true)
-    expect(value.out).toBe(999900009999000000)
+    expect(value.out).toBe(1001315324503576200)
   })
 
   it('should calcOutByIn token1->token0', () => {
@@ -120,7 +130,7 @@ describe('ValantisRPool KHype', () => {
 
   it('should calcInByOut token0->token1', () => {
     const value = pool.calcInByOut(1e18, true)
-    expect(value.inp).toBe(999900009999000000)
+    expect(value.inp).toBe(1001315324503576200)
   })
 
   it('should calcInByOut token1->token0', () => {

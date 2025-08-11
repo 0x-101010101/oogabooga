@@ -9,6 +9,9 @@ export type FactoryValantis = {
   withdrawalModule: Address
   feeModule: Address
   stexAmm: Address
+  validatorManager: Address
+  stakingAccountant: Address
+  vaultAsset: Address
 }
 
 export type ValantisPoolState = {
@@ -21,5 +24,10 @@ export type ValantisPoolState = {
   minThresholdToken1: bigint
   maxThresholdToken1: bigint
   feeStepsBitwise: readonly number[]
+  totalStaked: bigint
+  totalClaimed: bigint
+  totalSlashing: bigint
+  totalRewards: bigint
+  totalSupply: bigint
   singleSidedFee: boolean
 }
