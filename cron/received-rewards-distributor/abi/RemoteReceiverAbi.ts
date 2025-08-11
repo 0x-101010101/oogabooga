@@ -13,11 +13,6 @@ export const RemoteReceiverAbi = [
         internalType: 'struct RemoteReceiver.Configuration',
         components: [
           {
-            name: 'feeVault',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
             name: 'obRouter',
             type: 'address',
             internalType: 'address',
@@ -29,16 +24,6 @@ export const RemoteReceiverAbi = [
           },
           {
             name: 'oogaToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'oogaRewards',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'feeCollector',
             type: 'address',
             internalType: 'address',
           },
@@ -65,14 +50,9 @@ export const RemoteReceiverAbi = [
     name: 'distribute',
     inputs: [
       {
-        name: '_amount',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-      {
         name: '_tokenInfo',
-        type: 'tuple[]',
-        internalType: 'struct IOBRouter.swapTokenInfo[]',
+        type: 'tuple',
+        internalType: 'struct IOBRouter.swapTokenInfo',
         components: [
           {
             name: 'inputToken',
@@ -108,8 +88,8 @@ export const RemoteReceiverAbi = [
       },
       {
         name: '_pathDefinition',
-        type: 'bytes[]',
-        internalType: 'bytes[]',
+        type: 'bytes',
+        internalType: 'bytes',
       },
       {
         name: 'executor',
@@ -119,32 +99,6 @@ export const RemoteReceiverAbi = [
     ],
     outputs: [],
     stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
-    name: 'feeCollector',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    name: 'feeVault',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'contract IOBFeeVault',
-      },
-    ],
-    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -174,19 +128,6 @@ export const RemoteReceiverAbi = [
         name: '',
         type: 'address',
         internalType: 'contract IOBRouter',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    name: 'oogaRewards',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'address',
-        internalType: 'contract IOogaRewards',
       },
     ],
     stateMutability: 'view',
@@ -247,11 +188,6 @@ export const RemoteReceiverAbi = [
         internalType: 'struct RemoteReceiver.Configuration',
         components: [
           {
-            name: 'feeVault',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
             name: 'obRouter',
             type: 'address',
             internalType: 'address',
@@ -263,16 +199,6 @@ export const RemoteReceiverAbi = [
           },
           {
             name: 'oogaToken',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'oogaRewards',
-            type: 'address',
-            internalType: 'address',
-          },
-          {
-            name: 'feeCollector',
             type: 'address',
             internalType: 'address',
           },
@@ -329,39 +255,7 @@ export const RemoteReceiverAbi = [
   },
   {
     type: 'event',
-    name: 'RewardsAdded',
-    inputs: [
-      {
-        name: 'oogaAmount',
-        type: 'uint256',
-        indexed: false,
-        internalType: 'uint256',
-      },
-    ],
-    anonymous: false,
-  },
-  {
-    type: 'event',
-    name: 'TokensReceived',
-    inputs: [
-      {
-        name: 'amount',
-        type: 'uint256',
-        indexed: false,
-        internalType: 'uint256',
-      },
-      {
-        name: 'sender',
-        type: 'address',
-        indexed: false,
-        internalType: 'address',
-      },
-    ],
-    anonymous: false,
-  },
-  {
-    type: 'event',
-    name: 'TokensSwapped',
+    name: 'TokensProcessed',
     inputs: [
       {
         name: 'stableAmount',
@@ -381,11 +275,6 @@ export const RemoteReceiverAbi = [
   {
     type: 'error',
     name: 'InsufficientStableBalance',
-    inputs: [],
-  },
-  {
-    type: 'error',
-    name: 'InvalidSwapInput',
     inputs: [],
   },
   {

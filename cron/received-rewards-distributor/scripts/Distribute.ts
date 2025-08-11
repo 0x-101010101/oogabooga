@@ -18,7 +18,6 @@ import {
   erc20Abi,
   type Hex,
   isAddressEqual,
-  zeroAddress,
 } from 'viem'
 import { RemoteReceiverAbi } from '../abi/RemoteReceiverAbi'
 import {
@@ -158,7 +157,7 @@ export class ReceivedRewardsDistributor {
           feeHolder: FeeHolder.OB_ROUTER,
           decimals: 6,
         },
-        [swapRoute],
+        swapRoute,
       )
 
       const { request } = await this.publicClient.simulateContract({
@@ -230,24 +229,21 @@ export class ReceivedRewardsDistributor {
 
   getRegularSwapContractParams(
     tokenInfo: TokenSwapInfo,
-    swapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>[] = [],
+    swapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>,
   ) {
     if (!isAddressEqual(tokenInfo.token, this.stableToken)) {
       throw new Error('Unsupported token')
     }
 
     const args = [
-      tokenInfo.balance,
-      swapParams.length > 0
-        ? swapParams.map((p) => ({
-            ...p.swapTokenInfo,
-            inputAmount: BigInt(p.swapTokenInfo.inputAmount),
-            outputMin: BigInt(p.swapTokenInfo.outputMin),
-            outputQuote: BigInt(p.swapTokenInfo.outputQuote),
-          }))
-        : [],
-      swapParams.length > 0 ? swapParams.map((p) => p.pathDefinition) : [],
-      swapParams.length > 0 ? swapParams[0].executor : zeroAddress,
+      {
+        ...swapParams.swapTokenInfo,
+        inputAmount: BigInt(swapParams.swapTokenInfo.inputAmount),
+        outputQuote: BigInt(swapParams.swapTokenInfo.outputQuote),
+        outputMin: BigInt(swapParams.swapTokenInfo.outputMin),
+      },
+      swapParams.pathDefinition,
+      swapParams.executor,
     ] as const
 
     return prepareFunctionParams({
