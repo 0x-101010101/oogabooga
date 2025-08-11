@@ -123,7 +123,6 @@ export class LiFiConnector implements AggregatorConnector {
         status: 'Success',
         amountIn: BigInt(quote.action.fromAmount),
         amountOut: BigInt(quote.estimate?.toAmount || '0'),
-        priceImpact: 0,
         fee: 0n,
         gas: gasCost,
         route: quote,

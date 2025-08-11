@@ -80,9 +80,6 @@ export class LiquidSwapConnector implements AggregatorConnector {
       return safeError(new Error('Response unsuccessful'))
     }
 
-    const priceImpact =
-      Number.parseFloat(res.averagePriceImpact.replace('%', '')) / 100
-
     const hopSwaps = res.execution.details.hopSwaps.flat()
     logger.debug(`[${this.name}]: Hop swaps: ${JSON.stringify(hopSwaps)}`)
 
@@ -96,7 +93,6 @@ export class LiquidSwapConnector implements AggregatorConnector {
       status: 'Success',
       amountIn: amount,
       amountOut: parseUnits(res.amountOut, tokenOutDecimals),
-      priceImpact,
       fee: BigInt(totalFee),
       gas: 0n, // TODO: estimate gas
       route: hopSwaps,

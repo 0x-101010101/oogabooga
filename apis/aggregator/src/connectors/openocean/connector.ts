@@ -104,13 +104,10 @@ export class OpenOceanConnector implements AggregatorConnector {
       return safeError(err || new Error('OpenOcean quote request failed'))
     }
 
-    const priceImpact = Number.parseFloat(res.data.price_impact) / 100
-
     return safeResult({
       status: 'Success',
       amountIn: BigInt(res.data.inAmount),
       amountOut: BigInt(res.data.outAmount),
-      priceImpact,
       fee: 0n,
       gas: BigInt(res.data.estimatedGas),
       route: res.data.path,
@@ -184,13 +181,10 @@ export class OpenOceanConnector implements AggregatorConnector {
       return safeError(err || new Error('OpenOcean swap request failed'))
     }
 
-    const priceImpact = Number.parseFloat(res.data.price_impact) / 100
-
     return safeResult({
       status: 'Success',
       amountIn: BigInt(res.data.inAmount),
       amountOut: BigInt(res.data.outAmount),
-      priceImpact,
       fee: 0n,
       gas: BigInt(res.data.estimatedGas),
       value: res.data.value,

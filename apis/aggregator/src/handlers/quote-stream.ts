@@ -10,7 +10,11 @@ import {
   type QuerySwapParams,
   querySwapSchema,
 } from '../types'
-import { type WrappedQuote, wrapQuoteCalldata } from '../utils'
+import {
+  calculatePriceImpact,
+  type WrappedQuote,
+  wrapQuoteCalldata,
+} from '../utils'
 
 const POLLING_INTERVAL_MS = 2000
 const HEARTBEAT_INTERVAL_MS = 30000
@@ -69,12 +73,20 @@ async function createQuoteEvent(
     return createErrorEvent(aggregator, 'Invalid quote')
   }
 
+  const priceImpact = await calculatePriceImpact(
+    quote,
+    params.tokenIn,
+    params.tokenOut,
+  )
+
+  const quoteWithPriceImpact = priceImpact ? { ...quote, priceImpact } : quote
+
   if (!params.to) {
     return {
       event: 'quote',
       data: JSON.stringify({
         aggregator,
-        quote,
+        quote: quoteWithPriceImpact,
         timestamp: Date.now(),
       }),
     }

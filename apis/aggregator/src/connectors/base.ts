@@ -16,7 +16,6 @@ export type SwapQuoteResponse =
       amountIn: bigint
       aggregator: AggregatorId
       amountOut: bigint
-      priceImpact: number
       fee: bigint
       gas: bigint
       route?: unknown

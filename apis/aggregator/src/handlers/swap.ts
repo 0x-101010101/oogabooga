@@ -11,7 +11,7 @@ import {
   type SwapQuoteResponse,
 } from '../connectors'
 import { AGGREGATORS_BY_CHAIN, querySwapSchema } from '../types'
-import { wrapQuoteCalldata } from '../utils'
+import { calculatePriceImpact, wrapQuoteCalldata } from '../utils'
 
 export const swapHandler = new Elysia({
   prefix: '/swap',
@@ -49,9 +49,22 @@ export const swapHandler = new Elysia({
       .filter(isSuccessfulQuote)
       .map((quoteResult) => quoteResult[1])
 
+    const quotesWithPriceImpact = await Promise.all(
+      successfulQuotes.map(async (quote) => {
+        const priceImpact = await calculatePriceImpact(quote, tokenIn, tokenOut)
+        if (priceImpact) {
+          return {
+            ...quote,
+            priceImpact,
+          }
+        }
+        return quote
+      }),
+    )
+
     // Only calculate calldata if "to" parameter is specified
     if (!to) {
-      return successfulQuotes
+      return quotesWithPriceImpact
     }
 
     // Filter quotes that have execution data

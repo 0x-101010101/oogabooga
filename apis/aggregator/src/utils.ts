@@ -1,8 +1,7 @@
 import { getPublicClient } from '@oogabooga/core'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { Native } from '@oogabooga/graph/currency'
-import type { Address, Hex } from 'viem'
-import { isAddressEqual } from 'viem'
+import { type Address, formatUnits, type Hex, isAddressEqual } from 'viem'
 import {
   AGGREGATOR_TYPE_MAP,
   CHAIN_ID,
@@ -10,13 +9,15 @@ import {
   RPC_URL,
 } from './config'
 import type { SuccessfulQuote } from './connectors'
+import priceCache from './services/price-cache'
 import { RouteFactory, type SwapTokenInfo } from './services/routeFactory'
+import tokenDecimalsCache from './services/token-decimals-cache'
 
 export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
 export interface WrapCalldataParams {
   amountIn: bigint
-  quote: SuccessfulQuote
+  quote: SuccessfulQuote & { priceImpact?: number }
   tokenIn: Address
   tokenOut: Address
   to: Address
@@ -30,6 +31,7 @@ export interface WrappedQuote
   hasExecutionArgs: true
   routerAddr: Address
   calldata: Hex
+  priceImpact?: number
 }
 
 /**
@@ -105,7 +107,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     competitorTwoQuote,
   })
 
-  return {
+  const result: WrappedQuote = {
     status: quote.status,
     amountIn: quote.amountIn,
     amountOut: quote.amountOut,
@@ -114,9 +116,54 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     hasExecutionArgs: true,
     gas: quote.gas,
     value: quote.value || 0n,
-    priceImpact: quote.priceImpact,
     routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
     calldata: obRouterCalldata,
     aggregator: quote.aggregator,
   }
+
+  if (quote.priceImpact) {
+    result.priceImpact = quote.priceImpact
+  }
+
+  return result
+}
+
+/**
+ * Calculates price impact for a given quote
+ * @param quote - The successful quote
+ * @param tokenInAddress - Address of the input token
+ * @param tokenOutAddress - Address of the output token
+ * @returns Price impact as a number, or null if it cannot be calculated
+ */
+export async function calculatePriceImpact(
+  quote: SuccessfulQuote,
+  tokenInAddress: Address,
+  tokenOutAddress: Address,
+): Promise<number | null> {
+  const tokenInSpotPrice = await priceCache.getPrice(tokenInAddress)
+  const tokenOutSpotPrice = await priceCache.getPrice(tokenOutAddress)
+
+  const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenInAddress)
+  const tokenOutDecimals = await tokenDecimalsCache.getDecimals(tokenOutAddress)
+
+  if (
+    !tokenInSpotPrice ||
+    !tokenOutSpotPrice ||
+    !tokenInDecimals ||
+    !tokenOutDecimals
+  ) {
+    return null
+  }
+
+  const spotPrice = tokenInSpotPrice / tokenOutSpotPrice
+
+  const normalizedAmountIn = formatUnits(quote.amountIn, tokenInDecimals)
+  const normalizedAmountOut = formatUnits(quote.amountOut, tokenOutDecimals)
+
+  const executionPrice =
+    Number(normalizedAmountOut) / Number(normalizedAmountIn)
+
+  const priceImpact = (executionPrice - spotPrice) / spotPrice
+
+  return priceImpact
 }

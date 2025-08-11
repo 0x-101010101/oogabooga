@@ -73,7 +73,6 @@ export class OBRouterConnector implements AggregatorConnector {
       status: 'Success',
       amountIn: BigInt(swapData.amountIn),
       amountOut: BigInt(swapData.assumedAmountOut),
-      priceImpact: swapData.priceImpact,
       fee: BigInt(swapData.amountOutFee),
       gas: BigInt(swapData.gas),
       blockNumber: swapData.blockNumber,
