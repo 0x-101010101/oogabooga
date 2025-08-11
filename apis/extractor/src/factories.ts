@@ -10,6 +10,7 @@ import type {
   FactoryCurveV2,
   FactoryERC4626,
   FactoryHoneySwapV2,
+  FactoryHyperBeat,
   FactoryIBera,
   FactoryKHype,
   FactoryMarginal,
@@ -31,8 +32,10 @@ import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveSt
 import {
   ChainId,
   eWBERA4_ADDRESS,
+  HB_USDT,
   HBHYPE_ADDRESS,
   HBUBTC_ADDRESS,
+  HBUSDT_ADDRESS,
   HONEY,
   IBGT,
   K_HYPE,
@@ -67,6 +70,8 @@ import {
   HONEYSWAP_V2_FACTORY_ADDRESS,
   type HoldStationSupportedChainId,
   type HoneySwapV2ChainId,
+  HYPERBEAT_STABLE_DEPOSIT_VAULT_ADDRESS,
+  HYPERBEAT_STABLE_REDEMPTION_VAULT_ADDRESS,
   IBERA_CONVERT_ADDRESS,
   type IBeraSupportedChainId,
   KHYPE_STAKING_MANAGER_ADDRESS,
@@ -692,5 +697,17 @@ export function factoryKHype(): FactoryKHype {
     validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     khype: K_HYPE[ChainId.HYPER_EVM].address,
     whype: WNATIVE_ADDRESS[ChainId.HYPER_EVM],
+  }
+}
+
+export function factoryHyperBeatStable(): FactoryHyperBeat {
+  return {
+    depositVault: HYPERBEAT_STABLE_DEPOSIT_VAULT_ADDRESS[ChainId.HYPER_EVM],
+    redemptionVault:
+      HYPERBEAT_STABLE_REDEMPTION_VAULT_ADDRESS[ChainId.HYPER_EVM],
+    hbUSDT: HB_USDT[ChainId.HYPER_EVM].address,
+    mToken: HBUSDT_ADDRESS[ChainId.HYPER_EVM],
+    mTokenDataFeed: '0x2812076947e07FF85734afEa2c438BA6dcEb2083',
+    priceUpdateInterval: 10_000,
   }
 }

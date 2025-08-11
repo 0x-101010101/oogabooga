@@ -7,6 +7,7 @@ import {
   eWBERA4_ADDRESS,
   HBHYPE_ADDRESS,
   HBUBTC_ADDRESS,
+  HBUSDT_ADDRESS,
   HONEY_ADDRESS,
   IBERA_ADDRESS,
   IBGT_ADDRESS,
@@ -391,3 +392,12 @@ export const U_BTC = addressMapToTokenMap(
   },
   UBTC_ADDRESS,
 ) as Record<keyof typeof HBUBTC_ADDRESS, Token>
+
+export const HB_USDT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'hbUSDT',
+    name: 'Hyperbeat Ultra USDT0',
+  },
+  HBUSDT_ADDRESS,
+) as Record<keyof typeof HBUSDT_ADDRESS, Token>

@@ -6,6 +6,7 @@ import InsufficientSwapAmount from '../error/LowSwapAmount'
 import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
+import { HyperBeatError } from './HyperbeatStable'
 
 import { KhypeError } from './kHype/error'
 import { NablaError } from './nabla/NablaError'
@@ -28,7 +29,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof PendleMathError ||
     err instanceof WooFiError ||
     err instanceof KhypeError ||
-    err instanceof ValantisError
+    err instanceof ValantisError ||
+    err instanceof HyperBeatError
   )
 }
 

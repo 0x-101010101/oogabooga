@@ -35,6 +35,10 @@ import {
   HoneySwapExtractor,
   HoneySwapExtractorV2,
 } from './HoneySwap'
+import {
+  type FactoryHyperBeat,
+  HyperBeatStableVaultExtractor,
+} from './HyperbeatStableVault'
 import type { FactoryIBera } from './IBera'
 import { IBeraExtractor } from './IBera/IBeraExtractor'
 import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
@@ -103,6 +107,7 @@ export type ExtractorConfig = {
   factoryCurveV2?: FactoryCurveV2
   factoryERC4626?: FactoryERC4626
   factoryKhype?: FactoryKHype
+  factoryHyperBeatStable?: FactoryHyperBeat
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -161,6 +166,7 @@ export class Extractor {
   extractorCurveV2?: CurveV2Extractor
   extractorERC4626?: ERC4626Extractor
   extractorKhype?: KhypeExtractor
+  extractorHyperBeatStable?: HyperBeatStableVaultExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -512,6 +518,15 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryHyperBeatStable) {
+      this.extractorHyperBeatStable = new HyperBeatStableVaultExtractor(
+        this.client,
+        args.factoryHyperBeatStable,
+        this.logFilter,
+        this.tokenManager,
+        this.blockEmitter,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -555,6 +570,7 @@ export class Extractor {
         this.extractorCurveV2?.start(),
         this.extractorERC4626?.start(),
         this.extractorKhype?.start(),
+        this.extractorHyperBeatStable?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1079,6 +1095,14 @@ export class Extractor {
         )
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
+      if (this.extractorHyperBeatStable) {
+        const { prefetched } =
+          this.extractorHyperBeatStable.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -1185,6 +1209,8 @@ export class Extractor {
     const poolsCurveV2 = this.extractorCurveV2?.getCurrentPoolCodes() ?? []
     const poolsERC4626 = this.extractorERC4626?.getCurrentPoolCodes() ?? []
     const poolskHype = this.extractorKhype?.getCurrentPoolCodes() ?? []
+    const poolsHyperBeatStable =
+      this.extractorHyperBeatStable?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1218,6 +1244,7 @@ export class Extractor {
       .concat(poolsCurveV2)
       .concat(poolsERC4626)
       .concat(poolskHype)
+      .concat(poolsHyperBeatStable)
   }
 
   // side effect: updated pools list is cleared
@@ -1308,6 +1335,11 @@ export class Extractor {
     if (this.extractorERC4626 && !this.extractorERC4626.isStarted())
       return false
     if (this.extractorKhype && !this.extractorKhype.isStarted()) return false
+    if (
+      this.extractorHyperBeatStable &&
+      !this.extractorHyperBeatStable.isStarted()
+    )
+      return false
 
     return true
   }

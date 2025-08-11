@@ -33,6 +33,7 @@ import {
   type ERC4626SupportedDirection,
   HoneySwapRPool,
   HoneySwapRPoolV2,
+  HyperBeatUSDTVaultRPool,
   IBeraRPool,
   IzumiPool,
   isValidPoolIdx,
@@ -78,6 +79,7 @@ import {
   ERC4626PoolCode,
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
+  HyperBeatStablePoolCode,
   IBeraPoolCode,
   IzumiPoolCode,
   KHypePoolCode,
@@ -136,6 +138,7 @@ enum PoolTypeIndex {
   KHype = 36,
   ERC4626 = 37,
   STHype = 38,
+  HyperBeatStable = 39,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -783,6 +786,27 @@ export function serializePoolsBinary(
         stream.address(p.address)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
+      } else if (pc instanceof HyperBeatStablePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.HyperBeatStable)
+        stream.address(p.address)
+        stream.address(p.vault)
+        stream.address(p.redemptionVault)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.address(p.mTokenDataAddress)
+        stream.address(p.dataFeed)
+        stream.bigUInt(BigInt(p.fee * 100000), p.address, 'fee')
+        stream.uint8(p.stable ? 1 : 0)
+        stream.uint8(p.decimals)
+        stream.bigUInt(p.price, p.address, 'price')
+        stream.bigUInt(p.mTokenPrice, p.address, 'mTokenPrice')
+        stream.bigUInt(p.instantFee, p.address, 'instantFee')
+        stream.bigUInt(p.instantFeeRedeem, p.address, 'instantFeeRedeem')
+        stream.bigUInt(p.minAmount, p.address, 'minAmount')
+        stream.bigUInt(p.minAmountRedeem, p.address, 'minAmountRedeem')
+        stream.uint8(p.supportsRedeem ? 1 : 0)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1038,6 +1062,12 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.STHype:
         pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
         break
+      case PoolTypeIndex.HyperBeatStable: {
+        pools[i++] = new HyperBeatStablePoolCode(
+          readHyperBeatStablePool(stream, tokensArray),
+        )
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -2067,6 +2097,50 @@ function readSTHypePool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new StHypeRPool(stakingManager, token0, token1)
+}
+
+function readHyperBeatStablePool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): HyperBeatUSDTVaultRPool {
+  const address = stream.address()
+  const vault = stream.address()
+  const redemptionVault = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  const mTokenDataAddress = stream.address()
+  const dataFeed = stream.address()
+  const fee = Number(stream.bigUInt() / 100000n)
+  const stable = stream.uint8() > 0
+  const decimals = stream.uint8()
+  const price = stream.bigUInt()
+  const mTokenPrice = stream.bigUInt()
+  const instantFee = stream.bigUInt()
+  const instantFeeRedeem = stream.bigUInt()
+  const minAmount = stream.bigUInt()
+  const minAmountRedeem = stream.bigUInt()
+  const supportsRedeem = stream.uint8() > 0
+
+  return new HyperBeatUSDTVaultRPool(
+    address,
+    vault,
+    redemptionVault,
+    token0,
+    token1,
+    mTokenDataAddress,
+    dataFeed,
+    fee,
+    stable,
+    decimals,
+    price,
+    mTokenPrice,
+    instantFee,
+    instantFeeRedeem,
+    minAmount,
+    minAmountRedeem,
+    supportsRedeem,
+  )
 }
 
 export function comparePoolArrays(
