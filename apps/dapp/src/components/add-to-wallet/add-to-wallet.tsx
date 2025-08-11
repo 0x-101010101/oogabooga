@@ -18,6 +18,7 @@ type AddToWalletProps = {
   decimals: number
   symbol?: string
   image?: string
+  containerClasses?: string
 }
 
 const AddToWallet = ({
@@ -26,6 +27,7 @@ const AddToWallet = ({
   decimals,
   symbol = '',
   image,
+  containerClasses,
 }: AddToWalletProps) => {
   const walletClient = useWalletClient()
 
@@ -62,7 +64,7 @@ const AddToWallet = ({
   if (!walletClient.data) return null
 
   return (
-    <div className="flex flex-row gap-1">
+    <div className={`flex flex-row gap-1 ${containerClasses ?? ''}`}>
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>

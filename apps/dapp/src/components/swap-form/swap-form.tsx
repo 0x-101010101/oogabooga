@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
+import type { MetaAggTradeData } from '@/app/meta-aggregator/hooks/use-meta-agg-trade-data'
 import HighPriceImpactAlert from '@/components/high-price-impact-alert/high-price-impact-alert'
 import ObCard from '@/components/ob-card/ob-card'
 import ReverseSwapDirection from '@/components/reverse-swap-direction/reverse-swap-direction'
@@ -24,7 +25,8 @@ import { formatBigIntTokenAmount, formatWithSpaces } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 
 type SwapFormProps = {
-  tradeData: TradeData
+  obTradeData?: TradeData
+  metaAggTradeData?: MetaAggTradeData
   isTradeDataLoading?: boolean
   gasEstimation: {
     estimatedGasCost: number | undefined
@@ -32,14 +34,22 @@ type SwapFormProps = {
     isFetching: boolean
   }
   isFetching: boolean
+  mobileNavButton?: React.ReactNode
 }
 
 const SwapForm = ({
-  tradeData,
+  obTradeData,
+  metaAggTradeData,
   isTradeDataLoading,
   gasEstimation,
   isFetching,
+  mobileNavButton,
 }: SwapFormProps) => {
+  const tradeData = useMemo(
+    () => (obTradeData ? obTradeData : metaAggTradeData),
+    [obTradeData, metaAggTradeData],
+  )
+
   useFillFormWithSearchParams()
 
   const swapForm = useSwapFormContext()
@@ -48,6 +58,7 @@ const SwapForm = ({
 
   const fromToken = useOBStore.use.fromToken()
   const toToken = useOBStore.use.toToken()
+  const disableForm = useOBStore.use.disableForm()
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
@@ -58,7 +69,7 @@ const SwapForm = ({
     toTokenBalance,
     fromTokenConversionRate,
     toTokenConversionRate,
-  } = useSwapFormPriceData({ tradeData })
+  } = useSwapFormPriceData({ swapPrice: tradeData?.swapPrice })
 
   const {
     isSufficientAllowance,
@@ -68,7 +79,8 @@ const SwapForm = ({
     isAskForAllowancePending,
     isAllowanceFetching,
   } = useSwap({
-    tradeData,
+    obTradeData: obTradeData,
+    metaAggTradeData: metaAggTradeData,
     estimatedGasAmount: gasEstimation.estimatedGasAmount,
   })
 
@@ -90,7 +102,9 @@ const SwapForm = ({
     }
   }, [
     tradeData?.assumedAmountOut,
-    tradeData?.tokens[tradeData.tokenTo],
+    obTradeData
+      ? obTradeData?.tokens[obTradeData.tokenTo]
+      : metaAggTradeData?.toToken,
     fromTokenStyledAmount,
   ])
 
@@ -104,15 +118,14 @@ const SwapForm = ({
   })
 
   const isTradingDataLoading =
-    (isAllowanceFetching ||
-      isAskForAllowancePending ||
-      isPending ||
-      (isSufficientAllowance &&
-        (gasEstimation.isFetching ||
-          (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
-      (isSufficientAllowance && !!isTradeDataLoading) ||
-      isFetching) &&
-    !tradeData?.hasExecutionArgs
+    isAllowanceFetching ||
+    isAskForAllowancePending ||
+    isPending ||
+    (isSufficientAllowance &&
+      (gasEstimation.isFetching ||
+        (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
+    (isSufficientAllowance && !!isTradeDataLoading) ||
+    isFetching
 
   return (
     <>
@@ -120,7 +133,12 @@ const SwapForm = ({
         containerClasses="min-w-[300px] max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] "
         contentClasses="pb-11"
         header="Swap"
-        headerEndAdornment={<SwapSettings />}
+        headerEndAdornment={
+          <div className="flex flex-row gap-1">
+            {mobileNavButton}
+            <SwapSettings isMetaAggregator={!!metaAggTradeData} />
+          </div>
+        }
         content={
           <div className="flex flex-col w-full items-center gap-2">
             <SwapTokenAmountControl
@@ -157,7 +175,8 @@ const SwapForm = ({
         footer={
           <>
             <TradeInfo
-              tradeData={tradeData}
+              obTradeData={obTradeData}
+              metaAggTradeData={metaAggTradeData}
               estimatedGasCost={gasEstimation.estimatedGasCost}
               isLoading={isTradeDataLoading || isFetching}
             />
@@ -168,7 +187,7 @@ const SwapForm = ({
               isLoading={
                 isTradingDataLoading || isTradeDataLoading || isFetching
               }
-              disableSwapButton={disableSwapButton}
+              disableSwapButton={disableSwapButton || disableForm}
               fromTokenBalance={fromTokenBalance}
             />
           </>

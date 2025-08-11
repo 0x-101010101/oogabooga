@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
+import type { MetaAggTradeData } from '@/app/meta-aggregator/hooks/use-meta-agg-trade-data'
 import { useAllowance } from '@/hooks/use-allowance'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { HIGH_PRICE_IMPACT_VALUE } from '@/lib/constants/constants'
@@ -10,16 +11,26 @@ import { useSwapTransaction } from './swap/use-swap-transaction'
 import type { TradeData } from './trade-data/use-trade-data'
 
 type UseSwapProps = {
-  tradeData?: TradeData
+  obTradeData?: TradeData
+  metaAggTradeData?: MetaAggTradeData
   estimatedGasAmount: bigint | undefined
 }
 
-export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
+export const useSwap = ({
+  obTradeData,
+  metaAggTradeData,
+  estimatedGasAmount,
+}: UseSwapProps) => {
   const fromToken = useOBStore.use.fromToken()
   const isConcurrentTransactionsMode =
     useOBPersistedStore.use.concurrentTransactionsMode()
 
   const { chainId } = useAccount()
+
+  const tradeData = useMemo(
+    () => obTradeData ?? metaAggTradeData,
+    [obTradeData, metaAggTradeData],
+  )
 
   const swapForm = useSwapFormContext()
   const isAgreedWithHighPriceImpact = swapForm.watch(
@@ -49,12 +60,26 @@ export const useSwap = ({ tradeData, estimatedGasAmount }: UseSwapProps) => {
     enabled: !!chainId,
   })
 
+  const txData = useMemo(() => {
+    if (!tradeData?.hasExecutionArgs) return undefined
+
+    return {
+      routerAddr: tradeData.routerAddr,
+      calldata: tradeData.routerArgs.txdata,
+      value:
+        tradeData.routerArgs.swapTokenInfo.inputToken === zeroAddress
+          ? tradeData.routerArgs.swapTokenInfo.inputAmount
+          : undefined,
+    }
+  }, [tradeData])
+
   const {
     swap,
     isPending: isSwapTransactionPending,
     error: transactionError,
   } = useSwapTransaction({
-    tradeData,
+    txData,
+    competitors: obTradeData?.competitors ?? [],
     estimatedGasAmount,
     refetchAllowance,
   })

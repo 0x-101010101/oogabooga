@@ -6,6 +6,7 @@ import type { Static } from 'elysia'
 import type { Address, Hex } from 'viem'
 import type { ExtractElysiaReturn } from '@/lib/utils'
 import type {
+  getAggregators,
   getGeneralAnalytics,
   getNotificationBanners,
   getTokenList,
@@ -64,6 +65,8 @@ export type Notification = Awaited<
 >[number]
 
 export type TwapAccount = ExtractElysiaReturn<typeof getTwapAccountData>
+
+export type AggregatorMeta = Awaited<ReturnType<typeof getAggregators>>[number]
 
 export function isProviderInList(
   providers: LiquidityProvidersType,

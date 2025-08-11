@@ -23,7 +23,7 @@ interface ObPersistedState {
   isShowBanner: Record<HeaderBanners, boolean>
   gasSpeed: GasTiers
   slippage: string //0.5% for user, 0.005 for api
-  isDontShowDelegatePopup: boolean
+  isDontShowZeroFeesPopup: boolean
   currentRpc: Rpc
 }
 
@@ -41,7 +41,7 @@ interface ObPersistedActions {
   setGasSpeed: (speed: GasTiers) => void
   deleteUserToken: (address: Address) => void
   setSlippage: (slippage: string) => void
-  setIsDontShowDelegatePopup: (mode: boolean) => void
+  setIsDontShowZeroFeesPopup: (mode: boolean) => void
   setCurrentRpc: (rpc: Rpc) => void
 }
 
@@ -61,12 +61,12 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       },
       gasSpeed: 'standard',
       slippage: DEFAULT_SLIPPAGE,
-      isDontShowDelegatePopup: false,
+      isDontShowZeroFeesPopup: false,
       currentRpc: RPC_LIST[berachain.id][0],
 
       setCurrentRpc: (rpc) => set({ currentRpc: rpc }),
-      setIsDontShowDelegatePopup: (mode) =>
-        set({ isDontShowDelegatePopup: mode }),
+      setIsDontShowZeroFeesPopup: (mode) =>
+        set({ isDontShowZeroFeesPopup: mode }),
       setSlippage: (slippage) => set({ slippage }),
       deleteUserToken: (address) => {
         set((state) => ({

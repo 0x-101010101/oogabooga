@@ -4,4 +4,5 @@ export enum NavigationLabels {
   Explorer = 'Explorer',
   Analytics = 'Analytics',
   TWAP = 'TWAP',
+  META_AGGREGATOR = 'Meta Aggregator',
 }

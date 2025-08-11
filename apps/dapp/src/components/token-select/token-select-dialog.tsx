@@ -4,6 +4,7 @@ import { zeroAddress } from 'viem'
 import { TWAP_BLACKLIST_TOOLTIP } from '@/app/twap/lib/constants'
 import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
 import { TokenListItem } from '@/components/token-select/token-list-item'
+import { formatTag } from '@/components/token-select/utils'
 import {
   Dialog,
   DialogContent,
@@ -111,7 +112,9 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
                     key={tag}
                     className={`border ${tag === activeCategory ? 'border-primary' : 'border-[#262626]'} flex flex-row items-center   cursor-pointer h-[30px] rounded-full px-3 bg-[#262626] hover:border-white`}
                   >
-                    <p className="text-white text-[10px] capitalize">{tag}</p>
+                    <p className="text-white text-[10px] capitalize">
+                      {formatTag(tag)}
+                    </p>
                   </div>
                 ))}
             </div>

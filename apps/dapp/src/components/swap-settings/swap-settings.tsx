@@ -8,14 +8,18 @@ import UpdateTradeDataButton from '@/components/update-trade-data-button/update-
 import { usePageSize } from '@/hooks/use-page-size'
 import { Breakpoints } from '@/lib/constants/constants'
 
-const SwapSettings = () => {
+type SwapSettingsProps = {
+  isMetaAggregator?: boolean
+}
+
+const SwapSettings = ({ isMetaAggregator }: SwapSettingsProps) => {
   const { breakpoint } = usePageSize()
   const [open, setOpen] = useState<boolean>(false)
 
   return (
     <>
       <div className="flex flex-row gap-1">
-        <UpdateTradeDataButton />
+        {!isMetaAggregator && <UpdateTradeDataButton />}
         <Button
           variant="outline"
           size="sm"
@@ -31,7 +35,11 @@ const SwapSettings = () => {
         </Button>
       </div>
 
-      <SwapSettingsDialog open={open} setOpen={setOpen} />
+      <SwapSettingsDialog
+        open={open}
+        setOpen={setOpen}
+        isMetaAggregator={!!isMetaAggregator}
+      />
     </>
   )
 }

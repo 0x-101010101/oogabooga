@@ -25,6 +25,7 @@ interface UseObConfigReturnType {
     label: NavigationLabels
     address: string
     imgSrc?: string
+    disabled?: boolean
     dropDownContent?: {
       label: string
       url: string
@@ -101,6 +102,7 @@ export const useObConfig = (): UseObConfigReturnType => {
     label: NavigationLabels
     address: string
     imgSrc?: string
+    disabled?: boolean
     dropDownContent?: { label: string; url: string }[]
   }[] = isBerachain
     ? [
@@ -116,6 +118,11 @@ export const useObConfig = (): UseObConfigReturnType => {
         { label: NavigationLabels.Explorer, address: '/explorer' },
         { label: NavigationLabels.Analytics, address: '/analytics' },
         // { label: NavigationLabels.TWAP, address: '/twap' },
+        {
+          label: NavigationLabels.META_AGGREGATOR,
+          address: '/meta-aggregator',
+          disabled: !IS_DEV_ENV,
+        },
       ]
 
   return {

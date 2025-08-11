@@ -11,7 +11,7 @@ import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
 
-export const useBeraPrice = () => {
+export const useNativePrice = () => {
   const { chainId } = useObConfig()
 
   const currentChainId = (chainId ?? DEFAULT_CHAIN_ID) as SupportedChainIds
@@ -29,7 +29,7 @@ export const useBeraPrice = () => {
   )
 
   return {
-    beraPrice: useMemo(
+    nativePrice: useMemo(
       () =>
         // @ts-ignore
         currentBeraAddress ? data?.[currentBeraAddress] : undefined,

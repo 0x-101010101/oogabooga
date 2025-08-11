@@ -41,6 +41,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'assets-agg.oogabooga.io',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'hyperbeat.org',
         pathname: '/**',
       },

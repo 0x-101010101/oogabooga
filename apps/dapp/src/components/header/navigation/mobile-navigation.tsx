@@ -42,26 +42,47 @@ const MobileNavigation = () => {
         className={`${showMenu ? 'flex' : 'hidden'} p-[25px] flex-col justify-between bg-mainblack min-h-[calc(100vh-66px)] w-full absolute top-[66px] left-0 border-t`}
       >
         <div className="flex flex-col gap-2">
-          {HEADER_NAVIGATION_LINKS.map((link, i) => (
-            <Link
-              key={i}
-              href={link.address}
-              onClick={() => setShowMenu(false)}
-            >
-              <p className="text-white text-[24px] leading-[48px]">
-                {link.label}
-                {link.imgSrc && (
-                  <Image
-                    src={link.imgSrc}
-                    alt="img"
-                    width={20}
-                    height={20}
-                    className="ml-1"
-                  />
-                )}
-              </p>
-            </Link>
-          ))}
+          {HEADER_NAVIGATION_LINKS.map((link, i) => {
+            if (link.disabled) {
+              return (
+                <div key={i} className="cursor-not-allowed">
+                  <p className="text-gray-400 text-[24px] leading-[48px] opacity-50">
+                    {link.label}
+                    {link.imgSrc && (
+                      <Image
+                        src={link.imgSrc}
+                        alt="img"
+                        width={20}
+                        height={20}
+                        className="ml-1"
+                      />
+                    )}
+                  </p>
+                </div>
+              )
+            }
+
+            return (
+              <Link
+                key={i}
+                href={link.address}
+                onClick={() => setShowMenu(false)}
+              >
+                <p className="text-white text-[24px] leading-[48px]">
+                  {link.label}
+                  {link.imgSrc && (
+                    <Image
+                      src={link.imgSrc}
+                      alt="img"
+                      width={20}
+                      height={20}
+                      className="ml-1"
+                    />
+                  )}
+                </p>
+              </Link>
+            )
+          })}
         </div>
         <div className="flex flex-col gap-6 justify-center items-center">
           <SoundButton />

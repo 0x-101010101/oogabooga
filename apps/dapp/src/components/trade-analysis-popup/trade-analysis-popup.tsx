@@ -4,7 +4,9 @@ import { useRef } from 'react'
 import { Logo } from '@/components/imgs/logo'
 import RoutesVsReceiptComparison from '@/components/trade-analysis-popup/routes-vs-receipt-comparison'
 import SwapResultCaption from '@/components/trade-analysis-popup/swap-result-caption'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { usePageSize } from '@/hooks/use-page-size'
+import { isBeraChain } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 
@@ -24,7 +26,12 @@ const TradeAnalysisPopup = () => {
       open={isTradeAnalysisModalVisible}
       onOpenChange={setIsTradeAnalysisModalVisible}
     >
-      <DialogContent className=" bg-mainblack border-none lg:min-w-[1058px]">
+      <DialogContent
+        className=" bg-mainblack border-none"
+        style={{
+          minWidth: isBeraChain(DEFAULT_CHAIN_ID) ? 1058 : 840,
+        }}
+      >
         <DialogHeader className="text-white text-left">
           <DialogTitle className="text-medium text-white text-[26px] ">
             <div className="flex flex-row gap-2 items-center">

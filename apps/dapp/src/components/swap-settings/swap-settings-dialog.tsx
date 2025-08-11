@@ -22,9 +22,14 @@ import { useOBPersistedStore } from '@/store/persisted-store'
 type SwapSettingsDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
+  isMetaAggregator: boolean
 }
 
-const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
+const SwapSettingsDialog = ({
+  open,
+  setOpen,
+  isMetaAggregator,
+}: SwapSettingsDialogProps) => {
   const liquidityProviders = useOBPersistedStore.use.liquidityProviders()
   const selectedLiquidityProviders =
     useOBPersistedStore.use.selectedLiquidityProviders()
@@ -82,7 +87,7 @@ const SwapSettingsDialog = ({ open, setOpen }: SwapSettingsDialogProps) => {
 
         {CONFIG.IS_GASLESS_TX_ENABLED && <GaslessSettings />}
 
-        <LiquidityProviders />
+        {!isMetaAggregator && <LiquidityProviders />}
 
         {/*<RpcSettings />*/}
 

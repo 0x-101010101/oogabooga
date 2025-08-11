@@ -4,11 +4,11 @@ import { formatEther } from 'viem'
 import { getPriceGasData } from '@/api/ob-api/ob-api'
 import { TRADE_DATA_POLLING_INTERVAL } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
-import { useBeraPrice } from './use-bera-price'
+import { useNativePrice } from './use-native-price'
 
 export const useEstimateGasCost = (gasCost: bigint | undefined) => {
   const { chainIdKey } = useObConfig()
-  const { beraPrice, isFetching: isBeraPriceFetching } = useBeraPrice()
+  const { nativePrice, isFetching: isBeraPriceFetching } = useNativePrice()
 
   const { data, error, isFetching } = useQuery({
     queryKey: ['GasFeesQueryKey', chainIdKey],
@@ -17,9 +17,9 @@ export const useEstimateGasCost = (gasCost: bigint | undefined) => {
   })
 
   const estimatedGasCost = useMemo(() => {
-    if (!gasCost || !data || !beraPrice) return undefined
-    return Number(formatEther(gasCost * BigInt(data.gasPrice))) * beraPrice
-  }, [gasCost, data, beraPrice])
+    if (!gasCost || !data || !nativePrice) return undefined
+    return Number(formatEther(gasCost * BigInt(data.gasPrice))) * nativePrice
+  }, [gasCost, data, nativePrice])
 
   const estimatedGasAmount = useMemo(() => {
     if (error || !gasCost || !estimatedGasCost) return undefined

@@ -1,4 +1,4 @@
-import { hyperEvm, toLowerCaseAddress } from '@oogabooga/core'
+import { toLowerCaseAddress } from '@oogabooga/core'
 import * as Sentry from '@sentry/nextjs'
 import type { DefaultError } from '@tanstack/query-core'
 import { readContracts } from '@wagmi/core'
@@ -16,7 +16,7 @@ import {
   parseAbi,
   slice,
 } from 'viem'
-import { arbitrum, arbitrumSepolia, berachain } from 'viem/chains'
+import { berachain } from 'viem/chains'
 import type { Token, TokenPricesResult } from '@/api/ob-api/types'
 import { config } from '@/components/providers/providers'
 import {
@@ -26,7 +26,11 @@ import {
   WRAPPED_NATIVE_TOKEN_ADDRESS,
 } from '@/config/env'
 import { ROUTER_ERROR_ABI } from '@/lib/abi/route-event-abi'
-import { EPSILON, EXCLUDED_ERROR_MESSAGES } from '@/lib/constants/constants'
+import {
+  chainExplorers,
+  EPSILON,
+  EXCLUDED_ERROR_MESSAGES,
+} from '@/lib/constants/constants'
 import type { PriceData, Signature } from '@/lib/types'
 
 export function cn(...inputs: ClassValue[]) {
@@ -213,27 +217,12 @@ export const getExplorerLink = (
   type: 'address' | 'hash',
   chainId: number | undefined,
 ): string => {
-  let explorerLink = ''
-  const curChainId = Number(chainId)
-  if (curChainId === hyperEvm.id) {
-    explorerLink = 'https://hyperevmscan.io'
-  } else if (curChainId === arbitrum.id) {
-    explorerLink = arbitrum.blockExplorers.default.url
-  } else if (curChainId === arbitrumSepolia.id) {
-    explorerLink = arbitrumSepolia.blockExplorers.default.url
-  } else if (curChainId === berachain.id) {
-    explorerLink = berachain.blockExplorers.default.url
-  } else {
-    if (DEFAULT_CHAIN.blockExplorers?.default.url) {
-      explorerLink = DEFAULT_CHAIN.blockExplorers?.default.url
-    } else return '#'
-  }
+  const explorerLink =
+    chainExplorers[chainId ?? DEFAULT_CHAIN_ID] ??
+    DEFAULT_CHAIN.blockExplorers?.default.url ??
+    '#'
 
-  if (type === 'address') {
-    return `${explorerLink}/address/${address}`
-  }
-
-  return `${explorerLink}/tx/${address}`
+  return `${explorerLink}/${type === 'hash' ? 'tx' : 'address'}/${address}`
 }
 
 export const getErrorArray = (error: DefaultError | null) =>
@@ -456,3 +445,10 @@ export const formatTinyAmount = (
 
 export const isBeraChain = (chainId: number | undefined) =>
   chainId === berachain.id
+
+export const formatPriceImpact = (priceImpact: number | undefined) => {
+  const priceImpactValue = -1 * Number(priceImpact)
+  return (
+    ((priceImpactValue ?? 0) > 0 ? '+' : '') + formatPercent(priceImpactValue)
+  )
+}

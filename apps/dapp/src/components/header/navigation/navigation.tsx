@@ -18,6 +18,7 @@ export function Navigation() {
             key={i}
             address={link.address}
             active={isActive}
+            disabled={link.disabled}
             text={link.label}
             imgSrc={link.imgSrc}
             dropDownContent={link.dropDownContent}

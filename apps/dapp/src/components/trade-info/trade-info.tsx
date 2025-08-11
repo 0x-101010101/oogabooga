@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import type { MetaAggTradeData } from '@/app/meta-aggregator/hooks/use-meta-agg-trade-data'
 import InfoTooltip from '@/components/info-tooltip/info-tooltip'
 import type { TradeData } from '@/hooks/trade-data/use-trade-data'
 import { useFeeAmount } from '@/hooks/use-fee-amount'
@@ -5,7 +7,7 @@ import { useSwapFormContext } from '@/hooks/use-swap-form-context'
 import { TRADE_INFO_TOOlTIPS } from '@/lib/constants/constants'
 import {
   formatBigIntTokenAmount,
-  formatPercent,
+  formatPriceImpact,
   formatUsd,
   roundAmount,
 } from '@/lib/utils'
@@ -14,7 +16,8 @@ import { useOBStore } from '@/store/store'
 import { Skeleton } from '../ui/skeleton'
 
 type TradeInfoProps = {
-  tradeData?: TradeData
+  obTradeData?: TradeData
+  metaAggTradeData?: MetaAggTradeData
   estimatedGasCost: number | undefined
   isLoading: boolean
 }
@@ -24,10 +27,15 @@ const BASIS_POINTS = 10000
 const PERCENTAGE_TO_BASIS_POINTS = 100
 
 const TradeInfo = ({
-  tradeData,
+  obTradeData,
+  metaAggTradeData,
   estimatedGasCost,
   isLoading,
 }: TradeInfoProps) => {
+  const tradeData = useMemo(
+    () => obTradeData ?? metaAggTradeData,
+    [obTradeData, metaAggTradeData],
+  )
   const swapForm = useSwapFormContext()
   const toTokenStyledAmount = swapForm.watch('toTokenStyledAmount')
 
@@ -38,9 +46,7 @@ const TradeInfo = ({
 
   const isTokenAmount = !!toTokenStyledAmount && toTokenStyledAmount !== '0'
 
-  const priceImpact = isTokenAmount
-    ? -1 * Number(tradeData?.priceImpact)
-    : undefined
+  const priceImpact = isTokenAmount ? Number(tradeData?.priceImpact) : undefined
 
   const minAmountOut = tradeData?.hasExecutionArgs
     ? formatBigIntTokenAmount(
@@ -98,9 +104,7 @@ const TradeInfo = ({
         {isFetching ? (
           <Skeleton className="w-[40px] h-[15px]" />
         ) : (
-          <p>
-            {((priceImpact ?? 0) > 0 ? '+' : '') + formatPercent(priceImpact)}
-          </p>
+          <p>{formatPriceImpact(priceImpact)}</p>
         )}
       </div>
       <div className="flex justify-between">

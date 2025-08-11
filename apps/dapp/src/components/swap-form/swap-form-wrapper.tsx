@@ -20,7 +20,7 @@ const SwapFormWrapper = () => {
         <div className="flex flex-col gap-1 px-2">
           <div className="flex flex-col lg:flex-row gap-3">
             <SwapForm
-              tradeData={tradeData}
+              obTradeData={tradeData}
               isTradeDataLoading={isParamsChangedFetching}
               gasEstimation={gasEstimation}
               isFetching={isFetching || isLoading}

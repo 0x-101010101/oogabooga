@@ -11,6 +11,7 @@ type NavigationLinkProps = {
   address: string
   text: string
   active?: boolean
+  disabled?: boolean
   classes?: string
   imgSrc?: string
   imgSize?: number
@@ -22,6 +23,7 @@ const NavigationLink = ({
   address,
   active,
   text,
+  disabled = false,
   classes,
   imgSrc,
   imgSize,
@@ -30,12 +32,19 @@ const NavigationLink = ({
 }: NavigationLinkProps) => {
   const pathname = usePathname()
 
-  if (dropDownContent)
+  const baseClasses = `${classes ? `${classes} ` : ''}px-3 text-sm`
+  const disabledClasses = disabled
+    ? 'text-gray-400 cursor-not-allowed opacity-50'
+    : `${active ? 'text-white' : 'text-mainblack-foreground'} hover:text-white cursor-pointer`
+
+  if (dropDownContent) {
+    if (disabled) {
+      return <span className={`${baseClasses} ${disabledClasses}`}>{text}</span>
+    }
+
     return (
       <HoverCard openDelay={0}>
-        <HoverCardTrigger
-          className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
-        >
+        <HoverCardTrigger className={`${baseClasses} ${disabledClasses}`}>
           {text}
         </HoverCardTrigger>
         <HoverCardContent side="bottom" className="min-w-[120px]">
@@ -48,7 +57,7 @@ const NavigationLink = ({
                   ? () => window.location.reload()
                   : undefined
               }
-              className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+              className={`${baseClasses} ${active ? 'text-white' : 'text-mainblack-foreground'} hover:text-white cursor-pointer`}
             >
               {item.label}
             </Link>
@@ -56,6 +65,24 @@ const NavigationLink = ({
         </HoverCardContent>
       </HoverCard>
     )
+  }
+
+  if (disabled) {
+    return (
+      <span className={`${baseClasses} ${disabledClasses}`}>
+        {text}
+        {imgSrc && (
+          <Image
+            src={imgSrc}
+            alt="Ooga Bucks"
+            width={imgSize ?? 20}
+            height={imgSize ?? 20}
+            className={`ml-1 ${imgClasses}`}
+          />
+        )}
+      </span>
+    )
+  }
 
   return (
     <Link
@@ -63,7 +90,7 @@ const NavigationLink = ({
       onClick={
         pathname === address ? () => window.location.reload() : undefined
       }
-      className={`${classes ? `${classes} ` : ''}${active ? 'text-white' : 'text-mainblack-foreground'} px-3 hover:text-white cursor-pointer text-sm`}
+      className={`${baseClasses} ${disabledClasses}`}
     >
       {text}
       {imgSrc && (

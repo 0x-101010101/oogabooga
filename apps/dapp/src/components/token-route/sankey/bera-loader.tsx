@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { isBeraChain } from '@/lib/utils'
 
 const BeraLoader = () => {
   return (
@@ -6,7 +8,7 @@ const BeraLoader = () => {
       className={`flex flex-col justify-center items-center w-full h-full min-w-[550px] min-h-[300px] xl:min-w-[740px] xl:min-h-[400px]`}
     >
       <Image
-        src="/animations/bera-loading.gif"
+        src={`/animations/bera-loading${isBeraChain(DEFAULT_CHAIN_ID) ? '' : '-hl'}.gif`}
         alt="Calculating bera"
         width={500}
         height={250}

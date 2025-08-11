@@ -1,17 +1,19 @@
 import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
 import type { Hash } from 'viem'
 import { create } from 'zustand'
-import type { Token, TradeToken } from '@/api/ob-api/types'
+import type { AggregatorMeta, Token, TradeToken } from '@/api/ob-api/types'
 import type { DcaControlTypes } from '@/app/twap/lib/types'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants/constants'
 import { getThemeByChainId, getThemeClassName } from '@/lib/theme'
 import type {
+  AggregatorQuote,
   AppTheme,
   Competitor,
   PermitData,
   PriceData,
   Route,
+  StreamAggregatorQuote,
   SwapReceipt,
   TokenAmountControlTypes,
 } from '@/lib/types'
@@ -41,6 +43,14 @@ interface OBState {
   isFrozenTradeData: boolean
   isRefreshing: boolean
   theme: AppTheme
+  selectedAggregatorId: string | null
+  aggregatorsQuote: {
+    [aggregator: string]: AggregatorQuote
+  } | null
+  aggregatorsMeta: AggregatorMeta[]
+  showZeroFeesPopup: boolean
+  isUserOutOfTab: boolean
+  disableForm: boolean
 }
 
 type OBAction = {
@@ -68,6 +78,14 @@ type OBAction = {
   setTheme: (theme: AppTheme) => void
   getThemeClassName: () => string
   initializeTheme: () => void
+  setSelectedAggregatorId: (aggregatorId: string | null) => void
+  setAggregatorQuote: (data: StreamAggregatorQuote) => void
+  removeAllAggregatorQuotes: () => void
+  removeOldAggregatorQuotes: (timestamp: number) => void
+  setAggregatorsMeta: (aggregatorsMeta: AggregatorMeta[]) => void
+  setShowZeroFeesPopup: (show: boolean) => void
+  setIsUserOutOfTab: (isUserOutOfTab: boolean) => void
+  setDisableForm: (disable: boolean) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -94,8 +112,66 @@ export const useStore = create<OBState & OBAction>(
       isFrozenTradeData: false,
       isRefreshing: false,
       theme: getThemeByChainId(DEFAULT_CHAIN_ID),
+      selectedAggregatorId: null,
+      aggregatorsQuote: null,
+      aggregatorsMeta: [],
+      showZeroFeesPopup: false,
+      isUserOutOfTab: false,
+      disableForm: false,
 
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
+      setDisableForm: (disable: boolean) =>
+        set(() => ({ disableForm: disable })),
+      setIsUserOutOfTab: (isUserOutOfTab: boolean) =>
+        set(() => ({ isUserOutOfTab })),
+      setShowZeroFeesPopup: (show: boolean) =>
+        set(() => ({ showZeroFeesPopup: show })),
+      setAggregatorsMeta: (aggregatorsMeta: AggregatorMeta[]) =>
+        set(() => ({ aggregatorsMeta })),
+      setAggregatorQuote: (data: StreamAggregatorQuote) => {
+        set((state) => {
+          const currentQuote = state.aggregatorsQuote?.[data.aggregator]
+
+          if (!currentQuote || data.timestamp > currentQuote.timestamp) {
+            return {
+              aggregatorsQuote: {
+                ...state.aggregatorsQuote,
+                [data.aggregator]: {
+                  quote: data.quote,
+                  timestamp: data.timestamp,
+                },
+              },
+            }
+          }
+
+          return state
+        })
+      },
+      removeAllAggregatorQuotes: () => {
+        set(() => ({ aggregatorsQuote: null }))
+      },
+      removeOldAggregatorQuotes: (timestamp: number) => {
+        set((state) => {
+          if (!state.aggregatorsQuote) {
+            return state
+          }
+
+          const updatedQuotes: { [aggregator: string]: AggregatorQuote } = {}
+
+          for (const [aggregator, quote] of Object.entries(
+            state.aggregatorsQuote,
+          )) {
+            if (quote.timestamp >= timestamp) {
+              updatedQuotes[aggregator] = quote
+            }
+          }
+
+          return {
+            aggregatorsQuote:
+              Object.keys(updatedQuotes).length > 0 ? updatedQuotes : null,
+          }
+        })
+      },
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),
       setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
@@ -170,6 +246,8 @@ export const useStore = create<OBState & OBAction>(
         const theme = getThemeByChainId(DEFAULT_CHAIN_ID)
         get().setTheme(theme)
       },
+      setSelectedAggregatorId: (selectedAggregatorId: string | null) =>
+        set(() => ({ selectedAggregatorId })),
     }) as const,
 )
 

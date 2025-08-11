@@ -1,3 +1,4 @@
+import type { AggApi } from '@oogabooga/aggregator-api/types'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
@@ -53,6 +54,27 @@ const getGasClient = (chainId: SupportedChainIds) => {
 const getTwapClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
   return treaty<TwapAPI>(currentApiBaseUrl)
+}
+
+const getAggregatorClient = (chainId: SupportedChainIds) => {
+  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
+
+  return treaty<AggApi>(currentApiBaseUrl)
+}
+
+export const getAggregators = async (chainId: SupportedChainIds) => {
+  const aggregatorClient = getAggregatorClient(chainId)
+  const { data, error } = await aggregatorClient.aggregator.aggregators.get()
+
+  if (error) {
+    throw error
+  }
+
+  if (!data) {
+    throw new Error('Aggregators empty response')
+  }
+
+  return data
 }
 
 export const getTokenList = async (

@@ -1,6 +1,6 @@
 import { hyperEvm } from '@oogabooga/core'
 import { zeroAddress } from 'viem'
-import { berachain } from 'viem/chains'
+import { arbitrum, arbitrumSepolia, berachain } from 'viem/chains'
 import type { Token } from '@/api/ob-api/types'
 import type { TabItem } from '@/components/swap-settings/tabs/settings-tabs'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
@@ -74,14 +74,14 @@ export const TOAST_LABELS: Record<
 export const DEFAULT_FROM_TOKEN = (
   DEFAULT_CHAIN_ID === hyperEvm.id
     ? {
-        decimals: 18,
-        symbol: 'HYPE',
-        name: 'Hyperliquid',
-        isNative: true,
-        address: zeroAddress,
-        tokenURI: '/hyper-logos/hype.png',
-        tags: ['bluechip'],
-        onTwap: false,
+        decimals: 6,
+        symbol: 'USD₮0',
+        name: 'USD₮0',
+        isNative: false,
+        tokenURI: '/hyper-logos/usdt0.svg',
+        address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+        tags: ['stablecoins'],
+        onTwap: true,
       }
     : {
         decimals: 18,
@@ -120,14 +120,14 @@ export const HONEY_TOKEN = {
 export const DEFAULT_TO_TOKEN = (
   DEFAULT_CHAIN_ID === hyperEvm.id
     ? {
-        decimals: 6,
-        symbol: 'USD₮0',
-        name: 'USD₮0',
-        isNative: false,
-        tokenURI: '/hyper-logos/usdt0.svg',
-        address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
-        tags: ['stablecoins'],
-        onTwap: true,
+        decimals: 18,
+        symbol: 'HYPE',
+        name: 'Hyperliquid',
+        isNative: true,
+        address: zeroAddress,
+        tokenURI: '/hyper-logos/hype.png',
+        tags: ['bluechip'],
+        onTwap: false,
       }
     : {
         decimals: 18,
@@ -253,3 +253,12 @@ export const BREAKPOINTS: { [key in Breakpoints]: number } = {
 export const DEFAULT_HEADER_MESSAGE = 'Notification'
 
 export type SortingType = 'asc' | 'desc'
+
+export const HYPER_EVM_EXPLORER_LINK = 'https://hyperevmscan.io'
+
+export const chainExplorers: Record<number, string | undefined> = {
+  [hyperEvm.id]: HYPER_EVM_EXPLORER_LINK,
+  [arbitrum.id]: arbitrum.blockExplorers.default.url,
+  [arbitrumSepolia.id]: arbitrumSepolia.blockExplorers.default.url,
+  [berachain.id]: berachain.blockExplorers.default.url,
+}

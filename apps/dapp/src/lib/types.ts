@@ -163,3 +163,19 @@ export enum AppTheme {
   BERACHAIN = 'berachain',
   HYPERLIQUID = 'hyperliquid',
 }
+
+export type AggregatorQuote = {
+  timestamp: number
+  quote: any
+}
+
+export type StreamAggregatorQuote = {
+  aggregator: string
+  quote: any
+  timestamp: number
+}
+
+export type LinkNotification = {
+  href: string
+  text: string
+}

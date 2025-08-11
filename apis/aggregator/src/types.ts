@@ -1,6 +1,7 @@
 import { type Static, t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
 import { ChainId } from '@oogabooga/graph'
 import { CHAIN_ID } from './config'
+import type { AggregatorAPI } from './index.ts'
 
 export const aggregatorIds = [
   'hyperBloom',
@@ -54,3 +55,5 @@ export type ChainAggregators<T extends ChainId = ChainId> =
   T extends keyof typeof AGGREGATORS_BY_CHAIN
     ? (typeof AGGREGATORS_BY_CHAIN)[T][number]
     : never
+
+export type AggApi = AggregatorAPI

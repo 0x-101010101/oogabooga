@@ -9,6 +9,7 @@ import NotificationBanner from '@/components/notification-banner/notification-ba
 import { Providers } from '@/components/providers/providers'
 import TradeAnalysisPopup from '@/components/trade-analysis-popup/trade-analysis-popup'
 import { Toaster } from '@/components/ui/toaster'
+import ZeroFeesPopup from '@/components/zero-fees-popup/zero-fees-popup'
 import { SITE_METADATA } from '@/lib/constants/metadata'
 import { getCurrentThemeClassName } from '@/lib/theme'
 
@@ -30,6 +31,7 @@ export default function RootLayout({
             <Header />
             {children}
             <Footer />
+            <ZeroFeesPopup />
           </div>
           <Toaster />
           <NotificationBanner />

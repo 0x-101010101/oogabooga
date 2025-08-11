@@ -1,21 +1,28 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
+import type { Address, Hash } from 'viem'
 import { useSendSwapTransaction } from '@/hooks/swap/use-send-swap-transaction'
 import { useSwapErrorToast } from '@/hooks/swap/use-swap-error-toast'
 import { useObSound } from '@/hooks/use-ob-sound'
 import { logger } from '@/lib/pino'
+import type { Competitor } from '@/lib/types'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
-import type { TradeData } from '../trade-data/use-trade-data'
 
 type UseSwapProps = {
-  tradeData?: TradeData
+  txData?: {
+    routerAddr: Address
+    calldata: Hash
+    value?: bigint
+  }
   estimatedGasAmount: bigint | undefined
   refetchAllowance: () => void
+  competitors: Competitor[]
 }
 
 export const useSwapTransaction = ({
-  tradeData,
+  txData,
+  competitors,
   estimatedGasAmount,
   refetchAllowance,
 }: UseSwapProps) => {
@@ -58,17 +65,15 @@ export const useSwapTransaction = ({
   }, [error])
 
   const swap = () => {
-    if (estimatedGasAmount && tradeData?.hasExecutionArgs) {
-      // Add extra 10% of gas to the transaction to prevent it from failing
-      // Odd behaviour not sure why gas deviates on berachain
+    if (estimatedGasAmount && txData) {
       sendSwapTransaction(
         {
-          to: tradeData.routerAddr,
-          data: tradeData.routerArgs?.txdata,
-          value: tradeData.routerArgs?.value ?? 0n,
+          to: txData.routerAddr,
+          data: txData.calldata,
+          value: txData.value ?? 0n,
           gas: estimatedGasAmount,
         },
-        tradeData?.competitors,
+        competitors,
         fromToken,
         toToken,
         {},
