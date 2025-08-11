@@ -21,7 +21,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/public-api": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -63,7 +63,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
         "ioredis": "5.7.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -78,7 +78,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/gas-estimator": "workspace:*",
         "@oogabooga/graph": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -99,7 +99,7 @@
         "bignumber.js": "^9.1.2",
         "drizzle-orm": "0.41.0",
         "node-cache": "5.1.2",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -115,7 +115,7 @@
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "drizzle-orm": "0.41.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -129,7 +129,7 @@
         "@oogabooga/ponder": "workspace:*",
         "hono": "4.8.12",
         "ponder": "0.12.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -143,7 +143,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/router": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/token-list-api": "workspace:*",
@@ -158,7 +158,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/router": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -174,7 +174,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/extractor-api": "workspace:*",
@@ -192,7 +192,7 @@
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/tokens": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -209,7 +209,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/tokens": "workspace:*",
         "jimp": "1.6.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -223,7 +223,7 @@
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "oauth-1.0a": "^2.2.6",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -237,7 +237,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/twap": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -261,7 +261,7 @@
         "sharp": "0.34.3",
         "tailwind-merge": "^3.0.0",
         "tailwindcss-animate": "^1.0.7",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
         "zustand": "^5.0.0",
       },
       "devDependencies": {
@@ -334,7 +334,7 @@
         "sharp": "0.34.3",
         "tailwind-merge": "^3.0.0",
         "tailwindcss-animate": "^1.0.7",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
         "wagmi": "2.16.2",
         "zustand": "4.5.7",
       },
@@ -394,7 +394,7 @@
         "@oogabooga/swap-helper": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
         "drizzle-orm": "0.41.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -405,7 +405,7 @@
       "dependencies": {
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -416,7 +416,7 @@
       "dependencies": {
         "@oogabooga/config-manager": "workspace:*",
         "@oogabooga/core": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/core": "workspace:*",
@@ -430,7 +430,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/swap-helper": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -458,7 +458,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/swap-helper": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -472,7 +472,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
         "twitter-api-v2": "1.24.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -490,7 +490,7 @@
         "bignumber.js": "^9.1.2",
         "graphql-request": "^7.1.2",
         "luxon": "^3.5.0",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -533,7 +533,7 @@
       "dependencies": {
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -552,7 +552,7 @@
         "pino": "9.6.0",
         "radash": "12.1.1",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
         "zod": "3.25.76",
       },
       "devDependencies": {
@@ -567,7 +567,7 @@
         "@neondatabase/serverless": "1.0.0",
         "drizzle-orm": "0.41.0",
         "postgres": "3.4.7",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -588,7 +588,7 @@
         "jsbi": "^4.3.0",
         "jsonrepair": "3.13.0",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@tsconfig/node18": "18.2.4",
@@ -600,7 +600,7 @@
       "dependencies": {
         "@oogabooga/core": "workspace:*",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -618,7 +618,7 @@
         "seedrandom": "3.0.5",
         "serialijse": "0.3.0",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@tsconfig/node18": "18.2.4",
@@ -634,7 +634,7 @@
       "dependencies": {
         "drizzle-orm": "0.41.0",
         "ponder": "0.12.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -648,7 +648,7 @@
         "@oogabooga/graph": "workspace:*",
         "ioredis": "5.7.0",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
         "workerpool": "9.3.3",
       },
       "devDependencies": {
@@ -662,7 +662,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -675,7 +675,7 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -689,7 +689,7 @@
         "@oogabooga/graph": "workspace:*",
         "brahma-console-kit": "^1.0.16",
         "tiny-invariant": "1.3.3",
-        "viem": "2.33.2",
+        "viem": "2.33.3",
       },
       "devDependencies": {
         "@oogabooga/typescript-config": "workspace:*",
@@ -4512,7 +4512,7 @@
 
     "victory-vendor": ["victory-vendor@36.9.2", "", { "dependencies": { "@types/d3-array": "^3.0.3", "@types/d3-ease": "^3.0.0", "@types/d3-interpolate": "^3.0.1", "@types/d3-scale": "^4.0.2", "@types/d3-shape": "^3.1.0", "@types/d3-time": "^3.0.0", "@types/d3-timer": "^3.0.0", "d3-array": "^3.1.6", "d3-ease": "^3.0.1", "d3-interpolate": "^3.0.1", "d3-scale": "^4.0.2", "d3-shape": "^3.1.0", "d3-time": "^3.0.0", "d3-timer": "^3.0.1" } }, "sha512-PnpQQMuxlwYdocC8fIJqVXvkeViHYzotI+NJrCuav0ZYFoq912ZHBk3mCeuj+5/VpodOjPe1z0Fk2ihgzlXqjQ=="],
 
-    "viem": ["viem@2.33.2", "", { "dependencies": { "@noble/curves": "1.9.2", "@noble/hashes": "1.8.0", "@scure/bip32": "1.7.0", "@scure/bip39": "1.6.0", "abitype": "1.0.8", "isows": "1.0.7", "ox": "0.8.6", "ws": "8.18.2" }, "peerDependencies": { "typescript": ">=5.0.4" }, "optionalPeers": ["typescript"] }, "sha512-/720OaM4dHWs8vXwNpyet+PRERhPaW+n/1UVSCzyb9jkmwwVfaiy/R6YfCFb4v+XXbo8s3Fapa3DM5yCRSkulA=="],
+    "viem": ["viem@2.33.3", "", { "dependencies": { "@noble/curves": "1.9.2", "@noble/hashes": "1.8.0", "@scure/bip32": "1.7.0", "@scure/bip39": "1.6.0", "abitype": "1.0.8", "isows": "1.0.7", "ox": "0.8.6", "ws": "8.18.2" }, "peerDependencies": { "typescript": ">=5.0.4" }, "optionalPeers": ["typescript"] }, "sha512-aWDr6i6r3OfNCs0h9IieHFhn7xQJJ8YsuA49+9T5JRyGGAkWhLgcbLq2YMecgwM7HdUZpx1vPugZjsShqNi7Gw=="],
 
     "vite": ["vite@5.4.14", "", { "dependencies": { "esbuild": "^0.21.3", "postcss": "^8.4.43", "rollup": "^4.20.0" }, "optionalDependencies": { "fsevents": "~2.3.3" }, "peerDependencies": { "@types/node": "^18.0.0 || >=20.0.0", "less": "*", "lightningcss": "^1.21.0", "sass": "*", "sass-embedded": "*", "stylus": "*", "sugarss": "*", "terser": "^5.4.0" }, "optionalPeers": ["@types/node", "less", "lightningcss", "sass", "sass-embedded", "stylus", "sugarss", "terser"], "bin": { "vite": "bin/vite.js" } }, "sha512-EK5cY7Q1D8JNhSaPKVK4pwBFvaTmZxEnoKXLG/U9gmdDcihQGNzFlgIvaxezFR4glP1LsuiedwMBqCXH3wZccA=="],
 
@@ -4734,6 +4734,8 @@
 
     "@base-org/account/preact": ["preact@10.24.2", "", {}, "sha512-1cSoF0aCC8uaARATfrlz4VCBqE8LwZwRfLgkxJOQwAlQt6ayTmi0D9OF7nXid1POI5SZidFuG9CnlXbDfLqY/Q=="],
 
+    "@base-org/account/viem": ["viem@2.33.2", "", { "dependencies": { "@noble/curves": "1.9.2", "@noble/hashes": "1.8.0", "@scure/bip32": "1.7.0", "@scure/bip39": "1.6.0", "abitype": "1.0.8", "isows": "1.0.7", "ox": "0.8.6", "ws": "8.18.2" }, "peerDependencies": { "typescript": ">=5.0.4" }, "optionalPeers": ["typescript"] }, "sha512-/720OaM4dHWs8vXwNpyet+PRERhPaW+n/1UVSCzyb9jkmwwVfaiy/R6YfCFb4v+XXbo8s3Fapa3DM5yCRSkulA=="],
+
     "@bundled-es-modules/cookie/cookie": ["cookie@0.7.2", "", {}, "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w=="],
 
     "@bundled-es-modules/tough-cookie/tough-cookie": ["tough-cookie@4.1.4", "", { "dependencies": { "psl": "^1.1.33", "punycode": "^2.1.1", "universalify": "^0.2.0", "url-parse": "^1.5.3" } }, "sha512-Loo5UUvLD9ScZ6jh8beX1T6sO1w2/MpCRpEP7V280GKMVUQ0Jzar2U3UJPsrdbziLEMMhu3Ujnq//rhiFuIeag=="],
@@ -4813,6 +4815,8 @@
     "@jridgewell/source-map/@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.25", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-vNk6aEwybGtawWmy/PzwnGDOjCkLWSD2wqvjGGAgOAwCGWySYXfYoxt00IJkTF+8Lb57DwOb3Aa0o9CApepiYQ=="],
 
     "@lifi/sdk/@noble/curves": ["@noble/curves@1.9.6", "", { "dependencies": { "@noble/hashes": "1.8.0" } }, "sha512-GIKz/j99FRthB8icyJQA51E8Uk5hXmdyThjgQXRKiv9h0zeRlzSCLIzFw6K1LotZ3XuB7yzlf76qk7uBmTdFqA=="],
+
+    "@lifi/sdk/viem": ["viem@2.33.2", "", { "dependencies": { "@noble/curves": "1.9.2", "@noble/hashes": "1.8.0", "@scure/bip32": "1.7.0", "@scure/bip39": "1.6.0", "abitype": "1.0.8", "isows": "1.0.7", "ox": "0.8.6", "ws": "8.18.2" }, "peerDependencies": { "typescript": ">=5.0.4" }, "optionalPeers": ["typescript"] }, "sha512-/720OaM4dHWs8vXwNpyet+PRERhPaW+n/1UVSCzyb9jkmwwVfaiy/R6YfCFb4v+XXbo8s3Fapa3DM5yCRSkulA=="],
 
     "@lifi/types/viem": ["viem@2.33.1", "", { "dependencies": { "@noble/curves": "1.9.2", "@noble/hashes": "1.8.0", "@scure/bip32": "1.7.0", "@scure/bip39": "1.6.0", "abitype": "1.0.8", "isows": "1.0.7", "ox": "0.8.1", "ws": "8.18.2" }, "peerDependencies": { "typescript": ">=5.0.4" }, "optionalPeers": ["typescript"] }, "sha512-++Dkj8HvSOLPMKEs+ZBNNcWbBRlUHcXNWktjIU22hgr6YmbUldV1sPTGLZa6BYRm06WViMjXj6HIsHt8rD+ZKQ=="],
 
@@ -5768,6 +5772,10 @@
 
     "@base-org/account/ox/@scure/bip39": ["@scure/bip39@1.5.4", "", { "dependencies": { "@noble/hashes": "~1.7.1", "@scure/base": "~1.2.4" } }, "sha512-TFM4ni0vKvCfBpohoh+/lY05i9gRbSwXWngAsF4CABQxoaOHijxuaZ2R6cStDQ5CHtHO9aGJTr4ksVJASRRyMA=="],
 
+    "@base-org/account/viem/@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
+
+    "@base-org/account/viem/ox": ["ox@0.8.6", "", { "dependencies": { "@adraffy/ens-normalize": "^1.11.0", "@noble/ciphers": "^1.3.0", "@noble/curves": "^1.9.1", "@noble/hashes": "^1.8.0", "@scure/bip32": "^1.7.0", "@scure/bip39": "^1.6.0", "abitype": "^1.0.8", "eventemitter3": "5.0.1" }, "peerDependencies": { "typescript": ">=5.4.0" }, "optionalPeers": ["typescript"] }, "sha512-eiKcgiVVEGDtEpEdFi1EGoVVI48j6icXHce9nFwCNM7CKG3uoCXKdr4TPhS00Iy1TR2aWSF1ltPD0x/YgqIL9w=="],
+
     "@bundled-es-modules/tough-cookie/tough-cookie/punycode": ["punycode@2.3.1", "", {}, "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg=="],
 
     "@bundled-es-modules/tough-cookie/tough-cookie/universalify": ["universalify@0.2.0", "", {}, "sha512-CJ1QgKmNg3CwvAv/kOFmtnEN05f0D/cn9QntgNOQlQF9dgvVTHj3t+8JPdjqawCHk7V/KA+fbUqzZ9XWhcqPUg=="],
@@ -5841,6 +5849,8 @@
     "@isaacs/cliui/strip-ansi/ansi-regex": ["ansi-regex@6.1.0", "", {}, "sha512-7HSX4QQb4CspciLpVFwyRe79O3xsIZDDLER21kERQ71oaPodF8jL725AgJMFAYbooIqolJoRLuM81SpeUkpkvA=="],
 
     "@isaacs/cliui/wrap-ansi/ansi-styles": ["ansi-styles@6.2.1", "", {}, "sha512-bN798gFfQX+viw3R7yrGWRqnrN2oRkEkUjjl4JNn4E8GxxbjtG3FbrEIIY3l8/hrwUwIeCZvi4QuOTP4MErVug=="],
+
+    "@lifi/sdk/viem/@noble/curves": ["@noble/curves@1.9.2", "", { "dependencies": { "@noble/hashes": "1.8.0" } }, "sha512-HxngEd2XUcg9xi20JkwlLCtYwfoFw4JGkuZpT+WlsPD4gB/cxkvTD8fSsoAnphGZhFdZYKeQIPCuFlWPm1uE0g=="],
 
     "@lifi/types/viem/ox": ["ox@0.8.1", "", { "dependencies": { "@adraffy/ens-normalize": "^1.11.0", "@noble/ciphers": "^1.3.0", "@noble/curves": "^1.9.1", "@noble/hashes": "^1.8.0", "@scure/bip32": "^1.7.0", "@scure/bip39": "^1.6.0", "abitype": "^1.0.8", "eventemitter3": "5.0.1" }, "peerDependencies": { "typescript": ">=5.4.0" }, "optionalPeers": ["typescript"] }, "sha512-e+z5epnzV+Zuz91YYujecW8cF01mzmrUtWotJ0oEPym/G82uccs7q0WDHTYL3eiONbTUEvcZrptAKLgTBD3u2A=="],
 
@@ -6423,6 +6433,8 @@
     "@base-org/account/ox/@scure/bip32/@scure/base": ["@scure/base@1.2.4", "", {}, "sha512-5Yy9czTO47mqz+/J8GM6GIId4umdCk1wc1q8rKERQulIoc8VP9pzDcghv10Tl2E7R96ZUx/PhND3ESYUQX8NuQ=="],
 
     "@base-org/account/ox/@scure/bip39/@scure/base": ["@scure/base@1.2.4", "", {}, "sha512-5Yy9czTO47mqz+/J8GM6GIId4umdCk1wc1q8rKERQulIoc8VP9pzDcghv10Tl2E7R96ZUx/PhND3ESYUQX8NuQ=="],
+
+    "@base-org/account/viem/ox/@noble/curves": ["@noble/curves@1.9.6", "", { "dependencies": { "@noble/hashes": "1.8.0" } }, "sha512-GIKz/j99FRthB8icyJQA51E8Uk5hXmdyThjgQXRKiv9h0zeRlzSCLIzFw6K1LotZ3XuB7yzlf76qk7uBmTdFqA=="],
 
     "@coinbase/wallet-sdk/ox/@scure/bip32/@scure/base": ["@scure/base@1.2.4", "", {}, "sha512-5Yy9czTO47mqz+/J8GM6GIId4umdCk1wc1q8rKERQulIoc8VP9pzDcghv10Tl2E7R96ZUx/PhND3ESYUQX8NuQ=="],
 

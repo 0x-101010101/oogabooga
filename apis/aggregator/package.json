@@ -30,7 +30,7 @@
     "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/gas-api": "workspace:*",
-    "viem": "2.33.2"
+    "viem": "2.33.3"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
