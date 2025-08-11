@@ -596,6 +596,25 @@ export function factoryRamsesV3(): FactoryV3 {
   }
 }
 
+export function factoryWinnieswap(): FactoryV3 {
+  return {
+    address: '0x76fD9D07d5e4D889CAbED96884F15f7ebdcd6B63',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Winnieswap,
+    feeSpacingMap: {
+      500: 10,
+      3000: 60,
+      10000: 200,
+    },
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash:
+        '0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54',
+    },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
 export function factoryValantisStHype(): FactoryValantis {
   return {
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,

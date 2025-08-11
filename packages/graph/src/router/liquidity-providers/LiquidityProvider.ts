@@ -43,6 +43,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Curve: 'Curve',
     sWBera: 'sWBera',
     Euler: 'Euler',
+    Winnieswap: 'Winnieswap',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     KodiakV2: 'KodiakV2',

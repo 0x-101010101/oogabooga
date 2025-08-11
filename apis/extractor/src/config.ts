@@ -55,6 +55,7 @@ import {
   factoryValantisKHype,
   factoryValantisStHype,
   factoryWeBera,
+  factoryWinnieswap,
   factoryWoofi,
   holdStationFactory,
   kodiakV2Factory,
@@ -98,13 +99,14 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: 400,
+      pollingInterval: 250,
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN), twinFactory()],
     factoryBrownFiV2: brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
+      factoryWinnieswap(),
     ],
     factoriesIzumi: [],
     factoriesAlgebra: [bullaFactory(ChainId.BERACHAIN)],
