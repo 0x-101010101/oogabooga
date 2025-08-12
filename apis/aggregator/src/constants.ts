@@ -5,6 +5,7 @@ export const LIQUID_SWAP_BASE_URL = 'https://api.liqd.ag'
 export const KYBERSWAP_BASE_URL = 'https://aggregator-api.kyberswap.com'
 export const OPEN_OCEAN_BASE_URL = 'https://open-api.openocean.finance/v4'
 export const BEBOP_BASE_URL = 'https://api.bebop.xyz'
+export const ENSO_BASE_URL = 'https://api.enso.finance'
 
 export const aggregatorInfo: Record<
   AggregatorId,
@@ -49,5 +50,10 @@ export const aggregatorInfo: Record<
     id: 'gluex',
     displayName: 'GlueX',
     logoUrl: 'https://assets-agg.oogabooga.io/gluex.svg',
+  },
+  enso: {
+    id: 'enso',
+    displayName: 'Enso',
+    logoUrl: 'https://assets-agg.oogabooga.io/enso.svg',
   },
 }

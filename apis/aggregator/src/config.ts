@@ -36,6 +36,7 @@ export const {
   GAS_API_URL,
   RPC_URL,
   LIFI_API_KEY,
+  ENSO_API_KEY,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
@@ -47,6 +48,7 @@ export const {
   GAS_API_URL: z.string().url(),
   RPC_URL: z.string().url(),
   LIFI_API_KEY: z.string(),
+  ENSO_API_KEY: z.string(),
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
@@ -65,6 +67,7 @@ export const AGGREGATOR_CODES = {
   OOGABOOGA: 7,
   BEBOP: 8,
   GLUEX: 9,
+  ENSO: 10,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -76,6 +79,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
   bebop: AGGREGATOR_CODES.BEBOP,
   gluex: AGGREGATOR_CODES.GLUEX,
+  enso: AGGREGATOR_CODES.ENSO,
 }
 
 // Alias for the aggregator command code

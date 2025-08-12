@@ -1,6 +1,7 @@
 import { ChainId } from '@oogabooga/graph'
 import {
   type AggregatorSupportedChainId,
+  ENSO_API_KEY,
   GLUEX_API_KEY,
   GLUEX_PID,
   HYPERBLOOM_API_KEY,
@@ -9,6 +10,7 @@ import {
 import type { ChainAggregators } from '../types'
 import type { AggregatorConnector } from './base'
 import { BebopConnector } from './bebop/connector'
+import { EnsoConnector } from './enso/connector'
 import { GlueXConnector } from './gluex/connector'
 import { HyperbloomConnector } from './hyperbloom/connector'
 import { KyberSwapConnector } from './kyberswap/connector'
@@ -37,6 +39,7 @@ export const CONNECTORS: Record<
     gluex: new GlueXConnector(GLUEX_API_KEY, GLUEX_PID, ChainId.HYPER_EVM),
     lifi: new LiFiConnector(ChainId.HYPER_EVM, LIFI_API_KEY),
     bebop: new BebopConnector(ChainId.HYPER_EVM),
+    enso: new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
   },
 }
 
