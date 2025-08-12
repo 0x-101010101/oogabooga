@@ -2,8 +2,12 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { CHAIN_ID } from '../config'
-import { getConnector, type SwapQuoteResponse } from '../connectors'
-import { isQuoteValid } from '../services/quote-simulator'
+import {
+  getConnector,
+  type QuoteWithGasAndPriceImpact,
+  type SwapQuoteResponse,
+} from '../connectors'
+import { getGasEstimate } from '../services/quote-simulator'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
@@ -92,21 +96,27 @@ async function createQuoteEvent(
     }
   }
 
-  const successfulQuote = quote as Extract<
-    SwapQuoteResponse,
-    { status: 'Success' }
-  >
-
   try {
-    const isValid = await isQuoteValid(
-      successfulQuote,
+    const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
+      amountIn: params.amount,
+      quote: quoteWithPriceImpact,
+      tokenIn: params.tokenIn,
+      tokenOut: params.tokenOut,
+      to: params.to,
+      maxSlippage: params.maxSlippage,
+      competitorOneQuote: 0n,
+      competitorTwoQuote: 0n,
+    })
+
+    const [simulationError, gasEstimate] = await getGasEstimate(
+      wrappedQuote,
       params.tokenIn,
       params.tokenOut,
       params.amount,
       params.to,
     )
 
-    if (!isValid) {
+    if (simulationError) {
       logger.info(`Quote filtered out due to failed simulation`, {
         aggregator,
         tokenIn: params.tokenIn,
@@ -116,19 +126,14 @@ async function createQuoteEvent(
       return createErrorEvent(aggregator, 'Quote simulation failed')
     }
 
-    const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
-      amountIn: params.amount,
-      quote: successfulQuote,
-      tokenIn: params.tokenIn,
-      tokenOut: params.tokenOut,
-      to: params.to,
-      maxSlippage: params.maxSlippage,
-      competitorOneQuote: 0n,
-      competitorTwoQuote: 0n,
-    })
+    const quoteWithGasEstimate = {
+      ...wrappedQuote,
+      gas: gasEstimate,
+    } satisfies QuoteWithGasAndPriceImpact
+
     const event: QuoteStreamEvent = {
       aggregator,
-      quote: wrappedQuote,
+      quote: quoteWithGasEstimate,
       timestamp: Date.now(),
     }
 

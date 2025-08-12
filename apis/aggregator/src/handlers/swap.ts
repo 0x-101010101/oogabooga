@@ -10,7 +10,8 @@ import {
   type SuccessfulQuote,
   type SwapQuoteResponse,
 } from '../connectors'
-import { AGGREGATORS_BY_CHAIN, querySwapSchema } from '../types'
+import { getGasEstimate } from '../services/quote-simulator'
+import { AGGREGATORS_BY_CHAIN, querySwapSchema, responseSchema } from '../types'
 import { calculatePriceImpact, wrapQuoteCalldata } from '../utils'
 
 export const swapHandler = new Elysia({
@@ -78,7 +79,7 @@ export const swapHandler = new Elysia({
     }
 
     // sort the quotes by amountOut and get the top 2
-    const sortedQuotes = quotesWithExecutionData.sort(
+    const sortedQuotes = quotesWithPriceImpact.sort(
       (a, b) => Number(b.amountOut) - Number(a.amountOut),
     )
 
@@ -88,7 +89,8 @@ export const swapHandler = new Elysia({
       sortedQuotes.length > 1 ? sortedQuotes[1]?.amountOut || 0n : 0n
 
     // Encode calldata for each quote with execution data
-    const quotesWithCalldata = quotesWithExecutionData
+    const quotesWithCalldata = quotesWithPriceImpact
+      .filter((quote) => quote.calldata && quote.routerAddr)
       .map((quote): SuccessfulQuote | null => {
         try {
           const wrappedQuote = wrapQuoteCalldata({
@@ -102,19 +104,37 @@ export const swapHandler = new Elysia({
             competitorTwoQuote,
           })
           return wrappedQuote
-        } catch (error) {
-          logger.error(
-            `Error in wrapQuoteCalldata for ${quote.aggregator}`,
-            error,
-          )
+        } catch {
           return null
         }
       })
       .filter((quote) => !!quote)
 
-    return quotesWithCalldata
+    const quotesWithGasEstimate = (
+      await Promise.all(
+        quotesWithCalldata.map(async (quote) => {
+          const [simulationError, gasEstimate] = await getGasEstimate(
+            quote,
+            tokenIn,
+            tokenOut,
+            amount,
+            to,
+          )
+          if (simulationError) {
+            return null
+          }
+          return {
+            ...quote,
+            gas: gasEstimate,
+          }
+        }),
+      )
+    ).filter((quote) => !!quote)
+
+    return quotesWithGasEstimate
   },
   {
     query: querySwapSchema,
+    response: responseSchema,
   },
 )

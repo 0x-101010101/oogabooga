@@ -51,6 +51,22 @@ export const querySwapSchema = t.Object({
 
 export type QuerySwapParams = Static<typeof querySwapSchema>
 
+export const responseSchema = t.Array(
+  t.Object({
+    amountIn: t.BigInt(),
+    aggregator: t.String(),
+    amountOut: t.BigInt(),
+    priceImpact: t.Optional(t.Number()),
+    fee: t.BigInt(),
+    gas: t.Optional(t.BigInt()),
+    value: t.Optional(t.BigInt()),
+    routerAddr: t.Optional(tAddress()),
+    calldata: t.Optional(t.String()),
+    status: t.String(),
+    hasExecutionArgs: t.Boolean(),
+  }),
+)
+
 export type ChainAggregators<T extends ChainId = ChainId> =
   T extends keyof typeof AGGREGATORS_BY_CHAIN
     ? (typeof AGGREGATORS_BY_CHAIN)[T][number]

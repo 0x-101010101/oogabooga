@@ -17,12 +17,10 @@ export type SwapQuoteResponse =
       aggregator: AggregatorId
       amountOut: bigint
       fee: bigint
-      gas: bigint
-      route?: unknown
       value?: bigint
       routerAddr?: Address
       calldata?: Hex
-      blockNumber?: number
+      hasExecutionArgs: boolean
     }
   | {
       status: 'NoWay'
@@ -51,4 +49,12 @@ export function isSuccessfulQuote(
   }
 
   return true
+}
+
+export type QuoteWithGasAndPriceImpact = Extract<
+  SwapQuoteResponse,
+  { status: 'Success' }
+> & {
+  priceImpact?: number
+  gas: bigint
 }

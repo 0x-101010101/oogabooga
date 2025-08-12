@@ -63,6 +63,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
       hasExecutionArgs: true,
       routerAddr: quote.routerAddr,
       calldata: quote.calldata,
+      priceImpact: quote.priceImpact,
     }
   }
 
@@ -112,9 +113,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     amountIn: quote.amountIn,
     amountOut: quote.amountOut,
     fee: quote.fee,
-    route: quote.route,
     hasExecutionArgs: true,
-    gas: quote.gas,
     value: quote.value || 0n,
     routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
     calldata: obRouterCalldata,

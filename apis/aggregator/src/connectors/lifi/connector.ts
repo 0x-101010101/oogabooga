@@ -111,25 +111,16 @@ export class LiFiConnector implements AggregatorConnector {
         quote = bestRoute.steps[0]
       }
 
-      const gasCost =
-        quote.estimate?.gasCosts?.reduce((total, gas) => {
-          if (gas.estimate) {
-            return total + BigInt(gas.estimate)
-          }
-          return total
-        }, 0n) || 0n
-
       const response: SwapQuoteResponse = {
         status: 'Success',
         amountIn: BigInt(quote.action.fromAmount),
         amountOut: BigInt(quote.estimate?.toAmount || '0'),
         fee: 0n,
-        gas: gasCost,
-        route: quote,
         aggregator: this.name,
         value: quote.transactionRequest?.value
           ? BigInt(quote.transactionRequest.value)
           : 0n,
+        hasExecutionArgs: false,
       }
 
       logger.debug(
@@ -139,6 +130,7 @@ export class LiFiConnector implements AggregatorConnector {
       if (to && quote.transactionRequest) {
         response.routerAddr = quote.transactionRequest.to as Address
         response.calldata = quote.transactionRequest.data as Hex
+        response.hasExecutionArgs = true
       }
 
       return safeResult(response)

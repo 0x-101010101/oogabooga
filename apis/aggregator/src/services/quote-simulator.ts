@@ -113,3 +113,25 @@ export async function isQuoteValid(
 
   return true
 }
+
+export async function getGasEstimate(
+  quote: SuccessfulQuote,
+  tokenIn: Address,
+  tokenOut: Address,
+  amountIn: bigint,
+  userAddress: Address,
+) {
+  const [err, result] = await simulateQuote(
+    quote,
+    tokenIn,
+    tokenOut,
+    amountIn,
+    userAddress,
+  )
+
+  if (err) {
+    return safeError(err)
+  }
+
+  return safeResult(result.gasEstimate)
+}

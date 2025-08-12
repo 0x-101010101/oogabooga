@@ -88,9 +88,8 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountOut: BigInt(routeSummary.amountOut),
       value: routeSummary.value,
       fee: 0n,
-      gas: BigInt(routeSummary.gas),
-      route: routeSummary.route,
       aggregator: this.name,
+      hasExecutionArgs: false,
     })
   }
 
@@ -164,7 +163,6 @@ export class KyberSwapConnector implements AggregatorConnector {
       )
     }
 
-    const { routeSummary } = response.data
     const buildData = buildRes.data
 
     return safeResult({
@@ -173,8 +171,6 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountOut: BigInt(buildData.amountOut),
       fee: 0n,
       value: buildData.transactionValue,
-      gas: BigInt(buildData.gas),
-      route: routeSummary.route,
       routerAddr: buildData.routerAddress,
       calldata: buildData.data,
       hasExecutionArgs: !!(buildData.routerAddress && buildData.data),

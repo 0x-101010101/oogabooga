@@ -150,8 +150,6 @@ export class BebopConnector implements AggregatorConnector {
       amountIn: sellToken.amount,
       amountOut: buyToken.amount,
       fee: 0n,
-      gas: res.tx.gas,
-      route: res.makers,
       routerAddr: res.tx.to,
       calldata: res.tx.data,
       value: res.tx.value,
