@@ -168,6 +168,9 @@ const nonProdRouterConfig = {
       '0xec14884b6245D286D02F988adC7C93e4124C8e45',
       // kdkv2 wbera <> burr pool
       '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
+      '0x013dBa86A6D33e51c917059Fe4930e0069c7B987',
+      '0x90f8E3127389760a937098d181d3645c53f963e8',
+      '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
     ].map((x) => getAddress(x)),
     gasLimit: {
       beforeMargin: 1_900_000,
