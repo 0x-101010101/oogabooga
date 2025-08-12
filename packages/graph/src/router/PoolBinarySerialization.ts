@@ -19,6 +19,7 @@ import {
   BeradromeRPool,
   BerpRPool,
   BexCrocSwapRPool,
+  type BinMap,
   BridgeUnlimited,
   BrownFiRPool,
   BrownFiV2RPool,
@@ -34,6 +35,7 @@ import {
   HoneySwapRPool,
   HoneySwapRPoolV2,
   HyperBeatUSDTVaultRPool,
+  HyperBrickRPool,
   IBeraRPool,
   IzumiPool,
   isValidPoolIdx,
@@ -80,6 +82,7 @@ import {
   HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   HyperBeatStablePoolCode,
+  HyperBrickPoolCode,
   IBeraPoolCode,
   IzumiPoolCode,
   KHypePoolCode,
@@ -139,6 +142,7 @@ enum PoolTypeIndex {
   ERC4626 = 37,
   STHype = 38,
   HyperBeatStable = 39,
+  HyperBrick = 39,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -814,6 +818,49 @@ export function serializePoolsBinary(
         stream.bigUInt(p.minAmount, p.address, 'minAmount')
         stream.bigUInt(p.minAmountRedeem, p.address, 'minAmountRedeem')
         stream.uint8(p.supportsRedeem ? 1 : 0)
+      } else if (pc instanceof HyperBrickPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.HyperBrick)
+        stream.address(p.address)
+        stream.address(p.router)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(p.reserve0, p.address)
+        stream.bigUInt(p.reserve1, p.address)
+        stream.uint64(p.activeId)
+        stream.uint64(p.binStep)
+        stream.bigUInt(p.baseFactorBps, p.address, 'totalClaimed')
+
+        const binsF = p.binsF
+        const binsB = p.binsB
+
+        stream.uint32(Object.keys(binsF).length)
+        stream.uint32(Object.keys(binsB).length)
+
+        for (const [mapKey, mapping] of Object.entries(binsF)) {
+          stream.uint64(Number(mapKey))
+          stream.uint64(Object.keys(mapping).length)
+
+          for (const [key, value] of Object.entries(mapping)) {
+            stream.str16(key)
+            if (typeof value === 'number') {
+              stream.uint64(value)
+            } else stream.bigUInt(value)
+          }
+        }
+
+        for (const [mapKey, mapping] of Object.entries(binsB)) {
+          stream.uint64(Number(mapKey))
+          stream.uint64(Object.keys(mapping).length)
+
+          for (const [key, value] of Object.entries(mapping)) {
+            stream.str16(key)
+            if (typeof value === 'number') {
+              stream.uint64(value)
+            } else stream.bigUInt(value)
+          }
+        }
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1075,6 +1122,11 @@ export function deserializePoolsBinary(
         )
         break
       }
+      case PoolTypeIndex.HyperBrick:
+        pools[i++] = new HyperBrickPoolCode(
+          readHyperBrickRPool(stream, tokensArray),
+        )
+        break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -2159,6 +2211,78 @@ function readHyperBeatStablePool(
     minAmount,
     minAmountRedeem,
     supportsRedeem,
+  )
+}
+
+function readHyperBrickRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): HyperBrickRPool {
+  const address = stream.address()
+  const router = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const activeId = stream.uint64()
+  const binStep = stream.uint64()
+  const baseFactorBps = stream.bigUInt()
+
+  const binFMaplength = stream.uint32()
+  const binBMaplength = stream.uint32()
+
+  const deserializedBinFObj: Record<
+    number,
+    Record<number, bigint | number>
+  > = {}
+
+  const deserializedBinBObj: Record<
+    number,
+    Record<number, bigint | number>
+  > = {}
+
+  for (let i = 0; i < binFMaplength; ++i) {
+    const mapKey = stream.uint64()
+    const numKeyValuePairs = stream.uint64()
+    const deserializedMapping: Record<string, bigint | number> = {}
+
+    for (let j = 0; j < numKeyValuePairs; ++j) {
+      const key = stream.str16()
+      const value =
+        j === 0 || j === 4 || j === 5 ? stream.uint64() : stream.bigUInt()
+      deserializedMapping[key] = value
+    }
+
+    deserializedBinFObj[mapKey] = deserializedMapping
+  }
+
+  for (let i = 0; i < binBMaplength; ++i) {
+    const mapKey = stream.uint64()
+    const numKeyValuePairs = stream.uint64()
+    const deserializedMapping: Record<string, bigint | number> = {}
+
+    for (let j = 0; j < numKeyValuePairs; ++j) {
+      const key = stream.str16()
+      const value =
+        j === 0 || j === 4 || j === 5 ? stream.uint64() : stream.bigUInt()
+      deserializedMapping[key] = value
+    }
+
+    deserializedBinBObj[mapKey] = deserializedMapping
+  }
+
+  return new HyperBrickRPool(
+    address,
+    router,
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    activeId,
+    binStep,
+    baseFactorBps,
+    deserializedBinFObj as BinMap,
+    deserializedBinBObj as BinMap,
   )
 }
 

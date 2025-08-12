@@ -46,6 +46,7 @@ export enum PoolType {
   Valantis = 'Valantis',
   WooFi = 'WooFi',
   Khype = 'Khype',
+  HyperBrick = 'HyperBrick',
 }
 
 export abstract class RPool {

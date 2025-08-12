@@ -11,6 +11,7 @@ import type {
   FactoryERC4626,
   FactoryHoneySwapV2,
   FactoryHyperBeat,
+  FactoryHyperBrick,
   FactoryIBera,
   FactoryKHype,
   FactoryMarginal,
@@ -71,8 +72,12 @@ import {
   HONEYSWAP_V2_FACTORY_ADDRESS,
   type HoldStationSupportedChainId,
   type HoneySwapV2ChainId,
+  HPERBRICK_FACTORY_ADDRESS,
+  HPERBRICK_ROUTER_ADDRESS,
+  HYBRICK_BIN_STEPS,
   HYPERBEAT_STABLE_DEPOSIT_VAULT_ADDRESS,
   HYPERBEAT_STABLE_REDEMPTION_VAULT_ADDRESS,
+  HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS,
   IBERA_CONVERT_ADDRESS,
   type IBeraSupportedChainId,
   KHYPE_STAKING_MANAGER_ADDRESS,
@@ -737,5 +742,14 @@ export function factoryHyperBeatStable(): FactoryHyperBeat {
     mToken: HBUSDT_ADDRESS[ChainId.HYPER_EVM],
     mTokenDataFeed: '0x2812076947e07FF85734afEa2c438BA6dcEb2083',
     priceUpdateInterval: 10_000,
+  }
+}
+
+export function factoryHyperBrick(): FactoryHyperBrick {
+  return {
+    factory: HPERBRICK_FACTORY_ADDRESS[ChainId.HYPER_EVM],
+    router: HPERBRICK_ROUTER_ADDRESS[ChainId.HYPER_EVM],
+    pairImplementation: HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS[ChainId.HYPER_EVM],
+    binSteps: HYBRICK_BIN_STEPS,
   }
 }

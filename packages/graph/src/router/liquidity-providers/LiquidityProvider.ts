@@ -78,6 +78,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     WooFi: 'WooFi',
     HyperBeat: 'HyperBeat',
     HyperBeatStable: 'HyperBeatStable',
+    HyperBrick: 'HyperBrick',
   },
 } as const
 

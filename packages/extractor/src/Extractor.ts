@@ -35,6 +35,7 @@ import {
   HoneySwapExtractor,
   HoneySwapExtractorV2,
 } from './HoneySwap'
+import { type FactoryHyperBrick, HyperBrickExtractor } from './HyperBrick'
 import {
   type FactoryHyperBeat,
   HyperBeatStableVaultExtractor,
@@ -108,6 +109,7 @@ export type ExtractorConfig = {
   factoryERC4626?: FactoryERC4626
   factoryKhype?: FactoryKHype
   factoryHyperBeatStable?: FactoryHyperBeat
+  factoryHyperBrick?: FactoryHyperBrick
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -167,6 +169,7 @@ export class Extractor {
   extractorERC4626?: ERC4626Extractor
   extractorKhype?: KhypeExtractor
   extractorHyperBeatStable?: HyperBeatStableVaultExtractor
+  extractorHyperBrick?: HyperBrickExtractor
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -527,6 +530,16 @@ export class Extractor {
         this.blockEmitter,
       )
     }
+    if (args.factoryHyperBrick) {
+      this.extractorHyperBrick = new HyperBrickExtractor(
+        this.client,
+        args.factoryHyperBrick,
+        args.cacheDir,
+        args.OBReader,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -571,6 +584,7 @@ export class Extractor {
         this.extractorERC4626?.start(),
         this.extractorKhype?.start(),
         this.extractorHyperBeatStable?.start(),
+        this.extractorHyperBrick?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -794,6 +808,17 @@ export class Extractor {
         )
         fetching.push(
           this.extractorWeightedBalancerV2.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
+      if (this.extractorHyperBrick) {
+        fetching = fetching.concat(
+          this.extractorHyperBrick.getPoolsForTokens(baseUnique).fetching,
+        )
+        fetching = fetching.concat(
+          this.extractorHyperBrick.getPoolsBetweenTokenSets(
             baseUnique,
             addUnique,
           ).fetching,
@@ -1104,6 +1129,15 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
 
+      if (this.extractorHyperBrick) {
+        const { prefetched } =
+          this.extractorHyperBrick.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1211,6 +1245,8 @@ export class Extractor {
     const poolskHype = this.extractorKhype?.getCurrentPoolCodes() ?? []
     const poolsHyperBeatStable =
       this.extractorHyperBeatStable?.getCurrentPoolCodes() ?? []
+    const poolsHyperBrick =
+      this.extractorHyperBrick?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1245,6 +1281,7 @@ export class Extractor {
       .concat(poolsERC4626)
       .concat(poolskHype)
       .concat(poolsHyperBeatStable)
+      .concat(poolsHyperBrick)
   }
 
   // side effect: updated pools list is cleared
@@ -1339,6 +1376,8 @@ export class Extractor {
       this.extractorHyperBeatStable &&
       !this.extractorHyperBeatStable.isStarted()
     )
+      return false
+    if (this.extractorHyperBrick && !this.extractorHyperBrick.isStarted())
       return false
 
     return true
