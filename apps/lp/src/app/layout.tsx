@@ -10,7 +10,7 @@ import { CONFIG } from '@/config/env'
 export const metadata: Metadata = {
   title: 'Ooga Booga',
   description: 'Multichain Liquidity Aggregator',
-  metadataBase: new URL(CONFIG.OB_URL),
+  metadataBase: new URL('https://www.oogabooga.io/'),
   keywords:
     'Berachain, HyperLiquid, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi',
   robots: 'index, follow',
