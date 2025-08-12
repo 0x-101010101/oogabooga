@@ -11,6 +11,7 @@ export const aggregatorIds = [
   'oogaBooga',
   'lifi',
   'bebop',
+  'gluex',
 ] as const
 
 export type AggregatorId = (typeof aggregatorIds)[number]
@@ -24,6 +25,7 @@ export const AGGREGATORS_BY_CHAIN = {
     'oogaBooga',
     'lifi',
     'bebop',
+    'gluex',
   ],
   [ChainId.BERACHAIN]: ['oogaBooga'],
 } as const satisfies Partial<Record<ChainId, AggregatorId[]>>

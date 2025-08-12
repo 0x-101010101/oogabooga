@@ -45,4 +45,9 @@ export const aggregatorInfo: Record<
     displayName: 'Li.Fi',
     logoUrl: 'https://assets-agg.oogabooga.io/lifi.svg',
   },
+  gluex: {
+    id: 'gluex',
+    displayName: 'GlueX',
+    logoUrl: 'https://assets-agg.oogabooga.io/gluex.svg',
+  },
 }

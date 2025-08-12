@@ -30,6 +30,8 @@ export const {
   NODE_ENV,
   PUBLIC_API_URL,
   HYPERBLOOM_API_KEY,
+  GLUEX_API_KEY,
+  GLUEX_PID,
   TOKEN_LIST_URL,
   GAS_API_URL,
   RPC_URL,
@@ -39,6 +41,8 @@ export const {
   CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
   PUBLIC_API_URL: z.string().url(),
   HYPERBLOOM_API_KEY: z.string(),
+  GLUEX_API_KEY: z.string(),
+  GLUEX_PID: z.string(),
   TOKEN_LIST_URL: z.string().url(),
   GAS_API_URL: z.string().url(),
   RPC_URL: z.string().url(),
@@ -60,6 +64,7 @@ export const AGGREGATOR_CODES = {
   LIFI: 6,
   OOGABOOGA: 7,
   BEBOP: 8,
+  GLUEX: 9,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -70,6 +75,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   lifi: AGGREGATOR_CODES.LIFI,
   oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
   bebop: AGGREGATOR_CODES.BEBOP,
+  gluex: AGGREGATOR_CODES.GLUEX,
 }
 
 // Alias for the aggregator command code
