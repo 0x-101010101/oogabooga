@@ -204,6 +204,9 @@ const prodRouterConfig = {
       '0x6930e68F310952B39fC7aB14b8dD8bE77942a796',
       // HyperswapV3 hbhype <> usde
       '0xec14884b6245D286D02F988adC7C93e4124C8e45',
+      '0x013dBa86A6D33e51c917059Fe4930e0069c7B987',
+      '0x90f8E3127389760a937098d181d3645c53f963e8',
+      '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
     ].map((x) => getAddress(x)),
     // TODO: handle gas limits
     gasLimit: undefined,
