@@ -89,7 +89,7 @@ export const commonConfigs = {
   local: {
     [ChainId.BERACHAIN]: {
       obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0xd5640f3C730913aBDf1B317e7294505Ad46A66A6',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
     [ChainId.HYPER_EVM]: {
@@ -101,7 +101,7 @@ export const commonConfigs = {
   development: {
     [ChainId.BERACHAIN]: {
       obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0xd5640f3C730913aBDf1B317e7294505Ad46A66A6',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
     [ChainId.HYPER_EVM]: {
@@ -113,7 +113,7 @@ export const commonConfigs = {
   production: {
     [ChainId.BERACHAIN]: {
       obFeeVault: '0x37b987E10215E55fcdf2Bc78f50F98AB2166C642',
-      obFeeManager: '0xd5640f3C730913aBDf1B317e7294505Ad46A66A6',
+      obFeeManager: '0x2578c308a05DEC6ACEFC5a29218Dfa14750CE0Fc',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
     [ChainId.HYPER_EVM]: {
