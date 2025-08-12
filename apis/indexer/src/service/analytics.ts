@@ -214,7 +214,10 @@ export class SwapAnalytics {
       console.log(currentVolume)
 
       totalVolume = currentVolume
-        ? [...historicalResults, ...currentVolume]
+        ? [
+            ...historicalResults,
+            ...currentVolume.slice(4, currentVolume.length - 1),
+          ]
         : totalVolume
     }
 
@@ -240,6 +243,10 @@ export class SwapAnalytics {
       interval,
       coreSchema.dailyVolume.date,
     )
+
+    console.log(dateBucketSql)
+    console.log(new Date(timestamp))
+
     const results = await this.coreDb
       .select({
         dateBucket: dateBucketSql,
@@ -265,6 +272,13 @@ export class SwapAnalytics {
     if (!tokenPrices) {
       return
     }
+
+    console.log(
+      results.map((res) => {
+        console.log('token addr', token)
+        console.log('token price', tokenPrices.get(res.token))
+      }),
+    )
 
     return results
       .map((res) => ({ ...res }))
