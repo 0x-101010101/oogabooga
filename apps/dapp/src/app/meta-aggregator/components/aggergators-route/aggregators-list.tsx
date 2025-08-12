@@ -81,16 +81,17 @@ const AggregatorsList = () => {
                 return null
               }
 
-              const gasCostInUSD = nativePrice
-                ? roundAmount(
-                    Number(
-                      formatBigIntTokenAmount(
-                        BigInt(curAggregator.quote.gas),
-                        18,
-                      ),
-                    ) * nativePrice,
-                  )
-                : null
+              const gasCostInUSD =
+                nativePrice && curAggregator.quote.gas
+                  ? roundAmount(
+                      Number(
+                        formatBigIntTokenAmount(
+                          BigInt(curAggregator.quote.gas),
+                          18,
+                        ),
+                      ) * nativePrice,
+                    )
+                  : null
 
               return {
                 id: key,
@@ -108,10 +109,12 @@ const AggregatorsList = () => {
                   ? gasCostInUSD && gasCostInUSD >= MIN_GAS_COST
                     ? '$' + String(gasCostInUSD)
                     : `<$${MIN_GAS_COST}`
-                  : formatBigIntTokenAmount(
-                      BigInt(curAggregator.quote.gas),
-                      18,
-                    ),
+                  : curAggregator.quote.gas
+                    ? formatBigIntTokenAmount(
+                        BigInt(curAggregator.quote.gas),
+                        18,
+                      )
+                    : '0',
               }
             })
             .filter((item) => item !== null)

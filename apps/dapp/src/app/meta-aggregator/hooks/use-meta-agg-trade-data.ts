@@ -26,7 +26,9 @@ export const useMetaAggTradeData = () => {
             amountIn: BigInt(metaAggTradeData.amountIn),
             amountOutFee: BigInt(metaAggTradeData.fee),
             assumedAmountOut: BigInt(metaAggTradeData.amountOut),
-            gasSpent: BigInt(metaAggTradeData.gas),
+            gasSpent: metaAggTradeData.gas
+              ? BigInt(metaAggTradeData.gas)
+              : undefined,
             hasExecutionArgs: !!metaAggTradeData.routerAddr,
             priceImpact: metaAggTradeData.priceImpact,
             routerAddr: metaAggTradeData.routerAddr as Address,
