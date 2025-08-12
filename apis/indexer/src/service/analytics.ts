@@ -142,7 +142,7 @@ export class SwapAnalytics {
 
     const tokenPrices = await SwapAnalytics.getTokenPrices(currency)
     if (!tokenPrices) {
-      return
+      return 0
     }
 
     return _.sum(
@@ -193,99 +193,22 @@ export class SwapAnalytics {
       .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
       .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
 
-    console.log('historical results length', historicalResults.length)
     if (historicalResults.length === 0) return []
-    let totalVolume = historicalResults
 
-    // TO-DO add support for current period volume granularity on HL
-    if (interval === 'hour') {
-      console.log('entering current interval block')
-      const currentTimestamp =
-        historicalResults[historicalResults.length - 1].dateBucket
-
-      console.log('current timestamp', currentTimestamp)
-
-      const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
-        currentTimestamp,
-        interval,
-        chainId,
-      )
-
-      console.log('current volume length', currentVolume?.length)
-
-      console.log(currentVolume)
-
-      totalVolume = currentVolume
-        ? [
-            ...historicalResults,
-            ...currentVolume.slice(4, currentVolume.length - 1),
-          ]
-        : totalVolume
+    const tokenMap = await SwapAnalytics.getTokenPrices()
+    if (!tokenMap) {
+      return []
     }
-
     // filtering out tokens that are not in out token list
     // as the tickers dont appear on our FE charts otherwise
     // NOTE this does not affect the totalVolume calcs
-    return totalVolume
+    return historicalResults
       .filter((e) => !OB_VOLUME_ADDRESS_BLACKLIST.includes(e.token))
       .map((e) => ({
         ...e,
         totalVolume: Number(e.totalVolume),
         last24hVolume: Number(e.last24hVolume),
       }))
-  }
-
-  private async getTotalVolumeByTokenByCurrentInterval(
-    timestamp: Date,
-    interval: TimeUnit = 'hour',
-    chainId?: number,
-  ) {
-    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
-    const dateBucketSql = getDateBucketPonder(
-      interval,
-      coreSchema.dailyVolume.date,
-    )
-
-    console.log(new Date(timestamp))
-
-    const results = await this.coreDb
-      .select({
-        dateBucket: dateBucketSql,
-        token: coreSchema.dailyVolume.asset_address,
-        totalVolume: sum(coreSchema.dailyVolume.total_volume),
-        last24hVolume: sum(
-          sql`CASE WHEN (${coreSchema.dailyVolume.date}) >= ${twentyFourHoursAgo} THEN ${coreSchema.dailyVolume.total_volume} ELSE 0 END`,
-        ),
-      })
-      .from(coreSchema.dailyVolume)
-      .where(
-        and(
-          gte(coreSchema.dailyVolume.date, new Date(timestamp)),
-          chainId
-            ? eq(coreSchema.dailyVolume.chain_id, chainId.toString())
-            : undefined,
-        ),
-      )
-      .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
-      .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
-
-    const tokenPrices = await SwapAnalytics.getTokenPrices()
-    if (!tokenPrices) {
-      return
-    }
-
-    console.log(
-      results.map((res) => {
-        console.log('token addr', res.token)
-        console.log('token price', tokenPrices.get(res.token))
-      }),
-    )
-
-    return results
-      .map((res) => ({ ...res }))
-      .filter(
-        (entry) => !!entry.totalVolume && tokenPrices.get(entry.token) !== null,
-      )
   }
 
   async getTransactionCount(interval: TimeUnit, chainId?: number) {
@@ -464,6 +387,18 @@ export class SwapAnalytics {
 
     if (!tokenVolumeStats) return
 
+    const currentTimestamp = new Date(
+      tokenVolumeStats[tokenVolumeStats.length - 1].dateBucket,
+    )
+    currentTimestamp.setTime(currentTimestamp.getTime() + 3600000)
+
+    const currentPeriodVolume = await this.getTotalVolumeByCurrentInterval(
+      currentTimestamp,
+      'hour',
+      'USD',
+      chainId,
+    )
+
     const groupedTokenStats = _.group(tokenVolumeStats, (item) => item.token)
     const totalVolumesByToken = Object.keys(groupedTokenStats)
       .map((token) => {
@@ -479,9 +414,9 @@ export class SwapAnalytics {
     return {
       ...generalStats[0],
       totalVolume: volumeStats,
-      last24hVolume: _.sum(
-        tokenVolumeStats.map((x) => Number(x.last24hVolume)),
-      ),
+      last24hVolume:
+        _.sum(tokenVolumeStats.map((x) => Number(x.last24hVolume))) +
+        currentPeriodVolume,
       totalVolumesByToken: totalVolumesByToken,
     }
   }
