@@ -141,6 +141,7 @@ export const testSwapSingle = async (
         tradeData.routerArgs.executor,
         tradeData.routerArgs.referralCode,
       ],
+      gas: BigInt(tradeData.gasSpent),
       stateOverride,
       blockNumber: tradeData.blockNumber
         ? BigInt(tradeData.blockNumber)
@@ -165,6 +166,16 @@ export const testSwapSingle = async (
 
     if (insightsErr) return [false, insightsErr]
     const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbolFormatted} ${tokenOutSymbolFormatted} ${tradeData.liquidityProviders.join(',')}`
+
+    if (callError.message.includes('The amount of gas')) {
+      const res = `🚫 Insufficient gas failure ${isProd ? 'PROD' : 'DEV'} ${tradeDetailMsg}`
+      logger.info(res, {
+        callError,
+        tradeData,
+        insights,
+      })
+      return [false, res]
+    }
 
     const callCode = await extractCallAndDecodeError(callError)
     if (!callCode) {

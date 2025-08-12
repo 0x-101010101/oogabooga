@@ -202,6 +202,7 @@ export async function publicRouterSwapQuery(
 
   return safeResult({
     ...tradeData,
+    gasSpent: tradeData.gas,
     routerArgs: { ...tradeData.routerParams, txdata: tradeData.tx.data },
     liquidityProviders: new Set(tradeData.route.map((x) => x.liquiditySource))
       .values()
