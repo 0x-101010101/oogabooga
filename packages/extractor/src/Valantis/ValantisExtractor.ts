@@ -116,15 +116,33 @@ export class ValantisExtractor {
       })
       switch (eventName) {
         case 'StakeReceived': {
+          const before = pool.totalStaked
+
           pool.totalStaked += args.amount
           this.pools.set(log.address, pool)
           logger.info('KHype Extractor: Stake Added', args.amount)
+
+          if (pool.totalStaked < 0n) {
+            logger.extractorError(
+              `Valantis negative slashing,  ${before} ${JSON.stringify(args)} ${JSON.stringify(pool)}`,
+            )
+            this.addOrUpdateVaultFromFactories()
+          }
           return 'eventKnown'
         }
         case 'WithdrawalConfirmed': {
+          const before = pool.totalClaimed
+
           pool.totalClaimed += args.amount
           this.pools.set(log.address, pool)
           logger.info('KHype Extractor: Stake removed', args.amount)
+
+          if (pool.totalClaimed < 0n) {
+            logger.extractorError(
+              `Valantis negative slashing,  ${before} ${JSON.stringify(args)} ${JSON.stringify(pool)}`,
+            )
+            this.addOrUpdateVaultFromFactories()
+          }
           return 'eventKnown'
         }
       }
@@ -137,15 +155,32 @@ export class ValantisExtractor {
       })
       switch (eventName) {
         case 'SlashingEventReported': {
+          const before = pool.totalSlashing
+
           pool.totalSlashing += args.amount
           this.pools.set(log.address, pool)
           logger.info('KHype Extractor: Stake Added', args.amount)
+
+          if (pool.totalSlashing < 0n) {
+            logger.extractorError(
+              `Valantis negative slashing,  ${before} ${JSON.stringify(args)} ${JSON.stringify(pool)}`,
+            )
+            this.addOrUpdateVaultFromFactories()
+          }
           return 'eventKnown'
         }
         case 'RewardEventReported': {
+          const before = pool.totalRewards
           pool.totalRewards += args.amount
           this.pools.set(log.address, pool)
           logger.info('KHype Extractor: Stake removed', args.amount)
+
+          if (pool.totalRewards < 0n) {
+            logger.extractorError(
+              `Valantis negative rewards, ${before} ${JSON.stringify(args)} ${JSON.stringify(pool)}`,
+            )
+            this.addOrUpdateVaultFromFactories()
+          }
           return 'eventKnown'
         }
       }
@@ -159,12 +194,19 @@ export class ValantisExtractor {
 
     switch (eventName) {
       case 'Swap': {
+        const before = { reserve0: pool.reserve0, reserve1: pool.reserve1 }
         if (args.isZeroToOne) {
           pool.reserve0 += args.amountIn
           pool.reserve1 -= args.amountOut
         } else {
           pool.reserve0 -= args.amountOut
           pool.reserve1 += args.amountIn
+        }
+
+        if (pool.reserve0 < 0n || pool.reserve1 < 0n) {
+          logger.extractorError(
+            `Valantis negative reserves,  ${JSON.stringify(before)} ${JSON.stringify(args)} ${JSON.stringify(pool)}`,
+          )
         }
         this.pools.set(log.address, pool)
         return 'eventKnown'
