@@ -89,7 +89,9 @@ export class WoofiPoolCore {
     const amountInBigInt = BigInt(Math.floor(amountIn))
 
     if (
-      this.tokenStates[index0]?.reserve! + amountInBigInt >
+      this.tokenStates[index0]?.reserve! +
+        amountInBigInt +
+        BigInt(Math.floor(this.currentFlow[index0]!)) >
       this.tokenStates[index0]?.capBal!
     ) {
       throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
@@ -133,7 +135,9 @@ export class WoofiPoolCore {
     }
 
     if (
-      this.tokenStates[index0]?.reserve! + BigInt(Math.floor(amountIn)) >
+      this.tokenStates[index0]?.reserve! +
+        BigInt(Math.floor(amountIn)) +
+        BigInt(Math.floor(this.currentFlow[index0]!)) >
       this.tokenStates[index0]?.capBal!
     ) {
       throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
@@ -196,7 +200,8 @@ export class WoofiPoolCore {
       baseDecimals,
     )
 
-    const baseReserve = token1State.reserve
+    const baseReserve =
+      token1State.reserve! + BigInt(Math.floor(this.currentFlow[index1]!))
     if (baseAmount > baseReserve) {
       throw new WooFiError(
         this.uniqueID(),
@@ -236,7 +241,8 @@ export class WoofiPoolCore {
   private sellQuoteOutput(index1: number, baseAmount: bigint): bigint {
     const token1State = this.tokenStates[index1]!
 
-    const baseReserve = token1State.reserve
+    const baseReserve =
+      token1State.reserve! + BigInt(Math.floor(this.currentFlow[index1]!))
     if (baseAmount > baseReserve) {
       throw new WooFiError(
         this.uniqueID(),
@@ -284,7 +290,8 @@ export class WoofiPoolCore {
     const quoteAmount =
       (quoteAmountAfterFee * BASE_FEE_RATE) / (BASE_FEE_RATE - baseFeeRate)
 
-    const quoteReserve = token0State.reserve
+    const quoteReserve =
+      token0State.reserve + BigInt(Math.floor(this.currentFlow[index0]!))
     if (quoteAmount > quoteReserve) {
       throw new WooFiError(
         this.uniqueID(),
