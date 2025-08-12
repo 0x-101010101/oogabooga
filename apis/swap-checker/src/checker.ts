@@ -202,7 +202,7 @@ export const testSwapSingle = async (
     }
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} actual: ${formatUnits(callResult.result, tokenOutDecimals)}, expected: ${formatUnits(tradeData.assumedAmountOut, tokenOutDecimals)}, liquidity sources: ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} actual: ${formatUnits(callResult.result, tokenOutDecimals)}, expected: ${formatUnits(BigInt(tradeData.assumedAmountOut), tokenOutDecimals)}, liquidity sources: ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }
