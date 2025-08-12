@@ -193,11 +193,13 @@ export class SwapAnalytics {
       .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
       .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
 
+    console.log('historical results length', historicalResults.length)
     if (historicalResults.length === 0) return []
     let totalVolume = historicalResults
 
     // TO-DO add support for current period volume granularity on HL
     if (interval === 'hour') {
+      console.log('entering current interval block')
       const currentTimestamp =
         historicalResults[historicalResults.length - 1].dateBucket
 
@@ -206,15 +208,23 @@ export class SwapAnalytics {
         interval,
         chainId,
       )
+
+      console.log('current volume length', currentVolume?.length)
+
       totalVolume = currentVolume
         ? [...historicalResults, ...currentVolume]
         : totalVolume
     }
 
-    const tokenMap = await SwapAnalytics.getTokenPrices()
-    if (!tokenMap) {
-      return
-    }
+    console.log(
+      totalVolume
+        .filter((e) => !OB_VOLUME_ADDRESS_BLACKLIST.includes(e.token))
+        .map((e) => ({
+          ...e,
+          totalVolume: Number(e.totalVolume),
+          last24hVolume: Number(e.last24hVolume),
+        })),
+    )
     // filtering out tokens that are not in out token list
     // as the tickers dont appear on our FE charts otherwise
     // NOTE this does not affect the totalVolume calcs
