@@ -203,6 +203,8 @@ export class SwapAnalytics {
       const currentTimestamp =
         historicalResults[historicalResults.length - 1].dateBucket
 
+      console.log('current timestamp', currentTimestamp)
+
       const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
         currentTimestamp,
         interval,
@@ -244,7 +246,6 @@ export class SwapAnalytics {
       coreSchema.dailyVolume.date,
     )
 
-    console.log(dateBucketSql)
     console.log(new Date(timestamp))
 
     const results = await this.coreDb
@@ -275,7 +276,7 @@ export class SwapAnalytics {
 
     console.log(
       results.map((res) => {
-        console.log('token addr', token)
+        console.log('token addr', res.token)
         console.log('token price', tokenPrices.get(res.token))
       }),
     )
