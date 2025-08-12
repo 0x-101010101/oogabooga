@@ -62,8 +62,8 @@ const ZeroFeesPopup = () => {
                   onClick={handleClose}
                 />
                 <h2 className="text-[20px] font-medium text-white">
-                  <span className="text-[#50D2C1]">Zero</span> fees, only while
-                  it lasts!
+                  <span className="text-[#50D2C1]">0</span> fees, only while it
+                  lasts!
                 </h2>
               </div>
 
