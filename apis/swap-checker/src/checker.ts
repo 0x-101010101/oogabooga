@@ -8,7 +8,7 @@ import {
   erc20Abi,
   formatUnits,
   type Hex,
-  hexToBigInt,
+  maxUint128,
   type PublicClient,
   parseAbiItem,
   zeroAddress,
@@ -122,11 +122,25 @@ export const testSwapSingle = async (
   }
 
   const [callError, callResult] = await safeTry(
-    client.call({
-      account: account,
-      to: tradeData.routerAddr,
+    client.simulateContract({
+      account,
+      address: tradeData.routerAddr,
       value: BigInt(tradeData.routerArgs.value ?? 0),
-      data: tradeData.routerArgs.txdata as Hex,
+      abi: OBRouterAbi,
+      functionName: 'swap',
+      args: [
+        {
+          inputAmount: BigInt(tradeData.routerArgs.swapTokenInfo.inputAmount),
+          inputToken: tradeData.routerArgs.swapTokenInfo.inputToken,
+          outputToken: tradeData.routerArgs.swapTokenInfo.outputToken,
+          outputMin: BigInt(tradeData.routerArgs.swapTokenInfo.outputMin),
+          outputReceiver: tradeData.routerArgs.swapTokenInfo.outputReceiver,
+          outputQuote: maxUint128,
+        },
+        tradeData.routerArgs.pathDefinition as Hex,
+        tradeData.routerArgs.executor,
+        tradeData.routerArgs.referralCode,
+      ],
       stateOverride,
       blockNumber: tradeData.blockNumber
         ? BigInt(tradeData.blockNumber)
@@ -137,9 +151,9 @@ export const testSwapSingle = async (
   const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
     tokenInfoResult
   const tokenInSymbolFormatted =
-    tokenIn === zeroAddress ? 'BERA' : tokenInSymbol
+    tokenIn === zeroAddress ? 'NATIVE' : tokenInSymbol
   const tokenOutSymbolFormatted =
-    tokenOut === zeroAddress ? 'BERA' : tokenOutSymbol
+    tokenOut === zeroAddress ? 'NATIVE' : tokenOutSymbol
 
   if (callError) {
     const routedPools = tradeData.route.map((r) => r.poolAddress)
@@ -188,7 +202,7 @@ export const testSwapSingle = async (
     }
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} ${formatUnits(hexToBigInt(callResult.data ?? '0x0'), tokenOutDecimals)} ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: ${tokenInSymbolFormatted} ${formatUnits(amount, tokenInDecimals)} ${tokenOutSymbolFormatted} actual: ${formatUnits(callResult.result, tokenOutDecimals)}, expected: ${formatUnits(tradeData.assumedAmountOut, tokenOutDecimals)}, liquidity sources: ${liquidityProviders?.length ? liquidityProviders.join(', ') : `All liquidity providers ${tradeData.liquidityProviders.join(',')}`}`
   logger.info(desc)
   return [true, desc]
 }
