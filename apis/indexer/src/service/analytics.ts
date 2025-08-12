@@ -211,20 +211,13 @@ export class SwapAnalytics {
 
       console.log('current volume length', currentVolume?.length)
 
+      console.log(currentVolume)
+
       totalVolume = currentVolume
         ? [...historicalResults, ...currentVolume]
         : totalVolume
     }
 
-    console.log(
-      totalVolume
-        .filter((e) => !OB_VOLUME_ADDRESS_BLACKLIST.includes(e.token))
-        .map((e) => ({
-          ...e,
-          totalVolume: Number(e.totalVolume),
-          last24hVolume: Number(e.last24hVolume),
-        })),
-    )
     // filtering out tokens that are not in out token list
     // as the tickers dont appear on our FE charts otherwise
     // NOTE this does not affect the totalVolume calcs
