@@ -127,7 +127,7 @@ export class SwapAnalytics {
     const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
     const results = await this.ponderDb
       .select({
-        dateBucketSql,
+        dateBucket: dateBucketSql,
         total: sum(obRouterSwap.amountOut),
         token,
       })
