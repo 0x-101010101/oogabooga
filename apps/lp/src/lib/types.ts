@@ -11,3 +11,9 @@ export interface Token {
   tokenURI: string
   address: Address
 }
+
+export type FootLink = {
+  text: string
+  subText: string
+  link: string
+}

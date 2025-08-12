@@ -3,18 +3,19 @@ import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import type { ReactNode } from 'react'
 import GoogleAnalytics from '@/components/google-analytics/google-analytics'
-import Bears from '@/components/lp/bears'
+import LayoutWrapper from '@/components/layout-wrapper'
 import { Providers } from '@/components/providers/providers'
 import { CONFIG } from '@/config/env'
 
 export const metadata: Metadata = {
   title: 'Ooga Booga',
-  description: 'Berachain’s Native Liquidity Aggregator',
+  description: 'Multichain Liquidity Aggregator',
   metadataBase: new URL(CONFIG.OB_URL),
-  keywords: 'Berachain, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi',
+  keywords:
+    'Berachain, HyperLiquid, Ooga Booga, oogabooga, Liquidity Aggregator, dex, defi',
   robots: 'index, follow',
   openGraph: {
-    description: 'Berachain’s Native Liquidity Aggregator',
+    description: 'Multichain Liquidity Aggregator',
     title: 'Ooga Booga',
     images: [
       {
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     title: 'Ooga Booga',
-    description: 'Berachain’s Native Liquidity Aggregator',
+    description: 'Multichain Liquidity Aggregator',
     images: ['/social-preview.png'],
   },
 }
@@ -49,18 +50,7 @@ export default function RootLayout({
       <GoogleAnalytics />
       <body>
         <Providers>
-          <div
-            className="bg-slate-100 fullheight  z-0"
-            style={{
-              background: `url('/lp/ob-bg.jpg') center center no-repeat`,
-              backgroundSize: 'cover',
-            }}
-          >
-            <div className="flex flex-col fullheight z-0 bg-black/50">
-              {children}
-              <Bears />
-            </div>
-          </div>
+          <LayoutWrapper>{children}</LayoutWrapper>
         </Providers>
         <Analytics />
       </body>

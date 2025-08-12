@@ -1,7 +1,7 @@
 import { treaty } from '@oogabooga/core/edenTreaty'
 import type { IndexerAPI } from '@oogabooga/indexer/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import { CONFIG, DEFAULT_CHAIN_ID } from '@/config/env'
+import { CONFIG } from '@/config/env'
 
 const indexerAPIClient = treaty<IndexerAPI>(CONFIG.OB_API_BASE_URL)
 const routerAPIClient = treaty<RouterAPI>(CONFIG.OB_API_BASE_URL)
@@ -23,26 +23,17 @@ export const getTokenPrices = async () => {
 }
 
 export const getAnalytics = async () => {
-  const generalAnalyticsResponse =
-    await indexerAPIClient.indexer.analytics.general['landing-page'].get({
-      query: { chainId: DEFAULT_CHAIN_ID },
-    })
+  const { data, error } =
+    await indexerAPIClient.indexer.analytics.general[
+      'landing-page-combined'
+    ].get()
 
-  const { data: generalAnalyticsData, error: generalAnalyticsError } =
-    generalAnalyticsResponse
-
-  if (generalAnalyticsError) {
-    throw generalAnalyticsData
+  if (error) {
+    throw error
   }
 
-  if (!generalAnalyticsData) {
-    throw new Error('General analytics empty response')
-  }
-
-  const data = {
-    totalUsers: generalAnalyticsData.totalUsers,
-    totalVolume: generalAnalyticsData.totalVolume,
-    integrations: generalAnalyticsData.integrations,
+  if (!data) {
+    throw new Error('Token prices empty response')
   }
 
   return data

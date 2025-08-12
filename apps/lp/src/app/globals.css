@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html,
+body {
+  background: #000;
+}
+
 @theme {
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));

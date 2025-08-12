@@ -44,3 +44,26 @@ export const formatNumber = (number: number) => {
     number,
   )
 }
+
+export const formatLargeNumber = (
+  number: number,
+  threshold = 1000,
+  digits = 1,
+): string => {
+  const suffixes = ['K', 'M', 'B', 'T', 'q', 'Q', 'S', 'Sp', 'O', 'N']
+  const absoluteNumber = Math.abs(number)
+
+  if (absoluteNumber < threshold) {
+    return number.toFixed(0)
+  }
+
+  let suffixIndex = Math.floor((Math.log10(absoluteNumber) - 3) / 3)
+  if (suffixIndex >= suffixes.length) {
+    suffixIndex = suffixes.length - 1
+  }
+
+  const size = 1000 ** (suffixIndex + 1)
+  const formattedNumber = (number / size).toFixed(digits)
+
+  return `${formattedNumber}${suffixes[suffixIndex]}`
+}

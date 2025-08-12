@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getAnalytics } from '@/api/ob-api/ob-api'
 import StatsItem from '@/components/stats/stats-item'
-import { useBeraPrice } from '@/hooks/use-bera-price'
+import { usePageSize } from '@/hooks/use-page-size'
 
 const Stats = () => {
   const { isLoading, data, isError } = useQuery({
@@ -13,28 +13,24 @@ const Stats = () => {
     refetchOnWindowFocus: false,
   })
 
-  const { beraPrice } = useBeraPrice()
+  const { isMobile } = usePageSize()
 
   if (isError) {
     return null
   }
 
   return (
-    <div className="flex-row gap-14 hidden sm:flex">
+    <div className="flex flex-row justify-between items-center w-full lg:py-4 ">
       <StatsItem
         title="Unique Users"
         value={data?.totalUsers}
         isLoading={isLoading}
       />
       <StatsItem
-        title="Cumulative Traded Volume"
-        value={
-          Number.parseInt(data?.totalVolume.toString() ?? '0') /
-          (beraPrice ?? 1)
-        }
+        title={isMobile ? 'Traded Volume' : 'Cumulative Traded Volume'}
+        value={data?.totalVolume}
         isLoading={isLoading}
-        isBera={!!beraPrice}
-        isUsd={!beraPrice}
+        isUsd={true}
       />
       <StatsItem
         title="Liquidity Sources"
