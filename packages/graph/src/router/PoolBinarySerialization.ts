@@ -142,7 +142,7 @@ enum PoolTypeIndex {
   ERC4626 = 37,
   STHype = 38,
   HyperBeatStable = 39,
-  HyperBrick = 39,
+  HyperBrick = 40,
 }
 
 const FEE_FRACTIONS = 10_000_000
