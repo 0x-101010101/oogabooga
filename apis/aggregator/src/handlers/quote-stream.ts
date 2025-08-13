@@ -7,7 +7,7 @@ import {
   type QuoteWithGasAndPriceImpact,
   type SwapQuoteResponse,
 } from '../connectors'
-import { getGasEstimate } from '../services/quote-simulator'
+import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
@@ -108,7 +108,7 @@ async function createQuoteEvent(
       competitorTwoQuote: 0n,
     })
 
-    const [simulationError, gasEstimate] = await getGasEstimate(
+    const [simulationError, simulationResult] = await simulateQuoteWithOutput(
       wrappedQuote,
       params.tokenIn,
       params.tokenOut,
@@ -128,7 +128,8 @@ async function createQuoteEvent(
 
     const quoteWithGasEstimate = {
       ...wrappedQuote,
-      gas: gasEstimate,
+      gas: simulationResult.gasEstimate,
+      simulationAmountOut: simulationResult.outputAmount,
     } satisfies QuoteWithGasAndPriceImpact
 
     const event: QuoteStreamEvent = {

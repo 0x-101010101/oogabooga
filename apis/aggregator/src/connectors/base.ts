@@ -16,6 +16,7 @@ export type SwapQuoteResponse =
       amountIn: bigint
       aggregator: AggregatorId
       amountOut: bigint
+      simulationAmountOut?: bigint
       fee: bigint
       value?: bigint
       routerAddr?: Address

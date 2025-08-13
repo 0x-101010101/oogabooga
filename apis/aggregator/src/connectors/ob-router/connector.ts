@@ -36,8 +36,6 @@ export class OBRouterConnector implements AggregatorConnector {
       DEFAULT_TIMEOUT,
     )
 
-    logger.debug('swapQuery', { swapQuery })
-
     if (err) {
       const res = `[${this.name}]: Swap request timed out failure on internal router`
       logger.warning(res, {

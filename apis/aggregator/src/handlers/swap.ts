@@ -10,7 +10,7 @@ import {
   type SuccessfulQuote,
   type SwapQuoteResponse,
 } from '../connectors'
-import { getGasEstimate } from '../services/quote-simulator'
+import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import { AGGREGATORS_BY_CHAIN, querySwapSchema, responseSchema } from '../types'
 import { calculatePriceImpact, wrapQuoteCalldata } from '../utils'
 
@@ -113,19 +113,15 @@ export const swapHandler = new Elysia({
     const quotesWithGasEstimate = (
       await Promise.all(
         quotesWithCalldata.map(async (quote) => {
-          const [simulationError, gasEstimate] = await getGasEstimate(
-            quote,
-            tokenIn,
-            tokenOut,
-            amount,
-            to,
-          )
+          const [simulationError, simulationResult] =
+            await simulateQuoteWithOutput(quote, tokenIn, tokenOut, amount, to)
           if (simulationError) {
             return null
           }
           return {
             ...quote,
-            gas: gasEstimate,
+            gas: simulationResult.gasEstimate,
+            simulationAmountOut: simulationResult.outputAmount,
           }
         }),
       )
