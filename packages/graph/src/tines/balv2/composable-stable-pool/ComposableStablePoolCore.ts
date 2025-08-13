@@ -13,7 +13,7 @@ import { ComposableStableRPool } from './ComposableStableRPool'
 
 const MAX_ITERATIONS = 255
 const CALC_BALANCE_SEARCH_RANGE = 10n
-const CALC_INVARIANT_SEARCH_RANGE = 10n
+const CALC_INVARIANT_SEARCH_RANGE = 1n
 
 export type ComposableStablePoolCoreConstructorParams =
   BalV2PoolConstructorParams & {
