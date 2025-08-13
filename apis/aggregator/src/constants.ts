@@ -45,17 +45,17 @@ export const aggregatorInfo: Record<
   lifi: {
     id: 'lifi',
     displayName: 'Li.Fi',
-    logoUrl: 'https://assets-agg.oogabooga.io/lifi.svg',
+    logoUrl: 'https://assets-agg.oogabooga.io/lifi.png',
   },
   gluex: {
     id: 'gluex',
     displayName: 'GlueX',
-    logoUrl: 'https://assets-agg.oogabooga.io/gluex.svg',
+    logoUrl: 'https://assets-agg.oogabooga.io/gluex.png',
   },
   enso: {
     id: 'enso',
     displayName: 'Enso',
-    logoUrl: 'https://assets-agg.oogabooga.io/enso.svg',
+    logoUrl: 'https://assets-agg.oogabooga.io/enso.png',
   },
   eisen: {
     id: 'eisen',
