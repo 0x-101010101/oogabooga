@@ -94,7 +94,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x69F4C5eF40293C68A5b0789f76C23b3d98c15B33',
+      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
@@ -106,7 +106,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x69F4C5eF40293C68A5b0789f76C23b3d98c15B33',
+      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
@@ -118,7 +118,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0x69F4C5eF40293C68A5b0789f76C23b3d98c15B33',
+      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
