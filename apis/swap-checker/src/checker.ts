@@ -8,7 +8,6 @@ import {
   erc20Abi,
   formatUnits,
   type Hex,
-  maxUint128,
   type PublicClient,
   parseAbiItem,
   zeroAddress,
@@ -122,30 +121,40 @@ export const testSwapSingle = async (
   }
 
   const [callError, callResult] = await safeTry(
-    client.simulateContract({
+    client.call({
       account,
-      address: tradeData.routerAddr,
+      to: tradeData.routerAddr,
+      data: tradeData.routerArgs.txdata as Hex,
       value: BigInt(tradeData.routerArgs.value ?? 0),
-      abi: OBRouterAbi,
-      functionName: 'swap',
-      args: [
-        {
-          inputAmount: BigInt(tradeData.routerArgs.swapTokenInfo.inputAmount),
-          inputToken: tradeData.routerArgs.swapTokenInfo.inputToken,
-          outputToken: tradeData.routerArgs.swapTokenInfo.outputToken,
-          outputMin: BigInt(tradeData.routerArgs.swapTokenInfo.outputMin),
-          outputReceiver: tradeData.routerArgs.swapTokenInfo.outputReceiver,
-          outputQuote: maxUint128,
-        },
-        tradeData.routerArgs.pathDefinition as Hex,
-        tradeData.routerArgs.executor,
-        tradeData.routerArgs.referralCode,
-      ],
       stateOverride,
       blockNumber: tradeData.blockNumber
         ? BigInt(tradeData.blockNumber)
         : undefined,
     }),
+    // client.simulateContract({
+    //   account,
+    //   address: tradeData.routerAddr,
+    //   value: BigInt(tradeData.routerArgs.value ?? 0),
+    //   abi: OBRouterAbi,
+    //   functionName: 'swap',
+    //   args: [
+    //     {
+    //       inputAmount: BigInt(tradeData.routerArgs.swapTokenInfo.inputAmount),
+    //       inputToken: tradeData.routerArgs.swapTokenInfo.inputToken,
+    //       outputToken: tradeData.routerArgs.swapTokenInfo.outputToken,
+    //       outputMin: BigInt(tradeData.routerArgs.swapTokenInfo.outputMin),
+    //       outputReceiver: tradeData.routerArgs.swapTokenInfo.outputReceiver,
+    //       outputQuote: maxUint128,
+    //     },
+    //     tradeData.routerArgs.pathDefinition as Hex,
+    //     tradeData.routerArgs.executor,
+    //     tradeData.routerArgs.referralCode,
+    //   ],
+    //   stateOverride,
+    //   blockNumber: tradeData.blockNumber
+    //     ? BigInt(tradeData.blockNumber)
+    //     : undefined,
+    // }),
   )
 
   const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
