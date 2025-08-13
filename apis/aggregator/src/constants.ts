@@ -6,6 +6,7 @@ export const KYBERSWAP_BASE_URL = 'https://aggregator-api.kyberswap.com'
 export const OPEN_OCEAN_BASE_URL = 'https://open-api.openocean.finance/v4'
 export const BEBOP_BASE_URL = 'https://api.bebop.xyz'
 export const ENSO_BASE_URL = 'https://api.enso.finance'
+export const EISEN_BASE_URL = 'https://hiker.hetz-01.eisenfinance.com'
 
 export const aggregatorInfo: Record<
   AggregatorId,
@@ -55,5 +56,10 @@ export const aggregatorInfo: Record<
     id: 'enso',
     displayName: 'Enso',
     logoUrl: 'https://assets-agg.oogabooga.io/enso.svg',
+  },
+  eisen: {
+    id: 'eisen',
+    displayName: 'Eisen',
+    logoUrl: 'https://assets-agg.oogabooga.io/eisen.png',
   },
 }

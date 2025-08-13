@@ -37,6 +37,7 @@ export const {
   RPC_URL,
   LIFI_API_KEY,
   ENSO_API_KEY,
+  EISEN_API_KEY,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
@@ -49,6 +50,7 @@ export const {
   RPC_URL: z.string().url(),
   LIFI_API_KEY: z.string(),
   ENSO_API_KEY: z.string(),
+  EISEN_API_KEY: z.string(),
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
@@ -68,6 +70,7 @@ export const AGGREGATOR_CODES = {
   BEBOP: 8,
   GLUEX: 9,
   ENSO: 10,
+  EISEN: 11,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -80,6 +83,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   bebop: AGGREGATOR_CODES.BEBOP,
   gluex: AGGREGATOR_CODES.GLUEX,
   enso: AGGREGATOR_CODES.ENSO,
+  eisen: AGGREGATOR_CODES.EISEN,
 }
 
 // Alias for the aggregator command code

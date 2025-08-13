@@ -8,4 +8,5 @@ export abstract class BigIntMath {
     if (x > upper) res = upper
     return res
   }
+  static sum = (values: bigint[]) => values.reduce((acc, val) => acc + val, 0n)
 }
