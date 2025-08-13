@@ -27,8 +27,7 @@ export interface WrapCalldataParams {
 }
 
 export interface WrappedQuote
-  extends Omit<SuccessfulQuote, 'routerAddr' | 'calldata'> {
-  hasExecutionArgs: true
+  extends Omit<SuccessfulQuote, 'internalRouterAddr' | 'internalCalldata'> {
   routerAddr: Address
   calldata: Hex
   priceImpact?: number
@@ -52,7 +51,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   } = params
 
   // Check if quote has execution data
-  if (!quote.calldata || !quote.routerAddr) {
+  if (!quote.internalCalldata || !quote.internalRouterAddr) {
     throw new Error('Quote has no calldata or router address')
   }
 
@@ -60,9 +59,8 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   if (quote.aggregator === 'oogaBooga') {
     return {
       ...quote,
-      hasExecutionArgs: true,
-      routerAddr: quote.routerAddr,
-      calldata: quote.calldata,
+      routerAddr: quote.internalRouterAddr,
+      calldata: quote.internalCalldata,
       priceImpact: quote.priceImpact,
     }
   }
@@ -97,8 +95,8 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   const obRouterCalldata = routeFactory.createAggregatorSwapCalldata({
     tokenInfo: swapTokenInfo,
     outputToken: tokenOut,
-    aggregatorRouter: quote.routerAddr,
-    aggregatorData: quote.calldata,
+    aggregatorRouter: quote.internalRouterAddr,
+    aggregatorData: quote.internalCalldata,
     aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
     executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
     referralCode: DEFAULT_REFERRAL_CODE,
@@ -113,7 +111,6 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     amountIn: quote.amountIn,
     amountOut: quote.amountOut,
     fee: quote.fee,
-    hasExecutionArgs: true,
     value: quote.value || 0n,
     routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
     calldata: obRouterCalldata,

@@ -110,7 +110,6 @@ export class OpenOceanConnector implements AggregatorConnector {
       amountOut: BigInt(res.data.outAmount),
       fee: 0n,
       aggregator: this.name,
-      hasExecutionArgs: false,
     })
   }
 
@@ -186,10 +185,8 @@ export class OpenOceanConnector implements AggregatorConnector {
       amountOut: BigInt(res.data.outAmount),
       fee: 0n,
       value: res.data.value,
-      route: res.data.path,
-      routerAddr: res.data.to,
-      calldata: res.data.data,
-      hasExecutionArgs: !!(res.data.to && res.data.data),
+      internalRouterAddr: res.data.to,
+      internalCalldata: res.data.data,
       aggregator: this.name,
     })
   }

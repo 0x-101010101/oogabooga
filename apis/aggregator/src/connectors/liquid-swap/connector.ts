@@ -94,11 +94,8 @@ export class LiquidSwapConnector implements AggregatorConnector {
       amountIn: amount,
       amountOut: parseUnits(res.amountOut, tokenOutDecimals),
       fee: BigInt(totalFee),
-      gas: 0n, // TODO: estimate gas
-      route: hopSwaps,
-      routerAddr: res.execution.to,
-      calldata: res.execution.calldata,
-      hasExecutionArgs: !!(res.execution.to && res.execution.calldata),
+      internalRouterAddr: res.execution.to,
+      internalCalldata: res.execution.calldata,
       value: isAddressEqual(tokenIn, zeroAddress) ? amount : 0n,
       aggregator: this.name,
     })

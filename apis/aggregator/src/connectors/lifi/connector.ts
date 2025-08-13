@@ -120,7 +120,6 @@ export class LiFiConnector implements AggregatorConnector {
         value: quote.transactionRequest?.value
           ? BigInt(quote.transactionRequest.value)
           : 0n,
-        hasExecutionArgs: false,
       }
 
       logger.debug(
@@ -128,9 +127,8 @@ export class LiFiConnector implements AggregatorConnector {
       )
 
       if (to && quote.transactionRequest) {
-        response.routerAddr = quote.transactionRequest.to as Address
-        response.calldata = quote.transactionRequest.data as Hex
-        response.hasExecutionArgs = true
+        response.internalRouterAddr = quote.transactionRequest.to as Address
+        response.internalCalldata = quote.transactionRequest.data as Hex
       }
 
       return safeResult(response)

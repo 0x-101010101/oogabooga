@@ -72,7 +72,6 @@ export class OBRouterConnector implements AggregatorConnector {
       amountIn: BigInt(swapData.amountIn),
       amountOut: BigInt(swapData.assumedAmountOut),
       fee: BigInt(swapData.amountOutFee),
-      hasExecutionArgs: false,
     }
 
     if (swapData.hasExecutionParams) {
@@ -81,9 +80,8 @@ export class OBRouterConnector implements AggregatorConnector {
         value: swapData.routerParams.value
           ? BigInt(swapData.routerParams.value)
           : 0n,
-        routerAddr: swapData.routerAddr,
-        calldata: swapData.tx.data,
-        hasExecutionArgs: true,
+        internalRouterAddr: swapData.routerAddr,
+        internalCalldata: swapData.tx.data,
       }
     }
 

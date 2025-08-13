@@ -89,7 +89,6 @@ export class KyberSwapConnector implements AggregatorConnector {
       value: routeSummary.value,
       fee: 0n,
       aggregator: this.name,
-      hasExecutionArgs: false,
     })
   }
 
@@ -171,9 +170,8 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountOut: BigInt(buildData.amountOut),
       fee: 0n,
       value: buildData.transactionValue,
-      routerAddr: buildData.routerAddress,
-      calldata: buildData.data,
-      hasExecutionArgs: !!(buildData.routerAddress && buildData.data),
+      internalRouterAddr: buildData.routerAddress,
+      internalCalldata: buildData.data,
       aggregator: this.name,
     })
   }

@@ -62,6 +62,7 @@ export const responseSchema = t.Array(
     amountIn: t.BigInt(),
     aggregator: t.String(),
     amountOut: t.BigInt(),
+    simulationAmountOut: t.Optional(t.BigInt()),
     priceImpact: t.Optional(t.Number()),
     fee: t.BigInt(),
     gas: t.Optional(t.BigInt()),
@@ -69,7 +70,6 @@ export const responseSchema = t.Array(
     routerAddr: t.Optional(tAddress()),
     calldata: t.Optional(t.String()),
     status: t.String(),
-    hasExecutionArgs: t.Boolean(),
   }),
 )
 

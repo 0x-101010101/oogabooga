@@ -12,7 +12,11 @@ import {
 } from '../connectors'
 import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import { AGGREGATORS_BY_CHAIN, querySwapSchema, responseSchema } from '../types'
-import { calculatePriceImpact, wrapQuoteCalldata } from '../utils'
+import {
+  calculatePriceImpact,
+  type WrappedQuote,
+  wrapQuoteCalldata,
+} from '../utils'
 
 export const swapHandler = new Elysia({
   prefix: '/swap',
@@ -65,12 +69,22 @@ export const swapHandler = new Elysia({
 
     // Only calculate calldata if "to" parameter is specified
     if (!to) {
-      return quotesWithPriceImpact
+      // Filter out internalRouterAddr and internalCalldata when "to" is not provided
+      return quotesWithPriceImpact.map((quote) => {
+        const {
+          internalRouterAddr: _internalRouterAddr,
+          internalCalldata: _internalCalldata,
+          ...quoteWithoutExecutionData
+        } = quote
+        return {
+          ...quoteWithoutExecutionData,
+        }
+      })
     }
 
     // Filter quotes that have execution data
     const quotesWithExecutionData: SuccessfulQuote[] = successfulQuotes.filter(
-      (quote) => quote.calldata && quote.routerAddr,
+      (quote) => quote.internalCalldata && quote.internalRouterAddr,
     )
 
     if (quotesWithExecutionData.length === 0) {
@@ -90,8 +104,8 @@ export const swapHandler = new Elysia({
 
     // Encode calldata for each quote with execution data
     const quotesWithCalldata = quotesWithPriceImpact
-      .filter((quote) => quote.calldata && quote.routerAddr)
-      .map((quote): SuccessfulQuote | null => {
+      .filter((quote) => quote.internalCalldata && quote.internalRouterAddr)
+      .map((quote): WrappedQuote | null => {
         try {
           const wrappedQuote = wrapQuoteCalldata({
             amountIn: amount,
@@ -108,7 +122,7 @@ export const swapHandler = new Elysia({
           return null
         }
       })
-      .filter((quote) => !!quote)
+      .filter((quote): quote is WrappedQuote => quote !== null)
 
     const quotesWithGasEstimate = (
       await Promise.all(

@@ -86,11 +86,10 @@ export class EnsoConnector implements AggregatorConnector {
       amountIn: amount,
       amountOut,
       fee,
-      routerAddr: res.tx.to,
-      calldata: res.tx.data,
       value,
+      internalRouterAddr: res.tx.to,
+      internalCalldata: res.tx.data,
       aggregator: this.name,
-      hasExecutionArgs: !!(res.tx.to && res.tx.data),
     })
   }
 }

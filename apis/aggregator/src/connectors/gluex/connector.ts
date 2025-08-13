@@ -100,9 +100,8 @@ export class GlueXConnector implements AggregatorConnector {
       amountIn: result.inputAmount,
       amountOut: result.outputAmount,
       fee: result.routingFee + result.partnerFee,
-      routerAddr: result.router,
-      calldata: result.calldata,
-      hasExecutionArgs: !!(result.router && result.calldata),
+      internalRouterAddr: result.router,
+      internalCalldata: result.calldata,
       value: result.value,
       aggregator: this.name,
     })

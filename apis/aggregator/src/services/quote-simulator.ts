@@ -10,13 +10,13 @@ import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
 import type { Address, Hex } from 'viem'
 import { CHAIN_ID, RPC_URL } from '../config'
-import type { SuccessfulQuote } from '../connectors/base'
+import type { WrappedQuote } from '../utils'
 
 export const HYPER_EVM_GAS_LIMIT = 2e6 // max allowed gas on Hyper EVM
 export const GAS_COVERAGE_CAP = 0.9 // 90% of the limit
 
 export async function simulateQuote(
-  quote: SuccessfulQuote,
+  quote: WrappedQuote,
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,
@@ -93,7 +93,7 @@ export async function simulateQuote(
 }
 
 export async function simulateQuoteWithOutput(
-  quote: SuccessfulQuote,
+  quote: WrappedQuote,
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,

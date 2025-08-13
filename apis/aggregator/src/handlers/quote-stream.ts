@@ -4,7 +4,7 @@ import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { CHAIN_ID } from '../config'
 import {
   getConnector,
-  type QuoteWithGasAndPriceImpact,
+  type SimulatedQuote,
   type SwapQuoteResponse,
 } from '../connectors'
 import { simulateQuoteWithOutput } from '../services/quote-simulator'
@@ -27,7 +27,7 @@ const MAX_STREAM_DURATION_MS = 2 * 60 * 1000 // 2 minutes
 
 type QuoteStreamEvent = {
   aggregator: AggregatorId
-  quote: SwapQuoteResponse
+  quote: SimulatedQuote
   timestamp: number
 }
 
@@ -85,12 +85,23 @@ async function createQuoteEvent(
 
   const quoteWithPriceImpact = priceImpact ? { ...quote, priceImpact } : quote
 
-  if (!params.to) {
+  if (
+    !params.to ||
+    !quoteWithPriceImpact.internalCalldata ||
+    !quoteWithPriceImpact.internalRouterAddr
+  ) {
+    // Filter out internalRouterAddr and internalCalldata when "to" is not provided
+    const {
+      internalRouterAddr: _,
+      internalCalldata: __,
+      ...filteredQuote
+    } = quoteWithPriceImpact
+
     return {
       event: 'quote',
       data: JSON.stringify({
         aggregator,
-        quote: quoteWithPriceImpact,
+        quote: filteredQuote,
         timestamp: Date.now(),
       }),
     }
@@ -117,24 +128,30 @@ async function createQuoteEvent(
     )
 
     if (simulationError) {
-      logger.info(`Quote filtered out due to failed simulation`, {
+      logger.warning(`Quote filtered out due to failed simulation`, {
         aggregator,
         tokenIn: params.tokenIn,
         tokenOut: params.tokenOut,
         amount: params.amount.toString(),
+        error: simulationError.message,
+        calldata: wrappedQuote.calldata,
+        routerAddr: wrappedQuote.routerAddr,
       })
-      return createErrorEvent(aggregator, 'Quote simulation failed')
+      return createErrorEvent(
+        aggregator,
+        `Quote simulation failed: ${simulationError.message}`,
+      )
     }
 
-    const quoteWithGasEstimate = {
+    const simulatedQuote = {
       ...wrappedQuote,
       gas: simulationResult.gasEstimate,
       simulationAmountOut: simulationResult.outputAmount,
-    } satisfies QuoteWithGasAndPriceImpact
+    } satisfies SimulatedQuote
 
     const event: QuoteStreamEvent = {
       aggregator,
-      quote: quoteWithGasEstimate,
+      quote: simulatedQuote,
       timestamp: Date.now(),
     }
 
@@ -143,7 +160,19 @@ async function createQuoteEvent(
       data: JSON.stringify(event),
     }
   } catch (error) {
-    logger.error(`Error in createQuoteEvent for ${aggregator}`, error)
+    logger.error(`Error in createQuoteEvent for ${aggregator}`, error, {
+      aggregator,
+      tokenIn: params.tokenIn,
+      tokenOut: params.tokenOut,
+      amount: params.amount.toString(),
+    })
+
+    if (error instanceof Error) {
+      return createErrorEvent(
+        aggregator,
+        `Failed to wrap quote: ${error.message}`,
+      )
+    }
     return createErrorEvent(aggregator, 'Failed to wrap quote')
   }
 }

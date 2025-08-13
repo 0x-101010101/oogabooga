@@ -74,30 +74,13 @@ export class EisenConnector implements AggregatorConnector {
       result.estimate.feeCosts?.map((feeCost) => feeCost.amount) ?? []
     const totalFee = BigIntMath.sum(feeCosts)
 
-    // Calculate gas cost
-    const gasCosts =
-      result.estimate.gasCosts?.map((gasCost) => gasCost.amount) ?? []
-    const totalGasCost = BigIntMath.sum(gasCosts)
-
-    // Calculate price impact as percentage difference between input and output USD values
-    const fromAmountUSD = result.estimate.fromAmountUSD
-    const toAmountUSD = result.estimate.toAmountUSD
-    const priceImpact = (toAmountUSD - fromAmountUSD) / fromAmountUSD
-
-    logger.debug(`[${this.name}]: Price impact: ${priceImpact}`)
     return safeResult({
       status: 'Success',
       amountIn: result.estimate.fromAmount,
       amountOut: result.estimate.toAmount,
-      priceImpact,
       fee: totalFee,
-      gas: totalGasCost,
-      route: result.includedSteps ?? [],
-      routerAddr: result.transactionRequest.to,
-      calldata: result.transactionRequest.data,
-      hasExecutionArgs: !!(
-        result.transactionRequest.to && result.transactionRequest.data
-      ),
+      internalRouterAddr: result.transactionRequest.to,
+      internalCalldata: result.transactionRequest.data,
       value: result.transactionRequest.value,
       aggregator: this.name,
     })

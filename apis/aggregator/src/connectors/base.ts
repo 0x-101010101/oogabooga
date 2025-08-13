@@ -10,24 +10,38 @@ export type SwapQuoteParams = {
   maxSlippage: number
 }
 
+// Internal connector response - what aggregators return
 export type SwapQuoteResponse =
   | {
       status: 'Success'
       amountIn: bigint
       aggregator: AggregatorId
       amountOut: bigint
-      simulationAmountOut?: bigint
       fee: bigint
       value?: bigint
-      routerAddr?: Address
-      calldata?: Hex
-      hasExecutionArgs: boolean
+      internalRouterAddr?: Address // Internal aggregator router address
+      internalCalldata?: Hex // Internal aggregator calldata
     }
   | {
       status: 'NoWay'
       aggregator: AggregatorId
       blockNumber?: number
     }
+
+// Wrapped execution quote - ready for on-chain execution
+export type SimulatedQuote = {
+  status: 'Success'
+  amountIn: bigint
+  aggregator: AggregatorId
+  amountOut: bigint
+  fee: bigint
+  value?: bigint
+  priceImpact?: number
+  gas: bigint
+  routerAddr: Address // OBRouter address for execution
+  calldata: Hex // OBRouter calldata for execution
+  simulationAmountOut: bigint
+}
 
 export interface AggregatorConnector {
   name: AggregatorId
@@ -50,12 +64,4 @@ export function isSuccessfulQuote(
   }
 
   return true
-}
-
-export type QuoteWithGasAndPriceImpact = Extract<
-  SwapQuoteResponse,
-  { status: 'Success' }
-> & {
-  priceImpact?: number
-  gas: bigint
 }
