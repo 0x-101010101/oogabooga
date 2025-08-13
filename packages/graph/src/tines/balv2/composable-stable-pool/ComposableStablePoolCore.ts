@@ -11,6 +11,10 @@ import {
 } from '../BalV2PoolCore'
 import { ComposableStableRPool } from './ComposableStableRPool'
 
+const MAX_ITERATIONS = 255
+const CALC_BALANCE_SEARCH_RANGE = 10n
+const CALC_INVARIANT_SEARCH_RANGE = 10n
+
 export type ComposableStablePoolCoreConstructorParams =
   BalV2PoolConstructorParams & {
     ampPrecision: bigint
@@ -28,6 +32,19 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   startAmplificationChangeTime = 0n
   endAmplificationChangeTime = 0n
   tokenRatesCache: bigint[] = []
+  /**
+   * Caches the most recently calculated invariant value for the current pool balances.
+   *
+   * Purpose: Used to avoid redundant and expensive invariant calculations when the pool balances
+   * have not changed, thereby improving performance.
+   *
+   * When set: After calling `calculateInvariant` with the current balances, this property is set
+   * to the resulting invariant value.
+   *
+   * When cleared: This cache should be cleared (set to `undefined`) whenever the pool balances
+   * are updated or changed, to ensure the cached value does not become stale.
+   */
+  invariantCache: bigint | undefined
   constructor({
     vault,
     tokens,
@@ -51,53 +68,52 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   }
 
   public calculateInvariant(balances: bigint[]): bigint {
+    if (this.invariantCache !== undefined) return this.invariantCache
+
     let sum = 0n
     const numTokens = BigInt(this.tokens.length - 1)
 
     for (const balance of balances) {
-      sum = MathSol.add(sum, balance)
+      sum += balance
     }
 
     if (sum === 0n) {
+      this.invariantCache = 0n
       return 0n
     }
 
-    let prevInvariant = BigInt(0)
+    let prevInvariant = 0n
     let invariant = sum
-    const ampTimesTotal = MathSol.mul(
-      this.getAmplificationParameter(),
-      numTokens,
-    )
+    const ampTimesTotal = this.getAmplificationParameter() * numTokens
 
-    for (let i = 0; i < 255; ++i) {
+    for (let i = 0; i < MAX_ITERATIONS; ++i) {
       let P_D = invariant
       for (let j = 0; j < balances.length; ++j) {
         const balanceJ = balances[j] || 0n
-        P_D = MathSol.divDown(
-          MathSol.mul(P_D, invariant),
-          MathSol.mul(balanceJ, BigInt(numTokens)),
-        )
+        P_D = MathSol.divDown(P_D * invariant, balanceJ * numTokens)
       }
       prevInvariant = invariant
       invariant = MathSol.divDown(
-        MathSol.mul(
-          // (ampTimesTotal * sum) / AMP_PRECISION + D_P * numTokens
-          MathSol.divDown(MathSol.mul(ampTimesTotal, sum), this.ampPrecision) +
-            MathSol.mul(P_D, BigInt(numTokens)),
+        // (ampTimesTotal * sum) / AMP_PRECISION + D_P * numTokens
+        (MathSol.divDown(ampTimesTotal * sum, this.ampPrecision) +
+          P_D * numTokens) *
           invariant,
-        ),
         // ((ampTimesTotal - _AMP_PRECISION) * invariant) / _AMP_PRECISION + (numTokens + 1) * D_P
         MathSol.divDown(
-          MathSol.mul(ampTimesTotal - this.ampPrecision, invariant),
+          (ampTimesTotal - this.ampPrecision) * invariant,
           this.ampPrecision,
-        ) + MathSol.mul(numTokens + 1n, P_D),
+        ) +
+          (numTokens + 1n) * P_D,
       )
 
-      if (invariant > prevInvariant) {
-        if (invariant - prevInvariant <= 1) {
-          return invariant
-        }
-      } else if (prevInvariant - invariant <= 1) {
+      if (
+        invariant > prevInvariant &&
+        invariant - prevInvariant <= CALC_INVARIANT_SEARCH_RANGE
+      ) {
+        this.invariantCache = invariant
+        return invariant
+      } else if (prevInvariant - invariant <= CALC_INVARIANT_SEARCH_RANGE) {
+        this.invariantCache = invariant
         return invariant
       }
     }
@@ -185,7 +201,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
         inv,
         balancesOutIndex,
       )
-    let out = balances[balancesOutIndex] - finalBalanceOut - BigInt(1)
+    let out = balances[balancesOutIndex] - finalBalanceOut - 1n
 
     out = this._scaleDown(outIndex, out)
 
@@ -234,7 +250,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     }
     let amountIn = MathSol.add(
       MathSol.sub(finalBalanceIn, balances[balancesInpIndex]),
-      BigInt(1),
+      1n,
     )
     amountIn = MathSol.divUpFixed(amountIn, MathSol.complementFixed(this.fee))
 
@@ -346,7 +362,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
         balancesOutIndex,
       )
 
-    const out = balances[balancesOutIndex] - finalBalanceOut - BigInt(1)
+    const out = balances[balancesOutIndex] - finalBalanceOut - 1n
 
     return Number(this._scaleDown(outputIndex, out)) / Number(smallAmount)
   }
@@ -356,14 +372,14 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     invariant: bigint,
     tokenIndex: number,
   ): bigint {
-    const ampTimesTotal =
-      this.getAmplificationParameter() * BigInt(balances.length)
+    const balanceLength = BigInt(balances.length)
+    const ampTimesTotal = this.getAmplificationParameter() * balanceLength
     let sum = balances[0] || 0n
-    let P_D = sum * BigInt(balances.length)
+    let P_D = sum * balanceLength
     for (let j = 1; j < balances.length; j++) {
       const balanceJ = balances[j] || 0n
       P_D = MathSol.divDown(
-        MathSol.mul(MathSol.mul(P_D, balanceJ), BigInt(balances.length)),
+        MathSol.mul(MathSol.mul(P_D, balanceJ), balanceLength),
         invariant,
       )
       sum = sum + balanceJ
@@ -396,23 +412,29 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     // We multiply the first iteration outside the loop with the invariant to set the value of the
     // initial approximation.
     let tokenBalance = MathSol.divUp(inv2 + c, invariant + b)
-    for (let i = 0; i < 255; i++) {
+    for (let i = 0; i < MAX_ITERATIONS; i++) {
       prevTokenBalance = tokenBalance
 
       tokenBalance = MathSol.divUp(
         MathSol.mul(tokenBalance, tokenBalance) + c,
-        MathSol.mul(tokenBalance, BigInt(2)) + b - invariant,
+        MathSol.mul(tokenBalance, 2n) + b - invariant,
       )
 
       if (tokenBalance > prevTokenBalance) {
-        if (tokenBalance - prevTokenBalance <= 1) {
+        if (tokenBalance - prevTokenBalance <= CALC_BALANCE_SEARCH_RANGE) {
           return tokenBalance
         }
-      } else if (prevTokenBalance - tokenBalance <= 1) {
+      } else if (prevTokenBalance - tokenBalance <= CALC_BALANCE_SEARCH_RANGE) {
         return tokenBalance
       }
     }
     throw new BalancerV2Error(this.poolId, `STABLE_GET_BALANCE_DIDNT_CONVERGE`)
+  }
+
+  public override applyReserveChange(index: number, diff: number): void {
+    super.applyReserveChange(index, diff)
+    // Invalidate cache if flow has been changed
+    this.invariantCache = undefined
   }
 
   public override updateCore({

@@ -1,24 +1,30 @@
 import { logger } from '@oogabooga/core/logger'
 import {
   deserializePoolsBinary,
-  HONEY,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   type MultiRouteOB,
   makeAPIOBObjectFull,
   NativeWrapProvider,
   type PoolCode,
   Router,
-  WBERA,
+  Token,
+  USDC,
 } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { RouteStatus, type RPool } from '@oogabooga/graph/tines'
-import { formatEther, parseEther } from 'viem'
+import { formatEther, parseUnits } from 'viem'
 import { workerSwap } from '../src'
 
 const CHAIN_ID = 80094
-const TOKEN_IN = WBERA[CHAIN_ID]
-const TOKEN_OUT = HONEY[CHAIN_ID]
-const AMOUNT_IN = parseEther('10000')
+const TOKEN_IN = USDC[CHAIN_ID]
+const TOKEN_OUT = new Token({
+  address: '0x2CeC7f1ac87F5345ced3D6c74BBB61bfAE231Ffb',
+  decimals: 18,
+  name: 'STBGT',
+  symbol: 'STBGT',
+  chainId: '80094',
+})
+const AMOUNT_IN = parseUnits('1000000', TOKEN_IN.decimals)
 const TO = '0x24acD39c91ef16FA810D20883D80078FEc969E4B'
 
 async function test() {
@@ -37,17 +43,20 @@ async function test() {
     routerConfig: {
       blacklistPools: [],
       newPricing: false,
-      gasLimit: {
-        beforeMargin: 1_850_000,
-        hardLimit: 2_000_000,
-      },
+      // gasLimit: {
+      //   beforeMargin: 1_850_000,
+      //   hardLimit: 2_000_000,
+      // },
       gasMargin: 40,
     },
     tokenIn: TOKEN_IN,
     tokenOut: TOKEN_OUT,
     liquidityProviders: Object.values(
       LIQUIDITY_PROVIDERS_BY_CHAIN[CHAIN_ID],
-    ).filter((x) => x !== 'WooFi' && x !== 'BrownFiV2'),
+    ).filter(
+      (x) => x !== 'WooFi' && x !== 'Nabla',
+      // && x !== 'BeraswapComposableStable'
+    ),
   })
   const end = performance.now()
 

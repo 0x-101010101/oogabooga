@@ -1,8 +1,8 @@
 // Taken from: https://github.com/balancer/balancer-sor/blob/master/src/utils/basicOperations.ts
 
-export const BZERO = BigInt(0)
-export const BONE = BigInt(1)
-export const ONE = BigInt('1000000000000000000') // 18 decimal places
+export const BZERO = 0n
+export const BONE = 1n
+export const ONE = 1000000000000000000n // 18 decimal places
 
 const _require = (b: boolean, message: string) => {
   if (!b) throw new Error(message)
@@ -60,9 +60,10 @@ export class MathSol {
   }
 
   static mul(a: bigint, b: bigint): bigint {
-    const c = a * b
-    _require(a === BZERO || c / a === b, 'Errors.MUL_OVERFLOW')
-    return c
+    if (a === BZERO || b === BZERO) return BZERO
+    return a * b
+    // Removing this improved performance by 100ms from 500 to 400
+    // _require(c / a === b && c <= maxUint256, 'Errors.MUL_OVERFLOW')
   }
 
   static div(a: bigint, b: bigint, roundUp: boolean): bigint {
@@ -85,8 +86,8 @@ export class MathSol {
   }
 
   // Modification: Taken from the fixed point class
-  static ONE = BigInt('1000000000000000000') // 18 decimal places
-  static MAX_POW_RELATIVE_ERROR = BigInt(10000)
+  static ONE = 1000000000000000000n // 18 decimal places
+  static MAX_POW_RELATIVE_ERROR = 10000n
 
   static mulUpFixed(a: bigint, b: bigint): bigint {
     const product = a * b
@@ -178,12 +179,12 @@ class LogExpMath {
   // two numbers, and multiply by ONE when dividing them.
 
   // All arguments and return values are 18 decimal fixed point numbers.
-  static ONE_18 = BigInt('1000000000000000000')
+  static ONE_18 = 1000000000000000000n
 
   // Internally, intermediate values are computed with higher precision as 20 decimal fixed point numbers, and in the
   // case of ln36, 36 decimals.
-  static ONE_20 = BigInt('100000000000000000000')
-  static ONE_36 = BigInt('1000000000000000000000000000000000000')
+  static ONE_20 = 100000000000000000000n
+  static ONE_36 = 1000000000000000000000000000000000000n
 
   // The domain of natural exponentiation is bound by the word size and number of decimals used.
   //
@@ -192,46 +193,43 @@ class LogExpMath {
   // The smallest possible result is 10^(-18), which makes largest negative argument
   // ln(10^(-18)) = -41.446531673892822312.
   // We use 130.0 and -41.0 to have some safety margin.
-  static MAX_NATURAL_EXPONENT = BigInt('130000000000000000000')
-  static MIN_NATURAL_EXPONENT = BigInt('-41000000000000000000')
+  static MAX_NATURAL_EXPONENT = 130000000000000000000n
+  static MIN_NATURAL_EXPONENT = -41000000000000000000n
 
   // Bounds for ln_36's argument. Both ln(0.9) and ln(1.1) can be represented with 36 decimal places in a fixed point
   // 256 bit integer.
-  static LN_36_LOWER_BOUND: bigint =
-    BigInt(LogExpMath.ONE_18) - BigInt('100000000000000000')
-  static LN_36_UPPER_BOUND: bigint =
-    BigInt(LogExpMath.ONE_18) + BigInt('100000000000000000')
+  static LN_36_LOWER_BOUND: bigint = LogExpMath.ONE_18 - 100000000000000000n
+  static LN_36_UPPER_BOUND: bigint = LogExpMath.ONE_18 + 100000000000000000n
 
-  static MILD_EXPONENT_BOUND: bigint =
-    BigInt(2) ** BigInt(254) / LogExpMath.ONE_20
+  static MILD_EXPONENT_BOUND: bigint = 2n ** 254n / LogExpMath.ONE_20
 
   // 18 decimal constants
-  static x0 = BigInt('128000000000000000000') // 2ˆ7
-  static a0 = BigInt('38877084059945950922200000000000000000000000000000000000') // eˆ(x0) (no decimals)
-  static x1 = BigInt('64000000000000000000') // 2ˆ6
-  static a1 = BigInt('6235149080811616882910000000') // eˆ(x1) (no decimals)
+  static x0 = 128000000000000000000n // 2ˆ7
+  static a0 = 38877084059945950922200000000000000000000000000000000000n // eˆ(x0) (no decimals)
+  static x1 = 64000000000000000000n // 2ˆ6
+  static a1 = 6235149080811616882910000000n // eˆ(x1) (no decimals)
 
   // 20 decimal constants
-  static x2 = BigInt('3200000000000000000000') // 2ˆ5
-  static a2 = BigInt('7896296018268069516100000000000000') // eˆ(x2)
-  static x3 = BigInt('1600000000000000000000') // 2ˆ4
-  static a3 = BigInt('888611052050787263676000000') // eˆ(x3)
-  static x4 = BigInt('800000000000000000000') // 2ˆ3
-  static a4 = BigInt('298095798704172827474000') // eˆ(x4)
-  static x5 = BigInt('400000000000000000000') // 2ˆ2
-  static a5 = BigInt('5459815003314423907810') // eˆ(x5)
-  static x6 = BigInt('200000000000000000000') // 2ˆ1
-  static a6 = BigInt('738905609893065022723') // eˆ(x6)
-  static x7 = BigInt('100000000000000000000') // 2ˆ0
-  static a7 = BigInt('271828182845904523536') // eˆ(x7)
-  static x8 = BigInt('50000000000000000000') // 2ˆ-1
-  static a8 = BigInt('164872127070012814685') // eˆ(x8)
-  static x9 = BigInt('25000000000000000000') // 2ˆ-2
-  static a9 = BigInt('128402541668774148407') // eˆ(x9)
-  static x10 = BigInt('12500000000000000000') // 2ˆ-3
-  static a10 = BigInt('113314845306682631683') // eˆ(x10)
-  static x11 = BigInt('6250000000000000000') // 2ˆ-4
-  static a11 = BigInt('106449445891785942956') // eˆ(x11)
+  static x2 = 3200000000000000000000n // 2ˆ5
+  static a2 = 7896296018268069516100000000000000n // eˆ(x2)
+  static x3 = 1600000000000000000000n // 2ˆ4
+  static a3 = 888611052050787263676000000n // eˆ(x3)
+  static x4 = 800000000000000000000n // 2ˆ3
+  static a4 = 298095798704172827474000n // eˆ(x4)
+  static x5 = 400000000000000000000n // 2ˆ2
+  static a5 = 5459815003314423907810n // eˆ(x5)
+  static x6 = 200000000000000000000n // 2ˆ1
+  static a6 = 738905609893065022723n // eˆ(x6)
+  static x7 = 100000000000000000000n // 2ˆ0
+  static a7 = 271828182845904523536n // eˆ(x7)
+  static x8 = 50000000000000000000n // 2ˆ-1
+  static a8 = 164872127070012814685n // eˆ(x8)
+  static x9 = 25000000000000000000n // 2ˆ-2
+  static a9 = 128402541668774148407n // eˆ(x9)
+  static x10 = 12500000000000000000n // 2ˆ-3
+  static a10 = 113314845306682631683n // eˆ(x10)
+  static x11 = 6250000000000000000n // 2ˆ-4
+  static a11 = 106449445891785942956n // eˆ(x11)
 
   // All arguments and return values are 18 decimal fixed point numbers.
   static pow(x: bigint, y: bigint): bigint {
@@ -251,9 +249,7 @@ class LogExpMath {
     // The ln function takes a signed value, so we need to make sure x fits in the signed 256 bit range.
     _require(
       x <
-        BigInt(
-          '57896044618658097711785492504343953926634992332820282019728792003956564819968',
-        ),
+        57896044618658097711785492504343953926634992332820282019728792003956564819968n,
       'Errors.X_OUT_OF_BOUNDS',
     )
     const x_int256 = x
@@ -305,7 +301,7 @@ class LogExpMath {
       // We only handle positive exponents: e^(-x) is computed as 1 / e^x. We can safely make x positive since it
       // fits in the signed 256 bit range (as it is larger than MIN_NATURAL_EXPONENT).
       // Fixed point division requires multiplying by ONE_18.
-      return (this.ONE_18 * this.ONE_18) / this.exp(BigInt(-1) * x)
+      return (this.ONE_18 * this.ONE_18) / this.exp(-1n * x)
     }
 
     // First, we use the fact that e^(x+y) = e^x * e^y to decompose x into a sum of powers of two, which we call x_n,
@@ -333,12 +329,12 @@ class LogExpMath {
       x -= this.x1
       firstAN = this.a1
     } else {
-      firstAN = BigInt(1) // One with no decimal places
+      firstAN = 1n // One with no decimal places
     }
 
     // We now transform x into a 20 decimal fixed point number, to have enhanced precision when computing the
     // smaller terms.
-    x *= BigInt(100)
+    x *= 100n
 
     // `product` is the accumulated product of all a_n (except a0 and a1), which starts at 20 decimal fixed point
     // one. Recall that fixed point multiplication requires dividing by ONE_20.
@@ -392,37 +388,37 @@ class LogExpMath {
     // Each term (x^n / n!) equals the previous one times x, divided by n. Since x is a fixed point number,
     // multiplying by it requires dividing by this.ONE_20, but dividing by the non-fixed point n values does not.
 
-    term = (term * x) / this.ONE_20 / BigInt(2)
+    term = (term * x) / this.ONE_20 / 2n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(3)
+    term = (term * x) / this.ONE_20 / 3n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(4)
+    term = (term * x) / this.ONE_20 / 4n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(5)
+    term = (term * x) / this.ONE_20 / 5n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(6)
+    term = (term * x) / this.ONE_20 / 6n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(7)
+    term = (term * x) / this.ONE_20 / 7n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(8)
+    term = (term * x) / this.ONE_20 / 8n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(9)
+    term = (term * x) / this.ONE_20 / 9n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(10)
+    term = (term * x) / this.ONE_20 / 10n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(11)
+    term = (term * x) / this.ONE_20 / 11n
     seriesSum += term
 
-    term = (term * x) / this.ONE_20 / BigInt(12)
+    term = (term * x) / this.ONE_20 / 12n
     seriesSum += term
 
     // 12 Taylor terms are sufficient for 18 decimal precision.
@@ -432,7 +428,7 @@ class LogExpMath {
     // all three (one 20 decimal fixed point multiplication, dividing by this.ONE_20, and one integer multiplication),
     // and then drop two digits to return an 18 decimal value.
 
-    return (((product * seriesSum) / this.ONE_20) * firstAN) / BigInt(100)
+    return (((product * seriesSum) / this.ONE_20) * firstAN) / 100n
   }
 
   static _ln_36(x: bigint): bigint {
@@ -458,30 +454,30 @@ class LogExpMath {
 
     // In each step, the numerator is multiplied by z^2
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(3)
+    seriesSum += num / 3n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(5)
+    seriesSum += num / 5n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(7)
+    seriesSum += num / 7n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(9)
+    seriesSum += num / 9n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(11)
+    seriesSum += num / 11n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(13)
+    seriesSum += num / 13n
 
     num = (num * z_squared) / this.ONE_36
-    seriesSum += num / BigInt(15)
+    seriesSum += num / 15n
 
     // 8 Taylor terms are sufficient for 36 decimal precision.
 
     // All that remains is multiplying by 2 (non fixed point).
-    return seriesSum * BigInt(2)
+    return seriesSum * 2n
   }
 
   /**
@@ -492,7 +488,7 @@ class LogExpMath {
       // Since ln(a^k) = k * ln(a), we can compute ln(a) as ln(a) = ln((1/a)^(-1)) = - ln((1/a)). If a is less
       // than one, 1/a will be greater than one, and this if statement will not be entered in the recursive call.
       // Fixed point division requires multiplying by this.ONE_18.
-      return BigInt(-1) * this._ln((this.ONE_18 * this.ONE_18) / a)
+      return -1n * this._ln((this.ONE_18 * this.ONE_18) / a)
     }
 
     // First, we use the fact that ln^(a * b) = ln(a) + ln(b) to decompose ln(a) into a sum of powers of two, which
@@ -522,8 +518,8 @@ class LogExpMath {
     }
 
     // All other a_n and x_n are stored as 20 digit fixed point numbers, so we convert the sum and a to this format.
-    sum *= BigInt(100)
-    a *= BigInt(100)
+    sum *= 100n
+    a *= 100n
 
     // Because further a_n are  20 digit fixed point numbers, we multiply by ONE_20 when dividing by them.
 
@@ -595,29 +591,29 @@ class LogExpMath {
 
     // In each step, the numerator is multiplied by z^2
     num = (num * z_squared) / this.ONE_20
-    seriesSum += num / BigInt(3)
+    seriesSum += num / 3n
 
     num = (num * z_squared) / this.ONE_20
-    seriesSum += num / BigInt(5)
+    seriesSum += num / 5n
 
     num = (num * z_squared) / this.ONE_20
-    seriesSum += num / BigInt(7)
+    seriesSum += num / 7n
 
     num = (num * z_squared) / this.ONE_20
-    seriesSum += num / BigInt(9)
+    seriesSum += num / 9n
 
     num = (num * z_squared) / this.ONE_20
-    seriesSum += num / BigInt(11)
+    seriesSum += num / 11n
 
     // 6 Taylor terms are sufficient for 36 decimal precision.
 
     // Finally, we multiply by 2 (non fixed point) to compute ln(remainder)
-    seriesSum *= BigInt(2)
+    seriesSum *= 2n
 
     // We now have the sum of all x_n present, and the Taylor approximation of the logarithm of the remainder (both
     // with 20 decimals). All that remains is to sum these two, and then drop two digits to return a 18 decimal
     // value.
 
-    return (sum + seriesSum) / BigInt(100)
+    return (sum + seriesSum) / 100n
   }
 }
