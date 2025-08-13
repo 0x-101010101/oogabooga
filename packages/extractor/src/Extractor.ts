@@ -185,6 +185,7 @@ export class Extractor {
   config: ExtractorConfig
   gasPriceProvider: GasPriceProvider
   priceWatcher: PythPriceWatcher
+  prefetchComplete = false
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -591,6 +592,7 @@ export class Extractor {
 
     this.reportRequestStatistics()
     logger.info('✅Extractor started successfully')
+    this.prefetchComplete = true
   }
 
   lastRequestStartedNum = 0
@@ -1308,6 +1310,7 @@ export class Extractor {
   }
 
   isStarted(): boolean {
+    if (!this.prefetchComplete) return false
     if (!this.gasPriceProvider.ready()) return false
     if (this.extractorV2 && !this.extractorV2.isStarted()) return false
     if (this.extractorBrownFi && !this.extractorBrownFi.isStarted())
