@@ -205,6 +205,9 @@ export class HoneySwapExtractorV2 {
     ) {
       return 'eventIgnore'
     }
+
+    this.updateBasetModeFromLogs()
+
     switch (eventName) {
       case HoneyV2FactoryEvents.HONEY_MINTED: {
         const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
@@ -305,6 +308,30 @@ export class HoneySwapExtractorV2 {
     return 'eventIgnore'
   }
 
+  private updateBasetModeFromLogs = async () => {
+    const [isMintBasketMode, isRedeemBasetMode] =
+      await this.multiCallAggregator.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: this.factory.honeyFactory,
+            abi: honeyV2FactoryAbi,
+            functionName: 'isBasketModeEnabled',
+            args: [true],
+          },
+          {
+            address: this.factory.honeyFactory,
+            abi: honeyV2FactoryAbi,
+            functionName: 'isBasketModeEnabled',
+            args: [false],
+          },
+        ],
+      })
+
+    this.updateRedeemBasketMode(isRedeemBasetMode)
+    this.updateMintBasketMode(isMintBasketMode)
+  }
+
   private handlePriceUpdate = (priceRes: z.infer<typeof PriceResSchema>) => {
     const updatedAssets: PriceWatcherAssetUpdate[] = []
 
@@ -315,8 +342,8 @@ export class HoneySwapExtractorV2 {
       updatedAssets.push({ asset, feedId: id, price: newPrice })
     }
 
-    this.updateRedeemBasketMode(this.isBasketModeEnabled(false, updatedAssets))
-    this.updateMintBasketMode(this.isBasketModeEnabled(true, updatedAssets))
+    // this.updateRedeemBasketMode(this.isBasketModeEnabled(false, updatedAssets))
+    // this.updateMintBasketMode(this.isBasketModeEnabled(true, updatedAssets))
   }
 
   public start = async () => {
@@ -534,6 +561,7 @@ export class HoneySwapExtractorV2 {
       })
 
       await this.updateAssetWeightsAndCaps()
+      await this.updateBasetModeFromLogs()
 
       logger.info(`Honeyswap pools added ${honeySwapPools.length}`)
     } catch (e) {

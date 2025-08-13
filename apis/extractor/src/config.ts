@@ -113,9 +113,7 @@ export const EXTRACTOR_CONFIG: Record<
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [wasabeeFactory(ChainId.BERACHAIN)],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
-    factoryHoneySwapV2: IS_PROD
-      ? undefined
-      : factoryHoneySwapV2(ChainId.BERACHAIN),
+    factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
     factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
     factoriesWeightedBalancerV2: [
       factoryBurrBearGeneralized(ChainId.BERACHAIN),
