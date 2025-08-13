@@ -176,8 +176,9 @@ export const testSwapSingle = async (
     const tradeDetailMsg = `${client.chain?.id} ${formatUnits(amount, tokenInDecimals)} ${tokenInSymbolFormatted} ${tokenOutSymbolFormatted} ${tradeData.liquidityProviders.join(',')}`
 
     const callCode = await extractCallAndDecodeError(
-      // biome-ignore lint/suspicious/noExplicitAny: specific quick fix here
-      (callError as any).cause.raw,
+      // // biome-ignore lint/suspicious/noExplicitAny: specific quick fix here
+      // (callError as any).cause.raw,
+      callError,
     )
     if (!callCode) {
       const res = `🚫 Simulation failure unable to determine error ${isProd ? 'PROD' : 'DEV'} ${tradeDetailMsg}`
