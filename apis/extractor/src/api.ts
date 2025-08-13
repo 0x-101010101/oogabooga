@@ -62,7 +62,11 @@ export const initApi = async () => {
 
   return createElysiaCore({
     logger,
-    isHealthy: () => extractor.isStarted(),
+    isHealthy: () => {
+      const started = extractor.isStarted()
+      logger.info(`health checker is returning ${started}`)
+      return started
+    },
     prefix: '',
   })
     .use(poolCodesbetweenBinary)
