@@ -106,13 +106,12 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
           (numTokens + 1n) * P_D,
       )
 
-      if (
-        invariant > prevInvariant &&
-        invariant - prevInvariant <= CALC_INVARIANT_SEARCH_RANGE
-      ) {
-        this.invariantCache = invariant
-        return invariant
-      } else if (prevInvariant - invariant <= CALC_INVARIANT_SEARCH_RANGE) {
+      const diff =
+        invariant > prevInvariant
+          ? invariant - prevInvariant
+          : prevInvariant - invariant
+
+      if (diff <= CALC_INVARIANT_SEARCH_RANGE) {
         this.invariantCache = invariant
         return invariant
       }
@@ -420,11 +419,11 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
         MathSol.mul(tokenBalance, 2n) + b - invariant,
       )
 
-      if (tokenBalance > prevTokenBalance) {
-        if (tokenBalance - prevTokenBalance <= CALC_BALANCE_SEARCH_RANGE) {
-          return tokenBalance
-        }
-      } else if (prevTokenBalance - tokenBalance <= CALC_BALANCE_SEARCH_RANGE) {
+      const diff =
+        tokenBalance > prevTokenBalance
+          ? tokenBalance - prevTokenBalance
+          : prevTokenBalance - tokenBalance
+      if (diff <= CALC_BALANCE_SEARCH_RANGE) {
         return tokenBalance
       }
     }
