@@ -197,7 +197,7 @@ const prodRouterConfig = {
       '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
-    gasMargin: 40,
+    gasMargin: 35,
     newPricing: false,
   },
   [ChainId.HYPER_EVM]: {
@@ -211,9 +211,11 @@ const prodRouterConfig = {
       '0x90f8E3127389760a937098d181d3645c53f963e8',
       '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
     ].map((x) => getAddress(x)),
-    // TODO: handle gas limits
-    gasLimit: undefined,
-    gasMargin: 40,
+    gasLimit: {
+      beforeMargin: 2_000_000,
+      hardLimit: 2_000_000,
+    },
+    gasMargin: 35,
     newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
