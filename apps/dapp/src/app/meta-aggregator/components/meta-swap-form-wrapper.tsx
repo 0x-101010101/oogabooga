@@ -6,6 +6,7 @@ import SwapForm from '@/components/swap-form/swap-form'
 import { DEFAULT_CHAIN_ID, IS_DEV_ENV } from '@/config/env'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 import { isBeraChain } from '@/lib/utils'
+import { useOBStore } from '@/store/store'
 
 interface MetaSwapFormWrapperProps {
   showSwapForm?: boolean
@@ -28,12 +29,15 @@ const MetaSwapFormWrapper = ({
     }
   }, [router])
 
+  const isRefreshing = useOBStore.use.isRefreshing()
+  const isUserOutOfTab = useOBStore.use.isUserOutOfTab()
+
   return (
     <SwapForm
       metaAggTradeData={tradeData}
       isTradeDataLoading={false}
       gasEstimation={gasEstimation}
-      isFetching={gasEstimation.isFetching}
+      isFetching={gasEstimation.isFetching || isRefreshing || isUserOutOfTab}
       mobileNavButton={
         onToggleView ? (
           <MobileNavButton

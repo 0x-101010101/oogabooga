@@ -17,12 +17,12 @@ const UserOutOfTab = ({ onResume }: UserOutOfTabProps) => {
 
       <div>
         <p className="text-[20px] font-medium text-white leading-[40px]">
-          Live Updates Are Paused
+          Live Updates Are Paused.
         </p>
         <p className="text-[#9DA7B5] text-[13px] ">
           Real-time data fetching has been temporarily stopped to reduce
           background activity. Click the button to resume live pricing and
-          routing suggestions
+          routing suggestions.
         </p>
       </div>
 

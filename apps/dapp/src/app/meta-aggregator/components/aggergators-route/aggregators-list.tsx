@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useAccount } from 'wagmi'
 import AggregatorItem from '@/app/meta-aggregator/components/aggergators-route/aggregator-item'
 import type { AggregatorRoute } from '@/app/meta-aggregator/types'
 import { useNativePrice } from '@/hooks/use-native-price'
@@ -24,7 +25,7 @@ const AGGREGATORS_META_IMG_SIZES = [
   },
   {
     id: 'lifi',
-    logoWidth: 20,
+    logoWidth: 47,
     logoHeight: 20,
   },
   {
@@ -44,11 +45,21 @@ const AGGREGATORS_META_IMG_SIZES = [
   },
   {
     id: 'GlueX',
-    logoWidth: 86,
+    logoWidth: 65,
     logoHeight: 13,
   },
   {
     id: 'bebop',
+    logoWidth: 60,
+    logoHeight: 12,
+  },
+  {
+    id: 'eisen',
+    logoWidth: 60,
+    logoHeight: 12,
+  },
+  {
+    id: 'enso',
     logoWidth: 60,
     logoHeight: 12,
   },
@@ -61,7 +72,9 @@ const AggregatorsList = () => {
   const aggregatorsQuote = useOBStore.use.aggregatorsQuote()
   const aggregatorsMeta = useOBStore.use.aggregatorsMeta()
   const isRefreshing = useOBStore.use.isRefreshing()
+  const removeAllAggregatorQuotes = useOBStore.use.removeAllAggregatorQuotes()
   const { nativePrice } = useNativePrice()
+  const { address } = useAccount()
 
   const aggregatorsList = useMemo(
     () =>
@@ -123,8 +136,12 @@ const AggregatorsList = () => {
             })
             .filter((item) => item !== null)
             .sort((a, b) => {
-              const aAmount = Number(a.simulationAmountOut)
-              const bAmount = Number(b.simulationAmountOut)
+              const aAmount = Number(
+                address ? a.simulationAmountOut : a.outputAmount,
+              )
+              const bAmount = Number(
+                address ? b.simulationAmountOut : b.outputAmount,
+              )
 
               if (aAmount === bAmount) {
                 if (a.id.toLowerCase() === 'oogabooga') return -1
@@ -135,8 +152,10 @@ const AggregatorsList = () => {
               return bAmount - aAmount
             })
         : [],
-    [aggregatorsQuote, toToken.decimals, nativePrice, aggregatorsMeta],
+    [aggregatorsQuote, toToken.decimals, nativePrice, aggregatorsMeta, address],
   )
+
+  // select best aggregator route by default or user selected aggregator if user selected until it's valid
   const [userSelectedRoute, setUserSelectedRoute] = useState<
     string | undefined
   >(undefined)
@@ -157,6 +176,12 @@ const AggregatorsList = () => {
       return
     }
   }, [aggregatorsList])
+
+  // Reset aggregator quotes when connect / disconnect wallet to prevent stale data for non-simulated quotes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    removeAllAggregatorQuotes()
+  }, [address])
 
   const handleSelectRoute = (aggregator: AggregatorRoute) => {
     setUserSelectedRoute(aggregator.id)

@@ -99,32 +99,40 @@ export const useFetchTradeData = () => {
     setIsParamsChangedFetching(false)
   }, [data])
 
+  const isError = useMemo(
+    // @ts-ignore
+    () => error || data?.errors?.length,
+    // @ts-ignore
+    [error, data?.errors],
+  )
+
   const { showErrorToast } = useErrorToast()
   // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
-    if (error) {
+    if (isError) {
       showErrorToast(
-        error.message,
+        error?.message ?? 'Trade data error',
         'error',
         undefined,
         'Fetching trade data error',
       )
     }
-  }, [error])
+  }, [isError])
 
   return {
-    data: mapData(data),
+    data: mapData(isError ? undefined : data),
     isTradeDataRequestFetching: isFetching,
     isFetching:
       isFetching ||
       (data?.status !== 'NoWay' &&
+        !isError &&
         (!isEqualAddress(
           fromToken.address,
-          data?.tokens[data?.tokenFrom]?.address,
+          data?.tokens?.[data?.tokenFrom]?.address,
         ) ||
           !isEqualAddress(
             toToken.address,
-            data?.tokens[data?.tokenTo]?.address,
+            data?.tokens?.[data?.tokenTo]?.address,
           ))),
     isLoading,
     isParamsChangedFetching,

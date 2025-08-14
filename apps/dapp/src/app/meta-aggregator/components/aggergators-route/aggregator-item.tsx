@@ -1,5 +1,6 @@
 import { Fuel } from 'lucide-react'
 import Image from 'next/image'
+import { useAccount } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import type { AggregatorRoute } from '@/app/meta-aggregator/types'
 import TokenAvatar from '@/components/token-avatar/token-avatar'
@@ -31,12 +32,14 @@ const AggregatorItem = ({
   // Create combined loading state similar to TradeInfo
   const isRefreshing = isFetching
 
+  const { address } = useAccount()
+
   return (
     <div
       className={cn(
         isOogaBooga &&
           'p-px rounded-lg bg-gradient-to-r hover:from-[#188f80] hover:via-[#188f80] hover:to-[#188f80]',
-        isOogaBooga && isSelected
+        isOogaBooga && isSelected && !isRefreshing
           ? 'from-[#5E9A8C] via-[#141414] to-[#5E9A8C]'
           : isOogaBooga && 'from-transparent via-transparent to-transparent',
       )}
@@ -47,7 +50,7 @@ const AggregatorItem = ({
           !isOogaBooga && 'bg-[#36393D] hover:bg-[#3A3E42]',
           isOogaBooga
             ? 'border-0 rounded-lg'
-            : isSelected
+            : isSelected && !isRefreshing
               ? 'border border-[#188f80]'
               : 'border border-[#37393d] hover:border-[#188f80]',
           isRefreshing && 'pointer-events-none',
@@ -83,7 +86,7 @@ const AggregatorItem = ({
                     </span>
                   )}
                 </div>
-                {isBestRoute && (
+                {isBestRoute && !isRefreshing && (
                   <span className="text-[10px] bg-[#47554E] text-[#A8EDB0] px-2 py-1 rounded hover:bg-[#52614A] hover:text-[#B8F0BB] hover:shadow-sm">
                     Best Route
                   </span>
@@ -113,9 +116,9 @@ const AggregatorItem = ({
             ) : (
               <span className="text-[15px] font-semibold ">
                 {formatWithSpaces(
-                  aggregator.simulationAmountOut === '0'
-                    ? aggregator.outputAmount
-                    : aggregator.simulationAmountOut,
+                  address
+                    ? aggregator.simulationAmountOut
+                    : aggregator.outputAmount,
                 )}{' '}
                 {toToken.symbol}
               </span>
