@@ -62,6 +62,34 @@ const MobileNavigation = () => {
               )
             }
 
+            const isExternalLink =
+              link.address.startsWith('http://') ||
+              link.address.startsWith('https://')
+
+            if (isExternalLink) {
+              return (
+                <a
+                  key={i}
+                  href={link.address}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <p className="text-white text-[24px] leading-[48px]">
+                    {link.label}
+                    {link.imgSrc && (
+                      <Image
+                        src={link.imgSrc}
+                        alt="img"
+                        width={20}
+                        height={20}
+                        className="ml-1"
+                      />
+                    )}
+                  </p>
+                </a>
+              )
+            }
+
             return (
               <Link
                 key={i}

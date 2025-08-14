@@ -38,7 +38,7 @@ export function Header() {
 
             <ObConnectButton
               hideTextXs
-              buttonClassName="h-[40px] lg:h-[50px]"
+              buttonClassName="h-[40px] lg:h-[46px]"
               connectedButtonClasses={address ? 'ml-4' : ''}
             />
             <MobileNavigation />

@@ -37,6 +37,9 @@ const NavigationLink = ({
     ? 'text-gray-400 cursor-not-allowed opacity-50'
     : `${active ? 'text-white' : 'text-mainblack-foreground'} hover:text-white cursor-pointer`
 
+  const isExternalLink =
+    address.startsWith('http://') || address.startsWith('https://')
+
   if (dropDownContent) {
     if (disabled) {
       return <span className={`${baseClasses} ${disabledClasses}`}>{text}</span>
@@ -81,6 +84,28 @@ const NavigationLink = ({
           />
         )}
       </span>
+    )
+  }
+
+  if (isExternalLink) {
+    return (
+      <a
+        href={address}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${baseClasses} ${disabledClasses}`}
+      >
+        {text}
+        {imgSrc && (
+          <Image
+            src={imgSrc}
+            alt="Ooga Bucks"
+            width={imgSize ?? 20}
+            height={imgSize ?? 20}
+            className={`ml-1 ${imgClasses}`}
+          />
+        )}
+      </a>
     )
   }
 

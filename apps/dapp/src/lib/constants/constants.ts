@@ -262,3 +262,6 @@ export const chainExplorers: Record<number, string | undefined> = {
   [arbitrumSepolia.id]: arbitrumSepolia.blockExplorers.default.url,
   [berachain.id]: berachain.blockExplorers.default.url,
 }
+
+export const BUY_OOGA_LINK =
+  'https://relay.link/bridge/berachain?fromChainId=999&toCurrency=0x009af46df68db0e76bfe9ea35663f6ed17877956'

@@ -13,6 +13,7 @@ import {
   SUPPORTED_PROD_CHAINS,
   type SupportedChainIds,
 } from '@/config/env'
+import { BUY_OOGA_LINK } from '@/lib/constants/constants'
 
 interface UseObConfigReturnType {
   OOGA_TOKEN_DETAILS: Token
@@ -122,6 +123,10 @@ export const useObConfig = (): UseObConfigReturnType => {
           label: NavigationLabels.META_AGGREGATOR,
           address: '/meta-aggregator',
           disabled: !IS_DEV_ENV,
+        },
+        {
+          label: NavigationLabels.BuyOOGA,
+          address: BUY_OOGA_LINK,
         },
       ]
 
