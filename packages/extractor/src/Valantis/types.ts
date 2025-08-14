@@ -1,33 +1,45 @@
-import type { ChainLiquidityProviders } from '@oogabooga/graph'
+import type { AddressMap } from '@oogabooga/core'
+import type {
+  ChainLiquidityProviders,
+  ValantisPoolCode,
+} from '@oogabooga/graph'
 import type { ValantisV2ChainId } from '@oogabooga/graph/config'
-import type { RToken } from '@oogabooga/graph/tines'
-import type { Address } from 'viem'
+import type {
+  ValantisKHypeState,
+  ValantisSTHypeState,
+} from '@oogabooga/graph/tines'
+import type { EventType } from 'src/Bex'
+import type { TokenManager } from 'src/TokenManager'
+import type { Address, Log, PublicClient } from 'viem'
 
-export type FactoryValantis = {
+export interface FactoryValantisBase {
   liquidityProvider: ChainLiquidityProviders<ValantisV2ChainId>
-  soverignPool: Address
-  withdrawalModule: Address
+  sovereignPool: Address
   feeModule: Address
-  stexAmm: Address
-  validatorManager: Address
+  withdrawalModule: Address
+}
+
+export interface FactoryValantisKHype extends FactoryValantisBase {
+  liquidityProvider: 'ValantisKhype'
   stakingAccountant: Address
+  validatorManager: Address
   vaultAsset: Address
 }
 
-export type ValantisPoolState = {
-  address: Address
-  token0: RToken
-  token1: RToken
-  reserve0: bigint
-  reserve1: bigint
-  amountToken1LendingPool: bigint
-  minThresholdToken1: bigint
-  maxThresholdToken1: bigint
-  feeStepsBitwise: readonly number[]
-  totalStaked: bigint
-  totalClaimed: bigint
-  totalSlashing: bigint
-  totalRewards: bigint
-  totalSupply: bigint
-  singleSidedFee: boolean
+export interface FactoryValantisSTHype extends FactoryValantisBase {
+  liquidityProvider: 'ValantisSThype'
+}
+
+export type FactoryValantis = FactoryValantisSTHype | FactoryValantisKHype
+
+export interface IValantisPoolTracker<
+  T extends ValantisKHypeState | ValantisSTHypeState,
+> {
+  readonly client: PublicClient
+  readonly tokenManager: TokenManager
+  readonly pools: AddressMap<T>
+  start(): Promise<void>
+  processLog(log: Log): EventType
+  getPoolsState(): T[]
+  getCurrentPoolCodes(): ValantisPoolCode[]
 }

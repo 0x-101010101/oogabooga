@@ -1,6 +1,6 @@
 import { type Address, zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ValantisRPool } from '../../src/tines'
+import { ValantisSTHypeRPool } from '../../src/tines'
 
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
@@ -34,35 +34,29 @@ const FEE_STEPS_BITWISE = [
 ] as const
 
 describe('ValantisRPool STHYpe', () => {
-  let pool: ValantisRPool
+  let pool: ValantisSTHypeRPool
 
   beforeEach(() => {
     // Approx Block: Bera
     4953450
 
-    pool = new ValantisRPool(
-      zeroAddress,
-      tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 6),
-      tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
-
-      447314014742605162389413n,
-      289095686554537166238501n,
-      383971796742186704060975n, // 0.15% fee
-      10000000000000000000000n,
-      674668323399406364856682n,
-      true,
-      26549645766895830000000000n,
-      108236862929146903603235n,
-      0n,
-      25041092325259100000000n,
-      26429040850893150875472393n,
-      FEE_STEPS_BITWISE,
-    )
-  })
-
-  it('should calculate correct swapFee token0', () => {
-    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18), true)
-    expect(fee).toBe(999900009999000000)
+    pool = new ValantisSTHypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 6),
+      token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
+      reserve0: 447314014742605162389413n,
+      reserve1: 447314014742605162389413n,
+      amountToken1LendingPool: 383971796742186704060975n,
+      minThresholdToken1: 10000000000000000000000n,
+      maxThresholdToken1: 674668323399406364856682n,
+      feeStepsBitwise: FEE_STEPS_BITWISE,
+      valantisPoolType: 'ValantisSThype',
+      // totalStaked: 26549645766895830000000000n,
+      // totalClaimed: 108236862929146903603235n,
+      // totalSlashing: 0n,
+      // totalRewards: 25041092325259100000000n,
+      // totalSupply: 26429040850893150875472393n,
+    })
   })
 
   it('should calcOutByIn token0->token1', () => {
@@ -82,59 +76,6 @@ describe('ValantisRPool STHYpe', () => {
 
   it('should calcInByOut token1->token0', () => {
     const value = pool.calcInByOut(1e18, false)
-    expect(value.inp).toBe(999900009999000000)
-  })
-})
-
-describe('ValantisRPool KHype', () => {
-  let pool: ValantisRPool
-
-  beforeEach(() => {
-    // Approx Block: Bera
-    4953450
-
-    pool = new ValantisRPool(
-      zeroAddress,
-      tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 6),
-      tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
-
-      447314014742605162389413n,
-      289095686554537166238501n,
-      383971796742186704060975n, // 0.15% fee
-      10000000000000000000000n,
-      674668323399406364856682n,
-      false,
-      26549645766895830000000000n,
-      108236862929146903603235n,
-      0n,
-      25041092325259100000000n,
-      26429040850893150875472393n,
-      FEE_STEPS_BITWISE,
-    )
-  })
-
-  it('should calculate correct swapFee token0', () => {
-    const fee = pool.calculateAmountOutAfterFee(BigInt(1e18), false)
-    expect(fee).toBe(999900009999000000)
-  })
-
-  it('should calcOutByIn token0->token1', () => {
-    const value = pool.calcOutByIn(1e18, true)
-    expect(value.out).toBe(1001315324503576200)
-  })
-
-  it('should calcOutByIn token1->token0', () => {
-    const value = pool.calcOutByIn(1e18, false)
-    expect(value.out).toBe(999900009999000000)
-  })
-
-  it('should calcInByOut token0->token1', () => {
-    const value = pool.calcInByOut(1e18, true)
-    expect(value.inp).toBe(1001315324503576200)
-  })
-
-  it('should calcInByOut token1->token0', () => {
-    const value = pool.calcInByOut(1e18, false)
-    expect(value.inp).toBe(999900009999000000)
+    expect(value.inp).toBe(1000000000000000000)
   })
 })

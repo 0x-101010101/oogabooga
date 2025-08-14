@@ -7,6 +7,7 @@ import {
   type BrownFiV2ChainId,
   isSupportedBrownFiV2Chainid,
 } from '../config/brownFiV2.js'
+import type { ValantisV2ChainId } from '../config/index.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -52,7 +53,10 @@ import {
   StablePairRPool,
   StHypeRPool,
   UniV3Pool,
-  ValantisRPool,
+  ValantisKHypeRPool,
+  ValantisPoolType,
+  type ValantisRPoolType,
+  ValantisSTHypeRPool,
   WeBeraRPool,
   WeightedPoolCore,
   WoofiPoolCore,
@@ -650,33 +654,53 @@ export function serializePoolsBinary(
           stream.bigUInt(poolState.oraclePrice)
         }
       } else if (pc instanceof ValantisPoolCode) {
-        const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Valantis)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
+        stream.address(pc.pool.cfg.address)
+        stream.uint24(getValidTokenIndex(pc.pool.cfg.token0.address))
+        stream.uint24(getValidTokenIndex(pc.pool.cfg.token1.address))
+        stream.bigUInt(pc.pool.cfg.reserve0, pc.pool.cfg.address, 'res0')
+        stream.bigUInt(pc.pool.cfg.reserve1, pc.pool.cfg.address, 'res1')
         stream.bigUInt(
-          p.amountToken1LendingPool,
-          p.address,
+          pc.pool.cfg.amountToken1LendingPool,
+          pc.pool.cfg.address,
           'amountToken1LendingPool',
         )
-        stream.bigUInt(p.minThresholdToken1, p.address, 'minThresholdToken1')
-        stream.bigUInt(p.maxThresholdToken1, p.address, 'maxThresholdToken1')
-        stream.uint8(p.singleSidedFee ? 1 : 0)
+        stream.bigUInt(
+          pc.pool.cfg.minThresholdToken1,
+          pc.pool.cfg.address,
+          'minThresholdToken1',
+        )
+        stream.bigUInt(
+          pc.pool.cfg.maxThresholdToken1,
+          pc.pool.cfg.address,
+          'maxThresholdToken1',
+        )
 
-        stream.bigUInt(p.totalStaked, p.address, 'totalStaked')
-        stream.bigUInt(p.totalClaimed, p.address, 'totalClaimed')
-        stream.bigUInt(p.totalSlashing, p.address, 'totalSlashing')
-        stream.bigUInt(p.totalRewards, p.address, 'totalRewards')
-        stream.bigUInt(p.totalSupply, p.address, 'totalSupply')
+        stream.uint8(pc.pool.cfg.valantisPoolType)
+        switch (pc.pool.cfg.valantisPoolType) {
+          case ValantisPoolType.kHype: {
+            const cfg = pc.pool.cfg
+            stream.bigUInt(cfg.totalStaked, cfg.address, 'totalStaked')
+            stream.bigUInt(cfg.totalClaimed, cfg.address, 'totalClaimed')
+            stream.bigUInt(cfg.totalSlashing, cfg.address, 'totalSlashing')
+            stream.bigUInt(cfg.totalRewards, cfg.address, 'totalRewards')
+            stream.bigUInt(cfg.totalSupply, cfg.address, 'totalSupply')
+            stream.uint16(cfg.feeStepsBitwise.length)
+            for (const fee of cfg.feeStepsBitwise) stream.uint16(Number(fee))
+            break
+          }
+          case ValantisPoolType.stHype: {
+            const p = pc.pool
+            const cfg = p.cfg
 
-        stream.uint16(p.feeStepsBitwise.length)
-
-        for (const feeBit of p.feeStepsBitwise) {
-          stream.uint16(Number(feeBit))
+            stream.uint16(cfg.feeStepsBitwise.length)
+            for (const fee of cfg.feeStepsBitwise) stream.uint16(Number(fee))
+            break
+          }
+          default: {
+            throw new Error(`Invalid Valantis PoolType`)
+          }
         }
       } else if (pc instanceof VelodromePoolCode) {
         const p = pc.pool
@@ -1072,6 +1096,7 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Valantis: {
         pools[i++] = new ValantisPoolCode(
           readValantisRPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders<ValantisV2ChainId>,
         )
         break
       }
@@ -1927,8 +1952,8 @@ function readNablaPoolCore(
 function readValantisRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
-): ValantisRPool {
-  const address = stream.address()
+): ValantisRPoolType {
+  const address = stream.address() as Address
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const reserve0 = stream.bigUInt()
@@ -1936,38 +1961,60 @@ function readValantisRPool(
   const amountToken1LendingPool = stream.bigUInt()
   const minThresholdToken1 = stream.bigUInt()
   const maxThresholdToken1 = stream.bigUInt()
-  const singleSidedfee = stream.uint8() > 0
+  const typeTag = stream.uint8()
 
-  const totalStaked = stream.bigUInt()
-  const totalClaimed = stream.bigUInt()
-  const totalSlashing = stream.bigUInt()
-  const totalRewards = stream.bigUInt()
-  const totalSupply = stream.bigUInt()
+  switch (typeTag) {
+    case ValantisPoolType.kHype: {
+      const totalStaked = stream.bigUInt()
+      const totalClaimed = stream.bigUInt()
+      const totalSlashing = stream.bigUInt()
+      const totalRewards = stream.bigUInt()
+      const totalSupply = stream.bigUInt()
 
-  const feeBitArrayLen = stream.uint16()
-  const feeBitArray: number[] = []
+      const feeLen = stream.uint16()
+      const feeStepsBitwise: number[] = new Array(feeLen)
+      for (let i = 0; i < feeLen; i++) feeStepsBitwise[i] = stream.uint16()
 
-  for (let i = 0; i < feeBitArrayLen; i++) {
-    feeBitArray.push(stream.uint16())
+      return new ValantisKHypeRPool({
+        valantisPoolType: ValantisPoolType.kHype,
+        address,
+        token0,
+        token1,
+        reserve0,
+        reserve1,
+        amountToken1LendingPool,
+        minThresholdToken1,
+        maxThresholdToken1,
+        feeStepsBitwise,
+        totalStaked,
+        totalClaimed,
+        totalSlashing,
+        totalRewards,
+        totalSupply,
+      })
+    }
+    case ValantisPoolType.stHype: {
+      const feeLen = stream.uint16()
+      const feeStepsBitwise: number[] = new Array(feeLen)
+      for (let i = 0; i < feeLen; i++) feeStepsBitwise[i] = stream.uint16()
+
+      return new ValantisSTHypeRPool({
+        valantisPoolType: ValantisPoolType.stHype,
+        address,
+        token0,
+        token1,
+        reserve0,
+        reserve1,
+        amountToken1LendingPool,
+        minThresholdToken1,
+        maxThresholdToken1,
+        feeStepsBitwise,
+      })
+    }
+    default: {
+      throw new Error('Invalid Valantis PoolType')
+    }
   }
-
-  return new ValantisRPool(
-    address,
-    token0,
-    token1,
-    reserve0,
-    reserve1,
-    amountToken1LendingPool,
-    minThresholdToken1,
-    maxThresholdToken1,
-    singleSidedfee,
-    totalStaked,
-    totalClaimed,
-    totalSlashing,
-    totalRewards,
-    totalSupply,
-    feeBitArray,
-  )
 }
 
 function readVelodrome(

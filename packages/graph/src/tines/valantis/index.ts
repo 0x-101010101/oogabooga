@@ -1,2 +1,3 @@
 export * from './error'
-export * from './ValantisRPool'
+export * from './types'
+export * from './ValantisRPoolTypes'

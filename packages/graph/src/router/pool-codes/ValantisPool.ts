@@ -1,17 +1,44 @@
 import { getAddress, isAddressEqual } from 'viem'
 import { ChainId } from '../../chain'
-import type { MultiRoute, RouteLeg, ValantisRPool } from '../../tines'
+import {
+  type MultiRoute,
+  type RouteLeg,
+  ValantisKHypeRPool,
+  type ValantisKHypeState,
+  ValantisPoolType,
+  type ValantisRPoolType,
+  ValantisSTHypeRPool,
+  type ValantisSTHypeState,
+} from '../../tines'
 import { HEXer } from '../HEXer'
-import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
+import {
+  type ChainLiquidityProviders,
+  LIQUIDITY_PROVIDERS_BY_CHAIN,
+} from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class ValantisPoolCode extends PoolCode<ValantisRPool> {
-  constructor(pool: ValantisRPool) {
-    super(
-      pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Valantis,
-    )
+export class ValantisPoolCode extends PoolCode<ValantisRPoolType> {
+  constructor(pool: ValantisRPoolType, provider: ChainLiquidityProviders) {
+    super(pool, provider, provider)
+  }
+
+  static from(state: ValantisKHypeState | ValantisSTHypeState) {
+    switch (state.valantisPoolType) {
+      case ValantisPoolType.kHype: {
+        return new ValantisPoolCode(
+          new ValantisKHypeRPool(state),
+          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].ValantisKhype,
+        )
+      }
+      case ValantisPoolType.stHype: {
+        return new ValantisPoolCode(
+          new ValantisSTHypeRPool(state),
+          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].ValantisSThype,
+        )
+      }
+      default:
+        throw new Error('Unsupported Valantis pool Type')
+    }
   }
 
   override getStartPoint(): string {

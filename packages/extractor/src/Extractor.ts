@@ -464,9 +464,9 @@ export class Extractor {
     if (args.factoryValantis) {
       this.extractorValantis = new ValantisExtractor(
         this.client,
-        args.factoryValantis,
         this.logFilter,
         this.tokenManager,
+        args.factoryValantis,
       )
     }
     if (args.factoryVelodrome) {
@@ -1075,13 +1075,6 @@ export class Extractor {
       }
       if (this.extractorNabla) {
         const { prefetched } = this.extractorNabla.getPoolsBetweenTokenSets(
-          tokens1Unique,
-          tokens2Unique,
-        )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-      }
-      if (this.extractorValantis) {
-        const { prefetched } = this.extractorValantis.getPoolsBetweenTokenSets(
           tokens1Unique,
           tokens2Unique,
         )

@@ -1,3 +1,4 @@
+import { KHypeEventsAbi } from 'src/Khype/KhypeEvents'
 import { getAbiItem } from 'viem'
 import { valantisProtocolAbi } from './abi/soverign-factory.abi'
 import { valantisSoverignPoolAbi } from './abi/soverign-pool.abi'
@@ -28,8 +29,16 @@ export const ValantisFactoryEventsAbi = [
   }),
 ]
 
+export const ValantisStakingManagerEvents = [
+  getAbiItem({
+    abi: valantisProtocolAbi,
+    name: 'SovereignPoolDeployed',
+  }),
+]
+
 export const ValantisEventsAbi = [
   ...ValantisFactoryEventsAbi,
   ...ValantisSoverignPoolEventsAbi,
   ...ValantisStexAMMEventsAbi,
+  ...KHypeEventsAbi,
 ]
