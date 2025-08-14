@@ -45,10 +45,7 @@ const DcaFormWrapper = () => {
     <>
       <div className="px-5 md:px-0 flex flex-col lg:flex-row justify-center items-center">
         <div className="flex flex-col w-fit">
-          <DcaFormBanner
-            twapAccount={twapAccount}
-            hasEnoughBooga={hasSufficientBooga}
-          />
+          <DcaFormBanner />
           <div className="flex flex-col lg:flex-row gap-2 mt-2">
             <DcaForm
               readyForTransfer={readyForTransfer}
