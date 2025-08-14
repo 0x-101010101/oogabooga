@@ -9,7 +9,7 @@ import {
 } from '@/lib/utils'
 import { useOBStore } from '@/store/store'
 
-const MIN_GAS_COST = 0.00001
+const MIN_GAS_COST = 0.01
 
 const AGGREGATORS_META_IMG_SIZES = [
   {
@@ -101,7 +101,11 @@ const AggregatorsList = () => {
                 logoHeight: aggImgSizes?.logoHeight ?? 20,
                 multiplier: '',
                 outputAmount: formatBigIntTokenAmount(
-                  BigInt(curAggregator.quote.amountOut),
+                  BigInt(curAggregator.quote.amountOut ?? 0),
+                  toToken.decimals,
+                ),
+                simulationAmountOut: formatBigIntTokenAmount(
+                  BigInt(curAggregator.quote.simulationAmountOut ?? 0),
                   toToken.decimals,
                 ),
                 priceImpact: formatPriceImpact(curAggregator.quote.priceImpact),
@@ -119,8 +123,8 @@ const AggregatorsList = () => {
             })
             .filter((item) => item !== null)
             .sort((a, b) => {
-              const aAmount = Number(a.outputAmount)
-              const bAmount = Number(b.outputAmount)
+              const aAmount = Number(a.simulationAmountOut)
+              const bAmount = Number(b.simulationAmountOut)
 
               if (aAmount === bAmount) {
                 if (a.id.toLowerCase() === 'oogabooga') return -1

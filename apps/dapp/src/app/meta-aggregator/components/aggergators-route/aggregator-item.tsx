@@ -112,7 +112,12 @@ const AggregatorItem = ({
               <Skeleton className="h-[20px] w-[100px] mt-[2px]" />
             ) : (
               <span className="text-[15px] font-semibold ">
-                {formatWithSpaces(aggregator.outputAmount)} {toToken.symbol}
+                {formatWithSpaces(
+                  aggregator.simulationAmountOut === '0'
+                    ? aggregator.outputAmount
+                    : aggregator.simulationAmountOut,
+                )}{' '}
+                {toToken.symbol}
               </span>
             )}
           </div>

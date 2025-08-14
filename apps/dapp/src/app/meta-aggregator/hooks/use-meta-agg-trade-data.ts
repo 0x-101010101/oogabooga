@@ -23,21 +23,24 @@ export const useMetaAggTradeData = () => {
     () =>
       metaAggTradeData
         ? {
-            amountIn: BigInt(metaAggTradeData.amountIn),
-            amountOutFee: BigInt(metaAggTradeData.fee),
-            assumedAmountOut: BigInt(metaAggTradeData.amountOut),
+            amountIn: BigInt(metaAggTradeData.amountIn ?? 0),
+            amountOutFee: BigInt(metaAggTradeData.fee ?? 0),
+            assumedAmountOut: BigInt(metaAggTradeData.amountOut ?? 0),
+            simulationAmountOut: BigInt(
+              metaAggTradeData.simulationAmountOut ?? 0,
+            ),
             gasSpent: metaAggTradeData.gas
-              ? BigInt(metaAggTradeData.gas)
+              ? BigInt(metaAggTradeData.gas ?? 0)
               : undefined,
             hasExecutionArgs: !!metaAggTradeData.routerAddr,
             priceImpact: metaAggTradeData.priceImpact,
             routerAddr: metaAggTradeData.routerAddr as Address,
             routerArgs: {
               txdata: metaAggTradeData.calldata as Hex,
-              value: BigInt(metaAggTradeData.amountIn),
+              value: BigInt(metaAggTradeData.amountIn ?? 0),
               swapTokenInfo: {
-                inputAmount: BigInt(metaAggTradeData.amountIn),
-                outputMin: BigInt(metaAggTradeData.amountOut),
+                inputAmount: BigInt(metaAggTradeData.amountIn ?? 0),
+                outputMin: BigInt(metaAggTradeData.amountOut ?? 0),
                 inputToken: fromToken.address as Address,
               },
             },
@@ -53,7 +56,7 @@ export const useMetaAggTradeData = () => {
   )
 
   const gasEstimation = useEstimateGasCost(
-    tradeData?.gasSpent ? BigInt(tradeData.gasSpent) : undefined,
+    tradeData?.gasSpent ? BigInt(tradeData.gasSpent ?? 0) : undefined,
   )
 
   return {

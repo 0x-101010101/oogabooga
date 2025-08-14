@@ -6,6 +6,7 @@ export type AggregatorRoute = {
   logoHeight: number
   multiplier: string
   outputAmount: string
+  simulationAmountOut: string
   priceImpact: string
   gasFee: string
   isBestRoute?: boolean
