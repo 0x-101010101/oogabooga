@@ -1,5 +1,6 @@
 import {
   type Address,
+  createClient,
   createPublicClient,
   createWalletClient,
   defineChain,
@@ -12,6 +13,7 @@ import {
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import * as chains from 'viem/chains'
+import { type TraceCallParameters, traceCall } from './traceCall'
 
 const multicall3BlockNumberAbi = [
   {
@@ -107,6 +109,19 @@ export const getChain = (chainId: number) => {
   }
 
   throw new Error(`Chain with id ${chainId} not found`)
+}
+
+export const getDebugClient = (chainId: number, rpcUrl: string) => {
+  const client = createClient({
+    transport: http(rpcUrl),
+    chain: getChain(chainId),
+  }).extend((client) => ({
+    async traceCall(args: TraceCallParameters) {
+      return traceCall(client, args)
+    },
+  }))
+
+  return client
 }
 
 export const getPublicClient = (chainId: number, rpcUrl: string) =>

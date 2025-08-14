@@ -1,4 +1,5 @@
 import {
+  getDebugClient,
   getPublicClient,
   getUnlimitedBalanceStateOverrides,
   type SafePromise,
@@ -8,88 +9,87 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
-import type { Address, Hex } from 'viem'
+import { type Address, hexToBigInt, type StateOverride } from 'viem'
 import { CHAIN_ID, RPC_URL } from '../config'
 import type { WrappedQuote } from '../utils'
 
 export const HYPER_EVM_GAS_LIMIT = 2e6 // max allowed gas on Hyper EVM
 export const GAS_COVERAGE_CAP = 0.9 // 90% of the limit
 
-export async function simulateQuote(
+async function simulateWithTraceCall(
   quote: WrappedQuote,
+  userAddress: Address,
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,
-  userAddress: Address,
-): SafePromise<{ gasEstimate: bigint }> {
-  try {
-    const client = getPublicClient(CHAIN_ID, RPC_URL)
+  stateOverrides: StateOverride,
+): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
+  const debugClient = getDebugClient(CHAIN_ID, RPC_URL)
 
-    if (!quote.calldata || !quote.routerAddr) {
-      return safeError(new Error('Missing calldata or router address'))
-    }
-    const stateOverride = getUnlimitedBalanceStateOverrides(
-      userAddress,
-      tokenIn,
-      quote.routerAddr,
+  const [traceError, traceResult] = await safeTry(
+    debugClient.traceCall({
+      account: userAddress,
+      to: quote.routerAddr,
+      data: quote.calldata,
+      value: quote.value ?? 0n,
+      stateOverride: stateOverrides,
+    }),
+  )
+
+  if (
+    traceError ||
+    !traceResult ||
+    traceResult.error ||
+    !traceResult.calls ||
+    traceResult.calls.length === 0
+  ) {
+    return safeError(
+      new Error(`Trace call failed: ${traceError?.message ?? 'unknown'}`),
     )
+  }
 
-    const [gasError, gasEstimate] = await safeTry(
-      client.estimateGas({
-        account: userAddress,
-        to: quote.routerAddr,
-        value: quote.value ?? 0n,
-        data: quote.calldata as Hex,
-        stateOverride,
-      }),
-    )
+  const gasEstimate = traceResult.gasUsed ? BigInt(traceResult.gasUsed) : 0n
+  const lastCallOutput = traceResult.calls[traceResult.calls.length - 1].output
 
-    if (gasError) {
-      logger.debug('Gas estimation failed', {
-        aggregator: quote.aggregator,
-        tokenIn,
-        tokenOut,
-        amountIn,
-        error: gasError,
-      })
+  const outputAmount = hexToBigInt(lastCallOutput)
 
-      return safeError(new Error(`Gas estimation failed: ${gasError}`))
-    }
-
-    if (
-      CHAIN_ID === ChainId.HYPER_EVM &&
-      Number(gasEstimate) >= HYPER_EVM_GAS_LIMIT * GAS_COVERAGE_CAP
-    ) {
-      logger.debug('Gas estimate exceeds Hyper EVM limit', {
-        aggregator: quote.aggregator,
-        tokenIn,
-        tokenOut,
-        amountIn,
-        gasEstimate,
-      })
-
-      return safeError(
-        new Error(`Gas estimate exceeds Hyper EVM limit: ${gasEstimate}`),
-      )
-    }
-
-    return safeResult({ gasEstimate })
-  } catch (error) {
-    logger.error('Unexpected error in simulateQuote', error, {
-      aggregator: quote.aggregator,
+  const [gasLimitError] = await checkGasLimit(
+    gasEstimate,
+    quote.aggregator,
+    tokenIn,
+    tokenOut,
+    amountIn,
+  )
+  if (gasLimitError) {
+    return safeError(gasLimitError)
+  }
+  return safeResult({ gasEstimate, outputAmount })
+}
+function checkGasLimit(
+  gasEstimate: bigint,
+  aggregator: string,
+  tokenIn: Address,
+  tokenOut: Address,
+  amountIn: bigint,
+) {
+  if (
+    CHAIN_ID === ChainId.HYPER_EVM &&
+    Number(gasEstimate) >= HYPER_EVM_GAS_LIMIT * GAS_COVERAGE_CAP
+  ) {
+    logger.error('Gas estimate exceeds Hyper EVM limit', {
+      aggregator,
       tokenIn,
       tokenOut,
       amountIn,
+      gasEstimate: gasEstimate.toString(),
     })
 
-    if (error instanceof Error) {
-      return safeError(error)
-    }
-
     return safeError(
-      new Error(`Unexpected error in simulateQuote: ${String(error)}`),
+      new Error(`Gas estimate exceeds Hyper EVM limit: ${gasEstimate}`),
     )
   }
+
+  return safeResult(true)
 }
 
 export async function simulateQuoteWithOutput(
@@ -126,76 +126,43 @@ export async function simulateQuoteWithOutput(
       }),
     )
 
-    if (simulationError) {
-      logger.error('Quote simulation failed', {
-        aggregator: quote.aggregator,
-        tokenIn,
-        tokenOut,
-        amountIn,
-        userAddress,
-        routerAddr: quote.routerAddr,
-        error: simulationError,
-      })
+    const callResult = simulationResult?.results[0]
 
-      return safeError(new Error(`Quote simulation failed: ${simulationError}`))
-    }
-
-    const callResult = simulationResult.results[0]
-
-    if (!callResult || callResult.status !== 'success') {
+    if (simulationError || !callResult || callResult.status !== 'success') {
       const revertReason =
         callResult?.status === 'failure' ? callResult.error.message : 'unknown'
 
-      logger.error(
-        `[${quote.aggregator}]Quote simulation reverted`,
-        callResult.error,
-        {
-          aggregator: quote.aggregator,
-          tokenIn,
-          tokenOut,
-          amountIn,
-          userAddress,
-          routerAddr: quote.routerAddr,
-          revertReason,
-          callResult,
-        },
-      )
+      logger.warning('SimulateCalls failed, falling back to traceCall', {
+        aggregator: quote.aggregator,
+        revertReason,
+        callResult,
+      })
 
-      return safeError(new Error(`Quote simulation reverted: ${revertReason}`))
+      // Fallback to traceCall
+      return await simulateWithTraceCall(
+        quote,
+        userAddress,
+        tokenIn,
+        tokenOut,
+        amountIn,
+        stateOverrides,
+      )
     }
 
     const gasEstimate = callResult.gasUsed ?? 0n
     const returnData = callResult.data
 
-    let outputAmount = 0n
+    const outputAmount = hexToBigInt(returnData)
 
-    if (returnData && returnData !== '0x') {
-      try {
-        outputAmount = BigInt(returnData)
-      } catch (parseError) {
-        logger.warning('Failed to parse return data as output amount', {
-          aggregator: quote.aggregator,
-          returnData,
-          error: parseError,
-        })
-      }
-    }
-
-    if (
-      CHAIN_ID === ChainId.HYPER_EVM &&
-      Number(gasEstimate) >= HYPER_EVM_GAS_LIMIT * GAS_COVERAGE_CAP
-    ) {
-      logger.error('Gas estimate exceeds Hyper EVM limit', {
-        aggregator: quote.aggregator,
-        tokenIn,
-        tokenOut,
-        amountIn,
-        gasEstimate: gasEstimate.toString(),
-      })
-
-      return safeError(
-        new Error(`Gas estimate exceeds Hyper EVM limit: ${gasEstimate}`),
-      )
+    const [gasLimitError] = await checkGasLimit(
+      gasEstimate,
+      quote.aggregator,
+      tokenIn,
+      tokenOut,
+      amountIn,
+    )
+    if (gasLimitError) {
+      return safeError(gasLimitError)
     }
 
     return safeResult({ gasEstimate, outputAmount })
