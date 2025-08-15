@@ -14,6 +14,7 @@ numReplicas = 1
 healthcheckPath = "/health"
 sleepApplication = false
 restartPolicyType = "ALWAYS"
+healthcheckTimeout = 600
 restartPolicyMaxRetries = 10
 region = "europe-west4"
 
