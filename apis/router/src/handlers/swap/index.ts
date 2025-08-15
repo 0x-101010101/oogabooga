@@ -5,7 +5,6 @@ import { SwapService } from '@oogabooga/router'
 import {
   ALL_TOKENS_AS_BASE,
   CHAIN_ID,
-  COMPETITOR_FEE_ENABLED,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   IS_PROD,
@@ -105,7 +104,6 @@ export const swapController = new Elysia({
           gasPrice,
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
-            enableCompetitorFee: COMPETITOR_FEE_ENABLED,
             obFlow: OB_FLOW,
           },
         })

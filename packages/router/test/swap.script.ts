@@ -39,7 +39,6 @@ async function test() {
     deserializedPools: data,
     gasPrice: 1039260,
     amountIn: AMOUNT_IN,
-    enableCompetitorFee: false,
     routerConfig: {
       blacklistPools: [],
       newPricing: false,
@@ -89,6 +88,11 @@ async function test() {
       maxSlippage: 0.001,
       referralCode: 0,
       competitors: result.competitors,
+      routerConfig: {
+        blacklistPools: [],
+        gasMargin: 40,
+        newPricing: false,
+      },
     }),
     OB_ROUTER_ADDRESS[CHAIN_ID],
   )

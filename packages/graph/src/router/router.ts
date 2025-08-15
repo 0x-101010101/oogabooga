@@ -150,12 +150,11 @@ type RouteProcessorOBParamsMapperParams = {
   maxSlippage?: number | undefined
   referralCode?: number | undefined
   competitors: CompetitorOutcomes
+  routerConfig: RouterConfig
 }
 const FEE_THRESHOLD = BigInt(0.0015 * 1e18)
-const FEE_PERCENTAGE = 0.00069
 const FEE_DENOM = 10n ** 18n
 const FEE_DENOM_NUM = 1e18
-const FEE_CODE = 1
 
 export const multiRouteOBSchema = z.object({
   status: z.nativeEnum(RouteStatus),
@@ -238,7 +237,6 @@ export class Router {
     providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
     obFlow?: number,
     poolBlacklist?: Address[],
-    enableCompetitorFee?: boolean,
   ): {
     route: MultiRouteOB
     bestCompetitorAmountOut: bigint
@@ -265,7 +263,7 @@ export class Router {
       }
     }
 
-    if (!enableCompetitorFee) {
+    if (routerConfig.competitorFee === undefined) {
       return {
         route: getMultiRouteOB(poolCodes, obRoute),
         bestCompetitorAmountOut: 0n,
@@ -387,7 +385,7 @@ export class Router {
       const route = getMultiRouteOB(poolCodes, bestRoute.route)
 
       // Quote needs to take fees into account
-      this.applyAmountOutFee(route, FEE_PERCENTAGE)
+      this.applyAmountOutFee(route, routerConfig.competitorFee.feePercentage)
 
       return {
         route,
@@ -632,6 +630,7 @@ export class Router {
     maxSlippage = 0.005,
     referralCode = 1,
     competitors,
+    routerConfig,
   }: RouteProcessorOBParamsMapperParams): RPOBParams {
     const inputToken =
       fromToken instanceof Token ? (fromToken.address as Address) : zeroAddress
@@ -660,7 +659,8 @@ export class Router {
     }
 
     // Constant fee applied
-    const feeCode = route.amountOutFee > 0 ? FEE_CODE : 0
+    const feeCode =
+      route.amountOutFee > 0 ? (routerConfig.competitorFee?.code ?? 0) : 0
     const feeSplitCode = FEE_SPLIT_CODE[referralCode] ?? 0
     const slippageSplitFeeCode = FEE_SPLIT_CODE[referralCode] ?? 0
 

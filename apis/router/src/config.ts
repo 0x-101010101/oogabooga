@@ -48,7 +48,6 @@ export const {
   BROADCAST_URL: z.string().url(),
 })
 
-export const COMPETITOR_FEE_ENABLED = CHAIN_ID !== ChainId.HYPER_EVM
 export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
 
 export const workerPath =

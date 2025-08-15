@@ -158,6 +158,10 @@ const nonProdRouterConfig = {
     gasLimit: undefined,
     gasMargin: 40,
     newPricing: false,
+    competitorFee: {
+      code: 2,
+      feePercentage: 0.001,
+    },
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: [
@@ -199,6 +203,10 @@ const prodRouterConfig = {
     gasLimit: undefined,
     gasMargin: 35,
     newPricing: false,
+    competitorFee: {
+      code: 2,
+      feePercentage: 0.001,
+    },
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: [

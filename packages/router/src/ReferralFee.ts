@@ -3,7 +3,7 @@ const referralFees = {
   4242424242: 0.005, // 0.5%
   // Bulla:
   2148000000: 0.001, // 0.1%
-  // Add more fees here
+  // Basdaq
   2148000001: 0.01, // 1%
 } as const satisfies Record<number, number>
 

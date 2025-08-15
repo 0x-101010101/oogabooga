@@ -11,7 +11,6 @@ import type { Hex } from 'viem'
 import {
   ALL_TOKENS_AS_BASE,
   CHAIN_ID,
-  COMPETITOR_FEE_ENABLED,
   ENABLE_CACHE,
   ENABLE_WORKERS,
   EXECUTOR_ADDRESS,
@@ -93,7 +92,6 @@ const app = new Elysia({
           additionalPoolBlacklist: query.poolBlacklist,
           config: {
             useAllTokenAsBase: ALL_TOKENS_AS_BASE,
-            enableCompetitorFee: COMPETITOR_FEE_ENABLED,
             obFlow: OB_FLOW,
           },
         })

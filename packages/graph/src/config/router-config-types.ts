@@ -11,4 +11,9 @@ export type RouterConfig = {
   /** number between 0 - 100 */
   gasMargin: number
   newPricing: boolean
+  /** leave undefined to disable */
+  competitorFee?: {
+    code: number
+    feePercentage: number
+  }
 }

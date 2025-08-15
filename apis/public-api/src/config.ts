@@ -60,7 +60,6 @@ export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 export const IS_PROD = NODE_ENV === 'production'
 
-export const COMPETITOR_FEE_ENABLED = CHAIN_ID !== ChainId.HYPER_EVM
 export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
 
 export const workerPath =

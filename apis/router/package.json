@@ -12,7 +12,6 @@
   "scripts": {
     "artillery": "artillery run test/load.yml",
     "build:bin": "bun build src/index.ts src/worker/worker.ts --compile --outfile bin --sourcemap",
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "compair-test": "ts-node --skip-project ./test/compair.ts",

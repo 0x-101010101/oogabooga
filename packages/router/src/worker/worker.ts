@@ -37,7 +37,6 @@ export const workerSwap = (data: WorkerTaskParams) => {
       data.liquidityProviders,
       data?.obFlow,
       data.poolBlacklist,
-      data.enableCompetitorFee,
     )
 
     const result: OBRouteResult = {

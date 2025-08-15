@@ -211,7 +211,6 @@ export class SwapService {
               liquidityProviders,
               obFlow: config?.obFlow,
               poolBlacklist,
-              enableCompetitorFee: config?.enableCompetitorFee,
             },
           ])
 
@@ -241,7 +240,6 @@ export class SwapService {
           liquidityProviders,
           config?.obFlow,
           poolBlacklist,
-          config?.enableCompetitorFee,
         )
       }
       route = res.route
@@ -278,6 +276,7 @@ export class SwapService {
           maxSlippage,
           referralCode,
           competitors,
+          routerConfig,
         }),
         routerAddress,
       )

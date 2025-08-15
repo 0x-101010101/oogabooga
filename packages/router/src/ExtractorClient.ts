@@ -29,7 +29,6 @@ export type PoolFetcherConfig = {
   excludedTokens?: Address[]
   obFlow?: number
   useAllTokenAsBase?: boolean
-  enableCompetitorFee: boolean
 }
 
 export class ExtractorClient {
