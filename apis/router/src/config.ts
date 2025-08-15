@@ -59,6 +59,6 @@ export const IS_PROD = NODE_ENV === 'production'
 
 export const redis = new ioredis.Redis(REDIS_URL)
 
-export const OB_FLOW = undefined
+export const OB_FLOW = CHAIN_ID === ChainId.HYPER_EVM ? 100 : undefined
 
 export const ROUTER_CONFIG = routerConfig[NODE_ENV][CHAIN_ID]
