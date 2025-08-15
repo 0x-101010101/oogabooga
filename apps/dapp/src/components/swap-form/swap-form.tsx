@@ -35,6 +35,7 @@ type SwapFormProps = {
   }
   isFetching: boolean
   mobileNavButton?: React.ReactNode
+  isMetaAggregator?: boolean
 }
 
 const SwapForm = ({
@@ -44,6 +45,7 @@ const SwapForm = ({
   gasEstimation,
   isFetching,
   mobileNavButton,
+  isMetaAggregator,
 }: SwapFormProps) => {
   const tradeData = useMemo(
     () => (obTradeData ? obTradeData : metaAggTradeData),
@@ -136,7 +138,7 @@ const SwapForm = ({
         headerEndAdornment={
           <div className="flex flex-row gap-1">
             {mobileNavButton}
-            <SwapSettings isMetaAggregator={!!metaAggTradeData} />
+            <SwapSettings isMetaAggregator={!!isMetaAggregator} />
           </div>
         }
         content={

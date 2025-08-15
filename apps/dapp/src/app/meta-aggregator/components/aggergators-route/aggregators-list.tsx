@@ -72,7 +72,7 @@ const AggregatorsList = () => {
   const aggregatorsQuote = useOBStore.use.aggregatorsQuote()
   const aggregatorsMeta = useOBStore.use.aggregatorsMeta()
   const isRefreshing = useOBStore.use.isRefreshing()
-  const removeAllAggregatorQuotes = useOBStore.use.removeAllAggregatorQuotes()
+  const isLoadingTradeData = useOBStore.use.isLoadingTradeData()
   const { nativePrice } = useNativePrice()
   const { address } = useAccount()
 
@@ -177,12 +177,6 @@ const AggregatorsList = () => {
     }
   }, [aggregatorsList])
 
-  // Reset aggregator quotes when connect / disconnect wallet to prevent stale data for non-simulated quotes
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  useEffect(() => {
-    removeAllAggregatorQuotes()
-  }, [address])
-
   const handleSelectRoute = (aggregator: AggregatorRoute) => {
     setUserSelectedRoute(aggregator.id)
     setSelectedAggregatorId(aggregator.id)
@@ -190,17 +184,23 @@ const AggregatorsList = () => {
 
   return (
     <div className="w-full max-w-md mx-auto space-y-2 h-full overflow-visible min-h-[480px] max-h-[480px] overflow-y-auto sankey-scrollbar">
-      {aggregatorsList.map((aggregator, i) => (
-        <AggregatorItem
-          key={aggregator.id}
-          aggregator={aggregator}
-          isSelected={selectedAggregatorId === aggregator.id}
-          toToken={toToken}
-          onSelect={handleSelectRoute}
-          isBestRoute={i === 0}
-          isFetching={isRefreshing}
-        />
-      ))}
+      {isLoadingTradeData ? (
+        <div className="flex items-center justify-center h-full">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      ) : (
+        aggregatorsList.map((aggregator, i) => (
+          <AggregatorItem
+            key={aggregator.id}
+            aggregator={aggregator}
+            isSelected={selectedAggregatorId === aggregator.id}
+            toToken={toToken}
+            onSelect={handleSelectRoute}
+            isBestRoute={i === 0}
+            isFetching={isRefreshing}
+          />
+        ))
+      )}
     </div>
   )
 }

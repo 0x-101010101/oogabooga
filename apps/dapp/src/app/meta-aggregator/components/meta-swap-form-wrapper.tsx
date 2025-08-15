@@ -38,6 +38,7 @@ const MetaSwapFormWrapper = ({
       isTradeDataLoading={false}
       gasEstimation={gasEstimation}
       isFetching={gasEstimation.isFetching || isRefreshing || isUserOutOfTab}
+      isMetaAggregator={true}
       mobileNavButton={
         onToggleView ? (
           <MobileNavButton

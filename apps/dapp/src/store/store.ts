@@ -41,6 +41,7 @@ interface OBState {
   swapReceipts: SwapReceipt[]
   shownSwapReceiptIndex: number
   isFrozenTradeData: boolean
+  isLoadingTradeData: boolean
   isRefreshing: boolean
   theme: AppTheme
   selectedAggregatorId: string | null
@@ -74,6 +75,7 @@ type OBAction = {
   toggleSwapReceiptConfirmed: (hash: Hash) => void
   setShownSwapReceiptIndex: (index: number) => void
   setIsFrozenTradeData: (isFreezeTradeData: boolean) => void
+  setIsLoadingTradeData: (isLoading: boolean) => void
   setIsRefreshing: (isRefreshing: boolean) => void
   setTheme: (theme: AppTheme) => void
   getThemeClassName: () => string
@@ -110,6 +112,7 @@ export const useStore = create<OBState & OBAction>(
       swapReceipts: [],
       shownSwapReceiptIndex: -1,
       isFrozenTradeData: false,
+      isLoadingTradeData: false,
       isRefreshing: false,
       theme: getThemeByChainId(DEFAULT_CHAIN_ID),
       selectedAggregatorId: null,
@@ -174,6 +177,8 @@ export const useStore = create<OBState & OBAction>(
       },
       setIsFrozenTradeData: (isFrozenTradeData: boolean) =>
         set(() => ({ isFrozenTradeData })),
+      setIsLoadingTradeData: (isLoadingTradeData: boolean) =>
+        set(() => ({ isLoadingTradeData })),
       setFromToken: (fromToken: Token) => set(() => ({ fromToken })),
       setToToken: (toToken: Token) => set(() => ({ toToken })),
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>

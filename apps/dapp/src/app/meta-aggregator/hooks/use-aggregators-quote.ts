@@ -53,5 +53,4 @@ export const useAggregatorsQuote = () => {
       setAggregatorQuote(latestQuote)
     }
   }, [isConnected, quoteDataSum])
-  // console.log({ aggregatorsQuote })
 }
