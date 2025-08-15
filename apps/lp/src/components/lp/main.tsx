@@ -7,6 +7,7 @@ import Stats from '@/components/stats/stats'
 import { usePageSize } from '@/hooks/use-page-size'
 import { BeraLogo } from '../imgs/bera-logo'
 import { HLLogo } from '../imgs/hl-logo'
+import MusicPlayer from '../music-player/music-player'
 import '@/styles/spinner.css'
 
 const Main = () => {
@@ -21,7 +22,7 @@ const Main = () => {
         ? 150
         : 255
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: video ref dependency not needed
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
@@ -54,6 +55,10 @@ const Main = () => {
 
   return (
     <div className="z-10 flex flex-col justify-center w-full items-center text-center grow mb-2 gap-4 relative">
+      <div className="absolute top-4 right-4 z-40">
+        <MusicPlayer src="/audio/ooga-chillout-zone.mp3" />
+      </div>
+
       <div className="w-full h-full rounded-xl z-10 relative overflow-hidden">
         <div
           className="hidden! lg:flex! absolute top-0 left-1/2 transform -translate-x-1/2 z-30 px-8 py-4 shadow-lg flex flex-row justify-center items-center"
