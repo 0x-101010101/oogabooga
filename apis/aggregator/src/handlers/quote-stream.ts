@@ -20,7 +20,8 @@ import {
   wrapQuoteCalldata,
 } from '../utils'
 
-const POLLING_INTERVAL_MS = 2000
+// 7s
+const POLLING_INTERVAL_MS = 7_000
 const HEARTBEAT_INTERVAL_MS = 30000
 const MAX_POLLS = Math.floor((60 * 1000) / POLLING_INTERVAL_MS) // 1 minutes
 const MAX_STREAM_DURATION_MS = 2 * 60 * 1000 // 2 minutes
