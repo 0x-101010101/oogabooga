@@ -1,12 +1,13 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { CHAIN_ID } from '../config'
+import { CHAIN_ID, GAS_MARGIN, GAS_TXN_CAP } from '../config'
 import {
   getConnector,
   type SimulatedQuote,
   type SwapQuoteResponse,
 } from '../connectors'
+import { applyGasMargin } from '../services/gas'
 import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import {
   AGGREGATORS_BY_CHAIN,
@@ -146,7 +147,11 @@ async function createQuoteEvent(
 
     const simulatedQuote = {
       ...wrappedQuote,
-      gas: simulationResult.gasEstimate,
+      gas: applyGasMargin(
+        simulationResult.gasEstimate,
+        GAS_MARGIN,
+        GAS_TXN_CAP,
+      ),
       simulationAmountOut: simulationResult.outputAmount,
     } satisfies SimulatedQuote
 

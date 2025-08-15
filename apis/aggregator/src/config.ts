@@ -98,3 +98,7 @@ export const comparisonDb = new ComparisonDatabase()
 export const IS_DEV = NODE_ENV === 'development'
 
 export const FEE_COLLECTOR = getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
+
+// Percentage, maximum 100
+export const GAS_MARGIN = 40n
+export const GAS_TXN_CAP = 2_000_000n
