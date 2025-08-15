@@ -159,8 +159,8 @@ const nonProdRouterConfig = {
     gasMargin: 40,
     newPricing: false,
     competitorFee: {
-      code: 2,
-      feePercentage: 0.001,
+      code: 1,
+      feePercentage: 0.00069,
     },
   },
   [ChainId.HYPER_EVM]: {
@@ -204,8 +204,8 @@ const prodRouterConfig = {
     gasMargin: 35,
     newPricing: false,
     competitorFee: {
-      code: 2,
-      feePercentage: 0.001,
+      code: 1,
+      feePercentage: 0.00069,
     },
   },
   [ChainId.HYPER_EVM]: {
