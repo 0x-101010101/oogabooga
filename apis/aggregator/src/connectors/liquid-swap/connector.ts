@@ -46,6 +46,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
       multihop: 'true',
       slippage: (maxSlippage * 100).toString(),
       feeRecipient: FEE_COLLECTOR,
+      unwrapWHYPE: isAddressEqual(tokenOut, zeroAddress) ? 'true' : 'false',
     })
 
     const requestUrl = `${LIQUID_SWAP_BASE_URL}/v2/route?${queryParams}`
