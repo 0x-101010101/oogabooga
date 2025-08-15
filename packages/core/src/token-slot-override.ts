@@ -6,7 +6,7 @@ import {
   hexToBigInt,
   keccak256,
   maxInt256,
-  maxUint256,
+  maxUint128,
   numberToHex,
   pad,
   type StateOverride,
@@ -176,8 +176,8 @@ export function getUnlimitedBalanceStateOverrides(
   owner: Address,
   token: Address,
   approvalRecipient: Address,
-  allowance: bigint = maxUint256 - 1n,
-  balance: bigint = maxUint256 - 1n,
+  allowance: bigint = maxUint128 - 1n,
+  balance: bigint = maxUint128 - 1n,
 ): StateOverride {
   return [
     {

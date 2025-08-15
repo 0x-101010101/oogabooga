@@ -9,7 +9,9 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
+import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { type Address, hexToBigInt, type StateOverride } from 'viem'
+import { decodeErrorResult } from 'viem/utils'
 import { CHAIN_ID, RPC_URL } from '../config'
 import type { WrappedQuote } from '../utils'
 
@@ -36,20 +38,41 @@ async function simulateWithTraceCall(
     }),
   )
 
-  if (
-    traceError ||
-    !traceResult ||
-    traceResult.error ||
-    !traceResult.calls ||
-    traceResult.calls.length === 0
-  ) {
+  if (traceError || !traceResult) {
     return safeError(
-      new Error(`Trace call failed: ${traceError?.message ?? 'unknown'}`),
+      new Error(`Trace call failed: ${traceError?.message ?? 'Unknown error'}`),
     )
   }
 
+  if (traceResult.error) {
+    try {
+      const decodedError = decodeErrorResult({
+        abi: OBRouterAbi,
+        data: traceResult.output,
+      })
+      logger.error('Revert reason', {
+        aggregator: quote.aggregator,
+        decodedError,
+      })
+    } catch (error) {
+      logger.error('Could not decode error result', {
+        error,
+      })
+    }
+
+    logger.error('Trace call failed', {
+      aggregator: quote.aggregator,
+      tokenIn,
+      tokenOut,
+      amountIn,
+      error: traceResult.error,
+    })
+    return safeError(new Error(`Trace call failed: ${traceResult.error}`))
+  }
+
   const gasEstimate = traceResult.gasUsed ? BigInt(traceResult.gasUsed) : 0n
-  const lastCallOutput = traceResult.calls[traceResult.calls.length - 1].output
+  const lastCallOutput =
+    traceResult.calls?.[traceResult.calls.length - 1]?.output ?? '0x'
 
   const outputAmount = hexToBigInt(lastCallOutput)
 
@@ -113,29 +136,48 @@ export async function simulateQuoteWithOutput(
     )
 
     const [simulationError, simulationResult] = await safeTry(
-      client.simulateCalls({
-        account: userAddress,
-        stateOverrides,
-        calls: [
+      client.simulateBlocks({
+        blocks: [
           {
-            to: quote.routerAddr,
-            value: quote.value ?? 0n,
-            data: quote.calldata,
+            calls: [
+              {
+                from: userAddress,
+                to: quote.routerAddr,
+                data: quote.calldata,
+                value: quote.value ?? 0n,
+              },
+            ],
+            stateOverrides,
+            blockOverrides: {
+              gasLimit: BigInt(HYPER_EVM_GAS_LIMIT),
+            },
           },
         ],
       }),
     )
 
-    const callResult = simulationResult?.results[0]
+    const callResult = simulationResult?.[0]?.calls?.[0]
 
     if (simulationError || !callResult || callResult.status !== 'success') {
-      const revertReason =
-        callResult?.status === 'failure' ? callResult.error.message : 'unknown'
+      if (callResult) {
+        try {
+          const error = decodeErrorResult({
+            abi: OBRouterAbi,
+            data: callResult.data,
+          })
+          logger.error('Revert reason', {
+            aggregator: quote.aggregator,
+            error,
+          })
+        } catch (error) {
+          logger.error('Could not decode error result', {
+            error,
+          })
+        }
+      }
 
       logger.warning('SimulateCalls failed, falling back to traceCall', {
         aggregator: quote.aggregator,
-        revertReason,
-        callResult,
       })
 
       // Fallback to traceCall
