@@ -42,6 +42,7 @@ export class EnsoConnector implements AggregatorConnector {
         : tokenOut,
       amountIn: amount.toString(),
       slippage: (maxSlippage * 100).toString(),
+      ignoreAggregators: 'ooga-booga',
     })
 
     if (to) {

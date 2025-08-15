@@ -38,6 +38,7 @@ export const {
   LIFI_API_KEY,
   ENSO_API_KEY,
   EISEN_API_KEY,
+  ALCHEMY_RPC_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
@@ -51,6 +52,7 @@ export const {
   LIFI_API_KEY: z.string(),
   ENSO_API_KEY: z.string(),
   EISEN_API_KEY: z.string(),
+  ALCHEMY_RPC_URL: z.string().url(),
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds

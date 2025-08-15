@@ -12,7 +12,7 @@ import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { type Address, hexToBigInt, type StateOverride } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
-import { CHAIN_ID, RPC_URL } from '../config'
+import { ALCHEMY_RPC_URL, CHAIN_ID, RPC_URL } from '../config'
 import type { WrappedQuote } from '../utils'
 
 export const HYPER_EVM_GAS_LIMIT = 2e6 // max allowed gas on Hyper EVM
@@ -26,7 +26,7 @@ async function simulateWithTraceCall(
   amountIn: bigint,
   stateOverrides: StateOverride,
 ): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
-  const debugClient = getDebugClient(CHAIN_ID, RPC_URL)
+  const debugClient = getDebugClient(CHAIN_ID, ALCHEMY_RPC_URL)
 
   const [traceError, traceResult] = await safeTry(
     debugClient.traceCall({
