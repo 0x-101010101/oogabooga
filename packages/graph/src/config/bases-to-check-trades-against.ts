@@ -385,5 +385,12 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       symbol: 'LHYPE',
       name: 'Looped Hype',
     }),
+    new Token({
+      chainId: ChainId.HYPER_EVM,
+      address: '0xD3A9Cb7312B9c29113290758f5ADFe12304cd16A',
+      name: 'MEV Capital USR',
+      symbol: 'mcUSR',
+      decimals: 18,
+    }),
   ],
 }

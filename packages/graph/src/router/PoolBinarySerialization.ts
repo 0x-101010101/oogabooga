@@ -13,6 +13,7 @@ import {
   BinReadStream,
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
+import { BalV3StablePoolCore } from '../tines/balv3/index.js'
 import { CurveV2RPool } from '../tines/curve/CurveV2RPool.js'
 import {
   BalV2FXPoolCore,
@@ -71,6 +72,7 @@ import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.
 import {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
+  BalancerV3StablePoolCode,
   BalV2FxPoolPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
@@ -147,6 +149,7 @@ enum PoolTypeIndex {
   STHype = 38,
   HyperBeatStable = 39,
   HyperBrick = 40,
+  BalancerV3Stable = 41,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -166,6 +169,7 @@ export function serializePoolsBinary(
   stream.float64(Number(pools[0]?.pool.token0.chainId ?? 0))
   const CurveCoreSerialized = new Set<string>()
   const BalV2CoreSerialized = new Set<string>()
+  const BalV3CoreSerialized = new Set<string>()
   const NablaCoreSerialized = new Set<string>()
   const CurveStableCoreSerialized = new Set<string>()
   const WooFiCoreSerialized = new Set<string>()
@@ -885,6 +889,35 @@ export function serializePoolsBinary(
             } else stream.bigUInt(value)
           }
         }
+      } else if (pc instanceof BalancerV3StablePoolCode) {
+        const p = pc.pool
+
+        if (BalV3CoreSerialized.has(p.core.poolAddress)) return
+        BalV3CoreSerialized.add(p.core.poolAddress)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BalancerV3Stable)
+        stream.address(p.core.vault)
+        stream.address(p.core.aggregatorRouter)
+        stream.address(p.core.poolAddress)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(getValidTokenIndex(t.address))
+        })
+        stream.bigUInt(p.core.fee)
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.bigUInt(p.core.ampPrecision)
+        stream.bigUInt(p.core.startAmplificationValue)
+        stream.bigUInt(p.core.endAmplificationValue)
+        stream.bigUInt(p.core.startAmplificationChangeTime)
+        stream.bigUInt(p.core.endAmplificationChangeTime)
+        stream.uint24(p.core.tokenRates.length)
+        p.core.tokenRates.forEach((r) => {
+          stream.bigUInt(r)
+        })
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1151,6 +1184,16 @@ export function deserializePoolsBinary(
         pools[i++] = new HyperBrickPoolCode(
           readHyperBrickRPool(stream, tokensArray),
         )
+        break
+      case PoolTypeIndex.BalancerV3Stable:
+        readBalV3StablePoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new BalancerV3StablePoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders,
+            )
+          })
         break
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
@@ -2331,6 +2374,57 @@ function readHyperBrickRPool(
     deserializedBinFObj as BinMap,
     deserializedBinBObj as BinMap,
   )
+}
+
+function readBalV3StablePoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV3StablePoolCore {
+  const vault = stream.address()
+  const aggregatorRouter = stream.address()
+  const poolAddress = stream.address()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+  const fee = stream.bigUInt()
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const ampPrecision = stream.bigUInt()
+  const startAmplificationValue = stream.bigUInt()
+  const endAmplificationValue = stream.bigUInt()
+  const startAmplificationChangeTime = stream.bigUInt()
+  const endAmplificationChangeTime = stream.bigUInt()
+
+  const tokenRatesLength = stream.uint24()
+  const tokenRates: bigint[] = []
+  for (let i = 0; i < tokenRatesLength; ++i) {
+    tokenRates.push(stream.bigUInt())
+  }
+
+  const core = new BalV3StablePoolCore({
+    vault,
+    aggregatorRouter,
+    poolAddress,
+    tokens,
+    fee,
+    reserves,
+    ampPrecision,
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+    tokenRates,
+  })
+
+  return core
 }
 
 export function comparePoolArrays(

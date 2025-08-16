@@ -80,6 +80,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HyperBeat: 'HyperBeat',
     HyperBeatStable: 'HyperBeatStable',
     HyperBrick: 'HyperBrick',
+    BalancerV3Stable: 'BalancerV3Stable',
   },
 } as const
 

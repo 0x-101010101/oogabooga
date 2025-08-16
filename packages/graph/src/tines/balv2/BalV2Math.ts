@@ -172,6 +172,19 @@ export class MathSol {
 
     return product / this.ONE
   }
+
+  // Equivalent to Solidity's divUpRaw for raw (non-fixed-point) division with rounding up
+  // This matches FixedPoint.divUpRaw: result = a == 0 ? 0 : 1 + (a - 1) / b
+  static divUpRaw(a: bigint, b: bigint): bigint {
+    _require(b !== BZERO, 'Errors.ZERO_DIVISION')
+
+    if (a === BZERO) {
+      return BZERO
+    } else {
+      // Match Solidity assembly exactly: 1 + (a - 1) / b
+      return 1n + (a - 1n) / b
+    }
+  }
 }
 
 class LogExpMath {

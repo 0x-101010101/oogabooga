@@ -104,6 +104,7 @@ export const routeGasEstimates = {
   HYPERBEAT_HBHYPE_SELL: 0,
   HYPERBEAT_HBBTC_BUY: 142141,
   HYPERBEAT_HBBTC_SELL: 0,
+  BALANCER_V3_STABLE_SWAP: 438_360,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {

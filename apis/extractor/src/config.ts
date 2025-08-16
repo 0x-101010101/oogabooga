@@ -18,6 +18,7 @@ import type { TokenListAPI } from '../../token-list/src/types'
 import {
   brownFiV2Factory,
   bullaFactory,
+  factoryBalancerV3Stable,
   factoryBeradrome,
   factoryBexV2ComposableStable,
   factoryBexV2Weighted,
@@ -196,6 +197,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
     factoryERC4626: factoryERC4626(ChainId.HYPER_EVM),
     factoryHyperBeatStable: factoryHyperBeatStable(),
+    factoriesBalancerV3StablePool: [factoryBalancerV3Stable()],
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

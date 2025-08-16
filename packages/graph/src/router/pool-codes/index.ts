@@ -14,6 +14,7 @@ export {
   BalancerV2WeightedPoolCode,
   BalV2FxPoolPoolCode,
 } from './balancerV2'
+export { BalancerV3StablePoolCode } from './balancerV3'
 export { ConstantProductPoolCode } from './ConstantProductPool.js'
 export { CurvePoolCode } from './CurvePool.js'
 export { CurveStablePoolCode } from './CurveStablePool'

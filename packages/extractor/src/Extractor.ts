@@ -16,6 +16,10 @@ import {
   BalancerV2ExtractorWeightedPool,
   type FactoryBalancerV2,
 } from './BalancerV2'
+import {
+  BalancerV3ExtractorStablePool,
+  type FactoryBalancerV3,
+} from './BalancerV3'
 import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
@@ -108,6 +112,7 @@ export type ExtractorConfig = {
   factoryCurveV2?: FactoryCurveV2
   factoryERC4626?: FactoryERC4626
   factoryKhype?: FactoryKHype
+  factoriesBalancerV3StablePool?: FactoryBalancerV3[]
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
   tickHelperContractV3: Address
@@ -170,6 +175,7 @@ export class Extractor {
   extractorKhype?: KhypeExtractor
   extractorHyperBeatStable?: HyperBeatStableVaultExtractor
   extractorHyperBrick?: HyperBrickExtractor
+  extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
 
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
@@ -541,6 +547,16 @@ export class Extractor {
         this.tokenManager,
       )
     }
+
+    if (args.factoriesBalancerV3StablePool) {
+      this.extractorBalancerV3StablePool = new BalancerV3ExtractorStablePool(
+        this.client,
+        args.factoriesBalancerV3StablePool,
+        args.cacheDir,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -586,6 +602,7 @@ export class Extractor {
         this.extractorKhype?.start(),
         this.extractorHyperBeatStable?.start(),
         this.extractorHyperBrick?.start(),
+        this.extractorBalancerV3StablePool?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -841,6 +858,19 @@ export class Extractor {
           ...this.extractorVelodrome.getPoolsForTokens(baseUnique).fetching,
         )
         // AddUnique no longer needed
+      }
+
+      if (this.extractorBalancerV3StablePool) {
+        fetching.push(
+          this.extractorBalancerV3StablePool.getPoolsForTokens(baseUnique)
+            .fetching,
+        )
+        fetching.push(
+          this.extractorBalancerV3StablePool.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
       }
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
@@ -1133,6 +1163,16 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
 
+      if (this.extractorBalancerV3StablePool) {
+        const { prefetched, fetching } =
+          this.extractorBalancerV3StablePool.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1242,6 +1282,8 @@ export class Extractor {
       this.extractorHyperBeatStable?.getCurrentPoolCodes() ?? []
     const poolsHyperBrick =
       this.extractorHyperBrick?.getCurrentPoolCodes() ?? []
+    const poolsBalancerV3Stable =
+      this.extractorBalancerV3StablePool?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1277,6 +1319,7 @@ export class Extractor {
       .concat(poolskHype)
       .concat(poolsHyperBeatStable)
       .concat(poolsHyperBrick)
+      .concat(poolsBalancerV3Stable)
   }
 
   // side effect: updated pools list is cleared
@@ -1374,6 +1417,18 @@ export class Extractor {
     )
       return false
     if (this.extractorHyperBrick && !this.extractorHyperBrick.isStarted())
+      return false
+
+    if (
+      this.extractorBalancerV3StablePool &&
+      !this.extractorBalancerV3StablePool.isStarted()
+    )
+      return false
+
+    if (
+      this.extractorBalancerV3StablePool &&
+      !this.extractorBalancerV3StablePool.isStarted()
+    )
       return false
 
     return true

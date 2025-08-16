@@ -30,6 +30,7 @@ import type {
   FactoryWeBera,
   FactoryWoofi,
 } from '@oogabooga/extractor'
+import type { FactoryBalancerV3 } from '@oogabooga/extractor/dist/BalancerV3'
 import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveStableExtractor'
 import {
   ChainId,
@@ -746,5 +747,14 @@ export function factoryHyperBrick(): FactoryHyperBrick {
     router: HPERBRICK_ROUTER_ADDRESS[ChainId.HYPER_EVM],
     pairImplementation: HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS[ChainId.HYPER_EVM],
     binSteps: HYBRICK_BIN_STEPS,
+  }
+}
+
+export function factoryBalancerV3Stable(): FactoryBalancerV3 {
+  return {
+    aggregatorRouter: '0x043A2daD730d585C44FB79D2614F295D2d625412',
+    vault: '0xbA1333333333a1BA1108E8412f11850A5C319bA9',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].BalancerV3Stable,
+    subgraphUrl: 'https://api-v3.balancer.fi/',
   }
 }
