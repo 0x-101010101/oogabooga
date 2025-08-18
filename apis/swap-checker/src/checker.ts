@@ -10,10 +10,12 @@ import { OBRouterAbi } from '@oogabooga/graph/abi'
 import {
   type Address,
   decodeErrorResult,
+  encodeFunctionData,
   erc20Abi,
   formatUnits,
   type Hex,
   hexToBigInt,
+  maxUint128,
   type PublicClient,
   parseAbiItem,
   zeroAddress,
@@ -138,37 +140,29 @@ export const testSwapSingle = async (
     client.call({
       account,
       to: tradeData.routerAddr,
-      data: tradeData.routerArgs.txdata as Hex,
+      data: encodeFunctionData({
+        abi: OBRouterAbi,
+        functionName: 'swap',
+        args: [
+          {
+            inputAmount: BigInt(tradeData.routerArgs.swapTokenInfo.inputAmount),
+            inputToken: tradeData.routerArgs.swapTokenInfo.inputToken,
+            outputToken: tradeData.routerArgs.swapTokenInfo.outputToken,
+            outputMin: BigInt(tradeData.routerArgs.swapTokenInfo.outputMin),
+            outputReceiver: tradeData.routerArgs.swapTokenInfo.outputReceiver,
+            outputQuote: maxUint128,
+          },
+          tradeData.routerArgs.pathDefinition as Hex,
+          tradeData.routerArgs.executor,
+          tradeData.routerArgs.referralCode,
+        ],
+      }),
       value: BigInt(tradeData.routerArgs.value ?? 0),
       stateOverride,
       blockNumber: tradeData.blockNumber
         ? BigInt(tradeData.blockNumber)
         : undefined,
     }),
-    // client.simulateContract({
-    //   account,
-    //   address: tradeData.routerAddr,
-    //   value: BigInt(tradeData.routerArgs.value ?? 0),
-    //   abi: OBRouterAbi,
-    //   functionName: 'swap',
-    //   args: [
-    //     {
-    //       inputAmount: BigInt(tradeData.routerArgs.swapTokenInfo.inputAmount),
-    //       inputToken: tradeData.routerArgs.swapTokenInfo.inputToken,
-    //       outputToken: tradeData.routerArgs.swapTokenInfo.outputToken,
-    //       outputMin: BigInt(tradeData.routerArgs.swapTokenInfo.outputMin),
-    //       outputReceiver: tradeData.routerArgs.swapTokenInfo.outputReceiver,
-    //       outputQuote: maxUint128,
-    //     },
-    //     tradeData.routerArgs.pathDefinition as Hex,
-    //     tradeData.routerArgs.executor,
-    //     tradeData.routerArgs.referralCode,
-    //   ],
-    //   stateOverride,
-    //   blockNumber: tradeData.blockNumber
-    //     ? BigInt(tradeData.blockNumber)
-    //     : undefined,
-    // }),
   )
 
   const [tokenInSymbol, tokenInDecimals, tokenOutSymbol, tokenOutDecimals] =
