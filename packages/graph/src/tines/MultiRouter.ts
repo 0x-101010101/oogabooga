@@ -126,9 +126,20 @@ export function findMultiRouteExactIn(
 
   let outSingle: MultiRoute | undefined
   let bestFlowNumber: number = defaultFlowNumber
+
   try {
-    if (flows !== undefined)
-      return g.findBestRouteExactIn(from, to, amountIn, flows, routerConfig)
+    if (flows !== undefined) {
+      const outWithFlow = g.findBestRouteExactIn(
+        from,
+        to,
+        amountIn,
+        flows,
+        routerConfig,
+      )
+      // if this route fails, try routing with single flow. RPools
+      // with minimum swap caps will fail here
+      if (outWithFlow.status !== RouteStatus.NoWay) return outWithFlow
+    }
 
     outSingle = g.findBestRouteExactIn(from, to, amountIn, 1, routerConfig)
 
