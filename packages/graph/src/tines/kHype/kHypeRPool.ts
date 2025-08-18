@@ -35,6 +35,23 @@ export class KhypeRPool extends RPool {
     this.totalRewards = totalRewards
   }
 
+  private exchangeRatio(): bigint {
+    if (this.tokenSupply === 0n) return this.ONE_ETHER
+
+    const totalHYPE =
+      this.totalStaked +
+      this.totalRewards -
+      this.totalClaimed -
+      this.totalSlashing
+
+    return this.mulDiv(totalHYPE, this.ONE_ETHER, this.tokenSupply)
+  }
+
+  private convertToToken1(amountToken0: bigint): bigint {
+    const r = this.exchangeRatio()
+    return this.mulDiv(amountToken0, this.ONE_ETHER, r)
+  }
+
   calcOutByIn(
     _amountIn: number,
     direction: boolean,
@@ -42,11 +59,9 @@ export class KhypeRPool extends RPool {
     const amountIn = BigInt(Math.floor(_amountIn))
     this.checkStakeLimits(amountIn)
     if (direction) {
-      const exchangeRatio = this.getExchangeRatio()
-      return {
-        out: Number(this.mulDiv(amountIn, this.ONE_ETHER, exchangeRatio)),
-        gasSpent: this.swapGasCostSell,
-      }
+      const net = amountIn
+      const out = this.convertToToken1(net)
+      return { out: Number(out), gasSpent: this.swapGasCostSell }
     }
     throw new KhypeError(
       this.uniqueID(),
@@ -59,7 +74,7 @@ export class KhypeRPool extends RPool {
     direction: boolean,
   ): { inp: number; gasSpent: number } {
     if (direction) {
-      const exchangeRatio = this.getExchangeRatio()
+      const exchangeRatio = this.exchangeRatio()
       const inp = this.mulDiv(
         BigInt(Math.floor(amountOut)),
         exchangeRatio,
@@ -77,21 +92,6 @@ export class KhypeRPool extends RPool {
     )
   }
 
-  getExchangeRatio(): bigint {
-    const totalKHYPESupply = this.tokenSupply
-
-    if (totalKHYPESupply === 0n) {
-      return this.ONE_ETHER
-    }
-
-    const rewardsAmount = this.totalRewards
-    const slashingAmount = this.totalSlashing
-    const totalHYPE =
-      this.totalStaked + rewardsAmount - this.totalClaimed - slashingAmount
-
-    return this.mulDiv(totalHYPE, this.ONE_ETHER, totalKHYPESupply)
-  }
-
   mulDiv(a: bigint, b: bigint, denominator: bigint): bigint {
     if (denominator === 0n) {
       throw new Error('Division by zero')
@@ -102,8 +102,13 @@ export class KhypeRPool extends RPool {
     return numerator / denominator
   }
 
+  ceilMulDiv(a: bigint, b: bigint, d: bigint): bigint {
+    if (d === 0n) throw new Error('KHypeRPool.ceilMulDiv: div by zero')
+    return (a * b + d - 1n) / d
+  }
+
   override calcCurrentPriceWithoutFee(direction: boolean): number {
-    const exchangeRatio = this.getExchangeRatio()
+    const exchangeRatio = this.exchangeRatio()
     if (direction) {
       const price = this.mulDiv(this.ONE_ETHER, this.ONE_ETHER, exchangeRatio)
       return Number(price)
@@ -145,6 +150,6 @@ export class KhypeRPool extends RPool {
   }
 
   override uniqueID(): string {
-    return `osbgt-${this.address}`
+    return `${this.poolType()}-${this.address}`
   }
 }
