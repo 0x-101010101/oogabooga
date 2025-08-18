@@ -33,6 +33,7 @@ import {
   factoryHybraV3,
   factoryHyperBeatStable,
   factoryHypercat,
+  factoryHyperExchange,
   factoryHyperSwapV2,
   factoryHyperSwapV3,
   factoryIBera,
@@ -184,7 +185,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
-    factoryAlgebraDynamicfee: [factoryGliquid()],
+    factoryAlgebraDynamicfee: [factoryGliquid(), factoryHyperExchange()],
     factoryVelodrome: [
       factoryKittenSwap(),
       factoryHybraV2(),
