@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolType, RPool, type RToken } from '../RPool.js'
+import { HyperBrickError } from './error.js'
 import type { BinMap } from './types.js'
 
 export class HyperBrickRPool extends RPool {
@@ -61,7 +62,8 @@ export class HyperBrickRPool extends RPool {
 
   private feeNumer(): bigint {
     const numer = this.baseFactorBps * BigInt(this.binStep)
-    if (numer >= this.FEE_DEN) throw new Error('fee >= 100%, swap impossible')
+    if (numer >= this.FEE_DEN)
+      throw new HyperBrickError(this.uniqueID(), 'fee >= 100%, swap impossible')
     return numer
   }
 
@@ -90,7 +92,13 @@ export class HyperBrickRPool extends RPool {
         : binReserves.reserveX
       if (binReserveOut === 0n) {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
-        if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
+        if (nextId === id) break
+        if (nextId === 0 || nextId === this.MAX_ID) {
+          throw new HyperBrickError(
+            this.uniqueID(),
+            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountIn}`,
+          )
+        }
         id = nextId
         continue
       }
@@ -139,7 +147,13 @@ export class HyperBrickRPool extends RPool {
 
       if (realizedOut === binReserveOut) {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
-        if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
+        if (nextId === id) break
+        if (nextId === 0 || nextId === this.MAX_ID) {
+          throw new HyperBrickError(
+            this.uniqueID(),
+            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountIn}`,
+          )
+        }
         id = nextId
       }
     }
@@ -182,7 +196,13 @@ export class HyperBrickRPool extends RPool {
         : binReserves.reserveX
       if (binReservesOut === 0n) {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
-        if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
+        if (nextId === id) break
+        if (nextId === 0 || nextId === this.MAX_ID) {
+          throw new HyperBrickError(
+            this.uniqueID(),
+            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountOut}`,
+          )
+        }
         id = nextId
         continue
       }
@@ -209,7 +229,13 @@ export class HyperBrickRPool extends RPool {
 
       if (amountOutOfBin === binReservesOut) {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
-        if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
+        if (nextId === id) break
+        if (nextId === 0 || nextId === this.MAX_ID) {
+          throw new HyperBrickError(
+            this.uniqueID(),
+            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountOut}`,
+          )
+        }
         id = nextId
       }
 
@@ -242,12 +268,6 @@ export class HyperBrickRPool extends RPool {
   }
 
   calcOutByIn(_amountIn: number, direction: boolean) {
-    if (direction && !this.isValidPairY) {
-      throw new Error('Insufficient liquidity for Token1 reserves')
-    }
-    if (!direction && !this.isValidPairX) {
-      throw new Error('Insufficient liquidity for Token0 reserves')
-    }
     const amountIn = BigInt(Math.floor(_amountIn))
     return {
       out: Number(this.getSwapOut(amountIn, direction).amountOut),
@@ -256,12 +276,6 @@ export class HyperBrickRPool extends RPool {
   }
 
   calcInByOut(_amountOut: number, direction: boolean) {
-    if (direction && !this.isValidPairY) {
-      throw new Error('Insufficient liquidity for Token1 reserves')
-    }
-    if (!direction && !this.isValidPairX) {
-      throw new Error('Insufficient liquidity for Token0 reserves')
-    }
     const amountOut = BigInt(Math.floor(_amountOut))
     const { amountIn } = this.getSwapIn(amountOut, direction)
     return {

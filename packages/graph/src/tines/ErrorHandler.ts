@@ -7,6 +7,7 @@ import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
 import { HyperBeatError } from './HyperbeatStable'
+import { HyperBrickError } from './hyperbrick'
 
 import { KhypeError } from './kHype/error'
 import { NablaError } from './nabla/NablaError'
@@ -30,6 +31,7 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof WooFiError ||
     err instanceof KhypeError ||
     err instanceof ValantisError ||
+    err instanceof HyperBrickError ||
     err instanceof HyperBeatError
   )
 }
