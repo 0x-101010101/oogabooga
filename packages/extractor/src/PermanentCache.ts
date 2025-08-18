@@ -74,4 +74,12 @@ export class PermanentCache<CacheRecord> {
       // don't do anything
     }
   }
+
+  async findFirstBy<K extends keyof CacheRecord>(
+    key: K,
+    value: CacheRecord[K],
+  ): Promise<CacheRecord | undefined> {
+    const all = await this.getAllRecords()
+    return all.find((r) => r[key] === value)
+  }
 }

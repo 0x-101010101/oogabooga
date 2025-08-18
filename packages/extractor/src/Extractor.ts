@@ -832,17 +832,6 @@ export class Extractor {
           ).fetching,
         )
       }
-      if (this.extractorHyperBrick) {
-        fetching = fetching.concat(
-          this.extractorHyperBrick.getPoolsForTokens(baseUnique).fetching,
-        )
-        fetching = fetching.concat(
-          this.extractorHyperBrick.getPoolsBetweenTokenSets(
-            baseUnique,
-            addUnique,
-          ).fetching,
-        )
-      }
       // Bex no prefetch required
       // Berp no prefetch required
       // HoneySwap no prefetch required

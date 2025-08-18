@@ -6,6 +6,7 @@ export type FactoryHyperBrick = {
   router: Address
   pairImplementation: Address
   binSteps: number[]
+  defaultBinThreshold: bigint
 }
 
 export interface HyperBrickPoolCacheRecord {
@@ -28,5 +29,15 @@ export type HyperBrickPoolState = {
   baseFactorBps: bigint
   binsF: BinMap
   binsB: BinMap
-  isValidPair: boolean
+  isValidPairX: boolean
+  isValidPairY: boolean
+}
+
+export type Bin = {
+  id: number
+  reserveX: bigint
+  reserveY: bigint
+  priceQ128x128: bigint
+  nextForY: number
+  nextForX: number
 }

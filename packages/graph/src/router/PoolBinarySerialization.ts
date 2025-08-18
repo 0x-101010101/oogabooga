@@ -859,6 +859,8 @@ export function serializePoolsBinary(
         stream.uint64(p.activeId)
         stream.uint64(p.binStep)
         stream.bigUInt(p.baseFactorBps, p.address, 'totalClaimed')
+        stream.uint8(p.isValidPairX ? 1 : 0)
+        stream.uint8(p.isValidPairY ? 1 : 0)
 
         const binsF = p.binsF
         const binsB = p.binsB
@@ -2317,6 +2319,8 @@ function readHyperBrickRPool(
   const activeId = stream.uint64()
   const binStep = stream.uint64()
   const baseFactorBps = stream.bigUInt()
+  const isValidPairX = stream.uint8() > 0
+  const isValidPairY = stream.uint8() > 0
 
   const binFMaplength = stream.uint32()
   const binBMaplength = stream.uint32()
@@ -2371,6 +2375,8 @@ function readHyperBrickRPool(
     activeId,
     binStep,
     baseFactorBps,
+    isValidPairX,
+    isValidPairY,
     deserializedBinFObj as BinMap,
     deserializedBinBObj as BinMap,
   )

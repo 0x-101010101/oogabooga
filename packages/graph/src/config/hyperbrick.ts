@@ -26,3 +26,4 @@ export const HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS: Record<
 }
 
 export const HYBRICK_BIN_STEPS = [1, 2, 5, 10, 15, 20, 25, 50, 100]
+export const HYPERBRICK_BIN_THRESHOLD = 298n

@@ -8,7 +8,7 @@ export class HyperBrickRPool extends RPool {
   readonly Q128 = 2n ** 128n
   readonly BPS = 10_000n
   readonly MAX_ID = 0xffffff // 16777215 sentinel used by Joe
-  readonly FEE_DEN = this.BPS * this.BPS
+  readonly FEE_DEN = this.BPS * this.BPS // 1e10
 
   readonly router: Address
   readonly activeId: number
@@ -16,6 +16,8 @@ export class HyperBrickRPool extends RPool {
   readonly baseFactorBps: bigint
   readonly binsF: BinMap
   readonly binsB: BinMap
+  readonly isValidPairX: boolean
+  readonly isValidPairY: boolean
 
   constructor(
     address: Address,
@@ -27,6 +29,8 @@ export class HyperBrickRPool extends RPool {
     activeId: number,
     binStep: number,
     baseFactorBps: bigint,
+    isValidPairX: boolean,
+    isValidPairY: boolean,
     binsF: BinMap,
     binsB: BinMap,
   ) {
@@ -34,23 +38,25 @@ export class HyperBrickRPool extends RPool {
       address,
       token0,
       token1,
-      0, // change
+      Number(baseFactorBps) * binStep, // change
       reserve0,
       reserve1,
-      Number(BigInt(0) * 10000n),
-      routeGasEstimates.BROWN_FI_BUY,
-      routeGasEstimates.BROWN_FI_SELL,
+      undefined,
+      routeGasEstimates.HYPERBRICK_BUY,
+      routeGasEstimates.HYPERBRICK_SELL,
     )
     this.router = router
     this.binStep = binStep
     this.baseFactorBps = baseFactorBps
+    this.isValidPairX = isValidPairX
+    this.isValidPairY = isValidPairY
     this.binsF = binsF
     this.binsB = binsB
     this.activeId = activeId
   }
 
-  private getBinOrThrow(id: number, direction: boolean) {
-    return direction ? this.binsB[id] : this.binsF[id]
+  private getBinOrThrow(id: number, swapForY: boolean) {
+    return swapForY ? this.binsF[id] : this.binsB[id]
   }
 
   private feeNumer(): bigint {
@@ -65,73 +71,86 @@ export class HyperBrickRPool extends RPool {
   ): { amountInLeft: bigint; amountOut: bigint; fee: bigint } {
     if (amountIn <= 0n) return { amountInLeft: 0n, amountOut: 0n, fee: 0n }
 
+    const totalFee = this.feeNumer()
+
     let id = this.activeId
-    let inLeft = amountIn
-    let outTotal = 0n
-    let feeTotal = 0n
-    const feeNumer = this.feeNumer()
+    let amountsInLeft = amountIn
+    let amountOut = 0n
+    let fee = 0n
 
-    while (inLeft > 0n) {
-      const bin = this.getBinOrThrow(id, swapForY)
-      if (!bin) break
+    while (amountsInLeft > 0n) {
+      const binReserves = this.getBinOrThrow(id, swapForY)
+      if (!binReserves) break
 
-      const yPerX_1e18 = (bin.priceQ128x128 * this.ONE) / this.Q128
-      if (yPerX_1e18 <= 0n) break
+      const price = (binReserves.priceQ128x128 * this.ONE) / this.Q128
+      if (price <= 0n) break
 
-      const availOut = swapForY ? bin.reserveY : bin.reserveX
-      if (availOut === 0n) {
-        const nextId = swapForY ? bin.nextForY : bin.nextForX
+      const binReserveOut = swapForY
+        ? binReserves.reserveY
+        : binReserves.reserveX
+      if (binReserveOut === 0n) {
+        const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
         id = nextId
         continue
       }
 
-      const inEffAll = (inLeft * (this.FEE_DEN - feeNumer)) / this.FEE_DEN
-      const outByInput = swapForY
-        ? (inEffAll * yPerX_1e18) / this.ONE
-        : (inEffAll * this.ONE) / yPerX_1e18
+      const amountInWithoutFeeAll =
+        (amountsInLeft * (this.FEE_DEN - totalFee)) / this.FEE_DEN
 
-      if (outByInput === 0n) {
-        const feeHere = (inLeft * feeNumer) / this.FEE_DEN
-        feeTotal += feeHere
-        inLeft = 0n
+      const maxAmountIn = swapForY
+        ? (amountInWithoutFeeAll * price) / this.ONE
+        : (amountInWithoutFeeAll * this.ONE) / price
+
+      if (maxAmountIn === 0n) {
+        const feeAmount = (amountsInLeft * totalFee) / this.FEE_DEN
+        fee += feeAmount
+        amountsInLeft = 0n
         break
       }
 
-      const outHere = outByInput < availOut ? outByInput : availOut
-      const inEffNeeded = swapForY
-        ? (outHere * this.ONE + yPerX_1e18 - 1n) / yPerX_1e18
-        : (outHere * yPerX_1e18 + this.ONE - 1n) / this.ONE
+      const amountOutOfBin =
+        maxAmountIn < binReserveOut ? maxAmountIn : binReserveOut
 
-      let grossInNeeded =
-        (inEffNeeded * this.FEE_DEN + (this.FEE_DEN - feeNumer) - 1n) /
-        (this.FEE_DEN - feeNumer)
+      const amountInWithoutFee = swapForY
+        ? (amountOutOfBin * this.ONE + price - 1n) / price
+        : (amountOutOfBin * price + this.ONE - 1n) / this.ONE
 
-      if (grossInNeeded > inLeft) grossInNeeded = inLeft
+      let amountInWithFees =
+        (amountInWithoutFee * this.FEE_DEN + (this.FEE_DEN - totalFee) - 1n) /
+        (this.FEE_DEN - totalFee)
 
-      const effInHere =
-        (grossInNeeded * (this.FEE_DEN - feeNumer)) / this.FEE_DEN
-      const feeHere = grossInNeeded - effInHere
+      if (amountInWithFees > amountsInLeft) amountInWithFees = amountsInLeft
 
-      const outFromEff = swapForY
-        ? (effInHere * yPerX_1e18) / this.ONE
-        : (effInHere * this.ONE) / yPerX_1e18
+      const amountInWithoutFeeUsed =
+        (amountInWithFees * (this.FEE_DEN - totalFee)) / this.FEE_DEN
+      const feeAmount = amountInWithFees - amountInWithoutFeeUsed
 
-      const realizedOut = outFromEff < outHere ? outFromEff : outHere
+      const amountOutFromEff = swapForY
+        ? (amountInWithoutFeeUsed * price) / this.ONE
+        : (amountInWithoutFeeUsed * this.ONE) / price
 
-      // Tally
-      inLeft -= grossInNeeded
-      outTotal += realizedOut
-      feeTotal += feeHere
+      const realizedOut =
+        amountOutFromEff < amountOutOfBin ? amountOutFromEff : amountOutOfBin
 
-      if (realizedOut === availOut) {
-        const nextId = !swapForY ? bin.nextForY : bin.nextForX
+      amountsInLeft -= amountInWithFees
+      amountOut += realizedOut
+      fee += feeAmount
+
+      if (realizedOut === binReserveOut) {
+        const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
         id = nextId
       }
     }
 
-    return { amountInLeft: inLeft, amountOut: outTotal, fee: feeTotal }
+    amountOut = (amountOut * 99999n) / 100000n
+
+    return {
+      amountInLeft: amountsInLeft,
+      amountOut,
+      fee,
+    }
   }
 
   getSwapIn(
@@ -141,68 +160,69 @@ export class HyperBrickRPool extends RPool {
     if (amountOut <= 0n) return { amountOutLeft: 0n, amountIn: 0n, fee: 0n }
 
     let id = this.activeId
-    let outLeft = amountOut
-    let inTotal = 0n
-    let feeTotal = 0n
-    const feeNumer = this.feeNumer()
+    let amountOutLeft = amountOut
+    let amountIn = 0n
+    let fee = 0n
 
-    while (outLeft > 0n) {
-      const bin = this.getBinOrThrow(id, swapForY)
-      if (!bin) break
+    const totalFee = this.feeNumer()
+    const effDenBps = this.FEE_DEN - totalFee
 
-      const yPerX_1e18 = (bin.priceQ128x128 * this.ONE) / this.Q128
-      if (yPerX_1e18 <= 0n) break
+    while (amountOutLeft > 0n) {
+      const startOutLeft = amountOutLeft
+      const startId = id
 
-      // Available output in this bin
-      const availOut = swapForY ? bin.reserveY : bin.reserveX
-      if (availOut === 0n) {
-        const nextId = swapForY ? bin.nextForY : bin.nextForX
+      const binReserves = this.getBinOrThrow(id, swapForY)
+      if (!binReserves) break
+
+      const price = (binReserves.priceQ128x128 * this.ONE) / this.Q128
+      if (price <= 0n) break
+
+      const binReservesOut = swapForY
+        ? binReserves.reserveY
+        : binReserves.reserveX
+      if (binReservesOut === 0n) {
+        const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
         id = nextId
         continue
       }
 
-      const outHere = outLeft < availOut ? outLeft : availOut
-      const inEffNeeded = swapForY
-        ? (outHere * this.ONE + yPerX_1e18 - 1n) / yPerX_1e18
-        : (outHere * yPerX_1e18 + this.ONE - 1n) / this.ONE
+      const amountOutOfBin =
+        amountOutLeft < binReservesOut ? amountOutLeft : binReservesOut
+      if (amountOutOfBin === 0n) break
 
-      let grossInNeeded =
-        (inEffNeeded * this.FEE_DEN + (this.FEE_DEN - feeNumer) - 1n) /
-        (this.FEE_DEN - feeNumer)
+      const amountInWithoutFee = swapForY
+        ? (amountOutOfBin * this.ONE + price - 1n) / price
+        : (amountOutOfBin * price + this.ONE - 1n) / this.ONE
 
-      let effInHere = (grossInNeeded * (this.FEE_DEN - feeNumer)) / this.FEE_DEN
-      let outFromEff = swapForY
-        ? (effInHere * yPerX_1e18) / this.ONE
-        : (effInHere * this.ONE) / yPerX_1e18
+      const amountInWithFees =
+        (amountInWithoutFee * this.FEE_DEN + effDenBps - 1n) / effDenBps
+      if (amountInWithFees === 0n) break
 
-      while (outFromEff < outHere) {
-        grossInNeeded += 1n
-        effInHere = (grossInNeeded * (this.FEE_DEN - feeNumer)) / this.FEE_DEN
-        outFromEff = swapForY
-          ? (effInHere * yPerX_1e18) / this.ONE
-          : (effInHere * this.ONE) / yPerX_1e18
-      }
+      const amountInWithoutFeeHere =
+        (amountInWithFees * effDenBps) / this.FEE_DEN
+      const feeAmount = amountInWithFees - amountInWithoutFeeHere
 
-      const feeHere = grossInNeeded - effInHere
+      amountIn += amountInWithFees
+      fee += feeAmount
+      amountOutLeft -= amountOutOfBin
 
-      inTotal += grossInNeeded
-      feeTotal += feeHere
-      outLeft -= outHere
-
-      // If we drained the bin’s out liquidity, advance; else we’re done (outLeft==0)
-      if (outHere === availOut) {
-        const nextId = !swapForY ? bin.nextForY : bin.nextForX
+      if (amountOutOfBin === binReservesOut) {
+        const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id || nextId === 0 || nextId === this.MAX_ID) break
         id = nextId
       }
+
+      if (amountOutLeft === startOutLeft && id === startId) break
     }
 
-    return { amountOutLeft: outLeft, amountIn: inTotal, fee: feeTotal }
+    return { amountOutLeft, amountIn, fee }
   }
 
-  calcCurrentPriceWithoutFee() {
-    return 0
+  calcCurrentPriceWithoutFee(direction: boolean) {
+    const p = (1 + this.binStep / 10_000) ** (this.activeId - 8388608)
+    const spotPrice = p * 10 ** (this.token0.decimals - this.token1.decimals)
+    return direction ? spotPrice : 1 / spotPrice
   }
 
   override updateReserves(res0: bigint, res1: bigint) {
@@ -222,6 +242,12 @@ export class HyperBrickRPool extends RPool {
   }
 
   calcOutByIn(_amountIn: number, direction: boolean) {
+    if (direction && !this.isValidPairY) {
+      throw new Error('Insufficient liquidity for Token1 reserves')
+    }
+    if (!direction && !this.isValidPairX) {
+      throw new Error('Insufficient liquidity for Token0 reserves')
+    }
     const amountIn = BigInt(Math.floor(_amountIn))
     return {
       out: Number(this.getSwapOut(amountIn, direction).amountOut),
@@ -230,6 +256,12 @@ export class HyperBrickRPool extends RPool {
   }
 
   calcInByOut(_amountOut: number, direction: boolean) {
+    if (direction && !this.isValidPairY) {
+      throw new Error('Insufficient liquidity for Token1 reserves')
+    }
+    if (!direction && !this.isValidPairX) {
+      throw new Error('Insufficient liquidity for Token0 reserves')
+    }
     const amountOut = BigInt(Math.floor(_amountOut))
     const { amountIn } = this.getSwapIn(amountOut, direction)
     return {

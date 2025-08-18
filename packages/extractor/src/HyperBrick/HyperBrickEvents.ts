@@ -1,7 +1,21 @@
-import { parseAbiItem } from 'abitype'
+import { getAbiItem } from 'viem'
+import { HyperBrickPairABI, hyperBrickFactoryAbi } from './abi'
 
 export const HyperBrickFiEventsAbi = [
-  parseAbiItem(
-    'event PairCreated(address indexed token0, address indexed token1, address pair, uint)',
-  ),
+  getAbiItem({
+    abi: hyperBrickFactoryAbi,
+    name: 'LBPairCreated',
+  }),
+  getAbiItem({
+    abi: HyperBrickPairABI,
+    name: 'Swap',
+  }),
+  getAbiItem({
+    abi: HyperBrickPairABI,
+    name: 'DepositedToBins',
+  }),
+  getAbiItem({
+    abi: HyperBrickPairABI,
+    name: 'WithdrawnFromBins',
+  }),
 ]
