@@ -179,10 +179,11 @@ const BondingStats = () => {
                       />
                     </div>
                     <div className="text-[20px] font-semibold">
-                      {IS_STAKING_AVAILABLE && apy
-                        ? formatWithSpaces(String(roundAmount(apy, 0))) || 0
-                        : 'XX'}
-                      %
+                      {/*{IS_STAKING_AVAILABLE && apy*/}
+                      {/*  ? formatWithSpaces(String(roundAmount(apy, 0))) || 0*/}
+                      {/*  : 'XX'}*/}
+                      {/*%*/}
+                      0%
                     </div>
                   </div>
                 </div>
