@@ -3,6 +3,7 @@ import type { Safe } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '../config'
 import {
   getConnector,
@@ -54,34 +55,6 @@ export const swapHandler = new Elysia({
       .filter(isSuccessfulQuote)
       .map((quoteResult) => quoteResult[1])
 
-    const quotesWithPriceImpact = await Promise.all(
-      successfulQuotes.map(async (quote) => {
-        const priceImpact = await calculatePriceImpact(quote, tokenIn, tokenOut)
-        if (priceImpact) {
-          return {
-            ...quote,
-            priceImpact,
-          }
-        }
-        return quote
-      }),
-    )
-
-    // Only calculate calldata if "to" parameter is specified
-    if (!to) {
-      // Filter out internalRouterAddr and internalCalldata when "to" is not provided
-      return quotesWithPriceImpact.map((quote) => {
-        const {
-          internalRouterAddr: _internalRouterAddr,
-          internalCalldata: _internalCalldata,
-          ...quoteWithoutExecutionData
-        } = quote
-        return {
-          ...quoteWithoutExecutionData,
-        }
-      })
-    }
-
     // Filter quotes that have execution data
     const quotesWithExecutionData: SuccessfulQuote[] = successfulQuotes.filter(
       (quote) => quote.internalCalldata && quote.internalRouterAddr,
@@ -93,7 +66,7 @@ export const swapHandler = new Elysia({
     }
 
     // sort the quotes by amountOut and get the top 2
-    const sortedQuotes = quotesWithPriceImpact.sort(
+    const sortedQuotes = quotesWithExecutionData.sort(
       (a, b) => Number(b.amountOut) - Number(a.amountOut),
     )
 
@@ -103,7 +76,7 @@ export const swapHandler = new Elysia({
       sortedQuotes.length > 1 ? sortedQuotes[1]?.amountOut || 0n : 0n
 
     // Encode calldata for each quote with execution data
-    const quotesWithCalldata = quotesWithPriceImpact
+    const quotesWithCalldata = quotesWithExecutionData
       .filter((quote) => quote.internalCalldata && quote.internalRouterAddr)
       .map((quote): WrappedQuote | null => {
         try {
@@ -112,7 +85,7 @@ export const swapHandler = new Elysia({
             quote,
             tokenIn,
             tokenOut,
-            to,
+            to: to || zeroAddress,
             maxSlippage,
             competitorOneQuote,
             competitorTwoQuote,
@@ -124,11 +97,17 @@ export const swapHandler = new Elysia({
       })
       .filter((quote): quote is WrappedQuote => quote !== null)
 
-    const quotesWithGasEstimate = (
+    const simulatedQuotes = (
       await Promise.all(
         quotesWithCalldata.map(async (quote) => {
           const [simulationError, simulationResult] =
-            await simulateQuoteWithOutput(quote, tokenIn, tokenOut, amount, to)
+            await simulateQuoteWithOutput(
+              quote,
+              tokenIn,
+              tokenOut,
+              amount,
+              to || zeroAddress,
+            )
           if (simulationError) {
             return null
           }
@@ -141,7 +120,29 @@ export const swapHandler = new Elysia({
       )
     ).filter((quote) => !!quote)
 
-    return quotesWithGasEstimate
+    const simulatedQuotesWithPriceImpact = await Promise.all(
+      simulatedQuotes.map(async (quote) => {
+        const priceImpact = await calculatePriceImpact(quote, tokenIn, tokenOut)
+        return priceImpact ? { ...quote, priceImpact } : quote
+      }),
+    )
+
+    // Only calculate calldata if "to" parameter is specified
+    if (!to) {
+      // Filter out internalRouterAddr and internalCalldata when "to" is not provided
+      return simulatedQuotesWithPriceImpact.map((quote) => {
+        const {
+          routerAddr: _,
+          calldata: __,
+          ...quoteWithoutExecutionData
+        } = quote
+        return {
+          ...quoteWithoutExecutionData,
+        }
+      })
+    }
+
+    return simulatedQuotesWithPriceImpact
   },
   {
     query: querySwapSchema,

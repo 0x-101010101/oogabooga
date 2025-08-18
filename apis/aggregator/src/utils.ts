@@ -8,7 +8,7 @@ import {
   DEFAULT_REFERRAL_CODE,
   RPC_URL,
 } from './config'
-import type { SuccessfulQuote } from './connectors'
+import type { SimulatedQuote, SuccessfulQuote } from './connectors'
 import priceCache from './services/price-cache'
 import { RouteFactory, type SwapTokenInfo } from './services/routeFactory'
 import tokenDecimalsCache from './services/token-decimals-cache'
@@ -132,7 +132,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
  * @returns Price impact as a number, or null if it cannot be calculated
  */
 export async function calculatePriceImpact(
-  quote: SuccessfulQuote,
+  quote: SimulatedQuote,
   tokenInAddress: Address,
   tokenOutAddress: Address,
 ): Promise<number | null> {
@@ -154,7 +154,10 @@ export async function calculatePriceImpact(
   const spotPrice = tokenInSpotPrice / tokenOutSpotPrice
 
   const normalizedAmountIn = formatUnits(quote.amountIn, tokenInDecimals)
-  const normalizedAmountOut = formatUnits(quote.amountOut, tokenOutDecimals)
+  const normalizedAmountOut = formatUnits(
+    quote.simulationAmountOut,
+    tokenOutDecimals,
+  )
 
   const executionPrice =
     Number(normalizedAmountOut) / Number(normalizedAmountIn)

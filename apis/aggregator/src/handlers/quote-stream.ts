@@ -1,6 +1,7 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import { zeroAddress } from 'viem'
 import { CHAIN_ID, GAS_MARGIN, GAS_TXN_CAP } from '../config'
 import {
   getConnector,
@@ -79,43 +80,13 @@ async function createQuoteEvent(
     return createErrorEvent(aggregator, 'Invalid quote')
   }
 
-  const priceImpact = await calculatePriceImpact(
-    quote,
-    params.tokenIn,
-    params.tokenOut,
-  )
-
-  const quoteWithPriceImpact = priceImpact ? { ...quote, priceImpact } : quote
-
-  if (
-    !params.to ||
-    !quoteWithPriceImpact.internalCalldata ||
-    !quoteWithPriceImpact.internalRouterAddr
-  ) {
-    // Filter out internalRouterAddr and internalCalldata when "to" is not provided
-    const {
-      internalRouterAddr: _,
-      internalCalldata: __,
-      ...filteredQuote
-    } = quoteWithPriceImpact
-
-    return {
-      event: 'quote',
-      data: JSON.stringify({
-        aggregator,
-        quote: filteredQuote,
-        timestamp: Date.now(),
-      }),
-    }
-  }
-
   try {
     const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
       amountIn: params.amount,
-      quote: quoteWithPriceImpact,
+      quote,
       tokenIn: params.tokenIn,
       tokenOut: params.tokenOut,
-      to: params.to,
+      to: params.to || zeroAddress,
       maxSlippage: params.maxSlippage,
       competitorOneQuote: 0n,
       competitorTwoQuote: 0n,
@@ -126,7 +97,7 @@ async function createQuoteEvent(
       params.tokenIn,
       params.tokenOut,
       params.amount,
-      params.to,
+      params.to || zeroAddress,
     )
 
     if (simulationError) {
@@ -155,9 +126,37 @@ async function createQuoteEvent(
       simulationAmountOut: simulationResult.outputAmount,
     } satisfies SimulatedQuote
 
+    const priceImpact = await calculatePriceImpact(
+      simulatedQuote,
+      params.tokenIn,
+      params.tokenOut,
+    )
+
+    const quoteWithPriceImpact = priceImpact
+      ? { ...simulatedQuote, priceImpact }
+      : simulatedQuote
+
+    if (!params.to) {
+      // Filter out internalRouterAddr and internalCalldata when "to" is not provided
+      const {
+        routerAddr: _,
+        calldata: __,
+        ...filteredQuote
+      } = quoteWithPriceImpact
+
+      return {
+        event: 'quote',
+        data: JSON.stringify({
+          aggregator,
+          quote: filteredQuote,
+          timestamp: Date.now(),
+        }),
+      }
+    }
+
     const event: QuoteStreamEvent = {
       aggregator,
-      quote: simulatedQuote,
+      quote: quoteWithPriceImpact,
       timestamp: Date.now(),
     }
 
