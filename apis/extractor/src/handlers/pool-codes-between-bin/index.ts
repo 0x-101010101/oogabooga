@@ -31,12 +31,19 @@ export const poolCodesbetweenBinary = new Elysia()
       }
 
       const tokenManager = extractor.tokenManager
-      const token0 = tokenManager.getKnownToken(addr0 as Address)
-      const token1 = tokenManager.getKnownToken(addr1 as Address)
+      let token0 = tokenManager.getKnownToken(addr0 as Address)
+      let token1 = tokenManager.getKnownToken(addr1 as Address)
+
+      if (!token0) {
+        token0 = await tokenManager.findToken(addr0 as Address)
+      }
+      if (!token1) {
+        token1 = await tokenManager.findToken(addr1 as Address)
+      }
 
       if (!token0 || !token1) {
         set.status = 422
-        return error(422, `Unknown token ${token0 ? addr0 : addr1}`)
+        return error(422, `Unknown token ${token0 ? addr1 : addr0}`)
       }
 
       const [err, poolCodes] = await safeTry(
