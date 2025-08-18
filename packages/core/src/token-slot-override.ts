@@ -11,13 +11,13 @@ import {
 import { encodeFunctionData, isAddressEqual } from 'viem/utils'
 import type { DebugClient } from './chainClient'
 import { toLowerCaseAddress } from './data-structures'
-import { logger } from './logger'
+import { type SafePromise, safeError, safeErrorStr, safeResult } from './safe'
 import type { PrestateTrace } from './traceCall'
 
 // Type for storage slot cache
 type TokenStorageSlots = {
-  balanceSlot?: Hex
-  allowanceSlot?: Hex
+  balanceSlot: Hex
+  allowanceSlot: Hex
 }
 
 // Interfaces for tracing functionality
@@ -69,7 +69,7 @@ function setCachedStorageSlots(
   from: Address,
   to: Address,
   tokenAddress: Address,
-  slots: { balanceSlot?: Hex; allowanceSlot?: Hex },
+  slots: { balanceSlot: Hex; allowanceSlot: Hex },
 ): void {
   const cacheKey = `${chainId}-${from.toLowerCase()}-${to.toLowerCase()}-${tokenAddress.toLowerCase()}`
   STORAGE_SLOT_CACHE.set(cacheKey, slots)
@@ -124,7 +124,6 @@ function createBalanceSimulations(
 function extractStorageSlots(
   prestateTrace: PrestateTrace,
   tokenAddress: Address,
-  simulationType: 'balanceOf' | 'allowance',
 ): { slot: string; value: string }[] {
   const tokenContract = prestateTrace[toLowerCaseAddress(tokenAddress)]
   if (!tokenContract?.storage) {
@@ -138,12 +137,6 @@ function extractStorageSlots(
     }),
   )
 
-  logger.debug(`Extracted storage slots for ${simulationType}`, {
-    tokenAddress,
-    simulationType,
-    slotsFound: storageSlots.length,
-  })
-
   return storageSlots
 }
 
@@ -154,14 +147,7 @@ async function traceBalanceSimulation(
   simulation: BalanceSimulation,
   chainId: number,
   debugClient: DebugClient,
-): Promise<TraceResult | null> {
-  logger.debug(`Tracing balance simulation for ${simulation.tokenAddress}`, {
-    type: simulation.type,
-    tokenAddress: simulation.tokenAddress,
-    from: simulation.from,
-    to: simulation.to,
-  })
-
+): SafePromise<TraceResult, string> {
   const traceCallParams = {
     account: simulation.from,
     to: simulation.tokenAddress, // Call the token contract
@@ -187,18 +173,9 @@ async function traceBalanceSimulation(
     const storageSlots = extractStorageSlots(
       prestateTrace,
       simulation.tokenAddress,
-      simulation.type,
     )
 
-    logger.debug(`Prestate trace completed for ${simulation.tokenAddress}`, {
-      type: simulation.type,
-      accountsModified: Object.keys(prestateTrace || {}).length,
-      from: simulation.from,
-      to: simulation.to,
-      storageSlots: storageSlots.length,
-    })
-
-    const result = {
+    return safeResult({
       simulationType: simulation.type,
       tokenAddress: simulation.tokenAddress,
       from: simulation.from,
@@ -208,24 +185,17 @@ async function traceBalanceSimulation(
       storageSlots,
       timestamp: new Date().toISOString(),
       chainId,
-    }
-
-    return result
+    })
   } catch (error) {
-    logger.error(
-      `Failed to trace balance simulation for ${simulation.tokenAddress}`,
-      {
-        error: error instanceof Error ? error.message : String(error),
-        type: simulation.type,
-        tokenAddress: simulation.tokenAddress,
-      },
+    return safeErrorStr(
+      `Error tracing token storage slots: ${error instanceof Error ? error.message : error}, ${simulation.type}, ${simulation.tokenAddress}`,
     )
-    return null
   }
 }
 
 /**
  * Traces storage slots for a specific token's balance and allowance operations
+ * safe function doesnt throw
  * @param chainId - The chain ID to trace on
  * @param tokenAddress - The token contract address to trace
  * @param rpcUrl - The RPC URL for the debug client
@@ -237,36 +207,29 @@ async function traceTokenStorageSlots(
   to: Address,
   tokenAddress: Address,
   debugClient: DebugClient,
-): Promise<{
-  success: boolean
-  token?: {
-    address: Address
-  }
-  traces?: TraceResult[]
-  storageInfo?: TokenStorageInfo
-  error?: string
-  skipped?: boolean
-  skipReason?: string
-}> {
+): Promise<
+  | {
+      status: 'success'
+      traces: TraceResult[]
+      storageInfo: TokenStorageInfo
+    }
+  | {
+      status: 'skip'
+      skipReason: 'Native token (zero address)'
+    }
+  | {
+      status: 'failure'
+      error: Error
+    }
+> {
   try {
     // Check if token should be skipped
     if (isAddressEqual(tokenAddress, zeroAddress)) {
-      logger.debug(`Skipping token ${tokenAddress} for tracing`, {
-        reason: 'Native token (zero address)',
-        tokenAddress,
-      })
-
       return {
-        success: false,
-        skipped: true,
+        status: 'skip',
         skipReason: 'Native token (zero address)',
       }
     }
-
-    logger.debug(`Tracing storage slots for token ${tokenAddress}`, {
-      tokenAddress,
-      chainId,
-    })
 
     // Create balance simulations for this token
     const simulations = createBalanceSimulations(tokenAddress, from, to)
@@ -274,11 +237,12 @@ async function traceTokenStorageSlots(
 
     // Trace each simulation
     for (const simulation of simulations) {
-      const traceResult = await traceBalanceSimulation(
+      const [err, traceResult] = await traceBalanceSimulation(
         simulation,
         chainId,
         debugClient,
       )
+      if (err) return { status: 'failure', error: new Error(err) }
 
       if (traceResult) {
         traces.push(traceResult)
@@ -325,29 +289,15 @@ async function traceTokenStorageSlots(
       }
     }
 
-    logger.debug(`Successfully traced storage slots for ${tokenAddress}`, {
-      tracesGenerated: traces.length,
-      balanceSlot: storageInfo?.balanceSlot,
-      allowanceSlot: storageInfo?.allowanceSlot,
-    })
-
     return {
-      success: true,
+      status: 'success',
       traces,
-      storageInfo: storageInfo ?? undefined,
+      storageInfo,
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-
-    logger.error(`Failed to trace storage slots for token ${tokenAddress}`, {
-      error: errorMessage,
-      tokenAddress,
-      chainId,
-    })
-
     return {
-      success: false,
-      error: errorMessage,
+      status: 'failure',
+      error: error instanceof Error ? error : Error(JSON.stringify(error)),
     }
   }
 }
@@ -361,49 +311,48 @@ async function discoverTokenStorageSlots(
   to: Address,
   tokenAddress: Address,
   debugClient: DebugClient,
-): Promise<{ balanceSlot?: Hex; allowanceSlot?: Hex }> {
+): SafePromise<
+  { isNative: false; balanceSlot: Hex; allowanceSlot: Hex } | { isNative: true }
+> {
   // Check cache first
   const cached = getCachedStorageSlots(chainId, from, to, tokenAddress)
   if (cached) {
-    return {
-      ...(cached.balanceSlot && { balanceSlot: cached.balanceSlot }),
-      ...(cached.allowanceSlot && { allowanceSlot: cached.allowanceSlot }),
-    }
+    return safeResult({
+      isNative: false,
+      balanceSlot: cached.balanceSlot,
+      allowanceSlot: cached.allowanceSlot,
+    })
   }
 
-  try {
-    const result = await traceTokenStorageSlots(
-      chainId,
-      from,
-      to,
-      tokenAddress,
-      debugClient,
-    )
+  const result = await traceTokenStorageSlots(
+    chainId,
+    from,
+    to,
+    tokenAddress,
+    debugClient,
+  )
+  const status = result.status
 
-    if (result.success && result.storageInfo) {
-      const slots: { balanceSlot?: Hex; allowanceSlot?: Hex } = {
-        ...(result.storageInfo.balanceSlot && {
-          balanceSlot: result.storageInfo.balanceSlot as Hex,
-        }),
-        ...(result.storageInfo.allowanceSlot && {
-          allowanceSlot: result.storageInfo.allowanceSlot as Hex,
-        }),
+  switch (status) {
+    case 'success': {
+      const slots = {
+        balanceSlot: result.storageInfo.balanceSlot as Hex,
+        allowanceSlot: result.storageInfo.allowanceSlot as Hex,
       }
 
-      // Cache the result
       setCachedStorageSlots(chainId, from, to, tokenAddress, slots)
 
-      return slots
+      return safeResult({ isNative: false, ...slots })
     }
-  } catch (error) {
-    // Log error but don't throw - fall back to hardcoded slots
-    logger.warning(
-      `Failed to discover storage slots for token ${tokenAddress}:`,
-      { error },
-    )
+    case 'skip': {
+      return safeResult({ isNative: true })
+    }
+    case 'failure': {
+      return safeError(result.error)
+    }
+    default:
+      throw status satisfies never
   }
-
-  return {}
 }
 
 /**
@@ -425,43 +374,41 @@ export async function getUnlimitedBalanceStateOverrides(
   debugClient: DebugClient,
   allowance: bigint = maxUint128,
   balance: bigint = maxUint128,
-): Promise<StateOverride> {
+): SafePromise<StateOverride> {
   // Discover storage slots for this specific token
-  const discoveredSlots = await discoverTokenStorageSlots(
+  const [err, discoveredSlots] = await discoverTokenStorageSlots(
     chainId,
     from,
     to,
     token,
     debugClient,
   )
-
-  const res: StateOverride = [
-    {
-      address: from,
-      balance,
-    },
-  ]
-  // Use only discovered slots - fail if not found
-  if (!discoveredSlots.balanceSlot || !discoveredSlots.allowanceSlot) {
-    return res
+  if (err) return safeError(err)
+  const nativeBalanceOverride = {
+    address: from,
+    balance,
   }
 
-  return [
-    ...res,
-    {
-      address: token,
-      stateDiff: [
-        {
-          slot: discoveredSlots.allowanceSlot,
-          value: numberToHex(allowance, { size: 32 }),
-        },
-        {
-          slot: discoveredSlots.balanceSlot,
-          value: numberToHex(balance, { size: 32 }),
-        },
-      ],
-    },
-  ]
+  if (discoveredSlots.isNative) {
+    return safeResult([nativeBalanceOverride])
+  } else {
+    return safeResult([
+      nativeBalanceOverride,
+      {
+        address: token,
+        stateDiff: [
+          {
+            slot: discoveredSlots.allowanceSlot,
+            value: numberToHex(allowance, { size: 32 }),
+          },
+          {
+            slot: discoveredSlots.balanceSlot,
+            value: numberToHex(balance, { size: 32 }),
+          },
+        ],
+      },
+    ])
+  }
 }
 
 //https://geth.ethereum.org/docs/interacting-with-geth/rpc/objects#state-override-set
@@ -488,37 +435,33 @@ export async function getUnlimitedBalanceStateOverridesTraceCall(
   debugClient: DebugClient,
   allowance: bigint = maxUint128,
   balance: bigint = maxUint128,
-): Promise<TraceStateOverride> {
+): SafePromise<TraceStateOverride> {
   // Discover storage slots for this specific token
-  const discoveredSlots = await discoverTokenStorageSlots(
+  const [err, discoveredSlots] = await discoverTokenStorageSlots(
     chainId,
     from,
     to,
     token,
     debugClient,
   )
+  if (err) return safeError(err)
 
-  const res = {
+  const nativeBalanceOverride = {
     [from]: {
       balance: maxUint128,
     },
   }
-  // Use only discovered slots - fail if not found
-  if (!discoveredSlots.balanceSlot || !discoveredSlots.allowanceSlot) {
-    logger.error(`No storage slots found for token ${token}`, {
-      tokenAddress: token,
-      chainId,
-    })
-    return res
-  }
-
-  return {
-    ...res,
-    [token]: {
-      stateDiff: {
-        [discoveredSlots.allowanceSlot]: numberToHex(allowance, { size: 32 }),
-        [discoveredSlots.balanceSlot]: numberToHex(balance, { size: 32 }),
+  if (discoveredSlots.isNative) {
+    return safeResult(nativeBalanceOverride)
+  } else {
+    return safeResult({
+      ...nativeBalanceOverride,
+      [token]: {
+        stateDiff: {
+          [discoveredSlots.allowanceSlot]: numberToHex(allowance, { size: 32 }),
+          [discoveredSlots.balanceSlot]: numberToHex(balance, { size: 32 }),
+        },
       },
-    },
+    })
   }
 }

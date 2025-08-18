@@ -29,13 +29,16 @@ async function simulateWithTraceCall(
   amountIn: bigint,
   debugClient: DebugClient,
 ): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
-  const stateOverrides = await getUnlimitedBalanceStateOverridesTraceCall(
-    SIMULATION_FROM,
-    quote.routerAddr,
-    tokenIn,
-    CHAIN_ID,
-    debugClient,
-  )
+  const [errGetStateOverrides, stateOverrides] =
+    await getUnlimitedBalanceStateOverridesTraceCall(
+      SIMULATION_FROM,
+      quote.routerAddr,
+      tokenIn,
+      CHAIN_ID,
+      debugClient,
+    )
+  if (errGetStateOverrides) return safeError(errGetStateOverrides)
+
   const [traceError, traceResult] = await safeTry(
     debugClient.traceCall({
       account: SIMULATION_FROM,
@@ -47,11 +50,10 @@ async function simulateWithTraceCall(
     }) as Promise<RpcCallTrace>,
   )
 
-  if (traceError || !traceResult) {
+  if (traceError || !traceResult)
     return safeError(
       new Error(`Trace call failed: ${traceError?.message ?? 'Unknown error'}`),
     )
-  }
 
   if (traceResult.error) {
     try {
@@ -87,7 +89,7 @@ async function simulateWithTraceCall(
 
   const outputAmount = hexToBigInt(lastCallOutput)
 
-  const [gasLimitError] = await checkGasLimit(
+  const [gasLimitError] = checkGasLimit(
     gasEstimate,
     quote.aggregator,
     tokenIn,
@@ -141,13 +143,14 @@ export async function simulateQuoteWithOutput(
       return safeError(new Error('Missing calldata or router address'))
     }
 
-    const stateOverrides = await getUnlimitedBalanceStateOverrides(
+    const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
       SIMULATION_FROM,
       quote.routerAddr,
       tokenIn,
       CHAIN_ID,
       debugClient,
     )
+    if (err) return safeError(err)
 
     const [simulationError, simulationResult] = await safeTry(
       client.simulateBlocks({
@@ -209,7 +212,7 @@ export async function simulateQuoteWithOutput(
 
     const outputAmount = hexToBigInt(returnData)
 
-    const [gasLimitError] = await checkGasLimit(
+    const [gasLimitError] = checkGasLimit(
       gasEstimate,
       quote.aggregator,
       tokenIn,
