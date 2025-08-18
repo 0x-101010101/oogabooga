@@ -561,6 +561,28 @@ export class FeesConvertor {
     })
   }
 
+  getStableTokenSwapContractParams(tokenInfo: TokenSwapInfo) {
+    if (!this.stableToken) {
+      throw new Error('Stable token address is not set')
+    }
+
+    return prepareFunctionParams({
+      abi: OBFeeManagerV2Abi,
+      functionName:
+        tokenInfo.feeHolder === FeeHolder.OB_ROUTER
+          ? 'convertRouterToken'
+          : 'convertFeeVaultToken',
+      args: [
+        tokenInfo.token,
+        tokenInfo.balance,
+        [], // empty swap params
+        [], // empty pathDefinition
+        zeroAddress, // executor
+        0, // referralCode
+      ],
+    })
+  }
+
   getRegularSwapContractParams(
     tokenInfo: TokenSwapInfo,
     swapParams: NonNullable<Awaited<ReturnType<typeof getSwapRoutes>>>[] = [],
@@ -620,6 +642,8 @@ export class FeesConvertor {
           isAddressEqual(tokenInfo.token, this.oogaTokenAddress)
         ) {
           contractParams = this.getOogaSwapContractParams(tokenInfo)
+        } else if (isAddressEqual(tokenInfo.token, this.stableToken)) {
+          contractParams = this.getStableTokenSwapContractParams(tokenInfo)
         } else {
           const swapParams = this.oogaTokenAddress
             ? await this.getSwapParams(tokenInfo)

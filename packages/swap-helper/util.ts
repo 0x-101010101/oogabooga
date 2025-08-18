@@ -92,7 +92,13 @@ export async function getSwapRoutes(options: {
 
   // Ignore the case for NoWay no need to log
   if (route?.status === 'NoWay') {
-    logger.info('No way found for token', { token })
+    logger.info('No way found for token', {
+      token,
+      amount,
+      tokenOut,
+      to,
+      chainId,
+    })
     return null
   }
 
