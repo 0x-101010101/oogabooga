@@ -171,6 +171,7 @@ createElysiaCore({
             trade.amount,
             ACCOUNT,
             query.env === 'production',
+            Number(query.chainId),
             query.slippage,
             [],
           ),
@@ -208,8 +209,9 @@ createElysiaCore({
         query.amount,
         query.sender ?? ACCOUNT,
         query.env === 'production',
+        Number(query.chainId),
         query.slippage,
-        query.liquidityProviders,
+        query.liquidityProviders as LiquidityProviders,
       )
 
       if (!success) {

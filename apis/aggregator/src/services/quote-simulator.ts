@@ -1,7 +1,10 @@
 import {
+  type DebugClient,
   getDebugClient,
   getPublicClient,
   getUnlimitedBalanceStateOverrides,
+  getUnlimitedBalanceStateOverridesTraceCall,
+  type RpcCallTrace,
   type SafePromise,
   safeError,
   safeResult,
@@ -10,7 +13,8 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
-import { type Address, hexToBigInt, type StateOverride } from 'viem'
+import { SIMULATION_FROM } from '@oogabooga/graph/config'
+import { type Address, hexToBigInt } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
 import { ALCHEMY_RPC_URL, CHAIN_ID, RPC_URL } from '../config'
 import type { WrappedQuote } from '../utils'
@@ -20,22 +24,27 @@ export const GAS_COVERAGE_CAP = 0.9 // 90% of the limit
 
 async function simulateWithTraceCall(
   quote: WrappedQuote,
-  userAddress: Address,
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,
-  stateOverrides: StateOverride,
+  debugClient: DebugClient,
 ): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
-  const debugClient = getDebugClient(CHAIN_ID, ALCHEMY_RPC_URL)
-
+  const stateOverrides = await getUnlimitedBalanceStateOverridesTraceCall(
+    SIMULATION_FROM,
+    quote.routerAddr,
+    tokenIn,
+    CHAIN_ID,
+    debugClient,
+  )
   const [traceError, traceResult] = await safeTry(
     debugClient.traceCall({
-      account: userAddress,
+      account: SIMULATION_FROM,
       to: quote.routerAddr,
       data: quote.calldata,
       value: quote.value ?? 0n,
       stateOverride: stateOverrides,
-    }),
+      tracer: 'callTracer',
+    }) as Promise<RpcCallTrace>,
   )
 
   if (traceError || !traceResult) {
@@ -46,14 +55,16 @@ async function simulateWithTraceCall(
 
   if (traceResult.error) {
     try {
-      const decodedError = decodeErrorResult({
-        abi: OBRouterAbi,
-        data: traceResult.output,
-      })
-      logger.error('Revert reason', {
-        aggregator: quote.aggregator,
-        decodedError,
-      })
+      if (traceResult.output) {
+        const decodedError = decodeErrorResult({
+          abi: OBRouterAbi,
+          data: traceResult.output,
+        })
+        logger.error('Revert reason', {
+          aggregator: quote.aggregator,
+          decodedError,
+        })
+      }
     } catch (error) {
       logger.error('Could not decode error result', {
         error,
@@ -124,15 +135,18 @@ export async function simulateQuoteWithOutput(
 ): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
   try {
     const client = getPublicClient(CHAIN_ID, RPC_URL)
+    const debugClient = getDebugClient(CHAIN_ID, ALCHEMY_RPC_URL)
 
     if (!quote.calldata || !quote.routerAddr) {
       return safeError(new Error('Missing calldata or router address'))
     }
 
-    const stateOverrides = getUnlimitedBalanceStateOverrides(
-      userAddress,
-      tokenIn,
+    const stateOverrides = await getUnlimitedBalanceStateOverrides(
+      SIMULATION_FROM,
       quote.routerAddr,
+      tokenIn,
+      CHAIN_ID,
+      debugClient,
     )
 
     const [simulationError, simulationResult] = await safeTry(
@@ -141,7 +155,7 @@ export async function simulateQuoteWithOutput(
           {
             calls: [
               {
-                from: userAddress,
+                from: SIMULATION_FROM,
                 to: quote.routerAddr,
                 data: quote.calldata,
                 value: quote.value ?? 0n,
@@ -183,11 +197,10 @@ export async function simulateQuoteWithOutput(
       // Fallback to traceCall
       return await simulateWithTraceCall(
         quote,
-        userAddress,
         tokenIn,
         tokenOut,
         amountIn,
-        stateOverrides,
+        debugClient,
       )
     }
 

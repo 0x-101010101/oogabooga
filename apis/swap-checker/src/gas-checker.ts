@@ -1,14 +1,17 @@
-import type { RetryConfigParams } from '@oogabooga/core'
 import {
+  getDebugClient,
   getUnlimitedBalanceStateOverrides,
+  type RetryConfigParams,
   safeReliableTry,
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { ChainId, type LiquidityProviders } from '@oogabooga/graph'
+import { SIMULATION_FROM } from '@oogabooga/graph/config'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address, Hex, PublicClient } from 'viem'
 import type { RouterAPIClient } from './config'
+import { RPC_URL_HYPE, RPC_URL_MAINNET } from './config'
 
 export const testGasEstimateSingle = async (
   client: PublicClient,
@@ -18,6 +21,7 @@ export const testGasEstimateSingle = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
+  chainId: number,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
@@ -72,10 +76,15 @@ export const testGasEstimateSingle = async (
     return [false, `Unexpected no execution args ${tradeData}`]
   }
 
-  const stateOverrides = getUnlimitedBalanceStateOverrides(
-    account,
-    tokenIn,
+  const stateOverrides = await getUnlimitedBalanceStateOverrides(
+    SIMULATION_FROM,
     tradeData.routerAddr,
+    tokenIn,
+    chainId,
+    getDebugClient(
+      chainId,
+      chainId === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
+    ),
   )
 
   const simulationStart = performance.now()

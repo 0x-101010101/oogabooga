@@ -1,7 +1,12 @@
-import { getUnlimitedBalanceStateOverrides, safeTry } from '@oogabooga/core'
+import {
+  getDebugClient,
+  getUnlimitedBalanceStateOverrides,
+  safeTry,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { ChainId, type LiquidityProviders } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
+
 import {
   type Address,
   decodeErrorResult,
@@ -19,6 +24,7 @@ import type {
   RouterAPIClient,
   SupportedChainId,
 } from './config'
+import { RPC_URL_HYPE, RPC_URL_MAINNET } from './config'
 import {
   extractorInsightsQuery,
   internalRouterSwapQuery,
@@ -67,10 +73,17 @@ export const testSwapSingle = async (
     return [false, swapQueryError]
   }
 
-  const stateOverride = getUnlimitedBalanceStateOverrides(
+  const chainIdNumber = Number(chainId) as ChainId
+
+  const stateOverride = await getUnlimitedBalanceStateOverrides(
     account,
-    tokenIn,
     tradeData.routerAddr,
+    tokenIn,
+    chainIdNumber,
+    getDebugClient(
+      chainIdNumber,
+      chainIdNumber === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
+    ),
   )
 
   const [tokenInfoErr, tokenInfoResult] = await safeTry(

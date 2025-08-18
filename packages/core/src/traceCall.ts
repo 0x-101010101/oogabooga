@@ -1,3 +1,4 @@
+import { Address as zAddress } from 'abitype/zod'
 import {
   type Account,
   type Address,
@@ -20,6 +21,9 @@ import { parseAccount } from 'viem/accounts'
 import { prepareTransactionRequest } from 'viem/actions'
 import { recoverAuthorizationAddress } from 'viem/experimental'
 import { extract, getTransactionError } from 'viem/utils'
+import { z } from 'zod'
+import { zHex } from './schemas/utils'
+import type { TraceStateOverride } from './token-slot-override'
 
 export type TraceCallRpcSchema = {
   Method: 'debug_traceCall'
@@ -30,8 +34,12 @@ export type TraceCallRpcSchema = {
         BlockTag | Hex,
         {
           tracer: 'callTracer' | 'prestateTracer'
-          tracerConfig?: { onlyTopCall?: boolean; withLog?: boolean }
-          stateOverride?: StateOverride
+          tracerConfig?: {
+            onlyTopCall?: boolean
+            withLog?: boolean
+            diffMode?: boolean
+          }
+          stateOverrides?: TraceStateOverride | StateOverride
         },
       ]
   ReturnType: RpcCallTrace
@@ -59,7 +67,7 @@ export type RpcCallTrace = {
   gasUsed: Hex
   to: Address
   input: Hex
-  output: Hex
+  output?: Hex
   error?: string
   revertReason?: string
   calls?: RpcCallTrace[]
@@ -68,13 +76,75 @@ export type RpcCallTrace = {
   type: RpcCallType
 }
 
+// Zod schemas for trace call validation
+export const rpcCallTypeSchema = z.enum([
+  'CALL',
+  'STATICCALL',
+  'DELEGATECALL',
+  'CREATE',
+  'CREATE2',
+  'SELFDESTRUCT',
+  'CALLCODE',
+])
+
+export const rpcLogTraceSchema = z.object({
+  address: zAddress,
+  data: zHex,
+  position: zHex,
+  topics: z.array(zHex).min(1),
+})
+
+export const rpcCallTraceSchema: z.ZodSchema = z.lazy(() =>
+  z.object({
+    from: zAddress,
+    gas: zHex,
+    gasUsed: zHex,
+    to: zAddress,
+    input: zHex,
+    output: zHex.optional(),
+    error: z.string().optional(),
+    revertReason: z.string().optional(),
+    calls: z.array(z.lazy(() => rpcCallTraceSchema)).optional(),
+    logs: z.array(rpcLogTraceSchema).optional(),
+    value: zHex.optional(),
+    type: rpcCallTypeSchema,
+  }),
+)
+
+// Prestate trace validation (for prestateTracer)
+export const prestateTraceContractSchema = z.object({
+  balance: zHex.optional(),
+  code: zHex.optional(),
+  nonce: z.coerce.number().int().min(0).optional(),
+  storage: z.record(zHex, zHex).optional(),
+})
+
+export const prestateTraceSchema = z.record(
+  zAddress,
+  prestateTraceContractSchema,
+)
+
+export type PrestateTrace = z.infer<typeof prestateTraceSchema>
+
+// Union type for all possible trace results
+export const traceCallResultSchema = z.union([
+  rpcCallTraceSchema,
+  prestateTraceSchema,
+])
+
+export type TraceCallResult = z.infer<typeof traceCallResultSchema>
+
 export type TraceCallParameters<
   chain extends Chain | undefined = Chain | undefined,
 > = UnionOmit<FormattedTransactionRequest<chain>, 'from'> & {
   account?: Account | Address | undefined
   tracer?: 'callTracer' | 'prestateTracer'
-  tracerConfig?: { onlyTopCall?: boolean }
-  stateOverride?: StateOverride
+  tracerConfig?: {
+    onlyTopCall?: boolean
+    withLog?: boolean
+    diffMode?: boolean
+  }
+  stateOverride?: StateOverride | TraceStateOverride | undefined
 } & (
     | {
         blockNumber?: bigint | undefined
@@ -118,7 +188,7 @@ export async function traceCall<chain extends Chain | undefined>(
     stateOverride,
     ...args
   }: TraceCallParameters<chain>,
-) {
+): Promise<PrestateTrace | RpcCallTrace> {
   const account_ = args.account ?? client.account
   const account = account_ ? parseAccount(account_) : null
 
@@ -146,7 +216,7 @@ export async function traceCall<chain extends Chain | undefined>(
     })) as TraceCallParameters
 
     const blockNumberHex = blockNumber ? numberToHex(blockNumber) : undefined
-    const block = blockNumberHex || blockTag
+    const blockRef = blockNumberHex || blockTag
 
     const to = await (async () => {
       // If `to` exists on the parameters, use that.
@@ -187,26 +257,42 @@ export async function traceCall<chain extends Chain | undefined>(
       nonce,
       to,
       value,
-      stateOverride,
     } as TransactionRequest)
+
+    // Prepare tracer options
+    const tracerOptions = {
+      tracer,
+      ...(tracerConfig && { tracerConfig }),
+      ...(stateOverride && { stateOverrides: stateOverride }),
+    }
 
     const trace = await client.request<TraceCallRpcSchema>(
       {
         method: 'debug_traceCall',
-        params: [
-          request,
-          block,
-          {
-            tracer,
-            ...(tracerConfig && { tracerConfig }),
-            ...(stateOverride && { stateOverride }),
-          },
-        ],
+        params: [request, blockRef, tracerOptions],
       },
       { retryCount: 0 },
     )
 
-    return trace
+    // Validate the trace result based on tracer type
+    try {
+      if (tracer === 'prestateTracer') {
+        const validatedTrace = prestateTraceSchema.parse(trace)
+        return validatedTrace
+      } else {
+        const validatedTrace = rpcCallTraceSchema.parse(trace)
+        return validatedTrace
+      }
+    } catch (validationError) {
+      if (validationError instanceof z.ZodError) {
+        throw new BaseError(
+          `Invalid trace call result format: ${validationError.issues
+            .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+            .join(', ')}`,
+        )
+      }
+      throw validationError
+    }
   } catch (err) {
     throw getTransactionError(err as BaseError, {
       ...args,

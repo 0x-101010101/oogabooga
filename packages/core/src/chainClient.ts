@@ -14,6 +14,13 @@ import {
 import { privateKeyToAccount } from 'viem/accounts'
 import * as chains from 'viem/chains'
 import { type TraceCallParameters, traceCall } from './traceCall'
+import {
+  type TraceTransactionParameters,
+  traceTransaction,
+  traceTransaction4Byte,
+  traceTransactionCalls,
+  traceTransactionPrestate,
+} from './traceTransaction'
 
 const multicall3BlockNumberAbi = [
   {
@@ -119,10 +126,30 @@ export const getDebugClient = (chainId: number, rpcUrl: string) => {
     async traceCall(args: TraceCallParameters) {
       return traceCall(client, args)
     },
+    async traceTransaction(args: TraceTransactionParameters) {
+      return traceTransaction(client, args)
+    },
+    async traceTransactionCalls(
+      hash: `0x${string}`,
+      config?: { onlyTopCall?: boolean; withLog?: boolean },
+    ) {
+      return traceTransactionCalls(client, hash, config)
+    },
+    async traceTransactionPrestate(
+      hash: `0x${string}`,
+      config?: { diffMode?: boolean },
+    ) {
+      return traceTransactionPrestate(client, hash, config)
+    },
+    async traceTransaction4Byte(hash: `0x${string}`) {
+      return traceTransaction4Byte(client, hash)
+    },
   }))
 
   return client
 }
+
+export type DebugClient = ReturnType<typeof getDebugClient>
 
 export const getPublicClient = (chainId: number, rpcUrl: string) =>
   createPublicClient({
