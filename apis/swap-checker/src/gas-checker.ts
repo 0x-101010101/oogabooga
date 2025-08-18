@@ -76,7 +76,7 @@ export const testGasEstimateSingle = async (
     return [false, `Unexpected no execution args ${tradeData}`]
   }
 
-  const stateOverrides = await getUnlimitedBalanceStateOverrides(
+  const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
     SIMULATION_FROM,
     tradeData.routerAddr,
     tokenIn,
@@ -86,6 +86,10 @@ export const testGasEstimateSingle = async (
       chainId === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
     ),
   )
+  if (err) {
+    logger.error('Failed to get state overrides', err)
+    return [false, `Failed to get state overrides: ${err}`]
+  }
 
   const simulationStart = performance.now()
 

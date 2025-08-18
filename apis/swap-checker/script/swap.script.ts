@@ -23,13 +23,17 @@ if (import.meta.main) {
     transport: http(),
   })
 
-  const stateOverrides = await getUnlimitedBalanceStateOverrides(
+  const [errOverride, stateOverrides] = await getUnlimitedBalanceStateOverrides(
     SIMULATION_FROM,
     router,
     tokenIn,
     ChainId.BERACHAIN,
     getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
   )
+  if (errOverride) {
+    console.error(errOverride)
+    process.exit(1)
+  }
 
   const [err, res] = await safeTry(
     client.call({

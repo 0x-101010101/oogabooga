@@ -77,7 +77,7 @@ export const testSwapSingle = async (
 
   const chainIdNumber = Number(chainId) as ChainId
 
-  const stateOverride = await getUnlimitedBalanceStateOverrides(
+  const [err, stateOverride] = await getUnlimitedBalanceStateOverrides(
     account,
     tradeData.routerAddr,
     tokenIn,
@@ -87,6 +87,14 @@ export const testSwapSingle = async (
       chainIdNumber === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
     ),
   )
+  if (err) {
+    const res = `[swap-checker]: State override fetch failure ${isProd ? 'PROD' : 'DEV'}`
+    logger.warning(res, {
+      err,
+      tradeData,
+    })
+    return [false, res]
+  }
 
   const [tokenInfoErr, tokenInfoResult] = await safeTry(
     client.multicall({
