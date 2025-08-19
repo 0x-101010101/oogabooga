@@ -73,9 +73,9 @@ export const RPC_LIST: Record<SupportDevChainIds, Rpc[]> = {
     { name: 'Blockpi', url: 'https://berachain.blockpi.network/v1/rpc/public' },
   ],
   [hyperEvm.id]: [
+    { name: 'HyperEVM', url: 'https://rpc.hyperliquid.xyz/evm' },
     { name: 'DRPC', url: 'https://hyperliquid.drpc.org' },
     { name: 'hlfinance', url: 'https://rpc.hyperlend.finance' },
-    { name: 'HyperEVM', url: 'https://rpc.hyperliquid.xyz/evm' },
   ],
 }
 
