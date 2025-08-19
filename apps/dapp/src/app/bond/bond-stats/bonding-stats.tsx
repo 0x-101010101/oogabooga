@@ -19,10 +19,7 @@ import {
   formatLargeNumber,
   formatTinyAmount,
   formatUsd,
-  formatWithSpaces,
-  roundAmount,
 } from '@/lib/utils'
-import { useAPY } from '../hooks/use-apy'
 
 const REWARDS_EPSILON = 1e-6
 
@@ -58,7 +55,7 @@ const BondingStats = () => {
     enabled: !!chainId,
   })
 
-  const { apy } = useAPY()
+  // const { apy } = useAPY()
 
   const numAmount = Number(
     formatBigIntTokenAmount(
@@ -249,10 +246,10 @@ Therefore, sometimes even though the rewards have decreased compared to the prev
                     />
                   </div>
                   <div className="text-[20px] font-semibold">
-                    {IS_STAKING_AVAILABLE && apy
-                      ? formatWithSpaces(String(roundAmount(apy, 0))) || 0
-                      : 'XX'}
-                    %
+                    {/*{IS_STAKING_AVAILABLE && apy*/}
+                    {/*  ? formatWithSpaces(String(roundAmount(apy, 0))) || 0*/}
+                    {/*  : 'XX'}*/}
+                    0%
                   </div>
                 </div>
               </div>
