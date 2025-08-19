@@ -658,42 +658,42 @@ export class FeesConvertor {
             tokenInfo,
             swapParams,
           )
-          const { request } = await this.publicClient.simulateContract({
-            account: this.walletClient.account,
-            address: this.obFeeManager,
-            ...contractParams,
+        }
+        const { request } = await this.publicClient.simulateContract({
+          account: this.walletClient.account,
+          address: this.obFeeManager,
+          ...contractParams,
+        })
+
+        if (!DRY_RUN) {
+          const { gas, maxFeePerGas, maxPriorityFeePerGas } =
+            await getGasParameters(
+              contractParams,
+              this.publicClient,
+              this.walletClient,
+              this.obFeeManager,
+            )
+
+          request.gas = gas
+          request.maxFeePerGas = maxFeePerGas
+          request.maxPriorityFeePerGas = maxPriorityFeePerGas
+
+          const hash = await this.walletClient.writeContract(request)
+          const { status } = await this.walletClient.waitForTransactionReceipt({
+            hash,
           })
 
-          if (!DRY_RUN) {
-            const { gas, maxFeePerGas, maxPriorityFeePerGas } =
-              await getGasParameters(
-                contractParams,
-                this.publicClient,
-                this.walletClient,
-                this.obFeeManager,
-              )
-
-            request.gas = gas
-            request.maxFeePerGas = maxFeePerGas
-            request.maxPriorityFeePerGas = maxPriorityFeePerGas
-
-            const hash = await this.walletClient.writeContract(request)
-            const { status } =
-              await this.walletClient.waitForTransactionReceipt({
-                hash,
-              })
-
-            if (status === 'success') {
-              logger.info(
-                `Conversion txn ${hash} for ${tokenInfo.token} has been successful`,
-              )
-            } else {
-              logger.error(
-                `Conversion txn ${hash} for ${tokenInfo.token} has failed`,
-                new Error('Fee conversion transaction reverted'),
-              )
-            }
+          if (status === 'success') {
+            logger.info(
+              `Conversion txn ${hash} for ${tokenInfo.token} has been successful`,
+            )
+          } else {
+            logger.error(
+              `Conversion txn ${hash} for ${tokenInfo.token} has failed`,
+              new Error('Fee conversion transaction reverted'),
+            )
           }
+
           logger.info('Successful', tokenInfo.token)
           this.swapStats.successful++
         }

@@ -86,7 +86,9 @@ export class OBRouterConnector implements AggregatorConnector {
           referralCode: swapData.routerParams.referralCode,
           swapTokenInfo: {
             inputToken: swapData.routerParams.swapTokenInfo.inputToken,
-            inputAmount: swapData.routerParams.swapTokenInfo.inputAmount,
+            inputAmount: BigInt(
+              swapData.routerParams.swapTokenInfo.inputAmount,
+            ),
             outputToken: swapData.routerParams.swapTokenInfo.outputToken,
             outputQuote: BigInt(
               swapData.routerParams.swapTokenInfo.outputQuote,
