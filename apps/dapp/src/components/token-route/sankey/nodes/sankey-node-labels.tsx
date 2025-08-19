@@ -25,7 +25,7 @@ export const SankeyNodeLabels = ({
       {nodes.map((node) => {
         if (!isFilledSankeyNode(node) || isNodeInvisible(node.name)) return null
 
-        //@ts-ignore
+        //@ts-expect-error
         const text = node.symbol ?? ''
         const iconUrl =
           tokens?.find((token) =>

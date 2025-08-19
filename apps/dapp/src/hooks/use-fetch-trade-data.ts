@@ -100,9 +100,9 @@ export const useFetchTradeData = () => {
   }, [data])
 
   const isError = useMemo(
-    // @ts-ignore
+    // @ts-expect-error
     () => error || data?.errors?.length,
-    // @ts-ignore
+    // @ts-expect-error
     [error, data?.errors],
   )
 

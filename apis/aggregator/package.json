@@ -20,6 +20,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules",
     "dev": "tsc -w",
     "start": "bun run src/index.ts 2>&1 | bunx pino-pretty",
+    "lint": "biome check .",
     "start-debug": "bun --inspect-brk src/index.ts"
   },
   "dependencies": {

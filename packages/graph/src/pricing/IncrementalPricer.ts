@@ -263,8 +263,8 @@ export class IncrementalPricer {
     baseVerts: (TokenVert | undefined)[],
   ): [TokenVert, number][] {
     const tmp = baseVerts
+      .filter((b): b is TokenVert => b !== undefined)
       .map((b, i) => {
-        if (b === undefined) return
         const price = this.baseTokenPrices[i] as number
         const reserve = b.pools.reduce(
           (a, p) => a + price * Number(p.reserve(b)),
@@ -276,7 +276,6 @@ export class IncrementalPricer {
           [TokenVert, number],
         ]
       })
-      .filter((p) => p !== undefined) as [number, [TokenVert, number]][]
     return tmp.sort((a, b) => b[0] - a[0]).map((a) => a[1])
   }
 
@@ -412,14 +411,12 @@ export class IncrementalPricer {
       ) as number
       priceMultiplicator = (priceMultiplicator / token.poolPrice) * newPoolPrice
       tokens[poolIndex] = undefined
-      // @ts-ignore
       token.changedPoolIndex = undefined
       token.poolPrice = newPoolPrice
     }
 
     // update price
     invariant(this.prices[token.address], 'Token price is not defined')
-    // @ts-ignore
     this.prices[token.address] *= priceMultiplicator
 
     for (let i = token.children.length - 1; i >= 0; --i)

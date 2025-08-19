@@ -40,9 +40,9 @@ export const useResolveEnsAddresses = (addresses: Address[] | undefined) => {
     return data
       ?.filter((x) => x.status === 'success')
       .map((d) => ({
-        // @ts-ignore
+        // @ts-expect-error
         address: d.result[1],
-        // @ts-ignore
+        // @ts-expect-error
         ensName: d.result[0],
       }))
   }, [data])

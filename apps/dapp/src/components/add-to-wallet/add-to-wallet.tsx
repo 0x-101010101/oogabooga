@@ -47,7 +47,7 @@ const AddToWallet = ({
         },
       })
     } catch (error) {
-      // @ts-ignore
+      // @ts-expect-error
       if (error?.message.includes('User rejected the request.')) {
         toast({
           description: Toast({

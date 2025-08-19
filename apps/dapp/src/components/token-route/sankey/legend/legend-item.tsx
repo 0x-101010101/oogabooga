@@ -19,7 +19,6 @@ const LegendItem = ({
     >
       <div
         className={'rounded-sm w-[20px] h-[20px]'}
-        //@ts-ignore
         style={{ backgroundColor: `${legend.color}` }}
       />
       <p className="text-[11px]  w-full">

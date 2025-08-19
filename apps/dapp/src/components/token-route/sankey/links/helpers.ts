@@ -44,14 +44,14 @@ export const getLinkPath = (link: LinkDataPoint) => {
     .split(PATH_DELIMITERS.SEPARATOR)
 
   const sourceCenterX =
-    //@ts-ignore
+    //@ts-expect-error
     link.source.x1 - (link.source.x1 - link.source.x0) / NODE_CENTER_DIVISOR
   const targetCenterX =
-    //@ts-ignore
+    //@ts-expect-error
     link.target.x1 - (link.target.x1 - link.target.x0) / NODE_CENTER_DIVISOR
 
   const hasInvisibleNodes =
-    //@ts-ignore
+    //@ts-expect-error
     isNodeInvisible(link.target.name) || isNodeInvisible(link.source.name)
 
   const curveFactor = hasInvisibleNodes

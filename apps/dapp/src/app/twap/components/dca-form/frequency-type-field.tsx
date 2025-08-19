@@ -32,7 +32,6 @@ const FrequencyTypeField = () => {
           </SelectTrigger>
           <SelectContent>
             {Object.values(FrequencyTypeLabels).map((frequency) => (
-              // @ts-ignore
               <SelectItem key={frequency} value={frequency}>
                 <div className="flex flex-row">
                   <p className="leading-[30px] m-0">{frequency}</p>

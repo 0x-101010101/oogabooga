@@ -8,7 +8,7 @@ const setDatabaseSchema = <T extends { [name: string]: unknown }>(
 ): T => {
   for (const table of Object.values(schema)) {
     if (is(table, Table)) {
-      // @ts-ignore solution taken from https://github.com/ponder-sh/ponder/issues/1674
+      // @ts-expect-error solution taken from https://github.com/ponder-sh/ponder/issues/1674
       table[Symbol.for('drizzle:Schema')] = schemaName
     }
   }

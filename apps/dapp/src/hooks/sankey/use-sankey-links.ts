@@ -84,14 +84,14 @@ export const useSankeyLinks = ({
 
   const handleLinkMouseOver = (i: number) => {
     if (
-      //@ts-ignore
+      //@ts-expect-error
       isNodeInvisible(links?.[i].target.name) ||
-      //@ts-ignore
+      //@ts-expect-error
       isNodeInvisible(links?.[i].source.name)
     ) {
       const activeLinksIndexes = links
         ?.map((link, index) =>
-          //@ts-ignore
+          //@ts-expect-error
           link?.hoverId === links[i].hoverId ? index : -1,
         )
         .filter((index) => index !== -1)

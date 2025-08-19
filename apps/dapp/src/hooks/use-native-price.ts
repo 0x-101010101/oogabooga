@@ -30,9 +30,7 @@ export const useNativePrice = () => {
 
   return {
     nativePrice: useMemo(
-      () =>
-        // @ts-ignore
-        currentBeraAddress ? data?.[currentBeraAddress] : undefined,
+      () => (currentBeraAddress ? data?.[currentBeraAddress] : undefined),
       [data, currentBeraAddress],
     ),
     isFetching,

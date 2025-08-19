@@ -58,7 +58,7 @@ const TxTable = ({ currentTab, hash, filterToken }: TxTableProps) => {
     estimateSize: () => (isMobile ? 170 : 72),
     overscan: 3,
     measureElement: (element) => {
-      // @ts-ignore
+      // @ts-expect-error
       element.style.height = `${isMobile ? 170 : 72}px`
       return element.clientHeight
     },

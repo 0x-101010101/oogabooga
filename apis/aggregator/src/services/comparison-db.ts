@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite'
+import { existsSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { logger } from '@oogabooga/core/logger'
-import { existsSync, mkdirSync } from 'fs'
-import { dirname } from 'path'
 import type { Address } from 'viem'
 import type { ComparisonResult } from '../handlers/compare'
 

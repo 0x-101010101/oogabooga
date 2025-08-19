@@ -34,6 +34,7 @@ export interface WrapCalldataParams {
   competitorTwoQuote: bigint
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: needed for type inference
 type DistributiveOmit<T, K extends PropertyKey> = T extends any
   ? Omit<T, K>
   : never

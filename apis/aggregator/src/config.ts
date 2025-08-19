@@ -5,8 +5,8 @@ import {
 } from '@oogabooga/config-manager'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
-import type { Address } from 'viem'
 import { ChainId } from '@oogabooga/graph/chain'
+import type { Address } from 'viem'
 
 import { ComparisonDatabase } from './services/comparison-db'
 import type { AggregatorId } from './types'

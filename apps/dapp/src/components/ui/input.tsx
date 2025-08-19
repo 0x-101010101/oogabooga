@@ -63,7 +63,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={(el) => {
             if (typeof ref === 'function') ref(el)
             else if (ref) ref.current = el
-            // @ts-ignore
             inputRef.current = el
           }}
           {...props}

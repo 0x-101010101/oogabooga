@@ -34,9 +34,9 @@ function makeAPI02Leg(leg: RouteLeg, tokens: TokenConvertor) {
   return {
     poolAddress: leg.poolAddress,
     poolType: leg.poolType,
-    // @ts-ignore
+    // @ts-expect-error
     poolName: leg.poolName as string, // Don't know how, but it exists. Too long to recreate it from poolCodes
-    // @ts-ignore
+    // @ts-expect-error
     liquidityProvider: leg.liquidityProvider as string,
     poolFee: leg.poolFee,
     tokenFrom: tokens.getTokenIndex(leg.tokenFrom)!,

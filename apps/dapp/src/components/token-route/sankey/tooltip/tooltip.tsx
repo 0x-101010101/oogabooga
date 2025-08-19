@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { DEFAULT_TOKEN_ICON } from '@/components/token-route/constant'
 import { isNodeInvisible } from '@/components/token-route/sankey/sankey-helpers'
 import TokenIcon from '@/components/token-route/sankey/tooltip/token-icon'
@@ -13,30 +14,29 @@ type TooltipProps = {
 
 const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   const tokensData = useOBStore.use.tokenList()
+  const shadowId = useId()
 
   const source = links.find(
     (link) =>
-      //@ts-ignore
       activeIndexes?.includes(link.index ?? 0) &&
-      //@ts-ignore
+      //@ts-expect-error
       !isNodeInvisible(link.source.name),
   )
   const target = links.find(
     (link) =>
-      //@ts-ignore
       activeIndexes?.includes(link.index ?? 0) &&
-      //@ts-ignore
+      //@ts-expect-error
       !isNodeInvisible(link.target.name),
   )
 
   const sourceImg =
     tokensData?.find((token) =>
-      //@ts-ignore
+      //@ts-expect-error
       isEqualAddress(token.address, source?.source.name),
     )?.tokenURI ?? DEFAULT_TOKEN_ICON
   const targetImg =
     tokensData?.find((token) =>
-      //@ts-ignore
+      //@ts-expect-error
       isEqualAddress(token.address, target?.target.name),
     )?.tokenURI ?? DEFAULT_TOKEN_ICON
 
@@ -44,11 +44,11 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   const targetX = 140
   const arrowX = 90
 
-  // @ts-ignore
+  // @ts-expect-error
   const sourceSymbol = source?.source.symbol ?? ''
   const sourceText =
     sourceSymbol.length > 8 ? `${sourceSymbol.slice(0, 8)}...` : sourceSymbol
-  // @ts-ignore
+  // @ts-expect-error
   const targetSymbol = target?.target.symbol ?? ''
   const targetText =
     targetSymbol.length > 8 ? `${targetSymbol.slice(0, 8)}...` : targetSymbol
@@ -56,7 +56,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
   return (
     <g transform={`translate(${tooltipPosition.x}, ${tooltipPosition.y})`}>
       <defs>
-        <filter id="shadow-sm" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="5" />
           <feOffset dx="0" dy="5" result="offsetblur" />
           <feFlood floodColor="rgba(0,0,0,0.5)" />
@@ -76,7 +76,7 @@ const Tooltip = ({ activeIndexes, links, tooltipPosition }: TooltipProps) => {
         rx="10"
         ry="10"
         fill="#262626"
-        filter="url(#shadow-sm)"
+        filter={`url(#${shadowId})`}
       />
       <path
         d="M0,10 A10,10 0 0,1 10,0 L230,0 M230,0 A10,10 0 0,1 240,10 A10,10 0 0,0 230,1 L10,1 A10,10 0 0,0 0,10 Z"

@@ -214,7 +214,7 @@ export const takeSvgScreenShot = async (node: HTMLDivElement | null) => {
   if (!node) return
 
   return await htmlToImage.toSvg(node, {
-    // @ts-ignore
+    // @ts-expect-error
     fontEmbedCSS: false,
     style: {
       background: '#262626',

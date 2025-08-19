@@ -101,7 +101,6 @@ export const useTokenListBalances = () => {
       }))
 
       const nonNativeTokenBalances = await readContracts(config, {
-        //@ts-ignore
         contracts,
       })
 
@@ -109,7 +108,6 @@ export const useTokenListBalances = () => {
         (token, i) => ({
           ...token,
           ...formatPriceData(
-            // @ts-ignore
             nonNativeTokenBalances?.[i]?.result,
             token.decimals,
             tokenPrices,

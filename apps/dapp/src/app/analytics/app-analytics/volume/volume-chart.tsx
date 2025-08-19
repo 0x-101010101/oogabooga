@@ -64,7 +64,7 @@ const VolumeChart = ({ timeframe }: VolumeTransactionsChartProps) => {
           acc[date] = { date, volume: 0, cumulativeVolume: 0 }
         }
         acc[date].volume += numberBigintStringValue(
-          // @ts-ignore
+          // @ts-expect-error
           String(volume.totalVolume === 'NaN' ? 0 : volume.totalVolume),
         )
         return acc

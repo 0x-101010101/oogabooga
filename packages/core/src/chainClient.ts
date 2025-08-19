@@ -184,7 +184,7 @@ export const multicallWithBlock = async <
   const blockNumberCall = getBlockNumberCall(client)
   const [blockNumber, ...results] = await client.multicall({
     ...args,
-    // @ts-ignore
+    // @ts-expect-error
     contracts: [blockNumberCall, ...args.contracts],
   })
   return {

@@ -68,7 +68,7 @@ const ChainSelector = () => {
         {chainIds
           .sort((a, b) => b - a)
           .map((curChainId) => (
-            // @ts-ignore
+            // @ts-expect-error
             <SelectItem key={curChainId} value={curChainId}>
               <div className="flex flex-row">
                 <Image

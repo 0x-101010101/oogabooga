@@ -2,7 +2,7 @@ import type { Safe } from '@oogabooga/core'
 
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, comparisonDb } from '../config'
+import { CHAIN_ID, comparisonDb, OOGA_DEPLOYER } from '../config'
 import {
   getConnector,
   isSuccessfulQuote,
@@ -62,14 +62,14 @@ export const compareHandler = new Elysia({
           tokenIn,
           tokenOut,
           amount,
-          to,
+          to: to ?? OOGA_DEPLOYER,
           maxSlippage,
         }),
         kyberSwapConnector.getSwapQuote({
           tokenIn,
           tokenOut,
           amount,
-          to,
+          to: to ?? OOGA_DEPLOYER,
           maxSlippage,
         }),
       ])

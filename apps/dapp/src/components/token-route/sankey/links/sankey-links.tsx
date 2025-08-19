@@ -30,7 +30,7 @@ export const SankeyLinks = ({
         const strokeWidth = Math.max(1, link.width || 0)
 
         const { source, target } = link
-        // @ts-ignore
+        // @ts-expect-error
         const key = source.name + i + target.name + i
 
         return (
