@@ -66,23 +66,37 @@ export class OBRouterConnector implements AggregatorConnector {
         blockNumber: swapData.blockNumber,
       })
     }
-    let result: SwapQuoteResponse = {
+    const result = {
       aggregator: this.name,
       status: 'Success',
       amountIn: BigInt(swapData.amountIn),
       amountOut: BigInt(swapData.assumedAmountOut),
       fee: BigInt(swapData.amountOutFee),
-    }
+    } satisfies SwapQuoteResponse
 
     if (swapData.hasExecutionParams) {
-      result = {
+      return safeResult({
         ...result,
         value: swapData.routerParams.value
           ? BigInt(swapData.routerParams.value)
           : 0n,
         internalRouterAddr: swapData.routerAddr,
-        internalCalldata: swapData.tx.data,
-      }
+        oogaCalldata: {
+          referralCode: swapData.routerParams.referralCode,
+          swapTokenInfo: {
+            inputToken: swapData.routerParams.swapTokenInfo.inputToken,
+            inputAmount: BigInt(swapData.amountIn),
+            outputToken: swapData.routerParams.swapTokenInfo.outputToken,
+            outputQuote: BigInt(
+              swapData.routerParams.swapTokenInfo.outputQuote,
+            ),
+            outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
+            outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
+          },
+          pathDefinition: swapData.routerParams.executor,
+          executor: swapData.routerParams.executor,
+        },
+      })
     }
 
     return safeResult(result)

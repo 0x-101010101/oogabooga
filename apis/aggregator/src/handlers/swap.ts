@@ -2,8 +2,9 @@ import type { Safe } from '@oogabooga/core'
 
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { zeroAddress } from 'viem'
+import { encodeFunctionData, zeroAddress } from 'viem'
 import { CHAIN_ID } from '../config'
 import {
   getConnector,
@@ -15,6 +16,7 @@ import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import { AGGREGATORS_BY_CHAIN, querySwapSchema, responseSchema } from '../types'
 import {
   calculatePriceImpact,
+  calculateSlippage,
   type WrappedQuote,
   wrapQuoteCalldata,
 } from '../utils'
@@ -57,7 +59,10 @@ export const swapHandler = new Elysia({
 
     // Filter quotes that have execution data
     const quotesWithExecutionData: SuccessfulQuote[] = successfulQuotes.filter(
-      (quote) => quote.internalCalldata && quote.internalRouterAddr,
+      (quote) =>
+        (quote.aggregator === 'oogaBooga'
+          ? quote.oogaCalldata
+          : quote.internalCalldata) && quote.internalRouterAddr,
     )
 
     if (quotesWithExecutionData.length === 0) {
@@ -77,7 +82,12 @@ export const swapHandler = new Elysia({
 
     // Encode calldata for each quote with execution data
     const quotesWithCalldata = quotesWithExecutionData
-      .filter((quote) => quote.internalCalldata && quote.internalRouterAddr)
+      .filter(
+        (quote) =>
+          (quote.aggregator === 'oogaBooga'
+            ? quote.oogaCalldata
+            : quote.internalCalldata) && quote.internalRouterAddr,
+      )
       .map((quote): WrappedQuote | null => {
         try {
           const wrappedQuote = wrapQuoteCalldata({
@@ -123,7 +133,35 @@ export const swapHandler = new Elysia({
     const simulatedQuotesWithPriceImpact = await Promise.all(
       simulatedQuotes.map(async (quote) => {
         const priceImpact = await calculatePriceImpact(quote, tokenIn, tokenOut)
-        return priceImpact ? { ...quote, priceImpact } : quote
+        // TODO: calculate new outputMin
+        if (quote.aggregator === 'oogaBooga') {
+          if (!quote.oogaCalldata) throw new Error('Missing oogaCalldata')
+
+          return {
+            ...quote,
+            priceImpact,
+            calldata: encodeFunctionData({
+              abi: OBRouterAbi,
+              functionName: 'swap',
+              args: [
+                {
+                  inputToken: quote.oogaCalldata.swapTokenInfo.inputToken,
+                  inputAmount: quote.oogaCalldata.swapTokenInfo.inputAmount,
+                  outputToken: quote.oogaCalldata.swapTokenInfo.outputToken,
+                  outputQuote: quote.simulationAmountOut,
+                  outputMin: calculateSlippage(quote.amountOut, maxSlippage),
+                  outputReceiver:
+                    quote.oogaCalldata.swapTokenInfo.outputReceiver,
+                },
+                quote.oogaCalldata.pathDefinition,
+                quote.oogaCalldata.executor,
+                quote.oogaCalldata.referralCode,
+              ],
+            }),
+          }
+        } else {
+          return { ...quote, priceImpact }
+        }
       }),
     )
 

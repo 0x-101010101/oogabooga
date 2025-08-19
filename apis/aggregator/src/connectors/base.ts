@@ -15,12 +15,34 @@ export type SwapQuoteResponse =
   | {
       status: 'Success'
       amountIn: bigint
-      aggregator: AggregatorId
+      aggregator: Exclude<AggregatorId, 'oogaBooga'>
       amountOut: bigint
       fee: bigint
       value?: bigint
       internalRouterAddr?: Address // Internal aggregator router address
       internalCalldata?: Hex // Internal aggregator calldata
+    }
+  | {
+      status: 'Success'
+      amountIn: bigint
+      aggregator: 'oogaBooga'
+      amountOut: bigint
+      fee: bigint
+      value?: bigint
+      internalRouterAddr?: Address // Internal aggregator router address
+      oogaCalldata?: {
+        referralCode: number
+        swapTokenInfo: {
+          inputToken: Address
+          inputAmount: bigint
+          outputToken: Address
+          outputQuote: bigint
+          outputMin: bigint
+          outputReceiver: Address
+        }
+        pathDefinition: Hex
+        executor: Address
+      }
     }
   | {
       status: 'NoWay'

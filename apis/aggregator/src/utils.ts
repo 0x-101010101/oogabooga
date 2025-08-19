@@ -1,7 +1,15 @@
 import { getPublicClient } from '@oogabooga/core'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { Native } from '@oogabooga/graph/currency'
-import { type Address, formatUnits, type Hex, isAddressEqual } from 'viem'
+import {
+  type Address,
+  encodeFunctionData,
+  formatUnits,
+  type Hex,
+  isAddressEqual,
+  maxUint128,
+} from 'viem'
+import { OBRouterAbi } from '../abi/OBRouter.abi'
 import {
   AGGREGATOR_TYPE_MAP,
   CHAIN_ID,
@@ -26,8 +34,7 @@ export interface WrapCalldataParams {
   competitorTwoQuote: bigint
 }
 
-export interface WrappedQuote
-  extends Omit<SuccessfulQuote, 'internalRouterAddr' | 'internalCalldata'> {
+export type WrappedQuote = SuccessfulQuote & {
   routerAddr: Address
   calldata: Hex
   priceImpact?: number
@@ -51,23 +58,41 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   } = params
 
   // Check if quote has execution data
-  if (!quote.internalCalldata || !quote.internalRouterAddr) {
-    throw new Error('Quote has no calldata or router address')
+  if (!quote.internalRouterAddr) {
+    throw new Error('Quote has no router address')
   }
 
   // No need to wrap calldata for OBRouter
   if (quote.aggregator === 'oogaBooga') {
+    if (!quote.oogaCalldata) throw new Error('Ooga Quote has no swapTokenInfo')
+
     return {
       ...quote,
       routerAddr: quote.internalRouterAddr,
-      calldata: quote.internalCalldata,
+      calldata: encodeFunctionData({
+        abi: OBRouterAbi,
+        functionName: 'swap',
+        args: [
+          {
+            inputToken: quote.oogaCalldata.swapTokenInfo.inputToken,
+            inputAmount: quote.oogaCalldata.swapTokenInfo.inputAmount,
+            outputToken: quote.oogaCalldata.swapTokenInfo.outputToken,
+            outputQuote: maxUint128,
+            outputMin: 1n,
+            outputReceiver: quote.oogaCalldata.swapTokenInfo.outputReceiver,
+          },
+          quote.oogaCalldata.pathDefinition,
+          quote.oogaCalldata.executor,
+          quote.oogaCalldata.referralCode,
+        ],
+      }),
       priceImpact: quote.priceImpact,
     }
   }
 
-  if (quote.amountIn !== amountIn) {
+  if (!quote.internalCalldata) throw new Error('Quote has no internal calldata')
+  if (quote.amountIn !== amountIn)
     throw new Error('Quote amountIn does not match amountIn')
-  }
 
   if (
     isAddressEqual(tokenIn, Native.address) &&
@@ -86,8 +111,7 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     inputAmount: quote.amountIn,
     outputToken: tokenOut,
     outputQuote: quote.amountOut,
-    outputMin:
-      (quote.amountOut * BigInt(10000 - 10000 * maxSlippage)) / BigInt(10000),
+    outputMin: calculateSlippage(quote.amountOut, maxSlippage),
     outputReceiver: to,
   }
 
@@ -165,4 +189,8 @@ export async function calculatePriceImpact(
   const priceImpact = (executionPrice - spotPrice) / spotPrice
 
   return priceImpact
+}
+
+export const calculateSlippage = (quote: bigint, maxSlippage: number) => {
+  return (quote * BigInt(10000 - 10000 * maxSlippage)) / BigInt(10000)
 }
