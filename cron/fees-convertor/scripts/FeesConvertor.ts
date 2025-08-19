@@ -641,7 +641,9 @@ export class FeesConvertor {
           this.oogaTokenAddress &&
           isAddressEqual(tokenInfo.token, this.oogaTokenAddress)
         ) {
-          contractParams = this.getOogaSwapContractParams(tokenInfo)
+          // If ooga dont convert for now...
+          // contractParams = this.getOogaSwapContractParams(tokenInfo)
+          continue
         } else if (isAddressEqual(tokenInfo.token, this.stableToken)) {
           contractParams = this.getStableTokenSwapContractParams(tokenInfo)
         } else {
