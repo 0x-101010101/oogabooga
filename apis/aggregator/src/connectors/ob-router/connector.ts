@@ -6,6 +6,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph'
+import type { Hex } from 'viem'
 import { DEFAULT_TIMEOUT, PUBLIC_API_URL } from '../../config'
 import type {
   AggregatorConnector,
@@ -85,7 +86,7 @@ export class OBRouterConnector implements AggregatorConnector {
           referralCode: swapData.routerParams.referralCode,
           swapTokenInfo: {
             inputToken: swapData.routerParams.swapTokenInfo.inputToken,
-            inputAmount: BigInt(swapData.amountIn),
+            inputAmount: swapData.routerParams.swapTokenInfo.inputAmount,
             outputToken: swapData.routerParams.swapTokenInfo.outputToken,
             outputQuote: BigInt(
               swapData.routerParams.swapTokenInfo.outputQuote,
@@ -93,7 +94,7 @@ export class OBRouterConnector implements AggregatorConnector {
             outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
             outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
           },
-          pathDefinition: swapData.routerParams.executor,
+          pathDefinition: swapData.routerParams.pathDefinition as Hex,
           executor: swapData.routerParams.executor,
         },
       })

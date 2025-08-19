@@ -149,7 +149,10 @@ export const swapHandler = new Elysia({
                   inputAmount: quote.oogaCalldata.swapTokenInfo.inputAmount,
                   outputToken: quote.oogaCalldata.swapTokenInfo.outputToken,
                   outputQuote: quote.simulationAmountOut,
-                  outputMin: calculateSlippage(quote.amountOut, maxSlippage),
+                  outputMin: calculateSlippage(
+                    quote.simulationAmountOut,
+                    maxSlippage,
+                  ),
                   outputReceiver:
                     quote.oogaCalldata.swapTokenInfo.outputReceiver,
                 },
