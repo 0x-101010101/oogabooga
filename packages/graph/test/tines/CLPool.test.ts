@@ -1,6 +1,6 @@
 import { default as seedrandom } from 'seedrandom'
 
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   CL_MAX_TICK,
@@ -93,8 +93,18 @@ function getRandomCLPool(
   const tickSpacing = rnd() > 0.5 ? 5 : 60
   const pool = new CLRPool(
     'CLRPool' as Address,
-    { name: 'Token0', address: 'Token0', symbol: 'Token0Symbol', decimals: 18 },
-    { name: 'Token1', address: 'Token1', symbol: 'Token0Symbol', decimals: 18 },
+    {
+      name: 'Token0',
+      address: zeroAddress,
+      symbol: 'Token0Symbol',
+      decimals: 18,
+    },
+    {
+      name: 'Token1',
+      address: zeroAddress,
+      symbol: 'Token0Symbol',
+      decimals: 18,
+    },
     0.003,
     tickSpacing,
     0n,

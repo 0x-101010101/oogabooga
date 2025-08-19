@@ -33,8 +33,6 @@ describe('BrownFiRPool', () => {
       99951389n,
       12n,
       0n,
-      '0x',
-      '0x',
       ['0x'],
     )
   })

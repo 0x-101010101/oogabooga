@@ -1,4 +1,4 @@
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import {
   type AggregatorSupportedChainId,
   EISEN_API_KEY,

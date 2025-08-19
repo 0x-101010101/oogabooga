@@ -7,7 +7,7 @@ import AlgebraPool from '@cryptoalgebra/integral-core/artifacts/contracts/Algebr
 }
 
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { Token } from '@oogabooga/graph/currency'
 import {
   type ChainLiquidityProviders,

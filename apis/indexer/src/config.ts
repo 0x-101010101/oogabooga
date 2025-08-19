@@ -3,7 +3,7 @@ import { globalConfigs } from '@oogabooga/config-manager/config'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 

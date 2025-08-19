@@ -1,7 +1,7 @@
 import type { Token } from '@oogabooga/graph'
 import type { RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { FactoryOrigamiV2, OrigamiV2VaultState } from 'src/OrigamiV2'
+import type { FactoryOrigamiV2, OrigamiV2VaultState } from '../OrigamiV2'
 
 export type FactoryOpenState = FactoryOrigamiV2 & {
   extractor: Address

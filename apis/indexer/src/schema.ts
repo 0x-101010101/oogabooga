@@ -1,5 +1,5 @@
 import { t, tAddress, tEnumNumberLiteral, tHex } from '@oogabooga/core/elysia'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { ANALYTICS_SUPPORTED_CHAIN_IDS } from './config'
 import { timeUnit } from './types'
 

@@ -3,27 +3,27 @@ import { logger } from '@oogabooga/core/logger'
 import { containsToken, OpenStatePoolCode, type Token } from '@oogabooga/graph'
 import { OpenStateRPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type {
-  EventType,
-  FactoryOpenState,
-  LogFilter2,
-  OpenStateVaultState,
-  TokenManager,
-} from 'src'
-import {
-  OrigamiV2ManagerEventsAbi,
-  OrigamiV2VaultEventsAbi,
-} from 'src/OrigamiV2/OrigamiV2Events'
-import {
-  OrigamiV2ManagerAbi,
-  OrigamiV2VaultAbi,
-} from 'src/OrigamiV2/OrigamiV2VaultAbi'
 import {
   decodeEventLog,
   isAddressEqual,
   type Log,
   type PublicClient,
 } from 'viem'
+import type {
+  EventType,
+  FactoryOpenState,
+  LogFilter2,
+  OpenStateVaultState,
+  TokenManager,
+} from '..'
+import {
+  OrigamiV2ManagerEventsAbi,
+  OrigamiV2VaultEventsAbi,
+} from '../OrigamiV2/OrigamiV2Events'
+import {
+  OrigamiV2ManagerAbi,
+  OrigamiV2VaultAbi,
+} from '../OrigamiV2/OrigamiV2VaultAbi'
 import { OsBGTEventsAbi, OsBGTPSMEventsAbi } from './OpenStateEvents'
 import { OsBGTPsmAbi } from './OpenStateVaultAbi'
 

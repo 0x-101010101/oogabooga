@@ -9,10 +9,10 @@ export default defineConfig({
     },
     benchmark: {
       outputFile: './bench/report.json',
-      reporters: process.env.CI ? ['json'] : ['verbose'],
+      reporters: ['verbose'],
     },
     coverage: {
-      reporter: process.env.CI ? ['lcov'] : ['text', 'json', 'html'],
+      reporter: ['text', 'json', 'html'],
       exclude: [
         '**/errors/utils.ts',
         '**/_cjs/**',
@@ -23,7 +23,7 @@ export default defineConfig({
       ],
     },
     environment: 'node',
-    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+    include: ['../**/*.test.ts', 'test/**/*.test.ts'],
     setupFiles: [join(__dirname, './setupFiles.ts')],
     globalSetup: [join(__dirname, './globalSetup.ts')],
     testTimeout: 10_000,

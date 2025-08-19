@@ -1,7 +1,6 @@
 // import EventEmitter from 'node:events'
 import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { IncrementalPricer } from '@oogabooga/graph'
 import type { ChainId } from '@oogabooga/graph/chain'
 import { BASES_TO_CHECK_TRADES_AGAINST, STABLES } from '@oogabooga/graph/config'
 import {
@@ -10,6 +9,7 @@ import {
   type Type,
   WNATIVE_ADDRESS,
 } from '@oogabooga/graph/currency'
+import { IncrementalPricer } from '@oogabooga/graph/pricing'
 import {
   type ChainLiquidityProviders,
   deserializePoolsBinary,

@@ -21,10 +21,6 @@ import {
   BalV3StableRPool,
   type RToken,
 } from '@oogabooga/graph/tines'
-import type { EventType } from 'src'
-import type { LogFilter2 } from 'src/LogFilter2'
-import { PermanentCache } from 'src/PermanentCache'
-import type { TokenManager } from 'src/TokenManager'
 import {
   type Address,
   decodeAbiParameters,
@@ -35,6 +31,10 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType } from '../'
+import type { LogFilter2 } from '../LogFilter2'
+import { PermanentCache } from '../PermanentCache'
+import type { TokenManager } from '../TokenManager'
 import { vaultEvents } from './abi/BalancerV3Events'
 import { BALANCERV3_STABLE_POOL_ABI } from './abi/BalancerV3StablePool.abi'
 import type { BALANCERV3_VAULT_ABI } from './abi/BalancerV3Vault.abi'

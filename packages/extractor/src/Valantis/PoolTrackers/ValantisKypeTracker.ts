@@ -1,15 +1,15 @@
 import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { ValantisPoolCode } from '@oogabooga/graph'
-import type { EventType, LogFilter2, TokenManager } from 'src'
-import { stakingManagerAbi, validatorManagerAbi } from 'src/Khype/abi'
-import { KHypeEventsAbi } from 'src/Khype/KhypeEvents'
-import type { PublicClient } from 'viem'
-import { decodeEventLog, erc20Abi, isAddressEqual, type Log } from 'viem'
 import {
   type ValantisKHypeState,
   ValantisPoolType,
-} from '../../../../graph/dist/tines/valantis/types'
+} from '@oogabooga/graph/tines'
+import type { PublicClient } from 'viem'
+import { decodeEventLog, erc20Abi, isAddressEqual, type Log } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../../'
+import { stakingManagerAbi, validatorManagerAbi } from '../../Khype/abi'
+import { KHypeEventsAbi } from '../../Khype/KhypeEvents'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,

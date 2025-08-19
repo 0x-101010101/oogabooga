@@ -6,15 +6,10 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import {
-  CurveStablePoolCode,
-  containsToken,
-  type Token,
-} from '@oogabooga/graph'
+import { containsToken, type Token } from '@oogabooga/graph/currency'
+import { CurveStablePoolCode } from '@oogabooga/graph/router'
 import { CurveStablePoolCore } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { EventType, LogFilter2, TokenManager } from 'src'
-import { OBReaderAbi } from 'src/OBReader.abi'
 import invariant from 'tiny-invariant'
 import {
   decodeEventLog,
@@ -23,6 +18,8 @@ import {
   type PublicClient,
   type ReadContractReturnType,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '..'
+import { OBReaderAbi } from '../OBReader.abi'
 import { CURVE_STABLE_POOL_NG_FACTORY_ABI } from './abis/CurveStablePoolNGFactory.abi'
 import {
   curveStablePoolNGEvents,

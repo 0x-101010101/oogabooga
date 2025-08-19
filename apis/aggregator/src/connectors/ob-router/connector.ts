@@ -5,7 +5,7 @@ import {
   safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { ChainId } from '@oogabooga/graph'
+import type { ChainId } from '@oogabooga/graph/chain'
 import type { Hex } from 'viem'
 import { DEFAULT_TIMEOUT, PUBLIC_API_URL } from '../../config'
 import type {

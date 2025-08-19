@@ -12,8 +12,12 @@
     "infra/*"
   ],
   "scripts": {
-    "build": "turbo run build",
-    "check": "turbo run check --cache=local:r,remote:r",
+    "build": "turbo run build --parallel",
+    "build:packages": "turbo run build --parallel",
+    "check:apis": "turbo run check --cache=local:r,remote:r --parallel --filter='./apis/*'",
+    "check:packages": "turbo run check --cache=local:r,remote:r --parallel --filter='./packages/*'",
+    "check:apps": "turbo run check --cache=local:r,remote:r --parallel --filter='./apps/*'",
+    "check:crons": "turbo run check --cache=local:r,remote:r --parallel --filter='./cron/*'",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:migrate:core": "turbo run db:migrate:core --filter @oogabooga/database",
     "dev": "turbo run dev --cache=local:r,remote:r --parallel --continue",

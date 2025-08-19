@@ -1,11 +1,11 @@
 import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { serializePoolsBinary } from '@oogabooga/graph'
 import { BASES_TO_CHECK_TRADES_AGAINST } from '@oogabooga/graph/config'
+import { serializePoolsBinary } from '@oogabooga/graph/router'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 
 export const poolCodesbetweenBinary = new Elysia()
   .decorate({

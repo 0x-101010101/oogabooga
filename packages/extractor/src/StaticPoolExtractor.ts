@@ -7,8 +7,8 @@ import {
   YBeraPoolCode,
 } from '@oogabooga/graph'
 import { StHypeRPool, YBERAPool } from '@oogabooga/graph/tines'
-import type { TokenManager } from 'src'
 import type { Address } from 'viem'
+import type { TokenManager } from '../'
 
 // Add more in the future with type union
 type StaticPoolMetadata =

@@ -2,10 +2,6 @@ import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { HoneySwapPoolCode, type Token } from '@oogabooga/graph'
 import { HoneySwapRPool, type RToken } from '@oogabooga/graph/tines'
-import { Counter } from 'src/Counter.js'
-import type { LogFilter2 } from 'src/LogFilter2.js'
-import { MultiCallAggregator } from 'src/MulticallAggregator'
-import { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -14,6 +10,10 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import { Counter } from '../../Counter.js'
+import type { LogFilter2 } from '../../LogFilter2.js'
+import { MultiCallAggregator } from '../../MulticallAggregator'
+import { TokenManager } from '../../TokenManager'
 import type { FactoryHoneySwap, HoneySwapPoolV1 } from '../types'
 import {
   HoneyV1FactoryEvents,

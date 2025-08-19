@@ -3,13 +3,13 @@ import { logger } from '@oogabooga/core/logger'
 import { containsToken, OrigamiV2PoolCode, type Token } from '@oogabooga/graph'
 import { OrigamiV2RPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
   decodeEventLog,
   isAddressEqual,
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../'
 import {
   OrigamiV2EventsAbi,
   OrigamiV2ManagerEventsAbi,

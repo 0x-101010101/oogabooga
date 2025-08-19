@@ -1,5 +1,5 @@
 import { t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
-import { tLiquidityProvidersSchema } from '@oogabooga/graph'
+import { tLiquidityProvidersSchema } from '@oogabooga/graph/router'
 import { CHAIN_ID } from '../../config'
 
 export const liquidityProvidersSchema = tLiquidityProvidersSchema(CHAIN_ID)

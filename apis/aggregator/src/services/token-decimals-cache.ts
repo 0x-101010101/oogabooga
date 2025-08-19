@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import type { ChainId } from '@oogabooga/graph'
+import type { ChainId } from '@oogabooga/graph/chain'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { erc20Abi, getAddress, isAddressEqual } from 'viem'
 import { CHAIN_ID, TOKEN_LIST_URL } from '../config'

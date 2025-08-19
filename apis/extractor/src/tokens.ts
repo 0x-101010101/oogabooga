@@ -1,10 +1,10 @@
 import { safeErrorStr, safeResult } from '@oogabooga/core'
 import { _ } from '@oogabooga/core/radash'
-import { Token } from '@oogabooga/graph'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,
   type ExtractorSupportedChainId,
 } from '@oogabooga/graph/config'
+import { Token } from '@oogabooga/graph/currency'
 import { CHAIN_ID, type TokenApi } from './config'
 
 export async function getTokens(

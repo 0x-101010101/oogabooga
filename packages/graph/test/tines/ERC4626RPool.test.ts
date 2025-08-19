@@ -1,6 +1,6 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ERC4626RPool } from '../../src/tines'
+import { ERC4626RPool, ERC4626SupportedDirection } from '../../src/tines'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -26,6 +26,7 @@ describe('ERC4626RPool', () => {
       51149269652202087254527162n,
       80_000,
       80_000,
+      ERC4626SupportedDirection.BOTH,
     )
   })
 

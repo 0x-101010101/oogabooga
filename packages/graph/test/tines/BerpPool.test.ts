@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { BerpRPool } from '../../src/tines/index'
+import { BerpRPool, type RToken } from '../../src/tines/index'
 
-const HoneyToken = {
+const HoneyToken: RToken = {
   name: 'Honey',
   symbol: 'HONEY',
   address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
@@ -10,7 +10,7 @@ const HoneyToken = {
   tokenId: '80094_0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
 }
 
-const bHoneyToken = {
+const bHoneyToken: RToken = {
   name: 'bHoney',
   symbol: 'bHONEY',
   address: '0x1306D3c36eC7E38dd2c128fBe3097C2C2449af64',

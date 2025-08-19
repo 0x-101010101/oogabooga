@@ -1,6 +1,6 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { Address } from 'viem'
 
 export const NablaSupportedChainIds = [ChainId.BERACHAIN] as const

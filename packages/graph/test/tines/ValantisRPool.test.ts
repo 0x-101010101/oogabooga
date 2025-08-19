@@ -1,6 +1,6 @@
 import { type Address, zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ValantisSTHypeRPool } from '../../src/tines'
+import { ValantisPoolType, ValantisSTHypeRPool } from '../../src/tines'
 
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
@@ -50,7 +50,7 @@ describe('ValantisRPool STHYpe', () => {
       minThresholdToken1: 10000000000000000000000n,
       maxThresholdToken1: 674668323399406364856682n,
       feeStepsBitwise: FEE_STEPS_BITWISE,
-      valantisPoolType: 'ValantisSThype',
+      valantisPoolType: ValantisPoolType.stHype,
       // totalStaked: 26549645766895830000000000n,
       // totalClaimed: 108236862929146903603235n,
       // totalSlashing: 0n,

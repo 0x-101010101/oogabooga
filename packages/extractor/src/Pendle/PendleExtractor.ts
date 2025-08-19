@@ -24,7 +24,6 @@ import {
 } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import { Address as zAddress } from 'abitype/zod'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
   decodeEventLog,
   getAddress,
@@ -32,6 +31,7 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../'
 import { PendleEvents } from './PendleEvents'
 import { PendleFactoryV3Abi } from './PendleFactoryV3.abi'
 import { PMarketABI } from './PMarket.abi'

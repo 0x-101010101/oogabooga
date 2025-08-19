@@ -19,178 +19,42 @@
     "0xMasayoshi"
   ],
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./abi": {
-      "types": "./dist/abi/index.d.ts",
-      "default": "./dist/abi/index.js"
-    },
-    "./calculate": {
-      "types": "./dist/calculate/index.d.ts",
-      "default": "./dist/calculate/index.js"
-    },
-    "./chain": {
-      "types": "./dist/chain/index.d.ts",
-      "default": "./dist/chain/index.js"
-    },
-    "./config": {
-      "types": "./dist/config/index.d.ts",
-      "default": "./dist/config/index.js"
-    },
-    "./contract": {
-      "types": "./dist/contract/index.d.ts",
-      "default": "./dist/contract/index.js"
-    },
-    "./convert": {
-      "types": "./dist/convert/index.d.ts",
-      "default": "./dist/convert/index.js"
-    },
-    "./currency": {
-      "types": "./dist/currency/index.d.ts",
-      "default": "./dist/currency/index.js"
-    },
-    "./extractor": {
-      "types": "./dist/extractor/index.d.ts",
-      "default": "./dist/extractor/index.js"
-    },
-    "./dex": {
-      "types": "./dist/dex/index.d.ts",
-      "default": "./dist/dex/index.js"
-    },
-    "./format": {
-      "types": "./dist/format/index.d.ts",
-      "default": "./dist/format/index.js"
-    },
-    "./log": {
-      "types": "./dist/log/index.d.ts",
-      "default": "./dist/log/index.js"
-    },
-    "./pool": {
-      "types": "./dist/pool/index.d.ts",
-      "default": "./dist/pool/index.js"
-    },
-    "./router": {
-      "types": "./dist/router/index.d.ts",
-      "default": "./dist/router/index.js"
-    },
-    "./serializer": {
-      "types": "./dist/serializer/index.d.ts",
-      "default": "./dist/serializer/index.js"
-    },
-    "./math": {
-      "types": "./dist/math/index.d.ts",
-      "default": "./dist/math/index.js"
-    },
-    "./sort": {
-      "types": "./dist/sort/index.d.ts",
-      "default": "./dist/sort/index.js"
-    },
-    "./tines": {
-      "types": "./dist/tines/index.d.ts",
-      "default": "./dist/tines/index.js"
-    },
-    "./token-list": {
-      "types": "./dist/token-list/index.d.ts",
-      "default": "./dist/token-list/index.js"
-    },
-    "./types": {
-      "types": "./dist/types/index.d.ts",
-      "default": "./dist/types/index.js"
-    },
-    "./validate": {
-      "types": "./dist/validate/index.d.ts",
-      "default": "./dist/validate/index.js"
-    },
-    "./error": {
-      "types": "./dist/error/index.d.ts",
-      "default": "./dist/error/index.js"
-    },
+    ".": "./src/index.ts",
+    "./*": "./src/index.ts",
+    "./abi": "./src/abi/index.ts",
+    "./calculate": "./src/calculate/index.ts",
+    "./chain": "./src/chain/index.ts",
+    "./config": "./src/config/index.ts",
+    "./contract": "./src/contract/index.ts",
+    "./convert": "./src/convert/index.ts",
+    "./currency": "./src/currency/index.ts",
+    "./extractor": "./src/extractor/index.ts",
+    "./dex": "./src/dex/index.ts",
+    "./format": "./src/format/index.ts",
+    "./pool": "./src/pool/index.ts",
+    "./log": "./src/log/index.ts",
+    "./router": "./src/router/index.ts",
+    "./serializer": "./src/serializer/index.ts",
+    "./math": "./src/math/index.ts",
+    "./sort": "./src/sort/index.ts",
+    "./tines": "./src/tines/index.ts",
+    "./token-list": "./src/token-list/index.ts",
+    "./validate": "./src/validate/index.ts",
+    "./error": "./src/error/index.ts",
+    "./pricing": "./src/pricing/index.ts",
     "./package.json": "./package.json"
   },
-  "main": "dist/index.js",
-  "source": "src/index.ts",
-  "types": "dist/index.d.ts",
-  "typesVersions": {
-    "*": {
-      "abi": [
-        "./dist/abi/index.d.ts"
-      ],
-      "calculate": [
-        "./dist/calculate/index.d.ts"
-      ],
-      "chain": [
-        "./dist/chain/index.d.ts"
-      ],
-      "config": [
-        "./dist/config/index.d.ts"
-      ],
-      "contract": [
-        "./dist/contract/index.d.ts"
-      ],
-      "convert": [
-        "./dist/convert/index.d.ts"
-      ],
-      "currency": [
-        "./dist/currency/index.d.ts"
-      ],
-      "dex": [
-        "./dist/dex/index.d.ts"
-      ],
-      "extractor": [
-        "./dist/extractor/index.d.ts"
-      ],
-      "format": [
-        "./dist/format/index.d.ts"
-      ],
-      "gas": [
-        "./dist/gas/index.d.ts"
-      ],
-      "log": [
-        "./dist/log/index.d.ts"
-      ],
-      "serializer": [
-        "./dist/serializer/index.d.ts"
-      ],
-      "math": [
-        "./dist/math/index.d.ts"
-      ],
-      "pool": [
-        "./dist/pool/index.d.ts"
-      ],
-      "router": [
-        "./dist/router/index.d.ts"
-      ],
-      "sort": [
-        "./dist/sort/index.d.ts"
-      ],
-      "tines": [
-        "./dist/tines/index.d.ts"
-      ],
-      "token-list": [
-        "./dist/token-list/index.d.ts"
-      ],
-      "types": [
-        "./dist/types/index.d.ts"
-      ],
-      "validate": [
-        "./dist/validate/index.d.ts"
-      ]
-    }
-  },
+  "main": "src/index.ts",
+  "module": "src/index.ts",
   "files": [
-    "dist"
+    "src"
   ],
   "scripts": {
-    "build": "tsc",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
-    "dev": "tsc -w",
+    "dev": "bun --watch src/index.ts",
     "prepublishOnly": "bun run build",
-    "test": "vitest run -c ./test/vitest.config.ts",
-    "test:debug": "vitest --inspect-brk --no-file-parallelism run -c ./test/vitest.config.ts",
-    "test:watch": "vitest dev -c ./test/vitest.config.ts"
+    "test": "vitest run -c ./test/vitest.config.ts"
   },
   "dependencies": {
     "@oogabooga/core": "workspace:*",
@@ -203,8 +67,7 @@
     "viem": "2.33.3"
   },
   "devDependencies": {
-    "@tsconfig/node18": "18.2.4",
-    "@tsconfig/strictest": "2.0.5",
+    "@oogabooga/typescript-config": "workspace:*",
     "@types/lodash.flatmap": "4.5.9",
     "@types/seedrandom": "3.0.8",
     "vitest": "3.2.4"

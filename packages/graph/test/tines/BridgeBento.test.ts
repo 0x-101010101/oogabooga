@@ -1,5 +1,5 @@
 import seedrandom from 'seedrandom'
-
+import { zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { BridgeBento, getBigInt, type RToken } from '../../src/tines/index.js'
 
@@ -89,13 +89,13 @@ function getRandomBridge(rnd: () => number) {
   const token1: RToken = {
     name: 'token1',
     symbol: 'token1',
-    address: 'token1',
+    address: zeroAddress,
     decimals: 18,
   }
   const token2: RToken = {
     name: 'token2',
     symbol: 'token2',
-    address: 'token2',
+    address: zeroAddress,
     decimals: 18,
   }
   const elastic = Math.floor(getRandomExp(rnd, 1, 1e20))
@@ -115,13 +115,14 @@ function getBridge(elastic: number, base: number) {
   const token1: RToken = {
     name: 'token1',
     symbol: 'token1',
-    address: 'token1',
+    address: zeroAddress,
+
     decimals: 18,
   }
   const token2: RToken = {
     name: 'token2',
     symbol: 'token2',
-    address: 'token2',
+    address: zeroAddress,
     decimals: 18,
   }
   return new BridgeBento(

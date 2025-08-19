@@ -1,14 +1,14 @@
 import { reliableFetch } from '@oogabooga/core'
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { serializePoolsBinary } from '@oogabooga/graph'
+import { serializePoolsBinary } from '@oogabooga/graph/router'
 import {
   BROADCAST_URL,
   CHAIN_ID,
   ENABLE_POOL_WATCHING,
   tokenListApi,
 } from './config'
-import extractor from './extractor'
+import { extractor } from './extractor'
 import { extractorInsights } from './handlers/extractor-insights'
 import { integrations } from './handlers/integrations'
 import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin'
@@ -26,14 +26,14 @@ export const initApi = async () => {
   }
 
   // Explicit fail, if start fails
-  extractor.start(tokens).catch((err) => {
+  extractor.start(tokens).catch((err: Error) => {
     logger.error('Failed to start extractor', err)
     return process.exit(1)
   })
 
   if (ENABLE_POOL_WATCHING) {
     logger.info('Pool watching enabled')
-    extractor.blockEmitter.on('new-block', (blockNumber) => {
+    extractor.blockEmitter.on('new-block', (blockNumber: number) => {
       // Don't run if not started yet
       if (!extractor.isStarted()) return
 

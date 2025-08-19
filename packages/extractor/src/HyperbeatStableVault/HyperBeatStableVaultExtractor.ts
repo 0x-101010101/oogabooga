@@ -4,7 +4,6 @@ import { _ } from '@oogabooga/core/radash'
 import { HyperBeatStablePoolCode, type Token } from '@oogabooga/graph'
 import { HyperBeatUSDTVaultRPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { BlockEmitter, EventType, LogFilter2, TokenManager } from 'src'
 import {
   decodeEventLog,
   getAddress,
@@ -12,6 +11,7 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { BlockEmitter, EventType, LogFilter2, TokenManager } from '../'
 import {
   hyperBeatDepositVaultAbi,
   hyperBeatRedemptionVaultAbi,

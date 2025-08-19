@@ -7,6 +7,7 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
+  FactoryCurveStable,
   FactoryCurveV2,
   FactoryERC4626,
   FactoryHoneySwapV2,
@@ -30,8 +31,7 @@ import type {
   FactoryWeBera,
   FactoryWoofi,
 } from '@oogabooga/extractor'
-import type { FactoryBalancerV3 } from '@oogabooga/extractor/dist/BalancerV3'
-import type { FactoryCurveStable } from '@oogabooga/extractor/dist/Curve/CurveStableExtractor'
+import type { FactoryBalancerV3 } from '@oogabooga/extractor/src/BalancerV3'
 import {
   ChainId,
   eWBERA4_ADDRESS,

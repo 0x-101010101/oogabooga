@@ -46,11 +46,10 @@ const poolStates: NablaPoolState[] = [
     reserve: 1000n * 10n ** 18n,
     reserveWithSlippage: 1000n * 10n ** 18n,
     totalLiabilities: 1000n * 10n ** 18n,
-    fee: 300n,
-    lpFee: 200n,
+    fee: 300,
+    lpFee: 200,
     oraclePrice: BigInt(1e8),
     maxCoverageRatioForSwapIn: 200n,
-    priceData: [],
   },
   {
     router: zeroAddress,
@@ -62,11 +61,10 @@ const poolStates: NablaPoolState[] = [
     reserve: 1000n * 10n ** 18n,
     reserveWithSlippage: 1000n * 10n ** 18n,
     totalLiabilities: 1000n * 10n ** 18n,
-    fee: 300n,
-    lpFee: 200n,
+    fee: 300,
+    lpFee: 200,
     oraclePrice: BigInt(1e8),
     maxCoverageRatioForSwapIn: 200n,
-    priceData: [],
   },
 ]
 

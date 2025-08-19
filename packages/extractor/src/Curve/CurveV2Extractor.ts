@@ -9,13 +9,13 @@ import { logger } from '@oogabooga/core/logger'
 import { CurveV2PoolCode, containsToken, type Token } from '@oogabooga/graph'
 import { CurveV2RPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
   decodeEventLog,
   isAddressEqual,
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../'
 import { OBReaderAbi } from '../OBReader.abi'
 import { CURVE_V2_POOL_FACTORY_ABI } from './abis/CurveV2Factory.abi'
 import { curveV2Events, curveV2FactoryEvents } from './CurveV2Events'

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from '@oogabooga/graph'
 import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { Token } from '@oogabooga/graph/currency'
 import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,

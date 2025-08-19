@@ -1,4 +1,4 @@
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { Address, Chain } from 'viem'
 
 export const SUPPORTED_CHAINS = [ChainId.BERACHAIN] as const

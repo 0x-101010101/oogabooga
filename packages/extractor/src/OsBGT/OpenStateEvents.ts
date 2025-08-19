@@ -1,8 +1,8 @@
+import { getAbiItem } from 'viem'
 import {
   OrigamiV2EventsAbi,
   OrigamiV2ManagerEventsAbi,
-} from 'src/OrigamiV2/OrigamiV2Events'
-import { getAbiItem } from 'viem'
+} from '../OrigamiV2/OrigamiV2Events'
 import { OsBGTPsmAbi } from './OpenStateVaultAbi'
 
 export const OsBGTPSMEventsAbi = [

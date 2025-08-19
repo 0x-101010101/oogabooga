@@ -7,10 +7,6 @@ import { containsToken } from '@oogabooga/graph/currency'
 import { BrownFiV2PoolCode } from '@oogabooga/graph/router'
 import { BrownFiV2RPool } from '@oogabooga/graph/tines'
 import { HermesClient } from '@pythnetwork/hermes-client'
-import type { EventType } from 'src/Bex/types.js'
-import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceResSchema } from 'src/PythPriceWatcher/pyth.schema.js'
-import { UniV2EventsListenAbi } from 'src/UniV2Extractor/UniV2Events.js'
 import {
   type Address,
   decodeEventLog,
@@ -19,9 +15,13 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType } from '../Bex/types.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import type { PythPriceWatcher } from '../PythPriceWatcher/PythPriceWatcher.js'
+import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
+import { UniV2EventsListenAbi } from '../UniV2Extractor/UniV2Events.js'
 import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'

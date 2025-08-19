@@ -2,13 +2,6 @@ import { logger } from '@oogabooga/core/logger'
 import { containsToken, KHypePoolCode, type Token } from '@oogabooga/graph'
 import { KhypeRPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type {
-  EventType,
-  FactoryKHype,
-  KhypePoolState,
-  LogFilter2,
-  TokenManager,
-} from 'src'
 import {
   decodeEventLog,
   erc20Abi,
@@ -17,6 +10,13 @@ import {
   type PublicClient,
   zeroAddress,
 } from 'viem'
+import type {
+  EventType,
+  FactoryKHype,
+  KhypePoolState,
+  LogFilter2,
+  TokenManager,
+} from '../'
 import { stakingManagerAbi, validatorManagerAbi } from './abi'
 import { KHypeEventsAbi } from './KhypeEvents'
 

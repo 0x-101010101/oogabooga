@@ -49,6 +49,8 @@ function getPool(
     fee,
     getBigInt(reserve),
     getBigInt(Math.round(reserve / (price[t1] / price[t0]) - imbalance)),
+    0,
+    0,
   )
 }
 
@@ -219,6 +221,8 @@ describe('Multirouting for bridge topology', () => {
           0.003,
           879752148n,
           227627092068744941n,
+          0,
+          0,
         ),
       ],
       WNATIVE,

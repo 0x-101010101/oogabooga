@@ -1,4 +1,4 @@
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { TokenService } from '@oogabooga/tokens'
 import { getAddress } from 'viem'
 import { db, publicClients } from '../config'

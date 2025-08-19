@@ -3,16 +3,17 @@ import { abs } from '../../src/math/index.js'
 import {
   closeValues,
   getBigInt,
+  type RToken,
   StableSwapRPool,
 } from '../../src/tines/index.js'
 
-const token0 = {
+const token0: RToken = {
   name: 'Token0',
   address: '0xb7a4F3E9097C08dA09517b5aB877F7a917224ede',
   symbol: 'Token1Symbol',
   decimals: 18,
 }
-const token1 = {
+const token1: RToken = {
   name: 'Token1',
   address: '0xd0A1E359811322d97991E03f863a0C30C2cF029C',
   symbol: 'Token1Symbol',

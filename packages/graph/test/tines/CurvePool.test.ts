@@ -1,6 +1,6 @@
 import seedrandom from 'seedrandom'
 
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import {
   CurvePool,
@@ -11,25 +11,25 @@ import {
 
 const token0 = {
   name: 'Token0',
-  address: 'token0_address',
+  address: zeroAddress,
   symbol: 'Token0Symbol',
   decimals: 18,
 }
 const token1 = {
   name: 'Token1',
-  address: 'token1_address',
+  address: zeroAddress,
   symbol: 'Token1Symbol',
   decimals: 18,
 }
 const token2 = {
   name: 'Token2',
-  address: 'token2_address',
+  address: zeroAddress,
   symbol: 'Token2Symbol',
   decimals: 6,
 }
 const token3 = {
   name: 'Token3',
-  address: 'token3_address',
+  address: zeroAddress,
   symbol: 'Token3Symbol',
   decimals: 6,
 }

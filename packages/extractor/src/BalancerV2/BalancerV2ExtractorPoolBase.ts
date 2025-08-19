@@ -8,11 +8,12 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { Token } from '@oogabooga/graph/currency'
 import type {
+  BalancerV2PoolCode,
   BalancerV2SupportedChainIds,
   ChainLiquidityProviders,
-  Token,
-} from '@oogabooga/graph'
+} from '@oogabooga/graph/router'
 import {
   type BalV2PoolConstructorParams,
   BalV2PoolCore,
@@ -20,10 +21,6 @@ import {
   type RToken,
 } from '@oogabooga/graph/tines'
 import type { Abi, Address } from 'abitype'
-import type { EventType } from 'src'
-import type { LogFilter2 } from 'src/LogFilter2'
-import { PermanentCache } from 'src/PermanentCache'
-import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import {
   decodeEventLog,
@@ -31,7 +28,10 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
-import type { BalancerV2PoolCode } from '../../../graph/dist/router/pool-codes/balancerV2/BalancerV2Pool'
+import type { EventType } from '../Bex'
+import type { LogFilter2 } from '../LogFilter2'
+import { PermanentCache } from '../PermanentCache'
+import type { TokenManager } from '../TokenManager'
 import {
   BalancerV2EventAbiBase,
   type BasePoolAbi,

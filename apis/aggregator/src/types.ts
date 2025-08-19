@@ -1,5 +1,5 @@
 import { type Static, t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { CHAIN_ID } from './config'
 import type { AggregatorAPI } from './index.ts'
 

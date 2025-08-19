@@ -1,10 +1,10 @@
+import type { RouterConfig } from '@oogabooga/graph/config'
+import type { Type } from '@oogabooga/graph/currency'
 import type {
   ChainLiquidityProviders,
   CompetitorOutcomes,
   MultiRouteOB,
-  Type,
-} from '@oogabooga/graph'
-import type { RouterConfig } from '@oogabooga/graph/config'
+} from '@oogabooga/graph/router'
 import type { Address } from 'viem'
 
 export type OBRouteResult = {
@@ -14,7 +14,7 @@ export type OBRouteResult = {
 }
 
 export type WorkerTaskParams = {
-  deserializedPools: Uint8Array<ArrayBufferLike>
+  deserializedPools: Uint8Array
   chainId: number
   tokenIn: Type
   amountIn: bigint

@@ -455,7 +455,7 @@ export function serializePoolsBinary(
         stream.address(p.core.vault)
         stream.bytes32(p.core.poolId)
         stream.uint24(p.core.tokens.length)
-        p.core.tokens.forEach((t) => {
+        p.core.tokens.forEach((t: RToken) => {
           stream.uint24(getValidTokenIndex(t.address))
         })
         stream.bigUInt(p.core.fee)

@@ -1,7 +1,7 @@
 import { CacheService, safeError, safeResult } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
-import type { ChainId } from '@oogabooga/graph'
+import type { ChainId } from '@oogabooga/graph/chain'
 import type { PublicAPI } from '@oogabooga/public-api/types'
 import { getAddress, isAddressEqual } from 'viem'
 import { CHAIN_ID, PUBLIC_API_URL } from '../config'

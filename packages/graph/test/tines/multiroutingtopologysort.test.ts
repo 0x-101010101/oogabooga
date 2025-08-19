@@ -16,7 +16,12 @@ type Topology = [number, number[][]]
 function createTopology(t: Topology): [Graph, Vertice, Vertice] {
   const tokens: RToken[] = []
   for (let i = 0; i < t[0]; ++i) {
-    tokens.push({ name: `${i}`, address: `${i}`, symbol: `${i}`, decimals: 18 })
+    tokens.push({
+      name: `${i}`,
+      address: `0x${i}` as Address,
+      symbol: `${i}`,
+      decimals: 18,
+    })
   }
   const bn = getBigInt(1e6)
   const pools = t[1].map((e, i) => {
@@ -27,6 +32,8 @@ function createTopology(t: Topology): [Graph, Vertice, Vertice] {
       0.003,
       bn,
       bn,
+      0,
+      0,
     )
   })
   const g = new Graph(pools, tokens[0] as RToken, tokens[0] as RToken, 0) // just a dummy
@@ -59,7 +66,12 @@ function createCorrectTopology(
 ): [Graph, Vertice, Vertice] {
   const tokens: RToken[] = []
   for (let i = 0; i < t[0]; ++i) {
-    tokens.push({ name: `${i}`, address: `${i}`, symbol: `${i}`, decimals: 18 })
+    tokens.push({
+      name: `${i}`,
+      address: `0x${i}` as Address,
+      symbol: `${i}`,
+      decimals: 18,
+    })
   }
   const bn = getBigInt(1e6)
   const pools = t[1].map((e, i) => {
@@ -70,6 +82,8 @@ function createCorrectTopology(
       0.003,
       bn,
       bn,
+      0,
+      0,
     )
   })
   const g = new Graph(pools, tokens[0] as RToken, tokens[0] as RToken, 0) // just a dummy

@@ -8,9 +8,9 @@ import type {
   ValantisKHypeState,
   ValantisSTHypeState,
 } from '@oogabooga/graph/tines'
-import type { EventType } from 'src/Bex'
-import type { TokenManager } from 'src/TokenManager'
 import type { Address, Log, PublicClient } from 'viem'
+import type { EventType } from '../Bex'
+import type { TokenManager } from '../TokenManager'
 
 export interface FactoryValantisBase {
   liquidityProvider: ChainLiquidityProviders<ValantisV2ChainId>

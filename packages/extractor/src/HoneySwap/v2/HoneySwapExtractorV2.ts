@@ -4,14 +4,6 @@ import type { z } from '@oogabooga/core/zod'
 import { HoneySwapPoolCodeV2 } from '@oogabooga/graph'
 import { PYTH_ORACLE_ADDRESS, type PythChainId } from '@oogabooga/graph/config'
 import { HoneySwapRPoolV2 } from '@oogabooga/graph/tines'
-import type { EventType } from 'src/Bex/types.js'
-import { Counter } from 'src/Counter.js'
-import type { LogFilter2 } from 'src/LogFilter2.js'
-import { MultiCallAggregator } from 'src/MulticallAggregator.js'
-import type { PythPriceWatcher } from 'src/PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceResSchema } from 'src/PythPriceWatcher/pyth.schema.js'
-import type { PriceWatcherAssetUpdate } from 'src/PythPriceWatcher/types.js'
-import { TokenManager } from 'src/TokenManager.js'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -26,6 +18,14 @@ import {
   parseUnits,
   zeroAddress,
 } from 'viem'
+import type { EventType } from '../../Bex/types.js'
+import { Counter } from '../../Counter.js'
+import type { LogFilter2 } from '../../LogFilter2.js'
+import { MultiCallAggregator } from '../../MulticallAggregator.js'
+import type { PythPriceWatcher } from '../../PythPriceWatcher/PythPriceWatcher.js'
+import type { PriceResSchema } from '../../PythPriceWatcher/pyth.schema.js'
+import type { PriceWatcherAssetUpdate } from '../../PythPriceWatcher/types.js'
+import { TokenManager } from '../../TokenManager.js'
 import type {
   FactoryHoneySwapV2,
   HoneySwapV2PoolState,
@@ -507,7 +507,7 @@ export class HoneySwapExtractorV2 {
             logger.extractorWarning(
               `Honeyswap: Asset not found on tokenlist ${assetAddress}`,
             )
-            return
+            return undefined
           }
 
           const normalizedReserves = this.normalizeReserves(
@@ -643,7 +643,7 @@ export class HoneySwapExtractorV2 {
     return true
   }
 
-  private isBasketModeEnabled(
+  public isBasketModeEnabled(
     isMint: boolean,
     updatedAssets: PriceWatcherAssetUpdate[],
   ) {
@@ -670,7 +670,7 @@ export class HoneySwapExtractorV2 {
     return !!isMint
   }
 
-  private isPegged(asset: Address, updatedAssets: PriceWatcherAssetUpdate[]) {
+  public isPegged(asset: Address, updatedAssets: PriceWatcherAssetUpdate[]) {
     const priceEntry = updatedAssets.find((update) => update.asset === asset)
     if (!priceEntry) return false
 

@@ -282,7 +282,7 @@ export const VelodromePoolAbi = [
   },
   {
     inputs: [
-      { internalType: 'address', name: 'src', type: 'address' },
+      { internalType: 'address', name: '../', type: 'address' },
       { internalType: 'address', name: 'dst', type: 'address' },
       { internalType: 'uint256', name: 'amount', type: 'uint256' },
     ],

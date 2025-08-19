@@ -1,9 +1,9 @@
 import { safeTry } from '@oogabooga/core'
 import { tAddress } from '@oogabooga/core/elysia'
-import type { Token } from '@oogabooga/graph'
+import type { Token } from '@oogabooga/graph/currency'
 import { Elysia, t } from 'elysia'
 import type { Address } from 'viem'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 
 export const token = new Elysia()
   .decorate({

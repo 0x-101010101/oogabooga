@@ -1,8 +1,10 @@
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
+import type { ChainId } from '@oogabooga/graph/chain'
+import type { RouterConfig } from '@oogabooga/graph/config'
+import type { Type } from '@oogabooga/graph/currency'
 import {
-  type ChainId,
   type ChainLiquidityProviders,
   type CompetitorOutcomes,
   competitorOutcomesSchema,
@@ -18,9 +20,7 @@ import {
   type RouteSuccess,
   type RouteSuccessWithExecution,
   serializePoolsBinary,
-  type Type,
-} from '@oogabooga/graph'
-import type { RouterConfig } from '@oogabooga/graph/config'
+} from '@oogabooga/graph/router'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
 import type { Address } from 'viem'

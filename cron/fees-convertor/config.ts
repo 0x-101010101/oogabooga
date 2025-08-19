@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase, zEVMPrivateKey } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { Address } from 'viem'
 
 const FEE_CONVERTOR_SUPPORTED_CHAIN_IDS = [

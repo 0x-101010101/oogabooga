@@ -21,7 +21,7 @@ export default defineConfig({
       ],
     },
     environment: 'node',
-    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+    include: ['../**/*.test.ts', 'test/**/*.test.ts'],
     setupFiles: [join(__dirname, './setupFiles.ts')],
     globalSetup: [join(__dirname, './globalSetup.ts')],
     testTimeout: 10_000,

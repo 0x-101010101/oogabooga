@@ -1,6 +1,6 @@
-import { getStaticProviderCount } from '@oogabooga/graph'
+import { getStaticProviderCount } from '@oogabooga/graph/router'
 import { Elysia } from 'elysia'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 import { extractorChainIdQuery } from './schema'
 
 export const integrations = new Elysia().decorate({ extractor }).get(

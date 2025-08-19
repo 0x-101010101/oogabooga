@@ -1,4 +1,4 @@
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { IBERA, Native } from '../../src/currency'
 import SingleSideLiquidity from '../../src/error/SingleSideLiquidityError'
@@ -8,7 +8,7 @@ import { isApproximatelyEqual } from './utils'
 const chainId = 80094
 const native = Native.onChain(80094)
 const nativeRToken: RToken = {
-  address: '',
+  address: zeroAddress,
   name: native.name,
   symbol: native.symbol,
   chainId: chainId,

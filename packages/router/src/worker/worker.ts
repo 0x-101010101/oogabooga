@@ -1,12 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
+import type { ChainId } from '@oogabooga/graph/chain'
+import { formatToken } from '@oogabooga/graph/currency'
 import {
-  type ChainId,
   deserializePoolsBinary,
-  formatToken,
   NativeWrapProvider,
   type PoolCode,
   Router,
-} from '@oogabooga/graph'
+} from '@oogabooga/graph/router'
 import type { RPool } from '@oogabooga/graph/tines'
 import type {
   OBRouteResult,

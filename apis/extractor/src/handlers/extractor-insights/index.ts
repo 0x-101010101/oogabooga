@@ -1,8 +1,8 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { _ } from '@oogabooga/core/radash'
-import { tLiquidityProvidersSchema } from '@oogabooga/graph'
+import { tLiquidityProvidersSchema } from '@oogabooga/graph/router'
 import { CHAIN_ID } from '../../config'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 
 export const extractorInsights = new Elysia()
   .get('/extractor-insights', () => {

@@ -7,17 +7,13 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
-import {
-  ChainId,
-  type ChainLiquidityProviders,
-  MarginalPoolCode,
-  type Token,
-} from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
+import type { Token } from '@oogabooga/graph/currency'
+import type { ChainLiquidityProviders } from '@oogabooga/graph/router'
+import { MarginalPoolCode } from '@oogabooga/graph/router'
 import type { RToken } from '@oogabooga/graph/tines'
 import { MarginalRPool } from '@oogabooga/graph/tines'
 import { Address as zAddress } from 'abitype/zod'
-import type { EventType } from 'src/Bex'
-import { PermanentCache } from 'src/PermanentCache'
 import {
   type Address,
   decodeEventLog,
@@ -25,8 +21,10 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType } from '../Bex'
 import type { LogFilter2 } from '../LogFilter2'
 import { MultiCallAggregator } from '../MulticallAggregator'
+import { PermanentCache } from '../PermanentCache'
 import { TokenManager } from '../TokenManager'
 import { MarginalEventAbi } from './MarginalEvent.abi'
 import { MARGINAL_POOL_ABI } from './MarginalPool.abi'

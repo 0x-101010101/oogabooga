@@ -1,4 +1,4 @@
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { RouterConfig } from '@oogabooga/graph/config'
 import { getAddress, parseEther } from 'viem'
 import { berachainTestnetbArtio } from 'viem/chains'
@@ -80,10 +80,7 @@ export const sourceChainConfigs = {
       genesisCycleStartTime: 1744552678,
     },
   },
-} as const satisfies Record<
-  NodeEnv,
-  Record<SupportedChainId, SourceChainConfig>
->
+} as Record<NodeEnv, Record<SupportedChainId, SourceChainConfig>>
 
 export const commonConfigs = {
   local: {
@@ -122,10 +119,7 @@ export const commonConfigs = {
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
-} as const satisfies Record<
-  NodeEnv,
-  Record<CommonConfigSupportedChainId, CommonConfig>
->
+} as Record<NodeEnv, Record<CommonConfigSupportedChainId, CommonConfig>>
 
 export const feeRelayerConfigs = {
   local: {
@@ -143,10 +137,7 @@ export const feeRelayerConfigs = {
       remoteFeeManager: '0xc19D4b0F5029806890CCD43665fe9cDb8e8ED7d9',
     },
   },
-} as const satisfies Record<
-  NodeEnv,
-  Record<FeeRelayerChainId, FeeRelayerConfig>
->
+} as Record<NodeEnv, Record<FeeRelayerChainId, FeeRelayerConfig>>
 
 const nonProdRouterConfig = {
   [ChainId.BERACHAIN]: {
@@ -238,4 +229,4 @@ export const routerConfig = {
   local: nonProdRouterConfig,
   development: nonProdRouterConfig,
   production: prodRouterConfig,
-} as const satisfies Record<NodeEnv, Record<ChainId, RouterConfig>>
+} as Record<NodeEnv, Record<ChainId, RouterConfig>>

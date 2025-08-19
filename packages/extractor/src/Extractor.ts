@@ -1143,15 +1143,6 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
       }
 
-      if (this.extractorHyperBrick) {
-        const { prefetched } =
-          this.extractorHyperBrick.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-      }
-
       if (this.extractorBalancerV3StablePool) {
         const { prefetched, fetching } =
           this.extractorBalancerV3StablePool.getPoolsBetweenTokenSets(

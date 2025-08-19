@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { Elysia } from 'elysia'
 import { CHAIN_ID, REQUESTED_PAIRS_SERIALIZATION_INTERVAL } from '../../config'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 
 let lastPairs: { tokens: string[]; pairs: Record<number, number[]> } = {
   tokens: [],

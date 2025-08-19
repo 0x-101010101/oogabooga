@@ -1,7 +1,6 @@
 import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { AbiEvent, Address } from 'abitype'
-import type { BlockEmitter } from 'src'
 import {
   type Block,
   encodeEventTopics,
@@ -10,6 +9,7 @@ import {
   type PublicClient,
   type WatchBlocksReturnType,
 } from 'viem'
+import type { BlockEmitter } from '../'
 import { repeatAsync } from './Utils'
 
 export enum LogFilterType {

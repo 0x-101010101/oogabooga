@@ -5,7 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { isAddressEqual, zeroAddress } from 'viem'
 import type { AggregatorSupportedChainId } from '../../config'
 import type {

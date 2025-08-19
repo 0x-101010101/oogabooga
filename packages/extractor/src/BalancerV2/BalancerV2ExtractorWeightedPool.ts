@@ -18,10 +18,10 @@ import {
   type WeightedPoolCoreConstructorParams,
   WeightedRPool,
 } from '@oogabooga/graph/tines'
-import type { EventType } from 'src'
-import type { LogFilter2 } from 'src/LogFilter2'
-import type { TokenManager } from 'src/TokenManager'
 import { type Address, decodeEventLog, type Log, type PublicClient } from 'viem'
+import type { EventType } from '../'
+import type { LogFilter2 } from '../LogFilter2'
+import type { TokenManager } from '../TokenManager'
 import { BALANCERV2_BASE_POOL_ABI } from './abi/BalancerV2BasePool.abi'
 import { WeightedPoolAbi } from './abi/BalancerV2Event.abi'
 import { BALANCERV2_VAULT_ABI } from './abi/BalancerV2Vault.abi'

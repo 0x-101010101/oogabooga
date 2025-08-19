@@ -9,7 +9,6 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { containsToken, NablaPoolCode, type Token } from '@oogabooga/graph'
 import { NablaPoolCore, type NablaPoolState } from '@oogabooga/graph/tines'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -20,6 +19,7 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../'
 
 import {
   NablaCurveAbiItems,

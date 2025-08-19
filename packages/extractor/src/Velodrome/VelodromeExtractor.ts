@@ -6,14 +6,9 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import {
-  computeVelodromePoolAddress,
-  type Token,
-  VelodromePoolCode,
-} from '@oogabooga/graph'
-import type { EventType, LogFilter2 } from 'src'
-import { PermanentCache } from 'src/PermanentCache'
-import type { TokenManager } from 'src/TokenManager'
+import type { Token } from '@oogabooga/graph/currency'
+import { computeVelodromePoolAddress } from '@oogabooga/graph/pool'
+import { VelodromePoolCode } from '@oogabooga/graph/router'
 import {
   type Address,
   decodeEventLog,
@@ -21,6 +16,9 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2 } from '..'
+import { PermanentCache } from '../PermanentCache'
+import type { TokenManager } from '../TokenManager'
 import { VelodromeFactoryAbi } from './abi/VelodromeFactory.abi'
 import { VelodromeFactoryGlobalFeeAbi } from './abi/VelodromeFactoryGlobalFee.abi'
 import { VelodromePoolAbi } from './abi/VelodromePool.abi'

@@ -1,7 +1,7 @@
 import { safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { coreSchema } from '@oogabooga/database'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { sleep } from 'bun'
 import { DateTime } from 'luxon'
 import { getAssetVolume, getPriceAndVolume } from '..'

@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
-import { computeSushiSwapV2PoolAddress } from '@oogabooga/graph'
 import { uniswapV2PairAbi } from '@oogabooga/graph/abi'
 import type { Token } from '@oogabooga/graph/currency'
+import { computeSushiSwapV2PoolAddress } from '@oogabooga/graph/pool'
 import {
   type ChainLiquidityProviders,
   ConstantProductPoolCode,

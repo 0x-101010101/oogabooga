@@ -1,12 +1,11 @@
 import { logger } from '@oogabooga/core/logger'
+import type { Token } from '@oogabooga/graph/currency'
 import {
-  type ChainLiquidityProviders,
   computeRamsesPoolAddress,
   computeSushiSwapV3PoolAddress,
   computeUniV3ClonePoolAddress,
-  type PoolCode,
-} from '@oogabooga/graph'
-import type { Token } from '@oogabooga/graph/currency'
+} from '@oogabooga/graph/pool'
+import type { ChainLiquidityProviders, PoolCode } from '@oogabooga/graph/router'
 import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Factory.sol/UniswapV3Factory.json' with {
   type: 'json',
 }

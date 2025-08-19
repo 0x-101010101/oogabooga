@@ -1,6 +1,6 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { Address as zAddress } from 'abitype/zod'
 import type { Address } from 'viem'
 

@@ -1,5 +1,5 @@
-import { KHypeEventsAbi } from 'src/Khype/KhypeEvents'
 import { getAbiItem } from 'viem'
+import { KHypeEventsAbi } from '../Khype/KhypeEvents'
 import { valantisProtocolAbi } from './abi/soverign-factory.abi'
 import { valantisSoverignPoolAbi } from './abi/soverign-pool.abi'
 import { valantisStexAmmAbi } from './abi/stex-amm.abi'

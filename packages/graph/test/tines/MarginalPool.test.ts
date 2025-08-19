@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import type { RToken } from '../../src/tines'
 import { MarginalRPool } from '../../src/tines/MarginalPool'
 
-const BeraticToken = {
+const BeraticToken: RToken = {
   name: 'BEARTIC',
   symbol: 'BEARTIC',
   address: '0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
@@ -10,7 +11,7 @@ const BeraticToken = {
   tokenId: '80094_0x1E94a8ceE3E5bD97e0cD933B8F8537fC3Db4FcE7',
 }
 
-const WberaToken = {
+const WberaToken: RToken = {
   name: 'WBERA',
   symbol: 'WBERA',
   address: '0x7507c1dc16935B82698e4C63f2746A2fCf994dF8',

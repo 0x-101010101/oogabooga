@@ -4,8 +4,8 @@ import type {
   ValantisPoolCode,
 } from '@oogabooga/graph'
 import type { ValantisV2ChainId } from '@oogabooga/graph/config'
-import type { FactoryValantis, LogFilter2, TokenManager } from 'src'
 import type { PublicClient } from 'viem'
+import type { FactoryValantis, LogFilter2, TokenManager } from '../'
 import { ValantisKHypeTracker } from './PoolTrackers/ValantisKypeTracker'
 import { ValantisSTHypeTracker } from './PoolTrackers/ValantisSTHypeTracker'
 

@@ -5,9 +5,9 @@ import {
   ValantisPoolType,
   type ValantisSTHypeState,
 } from '@oogabooga/graph/tines'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import type { PublicClient } from 'viem'
 import { decodeEventLog, type Log } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../../'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,

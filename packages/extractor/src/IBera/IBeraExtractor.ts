@@ -12,12 +12,6 @@ import {
   type Token,
 } from '@oogabooga/graph'
 import { IBeraRPool, type RToken } from '@oogabooga/graph/tines'
-import type {
-  EventsPendingPatch,
-  EventType,
-  LogFilter2,
-  TokenManager,
-} from 'src'
 import invariant from 'tiny-invariant'
 import {
   decodeEventLog,
@@ -25,6 +19,12 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type {
+  EventsPendingPatch,
+  EventType,
+  LogFilter2,
+  TokenManager,
+} from '../'
 import { IBeraAbi } from './IBeraAbi'
 import { IBeraEvents } from './IBeraEvents'
 import { IBeraFeeReceivorAbi } from './IBeraFeeReceivorAbi'

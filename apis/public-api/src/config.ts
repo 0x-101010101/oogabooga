@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import {
   type ExtractorSupportedChainId,
   isOBRouterSupportedChainId,

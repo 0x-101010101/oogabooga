@@ -1,16 +1,14 @@
 import { AddressMap, multicallWithBlock } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { HyperBrickPoolCode, type Token } from '@oogabooga/graph'
+import type { Token } from '@oogabooga/graph/currency'
+import { HyperBrickPoolCode } from '@oogabooga/graph/router'
 import {
   type BinMap,
   HyperBrickRPool,
   type RToken,
 } from '@oogabooga/graph/tines'
 import { sleep } from 'bun'
-import type { EventType } from 'src/Bex/types.js'
-import { Counter } from 'src/Counter.js'
-import { OBReaderAbi } from 'src/OBReader.abi.js'
 import {
   type Address,
   decodeEventLog,
@@ -19,7 +17,10 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType } from '../Bex/types'
+import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { OBReaderAbi } from '../OBReader.abi'
 import { PermanentCache } from '../PermanentCache.js'
 import type { TokenManager } from '../TokenManager.js'
 import { hyperBrickFactoryAbi } from './abi/HyperBrickFactory.abi.js'
@@ -585,34 +586,6 @@ export class HyperBrickExtractor {
       token1,
       address: pool,
       factory: this.factory.factory,
-    }
-  }
-
-  getPoolsBetweenTokenSets(
-    tokensUnique1: Token[],
-    tokensUnique2: Token[],
-  ): {
-    prefetched: HyperBrickPoolCode[]
-    fetching: Promise<HyperBrickPoolCode | undefined>[]
-  } {
-    const prefetched: HyperBrickPoolCode[] = []
-    const fetching: Promise<HyperBrickPoolCode | undefined>[] = []
-
-    // for (let i = 0; i < tokensUnique1.length; ++i) {
-    //   const t0 = tokensUnique1[i]
-    //   this.tokenManager.findToken(t0.address as Address)
-    //   for (let j = 0; j < tokensUnique2.length; ++j) {
-    //     const t1 = tokensUnique2[j]
-    //     for (const binStep of this.factory.binSteps) {
-    //       const poolCode = this.getPoolForTokenPair(t0, t1, binStep)
-    //       if (poolCode instanceof Promise) fetching.push(poolCode)
-    //       else if (poolCode !== undefined) prefetched.push(poolCode)
-    //     }
-    //   }
-    // }
-    return {
-      prefetched,
-      fetching,
     }
   }
 

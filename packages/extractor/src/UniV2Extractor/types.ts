@@ -1,4 +1,5 @@
-import { ChainId, type ConstantProductPoolCode } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
+import type { ConstantProductPoolCode } from '@oogabooga/graph/router'
 import type { Address } from 'abitype'
 
 export const UniV2SupportedChainIds = [

@@ -1,21 +1,21 @@
 import { AddressMap, multicallWithBlock } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
+import type { Token } from '@oogabooga/graph/currency'
 import {
   type ChainLiquidityProviders,
   ERC4626PoolCode,
-  type Token,
-} from '@oogabooga/graph'
+} from '@oogabooga/graph/router'
 import {
   ERC4626RPool,
   type ERC4626SupportedDirection,
 } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { BlockEmitter } from 'src'
-import { OBReaderAbi } from 'src/OBReader.abi'
-import type { TokenManager } from 'src/TokenManager'
 import invariant from 'tiny-invariant'
 import type { PublicClient } from 'viem'
+import type { BlockEmitter } from '..'
+import { OBReaderAbi } from '../OBReader.abi'
+import type { TokenManager } from '../TokenManager'
 
 export type VaultMetadata = {
   address: Address

@@ -1,5 +1,6 @@
-import type { Address } from 'viem'
+import { type Address, getAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
+import type { RouterConfig } from '../../src/config/router-config-types.js'
 import {
   ConstantProductRPool,
   closeValues,
@@ -13,6 +14,17 @@ import {
 import { defaultRouterConfig } from './utils.js'
 
 const gasPrice = 1 * 200 * 1e-9
+
+const MOCK_ROUTER_CONFIG: RouterConfig = {
+  blacklistPools: [
+    '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+    '0x71651368C85916710C4CB6E464a456c4e00273e8',
+    '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+  ].map((x) => getAddress(x)),
+  gasLimit: undefined,
+  gasMargin: 40,
+  newPricing: false,
+}
 
 function getPool(
   tokens: RToken[],
@@ -30,6 +42,8 @@ function getPool(
     fee,
     getBigInt(reserve),
     getBigInt(Math.round(reserve / (price[t1] / price[t0]) - imbalance)),
+    0,
+    0,
   )
 }
 
@@ -37,7 +51,7 @@ function getPool(
 const price = [1, 1, 1, 1, 1]
 const tokens = price.map((_, i) => ({
   name: `${i + 1}`,
-  address: `token_addres ${i + 1}`,
+  address: `0xtoken_addres ${i + 1}` as Address,
   symbol: `${i + 1}`,
   decimals: 18,
 }))
@@ -77,6 +91,7 @@ function checkExactOut(
     resOut.amountOut,
     poolList,
     tokenBase,
+    MOCK_ROUTER_CONFIG,
     gasPrice,
   )
 

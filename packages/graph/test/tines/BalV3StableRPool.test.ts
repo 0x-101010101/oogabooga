@@ -68,8 +68,8 @@ function createBalV3StableRPoolsForTest(
           core,
           i,
           j,
-          routeGasEstimates.BALANCER_V3_STABLE_BUY,
-          routeGasEstimates.BALANCER_V3_STABLE_SELL,
+          routeGasEstimates.BALANCER_V3_STABLE_SWAP,
+          routeGasEstimates.BALANCER_V3_STABLE_SWAP,
         ),
       )
     }
@@ -153,7 +153,7 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
     const amountIn = 1e18
     const result = pools[0].calcOutByIn(amountIn, true)
 
-    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_BUY)
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
     expect(isApproximatelyEqual(result.out, 999447890446473508n, error)).toBe(
       true,
     )
@@ -163,7 +163,7 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
     const amountIn = 1e18 // 1 mcUSR (18 decimals)
     const result = pools[0].calcOutByIn(amountIn, false)
 
-    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_BUY)
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
     expect(isApproximatelyEqual(result.out, 1000452353380080597n, error)).toBe(
       true,
     )
@@ -173,7 +173,7 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
     const amountOut = Number(1000452353380080597n) // Want 1 mcUSR out
     const result = pools[0].calcInByOut(amountOut, false)
 
-    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SELL)
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
 
     expect(isApproximatelyEqual(result.inp, 999965964952994836n, 1e-4)).toBe(
       true,
@@ -184,7 +184,7 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
     const amountOut = Number(999447890446473508n) // Want 1 MC_USDT out
     const result = pools[0].calcInByOut(amountOut, true)
 
-    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SELL)
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
     expect(isApproximatelyEqual(result.inp, 1000034044601116270n, 1e-4)).toBe(
       true,
     ) // precision a bit low

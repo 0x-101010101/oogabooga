@@ -17,7 +17,13 @@
       "persistent": true
     },
     "build": {
-      "outputs": [".next/**/*", "!.next/cache/**", ".vercel/**/*", "dist/**/*"],
+      "outputs": [
+        ".next/**/*",
+        "!.next/cache/**",
+        ".vercel/**/*",
+        "dist/**/*",
+        "types/**/*"
+      ],
       "dependsOn": ["^build", "^generate"],
       "env": [
         "ALCHEMY_ID",

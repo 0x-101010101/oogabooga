@@ -1,6 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
-import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { STABLES } from '@oogabooga/graph/config'
+import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph/currency'
 import { getTokenPriceReasoning, type RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import { CHAIN_ID } from '../../config.js'

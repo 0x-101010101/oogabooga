@@ -1,4 +1,4 @@
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import { getExtractorClient } from '../config'
 

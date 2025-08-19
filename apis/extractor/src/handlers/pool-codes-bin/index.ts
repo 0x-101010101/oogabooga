@@ -8,7 +8,7 @@ import {
   serializePoolsBinary,
 } from '@oogabooga/graph/router'
 import { CHAIN_ID, POOLS_SERIALIZATION_INTERVAL } from '../../config'
-import extractor from '../../extractor'
+import { extractor } from '../../extractor'
 import { querySchema } from './schema'
 
 const MIN_STATE_UPDATE_INTERVAL = 2_000

@@ -14,13 +14,13 @@ import {
   type RToken,
 } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import type { EventType, LogFilter2, TokenManager } from 'src'
 import {
   decodeEventLog,
   isAddressEqual,
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType, LogFilter2, TokenManager } from '../'
 import { ObricEvents } from './ObricEvents'
 import { OBRIC_POOL_ABI } from './ObricPool.abi'
 import { OBRIC_REGISTRY_ABI } from './ObricRegistry.abi'

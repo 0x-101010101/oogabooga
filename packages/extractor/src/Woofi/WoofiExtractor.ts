@@ -3,7 +3,6 @@ import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { WooFiPoolCode } from '@oogabooga/graph/router'
 import { WoofiPoolCore } from '@oogabooga/graph/tines'
-import type { EventType } from 'src/Bex/types.js'
 import {
   type Address,
   decodeEventLog,
@@ -12,6 +11,7 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import type { EventType } from '../Bex/types.js'
 import type { IExtractor } from '../IExtractor.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import type { TokenManager } from '../TokenManager.js'

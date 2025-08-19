@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 import { TokenService } from '@oogabooga/tokens'
 import { publicClients } from '../config'
 

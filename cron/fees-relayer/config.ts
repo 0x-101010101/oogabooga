@@ -1,6 +1,6 @@
 import { getEnvVarsWithBase, zEVMPrivateKey } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph'
+import { ChainId } from '@oogabooga/graph/chain'
 
 const FEE_RELAYER_SUPPORTED_CHAIN_IDS = [ChainId.HYPER_EVM] as const
 
