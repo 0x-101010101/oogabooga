@@ -176,7 +176,7 @@ export async function calculatePriceImpact(
   const executionPrice =
     Number(normalizedAmountOut) / Number(normalizedAmountIn)
 
-  const priceImpact = (executionPrice - spotPrice) / spotPrice
+  const priceImpact = (spotPrice - executionPrice) / spotPrice
 
   return priceImpact
 }
