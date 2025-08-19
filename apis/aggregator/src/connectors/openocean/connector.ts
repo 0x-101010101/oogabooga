@@ -33,89 +33,6 @@ export class OpenOceanConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    // If 'to' param is provided, call swap endpoint; otherwise call quote endpoint
-    if (params.to) {
-      return this.getSwap(params)
-    }
-    return this.getQuote(params)
-  }
-
-  private async getQuote(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, maxSlippage } = params
-
-    const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
-
-    if (tokenInDecimals === null) {
-      const msg = `Failed to get decimals for token: ${tokenIn}`
-      logger.error(msg, null, {
-        tokenIn,
-      })
-      return safeError(new Error(msg))
-    }
-    const [errGas, respGas] = await safeTimeoutPromise(
-      this.gasAPIClient.gas['gas-price'].get({
-        query: {
-          chainId: this.chain,
-        },
-      }),
-      GAS_FETCH_TIMEOUT,
-    )
-
-    if (errGas || respGas.error) {
-      logger.error(
-        `[${this.name}]: Failed to fetch gas price`,
-        errGas || new Error(respGas.error?.value),
-        {
-          chainId: this.chain,
-        },
-      )
-
-      return safeError(errGas || new Error(respGas.error?.value))
-    }
-
-    const queryParams = new URLSearchParams({
-      inTokenAddress: tokenIn,
-      outTokenAddress: tokenOut,
-      amount: formatUnits(amount, tokenInDecimals),
-      slippage: (maxSlippage * 100).toString(),
-      gasPrice: respGas.data.gasPrice.toString(),
-    })
-
-    const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/quote?${queryParams}`
-    logger.debug(`[${this.name}]: Making request to ${requestUrl}`)
-
-    const [err, res] = await reliableFetchJson(
-      openOceanQuoteResponseSchema,
-      new Request(requestUrl),
-      undefined,
-      DEFAULT_TIMEOUT,
-    )
-
-    if (err || res.code !== 200 || !res.data) {
-      const result = `[${this.name}]: Quote request failed`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        error: err,
-      })
-      return safeError(err || new Error('OpenOcean quote request failed'))
-    }
-
-    return safeResult({
-      status: 'Success',
-      amountIn: BigInt(res.data.inAmount),
-      amountOut: BigInt(res.data.outAmount),
-      fee: 0n,
-      aggregator: this.name,
-    })
-  }
-
-  private async getSwap(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, to, maxSlippage } = params
     const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenIn)
 
@@ -179,14 +96,20 @@ export class OpenOceanConnector implements AggregatorConnector {
       return safeError(err || new Error('OpenOcean swap request failed'))
     }
 
+    if (!res.data.to || !res.data.data) {
+      return safeError(new Error('No execution data found'))
+    }
+
     return safeResult({
       status: 'Success',
       amountIn: BigInt(res.data.inAmount),
       amountOut: BigInt(res.data.outAmount),
       fee: 0n,
-      value: res.data.value,
-      internalRouterAddr: res.data.to,
-      internalCalldata: res.data.data,
+      value: res.data.value ?? 0n,
+      internalData: {
+        internalRouterAddr: res.data.to,
+        internalCalldata: res.data.data,
+      },
       aggregator: this.name,
     })
   }

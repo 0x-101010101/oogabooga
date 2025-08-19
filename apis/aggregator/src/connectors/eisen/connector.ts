@@ -79,8 +79,10 @@ export class EisenConnector implements AggregatorConnector {
       amountIn: result.estimate.fromAmount,
       amountOut: result.estimate.toAmount,
       fee: totalFee,
-      internalRouterAddr: result.transactionRequest.to,
-      internalCalldata: result.transactionRequest.data,
+      internalData: {
+        internalRouterAddr: result.transactionRequest.to,
+        internalCalldata: result.transactionRequest.data,
+      },
       value: result.transactionRequest.value,
       aggregator: this.name,
     })

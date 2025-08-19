@@ -111,24 +111,21 @@ export class LiFiConnector implements AggregatorConnector {
         quote = bestRoute.steps[0]
       }
 
+      if (!quote.transactionRequest) {
+        return safeError(new Error('No transaction request found'))
+      }
+
       const response: SwapQuoteResponse = {
         status: 'Success',
         amountIn: BigInt(quote.action.fromAmount),
         amountOut: BigInt(quote.estimate?.toAmount || '0'),
         fee: 0n,
         aggregator: this.name,
-        value: quote.transactionRequest?.value
-          ? BigInt(quote.transactionRequest.value)
-          : 0n,
-      }
-
-      logger.debug(
-        `[${this.name}]: routerAddr: ${quote.transactionRequest?.to}`,
-      )
-
-      if (to && quote.transactionRequest) {
-        response.internalRouterAddr = quote.transactionRequest.to as Address
-        response.internalCalldata = quote.transactionRequest.data as Hex
+        value: BigInt(quote.transactionRequest.value ?? 0n),
+        internalData: {
+          internalRouterAddr: quote.transactionRequest.to as Address,
+          internalCalldata: quote.transactionRequest.data as Hex,
+        },
       }
 
       return safeResult(response)

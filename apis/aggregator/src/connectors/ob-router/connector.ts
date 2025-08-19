@@ -67,41 +67,36 @@ export class OBRouterConnector implements AggregatorConnector {
         blockNumber: swapData.blockNumber,
       })
     }
-    const result = {
+
+    if (!swapData.hasExecutionParams) {
+      return safeError(new Error('No execution params found'))
+    }
+
+    return safeResult({
       aggregator: this.name,
       status: 'Success',
       amountIn: BigInt(swapData.amountIn),
       amountOut: BigInt(swapData.assumedAmountOut),
       fee: BigInt(swapData.amountOutFee),
-    } satisfies SwapQuoteResponse
-
-    if (swapData.hasExecutionParams) {
-      return safeResult({
-        ...result,
-        value: swapData.routerParams.value
-          ? BigInt(swapData.routerParams.value)
-          : 0n,
+      value: swapData.routerParams.value
+        ? BigInt(swapData.routerParams.value)
+        : 0n,
+      internalData: {
         internalRouterAddr: swapData.routerAddr,
-        oogaCalldata: {
-          referralCode: swapData.routerParams.referralCode,
-          swapTokenInfo: {
-            inputToken: swapData.routerParams.swapTokenInfo.inputToken,
-            inputAmount: BigInt(
-              swapData.routerParams.swapTokenInfo.inputAmount,
-            ),
-            outputToken: swapData.routerParams.swapTokenInfo.outputToken,
-            outputQuote: BigInt(
-              swapData.routerParams.swapTokenInfo.outputQuote,
-            ),
-            outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
-            outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
-          },
-          pathDefinition: swapData.routerParams.pathDefinition as Hex,
-          executor: swapData.routerParams.executor,
+      },
+      oogaCalldata: {
+        referralCode: swapData.routerParams.referralCode,
+        swapTokenInfo: {
+          inputToken: swapData.routerParams.swapTokenInfo.inputToken,
+          inputAmount: BigInt(swapData.routerParams.swapTokenInfo.inputAmount),
+          outputToken: swapData.routerParams.swapTokenInfo.outputToken,
+          outputQuote: BigInt(swapData.routerParams.swapTokenInfo.outputQuote),
+          outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
+          outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
         },
-      })
-    }
-
-    return safeResult(result)
+        pathDefinition: swapData.routerParams.pathDefinition as Hex,
+        executor: swapData.routerParams.executor,
+      },
+    })
   }
 }

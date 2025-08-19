@@ -25,19 +25,8 @@ export class BebopConnector implements AggregatorConnector {
   constructor(readonly chain: BebopSupportedChainId) {}
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    // If 'to' param is provided, call swap endpoint; otherwise call quote endpoint
-    if (params.to) {
-      return this.getSwap(params)
-    }
-    return this.getQuote(params)
-  }
-
-  private async callBebopAPI(
-    params: SwapQuoteParams,
-    isSwap: boolean,
-  ): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, maxSlippage, to } = params
-    const takerAddress = isSwap ? to! : zeroAddress
+    const takerAddress = to
 
     const queryParams = new URLSearchParams({
       sell_tokens: isAddressEqual(tokenIn, zeroAddress)
@@ -60,8 +49,7 @@ export class BebopConnector implements AggregatorConnector {
     })
 
     const requestUrl = `${BEBOP_BASE_URL}/pmm/hyperevm/v3/quote?${queryParams}`
-    const operation = isSwap ? 'swap' : 'quote'
-    logger.debug(`[${this.name}]: Making ${operation} request to ${requestUrl}`)
+    logger.debug(`[${this.name}]: Making quote request to ${requestUrl}`)
 
     const [error, res] = await reliableFetchJson(
       bebopQuoteResponseSchema,
@@ -75,40 +63,17 @@ export class BebopConnector implements AggregatorConnector {
     )
 
     if (error) {
-      const result = `[${this.name}]: Error fetching ${operation}`
-      logger.error(result, error, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: takerAddress,
-        error,
-      })
       return safeError(error)
     }
 
     if (res.status !== 'SIG_SUCCESS') {
-      const result = `[${this.name}]: ${operation} request failed`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: takerAddress,
-        status: res.status,
-      })
-      return safeError(new Error(result))
+      return safeError(new Error(res.status))
     }
 
     // Extract the first buy token amount
     const buyTokenAddresses: Address[] = Object.keys(res.buyTokens) as Address[]
     if (buyTokenAddresses.length === 0) {
-      const result = `[${this.name}]: No buy tokens found in response`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: takerAddress,
-      })
-      return safeError(new Error(result))
+      return safeError(new Error('No buy tokens found in response'))
     }
 
     const buyTokenAddress = buyTokenAddresses[0]
@@ -119,30 +84,11 @@ export class BebopConnector implements AggregatorConnector {
       ]
 
     if (!buyToken) {
-      const result = `[${this.name}]: Buy token not found in response`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: takerAddress,
-      })
-      return safeError(new Error(result))
+      return safeError(new Error('Buy token not found in response'))
     }
 
     if (!sellToken) {
-      const result = `[${this.name}]: Sell token not found in response`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: takerAddress,
-      })
-      return safeError(new Error(result))
-    }
-
-    if (isSwap) {
-      logger.debug(`[${this.name}]: calldata: ${res.tx.data}`)
-      logger.debug(`[${this.name}]: router: ${res.tx.to}`)
+      return safeError(new Error('Sell token not found in response'))
     }
 
     return safeResult({
@@ -150,22 +96,12 @@ export class BebopConnector implements AggregatorConnector {
       amountIn: sellToken.amount,
       amountOut: buyToken.amount,
       fee: 0n,
-      internalRouterAddr: res.tx.to,
-      internalCalldata: res.tx.data,
+      internalData: {
+        internalRouterAddr: res.tx.to,
+        internalCalldata: res.tx.data,
+      },
       value: res.tx.value,
       aggregator: this.name,
     })
-  }
-
-  private async getQuote(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
-    return this.callBebopAPI(params, false)
-  }
-
-  private async getSwap(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
-    return this.callBebopAPI(params, true)
   }
 }

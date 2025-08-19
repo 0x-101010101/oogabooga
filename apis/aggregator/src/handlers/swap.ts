@@ -4,8 +4,8 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { encodeFunctionData, zeroAddress } from 'viem'
-import { CHAIN_ID } from '../config'
+import { encodeFunctionData } from 'viem'
+import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
 import {
   getConnector,
   isSuccessfulQuote,
@@ -46,7 +46,7 @@ export const swapHandler = new Elysia({
             amount,
             to:
               connector.name === 'oogaBooga'
-                ? to
+                ? (to ?? OOGA_DEPLOYER)
                 : OB_EXECUTOR_ADDRESS[CHAIN_ID],
             maxSlippage,
           }),
@@ -59,10 +59,7 @@ export const swapHandler = new Elysia({
 
     // Filter quotes that have execution data
     const quotesWithExecutionData: SuccessfulQuote[] = successfulQuotes.filter(
-      (quote) =>
-        (quote.aggregator === 'oogaBooga'
-          ? quote.oogaCalldata
-          : quote.internalCalldata) && quote.internalRouterAddr,
+      (quote) => quote.internalData,
     )
 
     if (quotesWithExecutionData.length === 0) {
@@ -82,12 +79,7 @@ export const swapHandler = new Elysia({
 
     // Encode calldata for each quote with execution data
     const quotesWithCalldata = quotesWithExecutionData
-      .filter(
-        (quote) =>
-          (quote.aggregator === 'oogaBooga'
-            ? quote.oogaCalldata
-            : quote.internalCalldata) && quote.internalRouterAddr,
-      )
+      .filter((quote) => quote.internalData)
       .map((quote): WrappedQuote | null => {
         try {
           const wrappedQuote = wrapQuoteCalldata({
@@ -95,7 +87,7 @@ export const swapHandler = new Elysia({
             quote,
             tokenIn,
             tokenOut,
-            to: to || zeroAddress,
+            to: to ?? OOGA_DEPLOYER,
             maxSlippage,
             competitorOneQuote,
             competitorTwoQuote,
@@ -111,13 +103,7 @@ export const swapHandler = new Elysia({
       await Promise.all(
         quotesWithCalldata.map(async (quote) => {
           const [simulationError, simulationResult] =
-            await simulateQuoteWithOutput(
-              quote,
-              tokenIn,
-              tokenOut,
-              amount,
-              to || zeroAddress,
-            )
+            await simulateQuoteWithOutput(quote, tokenIn, tokenOut, amount)
           if (simulationError) {
             return null
           }
@@ -135,8 +121,6 @@ export const swapHandler = new Elysia({
         const priceImpact = await calculatePriceImpact(quote, tokenIn, tokenOut)
         // TODO: calculate new outputMin
         if (quote.aggregator === 'oogaBooga') {
-          if (!quote.oogaCalldata) throw new Error('Missing oogaCalldata')
-
           return {
             ...quote,
             priceImpact,
@@ -173,8 +157,8 @@ export const swapHandler = new Elysia({
       // Filter out internalRouterAddr and internalCalldata when "to" is not provided
       return simulatedQuotesWithPriceImpact.map((quote) => {
         const {
-          routerAddr: _,
-          calldata: __,
+          routerAddr: ___,
+          calldata: ____,
           ...quoteWithoutExecutionData
         } = quote
         return {

@@ -67,8 +67,10 @@ export class HyperbloomConnector implements AggregatorConnector {
       amountOut: BigInt(res.buyAmount),
       fee: 0n,
       value: res.value,
-      internalRouterAddr: res.to,
-      internalCalldata: res.data,
+      internalData: {
+        internalRouterAddr: res.to,
+        internalCalldata: res.data,
+      },
       aggregator: this.name,
     })
   }

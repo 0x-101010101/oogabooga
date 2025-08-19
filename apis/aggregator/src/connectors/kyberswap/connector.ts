@@ -16,7 +16,6 @@ import type {
   SwapQuoteResponse,
 } from '../base'
 import {
-  type KyberSwapRoutesResponse,
   type KyberSwapSupportedChainId,
   kyberSwapBuildResponseSchema,
   kyberSwapRoutesResponseSchema,
@@ -36,18 +35,9 @@ export class KyberSwapConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    // If 'to' param is provided, call swap endpoint; otherwise call quote endpoint
-    if (params.to) {
-      return this.getSwap(params)
-    }
-    return this.getQuote(params)
-  }
+    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
 
-  private async getQuote(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount } = params
-    const queryParams = new URLSearchParams({
+    const routeQueryParams = new URLSearchParams({
       tokenIn: isAddressEqual(tokenIn, zeroAddress)
         ? NATIVE_TOKEN_ADDRESS
         : tokenIn,
@@ -59,7 +49,7 @@ export class KyberSwapConnector implements AggregatorConnector {
 
     const [err, res] = await reliableFetchJson(
       kyberSwapRoutesResponseSchema,
-      new Request(`${this.baseUrl}/routes?${queryParams}`, {
+      new Request(`${this.baseUrl}/routes?${routeQueryParams}`, {
         headers: {
           Accept: 'application/json',
           'x-client-id': 'oogabooga0608',
@@ -79,23 +69,7 @@ export class KyberSwapConnector implements AggregatorConnector {
       return safeError(err || new Error('KyberSwap quote request failed'))
     }
 
-    const routeRes = res as KyberSwapRoutesResponse
-    const { routeSummary } = routeRes.data
-
-    return safeResult({
-      status: 'Success',
-      amountIn: BigInt(routeSummary.amountIn),
-      amountOut: BigInt(routeSummary.amountOut),
-      value: routeSummary.value,
-      fee: 0n,
-      aggregator: this.name,
-    })
-  }
-
-  private async getSwap(
-    params: SwapQuoteParams,
-  ): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { routeSummary } = res.data
 
     // First get the route summary
     const queryParams = new URLSearchParams({
@@ -141,7 +115,7 @@ export class KyberSwapConnector implements AggregatorConnector {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          routeSummary: response.data.routeSummary,
+          routeSummary: routeSummary,
           slippageTolerance: maxSlippage * 10000, // Convert to basis points
           recipient: OB_EXECUTOR_ADDRESS[this.chainId],
         }),
@@ -170,8 +144,10 @@ export class KyberSwapConnector implements AggregatorConnector {
       amountOut: BigInt(buildData.amountOut),
       fee: 0n,
       value: buildData.transactionValue,
-      internalRouterAddr: buildData.routerAddress,
-      internalCalldata: buildData.data,
+      internalData: {
+        internalRouterAddr: buildData.routerAddress,
+        internalCalldata: buildData.data,
+      },
       aggregator: this.name,
     })
   }

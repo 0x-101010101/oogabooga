@@ -95,10 +95,12 @@ export class LiquidSwapConnector implements AggregatorConnector {
       amountIn: amount,
       amountOut: parseUnits(res.amountOut, tokenOutDecimals),
       fee: BigInt(totalFee),
-      internalRouterAddr: res.execution.to,
-      internalCalldata: res.execution.calldata,
       value: isAddressEqual(tokenIn, zeroAddress) ? amount : 0n,
       aggregator: this.name,
+      internalData: {
+        internalRouterAddr: res.execution.to,
+        internalCalldata: res.execution.calldata,
+      },
     })
   }
 }

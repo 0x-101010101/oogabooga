@@ -133,7 +133,6 @@ export async function simulateQuoteWithOutput(
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,
-  userAddress: Address,
 ): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
   try {
     const client = getPublicClient(CHAIN_ID, RPC_URL)
@@ -230,7 +229,6 @@ export async function simulateQuoteWithOutput(
       tokenIn,
       tokenOut,
       amountIn,
-      userAddress,
     })
 
     if (error instanceof Error) {

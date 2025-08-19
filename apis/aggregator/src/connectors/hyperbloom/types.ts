@@ -8,8 +8,8 @@ export const NATIVE_TOKEN_ADDRESS =
 
 export const hyperBloomQuoteResponseSchema = z.object({
   guaranteedPrice: z.string().optional(),
-  to: zAddress.optional(),
-  data: zHex.optional(),
+  to: zAddress,
+  data: zHex,
   price: z.string(),
   estimatedPriceImpact: z.string(),
   value: zBigInt,

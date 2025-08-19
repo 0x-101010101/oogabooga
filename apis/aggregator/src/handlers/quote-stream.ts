@@ -1,8 +1,7 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { zeroAddress } from 'viem'
-import { CHAIN_ID, GAS_MARGIN, GAS_TXN_CAP } from '../config'
+import { CHAIN_ID, GAS_MARGIN, GAS_TXN_CAP, OOGA_DEPLOYER } from '../config'
 import {
   getConnector,
   type SimulatedQuote,
@@ -60,7 +59,7 @@ async function fetchQuote(
     ...params,
     to:
       connector.name === 'oogaBooga'
-        ? params.to
+        ? (params.to ?? OOGA_DEPLOYER) // this is an address we control, in case some user funds get stuck
         : OB_EXECUTOR_ADDRESS[CHAIN_ID],
   })
 
@@ -86,7 +85,7 @@ async function createQuoteEvent(
       quote,
       tokenIn: params.tokenIn,
       tokenOut: params.tokenOut,
-      to: params.to || zeroAddress,
+      to: params.to ?? OOGA_DEPLOYER,
       maxSlippage: params.maxSlippage,
       competitorOneQuote: 0n,
       competitorTwoQuote: 0n,
@@ -97,7 +96,6 @@ async function createQuoteEvent(
       params.tokenIn,
       params.tokenOut,
       params.amount,
-      params.to || zeroAddress,
     )
 
     if (simulationError) {
@@ -139,8 +137,8 @@ async function createQuoteEvent(
     if (!params.to) {
       // Filter out internalRouterAddr and internalCalldata when "to" is not provided
       const {
-        routerAddr: _,
-        calldata: __,
+        routerAddr: ___,
+        calldata: ____,
         ...filteredQuote
       } = quoteWithPriceImpact
 

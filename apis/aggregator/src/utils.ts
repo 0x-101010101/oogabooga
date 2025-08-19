@@ -25,7 +25,7 @@ export const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
 
 export interface WrapCalldataParams {
   amountIn: bigint
-  quote: SuccessfulQuote & { priceImpact?: number }
+  quote: SuccessfulQuote
   tokenIn: Address
   tokenOut: Address
   to: Address
@@ -34,10 +34,13 @@ export interface WrapCalldataParams {
   competitorTwoQuote: bigint
 }
 
-export type WrappedQuote = SuccessfulQuote & {
+type DistributiveOmit<T, K extends PropertyKey> = T extends any
+  ? Omit<T, K>
+  : never
+
+export type WrappedQuote = DistributiveOmit<SuccessfulQuote, 'internalData'> & {
   routerAddr: Address
   calldata: Hex
-  priceImpact?: number
 }
 
 /**
@@ -57,18 +60,11 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     amountIn,
   } = params
 
-  // Check if quote has execution data
-  if (!quote.internalRouterAddr) {
-    throw new Error('Quote has no router address')
-  }
-
   // No need to wrap calldata for OBRouter
   if (quote.aggregator === 'oogaBooga') {
-    if (!quote.oogaCalldata) throw new Error('Ooga Quote has no swapTokenInfo')
-
     return {
       ...quote,
-      routerAddr: quote.internalRouterAddr,
+      routerAddr: quote.internalData.internalRouterAddr,
       calldata: encodeFunctionData({
         abi: OBRouterAbi,
         functionName: 'swap',
@@ -86,11 +82,9 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
           quote.oogaCalldata.referralCode,
         ],
       }),
-      priceImpact: quote.priceImpact,
     }
   }
 
-  if (!quote.internalCalldata) throw new Error('Quote has no internal calldata')
   if (quote.amountIn !== amountIn)
     throw new Error('Quote amountIn does not match amountIn')
 
@@ -119,8 +113,8 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
   const obRouterCalldata = routeFactory.createAggregatorSwapCalldata({
     tokenInfo: swapTokenInfo,
     outputToken: tokenOut,
-    aggregatorRouter: quote.internalRouterAddr,
-    aggregatorData: quote.internalCalldata,
+    aggregatorRouter: quote.internalData.internalRouterAddr,
+    aggregatorData: quote.internalData.internalCalldata,
     aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
     executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
     referralCode: DEFAULT_REFERRAL_CODE,
@@ -141,10 +135,6 @@ export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
     aggregator: quote.aggregator,
   }
 
-  if (quote.priceImpact) {
-    result.priceImpact = quote.priceImpact
-  }
-
   return result
 }
 
@@ -159,7 +149,7 @@ export async function calculatePriceImpact(
   quote: SimulatedQuote,
   tokenInAddress: Address,
   tokenOutAddress: Address,
-): Promise<number | null> {
+): Promise<number | undefined> {
   const tokenInSpotPrice = await priceCache.getPrice(tokenInAddress)
   const tokenOutSpotPrice = await priceCache.getPrice(tokenOutAddress)
 
@@ -172,7 +162,7 @@ export async function calculatePriceImpact(
     !tokenInDecimals ||
     !tokenOutDecimals
   ) {
-    return null
+    return undefined
   }
 
   const spotPrice = tokenInSpotPrice / tokenOutSpotPrice

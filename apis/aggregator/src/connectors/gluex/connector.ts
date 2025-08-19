@@ -32,14 +32,14 @@ export class GlueXConnector implements AggregatorConnector {
     this.pid = pid
   }
 
-  private getChainIdString(): string {
+  private getChainIdString(): 'berachain' | 'hyperevm' {
     switch (this.chainId) {
       case ChainId.BERACHAIN:
         return 'berachain'
       case ChainId.HYPER_EVM:
         return 'hyperevm'
       default:
-        throw new Error(`Unsupported chain id: ${this.chainId}`)
+        throw this.chainId satisfies never
     }
   }
 
@@ -100,8 +100,10 @@ export class GlueXConnector implements AggregatorConnector {
       amountIn: result.inputAmount,
       amountOut: result.outputAmount,
       fee: result.routingFee + result.partnerFee,
-      internalRouterAddr: result.router,
-      internalCalldata: result.calldata,
+      internalData: {
+        internalRouterAddr: result.router,
+        internalCalldata: result.calldata,
+      },
       value: result.value,
       aggregator: this.name,
     })
