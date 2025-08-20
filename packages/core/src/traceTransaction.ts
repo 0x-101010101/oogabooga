@@ -1,59 +1,12 @@
 import type { BaseError, Chain, Client, Hash, Transport } from 'viem'
 import { getTransactionError } from 'viem/utils'
-import type { RpcCallTrace } from './traceCall'
-
-export type TraceTransactionRpcSchema = {
-  Method: 'debug_traceTransaction'
-  Parameters:
-    | [Hash]
-    | [
-        Hash,
-        {
-          tracer?: 'callTracer' | 'prestateTracer' | '4byteTracer' | string
-          tracerConfig?: {
-            onlyTopCall?: boolean
-            withLog?: boolean
-            diffMode?: boolean
-            [key: string]: unknown
-          }
-        },
-      ]
-  ReturnType: RpcCallTrace | RpcPrestateTrace | Rpc4ByteTrace
-}
-
-export type RpcPrestateTrace = {
-  pre?: Record<
-    string,
-    {
-      balance?: string
-      nonce?: number
-      code?: string
-      storage?: Record<string, string>
-    }
-  >
-  post?: Record<
-    string,
-    {
-      balance?: string
-      nonce?: number
-      code?: string
-      storage?: Record<string, string>
-    }
-  >
-}
-
-export type Rpc4ByteTrace = Record<string, number>
-
-export type TraceTransactionParameters = {
-  hash: Hash
-  tracer?: 'callTracer' | 'prestateTracer' | '4byteTracer' | string
-  tracerConfig?: {
-    onlyTopCall?: boolean
-    withLog?: boolean
-    diffMode?: boolean
-    [key: string]: unknown
-  }
-}
+import type {
+  Rpc4ByteTrace,
+  RpcCallTrace,
+  RpcPrestateTrace,
+  TraceTransactionParameters,
+  TraceTransactionRpcSchema,
+} from './tracer-schema'
 
 /**
  * Traces a transaction that has already been executed.

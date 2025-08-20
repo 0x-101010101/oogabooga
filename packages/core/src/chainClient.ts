@@ -13,9 +13,12 @@ import {
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import * as chains from 'viem/chains'
-import { type TraceCallParameters, traceCall } from './traceCall'
+import { traceCall } from './traceCall'
+import type {
+  TraceCallParameters,
+  TraceTransactionParameters,
+} from './tracer-schema'
 import {
-  type TraceTransactionParameters,
   traceTransaction,
   traceTransaction4Byte,
   traceTransactionCalls,

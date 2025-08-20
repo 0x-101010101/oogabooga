@@ -12,7 +12,7 @@ import { encodeFunctionData, isAddressEqual } from 'viem/utils'
 import type { DebugClient } from './chainClient'
 import { toLowerCaseAddress } from './data-structures'
 import { type SafePromise, safeError, safeErrorStr, safeResult } from './safe'
-import type { PrestateTrace } from './traceCall'
+import type { PrestateTrace } from './tracer-schema'
 
 // Type for storage slot cache
 type TokenStorageSlots = {
