@@ -194,7 +194,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoryBrownFiV2: brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: factoryCurveV2(),
-    factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
+    factoryWoofi: factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
     factoryHyperBrick: factoryHyperBrick(),
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
