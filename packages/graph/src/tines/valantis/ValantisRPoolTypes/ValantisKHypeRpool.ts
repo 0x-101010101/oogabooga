@@ -178,8 +178,16 @@ export class ValantisKHypeRPool extends RPool {
     return this.reserve0
   }
 
-  override calcCurrentPriceWithoutFee(_direction: boolean): number {
-    return 1
+  override calcCurrentPriceWithoutFee(direction: boolean): number {
+    const r = this.exchangeRatio()
+    if (r === 0n) return 0
+
+    const q = r / this.ONE_ETHER
+    const rem = r % this.ONE_ETHER
+    const rFloat = Number(q) + Number(rem) / 1e18
+
+    if (rFloat === 0) return 0
+    return direction ? rFloat : 1 / rFloat
   }
 
   override uniqueID(): string {

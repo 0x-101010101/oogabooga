@@ -136,8 +136,18 @@ export class ValantisSTHypeRPool extends RPool {
     }
   }
 
-  override calcCurrentPriceWithoutFee(_direction: boolean): number {
-    return 1
+  override calcCurrentPriceWithoutFee(direction: boolean): number {
+    const unit = this.ONE_ETHER
+    const out = this.convertToToken1(unit)
+
+    if (out === 0n) return 0
+
+    const q = out / unit
+    const rem = out % unit
+    const r = Number(q) + Number(rem) / 1e18
+
+    if (r === 0) return 0
+    return direction ? r : 1 / r
   }
 
   override uniqueID(): string {

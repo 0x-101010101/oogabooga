@@ -1,6 +1,10 @@
 import { type Address, zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ValantisPoolType, ValantisSTHypeRPool } from '../../src/tines'
+import {
+  ValantisKHypeRPool,
+  ValantisPoolType,
+  ValantisSTHypeRPool,
+} from '../../src/tines'
 
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
@@ -77,5 +81,52 @@ describe('ValantisRPool STHYpe', () => {
   it('should calcInByOut token1->token0', () => {
     const value = pool.calcInByOut(1e18, false)
     expect(value.inp).toBe(1000000000000000000)
+  })
+})
+
+describe('ValantisRPool KHYpe', () => {
+  let pool: ValantisKHypeRPool
+
+  beforeEach(() => {
+    // Approx Block: Bera
+    4953450
+
+    pool = new ValantisKHypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 6),
+      token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
+      reserve0: 447314014742605162389413n,
+      reserve1: 447314014742605162389413n,
+      amountToken1LendingPool: 383971796742186704060975n,
+      minThresholdToken1: 10000000000000000000000n,
+      maxThresholdToken1: 674668323399406364856682n,
+      feeStepsBitwise: FEE_STEPS_BITWISE,
+      valantisPoolType: ValantisPoolType.kHype,
+      totalStaked: 26549645766895830000000000n,
+      totalClaimed: 108236862929146903603235n,
+      totalSlashing: 0n,
+      totalRewards: 25041092325259100000000n,
+      totalSupply: 26429040850893150875472393n,
+    })
+  })
+
+  it('should calcOutByIn token0->token1', () => {
+    const value = pool.calcOutByIn(1e18, true)
+    expect(value.out).toBe(1001315324503576300)
+  })
+
+  it('should calcOutByIn token1->token0', () => {
+    const value = pool.calcOutByIn(1e18, false)
+    expect(value.out).toBe(998586544647883100)
+  })
+
+  it('should calcInByOut token0->token1', () => {
+    const value = pool.calcInByOut(1e18, true)
+    expect(value.inp).toBe(998686403302347900)
+  })
+
+  it('should calcInByOut token1->token0', () => {
+    const value = pool.calcInByOut(1e18, false)
+    expect(value.inp).toBe(1001415456036026600)
   })
 })
