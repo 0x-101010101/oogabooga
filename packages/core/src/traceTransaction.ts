@@ -18,7 +18,7 @@ export type TraceTransactionRpcSchema = {
           }
         },
       ]
-  ReturnType: unknown // Can be RpcCallTrace, prestateTrace, or other formats depending on tracer
+  ReturnType: RpcCallTrace | RpcPrestateTrace | Rpc4ByteTrace
 }
 
 export type RpcPrestateTrace = {
