@@ -45,11 +45,11 @@ const AggregatorsRoute = ({
           <Aggregators />
         )
       }
-      containerClasses="min-w-[300px] max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px]"
+      containerClasses="min-w-[300px] max-w-[410px] lg:min-w-[400px] lg:max-w-[400px] xl:min-w-[460px] xl:max-w-[460px] h-full w-full"
       contentClasses="flex flex-col justify-center items-center border-b-0 pt-0 grow h-full w-full"
       header={isMobile ? 'Aggregators' : undefined}
       headerEndAdornment={
-        isMobile && onToggleView ? (
+        isMobile && onToggleView && !isUserOutOfTab ? (
           <MobileNavButton
             showSwapForm={showSwapForm}
             onToggle={onToggleView}

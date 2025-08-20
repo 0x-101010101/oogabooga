@@ -63,6 +63,7 @@ const SwapForm = ({
   const disableForm = useOBStore.use.disableForm()
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
+  const isLoadingTradeData = useOBStore.use.isLoadingTradeData()
 
   const {
     fromTokenUsdPrice,
@@ -127,7 +128,8 @@ const SwapForm = ({
       (gasEstimation.isFetching ||
         (!gasEstimation.isFetching && !gasEstimation.estimatedGasAmount))) ||
     (isSufficientAllowance && !!isTradeDataLoading) ||
-    isFetching
+    isFetching ||
+    isLoadingTradeData
 
   return (
     <>

@@ -31,7 +31,8 @@ const InfoTooltip = ({
 }: InfoTooltipProps) => {
   const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined)
 
-  const handleHoverTriggerClick = () => {
+  const handleHoverTriggerClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
     if (isOpen) {
       setIsOpen(undefined)
     } else {
@@ -48,7 +49,7 @@ const InfoTooltip = ({
             width: size ?? 20,
             lineHeight: `${size ?? 20}px`,
           }}
-          onClick={handleHoverTriggerClick}
+          onClick={(e) => handleHoverTriggerClick(e)}
           onMouseOut={() => setIsOpen(undefined)}
           className={imgClasses}
         >

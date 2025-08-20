@@ -1,5 +1,7 @@
 import type { AvatarComponent } from '@rainbow-me/rainbowkit'
 import Image from 'next/image'
+import { DEFAULT_CHAIN_ID } from '@/config/env'
+import { isBeraChain } from '@/lib/utils'
 
 const WalletAvatar: AvatarComponent = ({ ensImage, size }) => {
   return ensImage ? (
@@ -19,10 +21,14 @@ const WalletAvatar: AvatarComponent = ({ ensImage, size }) => {
       }}
     >
       <Image
-        src="/lucky-bera.png"
+        src={
+          isBeraChain(DEFAULT_CHAIN_ID)
+            ? '/lucky-bera.png'
+            : '/hl-lucky-bera.png'
+        }
         alt="Avatar"
-        width={size - 15}
-        height={size - 15}
+        width={isBeraChain(DEFAULT_CHAIN_ID) ? size - 15 : size}
+        height={isBeraChain(DEFAULT_CHAIN_ID) ? size - 15 : size}
       />
     </div>
   )

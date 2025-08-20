@@ -65,7 +65,7 @@ const SubmitSwapButton = ({
   )
 
   const swapButtonText = useMemo(() => {
-    if (!toTokenAmount) return 'No routes found'
+    if (!toTokenAmount && !isLoading) return 'No routes found'
 
     if (isEnoughBalance) {
       if (isSwapPossible) {
@@ -85,6 +85,7 @@ const SubmitSwapButton = ({
     fromToken.symbol,
     fromTokenAmount,
     toTokenAmount,
+    isLoading,
   ])
 
   const debouncedHandleClick = debounce(handleClick, 200)

@@ -183,7 +183,7 @@ const AggregatorsList = () => {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-2 h-full overflow-visible min-h-[480px] max-h-[480px] overflow-y-auto sankey-scrollbar">
+    <div className="w-full max-w-md mx-auto space-y-2 h-full overflow-visible min-h-[430px] max-h-[430px] xl:min-h-[447px] xl:max-h-[447px] overflow-y-auto sankey-scrollbar">
       {isLoadingTradeData ? (
         <div className="flex items-center justify-center h-full">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />

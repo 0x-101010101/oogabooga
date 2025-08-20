@@ -28,8 +28,13 @@ const Aggregators = () => {
   }
 
   return (
-    <div className="flex flex-col gap-2 pt-4">
-      {!isMobile && (
+    <div className="flex flex-col gap-2 pt-4 w-full">
+      {isMobile ? (
+        <p className="text-[13px] text-[#9DA7B5]">
+          The route with the highest net return after deducting transaction fees
+          is selected
+        </p>
+      ) : (
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-[20px]">Select Aggregator</h3>
