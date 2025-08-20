@@ -82,6 +82,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HyperBrick: 'HyperBrick',
     BalancerV3Stable: 'BalancerV3Stable',
     HyperExchange: 'HyperExchange',
+    HxFinance: 'HxFinance',
   },
 } as const
 

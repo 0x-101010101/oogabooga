@@ -761,10 +761,10 @@ export function factoryBalancerV3Stable(): FactoryBalancerV3 {
   }
 }
 
-export function factoryHyperExchange(): FactoryAlgebra {
+export function factoryHxFinance(): FactoryAlgebra {
   return {
     address: '0x41ba59415eC75AC4242dd157F2a7A282F1e75652',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperExchange,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HxFinance,
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
