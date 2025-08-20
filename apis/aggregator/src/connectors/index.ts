@@ -15,6 +15,7 @@ import { EisenConnector } from './eisen/connector'
 import { EnsoConnector } from './enso/connector'
 import { GlueXConnector } from './gluex/connector'
 import { HyperbloomConnector } from './hyperbloom/connector'
+import { HyperflowConnector } from './hyperflow/connector'
 import { KyberSwapConnector } from './kyberswap/connector'
 import { LiFiConnector } from './lifi/connector'
 import { LiquidSwapConnector } from './liquid-swap/connector'
@@ -43,6 +44,7 @@ export const CONNECTORS: Record<
     bebop: new BebopConnector(ChainId.HYPER_EVM),
     enso: new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
     eisen: new EisenConnector(ChainId.HYPER_EVM, EISEN_API_KEY),
+    hyperflow: new HyperflowConnector(),
   },
 }
 

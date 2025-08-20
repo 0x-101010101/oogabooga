@@ -75,6 +75,7 @@ export const AGGREGATOR_CODES = {
   GLUEX: 9,
   ENSO: 10,
   EISEN: 11,
+  HYPERFLOW: 12,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -88,6 +89,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   gluex: AGGREGATOR_CODES.GLUEX,
   enso: AGGREGATOR_CODES.ENSO,
   eisen: AGGREGATOR_CODES.EISEN,
+  hyperflow: AGGREGATOR_CODES.HYPERFLOW,
 }
 
 // Alias for the aggregator command code

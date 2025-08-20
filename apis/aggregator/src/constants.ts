@@ -7,6 +7,7 @@ export const OPEN_OCEAN_BASE_URL = 'https://open-api.openocean.finance/v4'
 export const BEBOP_BASE_URL = 'https://api.bebop.xyz'
 export const ENSO_BASE_URL = 'https://api.enso.finance'
 export const EISEN_BASE_URL = 'https://hiker.hetz-01.eisenfinance.com'
+export const HYPERFLOW_BASE_URL = 'https://ag-api.hyperflow.fun'
 
 export const aggregatorInfo: Record<
   AggregatorId,
@@ -61,5 +62,10 @@ export const aggregatorInfo: Record<
     id: 'eisen',
     displayName: 'Eisen',
     logoUrl: 'https://assets-agg.oogabooga.io/eisen.png',
+  },
+  hyperflow: {
+    id: 'hyperflow',
+    displayName: 'Hyperflow',
+    logoUrl: 'https://assets-agg.oogabooga.io/hyperflow.png',
   },
 }
