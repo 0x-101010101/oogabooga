@@ -285,5 +285,54 @@ export const quoteStreamHandler = new Elysia({
   },
   {
     query: querySwapSchema,
+    detail: {
+      tags: ['Aggregator'],
+      summary: 'Stream real-time swap quotes',
+      description:
+        'Establishes a Server-Sent Events (SSE) stream that provides real-time swap quotes from multiple aggregators. The stream emits various event types including connection status, quotes, errors, heartbeats, and completion notifications.',
+      responses: {
+        '200': {
+          description: 'SSE stream of quote events',
+          content: {
+            'text/event-stream': {
+              schema: {
+                type: 'string',
+                description:
+                  'Server-Sent Events formatted string containing quote data',
+                example:
+                  'event: connected\ndata: {"message":"Connected to quote stream","aggregators":["hyperBloom","oogaBooga"]}\n\n',
+              },
+              examples: {
+                connected: {
+                  summary: 'Connected event',
+                  value:
+                    'event: connected\ndata: {"message":"Connected to quote stream","aggregators":["hyperBloom","oogaBooga"]}\n\n',
+                },
+                quote: {
+                  summary: 'Quote event',
+                  value:
+                    'event: quote\ndata: {"aggregator":"hyperBloom","quote":{"status":"Success","amountIn":"1000000000000000000","amountOut":"2000000000000000000","fee":"5000000000000000","gas":"150000","routerAddr":"0x...","calldata":"0x...","simulationAmountOut":"2000000000000000000"},"timestamp":1699123456789}\n\n',
+                },
+                error: {
+                  summary: 'Error event',
+                  value:
+                    'event: error\ndata: {"aggregator":"hyperBloom","message":"Failed to fetch quote","timestamp":1699123456789}\n\n',
+                },
+                heartbeat: {
+                  summary: 'Heartbeat event',
+                  value:
+                    'event: heartbeat\ndata: {"timestamp":1699123456789}\n\n',
+                },
+                complete: {
+                  summary: 'Stream completion event',
+                  value:
+                    'event: complete\ndata: {"message":"Stream completed","timestamp":1699123456789,"duration":120000,"timedOut":false,"aborted":false}\n\n',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
 )
