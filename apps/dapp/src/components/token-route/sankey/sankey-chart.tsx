@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import Legend from '@/components/token-route/sankey/legend/legend'
 import { SankeyLinks } from '@/components/token-route/sankey/links/sankey-links'
 import { SankeyNodeLabels } from '@/components/token-route/sankey/nodes/sankey-node-labels'
@@ -28,9 +29,10 @@ const SankeyChart = ({ links, nodes, width, height }: SankeyChartProps) => {
     handleLegendMouseOver,
     sankeyHoverColors,
   } = useSankeyLinks({ links })
+  const chartId = useId()
 
   return (
-    <div style={{ width }} id="sankey-chart-route">
+    <div style={{ width }} id={chartId}>
       <svg width={width} height={height}>
         <SankeyLinks
           links={links}

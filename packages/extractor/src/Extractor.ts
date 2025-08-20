@@ -700,7 +700,9 @@ export class Extractor {
     ++this.requestStartedNum
     try {
       const baseMap = new Map<string, Token>()
-      tokensBaseSet.forEach((t) => baseMap.set(t.address, t))
+      tokensBaseSet.forEach((t) => {
+        baseMap.set(t.address, t)
+      })
       const baseUnique = Array.from(baseMap.values())
 
       const addMap = new Map<string, Token>()
@@ -889,7 +891,9 @@ export class Extractor {
     ++this.requestStartedNum
     try {
       const map1 = new Map<string, Token>()
-      tokens1.forEach((t) => map1.set(t.address, t))
+      tokens1.forEach((t) => {
+        map1.set(t.address, t)
+      })
       const tokens1Unique = Array.from(map1.values())
 
       const map2 = new Map<string, Token>()
@@ -1170,9 +1174,14 @@ export class Extractor {
                 return value.map((v) => {
                   if (v === undefined) return undefined
                   if (v instanceof PoolCode) return v
+                  return undefined
                 })
               }
+              // Fallback return for any unhandled cases
+              return undefined
             }
+            // Return undefined for rejected promises
+            return undefined
           }),
         )
         .filter((p) => p !== undefined) as PoolCode[]

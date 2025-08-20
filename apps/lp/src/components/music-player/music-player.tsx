@@ -67,7 +67,7 @@ const MusicPlayer = ({ src, className = '' }: MusicPlayerProps) => {
 
   return (
     <>
-      {/** biome-ignore lint/a11y/useMediaCaption: <explanation> */}
+      {/** biome-ignore lint/a11y/useMediaCaption: reason */}
       <audio ref={audioRef} loop preload="auto" src={src} />
 
       <div className={`flex gap-2 ${className} relative`}>

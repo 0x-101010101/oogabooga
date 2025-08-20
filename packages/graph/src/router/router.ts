@@ -456,7 +456,9 @@ export class Router {
     if (poolCodes instanceof Map) poolCodesMap = poolCodes
     else {
       poolCodesMap = new Map()
-      poolCodes.forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+      poolCodes.forEach((p) => {
+        poolCodesMap.set(p.pool.uniqueID(), p)
+      })
     }
 
     let poolCodesList =
@@ -711,7 +713,7 @@ export class Router {
       //logger.info(l.poolAddress, l.assumedAmountIn, l.assumedAmountOut)
     })
     const output =
-      Number.parseInt(route.amountOutBI.toString()) / 10 ** toToken.decimals
+      Number.parseInt(route.amountOutBI.toString(), 10) / 10 ** toToken.decimals
     res += `${shiftPrimary}Output: ${output} ${route.toToken.symbol}`
 
     return res

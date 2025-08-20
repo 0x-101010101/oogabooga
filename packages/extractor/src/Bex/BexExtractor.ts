@@ -389,7 +389,9 @@ export class BexExtractor {
     fetching: Promise<BexCrocSwapPoolCode | undefined>[]
   } {
     // Cache tokens
-    tokens.forEach((token) => this.tokenManager.findToken(token.address))
+    tokens.forEach((token) => {
+      this.tokenManager.findToken(token.address)
+    })
     const tokenPairs = tokens.flatMap((tokenA, i) =>
       tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as const),
     )
@@ -459,7 +461,9 @@ export class BexExtractor {
     fetching: Promise<BexCrocSwapPoolCode | undefined>[]
   } {
     // Cache tokens
-    tokensA.forEach((token) => this.tokenManager.findToken(token.address))
+    tokensA.forEach((token) => {
+      this.tokenManager.findToken(token.address)
+    })
     const tokenPairs = tokensA.flatMap((tokenA) =>
       tokensB.map((tokenB) => [tokenA, tokenB] as const),
     )

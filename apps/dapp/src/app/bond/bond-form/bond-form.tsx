@@ -68,7 +68,7 @@ const BondForm = () => {
               onStepClick={handleStepClick}
               activeSubStep={BOND_FORM_STEPS.find(
                 (step) => step.name === bondFormStep,
-              )?.subSteps?.findIndex((subStep) => subStep === bondFormSubStep)}
+              )?.subSteps?.indexOf(bondFormSubStep)}
             />
 
             <div className="border-b border-[#404040] mt-1" />

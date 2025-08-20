@@ -176,13 +176,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }
@@ -200,13 +200,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }
@@ -224,13 +224,13 @@ describe('Curve pool-multipool tests', () => {
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
           multipool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }

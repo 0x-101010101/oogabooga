@@ -30,12 +30,12 @@ export class BridgeBento extends RPool {
       BRIDGING_GAS_COST,
     )
     if (address !== undefined) {
-      this.elastic = Number.parseInt(elastic.toString())
-      this.base = Number.parseInt(base.toString())
+      this.elastic = Number.parseInt(elastic.toString(), 10)
+      this.base = Number.parseInt(base.toString(), 10)
       this.freeLiquidity =
         freeLiquidity === undefined
           ? undefined
-          : Number.parseInt(freeLiquidity.toString())
+          : Number.parseInt(freeLiquidity.toString(), 10)
     } else {
       // for deserialization
       this.elastic = 0
@@ -49,9 +49,9 @@ export class BridgeBento extends RPool {
 
   override updateReserves(elastic: bigint, base: bigint) {
     this.reserve0 = elastic
-    this.elastic = Number.parseInt(elastic.toString())
+    this.elastic = Number.parseInt(elastic.toString(), 10)
     this.reserve1 = base
-    this.base = Number.parseInt(base.toString())
+    this.base = Number.parseInt(base.toString(), 10)
   }
 
   override poolType(): PoolType {

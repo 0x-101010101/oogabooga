@@ -39,7 +39,7 @@ function calcBestFlowNumber(
   gasPriceIn?: number,
 ): number {
   if (typeof amountIn === 'bigint') {
-    amountIn = Number.parseInt(amountIn.toString())
+    amountIn = Number.parseInt(amountIn.toString(), 10)
   }
 
   const priceImpact = calcPriceImactWithoutFee(bestSingleRoute)
@@ -219,7 +219,7 @@ export function findMultiRouteExactOut(
   setTokenId(from, to)
   if (from.tokenId === to.tokenId) return NoWayMultiRoute(from, to)
   if (typeof amountOut === 'bigint') {
-    amountOut = Number.parseInt(amountOut.toString())
+    amountOut = Number.parseInt(amountOut.toString(), 10)
   }
 
   const g = new Graph(
@@ -308,7 +308,7 @@ export function findSingleRouteExactOut(
   )
 
   if (typeof amountOut === 'bigint') {
-    amountOut = Number.parseInt(amountOut.toString())
+    amountOut = Number.parseInt(amountOut.toString(), 10)
   }
 
   const out = g.findBestRouteExactOut(from, to, amountOut, 1, routerConfig)

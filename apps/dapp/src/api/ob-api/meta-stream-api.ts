@@ -38,7 +38,9 @@ export const createQuoteStream = (
   }
 
   if (params.aggregators) {
-    params.aggregators.forEach((agg) => queryParams.append('aggregators', agg))
+    for (const agg of params.aggregators) {
+      queryParams.append('aggregators', agg)
+    }
   }
 
   const url = `${AGGREGATOR_BASE_URL}/aggregator/stream/swap?${queryParams.toString()}`

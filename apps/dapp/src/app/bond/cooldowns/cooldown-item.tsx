@@ -35,7 +35,7 @@ const CooldownItem: React.FC<CooldownItemProps> = ({
       </div>
       {isShowClaimButton && (
         <div className="flex-1 text-right">
-          {isPassedEndTime(Number.parseInt(endTime.toString())) ? (
+          {isPassedEndTime(Number.parseInt(endTime.toString(), 10)) ? (
             <ClaimButton index={index} onSuccess={refetch} />
           ) : (
             humanizeRemainingTime(endTime)

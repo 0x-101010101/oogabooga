@@ -57,7 +57,9 @@ describe('Binary Serialization', () => {
     it('uint8', () => {
       const testValues = [0, 5, 255]
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint8(val))
+      testValues.forEach((val) => {
+        serializer.uint8(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -72,7 +74,9 @@ describe('Binary Serialization', () => {
       const expectedValues = [89, 255]
 
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint8(val))
+      testValues.forEach((val) => {
+        serializer.uint8(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -85,7 +89,9 @@ describe('Binary Serialization', () => {
     it('uint16', () => {
       const testValues = [0, 5, 256, 1 << 15]
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint16(val))
+      testValues.forEach((val) => {
+        serializer.uint16(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -100,7 +106,9 @@ describe('Binary Serialization', () => {
       const expectedValues = [55385, 255]
 
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint16(val))
+      testValues.forEach((val) => {
+        serializer.uint16(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -113,7 +121,9 @@ describe('Binary Serialization', () => {
     it('uint24', () => {
       const testValues = uint24TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint24(val))
+      testValues.forEach((val) => {
+        serializer.uint24(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -126,7 +136,9 @@ describe('Binary Serialization', () => {
     it('int24', () => {
       const testValues = int24TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.int24(val))
+      testValues.forEach((val) => {
+        serializer.int24(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -141,7 +153,9 @@ describe('Binary Serialization', () => {
       const expectedValues = [7526489, 255]
 
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint24(val))
+      testValues.forEach((val) => {
+        serializer.uint24(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -154,7 +168,9 @@ describe('Binary Serialization', () => {
     it('uint32', () => {
       const testValues = uint32TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint32(val))
+      testValues.forEach((val) => {
+        serializer.uint32(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -169,7 +185,9 @@ describe('Binary Serialization', () => {
       const expectedValues = [1146054656, 255]
 
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint32(Number(val)))
+      testValues.forEach((val) => {
+        serializer.uint32(Number(val))
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -182,7 +200,9 @@ describe('Binary Serialization', () => {
     it('uint64', () => {
       const testValues = uint64TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.uint64(val))
+      testValues.forEach((val) => {
+        serializer.uint64(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -214,7 +234,9 @@ describe('Binary Serialization', () => {
     it('float64', () => {
       const testValues = float64TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.float64(val))
+      testValues.forEach((val) => {
+        serializer.float64(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -250,7 +272,9 @@ describe('Binary Serialization', () => {
       const testValues = float64TestValues
       const serializer = new BinWriteStream()
       serializer.uint8(123)
-      testValues.forEach((val) => serializer.float64(val))
+      testValues.forEach((val) => {
+        serializer.float64(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       deserializer.uint8()
       let i = 0
@@ -264,7 +288,9 @@ describe('Binary Serialization', () => {
     it('bigUInt', () => {
       const testValues = bigUIntTestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.bigUInt(val))
+      testValues.forEach((val) => {
+        serializer.bigUInt(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -277,7 +303,9 @@ describe('Binary Serialization', () => {
     it('bigInt', () => {
       const testValues = bigIntTestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.bigInt(val))
+      testValues.forEach((val) => {
+        serializer.bigInt(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -290,7 +318,9 @@ describe('Binary Serialization', () => {
     it('bytes32', () => {
       const testValues = bytes32TestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.bytes32(val))
+      testValues.forEach((val) => {
+        serializer.bytes32(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -303,7 +333,9 @@ describe('Binary Serialization', () => {
     it('str16UTF8', () => {
       const testValues = stringTestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.str16UTF8(val))
+      testValues.forEach((val) => {
+        serializer.str16UTF8(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -341,7 +373,9 @@ describe('Binary Serialization', () => {
     it('str16UTF16', () => {
       const testValues = stringTestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.str16UTF16(val))
+      testValues.forEach((val) => {
+        serializer.str16UTF16(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {
@@ -379,7 +413,9 @@ describe('Binary Serialization', () => {
     it('address', () => {
       const testValues = addressTestValues
       const serializer = new BinWriteStream()
-      testValues.forEach((val) => serializer.address(val))
+      testValues.forEach((val) => {
+        serializer.address(val)
+      })
       const deserializer = new BinReadStream(serializer.getSerializedData())
       let i = 0
       for (; deserializer.restBytes() > 0; ++i) {

@@ -193,7 +193,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     if (!handler) {
       return 'eventUnknown'
     }
-
+    // biome-ignore lint/suspicious/noExplicitAny: TODO: fix this
     handler(poolTracker, args as any, Number(log.blockNumber))
     return 'eventKnown'
   }

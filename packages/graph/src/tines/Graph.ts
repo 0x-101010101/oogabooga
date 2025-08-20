@@ -291,14 +291,14 @@ export class Edge {
     amountOut: number,
   ): boolean {
     if (from === this.vert0) {
-      const r1 = Number.parseInt(this.pool.getReserve1().toString())
+      const r1 = Number.parseInt(this.pool.getReserve1().toString(), 10)
       if (this.direction) {
         return r1 - amountOut - this.amountOutPrevious < this.pool.minLiquidity
       } else {
         return r1 - amountOut + this.amountOutPrevious < this.pool.minLiquidity
       }
     } else {
-      const r0 = Number.parseInt(this.pool.getReserve0().toString())
+      const r0 = Number.parseInt(this.pool.getReserve0().toString(), 10)
       if (this.direction) {
         return r0 - amountOut + this.amountInPrevious < this.pool.minLiquidity
       } else {
@@ -566,8 +566,12 @@ export class Graph {
   }
 
   cleanTmpData() {
-    this.edges.forEach((e) => e.cleanTmpData())
-    this.vertices.forEach((v) => v.cleanTmpData())
+    this.edges.forEach((e) => {
+      e.cleanTmpData()
+    })
+    this.vertices.forEach((v) => {
+      v.cleanTmpData()
+    })
   }
 
   // Set prices using greedy algorithm
@@ -1270,9 +1274,9 @@ export class Graph {
           !processedVert.has(v.getNeibour(e) as Vertice)
         )
       })
-      newEdges.forEach((e) =>
-        edgeValues.set(e, price * Number.parseInt(e.reserve(v).toString())),
-      )
+      newEdges.forEach((e) => {
+        edgeValues.set(e, price * Number.parseInt(e.reserve(v).toString(), 10))
+      })
       newEdges.sort((e1, e2) => value(e1) - value(e2))
       const res: Edge[] = []
       while (nextEdges.length && newEdges.length) {
@@ -1306,7 +1310,7 @@ export class Graph {
     const edges = from.edges
       .map((e): [Edge, number] => [
         e,
-        Number.parseInt(e.reserve(from).toString()),
+        Number.parseInt(e.reserve(from).toString(), 10),
       ])
       .sort(([, r1], [, r2]) => r2 - r1)
     edges.forEach(([e]) => {
@@ -1722,7 +1726,9 @@ export class Graph {
     const toVert = this.getVert(to)
     invariant(fromVert && toVert, 'Invalid vertices')
 
-    this.edges.forEach((e) => e.pool.cleanTmpData())
+    this.edges.forEach((e) => {
+      e.pool.cleanTmpData()
+    })
     const { legs, gasSpent } = this.getRouteLegs(fromVert, toVert, edgesRemoved)
     // this.edges.forEach((e) => e.pool.cleanTmpData())
     invariant(gasSpent <= gasSpentInit, 'Internal Error 491')

@@ -611,12 +611,13 @@ export abstract class BalancerV2ExtractorPoolBase<
       const pools = Array.from(this.poolMap.values())
         .filter(readyForRouting)
         .filter(({ core }) => {
-          core.tokens.find((t) =>
+          const token0Found = core.tokens.find((t) =>
             isAddressEqual(t.address as Address, token0.address as Address),
-          ) &&
-            core.tokens.find((t) =>
-              isAddressEqual(t.address as Address, token1.address as Address),
-            )
+          )
+          const token1Found = core.tokens.find((t) =>
+            isAddressEqual(t.address as Address, token1.address as Address),
+          )
+          return token0Found && token1Found
         })
         .flatMap(({ core, factory }) =>
           this.getPoolCodes(core, factory.provider),
@@ -742,7 +743,9 @@ export abstract class BalancerV2ExtractorPoolBase<
                 BalV2PoolCore.getPoolAddress(core.poolId),
               ),
           )
-          .forEach((t) => add(t))
+          .forEach((t) => {
+            add(t)
+          })
       })
   }
 
@@ -953,7 +956,9 @@ export abstract class BalancerV2ExtractorPoolBase<
       .filter((pwd) => !!pwd)
       .map(({ poolMetadata, poolData, factory }) => {
         const existingPoolTracker = this.getPoolTracker(poolMetadata.address)
-        if (existingPoolTracker?.status !== PoolStatus.AddingPool) return
+        if (existingPoolTracker?.status !== PoolStatus.AddingPool) {
+          return undefined
+        }
         const { blockNumber: latestBlock, ...onChainData } = poolData
         const core = this.createPoolCore(onChainData as unknown as ConstParams)
 

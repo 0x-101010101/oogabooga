@@ -349,7 +349,9 @@ export class BrownFiExtractor {
       })
 
     const basePriceFeeds = Object.keys(PRICE_FEED_IDS[this.chainId])
-    basePriceFeeds.forEach((f) => this.priceFeedIds.add(f as Hex))
+    basePriceFeeds.forEach((f) => {
+      this.priceFeedIds.add(f as Hex)
+    })
 
     this.priceFeedIds.add(basePriceFeedId)
     this.priceFeedIds.add(quotePriceFeedId)

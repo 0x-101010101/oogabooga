@@ -169,9 +169,9 @@ export class SwapService {
     const nativeProvider = new NativeWrapProvider(this.chainId)
 
     // Add wrappers
-    nativeProvider
-      .getCurrentPoolList()
-      .forEach((p) => poolCodesMap.set(p.pool.uniqueID(), p))
+    for (const p of nativeProvider.getCurrentPoolList()) {
+      poolCodesMap.set(p.pool.uniqueID(), p)
+    }
 
     const swapCacheKeyParams = {
       chainId: this.chainId,

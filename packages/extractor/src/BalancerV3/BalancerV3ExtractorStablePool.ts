@@ -270,7 +270,7 @@ export class BalancerV3ExtractorStablePool {
       if (!handler) {
         return 'eventUnknown'
       }
-
+      // biome-ignore lint/suspicious/noExplicitAny: TODO: fix this
       handler(poolTracker, args as any, Number(log.blockNumber))
       return 'eventKnown'
     } catch (error) {

@@ -1,7 +1,7 @@
 'use client'
 import { hyperEvm } from '@oogabooga/core'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { usePageSize } from '@/hooks/use-page-size'
@@ -10,6 +10,7 @@ import { useOBStore } from '@/store/store'
 
 const ZeroFeesPopup = () => {
   const { isMobile } = usePageSize()
+  const checkboxId = useId()
 
   const [isMounted, setIsMounted] = useState(false)
   const showZeroFeesPopup = useOBStore.use.showZeroFeesPopup()
@@ -69,13 +70,13 @@ const ZeroFeesPopup = () => {
 
               <div className="flex flex-row items-center">
                 <Checkbox
-                  id="dont-show-zero-fees"
+                  id={checkboxId}
                   checked={isDontShowZeroFeesPopup}
                   onCheckedChange={setIsDontShowZeroFeesPopup}
                   className="form-checkbox h-5 w-5 text-blue-600 focus:ring-blue-500"
                 />
                 <label
-                  htmlFor="dont-show-zero-fees"
+                  htmlFor={checkboxId}
                   className="ml-2 text-[12px] cursor-pointer text-white opacity-60"
                 >
                   Don't show this again

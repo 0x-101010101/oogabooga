@@ -45,7 +45,7 @@ export const useUserRedeems = ({ refetchInterval }: UseUserRedeemsProps) => {
     isLoading: isRedeemsLoading,
   } = useReadContracts({
     contracts: Array.from(
-      { length: Number.parseInt(redeemsLength?.toString() || '0') },
+      { length: Number.parseInt(redeemsLength?.toString() || '0', 10) },
       (_, index) => ({
         ...bOogaContract,
         functionName: 'getUserRedeem',

@@ -69,7 +69,9 @@ export class UniV2Extractor {
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
     this.factories = factories
-    factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
+    factories.forEach((f) => {
+      this.factoryMap.set(f.address.toLowerCase(), f)
+    })
     this.tokenManager =
       tokenManager ||
       new TokenManager(
@@ -149,9 +151,9 @@ export class UniV2Extractor {
         )
       } else {
         logger.extractorError('UniV2: Log collecting failed. Pools refetching')
-        Array.from(this.poolMap.values()).forEach((pc) =>
-          this.updatePoolState(pc),
-        )
+        Array.from(this.poolMap.values()).forEach((pc) => {
+          this.updatePoolState(pc)
+        })
       }
     })
   }

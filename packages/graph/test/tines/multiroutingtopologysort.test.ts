@@ -40,16 +40,17 @@ function createTopology(t: Topology): [Graph, Vertice, Vertice] {
   g.edges.forEach((e) => {
     e.amountInPrevious = 1
     e.amountOutPrevious = 1
-    const edge = t[1][Number.parseInt(e.pool.address)] as number[]
+    const edge = t[1][Number.parseInt(e.pool.address, 10)] as number[]
     console.assert(
-      (edge[0] as number) === Number.parseInt(e.vert0.token.name),
+      (edge[0] as number) === Number.parseInt(e.vert0.token.name, 10),
       'internal Error 28',
     )
     console.assert(
-      (edge[1] as number) === Number.parseInt(e.vert1.token.name),
+      (edge[1] as number) === Number.parseInt(e.vert1.token.name, 10),
       'internal Error 29',
     )
-    e.direction = (edge[0] as number) === Number.parseInt(e.vert0.token.name)
+    e.direction =
+      (edge[0] as number) === Number.parseInt(e.vert0.token.name, 10)
   })
   g.getOrCreateVertice(tokens[0] as RToken)
   g.getOrCreateVertice(tokens[tokens.length - 1] as RToken)
@@ -289,7 +290,7 @@ function getRandomTopology(tokens: number, density: number): Topology {
 }
 
 function vertIndex(v: Vertice): number {
-  return Number.parseInt(v.token.name)
+  return Number.parseInt(v.token.name, 10)
 }
 function getEdge(
   i: number,
@@ -342,7 +343,9 @@ function checkTopologySort(t: Topology) {
     expect(res.vertices[res.vertices.length - 1]).toEqual(g[2])
     const vertPlace = new Map<number, number>()
     const notLastVert = new Set<number>()
-    res.vertices.forEach((e, i) => vertPlace.set(vertIndex(e), i))
+    res.vertices.forEach((e, i) => {
+      vertPlace.set(vertIndex(e), i)
+    })
     t[1].forEach(([a, b]) => {
       const p1 = vertPlace.get(a as number)
       const p2 = vertPlace.get(b as number)
@@ -360,7 +363,9 @@ function checkTopologySort(t: Topology) {
     // No way between start and end verts
     expect(res.vertices.length).toBeGreaterThan(0)
     const verts = new Set<number>()
-    res.vertices.forEach((e) => verts.add(vertIndex(e)))
+    res.vertices.forEach((e) => {
+      verts.add(vertIndex(e))
+    })
     expect(verts.has(vertIndex(g[1]))).toBeTruthy()
     expect(verts.has(vertIndex(g[2]))).toBeFalsy()
     const vertsReached = new Set<number>()
@@ -384,7 +389,9 @@ function checkTopologySort(t: Topology) {
   if (res.status === 3) {
     expect(res.vertices.length).toBeGreaterThan(0)
     const verts = new Set<number>()
-    res.vertices.forEach((e) => verts.add(vertIndex(e)))
+    res.vertices.forEach((e) => {
+      verts.add(vertIndex(e))
+    })
     expect(verts.has(vertIndex(g[1]))).toBeFalsy()
     expect(verts.has(vertIndex(g[2]))).toBeFalsy()
     const vertsReached = new Set<number>()

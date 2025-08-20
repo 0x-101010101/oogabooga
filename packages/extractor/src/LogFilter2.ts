@@ -199,7 +199,10 @@ export class LogFilter2 {
     this.logHashMap = new Map()
     this.blockFrame.deleteFrame()
     this.filter = undefined
-    if (signalStopping) this.filters.forEach((f) => f.onNewLogs()) // Signal about stopping
+    if (signalStopping)
+      this.filters.forEach((f) => {
+        f.onNewLogs()
+      }) // Signal about stopping
   }
 
   restart(signalStopping = true) {

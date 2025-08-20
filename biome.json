@@ -87,7 +87,8 @@
       "suspicious": {
         "noArrayIndexKey": "off",
         "noImplicitAnyLet": "off",
-        "noConsole": "error"
+        "noConsole": "error",
+        "noUnknownAtRules": "off"
       },
       "complexity": {
         "useLiteralKeys": "off",

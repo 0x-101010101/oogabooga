@@ -128,9 +128,9 @@ export class CurvePool extends RPool {
     const xNewBI = xBI + getBigInt(amountIn /* * (1 - this.fee)*/)
     const yNewBI = this.computeY(xNewBI)
     const dy =
-      Number.parseInt((yBI - yNewBI).toString()) /
+      Number.parseInt((yBI - yNewBI).toString(), 10) /
       (direction ? this.rate1 : this.rate0)
-    if (Number.parseInt(yNewBI.toString()) < this.minLiquidity)
+    if (Number.parseInt(yNewBI.toString(), 10) < this.minLiquidity)
       throw 'Curve pool OutOfLiquidity'
     return {
       out: dy * (1 - this.fee),
@@ -152,7 +152,7 @@ export class CurvePool extends RPool {
 
     const xNewBI = this.computeY(yNewBI)
     const input = Math.round(
-      Number.parseInt((xNewBI - xBI).toString()) /* / (1 - this.fee)*/ /
+      Number.parseInt((xNewBI - xBI).toString(), 10) /* / (1 - this.fee)*/ /
         (direction ? this.rate0 : this.rate1),
     )
 
@@ -173,9 +173,9 @@ export class CurvePool extends RPool {
     takeFeeIntoAccount: boolean,
   ): number {
     const xBI = direction ? this.reserve0Rated : this.reserve1Rated
-    const x = Number.parseInt(xBI.toString())
+    const x = Number.parseInt(xBI.toString(), 10)
     const oneMinusFee = takeFeeIntoAccount ? 1 - this.fee : 1
-    const D = Number.parseInt(this.computeLiquidity().toString())
+    const D = Number.parseInt(this.computeLiquidity().toString(), 10)
     const A = this.A / 2
     const xI = x + amountIn
     const b = 4 * A * xI + D - 4 * A * D

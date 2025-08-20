@@ -183,7 +183,7 @@ body {
 }
 
 body {
-  font-family: "Rubik", sans-serif !important;
+  font-family: "Rubik", sans-serif;
 }
 
 .loader {
@@ -193,7 +193,7 @@ body {
 }
 
 .audiowide-regular {
-  font-family: "Audiowide", sans-serif !important;
+  font-family: "Audiowide", sans-serif;
   font-weight: 400;
   font-style: normal;
 }
@@ -201,7 +201,7 @@ body {
 html,
 body,
 .fullheight {
-  min-height: 100% !important;
+  min-height: 100%;
   height: 100%;
 }
 

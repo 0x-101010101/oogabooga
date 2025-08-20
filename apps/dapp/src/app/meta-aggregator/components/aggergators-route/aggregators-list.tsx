@@ -124,7 +124,7 @@ const AggregatorsList = () => {
                 priceImpact: formatPriceImpact(curAggregator.quote.priceImpact),
                 gasFee: nativePrice
                   ? gasCostInUSD && gasCostInUSD >= MIN_GAS_COST
-                    ? '$' + String(gasCostInUSD)
+                    ? `$${String(gasCostInUSD)}`
                     : `<$${MIN_GAS_COST}`
                   : curAggregator.quote.gas
                     ? formatBigIntTokenAmount(

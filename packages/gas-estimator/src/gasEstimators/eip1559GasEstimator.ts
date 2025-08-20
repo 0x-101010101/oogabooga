@@ -78,7 +78,7 @@ export abstract class Eip1559GasEstimator {
     )
     if (historyErr) return safeErrorStr('feeHistory is undefined')
 
-    const tierIndex = txSpeeds.findIndex((v) => v === tier)
+    const tierIndex = txSpeeds.indexOf(tier)
     const priorityFee = avgerage(
       historyRes.map((b) => Number(b.priorityFeePerGas[tierIndex])),
     )

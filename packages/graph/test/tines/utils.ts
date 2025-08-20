@@ -166,7 +166,7 @@ function getPoolFee(rnd: () => number) {
     1: 1,
     2: 1,
   })
-  return fees[Number.parseInt(cmd)]
+  return fees[Number.parseInt(cmd, 10)]
 }
 
 function getPoolImbalance(rnd: () => number) {
@@ -623,7 +623,9 @@ export function checkRoute(
 
   // gasSpent checks
   const poolMap = new Map<string, RPool>()
-  network.pools.forEach((p) => poolMap.set(p.address, p))
+  network.pools.forEach((p) => {
+    poolMap.set(p.address, p)
+  })
 
   // because buy and sell route gas may differ for providers
   // doing a hard comparison isnt possible because the final gas could

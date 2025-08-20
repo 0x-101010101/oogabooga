@@ -11,7 +11,7 @@ const CooldownTable = () => {
   })
 
   const isPassedEndTime = (endTime: number) =>
-    Number.parseInt(endTime.toString()) * 1000 - Date.now() < 0
+    Number.parseInt(endTime.toString(), 10) * 1000 - Date.now() < 0
 
   const humanizeRemainingTime = (endTime: bigint) => {
     const endDate = new Date(Number(endTime) * 1000)

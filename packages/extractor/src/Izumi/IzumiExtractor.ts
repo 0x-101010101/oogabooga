@@ -101,7 +101,9 @@ export class IzumiExtractor {
 
     // this.tickHelperContract = tickHelperContract
     this.factories = factories
-    factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
+    factories.forEach((f) => {
+      this.factoryMap.set(f.address.toLowerCase(), f)
+    })
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
       `IzumiPools-${this.multiCallAggregator.chainId}`,
@@ -156,7 +158,9 @@ export class IzumiExtractor {
         logger.extractorWarning(
           'Izumi: Log collecting failed. Pools refetching',
         )
-        Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
+        Array.from(this.poolMap.values()).forEach((p) => {
+          p.updatePoolState()
+        })
       }
     })
   }

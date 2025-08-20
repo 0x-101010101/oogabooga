@@ -51,9 +51,7 @@ const UnbondForm = () => {
               onStepClick={handleStepClick}
               activeSubStep={UN_BOND_FORM_STEPS.find(
                 (step) => step.name === redeemFormStep,
-              )?.subSteps?.findIndex(
-                (subStep) => subStep === redeemFormSubStep,
-              )}
+              )?.subSteps?.indexOf(redeemFormSubStep)}
             />
 
             <div className="border-b border-[#404040] mt-1" />

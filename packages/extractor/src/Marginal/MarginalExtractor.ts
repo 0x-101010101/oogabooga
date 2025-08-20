@@ -645,7 +645,9 @@ export class MarginalExtractor {
       .map((poolWithData) => {
         const [poolMetadata, token0, token1, poolData] = poolWithData
         const existingPoolTracker = this.getPoolTracker(poolMetadata.address)
-        if (existingPoolTracker?.status !== PoolStatus.AddingPool) return
+        if (existingPoolTracker?.status !== PoolStatus.AddingPool) {
+          return undefined
+        }
 
         const pool = new MarginalRPool(
           poolMetadata.address,
@@ -694,10 +696,12 @@ export class MarginalExtractor {
       const pools = Array.from(this.poolMap.values())
         .filter(readyForRouting)
         .filter(({ poolCode }) => {
-          poolCode.pool.token0.address.toLowerCase() ===
-            token0.address.toLowerCase() &&
+          return (
+            poolCode.pool.token0.address.toLowerCase() ===
+              token0.address.toLowerCase() &&
             poolCode.pool.token1.address.toLowerCase() ===
               token1.address.toLowerCase()
+          )
         })
         .map(({ poolCode }) => poolCode)
 

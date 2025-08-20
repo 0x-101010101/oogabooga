@@ -18,7 +18,7 @@ const UnbondingCooldownPeriodField = () => {
   // biome-ignore lint/correctness/useExhaustiveDependencies: ok
   useEffect(() => {
     const durationInSeconds =
-      Number.parseInt((duration || '0').replace(/\s+/g, '')) *
+      Number.parseInt((duration || '0').replace(/\s+/g, ''), 10) *
       CONFIG.UNBOND_VESTING_BASE_UNIT
     bondForm.setValue('durationInSeconds', durationInSeconds)
 

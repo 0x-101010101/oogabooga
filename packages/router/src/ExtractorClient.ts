@@ -496,13 +496,19 @@ export class ExtractorClient {
     for (const [t0, t1] of combinePairs(tokens)) {
       const tokenId = this.tokenPairId(t0, t1)
       const pairPools = this.poolCodesMap.get(tokenId)
-      if (pairPools !== undefined)
-        pairPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
+      if (pairPools !== undefined) {
+        for (const p of pairPools) {
+          pools.set(p.pool.uniqueID(), p)
+        }
+      }
 
       // Also consider the static pools
       const staticPools = this.staticPoolCodes.get(tokenId)
-      if (staticPools !== undefined)
-        staticPools.forEach((p) => pools.set(p.pool.uniqueID(), p))
+      if (staticPools !== undefined) {
+        for (const p of staticPools) {
+          pools.set(p.pool.uniqueID(), p)
+        }
+      }
     }
 
     const poolsArray = Array.from(pools.values())

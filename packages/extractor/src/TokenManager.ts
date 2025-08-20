@@ -56,7 +56,9 @@ export class TokenManager {
     }
   }
   addTokens(tokens: Token[]) {
-    tokens.forEach((t) => this.addToken(t))
+    tokens.forEach((t) => {
+      this.addToken(t)
+    })
   }
 
   async findToken(address: Address): Promise<Token | undefined> {

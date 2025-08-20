@@ -127,7 +127,7 @@ export class CLRPool extends RPool {
   ): { out: number; gasSpent: number } {
     let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
     const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = Number.parseInt(currentPriceBI.toString()) / two96
+    let currentPrice = Number.parseInt(currentPriceBI.toString(), 10) / two96
     let currentLiquidityBI = this.liquidity
     let outAmount = 0
     let input = amountIn
@@ -149,9 +149,10 @@ export class CLRPool extends RPool {
       if (startFlag) {
         // Increasing precision at first step only - otherwise its too slow
         const nextTickPriceBI = getSqrtRatioAtTick(tick.index)
-        nextTickPrice = Number.parseInt(nextTickPriceBI.toString()) / two96
+        nextTickPrice = Number.parseInt(nextTickPriceBI.toString(), 10) / two96
         priceDiff =
-          Number.parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
+          Number.parseInt((currentPriceBI - nextTickPriceBI).toString(), 10) /
+          two96
         startFlag = false
       } else {
         nextTickPrice = Math.sqrt(1.0001 ** tick.index)
@@ -161,7 +162,10 @@ export class CLRPool extends RPool {
       // logger.info('L, P, tick, nextP', currentLiquidity,
       //     currentPrice, this.ticks[nextTickToCross].index, nextTickPrice);
       let output = 0
-      const currentLiquidity = Number.parseInt(currentLiquidityBI.toString())
+      const currentLiquidity = Number.parseInt(
+        currentLiquidityBI.toString(),
+        10,
+      )
 
       if (direction) {
         const maxDx =
@@ -228,7 +232,7 @@ export class CLRPool extends RPool {
   ): { inp: number; gasSpent: number } {
     let nextTickToCross = direction ? this.nearestTick : this.nearestTick + 1
     const currentPriceBI = this.sqrtPriceX96
-    let currentPrice = Number.parseInt(currentPriceBI.toString()) / two96
+    let currentPrice = Number.parseInt(currentPriceBI.toString(), 10) / two96
     let currentLiquidityBI = this.liquidity
     let input = 0
     let outBeforeFee = amountOut / (1 - this.fee)
@@ -250,9 +254,10 @@ export class CLRPool extends RPool {
       if (startFlag) {
         // Increasing precision at first step only - otherwise its too slow
         const nextTickPriceBI = getSqrtRatioAtTick(nextTick.index)
-        nextTickPrice = Number.parseInt(nextTickPriceBI.toString()) / two96
+        nextTickPrice = Number.parseInt(nextTickPriceBI.toString(), 10) / two96
         priceDiff =
-          Number.parseInt((currentPriceBI - nextTickPriceBI).toString()) / two96
+          Number.parseInt((currentPriceBI - nextTickPriceBI).toString(), 10) /
+          two96
         startFlag = false
       } else {
         nextTickPrice = Math.sqrt(1.0001 ** nextTick.index)
@@ -261,7 +266,10 @@ export class CLRPool extends RPool {
 
       // logger.info('L, P, tick, nextP', currentLiquidity,
       //     currentPrice, this.ticks[nextTickToCross].index, nextTickPrice);
-      const currentLiquidity = Number.parseInt(currentLiquidityBI.toString())
+      const currentLiquidity = Number.parseInt(
+        currentLiquidityBI.toString(),
+        10,
+      )
 
       if (direction) {
         const maxDy = currentLiquidity * priceDiff
@@ -319,7 +327,8 @@ export class CLRPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const currentPrice = Number.parseInt(this.sqrtPriceX96.toString()) / two96
+    const currentPrice =
+      Number.parseInt(this.sqrtPriceX96.toString(), 10) / two96
     const p = currentPrice * currentPrice
     return direction ? p : 1 / p
   }

@@ -186,9 +186,9 @@ export class BeradromeExtractor {
         logger.extractorWarning(
           'Beradrome: Log collecting failed. Pools refetching',
         )
-        Array.from(this.poolMap.values()).forEach((pc) =>
-          this.updatePoolState(pc),
-        )
+        Array.from(this.poolMap.values()).forEach((pc) => {
+          this.updatePoolState(pc)
+        })
       }
     })
   }

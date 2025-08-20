@@ -137,7 +137,7 @@ it('Token price calculation is correct', () => {
   const gasPrice = getBasePrice(network, baseToken)
   const g = new Graph(network.pools, baseToken, baseToken, gasPrice)
   g.vertices.forEach((v) => {
-    const tokenIndex = Number.parseInt(v.token.name)
+    const tokenIndex = Number.parseInt(v.token.name, 10)
     if (tokenIndex === baseTokenIndex) {
       expectCloseValues(v.price, 1, 1e-10)
     }

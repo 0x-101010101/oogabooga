@@ -128,7 +128,9 @@ export class UniV3Extractor {
       )
     this.defaultTickHelperContract = tickHelperContract
     this.factories = factories
-    factories.forEach((f) => this.factoryMap.set(f.address.toLowerCase(), f))
+    factories.forEach((f) => {
+      this.factoryMap.set(f.address.toLowerCase(), f)
+    })
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
       `uniV3Pools-${this.multiCallAggregator.chainId}`,
@@ -192,7 +194,9 @@ export class UniV3Extractor {
         }
       } else {
         logger.extractorError('UniV2: Log collecting failed. Pools refetching')
-        Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
+        Array.from(this.poolMap.values()).forEach((p) => {
+          p.updatePoolState()
+        })
       }
     })
   }
@@ -555,7 +559,9 @@ export class UniV3Extractor {
     const res = Array.from(this.poolMapUpdated.values())
       .map((p) => p.getPoolCode())
       .filter((pc) => pc !== undefined) as PoolCode[]
-    res.forEach((p) => this.poolMapUpdated.delete(p.pool.address.toLowerCase()))
+    res.forEach((p) => {
+      this.poolMapUpdated.delete(p.pool.address.toLowerCase())
+    })
     return res
   }
 

@@ -172,5 +172,5 @@ export async function test(
     ),
     route(env, from, to, amount, routerConfig, gasPrice, providers),
   ])
-  return [Number.parseInt(res2), res3.amountOut]
+  return [Number.parseInt(res2, 10), res3.amountOut]
 }

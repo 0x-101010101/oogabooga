@@ -340,7 +340,8 @@ export class IzumiPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    const currentPrice = Number.parseInt(this.sqrtPriceX96.toString()) / two96
+    const currentPrice =
+      Number.parseInt(this.sqrtPriceX96.toString(), 10) / two96
     const p = currentPrice * currentPrice
     return direction ? p : 1 / p
   }

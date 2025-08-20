@@ -75,7 +75,8 @@ export class HoneySwapExtractor {
 
           if (l.blockNumber === null) {
             logger.extractorWarning('HoneySwap: Log blockNumber is null', { l })
-            return 'eventUnknown'
+            eventUnknown++
+            return
           }
 
           if (
@@ -393,14 +394,14 @@ export class HoneySwapExtractor {
             logger.extractorWarning(
               `Honeyswap: Asset not found on tokenlist ${assetAddress}`,
             )
-            return
+            return undefined
           }
 
           if (mintRate !== redeemRate) {
             logger.extractorWarning(
               `Honeyswap: mintRate(${mintRate}) != redeemRate(${redeemRate}) for ${assetAddress}`,
             )
-            return
+            return undefined
           }
 
           const normalizedReserves = this.normalizeReserves(

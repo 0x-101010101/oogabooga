@@ -38,7 +38,7 @@ export class BridgeStargateV04OneWay extends RPool {
       getBigInt(amountIn),
     )
     const feesTotal = fees.lpFee + fees.protocolFee + fees.eqFee - fees.eqReward
-    return Number.parseInt(feesTotal.toString())
+    return Number.parseInt(feesTotal.toString(), 10)
   }
 
   calcOutByIn(
@@ -53,11 +53,13 @@ export class BridgeStargateV04OneWay extends RPool {
     )
     const maxAmount = Number.parseInt(
       (this.bridgeState.currentBalance - fees.lpFee + fees.eqReward).toString(),
+      10,
     )
     if (amountIn > maxAmount)
       throw new Error('OutOfLiquidity BridgeStargateV04OneWay')
     const feesTotal = Number.parseInt(
       (fees.lpFee + fees.protocolFee + fees.eqFee - fees.eqReward).toString(),
+      10,
     )
     const out = amountIn - feesTotal
     invariant(out >= 0, 'Error 336')

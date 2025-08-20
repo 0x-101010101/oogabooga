@@ -295,13 +295,13 @@ button {
   }
 
   .audiowide-regular {
-    font-family: "Audiowide", sans-serif !important;
+    font-family: "Audiowide", sans-serif;
     font-weight: 400;
     font-style: normal;
   }
 
   body {
-    font-family: "Rubik", sans-serif !important;
+    font-family: "Rubik", sans-serif;
   }
 
   div[role="dialog"] button.absolute.right-4.top-4.rounded-sm {
@@ -312,7 +312,7 @@ button {
   }
 
   div[role="dialog"] button.absolute.right-4.top-4.rounded-sm:focus {
-    outline: none !important;
+    outline: none;
     box-shadow: none;
   }
 

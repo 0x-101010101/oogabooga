@@ -27,21 +27,25 @@ export const requestedPairs = new Elysia()
 
         const addrSet: Set<string> = new Set()
         let pairsCount = 0
-        Array.from(pairs.entries()).forEach(([addr, set]) => {
+        for (const [addr, set] of pairs.entries()) {
           addrSet.add(addr)
-          Array.from(set.keys()).forEach((addr) => addrSet.add(addr))
+          for (const addr of set.keys()) {
+            addrSet.add(addr)
+          }
           pairsCount += set.size
-        })
+        }
         const addrArray = Array.from(addrSet.keys())
         const addrMap: Map<string, number> = new Map()
-        addrArray.forEach((addr, i) => addrMap.set(addr, i))
+        for (let i = 0; i < addrArray.length; i++) {
+          addrMap.set(addrArray[i], i)
+        }
 
         const obj: Record<number, number[]> = {}
-        Array.from(pairs.entries()).forEach(([addr, set]) => {
+        for (const [addr, set] of pairs.entries()) {
           obj[addrMap.get(addr) as number] = Array.from(set.keys()).map(
             (addr) => addrMap.get(addr) as number,
           )
-        })
+        }
 
         lastPairs = {
           tokens: addrArray,

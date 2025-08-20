@@ -465,7 +465,9 @@ export class PandaExtractor {
       if (error) return safeError(error)
 
       const basePools: PandaPoolMetaData[] = result.data.basePools || []
-      basePools.forEach((pool) => poolMap.set(pool.id, pool))
+      basePools.forEach((pool) => {
+        poolMap.set(pool.id, pool)
+      })
 
       hasMore = basePools.length === batchSize
       if (hasMore) skip += batchSize

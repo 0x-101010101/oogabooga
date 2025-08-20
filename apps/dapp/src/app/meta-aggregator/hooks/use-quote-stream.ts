@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/correctness/useExhaustiveDependencies: <explanation> */
+/** biome-ignore-all lint/correctness/useExhaustiveDependencies: Dependencies intentionally excluded to prevent infinite re-renders */
 import { useEffect, useRef, useState } from 'react'
 import {
   createQuoteStream,

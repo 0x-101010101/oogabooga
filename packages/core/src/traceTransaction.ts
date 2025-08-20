@@ -14,11 +14,11 @@ export type TraceTransactionRpcSchema = {
             onlyTopCall?: boolean
             withLog?: boolean
             diffMode?: boolean
-            [key: string]: any
+            [key: string]: unknown
           }
         },
       ]
-  ReturnType: any // Can be RpcCallTrace, prestateTrace, or other formats depending on tracer
+  ReturnType: unknown // Can be RpcCallTrace, prestateTrace, or other formats depending on tracer
 }
 
 export type RpcPrestateTrace = {
@@ -51,7 +51,7 @@ export type TraceTransactionParameters = {
     onlyTopCall?: boolean
     withLog?: boolean
     diffMode?: boolean
-    [key: string]: any
+    [key: string]: unknown
   }
 }
 
@@ -97,7 +97,7 @@ export type TraceTransactionParameters = {
 export async function traceTransaction<chain extends Chain | undefined>(
   client: Client<Transport, chain>,
   { hash, tracer = 'callTracer', tracerConfig }: TraceTransactionParameters,
-): Promise<RpcCallTrace | RpcPrestateTrace | Rpc4ByteTrace | any> {
+): Promise<RpcCallTrace | RpcPrestateTrace | Rpc4ByteTrace> {
   try {
     const trace = await client.request<TraceTransactionRpcSchema>(
       {

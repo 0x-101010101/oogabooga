@@ -140,8 +140,8 @@ function checkPoolPriceCalculation(pool: CurvePool) {
 
   const expectedPrecision = Math.max(
     1e-10,
-    10 / Number.parseInt(pool.reserve0.toString()),
-    10 / Number.parseInt(pool.reserve1.toString()),
+    10 / Number.parseInt(pool.reserve0.toString(), 10),
+    10 / Number.parseInt(pool.reserve1.toString(), 10),
   )
   expect(Math.abs(price1 * price2 - 1)).toBeLessThan(expectedPrecision)
 
@@ -204,12 +204,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }
@@ -226,12 +226,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }
@@ -248,12 +248,12 @@ describe('Curve1 2 tokens pools check', () => {
         const amountInPortion = getRandomExp(rnd, 1e-5, 1e-1)
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve0().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve0().toString(), 10) * amountInPortion,
           true,
         )
         checkSwap(
           pool,
-          Number.parseInt(pool.getReserve1().toString()) * amountInPortion,
+          Number.parseInt(pool.getReserve1().toString(), 10) * amountInPortion,
           false,
         )
       }

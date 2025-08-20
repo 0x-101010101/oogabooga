@@ -126,12 +126,16 @@ export class DataFetcher {
     //     .map((p) => p.getType())
     //     .join(', ')}`
     // )
-    this.providers.forEach((p) => p.startFetchPoolsData())
+    this.providers.forEach((p) => {
+      p.startFetchPoolsData()
+    })
   }
 
   // To stop fetch pool data
   stopDataFetching() {
-    this.providers.forEach((p) => p.stopFetchPoolsData())
+    this.providers.forEach((p) => {
+      p.stopFetchPoolsData()
+    })
   }
 
   async fetchPoolsForToken(
@@ -177,7 +181,9 @@ export class DataFetcher {
         currency0.wrapped,
         currency1.wrapped,
       )
-      poolCodes.forEach((pc) => result.set(pc.pool.uniqueID(), pc))
+      poolCodes.forEach((pc) => {
+        result.set(pc.pool.uniqueID(), pc)
+      })
     })
 
     return result

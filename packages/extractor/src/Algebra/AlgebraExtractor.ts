@@ -221,7 +221,9 @@ export class AlgebraExtractor {
         logger.extractorError(
           'Algebra: Log collecting failed. Pools refetching',
         )
-        Array.from(this.poolMap.values()).forEach((p) => p.updatePoolState())
+        Array.from(this.poolMap.values()).forEach((p) => {
+          p.updatePoolState()
+        })
       }
     })
     if (
@@ -313,9 +315,9 @@ export class AlgebraExtractor {
           }
         }),
       )
-      this.factoriesFull.forEach((f) =>
-        this.factoryMap.set(f.address.toLowerCase(), f),
-      )
+      this.factoriesFull.forEach((f) => {
+        this.factoryMap.set(f.address.toLowerCase(), f)
+      })
 
       // Add cached pools to watching
       const cachedPools: Map<string, PoolInfo> = new Map() // map instead of array to avoid duplicates

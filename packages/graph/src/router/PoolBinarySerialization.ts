@@ -2439,9 +2439,13 @@ export function comparePoolArrays(
 ): boolean {
   let res = true
   const poolsAMap = new Map<string, PoolCode>()
-  poolsA.forEach((p) => poolsAMap.set(p.pool.uniqueID(), p))
+  poolsA.forEach((p) => {
+    poolsAMap.set(p.pool.uniqueID(), p)
+  })
   const poolsBMap = new Map<string, PoolCode>()
-  poolsB.forEach((p) => poolsBMap.set(p.pool.uniqueID(), p))
+  poolsB.forEach((p) => {
+    poolsBMap.set(p.pool.uniqueID(), p)
+  })
 
   Array.from(poolsAMap.values()).forEach((pA) => {
     const pB = poolsBMap.get(pA.pool.uniqueID())

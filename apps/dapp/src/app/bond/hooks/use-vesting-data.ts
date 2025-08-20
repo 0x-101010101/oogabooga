@@ -52,9 +52,9 @@ export const useVestingData = () => {
   const maxRedeemDuration = maxRedeemDurationObj?.result ?? 0n
 
   return {
-    minRedeemRatio: Number.parseInt(minRedeemRatio.toString()),
-    maxRedeemRatio: Number.parseInt(maxRedeemRatio.toString()),
-    minRedeemDuration: Number.parseInt(minRedeemDuration.toString()),
-    maxRedeemDuration: Number.parseInt(maxRedeemDuration.toString()),
+    minRedeemRatio: Number.parseInt(minRedeemRatio.toString(), 10),
+    maxRedeemRatio: Number.parseInt(maxRedeemRatio.toString(), 10),
+    minRedeemDuration: Number.parseInt(minRedeemDuration.toString(), 10),
+    maxRedeemDuration: Number.parseInt(maxRedeemDuration.toString(), 10),
   }
 }

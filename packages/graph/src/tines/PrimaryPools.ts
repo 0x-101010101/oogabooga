@@ -238,8 +238,8 @@ export class HybridRPool extends RPool {
     const yBI = direction ? this.reserve1 : this.reserve0
     const xNewBI = xBI + getBigInt(amountIn * (1 - this.fee))
     const yNewBI = this.computeY(xNewBI)
-    const dy = Number.parseInt((yBI - yNewBI).toString())
-    if (Number.parseInt(yNewBI.toString()) < this.minLiquidity) {
+    const dy = Number.parseInt((yBI - yNewBI).toString(), 10)
+    if (Number.parseInt(yNewBI.toString(), 10) < this.minLiquidity) {
       throw new LowLiquidityError('Hybrid', 'Low liquidity')
     }
 
@@ -262,7 +262,7 @@ export class HybridRPool extends RPool {
 
     const xNewBI = this.computeY(yNewBI)
     const input = Math.round(
-      Number.parseInt((xNewBI - xBI).toString()) / (1 - this.fee),
+      Number.parseInt((xNewBI - xBI).toString(), 10) / (1 - this.fee),
     )
 
     //if (input < 1) input = 1
@@ -282,9 +282,9 @@ export class HybridRPool extends RPool {
     takeFeeIntoAccount: boolean,
   ): number {
     const xBI = direction ? this.reserve0 : this.reserve1
-    const x = Number.parseInt(xBI.toString())
+    const x = Number.parseInt(xBI.toString(), 10)
     const oneMinusFee = takeFeeIntoAccount ? 1 - this.fee : 1
-    const D = Number.parseInt(this.computeLiquidity().toString())
+    const D = Number.parseInt(this.computeLiquidity().toString(), 10)
     const A = this.A / this.A_PRECISION
     const xI = x + amountIn
     const b = 4 * A * xI + D - 4 * A * D
