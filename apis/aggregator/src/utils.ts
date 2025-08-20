@@ -1,4 +1,10 @@
-import { getPublicClient } from '@oogabooga/core'
+import {
+  getPublicClient,
+  type Safe,
+  type SafePromise,
+  safeError,
+  safeResult,
+} from '@oogabooga/core'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { Native } from '@oogabooga/graph/currency'
 import {
@@ -16,7 +22,7 @@ import {
   DEFAULT_REFERRAL_CODE,
   RPC_URL,
 } from './config'
-import type { SimulatedQuote, SuccessfulQuote } from './connectors'
+import type { SuccessfulQuote } from './connectors'
 import priceCache from './services/price-cache'
 import { RouteFactory, type SwapTokenInfo } from './services/routeFactory'
 import tokenDecimalsCache from './services/token-decimals-cache'
@@ -34,109 +40,46 @@ export interface WrapCalldataParams {
   competitorTwoQuote: bigint
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: needed for type inference
-type DistributiveOmit<T, K extends PropertyKey> = T extends any
-  ? Omit<T, K>
-  : never
-
-export type WrappedQuote = DistributiveOmit<SuccessfulQuote, 'internalData'> & {
+export type WrappedQuote = SuccessfulQuote & {
   routerAddr: Address
   calldata: Hex
 }
+
+export type SimulatedQuote = WrappedQuote & {
+  gas: bigint
+  simulationAmountOut: bigint
+}
+
+export type QuoteWithPriceImpact = SimulatedQuote & {
+  priceImpact?: number
+}
+
+export type WrappedQuoteWithPriceImpact = Omit<
+  QuoteWithPriceImpact,
+  'internalData'
+>
 
 /**
  * Wraps a quote's calldata with OBRouter calldata for execution
  * @param params - Parameters for wrapping the calldata
  * @returns The wrapped quote with OBRouter calldata, or null if wrapping is not needed
  */
-export function wrapQuoteCalldata(params: WrapCalldataParams): WrappedQuote {
-  const {
+export function wrapQuoteCalldata(
+  params: WrapCalldataParams,
+): Safe<WrappedQuote> {
+  const { quote, maxSlippage, ...baseParams } = params
+
+  return createCalldata({
     quote,
-    tokenIn,
-    tokenOut,
-    to,
+    outputQuote:
+      quote.aggregator === 'oogaBooga' ? maxUint128 : quote.amountOut,
+    outputMin:
+      quote.aggregator === 'oogaBooga'
+        ? 1n
+        : calculateSlippage(quote.amountOut, maxSlippage),
     maxSlippage,
-    competitorOneQuote,
-    competitorTwoQuote,
-    amountIn,
-  } = params
-
-  // No need to wrap calldata for OBRouter
-  if (quote.aggregator === 'oogaBooga') {
-    return {
-      ...quote,
-      routerAddr: quote.internalData.internalRouterAddr,
-      calldata: encodeFunctionData({
-        abi: OBRouterAbi,
-        functionName: 'swap',
-        args: [
-          {
-            inputToken: quote.oogaCalldata.swapTokenInfo.inputToken,
-            inputAmount: quote.oogaCalldata.swapTokenInfo.inputAmount,
-            outputToken: quote.oogaCalldata.swapTokenInfo.outputToken,
-            outputQuote: maxUint128,
-            outputMin: 1n,
-            outputReceiver: quote.oogaCalldata.swapTokenInfo.outputReceiver,
-          },
-          quote.oogaCalldata.pathDefinition,
-          quote.oogaCalldata.executor,
-          quote.oogaCalldata.referralCode,
-        ],
-      }),
-    }
-  }
-
-  if (quote.amountIn !== amountIn)
-    throw new Error('Quote amountIn does not match amountIn')
-
-  if (
-    isAddressEqual(tokenIn, Native.address) &&
-    (!quote.value || quote.value !== quote.amountIn)
-  ) {
-    throw new Error(
-      'Quote value does not match amountIn for native token origin swap',
-    )
-  }
-
-  const routeFactory = new RouteFactory()
-
-  // Create SwapTokenInfo for this specific quote
-  const swapTokenInfo: SwapTokenInfo = {
-    inputToken: tokenIn,
-    inputAmount: quote.amountIn,
-    outputToken: tokenOut,
-    outputQuote: quote.amountOut,
-    outputMin: calculateSlippage(quote.amountOut, maxSlippage),
-    outputReceiver: to,
-  }
-
-  // Create aggregator-based swap calldata for this quote
-  const obRouterCalldata = routeFactory.createAggregatorSwapCalldata({
-    tokenInfo: swapTokenInfo,
-    outputToken: tokenOut,
-    aggregatorRouter: quote.internalData.internalRouterAddr,
-    aggregatorData: quote.internalData.internalCalldata,
-    aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
-    executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
-    referralCode: DEFAULT_REFERRAL_CODE,
-    quote: quote.amountOut,
-    value: quote.value || 0n,
-    competitorOneQuote,
-    competitorTwoQuote,
+    ...baseParams,
   })
-
-  const result: WrappedQuote = {
-    status: quote.status,
-    amountIn: quote.amountIn,
-    amountOut: quote.amountOut,
-    fee: quote.fee,
-    value: quote.value || 0n,
-    routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
-    calldata: obRouterCalldata,
-    aggregator: quote.aggregator,
-  }
-
-  return result
 }
 
 /**
@@ -150,7 +93,7 @@ export async function calculatePriceImpact(
   quote: SimulatedQuote,
   tokenInAddress: Address,
   tokenOutAddress: Address,
-): Promise<number | undefined> {
+): SafePromise<number> {
   const tokenInSpotPrice = await priceCache.getPrice(tokenInAddress)
   const tokenOutSpotPrice = await priceCache.getPrice(tokenOutAddress)
 
@@ -163,7 +106,7 @@ export async function calculatePriceImpact(
     !tokenInDecimals ||
     !tokenOutDecimals
   ) {
-    return undefined
+    return safeError(new Error('Failed to calculate price impact'))
   }
 
   const spotPrice = tokenInSpotPrice / tokenOutSpotPrice
@@ -179,9 +122,157 @@ export async function calculatePriceImpact(
 
   const priceImpact = (spotPrice - executionPrice) / spotPrice
 
-  return priceImpact
+  return safeResult(priceImpact)
 }
 
 export const calculateSlippage = (quote: bigint, maxSlippage: number) => {
   return (quote * BigInt(10000 - 10000 * maxSlippage)) / BigInt(10000)
+}
+
+interface BaseCalldataParams {
+  tokenIn: Address
+  tokenOut: Address
+  to: Address
+  maxSlippage: number
+  competitorOneQuote: bigint
+  competitorTwoQuote: bigint
+  amountIn: bigint
+}
+
+interface CreateCalldataParams extends BaseCalldataParams {
+  quote: SuccessfulQuote
+  outputQuote: bigint // For oogaBooga: maxUint128 or simulationAmountOut. For external: quote.amountOut or simulationAmountOut
+  outputMin: bigint // For oogaBooga: 1n or calculated slippage. For external: calculated slippage
+}
+
+/**
+ * Shared function to create calldata for both initial wrapping and simulation updates
+ */
+function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
+  const {
+    quote,
+    tokenIn,
+    tokenOut,
+    to,
+    competitorOneQuote,
+    competitorTwoQuote,
+    amountIn,
+    outputQuote,
+    outputMin,
+  } = params
+
+  // For oogaBooga quotes
+  if (quote.aggregator === 'oogaBooga') {
+    return safeResult({
+      ...quote,
+      routerAddr: quote.internalData.internalRouterAddr,
+      calldata: encodeFunctionData({
+        abi: OBRouterAbi,
+        functionName: 'swap',
+        args: [
+          {
+            inputToken:
+              quote.internalData.oogaCalldata.swapTokenInfo.inputToken,
+            inputAmount:
+              quote.internalData.oogaCalldata.swapTokenInfo.inputAmount,
+            outputToken:
+              quote.internalData.oogaCalldata.swapTokenInfo.outputToken,
+            outputQuote,
+            outputMin,
+            outputReceiver:
+              quote.internalData.oogaCalldata.swapTokenInfo.outputReceiver,
+          },
+          quote.internalData.oogaCalldata.pathDefinition,
+          quote.internalData.oogaCalldata.executor,
+          quote.internalData.oogaCalldata.referralCode,
+        ],
+      }),
+    })
+  }
+
+  // Validation for external aggregators
+  if (quote.amountIn !== amountIn)
+    return safeError(new Error('Quote amountIn does not match amountIn'))
+
+  if (
+    isAddressEqual(tokenIn, Native.address) &&
+    (!quote.value || quote.value !== quote.amountIn)
+  ) {
+    return safeError(
+      new Error(
+        'Quote value does not match amountIn for native token origin swap',
+      ),
+    )
+  }
+
+  // Validate that external aggregator quotes have required internalData
+  if (
+    !quote.internalData?.internalRouterAddr ||
+    !quote.internalData?.internalCalldata
+  ) {
+    return safeError(
+      new Error(
+        `External aggregator ${quote.aggregator} missing required internalData: internalRouterAddr=${!!quote.internalData?.internalRouterAddr}, internalCalldata=${!!quote.internalData?.internalCalldata}`,
+      ),
+    )
+  }
+
+  const routeFactory = new RouteFactory()
+
+  const swapTokenInfo: SwapTokenInfo = {
+    inputToken: tokenIn,
+    inputAmount: quote.amountIn,
+    outputToken: tokenOut,
+    outputQuote,
+    outputMin,
+    outputReceiver: to,
+  }
+
+  const obRouterCalldata = routeFactory.createAggregatorSwapCalldata({
+    tokenInfo: swapTokenInfo,
+    outputToken: tokenOut,
+    aggregatorRouter: quote.internalData.internalRouterAddr,
+    aggregatorData: quote.internalData.internalCalldata,
+    aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
+    executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
+    referralCode: DEFAULT_REFERRAL_CODE,
+    quote: outputQuote,
+    value: quote.value || 0n,
+    competitorOneQuote,
+    competitorTwoQuote,
+  })
+
+  return safeResult({
+    ...quote,
+    routerAddr: OB_ROUTER_ADDRESS[CHAIN_ID],
+    calldata: obRouterCalldata,
+  })
+}
+
+/**
+ * Updates calldata with simulation results for SimulatedQuote
+ */
+export function updateCalldataWithSimulation(
+  simulatedQuote: QuoteWithPriceImpact,
+  params: BaseCalldataParams,
+): Safe<WrappedQuoteWithPriceImpact> {
+  const { simulationAmountOut } = simulatedQuote
+
+  const [calldataError, calldataResult] = createCalldata({
+    quote: simulatedQuote,
+    outputQuote: simulationAmountOut,
+    outputMin: calculateSlippage(simulationAmountOut, params.maxSlippage),
+    ...params,
+  })
+
+  if (calldataError) {
+    return safeError(calldataError)
+  }
+
+  const { internalData: _, ...rest } = simulatedQuote
+  return safeResult({
+    ...rest,
+    routerAddr: calldataResult.routerAddr,
+    calldata: calldataResult.calldata,
+  } satisfies WrappedQuoteWithPriceImpact)
 }

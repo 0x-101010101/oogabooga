@@ -1,25 +1,15 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
-import { CHAIN_ID, GAS_MARGIN, GAS_TXN_CAP, OOGA_DEPLOYER } from '../config'
-import {
-  getConnector,
-  type SimulatedQuote,
-  type SwapQuoteResponse,
-} from '../connectors'
-import { applyGasMargin } from '../services/gas'
-import { simulateQuoteWithOutput } from '../services/quote-simulator'
+import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
+import type { SimulatedQuote, SwapQuoteResponse } from '../connectors'
+import { QuoteFetcher } from '../services/quote-fetcher'
+import { QuoteProcessor } from '../services/quote-processor'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
   type QuerySwapParams,
   querySwapSchema,
 } from '../types'
-import {
-  calculatePriceImpact,
-  type WrappedQuote,
-  wrapQuoteCalldata,
-} from '../utils'
 
 // 7s
 const POLLING_INTERVAL_MS = 7_000
@@ -48,26 +38,28 @@ async function fetchQuote(
   aggregatorId: AggregatorId,
   params: QuerySwapParams,
 ): Promise<SSEEvent> {
-  const connector = getConnector(CHAIN_ID, aggregatorId)
+  try {
+    const quoteFetcher = new QuoteFetcher()
 
-  if (!connector) {
-    logger.warning(`Connector not found for ${aggregatorId}`)
-    return createErrorEvent(aggregatorId, 'Connector not found')
-  }
+    // Fetch quotes for this specific aggregator
+    const quotes = await quoteFetcher.fetchQuotes({
+      tokenIn: params.tokenIn,
+      tokenOut: params.tokenOut,
+      amount: params.amount,
+      to: params.to,
+      maxSlippage: params.maxSlippage,
+      aggregators: [aggregatorId],
+    })
 
-  const [error, quote] = await connector.getSwapQuote({
-    ...params,
-    to:
-      connector.name === 'oogaBooga'
-        ? (params.to ?? OOGA_DEPLOYER) // this is an address we control, in case some user funds get stuck
-        : OB_EXECUTOR_ADDRESS[CHAIN_ID],
-  })
+    if (quotes.length === 0) {
+      return createErrorEvent(aggregatorId, 'No quotes received')
+    }
 
-  if (error) {
+    return await createQuoteEvent(aggregatorId, quotes[0], params)
+  } catch (error) {
+    logger.warning(`Failed to fetch quote for ${aggregatorId}:`, error)
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')
   }
-
-  return await createQuoteEvent(aggregatorId, quote, params)
 }
 
 async function createQuoteEvent(
@@ -80,67 +72,34 @@ async function createQuoteEvent(
   }
 
   try {
-    const wrappedQuote: WrappedQuote = wrapQuoteCalldata({
-      amountIn: params.amount,
-      quote,
-      tokenIn: params.tokenIn,
-      tokenOut: params.tokenOut,
-      to: params.to ?? OOGA_DEPLOYER,
-      maxSlippage: params.maxSlippage,
-      competitorOneQuote: 0n,
-      competitorTwoQuote: 0n,
-    })
+    const quoteProcessor = new QuoteProcessor()
 
-    const [simulationError, simulationResult] = await simulateQuoteWithOutput(
-      wrappedQuote,
-      params.tokenIn,
-      params.tokenOut,
-      params.amount,
-    )
-
-    if (simulationError) {
-      logger.warning(`Quote filtered out due to failed simulation`, {
-        aggregator,
+    // Process the single quote through the pipeline (includes rewrapping)
+    const [processError, processedQuote] =
+      await quoteProcessor.processSingleQuote({
+        quote,
         tokenIn: params.tokenIn,
         tokenOut: params.tokenOut,
-        amount: params.amount.toString(),
-        error: simulationError.message,
-        calldata: wrappedQuote.calldata,
-        routerAddr: wrappedQuote.routerAddr,
+        to: params.to ?? OOGA_DEPLOYER,
+        maxSlippage: params.maxSlippage,
+        amount: params.amount,
       })
+
+    if (processError) {
       return createErrorEvent(
         aggregator,
-        `Quote simulation failed: ${simulationError.message}`,
+        `Quote processing failed: ${processError.message}`,
       )
     }
 
-    const simulatedQuote = {
-      ...wrappedQuote,
-      gas: applyGasMargin(
-        simulationResult.gasEstimate,
-        GAS_MARGIN,
-        GAS_TXN_CAP,
-      ),
-      simulationAmountOut: simulationResult.outputAmount,
-    } satisfies SimulatedQuote
-
-    const priceImpact = await calculatePriceImpact(
-      simulatedQuote,
-      params.tokenIn,
-      params.tokenOut,
-    )
-
-    const quoteWithPriceImpact = priceImpact
-      ? { ...simulatedQuote, priceImpact }
-      : simulatedQuote
+    if (!processedQuote) {
+      return createErrorEvent(aggregator, 'Quote processing failed')
+    }
 
     if (!params.to) {
-      // Filter out internalRouterAddr and internalCalldata when "to" is not provided
-      const {
-        routerAddr: ___,
-        calldata: ____,
-        ...filteredQuote
-      } = quoteWithPriceImpact
+      // Filter out execution data when "to" is not provided
+      const filteredQuote =
+        quoteProcessor.stripExecutionDataSingleQuote(processedQuote)
 
       return {
         event: 'quote',
@@ -154,7 +113,7 @@ async function createQuoteEvent(
 
     const event: QuoteStreamEvent = {
       aggregator,
-      quote: quoteWithPriceImpact,
+      quote: processedQuote,
       timestamp: Date.now(),
     }
 

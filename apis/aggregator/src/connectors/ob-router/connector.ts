@@ -83,19 +83,23 @@ export class OBRouterConnector implements AggregatorConnector {
         : 0n,
       internalData: {
         internalRouterAddr: swapData.routerAddr,
-      },
-      oogaCalldata: {
-        referralCode: swapData.routerParams.referralCode,
-        swapTokenInfo: {
-          inputToken: swapData.routerParams.swapTokenInfo.inputToken,
-          inputAmount: BigInt(swapData.routerParams.swapTokenInfo.inputAmount),
-          outputToken: swapData.routerParams.swapTokenInfo.outputToken,
-          outputQuote: BigInt(swapData.routerParams.swapTokenInfo.outputQuote),
-          outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
-          outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
+        oogaCalldata: {
+          referralCode: swapData.routerParams.referralCode,
+          swapTokenInfo: {
+            inputToken: swapData.routerParams.swapTokenInfo.inputToken,
+            inputAmount: BigInt(
+              swapData.routerParams.swapTokenInfo.inputAmount,
+            ),
+            outputToken: swapData.routerParams.swapTokenInfo.outputToken,
+            outputQuote: BigInt(
+              swapData.routerParams.swapTokenInfo.outputQuote,
+            ),
+            outputMin: BigInt(swapData.routerParams.swapTokenInfo.outputMin),
+            outputReceiver: swapData.routerParams.swapTokenInfo.outputReceiver,
+          },
+          pathDefinition: swapData.routerParams.pathDefinition as Hex,
+          executor: swapData.routerParams.executor,
         },
-        pathDefinition: swapData.routerParams.pathDefinition as Hex,
-        executor: swapData.routerParams.executor,
       },
     })
   }

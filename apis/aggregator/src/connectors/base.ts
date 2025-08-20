@@ -33,19 +33,19 @@ export type SwapQuoteResponse =
       value: bigint
       internalData: {
         internalRouterAddr: Address // Internal aggregator router address
-      }
-      oogaCalldata: {
-        referralCode: number
-        swapTokenInfo: {
-          inputToken: Address
-          inputAmount: bigint
-          outputToken: Address
-          outputQuote: bigint
-          outputMin: bigint
-          outputReceiver: Address
+        oogaCalldata: {
+          referralCode: number
+          swapTokenInfo: {
+            inputToken: Address
+            inputAmount: bigint
+            outputToken: Address
+            outputQuote: bigint
+            outputMin: bigint
+            outputReceiver: Address
+          }
+          pathDefinition: Hex
+          executor: Address
         }
-        pathDefinition: Hex
-        executor: Address
       }
     }
   | {
