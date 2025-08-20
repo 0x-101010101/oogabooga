@@ -311,13 +311,20 @@ export class BalancerV3ExtractorStablePool {
       isAddressEqual(t.address, args.tokenOut),
     )
 
+    const indexes: number[] = []
+    const deltas: bigint[] = []
+
     if (tokenInIndex !== -1) {
-      poolTracker.core.applyReserveDelta(tokenInIndex, args.amountIn)
+      indexes.push(tokenInIndex)
+      deltas.push(args.amountIn)
     }
 
     if (tokenOutIndex !== -1) {
-      poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
+      indexes.push(tokenOutIndex)
+      deltas.push(-args.amountOut)
     }
+
+    poolTracker.core.applyReserveDelta(indexes, deltas)
   }
 
   private handleLiquidityAdded(
@@ -342,9 +349,15 @@ export class BalancerV3ExtractorStablePool {
 
     const { tokens } = poolTracker.core
     const amountsAddedRaw = [...args.amountsAddedRaw]
+
+    const indexes: number[] = []
+    const deltas: bigint[] = []
     for (let i = 0; i < tokens.length && i < amountsAddedRaw.length; i++) {
-      poolTracker.core.applyReserveDelta(i, amountsAddedRaw[i])
+      indexes.push(i)
+      deltas.push(amountsAddedRaw[i])
     }
+
+    poolTracker.core.applyReserveDelta(indexes, deltas)
   }
 
   private handleLiquidityRemoved(
@@ -369,9 +382,15 @@ export class BalancerV3ExtractorStablePool {
 
     const { tokens } = poolTracker.core
     const amountsRemovedRaw = [...args.amountsRemovedRaw]
+
+    const indexes: number[] = []
+    const deltas: bigint[] = []
     for (let i = 0; i < tokens.length && i < amountsRemovedRaw.length; i++) {
-      poolTracker.core.applyReserveDelta(i, -amountsRemovedRaw[i])
+      indexes.push(i)
+      deltas.push(-amountsRemovedRaw[i])
     }
+
+    poolTracker.core.applyReserveDelta(indexes, deltas)
   }
 
   private handleSwapFeePercentageChanged(
@@ -825,6 +844,7 @@ export class BalancerV3ExtractorStablePool {
     provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>,
   ): BalancerV3StablePoolCode[] {
     const pools: BalancerV3StablePoolCode[] = []
+    if (!core.invariantCache) return []
 
     // Create a pool for each token pair
     for (let i = 0; i < core.tokens.length; ++i) {

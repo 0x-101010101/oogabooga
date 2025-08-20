@@ -23,6 +23,7 @@ export type ComposableStablePoolCoreConstructorParams =
     startAmplificationChangeTime: bigint
     endAmplificationChangeTime: bigint
     tokenRatesCache: bigint[] // does not contain bpt rate cache
+    invariant?: bigint
   }
 
 export class ComposableStablePoolCore extends BalV2PoolCore {
@@ -32,19 +33,8 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   startAmplificationChangeTime = 0n
   endAmplificationChangeTime = 0n
   tokenRatesCache: bigint[] = []
-  /**
-   * Caches the most recently calculated invariant value for the current pool balances.
-   *
-   * Purpose: Used to avoid redundant and expensive invariant calculations when the pool balances
-   * have not changed, thereby improving performance.
-   *
-   * When set: After calling `calculateInvariant` with the current balances, this property is set
-   * to the resulting invariant value.
-   *
-   * When cleared: This cache should be cleared (set to `undefined`) whenever the pool balances
-   * are updated or changed, to ensure the cached value does not become stale.
-   */
-  invariantCache: bigint | undefined
+
+  public invariantCache: bigint | null
   constructor({
     vault,
     tokens,
@@ -57,6 +47,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     startAmplificationChangeTime,
     endAmplificationChangeTime,
     tokenRatesCache,
+    invariant,
   }: ComposableStablePoolCoreConstructorParams) {
     super({ vault, tokens, poolId, fee, reserves })
     this.ampPrecision = ampPrecision
@@ -65,11 +56,15 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
     this.tokenRatesCache = tokenRatesCache
+    if (invariant !== undefined) {
+      this.invariantCache = invariant
+    } else {
+      const balances = this._getScaledBalances()
+      this.invariantCache = this.calculateInvariant(balances)
+    }
   }
 
-  public calculateInvariant(balances: bigint[]): bigint {
-    if (this.invariantCache !== undefined) return this.invariantCache
-
+  public calculateInvariant(balances: bigint[]): bigint | null {
     let sum = 0n
     const numTokens = BigInt(this.tokens.length - 1)
 
@@ -78,7 +73,6 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     }
 
     if (sum === 0n) {
-      this.invariantCache = 0n
       return 0n
     }
 
@@ -112,11 +106,16 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
           : prevInvariant - invariant
 
       if (diff <= CALC_INVARIANT_SEARCH_RANGE) {
-        this.invariantCache = invariant
         return invariant
       }
     }
-    throw new BalancerV2Error(this.poolId, `STABLE_GET_BALANCE_DIDNT_CONVERGE`)
+
+    return null
+  }
+
+  public precalculateInvariant(): void {
+    const balances = this._getScaledBalances()
+    this.invariantCache = this.calculateInvariant(balances)
   }
 
   public getAmplificationParameter(): bigint {
@@ -154,14 +153,17 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationValue = endValue
     this.startAmplificationChangeTime = startTime
     this.endAmplificationChangeTime = endTime
+    this.precalculateInvariant()
   }
 
   public handleTokenRateCacheChanged(tokenIndex: number, rate: bigint) {
     this.tokenRatesCache[tokenIndex] = rate
+    this.precalculateInvariant()
   }
 
   public handleAmplificationValueStopped(currentValue: bigint) {
     this.endAmplificationValue = currentValue
+    this.precalculateInvariant()
   }
 
   public calcOutByIn(amountInDiff: number, inpIndex: number, outIndex: number) {
@@ -190,7 +192,12 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
 
     tokenAmountIn = this._scaleUp(inpIndex, tokenAmountIn)
 
-    const inv = this.calculateInvariant(balances)
+    const inv = this.getInvariant(balances)
+
+    invariant(
+      inv,
+      'ComposableStablePoolCore.calcOutByIn: invariantCache is null',
+    )
 
     balances[balancesInpIndex] = balances[balancesInpIndex] + tokenAmountIn
 
@@ -230,7 +237,11 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     let tokenAmountOut = BigInt(Math.round(amountOutDiff))
     tokenAmountOut = this._scaleUp(outIndex, tokenAmountOut)
 
-    const inv = this.calculateInvariant(balances)
+    const inv = this.getInvariant(balances)
+    invariant(
+      inv,
+      'ComposableStablePoolCore.calcInByOut: invariantCache is null',
+    )
 
     balances[balancesOutIndex] = MathSol.sub(
       balances[balancesOutIndex],
@@ -346,8 +357,8 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
       'BalV2ComposableStableRPool.calcCurrentPriceWithoutFee: invalid tokens outputIndex',
     )
 
-    const inv = this.calculateInvariant(balances)
-    if (inv === 0n) return 0
+    const inv = this.getInvariant(balances)
+    if (!inv) return 0
 
     const smallAmount = BigInt(10 ** this.tokens[inputIndex].decimals) // Using 1 unit (scaled to 1e6) for approximation
 
@@ -432,8 +443,21 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
 
   public override applyReserveChange(index: number, diff: number): void {
     super.applyReserveChange(index, diff)
-    // Invalidate cache if flow has been changed
-    this.invariantCache = undefined
+    this.precalculateInvariant()
+  }
+
+  public override applyReserveDelta(indexes: number[], deltas: bigint[]): void {
+    super.applyReserveDelta(indexes, deltas)
+    this.precalculateInvariant()
+  }
+
+  public override updateReserves(reserves: bigint[]): void {
+    super.updateReserves(reserves)
+    this.precalculateInvariant()
+  }
+
+  public override updateFee(fee: bigint): void {
+    super.updateFee(fee)
   }
 
   public override updateCore({
@@ -442,6 +466,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+    tokenRatesCache,
     ...baseParams
   }: ComposableStablePoolCoreConstructorParams) {
     super.updateCore(baseParams)
@@ -450,6 +475,24 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.endAmplificationValue = endAmplificationValue
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
+    this.tokenRatesCache = tokenRatesCache
+
+    this.precalculateInvariant()
+  }
+
+  private getInvariant(balances: bigint[]): bigint | null {
+    if (this.invariantCache != null) {
+      return this.invariantCache
+    }
+
+    const invariant = this.calculateInvariant(balances)
+    this.invariantCache = invariant
+    return invariant
+  }
+
+  public override cleanTmpData(): void {
+    super.cleanTmpData()
+    this.invariantCache = null
   }
 
   createRPool(): ComposableStableRPool[] {

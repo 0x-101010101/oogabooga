@@ -120,7 +120,8 @@ enum PoolTypeIndex {
   Beradrome = 5,
   BeradromeRedeem = 6,
   Bex = 7,
-  BalancerV2ComposableStable = 91,
+  Old_BalancerV2ComposableStable = 91, // todo remove
+  BalancerV2ComposableStable = 911,
   BalancerV2Weighted = 92,
   BalancerV2Fx = 93,
   HoneySwap = 11,
@@ -149,7 +150,8 @@ enum PoolTypeIndex {
   STHype = 38,
   HyperBeatStable = 39,
   HyperBrick = 40,
-  BalancerV3Stable = 41,
+  BalancerV3Stable = 411,
+  Old_BalancerV3Stable = 41, // todo remove
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -472,6 +474,13 @@ export function serializePoolsBinary(
         p.core.tokenRatesCache.forEach((r) => {
           stream.bigUInt(r)
         })
+
+        invariant(
+          p.core.invariantCache,
+          `Invariant cache is missing ${p.core.invariantCache}`,
+        )
+
+        stream.bigInt(p.core.invariantCache)
       } else if (pc instanceof BalV2FxPoolPoolCode) {
         const p = pc.pool
 
@@ -920,6 +929,13 @@ export function serializePoolsBinary(
         p.core.tokenRates.forEach((r) => {
           stream.bigUInt(r)
         })
+
+        invariant(
+          p.core.invariantCache,
+          `Invariant cache is missing ${p.core.invariantCache}`,
+        )
+
+        stream.bigInt(p.core.invariantCache)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1050,6 +1066,16 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.BalancerV2ComposableStable:
         readBalV2ComposableStablePoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new BalancerV2ComposableStablePoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+            )
+          })
+        break
+      case PoolTypeIndex.Old_BalancerV2ComposableStable:
+        Old_readBalV2ComposableStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
             pools[i++] = new BalancerV2ComposableStablePoolCode(
@@ -1189,6 +1215,16 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.BalancerV3Stable:
         readBalV3StablePoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new BalancerV3StablePoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders,
+            )
+          })
+        break
+      case PoolTypeIndex.Old_BalancerV3Stable:
+        Old_readBalV3StablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
             pools[i++] = new BalancerV3StablePoolCode(
@@ -1595,6 +1631,59 @@ function readMarginalRPool(
 }
 
 function readBalV2ComposableStablePoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): ComposableStablePoolCore {
+  const vault = stream.address()
+  const poolId = stream.bytes32()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+  const fee = stream.bigUInt()
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const ampPrecision = stream.bigUInt()
+  const startAmplificationValue = stream.bigUInt()
+  const endAmplificationValue = stream.bigUInt()
+  const startAmplificationChangeTime = stream.bigUInt()
+  const endAmplificationChangeTime = stream.bigUInt()
+  const tokenRatesCacheLength = stream.uint24()
+  const tokenRatesCache: bigint[] = []
+
+  for (let i = 0; i < tokenRatesCacheLength; ++i) {
+    tokenRatesCache.push(stream.bigUInt())
+  }
+
+  const invariant = stream.bigInt()
+
+  const core = new ComposableStablePoolCore({
+    vault,
+    tokens,
+    fee,
+    poolId,
+    reserves,
+    ampPrecision,
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+    tokenRatesCache,
+    invariant,
+  })
+
+  return core
+}
+
+// TODO remove this
+function Old_readBalV2ComposableStablePoolCore(
   stream: BinReadStream,
   tokensArray: RToken[],
 ): ComposableStablePoolCore {
@@ -2383,6 +2472,60 @@ function readHyperBrickRPool(
 }
 
 function readBalV3StablePoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV3StablePoolCore {
+  const vault = stream.address()
+  const aggregatorRouter = stream.address()
+  const poolAddress = stream.address()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+  const fee = stream.bigUInt()
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const ampPrecision = stream.bigUInt()
+  const startAmplificationValue = stream.bigUInt()
+  const endAmplificationValue = stream.bigUInt()
+  const startAmplificationChangeTime = stream.bigUInt()
+  const endAmplificationChangeTime = stream.bigUInt()
+
+  const tokenRatesLength = stream.uint24()
+  const tokenRates: bigint[] = []
+  for (let i = 0; i < tokenRatesLength; ++i) {
+    tokenRates.push(stream.bigUInt())
+  }
+  const invariant = stream.bigInt()
+
+  const core = new BalV3StablePoolCore({
+    vault,
+    aggregatorRouter,
+    poolAddress,
+    tokens,
+    fee,
+    reserves,
+    ampPrecision,
+    startAmplificationValue,
+    endAmplificationValue,
+    startAmplificationChangeTime,
+    endAmplificationChangeTime,
+    tokenRates,
+    invariant,
+  })
+
+  return core
+}
+
+// TODO remove this
+function Old_readBalV3StablePoolCore(
   stream: BinReadStream,
   tokensArray: RToken[],
 ): BalV3StablePoolCore {

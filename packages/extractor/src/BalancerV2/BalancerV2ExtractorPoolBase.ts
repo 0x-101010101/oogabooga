@@ -243,13 +243,18 @@ export abstract class BalancerV2ExtractorPoolBase<
       isAddressEqual(t.address as Address, args.tokenOut as Address),
     )
 
+    const indexes: number[] = []
+    const deltas: bigint[] = []
     if (tokenInIndex !== -1) {
-      poolTracker.core.applyReserveDelta(tokenInIndex, args.amountIn)
+      indexes.push(tokenInIndex)
+      deltas.push(args.amountIn)
     }
 
     if (tokenOutIndex !== -1) {
-      poolTracker.core.applyReserveDelta(tokenOutIndex, -args.amountOut)
+      indexes.push(tokenOutIndex)
+      deltas.push(-args.amountOut)
     }
+    poolTracker.core.applyReserveDelta(indexes, deltas)
   }
 
   private handlePoolBalanceChanged(
@@ -304,9 +309,15 @@ export abstract class BalancerV2ExtractorPoolBase<
       return
     }
 
+    const indexes: number[] = []
+    const deltas: bigint[] = []
+
     for (let i = 0; i < tokenIndexes.length; ++i) {
-      poolTracker.core.applyReserveDelta(tokenIndexes[i], args.deltas[i])
+      indexes.push(tokenIndexes[i])
+      deltas.push(args.deltas[i])
     }
+
+    poolTracker.core.applyReserveDelta(indexes, deltas)
   }
 
   protected handleSwapFeePercentageChanges(
@@ -957,7 +968,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       .map(({ poolMetadata, poolData, factory }) => {
         const existingPoolTracker = this.getPoolTracker(poolMetadata.address)
         if (existingPoolTracker?.status !== PoolStatus.AddingPool) {
-          return undefined
+          return null
         }
         const { blockNumber: latestBlock, ...onChainData } = poolData
         const core = this.createPoolCore(onChainData as unknown as ConstParams)

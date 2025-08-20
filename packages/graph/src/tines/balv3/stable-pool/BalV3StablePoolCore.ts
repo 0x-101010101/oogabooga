@@ -20,6 +20,7 @@ export interface BalV3StablePoolConstructorParams {
   startAmplificationChangeTime: bigint
   endAmplificationChangeTime: bigint
   tokenRates: bigint[] // Token rates from vault
+  invariant?: bigint
 }
 
 export class BalV3StablePoolCore {
@@ -36,6 +37,7 @@ export class BalV3StablePoolCore {
   endAmplificationChangeTime = 0n
   tokenRates: bigint[] = []
   currentFlow: number[] = []
+  public invariantCache: bigint | null
 
   private static readonly AMP_PRECISION = 1000n // 1e3
 
@@ -52,6 +54,7 @@ export class BalV3StablePoolCore {
     startAmplificationChangeTime,
     endAmplificationChangeTime,
     tokenRates,
+    invariant,
   }: BalV3StablePoolConstructorParams) {
     this.vault = vault
     this.aggregatorRouter = aggregatorRouter
@@ -66,9 +69,15 @@ export class BalV3StablePoolCore {
     this.endAmplificationChangeTime = endAmplificationChangeTime
     this.tokenRates = tokenRates
     this.currentFlow = new Array(tokens.length).fill(0)
+    if (invariant) {
+      this.invariantCache = invariant
+    } else {
+      const balances = this.getScaledBalances()
+      this.invariantCache = this.calculateInvariant(balances)
+    }
   }
 
-  public calculateInvariant(balances: bigint[]): bigint {
+  public calculateInvariant(balances: bigint[]): bigint | null {
     let sum = 0n
     const numTokens = BigInt(balances.length)
 
@@ -121,10 +130,17 @@ export class BalV3StablePoolCore {
         return invariant
       }
     }
-    throw new BalancerV3Error(
-      this.poolAddress,
-      `STABLE_GET_BALANCE_DIDNT_CONVERGE`,
-    )
+
+    return null
+  }
+
+  /**
+   * Forces recalculation of the invariant and updates the cache.
+   * This should be called whenever state changes that affect the invariant calculation.
+   */
+  public precalculateInvariant(): void {
+    const balances = this.getScaledBalances()
+    this.invariantCache = this.calculateInvariant(balances)
   }
 
   public getAmplificationParameter(): bigint {
@@ -173,16 +189,19 @@ export class BalV3StablePoolCore {
     this.endAmplificationValue = endValue
     this.startAmplificationChangeTime = startTime
     this.endAmplificationChangeTime = endTime
+    this.precalculateInvariant()
   }
 
   public handleAmplificationValueStopped(currentValue: bigint) {
     this.endAmplificationValue = currentValue
     this.startAmplificationChangeTime = 0n
     this.endAmplificationChangeTime = 0n
+    this.precalculateInvariant()
   }
 
   public updateTokenRates(rates: bigint[]) {
     this.tokenRates = rates
+    this.precalculateInvariant()
   }
 
   public calcOutByIn(
@@ -207,7 +226,9 @@ export class BalV3StablePoolCore {
 
     tokenAmountIn = this._scaleUp(inpIndex, tokenAmountIn)
 
-    const inv = this.calculateInvariant(balances)
+    const inv = this.getInvariant(balances)
+
+    invariant(inv, 'BalV3StablePoolCore.calcOutByIn: invariantCache is null')
 
     balances[inpIndex] = balances[inpIndex] + tokenAmountIn
 
@@ -240,7 +261,8 @@ export class BalV3StablePoolCore {
     let tokenAmountOut = BigInt(Math.round(amountOutDiff))
     tokenAmountOut = this._scaleUp(outIndex, tokenAmountOut)
 
-    const inv = this.calculateInvariant(balances)
+    const inv = this.getInvariant(balances)
+    invariant(inv, 'BalV3StablePoolCore.calcInByOut: invariantCache is null')
 
     balances[outIndex] = MathSol.sub(balances[outIndex], tokenAmountOut)
 
@@ -287,8 +309,8 @@ export class BalV3StablePoolCore {
       'BalV3StablePoolCore.calcCurrentPriceWithoutFee: invalid tokens outputIndex',
     )
 
-    const inv = this.calculateInvariant(balances)
-    if (inv === 0n) return 0
+    const inv = this.getInvariant(balances)
+    if (!inv) return 0
 
     const smallAmount = BigInt(10 ** this.tokens[inputIndex].decimals)
 
@@ -321,6 +343,7 @@ export class BalV3StablePoolCore {
     this.startAmplificationChangeTime = params.startAmplificationChangeTime
     this.endAmplificationChangeTime = params.endAmplificationChangeTime
     this.tokenRates = params.tokenRates
+    this.precalculateInvariant()
   }
 
   private _scaleDown(tokenIndex: number, tokenAmount: bigint): bigint {
@@ -454,15 +477,34 @@ export class BalV3StablePoolCore {
       'BalV3StablePoolCore.applyReserveChange: invalid index',
     )
     this.currentFlow[index] += diff
+    this.precalculateInvariant()
   }
 
-  applyReserveDelta(index: number, delta: bigint) {
-    invariant(
-      index < this.reserves.length,
-      'BalV3StablePoolCore.applyReserveDelta: invalid index',
-    )
+  applyReserveDelta(indexes: number[], deltas: bigint[]) {
+    for (const index of indexes) {
+      invariant(
+        index < this.reserves.length,
+        'BalV3StablePoolCore.applyReserveDelta: invalid index',
+      )
+      this.reserves[index]! += deltas[index]
+    }
 
-    this.reserves[index]! += delta
+    this.precalculateInvariant()
+  }
+
+  cleanTmpData() {
+    this.currentFlow = new Array(this.tokens.length).fill(0)
+    this.invariantCache = null
+  }
+
+  private getInvariant(balances: bigint[]): bigint | null {
+    if (this.invariantCache != null) {
+      return this.invariantCache
+    }
+
+    const invariant = this.calculateInvariant(balances)
+    this.invariantCache = invariant
+    return invariant
   }
 
   createRPool(): BalV3StableRPool[] {

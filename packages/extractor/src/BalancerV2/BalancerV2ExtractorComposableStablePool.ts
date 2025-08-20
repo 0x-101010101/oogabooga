@@ -451,6 +451,8 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     const pools: BalancerV2ComposableStablePoolCode[] = []
     const composableCore = core as ComposableStablePoolCore
 
+    if (!composableCore.invariantCache) return []
+
     const bptTokenIndex = composableCore.getBptIdx()
     for (let i = 0; i < core.tokens.length; ++i) {
       if (i === bptTokenIndex) continue
