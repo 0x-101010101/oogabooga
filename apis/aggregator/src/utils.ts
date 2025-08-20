@@ -73,10 +73,7 @@ export function wrapQuoteCalldata(
     quote,
     outputQuote:
       quote.aggregator === 'oogaBooga' ? maxUint128 : quote.amountOut,
-    outputMin:
-      quote.aggregator === 'oogaBooga'
-        ? 1n
-        : calculateSlippage(quote.amountOut, maxSlippage),
+    outputMin: 1n,
     maxSlippage,
     ...baseParams,
   })

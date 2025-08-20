@@ -102,6 +102,7 @@ logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 export const comparisonDb = new ComparisonDatabase()
 
 export const IS_DEV = NODE_ENV === 'development'
+export const IS_PROD = NODE_ENV === 'production'
 
 export const FEE_COLLECTOR = getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
 

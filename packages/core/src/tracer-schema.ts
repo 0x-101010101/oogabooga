@@ -57,7 +57,7 @@ export type RpcCallTrace = {
   gas: Hex
   gasUsed: Hex
   to: Address
-  input: Hex
+  input: Hex | '0x' // Allow both valid hex and empty input
   output?: Hex
   error?: string
   revertReason?: string
@@ -91,7 +91,7 @@ export const rpcCallTraceSchema: z.ZodSchema = z.lazy(() =>
     gas: zHex,
     gasUsed: zHex,
     to: zAddress,
-    input: zHex,
+    input: z.union([zHex, z.literal('0x')]), // Allow both valid hex and empty input
     output: zHex.optional(),
     error: z.string().optional(),
     revertReason: z.string().optional(),

@@ -87,7 +87,8 @@ async function simulateWithTraceCall(
   const lastCallOutput =
     traceResult.calls?.[traceResult.calls.length - 1]?.output ?? '0x'
 
-  const outputAmount = hexToBigInt(lastCallOutput)
+  const outputAmount =
+    lastCallOutput === '0x' ? 0n : hexToBigInt(lastCallOutput)
 
   const [gasLimitError] = checkGasLimit(
     gasEstimate,

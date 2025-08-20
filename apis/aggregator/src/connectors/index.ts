@@ -6,6 +6,7 @@ import {
   GLUEX_API_KEY,
   GLUEX_PID,
   HYPERBLOOM_API_KEY,
+  IS_PROD,
   LIFI_API_KEY,
 } from '../config'
 import type { ChainAggregators } from '../types'
@@ -42,7 +43,9 @@ export const CONNECTORS: Record<
     gluex: new GlueXConnector(GLUEX_API_KEY, GLUEX_PID, ChainId.HYPER_EVM),
     lifi: new LiFiConnector(ChainId.HYPER_EVM, LIFI_API_KEY),
     bebop: new BebopConnector(ChainId.HYPER_EVM),
-    enso: new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
+    enso: IS_PROD
+      ? undefined
+      : new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
     eisen: new EisenConnector(ChainId.HYPER_EVM, EISEN_API_KEY),
     hyperflow: new HyperflowConnector(),
   },
