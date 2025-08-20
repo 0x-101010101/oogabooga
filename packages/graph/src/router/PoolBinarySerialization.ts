@@ -121,7 +121,7 @@ enum PoolTypeIndex {
   BeradromeRedeem = 6,
   Bex = 7,
   Old_BalancerV2ComposableStable = 91, // todo remove
-  BalancerV2ComposableStable = 911,
+  BalancerV2ComposableStable = 94,
   BalancerV2Weighted = 92,
   BalancerV2Fx = 93,
   HoneySwap = 11,
@@ -150,8 +150,8 @@ enum PoolTypeIndex {
   STHype = 38,
   HyperBeatStable = 39,
   HyperBrick = 40,
-  BalancerV3Stable = 411,
   Old_BalancerV3Stable = 41, // todo remove
+  BalancerV3Stable = 42
 }
 
 const FEE_FRACTIONS = 10_000_000
