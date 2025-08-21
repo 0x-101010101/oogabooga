@@ -76,7 +76,25 @@
 
 
         handle /aggregator/* {
-            reverse_proxy {$AGGREGATOR_HOST}
+            map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
+                us-west1 {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
+                us-east4 {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
+                europe-west4 {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_ASIA}
+                asia-southeast1 {$AGGREGATOR_HOST_ASIA} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU}
+                asia-southeast1-eqsg3a {$AGGREGATOR_HOST_ASIA} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU}
+                us-east4-eqdc4a {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
+                europe-west4-drams3a {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_ASIA}
+                us-west2 {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
+            }
+
+            reverse_proxy {
+                to {backend} {backend2} {backend3} {backend4}
+                lb_policy first
+                lb_retries 2
+                lb_try_duration 5s
+                # Passive health check
+                fail_duration 5s
+            }
         }
 
         handle /indexer/* {
