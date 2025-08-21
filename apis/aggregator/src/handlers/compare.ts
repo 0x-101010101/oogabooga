@@ -9,7 +9,7 @@ import {
   type SuccessfulQuote,
   type SwapQuoteResponse,
 } from '../connectors'
-import { querySwapSchema } from '../types'
+import { querySwapSchema } from '../schemas'
 
 export type ComparisonResult = {
   oogaBooga: SuccessfulQuote | null

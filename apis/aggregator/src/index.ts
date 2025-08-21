@@ -14,6 +14,20 @@ import tokenDecimalsCache from './services/token-decimals-cache'
 const app = createElysiaCore({
   logger,
   prefix: '/aggregator',
+  swaggerOptions: {
+    documentation: {
+      tags: [
+        {
+          name: 'Aggregator',
+          description: 'Aggregator API',
+        },
+      ],
+      info: {
+        title: 'Aggregator API',
+        version: '1.0.0',
+      },
+    },
+  },
 })
   .use(swapHandler)
   .use(aggregatorsHandler)

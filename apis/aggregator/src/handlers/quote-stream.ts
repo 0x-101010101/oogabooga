@@ -2,14 +2,10 @@ import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
 import type { SimulatedQuote, SwapQuoteResponse } from '../connectors'
+import { type QuerySwapParams, querySwapSchema } from '../schemas'
 import { QuoteFetcher } from '../services/quote-fetcher'
 import { QuoteProcessor } from '../services/quote-processor'
-import {
-  AGGREGATORS_BY_CHAIN,
-  type AggregatorId,
-  type QuerySwapParams,
-  querySwapSchema,
-} from '../types'
+import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '../types'
 
 // 7s
 const POLLING_INTERVAL_MS = 7_000

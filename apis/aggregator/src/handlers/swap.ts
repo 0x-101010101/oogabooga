@@ -1,9 +1,10 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
+import { querySwapSchema, responseSchema } from '../schemas'
 import { QuoteFetcher } from '../services/quote-fetcher'
 import { QuoteProcessor } from '../services/quote-processor'
-import { AGGREGATORS_BY_CHAIN, querySwapSchema, responseSchema } from '../types'
+import { AGGREGATORS_BY_CHAIN } from '../types'
 
 export const swapHandler = new Elysia({
   prefix: '/swap',
@@ -59,5 +60,18 @@ export const swapHandler = new Elysia({
   {
     query: querySwapSchema,
     response: responseSchema,
+    tags: ['Aggregator'],
+    description: 'Swap tokens',
+    summary: 'Swap tokens',
+    responses: {
+      200: {
+        description: 'The swap quotes',
+        content: {
+          'application/json': {
+            schema: responseSchema,
+          },
+        },
+      },
+    },
   },
 )
