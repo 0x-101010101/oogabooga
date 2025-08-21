@@ -589,13 +589,6 @@ export class Graph {
       v.price = price
       const newEdges = v.edges
         .filter((e) => !processedVert.has(v.getNeibour(e) as Vertice))
-        .filter(
-          (e) =>
-            !isAddressEqual(
-              e.pool.address,
-              '0x3bfD9b2bC7F536CDC1179371AF9d46Abd1A457be',
-            ),
-        )
         .map((e) => {
           const liquidity = price * Number(e.reserve(v))
           return [liquidity, e] as ValuedEdge

@@ -1,7 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { RPool, type RToken } from '../RPool'
-import { get_y, newton_D } from './CurveV2Math'
+import { get_p, get_y, newton_D } from './CurveV2Math'
 
 const PRECISION = 10n ** 18n
 
@@ -283,20 +283,22 @@ export class CurveV2RPool extends RPool {
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
-    try {
-      // For Curve V2, the price_scale already represents the price of token1 in terms of token0
-      // So we can use it directly for price calculations
-      const price = Number(this.priceScale) / Number(PRECISION)
+    const [A, gamma] = this._A_gamma()
 
-      if (direction) {
-        // token0 -> token1: How much token1 for 1 token0
-        return 1 / price
-      } else {
-        // token1 -> token0: How much token0 for 1 token1
-        return price
-      }
-    } catch {
-      return 1
+    const xp: [bigint, bigint] = [
+      this.reserve0 * this.precisions[0],
+      (this.reserve1 * this.priceScale * this.precisions[1]) / PRECISION,
+    ]
+
+    const p = get_p(A, gamma, xp, this.D)
+
+    const actualPrice =
+      Number((p * this.priceScale) / PRECISION) / Number(PRECISION)
+
+    if (direction) {
+      return 1 / actualPrice
+    } else {
+      return actualPrice
     }
   }
 

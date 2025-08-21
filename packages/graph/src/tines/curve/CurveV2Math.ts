@@ -363,3 +363,31 @@ export function get_y(
 
   return [y_out, root]
 }
+
+export function get_p(
+  ANN: bigint,
+  gamma: bigint,
+  xp: [bigint, bigint],
+  D: bigint,
+): bigint {
+  if (D <= 10n ** 17n - 1n || D >= 10n ** 15n * 10n ** 18n + 1n)
+    throw new Error('Unsafe D values')
+
+  const K0 = (((4n * xp[0] * xp[1]) / D) * 10n ** 36n) / D
+
+  const GK0 =
+    (((2n * K0 * K0) / 10n ** 36n) * K0) / 10n ** 36n +
+    pow_mod256(gamma + 10n ** 18n, 2n) -
+    ((pow_mod256(K0, 2n) / 10n ** 36n) * (2n * gamma + 3n * 10n ** 18n)) /
+      10n ** 18n
+
+  const NNAG2 = (ANN * pow_mod256(gamma, 2n)) / A_MULTIPLIER
+
+  const denominator = GK0 + (((NNAG2 * xp[0]) / D) * K0) / 10n ** 36n
+
+  return (
+    (((xp[0] * (GK0 + (((NNAG2 * xp[1]) / D) * K0) / 10n ** 36n)) / xp[1]) *
+      10n ** 18n) /
+    denominator
+  )
+}
