@@ -7,11 +7,11 @@ export const NATIVE_TOKEN_ADDRESS =
   '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' satisfies Address
 
 export const hyperBloomQuoteResponseSchema = z.object({
-  guaranteedPrice: z.string().optional(),
+  guaranteedPrice: z.string().nullable().optional(),
   to: zAddress,
   data: zHex,
   price: z.string(),
-  estimatedPriceImpact: z.string(),
+  estimatedPriceImpact: z.string().nullish(),
   value: zBigInt,
   gas: z.string(),
   gasPrice: z.string(),

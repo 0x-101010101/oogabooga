@@ -60,8 +60,8 @@ export class LiquidSwapConnector implements AggregatorConnector {
     )
 
     if (error) {
-      const result = `[${this.name}]: Swap request failed`
-      logger.error(result, error, {
+      const result = `[${this.name}]: Swap request failed: ${JSON.parse(error.message).message}`
+      logger.error(result, {
         tokenIn,
         tokenOut,
         amount,
