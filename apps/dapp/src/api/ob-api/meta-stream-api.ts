@@ -1,8 +1,8 @@
 import type { Address } from 'viem'
-import type { SupportedChainIds } from '@/config/env'
+import { CONFIG, DEFAULT_CHAIN_ID, type SupportedChainIds } from '@/config/env'
 
 const AGGREGATOR_BASE_URL =
-  'https://internal-gateway-hyperevm-dev.up.railway.app'
+  CONFIG.CHAIN_CONFIG[DEFAULT_CHAIN_ID].OB_API_BASE_URL
 
 export type QuoteStreamParams = {
   tokenIn: Address

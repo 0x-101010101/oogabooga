@@ -63,6 +63,11 @@ const AGGREGATORS_META_IMG_SIZES = [
     logoWidth: 60,
     logoHeight: 12,
   },
+  {
+    id: 'hyperflow',
+    logoWidth: 80,
+    logoHeight: 12,
+  },
 ]
 
 const AggregatorsList = () => {

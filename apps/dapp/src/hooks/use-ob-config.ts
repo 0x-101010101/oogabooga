@@ -122,7 +122,6 @@ export const useObConfig = (): UseObConfigReturnType => {
         {
           label: NavigationLabels.META_AGGREGATOR,
           address: '/meta-aggregator',
-          disabled: !IS_DEV_ENV,
         },
         {
           label: NavigationLabels.BuyOOGA,
