@@ -277,6 +277,8 @@ export const quoteStreamHandler = new Elysia({
     set.headers['content-type'] = 'text/event-stream'
     set.headers['cache-control'] = 'no-cache'
     set.headers['connection'] = 'keep-alive'
+    set.headers['X-Accel-Buffering'] = 'no'
+    set.headers['content-type'] = 'text/event-stream'
 
     return generateQuoteStream(query, selectedAggregators, request.signal)
   },
