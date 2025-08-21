@@ -56,7 +56,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
     this.tokenRatesCache = tokenRatesCache
-    if (invariant !== undefined) {
+    if (invariant) {
       this.invariantCache = invariant
     } else {
       const balances = this._getScaledBalances()
