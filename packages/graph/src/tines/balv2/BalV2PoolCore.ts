@@ -41,12 +41,13 @@ export abstract class BalV2PoolCore {
   }
 
   applyReserveDelta(indexes: number[], deltas: bigint[]) {
-    for (const index of indexes) {
+    for (let i = 0; i < indexes.length; i++) {
+      const index = indexes[i]
       invariant(
         index < this.reserves.length,
         'BalV2PoolCore.applyReserveDelta: invalid index',
       )
-      this.reserves[index]! += deltas[index]
+      this.reserves[index]! += deltas[i]
     }
   }
 
