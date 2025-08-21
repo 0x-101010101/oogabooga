@@ -25,7 +25,6 @@ const DcaFormWrapper = () => {
     activateTwap,
     tradeHistory,
     twapAccount,
-    hasSufficientBooga,
     refetchAutomations,
     isTradeHistoryFetching,
     handleConsoleWithdrawal,
@@ -53,7 +52,6 @@ const DcaFormWrapper = () => {
               balance={balance}
               disableTwapButton={disableTwapButton}
               activateTwap={activateTwap}
-              hasEnoughBooga={hasSufficientBooga}
               handleConsoleWithdrawal={handleConsoleWithdrawal}
               twapAccount={twapAccount}
               isWithdrawalLoading={isWithdrawalLoading}

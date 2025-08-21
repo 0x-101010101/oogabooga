@@ -2,10 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { encodeFunctionData, erc20Abi, type Hex } from 'viem'
 import { useSignTypedData } from 'wagmi'
-import {
-  TwapApiErrors,
-  TwapNotificationMessages,
-} from '@/app/twap/lib/constants'
+import { TwapNotificationMessages } from '@/app/twap/lib/constants'
 import type {
   UserTwapConsoleWithdraw,
   UserWithdrawSchema,
@@ -156,13 +153,6 @@ export const useTwap = () => {
     !!twapAccount?.consoleAddress,
   )
 
-  const hasSufficientBooga = useMemo(() => {
-    return !(
-      String(automationMeta?.error) === TwapApiErrors.InsufficientBooga ||
-      String(twapAccountMeta?.error) === TwapApiErrors.InsufficientBooga
-    )
-  }, [automationMeta, twapAccountMeta])
-
   const handleWithdrawal = useCallback(
     async (params: UserWithdrawSchema) => {
       setNotificationMessage(TwapNotificationMessages.Cancelled)
@@ -209,13 +199,7 @@ export const useTwap = () => {
   )
 
   const transferFundsToSubAccount = useCallback(async () => {
-    if (
-      !hasSufficientBooga ||
-      !twapAccount ||
-      !fromTokenAmount ||
-      !fromToken ||
-      !balance
-    ) {
+    if (!twapAccount || !fromTokenAmount || !fromToken || !balance) {
       return
     }
     setNotificationMessage(TwapNotificationMessages.Deposit)
@@ -235,14 +219,12 @@ export const useTwap = () => {
     fromToken,
     fromTokenAmount,
     twapAccount,
-    hasSufficientBooga,
     balance,
     totalAmount,
   ])
 
   const activateTwap = useCallback(async () => {
     if (
-      !hasSufficientBooga ||
       !chainId ||
       !twapAccount ||
       !balance ||
@@ -310,7 +292,6 @@ export const useTwap = () => {
     twapAccount,
     automationMeta,
     balance,
-    hasSufficientBooga,
     sendTransactionAsync,
     fetchDeploymentTask,
     transferFundsToSubAccount,
@@ -355,7 +336,6 @@ export const useTwap = () => {
     tradeHistory,
     refetchTradeHistory: refetch,
     twapAccount,
-    hasSufficientBooga,
     handleWithdrawal,
     handleConsoleWithdrawal,
     refetchAutomations: refetch,

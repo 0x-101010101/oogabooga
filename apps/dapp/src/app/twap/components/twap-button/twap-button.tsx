@@ -17,14 +17,12 @@ type SubmitTwapButtonProps = {
   handleClick: () => void
   isLoading: boolean
   disableTwapButton: boolean
-  hasEnoughBooga: boolean
 }
 
 const TwapButton = ({
   handleClick,
   isLoading,
   disableTwapButton,
-  hasEnoughBooga,
 }: SubmitTwapButtonProps) => {
   const dcaForm = useDcaFormContext()
   const fromToken = useOBStore.use.fromToken()
@@ -76,9 +74,6 @@ const TwapButton = ({
   }, [fromTokenAmount, styledTokenAmount])
 
   const swapButtonText = useMemo(() => {
-    if (!hasEnoughBooga) {
-      return TwapButtonText.InsufficientBoogaBalance
-    }
     if (!frequency) {
       return TwapButtonText.SpecifyTwapFrequency
     }
@@ -111,7 +106,6 @@ const TwapButton = ({
     }
     return TwapButtonText.ActivateTwap
   }, [
-    hasEnoughBooga,
     frequency,
     quantity,
     twapAccount,
@@ -125,7 +119,7 @@ const TwapButton = ({
   ])
 
   const isSwapButtonDisabled = useMemo(() => {
-    if (!hasEnoughBooga || !quantity || !frequency) {
+    if (!quantity || !frequency) {
       return true
     }
     if (!twapAccount?.consoleAddress) return false
@@ -134,7 +128,6 @@ const TwapButton = ({
     if (isInsufficientBalance) return true
     return disableTwapButton || !fromToken
   }, [
-    hasEnoughBooga,
     twapAccount,
     usdValue,
     disableTwapButton,

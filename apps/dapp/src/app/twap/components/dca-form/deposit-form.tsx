@@ -59,7 +59,6 @@ type DepositFormProps = {
   activateTwap: () => void
   isTransferButtonLoading: boolean
   twapAccountBalance: any
-  hasEnoughBooga: boolean
   handleConsoleWithdrawal: (params: UserTwapConsoleWithdraw) => Promise<void>
   twapAccount: TwapAccount | undefined
   isWithdrawalLoading: boolean
@@ -73,7 +72,6 @@ const DepositForm = ({
   isTransferButtonLoading,
   twapAccountBalance,
   activateTwap,
-  hasEnoughBooga,
   handleConsoleWithdrawal,
   twapAccount,
   isWithdrawalLoading,
@@ -187,7 +185,6 @@ const DepositForm = ({
               }
               isLoading={isTransferButtonLoading && !isWithdrawalLoading}
               handleClick={activateTwap}
-              hasEnoughBooga={hasEnoughBooga}
             />
           </>
         }

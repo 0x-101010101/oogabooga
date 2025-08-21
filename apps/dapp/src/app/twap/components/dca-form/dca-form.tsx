@@ -8,7 +8,6 @@ interface TwapProps {
   balance: any
   disableTwapButton: boolean
   activateTwap: () => void
-  hasEnoughBooga: boolean
   handleConsoleWithdrawal: (params: UserTwapConsoleWithdraw) => Promise<void>
   twapAccount: TwapAccount | undefined
   isWithdrawalLoading: boolean
@@ -20,7 +19,6 @@ const DcaForm = ({
   balance,
   disableTwapButton,
   activateTwap,
-  hasEnoughBooga,
   handleConsoleWithdrawal,
   twapAccount,
   isWithdrawalLoading,
@@ -33,7 +31,6 @@ const DcaForm = ({
         isTransferButtonLoading={isTransferButtonLoading}
         twapAccountBalance={balance}
         activateTwap={activateTwap}
-        hasEnoughBooga={hasEnoughBooga}
         handleConsoleWithdrawal={handleConsoleWithdrawal}
         twapAccount={twapAccount}
         isWithdrawalLoading={isWithdrawalLoading}
