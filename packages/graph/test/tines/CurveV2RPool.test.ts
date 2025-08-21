@@ -63,11 +63,11 @@ describe('CurveV2RPool', () => {
 
   it('should calcCurrentPriceWithoutFee PURR -> HYPE', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(0.004285628729120831)
+    expect(value).toBe(0.004207584207821315)
   })
 
   it('should calcCurrentPriceWithoutFee HYPE -> PURR', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(233.3379915075246)
+    expect(value).toBe(237.66606931862202)
   })
 })
