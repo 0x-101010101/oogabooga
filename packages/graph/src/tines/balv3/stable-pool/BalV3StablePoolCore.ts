@@ -228,7 +228,12 @@ export class BalV3StablePoolCore {
 
     const inv = this.getInvariant(balances)
 
-    invariant(inv, 'BalV3StablePoolCore.calcOutByIn: invariantCache is null')
+    if (!inv) {
+      throw new BalancerV3Error(
+        this.poolAddress,
+        'BalV3StablePoolCore.calcOutByIn: invariantCache is null',
+      )
+    }
 
     balances[inpIndex] = balances[inpIndex] + tokenAmountIn
 
@@ -262,7 +267,13 @@ export class BalV3StablePoolCore {
     tokenAmountOut = this._scaleUp(outIndex, tokenAmountOut)
 
     const inv = this.getInvariant(balances)
-    invariant(inv, 'BalV3StablePoolCore.calcInByOut: invariantCache is null')
+
+    if (!inv) {
+      throw new BalancerV3Error(
+        this.poolAddress,
+        'BalV3StablePoolCore.calcInByOut: invariantCache is null',
+      )
+    }
 
     balances[outIndex] = MathSol.sub(balances[outIndex], tokenAmountOut)
 

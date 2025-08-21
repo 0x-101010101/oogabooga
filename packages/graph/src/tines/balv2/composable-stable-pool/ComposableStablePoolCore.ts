@@ -194,10 +194,12 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
 
     const inv = this.getInvariant(balances)
 
-    invariant(
-      inv,
-      'ComposableStablePoolCore.calcOutByIn: invariantCache is null',
-    )
+    if (!inv) {
+      throw new BalancerV2Error(
+        this.poolId,
+        'ComposableStablePoolCore.calcOutByIn: invariantCache is null',
+      )
+    }
 
     balances[balancesInpIndex] = balances[balancesInpIndex] + tokenAmountIn
 
@@ -238,10 +240,13 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
     tokenAmountOut = this._scaleUp(outIndex, tokenAmountOut)
 
     const inv = this.getInvariant(balances)
-    invariant(
-      inv,
-      'ComposableStablePoolCore.calcInByOut: invariantCache is null',
-    )
+
+    if (!inv) {
+      throw new BalancerV2Error(
+        this.poolId,
+        'ComposableStablePoolCore.calcInByOut: invariantCache is null',
+      )
+    }
 
     balances[balancesOutIndex] = MathSol.sub(
       balances[balancesOutIndex],
