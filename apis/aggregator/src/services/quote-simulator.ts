@@ -1,10 +1,7 @@
 import {
-  type DebugClient,
   getDebugClient,
   getPublicClient,
   getUnlimitedBalanceStateOverrides,
-  getUnlimitedBalanceStateOverridesTraceCall,
-  type RpcCallTrace,
   type SafePromise,
   safeError,
   safeResult,
@@ -22,86 +19,6 @@ import type { WrappedQuote } from '../utils'
 export const HYPER_EVM_GAS_LIMIT = 2e6 // max allowed gas on Hyper EVM
 export const GAS_COVERAGE_CAP = 0.9 // 90% of the limit
 
-async function simulateWithTraceCall(
-  quote: WrappedQuote,
-  tokenIn: Address,
-  tokenOut: Address,
-  amountIn: bigint,
-  debugClient: DebugClient,
-): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
-  const [errGetStateOverrides, stateOverrides] =
-    await getUnlimitedBalanceStateOverridesTraceCall(
-      SIMULATION_FROM,
-      quote.routerAddr,
-      tokenIn,
-      CHAIN_ID,
-      debugClient,
-    )
-  if (errGetStateOverrides) return safeError(errGetStateOverrides)
-
-  const [traceError, traceResult] = await safeTry(
-    debugClient.traceCall({
-      account: SIMULATION_FROM,
-      to: quote.routerAddr,
-      data: quote.calldata,
-      value: quote.value ?? 0n,
-      stateOverride: stateOverrides,
-      tracer: 'callTracer',
-    }) as Promise<RpcCallTrace>,
-  )
-
-  if (traceError || !traceResult)
-    return safeError(
-      new Error(`Trace call failed: ${traceError?.message ?? 'Unknown error'}`),
-    )
-
-  if (traceResult.error) {
-    try {
-      if (traceResult.output) {
-        const decodedError = decodeErrorResult({
-          abi: OBRouterAbi,
-          data: traceResult.output,
-        })
-        logger.error('Revert reason', {
-          aggregator: quote.aggregator,
-          decodedError,
-        })
-      }
-    } catch (error) {
-      logger.error('Could not decode error result', {
-        error,
-      })
-    }
-
-    logger.error('Trace call failed', {
-      aggregator: quote.aggregator,
-      tokenIn,
-      tokenOut,
-      amountIn,
-      error: traceResult.error,
-    })
-    return safeError(new Error(`Trace call failed: ${traceResult.error}`))
-  }
-
-  const gasEstimate = traceResult.gasUsed ? BigInt(traceResult.gasUsed) : 0n
-  const lastCallOutput =
-    traceResult.calls?.[traceResult.calls.length - 1]?.output ?? '0x'
-
-  const outputAmount =
-    lastCallOutput === '0x' ? 0n : hexToBigInt(lastCallOutput)
-
-  const [gasLimitError] = checkGasLimit(
-    gasEstimate,
-    quote.aggregator,
-    tokenIn,
-    tokenOut,
-    amountIn,
-  )
-  if (gasLimitError) {
-    return safeError(gasLimitError)
-  }
-  return safeResult({ gasEstimate, outputAmount })
-}
 function checkGasLimit(
   gasEstimate: bigint,
   aggregator: string,
@@ -197,14 +114,7 @@ export async function simulateQuoteWithOutput(
         aggregator: quote.aggregator,
       })
 
-      // Fallback to traceCall
-      return await simulateWithTraceCall(
-        quote,
-        tokenIn,
-        tokenOut,
-        amountIn,
-        debugClient,
-      )
+      return safeError(new Error('SimulateCalls failed'))
     }
 
     const gasEstimate = callResult.gasUsed ?? 0n
