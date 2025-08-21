@@ -1757,7 +1757,7 @@ export class Graph {
       const priceFrom = this.getVert(from)?.price
       primaryPrice = priceTo && priceFrom ? priceFrom / priceTo : undefined
       priceImpact =
-        primaryPrice !== undefined ? 1 - swapPrice / primaryPrice : undefined
+        primaryPrice !== undefined ? 1 - swapPrice / primaryPrice : 0 // TO-DO find fix for this
     } catch (_e) {
       /* skip division by 0 errors*/
     }
@@ -1854,7 +1854,7 @@ export class Graph {
       const priceFrom = this.getVert(from)?.price
       primaryPrice = priceTo && priceFrom ? priceFrom / priceTo : undefined
       priceImpact =
-        primaryPrice !== undefined ? 1 - swapPrice / primaryPrice : undefined
+        primaryPrice !== undefined ? 1 - swapPrice / primaryPrice : 0 // TO-DO find fix for this
     } catch (_e) {
       /* skip division by 0 errors*/
     }
