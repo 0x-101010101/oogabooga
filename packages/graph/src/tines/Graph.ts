@@ -32,9 +32,9 @@ const unpricedTokens = new Set<string>()
 
 const ROUTER_DISTRIBUTION_PORTION = 65535
 
-const MAX_PATH_LENGTH = 4
+const MAX_PATH_LENGTH = 2
 
-const MAX_PATHS_PER_TOKEN = 150
+const MAX_PATHS_PER_TOKEN = 250
 
 export const routeLegSchema = z.object({
   poolType: z.nativeEnum(PoolType),
