@@ -121,11 +121,11 @@ export const DEFAULT_TO_TOKEN = (
   DEFAULT_CHAIN_ID === hyperEvm.id
     ? {
         decimals: 18,
-        symbol: 'HYPE',
-        name: 'Hyperliquid',
-        isNative: true,
-        address: zeroAddress,
-        tokenURI: '/hyper-logos/hype.png',
+        symbol: 'kHYPE',
+        name: 'kHYPE',
+        isNative: false,
+        address: '0xfD739d4e423301CE9385c1fb8850539D657C296D',
+        tokenURI: '/khype.png',
         tags: ['bluechip'],
         onTwap: false,
       }

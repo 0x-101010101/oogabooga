@@ -30,13 +30,33 @@ const Aggregators = () => {
   return (
     <div className="flex flex-col gap-2 pt-4 w-full">
       {isMobile ? (
-        <p className="text-[13px] text-[#9DA7B5]">
-          The route with the highest net return after deducting transaction fees
-          is selected
-        </p>
+        <div>
+          <div className="flex items-center gap-0 justify-start mb-2">
+            <Image
+              src="/simulated.svg"
+              alt="simulated"
+              width={20}
+              height={20}
+            />
+            <p className="text-[#99D5A6] text-[13px]">Simulated Quotes</p>
+          </div>
+          <p className="text-[13px] text-[#9DA7B5]">
+            The route with the highest net return after deducting transaction
+            fees is selected
+          </p>
+        </div>
       ) : (
         <div className="flex items-start justify-between">
           <div>
+            <div className="flex items-center gap-0 justify-start mb-2">
+              <Image
+                src="/simulated.svg"
+                alt="simulated"
+                width={20}
+                height={20}
+              />
+              <p className="text-[#99D5A6] text-[13px]">Simulated Quotes</p>
+            </div>
             <h3 className="text-[20px]">Select Aggregator</h3>
             <p className="text-[13px] text-[#9DA7B5]">
               The route with the highest net return after deducting transaction
