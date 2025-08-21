@@ -151,7 +151,7 @@ enum PoolTypeIndex {
   HyperBeatStable = 39,
   HyperBrick = 40,
   Old_BalancerV3Stable = 41, // todo remove
-  BalancerV3Stable = 42
+  BalancerV3Stable = 42,
 }
 
 const FEE_FRACTIONS = 10_000_000

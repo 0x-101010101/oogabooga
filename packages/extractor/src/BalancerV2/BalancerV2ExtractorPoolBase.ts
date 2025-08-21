@@ -254,7 +254,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       indexes.push(tokenOutIndex)
       deltas.push(-args.amountOut)
     }
-    poolTracker.core.applyReserveDelta(indexes, deltas)
+
+    if (indexes.length > 0) {
+      poolTracker.core.applyReserveDelta(indexes, deltas)
+    }
   }
 
   private handlePoolBalanceChanged(
@@ -294,27 +297,24 @@ export abstract class BalancerV2ExtractorPoolBase<
     )
     const { tokens } = poolTracker.core
 
-    const tokenIndexes = args.tokens
-      .map((argToken) =>
-        tokens.findIndex((t) =>
-          isAddressEqual(t.address as Address, argToken as Address),
-        ),
-      )
-      .filter((i) => i !== -1)
+    const indexes: number[] = []
+    const deltas: bigint[] = []
 
-    if (tokenIndexes.length !== tokens.length) {
+    for (let i = 0; i < args.tokens.length; ++i) {
+      const tokenIndex = tokens.findIndex((t) =>
+        isAddressEqual(t.address as Address, args.tokens[i] as Address),
+      )
+      if (tokenIndex !== -1) {
+        indexes.push(tokenIndex)
+        deltas.push(args.deltas[i])
+      }
+    }
+
+    if (indexes.length !== tokens.length) {
       this.poolMap.set(poolTracker.address, {
         status: PoolStatus.IgnorePool,
       })
       return
-    }
-
-    const indexes: number[] = []
-    const deltas: bigint[] = []
-
-    for (let i = 0; i < tokenIndexes.length; ++i) {
-      indexes.push(tokenIndexes[i])
-      deltas.push(args.deltas[i])
     }
 
     poolTracker.core.applyReserveDelta(indexes, deltas)
