@@ -18,6 +18,7 @@ export class ValantisSTHypeRPool extends RPool {
       0,
       cfg.reserve0,
       cfg.reserve1,
+      undefined,
       routeGasEstimates.VALANTIS_BUY,
       routeGasEstimates.VALANTIS_SELL,
     )
@@ -113,7 +114,7 @@ export class ValantisSTHypeRPool extends RPool {
 
     if (direction) {
       const net = this.amountAfterFee(amountIn, true)
-      return { out: Number(net), gasSpent: this.swapGasCostSell }
+      return { out: Number(net), gasSpent: this.swapGasCostBuy }
     } else {
       return {
         out: Math.floor(amountInNum),
@@ -127,7 +128,7 @@ export class ValantisSTHypeRPool extends RPool {
     if (direction) {
       const net = this.amountAfterFee(amountOut, true)
       const need = this.inputForExactOut(net, true)
-      return { inp: Number(need), gasSpent: this.swapGasCostSell }
+      return { inp: Number(need), gasSpent: this.swapGasCostBuy }
     } else {
       return {
         inp: Math.floor(amountOutNum),

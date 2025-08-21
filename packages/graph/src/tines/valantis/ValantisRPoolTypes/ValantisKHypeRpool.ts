@@ -18,6 +18,7 @@ export class ValantisKHypeRPool extends RPool {
       0,
       cfg.reserve0,
       cfg.reserve1,
+      undefined,
       routeGasEstimates.VALANTIS_BUY,
       routeGasEstimates.VALANTIS_SELL,
     )
