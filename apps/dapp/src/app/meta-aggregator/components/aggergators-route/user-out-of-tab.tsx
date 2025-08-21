@@ -9,10 +9,10 @@ const UserOutOfTab = ({ onResume }: UserOutOfTabProps) => {
   return (
     <div className="flex flex-col justify-center items-center gap-4 text-center">
       <Image
-        src="/bera-out-of-the-tab.png"
+        src="/animations/helix-bera.gif"
         alt="Bera out of the tab"
-        width={275}
-        height={265}
+        width={350}
+        height={350}
       />
 
       <div>
@@ -28,7 +28,7 @@ const UserOutOfTab = ({ onResume }: UserOutOfTabProps) => {
 
       <Button onClick={onResume} size="sm" className="px-4! text-[13px]">
         <Image
-          src="icons/refrash-black.svg"
+          src="/icons/refrash-black.svg"
           alt="refresh"
           width={20}
           height={20}
