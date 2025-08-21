@@ -11,7 +11,15 @@ export const swapHandler = new Elysia({
 }).get(
   '',
   async ({
-    query: { tokenIn, tokenOut, amount, to, maxSlippage, aggregators },
+    query: {
+      tokenIn,
+      tokenOut,
+      amount,
+      to,
+      maxSlippage,
+      aggregators,
+      referralCode,
+    },
   }) => {
     // Initialize services
     const quoteFetcher = new QuoteFetcher()
@@ -36,6 +44,7 @@ export const swapHandler = new Elysia({
         to: to ?? OOGA_DEPLOYER,
         maxSlippage,
         amount,
+        referralCode,
       })
 
       if (processError) {

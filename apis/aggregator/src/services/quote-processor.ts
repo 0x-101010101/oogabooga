@@ -27,6 +27,7 @@ export interface ProcessQuotesParams {
   maxSlippage: number
   amount: bigint
   quotes: SuccessfulQuote[]
+  referralCode?: number
 }
 
 export interface ProcessSingleQuoteParams {
@@ -36,6 +37,7 @@ export interface ProcessSingleQuoteParams {
   maxSlippage: number
   amount: bigint
   quote: SuccessfulQuote
+  referralCode?: number
 }
 
 export interface QuoteProcessingResult {
@@ -57,7 +59,8 @@ export class QuoteProcessor {
   async processQuotes(
     params: ProcessQuotesParams,
   ): SafePromise<QuoteProcessingResult> {
-    const { quotes, tokenIn, tokenOut, to, maxSlippage, amount } = params
+    const { quotes, tokenIn, tokenOut, to, maxSlippage, amount, referralCode } =
+      params
 
     // Step 1: Filter quotes with execution data
     const quotesWithExecutionData = this.filterQuotesWithExecutionData(quotes)
@@ -85,6 +88,7 @@ export class QuoteProcessor {
       maxSlippage,
       competitorOneQuote,
       competitorTwoQuote,
+      referralCode,
     })
 
     const wrappedQuotes: WrappedQuote[] = []
@@ -187,6 +191,7 @@ export class QuoteProcessor {
       maxSlippage,
       competitorOneQuote,
       competitorTwoQuote,
+      referralCode,
     })
 
     const finalQuotes: WrappedQuoteWithPriceImpact[] = []
@@ -256,6 +261,7 @@ export class QuoteProcessor {
     maxSlippage: number
     competitorOneQuote: bigint
     competitorTwoQuote: bigint
+    referralCode?: number
   }): Safe<WrappedQuote>[] {
     const { quotes, ...wrapParams } = params
 
@@ -269,6 +275,7 @@ export class QuoteProcessor {
         maxSlippage: wrapParams.maxSlippage,
         competitorOneQuote: wrapParams.competitorOneQuote,
         competitorTwoQuote: wrapParams.competitorTwoQuote,
+        referralCode: wrapParams.referralCode,
       })
 
       if (wrappedQuoteError) {
@@ -354,6 +361,7 @@ export class QuoteProcessor {
     maxSlippage: number
     competitorOneQuote: bigint
     competitorTwoQuote: bigint
+    referralCode?: number
   }): Safe<WrappedQuoteWithPriceImpact>[] {
     const {
       quotes,
@@ -364,6 +372,7 @@ export class QuoteProcessor {
       maxSlippage,
       competitorOneQuote,
       competitorTwoQuote,
+      referralCode,
     } = params
 
     const finalizePromises = quotes.map(
@@ -378,6 +387,7 @@ export class QuoteProcessor {
             competitorOneQuote,
             competitorTwoQuote,
             amountIn: amount,
+            referralCode,
           },
         )
 

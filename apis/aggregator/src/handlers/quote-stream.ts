@@ -79,6 +79,7 @@ async function createQuoteEvent(
         to: params.to ?? OOGA_DEPLOYER,
         maxSlippage: params.maxSlippage,
         amount: params.amount,
+        referralCode: params.referralCode,
       })
 
     if (processError) {

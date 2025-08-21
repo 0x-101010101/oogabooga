@@ -65,6 +65,12 @@ export const querySwapSchema = t.Object({
       ],
     }),
   ),
+  referralCode: t.Optional(
+    t.Numeric({
+      description: 'The referral code to use in the swap',
+      example: 1234567890,
+    }),
+  ),
 })
 
 export type QuerySwapParams = Static<typeof querySwapSchema>

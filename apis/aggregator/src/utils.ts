@@ -38,6 +38,7 @@ export interface WrapCalldataParams {
   maxSlippage: number
   competitorOneQuote: bigint
   competitorTwoQuote: bigint
+  referralCode?: number
 }
 
 export type WrappedQuote = SuccessfulQuote & {
@@ -134,6 +135,7 @@ interface BaseCalldataParams {
   competitorOneQuote: bigint
   competitorTwoQuote: bigint
   amountIn: bigint
+  referralCode?: number
 }
 
 interface CreateCalldataParams extends BaseCalldataParams {
@@ -156,6 +158,7 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
     amountIn,
     outputQuote,
     outputMin,
+    referralCode,
   } = params
 
   // For oogaBooga quotes
@@ -232,7 +235,7 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
     aggregatorData: quote.internalData.internalCalldata,
     aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
     executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
-    referralCode: DEFAULT_REFERRAL_CODE,
+    referralCode: referralCode ?? DEFAULT_REFERRAL_CODE,
     quote: outputQuote,
     value: quote.value || 0n,
     competitorOneQuote,
