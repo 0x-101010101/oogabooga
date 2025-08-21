@@ -160,6 +160,50 @@ export class SwapAnalytics {
     )
   }
 
+  private async getTotalVolumeByTokenByCurrentInterval(
+    timestamp: Date,
+    interval: TimeUnit = 'hour',
+    chainId?: number,
+  ) {
+    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
+    const dateBucketSql = getDateBucketPonder(
+      interval,
+      coreSchema.dailyVolume.date,
+    )
+
+    const results = await this.coreDb
+      .select({
+        dateBucket: dateBucketSql,
+        token: coreSchema.dailyVolume.asset_address,
+        totalVolume: sum(coreSchema.dailyVolume.total_volume),
+        last24hVolume: sum(
+          sql`CASE WHEN (${coreSchema.dailyVolume.date}) >= ${twentyFourHoursAgo} THEN ${coreSchema.dailyVolume.total_volume} ELSE 0 END`,
+        ),
+      })
+      .from(coreSchema.dailyVolume)
+      .where(
+        and(
+          gte(coreSchema.dailyVolume.date, new Date(timestamp)),
+          chainId
+            ? eq(coreSchema.dailyVolume.chain_id, chainId.toString())
+            : undefined,
+        ),
+      )
+      .groupBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+      .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
+
+    const tokenPrices = await SwapAnalytics.getTokenPrices()
+    if (!tokenPrices) {
+      return
+    }
+
+    return results
+      .map((res) => ({ ...res }))
+      .filter(
+        (entry) => !!entry.totalVolume && tokenPrices.get(entry.token) !== null,
+      )
+  }
+
   async getTotalVolumeByToken(
     interval: TimeUnit,
     chainId?: number,
@@ -194,6 +238,22 @@ export class SwapAnalytics {
       .orderBy(dateBucketSql, coreSchema.dailyVolume.asset_address)
 
     if (historicalResults.length === 0) return []
+    let totalVolume = historicalResults
+
+    if (interval === 'hour') {
+      const currentTimestamp =
+        historicalResults[historicalResults.length - 1].dateBucket
+
+      const currentVolume = await this.getTotalVolumeByTokenByCurrentInterval(
+        currentTimestamp,
+        interval,
+        chainId,
+      )
+
+      totalVolume = currentVolume
+        ? [...historicalResults, ...currentVolume]
+        : totalVolume
+    }
 
     const tokenMap = await SwapAnalytics.getTokenPrices()
     if (!tokenMap) {
