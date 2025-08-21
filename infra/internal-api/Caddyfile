@@ -76,7 +76,7 @@
 
 
         handle /aggregator/* {
-            map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
+            map {$RAILWAY_REPLICA_REGION} {backend_agg} {backend_agg2} {backend_agg3} {backend_agg4} {
                 us-west1 {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
                 us-east4 {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
                 europe-west4 {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_ASIA}
@@ -88,7 +88,7 @@
             }
 
             reverse_proxy {
-                to {backend} {backend2} {backend3} {backend4}
+                to {backend_agg} {backend_agg2} {backend_agg3} {backend_agg4}
                 lb_policy first
                 lb_retries 2
                 lb_try_duration 5s
