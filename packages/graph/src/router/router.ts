@@ -28,7 +28,7 @@ import {
   type RToken,
   rTokenSchema,
 } from '../tines/index.js'
-import { FEE_SPLIT_CODE } from './fee-share.js'
+import { FEE_SPLIT_CODE, POSITIVE_SLIPPAGE_SPLIT_CODE } from './fee-share.js'
 import {
   type ChainLiquidityProviders,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
@@ -664,7 +664,7 @@ export class Router {
     const feeCode =
       route.amountOutFee > 0 ? (routerConfig.competitorFee?.code ?? 0) : 0
     const feeSplitCode = FEE_SPLIT_CODE[referralCode] ?? 0
-    const slippageSplitFeeCode = FEE_SPLIT_CODE[referralCode] ?? 0
+    const slippageSplitFeeCode = POSITIVE_SLIPPAGE_SPLIT_CODE[referralCode] ?? 0
 
     const pathDefinition = getRouteProcessorOBCode(
       route,
