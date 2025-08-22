@@ -20,11 +20,11 @@ export type AggregatorId = (typeof aggregatorIds)[number]
 
 export const AGGREGATORS_BY_CHAIN = {
   [ChainId.HYPER_EVM]: [
+    'oogaBooga',
     'hyperBloom',
     'openOcean',
     'liquidSwap',
     'kyberSwap',
-    'oogaBooga',
     'lifi',
     'bebop',
     'gluex',

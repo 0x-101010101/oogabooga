@@ -2,18 +2,21 @@ import {
   getDebugClient,
   getPublicClient,
   getUnlimitedBalanceStateOverrides,
+  type Safe,
   type SafePromise,
   safeError,
   safeResult,
   safeTry,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import { type Address, hexToBigInt } from 'viem'
+import { type Address, type Hex, hexToBigInt } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
 import { ALCHEMY_RPC_URL, CHAIN_ID, RPC_URL } from '../config'
+import type { AggregatorId } from '../types'
 import type { WrappedQuote } from '../utils'
 
 export const HYPER_EVM_GAS_LIMIT = 2e6 // max allowed gas on Hyper EVM
@@ -46,110 +49,175 @@ function checkGasLimit(
   return safeResult(true)
 }
 
-export async function simulateQuoteWithOutput(
-  quote: WrappedQuote,
+export async function simulateQuotesWithOutput(
+  quotes: WrappedQuote[],
   tokenIn: Address,
   tokenOut: Address,
   amountIn: bigint,
-): SafePromise<{ gasEstimate: bigint; outputAmount: bigint }> {
-  try {
-    const client = getPublicClient(CHAIN_ID, RPC_URL)
-    const debugClient = getDebugClient(CHAIN_ID, ALCHEMY_RPC_URL)
+): SafePromise<[Error[], { gasEstimate: bigint; outputAmount: bigint }[]]> {
+  const client = getPublicClient(CHAIN_ID, RPC_URL)
+  const debugClient = getDebugClient(CHAIN_ID, ALCHEMY_RPC_URL)
 
-    if (!quote.calldata || !quote.routerAddr) {
-      return safeError(new Error('Missing calldata or router address'))
-    }
+  // find if there is any quote with different routerAddr, if yes throw an error
+  if (quotes.some((quote) => quote.routerAddr !== quotes[0].routerAddr)) {
+    return safeError(new Error('Quotes have different router addresses'))
+  }
 
-    const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
-      SIMULATION_FROM,
-      quote.routerAddr,
-      tokenIn,
-      CHAIN_ID,
-      debugClient,
-    )
-    if (err) return safeError(err)
+  // state overrides should be same for all quotes
+  const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
+    SIMULATION_FROM,
+    quotes[0].routerAddr, // should be same for all quotes
+    tokenIn,
+    CHAIN_ID,
+    debugClient,
+  )
+  if (err) return safeError(err)
 
-    const [simulationError, simulationResult] = await safeTry(
-      client.simulateBlocks({
-        blocks: [
+  const [simulationError, simulationResults] = await safeTry(
+    client.simulateBlocks({
+      blocks: quotes.map((quote) => ({
+        calls: [
           {
-            calls: [
-              {
-                from: SIMULATION_FROM,
-                to: quote.routerAddr,
-                data: quote.calldata,
-                value: quote.value ?? 0n,
-              },
-            ],
-            stateOverrides,
-            blockOverrides: {
-              gasLimit: BigInt(HYPER_EVM_GAS_LIMIT),
-            },
+            from: SIMULATION_FROM,
+            to: quote.routerAddr,
+            data: quote.calldata,
+            value: quote.value ?? 0n,
           },
         ],
-      }),
-    )
+        stateOverrides,
+        blockOverrides: {
+          gasLimit: BigInt(HYPER_EVM_GAS_LIMIT),
+        },
+      })),
+    }),
+  )
 
-    const callResult = simulationResult?.[0]?.calls?.[0]
+  if (simulationError) {
+    return safeError(simulationError)
+  }
 
-    if (simulationError || !callResult || callResult.status !== 'success') {
-      if (callResult) {
-        try {
-          const error = decodeErrorResult({
-            abi: OBRouterAbi,
-            data: callResult.data,
-          })
-          logger.error('Revert reason', {
-            aggregator: quote.aggregator,
-            error,
-          })
-        } catch (error) {
-          logger.error('Could not decode error result', {
-            error,
+  const callResults = simulationResults.map((block) => block.calls?.[0])
+
+  const unsuccessfulSimulations = callResults.filter(
+    (callResult) => callResult.status !== 'success',
+  )
+  const successfulSimulations = callResults.filter(
+    (callResult) => callResult.status === 'success',
+  )
+
+  const results: { gasEstimate: bigint; outputAmount: bigint }[] = []
+
+  const aggregatorIds = quotes.map((quote) => quote.aggregator)
+  // Extract errors from unsuccessful simulations
+  const unsuccessfulPairs = _.zip(
+    unsuccessfulSimulations,
+    aggregatorIds,
+  ).filter(([callResult, _]) => callResult !== undefined)
+
+  const unsuccessfulErrorResults = unsuccessfulPairs.map(
+    ([callResult, aggregator]) => {
+      try {
+        if (!callResult.data) {
+          return new Error(
+            `Simulation failed for ${aggregator}: No error data returned`,
+            {
+              cause: callResult,
+            },
+          )
+        }
+
+        const error = decodeErrorResult({
+          abi: OBRouterAbi,
+          data: callResult.data,
+        })
+        return new Error(
+          `${error.errorName} on ${aggregator}, reason: ${error.args}`,
+          { cause: callResult },
+        )
+      } catch (decodeError) {
+        if (decodeError instanceof Error) {
+          return new Error(`${decodeError.message} on ${aggregator}`, {
+            cause: callResult,
           })
         }
+        return new Error(`${decodeError} on ${aggregator}`, {
+          cause: callResult,
+        })
       }
+    },
+  )
 
-      logger.warning('SimulateCalls failed, falling back to traceCall', {
-        aggregator: quote.aggregator,
-      })
+  const resultsFromSuccessfulSimulations = successfulSimulations.map(
+    (callResult, index) => {
+      return processSucessfulCallResult(
+        callResult,
+        quotes[index].aggregator,
+        tokenIn,
+        tokenOut,
+        amountIn,
+      )
+    },
+  )
 
-      return safeError(new Error('SimulateCalls failed'))
-    }
+  results.push(
+    ...resultsFromSuccessfulSimulations
+      .map((result) => result[1])
+      .filter((result) => result !== undefined),
+  )
 
-    const gasEstimate = callResult.gasUsed ?? 0n
-    const returnData = callResult.data
+  // Extract errors from successful simulations
+  const processingErrorsFromSuccessfulSimulations =
+    resultsFromSuccessfulSimulations
+      .map((result) => result[0])
+      .filter((result) => result !== undefined)
 
-    const outputAmount = hexToBigInt(returnData)
-
-    const [gasLimitError] = checkGasLimit(
-      gasEstimate,
-      quote.aggregator,
-      tokenIn,
-      tokenOut,
-      amountIn,
+  if (processingErrorsFromSuccessfulSimulations.length > 0) {
+    const processingErrorPairsFromSuccessfulSimulations = _.zip(
+      processingErrorsFromSuccessfulSimulations,
+      aggregatorIds,
     )
-    if (gasLimitError) {
-      return safeError(gasLimitError)
-    }
 
-    return safeResult({ gasEstimate, outputAmount })
-  } catch (error) {
-    logger.error('Unexpected error in simulateQuoteWithOutput', error, {
-      aggregator: quote.aggregator,
-      tokenIn,
-      tokenOut,
-      amountIn,
-    })
+    const processingErrorObjectsFromSuccessfulSimulations =
+      processingErrorPairsFromSuccessfulSimulations
+        .filter(
+          ([error, _]) => error !== undefined && Object.keys(error).length > 0,
+        )
+        .map(([error, aggregator]) => new Error(`${error} on ${aggregator}`))
 
-    if (error instanceof Error) {
-      return safeError(error)
-    }
-
-    return safeError(
-      new Error(
-        `Unexpected error in simulateQuoteWithOutput: ${String(error)}`,
-      ),
+    unsuccessfulErrorResults.push(
+      ...processingErrorObjectsFromSuccessfulSimulations,
     )
   }
+
+  return safeResult([unsuccessfulErrorResults, results])
+}
+
+function processSucessfulCallResult(
+  callResult: { gasUsed: bigint; data: Hex },
+  aggregator: AggregatorId,
+  tokenIn: Address,
+  tokenOut: Address,
+  amountIn: bigint,
+): Safe<{ gasEstimate: bigint; outputAmount: bigint }> {
+  const gasEstimate = callResult.gasUsed ?? 0n
+  const returnData = callResult.data
+
+  const outputAmount = hexToBigInt(returnData)
+
+  const [gasLimitError] = checkGasLimit(
+    gasEstimate,
+    aggregator,
+    tokenIn,
+    tokenOut,
+    amountIn,
+  )
+
+  if (gasLimitError) {
+    return safeError(gasLimitError)
+  }
+
+  return safeResult({
+    gasEstimate,
+    outputAmount,
+  })
 }
