@@ -84,7 +84,8 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     BalancerV3Stable: 'BalancerV3Stable',
     HyperExchange: 'HyperExchange',
     HxFinance: 'HxFinance',
-    Pendle: 'Pendle',
+    PendleSY: 'PendleSy',
+    PendlePtMarket: 'PendlePtMarket',
   },
 } as const
 
