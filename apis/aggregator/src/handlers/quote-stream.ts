@@ -45,6 +45,8 @@ async function fetchQuote(
       to: params.to,
       maxSlippage: params.maxSlippage,
       aggregators: [aggregatorId],
+      prefetchOogaBoogaQuote: false, // in SSE we dont want to always load the ooga quote along with the other quotes
+      shouldRejectAfterDelay: false, // in SSE we dont want to reject after delay
     })
 
     if (quotes.length === 0) {

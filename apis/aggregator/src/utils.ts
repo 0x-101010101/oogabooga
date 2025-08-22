@@ -192,7 +192,11 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
 
   // Validation for external aggregators
   if (quote.amountIn !== amountIn)
-    return safeError(new Error('Quote amountIn does not match amountIn'))
+    return safeError(
+      new Error(
+        `Quote amountIn does not match amountIn, aggregator: ${quote.aggregator}, amountIn: ${amountIn}, quote.amountIn: ${quote.amountIn}`,
+      ),
+    )
 
   if (
     isAddressEqual(tokenIn, Native.address) &&
@@ -200,7 +204,7 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
   ) {
     return safeError(
       new Error(
-        'Quote value does not match amountIn for native token origin swap',
+        `Quote value does not match amountIn for native token origin swap, aggregator: ${quote.aggregator}, value: ${quote.value}, amountIn: ${amountIn}`,
       ),
     )
   }

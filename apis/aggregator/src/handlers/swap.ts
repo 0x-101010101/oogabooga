@@ -39,6 +39,8 @@ export const swapHandler = new Elysia({
         to,
         maxSlippage,
         aggregators: aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID],
+        prefetchOogaBoogaQuote: true,
+        shouldRejectAfterDelay: true,
       })
 
       // Step 2: Process quotes through the complete pipeline
@@ -53,7 +55,6 @@ export const swapHandler = new Elysia({
       })
 
       if (processError) {
-        logger.error('Error processing quotes:', processError)
         set.status = 400
         return {
           status: 'error',
