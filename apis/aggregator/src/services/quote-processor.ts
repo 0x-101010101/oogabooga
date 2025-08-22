@@ -9,7 +9,7 @@ import type { Address } from 'viem'
 import { GAS_MARGIN, GAS_TXN_CAP } from '../config'
 import type { SuccessfulQuote } from '../connectors'
 import { applyGasMargin } from '../services/gas'
-import { simulateQuotesWithOutput } from '../services/quote-simulator'
+import { simulateQuoteWithOutput } from '../services/quote-simulator'
 import {
   calculatePriceImpact,
   type QuoteWithPriceImpact,
@@ -117,10 +117,13 @@ export class QuoteProcessor {
       amount,
     })
 
+    // Separate successful simulations from errors
+    const simulationResultsResolved = await Promise.all(simulationResults)
+
     const simulatedQuotes: SimulatedQuote[] = []
     const simulationErrors: Error[] = []
 
-    for (const [error, result] of simulationResults) {
+    for (const [error, result] of simulationResultsResolved) {
       if (error) {
         simulationErrors.push(error)
       } else {
@@ -130,9 +133,10 @@ export class QuoteProcessor {
 
     // Log simulation errors but continue processing
     if (simulationErrors.length > 0) {
-      logger.error('Simulation errors', {
-        simulationErrors: simulationErrors.map((error) => error.message),
-      })
+      logger.warning(
+        `${simulationErrors.length} quote simulations failed:`,
+        JSON.stringify(simulationErrors),
+      )
       if (quotes.length === 1) {
         return safeError(simulationErrors[0])
       }
@@ -284,49 +288,23 @@ export class QuoteProcessor {
     return wrappedQuotes
   }
 
-  private async simulateQuotes(params: {
+  private simulateQuotes(params: {
     quotes: WrappedQuote[]
     tokenIn: Address
     tokenOut: Address
     amount: bigint
-  }): Promise<Safe<SimulatedQuote>[]> {
+  }): SafePromise<SimulatedQuote>[] {
     const { quotes, tokenIn, tokenOut, amount } = params
 
-    const [simulationError, simulationResults] = await simulateQuotesWithOutput(
-      quotes,
-      tokenIn,
-      tokenOut,
-      amount,
-    )
+    const simulationPromises = quotes.map(
+      async (quote): SafePromise<SimulatedQuote> => {
+        const [simulationError, simulationResult] =
+          await simulateQuoteWithOutput(quote, tokenIn, tokenOut, amount)
 
-    if (simulationError) {
-      return quotes.map((quote) =>
-        safeError(
-          new Error(
-            `Simulation failed for ${quote.aggregator}: ${simulationError.message}`,
-          ),
-        ),
-      )
-    }
-
-    const [errors, results] = simulationResults
-
-    const simulationResults_safe = quotes.map(
-      (quote, index): Safe<SimulatedQuote> => {
-        const simulationResult = results[index]
-
-        // Check if there's a simulation error for this specific quote
-        if (errors[index]) {
-          return safeError(errors[index])
-        }
-
-        if (!simulationResult || simulationResult.outputAmount === 0n) {
+        if (simulationError) {
           return safeError(
             new Error(
-              `Simulation failed for ${quote.aggregator}, output amount is zero`,
-              {
-                cause: simulationResult,
-              },
+              `Simulation failed for ${quote.aggregator}: ${simulationError.message}`,
             ),
           )
         }
@@ -339,7 +317,7 @@ export class QuoteProcessor {
       },
     )
 
-    return simulationResults_safe
+    return simulationPromises
   }
 
   private calculatePriceImpact(params: {
