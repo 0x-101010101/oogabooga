@@ -561,6 +561,15 @@ export function factoryKittenSwapV3(): FactoryV3 {
   }
 }
 
+export function factoryKittenSwapAlgebra(): FactoryAlgebra {
+  return {
+    address: '0x5f95E92c338e6453111Fc55ee66D4AafccE661A7',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapAlgebra,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
 export function factoryProjectXV3(): FactoryV3 {
   return {
     address: '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072',

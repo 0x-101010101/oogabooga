@@ -40,6 +40,7 @@ import {
   factoryIBera,
   factoryKHype,
   factoryKittenSwap,
+  factoryKittenSwapAlgebra,
   factoryKittenSwapV3,
   factoryLaminarV2,
   factoryLaminarV3,
@@ -185,7 +186,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
-    factoryAlgebraDynamicfee: [factoryGliquid()],
+    factoryAlgebraDynamicfee: [factoryGliquid(), factoryKittenSwapAlgebra()],
     factoryVelodrome: [
       factoryKittenSwap(),
       factoryHybraV2(),
@@ -207,7 +208,7 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: '0x13fcE0acbe6Fb11641ab753212550574CaD31415',
     cacheDir: './cache',
     logDepth: 50,
-    maxCallsInOneBatch: 50,
+    maxCallsInOneBatch: 200,
   },
 }
 
