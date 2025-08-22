@@ -65,7 +65,7 @@ export class Native extends Currency {
       name,
       symbol,
       tokenURI,
-      tags: ['bluechip'],
+      tags: ['bluechip', 'featured'],
     })
 
     this.cache[chainId] = new Native({
@@ -74,7 +74,7 @@ export class Native extends Currency {
       name,
       symbol,
       tokenURI,
-      tags: ['bluechip'],
+      tags: ['bluechip', 'featured'],
     })
 
     return native
