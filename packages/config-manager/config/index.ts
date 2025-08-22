@@ -211,7 +211,7 @@ const prodRouterConfig = {
       '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
     ].map((x) => getAddress(x)),
     gasLimit: {
-      beforeMargin: 2_000_000,
+      beforeMargin: 2_500_000,
       hardLimit: 2_000_000,
     },
     gasMargin: 35,
