@@ -182,11 +182,15 @@ export const EXTRACTOR_CONFIG: Record<
       factoryProjectXV3(),
       factoryRamsesV3(),
     ],
-    factoriesAlgebra: [factoryHypercat(), factoryHxFinance()],
+    factoriesAlgebra: [
+      factoryHypercat(),
+      factoryHxFinance(),
+      factoryKittenSwapAlgebra(),
+    ],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
-    factoryAlgebraDynamicfee: [factoryGliquid(), factoryKittenSwapAlgebra()],
+    factoryAlgebraDynamicfee: [factoryGliquid()],
     factoryVelodrome: [
       factoryKittenSwap(),
       factoryHybraV2(),
