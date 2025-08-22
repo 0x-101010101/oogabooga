@@ -101,6 +101,9 @@ import {
   OPENSTATE_PSM_ADDRESS,
   PANDA_FACTORY_ADDRESS,
   type PandaSupportedChainId,
+  PENDLE_MARKET_FACTORY_ADDRESS,
+  PENDLE_ROUTER_STATIC_ADDRESS,
+  type PendleSupportedChaindIds,
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
   VALANTIS_STEX_SOVERIGN_POOL_ADDRESS,
@@ -337,12 +340,13 @@ export function factoryOrigamiV2(): FactoryOrigamiV2 {
   }
 }
 
-export function factoryPendle(): FactoryPendle {
+export function factoryPendle(
+  chainId: PendleSupportedChaindIds,
+): FactoryPendle {
   return {
-    pendleActiveMarketUrl:
-      'https://api-v2.pendle.finance/core/v1/80094/markets/active',
-    routerStatic: '0x6813d43782395A1F2AAb42f39aeEDE03ac655e09',
-    marketFactory: '0x8A09574b0401A856d89d1b583eE22E8cb0C5530B',
+    pendleActiveMarketUrl: `https://api-v2.pendle.finance/core/v1/${chainId}/markets/active`,
+    routerStatic: PENDLE_ROUTER_STATIC_ADDRESS[chainId],
+    marketFactory: PENDLE_MARKET_FACTORY_ADDRESS[chainId],
     updateInterval: 30_000,
   }
 }
