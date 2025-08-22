@@ -167,12 +167,12 @@ const nonProdRouterConfig = {
       '0x90f8E3127389760a937098d181d3645c53f963e8',
       '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
     ].map((x) => getAddress(x)),
-    gasLimit: {
-      beforeMargin: 1_900_000,
-      hardLimit: 2_000_000,
-    },
-    gasMargin: 30,
-    newPricing: true,
+    // gasLimit: {
+    //   beforeMargin: 1_900_000,
+    //   hardLimit: 2_000_000,
+    // },
+    gasMargin: 35,
+    newPricing: false,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
