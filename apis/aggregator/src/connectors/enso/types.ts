@@ -28,7 +28,7 @@ export const ensoQuoteResponseSchema = z.object({
       primary: z.string().optional(),
       internalRoutes: z.array(z.string()).optional(),
       args: z.record(z.any()).optional(),
-      chainId: z.number(),
+      chainId: z.number().nullish(),
       sourceChainId: z.number().optional(),
       destinationChainId: z.number().optional(),
     }),

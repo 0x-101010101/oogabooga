@@ -1,7 +1,11 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
-import { querySwapSchema, responseSchema } from '../schemas'
+import {
+  errorResponseSchema,
+  querySwapSchema,
+  responseSchema,
+} from '../schemas'
 import { QuoteFetcher } from '../services/quote-fetcher'
 import { QuoteProcessor } from '../services/quote-processor'
 import { AGGREGATORS_BY_CHAIN } from '../types'
@@ -20,6 +24,7 @@ export const swapHandler = new Elysia({
       aggregators,
       referralCode,
     },
+    set,
   }) => {
     // Initialize services
     const quoteFetcher = new QuoteFetcher()
@@ -49,7 +54,14 @@ export const swapHandler = new Elysia({
 
       if (processError) {
         logger.error('Error processing quotes:', processError)
-        throw processError
+        set.status = 400
+        return {
+          status: 'error',
+          error:
+            processError instanceof Error
+              ? processError.message
+              : 'Unknown error',
+        }
       }
 
       const { processedQuotes } = processResult
@@ -62,8 +74,15 @@ export const swapHandler = new Elysia({
 
       return processedQuotes
     } catch (error) {
-      logger.error('Error processing swap quotes:', error)
-      throw error
+      logger.error(
+        'Error processing swap quotes:',
+        error instanceof Error ? error.message : 'Unknown error',
+      )
+      set.status = 400
+      return {
+        status: 'error',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      }
     }
   },
   {
@@ -78,6 +97,14 @@ export const swapHandler = new Elysia({
         content: {
           'application/json': {
             schema: responseSchema,
+          },
+        },
+      },
+      400: {
+        description: 'Error',
+        content: {
+          'application/json': {
+            schema: errorResponseSchema,
           },
         },
       },

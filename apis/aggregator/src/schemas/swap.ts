@@ -75,57 +75,71 @@ export const querySwapSchema = t.Object({
 
 export type QuerySwapParams = Static<typeof querySwapSchema>
 
-export const responseSchema = t.Array(
-  t.Object({
-    amountIn: t.BigInt({
-      description: 'The amount of tokenIn used in the swap',
-      example: '100000',
-    }),
-    aggregator: t.String({
-      description: 'The aggregator used in the swap',
-      example: 'oogaBooga',
-    }),
-    amountOut: t.BigInt({
-      description: 'The amount of tokenOut received in the swap',
-      example: '2450337340878051',
-    }),
-    simulationAmountOut: t.BigInt({
-      description: 'The amount of tokenOut received in the simulation',
-      example: '2450337340878051',
-    }),
-    priceImpact: t.Optional(
-      t.Number({
-        description:
-          'The price impact of the swap, in basis points, for example 0.0004 for 0.04%',
-        example: -0.0004537756539829,
-      }),
-    ),
-    fee: t.BigInt({ description: 'The fee paid in the swap', example: '0' }),
-    gas: t.BigInt({
-      description: 'The gas used in the swap',
-      example: '358339',
-    }),
-    value: t.BigInt({
-      description: 'The value sent in the swap',
-      example: '0',
-    }),
-    routerAddr: t.Optional(
-      tAddress({
-        description:
-          'The router address used in the swap. Only shown if recipient is provided',
-        example: '0x5fbD1B5AA82d09359C05428647871fe9aDd3F411',
-      }),
-    ),
-    calldata: t.Optional(
-      t.String({
-        description:
-          'The calldata used in the swap. Only shown if recipient is provided',
-        example: '0x1234567890123456789012345678901234567890',
-      }),
-    ),
-    status: t.String({
-      description: 'The status of the swap.',
-      example: 'Success',
-    }),
+export const errorResponseSchema = t.Object({
+  status: t.Literal('error'),
+  error: t.String({
+    description: 'The error message if the swap failed',
+    example: 'Insufficient balance',
   }),
-)
+})
+export const responseSchema = t.Union([
+  // Array of successful responses
+  t.Array(
+    t.Object({
+      amountIn: t.BigInt({
+        description: 'The amount of tokenIn used in the swap',
+        example: '100000',
+      }),
+      aggregator: t.String({
+        description: 'The aggregator used in the swap',
+        example: 'oogaBooga',
+      }),
+      amountOut: t.BigInt({
+        description: 'The amount of tokenOut received in the swap',
+        example: '2450337340878051',
+      }),
+      simulationAmountOut: t.BigInt({
+        description: 'The amount of tokenOut received in the simulation',
+        example: '2450337340878051',
+      }),
+      priceImpact: t.Optional(
+        t.Number({
+          description:
+            'The price impact of the swap, in basis points, for example 0.0004 for 0.04%',
+          example: -0.0004537756539829,
+        }),
+      ),
+      fee: t.BigInt({
+        description: 'The fee paid in the swap',
+        example: '0',
+      }),
+      gas: t.BigInt({
+        description: 'The gas used in the swap',
+        example: '358339',
+      }),
+      value: t.BigInt({
+        description: 'The value sent in the swap',
+        example: '0',
+      }),
+      routerAddr: t.Optional(
+        tAddress({
+          description:
+            'The router address used in the swap. Only shown if recipient is provided',
+          example: '0x5fbD1B5AA82d09359C05428647871fe9aDd3F411',
+        }),
+      ),
+      calldata: t.Optional(
+        t.String({
+          description:
+            'The calldata used in the swap. Only shown if recipient is provided',
+          example: '0x1234567890123456789012345678901234567890',
+        }),
+      ),
+      status: t.Literal('Success', {
+        description: 'The status of the swap',
+        example: 'Success',
+      }),
+    }),
+  ),
+  errorResponseSchema,
+])
