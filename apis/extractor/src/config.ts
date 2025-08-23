@@ -40,7 +40,6 @@ import {
   factoryIBera,
   factoryKHype,
   factoryKittenSwap,
-  factoryKittenSwapAlgebra,
   factoryKittenSwapV3,
   factoryLaminarV2,
   factoryLaminarV3,
@@ -187,7 +186,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
-    factoryAlgebraDynamicfee: [factoryGliquid(), factoryKittenSwapAlgebra()],
+    factoryAlgebraDynamicfee: [factoryGliquid()],
     factoryVelodrome: [
       factoryKittenSwap(),
       factoryHybraV2(),
