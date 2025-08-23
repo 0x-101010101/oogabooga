@@ -30,7 +30,7 @@
     "@oogabooga/graph": "workspace:*",
     "@pythnetwork/hermes-client": "2.0.0",
     "@uniswap/v3-core": "1.0.1",
-    "abitype": "1.0.8",
+    "abitype": "1.0.9",
     "iziswap-sdk": "^2.0.0",
     "jsbi": "^4.3.0",
     "jsonrepair": "3.13.0",
