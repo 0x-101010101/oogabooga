@@ -11,7 +11,7 @@ const tokenBase = (name: string, address = zeroAddress) => ({
   symbol: name,
 })
 
-describe('OsBGTRPool', () => {
+describe('OsBGTRPool Below Max Withdraw', () => {
   let pool: OpenStateRPool
 
   beforeEach(() => {
@@ -20,13 +20,12 @@ describe('OsBGTRPool', () => {
       tokenBase('asset'),
       tokenBase('vault'),
       '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
-      // Total asset
-      1565733540359434986631719n,
-      // Total reserve
-      1353231748914386870537590n,
+      5427944371181578255506336n,
+      2785281901027735560426331n,
       0,
       0,
       false,
+      54430553198053241624290n,
     )
   })
 
@@ -68,5 +67,35 @@ describe('OsBGTRPool', () => {
   it('should calcCurrentPriceWithoutFee vault->asset', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
     expect(value).toBe(1)
+  })
+})
+
+describe('OsBGTRPool Exceed Max Withdraw', () => {
+  let pool: OpenStateRPool
+
+  beforeEach(() => {
+    pool = new OpenStateRPool(
+      tokenBase('asset'),
+      tokenBase('vault'),
+      '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
+      5318625813193528313396328n,
+      2733118586015163359633559n,
+      0,
+      0,
+      false,
+      8066525278102n,
+    )
+  })
+
+  it('should calcOutByIn asset->vault', () => {
+    const value = pool.calcOutByIn(100000000000000, true)
+    expect(value.out).toBe(Number(99999999999999n))
+  })
+
+  it('should calcOutByIn vault->asset', () => {
+    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
+    expect(() => pool.calcOutByIn(897126622357636736, false)).toThrowError(
+      'OpenState: amount exceeds max limit',
+    )
   })
 })

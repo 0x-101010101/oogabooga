@@ -606,6 +606,7 @@ export function serializePoolsBinary(
         stream.uint16(Math.floor(p.entryFee)) // can be optimized - usually 0.003
         stream.uint16(Math.floor(p.exitFee)) // can be optimized - usually 0.003
         stream.uint8(p.isExtractorFeeExempt ? 1 : 0)
+        stream.bigUInt(p.totalShares)
       } else if (pc instanceof IBeraPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1934,6 +1935,7 @@ function readOsBGTRPool(
   const entryFee = stream.uint16()
   const exitFee = stream.uint16()
   const isExtractorExempt = stream.uint8() > 0
+  const totalShares = stream.bigUInt()
 
   return new OpenStateRPool(
     token0,
@@ -1944,6 +1946,7 @@ function readOsBGTRPool(
     entryFee,
     exitFee,
     isExtractorExempt,
+    totalShares,
   )
 }
 

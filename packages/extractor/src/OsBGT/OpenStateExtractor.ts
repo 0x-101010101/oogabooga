@@ -259,6 +259,7 @@ export class OpenStateExtractor {
 
     const [
       totalSupply,
+      totalShares,
       vestingReserves,
       futureVestingReserves,
       lastVestingCheckpoint,
@@ -274,6 +275,12 @@ export class OpenStateExtractor {
           address: vault,
           abi: OrigamiV2VaultAbi,
           functionName: 'totalSupply',
+        },
+        {
+          address: vault,
+          abi: OrigamiV2VaultAbi,
+          functionName: 'balanceOf',
+          args: [this.factory.psm],
         },
         {
           address: manager,
@@ -316,6 +323,7 @@ export class OpenStateExtractor {
     })
     return {
       totalSupply,
+      totalShares,
       // Format fees properly
       manager,
       latestBlock: Number(blockNumber),
@@ -340,6 +348,7 @@ export class OpenStateExtractor {
         Number(vault.entryFee),
         Number(vault.exitFee),
         vault.isExtractorFeeExempt,
+        vault.totalShares,
       ),
     )
   }

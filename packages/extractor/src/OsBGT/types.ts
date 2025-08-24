@@ -14,4 +14,5 @@ export type OpenStateVaultState = Omit<OrigamiV2VaultState, 'withdrawalFee'> & {
   exitFee: bigint
   isExtractorFeeExempt: boolean
   osbgt: RToken
+  totalShares: bigint
 }

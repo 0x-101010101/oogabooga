@@ -2,14 +2,22 @@ import { type Address, getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
 import type { RToken } from '../RPool'
+import { OpenStateError } from './error'
+
+export enum Rounding {
+  ROUND_DOWN = 0,
+  ROUND_UP = 1,
+}
 
 export class OpenStateRPool extends ERC4626RPool {
   public readonly MAX_FEE = 15_000
   public readonly FEE_PRECISION = 1_000_000
+  public readonly BASIS_POINTS_DIVISOR = 10_000n
 
   public entryFee: number
   public exitFee: number
   public isExtractorFeeExempt: boolean
+  public totalShares: bigint
 
   constructor(
     // asset
@@ -22,6 +30,7 @@ export class OpenStateRPool extends ERC4626RPool {
     entryFee: number,
     exitFee: number,
     isExtractorFeeExempt: boolean,
+    totalShares: bigint,
   ) {
     super(
       // address of the vault
@@ -38,6 +47,7 @@ export class OpenStateRPool extends ERC4626RPool {
     this.isExtractorFeeExempt = isExtractorFeeExempt
     this.entryFee = entryFee
     this.exitFee = exitFee
+    this.totalShares = totalShares
   }
 
   protected convertToAssetsWithOffset(shares: bigint, assets: bigint): bigint {
@@ -78,6 +88,9 @@ export class OpenStateRPool extends ERC4626RPool {
         gasSpent: shares.gasSpent,
       }
     } else {
+      const maxWithdraw = this.getMaxWithdraw(false)
+      this.checkAmounts(amountIn, maxWithdraw)
+
       return {
         out: this.deductFee(
           Number(amountIn),
@@ -111,6 +124,13 @@ export class OpenStateRPool extends ERC4626RPool {
         gasSpent: assets.gasSpent,
       }
     } else {
+      const inp = this.addFeeBack(
+        amountOut,
+        this.isExtractorFeeExempt ? 0 : this.exitFee,
+      )
+      const maxWithdraw = this.getMaxWithdraw(direction)
+      this.checkAmounts(inp, maxWithdraw)
+
       return {
         inp: this.addFeeBack(
           amountOut,
@@ -119,6 +139,66 @@ export class OpenStateRPool extends ERC4626RPool {
         gasSpent: this.swapGasCostSell,
       }
     }
+  }
+
+  private getMaxWithdraw(direction: boolean) {
+    const { result } = this.splitSubtractBps(
+      this.totalShares,
+      direction ? BigInt(this.entryFee) : BigInt(this.exitFee),
+      Rounding.ROUND_DOWN,
+    )
+    return this.convertToAssets(result)
+  }
+
+  private checkAmounts(amount: number, maxLimit: bigint) {
+    if (BigInt(Math.floor(amount)) > maxLimit) {
+      throw new OpenStateError(
+        this.uniqueID(),
+        'OpenState: amount exceeds max limit',
+      )
+    }
+  }
+
+  mulDiv(
+    x: bigint,
+    y: bigint,
+    denominator: bigint,
+    roundingMode: Rounding,
+  ): bigint {
+    if (denominator === 0n) throw new Error('division by zero')
+
+    const prod = x * y
+    const q = prod / denominator
+    if (roundingMode === Rounding.ROUND_UP) {
+      const r = prod % denominator
+      if (r !== 0n) return q + 1n
+    }
+    return q
+  }
+
+  subtractBps(
+    inputAmount: bigint,
+    basisPoints: bigint,
+    roundingMode: Rounding,
+  ): bigint {
+    const bpsDiv = this.BASIS_POINTS_DIVISOR
+    if (basisPoints < bpsDiv) {
+      const numeratorBps = bpsDiv - basisPoints
+      return this.mulDiv(inputAmount, numeratorBps, bpsDiv, roundingMode)
+    }
+    return 0n
+  }
+
+  splitSubtractBps(
+    inputAmount: bigint,
+    basisPoints: bigint,
+    roundingMode: Rounding,
+  ): { result: bigint; removed: bigint } {
+    if (basisPoints === 0n) {
+      return { result: inputAmount, removed: 0n }
+    }
+    const result = this.subtractBps(inputAmount, basisPoints, roundingMode)
+    return { result, removed: inputAmount - result }
   }
 
   // returns 1 after converting to assets (ibgt:osbgt => 1:1)
