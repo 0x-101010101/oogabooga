@@ -1,0 +1,23 @@
+{
+  "name": "@oogabooga/router-comparisons-api",
+  "module": "src/index.ts",
+  "types": "./src/types.ts",
+  "scripts": {
+    "start": "bun run src/index.ts  2>&1 | bunx pino-pretty",
+    "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "type": "module",
+  "dependencies": {
+    "@oogabooga/config-manager": "workspace:*",
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/router": "workspace:*",
+    "radash": "^12.1.1",
+    "viem": "^2.35.1"
+  }
+}

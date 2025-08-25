@@ -22,11 +22,13 @@ BigInt.prototype.toJSON = function () {
 
 export function createElysiaCore<T extends string>({
   isHealthy,
+  runOnStart,
   swaggerOptions,
   prefix,
   logger,
 }: {
   isHealthy?: () => boolean
+  runOnStart?: (hostname: string | undefined) => Promise<void>
   swaggerOptions?: SwaggerOptions
   logger: LoggerProvider
   prefix: T
@@ -38,6 +40,9 @@ export function createElysiaCore<T extends string>({
         idleTimeout: 30,
       },
     })
+      .onStart(async (opts) => {
+        await runOnStart?.(opts.server?.hostname)
+      })
       // Global error handler
       .onError(({ error, set, code }) => {
         switch (code) {
