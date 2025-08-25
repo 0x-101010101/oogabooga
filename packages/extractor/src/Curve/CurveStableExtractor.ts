@@ -529,6 +529,7 @@ export class CurveStableExtractor {
     )
     if (tokens.some((t) => t === undefined)) {
       logger.error(`CurveStableExt: Invalid tokens in pool ${poolData.pool}`)
+      return safeResult(undefined)
     }
 
     const core = new CurveStablePoolCore({
