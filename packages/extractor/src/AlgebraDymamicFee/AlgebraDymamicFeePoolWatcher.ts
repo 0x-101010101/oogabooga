@@ -279,6 +279,16 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
         this._poolWasChanged()
         break
       }
+      case 'BurnFee': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          this.pluginFee = data.args.pluginFee
+        }
+        this._poolWasChanged()
+        break
+      }
       case 'Swap': {
         if (
           this.state !== undefined &&

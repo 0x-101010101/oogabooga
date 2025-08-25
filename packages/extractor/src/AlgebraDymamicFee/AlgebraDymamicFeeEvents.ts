@@ -16,12 +16,12 @@ const AlgebraEventsV1_2_2 = [
     'event Burn(address indexed owner, int24 indexed bottomTick, int24 indexed topTick, uint128 liquidityAmount, uint256 amount0, uint256 amount1)',
   ),
   parseAbiItem(
-    'event Swap(address sender, address recipient, int256 amount0, int256 amount1, uint160 price, uint128 liquidity, int24 tick)',
+    'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 price, uint128 liquidity, int24 tick)',
   ),
   parseAbiItem(
     'event SwapFee(address sender, uint24 overrideFee, uint24 pluginFee)',
   ),
-  parseAbiItem('event Fee(uint16 fee)'),
+  parseAbiItem('event BurnFee(address indexed owner, uint24 pluginFee)'),
 ]
 
 export const AlgebraDymamicFeePoolEventsAbi = [
