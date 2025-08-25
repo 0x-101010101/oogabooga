@@ -208,7 +208,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
       }
       case 'Burn': {
         const { liquidityAmount } = data.args
-        const { bottomTick, topTick, pluginFee } = data.args
+        const { bottomTick, topTick } = data.args
         if (
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
@@ -235,7 +235,9 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           )
           this.wordLoadManager.addTick(l.blockNumber, topTick, liquidityAmount)
         }
-        this.pluginFee = pluginFee
+        if ('pluginFee' in data.args) {
+          this.pluginFee = data.args.pluginFee
+        }
         this._poolWasChanged()
         break
       }
@@ -267,6 +269,16 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
         this._poolWasChanged()
         break
       }
+      case 'SwapFee': {
+        if (
+          this.state !== undefined &&
+          l.blockNumber > this.state.blockNumber
+        ) {
+          this.pluginFee = data.args.pluginFee
+        }
+        this._poolWasChanged()
+        break
+      }
       case 'Swap': {
         if (
           this.state !== undefined &&
@@ -278,10 +290,10 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
             price: sqrtPriceX96,
             liquidity,
             tick,
-            pluginFee,
           } = data.args
-
-          this.pluginFee = pluginFee
+          if ('pluginFee' in data.args) {
+            this.pluginFee = data.args.pluginFee
+          }
           if (amount0 !== undefined && amount1 !== undefined) {
             this.state.reserve0 += amount0
             this.state.reserve1 += amount1

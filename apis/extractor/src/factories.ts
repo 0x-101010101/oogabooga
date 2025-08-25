@@ -202,6 +202,9 @@ export function holdStationFactory(
   } as const
 }
 
+/**
+ * Algebra v1.2
+ */
 export function wasabeeFactory(
   chainId: WasabeeChainId,
 ): FactoryAlgebraDymamicFee {
@@ -213,7 +216,9 @@ export function wasabeeFactory(
   } as const
 }
 
-// Uses Algebra
+/**
+ * Algebra v1.0
+ */
 export function bullaFactory(chainId: BullaSupportedChainId): FactoryAlgebra {
   return {
     address: BULLA_FACTORY_ADDRESS[chainId],
@@ -482,9 +487,13 @@ export function factoryLaminarV3(): FactoryV3 {
   }
 }
 
+/**
+ * Algebra v1.2.1
+ */
 export function factoryGliquid(): FactoryAlgebraDymamicFee {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].GLiquid,
+    // v1.2.1
     address: '0x10253594A832f967994b44f33411940533302ACb' satisfies Address,
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
@@ -536,6 +545,9 @@ export function factoryRamsesV2(): FactoryVelodrome {
   }
 }
 
+/**
+ * Algebra v1.0
+ */
 export function factoryHypercat(): FactoryAlgebra {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hypercat,
@@ -565,7 +577,10 @@ export function factoryKittenSwapV3(): FactoryV3 {
   }
 }
 
-export function factoryKittenSwapAlgebra(): FactoryAlgebra {
+/**
+ * Algebra v1.2.2
+ */
+export function factoryKittenSwapAlgebra(): FactoryAlgebraDymamicFee {
   return {
     address: '0x5f95E92c338e6453111Fc55ee66D4AafccE661A7',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapAlgebra,
@@ -774,7 +789,10 @@ export function factoryBalancerV3Stable(): FactoryBalancerV3 {
   }
 }
 
-export function factoryHxFinance(): FactoryAlgebra {
+/**
+ * Algebra v1.2.2
+ */
+export function factoryHxFinance(): FactoryAlgebraDymamicFee {
   return {
     address: '0x41ba59415eC75AC4242dd157F2a7A282F1e75652',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HxFinance,

@@ -40,6 +40,7 @@ import {
   factoryIBera,
   factoryKHype,
   factoryKittenSwap,
+  factoryKittenSwapAlgebra,
   factoryKittenSwapV3,
   factoryLaminarV2,
   factoryLaminarV3,
@@ -182,11 +183,15 @@ export const EXTRACTOR_CONFIG: Record<
       factoryProjectXV3(),
       factoryRamsesV3(),
     ],
-    factoriesAlgebra: [factoryHypercat(), factoryHxFinance()],
+    factoriesAlgebra: [factoryHypercat()],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
-    factoryAlgebraDynamicfee: [factoryGliquid()],
+    factoryAlgebraDynamicfee: [
+      factoryGliquid(),
+      factoryKittenSwapAlgebra(),
+      factoryHxFinance(),
+    ],
     factoryVelodrome: [
       factoryKittenSwap(),
       factoryHybraV2(),
