@@ -2,6 +2,7 @@ import {
   getDebugClient,
   getPublicClient,
   getUnlimitedBalanceStateOverrides,
+  getUnlimitedBalanceStateOverridesTraceCall,
   type Safe,
   type SafePromise,
   safeError,
@@ -15,7 +16,7 @@ import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
 import { type Address, type Hex, hexToBigInt } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
-import { ALCHEMY_RPC_URL, CHAIN_ID, RPC_URL } from '../config'
+import { ALCHEMY_RPC_URL, CHAIN_ID, IS_DEV, RPC_URL } from '../config'
 import type { AggregatorId } from '../types'
 import type { SimulatedQuote, WrappedQuote } from '../utils'
 
@@ -113,18 +114,68 @@ export async function simulateQuotesWithOutput(
   const results: SimulatedQuote[] = []
 
   const aggregatorIds = quotes.map((quote) => quote.aggregator)
+
   // Extract errors from unsuccessful simulations
   const unsuccessfulPairs = _.zip(
     unsuccessfulSimulations,
     aggregatorIds,
   ).filter(([callResult, _]) => callResult !== undefined)
 
-  const unsuccessfulErrorResults = unsuccessfulPairs.map(
-    ([callResult, aggregator]) => {
+  const unsuccessfulErrorResults = await Promise.all(
+    unsuccessfulPairs.map(async ([callResult, aggregator]) => {
       try {
         if (!callResult.data || callResult.data === '0x') {
           return new Error(
             `Simulation failed for ${aggregator}: No error data returned, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}, callResult: ${JSON.stringify(callResult)}`,
+          )
+        }
+
+        if (IS_DEV) {
+          // only for ooga quotes
+          await Promise.all(
+            quotes
+              .filter((quote) => quote.aggregator === 'oogaBooga')
+              .map(async (quote) => {
+                const [debuggerStateOverridesError, debuggerStateOverrides] =
+                  await getUnlimitedBalanceStateOverridesTraceCall(
+                    SIMULATION_FROM,
+                    quote.routerAddr,
+                    tokenIn,
+                    CHAIN_ID,
+                    debugClient,
+                  )
+
+                if (debuggerStateOverridesError) {
+                  logger.error('State overrides error for oogaBooga', {
+                    err: debuggerStateOverridesError,
+                    tokenIn,
+                    tokenOut,
+                    amountIn,
+                  })
+                }
+
+                const [err, result] = await safeTry(
+                  debugClient.traceCall({
+                    account: SIMULATION_FROM,
+                    to: quote.routerAddr,
+                    data: quote.calldata,
+                    value: quote.value ?? 0n,
+                    stateOverride: debuggerStateOverrides,
+                  }),
+                )
+                if (err) {
+                  logger.error('Simulation failed for oogaBooga', {
+                    err,
+                    tokenIn,
+                    tokenOut,
+                    amountIn,
+                  })
+                } else {
+                  logger.warning('Trace result for oogaBooga', {
+                    result,
+                  })
+                }
+              }),
           )
         }
 
@@ -145,7 +196,7 @@ export async function simulateQuotesWithOutput(
           `${decodeError} on ${aggregator}, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}, callResult: ${JSON.stringify(callResult)}`,
         )
       }
-    },
+    }),
   )
 
   const resultsFromSuccessfulSimulations = successfulSimulations.map(
