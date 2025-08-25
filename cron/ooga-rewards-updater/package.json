@@ -13,7 +13,7 @@
   },
   "type": "module",
   "dependencies": {
-    "viem": "2.34.0",
+    "viem": "2.35.1",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*"
   }
