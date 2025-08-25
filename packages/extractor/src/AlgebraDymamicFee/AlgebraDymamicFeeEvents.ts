@@ -19,7 +19,7 @@ const AlgebraEventsV1_2_2 = [
     'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 price, uint128 liquidity, int24 tick)',
   ),
   parseAbiItem(
-    'event SwapFee(address sender, uint24 overrideFee, uint24 pluginFee)',
+    'event SwapFee(address indexed sender, uint24 overrideFee, uint24 pluginFee)',
   ),
   parseAbiItem('event BurnFee(address indexed owner, uint24 pluginFee)'),
 ]
