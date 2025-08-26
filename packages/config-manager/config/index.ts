@@ -91,7 +91,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
+      obFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
@@ -103,7 +103,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
+      obFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
@@ -115,7 +115,7 @@ export const commonConfigs = {
     },
     [ChainId.HYPER_EVM]: {
       obFeeVault: '0xeDD5dC40Da097717fBDC68b4C1a5f71997118bEF',
-      obFeeManager: '0xf8b1EE66663056C4cFE755f6458e844D2467ae6F',
+      obFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
       feeCollector: '0x9f396B66957363C4Aa3BC1d530585A956086254e',
     },
   },
@@ -124,17 +124,17 @@ export const commonConfigs = {
 export const feeRelayerConfigs = {
   local: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xc19D4b0F5029806890CCD43665fe9cDb8e8ED7d9',
+      remoteFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
     },
   },
   development: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xc19D4b0F5029806890CCD43665fe9cDb8e8ED7d9',
+      remoteFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
     },
   },
   production: {
     [ChainId.HYPER_EVM]: {
-      remoteFeeManager: '0xc19D4b0F5029806890CCD43665fe9cDb8e8ED7d9',
+      remoteFeeManager: '0xA4aE18CC83f877f49a93D7b8932cF359beD4c66E',
     },
   },
 } as Record<NodeEnv, Record<FeeRelayerChainId, FeeRelayerConfig>>

@@ -522,11 +522,6 @@ export const RemoteFeeManagerAbi = [
   },
   {
     type: 'error',
-    name: 'InvalidSwapInput',
-    inputs: [],
-  },
-  {
-    type: 'error',
     name: 'NoTokensToBridge',
     inputs: [],
   },
@@ -567,32 +562,5 @@ export const RemoteFeeManagerAbi = [
     type: 'error',
     name: 'ReentrancyGuardReentrantCall',
     inputs: [],
-  },
-  {
-    type: 'error',
-    name: 'UnauthorizedInputToken',
-    inputs: [
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
-  },
-  {
-    type: 'error',
-    name: 'UnauthorizedSwapParams',
-    inputs: [
-      {
-        name: 'receiver',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: 'token',
-        type: 'address',
-        internalType: 'address',
-      },
-    ],
   },
 ] as const
