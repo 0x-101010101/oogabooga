@@ -275,10 +275,22 @@ export class QuoteProcessor {
     // Apply gas margin to all quotes at the end
     const quotesWithGasMargin = this.applyGasMarginToQuotes(finalQuotes)
 
-    // sort quotes by simulationAmountOut
-    const sortedQuotes = quotesWithGasMargin.sort(
-      (a, b) => Number(b.simulationAmountOut) - Number(a.simulationAmountOut),
-    )
+    // sort quotes by simulationAmountOut, prioritizing oogaBooga when amounts are equal
+    const sortedQuotes = quotesWithGasMargin.sort((a, b) => {
+      const amountComparison =
+        Number(b.simulationAmountOut) - Number(a.simulationAmountOut)
+
+      // If amounts are equal, prioritize oogaBooga
+      if (amountComparison === 0) {
+        const aIsOogaBooga = a.aggregator === 'oogaBooga'
+        const bIsOogaBooga = b.aggregator === 'oogaBooga'
+
+        if (aIsOogaBooga && !bIsOogaBooga) return -1
+        if (!aIsOogaBooga && bIsOogaBooga) return 1
+      }
+
+      return amountComparison
+    })
 
     return safeResult({
       processedQuotes: sortedQuotes,
