@@ -51,23 +51,20 @@ async function fetchQuote(
     })
 
     // Fetch quotes for this specific aggregator
-    const quotes = await quoteFetcher.fetchQuotes({
+    const quote = await quoteFetcher.fetchSingleQuote({
       tokenIn: params.tokenIn,
       tokenOut: params.tokenOut,
       amount: params.amount,
       to: params.to,
       maxSlippage: params.maxSlippage,
-      oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
-      validConnectors: [getConnector(CHAIN_ID, aggregatorId)!],
-      prefetchOogaBoogaQuote: aggregatorId === 'oogaBooga', // in SSE we dont want to always load the ooga quote along with the other quotes
-      shouldRejectAfterDelay: false, // in SSE we dont want to reject after delay
+      aggregatorConnector: getConnector(CHAIN_ID, aggregatorId)!,
     })
 
-    if (quotes.length === 0) {
+    if (!quote) {
       return createErrorEvent(aggregatorId, 'No quotes received')
     }
 
-    return await createQuoteEvent(aggregatorId, quotes[0], params)
+    return await createQuoteEvent(aggregatorId, quote, params)
   } catch (error) {
     logger.warning(`Failed to fetch quote for ${aggregatorId}:`, error)
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')

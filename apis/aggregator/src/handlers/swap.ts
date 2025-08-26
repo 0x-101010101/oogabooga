@@ -42,11 +42,10 @@ export const swapHandler = new Elysia({
         to,
         maxSlippage,
         oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
-        validConnectors: selectedAggregators
+        connectorsWithoutOogaBooga: selectedAggregators
           .map((id) => getConnector(CHAIN_ID, id))
-          .filter((a) => a !== undefined),
-        prefetchOogaBoogaQuote: true,
-        shouldRejectAfterDelay: true,
+          .filter((a) => a !== undefined)
+          .filter((a) => a.name !== 'oogaBooga'),
       })
 
       // Step 2: Process quotes through the complete pipeline

@@ -11,10 +11,13 @@ import {
 export interface QuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
   to?: Address
   oogaBoogaConnector: AggregatorConnector
-  validConnectors: AggregatorConnector[]
-  prefetchOogaBoogaQuote: boolean
-  shouldRejectAfterDelay: boolean
+  connectorsWithoutOogaBooga: AggregatorConnector[]
   internalHealthCheckScriptDelay?: number
+}
+
+export interface SingleQuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
+  to?: Address
+  aggregatorConnector: AggregatorConnector
 }
 
 /**
@@ -42,9 +45,7 @@ export class QuoteFetcher {
       to,
       maxSlippage,
       oogaBoogaConnector,
-      validConnectors,
-      prefetchOogaBoogaQuote,
-      shouldRejectAfterDelay,
+      connectorsWithoutOogaBooga,
       internalHealthCheckScriptDelay,
     } = params
 
@@ -52,19 +53,13 @@ export class QuoteFetcher {
       throw new Error('OogaBooga connector not found')
     }
     // First, await oogaBooga quote if needed
-    const oogaBoogaQuote = prefetchOogaBoogaQuote
-      ? oogaBoogaConnector.getSwapQuote({
-          tokenIn,
-          tokenOut,
-          amount,
-          to: this.getRecipientAddress('oogaBooga', to),
-          maxSlippage,
-        })
-      : null
-
-    const connectorsWithoutOogaBooga = validConnectors.filter(
-      (connector) => connector.name !== 'oogaBooga',
-    )
+    const oogaBoogaQuote = oogaBoogaConnector.getSwapQuote({
+      tokenIn,
+      tokenOut,
+      amount,
+      to: this.getRecipientAddress('oogaBooga', to),
+      maxSlippage,
+    })
 
     const otherAggregatorPromises = connectorsWithoutOogaBooga.map(
       async (connector) =>
@@ -82,15 +77,13 @@ export class QuoteFetcher {
         setTimeout(() => reject(new Error('timeout')), ms)
       })
 
-    const oogaQuoteResult = oogaBoogaQuote ? await oogaBoogaQuote : null
+    const oogaQuoteResult = await oogaBoogaQuote
 
     const delay = internalHealthCheckScriptDelay ?? 500
 
     const results = await Promise.allSettled(
       otherAggregatorPromises.map((promise) =>
-        shouldRejectAfterDelay
-          ? Promise.race([promise, rejectAfterDelay(delay)])
-          : promise,
+        Promise.race([promise, rejectAfterDelay(delay)]),
       ),
     )
 
@@ -107,6 +100,27 @@ export class QuoteFetcher {
     return allQuoteResults
       .filter(isSuccessfulQuote)
       .map((quoteResult) => quoteResult[1])
+  }
+
+  async fetchSingleQuote(
+    params: SingleQuoteFetchParams,
+  ): Promise<SuccessfulQuote | null> {
+    const { tokenIn, tokenOut, amount, to, maxSlippage, aggregatorConnector } =
+      params
+
+    const quote = await aggregatorConnector.getSwapQuote({
+      tokenIn,
+      tokenOut,
+      amount,
+      to: this.getRecipientAddress(aggregatorConnector.name, to),
+      maxSlippage,
+    })
+
+    if (isSuccessfulQuote(quote)) {
+      return quote[1]
+    }
+
+    return null
   }
 
   private getRecipientAddress(
