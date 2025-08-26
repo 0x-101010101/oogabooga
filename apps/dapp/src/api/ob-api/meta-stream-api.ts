@@ -43,7 +43,7 @@ export const createQuoteStream = (
     }
   }
 
-  const url = `${AGGREGATOR_BASE_URL}/aggregator/stream/swap?${queryParams.toString()}`
+  const url = `${AGGREGATOR_BASE_URL}/meta/stream/swap?${queryParams.toString()}`
 
   const eventSource = new EventSource(url)
 
