@@ -59,7 +59,7 @@ async function fetchQuote(
       maxSlippage: params.maxSlippage,
       oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
       validConnectors: [getConnector(CHAIN_ID, aggregatorId)!],
-      prefetchOogaBoogaQuote: false, // in SSE we dont want to always load the ooga quote along with the other quotes
+      prefetchOogaBoogaQuote: aggregatorId === 'oogaBooga', // in SSE we dont want to always load the ooga quote along with the other quotes
       shouldRejectAfterDelay: false, // in SSE we dont want to reject after delay
     })
 
