@@ -8,8 +8,6 @@ import {
   quoteStreamHandler,
   swapHandler,
 } from './handlers'
-import priceCache from './services/price-cache'
-import tokenDecimalsCache from './services/token-decimals-cache'
 
 const app = createElysiaCore({
   logger,
@@ -43,14 +41,6 @@ export { app }
 logger.info(`Aggregator API started on port ${PORT}`)
 
 app.listen(PORT)
-
-tokenDecimalsCache.preloadTokens().catch((error) => {
-  logger.error('Failed to preload token decimals', error)
-})
-
-priceCache.preloadTokens().catch((error) => {
-  logger.error('Failed to preload prices', error)
-})
 
 export type AggregatorAPI = typeof app
 

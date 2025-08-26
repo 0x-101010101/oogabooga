@@ -31,6 +31,7 @@
     "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/gas-api": "workspace:*",
+    "@oogabooga/aggregator": "workspace:*",
     "viem": "2.35.1"
   },
   "devDependencies": {

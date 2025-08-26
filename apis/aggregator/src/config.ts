@@ -1,15 +1,37 @@
 import {
+  BebopConnector,
+  EisenConnector,
+  EnsoConnector,
+  GlueXConnector,
+  HyperbloomConnector,
+  HyperflowConnector,
+  KyberSwapConnector,
+  LiFiConnector,
+  LiquidSwapConnector,
+  OBRouterConnector,
+  OpenOceanConnector,
+  QuoteFetcher,
+  QuoteProcessor,
+  QuoteSimulator,
+  TokenDecimalsCache,
+  TokenPriceCache,
+} from '@oogabooga/aggregator'
+import type {
+  AggregatorConnector,
+  ChainAggregators,
+} from '@oogabooga/aggregator/types'
+import {
   getCommonConfig,
   getEnvVarsWithBase,
   zPort,
 } from '@oogabooga/config-manager'
+import { getPublicClient } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
+import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
-
 import { ComparisonDatabase } from './services/comparison-db'
-import type { AggregatorId } from './types'
 
 export const AGGREGATOR_SUPPORTED_CHAIN_IDS = [
   ChainId.HYPER_EVM,
@@ -62,41 +84,6 @@ export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
 // Constants for referral codes
 export const DEFAULT_REFERRAL_CODE = 3
 
-// Constants for aggregator codes (matching Solidity Codes.sol)
-// Do not change these values without updating the OBExecutor.sol contract
-export const AGGREGATOR_CODES = {
-  HYPERBLOOM: 1,
-  KYBER: 2,
-  LIQUID: 3,
-  OPENOCEAN: 4,
-  LIFI: 6,
-  OOGABOOGA: 7,
-  BEBOP: 8,
-  GLUEX: 9,
-  ENSO: 10,
-  EISEN: 11,
-  HYPERFLOW: 12,
-} as const
-
-export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
-  hyperBloom: AGGREGATOR_CODES.HYPERBLOOM,
-  kyberSwap: AGGREGATOR_CODES.KYBER,
-  liquidSwap: AGGREGATOR_CODES.LIQUID,
-  openOcean: AGGREGATOR_CODES.OPENOCEAN,
-  lifi: AGGREGATOR_CODES.LIFI,
-  oogaBooga: AGGREGATOR_CODES.OOGABOOGA,
-  bebop: AGGREGATOR_CODES.BEBOP,
-  gluex: AGGREGATOR_CODES.GLUEX,
-  enso: AGGREGATOR_CODES.ENSO,
-  eisen: AGGREGATOR_CODES.EISEN,
-  hyperflow: AGGREGATOR_CODES.HYPERFLOW,
-}
-
-// Alias for the aggregator command code
-// This is the code for the aggregator command in the OBExecutor.sol contract
-// Do not change this value without updating the OBExecutor.sol contract
-export const AGGREGATOR_COMMAND_CODE = 5
-
 logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const comparisonDb = new ComparisonDatabase()
@@ -106,9 +93,85 @@ export const IS_PROD = NODE_ENV === 'production'
 
 export const FEE_COLLECTOR = getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
 
-// Percentage, maximum 100
-export const GAS_MARGIN = 40n
-export const GAS_TXN_CAP = 2_000_000n
-
 export const OOGA_DEPLOYER =
   '0xB009A55E7181fEe7f02BA80b85F0891945262351' satisfies Address
+
+export function getConnector(
+  chainId: AggregatorSupportedChainId,
+  name: ChainAggregators<AggregatorSupportedChainId>,
+): AggregatorConnector | undefined {
+  return CONNECTORS[chainId]?.[name]
+}
+
+const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
+const tokenPriceCache = new TokenPriceCache({
+  chainId: CHAIN_ID,
+  publicApiUrl: PUBLIC_API_URL,
+})
+
+const tokenDecimalsCache = new TokenDecimalsCache({
+  chainId: CHAIN_ID,
+  tokenListUrl: TOKEN_LIST_URL,
+  publicClient,
+})
+
+export const quoteSimulator = new QuoteSimulator({
+  chainId: CHAIN_ID,
+  rpcUrl: RPC_URL,
+  alchemyRpcUrl: ALCHEMY_RPC_URL,
+  isDev: IS_DEV,
+})
+
+export const quoteProcessor = new QuoteProcessor({
+  tokenPriceCache,
+  tokenDecimalsCache,
+  quoteSimulator,
+  executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
+  router: OB_ROUTER_ADDRESS[CHAIN_ID],
+})
+
+export const quoteFetcher = new QuoteFetcher({
+  chainId: CHAIN_ID,
+  oogaDeployer: OOGA_DEPLOYER,
+  obExecutorAddress: OB_EXECUTOR_ADDRESS[CHAIN_ID],
+})
+
+tokenDecimalsCache.preloadTokens().catch((error) => {
+  logger.error('Failed to preload token decimals', error)
+})
+
+tokenPriceCache.preloadTokens().catch((error) => {
+  logger.error('Failed to preload prices', error)
+})
+
+export const CONNECTORS: Record<
+  AggregatorSupportedChainId,
+  Partial<
+    Record<ChainAggregators<AggregatorSupportedChainId>, AggregatorConnector>
+  >
+> = {
+  [ChainId.BERACHAIN]: {
+    oogaBooga: new OBRouterConnector(ChainId.BERACHAIN, PUBLIC_API_URL),
+  },
+  [ChainId.HYPER_EVM]: {
+    oogaBooga: new OBRouterConnector(ChainId.HYPER_EVM, PUBLIC_API_URL),
+    hyperBloom: new HyperbloomConnector(HYPERBLOOM_API_KEY),
+    liquidSwap: new LiquidSwapConnector(
+      ChainId.HYPER_EVM,
+      tokenDecimalsCache,
+      FEE_COLLECTOR,
+    ),
+    openOcean: new OpenOceanConnector(
+      ChainId.HYPER_EVM,
+      GAS_API_URL,
+      tokenDecimalsCache,
+    ),
+    kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
+    gluex: new GlueXConnector(GLUEX_API_KEY, GLUEX_PID, ChainId.HYPER_EVM),
+    lifi: new LiFiConnector(ChainId.HYPER_EVM, LIFI_API_KEY),
+    bebop: new BebopConnector(ChainId.HYPER_EVM),
+    enso: new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
+    eisen: new EisenConnector(ChainId.HYPER_EVM, EISEN_API_KEY),
+    hyperflow: new HyperflowConnector(),
+  },
+}

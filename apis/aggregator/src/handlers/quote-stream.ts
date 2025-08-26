@@ -1,11 +1,21 @@
+import { QuoteFetcher } from '@oogabooga/aggregator'
+import {
+  AGGREGATORS_BY_CHAIN,
+  type AggregatorId,
+  aggregatorIds,
+  type SwapQuoteResponse,
+  type WrappedQuoteWithPriceImpact,
+} from '@oogabooga/aggregator/types'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
-import type { SimulatedQuote, SwapQuoteResponse } from '../connectors'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import {
+  CHAIN_ID,
+  getConnector,
+  OOGA_DEPLOYER,
+  quoteProcessor,
+} from '../config'
 import { type QuerySwapParams, querySwapSchema } from '../schemas'
-import { QuoteFetcher } from '../services/quote-fetcher'
-import { QuoteProcessor } from '../services/quote-processor'
-import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '../types'
 
 // 7s
 const POLLING_INTERVAL_MS = 7_000
@@ -15,7 +25,7 @@ const MAX_STREAM_DURATION_MS = 2 * 60 * 1000 // 2 minutes
 
 type QuoteStreamEvent = {
   aggregator: AggregatorId
-  quote: SimulatedQuote
+  quote: WrappedQuoteWithPriceImpact
   timestamp: number
 }
 
@@ -35,7 +45,11 @@ async function fetchQuote(
   params: QuerySwapParams,
 ): Promise<SSEEvent> {
   try {
-    const quoteFetcher = new QuoteFetcher()
+    const quoteFetcher = new QuoteFetcher({
+      chainId: CHAIN_ID,
+      oogaDeployer: OOGA_DEPLOYER,
+      obExecutorAddress: OB_EXECUTOR_ADDRESS[CHAIN_ID],
+    })
 
     // Fetch quotes for this specific aggregator
     const quotes = await quoteFetcher.fetchQuotes({
@@ -44,7 +58,10 @@ async function fetchQuote(
       amount: params.amount,
       to: params.to,
       maxSlippage: params.maxSlippage,
-      aggregators: [aggregatorId],
+      oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
+      validConnectors: aggregatorIds
+        .map((id) => getConnector(CHAIN_ID, id))
+        .filter((a) => a !== undefined),
       prefetchOogaBoogaQuote: false, // in SSE we dont want to always load the ooga quote along with the other quotes
       shouldRejectAfterDelay: false, // in SSE we dont want to reject after delay
     })
@@ -70,8 +87,6 @@ async function createQuoteEvent(
   }
 
   try {
-    const quoteProcessor = new QuoteProcessor()
-
     // Process the single quote through the pipeline (includes rewrapping)
     const [processError, processedQuote] =
       await quoteProcessor.processSingleQuote({

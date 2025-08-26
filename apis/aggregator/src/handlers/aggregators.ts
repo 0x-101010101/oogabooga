@@ -1,7 +1,6 @@
+import { aggregatorInfo } from '@oogabooga/aggregator'
 import { Elysia } from '@oogabooga/core/elysia'
-import { CHAIN_ID } from '../config'
-import { CONNECTORS } from '../connectors'
-import { aggregatorInfo } from '../constants'
+import { CHAIN_ID, CONNECTORS } from '../config'
 import { aggregatorsListResponseSchema } from '../schemas'
 
 export const aggregatorsHandler = new Elysia().get(

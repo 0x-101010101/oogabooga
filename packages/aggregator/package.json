@@ -1,0 +1,24 @@
+{
+  "name": "@oogabooga/aggregator",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "check": "tsc --pretty --noEmit",
+    "clean": "rm -rf .turbo && rm -rf node_modules",
+    "dev": "tsc -w"
+  },
+  "dependencies": {
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "viem": "2.35.1"
+  },
+  "devDependencies": {
+    "@oogabooga/typescript-config": "workspace:*"
+  },
+  "exports": {
+    "./types": "./src/types.ts",
+    ".": "./src/index.ts",
+    "./abi": "./src/abi/OBRouter.abi.ts"
+  }
+}

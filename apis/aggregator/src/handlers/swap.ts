@@ -1,14 +1,18 @@
+import { AGGREGATORS_BY_CHAIN } from '@oogabooga/aggregator/types'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { CHAIN_ID, OOGA_DEPLOYER } from '../config'
+import {
+  CHAIN_ID,
+  getConnector,
+  OOGA_DEPLOYER,
+  quoteFetcher,
+  quoteProcessor,
+} from '../config'
 import {
   errorResponseSchema,
   querySwapSchema,
   responseSchema,
 } from '../schemas'
-import { QuoteFetcher } from '../services/quote-fetcher'
-import { QuoteProcessor } from '../services/quote-processor'
-import { AGGREGATORS_BY_CHAIN } from '../types'
 
 export const swapHandler = new Elysia({
   prefix: '/swap',
@@ -27,9 +31,8 @@ export const swapHandler = new Elysia({
     set,
   }) => {
     // Initialize services
-    const quoteFetcher = new QuoteFetcher()
-    const quoteProcessor = new QuoteProcessor()
 
+    const selectedAggregators = aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID]
     try {
       // Step 1: Fetch quotes from all aggregators
       const quotes = await quoteFetcher.fetchQuotes({
@@ -38,7 +41,10 @@ export const swapHandler = new Elysia({
         amount,
         to,
         maxSlippage,
-        aggregators: aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID],
+        oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
+        validConnectors: selectedAggregators
+          .map((id) => getConnector(CHAIN_ID, id))
+          .filter((a) => a !== undefined),
         prefetchOogaBoogaQuote: true,
         shouldRejectAfterDelay: true,
       })
