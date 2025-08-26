@@ -70,7 +70,7 @@
 			copy_headers Authorization
 		}
 
-		handle_path meta/* {
+		handle_path /meta/* {
     		map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
                 us-west1 {$META_HOST_US_WEST} {$META_HOST_US_EAST} {$META_HOST_EU} {$META_HOST_ASIA}
                 us-east4 {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_EU} {$META_HOST_ASIA}
