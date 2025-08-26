@@ -69,7 +69,7 @@ jobs:
   types-apps:
     name: Types Apps
     needs: changes
-    if: ${{ needs.changes.outputs.apps == 'true' }}
+    if: ${{ needs.changes.outputs.apps == 'true' || needs.changes.outputs.apis == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
