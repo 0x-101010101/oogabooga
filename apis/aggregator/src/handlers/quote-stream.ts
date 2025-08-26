@@ -2,7 +2,6 @@ import { QuoteFetcher } from '@oogabooga/aggregator'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
-  aggregatorIds,
   type SwapQuoteResponse,
   type WrappedQuoteWithPriceImpact,
 } from '@oogabooga/aggregator/types'
@@ -59,9 +58,7 @@ async function fetchQuote(
       to: params.to,
       maxSlippage: params.maxSlippage,
       oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
-      validConnectors: aggregatorIds
-        .map((id) => getConnector(CHAIN_ID, id))
-        .filter((a) => a !== undefined),
+      validConnectors: [getConnector(CHAIN_ID, aggregatorId)!],
       prefetchOogaBoogaQuote: false, // in SSE we dont want to always load the ooga quote along with the other quotes
       shouldRejectAfterDelay: false, // in SSE we dont want to reject after delay
     })

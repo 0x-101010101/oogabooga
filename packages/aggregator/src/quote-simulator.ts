@@ -14,7 +14,7 @@ import { _ } from '@oogabooga/core/radash'
 import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import { type Address, type Hex, hexToBigInt } from 'viem'
+import { type Address, type Hex, hexToBigInt, isAddressEqual } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
 import type {
   AggregatorId,
@@ -117,7 +117,13 @@ export class QuoteSimulator {
             )
           }
 
-          if (this.isDev) {
+          if (
+            this.isDev ||
+            isAddressEqual(
+              tokenIn,
+              '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
+            )
+          ) {
             // only for ooga quotes
             await Promise.all(
               quotes
