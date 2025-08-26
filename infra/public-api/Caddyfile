@@ -26,12 +26,15 @@
 			not path /health
 			not path /docs
 			not path /docs/json
+			not path /meta/docs
+			not path /meta/json
 		}
 
 		@FreeCORSPaths {
 			not method OPTIONS
 			not path /health
 			not path /docs
+			not path /meta/json
 		}
 
 
