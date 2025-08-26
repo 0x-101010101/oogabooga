@@ -70,6 +70,31 @@
 			copy_headers Authorization
 		}
 
+		handle_path meta/* {
+    		map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
+                us-west1 {$META_HOST_US_WEST} {$META_HOST_US_EAST} {$META_HOST_EU} {$META_HOST_ASIA}
+                us-east4 {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_EU} {$META_HOST_ASIA}
+                europe-west4 {$META_HOST_EU} {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_ASIA}
+                asia-southeast1 {$META_HOST_ASIA} {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_EU}
+                asia-southeast1-eqsg3a {$META_HOST_ASIA} {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_EU}
+                us-east4-eqdc4a {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_EU} {$META_HOST_ASIA}
+                europe-west4-drams3a {$META_HOST_EU} {$META_HOST_US_EAST} {$META_HOST_US_WEST} {$META_HOST_ASIA}
+                us-west2 {$META_HOST_US_WEST} {$META_HOST_US_EAST} {$META_HOST_EU} {$META_HOST_ASIA}
+            }
+
+			reverse_proxy {
+    			to {backend} {backend2} {backend3} {backend4}
+                lb_policy first
+                lb_retries 2
+                lb_try_duration 5s
+                # Passive health check
+                fail_duration 5s
+    			transport http {
+    				response_header_timeout 10s
+    			}
+            }
+		}
+
 		handle_path /* {
     		map {$RAILWAY_REPLICA_REGION} {backend} {backend2} {backend3} {backend4} {
                 us-west1 {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
