@@ -1,9 +1,16 @@
 import {
+  type Safe,
+  type SafePromise,
+  safeError,
+  safeResult,
+} from '@oogabooga/core'
+import { Native } from '@oogabooga/graph/currency'
+import {
   RouteFactory,
   type TokenDecimalsCache,
   type TokenPriceCache,
-} from '@oogabooga/aggregator'
-import { OBRouterAbi } from '@oogabooga/aggregator/abi'
+} from '@oogabooga/meta'
+import { OBRouterAbi } from '@oogabooga/meta/abi'
 import type {
   QuoteWithPriceImpact,
   SimulatedQuote,
@@ -12,14 +19,7 @@ import type {
   WrapCalldataParams,
   WrappedQuote,
   WrappedQuoteWithPriceImpact,
-} from '@oogabooga/aggregator/types'
-import {
-  type Safe,
-  type SafePromise,
-  safeError,
-  safeResult,
-} from '@oogabooga/core'
-import { Native } from '@oogabooga/graph/currency'
+} from '@oogabooga/meta/types'
 import {
   type Address,
   encodeFunctionData,

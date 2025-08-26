@@ -1,8 +1,8 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "./apis/aggregator/Dockerfile"
+dockerfilePath = "./apis/meta/Dockerfile"
 watchPatterns = [
-    "apis/aggregator/**",
+    "apis/meta/**",
     "packages/**",
     "!/*.md",
     "bun.lock",
@@ -11,7 +11,7 @@ watchPatterns = [
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/aggregator/health"
+healthcheckPath = "/meta/health"
 sleepApplication = false
 restartPolicyType = "ALWAYS"
 restartPolicyMaxRetries = 10

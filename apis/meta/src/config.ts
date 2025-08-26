@@ -1,4 +1,14 @@
 import {
+  getCommonConfig,
+  getEnvVarsWithBase,
+  zPort,
+} from '@oogabooga/config-manager'
+import { getPublicClient } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
+import { ChainId } from '@oogabooga/graph/chain'
+import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
+import {
   BebopConnector,
   EisenConnector,
   EnsoConnector,
@@ -15,21 +25,11 @@ import {
   QuoteSimulator,
   TokenDecimalsCache,
   TokenPriceCache,
-} from '@oogabooga/aggregator'
+} from '@oogabooga/meta'
 import type {
   AggregatorConnector,
   ChainAggregators,
-} from '@oogabooga/aggregator/types'
-import {
-  getCommonConfig,
-  getEnvVarsWithBase,
-  zPort,
-} from '@oogabooga/config-manager'
-import { getPublicClient } from '@oogabooga/core'
-import { logger } from '@oogabooga/core/logger'
-import { z } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph/chain'
-import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
+} from '@oogabooga/meta/types'
 import type { Address } from 'viem'
 import { ComparisonDatabase } from './services/comparison-db'
 

@@ -1,13 +1,13 @@
-import { QuoteFetcher } from '@oogabooga/aggregator'
+import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
+import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+import { QuoteFetcher } from '@oogabooga/meta'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
   type SwapQuoteResponse,
   type WrappedQuoteWithPriceImpact,
-} from '@oogabooga/aggregator/types'
-import { Elysia } from '@oogabooga/core/elysia'
-import { logger } from '@oogabooga/core/logger'
-import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
+} from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
   getConnector,
@@ -296,7 +296,7 @@ export const quoteStreamHandler = new Elysia({
   {
     query: querySwapSchema,
     detail: {
-      tags: ['Aggregator'],
+      tags: ['Meta Aggregator'],
       summary: 'Stream real-time swap quotes',
       description:
         'Establishes a Server-Sent Events (SSE) stream that provides real-time swap quotes from multiple aggregators. The stream emits various event types including connection status, quotes, errors, heartbeats, and completion notifications.',

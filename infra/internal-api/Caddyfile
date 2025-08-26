@@ -75,7 +75,7 @@
         }
 
 
-        handle /aggregator/* {
+        handle /meta/* {
             map {$RAILWAY_REPLICA_REGION} {backend_agg} {backend_agg2} {backend_agg3} {backend_agg4} {
                 us-west1 {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
                 us-east4 {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}

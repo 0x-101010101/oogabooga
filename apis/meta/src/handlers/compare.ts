@@ -1,11 +1,11 @@
+import type { Safe } from '@oogabooga/core'
+import { Elysia } from '@oogabooga/core/elysia'
+import { logger } from '@oogabooga/core/logger'
 import {
   isSuccessfulQuote,
   type SuccessfulQuote,
   type SwapQuoteResponse,
-} from '@oogabooga/aggregator/types'
-import type { Safe } from '@oogabooga/core'
-import { Elysia } from '@oogabooga/core/elysia'
-import { logger } from '@oogabooga/core/logger'
+} from '@oogabooga/meta/types'
 import { CHAIN_ID, comparisonDb, getConnector, OOGA_DEPLOYER } from '../config'
 import { querySwapSchema } from '../schemas'
 

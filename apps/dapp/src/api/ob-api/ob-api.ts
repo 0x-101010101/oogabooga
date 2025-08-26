@@ -1,8 +1,8 @@
-import type { AggApi } from '@oogabooga/aggregator-api/types'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
+import type { MetaAPI } from '@oogabooga/meta-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type {
   ClientService,
@@ -56,15 +56,15 @@ const getTwapClient = (chainId: SupportedChainIds) => {
   return treaty<TwapAPI>(currentApiBaseUrl)
 }
 
-const getAggregatorClient = (chainId: SupportedChainIds) => {
+const getMetaAggregatorClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
 
-  return treaty<AggApi>(currentApiBaseUrl)
+  return treaty<MetaAPI>(currentApiBaseUrl)
 }
 
 export const getAggregators = async (chainId: SupportedChainIds) => {
-  const aggregatorClient = getAggregatorClient(chainId)
-  const { data, error } = await aggregatorClient.aggregator.aggregators.get()
+  const aggregatorClient = getMetaAggregatorClient(chainId)
+  const { data, error } = await aggregatorClient.meta.aggregators.get()
 
   if (error) {
     throw error

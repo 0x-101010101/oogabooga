@@ -11,17 +11,17 @@ import {
 
 const app = createElysiaCore({
   logger,
-  prefix: '/aggregator',
+  prefix: '/meta',
   swaggerOptions: {
     documentation: {
       tags: [
         {
-          name: 'Aggregator',
-          description: 'Aggregator API',
+          name: 'OOGA BOOGA Meta Aggregator',
+          description: 'Meta API',
         },
       ],
       info: {
-        title: 'Aggregator API',
+        title: 'Meta API',
         version: '1.0.0',
       },
     },
@@ -36,13 +36,11 @@ if (IS_DEV) {
   app.use(compareHandler).use(compareHistoryHandler)
 }
 
-export { app }
+export type App = typeof app
 
-logger.info(`Aggregator API started on port ${PORT}`)
+logger.info(`Meta API started on port ${PORT}`)
 
 app.listen(PORT)
-
-export type AggregatorAPI = typeof app
 
 process.on('SIGTERM', (code) => {
   logger.info(`About to exit with code: ${code}`)

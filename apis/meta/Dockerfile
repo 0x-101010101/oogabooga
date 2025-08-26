@@ -8,10 +8,10 @@ ARG TURBO_TEAM
 ENV TURBO_TEAM=$TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TOKEN=$TURBO_TOKEN
-RUN bun turbo build:bin --filter @oogabooga/aggregator-api
+RUN bun turbo build:bin --filter @oogabooga/meta-api
 
 FROM gcr.io/distroless/base-debian11
 WORKDIR /app
-COPY --from=build /app/apis/aggregator/bin /app/bin
+COPY --from=build /app/apis/meta/bin /app/bin
 
 CMD [ "/app/bin" ]

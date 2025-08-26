@@ -1,6 +1,6 @@
-import { AGGREGATORS_BY_CHAIN } from '@oogabooga/aggregator/types'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { AGGREGATORS_BY_CHAIN } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
   getConnector,
@@ -94,7 +94,7 @@ export const swapHandler = new Elysia({
   {
     query: querySwapSchema,
     response: responseSchema,
-    tags: ['Aggregator'],
+    tags: ['Meta Aggregator'],
     description: 'Swap tokens',
     summary: 'Swap tokens',
     responses: {

@@ -1,16 +1,16 @@
 {
-  "name": "@oogabooga/aggregator-api",
+  "name": "@oogabooga/meta-api",
   "version": "0.0.0",
   "private": true,
-  "description": "OogaBooga Aggregator API",
+  "description": "OogaBooga Meta API",
   "keywords": [
-    "aggregator",
+    "meta",
     "api"
   ],
   "repository": {
     "type": "git",
     "url": "https://github.com/0xoogabooga/oogabooga.git",
-    "directory": "apis/aggregator"
+    "directory": "apis/meta"
   },
   "license": "UNLICENSED",
   "type": "module",
@@ -29,9 +29,8 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/public-api": "workspace:*",
-    "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/gas-api": "workspace:*",
-    "@oogabooga/aggregator": "workspace:*",
+    "@oogabooga/meta": "workspace:*",
     "viem": "2.35.1"
   },
   "devDependencies": {

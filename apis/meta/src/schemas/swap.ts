@@ -1,6 +1,6 @@
-import { AGGREGATORS_BY_CHAIN } from '@oogabooga/aggregator/types'
 import { type Static, t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
 import { ChainId } from '@oogabooga/graph/chain'
+import { AGGREGATORS_BY_CHAIN } from '@oogabooga/meta/types'
 import { CHAIN_ID } from '../config'
 
 export function tAggregatorSchema(

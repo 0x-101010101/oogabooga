@@ -1,5 +1,5 @@
-import { aggregatorInfo } from '@oogabooga/aggregator'
 import { Elysia } from '@oogabooga/core/elysia'
+import { aggregatorInfo } from '@oogabooga/meta'
 import { CHAIN_ID, CONNECTORS } from '../config'
 import { aggregatorsListResponseSchema } from '../schemas'
 
@@ -15,7 +15,7 @@ export const aggregatorsHandler = new Elysia().get(
     return aggregatorsInfo
   },
   {
-    tags: ['Aggregator'],
+    tags: ['Meta Aggregator'],
     description: 'Get the list of aggregators',
     summary: 'Get the list of aggregators',
     response: aggregatorsListResponseSchema,

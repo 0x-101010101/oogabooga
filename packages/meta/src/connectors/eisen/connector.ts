@@ -1,8 +1,3 @@
-import type {
-  AggregatorConnector,
-  SwapQuoteParams,
-  SwapQuoteResponse,
-} from '@oogabooga/aggregator/types'
 import {
   BigIntMath,
   reliableFetchJson,
@@ -11,6 +6,11 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type {
+  AggregatorConnector,
+  SwapQuoteParams,
+  SwapQuoteResponse,
+} from '@oogabooga/meta/types'
 import { isAddressEqual, zeroAddress } from 'viem'
 import { DEFAULT_TIMEOUT, EISEN_BASE_URL } from '../../constants'
 import {

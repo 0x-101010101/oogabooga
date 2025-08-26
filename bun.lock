@@ -10,24 +10,6 @@
         "typescript": "5.9.2",
       },
     },
-    "apis/aggregator": {
-      "name": "@oogabooga/aggregator-api",
-      "version": "0.0.0",
-      "dependencies": {
-        "@lifi/sdk": "3.8.9",
-        "@oogabooga/aggregator": "workspace:*",
-        "@oogabooga/config-manager": "workspace:*",
-        "@oogabooga/core": "workspace:*",
-        "@oogabooga/gas-api": "workspace:*",
-        "@oogabooga/graph": "workspace:*",
-        "@oogabooga/public-api": "workspace:*",
-        "@oogabooga/token-list-api": "workspace:*",
-        "viem": "2.35.1",
-      },
-      "devDependencies": {
-        "@oogabooga/typescript-config": "workspace:*",
-      },
-    },
     "apis/auth": {
       "name": "@oogabooga/auth-api",
       "version": "0.0.1",
@@ -116,6 +98,23 @@
         "@oogabooga/database": "workspace:*",
         "@oogabooga/graph": "workspace:*",
         "drizzle-orm": "0.41.0",
+        "viem": "2.35.1",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
+      },
+    },
+    "apis/meta": {
+      "name": "@oogabooga/meta-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@lifi/sdk": "3.8.9",
+        "@oogabooga/config-manager": "workspace:*",
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/gas-api": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "@oogabooga/meta": "workspace:*",
+        "@oogabooga/public-api": "workspace:*",
         "viem": "2.35.1",
       },
       "devDependencies": {
@@ -294,12 +293,12 @@
       "version": "0.1.0",
       "dependencies": {
         "@hookform/resolvers": "^3.3.4",
-        "@oogabooga/aggregator-api": "workspace:*",
         "@oogabooga/core": "workspace:*",
         "@oogabooga/gas-api": "workspace:*",
         "@oogabooga/gas-estimator": "workspace:*",
         "@oogabooga/indexer": "workspace:*",
         "@oogabooga/info-api": "workspace:*",
+        "@oogabooga/meta-api": "workspace:*",
         "@oogabooga/router-api": "workspace:*",
         "@oogabooga/token-list-api": "workspace:*",
         "@oogabooga/twap-api": "workspace:*",
@@ -522,18 +521,6 @@
         "@types/k6": "1.2.0",
       },
     },
-    "packages/aggregator": {
-      "name": "@oogabooga/aggregator",
-      "version": "0.0.1",
-      "dependencies": {
-        "@oogabooga/core": "workspace:*",
-        "@oogabooga/graph": "workspace:*",
-        "viem": "2.35.1",
-      },
-      "devDependencies": {
-        "@oogabooga/typescript-config": "workspace:*",
-      },
-    },
     "packages/analytics": {
       "name": "@oogabooga/analytics",
       "dependencies": {
@@ -653,6 +640,18 @@
         "@types/lodash.flatmap": "4.5.9",
         "@types/seedrandom": "3.0.8",
         "vitest": "3.2.4",
+      },
+    },
+    "packages/meta": {
+      "name": "@oogabooga/meta",
+      "version": "0.0.1",
+      "dependencies": {
+        "@oogabooga/core": "workspace:*",
+        "@oogabooga/graph": "workspace:*",
+        "viem": "2.35.1",
+      },
+      "devDependencies": {
+        "@oogabooga/typescript-config": "workspace:*",
       },
     },
     "packages/ponder": {
@@ -1351,10 +1350,6 @@
 
     "@oogabooga/admin": ["@oogabooga/admin@workspace:apps/admin"],
 
-    "@oogabooga/aggregator": ["@oogabooga/aggregator@workspace:packages/aggregator"],
-
-    "@oogabooga/aggregator-api": ["@oogabooga/aggregator-api@workspace:apis/aggregator"],
-
     "@oogabooga/analytics": ["@oogabooga/analytics@workspace:packages/analytics"],
 
     "@oogabooga/auth": ["@oogabooga/auth@workspace:packages/auth"],
@@ -1386,6 +1381,10 @@
     "@oogabooga/info-api": ["@oogabooga/info-api@workspace:apis/info"],
 
     "@oogabooga/lp": ["@oogabooga/lp@workspace:apps/lp"],
+
+    "@oogabooga/meta": ["@oogabooga/meta@workspace:packages/meta"],
+
+    "@oogabooga/meta-api": ["@oogabooga/meta-api@workspace:apis/meta"],
 
     "@oogabooga/ponder": ["@oogabooga/ponder@workspace:packages/ponder"],
 

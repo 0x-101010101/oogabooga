@@ -18,7 +18,7 @@
     "@oogabooga/info-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
-    "@oogabooga/aggregator-api": "workspace:*",
+    "@oogabooga/meta-api": "workspace:*",
     "@oogabooga/twap-api": "workspace:*",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-avatar": "^1.1.3",
