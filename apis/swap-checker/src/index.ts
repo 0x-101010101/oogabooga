@@ -16,8 +16,11 @@ import { testSwapSingle } from './checker'
 import {
   ACCOUNT,
   BALANCE_MAXIMUM,
-  BALANCE_TRACKING_ADDRESSES,
+  BALANCE_TRACKING_ADDRESSES_BERA,
+  BALANCE_TRACKING_ADDRESSES_HYPE,
   BALANCE_TRACKING_MAX_ADDRESSES,
+  BALANCE_TRACKING_THRESHOLD_BERA,
+  BALANCE_TRACKING_THRESHOLD_HYPE,
   CONFIG,
   getExtractorAPIClient,
   getPublicAPIClient,
@@ -249,19 +252,35 @@ createElysiaCore({
   )
   .get('balances', async ({ error }) => {
     try {
-      const [allBalances, insufficientBalances] = await checkBalances(
+      const [allBalancesBera, insufficientBalancesBera] = await checkBalances(
         CONFIG[ChainId.BERACHAIN].client,
-        BALANCE_TRACKING_ADDRESSES,
+        BALANCE_TRACKING_ADDRESSES_BERA,
+        BALANCE_TRACKING_THRESHOLD_BERA,
+      )
+      const [allBalancesHype, insufficientBalancesHype] = await checkBalances(
+        CONFIG[ChainId.HYPER_EVM].client,
+        BALANCE_TRACKING_ADDRESSES_HYPE,
+        BALANCE_TRACKING_THRESHOLD_HYPE,
       )
 
-      if (insufficientBalances.length > 0) {
-        logger.warning('Insufficient balances found:', insufficientBalances)
-        return error(400, insufficientBalances)
+      if (
+        insufficientBalancesBera.length > 0 ||
+        insufficientBalancesHype.length > 0
+      ) {
+        logger.warning('Insufficient balances found:', {
+          insufficientBalancesBera,
+          insufficientBalancesHype,
+        })
+        return error(400, {
+          insufficientBalancesBera,
+          insufficientBalancesHype,
+        })
       }
 
       return {
         message: 'All accounts have sufficient balance',
-        balances: allBalances,
+        balancesBera: allBalancesBera,
+        balancesHype: allBalancesHype,
       }
     } catch (err) {
       logger.error('Error occurred while checking balances:', err)

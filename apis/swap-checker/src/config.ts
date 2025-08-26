@@ -150,11 +150,20 @@ export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>
 
 export type ExtractorAPIClient = ReturnType<typeof getExtractorAPIClient>
 
-export const BALANCE_TRACKING_ADDRESSES = [
+export const BALANCE_TRACKING_ADDRESSES_BERA = [
   // rewards manager
   '0xd128d2A6dc6E9384f5867fA8C3270C72e53359c1',
   // Ooga rewards updater
   '0xCFb576BE02ecCFecBcEFF13F2b7192B33e90B458',
+  // RemoteFeeReceiverManager
+  '0x99bcf7fFdF1b79758d829DAb82BCdBbcC1146f13',
+] satisfies Address[]
+
+export const BALANCE_TRACKING_ADDRESSES_HYPE = [
+  // RemoteFeeConverterManager
+  '0xD55807f354A89CAd4e3F8b58288C178AA60880bA',
+  // RemoteFeeRelayerManager
+  '0x3321A0035fdFeC9228b76d7CC848174870c0Bd69',
 ] satisfies Address[]
 
 export const BALANCE_TRACKING_MAX_ADDRESSES = [
@@ -166,6 +175,7 @@ export const BALANCE_TRACKING_MAX_ADDRESSES = [
 
 export const BALANCE_MAXIMUM = parseEther('1')
 
-export const BALANCE_TRACKING_THRESHOLD = parseEther('0.01')
+export const BALANCE_TRACKING_THRESHOLD_BERA = parseEther('0.01')
+export const BALANCE_TRACKING_THRESHOLD_HYPE = parseEther('0.05')
 export const SUPPORTED_CHAIN_IDS = ['80094', '999'] as const
 export const DEAFAULT_CHAIN_ID = SUPPORTED_CHAIN_IDS[0]
