@@ -28,6 +28,7 @@
 			not path /docs/json
 			not path /meta/docs
 			not path /meta/docs/json
+			not path /meta/stream/swap
 		}
 
 		@FreeCORSPaths {
