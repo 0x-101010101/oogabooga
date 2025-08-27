@@ -48,6 +48,7 @@ export enum PoolType {
   Khype = 'Khype',
   HyperBrick = 'HyperBrick',
   BoostedPool = 'BoostedPool',
+  Burve = 'Burve',
 }
 
 export abstract class RPool {

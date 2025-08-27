@@ -109,6 +109,8 @@ export const routeGasEstimates = {
   BALANCER_V3_STABLE_SWAP: 438_360,
   HYPERBRICK_BUY: 138_531,
   HYPERBRICK_SELL: 147_114,
+  BURVE_SELL: 3_118_227,
+  BURVE_BUY: 3_118_227,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {

@@ -6,6 +6,7 @@ import InsufficientSwapAmount from '../error/LowSwapAmount'
 import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
+import { BurveError } from './burve/errors'
 import { HyperBeatError } from './HyperbeatStable'
 import { HyperBrickError } from './hyperbrick'
 
@@ -34,7 +35,8 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof ValantisError ||
     err instanceof HyperBrickError ||
     err instanceof OpenStateError ||
-    err instanceof HyperBeatError
+    err instanceof HyperBeatError ||
+    err instanceof BurveError
   )
 }
 

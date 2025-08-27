@@ -9,6 +9,7 @@ export class IBeraRPool extends RPool {
   feeReceivorBalance: bigint
   shareholderFees: bigint
   feeShareholders: number
+
   constructor(
     address: Address,
     // asset

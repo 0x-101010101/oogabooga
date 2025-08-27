@@ -7,6 +7,7 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
+  FactoryBurve,
   FactoryCurveStable,
   FactoryCurveV2,
   FactoryERC4626,
@@ -808,4 +809,12 @@ export function factoryHxFinance(): FactoryAlgebraDymamicFee {
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
+}
+
+export function factoryBurve(): FactoryBurve {
+  return {
+    poolMetadataEndpoint: `https://www.burve.fi/api/contracts`,
+    meadAddress: '0xEDB5180661F56077292C92Ab40B1AC57A279a396',
+    dolomiteMarginAddress: '0x003ca23fd5f0ca87d01f6ec6cd14a8ae60c2b97d',
+  }
 }

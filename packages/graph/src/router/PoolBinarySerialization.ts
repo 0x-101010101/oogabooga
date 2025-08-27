@@ -25,13 +25,17 @@ import {
   BridgeUnlimited,
   BrownFiRPool,
   BrownFiV2RPool,
+  type BurveBalances,
+  BurveRPool,
   type CLTick,
+  type ClosureConstructorParams,
   ComposableStablePoolCore,
   ComposableStableRPool,
   ConstantProductRPool,
   type CurveMultitokenPool,
   CurveStablePoolCore,
   createCurvePoolsForMultipool,
+  DecimalAdjustor,
   ERC4626RPool,
   type ERC4626SupportedDirection,
   HoneySwapRPool,
@@ -43,6 +47,7 @@ import {
   isValidPoolIdx,
   KhypeRPool,
   type LimitOrder,
+  MultiPool,
   NablaPoolCore,
   type NablaPoolState,
   ObricRPool,
@@ -58,6 +63,7 @@ import {
   ValantisPoolType,
   type ValantisRPoolType,
   ValantisSTHypeRPool,
+  type VaultMetadata,
   WeBeraRPool,
   WeightedPoolCore,
   WoofiPoolCore,
@@ -80,6 +86,7 @@ import {
   BexCrocSwapPoolCode,
   BrownFiPoolCode,
   BrownFiV2PoolCode,
+  BurvePoolCode,
   ConstantProductPoolCode,
   CurvePoolCode,
   CurveStablePoolCode,
@@ -152,6 +159,7 @@ enum PoolTypeIndex {
   HyperBrick = 40,
   Old_BalancerV3Stable = 41, // todo remove
   BalancerV3Stable = 42,
+  Burve = 43,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -175,6 +183,8 @@ export function serializePoolsBinary(
   const NablaCoreSerialized = new Set<string>()
   const CurveStableCoreSerialized = new Set<string>()
   const WooFiCoreSerialized = new Set<string>()
+  const BurveMultiPoolSerialized = new Set<string>()
+  const BurveTokenCollectionProcessed = new Set<string>()
 
   const tokenMap = new Map<string, RToken>()
   pools.forEach(({ pool: p }) => {
@@ -191,7 +201,18 @@ export function serializePoolsBinary(
         tokenMap.set(token.address, token)
       }
     }
+
+    if (p instanceof BurveRPool) {
+      const multiPoolAddress = p.multiPool.metadata.address
+      if (!BurveTokenCollectionProcessed.has(multiPoolAddress)) {
+        BurveTokenCollectionProcessed.add(multiPoolAddress)
+        for (const token of p.multiPool.metadata.tokens) {
+          tokenMap.set(token.address, token)
+        }
+      }
+    }
   })
+
   stream.uint24(tokenMap.size)
   Array.from(tokenMap.values()).forEach((t) => {
     stream.address(t.address)
@@ -937,6 +958,47 @@ export function serializePoolsBinary(
         )
 
         stream.bigInt(p.core.invariantCache)
+      } else if (pc instanceof BurvePoolCode) {
+        const p = pc.pool
+
+        if (BurveMultiPoolSerialized.has(p.multiPool.metadata.address)) return
+        BurveMultiPoolSerialized.add(p.multiPool.metadata.address)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Burve)
+        stream.address(p.multiPool.metadata.address)
+        stream.uint24(p.multiPool.metadata.tokens.length)
+        p.multiPool.metadata.tokens.forEach((t) => {
+          stream.uint24(getValidTokenIndex(t.address))
+        })
+        stream.uint24(p.multiPool.metadata.vaults.length)
+        p.multiPool.metadata.vaults.forEach((v) => {
+          stream.address(v.address)
+          stream.bigUInt(v.totalAssets)
+          stream.bigUInt(v.dolomiteMarketId)
+          stream.uint8(v.hasWithdrawLimit ? 1 : 0)
+        })
+        stream.uint24(p.multiPool.es.length)
+        p.multiPool.es.forEach((e) => {
+          stream.bigInt(e)
+        })
+
+        stream.uint24(p.multiPool.taxes.length)
+        stream.uint24(p.multiPool.taxes[0].length)
+        p.multiPool.taxes.forEach((row) => {
+          row.forEach((value) => {
+            stream.uint64(value * 10 ** 8)
+          })
+        })
+        stream.uint24(p.multiPool.closures.size)
+        p.multiPool.closures.forEach((closure) => {
+          stream.uint32(closure.cid)
+          stream.uint24(closure.balances.length)
+          closure.balances.forEach((balance) => {
+            stream.bigUInt(balance)
+          })
+          stream.bigUInt(closure.target)
+        })
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1234,6 +1296,14 @@ export function deserializePoolsBinary(
             )
           })
         break
+      case PoolTypeIndex.Burve: {
+        readBurveMultiPool(stream, tokensArray)
+          .createBurveRPools()
+          .forEach((p) => {
+            pools[i++] = new BurvePoolCode(p)
+          })
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -2577,6 +2647,82 @@ function Old_readBalV3StablePoolCore(
   })
 
   return core
+}
+
+function readBurveMultiPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): MultiPool {
+  const address = stream.address()
+
+  // Read tokens
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+
+  // Read vaults
+  const vaultsLength = stream.uint24()
+  const vaults: VaultMetadata[] = []
+  for (let i = 0; i < vaultsLength; ++i) {
+    vaults.push({
+      address: stream.address() as Address,
+      totalAssets: stream.bigUInt(),
+      dolomiteMarketId: stream.bigUInt(),
+      hasWithdrawLimit: stream.uint8() > 0,
+    })
+  }
+
+  // Read es (efficiency factors)
+  const esLength = stream.uint24()
+  const es: bigint[] = []
+  for (let i = 0; i < esLength; ++i) {
+    es.push(stream.bigInt())
+  }
+
+  // Read taxes (2D array)
+  const taxesRows = stream.uint24()
+  const taxesCols = stream.uint24()
+  const taxes: number[][] = []
+  for (let i = 0; i < taxesRows; ++i) {
+    const row: number[] = []
+    for (let j = 0; j < taxesCols; ++j) {
+      row.push(stream.uint64() / 10 ** 8)
+    }
+    taxes.push(row)
+  }
+
+  // Read closures
+  const closuresCount = stream.uint24()
+  const closures: Omit<ClosureConstructorParams, 'multiPool'>[] = []
+  for (let i = 0; i < closuresCount; ++i) {
+    const cid = stream.uint32()
+    const balancesLength = stream.uint24()
+    const balances: bigint[] = []
+    for (let j = 0; j < balancesLength; ++j) {
+      balances.push(stream.bigUInt())
+    }
+    const target = stream.bigUInt()
+    closures.push({
+      cid,
+      balances: balances as BurveBalances,
+      target,
+    })
+  }
+
+  // Create the MultiPool
+  return new MultiPool({
+    metadata: {
+      address: address as Address,
+      tokens,
+      vaults,
+    },
+    adjustor: new DecimalAdjustor(),
+    es,
+    taxes,
+    closures,
+  })
 }
 
 export function comparePoolArrays(

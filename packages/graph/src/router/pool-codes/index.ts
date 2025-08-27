@@ -8,6 +8,7 @@ export { BexCrocSwapPoolCode } from './BexCrocSwapPool.js'
 export { Bridge } from './Bridge.js'
 export { BrownFiPoolCode } from './BrownFiPool.js'
 export { BrownFiV2PoolCode } from './BrownFiV2Pool.js'
+export { BurvePoolCode } from './BurvePool'
 export {
   BalancerV2ComposableStablePoolCode,
   BalancerV2PoolCode,
