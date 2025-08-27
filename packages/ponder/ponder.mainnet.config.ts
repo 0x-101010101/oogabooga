@@ -6,6 +6,7 @@ import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFacto
 import { OBExecutorAbi } from './abis/OBExecutorAbi'
 import { OBRouterV1Abi } from './abis/OBRouterV1Abi'
 import { OogaRewardsAbi } from './abis/OogaRewardsAbi'
+import { UniswapV3FactoryAbi } from './abis/UniswapV3FactoryAbi'
 import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
 
 export const getConfig = (
@@ -91,6 +92,30 @@ export const getConfig = (
         abi: OogaRewardsAbi,
         address: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
         startBlock: 3650489,
+      },
+      UniV3Factory: {
+        abi: UniswapV3FactoryAbi,
+        chain: {
+          berachain: {
+            address: [
+              '0xD84CBf0B02636E7f53dB9E5e45A616E05d710990', // Kodiak
+              '0xCaca5910586473646F294d8FA5530cA9E8E3fc38', // HoldStateion
+              '0x76fD9D07d5e4D889CAbED96884F15f7ebdcd6B63', // Winnieswap
+            ],
+            startBlock: 12314,
+          },
+          hyperliquid: {
+            address: [
+              '0xB1c0fa0B789320044A6F623cFe5eBda9562602E3', // Hyperswap
+              '0x40059a6f242c3de0e639693973004921b04d96ad', // Laminar
+              '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072', // Hybra
+              '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E', // ProjectX
+              '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF', // KittenSwap
+              '0xA87c8308722237F6442Ef4762B7287afB84fB191', // Ramses
+            ],
+            startBlock: 11648,
+          },
+        },
       },
     },
   })

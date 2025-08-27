@@ -9,6 +9,7 @@ import {
   obRewards,
   obRouterSwap,
   swapFeeQuotes,
+  uniV3Pool,
 } from 'ponder:schema'
 import {
   BalancerV2PoolFactoryBaseAbi,
@@ -153,5 +154,15 @@ ponder.on('OogaRewards:RewardsAddedToPending', async ({ event, context }) => {
     token: event.args.token,
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('UniV3Factory:PoolCreated', async ({ event, context }) => {
+  await context.db.insert(uniV3Pool).values({
+    factory: event.log.address,
+    chainId: context.chain.id,
+    address: event.args.pool,
+    token0: event.args.token0,
+    token1: event.args.token1,
   })
 })

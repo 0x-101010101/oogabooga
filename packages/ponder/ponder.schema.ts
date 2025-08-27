@@ -1,4 +1,4 @@
-import { index, onchainEnum, onchainTable, relations } from 'ponder'
+import { index, onchainEnum, onchainTable, primaryKey, relations } from 'ponder'
 
 export const swapFeeQuotes = onchainTable(
   'swap_fee_quotes',
@@ -136,5 +136,21 @@ export const bondingRedemptionCancellations = onchainTable(
     timestamp: t.timestamp({ withTimezone: true }).notNull(),
     txnHash: t.hex().notNull(),
     contract: t.hex().notNull(),
+  }),
+)
+
+export const uniV3Pool = onchainTable(
+  'uni_v3_pool',
+  (t) => ({
+    factory: t.hex().notNull(),
+    chainId: t.integer().notNull(),
+    address: t.hex().notNull(),
+    token0: t.hex().notNull(),
+    token1: t.hex().notNull(),
+  }),
+  (t) => ({
+    primaryKey: primaryKey({
+      columns: [t.chainId, t.address, t.factory],
+    }),
   }),
 )
