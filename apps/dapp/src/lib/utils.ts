@@ -429,6 +429,7 @@ export const formatLPName = (name: string): string => {
   if (name === 'Khype') return 'kHYPE'
   if (name === 'ValantisKhype') return 'Valantis kHYPE'
   if (name === 'ValantisSThype') return 'Valantis stHYPE'
+  if (name === 'WBYUSD') return 'wBYUSD'
 
   return formatPascal(name)
 }

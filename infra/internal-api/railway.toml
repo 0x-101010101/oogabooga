@@ -1,7 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "./infra/internal-api/Dockerfile"
-watchPatterns = ["infra/internal-api/**", 'static/**']
+watchPatterns = ["infra/internal-api/**"]
 
 [deploy]
 numReplicas = 1

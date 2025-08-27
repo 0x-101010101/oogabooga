@@ -120,6 +120,10 @@ export const eWBERA4_ADDRESS = {
   [ChainId.BERACHAIN]: '0xCaa70d2aa873Ef057980844e18D9a9560bdfFcC0',
 } as const
 
+export const WBYUSD_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x334404782aB67b4F6B2A619873E579E971f9AAB7',
+} as const
+
 export const ST_HYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
 } as const
