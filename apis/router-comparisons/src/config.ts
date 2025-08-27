@@ -1,4 +1,6 @@
 import { Database } from 'bun:sqlite'
+import fs from 'node:fs'
+import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { z } from '@oogabooga/core/zod'
 import { K_HYPE, USDT0, WHYPE } from '@oogabooga/graph'
@@ -22,15 +24,19 @@ export const {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   COMPARISONS_URL,
+  INTERVAL_SECONDS,
 } = getEnvVarsWithBase({
   EXTRACTOR_URL: z.string().url(),
   COMPARISONS_URL: z.string().url().default('http://localhost:99'),
   DB_FILE_PATH: z.string(),
+  INTERVAL_SECONDS: z.coerce.number(),
   CHAIN_ID: z.coerce.number().refine(isSupportedChainId),
   PORT: zPort(99),
 })
 
+fs.mkdirSync(path.dirname(DB_FILE_PATH), { recursive: true })
 export const db = new Database(DB_FILE_PATH, { create: true })
+export const INTERVAL_MS = INTERVAL_SECONDS * 1000
 
 export const TRADES = [
   {

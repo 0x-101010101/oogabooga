@@ -4,6 +4,7 @@ import { logger } from '@oogabooga/core/logger'
 import {
   CHAIN_ID,
   COMPARISONS_URL,
+  INTERVAL_MS,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
@@ -17,8 +18,6 @@ logger.init(
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
 )
-
-const INTERVAL_MS = 60_000 * 60
 
 async function runLoop(signal: AbortSignal) {
   let running = false
