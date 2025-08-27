@@ -78,7 +78,7 @@
    			route {
 				# Specific rate limit for /meta/stream/swap based on IP
 				@swap_path path /meta/stream/swap
-				rate_limit @swap_path {remote_ip} 15r/m
+				rate_limit @swap_path {remote.ip} 15r/m
 			}
 
     		map {$RAILWAY_REPLICA_REGION} {backend_meta} {backend_meta2} {backend_meta3} {backend_meta4} {
