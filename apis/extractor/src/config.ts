@@ -191,7 +191,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryAlgebraDynamicfee: [
       factoryGliquid(),
       factoryKittenSwapAlgebra(),
-      ...(IS_PROD ? [] : [factoryHxFinance()]),
+      factoryHxFinance(),
     ],
     factoryVelodrome: [
       factoryKittenSwap(),
