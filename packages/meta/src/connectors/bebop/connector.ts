@@ -5,7 +5,7 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { type Address, isAddressEqual, zeroAddress } from 'viem'
+import { type Address, getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { BEBOP_BASE_URL, DEFAULT_TIMEOUT } from '../../constants'
 import type {
   AggregatorConnector,
@@ -24,16 +24,16 @@ export class BebopConnector implements AggregatorConnector {
   constructor(readonly chain: BebopSupportedChainId) {}
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, maxSlippage, to } = params
+    const { tokenIn, tokenOut, amount, maxSlippage, to, timeout } = params
     const takerAddress = to
 
     const queryParams = new URLSearchParams({
       sell_tokens: isAddressEqual(tokenIn, zeroAddress)
         ? NATIVE_TOKEN_ADDRESS
-        : tokenIn,
+        : getAddress(tokenIn),
       buy_tokens: isAddressEqual(tokenOut, zeroAddress)
         ? NATIVE_TOKEN_ADDRESS
-        : tokenOut,
+        : getAddress(tokenOut),
       sell_amounts: amount.toString(),
       taker_address: takerAddress,
       approval_type: 'Standard',
@@ -58,7 +58,7 @@ export class BebopConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

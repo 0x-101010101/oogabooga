@@ -7,6 +7,7 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import { ChainId } from '@oogabooga/graph/chain'
 import { isAddressEqual, zeroAddress } from 'viem'
+import { DEFAULT_TIMEOUT } from '../../constants'
 import type {
   AggregatorConnector,
   SwapQuoteParams,
@@ -43,7 +44,7 @@ export class GlueXConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to } = params
+    const { tokenIn, tokenOut, amount, to, timeout } = params
 
     const requestBody = {
       chainID: this.getChainIdString(),
@@ -76,6 +77,8 @@ export class GlueXConnector implements AggregatorConnector {
         },
         body: JSON.stringify(requestBody),
       }),
+      undefined,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (err || res.statusCode !== 200) {

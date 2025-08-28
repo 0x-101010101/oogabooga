@@ -91,6 +91,7 @@ export type SwapQuoteParams = {
   amount: bigint
   to: Address
   maxSlippage: number
+  timeout?: number
 }
 
 // Internal connector response - what aggregators return

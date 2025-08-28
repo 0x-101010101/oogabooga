@@ -23,7 +23,7 @@ export class HyperbloomConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const queryParams = new URLSearchParams({
       sellToken: isAddressEqual(tokenIn, zeroAddress)
@@ -47,7 +47,7 @@ export class HyperbloomConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

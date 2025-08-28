@@ -33,7 +33,7 @@ export class LiFiConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     try {
       let quote: LiFiStep
@@ -50,7 +50,7 @@ export class LiFiConnector implements AggregatorConnector {
             toAddress: OB_EXECUTOR_ADDRESS[this.chainId], // Same address for same-chain swaps
             slippage: maxSlippage, // LiFi expects slippage as a decimal (0.01 = 1%)
           }),
-          DEFAULT_TIMEOUT,
+          timeout ?? DEFAULT_TIMEOUT,
         )
 
         if (timeoutErr) {
@@ -79,7 +79,7 @@ export class LiFiConnector implements AggregatorConnector {
               integrator: this.integrationName,
             },
           }),
-          DEFAULT_TIMEOUT,
+          timeout ?? DEFAULT_TIMEOUT,
         )
 
         if (timeoutErr) {

@@ -35,7 +35,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const [tokenInDecimals, tokenOutDecimals] = await Promise.all([
       this.tokenDecimalsCache.getDecimals(tokenIn),
@@ -72,7 +72,7 @@ export class LiquidSwapConnector implements AggregatorConnector {
       liquidSwapQuoteResponseSchema,
       new Request(requestUrl),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

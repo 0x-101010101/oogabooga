@@ -39,7 +39,7 @@ export class OpenOceanConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
     const tokenInDecimals = await this.tokenDecimalsCache.getDecimals(tokenIn)
 
     if (tokenInDecimals === null) {
@@ -88,7 +88,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       openOceanQuoteResponseSchema,
       new Request(requestUrl),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (err || res.code !== 200 || !res.data) {

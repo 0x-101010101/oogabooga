@@ -107,3 +107,5 @@ storybook-static
 test/snapshots/
 
 *.bun-build
+
+oogabooga.code-workspace

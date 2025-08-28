@@ -26,7 +26,7 @@ export class OBRouterConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
     const [err, swapQuery] = await safeTimeoutPromise(
       this.routerClient.v1.swap.get({
         query: {
@@ -37,7 +37,7 @@ export class OBRouterConnector implements AggregatorConnector {
           slippage: maxSlippage,
         },
       }),
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (err) {

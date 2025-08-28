@@ -27,7 +27,7 @@ export class EnsoConnector implements AggregatorConnector {
   ) {}
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, maxSlippage, to } = params
+    const { tokenIn, tokenOut, amount, maxSlippage, to, timeout } = params
 
     logger.debug(`[${this.name}]: slippage: ${(maxSlippage * 100).toString()}`)
 
@@ -62,7 +62,7 @@ export class EnsoConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

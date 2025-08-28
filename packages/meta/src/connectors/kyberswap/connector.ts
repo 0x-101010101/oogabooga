@@ -34,7 +34,7 @@ export class KyberSwapConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const routeQueryParams = new URLSearchParams({
       tokenIn: isAddressEqual(tokenIn, zeroAddress)
@@ -55,7 +55,7 @@ export class KyberSwapConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT, // Use half the timeout for quote requests
+      timeout ?? DEFAULT_TIMEOUT, // Use half the timeout for quote requests
     )
 
     if (err || res.code !== 0 || !res.data) {
@@ -89,7 +89,7 @@ export class KyberSwapConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT / 2, // Use half the timeout for swap requests
+      timeout ?? DEFAULT_TIMEOUT / 2, // Use half the timeout for swap requests
     )
 
     if (error || response.code !== 0 || !response.data) {
@@ -120,7 +120,7 @@ export class KyberSwapConnector implements AggregatorConnector {
         }),
       }),
       undefined,
-      DEFAULT_TIMEOUT / 2, // Use half the timeout for build requests
+      timeout ?? DEFAULT_TIMEOUT / 2, // Use half the timeout for build requests
     )
 
     if (buildErr || buildRes.code !== 0 || !buildRes.data) {

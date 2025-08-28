@@ -10,7 +10,7 @@ export const NATIVE_TOKEN_ADDRESS =
 export const ensoQuoteResponseSchema = z.object({
   gas: zBigInt,
   amountOut: zBigInt,
-  priceImpact: z.number(),
+  priceImpact: z.number().nullish(),
   feeAmount: z.array(zBigInt).optional(),
   createdAt: z.number(),
   tx: z.object({

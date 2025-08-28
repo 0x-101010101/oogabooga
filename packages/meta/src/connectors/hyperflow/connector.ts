@@ -18,7 +18,7 @@ export class HyperflowConnector implements AggregatorConnector {
   name = 'hyperflow' as const
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const queryParams = new URLSearchParams({
       slippage: (maxSlippage / 100).toString(),
@@ -43,7 +43,7 @@ export class HyperflowConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

@@ -30,7 +30,7 @@ export class EisenConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage } = params
+    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const queryParams = new URLSearchParams({
       fromAddress: to || zeroAddress,
@@ -63,7 +63,7 @@ export class EisenConnector implements AggregatorConnector {
         },
       }),
       undefined,
-      DEFAULT_TIMEOUT,
+      timeout ?? DEFAULT_TIMEOUT,
     )
 
     if (error) {

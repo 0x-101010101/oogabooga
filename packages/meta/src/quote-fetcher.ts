@@ -13,11 +13,13 @@ export interface QuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
   oogaBoogaConnector: AggregatorConnector
   connectorsWithoutOogaBooga: AggregatorConnector[]
   internalHealthCheckScriptDelay?: number
+  timeout?: number
 }
 
 export interface SingleQuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
   to?: Address
   aggregatorConnector: AggregatorConnector
+  timeout?: number
 }
 
 /**
@@ -31,7 +33,6 @@ export class QuoteFetcher {
     chainId: ChainId
     oogaDeployer: Address
     obExecutorAddress: Address
-    internalHealthCheckScriptDelay?: number
   }) {
     this.oogaDeployer = options.oogaDeployer
     this.obExecutorAddress = options.obExecutorAddress
@@ -47,6 +48,7 @@ export class QuoteFetcher {
       oogaBoogaConnector,
       connectorsWithoutOogaBooga,
       internalHealthCheckScriptDelay,
+      timeout,
     } = params
 
     if (!oogaBoogaConnector) {
@@ -59,6 +61,7 @@ export class QuoteFetcher {
       amount,
       to: this.getRecipientAddress('oogaBooga', to),
       maxSlippage,
+      timeout,
     })
 
     const otherAggregatorPromises = connectorsWithoutOogaBooga.map(
@@ -69,6 +72,7 @@ export class QuoteFetcher {
           amount,
           to: this.getRecipientAddress(connector.name, to),
           maxSlippage,
+          timeout,
         }),
     )
 
@@ -105,8 +109,15 @@ export class QuoteFetcher {
   async fetchSingleQuote(
     params: SingleQuoteFetchParams,
   ): Promise<SuccessfulQuote | null> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage, aggregatorConnector } =
-      params
+    const {
+      tokenIn,
+      tokenOut,
+      amount,
+      to,
+      maxSlippage,
+      aggregatorConnector,
+      timeout,
+    } = params
 
     const quote = await aggregatorConnector.getSwapQuote({
       tokenIn,
@@ -114,6 +125,7 @@ export class QuoteFetcher {
       amount,
       to: this.getRecipientAddress(aggregatorConnector.name, to),
       maxSlippage,
+      timeout,
     })
 
     if (isSuccessfulQuote(quote)) {
