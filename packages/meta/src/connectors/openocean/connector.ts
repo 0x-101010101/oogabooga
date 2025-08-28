@@ -78,6 +78,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       slippage: (maxSlippage * 100).toString(),
       gasPrice: respGas.data.gasPrice.toString(),
       account: OB_EXECUTOR_ADDRESS[this.chain], // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
+      referrer: '0xB009A55E7181fEe7f02BA80b85F0891945262351',
     })
 
     const requestUrl = `${OPEN_OCEAN_BASE_URL}/${this.chain}/swap?${queryParams}`
