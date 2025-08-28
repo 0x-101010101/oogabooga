@@ -147,6 +147,8 @@ export const uniV3Pool = onchainTable(
     address: t.hex().notNull(),
     token0: t.hex().notNull(),
     token1: t.hex().notNull(),
+    tickSpacing: t.integer().notNull(),
+    fee: t.integer().notNull(),
   }),
   (t) => ({
     primaryKey: primaryKey({

@@ -164,5 +164,7 @@ ponder.on('UniV3Factory:PoolCreated', async ({ event, context }) => {
     address: event.args.pool,
     token0: event.args.token0,
     token1: event.args.token1,
+    fee: event.args.fee,
+    tickSpacing: event.args.tickSpacing,
   })
 })
