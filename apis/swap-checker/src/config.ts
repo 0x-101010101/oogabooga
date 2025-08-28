@@ -1,4 +1,5 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
+import { getDebugClient, TokenSlotTracer } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
@@ -179,3 +180,13 @@ export const BALANCE_TRACKING_THRESHOLD_BERA = parseEther('0.01')
 export const BALANCE_TRACKING_THRESHOLD_HYPE = parseEther('0.05')
 export const SUPPORTED_CHAIN_IDS = ['80094', '999'] as const
 export const DEAFAULT_CHAIN_ID = SUPPORTED_CHAIN_IDS[0]
+
+export const tokenSlotTracerHype = new TokenSlotTracer({
+  chainId: ChainId.HYPER_EVM,
+  debugClient: getDebugClient(ChainId.HYPER_EVM, RPC_URL_HYPE),
+})
+
+export const tokenSlotTracerBera = new TokenSlotTracer({
+  chainId: ChainId.BERACHAIN,
+  debugClient: getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
+})

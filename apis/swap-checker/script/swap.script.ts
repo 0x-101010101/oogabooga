@@ -1,8 +1,4 @@
-import {
-  getDebugClient,
-  getUnlimitedBalanceStateOverrides,
-  safeTry,
-} from '@oogabooga/core'
+import { getDebugClient, safeTry, TokenSlotTracer } from '@oogabooga/core'
 import { ChainId } from '@oogabooga/graph'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
 import { createPublicClient, http, zeroAddress } from 'viem'
@@ -23,13 +19,17 @@ if (import.meta.main) {
     transport: http(),
   })
 
-  const [errOverride, stateOverrides] = await getUnlimitedBalanceStateOverrides(
-    SIMULATION_FROM,
-    router,
-    tokenIn,
-    ChainId.BERACHAIN,
-    getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
-  )
+  const tokenSlotTracer = new TokenSlotTracer({
+    chainId: ChainId.BERACHAIN,
+    debugClient: getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
+  })
+
+  const [errOverride, stateOverrides] =
+    await tokenSlotTracer.getUnlimitedBalanceStateOverrides(
+      SIMULATION_FROM,
+      router,
+      tokenIn,
+    )
   if (errOverride) {
     console.error(errOverride)
     process.exit(1)

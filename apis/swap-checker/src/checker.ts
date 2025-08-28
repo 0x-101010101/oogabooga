@@ -1,10 +1,6 @@
-import {
-  getDebugClient,
-  getUnlimitedBalanceStateOverrides,
-  safeTry,
-} from '@oogabooga/core'
+import { safeTry, type TokenSlotTracer } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId, type LiquidityProviders } from '@oogabooga/graph'
+import type { LiquidityProviders } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 
 import {
@@ -26,7 +22,6 @@ import type {
   RouterAPIClient,
   SupportedChainId,
 } from './config'
-import { RPC_URL_HYPE, RPC_URL_MAINNET } from './config'
 import {
   extractorInsightsQuery,
   internalRouterSwapQuery,
@@ -46,6 +41,7 @@ export const testSwapSingle = async (
   account: Address,
   isProd: boolean,
   chainId: `${SupportedChainId}`,
+  tokenSlotTracer: TokenSlotTracer,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
@@ -75,18 +71,12 @@ export const testSwapSingle = async (
     return [false, swapQueryError]
   }
 
-  const chainIdNumber = Number(chainId) as ChainId
-
-  const [err, stateOverride] = await getUnlimitedBalanceStateOverrides(
-    account,
-    tradeData.routerAddr,
-    tokenIn,
-    chainIdNumber,
-    getDebugClient(
-      chainIdNumber,
-      chainIdNumber === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
-    ),
-  )
+  const [err, stateOverride] =
+    await tokenSlotTracer.getUnlimitedBalanceStateOverrides(
+      account,
+      tradeData.routerAddr,
+      tokenIn,
+    )
   if (err) {
     const res = `[swap-checker]: State override fetch failure ${isProd ? 'PROD' : 'DEV'}`
     logger.warning(res, {

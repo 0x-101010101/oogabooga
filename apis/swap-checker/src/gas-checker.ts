@@ -1,17 +1,15 @@
 import {
-  getDebugClient,
-  getUnlimitedBalanceStateOverrides,
   type RetryConfigParams,
   safeReliableTry,
   safeTimeoutPromise,
+  type TokenSlotTracer,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { ChainId, type LiquidityProviders } from '@oogabooga/graph'
+import type { LiquidityProviders } from '@oogabooga/graph'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
 import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address, Hex, PublicClient } from 'viem'
 import type { RouterAPIClient } from './config'
-import { RPC_URL_HYPE, RPC_URL_MAINNET } from './config'
 
 export const testGasEstimateSingle = async (
   client: PublicClient,
@@ -21,7 +19,7 @@ export const testGasEstimateSingle = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
-  chainId: number,
+  tokenSlotTracer: TokenSlotTracer,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
@@ -76,16 +74,12 @@ export const testGasEstimateSingle = async (
     return [false, `Unexpected no execution args ${tradeData}`]
   }
 
-  const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
-    SIMULATION_FROM,
-    tradeData.routerAddr,
-    tokenIn,
-    chainId,
-    getDebugClient(
-      chainId,
-      chainId === ChainId.HYPER_EVM ? RPC_URL_HYPE : RPC_URL_MAINNET,
-    ),
-  )
+  const [err, stateOverrides] =
+    await tokenSlotTracer.getUnlimitedBalanceStateOverrides(
+      SIMULATION_FROM,
+      tradeData.routerAddr,
+      tokenIn,
+    )
   if (err) {
     logger.error('Failed to get state overrides', err)
     return [false, `Failed to get state overrides: ${err}`]

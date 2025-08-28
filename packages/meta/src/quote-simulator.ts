@@ -1,20 +1,19 @@
 import {
   getDebugClient,
   getPublicClient,
-  getUnlimitedBalanceStateOverrides,
-  getUnlimitedBalanceStateOverridesTraceCall,
   type Safe,
   type SafePromise,
   safeError,
   safeResult,
   safeTry,
+  TokenSlotTracer,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import { type Address, type Hex, hexToBigInt, isAddressEqual } from 'viem'
+import { type Address, type Hex, hexToBigInt } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
 import type {
   AggregatorId,
@@ -31,6 +30,7 @@ export class QuoteSimulator {
   private readonly rpcUrl: string
   private readonly alchemyRpcUrl: string
   private readonly isDev: boolean
+  private readonly tokenSlotTracer: TokenSlotTracer
   constructor(options: {
     chainId: ChainId
     rpcUrl: string
@@ -41,6 +41,10 @@ export class QuoteSimulator {
     this.rpcUrl = options.rpcUrl
     this.alchemyRpcUrl = options.alchemyRpcUrl
     this.isDev = options.isDev
+    this.tokenSlotTracer = new TokenSlotTracer({
+      chainId: this.chainId,
+      debugClient: getDebugClient(this.chainId, this.alchemyRpcUrl),
+    })
   }
 
   async simulateQuotesWithOutput(
@@ -58,13 +62,12 @@ export class QuoteSimulator {
     }
 
     // state overrides should be same for all quotes
-    const [err, stateOverrides] = await getUnlimitedBalanceStateOverrides(
-      SIMULATION_FROM,
-      quotes[0].routerAddr, // should be same for all quotes
-      tokenIn,
-      this.chainId,
-      debugClient,
-    )
+    const [err, stateOverrides] =
+      await this.tokenSlotTracer.getUnlimitedBalanceStateOverrides(
+        SIMULATION_FROM,
+        quotes[0].routerAddr, // should be same for all quotes
+        tokenIn,
+      )
     if (err) return safeError(err)
 
     const [simulationError, simulationResults] = await safeTry(
@@ -117,25 +120,17 @@ export class QuoteSimulator {
             )
           }
 
-          if (
-            this.isDev ||
-            isAddressEqual(
-              tokenIn,
-              '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
-            )
-          ) {
+          if (this.isDev) {
             // only for ooga quotes
             await Promise.all(
               quotes
                 .filter((quote) => quote.aggregator === 'oogaBooga')
                 .map(async (quote) => {
                   const [debuggerStateOverridesError, debuggerStateOverrides] =
-                    await getUnlimitedBalanceStateOverridesTraceCall(
+                    await this.tokenSlotTracer.getUnlimitedBalanceStateOverridesTraceCall(
                       SIMULATION_FROM,
                       quote.routerAddr,
                       tokenIn,
-                      this.chainId,
-                      debugClient,
                     )
 
                   if (debuggerStateOverridesError) {

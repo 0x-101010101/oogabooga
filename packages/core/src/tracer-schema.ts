@@ -14,7 +14,6 @@ import type {
 } from 'viem'
 import { z } from 'zod'
 import { zHex } from './schemas/utils'
-import type { TraceStateOverride } from './token-slot-override'
 
 export type TraceCallRpcSchema = {
   Method: 'debug_traceCall'
@@ -198,4 +197,51 @@ export type TraceTransactionParameters = {
     diffMode?: boolean
     [key: string]: unknown
   }
+}
+
+//https://geth.ethereum.org/docs/interacting-with-geth/rpc/objects#state-override-set
+export type TraceStateOverride = {
+  [key: Address]: {
+    stateDiff?: {
+      [key: Hex]: Hex
+    }
+    balance?: bigint
+    nonce?: bigint
+    code?: Hex
+    state?: {
+      [key: Hex]: Hex
+    }
+    movePrecompileToAddress?: Address
+  }
+}
+
+// Type for storage slot cache
+export type TokenStorageSlots = {
+  balanceSlot: Hex
+  allowanceSlot: Hex
+}
+
+// Interfaces for tracing functionality
+export interface BalanceSimulation {
+  type: 'balanceOf' | 'allowance'
+  tokenAddress: Address
+  from: Address
+  to: Address
+  callData: Hex
+}
+
+export interface TokenStorageInfo {
+  address: Address
+  balanceSlot?: string
+  allowanceSlot?: string
+}
+
+export interface TraceResult {
+  simulationType: 'balanceOf' | 'allowance'
+  tokenAddress: Address
+  from: Address
+  to: Address
+  callData: Hex
+  prestateTrace: PrestateTrace
+  storageSlots: { slot: string; value: string }[]
 }

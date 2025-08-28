@@ -29,6 +29,8 @@ import {
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   SUPPORTED_CHAIN_IDS,
+  tokenSlotTracerBera,
+  tokenSlotTracerHype,
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
 import { testPricesReliability } from './price-checker'
@@ -39,9 +41,11 @@ createElysiaCore({
   logger,
   prefix: '',
 })
+  .decorate('tokenSlotTracerHype', tokenSlotTracerHype)
+  .decorate('tokenSlotTracerBera', tokenSlotTracerBera)
   .get(
     'swap',
-    async ({ error, query }) => {
+    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -54,6 +58,10 @@ createElysiaCore({
       const extractor = getExtractorAPIClient(
         query.env === 'production' ? config.prodExtractor : config.devExtractor,
       )
+      const tokenSlotTracer =
+        Number(query.chainId) === ChainId.HYPER_EVM
+          ? tokenSlotTracerHype
+          : tokenSlotTracerBera
       const res = await Promise.all(
         config.trades.map((trade) =>
           testSwapSingle(
@@ -68,6 +76,7 @@ createElysiaCore({
             ACCOUNT,
             query.env === 'production',
             query.chainId,
+            tokenSlotTracer,
             query.slippage,
             [],
           ),
@@ -101,7 +110,7 @@ createElysiaCore({
   )
   .get(
     'swap/single',
-    async ({ error, query }) => {
+    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -114,6 +123,10 @@ createElysiaCore({
       const extractor = getExtractorAPIClient(
         query.env === 'production' ? config.prodExtractor : config.devExtractor,
       )
+      const tokenSlotTracer =
+        Number(query.chainId) === ChainId.HYPER_EVM
+          ? tokenSlotTracerHype
+          : tokenSlotTracerBera
       const [success, res] = await testSwapSingle(
         config.client,
         router,
@@ -126,6 +139,7 @@ createElysiaCore({
         query.sender ?? ACCOUNT,
         query.env === 'production',
         query.chainId,
+        tokenSlotTracer,
         query.slippage,
         query.liquidityProviders as LiquidityProviders,
       )
@@ -158,12 +172,15 @@ createElysiaCore({
   )
   .get(
     'gas',
-    async ({ error, query }) => {
+    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-
+      const tokenSlotTracer =
+        Number(query.chainId) === ChainId.HYPER_EVM
+          ? tokenSlotTracerHype
+          : tokenSlotTracerBera
       const res = await Promise.all(
         config.trades.map((trade) =>
           testGasEstimateSingle(
@@ -174,7 +191,7 @@ createElysiaCore({
             trade.amount,
             ACCOUNT,
             query.env === 'production',
-            Number(query.chainId),
+            tokenSlotTracer,
             query.slippage,
             [],
           ),
@@ -199,11 +216,15 @@ createElysiaCore({
   )
   .get(
     'gas/single',
-    async ({ error, query }) => {
+    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
+      const tokenSlotTracer =
+        Number(query.chainId) === ChainId.HYPER_EVM
+          ? tokenSlotTracerHype
+          : tokenSlotTracerBera
       const [success, res] = await testGasEstimateSingle(
         config.client,
         router,
@@ -212,7 +233,7 @@ createElysiaCore({
         query.amount,
         query.sender ?? ACCOUNT,
         query.env === 'production',
-        Number(query.chainId),
+        tokenSlotTracer,
         query.slippage,
         query.liquidityProviders as LiquidityProviders,
       )
