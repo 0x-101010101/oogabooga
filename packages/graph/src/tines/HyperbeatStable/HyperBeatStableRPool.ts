@@ -22,15 +22,18 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   public supportsRedeem: boolean
 
   constructor(
-    address: Address,
+    // TODO: Merge address and vault
+    _address: Address,
     vault: Address,
     redemptionVault: Address,
     token0: RToken,
     token1: RToken,
     mTokenDataAddress: Address,
     dataFeed: Address,
+    // TODO: check
     fee: number,
     stable: boolean,
+    // TODO: verify if you need this
     decimals: number,
     price: bigint,
     mTokenPrice: bigint,
@@ -40,7 +43,8 @@ export class HyperBeatUSDTVaultRPool extends RPool {
     minAmountRedeem: bigint,
     supportsRedeem: boolean,
   ) {
-    super(getAddress(address), token0, token1, fee, -1n, -1n, 150_000, 150_000)
+    // TODO: Fix gas
+    super(getAddress(vault), token0, token1, fee, -1n, -1n, 150_000, 150_000)
     this.mTokenDataAddress = mTokenDataAddress
     this.dataFeed = dataFeed
     this.stable = stable
@@ -79,6 +83,7 @@ export class HyperBeatUSDTVaultRPool extends RPool {
     _amountOut: number,
     _direction: boolean,
   ): { inp: number; gasSpent: number } {
+    // TODO: add binary search
     throw new HyperBeatError(
       this.uniqueID(),
       `HyperBeatError.calcInByOut unstaking not supported`,
@@ -103,11 +108,11 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   }
 
   override calcCurrentPriceWithoutFee(direction: boolean) {
-    const inPrice = direction ? this.price : this.mTokenPrice
-    const outPrice = direction ? this.mTokenPrice : this.price
+    const inPrice = Number(direction ? this.price : this.mTokenPrice)
+    const outPrice = Number(direction ? this.mTokenPrice : this.price)
 
-    const inDecimals = 18
-    const outDecimals = 18
+    const inDecimals = direction ? this.token0.decimals : this.token1.decimals
+    const outDecimals = direction ? this.token1.decimals : this.token0.decimals
 
     if (inPrice <= 0n) {
       throw new HyperBeatError(this.uniqueID(), `token price cannot be 0`)
@@ -116,18 +121,18 @@ export class HyperBeatUSDTVaultRPool extends RPool {
       throw new HyperBeatError(this.uniqueID(), `token price cannot be 0`)
     }
 
-    let ratio1e18: bigint
-    const decDiff = BigInt(outDecimals - inDecimals)
+    let ratio1e18: number
+    const decDiff = outDecimals - inDecimals
 
-    if (decDiff >= 0n) {
-      const pow = 10n ** decDiff
-      ratio1e18 = (inPrice * 10n ** 18n * pow) / outPrice
+    if (decDiff >= 0) {
+      const pow = 10 ** decDiff
+      ratio1e18 = (inPrice * pow) / outPrice
     } else {
-      const pow = 10n ** -decDiff
-      ratio1e18 = (inPrice * 10n ** 18n) / (outPrice * pow)
+      const pow = 10 ** -decDiff
+      ratio1e18 = inPrice / (outPrice * pow)
     }
 
-    return Number(ratio1e18)
+    return ratio1e18
   }
 
   public calcAndValidateRedeem(_amountMTokenIn: bigint, direction: boolean) {
@@ -236,10 +241,10 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   }
 
   override poolType(): PoolType {
-    return PoolType.Khype
+    return PoolType.Stable
   }
 
   override uniqueID(): string {
-    return `hyperbeatstable-${this.address}`
+    return `${this.address}-${this.token0.address}-${this.token1.address}`
   }
 }

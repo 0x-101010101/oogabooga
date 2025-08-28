@@ -71,11 +71,11 @@ describe('HyperBeatUSDTVaultRPool', () => {
 
   it('should calcCurrentPriceWithoutFee correctly', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(980218530330094500)
+    expect(value).toBe(980218530330.0945)
   })
 
   it('should calcCurrentPriceWithoutFee correctly', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(1020180673041596200)
+    expect(value).toBe(1.0201806730415962e-12)
   })
 })
