@@ -59,8 +59,8 @@ export const {
   PUBLIC_API_KEY: z.string(),
 })
 
-// PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548
-export const ACCOUNT = '0xE1c73b54DDe8dF5EB6472160F3648305Be0A2826'
+// previous PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548:0xE1c73b54DDe8dF5EB6472160F3648305Be0A2826
+export const ACCOUNT = '0x009aB009A009Ab009A009aB009a009ab009A009a'
 
 export type Trades = {
   tokenIn: Address
