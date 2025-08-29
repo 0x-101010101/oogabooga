@@ -13,10 +13,11 @@ import { _ } from '@oogabooga/core/radash'
 import { ChainId } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import { type Address, type Hex, hexToBigInt } from 'viem'
+import { type Address, type Hex, hexToBigInt, type StateOverride } from 'viem'
 import { decodeErrorResult } from 'viem/utils'
 import type {
   AggregatorId,
+  CallResult,
   SimulatedQuote,
   SimulationResult,
   WrappedQuote,
@@ -44,6 +45,42 @@ export class QuoteSimulator {
     this.tokenSlotTracer = new TokenSlotTracer({
       chainId: this.chainId,
       debugClient: getDebugClient(this.chainId, this.alchemyRpcUrl),
+    })
+  }
+
+  async simulateQuotesFallback(
+    from: Address,
+    to: Address,
+    data: Hex,
+    value: bigint,
+    publicClient: ReturnType<typeof getPublicClient>,
+    stateOverride: StateOverride,
+  ): SafePromise<CallResult> {
+    const [err, result] = await safeTry(
+      publicClient.call({
+        account: from,
+        to,
+        data,
+        value,
+        stateOverride,
+      }),
+    )
+    if (err) return safeError(err)
+
+    const [err2, gasUsed] = await safeTry(
+      publicClient.estimateGas({
+        account: from,
+        to,
+        data,
+        value,
+        stateOverride,
+      }),
+    )
+    if (err2) return safeError(err2)
+    return safeResult({
+      status: 'success',
+      gasUsed,
+      data: result.data ?? '0x',
     })
   }
 
@@ -93,8 +130,53 @@ export class QuoteSimulator {
       return safeError(simulationError)
     }
 
-    const callResults = simulationResults.map((block) => block.calls?.[0])
+    let callResults: CallResult[] = simulationResults.map(
+      (block) => block.calls?.[0],
+    )
 
+    // Create a mapping from quote to result
+    const quoteToResultMap = new Map<WrappedQuote, CallResult>()
+
+    // First, map successful simulations
+    for (const [index, quote] of quotes.entries()) {
+      const callResult = callResults[index]
+      if (callResult?.status === 'success') {
+        quoteToResultMap.set(quote, callResult)
+      }
+    }
+
+    // For unsuccessful simulations, try fallback
+    const unsuccessfulQuotes = quotes.filter((_quote, index) => {
+      const callResult = callResults[index]
+      return callResult?.status !== 'success'
+    })
+
+    const fallbackCallResults = await Promise.all(
+      unsuccessfulQuotes.map(async (quote) => {
+        return this.simulateQuotesFallback(
+          SIMULATION_FROM,
+          quote.routerAddr,
+          quote.calldata,
+          quote.value ?? 0n,
+          client,
+          stateOverrides,
+        )
+      }),
+    )
+
+    // override successful fallback results to the map
+    for (const [index, quote] of unsuccessfulQuotes.entries()) {
+      const fallbackResult = fallbackCallResults[index]
+      if (fallbackResult[1]) {
+        // successful fallback
+        quoteToResultMap.set(quote, fallbackResult[1])
+      }
+    }
+
+    // Convert map back to array in the same order as quotes
+    callResults = quotes.map((quote) => quoteToResultMap.get(quote)!)
+
+    // Re-categorize results
     const unsuccessfulSimulations = callResults.filter(
       (callResult) => callResult.status !== 'success',
     )

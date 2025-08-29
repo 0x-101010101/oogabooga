@@ -201,3 +201,10 @@ export type WrappedQuoteWithPriceImpact = Omit<
   QuoteWithPriceImpactAndSlippage,
   'internalData'
 >
+
+export type CallResult = {
+  status: 'success' | 'failure'
+  data: Hex
+  gasUsed: bigint
+  error?: Error
+}
