@@ -4,6 +4,7 @@
   "types": "./src/types.ts",
   "scripts": {
     "start": "bun run src/index.ts  2>&1 | bunx pino-pretty",
+    "compare": "bun run ./src/scripts/compare-pricing.script.ts  2>&1 | bunx pino-pretty",
     "build:bin": "bun build src/index.ts --compile --outfile ./bin --sourcemap",
     "check": "tsc --pretty --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules"
@@ -16,6 +17,7 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/router": "workspace:*",
     "radash": "^12.1.1",
     "viem": "^2.35.1"
