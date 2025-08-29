@@ -177,7 +177,7 @@ const nonProdRouterConfig = {
         // bbhlp
         '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
       ]),
-      margin: 50,
+      margin: 100,
     },
     gasMargin: 35,
     newPricing: false,
@@ -227,7 +227,7 @@ const prodRouterConfig = {
         // bbhlp
         '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
       ]),
-      margin: 50,
+      margin: 100,
     },
     gasMargin: 35,
     newPricing: false,
