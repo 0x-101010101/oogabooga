@@ -78,11 +78,9 @@ export const {
   TOKEN_LIST_API,
   BROADCAST_URL,
   ENABLE_POOL_WATCHING,
-  PONDER_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   RPC_URL: z.string().url(),
-  PONDER_URL: z.string().url(),
   CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
   TOKEN_LIST_API: z.string().url(),
   BROADCAST_URL: z.string().url(),
@@ -137,7 +135,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryObric: factoryObric(ChainId.BERACHAIN),
     factoryStaticPool: factoryStaticPoolsBeraChain(),
     factoryOpenState: factoryOpenState(),
-    factoryNabla: IS_PROD ? undefined : factoryNabla(),
+    factoryNabla: factoryNabla(),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.BERACHAIN),
     factoryERC4626: factoryERC4626(ChainId.BERACHAIN),
     // factoryBurve: IS_PROD ? undefined : factoryBurve(),
@@ -167,7 +165,6 @@ export const EXTRACTOR_CONFIG: Record<
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
-    ponderSubgraphUrl: PONDER_URL,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
@@ -219,7 +216,6 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
     maxCallsInOneBatch: 50,
-    ponderSubgraphUrl: PONDER_URL,
   },
 }
 
