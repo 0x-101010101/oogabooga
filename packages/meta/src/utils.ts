@@ -12,7 +12,7 @@ import {
 } from '@oogabooga/meta'
 import { OBRouterAbi } from '@oogabooga/meta/abi'
 import type {
-  QuoteWithPriceImpact,
+  QuoteWithPriceImpactAndSlippage,
   SimulatedQuote,
   SuccessfulQuote,
   SwapTokenInfo,
@@ -239,15 +239,19 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
  * Updates calldata with simulation results for SimulatedQuote
  */
 export function updateCalldataWithSimulation(
-  simulatedQuote: QuoteWithPriceImpact,
+  simulatedQuote: QuoteWithPriceImpactAndSlippage,
   params: BaseCalldataParams,
 ): Safe<WrappedQuoteWithPriceImpact> {
   const { simulationAmountOut } = simulatedQuote
+  const minAmountOut = calculateSlippage(
+    simulationAmountOut,
+    params.maxSlippage,
+  )
 
   const [calldataError, calldataResult] = createCalldata({
     quote: simulatedQuote,
     outputQuote: simulationAmountOut,
-    outputMin: calculateSlippage(simulationAmountOut, params.maxSlippage),
+    outputMin: minAmountOut,
     ...params,
   })
 
@@ -260,5 +264,6 @@ export function updateCalldataWithSimulation(
     ...rest,
     routerAddr: calldataResult.routerAddr,
     calldata: calldataResult.calldata,
+    minAmountOut,
   } satisfies WrappedQuoteWithPriceImpact)
 }

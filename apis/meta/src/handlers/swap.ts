@@ -93,7 +93,10 @@ export const swapHandler = new Elysia({
   },
   {
     query: querySwapSchema,
-    response: responseSchema,
+    response: {
+      200: responseSchema,
+      400: errorResponseSchema,
+    },
     tags: ['Meta Aggregator'],
     description: 'Swap tokens',
     summary: 'Swap tokens',

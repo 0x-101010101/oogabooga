@@ -13,7 +13,7 @@ import type { QuoteSimulator } from './quote-simulator'
 import type { TokenDecimalsCache } from './token-decimals-cache'
 import type {
   AggregatorId,
-  QuoteWithPriceImpact,
+  QuoteWithPriceImpactAndSlippage,
   SimulatedQuote,
   SuccessfulQuote,
   WrappedQuote,
@@ -21,6 +21,7 @@ import type {
 } from './types'
 import {
   calculatePriceImpact,
+  calculateSlippage,
   updateCalldataWithSimulation,
   wrapQuoteCalldata,
 } from './utils'
@@ -198,16 +199,17 @@ export class QuoteProcessor {
 
     // Step 5: Calculate price impact for all quotes
     const priceImpactResults = await Promise.all(
-      this.calculatePriceImpact({
+      this.calculatePriceImpactAndSlippage({
         quotes: simulationResults.successful,
         tokenIn,
         tokenOut,
         tokenPriceCache: this.tokenPriceCache,
         tokenDecimalsCache: this.tokenDecimalsCache,
+        maxSlippage: params.maxSlippage,
       }),
     )
 
-    const quotesWithPriceImpact: QuoteWithPriceImpact[] = []
+    const quotesWithPriceImpact: QuoteWithPriceImpactAndSlippage[] = []
     const priceImpactErrors: Error[] = []
 
     for (const [error, result] of priceImpactResults) {
@@ -360,24 +362,29 @@ export class QuoteProcessor {
     return wrappedQuotes
   }
 
-  private calculatePriceImpact(params: {
+  private calculatePriceImpactAndSlippage(params: {
     quotes: SimulatedQuote[]
     tokenIn: Address
     tokenOut: Address
     tokenPriceCache: TokenPriceCache
     tokenDecimalsCache: TokenDecimalsCache
-  }): SafePromise<QuoteWithPriceImpact>[] {
+    maxSlippage: number
+  }): SafePromise<QuoteWithPriceImpactAndSlippage>[] {
     const { quotes, tokenIn, tokenOut, tokenPriceCache, tokenDecimalsCache } =
       params
 
     const priceImpactPromises = quotes.map(
-      async (quote): SafePromise<QuoteWithPriceImpact> => {
+      async (quote): SafePromise<QuoteWithPriceImpactAndSlippage> => {
         const [priceImpactError, priceImpact] = await calculatePriceImpact(
           quote,
           tokenIn,
           tokenOut,
           tokenPriceCache,
           tokenDecimalsCache,
+        )
+        const minAmountOut = calculateSlippage(
+          quote.simulationAmountOut,
+          params.maxSlippage,
         )
 
         if (priceImpactError) {
@@ -387,6 +394,7 @@ export class QuoteProcessor {
         return safeResult({
           ...quote,
           priceImpact,
+          minAmountOut,
         })
       },
     )
@@ -398,7 +406,7 @@ export class QuoteProcessor {
    * Finalizes calldata with simulation results - handles both oogaBooga updates and rewrapping
    */
   private finalizeCalldataWithSimulation(params: {
-    quotes: QuoteWithPriceImpact[]
+    quotes: QuoteWithPriceImpactAndSlippage[]
     amount: bigint
     tokenIn: Address
     tokenOut: Address
