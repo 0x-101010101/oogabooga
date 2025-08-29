@@ -125,7 +125,7 @@ export class ValantisKHypeRPool extends RPool {
       if (out > this.reserve1) {
         throw new KhypeError(
           this.uniqueID(),
-          'ValabtisKHype: Insufficient Liquidity',
+          'ValantisKHype: Insufficient Liquidity',
         )
       }
       return { out: Number(out), gasSpent: this.swapGasCostSell }
@@ -134,7 +134,7 @@ export class ValantisKHypeRPool extends RPool {
       if (out > this.reserve0) {
         throw new KhypeError(
           this.uniqueID(),
-          'ValabtisKHype: Insufficient Liquidity',
+          'ValantisKHype: Insufficient Liquidity',
         )
       }
       return { out: Number(out), gasSpent: this.swapGasCostSell }
@@ -148,7 +148,7 @@ export class ValantisKHypeRPool extends RPool {
       if (wantOut > this.reserve1) {
         throw new KhypeError(
           this.uniqueID(),
-          'ValabtisKHype: Insufficient Liquidity',
+          'ValantisKHype: Insufficient Liquidity',
         )
       }
       const netNeeded = this.ceilMulDiv(
@@ -173,7 +173,7 @@ export class ValantisKHypeRPool extends RPool {
       if (wantOut > this.reserve0) {
         throw new KhypeError(
           this.uniqueID(),
-          'ValabtisKHype: Insufficient Liquidity',
+          'ValantisKHype: Insufficient Liquidity',
         )
       }
       const r = this.exchangeRatio()

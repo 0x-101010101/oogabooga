@@ -201,7 +201,7 @@ describe('ValantisRPool KHYpe', () => {
       totalSupply: 35924793055502112212709150n,
     })
     expect(() => pool.calcOutByIn(1e18, true)).toThrow(
-      '[valantis-khype-0x0000000000000000000000000000000000000000] ValabtisKHype: Insufficient Liquidity',
+      '[valantis-khype-0x0000000000000000000000000000000000000000] ValantisKHype: Insufficient Liquidity',
     )
   })
 
@@ -225,7 +225,7 @@ describe('ValantisRPool KHYpe', () => {
       totalSupply: 35924793055502112212709150n,
     })
     expect(() => pool.calcInByOut(1e18, true)).toThrow(
-      '[valantis-khype-0x0000000000000000000000000000000000000000] ValabtisKHype: Insufficient Liquidity',
+      '[valantis-khype-0x0000000000000000000000000000000000000000] ValantisKHype: Insufficient Liquidity',
     )
   })
 })
