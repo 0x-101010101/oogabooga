@@ -1,3 +1,4 @@
+import { AddressSet } from '@oogabooga/core'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { RouterConfig } from '@oogabooga/graph/config'
 import { getAddress, parseEther } from 'viem'
@@ -171,6 +172,13 @@ const nonProdRouterConfig = {
       beforeMargin: 2_500_000,
       hardLimit: 2_000_000,
     },
+    gasMarginExceptions: {
+      tokens: new AddressSet([
+        // bbhlp
+        '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
+      ]),
+      margin: 50,
+    },
     gasMargin: 35,
     newPricing: false,
   },
@@ -213,6 +221,13 @@ const prodRouterConfig = {
     gasLimit: {
       beforeMargin: 2_500_000,
       hardLimit: 2_000_000,
+    },
+    gasMarginExceptions: {
+      tokens: new AddressSet([
+        // bbhlp
+        '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
+      ]),
+      margin: 50,
     },
     gasMargin: 35,
     newPricing: false,

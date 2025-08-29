@@ -1,3 +1,4 @@
+import { AddressSet } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
@@ -1777,11 +1778,35 @@ export class Graph {
       amountOut: output,
       amountOutBI: getBigInt(output),
       legs,
-      gasSpent: calculateGasMargin(gasSpent, routerConfig),
+      gasSpent: this.calculateGasMarginWithTokens(legs, gasSpent, routerConfig),
       totalAmountOut: totalOutput,
       totalAmountOutBI: getBigInt(totalOutput),
       flow: Array.isArray(mode) ? (mode[0] ?? -1) : mode,
     }
+  }
+
+  calculateGasMarginWithTokens(
+    legs: RouteLeg[],
+    gasSpent: number,
+    routerConfig: RouterConfig,
+  ) {
+    const gasMargin = calculateGasMargin(gasSpent, routerConfig)
+    if (routerConfig.gasMarginExceptions === undefined) return gasMargin
+
+    const tokens = new AddressSet(
+      legs.flatMap((leg) => [leg.tokenFrom.address, leg.tokenTo.address]),
+    )
+    const hasExceptionTokens =
+      tokens.intersection(routerConfig.gasMarginExceptions.tokens).size > 0
+    // Apply additional margin if exception token
+    if (hasExceptionTokens)
+      return calculateGasMargin(
+        gasMargin,
+        routerConfig,
+        routerConfig.gasMarginExceptions.margin,
+      )
+
+    return gasMargin
   }
 
   findBestRouteExactOut(

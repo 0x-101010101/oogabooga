@@ -130,14 +130,27 @@ export function getBaseGasCost(input: Address, output: Address): number {
 export function calculateGasMargin(
   value: number,
   routerConfig: RouterConfig,
+  overrideGasMargin?: number,
 ): number {
-  const gasWithMargin = Math.ceil(value * (1 + routerConfig.gasMargin / 100))
+  return _calculateGasMargin(
+    value,
+    overrideGasMargin ?? routerConfig.gasMargin,
+    routerConfig.gasLimit?.hardLimit,
+  )
+}
 
-  if (routerConfig.gasLimit === undefined) {
+function _calculateGasMargin(
+  value: number,
+  margin: number,
+  limit?: number,
+): number {
+  const gasWithMargin = Math.ceil(value * (1 + margin / 100))
+
+  if (limit === undefined) {
     return gasWithMargin
   }
 
-  return Math.min(routerConfig.gasLimit.hardLimit, gasWithMargin)
+  return Math.min(limit, gasWithMargin)
 }
 
 export function removeGasMargin(marginedValue: number, marginPercent: number) {
