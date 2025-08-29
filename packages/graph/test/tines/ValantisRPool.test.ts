@@ -37,6 +37,57 @@ const FEE_STEPS_BITWISE = [
   456, 459, 462, 466, 469, 472, 476, 479, 483, 486, 489, 493, 496,
 ] as const
 
+const feeStepsBitwise = [
+  ...Array(14).fill(6),
+  ...Array(54).fill(10),
+  ...Array(6).fill(11),
+  ...Array(6).fill(12),
+  ...Array(5).fill(13),
+  ...Array(7).fill(14),
+  ...Array(5).fill(15),
+  ...Array(5).fill(16),
+  ...Array(2).fill(17),
+  ...Array(3).fill(18),
+  ...Array(2).fill(19),
+  20,
+  21,
+  21,
+  21,
+  22,
+  23,
+  24,
+  25,
+  27,
+  30,
+  35,
+  40,
+  47, // 109..121
+  ...Array(143).fill(50), // 122..264
+  51,
+  53,
+  56,
+  60,
+  65,
+  70,
+  75,
+  79,
+  83,
+  87,
+  90,
+  93,
+  95,
+  97,
+  98, // 265..279
+  99,
+  99,
+  99,
+  99,
+  99,
+  99,
+  99, // 280..286
+  ...Array(22).fill(100), // 287..308
+]
+
 describe('ValantisRPool STHYpe', () => {
   let pool: ValantisSTHypeRPool
 
@@ -93,7 +144,7 @@ describe('ValantisRPool KHYpe', () => {
 
     pool = new ValantisKHypeRPool({
       address: zeroAddress,
-      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 6),
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 18),
       token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
       reserve0: 447314014742605162389413n,
       reserve1: 447314014742605162389413n,
@@ -128,5 +179,53 @@ describe('ValantisRPool KHYpe', () => {
   it('should calcInByOut token1->token0', () => {
     const value = pool.calcInByOut(1e18, false)
     expect(value.inp).toBe(1001415456036026600)
+  })
+
+  it('should revert calcInByOut token0->token1', () => {
+    pool = new ValantisKHypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 18),
+      token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
+      reserve0: 129140625565023536873908n,
+      reserve1: 2785235511146068n,
+      amountToken1LendingPool: 551873579480904442235848n,
+      maxThresholdToken1: 628457706063433306862979n,
+      minThresholdToken1: 10000000000000000000000n,
+      feeStepsBitwise: feeStepsBitwise,
+      valantisPoolType: ValantisPoolType.kHype,
+      totalStaked: 36642454553250780000000000n,
+      totalClaimed: 686392064887723091565055n,
+
+      totalSlashing: 0n,
+      totalRewards: 59570560171539300000000n,
+      totalSupply: 35924793055502112212709150n,
+    })
+    expect(() => pool.calcOutByIn(1e18, true)).toThrow(
+      '[valantis-khype-0x0000000000000000000000000000000000000000] ValabtisKHype: Insufficient Liquidity',
+    )
+  })
+
+  it('should revert calcInByOut token1->token0', () => {
+    pool = new ValantisKHypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 18),
+      token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
+      reserve0: 129140625565023536873908n,
+      reserve1: 2785235511146068n,
+      amountToken1LendingPool: 551873579480904442235848n,
+      maxThresholdToken1: 628457706063433306862979n,
+      minThresholdToken1: 10000000000000000000000n,
+      feeStepsBitwise: feeStepsBitwise,
+      valantisPoolType: ValantisPoolType.kHype,
+      totalStaked: 36642454553250780000000000n,
+      totalClaimed: 686392064887723091565055n,
+
+      totalSlashing: 0n,
+      totalRewards: 59570560171539300000000n,
+      totalSupply: 35924793055502112212709150n,
+    })
+    expect(() => pool.calcInByOut(1e18, true)).toThrow(
+      '[valantis-khype-0x0000000000000000000000000000000000000000] ValabtisKHype: Insufficient Liquidity',
+    )
   })
 })

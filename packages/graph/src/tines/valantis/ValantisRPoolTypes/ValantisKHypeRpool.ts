@@ -1,4 +1,5 @@
 import { routeGasEstimates } from '../../../router'
+import { KhypeError } from '../../kHype/error'
 import { RPool } from '../../RPool'
 import { ValantisError } from '../error'
 import type { ValantisKHypeState } from '../types'
@@ -121,9 +122,21 @@ export class ValantisKHypeRPool extends RPool {
     if (direction) {
       const net = this.amountAfterFee(amountIn, true)
       const out = this.convertToToken1(net)
+      if (out > this.reserve1) {
+        throw new KhypeError(
+          this.uniqueID(),
+          'ValabtisKHype: Insufficient Liquidity',
+        )
+      }
       return { out: Number(out), gasSpent: this.swapGasCostSell }
     } else {
       const out = this.convertToToken0(amountIn)
+      if (out > this.reserve0) {
+        throw new KhypeError(
+          this.uniqueID(),
+          'ValabtisKHype: Insufficient Liquidity',
+        )
+      }
       return { out: Number(out), gasSpent: this.swapGasCostSell }
     }
   }
@@ -132,6 +145,12 @@ export class ValantisKHypeRPool extends RPool {
     const wantOut = BigInt(Math.floor(amountOutNum))
 
     if (direction) {
+      if (wantOut > this.reserve1) {
+        throw new KhypeError(
+          this.uniqueID(),
+          'ValabtisKHype: Insufficient Liquidity',
+        )
+      }
       const netNeeded = this.ceilMulDiv(
         wantOut,
         this.ONE_ETHER,
@@ -151,6 +170,12 @@ export class ValantisKHypeRPool extends RPool {
       }
       return { inp: Number(guess), gasSpent: this.swapGasCostSell }
     } else {
+      if (wantOut > this.reserve0) {
+        throw new KhypeError(
+          this.uniqueID(),
+          'ValabtisKHype: Insufficient Liquidity',
+        )
+      }
       const r = this.exchangeRatio()
       const inp = this.ceilMulDiv(wantOut, r, this.ONE_ETHER)
       return { inp: Number(inp), gasSpent: this.swapGasCostSell }
