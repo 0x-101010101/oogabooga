@@ -247,8 +247,7 @@ export class HyperBrickRPool extends RPool {
 
   calcCurrentPriceWithoutFee(direction: boolean) {
     const p = (1 + this.binStep / 10_000) ** (this.activeId - 8388608)
-    const spotPrice = p * 10 ** (this.token0.decimals - this.token1.decimals)
-    return direction ? spotPrice : 1 / spotPrice
+    return direction ? p : 1 / p
   }
 
   override updateReserves(res0: bigint, res1: bigint) {

@@ -378,11 +378,11 @@ describe('HyperBrick', () => {
 
   it('should calcCurrentPriceWithoutFee token0->token1', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(47.45019846734928)
+    expect(value).toBe(4.745019846734928e-11)
   })
 
   it('should calcCurrentPriceWithoutFee token1->token0', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(0.021074727446885284)
+    expect(value).toBe(21074727446.88529)
   })
 })
