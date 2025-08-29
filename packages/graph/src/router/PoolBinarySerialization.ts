@@ -2120,7 +2120,10 @@ function readNablaPoolCore(
 
   const poolStatesLength = stream.uint24()
 
-  const nablaPoolStates: Omit<NablaPoolState, 'router'>[] = []
+  const nablaPoolStates: Omit<
+    NablaPoolState,
+    'router' | 'oraclePricePublishTime'
+  >[] = []
 
   for (let i = 0; i < poolStatesLength; ++i) {
     const asset = tokensArray[stream.uint24()] as RToken

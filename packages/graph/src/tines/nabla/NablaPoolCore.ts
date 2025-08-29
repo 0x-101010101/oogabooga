@@ -17,12 +17,15 @@ export class NablaPoolCore {
   router: Address
   portal: Address
   currentFlow: number[]
-  poolStates: Omit<NablaPoolState, 'router'>[]
+  poolStates: Omit<NablaPoolState, 'router' | 'oraclePricePublishTime'>[]
 
   constructor(
     portal: Address,
     router: Address,
-    nablaPoolStates: Omit<NablaPoolState, 'router'>[],
+    nablaPoolStates: Omit<
+      NablaPoolState,
+      'router' | 'oraclePricePublishTime'
+    >[],
   ) {
     this.poolStates = nablaPoolStates
     this.router = router

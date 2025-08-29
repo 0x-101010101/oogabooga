@@ -49,6 +49,7 @@ const poolStates: NablaPoolState[] = [
     fee: 300,
     lpFee: 200,
     oraclePrice: BigInt(1e8),
+    oraclePricePublishTime: 0,
     maxCoverageRatioForSwapIn: 200n,
   },
   {
@@ -64,6 +65,7 @@ const poolStates: NablaPoolState[] = [
     fee: 300,
     lpFee: 200,
     oraclePrice: BigInt(1e8),
+    oraclePricePublishTime: 0,
     maxCoverageRatioForSwapIn: 200n,
   },
 ]
