@@ -48,6 +48,8 @@ export class NablaExtractor {
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
 
+  readonly stalePriceThreshold = 30 // seconds
+
   pools: AddressMap<NablaPoolState & { latestSnapshotBlock: number }> =
     new AddressMap()
   priceFeedIdMap: Map<Hex, Address> = new Map()
@@ -489,6 +491,7 @@ export class NablaExtractor {
             curveC: curveParams[index][1],
             latestSnapshotBlock: Number(blockNumber),
             oraclePrice: 0n, // Initial price is 0, will be updated on first oracle event
+            oraclePricePublishTime: 0, // Initial publish time is 0, will be updated on first oracle event
           } as const
         }),
       )
@@ -528,8 +531,18 @@ export class NablaExtractor {
 
   getCurrentPoolCodes(): NablaPoolCode[] {
     const routersToPools = new AddressMap<NablaPoolState[]>()
+    const currentTime = Math.floor(Date.now() / 1000)
 
     for (const poolState of this.pools.values()) {
+      const priceAge = currentTime - poolState.oraclePricePublishTime
+
+      if (
+        poolState.oraclePricePublishTime !== 0 &&
+        priceAge > this.stalePriceThreshold
+      ) {
+        continue
+      }
+
       if (!routersToPools.has(poolState.router)) {
         routersToPools.set(poolState.router, [])
       }
@@ -627,6 +640,7 @@ export class NablaExtractor {
         this.pools.set(poolsAddr, {
           ...poolState,
           oraclePrice: assetPrice.price,
+          oraclePricePublishTime: assetPrice.publish_time,
         })
       }
     }
