@@ -1,4 +1,3 @@
-import { Address as zAddress } from 'abitype/zod'
 import type {
   Account,
   Address,
@@ -13,6 +12,7 @@ import type {
   UnionOmit,
 } from 'viem'
 import { z } from 'zod'
+import { zAddress } from './lib/zod'
 import { zHex } from './schemas/utils'
 
 export type TraceCallRpcSchema = {
@@ -84,22 +84,22 @@ export const rpcLogTraceSchema = z.object({
   topics: z.array(zHex).min(1),
 })
 
-export const rpcCallTraceSchema: z.ZodSchema = z.lazy(() =>
-  z.object({
-    from: zAddress,
-    gas: zHex,
-    gasUsed: zHex,
-    to: zAddress,
-    input: z.union([zHex, z.literal('0x')]), // Allow both valid hex and empty input
-    output: zHex.optional(),
-    error: z.string().optional(),
-    revertReason: z.string().optional(),
-    calls: z.array(z.lazy(() => rpcCallTraceSchema)).optional(),
-    logs: z.array(rpcLogTraceSchema).optional(),
-    value: zHex.optional(),
-    type: rpcCallTypeSchema,
-  }),
-)
+export const rpcCallTraceSchema = z.object({
+  from: zAddress,
+  gas: zHex,
+  gasUsed: zHex,
+  to: zAddress,
+  input: z.union([zHex, z.literal('0x')]), // Allow both valid hex and empty input
+  output: zHex.optional(),
+  error: z.string().optional(),
+  revertReason: z.string().optional(),
+  logs: z.array(rpcLogTraceSchema).optional(),
+  value: zHex.optional(),
+  type: rpcCallTypeSchema,
+  calls() {
+    return z.array(rpcCallTraceSchema).optional()
+  },
+})
 
 // Prestate trace validation (for prestateTracer)
 export const prestateTraceContractSchema = z.object({

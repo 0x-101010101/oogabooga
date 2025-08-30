@@ -12,7 +12,7 @@ export const {
   TWITTER_ACCESS_TOKEN,
   TWITTER_ACCESS_SECRET,
 } = getEnvVarsWithBase({
-  PONDER_DATABASE_URL: z.string().url(),
+  PONDER_DATABASE_URL: z.url(),
   DRY_RUN: zBoolean({ defaultValue: false }),
   TWITTER_APP_KEY: z.string(),
   TWITTER_APP_SECRET: z.string(),

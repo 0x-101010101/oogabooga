@@ -13,8 +13,8 @@ logger.init('Script', CHAIN_ID.toString(), '', '')
 
 const { DEV_DB_URL, PROD_DB_URL } = z
   .object({
-    DEV_DB_URL: z.string().url(),
-    PROD_DB_URL: z.string().url(),
+    DEV_DB_URL: z.url(),
+    PROD_DB_URL: z.url(),
   })
   .parse(process.env)
 

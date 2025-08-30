@@ -1,4 +1,4 @@
-import { PoolType } from '../../RPool'
+import { PoolType } from '../../types'
 import { BalV2RPool } from '../BalV2RPool'
 import type { ComposableStablePoolCore } from './ComposableStablePoolCore'
 

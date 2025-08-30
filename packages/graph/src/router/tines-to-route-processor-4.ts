@@ -1,11 +1,6 @@
 import type { Hex } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import {
-  type MultiRoute,
-  type RouteLeg,
-  RouteStatus,
-  type RToken,
-} from '../tines/index.js'
+import type { MultiRoute, RouteLeg, RToken } from '../tines/index.js'
 import type { PoolCode } from './pool-codes/PoolCode.js'
 import {
   getTokenType,
@@ -40,7 +35,7 @@ export class TinesToRouteProcessor4 extends TinesToRouteProcessor2 {
     source = RouterLiquiditySource.Sender,
   ): Hex | '' {
     // 0. Check for no route
-    if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
+    if (route.status === 'NoWay' || route.legs.length === 0) return ''
 
     //this.presendedLegs = new Set()
     this.calcTokenOutputLegs(route)

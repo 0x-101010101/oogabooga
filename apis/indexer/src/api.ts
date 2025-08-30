@@ -11,9 +11,12 @@ import { SwapAnalytics } from './service/analytics'
 import { APYCalculator } from './service/apy'
 import { getIntegrations } from './service/extractor'
 
+const swapAnalytics = new SwapAnalytics(coreDb, ponderDb)
+
 export const index = new Elysia()
   .decorate({
     apyCalculator: new APYCalculator(coreDb),
+    swapAnalytics,
   })
   .get('/apy', async ({ set, apyCalculator }) => {
     set.headers['cache-control'] = `no-cache`
@@ -23,9 +26,6 @@ export const index = new Elysia()
   })
   .group('/analytics', (app) =>
     app
-      .decorate({
-        swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
-      })
       .group('/users', (appUser) =>
         appUser
           .get(
@@ -237,24 +237,7 @@ export const index = new Elysia()
         },
         { query: analyticsChainIdQuery },
       )
-      .group('/admin', (app) =>
-        app
-          .decorate({
-            swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
-          })
-          .get('/slippage', async ({ swapAnalytics }) => ({
-            totalPositiveSlippage:
-              await swapAnalytics.getTotalPositiveSlippageOfKnownTokens(),
-            totalVolume: await swapAnalytics.getTotalVolumeOfKnownTokens(),
-          })),
-      ),
-  )
-  .group('/admin', (app) =>
-    app
-      .decorate({
-        swapAnalytics: new SwapAnalytics(coreDb, ponderDb),
-      })
-      .get('/slippage', async ({ swapAnalytics }) => ({
+      .get('/admin/slippage', async ({ swapAnalytics }) => ({
         totalPositiveSlippage:
           await swapAnalytics.getTotalPositiveSlippageOfKnownTokens(),
         totalVolume: await swapAnalytics.getTotalVolumeOfKnownTokens(),

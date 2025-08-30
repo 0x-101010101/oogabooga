@@ -1,6 +1,5 @@
 import { getEnvVarsWithBase, zEVMPrivateKey } from '@oogabooga/config-manager'
-import { z, zBoolean } from '@oogabooga/core/zod'
-import { Address as zAddress } from 'abitype/zod'
+import { z, zAddress, zBoolean } from '@oogabooga/core/zod'
 export const {
   ROUTER_API_URL,
   PRIVATE_KEY,
@@ -15,9 +14,9 @@ export const {
   MAX_SLIPPAGE_PERCENTAGE,
   LOWER_BOUND_SWAP_PERCENTAGE,
 } = getEnvVarsWithBase({
-  ROUTER_API_URL: z.string().url(),
+  ROUTER_API_URL: z.url(),
   PRIVATE_KEY: zEVMPrivateKey,
-  RPC_URL: z.string().url(),
+  RPC_URL: z.url(),
   DRY_RUN: zBoolean({ defaultValue: false }),
   VOLUMIZER_ADDRESS: zAddress,
   MAX_SLIPPAGE_PERCENTAGE: z.coerce.number().min(0).max(1).default(0.01),

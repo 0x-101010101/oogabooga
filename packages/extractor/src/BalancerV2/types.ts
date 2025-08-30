@@ -1,10 +1,9 @@
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type {
   BalancerV2SupportedChainIds,
   ChainLiquidityProviders,
 } from '@oogabooga/graph'
 import type { BalV2PoolCore } from '@oogabooga/graph/tines'
-import { Address as zAddress } from 'abitype/zod'
 import type { Abi, Address, DecodeEventLogReturnType } from 'viem'
 import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
 

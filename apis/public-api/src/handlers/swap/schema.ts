@@ -1,6 +1,6 @@
 import { t, tAddress, tBigIntInput, tHex } from '@oogabooga/core/elysia'
 import { tLiquidityProvidersSchema, WNATIVE_ADDRESS } from '@oogabooga/graph'
-import { RouteStatus } from '@oogabooga/graph/tines'
+import { routeStatus } from '@oogabooga/graph/tines'
 import { zeroAddress } from 'viem'
 import { CHAIN_ID } from '../../config'
 import { tBigIntAmount } from '../../utils'
@@ -120,11 +120,11 @@ const tradeMetadata = (options?: ObjectOptions) =>
     {
       status: t.Union(
         [
-          t.Literal(RouteStatus.Success, { title: 'Success' }),
-          t.Literal(RouteStatus.Partial, { title: 'Partial' }),
+          t.Literal('Success', { title: 'Success' }),
+          t.Literal('Partial', { title: 'Partial' }),
         ],
         {
-          example: RouteStatus.Success,
+          example: 'Success',
         },
       ),
       blockNumber: t.Number({
@@ -186,7 +186,7 @@ export const swapResponse = t.Union(
     ]),
     t.Object(
       {
-        status: t.Literal(RouteStatus.NoWay, { example: RouteStatus.NoWay }),
+        status: t.Literal(routeStatus.NoWay, { example: routeStatus.NoWay }),
         blockNumber: t.Number({
           default: 1068258,
         }),

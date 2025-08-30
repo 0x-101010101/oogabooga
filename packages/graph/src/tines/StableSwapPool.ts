@@ -1,12 +1,13 @@
 import type { Address } from 'viem'
 import { abs } from '../math'
 import {
-  PoolType,
   RPool,
   type RToken,
   TYPICAL_MINIMAL_LIQUIDITY,
   TYPICAL_SWAP_GAS_COST,
 } from './RPool.js'
+import { PoolType } from './types'
+
 import { getBigInt } from './Utils.js'
 
 interface Rebase {

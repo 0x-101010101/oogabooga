@@ -11,9 +11,9 @@ export const {
   DRY_RUN,
   TRIGGER_BUYBACK_THRESHOLD,
 } = getEnvVarsWithBase({
-  ROUTER_API_URL: z.string().url(),
+  ROUTER_API_URL: z.url(),
   PRIVATE_KEY: zEVMPrivateKey,
-  RPC_URL: z.string().url(),
+  RPC_URL: z.url(),
   DRY_RUN: zBoolean({ defaultValue: false }),
   TRIGGER_BUYBACK_THRESHOLD: z.coerce.bigint().default(10000000n),
 })

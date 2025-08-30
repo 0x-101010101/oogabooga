@@ -5,8 +5,8 @@ import {
   safeTry,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { zAddress } from '@oogabooga/core/zod'
 import type { TwapApiSupportedChainId } from '@oogabooga/twap'
-import { Address as zAddress } from 'abitype/zod'
 import type { Hex, PublicClient, TransactionRequest, WalletClient } from 'viem'
 import { type Address, encodeFunctionData, parseAbiItem } from 'viem'
 import { berachain } from 'viem/chains'

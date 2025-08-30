@@ -1,5 +1,6 @@
 import invariant from 'tiny-invariant'
-import { PoolType, TYPICAL_SWAP_GAS_COST } from '../../RPool'
+import { TYPICAL_SWAP_GAS_COST } from '../../RPool'
+import { PoolType } from '../../types'
 import { BalV2RPool } from '../BalV2RPool'
 import { ONE_36 } from '../FXMath'
 import type { BalV2FXPoolCore } from './BalV2FXPoolCore'

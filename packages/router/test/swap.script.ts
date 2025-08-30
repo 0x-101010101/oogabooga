@@ -11,7 +11,7 @@ import {
   USDC,
 } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
-import { RouteStatus, type RPool } from '@oogabooga/graph/tines'
+import type { RPool } from '@oogabooga/graph/tines'
 import { formatEther, parseUnits } from 'viem'
 import { workerSwap } from '../src'
 
@@ -97,7 +97,7 @@ async function test() {
     OB_ROUTER_ADDRESS[CHAIN_ID],
   )
 
-  if (final.status === RouteStatus.NoWay) {
+  if (final.status === 'NoWay') {
     throw new Error('No way')
   }
 

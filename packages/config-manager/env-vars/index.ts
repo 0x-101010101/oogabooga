@@ -5,7 +5,7 @@ export * from './schemas'
 
 export const baseEnvVars = z.object({
   PORT: zPort(),
-  SENTRY_DSN: z.string().url(),
+  SENTRY_DSN: z.url(),
   SENTRY_ENVIRONMENT: z.string(),
   NODE_ENV: zNodeEnv,
 })

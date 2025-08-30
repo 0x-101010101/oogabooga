@@ -2,7 +2,8 @@
 
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { RPool, type RToken } from './RPool.js'
+import { PoolType } from './types'
 import { getBigInt } from './Utils.js'
 
 const ZERO = 0n

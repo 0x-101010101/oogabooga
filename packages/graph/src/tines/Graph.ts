@@ -1,8 +1,6 @@
 import { AddressSet } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { z } from '@oogabooga/core/zod'
-import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
 import type { RouterConfig } from '../config'
@@ -11,14 +9,14 @@ import {
   getBaseGasCost,
 } from '../router/gas-helpers/gas-helper-config'
 import { errorHandleWrap, routingErrorHandleWrap } from './ErrorHandler.js'
-import {
-  PoolType,
-  type RPool,
-  type RToken,
-  rTokenSchema,
-  setTokenId,
-} from './RPool.js'
+import { type RPool, type RToken, setTokenId } from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
+import {
+  type MultiRoute,
+  NoWayMultiRoute,
+  type RouteLeg,
+  type RouteStatus,
+} from './types.js'
 import {
   ASSERT,
   closeValues,
@@ -36,70 +34,6 @@ const ROUTER_DISTRIBUTION_PORTION = 65535
 const MAX_PATH_LENGTH = 2
 
 const MAX_PATHS_PER_TOKEN = 250
-
-export const routeLegSchema = z.object({
-  poolType: z.nativeEnum(PoolType),
-  poolAddress: zAddress,
-  uniqueId: z.string(),
-  poolFee: z.number(),
-
-  tokenFrom: rTokenSchema,
-  tokenTo: rTokenSchema,
-
-  assumedAmountIn: z.number(),
-  assumedAmountOut: z.number(),
-
-  swapPortion: z.number(),
-  absolutePortion: z.number(),
-})
-
-export type RouteLeg = z.infer<typeof routeLegSchema>
-
-export enum RouteStatus {
-  Success = 'Success',
-  NoWay = 'NoWay',
-  Partial = 'Partial',
-}
-
-export const multiRouteSchema = z.object({
-  status: z.nativeEnum(RouteStatus),
-  fromToken: rTokenSchema,
-  toToken: rTokenSchema,
-  primaryPrice: z.number().optional(),
-  swapPrice: z.number().optional(),
-  priceImpact: z.number().optional(),
-  amountIn: z.number(),
-  amountInBI: z.coerce.bigint(),
-  amountOut: z.number(),
-  amountOutBI: z.coerce.bigint(),
-  legs: z.array(routeLegSchema),
-  gasSpent: z.number(),
-  totalAmountOut: z.number(),
-  totalAmountOutBI: z.coerce.bigint(),
-  flow: z.number(),
-})
-
-export type MultiRoute = z.infer<typeof multiRouteSchema>
-
-export function NoWayMultiRoute(from: RToken, to: RToken) {
-  return {
-    status: RouteStatus.NoWay,
-    fromToken: from,
-    toToken: to,
-    amountIn: 0,
-    amountInBI: 0n,
-    amountOut: 0,
-    amountOutBI: 0n,
-    legs: [],
-    gasSpent: 0,
-    totalAmountOut: 0,
-    totalAmountOutBI: 0n,
-    primaryPrice: undefined,
-    swapPrice: undefined,
-    priceImpact: undefined,
-    flow: 0,
-  } satisfies MultiRoute
-}
 
 // Tines input info about blockchains
 export interface NetworkInfo {
@@ -1716,9 +1650,7 @@ export class Graph {
     }
     if (step === 0 || output === 0) return NoWayMultiRoute(from, to)
 
-    let status
-    if (step < routeValues.length) status = RouteStatus.Partial
-    else status = RouteStatus.Success
+    let status: RouteStatus = step < routeValues.length ? 'Partial' : 'Success'
 
     let edgesRemoved = this.removeEdgesWithLowFlow(0.001)
     edgesRemoved += this.removeEdgesExceedingGas(from, to, routerConfig)
@@ -1745,7 +1677,7 @@ export class Graph {
     // if (Math.abs(diff) > 1e-4 && !assumeZero) logger.info(`        Output recalc: ${diff} ${initialOutput}=>${output}`)
     totalOutput = output - toVert.gasPrice * gasSpent
     if (output === 0) {
-      status = RouteStatus.NoWay
+      status = 'NoWay'
       totalOutput = 0
     }
     //}
@@ -1772,9 +1704,7 @@ export class Graph {
       priceImpact,
       amountIn: amountIn * totalrouted,
       amountInBI:
-        status === RouteStatus.Success
-          ? amountInBI
-          : getBigInt(amountIn * totalrouted),
+        status === 'Success' ? amountInBI : getBigInt(amountIn * totalrouted),
       amountOut: output,
       amountOutBI: getBigInt(output),
       legs,
@@ -1852,9 +1782,8 @@ export class Graph {
       }
     }
     if (step === 0) return NoWayMultiRoute(from, to)
-    let status
-    if (step < routeValues.length) status = RouteStatus.Partial
-    else status = RouteStatus.Success
+    const status: RouteStatus =
+      step < routeValues.length ? 'Partial' : 'Success'
 
     const removedEdgesNumber = this.removeEdgesWithLowFlow(0.001)
 

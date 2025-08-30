@@ -93,9 +93,8 @@ describe('OsBGTRPool Exceed Max Withdraw', () => {
   })
 
   it('should calcOutByIn vault->asset', () => {
-    // biome-ignore lint/correctness/noPrecisionLoss: <explanation>
-    expect(() => pool.calcOutByIn(897126622357636736, false)).toThrowError(
-      'OpenState: amount exceeds max limit',
-    )
+    expect(() =>
+      pool.calcOutByIn(Number('897126622357636736'), false),
+    ).toThrowError('OpenState: amount exceeds max limit')
   })
 })

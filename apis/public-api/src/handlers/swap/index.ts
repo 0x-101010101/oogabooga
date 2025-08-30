@@ -5,7 +5,6 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   type LiquidityProviders,
 } from '@oogabooga/graph'
-import { RouteStatus } from '@oogabooga/graph/tines'
 import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
@@ -96,9 +95,9 @@ const app = new Elysia({
           },
         })
 
-        if (swapInfo.status === RouteStatus.NoWay) {
+        if (swapInfo.status === 'NoWay') {
           return {
-            status: RouteStatus.NoWay,
+            status: 'NoWay',
             blockNumber,
           }
         }

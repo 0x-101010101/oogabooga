@@ -14,7 +14,6 @@ import {
   type MultiRoute,
   type NetworkInfo,
   type RouteLeg,
-  RouteStatus,
   type RPool,
   type RToken,
   StableSwapRPool,
@@ -592,7 +591,7 @@ export function checkRoute(
     route.amountIn === 0 ||
     route.amountOut === 0
   ) {
-    expect(route.status).toEqual(RouteStatus.NoWay)
+    expect(route.status).toEqual('NoWay')
     return
   }
 
@@ -602,16 +601,15 @@ export function checkRoute(
     : connectedTokens.has(baseTokenOrNetworks as TToken)
 
   // amountIn checks
-  if (route.status === RouteStatus.Success)
+  if (route.status === 'Success')
     expectCloseValues(route.amountIn, amountIn, 1e-13)
-  else if (route.status === RouteStatus.Partial) {
+  else if (route.status === 'Partial') {
     expect(route.amountIn).toBeLessThan(amountIn)
     expect(route.amountIn).toBeGreaterThan(0)
   }
 
   // amountOut checks
-  if (route.status !== RouteStatus.NoWay)
-    expect(route.amountOut).toBeGreaterThan(0)
+  if (route.status !== 'NoWay') expect(route.amountOut).toBeGreaterThan(0)
   // const outPriceToIn = atomPrice(to) / atomPrice(from)
   // Slippage can be arbitrary
   // Slippage is always not-negative
@@ -658,7 +656,7 @@ export function checkRoute(
   ).toBe(true)
 
   // totalAmountOut checks
-  if (route.status === RouteStatus.NoWay) {
+  if (route.status === 'NoWay') {
     expect(route.totalAmountOut).toEqual(0)
   } else if (basePricesAreSet) {
     if (multiChain) {
@@ -680,8 +678,7 @@ export function checkRoute(
   }
 
   // legs checks
-  if (route.status !== RouteStatus.NoWay)
-    expect(route.legs.length).toBeGreaterThan(0)
+  if (route.status !== 'NoWay') expect(route.legs.length).toBeGreaterThan(0)
   const usedPools = new Map<string, boolean>()
   const usedTokens = new Map<RToken, RouteLeg[]>()
   route.legs.forEach((l) => {

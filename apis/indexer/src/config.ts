@@ -7,20 +7,9 @@ import { ChainId } from '@oogabooga/graph/chain'
 import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
-export const INDEXER_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN,
-  ChainId.HYPER_EVM,
-] as const
-
-type IndexerSupportedChainId = (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number]
-
-function isIndexerSupportedChainId(
-  chainId: number,
-): chainId is (typeof INDEXER_SUPPORTED_CHAIN_IDS)[number] {
-  return INDEXER_SUPPORTED_CHAIN_IDS.includes(
-    chainId as IndexerSupportedChainId,
-  )
-}
+export const zIndexerSupportedChainIds = z
+  .enum(ChainId)
+  .extract(['BERACHAIN', 'HYPER_EVM'])
 
 export const {
   CHAIN_ID,
@@ -39,14 +28,14 @@ export const {
   EXTRACTOR_URL_HYPER_EVM,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
-  ROUTER_URL: z.string().url(),
-  TOKENS_URL: z.string().url(),
-  EXTRACTOR_URL: z.string().url(),
-  EXTRACTOR_URL_HYPER_EVM: z.string().url(),
-  RPC_URL: z.string().url(),
-  PONDER_DATABASE_URL: z.string().url(),
-  CORE_DATABASE_URL: z.string().url(),
-  CHAIN_ID: z.coerce.number().refine(isIndexerSupportedChainId),
+  ROUTER_URL: z.url(),
+  TOKENS_URL: z.url(),
+  EXTRACTOR_URL: z.url(),
+  EXTRACTOR_URL_HYPER_EVM: z.url(),
+  RPC_URL: z.url(),
+  PONDER_DATABASE_URL: z.url(),
+  CORE_DATABASE_URL: z.url(),
+  CHAIN_ID: z.coerce.number().pipe(zIndexerSupportedChainIds),
   TWITTER_TOKEN: z.string(),
   PONDER_SCHEMA_ID: z.string(),
 })
@@ -55,8 +44,6 @@ export const ANALYTICS_SUPPORTED_CHAIN_IDS = [
   ChainId.HYPER_EVM,
   ChainId.BERACHAIN,
 ] as const
-
-export type AnalyticsChainId = (typeof ANALYTICS_SUPPORTED_CHAIN_IDS)[number]
 
 export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
 

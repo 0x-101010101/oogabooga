@@ -4,7 +4,8 @@ import { type Address, maxUint256 } from 'viem'
 import ExpiredMarketError from '../../error/ExpiredMarketError'
 import PendleMathError from '../../error/PendleMathError'
 import { routeGasEstimates } from '../../router'
-import { PoolType, RPool, type RToken } from '../RPool'
+import { RPool, type RToken } from '../RPool'
+import { PoolType } from '../types'
 import {
   calcMaxPtIn,
   calcMaxPtOut,

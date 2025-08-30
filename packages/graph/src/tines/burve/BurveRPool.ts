@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { PoolType, RPool } from '../RPool'
+import { RPool } from '../RPool'
+import { PoolType } from '../types'
 import type { Closure } from './Closure'
 import { BurveError } from './errors'
 import type { MultiPool } from './MultiPool'

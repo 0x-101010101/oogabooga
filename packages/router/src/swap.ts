@@ -21,7 +21,6 @@ import {
   type RouteSuccessWithExecution,
   serializePoolsBinary,
 } from '@oogabooga/graph/router'
-import { RouteStatus } from '@oogabooga/graph/tines'
 import type Redis from 'ioredis'
 import type { Address } from 'viem'
 import type { Pool } from 'workerpool'
@@ -103,7 +102,7 @@ export class SwapService {
       logger.debug('Cache hit', params, data)
       return data
     } catch (error) {
-      logger.error('Swap cache causing unexpected error', error)
+      logger.error('Swap cache causing unexpected error', error, { res })
       return
     }
   }
@@ -215,7 +214,7 @@ export class SwapService {
           ])
 
           if (!result) {
-            return { status: RouteStatus.NoWay }
+            return { status: 'NoWay' }
           }
           res = {
             ...result,
@@ -226,7 +225,7 @@ export class SwapService {
           }
         } catch (err) {
           logger.error('Swap failed on router', err)
-          return { status: RouteStatus.NoWay }
+          return { status: 'NoWay' }
         }
       } else {
         res = Router.findBestRouteOB(
@@ -246,7 +245,7 @@ export class SwapService {
       bestCompetitorAmountOut = res.bestCompetitorAmountOut
       competitors = res.competitors
 
-      if (route.status === RouteStatus.Success) {
+      if (route.status === 'Success') {
         this.setSwapCache(swapCacheKeyParams, {
           route,
           bestCompetitorAmountOut,

@@ -2,7 +2,8 @@ import type { Address } from 'viem'
 import SingleSideLiquidity from '../../error/SingleSideLiquidityError'
 import { routeGasEstimates } from '../../router'
 import { BridgeUnlimited } from '../BridgeBidirectionalUnlimited'
-import { PoolType, type RToken } from '../RPool'
+import type { RToken } from '../RPool'
+import { PoolType } from '../types'
 
 /**
  * Token0 is the wHype, token1 is the stHype

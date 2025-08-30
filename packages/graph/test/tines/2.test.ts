@@ -2,7 +2,6 @@ import { expect, it } from 'vitest'
 import {
   ConstantProductRPool,
   findMultiRouteExactIn,
-  RouteStatus,
   type RToken,
 } from '../../src/tines/index.js'
 import { defaultRouterConfig } from './utils.js'
@@ -52,6 +51,6 @@ it('token0 = token1', () => {
   )
 
   expect(res).toBeDefined()
-  expect(res?.status).toEqual(RouteStatus.NoWay)
+  expect(res?.status).toEqual('NoWay')
   //expect(res.priceImpact).toBeGreaterThan(0)   price impact could be arbitrary. If pools are not balanced
 })

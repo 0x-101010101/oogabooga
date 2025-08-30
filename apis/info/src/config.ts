@@ -8,7 +8,7 @@ import { berachain } from 'viem/chains'
 export const { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, DATABASE_URL } =
   getEnvVarsWithBase({
     PORT: zPort(90),
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url(),
   })
 
 export const client = createPublicClient({

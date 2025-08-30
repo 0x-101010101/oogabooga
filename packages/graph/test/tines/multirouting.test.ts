@@ -6,7 +6,6 @@ import {
   findMultiRouteExactOut,
   getBigInt,
   type MultiRoute,
-  RouteStatus,
 } from '../../src/tines/index.js'
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
 import type { RToken } from '../../src/tines/RPool.js'
@@ -157,7 +156,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Success)
+    expect(res?.status).toEqual('Success')
     expect(res?.legs.length).toEqual(testPools.length)
     expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
     expect(res.priceImpact).toBeGreaterThan(0)
@@ -189,7 +188,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Success)
+    expect(res?.status).toEqual('Success')
     expect(res?.legs.length).toEqual(testPools.length)
     expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
     expect(res.priceImpact).toBeGreaterThan(0)
@@ -231,7 +230,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Success)
+    expect(res?.status).toEqual('Success')
     //expect(res.priceImpact).toBeGreaterThan(0) price impact could be arbitrary. If pools are not balanced
   })
 
@@ -247,7 +246,7 @@ describe('Multirouting for bridge topology', () => {
       100,
     )
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.NoWay)
+    expect(res?.status).toEqual('NoWay')
 
     const res2 = findMultiRouteExactOut(
       tokens[0],
@@ -259,7 +258,7 @@ describe('Multirouting for bridge topology', () => {
       gasPrice,
     )
     expect(res2).toBeDefined()
-    expect(res2?.status).toEqual(RouteStatus.NoWay)
+    expect(res2?.status).toEqual('NoWay')
   })
 
   it('partial routing', () => {
@@ -276,7 +275,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Partial)
+    expect(res?.status).toEqual('Partial')
     expect(res?.legs.length).toEqual(testPools.length)
     expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
     expect(res.priceImpact).toBeGreaterThan(0)
@@ -291,7 +290,7 @@ describe('Multirouting for bridge topology', () => {
       gasPrice,
     )
     expect(res2).toBeDefined()
-    expect(res2?.status).toEqual(RouteStatus.Partial)
+    expect(res2?.status).toEqual('Partial')
 
     checkRouteResult('bridge-3', res.totalAmountOut)
   })
@@ -309,7 +308,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Success)
+    expect(res?.status).toEqual('Success')
     expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
     expect(res.priceImpact).toBeGreaterThan(0)
 
@@ -343,7 +342,7 @@ describe('Multirouting for bridge topology', () => {
       )
       //console.log(s, res?.amountOut);
       expect(res).toBeDefined()
-      expect(res?.status).toEqual(RouteStatus.Success)
+      expect(res?.status).toEqual('Success')
       expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
       expect(res.priceImpact).toBeGreaterThan(0)
 
@@ -376,7 +375,7 @@ describe('Multirouting for bridge topology', () => {
     )
 
     expect(res).toBeDefined()
-    expect(res?.status).toEqual(RouteStatus.Success)
+    expect(res?.status).toEqual('Success')
     expect(res?.legs.length).toEqual(testPools.length)
     expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
     expect(res.priceImpact).toBeGreaterThan(0)
@@ -410,7 +409,7 @@ describe('Multirouting for bridge topology', () => {
       )
       //console.log(s, res?.amountOut);
       expect(res).toBeDefined()
-      expect(res?.status).toEqual(RouteStatus.Success)
+      expect(res?.status).toEqual('Success')
       expect(res?.legs[res.legs.length - 1].swapPortion).toEqual(1)
       expect(res.priceImpact).toBeGreaterThan(0)
 

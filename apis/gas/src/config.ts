@@ -13,8 +13,8 @@ export const {
   RPC_URL_HYPER_EVM,
 } = getEnvVarsWithBase({
   PORT: zPort(88),
-  RPC_URL_MAINNET: z.string().url(),
-  RPC_URL_HYPER_EVM: z.string().url(),
+  RPC_URL_MAINNET: z.url(),
+  RPC_URL_HYPER_EVM: z.url(),
 })
 
 export const DEFAULT_CHAIN_ID = berachain.id.toString()

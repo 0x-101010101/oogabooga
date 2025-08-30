@@ -1,6 +1,5 @@
 import { zBigInt, zHex } from '@oogabooga/core'
-import { z } from '@oogabooga/core/zod'
-import { Address as zAddress } from 'abitype/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { Address } from 'viem'
 
 export const NATIVE_TOKEN_ADDRESS =

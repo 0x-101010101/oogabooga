@@ -6,7 +6,8 @@ import {
   RelativeCapError,
 } from '../../../router'
 import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config'
-import { PoolType, RPool, type RToken } from '../../RPool'
+import { RPool, type RToken } from '../../RPool'
+import { PoolType } from '../../types'
 
 export enum RateType {
   MINT = 'MINT',

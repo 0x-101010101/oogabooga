@@ -1,7 +1,6 @@
 import { zBigInt, zHex } from '@oogabooga/core'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
-import { Address as zAddress } from 'abitype/zod'
 import type { Address } from 'viem'
 
 export const NATIVE_TOKEN_ADDRESS =
@@ -27,7 +26,8 @@ export const ensoQuoteResponseSchema = z.object({
       action: z.string(),
       primary: z.string().optional(),
       internalRoutes: z.array(z.string()).optional(),
-      args: z.record(z.any()).optional(),
+      // To be extended in the future if needed
+      args: z.record(z.string(), z.any()).optional(),
       chainId: z.number().nullish(),
       sourceChainId: z.number().optional(),
       destinationChainId: z.number().optional(),

@@ -22,7 +22,7 @@ export const {
   PORT: zPort(91),
   SIGNER_PRIVATE_KEY: zEVMPrivateKey,
   TWITTER_TOKEN: z.string(),
-  RPC_URL: z.string().url(),
+  RPC_URL: z.url(),
   OAUTH_CONSUMER_KEY: z.string(),
   OAUTH_CONSUMER_SECRET: z.string(),
 })

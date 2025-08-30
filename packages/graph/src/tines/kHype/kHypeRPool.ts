@@ -1,5 +1,6 @@
 import { type Address, getAddress, maxUint256 } from 'viem'
-import { PoolType, RPool, type RToken } from '../RPool'
+import { RPool, type RToken } from '../RPool'
+import { PoolType } from '../types'
 import { KhypeError } from './error'
 
 export class KhypeRPool extends RPool {

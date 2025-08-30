@@ -1,6 +1,6 @@
 import { type Address, maxUint256 } from 'viem'
-
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { RPool, type RToken } from './RPool.js'
+import { PoolType } from './types'
 
 export class BridgeUnlimited extends RPool {
   constructor(

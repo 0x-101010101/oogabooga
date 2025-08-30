@@ -6,7 +6,6 @@ import type { ExtractorConfig } from '@oogabooga/extractor'
 import { ChainId } from '@oogabooga/graph'
 import {
   type ExtractorSupportedChainId,
-  isExtractorSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   OB_READER_ADDRESS,
   PYTH_ORACLE_ENDPOINT,
@@ -80,10 +79,10 @@ export const {
   ENABLE_POOL_WATCHING,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
-  RPC_URL: z.string().url(),
-  CHAIN_ID: z.coerce.number().refine((x) => isExtractorSupportedChainId(x)),
-  TOKEN_LIST_API: z.string().url(),
-  BROADCAST_URL: z.string().url(),
+  RPC_URL: z.url(),
+  CHAIN_ID: z.coerce.number().pipe(z.enum(ChainId)),
+  TOKEN_LIST_API: z.url(),
+  BROADCAST_URL: z.url(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: true }),
 })
 

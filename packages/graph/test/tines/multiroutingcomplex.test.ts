@@ -6,7 +6,6 @@ import {
   findSingleRouteExactIn,
   Graph,
   type MultiRoute,
-  RouteStatus,
 } from '../../src/tines/index.js'
 import type { RPool } from '../../src/tines/RPool.js'
 import { checkRouteResult } from './snapshots/snapshot.js'
@@ -29,7 +28,7 @@ const rnd: () => number = seedrandom(testSeed) // random [0, 1)
 const GAS_PRICE = 1 * 200 * 1e-9
 
 function simulateRouting(network: Network, route: MultiRoute) {
-  if (route.status === RouteStatus.NoWay) {
+  if (route.status === 'NoWay') {
     return { out: 0, gasSpent: 0 }
   }
   let gasSpentTotal = 0
@@ -228,7 +227,7 @@ it('Multirouter path quantity check', () => {
         gasPrice,
         s,
       )
-      if (route.status !== RouteStatus.NoWay) {
+      if (route.status !== 'NoWay') {
         checkRoute(route, network, t0, t1, amountIn, tBase, gasPrice)
         simulateRouting(network, route)
         expect(route.totalAmountOut).toBeGreaterThan(prevAmountOut / 1.001)
@@ -295,7 +294,7 @@ it(`Singlerouter for ${network.tokens.length} tokens and ${network.pools.length}
     expect(route.amountOut).toBeLessThanOrEqual(route2.amountOut * 1.001)
     checkRouteResult(`single20-${i}`, route.totalAmountOut)
 
-    // if (route.status !== RouteStatus.NoWay) {
+    // if (route.status !== "NoWay") {
     //   const routeOut = findSingleRouteExactOut(
     //     t0,
     //     t1,
@@ -308,7 +307,7 @@ it(`Singlerouter for ${network.tokens.length} tokens and ${network.pools.length}
     //   checkExactOut(route, routeOut)
     // } else {
     //   const routeOut = findSingleRouteExactOut(t0, t1, 1e6, network.pools, tBase, gasPrice)
-    //   if (routeOut.status !== RouteStatus.NoWay) {
+    //   if (routeOut.status !== "NoWay") {
     //     const route3 = findSingleRouteExactIn(t0, t1, routeOut.amountIn, network.pools, tBase, gasPrice)
     //     checkRoute(route3, network, t0, t1, route3.amountIn, tBase, gasPrice)
     //     simulateRouting(network, route3)

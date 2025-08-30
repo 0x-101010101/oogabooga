@@ -6,7 +6,6 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
-import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import type {
   ExtractorAPIClient,
@@ -76,7 +75,7 @@ export async function internalRouterSwapQuery(
 
   const tradeData = swapQuery.data
 
-  if (tradeData.status === RouteStatus.NoWay) {
+  if (tradeData.status === 'NoWay') {
     const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut} ${liquidityProviders}`
     logger.info(res)
     return safeErrorStr(res)
@@ -189,7 +188,7 @@ export async function publicRouterSwapQuery(
 
   const tradeData = result.data
 
-  if (tradeData.status === RouteStatus.NoWay) {
+  if (tradeData.status === 'NoWay') {
     const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut} ${liquidityProviders}`
     logger.info(res)
     return safeErrorStr(res)

@@ -10,12 +10,11 @@ import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { PublicClient } from 'viem'
 
-export const VOLUME_CRON_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN,
-  ChainId.HYPER_EVM,
-] as const
+export const zVolumeCronSupportedChainIds = z
+  .enum(ChainId)
+  .extract(['BERACHAIN', 'HYPER_EVM'])
 
-export type VolumeCronChainId = (typeof VOLUME_CRON_SUPPORTED_CHAIN_IDS)[number]
+export type VolumeCronChainId = z.infer<typeof zVolumeCronSupportedChainIds>
 
 type Config = {
   client: PublicClient
@@ -42,17 +41,17 @@ export const {
   PONDER_SCHEMA_ID,
   OVERRIDE_CHAIN_ID,
 } = getEnvVarsWithBase({
-  RPC_URL_BERACHAIN: z.string().url(),
-  RPC_URL_HYPER_EVM: z.string().url(),
+  RPC_URL_BERACHAIN: z.url(),
+  RPC_URL_HYPER_EVM: z.url(),
   CORE_DATABASE_URL: z.string(),
   PONDER_DATABASE_URL: z.string(),
-  TOKENS_URL: z.string().url(),
+  TOKENS_URL: z.url(),
   CODEX_API_KEY: z.string(),
-  ROUTER_URL: z.string().url(),
+  ROUTER_URL: z.url(),
   PONDER_SCHEMA_ID: z.string(),
   OVERRIDE_CHAIN_ID: z.coerce
     .number()
-    .refine(isVolumeCronSupportedChainId)
+    .pipe(zVolumeCronSupportedChainIds)
     .optional(),
 })
 

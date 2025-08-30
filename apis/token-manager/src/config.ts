@@ -17,11 +17,11 @@ export const {
   S3_SECRET_ACCESS_KEY,
   RPC_URL_HYPEREVM,
 } = getEnvVarsWithBase({
-  CORE_DB_URL: z.string().url(),
+  CORE_DB_URL: z.url(),
   PORT: zPort(82),
   S3_ACCESS_KEY_ID: z.string(),
   S3_SECRET_ACCESS_KEY: z.string(),
-  RPC_URL_HYPEREVM: z.string().url(),
+  RPC_URL_HYPEREVM: z.url(),
 })
 
 export const db = createCoreDb(CORE_DB_URL)

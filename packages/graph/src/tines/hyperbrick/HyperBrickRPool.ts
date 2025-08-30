@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router/index.js'
-import { PoolType, RPool, type RToken } from '../RPool.js'
+import { RPool, type RToken } from '../RPool.js'
+import { PoolType } from '../types'
 import { HyperBrickError } from './error.js'
 import type { BinMap } from './types.js'
 

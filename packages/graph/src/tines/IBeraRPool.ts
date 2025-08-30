@@ -1,7 +1,8 @@
 import type { Address } from 'viem'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { RPool, type RToken } from './RPool.js'
+import { PoolType } from './types'
 
 export class IBeraRPool extends RPool {
   totalSupply: bigint

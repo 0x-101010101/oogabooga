@@ -1,10 +1,20 @@
+import type { Address } from 'viem'
 import { z } from 'zod'
 
 export * as z from 'zod'
 
-import { Address } from 'abitype/zod'
+export const zAddress = z.string().transform((val, ctx) => {
+  const regex = /^0x[a-fA-F0-9]{40}$/
 
-export const zAddress = Address
+  if (!regex.test(val)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `Invalid Address ${val}`,
+    })
+  }
+
+  return val as Address
+})
 
 /**
  * coerce.boolean doesnt work by default: https://github.com/colinhacks/zod/discussions/3329

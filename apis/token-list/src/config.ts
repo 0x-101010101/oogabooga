@@ -6,7 +6,7 @@ import { berachain } from 'viem/chains'
 
 export const { NODE_ENV, PORT, SENTRY_DSN, SENTRY_ENVIRONMENT, CORE_DB_URL } =
   getEnvVarsWithBase({
-    CORE_DB_URL: z.string().url(),
+    CORE_DB_URL: z.url(),
     PORT: zPort(82),
   })
 

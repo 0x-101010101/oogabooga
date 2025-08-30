@@ -1,6 +1,6 @@
 import { type Address, type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import { type MultiRoute, type RouteLeg, RouteStatus } from '../tines/index.js'
+import type { MultiRoute, RouteLeg } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
 import type { PoolCode } from './pool-codes/PoolCode.js'
 import {
@@ -56,8 +56,7 @@ class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
     competitorQuotes: CompetitorOutcomes,
   ): Hex {
     // 0. Check for no route
-    if (route.status === RouteStatus.NoWay || route.legs.length === 0)
-      return '0x'
+    if (route.status === 'NoWay' || route.legs.length === 0) return '0x'
 
     this.calcTokenOutputLegs(route)
     let res: Hex = this.processBaseArgs(

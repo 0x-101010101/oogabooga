@@ -6,14 +6,13 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { Token } from '@oogabooga/graph/currency'
 import type { ChainLiquidityProviders } from '@oogabooga/graph/router'
 import { MarginalPoolCode } from '@oogabooga/graph/router'
 import type { RToken } from '@oogabooga/graph/tines'
 import { MarginalRPool } from '@oogabooga/graph/tines'
-import { Address as zAddress } from 'abitype/zod'
 import {
   type Address,
   decodeEventLog,

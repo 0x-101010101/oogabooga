@@ -7,7 +7,6 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import { RouteStatus } from '@oogabooga/graph/tines'
 import type { Address, Hex, PublicClient } from 'viem'
 import type { RouterAPIClient } from './config'
 
@@ -63,7 +62,7 @@ export const testGasEstimateSingle = async (
   }
   const tradeData = swapQuery.data
 
-  if (tradeData.status === RouteStatus.NoWay) {
+  if (tradeData.status === 'NoWay') {
     const res = `🚫 No way ${client.chain?.id} ${amount} ${tokenIn} -> ${tokenOut}`
     logger.info(res)
     return [false, res]

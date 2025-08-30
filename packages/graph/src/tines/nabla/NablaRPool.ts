@@ -1,7 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
-import { PoolType, RPool } from '../RPool'
+import { RPool } from '../RPool'
+import { PoolType } from '../types'
 import { NablaError } from './NablaError'
 import { FEE_PRECISION, type NablaPoolCore } from './NablaPoolCore'
 

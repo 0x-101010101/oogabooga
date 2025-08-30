@@ -6,8 +6,7 @@ import {
   type MultiRoute,
   type NetworkInfo,
   NoWayMultiRoute,
-  RouteStatus,
-} from './Graph.js'
+} from './index'
 import { type RPool, type RToken, setTokenId } from './RPool.js'
 
 // Assumes route is a single path
@@ -62,18 +61,10 @@ function getBetterRouteExactIn(
   route1: MultiRoute,
   route2: MultiRoute,
 ): MultiRoute {
-  if (route1.status === RouteStatus.NoWay) return route2
-  if (route2.status === RouteStatus.NoWay) return route1
-  if (
-    route1.status === RouteStatus.Partial &&
-    route2.status === RouteStatus.Success
-  )
-    return route2
-  if (
-    route2.status === RouteStatus.Partial &&
-    route1.status === RouteStatus.Success
-  )
-    return route1
+  if (route1.status === 'NoWay') return route2
+  if (route2.status === 'NoWay') return route1
+  if (route1.status === 'Partial' && route2.status === 'Partial') return route2
+  if (route2.status === 'Partial' && route1.status === 'Success') return route1
   return route1.totalAmountOut > route2.totalAmountOut ? route1 : route2
 }
 
@@ -138,7 +129,7 @@ export function findMultiRouteExactIn(
       )
       // if this route fails, try routing with single flow. RPools
       // with minimum swap caps will fail here
-      if (outWithFlow.status !== RouteStatus.NoWay) return outWithFlow
+      if (outWithFlow.status !== 'NoWay') return outWithFlow
     }
 
     outSingle = g.findBestRouteExactIn(from, to, amountIn, 1, routerConfig)
@@ -186,18 +177,10 @@ function getBetterRouteExactOut(
   route2: MultiRoute,
   gasPrice: number,
 ): MultiRoute {
-  if (route1.status === RouteStatus.NoWay) return route2
-  if (route2.status === RouteStatus.NoWay) return route1
-  if (
-    route1.status === RouteStatus.Partial &&
-    route2.status === RouteStatus.Success
-  )
-    return route2
-  if (
-    route2.status === RouteStatus.Partial &&
-    route1.status === RouteStatus.Success
-  )
-    return route1
+  if (route1.status === 'NoWay') return route2
+  if (route2.status === 'NoWay') return route1
+  if (route1.status === 'Partial' && route2.status === 'Success') return route2
+  if (route2.status === 'Partial' && route1.status === 'Success') return route1
   const totalAmountIn1 = route1.amountIn + route1.gasSpent * gasPrice
   const totalAmountIn2 = route2.amountIn + route2.gasSpent * gasPrice
   return totalAmountIn1 < totalAmountIn2 ? route1 : route2

@@ -1,12 +1,7 @@
 import invariant from 'tiny-invariant'
 import { type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import {
-  type MultiRoute,
-  type RouteLeg,
-  RouteStatus,
-  type RToken,
-} from '../tines/index.js'
+import type { MultiRoute, RouteLeg, RToken } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
 import { PoolCode } from './pool-codes/PoolCode.js'
 
@@ -61,7 +56,7 @@ export class TinesToRouteProcessor2 {
     source = RouterLiquiditySource.Sender,
   ): Hex | '' {
     // 0. Check for no route
-    if (route.status === RouteStatus.NoWay || route.legs.length === 0) return ''
+    if (route.status === 'NoWay' || route.legs.length === 0) return ''
 
     //this.presendedLegs = new Set()
     this.calcTokenOutputLegs(route)

@@ -9,7 +9,6 @@ import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
 import {
   type ExtractorSupportedChainId,
-  isOBRouterSupportedChainId,
   OB_EXECUTOR_ADDRESS,
   OB_ROUTER_ADDRESS,
 } from '@oogabooga/graph/config'
@@ -43,16 +42,16 @@ export const {
   NUM_WORKERS,
 } = getEnvVarsWithBase({
   PORT: zPort(83),
-  CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
-  RPC_URL: z.string().url(),
-  EXTRACTOR_SERVER: z.string().url(),
-  TOKEN_LIST_API: z.string().url(),
-  REDIS_URL: z.string().url(),
+  CHAIN_ID: z.coerce.number().pipe(z.enum(ChainId)),
+  RPC_URL: z.url(),
+  EXTRACTOR_SERVER: z.url(),
+  TOKEN_LIST_API: z.url(),
+  REDIS_URL: z.url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
   MIN_WORKERS: z.coerce.number().min(1).int().default(1),
   NUM_WORKERS: z.coerce.number().min(1).int(),
-  BROADCAST_URL: z.string().url(),
+  BROADCAST_URL: z.url(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 

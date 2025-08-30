@@ -4,19 +4,18 @@ import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
-import { K_HYPE, USDT0, WHYPE } from '@oogabooga/graph'
+import { ChainId, K_HYPE, USDT0, WHYPE } from '@oogabooga/graph'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { parseEther, parseUnits } from 'viem'
 import type { RouterComparisonsApi } from './types'
 
-export const ChainId = {
-  HYPER_EVM: 999,
-} as const
-export type ChainId = (typeof ChainId)[keyof typeof ChainId]
+export const zRouterComparisonSupportedChains = z
+  .enum(ChainId)
+  .extract(['HYPER_EVM'])
 
-export const isSupportedChainId = (chainId: number): chainId is ChainId => {
-  return Object.values(ChainId).includes(chainId as ChainId)
-}
+export type RouterComparisonSupportedChainIds = z.infer<
+  typeof zRouterComparisonSupportedChains
+>
 
 export const {
   NODE_ENV,
@@ -30,12 +29,12 @@ export const {
   TOKENS_API_URL,
   INTERVAL_SECONDS,
 } = getEnvVarsWithBase({
-  EXTRACTOR_URL: z.string().url(),
-  COMPARISONS_URL: z.string().url().default('http://localhost:99'),
-  TOKENS_API_URL: z.string().url(),
+  EXTRACTOR_URL: z.url(),
+  COMPARISONS_URL: z.url().default('http://localhost:99'),
+  TOKENS_API_URL: z.url(),
   DB_FILE_PATH: z.string(),
   INTERVAL_SECONDS: z.coerce.number(),
-  CHAIN_ID: z.coerce.number().refine(isSupportedChainId),
+  CHAIN_ID: z.coerce.number().pipe(zRouterComparisonSupportedChains),
   PORT: zPort(99),
 })
 

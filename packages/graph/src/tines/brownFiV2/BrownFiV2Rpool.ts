@@ -2,7 +2,8 @@ import type { Address, Hex } from 'viem'
 import type { BrownFiV2ChainId } from '../../config/brownFiV2.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
-import { PoolType, RPool, type RToken } from '../RPool.js'
+import { RPool, type RToken } from '../RPool.js'
+import { PoolType } from '../types'
 
 const FEE_DECIMALS = 1e8
 

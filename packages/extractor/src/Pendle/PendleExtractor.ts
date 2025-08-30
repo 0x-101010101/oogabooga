@@ -9,7 +9,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import {
   containsTokens,
   PendleMarketPoolCode,
@@ -23,7 +23,6 @@ import {
   type RToken,
 } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import { Address as zAddress } from 'abitype/zod'
 import {
   decodeEventLog,
   getAddress,

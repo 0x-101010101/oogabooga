@@ -3,18 +3,11 @@ import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { Address } from 'viem'
 
-const FEE_CONVERTOR_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN,
-  ChainId.HYPER_EVM,
-] as const
+const zFeeConvertorSupportedChainIds = z
+  .enum(ChainId)
+  .extract(['BERACHAIN', 'HYPER_EVM'])
 
-export type FeeConvertorChainId =
-  (typeof FEE_CONVERTOR_SUPPORTED_CHAIN_IDS)[number]
-
-export const isFeeConvertorSupportedChainId = (
-  chainId: number,
-): chainId is FeeConvertorChainId =>
-  FEE_CONVERTOR_SUPPORTED_CHAIN_IDS.includes(chainId as FeeConvertorChainId)
+export type FeeConvertorChainId = z.infer<typeof zFeeConvertorSupportedChainIds>
 
 export const {
   ROUTER_API_URL,
@@ -29,13 +22,13 @@ export const {
   CHAIN_ID,
   PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
-  ROUTER_API_URL: z.string().url(),
-  TOKEN_LIST_API_URL: z.string().url(),
+  ROUTER_API_URL: z.url(),
+  TOKEN_LIST_API_URL: z.url(),
   PRIVATE_KEY: zEVMPrivateKey,
-  RPC_URL: z.string().url(),
-  PONDER_DATABASE_URL: z.string().url(),
+  RPC_URL: z.url(),
+  PONDER_DATABASE_URL: z.url(),
   DRY_RUN: zBoolean({ defaultValue: false }),
-  CHAIN_ID: z.coerce.number().refine(isFeeConvertorSupportedChainId),
+  CHAIN_ID: z.coerce.number().pipe(zFeeConvertorSupportedChainIds),
   PONDER_SCHEMA_ID: z.string(),
 })
 

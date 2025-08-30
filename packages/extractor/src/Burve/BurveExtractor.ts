@@ -8,7 +8,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import { BurvePoolCode, type Token } from '@oogabooga/graph'
 import {
   type BurveBalances,
@@ -18,7 +18,6 @@ import {
   MIN_CLOSURE_ID,
   MultiPool,
 } from '@oogabooga/graph/tines'
-import { Address as zAddress } from 'abitype/zod'
 import invariant from 'tiny-invariant'
 import {
   type Address,

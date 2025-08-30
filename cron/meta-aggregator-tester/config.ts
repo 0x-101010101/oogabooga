@@ -32,18 +32,13 @@ import type {
 } from '@oogabooga/meta/types'
 import type { Address } from 'viem'
 
-export const AGGREGATOR_SUPPORTED_CHAIN_IDS = [
-  ChainId.HYPER_EVM,
-  ChainId.BERACHAIN,
-] as const
+export const zMetaAggregatorTesterSupportedChains = z
+  .enum(ChainId)
+  .extract(['HYPER_EVM', 'BERACHAIN'])
 
-export type AggregatorSupportedChainId =
-  (typeof AGGREGATOR_SUPPORTED_CHAIN_IDS)[number]
-
-export const isAggregatorSupportedChainId = (
-  chainId: number,
-): chainId is AggregatorSupportedChainId =>
-  AGGREGATOR_SUPPORTED_CHAIN_IDS.includes(chainId as AggregatorSupportedChainId)
+export type AggregatorSupportedChainId = z.Infer<
+  typeof zMetaAggregatorTesterSupportedChains
+>
 
 export const {
   PORT,
@@ -65,18 +60,18 @@ export const {
   SLEEP_INTERVAL_MS,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
-  CHAIN_ID: z.coerce.number().refine((x) => isAggregatorSupportedChainId(x)),
-  PUBLIC_API_URL: z.string().url(),
+  CHAIN_ID: z.coerce.number().pipe(zMetaAggregatorTesterSupportedChains),
+  PUBLIC_API_URL: z.url(),
   HYPERBLOOM_API_KEY: z.string(),
   GLUEX_API_KEY: z.string(),
   GLUEX_PID: z.string(),
-  GAS_API_URL: z.string().url(),
-  RPC_URL: z.string().url(),
+  GAS_API_URL: z.url(),
+  RPC_URL: z.url(),
   LIFI_API_KEY: z.string(),
   ENSO_API_KEY: z.string(),
   EISEN_API_KEY: z.string(),
-  ALCHEMY_RPC_URL: z.string().url(),
-  TOKEN_LIST_URL: z.string().url(),
+  ALCHEMY_RPC_URL: z.url(),
+  TOKEN_LIST_URL: z.url(),
   SLEEP_INTERVAL_MS: z.coerce.number().default(1000), // Default to 1 second
 })
 

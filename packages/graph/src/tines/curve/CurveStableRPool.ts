@@ -1,6 +1,7 @@
 import invariant from 'tiny-invariant'
 import LowLiquidityError from '../../error/LowLiquidityError'
-import { PoolType, RPool } from '../RPool'
+import { RPool } from '../RPool'
+import { PoolType } from '../types'
 import type { CurveStablePoolCore } from './CurveStablePoolCore'
 
 export class CurveStableRPool extends RPool {

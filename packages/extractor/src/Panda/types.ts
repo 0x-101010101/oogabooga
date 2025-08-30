@@ -1,6 +1,5 @@
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { PandaPoolCode } from '@oogabooga/graph'
-import { Address as zAddress } from 'abitype/zod'
 import type { Address } from 'viem'
 
 const poolSchema = z.object({

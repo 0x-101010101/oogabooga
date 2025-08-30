@@ -21,7 +21,7 @@ export const {
 } = getEnvVarsWithBase({
   PORT: zPort(88),
   CHAIN_ID: z.string(),
-  RPC_URL_MAINNET: z.string().url(),
+  RPC_URL_MAINNET: z.url(),
   BRAHMA_API_KEY: z.string(),
   BRAHMA_REGISTRY_ID: z.string(),
   OVERRIDE_TOKEN_GATE: zBoolean({ defaultValue: false }),

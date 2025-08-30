@@ -1,5 +1,6 @@
 import { z, zAddress } from '@oogabooga/core/zod'
 import type { Address } from 'viem'
+import { PoolType } from './types'
 
 export const TYPICAL_SWAP_GAS_COST = 63_000
 export const TYPICAL_MINIMAL_LIQUIDITY = 1000
@@ -9,7 +10,7 @@ export const rTokenSchema = z.object({
   symbol: z.string(),
   address: zAddress,
   decimals: z.number(),
-  chainId: z.union([z.number(), z.string(), z.undefined()]),
+  chainId: z.union([z.number(), z.string(), z.undefined()]).optional(),
   tokenId: z.string().optional(),
 })
 
@@ -19,36 +20,6 @@ export function setTokenId(...tokens: RToken[]) {
   tokens.forEach((t) => {
     if (!t.tokenId) t.tokenId = `${t.address || ''}_${t.chainId}`
   })
-}
-
-export enum PoolType {
-  Wrap = 'Wrap',
-  Bridge = 'Bridge',
-  Classic = 'Classic',
-  Concentrated = 'Concentrated',
-  Stable = 'Stable',
-  Curve = 'Curve',
-  CurveStable = 'CurveStable',
-  Unknown = 'Unknown',
-  Izumi = 'Izumi',
-  BondingCurve = 'BondingCurve',
-  BondingCurveFloor = 'BondingCurveFloor',
-  Vault4626 = 'Vault4626',
-  Stablecoin = 'Stablecoin',
-  WeightedPool = 'WeightedPool',
-  ComposableStablePool = 'ComposableStablePool',
-  FXPool = 'FXPool',
-  PendlePTMarket = 'PendlePTMarket',
-  IBera = 'IBera',
-  BrownFi = 'BrownFi',
-  BrownFiV2 = 'BrownFiV2',
-  Nabla = 'Nabla',
-  Valantis = 'Valantis',
-  WooFi = 'WooFi',
-  Khype = 'Khype',
-  HyperBrick = 'HyperBrick',
-  BoostedPool = 'BoostedPool',
-  Burve = 'Burve',
 }
 
 export abstract class RPool {

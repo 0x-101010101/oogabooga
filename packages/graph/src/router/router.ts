@@ -1,7 +1,6 @@
 import { BigIntMath } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { z } from '@oogabooga/core/zod'
-import { Address as zAddress } from 'abitype/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import invariant from 'tiny-invariant'
 import {
   type Address,
@@ -10,24 +9,23 @@ import {
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
-import { OBRouterAbi } from '../abi/obRouterAbi.js'
-import { routeProcessor2Abi } from '../abi/routeProcessor2Abi.js'
-import { routeProcessor4Abi } from '../abi/routeProcessor4Abi.js'
-import { ChainId } from '../chain/index.js'
-import type { RouterConfig } from '../config/index.js'
-import { Native, Token, type Type, WNATIVE } from '../currency/index.js'
+import { OBRouterAbi } from '../abi/obRouterAbi'
+import { routeProcessor2Abi } from '../abi/routeProcessor2Abi'
+import { routeProcessor4Abi } from '../abi/routeProcessor4Abi'
+import { ChainId } from '../chain/index'
+import type { RouterConfig } from '../config/index'
+import { Native, Token, type Type, WNATIVE } from '../currency/index'
 import {
   findMultiRouteExactIn,
   getBigInt,
   type MultiRoute,
   type NetworkInfo,
   NoWayMultiRoute,
-  PoolType,
-  RouteStatus,
   type RPool,
   type RToken,
   rTokenSchema,
-} from '../tines/index.js'
+} from '../tines/index'
+import { PoolType, routeStatus } from '../tines/types'
 import { FEE_SPLIT_CODE, POSITIVE_SLIPPAGE_SPLIT_CODE } from './fee-share.js'
 import {
   type ChainLiquidityProviders,
@@ -121,7 +119,7 @@ interface RouteProcessor2ParamsMapperParams {
 }
 
 export const routeLegOBSchema = z.object({
-  poolType: z.nativeEnum(PoolType),
+  poolType: z.enum(PoolType),
   poolAddress: zAddress,
   uniqueId: z.string(),
   poolFee: z.number(),
@@ -157,7 +155,7 @@ const FEE_DENOM = 10n ** 18n
 const FEE_DENOM_NUM = 1e18
 
 export const multiRouteOBSchema = z.object({
-  status: z.nativeEnum(RouteStatus),
+  status: z.enum(routeStatus),
   fromToken: rTokenSchema,
   toToken: rTokenSchema,
   primaryPrice: z.number().optional(),
@@ -184,7 +182,7 @@ export enum Competitor {
 
 export const competitorOutcomesSchema = z.array(
   z.object({
-    source: z.nativeEnum(Competitor),
+    source: z.enum(Competitor),
     amountOut: z.coerce.bigint(),
   }),
 )

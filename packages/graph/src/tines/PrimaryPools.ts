@@ -3,12 +3,9 @@ import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
 import { computeHybridLiquidity } from './functions/index.js'
-import {
-  PoolType,
-  RPool,
-  type RToken,
-  TYPICAL_MINIMAL_LIQUIDITY,
-} from './RPool.js'
+import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
+import { PoolType } from './types'
+
 import { getBigInt, revertPositive } from './Utils.js'
 
 export class ConstantProductRPool extends RPool {

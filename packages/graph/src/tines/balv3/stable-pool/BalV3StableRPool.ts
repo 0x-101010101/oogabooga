@@ -1,6 +1,8 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { PoolType, RPool } from '../../RPool'
+import { RPool } from '../../RPool'
+import { PoolType } from '../../types'
+
 import type { BalV3StablePoolCore } from './BalV3StablePoolCore'
 
 export class BalV3StableRPool extends RPool {

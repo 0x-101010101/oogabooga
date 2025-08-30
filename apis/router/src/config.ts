@@ -6,7 +6,7 @@ import {
 } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
 import { ChainId } from '@oogabooga/graph/chain'
-import { isOBRouterSupportedChainId } from '@oogabooga/graph/config'
+import { zRouterSupportedChainIds } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 
 // If extractor is not available - stop to provide routing after this time (ms)
@@ -37,15 +37,15 @@ export const {
   MIN_WORKERS,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
-  CHAIN_ID: z.coerce.number().refine(isOBRouterSupportedChainId),
-  EXTRACTOR_SERVER: z.string().url(),
-  REDIS_URL: z.string().url(),
+  CHAIN_ID: z.coerce.number().pipe(zRouterSupportedChainIds),
+  EXTRACTOR_SERVER: z.url(),
+  REDIS_URL: z.url(),
   ENABLE_CACHE: zBoolean({ defaultValue: true }),
   ENABLE_WORKERS: zBoolean({ defaultValue: false }),
   MIN_WORKERS: z.coerce.number().min(1).int().default(1),
   NUM_WORKERS: z.coerce.number().min(1).int(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
-  BROADCAST_URL: z.string().url(),
+  BROADCAST_URL: z.url(),
 })
 
 export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM

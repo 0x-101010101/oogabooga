@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import { abs } from '../math/index.js'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { RPool, type RToken } from './RPool.js'
+import { PoolType } from './types'
 import { getBigInt } from './Utils.js'
 
 export class CurvePool extends RPool {

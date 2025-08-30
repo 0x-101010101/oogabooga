@@ -39,7 +39,7 @@ export abstract class PriceWatcher<T extends z.ZodTypeAny, cbReturn> {
   }
 
   private streamAssetPrices = async () => {
-    const parsedUrl = z.string().url().safeParse(this.generateStreamUrl())
+    const parsedUrl = z.url().safeParse(this.generateStreamUrl())
     if (!parsedUrl.success) {
       return
     }

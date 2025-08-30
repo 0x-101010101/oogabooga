@@ -1,10 +1,10 @@
 import invariant from 'tiny-invariant'
 import { type Address, zeroAddress } from 'viem'
-import {
-  type MultiRoute,
-  type RouteLeg,
+import type {
+  MultiRoute,
+  RouteLeg,
   RouteStatus,
-  type RToken,
+  RToken,
 } from '../tines/index.js'
 import type {
   CompetitorOutcomes,
@@ -81,7 +81,7 @@ export function makeAPI02Object(
   gaslessForwarderAddr: string,
   permittedValue?: bigint,
 ) {
-  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+  if (route.status === 'NoWay') return { status: 'NoWay' }
   const tokens = new TokenConvertor()
   route.legs.forEach((l) => {
     tokens.addToken(l.tokenFrom)
@@ -129,7 +129,7 @@ export function makeAPIOBObject(
   competitorAmountOut: bigint,
   competitors: CompetitorOutcomes,
 ): RouteFail | RouteSuccess {
-  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+  if (route.status === 'NoWay') return { status: 'NoWay' }
 
   const tokens = new TokenConvertor()
   route.legs.forEach((l) => {
@@ -171,7 +171,7 @@ export function makeAPIOBObjectFull(
   rpParams: RPOBParams,
   routerAddress: Address,
 ): RouteFail | RouteSuccessWithExecution {
-  if (route.status === RouteStatus.NoWay) return { status: RouteStatus.NoWay }
+  if (route.status === 'NoWay') return { status: 'NoWay' }
 
   const tokens = new TokenConvertor()
   route.legs.forEach((l) => {
@@ -179,7 +179,7 @@ export function makeAPIOBObjectFull(
     tokens.addToken(l.tokenTo)
   })
   const base = makeAPIOBObject(route, competitorAmountOut, competitors)
-  if (base.status === RouteStatus.NoWay) return base
+  if (base.status === 'NoWay') return base
 
   return {
     routeMetadata: base.routeMetadata,
@@ -224,13 +224,13 @@ export type RouteMetadata = {
 }
 
 export type RouteSuccess = {
-  status: RouteStatus.Success | RouteStatus.Partial
+  status: Extract<RouteStatus, 'Success' | 'Partial'>
   hasExecutionArgs: false
   routeMetadata: RouteMetadata
 }
 
 export type RouteSuccessWithExecution = {
-  status: RouteStatus.Success | RouteStatus.Partial
+  status: Extract<RouteStatus, 'Success' | 'Partial'>
   hasExecutionArgs: true
   routeMetadata: RouteMetadata
   routerAddr: Address
@@ -252,5 +252,5 @@ export type RouteSuccessWithExecution = {
 }
 
 export type RouteFail = {
-  status: RouteStatus.NoWay
+  status: Extract<RouteStatus, 'NoWay'>
 }

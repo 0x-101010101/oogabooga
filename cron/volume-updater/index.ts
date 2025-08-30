@@ -22,8 +22,8 @@ import {
   filterRunChainIds,
   isLocalRun,
   ponderDb,
-  VOLUME_CRON_SUPPORTED_CHAIN_IDS,
   type VolumeCronChainId,
+  zVolumeCronSupportedChainIds,
 } from './config'
 import type { Entry, TokenPrice, TokenPriceInput } from './graph'
 import { getTokenPrice, getTokenPrices } from './graph/price'
@@ -180,7 +180,7 @@ export async function getPriceAndVolume(
   )
 
   const decimalsPerChain = await Promise.all(
-    VOLUME_CRON_SUPPORTED_CHAIN_IDS.map(async (chainId: VolumeCronChainId) => {
+    Object.values(zVolumeCronSupportedChainIds.enum).map(async (chainId) => {
       if (!groupedAddresses[chainId]) return { chainId, results: [] }
       const results = await configMap[chainId].client.multicall({
         contracts: groupedAddresses[chainId].map((addressObj) => ({

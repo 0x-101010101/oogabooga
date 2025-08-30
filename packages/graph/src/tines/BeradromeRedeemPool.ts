@@ -2,7 +2,8 @@ import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { PoolType, RPool, type RToken } from './RPool.js'
+import { RPool, type RToken } from './RPool.js'
+import { PoolType } from './types'
 
 /**
  * Beradrome Redeem Pool

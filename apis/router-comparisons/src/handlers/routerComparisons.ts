@@ -11,7 +11,7 @@ import {
   Router,
 } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
-import { RouteStatus, type RPool } from '@oogabooga/graph/tines'
+import type { RPool } from '@oogabooga/graph/tines'
 import { workerSwap } from '@oogabooga/router'
 import { CHAIN_ID, TO, TRADES } from '../config'
 import {
@@ -85,7 +85,7 @@ const runSwapComparison = async (
       OB_ROUTER_ADDRESS[CHAIN_ID],
     )
 
-    if (final.status !== RouteStatus.NoWay) {
+    if (final.status !== 'NoWay') {
       insertRoute({
         newPricing,
         status: final.status,

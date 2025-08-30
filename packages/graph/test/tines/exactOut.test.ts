@@ -7,7 +7,6 @@ import {
   findMultiRouteExactIn,
   findMultiRouteExactOut,
   getBigInt,
-  RouteStatus,
   type RPool,
   type RToken,
 } from '../../src/tines/index.js'
@@ -83,7 +82,7 @@ function checkExactOut(
   )
 
   expect(resOut).toBeDefined()
-  expect(resOut?.status).toEqual(RouteStatus.Success)
+  expect(resOut?.status).toEqual('Success')
 
   const resIn = findMultiRouteExactOut(
     tokensFrom,
@@ -96,7 +95,7 @@ function checkExactOut(
   )
 
   expect(resIn).toBeDefined()
-  expect(resIn?.status).toEqual(RouteStatus.Success)
+  expect(resIn?.status).toEqual('Success')
   expect(resIn?.legs.length).toEqual(1)
   expect(
     closeValues(resIn.amountIn as number, resOut.amountIn as number, 1e-12),

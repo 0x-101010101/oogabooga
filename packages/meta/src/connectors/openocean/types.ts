@@ -1,9 +1,8 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { GasAPI } from '@oogabooga/gas-api/types'
 import { ChainId } from '@oogabooga/graph/chain'
-import { Address as zAddress } from 'abitype/zod'
 
 export const GAS_FETCH_TIMEOUT = 1000 // 1 second
 export const openOceanQuoteResponseSchema = z.object({
