@@ -1,5 +1,5 @@
 # oven/bun images dont work, have to have node underneath to build
-FROM node:22.18.0@sha256:3218f0d1b9e4b63def322e9ae362d581fbeac1ef21b51fc502ef91386667ce92 AS build
+FROM node:22.19.0@sha256:6fe286835c595e53cdafc4889e9eff903dd3008a3050c1675809148d8e0df805 AS build
 
 RUN npm install -g bun@1.2.19
 WORKDIR /app
