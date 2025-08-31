@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'vitest'
+import type { RToken } from '../../../src/tines'
 import { DecimalAdjustor } from '../../../src/tines/burve/DecimalAdjustor'
 import { MultiPool } from '../../../src/tines/burve/MultiPool'
 import type { VaultMetadata } from '../../../src/tines/burve/types'
-import type { RToken } from '../../../src/tines/RPool'
 import { testData } from './types'
 
 describe('MultiPool', () => {

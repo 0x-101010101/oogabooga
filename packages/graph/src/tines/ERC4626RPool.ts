@@ -1,8 +1,8 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
-import { RPool, type RToken } from './RPool.js'
-import { PoolType } from './types'
+import { RPool } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 // Making enum for ease of serialization.
 export enum ERC4626SupportedDirection {

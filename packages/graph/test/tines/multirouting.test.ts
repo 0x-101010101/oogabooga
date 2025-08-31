@@ -6,9 +6,9 @@ import {
   findMultiRouteExactOut,
   getBigInt,
   type MultiRoute,
+  type RToken,
 } from '../../src/tines/index.js'
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
-import type { RToken } from '../../src/tines/RPool.js'
 import { checkRouteResult } from './snapshots/snapshot.js'
 import { defaultRouterConfig } from './utils.js'
 

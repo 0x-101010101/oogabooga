@@ -6,10 +6,10 @@ import {
   type Edge,
   Graph,
   getBigInt,
+  type RToken,
   type Vertice,
 } from '../../src/tines/index.js'
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
-import type { RToken } from '../../src/tines/RPool.js'
 
 type Topology = [number, number[][]]
 

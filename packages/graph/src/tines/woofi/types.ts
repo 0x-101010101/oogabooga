@@ -1,5 +1,5 @@
 import type { Address } from 'viem'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 
 export interface WOOFiTokenState {
   token: RToken

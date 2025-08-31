@@ -13,8 +13,7 @@ invariant(
 )
 
 const fetchWithTimeout = async (
-  url: string,
-  options: RequestInit,
+  request: Request,
   timeout: number,
 ): Promise<Response> => {
   const controller = new AbortController()
@@ -23,7 +22,7 @@ const fetchWithTimeout = async (
   const timeoutId = setTimeout(() => controller.abort(), timeout)
 
   try {
-    return await fetch(url, { ...options, signal })
+    return await fetch(new Request(request, { signal }))
   } finally {
     clearTimeout(timeoutId)
   }
@@ -39,16 +38,7 @@ export async function reliableFetch(
 ): SafePromise<Awaited<ReturnType<typeof fetch>>> {
   return _.try(() => {
     return _.retry(retryOptions ?? {}, async () => {
-      const clonedRequest = request.clone()
-      const response = await fetchWithTimeout(
-        clonedRequest.url,
-        {
-          method: clonedRequest.method,
-          headers: clonedRequest.headers,
-          body: clonedRequest.body,
-        },
-        timeout,
-      )
+      const response = await fetchWithTimeout(request, timeout)
 
       if (!response.ok) {
         const text = await response.text()

@@ -2,7 +2,8 @@ import type { Address } from 'viem'
 import LockedPoolError from '../../error/LockedPoolError'
 import LowLiquidityError from '../../error/LowLiquidityError'
 import { routeGasEstimates } from '../../router'
-import { RPool, type RToken } from '../RPool'
+import { RPool } from '../RPool'
+import type { RToken } from '../types'
 
 export type ObricState = {
   reserveX: bigint

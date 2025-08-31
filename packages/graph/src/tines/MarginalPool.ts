@@ -1,7 +1,7 @@
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
-import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType } from './types'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 const BASE_GAS_CONSUMPTION = 70_000 // todo needs adjustment
 

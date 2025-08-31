@@ -1,7 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import { getAddress } from 'viem'
 import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 
 const TYPICAL_SWAP_GAS_COST = 86_000
 

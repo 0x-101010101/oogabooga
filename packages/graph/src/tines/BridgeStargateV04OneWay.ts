@@ -1,8 +1,8 @@
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
-import { RPool, type RToken } from './RPool.js'
+import { RPool } from './RPool.js'
 import { type BridgeState, getStarGateFeesV04 } from './StarGateFeesV04.js'
-import { PoolType } from './types'
+import { PoolType, type RToken } from './types'
 import { getBigInt } from './Utils.js'
 
 export class BridgeStargateV04OneWay extends RPool {

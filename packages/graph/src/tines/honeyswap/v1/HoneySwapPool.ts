@@ -1,8 +1,7 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { BridgeUnlimited } from '../../BridgeBidirectionalUnlimited'
-import type { RToken } from '../../RPool'
-import { PoolType } from '../../types'
+import { PoolType, type RToken } from '../../types'
 
 /**
  * Token0 is the asset, token1 is the honey

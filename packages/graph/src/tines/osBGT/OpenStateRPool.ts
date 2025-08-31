@@ -1,7 +1,7 @@
 import { type Address, getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import { OpenStateError } from './error'
 
 export enum Rounding {

@@ -1,4 +1,4 @@
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import type { IAdjustor } from './types'
 
 // Decimal adjustor - adjusts nominal representation to match 18 decimals

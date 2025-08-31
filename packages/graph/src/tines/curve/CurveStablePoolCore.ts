@@ -2,7 +2,7 @@ import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import LowLiquidityError from '../../error/LowLiquidityError'
 import { routeGasEstimates } from '../../router'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import { CurveStableRPool } from './CurveStableRPool'
 
 export type CurveStablePoolCoreConstructorParams = {

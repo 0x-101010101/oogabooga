@@ -1,5 +1,5 @@
 import type { Address } from 'viem'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import type { MultiPool } from './MultiPool'
 
 export const MAX_TOKENS = 16

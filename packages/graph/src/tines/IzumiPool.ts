@@ -10,8 +10,8 @@ import type { Orders } from './izumi/swapQuery/library/Orders.js'
 import type { SwapQuery } from './izumi/swapQuery/library/State.js'
 import { SwapX2YModule } from './izumi/swapQuery/swapX2YModule.js'
 import { SwapY2XModule } from './izumi/swapQuery/swapY2XModule.js'
-import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType } from './types'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 const CL_MAX_POINT = +800000
 const CL_MIN_POINT = -800000

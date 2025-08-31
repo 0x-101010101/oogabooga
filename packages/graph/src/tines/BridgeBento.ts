@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
-import { RPool, type RToken } from './RPool.js'
-import { PoolType } from './types'
+import { RPool } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 const BENTO_MINIMUM_SHARE_BALANCE = 1000 // Bento Shares
 const BRIDGING_GAS_COST = 60_000 // gas points

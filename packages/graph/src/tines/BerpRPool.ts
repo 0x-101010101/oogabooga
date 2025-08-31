@@ -1,9 +1,9 @@
 import type { Address } from 'viem'
-import LowLiquidityError from '../error/LowLiquidityError.js'
-import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
-import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { RPool, type RToken } from './RPool.js'
-import { PoolType } from './types'
+import LowLiquidityError from '../error/LowLiquidityError'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError'
+import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config'
+import { RPool } from './RPool'
+import { PoolType, type RToken } from './types'
 
 export class BerpRPool extends RPool {
   shareToAssetsPrice: bigint

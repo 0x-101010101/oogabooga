@@ -9,13 +9,14 @@ import {
   getBaseGasCost,
 } from '../router/gas-helpers/gas-helper-config'
 import { errorHandleWrap, routingErrorHandleWrap } from './ErrorHandler.js'
-import { type RPool, type RToken, setTokenId } from './RPool.js'
+import { type RPool, setTokenId } from './RPool.js'
 import { StableSwapRPool } from './StableSwapPool.js'
 import {
   type MultiRoute,
   NoWayMultiRoute,
   type RouteLeg,
   type RouteStatus,
+  type RToken,
 } from './types.js'
 import {
   ASSERT,

@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant'
 import type { Address, Hex } from 'viem'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 
 export type BalV2PoolConstructorParams = {
   vault: Address

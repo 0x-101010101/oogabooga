@@ -1,7 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { ConstantProductRPool } from '../PrimaryPools'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import { type PoolIdx, PoolIdxFeesMap } from './constants'
 
 export class BexCrocSwapRPool extends ConstantProductRPool {

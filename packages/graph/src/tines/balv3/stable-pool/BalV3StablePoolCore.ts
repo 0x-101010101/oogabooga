@@ -4,7 +4,7 @@ import { BalancerV3Error } from '../../../error'
 import LowLiquidityError from '../../../error/LowLiquidityError'
 import { routeGasEstimates } from '../../../router'
 import { MathSol } from '../../balv2/BalV2Math'
-import type { RToken } from '../../RPool'
+import type { RToken } from '../../types'
 import { BalV3StableRPool } from './BalV3StableRPool'
 
 export interface BalV3StablePoolConstructorParams {

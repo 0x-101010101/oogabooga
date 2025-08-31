@@ -3,8 +3,8 @@ import type { Address } from 'viem'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../../error/LowSwapAmount'
 import { routeGasEstimates } from '../../router/gas-helpers/gas-helper-config.js'
-import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from '../RPool'
-import { PoolType } from '../types'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from '../RPool'
+import { PoolType, type RToken } from '../types'
 
 const PRICE_SCALE = 10n ** 36n
 

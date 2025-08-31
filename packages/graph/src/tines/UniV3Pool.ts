@@ -1,8 +1,8 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { CL_MAX_TICK, CL_MIN_TICK, type CLTick } from './CLPool.js'
-import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType } from './types'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 const ZERO = 0n
 const STEP_GAS_CONSUMPTION = 31_161

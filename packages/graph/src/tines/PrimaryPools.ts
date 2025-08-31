@@ -3,8 +3,8 @@ import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
 import { computeHybridLiquidity } from './functions/index.js'
-import { RPool, type RToken, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType } from './types'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 import { getBigInt, revertPositive } from './Utils.js'
 

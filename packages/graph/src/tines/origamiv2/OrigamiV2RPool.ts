@@ -1,7 +1,7 @@
 import { getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
 import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 
 export class OrigamiV2RPool extends ERC4626RPool {
   withdrawFee: number

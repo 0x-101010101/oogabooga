@@ -2,8 +2,8 @@ import type { Address } from 'viem'
 import type { BrownFiChainId } from '../../config/brownFi.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../../router/index.js'
-import { RPool, type RToken } from '../RPool.js'
-import { PoolType } from '../types'
+import { RPool } from '../RPool.js'
+import { PoolType, type RToken } from '../types'
 
 export interface BrownFiPoolParams {
   kappa: bigint

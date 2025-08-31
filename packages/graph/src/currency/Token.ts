@@ -1,9 +1,9 @@
 import invariant from 'tiny-invariant'
 import { type Address, getAddress } from 'viem'
-import type { RToken } from '../tines/RPool.js'
-import { Currency } from './Currency.js'
-import type { TokenTag, Type } from './Type.js'
-import { type SerializedToken, tokenSchema } from './zod.js'
+import type { RToken } from '../tines/types'
+import { Currency } from './Currency'
+import type { TokenTag, Type } from './Type'
+import { type SerializedToken, tokenSchema } from './zod'
 
 /**
  * Represents an ERC20 token with a unique address and some metadata.

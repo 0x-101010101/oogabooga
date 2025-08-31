@@ -1,8 +1,8 @@
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { RPool, type RToken } from './RPool.js'
-import { PoolType } from './types'
+import { RPool } from './RPool.js'
+import { PoolType, type RToken } from './types'
 
 /**
  * token0 is the base = honey currently

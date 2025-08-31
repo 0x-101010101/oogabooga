@@ -6,8 +6,9 @@ import {
   type MultiRoute,
   type NetworkInfo,
   NoWayMultiRoute,
+  type RToken,
 } from './index'
-import { type RPool, type RToken, setTokenId } from './RPool.js'
+import { type RPool, setTokenId } from './RPool'
 
 // Assumes route is a single path
 function calcPriceImactWithoutFee(route: MultiRoute) {

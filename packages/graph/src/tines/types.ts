@@ -1,5 +1,4 @@
 import { z, zAddress } from '@oogabooga/core/zod'
-import { type RToken, rTokenSchema } from './RPool.js'
 
 export enum PoolType {
   Wrap = 'Wrap',
@@ -30,6 +29,17 @@ export enum PoolType {
   BoostedPool = 'BoostedPool',
   Burve = 'Burve',
 }
+
+export const rTokenSchema = z.object({
+  name: z.string(),
+  symbol: z.string(),
+  address: zAddress,
+  decimals: z.number(),
+  chainId: z.union([z.number(), z.string(), z.undefined()]).optional(),
+  tokenId: z.string().optional(),
+})
+
+export type RToken = z.infer<typeof rTokenSchema>
 
 export const routeLegSchema = z.object({
   poolType: z.enum(PoolType),

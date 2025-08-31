@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
-import type { RToken } from '../RPool'
+import type { RToken } from '../types'
 import type { BurveRPool } from './BurveRPool'
 import { Closure } from './Closure'
 import type {

@@ -1,5 +1,6 @@
 import type { Address } from 'viem'
-import { RPool, type RToken } from './RPool'
+import { RPool } from './RPool'
+import type { RToken } from './types'
 
 const ONE: bigint = 10n ** 18n
 // It is always based on 18 decimals regardless of zero and one decimals

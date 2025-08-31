@@ -1,8 +1,7 @@
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../router'
 import { BridgeUnlimited } from './BridgeBidirectionalUnlimited'
-import type { RToken } from './RPool.js'
-import { PoolType } from './types'
+import { PoolType, type RToken } from './types'
 
 /**
  * Token0 is the wbera, token1 is the ybera

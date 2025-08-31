@@ -22,10 +22,13 @@ import {
   type NetworkInfo,
   NoWayMultiRoute,
   type RPool,
-  type RToken,
-  rTokenSchema,
 } from '../tines/index'
-import { PoolType, routeStatus } from '../tines/types'
+import {
+  PoolType,
+  type RToken,
+  routeStatus,
+  rTokenSchema,
+} from '../tines/types'
 import { FEE_SPLIT_CODE, POSITIVE_SLIPPAGE_SPLIT_CODE } from './fee-share.js'
 import {
   type ChainLiquidityProviders,

@@ -1,6 +1,6 @@
 import { type Address, getAddress } from 'viem'
-import { RPool, type RToken } from '../RPool'
-import { PoolType } from '../types'
+import { RPool } from '../RPool'
+import { PoolType, type RToken } from '../types'
 import { HyperBeatError } from './error'
 export class HyperBeatUSDTVaultRPool extends RPool {
   public readonly ONE_ETHER = 1000000000000000000n
