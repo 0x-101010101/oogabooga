@@ -1,7 +1,9 @@
 import { type Address, getAddress } from 'viem'
+import { routeGasEstimates } from '../../router'
 import { RPool } from '../RPool'
 import { PoolType, type RToken } from '../types'
 import { HyperBeatError } from './error'
+
 export class HyperBeatUSDTVaultRPool extends RPool {
   public readonly ONE_ETHER = 1000000000000000000n
   public readonly ONE_HUNDRED_PERCENT = 10000n
@@ -11,7 +13,6 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   public dataFeed: Address
   public stable: boolean
   public price: bigint
-  public decimals: number
   public mTokenPrice: bigint
   public vault: Address
   public redemptionVault: Address
@@ -22,19 +23,13 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   public supportsRedeem: boolean
 
   constructor(
-    // TODO: Merge address and vault
-    _address: Address,
     vault: Address,
     redemptionVault: Address,
     token0: RToken,
     token1: RToken,
     mTokenDataAddress: Address,
     dataFeed: Address,
-    // TODO: check
-    fee: number,
     stable: boolean,
-    // TODO: verify if you need this
-    decimals: number,
     price: bigint,
     mTokenPrice: bigint,
     instantFee: bigint,
@@ -44,11 +39,19 @@ export class HyperBeatUSDTVaultRPool extends RPool {
     supportsRedeem: boolean,
   ) {
     // TODO: Fix gas
-    super(getAddress(vault), token0, token1, fee, -1n, -1n, 150_000, 150_000)
+    super(
+      getAddress(vault),
+      token0,
+      token1,
+      Number(instantFee),
+      -1n,
+      -1n,
+      routeGasEstimates.HYPERBEAT_STABLE_BUY,
+      routeGasEstimates.HYPERBEAT_STABLE_SELL,
+    )
     this.mTokenDataAddress = mTokenDataAddress
     this.dataFeed = dataFeed
     this.stable = stable
-    this.decimals = decimals
     this.price = price
     this.mTokenPrice = mTokenPrice
     this.vault = vault
@@ -139,7 +142,7 @@ export class HyperBeatUSDTVaultRPool extends RPool {
     if (_amountMTokenIn <= 0n) {
       throw new HyperBeatError(this.uniqueID(), 'RV: invalid amount')
     }
-    const tokenOutDecimals = this.decimals
+    const tokenOutDecimals = this.token0.decimals
     const tokenOutRate = this.price
     const mTokenRate = this.mTokenPrice
     const feeAmount = this._getFeeAmount(_amountMTokenIn, 0n, direction)
@@ -161,7 +164,7 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   }
 
   public calcAndValidateDeposit(_amountToken: bigint, direction: boolean) {
-    const tokenDecimals = this.decimals
+    const tokenDecimals = this.token0.decimals
     const amountToken = _amountToken * 10n ** (18n - BigInt(tokenDecimals))
 
     const { amountInUsd, rate } = this._convertTokenToUsd(amountToken)

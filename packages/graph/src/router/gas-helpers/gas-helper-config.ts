@@ -111,6 +111,8 @@ export const routeGasEstimates = {
   HYPERBRICK_SELL: 147_114,
   BURVE_SELL: 3_118_227,
   BURVE_BUY: 3_118_227,
+  HYPERBEAT_STABLE_BUY: 253994,
+  HYPERBEAT_STABLE_SELL: 234512,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {

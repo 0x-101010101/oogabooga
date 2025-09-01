@@ -860,16 +860,13 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.HyperBeatStable)
-        stream.address(p.address)
         stream.address(p.vault)
         stream.address(p.redemptionVault)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
         stream.address(p.mTokenDataAddress)
         stream.address(p.dataFeed)
-        stream.bigUInt(BigInt(p.fee * 100000), p.address, 'fee')
         stream.uint8(p.stable ? 1 : 0)
-        stream.uint8(p.decimals)
         stream.bigUInt(p.price, p.address, 'price')
         stream.bigUInt(p.mTokenPrice, p.address, 'mTokenPrice')
         stream.bigUInt(p.instantFee, p.address, 'instantFee')
@@ -2431,7 +2428,6 @@ function readHyperBeatStablePool(
   stream: BinReadStream,
   tokensArray: RToken[],
 ): HyperBeatUSDTVaultRPool {
-  const address = stream.address()
   const vault = stream.address()
   const redemptionVault = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
@@ -2439,9 +2435,7 @@ function readHyperBeatStablePool(
 
   const mTokenDataAddress = stream.address()
   const dataFeed = stream.address()
-  const fee = Number(stream.bigUInt() / 100000n)
   const stable = stream.uint8() > 0
-  const decimals = stream.uint8()
   const price = stream.bigUInt()
   const mTokenPrice = stream.bigUInt()
   const instantFee = stream.bigUInt()
@@ -2451,16 +2445,13 @@ function readHyperBeatStablePool(
   const supportsRedeem = stream.uint8() > 0
 
   return new HyperBeatUSDTVaultRPool(
-    address,
     vault,
     redemptionVault,
     token0,
     token1,
     mTokenDataAddress,
     dataFeed,
-    fee,
     stable,
-    decimals,
     price,
     mTokenPrice,
     instantFee,

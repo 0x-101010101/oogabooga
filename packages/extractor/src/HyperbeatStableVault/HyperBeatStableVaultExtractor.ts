@@ -398,16 +398,13 @@ export class HyperBeatStableVaultExtractor {
   private getPoolCode(vault: HyperBeatPoolState): HyperBeatStablePoolCode {
     return new HyperBeatStablePoolCode(
       new HyperBeatUSDTVaultRPool(
-        vault.token0.address,
         this.factory.depositVault,
         this.factory.redemptionVault,
         vault.token0,
         vault.token1,
         this.factory.mToken,
         vault.dataFeed,
-        vault.fee,
         vault.stable,
-        vault.decimals,
         vault.price,
         this.mTokenPrice,
         this.instantFee,
