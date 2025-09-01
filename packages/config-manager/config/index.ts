@@ -146,6 +146,8 @@ const nonProdRouterConfig = {
       '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       '0x71651368C85916710C4CB6E464a456c4e00273e8',
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
+      // burr bear wbera <> burr pool
+      '0x6C64bD17B0645C02175dcC8FdD5dc9493ADC636D',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,
@@ -198,6 +200,8 @@ const prodRouterConfig = {
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
       // kdkv2 wbera <> burr pool
       '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
+      // burr bear wbera <> burr pool
+      '0x6C64bD17B0645C02175dcC8FdD5dc9493ADC636D',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 35,
