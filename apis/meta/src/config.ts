@@ -12,6 +12,7 @@ import {
   BebopConnector,
   EisenConnector,
   EnsoConnector,
+  GasCache,
   GlueXConnector,
   HyperbloomConnector,
   HyperflowConnector,
@@ -108,6 +109,11 @@ const tokenDecimalsCache = new TokenDecimalsCache({
   publicClient,
 })
 
+const gasCache = new GasCache({
+  chainId: CHAIN_ID,
+  gasApiUrl: GAS_API_URL,
+})
+
 export const quoteSimulator = new QuoteSimulator({
   chainId: CHAIN_ID,
   rpcUrl: RPC_URL,
@@ -156,8 +162,8 @@ export const CONNECTORS: Record<
     ),
     openOcean: new OpenOceanConnector(
       ChainId.HYPER_EVM,
-      GAS_API_URL,
       tokenDecimalsCache,
+      gasCache,
     ),
     kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
     gluex: new GlueXConnector(GLUEX_API_KEY, GLUEX_PID, ChainId.HYPER_EVM),

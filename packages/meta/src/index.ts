@@ -1,6 +1,7 @@
 export * from './connectors'
 export * from './constants'
 export * from './gas'
+export * from './gas-cache'
 export * from './price-cache'
 export * from './quote-fetcher'
 export * from './quote-processor'

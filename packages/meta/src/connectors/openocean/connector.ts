@@ -3,12 +3,12 @@ import {
   type SafePromise,
   safeError,
   safeResult,
-  safeTimeoutPromise,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { formatUnits } from 'viem'
 import { DEFAULT_TIMEOUT, OPEN_OCEAN_BASE_URL } from '../../constants'
+import type { GasCache } from '../../gas-cache'
 import type { TokenDecimalsCache } from '../../token-decimals-cache'
 import type {
   AggregatorConnector,
@@ -16,9 +16,6 @@ import type {
   SwapQuoteResponse,
 } from '../../types'
 import {
-  GAS_FETCH_TIMEOUT,
-  type GasAPIClient,
-  getGasAPIClient,
   type OpenOceanSupportedChainId,
   openOceanQuoteResponseSchema,
 } from './types'
@@ -26,16 +23,16 @@ import {
 export class OpenOceanConnector implements AggregatorConnector {
   name = 'openOcean' as const
 
-  gasAPIClient: GasAPIClient
   private readonly tokenDecimalsCache: TokenDecimalsCache
+  private readonly gasCache: GasCache
 
   constructor(
     readonly chain: OpenOceanSupportedChainId,
-    readonly gasApiUrl: string,
     tokenDecimalsCache: TokenDecimalsCache,
+    gasCache: GasCache,
   ) {
-    this.gasAPIClient = getGasAPIClient(gasApiUrl)
     this.tokenDecimalsCache = tokenDecimalsCache
+    this.gasCache = gasCache
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
@@ -50,25 +47,13 @@ export class OpenOceanConnector implements AggregatorConnector {
       return safeError(new Error(msg))
     }
 
-    const [errGas, respGas] = await safeTimeoutPromise(
-      this.gasAPIClient.gas['gas-price'].get({
-        query: {
-          chainId: this.chain,
-        },
-      }),
-      GAS_FETCH_TIMEOUT,
-    )
-
-    if (errGas || respGas.error) {
-      logger.error(
-        `[${this.name}]: Failed to fetch gas price`,
-        errGas || new Error(respGas.error?.value),
-        {
-          chainId: this.chain,
-        },
-      )
-
-      return safeError(errGas || new Error(respGas.error?.value))
+    const gasPrice = await this.gasCache.getGasPrice()
+    if (gasPrice === null) {
+      const msg = `Failed to get gas price`
+      logger.error(msg, null, {
+        tokenIn,
+      })
+      return safeError(new Error(msg))
     }
 
     const queryParams = new URLSearchParams({
@@ -76,7 +61,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       outTokenAddress: tokenOut,
       amount: formatUnits(amount, tokenInDecimals),
       slippage: (maxSlippage * 100).toString(),
-      gasPrice: respGas.data.gasPrice.toString(),
+      gasPrice: gasPrice.toString(),
       account: OB_EXECUTOR_ADDRESS[this.chain], // to is guaranteed to be non-null here, as we have a check in the getSwapQuote function
       referrer: '0xB009A55E7181fEe7f02BA80b85F0891945262351',
     })
