@@ -129,6 +129,7 @@ export type ExtractorConfig = {
   debug?: boolean
   pythBaseEndpoint: string
   pythRetryInterval: number
+  ponderSubgraphUrl: string
 } & Record<string, unknown>
 
 // TODO: cache for not-existed pools?
@@ -273,6 +274,7 @@ export class Extractor {
         args.factoriesV3,
         args.cacheDir,
         this.logFilter,
+        args.ponderSubgraphUrl,
         this.multiCallAggregator,
         this.tokenManager,
       )

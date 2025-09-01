@@ -1,5 +1,4 @@
-const EXTRACTOR_SERVER =
-  'https://extractor-mainnet-dev-development-testnet.up.railway.app'
+const EXTRACTOR_SERVER = 'http://localhost:80'
 
 async function main() {
   const url = `${EXTRACTOR_SERVER}/pool-codes-bin`

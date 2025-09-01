@@ -1,4 +1,6 @@
+import { AddressMap, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import type { Token } from '@oogabooga/graph/currency'
 import {
   computeRamsesPoolAddress,
@@ -12,7 +14,6 @@ import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Fac
 import IUniswapV3Pool from '@uniswap/v3-core/artifacts/contracts/UniswapV3Pool.sol/UniswapV3Pool.json' with {
   type: 'json',
 }
-
 import type { Abi } from 'abitype'
 import invariant from 'tiny-invariant'
 import type { Address, Hex, Log, PublicClient } from 'viem'
@@ -74,6 +75,15 @@ interface PoolInfo {
   factory: FactoryV3
 }
 
+type PoolCacheFull = {
+  token0: Token
+  token1: Token
+  address: Address
+  fee: number
+  tickSpacing: number
+  factory: Address
+}
+
 enum LogsProcessing {
   NotStarted = 'NotStarted',
   Starting = 'Starting',
@@ -97,6 +107,7 @@ export class UniV3Extractor {
   tokenManager: TokenManager
   poolMap: Map<Address, UniV3PoolWatcher> = new Map()
   poolMapUpdated: Map<string, UniV3PoolWatcher> = new Map()
+  poolsCacheMap: AddressMap<PoolCacheRecord> = new AddressMap()
   emptyAddressSet: Set<Address> = new Set()
   poolPermanentCache: PermanentCache<PoolCacheRecord>
   otherFactoryPoolSet: Set<Address> = new Set()
@@ -107,6 +118,7 @@ export class UniV3Extractor {
   lastProcessdBlock = -1
   watchedPools = 0
   started = false
+  private readonly ponderUrl: string
 
   constructor(
     client: PublicClient,
@@ -114,9 +126,11 @@ export class UniV3Extractor {
     factories: FactoryV3[],
     cacheDir: string,
     logFilter: LogFilter2,
+    ponderUrl: string,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
+    this.ponderUrl = ponderUrl
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
     this.tokenManager =
@@ -201,60 +215,80 @@ export class UniV3Extractor {
     })
   }
 
-  // TODO: stop ?
   async start() {
     if (this.logProcessingStatus === LogsProcessing.NotStarted) {
       this.logProcessingStatus = LogsProcessing.Started
       const startTime = performance.now()
 
-      if (this.tokenManager.tokens.size === 0)
+      if (this.tokenManager.tokens.size === 0) {
         await this.tokenManager.addCachedTokens()
+      }
 
-      // Add cached pools to watching
-      const cachedPools: Map<string, PoolInfo> = new Map() // map instead of array to avoid duplicates
-      const cachedRecords = await this.poolPermanentCache.getAllRecords()
-      cachedRecords.forEach((r) => {
-        const token0 = this.tokenManager.getKnownToken(r.token0)
-        const token1 = this.tokenManager.getKnownToken(r.token1)
-        const factory = this.factoryMap.get(r.factory.toLowerCase())
-        if (token0 && token1 && factory && r.address && r.fee)
-          cachedPools.set(r.address.toLowerCase(), {
-            address: r.address,
-            token0,
-            token1,
-            fee: r.fee,
-            tickSpacing: r.tickSpacing,
-            factory,
-          })
+      const tokens = this.tokenManager.tokens.values().toArray()
+      const tokenPairs = tokens.flatMap((tokenA, i) =>
+        tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+      )
+
+      const onchainPools = await this.queryPoolsMetadata()
+      const cachedRecords = this.poolPermanentCache.getAllRecordsSync()
+
+      onchainPools.forEach((p) => {
+        this.poolsCacheMap.set(p.address, p)
       })
-      const promises = Array.from(cachedPools.values())
-        .map((p) => this.addPoolWatching(p, 'cache', false))
-        .filter((w) => w !== undefined)
-        .map((w) => (w as UniV3PoolWatcher).downloadFinished())
-      Promise.allSettled(promises).then((promises) => {
-        let failed = 0
-        promises.forEach((p) => {
-          if (p.status === 'rejected') ++failed
-        })
-        this.started = true
-        this.consoleLog(
-          `ExtractorV3 is ready, ${failed}/${
-            promises.length
-          } pools failed (${Math.round(performance.now() - startTime)}ms)`,
-        )
-        if (failed > 0) {
-          logger.extractorError(
-            `${failed}/${promises.length} pools load failed during ExtractorV3 starting`,
-          )
-        }
-      })
-      this.consoleLog(`${cachedPools.size} pools were taken from cache`)
-      this.consoleLog(
-        `ExtractorV3 is started (${Math.round(
+
+      const validPoolsSet = this.getPrefetchedPoolsForTokenPairs(
+        tokenPairs,
+        cachedRecords,
+      )
+
+      const { fulfilledTruthyCount, fulfilledCount } =
+        await this.addPoolsFromFactory(validPoolsSet)
+
+      logger.info(
+        `ExtractorV3 is ready, ${fulfilledTruthyCount}/${fulfilledCount} pools ready (${Math.round(
           performance.now() - startTime,
         )}ms)`,
       )
+      this.started = true
     }
+  }
+
+  async addPoolsFromFactory(validPoolsSet: PoolCacheFull[]) {
+    const perBatch = 4
+    let fulfilledCount = 0
+    let fulfilledTruthyCount = 0
+
+    const promises = validPoolsSet.map((p) => {
+      return this.getWatchersForTokenPair(
+        this.factoryMap.get(p.factory.toLowerCase())!,
+        p.fee,
+        p.token0,
+        p.token1,
+        p.fee,
+        p.address,
+      )
+    })
+
+    const batchSize = Math.ceil(promises.length / perBatch)
+    for (let i = 0; i < promises.length; i += batchSize) {
+      const chunk = promises.slice(i, i + batchSize)
+      const settled = await Promise.allSettled(chunk)
+
+      for (const s of settled) {
+        if (s.status === 'fulfilled') {
+          fulfilledCount += 1
+          if (s.value !== undefined && s.value !== null)
+            fulfilledTruthyCount += 1
+        }
+      }
+
+      const done = Math.min(i + batchSize, promises.length)
+      logger.info(
+        `ExtractorV3: fetched ${done}/${promises.length} pool states (batch ${Math.ceil(done / batchSize)})`,
+      )
+    }
+
+    return { fulfilledCount, fulfilledTruthyCount }
   }
 
   processLog(l: Log): string {
@@ -323,7 +357,11 @@ export class UniV3Extractor {
     watcher.updatePoolState()
     this.poolMap.set(addrL, watcher) // lowercase because incoming events have lowcase addresses ((
     this.poolMapUpdated.set(addrL, watcher)
-    if (addToCache)
+    const existsInCache = this.poolPermanentCache.findFirstBySync(
+      'address',
+      expectedPoolAddress,
+    )
+    if (addToCache && !existsInCache) {
       this.poolPermanentCache.add({
         address: expectedPoolAddress,
         token0: t0.address as Address,
@@ -332,6 +370,7 @@ export class UniV3Extractor {
         tickSpacing: p.tickSpacing,
         factory: p.factory.address,
       })
+    }
     watcher.once('isUpdated', () => {
       ++this.watchedPools
       if (source !== 'cache') {
@@ -349,35 +388,117 @@ export class UniV3Extractor {
     return watcher
   }
 
-  getWatchersForTokens(tokensUnique: Token[]): {
-    prefetched: UniV3PoolWatcher[]
-    fetching: Promise<UniV3PoolWatcher | undefined>[]
-  } {
+  async queryPoolsMetadata() {
+    const pools: PoolCacheRecord[] = []
+    let hasNextPage = true
+    let endCursor: string | null = null
+
+    while (hasNextPage) {
+      const queryString = `{
+        uniV3Pools(
+           limit: 1000,
+              ${endCursor ? `after: "${endCursor}",` : ''}
+          where: {AND: {chainId: ${this.multiCallAggregator.chainId}}}
+        ) {
+          items {
+            factory
+            address
+            chainId
+            token0
+            token1
+            fee
+          }
+          pageInfo {
+            hasNextPage
+                  endCursor
+          }
+        }
+      }`
+
+      const request: Request = new Request(this.ponderUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: queryString,
+        }),
+      })
+
+      const [err, res] = await reliableFetchJson(z.any(), request)
+      if (err) break
+
+      pools.push(...res.data.uniV3Pools.items)
+      endCursor = res.data.uniV3Pools.pageInfo.endCursor
+      hasNextPage = res.data.uniV3Pools.pageInfo.hasNextPage
+    }
+
+    return pools
+  }
+
+  private getPrefetchedPoolsForTokenPairs(
+    tokenPairs: [Token, Token][],
+    cachedPools: PoolCacheRecord[],
+  ) {
+    const allPools = cachedPools.flatMap((pool) => {
+      if (!this.factoryMap.get(pool.factory)) return []
+      const pooltoken0 = this.tokenManager.getKnownToken(pool.token0)
+      const pooltoken1 = this.tokenManager.getKnownToken(pool.token1)
+
+      if (!pooltoken0) {
+        this.tokenManager.findToken(pool.token0)
+        return []
+      }
+      if (!pooltoken1) {
+        this.tokenManager.findToken(pool.token1)
+        return []
+      }
+      return { ...pool, token0: pooltoken0, token1: pooltoken1 }
+    })
+
+    const poolIndex = this.buildPoolIndex(allPools)
+    const seenPools = new Set<string>()
+    const eligablePools: PoolCacheFull[] = []
+
+    for (const [tokenA, tokenB] of tokenPairs) {
+      const key = this.pairKey(tokenA.address, tokenB.address)
+      if (seenPools.has(key)) continue
+      seenPools.add(key)
+
+      const bucket = poolIndex.get(key)
+      if (bucket) eligablePools.push(...bucket)
+    }
+    return eligablePools
+  }
+
+  getWatchersForTokens(tokens: Token[]) {
     const startTime = performance.now()
     const prefetched: UniV3PoolWatcher[] = []
     const fetching: Promise<UniV3PoolWatcher | undefined>[] = []
-    for (let i = 0; i < tokensUnique.length; ++i) {
-      const t0 = tokensUnique[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
-      for (let j = i + 1; j < tokensUnique.length; ++j) {
-        const t1 = tokensUnique[j]
-        this.factories.forEach((factory) => {
-          const feeSpacingMap = factory.feeSpacingMap ?? uniswapFeeSpaceMap
-          const fees = Object.keys(feeSpacingMap).map((f) => Number(f))
-          fees.forEach((fee) => {
-            const res = this.getWatchersForTokenPair(
-              factory,
-              fee,
-              t0,
-              t1,
-              startTime,
-            )
-            if (res instanceof Promise) fetching.push(res)
-            else if (res !== undefined) prefetched.push(res)
-          })
-        })
-      }
+
+    const tokenPairs = tokens.flatMap((tokenA, i) =>
+      tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
+
+    const cachedRecords = this.poolsCacheMap.values().toArray()
+    const validPools = this.getPrefetchedPoolsForTokenPairs(
+      tokenPairs,
+      cachedRecords,
+    )
+    for (const p of validPools) {
+      const res = this.getWatchersForTokenPair(
+        this.factoryMap.get(p.factory.toLowerCase())!,
+        p.fee,
+        p.token0,
+        p.token1,
+        startTime,
+        p.address,
+        true,
+      )
+      if (res instanceof Promise) fetching.push(res)
+      else if (res !== undefined) prefetched.push(res)
     }
+
     return {
       prefetched,
       fetching,
@@ -394,26 +515,35 @@ export class UniV3Extractor {
     const startTime = performance.now()
     const prefetched: UniV3PoolWatcher[] = []
     const fetching: Promise<UniV3PoolWatcher | undefined>[] = []
+
+    const cachedRecords = this.poolsCacheMap.values().toArray()
+    const cachedPoolsTokens = new Map(
+      cachedRecords.map((cp) => [
+        `${cp.token0.toLowerCase()}${cp.token1.toLowerCase()}`,
+        cp,
+      ]),
+    )
     for (let i = 0; i < tokensUnique1.length; ++i) {
       const t0 = tokensUnique1[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
+      this.tokenManager.findToken(t0.address as Address)
+
       for (let j = 0; j < tokensUnique2.length; ++j) {
         const t1 = tokensUnique2[j]
-        this.factories.forEach((factory) => {
-          const feeSpacingMap = factory.feeSpacingMap ?? uniswapFeeSpaceMap
-          const fees = Object.keys(feeSpacingMap).map((f) => Number(f))
-          fees.forEach((fee) => {
-            const res = this.getWatchersForTokenPair(
-              factory,
-              fee,
-              t0,
-              t1,
-              startTime,
-            )
-            if (res instanceof Promise) fetching.push(res)
-            else if (res !== undefined) prefetched.push(res)
-          })
-        })
+        const tokenId = `${t0.address.toLowerCase()}${t1.address.toLowerCase()}`
+        const pool = cachedPoolsTokens.get(tokenId)
+        if (!pool) continue
+
+        const res = this.getWatchersForTokenPair(
+          this.factoryMap.get(pool.factory)!,
+          pool.fee,
+          t0,
+          t1,
+          startTime,
+          pool.address,
+          true,
+        )
+        if (res instanceof Promise) fetching.push(res)
+        else if (res !== undefined) prefetched.push(res)
       }
     }
     return {
@@ -428,8 +558,10 @@ export class UniV3Extractor {
     t0: Token,
     t1: Token,
     startTime: number,
+    address: Address,
+    addToCache = false,
   ): undefined | UniV3PoolWatcher | Promise<UniV3PoolWatcher | undefined> {
-    const addr = this.computeV3Address(factory, t0, t1, fee)
+    const addr = address
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
@@ -438,7 +570,7 @@ export class UniV3Extractor {
       ? KITTENSWAPV3_FACTORY_ABI
       : IUniswapV3Factory.abi
     const tickSpacing = (factory.feeSpacingMap ?? uniswapFeeSpaceMap)?.[fee]
-    invariant(tickSpacing, 'Tick spacing not found')
+    if (!tickSpacing) return undefined
     const feeOrTickSpacing = factory.useTickSpacingAsKey ? tickSpacing : fee
 
     const promise = this.multiCallAggregator
@@ -463,7 +595,7 @@ export class UniV3Extractor {
               tickSpacing,
             },
             'request',
-            true,
+            addToCache,
             startTime,
           )
           return watcher
@@ -634,6 +766,22 @@ export class UniV3Extractor {
     }
     this.addressCache.set(key, addr)
     return addr
+  }
+
+  pairKey = (a: Address, b: Address) => {
+    const [x, y] = [a.toLowerCase(), b.toLowerCase()]
+    return x < y ? `${x}:${y}` : `${y}:${x}`
+  }
+
+  buildPoolIndex = (allPools: PoolCacheFull[]) => {
+    const idx = new Map<string, PoolCacheFull[]>()
+    for (const p of allPools) {
+      const key = this.pairKey(p.token0.address, p.token1.address)
+      const bucket = idx.get(key)
+      if (bucket) bucket.push(p)
+      else idx.set(key, [p])
+    }
+    return idx
   }
 
   consoleLog(log: string) {

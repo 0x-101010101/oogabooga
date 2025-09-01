@@ -77,9 +77,11 @@ export const {
   TOKEN_LIST_API,
   BROADCAST_URL,
   ENABLE_POOL_WATCHING,
+  PONDER_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   RPC_URL: z.url(),
+  PONDER_URL: z.string().url(),
   CHAIN_ID: z.coerce.number().pipe(z.enum(ChainId)),
   TOKEN_LIST_API: z.url(),
   BROADCAST_URL: z.url(),
@@ -145,6 +147,7 @@ export const EXTRACTOR_CONFIG: Record<
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
+    ponderSubgraphUrl: PONDER_URL,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     client: createPublicClient({
@@ -164,6 +167,7 @@ export const EXTRACTOR_CONFIG: Record<
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
+    ponderSubgraphUrl: PONDER_URL,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
@@ -215,6 +219,7 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
     maxCallsInOneBatch: 50,
+    ponderSubgraphUrl: PONDER_URL,
   },
 }
 
