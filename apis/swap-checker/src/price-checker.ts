@@ -27,7 +27,7 @@ export const testPricesReliability = async (
   chainId: `${SupportedChainId}`,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
-  deviationTollerance = 0.01,
+  deviationTolerance = 0.01,
 ) => {
   const [swapResults, pricesResults, tokenMetadataResults] = await Promise.all([
     isPublicRouter
@@ -69,6 +69,11 @@ export const testPricesReliability = async (
             functionName: 'symbol',
           },
           {
+            address: tokenIn,
+            abi: erc20Abi,
+            functionName: 'decimals',
+          },
+          {
             address: tokenOut,
             abi: erc20Abi,
             functionName: 'decimals',
@@ -96,28 +101,52 @@ export const testPricesReliability = async (
 
   const tokenInSymbol = tokensMetadata[0]
   const tokenOutSymbol = tokensMetadata[1]
-  const tokenOutDecimals = tokensMetadata[2]
+  const tokenInDecimals = tokensMetadata[2]
+  const tokenOutDecimals = tokensMetadata[3]
 
-  const price = prices.get(toLowerCaseAddress(tokenOut))
+  const priceIn = prices.get(toLowerCaseAddress(tokenIn))
+  const priceOut = prices.get(toLowerCaseAddress(tokenOut))
 
-  if (price === undefined) {
-    const res = '[price-checker]: Price for token not found'
+  if (priceIn === undefined) {
+    const res = `[price-checker]: Price for input token ${tokenInSymbol} not found`
     logger.warning(res)
     return [false, res]
   }
 
+  if (priceOut === undefined) {
+    const res = `[price-checker]: Price for output token ${tokenOutSymbol} not found`
+    logger.warning(res)
+    return [false, res]
+  }
+
+  // Calculate normalized amounts
+  const normalizedInput = Number(amount) / 10 ** tokenInDecimals
   const normalizedOutput =
     Number(swap.assumedAmountOut) / 10 ** tokenOutDecimals
 
-  const deviation = Math.abs(price - normalizedOutput) / price
+  // Calculate USD values
+  const inputValueUSD = normalizedInput * priceIn
+  const outputValueUSD = normalizedOutput * priceOut
 
-  if (deviation >= deviationTollerance) {
-    const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Price deviation too high. Swap output: ${normalizedOutput} Price: ${price} Deviation: ${deviation.toFixed(2)}% ${tokenInSymbol} -> ${tokenOutSymbol}`
-    logger.info(desc, { swap, price, normalizedOutput, deviation })
+  // Calculate deviation between input and output USD values
+  const deviation = Math.abs(inputValueUSD - outputValueUSD) / inputValueUSD
+
+  if (deviation >= deviationTolerance) {
+    const desc = `🚫 ${isProd ? 'PROD' : 'DEV'} ${client.chain?.id} Price deviation too high. Input: ${normalizedInput.toFixed(6)} ${tokenInSymbol} ($${inputValueUSD.toFixed(2)}) Output: ${normalizedOutput.toFixed(6)} ${tokenOutSymbol} ($${outputValueUSD.toFixed(2)}) Deviation: ${(deviation * 100).toFixed(2)}%`
+    logger.info(desc, {
+      swap,
+      priceIn,
+      priceOut,
+      normalizedInput,
+      normalizedOutput,
+      inputValueUSD,
+      outputValueUSD,
+      deviation,
+    })
     return [false, desc]
   }
 
-  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: Price deviation within tolerance interval. Swap output: ${normalizedOutput} Price: ${price} Deviation: ${deviation.toFixed(2)}% ${tokenInSymbol} -> ${tokenOutSymbol}`
+  const desc = `✅ [${isProd ? 'PROD' : 'DEV'}] ${chainId} Success: Price deviation within tolerance. Input: ${normalizedInput.toFixed(6)} ${tokenInSymbol} ($${inputValueUSD.toFixed(2)}) Output: ${normalizedOutput.toFixed(6)} ${tokenOutSymbol} ($${outputValueUSD.toFixed(2)}) Deviation: ${(deviation * 100).toFixed(2)}%`
   logger.info(desc)
   return [true, desc]
 }
