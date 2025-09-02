@@ -31,6 +31,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { PendleEvents } from './PendleEvents'
 import { PendleFactoryV3Abi } from './PendleFactoryV3.abi'
 import { PMarketABI } from './PMarket.abi'
@@ -68,6 +69,7 @@ export class PendleExtractor {
   readonly factory: FactoryPendle
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('PendleExtractor')
 
   markets = new AddressMap<PMarket>()
   reserveFeePercent?: number
@@ -583,5 +585,35 @@ export class PendleExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.markets.size)
+  }
+
+  getDetailedMemoryAnalysis() {
+    const markets = this.markets.values().toArray()
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.markets.size,
+      this.started
+        ? {
+            active: markets.length,
+            outdated: markets.filter(
+              (m) =>
+                Date.now() - (m.lastUpdateAt - 500) >
+                this.factory.updateInterval,
+            ).length,
+          }
+        : { loading: markets.length },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

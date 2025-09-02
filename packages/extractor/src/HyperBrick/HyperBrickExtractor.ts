@@ -20,6 +20,7 @@ import {
 import type { EventType } from '../Bex/types'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { OBReaderAbi } from '../OBReader.abi'
 import { PermanentCache } from '../PermanentCache.js'
 import type { TokenManager } from '../TokenManager.js'
@@ -41,6 +42,7 @@ export class HyperBrickExtractor {
   readonly factory: FactoryHyperBrick
   readonly taskCounter: Counter
   readonly obReader: Address
+  private readonly memoryProfiler = new MemoryProfiler('HyperBrickExtractor')
 
   readonly poolState: AddressMap<HyperBrickPoolState> = new AddressMap()
   readonly poolPermanentCache: PermanentCache<HyperBrickPoolCacheRecord>
@@ -731,5 +733,65 @@ export class HyperBrickExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.poolState.size
+    const validPools = this.poolState
+      .values()
+      .toArray()
+      .filter((p) => p.isValidPairX || p.isValidPairY).length
+    const totalBins = this.poolState
+      .values()
+      .toArray()
+      .reduce((sum, pool) => {
+        return (
+          sum + Object.keys(pool.binsF).length + Object.keys(pool.binsB).length
+        )
+      }, 0)
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      validPools,
+      watchedPools: this.watchedPools,
+      totalBins,
+      cacheSize: null,
+      fakePoolsCount: this.fakePoolRecords.length,
+      currentTasks: this.taskCounter.counter,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const pools = this.poolState.values().toArray()
+    const poolsByStatus = {
+      valid: pools.filter((p) => p.isValidPairX || p.isValidPairY).length,
+      invalid: pools.filter((p) => !p.isValidPairX && !p.isValidPairY).length,
+    }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolState.size,
+      poolsByStatus,
+      {
+        watchedPools: this.watchedPools,
+        totalBins: pools.reduce((sum, pool) => {
+          return (
+            sum +
+            Object.keys(pool.binsF).length +
+            Object.keys(pool.binsB).length
+          )
+        }, 0),
+        cacheSize: null,
+        fakePoolsCount: this.fakePoolRecords.length,
+        currentTasks: this.taskCounter.counter,
+        started: this.started,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

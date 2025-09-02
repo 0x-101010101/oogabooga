@@ -21,6 +21,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { ObricEvents } from './ObricEvents'
 import { OBRIC_POOL_ABI } from './ObricPool.abi'
 import { OBRIC_REGISTRY_ABI } from './ObricRegistry.abi'
@@ -45,6 +46,7 @@ export class ObricExtractor {
   readonly factory: FactoryObric
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('ObricExtractor')
 
   // Key is the pool address
   pools = new AddressMap<ObricPoolState>()
@@ -402,5 +404,39 @@ export class ObricExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.pools.size
+    const lockedPools = this.pools
+      .values()
+      .toArray()
+      .filter((p) => p.poolCode.pool.isLocked).length
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      lockedPools,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const pools = this.pools.values().toArray()
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.pools.size,
+      this.started
+        ? {
+            active: pools.filter((p) => !p.poolCode.pool.isLocked).length,
+            locked: pools.filter((p) => p.poolCode.pool.isLocked).length,
+          }
+        : { loading: pools.length, active: 0, locked: 0 },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

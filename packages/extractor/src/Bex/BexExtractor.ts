@@ -32,6 +32,7 @@ import {
 } from 'viem'
 import { Counter } from '../Counter'
 import type { LogFilter2 } from '../LogFilter2'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { MultiCallAggregator } from '../MulticallAggregator'
 import { PermanentCache } from '../PermanentCache'
 import { TokenManager } from '../TokenManager'
@@ -66,6 +67,9 @@ export class BexExtractor {
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   watchedPoolsCount = 0
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('Bex')
 
   constructor(
     client: PublicClient,
@@ -623,5 +627,33 @@ export class BexExtractor {
 
   get isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPoolsCount: this.watchedPoolsCount,
+      factoryCount: this.factories.length,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = { active: this.poolMap.size }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        watchedPoolsCount: this.watchedPoolsCount,
+        factoryCount: this.factories.length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

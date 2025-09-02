@@ -19,6 +19,7 @@ import {
 } from 'viem'
 import { Counter } from './Counter.js'
 import type { LogFilter2 } from './LogFilter2.js'
+import { MemoryProfiler } from './MemoryProfiler.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { PermanentCache } from './PermanentCache.js'
 import { TokenManager } from './TokenManager.js'
@@ -97,6 +98,9 @@ export class BeradromeExtractor {
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   watchedPools = 0
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('Beradrome')
 
   /// @param client
   /// @param factories list of supported factories
@@ -605,5 +609,46 @@ export class BeradromeExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(
+      this.poolMap.size + this.redeemPoolMap.size,
+      {
+        watchedPools: this.watchedPools,
+        regularPoolCount: this.poolMap.size,
+        redeemPoolCount: this.redeemPoolMap.size,
+        factoryCount: this.factories.size,
+      },
+    )
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const status = PoolStatus[pool.status]
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size + this.redeemPoolMap.size,
+      poolsByStatus,
+      {
+        watchedPools: this.watchedPools,
+        regularPoolCount: this.poolMap.size,
+        redeemPoolCount: this.redeemPoolMap.size,
+        factoryCount: this.factories.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

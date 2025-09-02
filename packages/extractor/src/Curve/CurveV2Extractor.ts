@@ -16,6 +16,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { OBReaderAbi } from '../OBReader.abi'
 import { CURVE_V2_POOL_FACTORY_ABI } from './abis/CurveV2Factory.abi'
 import { curveV2Events, curveV2FactoryEvents } from './CurveV2Events'
@@ -53,6 +54,9 @@ export class CurveV2Extractor {
   // Key is the pool address
   pools = new AddressMap<CurveV2PoolState>()
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('CurveV2')
 
   constructor(
     client: PublicClient,
@@ -623,5 +627,25 @@ export class CurveV2Extractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.pools.size, {})
+  }
+
+  getDetailedMemoryAnalysis() {
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.pools.size,
+      { active: this.pools.size },
+      {},
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

@@ -30,6 +30,7 @@ import {
 } from 'viem'
 import type { EventType } from '../Bex'
 import type { LogFilter2 } from '../LogFilter2'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { PermanentCache } from '../PermanentCache'
 import type { TokenManager } from '../TokenManager'
 import {
@@ -68,13 +69,14 @@ export abstract class BalancerV2ExtractorPoolBase<
   private readonly factories: FactoryBalancerV2[]
   private readonly factoryMap: AddressMap<FactoryBalancerV2> =
     new AddressMap<FactoryBalancerV2>()
-  private readonly poolPermanentCache: PermanentCache<PoolCoreMetadata>
+  protected readonly poolPermanentCache: PermanentCache<PoolCoreMetadata>
   private readonly _baseHandlers: EventHandlerMap<typeof BalancerV2EventAbiBase>
   private started = false
   protected readonly logPrefix: string
   protected readonly logFilter: LogFilter2
   protected readonly tokenManager: TokenManager
   protected readonly client: PublicClient
+  protected readonly multicallBatchSize = 100
 
   protected abstract _specificHandlers: EventHandlerMap<
     TSpecificAbi,
@@ -82,9 +84,10 @@ export abstract class BalancerV2ExtractorPoolBase<
   >
   protected abstract poolType: SupportedPoolTypes
   protected abstract queryOnChainData(
-    poolAddress: Address,
-    factory: FactoryBalancerV2,
-  ): SafePromise<(ConstParams & { blockNumber: number }) | undefined>
+    pools: Array<{ poolAddress: Address; factory: FactoryBalancerV2 }>,
+  ): SafePromise<
+    AddressMap<(ConstParams & { blockNumber: number }) | undefined>
+  >
   protected abstract getPoolCodes(
     core: BalV2PoolCore,
     provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
@@ -94,6 +97,8 @@ export abstract class BalancerV2ExtractorPoolBase<
 
   public readonly poolMap: AddressMap<PoolTracker<TCustomFields>> =
     new AddressMap<PoolTracker<TCustomFields>>()
+
+  private readonly memoryProfiler: MemoryProfiler
 
   constructor(
     client: PublicClient,
@@ -108,9 +113,10 @@ export abstract class BalancerV2ExtractorPoolBase<
     this.client = client
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `${logPrefix}-${this.client.chain}`,
+      `${logPrefix}-${this.client.chain?.id}`,
     )
     this.tokenManager = tokenManager
+    this.memoryProfiler = new MemoryProfiler(logPrefix)
     this._baseHandlers = {
       Swap: this.handleSwap.bind(this),
       PoolBalanceChanged: this.handlePoolBalanceChanged.bind(this),
@@ -178,10 +184,10 @@ export abstract class BalancerV2ExtractorPoolBase<
 
     poolTracker.status = PoolStatus.UpdatingPool
 
-    const [err, poolData] = await this.queryOnChainData(
-      poolTracker.address,
-      poolTracker.factory,
-    )
+    const [err, batchResults] = await this.queryOnChainData([
+      { poolAddress: poolTracker.address, factory: poolTracker.factory },
+    ])
+    const poolData = err ? undefined : batchResults.get(poolTracker.address)
 
     // Fail-silent - log error and continue. Can try again on next iteration
     if (err) {
@@ -422,7 +428,10 @@ export abstract class BalancerV2ExtractorPoolBase<
       swapEntries: [],
     })
 
-    const [err, data] = await this.queryOnChainData(poolAddress, factory)
+    const [err, batchResults] = await this.queryOnChainData([
+      { poolAddress, factory },
+    ])
+    const data = err ? undefined : batchResults.get(poolAddress)
     logger.debug(`Query on chain: ${err}`)
 
     poolTracker = this.getPoolTracker(poolAddress) // fetch pool tracker again in case some events have been processed in the meantime
@@ -610,31 +619,45 @@ export abstract class BalancerV2ExtractorPoolBase<
   private getPrefetchedPoolsForTokenPairs(
     tokenPairs: [Token, Token][],
   ): BalancerV2PoolCode<Pool>[] {
-    let prefetched: BalancerV2PoolCode<Pool>[] = []
-
     logger.debug(
       `BalancerV2 (ComposableStable): getPrefetchedPoolsForTokenPairs pools ${this.poolMap.values().toArray().length}`,
     )
-    for (let [token0, token1] of tokenPairs) {
-      ;[token0, token1] = token0.sortsBefore(token1)
-        ? [token0, token1]
-        : [token1, token0]
-      const pools = Array.from(this.poolMap.values())
-        .filter(readyForRouting)
-        .filter(({ core }) => {
-          const token0Found = core.tokens.find((t) =>
-            isAddressEqual(t.address as Address, token0.address as Address),
-          )
-          const token1Found = core.tokens.find((t) =>
-            isAddressEqual(t.address as Address, token1.address as Address),
-          )
-          return token0Found && token1Found
-        })
-        .flatMap(({ core, factory }) =>
-          this.getPoolCodes(core, factory.provider),
-        )
-      prefetched = prefetched.concat(pools)
+
+    const tokenToPoolsIndex = new Map<string, ValidOrUpdatingPoolTracker[]>()
+
+    const validPools = Array.from(this.poolMap.values()).filter(readyForRouting)
+
+    for (const pool of validPools) {
+      for (const token of pool.core.tokens) {
+        const tokenAddr = token.address.toLowerCase()
+        if (!tokenToPoolsIndex.has(tokenAddr)) {
+          tokenToPoolsIndex.set(tokenAddr, [])
+        }
+        tokenToPoolsIndex.get(tokenAddr)!.push(pool)
+      }
     }
+
+    const uniquePoolsSet = new Set<ValidOrUpdatingPoolTracker>()
+
+    for (const [token0, token1] of tokenPairs) {
+      const token0Addr = token0.address.toLowerCase()
+      const token1Addr = token1.address.toLowerCase()
+
+      const poolsWithToken0 = tokenToPoolsIndex.get(token0Addr) || []
+
+      for (const pool of poolsWithToken0) {
+        const hasToken1 = pool.core.tokens.some(
+          (t) => t.address.toLowerCase() === token1Addr,
+        )
+        if (hasToken1) {
+          uniquePoolsSet.add(pool)
+        }
+      }
+    }
+
+    const prefetched = Array.from(uniquePoolsSet).flatMap(({ core, factory }) =>
+      this.getPoolCodes(core, factory.provider),
+    )
 
     logger.debug(
       `BalancerV2 (ComposableStable): getPrefetchedPoolsForTokenPairs eligible pools pools ${prefetched.length}`,
@@ -760,7 +783,7 @@ export abstract class BalancerV2ExtractorPoolBase<
       })
   }
 
-  private getPoolTracker(poolAddress: Address): PoolTracker | undefined {
+  protected getPoolTracker(poolAddress: Address): PoolTracker | undefined {
     return this.poolMap.get(poolAddress)
   }
 
@@ -769,30 +792,31 @@ export abstract class BalancerV2ExtractorPoolBase<
     const startTime = performance.now()
     if (this.tokenManager.tokens.size === 0)
       await this.tokenManager.addCachedTokens()
-
     // Add cached pools to watching
     const cachedPools: Set<string> = new Set()
     const cachedRecords = await this.poolPermanentCache.getAllRecords()
-    const promises = cachedRecords.map(async (r) => {
-      if (this.isValidCachedPoolRecord(r)) {
-        if (cachedPools.has(r.address.toLowerCase())) return
-        cachedPools.add(r.address.toLowerCase())
-        try {
-          await this.addPool(r, this.factoryMap.get(r.vault)!)
-        } catch (e) {
-          logger.extractorError(
-            `${this.logPrefix}: Pool ${r.address} reading from cache failed`,
-            e,
-          )
-          return
+    this.addPools(
+      cachedRecords.reduce<
+        {
+          poolCoreMetadata: PoolCoreMetadata
+          factory: FactoryBalancerV2
+        }[]
+      >((acc, r) => {
+        const addressLower = r.address.toLowerCase()
+        if (this.isValidCachedPoolRecord(r) && !cachedPools.has(addressLower)) {
+          cachedPools.add(addressLower)
+          acc.push({
+            poolCoreMetadata: r,
+            factory: this.factoryMap.get(r.vault)!,
+          })
         }
-      }
-    })
+        return acc
+      }, []),
+    )
 
     logger.info(
       `${this.logPrefix}: ${cachedPools.size} pools were taken from cache`,
     )
-    await Promise.allSettled(promises)
     logger.extractorInfo(
       `${this.logPrefix}: BalancerV2Extractor is started and ready(${Math.round(
         performance.now() - startTime,
@@ -801,70 +825,88 @@ export abstract class BalancerV2ExtractorPoolBase<
     this.started = true
   }
 
-  private async addPool(
-    poolCoreMetadata: PoolCoreMetadata,
-    factory: FactoryBalancerV2,
+  private async addPools(
+    pools: {
+      poolCoreMetadata: PoolCoreMetadata
+      factory: FactoryBalancerV2
+    }[],
   ) {
-    let poolTracker = this.getPoolTracker(poolCoreMetadata.address)
+    const poolsToAdd: {
+      poolCoreMetadata: PoolCoreMetadata
+      factory: FactoryBalancerV2
+    }[] = []
 
-    if (
-      poolTracker &&
-      ![PoolStatus.NoPool, PoolStatus.IgnorePool].includes(poolTracker.status)
-    ) {
-      return
-    }
+    pools
+      .map((p) => ({
+        poolTracker: this.getPoolTracker(p.poolCoreMetadata.address),
+        ...p,
+      }))
+      .forEach(({ poolTracker, poolCoreMetadata, factory }) => {
+        if (
+          !poolTracker ||
+          PoolStatus.NoPool === poolTracker.status ||
+          PoolStatus.IgnorePool === poolTracker.status
+        ) {
+          poolsToAdd.push({
+            poolCoreMetadata,
+            factory,
+          })
+          this.poolMap.set(poolCoreMetadata.address, {
+            status: PoolStatus.AddingPool,
+            factory,
+            address: poolCoreMetadata.address,
+            deltaEntries: [],
+            swapEntries: [],
+          })
+        }
+      })
 
-    this.poolMap.set(poolCoreMetadata.address, {
-      status: PoolStatus.AddingPool,
-      factory,
-      address: poolCoreMetadata.address,
-      deltaEntries: [],
-      swapEntries: [],
-    })
-
-    const [poolOnChainDataErr, poolOnChainData] = await this.queryOnChainData(
-      poolCoreMetadata.address,
-      factory,
+    const [poolOnChainDataErr, poolsResultsMap] = await this.queryOnChainData(
+      poolsToAdd.map((p) => ({
+        poolAddress: p.poolCoreMetadata.address,
+        factory: p.factory,
+      })),
     )
 
     if (poolOnChainDataErr) {
       logger.warning(
-        `${this.logPrefix}: Pool error-${poolCoreMetadata.address} on addPool`,
+        `${this.logPrefix}: Pool error on addPools`,
         poolOnChainDataErr,
       )
       return
     }
 
-    if (!poolOnChainData) {
-      logger.warning(
-        `${this.logPrefix}: Pool not found-${poolCoreMetadata.address} on addPool`,
-        undefined,
-      )
+    if (!poolsResultsMap.size) {
+      logger.warning(`${this.logPrefix}: No pools found on addPools`, undefined)
       return
     }
 
-    const { blockNumber: latestBlock, ...onChainData } = poolOnChainData
+    poolsResultsMap.values().forEach((poolData, index) => {
+      if (!poolData) return
+      const { blockNumber: latestBlock, ...onChainData } = poolData
 
-    poolTracker = this.getPoolTracker(poolCoreMetadata.address)
+      const poolTracker = this.getPoolTracker(
+        poolsToAdd[index].poolCoreMetadata.address,
+      )
+      if (poolTracker?.status !== PoolStatus.AddingPool) return
 
-    if (poolTracker?.status !== PoolStatus.AddingPool) return
+      this.poolMap.set(poolTracker.address, {
+        status: PoolStatus.ValidPool,
+        latestSnapshotBlock: latestBlock,
+        core: this.createPoolCore(onChainData as unknown as ConstParams),
+        factory: poolTracker.factory,
+        address: poolTracker.address,
+      })
+      this.poolPermanentCache.add({
+        vault: toLowerCaseAddress(poolTracker.factory.vault),
+        address: toLowerCaseAddress(poolTracker.address),
+        poolType: this.poolType,
+      })
 
-    this.poolMap.set(poolCoreMetadata.address, {
-      status: PoolStatus.ValidPool,
-      latestSnapshotBlock: latestBlock,
-      core: this.createPoolCore(onChainData as unknown as ConstParams),
-      factory,
-      address: poolCoreMetadata.address,
+      logger.extractorInfo(
+        `BalancerV2: Pool added from cache ${this.poolType} ${poolTracker.address} ${onChainData.tokens.map((t) => t.symbol).join(', ')} ${this.poolType}`,
+      )
     })
-    this.poolPermanentCache.add({
-      vault: toLowerCaseAddress(factory.vault),
-      address: toLowerCaseAddress(poolCoreMetadata.address),
-      poolType: poolCoreMetadata.poolType,
-    })
-
-    logger.extractorInfo(
-      `BalancerV2: Pool added from cache ${poolCoreMetadata.poolType} ${poolCoreMetadata.address} ${onChainData.tokens.map((t) => t.symbol).join(', ')} ${poolCoreMetadata.poolType}`,
-    )
   }
 
   private async getFetchingPoolsForTokenPairs(
@@ -893,37 +935,52 @@ export abstract class BalancerV2ExtractorPoolBase<
       )
     }
 
-    const eligiblePoolsMetadata: {
+    const tokenToPoolsIndex = new AddressMap<
+      Array<{
+        poolMetadata: PoolSubgraphData
+        factory: FactoryBalancerV2
+      }>
+    >()
+
+    for (const { poolsMetadataResult, factory } of allPoolsMetadata) {
+      if (!this.factoryMap.has(factory.vault)) continue
+
+      for (const poolMetadata of poolsMetadataResult[1]!) {
+        for (const token of poolMetadata.tokens) {
+          if (!tokenToPoolsIndex.has(token.address)) {
+            tokenToPoolsIndex.set(token.address, [])
+          }
+          tokenToPoolsIndex.get(token.address)!.push({
+            poolMetadata,
+            factory,
+          })
+        }
+      }
+    }
+
+    const eligiblePoolsMap = new AddressMap<{
       poolMetadata: PoolSubgraphData
       factory: FactoryBalancerV2
-    }[] = []
-    for (let [token0, token1] of tokenPairs) {
-      ;[token0, token1] = token0.sortsBefore(token1)
-        ? [token0, token1]
-        : [token1, token0]
+    }>()
 
-      for (const { poolsMetadataResult, factory } of allPoolsMetadata) {
-        for (const poolMetadata of poolsMetadataResult[1]!) {
-          if (
-            poolMetadata.tokens.some(({ address }) =>
-              isAddressEqual(address, token0.address),
-            ) &&
-            poolMetadata.tokens.some(({ address }) =>
-              isAddressEqual(address, token1.address),
-            ) &&
-            this.factoryMap.has(factory.vault)
-          ) {
-            eligiblePoolsMetadata.push({
-              poolMetadata,
-              factory,
-            })
+    for (const [token0, token1] of tokenPairs) {
+      const poolsWithToken0 = tokenToPoolsIndex.get(token0.address) || []
+
+      for (const poolEntry of poolsWithToken0) {
+        const hasToken1 = poolEntry.poolMetadata.tokens.some(({ address }) =>
+          isAddressEqual(address, token1.address),
+        )
+        if (hasToken1) {
+          if (!eligiblePoolsMap.has(poolEntry.poolMetadata.address)) {
+            eligiblePoolsMap.set(poolEntry.poolMetadata.address, poolEntry)
             logger.debug(
-              `BalancerV2 (ComposableStable): getFetchingPoolsForTokenPairs eligible pool ${poolMetadata.address} for ${factory.provider}`,
+              `BalancerV2 (ComposableStable): getFetchingPoolsForTokenPairs eligible pool ${poolEntry.poolMetadata.address} for ${poolEntry.factory.provider}`,
             )
           }
         }
       }
     }
+    const eligiblePoolsMetadata = Array.from(eligiblePoolsMap.values())
 
     eligiblePoolsMetadata.forEach(({ poolMetadata, factory }) => {
       this.poolMap.set(poolMetadata.address, {
@@ -935,16 +992,36 @@ export abstract class BalancerV2ExtractorPoolBase<
       })
     })
 
-    const poolsWithData = await Promise.all(
-      eligiblePoolsMetadata.map(async ({ poolMetadata, factory }) => {
-        const [err, poolData] = await this.queryOnChainData(
-          poolMetadata.address,
-          factory,
-        )
-        if (err || !poolData) {
+    const poolsToFetch = eligiblePoolsMetadata.map(
+      ({ poolMetadata, factory }) => ({
+        poolAddress: poolMetadata.address,
+        factory,
+      }),
+    )
+
+    const [batchErr, batchResults] = await this.queryOnChainData(poolsToFetch)
+
+    if (batchErr) {
+      logger.warning(
+        `${this.logPrefix}: Batch query error on getFetchingPoolsForTokenPairs`,
+        batchErr,
+      )
+      eligiblePoolsMetadata.forEach(({ poolMetadata }) => {
+        this.poolMap.set(poolMetadata.address, {
+          status: PoolStatus.NoPool,
+        })
+      })
+      return []
+    }
+
+    const poolsWithData = eligiblePoolsMetadata.map(
+      ({ poolMetadata, factory }) => {
+        const poolData = batchResults.get(poolMetadata.address)
+
+        if (!poolData) {
           logger.warning(
             `${this.logPrefix}: Pool error-${poolMetadata.address} on getFetchingPoolsForTokenPairs`,
-            err,
+            undefined,
           )
           this.poolMap.set(poolMetadata.address, {
             status: PoolStatus.NoPool,
@@ -960,7 +1037,7 @@ export abstract class BalancerV2ExtractorPoolBase<
           poolData,
           factory,
         }
-      }),
+      },
     )
 
     const poolTrackers = poolsWithData
@@ -1012,5 +1089,32 @@ export abstract class BalancerV2ExtractorPoolBase<
       })
       .filter((p) => !!p)
       .flat()
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size)
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const status = PoolStatus[pool.status]
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

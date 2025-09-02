@@ -19,6 +19,7 @@ import {
   type ReadContractReturnType,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '..'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { OBReaderAbi } from '../OBReader.abi'
 import { CURVE_STABLE_POOL_NG_FACTORY_ABI } from './abis/CurveStablePoolNGFactory.abi'
 import {
@@ -55,6 +56,9 @@ export class CurveStableExtractor {
   // Key is the pool address
   pools = new AddressMap<CurveStablePoolState>()
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('CurveStableExtractor')
 
   constructor(
     client: PublicClient,
@@ -598,5 +602,37 @@ export class CurveStableExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.pools.size, {
+      stablePoolFactory: this.factory.stablePoolFactory,
+      OBReader: this.OBReader,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByTokenCount = Array.from(this.pools.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const tokenCount = pool.core.tokens.length
+      const key = `${tokenCount}-token-pools`
+      acc[key] = (acc[key] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.pools.size,
+      poolsByTokenCount,
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

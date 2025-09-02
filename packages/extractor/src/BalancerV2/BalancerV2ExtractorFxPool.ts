@@ -170,259 +170,6 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
     return 'eventKnown'
   }
 
-  protected async queryOnChainData(
-    poolAddress: Address,
-    factory: FactoryBalancerV2,
-  ): SafePromise<
-    (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined
-  > {
-    const [poolIdErr, poolId] = await safeReliableTry(() =>
-      this.client.readContract({
-        address: poolAddress,
-        abi: BALANCERV2_BASE_POOL_ABI,
-        functionName: 'getPoolId',
-      }),
-    )
-
-    if (poolIdErr) {
-      return safeError(poolIdErr)
-    }
-
-    const [poolTokensErr, poolTokensResult] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        contracts: [
-          {
-            address: factory.vault,
-            abi: BALANCERV2_VAULT_ABI,
-            functionName: 'getPoolTokens',
-            args: [poolId],
-          },
-        ],
-      }),
-    )
-
-    if (poolTokensErr) return safeError(poolTokensErr)
-    const { blockNumber, results: poolTokensData } = poolTokensResult
-    let [tokens, [...reserves]] = poolTokensData[0]
-
-    logger.debug('Successfully fetched vault poolTokens', {
-      tokens,
-      reserves,
-      blockNumber,
-    })
-
-    if (tokens.length !== 2) {
-      logger.error(
-        `${this.logPrefix}: Fx pool token count different than expected`,
-      )
-      return safeResult(undefined)
-    }
-
-    const [fxPoolErr, fxPoolResponse] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        blockNumber,
-        contracts: [
-          {
-            address: poolAddress,
-            abi: FX_POOL_ABI,
-            functionName: 'curve',
-          },
-          {
-            address: poolAddress,
-            abi: FX_POOL_ABI,
-            functionName: 'assimilator',
-            args: [tokens[0]],
-          },
-          {
-            address: poolAddress,
-            abi: FX_POOL_ABI,
-            functionName: 'assimilator',
-            args: [tokens[1]],
-          },
-          {
-            address: poolAddress,
-            abi: FX_POOL_ABI,
-            functionName: 'derivatives',
-            args: [0n],
-          },
-          {
-            address: poolAddress,
-            abi: FX_POOL_ABI,
-            functionName: 'derivatives',
-            args: [1n],
-          },
-        ],
-      }),
-    )
-
-    if (fxPoolErr) return safeError(fxPoolErr)
-
-    const { results: fxPoolResults } = fxPoolResponse
-    const [
-      [...curve],
-      baseAssimilator,
-      quoteAssimilator,
-      baseToken,
-      quoteToken,
-    ] = fxPoolResults
-
-    logger.debug('Successfully fetched curve and assimilator', {
-      curve,
-      baseAssimilator,
-      quoteAssimilator,
-    })
-
-    if (!baseAssimilator || !quoteAssimilator) {
-      logger.info(`${this.logPrefix}: Assimilator not found-${poolId}`)
-      return safeResult(undefined)
-    }
-
-    if (!baseToken || !quoteToken) {
-      logger.info(`${this.logPrefix}: Derivatives not found-${poolId}`)
-      return safeResult(undefined)
-    }
-
-    const baseTokenIndex = tokens.findIndex((t) => isAddressEqual(t, baseToken))
-    const quoteTokenIndex = tokens.findIndex((t) =>
-      isAddressEqual(t, quoteToken),
-    )
-
-    if (baseTokenIndex === -1 || quoteTokenIndex === -1) {
-      logger.warning(`${this.logPrefix}: FX pool could derivatives don't match`)
-      return safeResult(undefined)
-    }
-
-    if (quoteTokenIndex === 0 && baseTokenIndex === 1) {
-      // we need to shuffle them so quoteToken is always on the second position
-      tokens = [tokens[1], tokens[0]]
-      reserves = [reserves[1], reserves[0]]
-    }
-
-    const knownTokens = (
-      await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
-    )
-      .map((t) => t?.toRToken)
-      .filter((kt) => !!kt)
-
-    if (knownTokens.length !== tokens.length) {
-      logger.warning(`${this.logPrefix}: FX pool could not find all tokens`)
-      return safeResult(undefined)
-    }
-
-    if (!curve) {
-      logger.info(`${this.logPrefix}: Curve not found-${poolId}`)
-      return safeResult(undefined)
-    }
-
-    const [alpha, beta, delta, epsilon, lambda] = curve
-
-    logger.debug('Greeks: ', {
-      alpha,
-      beta,
-      delta,
-      epsilon,
-      lambda,
-    })
-
-    const [oraclesErr, oraclesResponse] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        blockNumber,
-        contracts: [
-          {
-            address: baseAssimilator,
-            abi: ASSIMILATOR_ABI,
-            functionName: 'oracle',
-          },
-          {
-            address: quoteAssimilator,
-            abi: ASSIMILATOR_ABI,
-            functionName: 'oracle',
-          },
-        ],
-      }),
-    )
-
-    if (oraclesErr) return safeError(oraclesErr)
-
-    const { results: oracles } = oraclesResponse
-    const [baseOracle, quoteOracle] = oracles
-
-    logger.debug('Successfully fetched oracles', { baseOracle, quoteOracle })
-
-    const [oraclesDataErr, oraclesDataResponse] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        blockNumber,
-        contracts: [
-          {
-            address: baseOracle,
-            abi: ORACLE_ABI,
-            functionName: 'latestRoundData',
-          },
-          {
-            address: quoteOracle,
-            abi: ORACLE_ABI,
-            functionName: 'latestRoundData',
-          },
-          {
-            address: baseOracle,
-            abi: ORACLE_ABI,
-            functionName: 'decimals',
-          },
-          {
-            address: quoteOracle,
-            abi: ORACLE_ABI,
-            functionName: 'decimals',
-          },
-        ],
-      }),
-    )
-
-    if (oraclesDataErr) return safeError(oraclesDataErr)
-
-    const { results: oraclesData } = oraclesDataResponse
-    const [
-      [...[, baseAnswer]],
-      [...[, quoteAnswer]],
-      baseDecimals,
-      quoteDecimals,
-    ] = oraclesData
-
-    logger.debug('Successfully fetched oracles data', {
-      baseAnswer,
-      quoteAnswer,
-      baseDecimals,
-      quoteDecimals,
-    })
-
-    await this.registerOracleAggregators(
-      tokens[0],
-      tokens[1],
-      baseOracle,
-      quoteOracle,
-      blockNumber,
-    )
-
-    return safeResult({
-      fee: 0n,
-      blockNumber: Number(blockNumber),
-      vault: factory.vault,
-      tokens: knownTokens,
-      poolId,
-      reserves,
-      alpha,
-      beta,
-      lambda,
-      delta,
-      epsilon,
-      tokenFxOracleDecimals: [baseDecimals, quoteDecimals],
-      tokenLatestFxPrices: [baseAnswer, quoteAnswer],
-    })
-  }
-
   async registerOracleAggregators(
     baseToken: Address,
     quoteToken: Address,
@@ -640,5 +387,388 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
       delta: BalV2FXPoolCore.convertFromQ64Math(params.delta),
       epsilon: BalV2FXPoolCore.convertFromQ64Math(params.epsilon),
     })
+  }
+
+  protected async queryOnChainData(
+    pools: Array<{ poolAddress: Address; factory: FactoryBalancerV2 }>,
+  ): SafePromise<
+    Map<
+      Address,
+      (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined
+    >
+  > {
+    if (pools.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [poolIdErr, poolIdsResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        contracts: pools.map(({ poolAddress }) => ({
+          address: poolAddress,
+          abi: BALANCERV2_BASE_POOL_ABI,
+          functionName: 'getPoolId' as const,
+        })),
+      }),
+    )
+
+    if (poolIdErr) {
+      return safeError(poolIdErr)
+    }
+
+    const { blockNumber, results: poolIdsResults } = poolIdsResponse
+
+    const allValidPools = pools.map(({ poolAddress, factory }, index) => ({
+      poolAddress,
+      factory,
+      poolId: poolIdsResults[index],
+      index,
+    }))
+
+    if (allValidPools.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [poolTokensErr, poolTokensResult] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        blockNumber,
+        contracts: allValidPools.map(({ factory, poolId }) => ({
+          address: factory.vault,
+          abi: BALANCERV2_VAULT_ABI,
+          functionName: 'getPoolTokens' as const,
+          args: [poolId],
+        })),
+      }),
+    )
+
+    if (poolTokensErr) {
+      return safeError(poolTokensErr)
+    }
+
+    const { results: poolTokensData } = poolTokensResult
+
+    const validPoolsWithTokens: Array<{
+      poolAddress: Address
+      factory: FactoryBalancerV2
+      poolId: `0x${string}`
+      tokens: readonly Address[]
+      reserves: readonly bigint[]
+    }> = []
+
+    allValidPools.forEach((pool, index) => {
+      const poolTokensResult = poolTokensData[index] as readonly [
+        readonly Address[],
+        readonly bigint[],
+        bigint,
+      ]
+      if (poolTokensResult) {
+        const [tokens, reserves] = poolTokensResult
+        if (tokens.length === 2) {
+          validPoolsWithTokens.push({
+            ...pool,
+            tokens,
+            reserves,
+          })
+        } else {
+          logger.error(
+            `${this.logPrefix}: Fx pool token count different than expected for ${pool.poolAddress}`,
+          )
+        }
+      }
+    })
+
+    if (validPoolsWithTokens.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [fxPoolErr, fxPoolResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        blockNumber,
+        batchSize: this.multicallBatchSize,
+        contracts: validPoolsWithTokens.flatMap(({ poolAddress, tokens }) => [
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'curve' as const,
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'assimilator' as const,
+            args: [tokens[0]],
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'assimilator' as const,
+            args: [tokens[1]],
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'derivatives' as const,
+            args: [0n],
+          },
+          {
+            address: poolAddress,
+            abi: FX_POOL_ABI,
+            functionName: 'derivatives' as const,
+            args: [1n],
+          },
+        ]),
+      }),
+    )
+
+    if (fxPoolErr) {
+      return safeError(fxPoolErr)
+    }
+
+    const { results: fxPoolResults } = fxPoolResponse
+
+    const validPoolsWithFxData: Array<{
+      poolAddress: Address
+      factory: FactoryBalancerV2
+      poolId: `0x${string}`
+      tokens: Address[]
+      reserves: bigint[]
+      curve: readonly bigint[]
+      baseAssimilator: Address
+      quoteAssimilator: Address
+    }> = []
+
+    validPoolsWithTokens.forEach((pool, poolIndex) => {
+      const baseIndex = poolIndex * 5
+      const curve = fxPoolResults[baseIndex] as readonly bigint[]
+      const baseAssimilator = fxPoolResults[baseIndex + 1] as Address
+      const quoteAssimilator = fxPoolResults[baseIndex + 2] as Address
+      const baseToken = fxPoolResults[baseIndex + 3] as Address
+      const quoteToken = fxPoolResults[baseIndex + 4] as Address
+
+      if (!baseAssimilator || !quoteAssimilator || !baseToken || !quoteToken) {
+        return
+      }
+
+      const baseTokenIndex = pool.tokens.findIndex((t) =>
+        isAddressEqual(t, baseToken),
+      )
+      const quoteTokenIndex = pool.tokens.findIndex((t) =>
+        isAddressEqual(t, quoteToken),
+      )
+
+      if (baseTokenIndex === -1 || quoteTokenIndex === -1) {
+        logger.warning(`${this.logPrefix}: FX pool derivatives don't match`)
+        return
+      }
+
+      let finalTokens = [...pool.tokens]
+      let finalReserves = [...pool.reserves]
+
+      if (quoteTokenIndex === 0 && baseTokenIndex === 1) {
+        finalTokens = [pool.tokens[1], pool.tokens[0]]
+        finalReserves = [pool.reserves[1], pool.reserves[0]]
+      }
+
+      validPoolsWithFxData.push({
+        poolAddress: pool.poolAddress,
+        factory: pool.factory,
+        poolId: pool.poolId,
+        tokens: finalTokens,
+        reserves: finalReserves,
+        curve,
+        baseAssimilator,
+        quoteAssimilator,
+      })
+    })
+
+    if (validPoolsWithFxData.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [oraclesErr, oraclesResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        blockNumber,
+        contracts: validPoolsWithFxData.flatMap(
+          ({ baseAssimilator, quoteAssimilator }) => [
+            {
+              address: baseAssimilator,
+              abi: ASSIMILATOR_ABI,
+              functionName: 'oracle' as const,
+            },
+            {
+              address: quoteAssimilator,
+              abi: ASSIMILATOR_ABI,
+              functionName: 'oracle' as const,
+            },
+          ],
+        ),
+      }),
+    )
+
+    if (oraclesErr) {
+      return safeError(oraclesErr)
+    }
+
+    const { results: oracleResults } = oraclesResponse
+
+    const allOracleData: Array<{
+      poolIndex: number
+      baseOracle: Address
+      quoteOracle: Address
+    }> = []
+
+    validPoolsWithFxData.forEach((_, poolIndex) => {
+      const baseOracle = oracleResults[poolIndex * 2]
+      const quoteOracle = oracleResults[poolIndex * 2 + 1]
+
+      if (baseOracle && quoteOracle) {
+        allOracleData.push({
+          poolIndex,
+          baseOracle,
+          quoteOracle,
+        })
+      }
+    })
+
+    const allTokensSet = new Set<Address>()
+    for (const pool of validPoolsWithFxData) {
+      for (const token of pool.tokens) {
+        allTokensSet.add(token)
+      }
+    }
+
+    const uniqueTokens = Array.from(allTokensSet)
+    const tokenResults = await Promise.all(
+      uniqueTokens.map((t) => this.tokenManager.findToken(t)),
+    )
+
+    const tokenMap = new AddressMap<
+      NonNullable<(typeof tokenResults)[0]>['toRToken']
+    >()
+    uniqueTokens.forEach((addr, i) => {
+      const token = tokenResults[i]
+      if (token?.toRToken) {
+        tokenMap.set(addr, token.toRToken)
+      }
+    })
+
+    const [oraclesDataErr, oraclesDataResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        blockNumber,
+        contracts: allOracleData.flatMap(({ baseOracle, quoteOracle }) => [
+          {
+            address: baseOracle,
+            abi: ORACLE_ABI,
+            functionName: 'latestRoundData' as const,
+          },
+          {
+            address: quoteOracle,
+            abi: ORACLE_ABI,
+            functionName: 'latestRoundData' as const,
+          },
+          {
+            address: baseOracle,
+            abi: ORACLE_ABI,
+            functionName: 'decimals' as const,
+          },
+          {
+            address: quoteOracle,
+            abi: ORACLE_ABI,
+            functionName: 'decimals' as const,
+          },
+        ]),
+      }),
+    )
+
+    if (oraclesDataErr) {
+      return safeError(oraclesDataErr)
+    }
+
+    const { results: oraclesDataResults } = oraclesDataResponse
+
+    const resultMap = new AddressMap<
+      (BalV2FXPoolCoreConstructorParams & { blockNumber: number }) | undefined
+    >()
+
+    for (let i = 0; i < allOracleData.length; i++) {
+      const { poolIndex } = allOracleData[i]
+      const pool = validPoolsWithFxData[poolIndex]
+      if (!pool) continue
+
+      const baseIndex = i * 4
+      const baseLatestRoundData = oraclesDataResults[baseIndex] as readonly [
+        bigint,
+        bigint,
+        bigint,
+        bigint,
+        bigint,
+      ]
+      const quoteLatestRoundData = oraclesDataResults[
+        baseIndex + 1
+      ] as readonly [bigint, bigint, bigint, bigint, bigint]
+      const baseDecimals = oraclesDataResults[baseIndex + 2] as number
+      const quoteDecimals = oraclesDataResults[baseIndex + 3] as number
+
+      if (!baseLatestRoundData || !quoteLatestRoundData) {
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      const [, baseAnswer] = baseLatestRoundData
+      const [, quoteAnswer] = quoteLatestRoundData
+
+      const knownTokens = pool.tokens
+        .map((t) => tokenMap.get(t))
+        .filter((t) => !!t)
+      if (knownTokens.length !== pool.tokens.length) {
+        logger.warning(`${this.logPrefix}: FX pool could not find all tokens`)
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      if (!pool.curve) {
+        logger.info(`${this.logPrefix}: Curve not found-${pool.poolId}`)
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      const [alpha, beta, delta, epsilon, lambda] = pool.curve
+
+      resultMap.set(pool.poolAddress, {
+        fee: 0n,
+        blockNumber: Number(blockNumber),
+        vault: pool.factory.vault,
+        tokens: knownTokens,
+        poolId: pool.poolId,
+        reserves: [...pool.reserves],
+        alpha,
+        beta,
+        lambda,
+        delta,
+        epsilon,
+        tokenFxOracleDecimals: [baseDecimals, quoteDecimals],
+        tokenLatestFxPrices: [baseAnswer, quoteAnswer],
+      })
+
+      const oracleData = allOracleData[i]
+      if (oracleData) {
+        await this.registerOracleAggregators(
+          pool.tokens[0],
+          pool.tokens[1],
+          oracleData.baseOracle,
+          oracleData.quoteOracle,
+          blockNumber,
+        )
+      }
+    }
+
+    return safeResult(resultMap)
   }
 }

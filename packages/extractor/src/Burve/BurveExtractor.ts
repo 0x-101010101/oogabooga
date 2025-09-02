@@ -29,6 +29,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { iDolomiteMarginAbi } from './abi/IDolomiteMarginAbi'
 import {
   iBurveMultiEventsAbi,
@@ -47,6 +48,7 @@ export class BurveExtractor {
   readonly factory: FactoryBurve
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('BurveExtractor')
 
   multiPoolMetadatas: MultiPoolMetadataWithBlock[] = []
   multiPools: AddressMap<MultiPool> = new AddressMap()
@@ -650,5 +652,48 @@ export class BurveExtractor {
     }
 
     return 'eventKnown'
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.multiPools.size
+    const metadataCount = this.multiPoolMetadatas.length
+    const totalClosures = Array.from(this.multiPools.values()).reduce(
+      (sum, pool) => sum + pool.closures.size,
+      0,
+    )
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      metadataCount,
+      totalClosures,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const totalTokens = Array.from(this.multiPools.values()).reduce(
+      (sum, pool) => sum + pool.metadata.tokens.length,
+      0,
+    )
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.multiPools.size,
+      { active: this.multiPools.size },
+      {
+        metadataCount: this.multiPoolMetadatas.length,
+        totalTokens,
+        totalClosures: Array.from(this.multiPools.values()).reduce(
+          (sum, pool) => sum + pool.closures.size,
+          0,
+        ),
+        started: this.started,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

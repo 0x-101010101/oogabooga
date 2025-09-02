@@ -14,6 +14,7 @@ import {
 import type { EventType } from '../Bex/types.js'
 import type { IExtractor } from '../IExtractor.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import type { TokenManager } from '../TokenManager.js'
 import { PoolABI } from './abi/PoolAbi.js'
 import { type WoofiApiResponse, woofiApiResponseSchema } from './schema.js'
@@ -30,6 +31,9 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
   public started = false
   public lastUpdateTime = 0
   public initialSyncBlock: number | null = null
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('WoofiExtractor')
 
   /// @param client
   /// @param factories list of supported factories
@@ -408,5 +412,39 @@ export class WoofiExtractor implements IExtractor<WooFiPoolCode> {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.tokenState.size)
+  }
+
+  getDetailedMemoryAnalysis() {
+    const tokensByFeasibility = Array.from(this.tokenState.values()).reduce(
+      (acc, tokenState) => {
+        const feasibility = tokenState.woFeasible ? 'feasible' : 'not_feasible'
+        const hasReserve =
+          tokenState.reserve > 0n ? 'has_reserve' : 'no_reserve'
+        const status = `${feasibility}_${hasReserve}`
+        acc[status] = (acc[status] || 0) + 1
+        return acc
+      },
+      {} as Record<string, number>,
+    )
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.tokenState.size,
+      tokensByFeasibility,
+      {
+        totalPoolCodes: this.getCurrentPoolCodes().length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

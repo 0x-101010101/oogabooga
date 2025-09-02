@@ -1,4 +1,5 @@
 import {
+  AddressMap,
   multicallWithBlock,
   type SafePromise,
   safeError,
@@ -290,160 +291,6 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     )
   }
 
-  protected async queryOnChainData(
-    poolAddress: Address,
-    factory: FactoryBalancerV2,
-  ): SafePromise<
-    | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
-    | undefined
-  > {
-    const [poolIdErr, poolId] = await safeReliableTry(() =>
-      this.client.readContract({
-        address: poolAddress,
-        abi: BALANCERV2_BASE_POOL_ABI,
-        functionName: 'getPoolId',
-      }),
-    )
-
-    if (poolIdErr) {
-      return safeError(poolIdErr)
-    }
-
-    const [resultsErr, resultsResponse] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        contracts: [
-          {
-            address: factory.vault,
-            abi: BALANCERV2_VAULT_ABI,
-            functionName: 'getPoolTokens',
-            args: [poolId],
-          },
-          {
-            address: poolAddress,
-            abi: BALANCERV2_BASE_POOL_ABI,
-            functionName: 'getSwapFeePercentage',
-          },
-          {
-            address: poolAddress,
-            abi: COMPOSABLE_STABLE_POOL_ABI,
-            functionName: 'getAmplificationParameter',
-          },
-        ],
-      }),
-    )
-
-    if (resultsErr) {
-      return safeError(resultsErr)
-    }
-
-    const { blockNumber, results: resultsData } = resultsResponse
-    const [
-      [tokens, [...balances]],
-      swapFeePercentage,
-      [
-        amplificationParameterValue,
-        amplificationParameterChange,
-        amplificationParameterPrecision,
-      ],
-    ] = resultsData
-
-    // Pool not found
-    if (!amplificationParameterValue || !amplificationParameterPrecision) {
-      logger.info(`${this.logPrefix}: Pool not found-${poolId}`)
-      return safeResult(undefined)
-    }
-
-    let startAmplificationChangeTime = 0n
-    let startAmplificationValue = 0n
-    let endAmplificationChangeTime = 0n
-    let endAmplificationValue = amplificationParameterValue
-
-    if (amplificationParameterChange) {
-      // we need to fetch the prerequisite data for the amp value calculation
-      const [amplificationPackedDataErr, amplificationPackedDataData] =
-        await safeReliableTry(() =>
-          this.client.getStorageAt({
-            address: poolAddress,
-            slot: toHex(this.PACKED_AMPLIFICATION_DATA_SLOT),
-          }),
-        )
-
-      if (amplificationPackedDataErr)
-        return safeError(amplificationPackedDataErr)
-
-      const { startTime, endTime, endValue, startValue } =
-        this.getAmplificationData(amplificationPackedDataData as Hex)
-
-      startAmplificationChangeTime = startTime
-      startAmplificationValue = startValue
-      endAmplificationChangeTime = endTime
-      endAmplificationValue = endValue
-    }
-
-    invariant(
-      tokens.length === balances.length,
-      `${this.logPrefix}: Balances length does not match tokens length`,
-    )
-
-    const knownTokens = (
-      await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
-    )
-      .map((t) => t?.toRToken)
-      .filter((kt) => !!kt)
-
-    if (knownTokens.length !== tokens.length) {
-      logger.warning(`${this.logPrefix}: Pool could not find all tokens`)
-      return safeResult(undefined)
-    }
-
-    const [tokenRatesCacheErr, tokenRatesCacheResponse] = await safeReliableTry(
-      () =>
-        multicallWithBlock(this.client, {
-          allowFailure: false,
-          blockNumber,
-          contracts: knownTokens.map(
-            ({ address }) =>
-              ({
-                address: poolAddress,
-                abi: COMPOSABLE_STABLE_POOL_ABI,
-                functionName: 'getTokenRate',
-                args: [address],
-              }) as const,
-          ),
-        }),
-    )
-
-    if (tokenRatesCacheErr) return safeError(tokenRatesCacheErr)
-
-    const { results: tokenRatesCacheData } = tokenRatesCacheResponse
-    const tokenRatesCache: bigint[] = []
-
-    for (const [index, tokenRateCache] of tokenRatesCacheData.entries()) {
-      if (tokenRateCache === undefined)
-        return safeError(
-          new Error(`Token Rate cache not found for ${knownTokens[index]}`),
-        )
-
-      tokenRatesCache.push(tokenRateCache)
-    }
-
-    return safeResult({
-      vault: factory.vault,
-      tokens: knownTokens,
-      poolId,
-      fee: swapFeePercentage,
-      reserves: balances,
-      ampPrecision: amplificationParameterPrecision,
-      startAmplificationChangeTime,
-      startAmplificationValue,
-      endAmplificationChangeTime,
-      endAmplificationValue,
-      blockNumber: Number(blockNumber),
-      tokenRatesCache,
-    })
-  }
-
   protected getPoolCodes(
     core: BalV2PoolCore,
     provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
@@ -479,6 +326,289 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
     params: ComposableStablePoolCoreConstructorParams,
   ): BalV2PoolCore {
     return new ComposableStablePoolCore(params)
+  }
+
+  protected async queryOnChainData(
+    pools: Array<{ poolAddress: Address; factory: FactoryBalancerV2 }>,
+  ): SafePromise<
+    AddressMap<
+      | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
+      | undefined
+    >
+  > {
+    if (pools.length === 0) {
+      return safeResult(new Map())
+    }
+
+    this.takeMemorySnapshot(`batch-query-start-${pools.length}-pools`)
+
+    const allTokensSet = new Set<Address>()
+    const poolsWithBasicData: Array<{
+      poolAddress: Address
+      factory: FactoryBalancerV2
+      poolId: `0x${string}`
+      tokens: readonly Address[]
+      balances: readonly bigint[]
+      fee: bigint
+      ampParams: readonly [bigint, boolean, bigint]
+    }> = []
+
+    const [poolIdErr, poolIdsResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        contracts: pools.map(({ poolAddress }) => ({
+          address: poolAddress,
+          abi: BALANCERV2_BASE_POOL_ABI,
+          functionName: 'getPoolId' as const,
+        })),
+      }),
+    )
+
+    if (poolIdErr) {
+      return safeError(poolIdErr)
+    }
+
+    const blockNumber = poolIdsResponse.blockNumber
+    const { results: poolIdsResults } = poolIdsResponse
+
+    const allValidPools = pools.map(({ poolAddress, factory }, index) => ({
+      poolAddress,
+      factory,
+      poolId: poolIdsResults[index],
+      index,
+    }))
+
+    if (allValidPools.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [basicDataErr, basicDataResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        blockNumber,
+        contracts: allValidPools.flatMap(({ poolAddress, factory, poolId }) => [
+          {
+            address: factory.vault,
+            abi: BALANCERV2_VAULT_ABI,
+            functionName: 'getPoolTokens' as const,
+            args: [poolId],
+          },
+          {
+            address: poolAddress,
+            abi: BALANCERV2_BASE_POOL_ABI,
+            functionName: 'getSwapFeePercentage' as const,
+          },
+          {
+            address: poolAddress,
+            abi: COMPOSABLE_STABLE_POOL_ABI,
+            functionName: 'getAmplificationParameter' as const,
+          },
+        ]),
+      }),
+    )
+
+    if (basicDataErr) {
+      return safeError(basicDataErr)
+    }
+
+    const { results: basicDataResults } = basicDataResponse
+
+    allValidPools.forEach((pool, poolIndex) => {
+      const baseIndex = poolIndex * 3
+      const poolTokensResult = basicDataResults[baseIndex] as readonly [
+        readonly Address[],
+        readonly bigint[],
+        bigint,
+      ]
+      const fee = basicDataResults[baseIndex + 1] as bigint
+      const ampParams = basicDataResults[baseIndex + 2] as readonly [
+        bigint,
+        boolean,
+        bigint,
+      ]
+
+      if (!poolTokensResult || !ampParams) return
+
+      const [tokens, balances] = poolTokensResult
+      for (const t of tokens) {
+        allTokensSet.add(t)
+      }
+
+      poolsWithBasicData.push({
+        poolAddress: pool.poolAddress,
+        factory: pool.factory,
+        poolId: pool.poolId,
+        tokens,
+        balances,
+        fee,
+        ampParams,
+      })
+    })
+
+    const uniqueTokens = Array.from(allTokensSet)
+    const tokenResults = await Promise.all(
+      uniqueTokens.map((t) => this.tokenManager.findToken(t)),
+    )
+
+    const tokenMap = new AddressMap<
+      NonNullable<(typeof tokenResults)[0]>['toRToken']
+    >()
+    uniqueTokens.forEach((addr, i) => {
+      const token = tokenResults[i]
+      if (token?.toRToken) {
+        tokenMap.set(addr, token.toRToken)
+      }
+    })
+
+    const ampChangeContracts: Array<{
+      address: Address
+      poolAddress: Address
+    }> = []
+    for (const pool of poolsWithBasicData) {
+      if (pool.ampParams[1]) {
+        // amplificationParameterChange
+        ampChangeContracts.push({
+          address: pool.poolAddress,
+          poolAddress: pool.poolAddress,
+        })
+      }
+    }
+
+    const ampChangeData = new Map<Address, `0x${string}`>()
+    if (ampChangeContracts.length > 0) {
+      const [ampErr, ampResponse] = await safeReliableTry(() =>
+        Promise.all(
+          ampChangeContracts.map(({ address }) =>
+            this.client.getStorageAt({
+              address,
+              slot: toHex(this.PACKED_AMPLIFICATION_DATA_SLOT),
+            }),
+          ),
+        ),
+      )
+
+      if (!ampErr) {
+        ampChangeContracts.forEach((contract, i) => {
+          const data = ampResponse[i]
+          if (data) {
+            ampChangeData.set(contract.poolAddress, data)
+          }
+        })
+      }
+    }
+
+    const tokenRateContracts: Array<{
+      poolAddress: Address
+      tokenAddress: Address
+      poolIndex: number
+      tokenIndex: number
+    }> = []
+
+    poolsWithBasicData.forEach((pool, poolIndex) => {
+      const knownTokens = pool.tokens
+        .map((t) => tokenMap.get(t))
+        .filter((t) => !!t)
+      if (knownTokens.length === pool.tokens.length) {
+        knownTokens.forEach((token, tokenIndex) => {
+          tokenRateContracts.push({
+            poolAddress: pool.poolAddress,
+            tokenAddress: token.address,
+            poolIndex,
+            tokenIndex,
+          })
+        })
+      }
+    })
+
+    const [tokenRateErr, tokenRateResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: 100,
+        blockNumber,
+        contracts: tokenRateContracts.map(({ poolAddress, tokenAddress }) => ({
+          address: poolAddress,
+          abi: COMPOSABLE_STABLE_POOL_ABI,
+          functionName: 'getTokenRate' as const,
+          args: [tokenAddress],
+        })),
+      }),
+    )
+
+    const tokenRateMap = new AddressMap<bigint[]>()
+    if (!tokenRateErr) {
+      tokenRateContracts.forEach((contract, i) => {
+        const { poolAddress, tokenIndex } = contract
+        if (!tokenRateMap.has(poolAddress)) {
+          tokenRateMap.set(poolAddress, [])
+        }
+        const rates = tokenRateMap.get(poolAddress)!
+        rates[tokenIndex] = tokenRateResponse.results[i]
+      })
+    }
+
+    const resultMap = new AddressMap<
+      | (ComposableStablePoolCoreConstructorParams & { blockNumber: number })
+      | undefined
+    >()
+
+    for (const pool of poolsWithBasicData) {
+      const knownTokens = pool.tokens
+        .map((t) => tokenMap.get(t))
+        .filter((t) => !!t)
+
+      if (knownTokens.length !== pool.tokens.length) {
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      const [ampValue, ampChange, ampPrecision] = pool.ampParams
+      if (!ampValue || !ampPrecision) {
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      let startAmplificationChangeTime = 0n
+      let startAmplificationValue = 0n
+      let endAmplificationChangeTime = 0n
+      let endAmplificationValue = ampValue
+
+      if (ampChange && ampChangeData.has(pool.poolAddress)) {
+        const ampData = this.getAmplificationData(
+          ampChangeData.get(pool.poolAddress) as Hex,
+        )
+        startAmplificationChangeTime = ampData.startTime
+        startAmplificationValue = ampData.startValue
+        endAmplificationChangeTime = ampData.endTime
+        endAmplificationValue = ampData.endValue
+      }
+
+      const tokenRatesCache = [...(tokenRateMap.get(pool.poolAddress) || [])]
+      if (tokenRatesCache.length !== knownTokens.length) {
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      resultMap.set(pool.poolAddress, {
+        vault: pool.factory.vault,
+        tokens: knownTokens,
+        poolId: pool.poolId,
+        fee: pool.fee,
+        reserves: [...pool.balances],
+        ampPrecision,
+        startAmplificationChangeTime,
+        startAmplificationValue,
+        endAmplificationChangeTime,
+        endAmplificationValue,
+        blockNumber: Number(blockNumber),
+        tokenRatesCache,
+      })
+    }
+
+    this.takeMemorySnapshot(`batch-query-end-${pools.length}-pools`)
+
+    return safeResult(resultMap)
   }
 
   protected override patchOnChainData(

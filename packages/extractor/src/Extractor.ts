@@ -196,6 +196,11 @@ export class Extractor {
   gasPriceProvider: GasPriceProvider
   priceWatcher: PythPriceWatcher
   prefetchComplete = false
+  private memorySnapshots: Array<{
+    timestamp: number
+    memory: NodeJS.MemoryUsage
+    label: string
+  }> = []
 
   /// @param client
   /// @param factoriesV2 list of supported V2 factories
@@ -212,6 +217,17 @@ export class Extractor {
     this.debug = Boolean(args.debug)
     this.client = args.client
     this.blockEmitter = new BlockEmitter()
+
+    // Memory monitoring setup
+    if (this.debug) {
+      // Set up periodic memory monitoring
+      setInterval(() => {
+        const memUsage = this.getMemoryUsage()
+        logger.info(
+          `Extractor: Memory - Heap: ${memUsage.heapUsed}MB/${memUsage.heapTotal}MB, RSS: ${memUsage.rss}MB, External: ${memUsage.external}MB`,
+        )
+      }, 60000) // Every minute
+    }
 
     this.multiCallAggregator = new MultiCallAggregator(
       args.client,
@@ -712,6 +728,11 @@ export class Extractor {
     tokensAdditionalSet: Token[],
   ): Promise<void> {
     ++this.requestStartedNum
+
+    if (this.debug) {
+      this.takeMemorySnapshot('prefetch-start')
+    }
+
     try {
       const baseMap = new Map<string, Token>()
       tokensBaseSet.forEach((t) => {
@@ -877,11 +898,19 @@ export class Extractor {
           ).fetching,
         )
       }
+
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
+      if (this.debug) {
+        this.takeMemorySnapshot('prefetch-end')
+        this.logMemoryDiff('prefetch-start', 'prefetch-end')
+      }
     } catch (e) {
       ++this.requestFinishedNum
       ++this.requestFailedNum
+      if (this.debug) {
+        this.takeMemorySnapshot('prefetch-error')
+      }
       throw e
     }
   }
@@ -1450,5 +1479,71 @@ export class Extractor {
       ),
       curveV2: Array.from(this.extractorCurveV2?.getCurrentPoolsState() || []),
     }
+  }
+
+  /*
+  Memory profiling methods for debugging
+  */
+  takeMemorySnapshot(label: string) {
+    if (this.debug) {
+      const memory = process.memoryUsage()
+      this.memorySnapshots.push({
+        timestamp: Date.now(),
+        memory,
+        label,
+      })
+
+      if (this.memorySnapshots.length > 50) {
+        this.memorySnapshots = this.memorySnapshots.slice(-50)
+      }
+
+      logger.info(
+        `Extractor: Memory snapshot '${label}' - Heap: ${Math.round(memory.heapUsed / 1024 / 1024)}MB, RSS: ${Math.round(memory.rss / 1024 / 1024)}MB`,
+      )
+    }
+  }
+
+  logMemoryDiff(startLabel: string, endLabel: string) {
+    if (!this.debug) return
+
+    const start = this.memorySnapshots.find((s) => s.label === startLabel)
+    const end = this.memorySnapshots.find((s) => s.label === endLabel)
+
+    if (!start || !end) return
+
+    const heapDiff = Math.round(
+      (end.memory.heapUsed - start.memory.heapUsed) / 1024 / 1024,
+    )
+    const rssDiff = Math.round(
+      (end.memory.rss - start.memory.rss) / 1024 / 1024,
+    )
+    const externalDiff = Math.round(
+      (end.memory.external - start.memory.external) / 1024 / 1024,
+    )
+
+    logger.info(
+      `Extractor: Memory diff ${startLabel} -> ${endLabel}: Heap: ${heapDiff > 0 ? '+' : ''}${heapDiff}MB, RSS: ${rssDiff > 0 ? '+' : ''}${rssDiff}MB, External: ${externalDiff > 0 ? '+' : ''}${externalDiff}MB`,
+    )
+  }
+
+  getMemoryUsage() {
+    const usage = process.memoryUsage()
+    return {
+      rss: Math.round(usage.rss / 1024 / 1024), // MB
+      heapUsed: Math.round(usage.heapUsed / 1024 / 1024), // MB
+      heapTotal: Math.round(usage.heapTotal / 1024 / 1024), // MB
+      external: Math.round(usage.external / 1024 / 1024), // MB
+      arrayBuffers: Math.round(usage.arrayBuffers / 1024 / 1024), // MB
+    }
+  }
+
+  getMemorySnapshots() {
+    return this.memorySnapshots.map((s) => ({
+      label: s.label,
+      timestamp: s.timestamp,
+      heapUsed: Math.round(s.memory.heapUsed / 1024 / 1024),
+      rss: Math.round(s.memory.rss / 1024 / 1024),
+      external: Math.round(s.memory.external / 1024 / 1024),
+    }))
   }
 }

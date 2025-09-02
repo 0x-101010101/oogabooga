@@ -13,6 +13,7 @@ import {
 } from 'viem'
 import { Counter } from './Counter.js'
 import type { LogFilter2 } from './LogFilter2.js'
+import { MemoryProfiler } from './MemoryProfiler.js'
 import { MultiCallAggregator } from './MulticallAggregator.js'
 import { TokenManager } from './TokenManager.js'
 
@@ -42,6 +43,9 @@ export class BerpExtractor {
   readonly logFilter: LogFilter2
   readonly taskCounter: Counter
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('Berp')
 
   /// @param client
   /// @param factories list of supported factories
@@ -359,5 +363,26 @@ export class BerpExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size)
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = { active: this.poolMap.size }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

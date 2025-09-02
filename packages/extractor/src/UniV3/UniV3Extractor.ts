@@ -20,6 +20,7 @@ import type { Address, Hex, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import { KITTENSWAPV3_FACTORY_ABI } from '../Kittenswap/KittenSwapV3Factory.abi.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import {
@@ -119,6 +120,9 @@ export class UniV3Extractor {
   watchedPools = 0
   started = false
   private readonly ponderUrl: string
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('UniswapV3')
 
   constructor(
     client: PublicClient,
@@ -790,5 +794,47 @@ export class UniV3Extractor {
 
   isStarted() {
     return this.started
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPools: this.watchedPools,
+      poolMapUpdatedCount: this.poolMapUpdated.size,
+      emptyAddressCount: this.emptyAddressSet.size,
+      factoryCount: this.factories.length,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce(
+      (acc, pool) => {
+        const isStable = pool.isStable()
+        const status = isStable ? 'stable' : 'volatile'
+        acc[status] = (acc[status] || 0) + 1
+        return acc
+      },
+      {} as Record<string, number>,
+    )
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        poolMapUpdatedCount: this.poolMapUpdated.size,
+        watchedPools: this.watchedPools,
+        emptyAddressCount: this.emptyAddressSet.size,
+        factoryCount: this.factories.length,
+        otherFactoryPoolCount: this.otherFactoryPoolSet.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

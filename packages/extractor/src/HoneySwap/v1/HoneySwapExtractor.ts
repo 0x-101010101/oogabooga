@@ -12,6 +12,7 @@ import {
 } from 'viem'
 import { Counter } from '../../Counter.js'
 import type { LogFilter2 } from '../../LogFilter2.js'
+import { MemoryProfiler } from '../../MemoryProfiler.js'
 import { MultiCallAggregator } from '../../MulticallAggregator'
 import { TokenManager } from '../../TokenManager'
 import type { FactoryHoneySwap, HoneySwapPoolV1 } from '../types'
@@ -33,6 +34,9 @@ export class HoneySwapExtractor {
   readonly logFilter: LogFilter2
   readonly taskCounter: Counter
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('HoneySwap')
 
   /// @param client
   /// @param factories list of supported factories
@@ -475,5 +479,23 @@ export class HoneySwapExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {})
+  }
+
+  getDetailedMemoryAnalysis() {
+    return this.memoryProfiler.getDetailedMemoryAnalysis(this.poolMap.size, {
+      active: this.poolMap.size,
+    })
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

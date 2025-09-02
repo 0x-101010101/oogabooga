@@ -13,6 +13,7 @@ import { ConstantProductRPool, type RToken } from '@oogabooga/graph/tines'
 import { type Address, decodeEventLog, type Log, type PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { OBReaderAbi } from '../OBReader.abi.js'
 import { PermanentCache } from '../PermanentCache.js'
@@ -66,6 +67,9 @@ export class UniV2Extractor {
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   watchedPools = 0
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('UniswapV2')
 
   /// @param client
   /// @param factories list of supported factories
@@ -765,5 +769,40 @@ export class UniV2Extractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPools: this.watchedPools,
+      poolMapUpdatedCount: this.poolMapUpdated.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const status = PoolStatus[pool.status]
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        poolMapUpdatedCount: this.poolMapUpdated.size,
+        watchedPools: this.watchedPools,
+        factoryCount: this.factories.length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

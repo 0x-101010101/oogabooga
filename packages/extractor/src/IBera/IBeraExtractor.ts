@@ -25,6 +25,7 @@ import type {
   LogFilter2,
   TokenManager,
 } from '../'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { IBeraAbi } from './IBeraAbi'
 import { IBeraEvents } from './IBeraEvents'
 import { IBeraFeeReceivorAbi } from './IBeraFeeReceivorAbi'
@@ -49,6 +50,9 @@ export class IBeraExtractor {
 
   deferredEvents: Map<bigint, EventsPendingPatch> = new Map()
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('IBeraExtractor')
 
   constructor(
     client: PublicClient,
@@ -626,5 +630,40 @@ export class IBeraExtractor {
 
     // Clear the deferred events
     this.deferredEvents.clear()
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(
+      this.poolTracker?.status === PoolStatus.Valid ? 1 : 0,
+      {
+        deferredEventsCount: this.deferredEvents.size,
+      },
+    )
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus =
+      this.poolTracker?.status === PoolStatus.Valid
+        ? {
+            [`deposits:${this.poolTracker.poolCode.pool.deposits > 0n ? 'active' : 'empty'}_totalSupply:${this.poolTracker.poolCode.pool.totalSupply > 0n ? 'active' : 'empty'}`]: 1,
+          }
+        : {}
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolTracker?.status === PoolStatus.Valid ? 1 : 0,
+      poolsByStatus,
+      {
+        deferredEventsCount: this.deferredEvents.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

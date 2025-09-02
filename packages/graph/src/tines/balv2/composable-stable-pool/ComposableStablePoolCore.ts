@@ -34,7 +34,7 @@ export class ComposableStablePoolCore extends BalV2PoolCore {
   endAmplificationChangeTime = 0n
   tokenRatesCache: bigint[] = []
 
-  public invariantCache: bigint | null
+  public invariantCache: bigint | null = null
   constructor({
     vault,
     tokens,

@@ -10,6 +10,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import {
   OrigamiV2EventsAbi,
   OrigamiV2ManagerEventsAbi,
@@ -29,6 +30,9 @@ export class OrigamiV2Extractor {
   readonly factory: FactoryOrigamiV2
 
   vaultState?: OrigamiV2VaultState
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('OrigamiV2Extractor')
 
   constructor(
     client: PublicClient,
@@ -338,5 +342,30 @@ export class OrigamiV2Extractor {
 
   isStarted(): boolean {
     return this.vaultState !== undefined
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.vaultState ? 1 : 0)
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = this.vaultState
+      ? {
+          [`totalSupply:${this.vaultState.totalSupply > 0n ? 'active' : 'empty'}_withdrawalFee:${this.vaultState.withdrawalFee > 0 ? 'yes' : 'no'}`]: 1,
+        }
+      : {}
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.vaultState ? 1 : 0,
+      poolsByStatus,
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

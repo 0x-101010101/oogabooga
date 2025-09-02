@@ -1,4 +1,5 @@
 import {
+  AddressMap,
   multicallWithBlock,
   type SafePromise,
   safeError,
@@ -140,77 +141,6 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     return 'eventKnown'
   }
 
-  protected async queryOnChainData(
-    poolAddress: Address,
-    factory: FactoryBalancerV2,
-  ): SafePromise<
-    (WeightedPoolCoreConstructorParams & { blockNumber: number }) | undefined
-  > {
-    const [poolIdErr, poolId] = await safeReliableTry(() =>
-      this.client.readContract({
-        address: poolAddress,
-        abi: BALANCERV2_BASE_POOL_ABI,
-        functionName: 'getPoolId',
-      }),
-    )
-
-    if (poolIdErr) {
-      return safeError(poolIdErr)
-    }
-
-    const [resultsErr, resultsData] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        contracts: [
-          {
-            address: factory.vault,
-            abi: BALANCERV2_VAULT_ABI,
-            functionName: 'getPoolTokens',
-            args: [poolId],
-          },
-          {
-            address: poolAddress,
-            abi: BALANCERV2_BASE_POOL_ABI,
-            functionName: 'getSwapFeePercentage',
-          },
-          {
-            address: poolAddress,
-            abi: WEIGHTED_POOL_ABI,
-            functionName: 'getNormalizedWeights',
-          },
-        ],
-      }),
-    )
-
-    if (resultsErr) return safeError(resultsErr)
-
-    const { blockNumber, results } = resultsData
-    const [[tokens, [...reserves]], fee, [...weights]] = results
-
-    const knownTokens = (
-      await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
-    )
-      .map((t) => t?.toRToken)
-      .filter((kt) => !!kt)
-
-    if (knownTokens.length !== tokens.length) {
-      logger.warning(
-        `${this.logPrefix}: Weighted pool could not find all tokens`,
-      )
-      return safeResult(undefined)
-    }
-
-    return safeResult({
-      vault: factory.vault,
-      tokens: knownTokens,
-      poolId,
-      fee,
-      reserves,
-      blockNumber: Number(blockNumber),
-      weights,
-    })
-  }
-
   protected getPoolCodes(
     core: BalV2PoolCore,
     provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
@@ -238,5 +168,153 @@ export class BalancerV2ExtractorWeightedPool extends BalancerV2ExtractorPoolBase
     params: WeightedPoolCoreConstructorParams,
   ): BalV2PoolCore {
     return new WeightedPoolCore(params)
+  }
+
+  protected async queryOnChainData(
+    pools: Array<{ poolAddress: Address; factory: FactoryBalancerV2 }>,
+  ): SafePromise<
+    AddressMap<
+      (WeightedPoolCoreConstructorParams & { blockNumber: number }) | undefined
+    >
+  > {
+    if (pools.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const resultMap = new AddressMap<
+      (WeightedPoolCoreConstructorParams & { blockNumber: number }) | undefined
+    >()
+
+    const allTokensSet = new Set<Address>()
+
+    const [poolIdErr, poolIdsResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        contracts: pools.map(({ poolAddress }) => ({
+          address: poolAddress,
+          abi: BALANCERV2_BASE_POOL_ABI,
+          functionName: 'getPoolId' as const,
+        })),
+      }),
+    )
+
+    if (poolIdErr) {
+      return safeError(poolIdErr)
+    }
+
+    const blockNumber = poolIdsResponse.blockNumber
+    const { results: poolIdsResults } = poolIdsResponse
+
+    const poolsWithIds = pools.map(({ poolAddress, factory }, index) => {
+      return {
+        poolAddress,
+        factory,
+        poolId: poolIdsResults[index],
+        index,
+      }
+    })
+
+    if (poolsWithIds.length === 0) {
+      return safeResult(new Map())
+    }
+
+    const [basicDataErr, basicDataResponse] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        batchSize: this.multicallBatchSize,
+        blockNumber,
+        contracts: poolsWithIds.flatMap(({ poolAddress, factory, poolId }) => [
+          {
+            address: factory.vault,
+            abi: BALANCERV2_VAULT_ABI,
+            functionName: 'getPoolTokens' as const,
+            args: [poolId],
+          },
+          {
+            address: poolAddress,
+            abi: BALANCERV2_BASE_POOL_ABI,
+            functionName: 'getSwapFeePercentage' as const,
+          },
+          {
+            address: poolAddress,
+            abi: WEIGHTED_POOL_ABI,
+            functionName: 'getNormalizedWeights' as const,
+          },
+        ]),
+      }),
+    )
+
+    if (basicDataErr) {
+      return safeError(basicDataErr)
+    }
+
+    const { results: basicDataResults } = basicDataResponse
+
+    const poolsData = poolsWithIds.map((pool, poolIndex) => {
+      const baseIndex = poolIndex * 3
+      const poolTokensResult = basicDataResults[baseIndex] as readonly [
+        readonly Address[],
+        readonly bigint[],
+        bigint,
+      ]
+      const fee = basicDataResults[baseIndex + 1] as bigint
+      const weights = basicDataResults[baseIndex + 2] as readonly bigint[]
+
+      const [tokens, reserves] = poolTokensResult
+      for (const t of tokens) {
+        allTokensSet.add(t)
+      }
+      return {
+        poolAddress: pool.poolAddress,
+        factory: pool.factory,
+        poolId: pool.poolId,
+        tokens,
+        reserves,
+        fee,
+        weights,
+      }
+    })
+
+    const uniqueTokens = Array.from(allTokensSet)
+    const tokenResults = await Promise.all(
+      uniqueTokens.map((t) => this.tokenManager.findToken(t)),
+    )
+
+    const tokenMap = new AddressMap<
+      NonNullable<(typeof tokenResults)[0]>['toRToken']
+    >()
+    uniqueTokens.forEach((addr, i) => {
+      const token = tokenResults[i]
+      if (token?.toRToken) {
+        tokenMap.set(addr, token.toRToken)
+      }
+    })
+
+    for (const pool of poolsData) {
+      const knownTokens = pool.tokens
+        .map((t) => tokenMap.get(t))
+        .filter((t) => !!t)
+
+      if (knownTokens.length !== pool.tokens.length) {
+        logger.warning(
+          `${this.logPrefix}: Weighted pool could not find all tokens`,
+        )
+        resultMap.set(pool.poolAddress, undefined)
+        continue
+      }
+
+      resultMap.set(pool.poolAddress, {
+        vault: pool.factory.vault,
+        tokens: knownTokens,
+        poolId: pool.poolId,
+        fee: pool.fee,
+        reserves: [...pool.reserves],
+        blockNumber: Number(blockNumber),
+        weights: [...pool.weights],
+      })
+    }
+
+    return safeResult(resultMap)
   }
 }

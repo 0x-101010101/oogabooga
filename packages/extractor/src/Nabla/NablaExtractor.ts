@@ -20,6 +20,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 
 import {
   NablaCurveAbiItems,
@@ -47,6 +48,7 @@ export class NablaExtractor {
   readonly factory: FactoryNabla
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('NablaExtractor')
 
   readonly stalePriceThreshold = 30 // seconds
 
@@ -646,5 +648,47 @@ export class NablaExtractor {
     }
 
     return 'eventKnown'
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.pools.size
+    const priceFeedCount = this.priceFeedIdMap.size
+    const routerCount = new Set(
+      this.pools
+        .values()
+        .toArray()
+        .map((p) => p.router),
+    ).size
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      priceFeedCount,
+      routerCount,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const pools = this.pools.values().toArray()
+
+    const routers = new Set(pools.map((p) => p.router))
+    const uniqueAssets = new Set(pools.map((p) => p.asset.address))
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.pools.size,
+      this.started ? { active: pools.length } : { loading: pools.length },
+      {
+        priceFeedCount: this.priceFeedIdMap.size,
+        routerCount: routers.size,
+        uniqueAssets: uniqueAssets.size,
+        totalOraclePrices: pools.filter((p) => p.oraclePrice > 0n).length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

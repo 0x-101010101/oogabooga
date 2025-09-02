@@ -6,6 +6,7 @@ import type {
 import type { ValantisV2ChainId } from '@oogabooga/graph/config'
 import type { PublicClient } from 'viem'
 import type { FactoryValantis, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { ValantisKHypeTracker } from './PoolTrackers/ValantisKypeTracker'
 import { ValantisSTHypeTracker } from './PoolTrackers/ValantisSTHypeTracker'
 
@@ -15,6 +16,8 @@ export class ValantisExtractor {
   readonly logFilter: LogFilter2
 
   started = false
+
+  private readonly memoryProfiler = new MemoryProfiler('ValantisExtractor')
 
   private poolTrackers: Map<
     ChainLiquidityProviders<ValantisV2ChainId>,
@@ -84,5 +87,49 @@ export class ValantisExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    const totalPools = this.poolTrackers
+      .values()
+      .toArray()
+      .reduce((sum, tracker) => {
+        return sum + tracker.getCurrentPoolCodes().length
+      }, 0)
+
+    return this.memoryProfiler.getMemoryUsage(totalPools, {
+      poolTrackersCount: this.poolTrackers.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByTracker = Array.from(this.poolTrackers.entries()).reduce<
+      Record<string, number>
+    >((acc, [provider, tracker]) => {
+      acc[provider] = tracker.getCurrentPoolCodes().length
+      return acc
+    }, {})
+
+    const totalPools = Object.values(poolsByTracker).reduce(
+      (sum, count) => sum + count,
+      0,
+    )
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      totalPools,
+      poolsByTracker,
+      {
+        poolTrackersCount: this.poolTrackers.size,
+        trackerTypes: Array.from(this.poolTrackers.keys()),
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

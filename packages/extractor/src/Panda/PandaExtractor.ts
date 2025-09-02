@@ -18,6 +18,7 @@ import {
   responseSchema,
   TokenManager,
 } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { MultiCallAggregator } from '../MulticallAggregator'
 import { OBReaderAbi } from '../OBReader.abi'
 import { PandaFactoryAbi } from './PandaFactory.abi'
@@ -41,6 +42,7 @@ export const PandaPoolEventsAbi = [
 export class PandaExtractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
+  private readonly memoryProfiler = new MemoryProfiler('PandaExtractor')
 
   readonly factory: FactoryPanda
 
@@ -482,5 +484,43 @@ export class PandaExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.poolMap.size
+    const graduatedPools = Array.from(this.poolMap.values()).filter(
+      (p) => p.graduated,
+    ).length
+    const vestingPools = Array.from(this.poolMap.values()).filter(
+      (p) => p.hasVesting,
+    ).length
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      graduatedPools,
+      vestingPools,
+      activePools: poolCount - graduatedPools,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const pools = Array.from(this.poolMap.values())
+    const poolsByStatus = {
+      active: pools.filter((p) => !p.graduated && !p.hasVesting).length,
+      graduated: pools.filter((p) => p.graduated).length,
+      vesting: pools.filter((p) => p.hasVesting).length,
+    }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

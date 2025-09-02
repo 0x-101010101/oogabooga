@@ -17,6 +17,7 @@ import type {
   LogFilter2,
   TokenManager,
 } from '../'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { stakingManagerAbi, validatorManagerAbi } from './abi'
 import { KHypeEventsAbi } from './KhypeEvents'
 
@@ -24,6 +25,7 @@ export class KhypeExtractor {
   readonly client: PublicClient
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('KhypeExtractor')
 
   readonly factory: FactoryKHype
 
@@ -318,5 +320,26 @@ export class KhypeExtractor {
 
   isStarted(): boolean {
     return this.vaultState !== undefined
+  }
+
+  getMemoryUsage() {
+    const vaultCount = this.vaultState ? 1 : 0
+
+    return this.memoryProfiler.getMemoryUsage(vaultCount)
+  }
+
+  getDetailedMemoryAnalysis() {
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.vaultState ? 1 : 0,
+      this.vaultState ? { active: 1 } : { loading: 0 },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

@@ -11,6 +11,7 @@ import {
 import { extractor } from './extractor'
 import { extractorInsights } from './handlers/extractor-insights'
 import { integrations } from './handlers/integrations'
+import { memoryAnalysis } from './handlers/memory-analysis'
 import { poolCodesbetweenBinary } from './handlers/pool-codes-between-bin'
 import { poolCodesBin } from './handlers/pool-codes-bin'
 import { requestedPairs } from './handlers/requested-pairs'
@@ -75,4 +76,5 @@ export const initApi = async () => {
     .use(token)
     .use(integrations)
     .use(extractorInsights)
+    .use(memoryAnalysis)
 }

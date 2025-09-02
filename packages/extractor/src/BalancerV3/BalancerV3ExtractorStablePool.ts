@@ -33,6 +33,7 @@ import {
 } from 'viem'
 import type { EventType } from '../'
 import type { LogFilter2 } from '../LogFilter2'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { PermanentCache } from '../PermanentCache'
 import type { TokenManager } from '../TokenManager'
 import { vaultEvents } from './abi/BalancerV3Events'
@@ -71,6 +72,9 @@ export class BalancerV3ExtractorStablePool {
   private readonly factoryMap: AddressMap<FactoryBalancerV3> =
     new AddressMap<FactoryBalancerV3>()
   private readonly poolPermanentCache: PermanentCache<PoolCoreMetadata>
+  private readonly memoryProfiler = new MemoryProfiler(
+    'BalancerV3ExtractorStablePool',
+  )
   private started = false
   protected readonly logPrefix: string
   protected readonly logFilter: LogFilter2
@@ -1235,5 +1239,47 @@ export class BalancerV3ExtractorStablePool {
       })
       .filter((p) => !!p)
       .flat()
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.poolMap.size
+    const validPools = Array.from(this.poolMap.values()).filter(
+      readyForRouting,
+    ).length
+    const factoryCount = this.factories.length
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      validPools,
+      factoryCount,
+      cacheSize: null,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const status = pool.status || 'unknown'
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        factoryCount: this.factories.length,
+        cacheSize: null,
+        started: this.started,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

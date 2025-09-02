@@ -14,6 +14,7 @@ import type { Address } from 'abitype'
 import invariant from 'tiny-invariant'
 import type { PublicClient } from 'viem'
 import type { BlockEmitter } from '..'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { OBReaderAbi } from '../OBReader.abi'
 import type { TokenManager } from '../TokenManager'
 
@@ -45,6 +46,9 @@ export class ERC4626Extractor {
   vaults = new AddressMap<ERC4626VaultState>()
   vaultMetadata: AddressMap<VaultMetadata>
   latestBlock = 0n
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('ERC4626')
 
   constructor(
     client: PublicClient,
@@ -157,5 +161,31 @@ export class ERC4626Extractor {
 
   isStarted(): boolean {
     return this.vaults.size > 0
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.vaults.size, {
+      vaultMetadataCount: this.vaultMetadata.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = { active: this.vaults.size }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.vaults.size,
+      poolsByStatus,
+      {
+        vaultMetadataCount: this.vaultMetadata.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

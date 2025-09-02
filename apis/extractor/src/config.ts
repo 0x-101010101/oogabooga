@@ -148,6 +148,7 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
+    debug: !IS_PROD,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     client: createPublicClient({
@@ -168,6 +169,7 @@ export const EXTRACTOR_CONFIG: Record<
     cacheDir: './cache',
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
+    debug: !IS_PROD,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({

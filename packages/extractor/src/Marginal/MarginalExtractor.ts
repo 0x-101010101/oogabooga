@@ -22,6 +22,7 @@ import {
 } from 'viem'
 import type { EventType } from '../Bex'
 import type { LogFilter2 } from '../LogFilter2'
+import { MemoryProfiler } from '../MemoryProfiler'
 import { MultiCallAggregator } from '../MulticallAggregator'
 import { PermanentCache } from '../PermanentCache'
 import { TokenManager } from '../TokenManager'
@@ -107,6 +108,7 @@ export class MarginalExtractor {
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
   readonly poolPermanentCache: PermanentCache<PoolMetadata>
+  private readonly memoryProfiler = new MemoryProfiler('MarginalExtractor')
 
   started = false
 
@@ -855,5 +857,49 @@ export class MarginalExtractor {
 
   get isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    const poolCount = this.poolMap.size
+    const validPools = Array.from(this.poolMap.values()).filter(
+      readyForRouting,
+    ).length
+    const addingPools = Array.from(this.poolMap.values()).filter(
+      (p) => p.status === PoolStatus.AddingPool,
+    ).length
+
+    return this.memoryProfiler.getMemoryUsage(poolCount, {
+      validPools,
+      addingPools,
+      cacheSize: null,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const pools = Array.from(this.poolMap.values())
+    const poolsByStatus = {
+      valid: pools.filter((p) => p.status === PoolStatus.ValidPool).length,
+      updating: pools.filter((p) => p.status === PoolStatus.UpdatingPool)
+        .length,
+      adding: pools.filter((p) => p.status === PoolStatus.AddingPool).length,
+      ignore: pools.filter((p) => p.status === PoolStatus.IgnorePool).length,
+      noPool: pools.filter((p) => p.status === PoolStatus.NoPool).length,
+    }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        cacheSize: null,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

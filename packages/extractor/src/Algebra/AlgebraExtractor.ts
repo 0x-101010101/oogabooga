@@ -27,6 +27,7 @@ import {
 } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
@@ -135,6 +136,8 @@ export class AlgebraExtractor {
   lastProcessdBlock = -1
   watchedPools = 0
   started = false
+
+  private readonly memoryProfiler = new MemoryProfiler('Algebra')
 
   constructor(
     client: PublicClient,
@@ -639,5 +642,47 @@ export class AlgebraExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPools: this.watchedPools,
+      poolMapUpdatedCount: this.poolMapUpdated.size,
+      emptyAddressCount: this.emptyAddressSet.size,
+      factoryCount: this.factories.length,
+      otherFactoryPoolCount: this.otherFactoryPoolSet.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const isStable = pool.isStable()
+      const status = isStable ? 'stable' : 'volatile'
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        poolMapUpdatedCount: this.poolMapUpdated.size,
+        watchedPools: this.watchedPools,
+        emptyAddressCount: this.emptyAddressSet.size,
+        factoryCount: this.factories.length,
+        factoriesFullCount: this.factoriesFull.length,
+        otherFactoryPoolCount: this.otherFactoryPoolSet.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

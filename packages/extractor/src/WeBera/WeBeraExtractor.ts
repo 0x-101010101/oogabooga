@@ -11,6 +11,7 @@ import {
 import {
   type EventType,
   type LogFilter2,
+  MemoryProfiler,
   MultiCallAggregator,
   TokenManager,
 } from '../'
@@ -53,6 +54,9 @@ export class WeBeraExtractor {
 
   readonly logFilter: LogFilter2
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('WeBeraExtractor')
 
   constructor(
     client: PublicClient,
@@ -338,5 +342,41 @@ export class WeBeraExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      vaultsConfigured: this.factory.vaults.length,
+      ignoredPoolsCount: this.ignoredPools.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, vault) => {
+      const hasIdleAssets = vault.poolCode.pool.reserve0 > 0n
+      const hasOutstandingDebt = vault.poolCode.pool.reserve1 > 0n
+      const status = `idle:${hasIdleAssets ? 'yes' : 'no'}_debt:${hasOutstandingDebt ? 'yes' : 'no'}`
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        vaultsConfigured: this.factory.vaults.length,
+        ignoredPoolsCount: this.ignoredPools.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

@@ -21,6 +21,7 @@ import {
 import type { EventType } from '../../Bex/types.js'
 import { Counter } from '../../Counter.js'
 import type { LogFilter2 } from '../../LogFilter2.js'
+import { MemoryProfiler } from '../../MemoryProfiler.js'
 import { MultiCallAggregator } from '../../MulticallAggregator.js'
 import type { PythPriceWatcher } from '../../PythPriceWatcher/PythPriceWatcher.js'
 import type { PriceResSchema } from '../../PythPriceWatcher/pyth.schema.js'
@@ -92,6 +93,9 @@ export class HoneySwapExtractorV2 {
   public globalCap = 0n
   private started = false
   readonly acceptableStaleness = 3_000 // 3 s
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('HoneySwapExtractorV2')
 
   /// @param client
   /// @param factories list of supported factories
@@ -884,5 +888,50 @@ export class HoneySwapExtractorV2 {
 
   isStarted() {
     return this.started
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      registeredAssets: this.registeredAssets.length,
+      pricesCount: this.prices.size,
+      feedIdsCount: this.feedIds.size,
+      collateralCount: this.collateral.size,
+      collectedFeesCount: this.collectedFeesMap.size,
+      assetWeightsCount: this.assetWeightsMap.size,
+      relativeCapsCount: this.relativeCapsMap.size,
+      assetLowerPegOffsetsCount: this.assetLowerPegOffsets.size,
+      assetUpperPegOffsetsCount: this.assetUpperPegOffsets.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const isMintBasket = pool.poolCode.isBasketModeMint
+      const isRedeemBasket = pool.poolCode.isBasketModeRedeem
+      const status = `mint:${isMintBasket ? 'basket' : 'single'}_redeem:${isRedeemBasket ? 'basket' : 'single'}`
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        registeredAssets: this.registeredAssets.length,
+        assetRelativeCapsEntries: Object.keys(this.assetRelativeCaps).length,
+        forcedBasketMode: this.forcedBasketMode,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

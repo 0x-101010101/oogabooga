@@ -17,6 +17,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { EventType, LogFilter2 } from '..'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { PermanentCache } from '../PermanentCache'
 import type { TokenManager } from '../TokenManager'
 import { VelodromeFactoryAbi } from './abi/VelodromeFactory.abi'
@@ -42,6 +43,9 @@ export class VelodromeExtractor {
   readonly poolPermanentCache: PermanentCache<PoolCacheRecord>
   readonly globalFees = new Map<Address, VelodromeGlobalFee>()
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('Velodrome')
 
   constructor(
     readonly client: PublicClient,
@@ -628,5 +632,41 @@ export class VelodromeExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.pools.size, {
+      addressCacheSize: this.addressCache.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const activeCount = this.pools
+      .values()
+      .filter((tracker) => tracker.status === 'ACTIVE')
+      .toArray().length
+    const emptyCount = this.pools
+      .values()
+      .filter((tracker) => tracker.status === 'EMPTY')
+      .toArray().length
+    const poolsByStatus = { active: activeCount, empty: emptyCount }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.pools.size,
+      poolsByStatus,
+      {
+        globalFeesCount: this.globalFees.size,
+        factoryCount: this.factories.length,
+        addressCacheSize: this.addressCache.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

@@ -17,6 +17,7 @@ import {
 } from 'viem'
 import type { EventType } from '../Bex/types.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import type { PythPriceWatcher } from '../PythPriceWatcher/PythPriceWatcher.js'
@@ -57,6 +58,9 @@ export class BrownFiExtractor {
   public started = false
   public poolAddresses: Address[] = []
   readonly acceptableStaleness = 3_000 // 3 s
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('BrownFi')
 
   /// @param client
   /// @param factories list of supported factories
@@ -549,5 +553,38 @@ export class BrownFiExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPools: this.watchedPools,
+      poolStateCount: this.poolState.size,
+      priceFeedIdCount: this.priceFeedIds.size,
+      poolAddressesCount: this.poolAddresses.length,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = { active: this.poolMap.size }
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        watchedPools: this.watchedPools,
+        poolStateCount: this.poolState.size,
+        priceFeedIdCount: this.priceFeedIds.size,
+        poolAddressesCount: this.poolAddresses.length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

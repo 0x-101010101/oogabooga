@@ -16,6 +16,7 @@ import type {
   OpenStateVaultState,
   TokenManager,
 } from '..'
+import { MemoryProfiler } from '../MemoryProfiler'
 import {
   OrigamiV2ManagerEventsAbi,
   OrigamiV2VaultEventsAbi,
@@ -33,6 +34,7 @@ export class OpenStateExtractor {
   readonly client: PublicClient
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
+  private readonly memoryProfiler = new MemoryProfiler('OpenStateExtractor')
 
   readonly factory: FactoryOpenState
 
@@ -397,5 +399,26 @@ export class OpenStateExtractor {
 
   isStarted(): boolean {
     return this.vaultState !== undefined
+  }
+
+  getMemoryUsage() {
+    const vaultCount = this.vaultState ? 1 : 0
+
+    return this.memoryProfiler.getMemoryUsage(vaultCount)
+  }
+
+  getDetailedMemoryAnalysis() {
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.vaultState ? 1 : 0,
+      this.vaultState ? { active: 1 } : { loading: 0 },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    return this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

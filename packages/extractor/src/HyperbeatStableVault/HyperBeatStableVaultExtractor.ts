@@ -12,6 +12,7 @@ import {
   type PublicClient,
 } from 'viem'
 import type { BlockEmitter, EventType, LogFilter2, TokenManager } from '../'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import {
   hyperBeatDepositVaultAbi,
   hyperBeatRedemptionVaultAbi,
@@ -36,6 +37,11 @@ export class HyperBeatStableVaultExtractor {
   public minAmountRedeem = 0n
   public mTokenPrice = 0n
   latestBlock = 0n
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler(
+    'HyperBeatStableVaultExtractor',
+  )
 
   constructor(
     client: PublicClient,
@@ -423,5 +429,50 @@ export class HyperBeatStableVaultExtractor {
 
   isStarted(): boolean {
     return this.vaultState !== undefined
+  }
+
+  // Memory profiling methods
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.vaultState.size, {
+      paymentTokensDepositCount: this.paymentTokensDeposit.length,
+      paymentTokensRedeemCount: this.paymentTokensRedeem.length,
+      depositVault: this.factory.depositVault,
+      redemptionVault: this.factory.redemptionVault,
+      hbUSDT: this.factory.hbUSDT,
+      mToken: this.factory.mToken,
+      mTokenDataFeed: this.factory.mTokenDataFeed,
+      priceUpdateInterval: this.factory.priceUpdateInterval,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const vaultsBySupport = Array.from(this.vaultState.values()).reduce<
+      Record<string, number>
+    >((acc, vault) => {
+      const redemptionSupport = vault.supportsRedeem
+        ? 'supports_redeem'
+        : 'no_redeem'
+      const stability = vault.stable ? 'stable' : 'non_stable'
+      const status = `${redemptionSupport}_${stability}`
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.vaultState.size,
+      vaultsBySupport,
+      {
+        paymentTokensDepositCount: this.paymentTokensDeposit.length,
+        paymentTokensRedeemCount: this.paymentTokensRedeem.length,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }

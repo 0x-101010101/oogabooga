@@ -6,6 +6,7 @@ import type { Abi } from 'abitype'
 import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
+import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
@@ -79,6 +80,9 @@ export class IzumiExtractor {
   lastProcessdBlock = -1
   watchedPools = 0
   started = false
+
+  // Memory profiling
+  private readonly memoryProfiler = new MemoryProfiler('Izumi')
 
   constructor(
     client: PublicClient,
@@ -524,5 +528,42 @@ export class IzumiExtractor {
 
   isStarted() {
     return this.started
+  }
+
+  getMemoryUsage() {
+    return this.memoryProfiler.getMemoryUsage(this.poolMap.size, {
+      watchedPools: this.watchedPools,
+      emptyAddressCount: this.emptyAddressSet.size,
+      otherFactoryPoolCount: this.otherFactoryPoolSet.size,
+    })
+  }
+
+  getDetailedMemoryAnalysis() {
+    const poolsByStatus = Array.from(this.poolMap.values()).reduce<
+      Record<string, number>
+    >((acc, pool) => {
+      const isStable = pool.isStable()
+      const status = isStable ? 'stable' : 'volatile'
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {})
+
+    return this.memoryProfiler.getDetailedMemoryAnalysis(
+      this.poolMap.size,
+      poolsByStatus,
+      {
+        watchedPools: this.watchedPools,
+        emptyAddressCount: this.emptyAddressSet.size,
+        otherFactoryPoolCount: this.otherFactoryPoolSet.size,
+      },
+    )
+  }
+
+  takeMemorySnapshot(label: string) {
+    this.memoryProfiler.takeMemorySnapshot(label)
+  }
+
+  getMemorySnapshots() {
+    return this.memoryProfiler.getMemorySnapshots()
   }
 }
