@@ -1,6 +1,7 @@
 export { BalancerV2PoolFactoryBaseAbi } from './BalancerV2PoolFactoryBaseAbi'
 export { BalancerVaultAbi } from './BalancerVaultAbi'
 export { ComposableStablePoolFactoryAbi } from './ComposableStablePoolFactory'
+export { KittenSwapV3FactoryAbi } from './KittenSwapV3FactoryAbi'
 export { OBExecutorAbi } from './OBExecutorAbi'
 export { OBRouterV0Abi } from './OBRouterV0Abi'
 export { OBRouterV1Abi } from './OBRouterV1Abi'

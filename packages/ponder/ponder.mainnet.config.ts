@@ -1,5 +1,5 @@
 import { createConfig } from 'ponder'
-import type { HttpTransport } from 'viem'
+import { type HttpTransport, parseAbiItem } from 'viem'
 import { BalancerVaultAbi } from './abis/BalancerVaultAbi'
 import { bOOGAAbi } from './abis/bOOGAAbi'
 import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFactory'
@@ -110,10 +110,22 @@ export const getConfig = (
               '0x40059a6f242c3de0e639693973004921b04d96ad', // Laminar
               '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072', // Hybra
               '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E', // ProjectX
-              '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF', // KittenSwap
               '0xA87c8308722237F6442Ef4762B7287afB84fB191', // Ramses
             ],
             startBlock: 11648,
+          },
+        },
+      },
+      KittenSwapV3Factory: {
+        abi: [
+          parseAbiItem(
+            'event PoolCreated(address indexed token0, address indexed token1, int24 indexed tickSpacing, address pool)',
+          ),
+        ],
+        chain: {
+          hyperliquid: {
+            address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
+            startBlock: 12314,
           },
         },
       },

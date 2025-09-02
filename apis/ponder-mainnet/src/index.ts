@@ -14,6 +14,7 @@ import {
 import {
   BalancerV2PoolFactoryBaseAbi,
   BalancerVaultAbi,
+  KittenSwapV3FactoryAbi,
 } from '@oogabooga/ponder/abis'
 import type { Address } from 'viem'
 
@@ -154,6 +155,24 @@ ponder.on('OogaRewards:RewardsAddedToPending', async ({ event, context }) => {
     token: event.args.token,
     timestamp: new Date(Number(event.block.timestamp) * 1000),
     txnHash: event.transaction.hash,
+  })
+})
+
+ponder.on('KittenSwapV3Factory:PoolCreated', async ({ event, context }) => {
+  const fee = await context.client.readContract({
+    abi: KittenSwapV3FactoryAbi,
+    address: event.log.address,
+    functionName: 'getSwapFee',
+    args: [event.args.pool],
+  })
+  await context.db.insert(uniV3Pool).values({
+    factory: event.log.address,
+    chainId: context.chain.id,
+    address: event.args.pool,
+    token0: event.args.token0,
+    token1: event.args.token1,
+    fee: fee, // will find in extractor
+    tickSpacing: event.args.tickSpacing,
   })
 })
 

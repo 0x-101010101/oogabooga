@@ -534,7 +534,7 @@ export class UniV3Extractor {
         if (!pool) continue
 
         const res = this.getWatchersForTokenPair(
-          this.factoryMap.get(pool.factory)!,
+          this.factoryMap.get(pool.factory.toLowerCase())!,
           pool.fee,
           t0,
           t1,
