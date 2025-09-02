@@ -848,6 +848,154 @@ export const OBReaderAbi = [
   },
   {
     type: 'function',
+    name: 'getUniswapV2Pools',
+    inputs: [
+      {
+        name: 'factory',
+        type: 'address',
+        internalType: 'contract IUniswapV2Factory',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'tuple[]',
+        internalType: 'struct OBReader.PoolInfo[]',
+        components: [
+          {
+            name: 'factory',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'poolAddress',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token0',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token1',
+            type: 'address',
+            internalType: 'address',
+          },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'getUniswapV2PoolsByRange',
+    inputs: [
+      {
+        name: 'factory',
+        type: 'address',
+        internalType: 'contract IUniswapV2Factory',
+      },
+      {
+        name: 'start',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'count',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [
+      {
+        name: 'pools',
+        type: 'tuple[]',
+        internalType: 'struct OBReader.PoolInfo[]',
+        components: [
+          {
+            name: 'factory',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'poolAddress',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token0',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token1',
+            type: 'address',
+            internalType: 'address',
+          },
+        ],
+      },
+      {
+        name: 'next',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'getUniswapV2PoolsByRange',
+    inputs: [
+      {
+        name: 'factory',
+        type: 'address',
+        internalType: 'contract IUniswapV2Factory',
+      },
+      {
+        name: 'start',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [
+      {
+        name: 'pools',
+        type: 'tuple[]',
+        internalType: 'struct OBReader.PoolInfo[]',
+        components: [
+          {
+            name: 'factory',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'poolAddress',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token0',
+            type: 'address',
+            internalType: 'address',
+          },
+          {
+            name: 'token1',
+            type: 'address',
+            internalType: 'address',
+          },
+        ],
+      },
+      {
+        name: 'next',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'readERC4626State',
     inputs: [
       {
@@ -874,5 +1022,10 @@ export const OBReaderAbi = [
       },
     ],
     stateMutability: 'view',
+  },
+  {
+    type: 'error',
+    name: 'StartOutOfBounds',
+    inputs: [],
   },
 ] as const

@@ -1,5 +1,7 @@
+import { AddressMap } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { uniswapV2PairAbi } from '@oogabooga/graph/abi'
+import { OB_READER_ADDRESS } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { computeSushiSwapV2PoolAddress } from '@oogabooga/graph/pool'
 import {
@@ -12,6 +14,7 @@ import { type Address, decodeEventLog, type Log, type PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
+import { OBReaderAbi } from '../OBReader.abi.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
 import { repeat } from '../Utils.js'
@@ -33,6 +36,13 @@ export interface FactoryV2 {
   sellGasCost: number
 }
 
+export type PoolCacheFull = {
+  address: Address
+  token0: Token
+  token1: Token
+  factory: Address
+}
+
 function readyForRouting(status?: PoolStatus) {
   return status === PoolStatus.ValidPool || status === PoolStatus.UpdatingPool
 }
@@ -40,6 +50,7 @@ function readyForRouting(status?: PoolStatus) {
 export class UniV2Extractor {
   readonly multiCallAggregator: MultiCallAggregator
   readonly tokenManager: TokenManager
+  poolsMetadataMap: AddressMap<PoolCacheRecord> = new AddressMap()
 
   readonly factories: FactoryV2[]
   readonly factoryMap: Map<string, FactoryV2> = new Map()
@@ -158,21 +169,152 @@ export class UniV2Extractor {
     })
   }
 
+  private getPrefetchedPoolsForTokenPairs(
+    tokenPairs: [Token, Token][],
+    cachedPools: PoolCacheRecord[],
+  ) {
+    const allPools = cachedPools.flatMap((pool) => {
+      if (!this.factoryMap.get(pool.factory.toLowerCase())) return []
+      const pooltoken0 = this.tokenManager.getKnownToken(pool.token0)
+      const pooltoken1 = this.tokenManager.getKnownToken(pool.token1)
+
+      if (!pooltoken0) {
+        this.tokenManager.findToken(pool.token0)
+        return []
+      }
+      if (!pooltoken1) {
+        this.tokenManager.findToken(pool.token1)
+        return []
+      }
+      return { ...pool, token0: pooltoken0, token1: pooltoken1 }
+    })
+
+    const poolIndex = this.buildPoolIndex(allPools)
+    const seenPools = new Set<string>()
+    const eligablePools: PoolCacheFull[] = []
+
+    for (const [tokenA, tokenB] of tokenPairs) {
+      const key = this.pairKey(tokenA.address, tokenB.address)
+      if (seenPools.has(key)) continue
+      seenPools.add(key)
+
+      const bucket = poolIndex.get(key)
+      if (bucket) eligablePools.push(...bucket)
+    }
+    return eligablePools
+  }
+
   async start() {
     const startTime = performance.now()
-    if (this.tokenManager.tokens.size === 0)
+    if (this.tokenManager.tokens.size === 0) {
       await this.tokenManager.addCachedTokens()
+    }
 
-    // Add cached pools to watching
-    const cachedPools: Set<string> = new Set()
+    const factories = this.factories
+    const allPairsLens = await this.multiCallAggregator.client.multicall({
+      allowFailure: false,
+      contracts: factories.map(
+        (f) =>
+          ({
+            address: f.address,
+            abi: UniV2FactoryAbi,
+            functionName: 'allPairsLength',
+          }) as const,
+      ),
+    })
+
+    const factoryLenMap = new Map<string, bigint>()
+    factories.forEach((f, i) => {
+      factoryLenMap.set(
+        f.address.toLowerCase(),
+        allPairsLens[i] as unknown as bigint,
+      )
+    })
+
+    const RANGE_SIZE = 800n
+
+    const rangeCalls: Array<{
+      address: Address
+      abi: typeof OBReaderAbi
+      functionName: 'getUniswapV2PoolsByRange'
+      args: readonly [Address, bigint, bigint]
+    }> = []
+
+    for (const f of factories) {
+      const factoryAddr = f.address.toLowerCase()
+      const totalLen = factoryLenMap.get(factoryAddr) ?? 0n
+      if (totalLen === 0n) continue
+
+      let from = 0n
+      if (from > totalLen) from = 0n
+
+      for (let i = from; i < totalLen; i += RANGE_SIZE) {
+        const end = i + RANGE_SIZE > totalLen ? totalLen : i + RANGE_SIZE
+
+        rangeCalls.push({
+          address: OB_READER_ADDRESS[this.multiCallAggregator.chainId],
+          abi: OBReaderAbi,
+          functionName: 'getUniswapV2PoolsByRange',
+          args: [f.address, i, end] as const,
+        })
+      }
+    }
+
+    const pairInfo = []
+    if (rangeCalls.length > 0) {
+      for (const page of rangeCalls) {
+        const res = await this.multiCallAggregator.client.multicall({
+          allowFailure: false,
+          contracts: [page],
+        })
+        pairInfo.push(...res)
+      }
+    }
+
+    const tokens = this.tokenManager.tokens.values().toArray()
+    const tokenPairs = tokens.flatMap((tokenA, i) =>
+      tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
     const cachedRecords = await this.poolPermanentCache.getAllRecords()
-    const promises = cachedRecords.map(async (r) => {
-      const token0 = this.tokenManager.getKnownToken(r.token0)
-      const token1 = this.tokenManager.getKnownToken(r.token1)
+    const poolCache: PoolCacheRecord[] = pairInfo.flatMap((p) => {
+      return p[0].map((p) => ({
+        address: p.poolAddress,
+        factory: p.factory,
+        token0: p.token0,
+        token1: p.token1,
+      }))
+    })
+
+    poolCache.forEach((p) => {
+      this.poolsMetadataMap.set(p.address, p)
+    })
+
+    const validPoolsSet = this.getPrefetchedPoolsForTokenPairs(
+      tokenPairs,
+      cachedRecords,
+    )
+
+    const { fulfilledTruthyCount, fulfilledCount } =
+      await this.addPoolsFromFactory(validPoolsSet)
+
+    logger.info(
+      `ExtractorV2 is ready, ${fulfilledTruthyCount}/${fulfilledCount} pools ready (${Math.round(
+        performance.now() - startTime,
+      )}ms)`,
+    )
+    this.started = true
+  }
+
+  async addPoolsFromFactory(validPoolsSet: PoolCacheFull[]) {
+    const batchSize = 250
+    let fulfilledCount = 0
+    let fulfilledTruthyCount = 0
+
+    const promises = validPoolsSet.map(async (r) => {
+      const token0 = r.token0
+      const token1 = r.token1
       const factory = this.factoryMap.get(r.factory.toLowerCase())
       if (token0 && token1 && factory && r.address) {
-        if (cachedPools.has(r.address.toLowerCase())) return
-        cachedPools.add(r.address.toLowerCase())
         const startTime = performance.now()
         this.taskCounter.inc()
         try {
@@ -204,15 +346,26 @@ export class UniV2Extractor {
         this.taskCounter.dec()
       }
     })
-    this.consoleLog(`${cachedPools.size} pools were taken from cache`)
-    await Promise.allSettled(promises)
 
-    this.consoleLog(
-      `ExtractorV2 is started and ready(${Math.round(
-        performance.now() - startTime,
-      )}ms)`,
-    )
-    this.started = true
+    for (let i = 0; i < promises.length; i += batchSize) {
+      const chunk = promises.slice(i, i + batchSize)
+      const settled = await Promise.allSettled(chunk)
+
+      for (const s of settled) {
+        if (s.status === 'fulfilled') {
+          fulfilledCount += 1
+          if (s.value !== undefined && s.value !== null)
+            fulfilledTruthyCount += 1
+        }
+      }
+
+      const done = Math.min(i + batchSize, promises.length)
+      logger.info(
+        `ExtractorV2: fetched ${done}/${promises.length} pool states (batch ${Math.ceil(done / batchSize)})`,
+      )
+    }
+
+    return { fulfilledCount, fulfilledTruthyCount }
   }
 
   private setPoolState(addr: string, poolState: PoolState) {
@@ -270,18 +423,28 @@ export class UniV2Extractor {
     const fetching: Promise<
       ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
     >[] = []
-    for (let i = 0; i < tokensUnique.length; ++i) {
-      const t0 = tokensUnique[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
-      for (let j = i + 1; j < tokensUnique.length; ++j) {
-        const t1 = tokensUnique[j]
-        this.factories.forEach((factory) => {
-          const res = this.getPoolForTokenPair(factory, t0, t1)
-          if (res instanceof Promise) fetching.push(res)
-          else prefetched.push(res)
-        })
-      }
-    }
+    const tokenPairs = tokensUnique.flatMap((tokenA, i) =>
+      tokensUnique
+        .slice(i + 1)
+        .map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
+
+    const cachedRecords = this.poolsMetadataMap.values().toArray()
+    const validPools = this.getPrefetchedPoolsForTokenPairs(
+      tokenPairs,
+      cachedRecords,
+    )
+
+    validPools.forEach((p) => {
+      const res = this.getPoolForTokenPair(
+        this.factoryMap.get(p.factory.toLowerCase())!,
+        p.token0,
+        p.token1,
+        p.address,
+      )
+      if (res instanceof Promise) fetching.push(res)
+      else prefetched.push(res)
+    })
     return {
       prefetched,
       fetching,
@@ -301,16 +464,31 @@ export class UniV2Extractor {
     const fetching: Promise<
       ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
     >[] = []
+
+    const cachedRecords = this.poolsMetadataMap.values().toArray()
+    const cachedPoolsTokens = new Map(
+      cachedRecords.map((cp) => [
+        `${cp.token0.toLowerCase()}${cp.token1.toLowerCase()}`,
+        cp,
+      ]),
+    )
     for (let i = 0; i < tokensUnique1.length; ++i) {
       const t0 = tokensUnique1[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
+      this.tokenManager.findToken(t0.address as Address)
       for (let j = 0; j < tokensUnique2.length; ++j) {
         const t1 = tokensUnique2[j]
-        this.factories.forEach((factory) => {
-          const res = this.getPoolForTokenPair(factory, t0, t1)
-          if (res instanceof Promise) fetching.push(res)
-          else prefetched.push(res)
-        })
+        const tokenId = `${t0.address.toLowerCase()}${t1.address.toLowerCase()}`
+        const pool = cachedPoolsTokens.get(tokenId)
+        if (!pool) continue
+
+        const res = this.getPoolForTokenPair(
+          this.factoryMap.get(pool.factory)!,
+          t0,
+          t1,
+          pool.address,
+        )
+        if (res instanceof Promise) fetching.push(res)
+        else prefetched.push(res)
       }
     }
     return {
@@ -323,10 +501,10 @@ export class UniV2Extractor {
     factory: FactoryV2,
     t0: Token,
     t1: Token,
+    addr: Address,
   ):
     | ConstantProductPoolCode<UniV2SupportedChainIds>
     | Promise<ConstantProductPoolCode<UniV2SupportedChainIds> | undefined> {
-    const addr = this.computeV2Address(factory, t0, t1)
     const addrL = addr.toLowerCase()
     const poolState = this.poolMap.get(addrL)
     if (poolState) {
@@ -366,64 +544,6 @@ export class UniV2Extractor {
         },
       )
     return promise
-  }
-
-  // Is not used now
-  async addPoolsFromFactory(
-    factoryAddr: Address,
-    step = 1000,
-    from = 0,
-    quantity = -1,
-  ) {
-    const factory = this.factoryMap.get(factoryAddr.toLowerCase() as Address)
-    if (!factory) return
-    let to
-    if (quantity < 0) {
-      to = Number(
-        (await this.multiCallAggregator.callValue(
-          factory.address,
-          UniV2FactoryAbi,
-          'allPairsLength',
-        )) as bigint,
-      )
-    } else to = from + quantity
-    for (let i = from; i < to; ) {
-      const poolNum = Math.min(step, to - i)
-      const promises = new Array<
-        Promise<ConstantProductPoolCode<UniV2SupportedChainIds> | undefined>
-      >(poolNum)
-      for (let j = 0; j < poolNum; ++j)
-        promises[j] = (async () => {
-          try {
-            const addr = await this.multiCallAggregator.callValue(
-              factory.address,
-              UniV2FactoryAbi,
-              'allPairs',
-              [i++],
-            )
-            const poolState = this.poolMap.get((addr as Address).toLowerCase())
-            if (poolState)
-              if (
-                poolState.status !== PoolStatus.NoPool &&
-                poolState.status === PoolStatus.IgnorePool
-              )
-                return
-            const reserves = await this.multiCallAggregator.callValue(
-              addr as Address,
-              uniswapV2PairAbi,
-              'getReserves',
-            )
-            const [res0, res1] = reserves as [bigint, bigint]
-            return await this.addPoolByLog(addr as Address, res0, res1, factory)
-          } catch (_e) {
-            return
-          }
-        })()
-      await Promise.all(promises)
-      this.consoleLog(
-        `Factory ${factoryAddr} pools ${i - poolNum}-${i} were downloaded`,
-      )
-    }
   }
 
   async addPoolByLog(
@@ -621,6 +741,22 @@ export class UniV2Extractor {
     }) as Address
     this.addressCache.set(key, addr)
     return addr
+  }
+
+  pairKey = (a: Address, b: Address) => {
+    const [x, y] = [a.toLowerCase(), b.toLowerCase()]
+    return x < y ? `${x}:${y}` : `${y}:${x}`
+  }
+
+  buildPoolIndex = (allPools: PoolCacheFull[]) => {
+    const idx = new Map<string, PoolCacheFull[]>()
+    for (const p of allPools) {
+      const key = this.pairKey(p.token0.address, p.token1.address)
+      const bucket = idx.get(key)
+      if (bucket) bucket.push(p)
+      else idx.set(key, [p])
+    }
+    return idx
   }
 
   consoleLog(log: string) {

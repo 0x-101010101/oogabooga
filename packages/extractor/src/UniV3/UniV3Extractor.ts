@@ -441,7 +441,7 @@ export class UniV3Extractor {
     cachedPools: PoolCacheRecord[],
   ) {
     const allPools = cachedPools.flatMap((pool) => {
-      if (!this.factoryMap.get(pool.factory)) return []
+      if (!this.factoryMap.get(pool.factory.toLowerCase())) return []
       const pooltoken0 = this.tokenManager.getKnownToken(pool.token0)
       const pooltoken1 = this.tokenManager.getKnownToken(pool.token1)
 
