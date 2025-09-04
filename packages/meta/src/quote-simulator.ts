@@ -185,7 +185,21 @@ export class QuoteSimulator {
     }
 
     // Convert map back to array in the same order as quotes
-    callResults = quotes.map((quote) => quoteToResultMap.get(quote)!)
+    callResults = quotes.map((quote) => {
+      const result = quoteToResultMap.get(quote)
+      if (!result) {
+        // Create a failure result for quotes that couldn't be processed
+        return {
+          status: 'failure',
+          data: '0x',
+          gasUsed: 0n,
+          error: new Error(
+            `Quote result could not be found after all simulation attempts for ${quote.aggregator}, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}`,
+          ),
+        }
+      }
+      return result
+    })
 
     // Re-categorize results
     const unsuccessfulSimulations = callResults.filter(
