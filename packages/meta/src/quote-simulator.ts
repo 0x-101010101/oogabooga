@@ -139,7 +139,18 @@ export class QuoteSimulator {
 
     // First, map successful simulations
     for (const [index, quote] of quotes.entries()) {
-      const callResult = callResults[index]
+      const callResult = callResults?.[index]
+      if (!callResult) {
+        quoteToResultMap.set(quote, {
+          status: 'failure',
+          data: '0x',
+          gasUsed: 0n,
+          error: new Error(
+            `Call result missing for ${quote.aggregator}, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}`,
+          ),
+        })
+        continue
+      }
       if (callResult?.status === 'success') {
         quoteToResultMap.set(quote, callResult)
       }
