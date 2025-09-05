@@ -3,7 +3,6 @@ import { expect, it } from 'vitest'
 import { calcTokenPrices } from '../../src/tines/index.js'
 import {
   createNetwork,
-  defaultRouterConfig,
   expectCloseValues,
   MAX_POOL_IMBALANCE,
   type TToken,
@@ -18,7 +17,7 @@ const network = createNetwork(rnd, 100, 0.05, GAS_PRICE)
 
 it('Token price calculation is correct for minLiquidity = 0', () => {
   const baseToken = network.tokens[0] as TToken
-  const prices = calcTokenPrices(network.pools, baseToken, defaultRouterConfig)
+  const prices = calcTokenPrices(network.pools, baseToken)
   Array.from(prices.keys()).forEach((v) => {
     const t = network.tokens.find((t) => t.tokenId === v.tokenId) as TToken
     const price = (v as TToken).price
@@ -38,12 +37,7 @@ it('Token price calculation is correct for minLiquidity = 0', () => {
 
 it('Token price calculation is correct for minLiquidity != 0', () => {
   const baseToken = network.tokens[0] as TToken
-  const prices = calcTokenPrices(
-    network.pools,
-    baseToken,
-    defaultRouterConfig,
-    1e26,
-  )
+  const prices = calcTokenPrices(network.pools, baseToken, 1e26)
   Array.from(prices.keys()).forEach((v) => {
     const t = network.tokens.find((t) => t.tokenId === v.tokenId) as TToken
     const price = (v as TToken).price

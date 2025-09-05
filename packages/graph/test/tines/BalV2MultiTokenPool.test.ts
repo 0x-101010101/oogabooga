@@ -9,7 +9,7 @@ import {
   WeightedPoolCore,
   WeightedRPool,
 } from '../../src/tines'
-import { defaultRouterConfig, isApproximatelyEqual } from './utils'
+import { isApproximatelyEqual } from './utils'
 
 function createBalV2ComposableStableRPoolsForMultiPool(
   vault: Address,
@@ -202,13 +202,7 @@ describe('BalV2Weighted Graph Flow Tests', () => {
       ],
     )
 
-    graph = new Graph(
-      pools,
-      weightedPoolTokens[0],
-      weightedPoolTokens[0],
-      defaultRouterConfig,
-      0,
-    )
+    graph = new Graph(pools, weightedPoolTokens[0], weightedPoolTokens[0], 0)
   })
 
   it('should handle same edge used twice correctly', () => {
@@ -338,7 +332,6 @@ describe('BalV2ComposableStable Graph Flow Tests', () => {
       pools,
       composableStablePoolTokens[0],
       composableStablePoolTokens[0],
-      defaultRouterConfig,
       0,
     )
   })

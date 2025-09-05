@@ -216,8 +216,4 @@ export class PendleMarketRPool extends RPool {
   override uniqueID(): string {
     return `PM:${this.address}-${this.token0.address}-${this.token1.address}`
   }
-
-  override alwaysAppropriateForPricing(): boolean {
-    return true
-  }
 }

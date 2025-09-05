@@ -10,7 +10,6 @@ import {
   type Vertice,
 } from '../../src/tines/index.js'
 import { ConstantProductRPool } from '../../src/tines/PrimaryPools.js'
-import { defaultRouterConfig } from './utils.js'
 
 type Topology = [number, number[][]]
 
@@ -37,13 +36,7 @@ function createTopology(t: Topology): [Graph, Vertice, Vertice] {
       0,
     )
   })
-  const g = new Graph(
-    pools,
-    tokens[0] as RToken,
-    tokens[0] as RToken,
-    defaultRouterConfig,
-    0,
-  ) // just a dummy
+  const g = new Graph(pools, tokens[0] as RToken, tokens[0] as RToken, 0) // just a dummy
   g.edges.forEach((e) => {
     e.amountInPrevious = 1
     e.amountOutPrevious = 1
@@ -94,13 +87,7 @@ function createCorrectTopology(
       0,
     )
   })
-  const g = new Graph(
-    pools,
-    tokens[0] as RToken,
-    tokens[0] as RToken,
-    defaultRouterConfig,
-    0,
-  ) // just a dummy
+  const g = new Graph(pools, tokens[0] as RToken, tokens[0] as RToken, 0) // just a dummy
   const from = g.getOrCreateVertice(tokens[0] as RToken)
   const to = g.getOrCreateVertice(tokens[tokens.length - 1] as RToken)
   for (let i = 0; i < paths; ++i) {

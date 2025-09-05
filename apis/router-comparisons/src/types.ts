@@ -1,4 +1,3 @@
-import type { PricingMode } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import type { routerComparisonsApi } from '.'
 
@@ -6,7 +5,7 @@ export type RouteStatus = 'Success' | 'Partial'
 
 export type RouteSuccessWithExecution = {
   status: RouteStatus
-  pricingMode: PricingMode
+  newPricing: boolean
   timestamp: number
   swapTokenInfo: {
     inputToken: Address
@@ -44,7 +43,7 @@ export type Summary = {
 }
 export type RouteEntry = {
   status: RouteStatus // "Success" or other strings
-  pricingMode: PricingMode
+  newPricing: boolean
   timestamp: number
   swapTokenInfo: {
     inputToken: Address

@@ -1,5 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { _ } from '@oogabooga/core/radash'
+import * as _ from 'radash'
 import { db } from '../config'
 
 export const createDb = () => {
@@ -8,7 +8,7 @@ export const createDb = () => {
     CREATE TABLE IF NOT EXISTS route_success (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       status TEXT NOT NULL CHECK (status IN ('Success','Partial')),
-      pricing_mode TEXT NOT NULL,
+      new_pricing INTEGER NOT NULL CHECK (new_pricing IN (0,1)),
       timestamp INTEGER DEFAULT (unixepoch()),
       input_token TEXT NOT NULL,         -- Address (0x…)
       input_amount TEXT NOT NULL,        -- Keep as string to avoid JS number issues

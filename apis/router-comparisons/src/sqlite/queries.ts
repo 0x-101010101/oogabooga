@@ -1,4 +1,3 @@
-import type { PricingMode } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import { db, EXTRACTOR_URL } from '../config'
 import type { RouteStatus, RouteSuccessWithExecution } from '../types'
@@ -6,15 +5,15 @@ import type { RouteStatus, RouteSuccessWithExecution } from '../types'
 export function insertRoute(route: RouteSuccessWithExecution): number {
   const stmt = db.query(`
       INSERT INTO route_success
-        (status, pricing_mode, timestamp, input_token, input_amount, output_token, output_quote)
+        (status, new_pricing, timestamp, input_token, input_amount, output_token, output_quote)
       VALUES
-        ($status, $pricing_mode, $timestamp, $input_token, $input_amount, $output_token, $output_quote)
+        ($status, $new_pricing, $timestamp, $input_token, $input_amount, $output_token, $output_quote)
       RETURNING id
     `)
 
   const row = stmt.get({
     $status: route.status,
-    $pricing_mode: route.pricingMode,
+    $new_pricing: route.newPricing ? 1 : 0,
     $timestamp: route.timestamp,
     $input_token: route.swapTokenInfo.inputToken,
     $input_amount: route.swapTokenInfo.inputAmount,
@@ -30,7 +29,7 @@ export function getAllRoutes(): RouteSuccessWithExecution[] {
     .query(`
         SELECT
           status,
-          pricing_mode,
+          new_pricing,
           timestamp,
           input_token,
           input_amount,
@@ -41,7 +40,7 @@ export function getAllRoutes(): RouteSuccessWithExecution[] {
       `)
     .all() as Array<{
     status: RouteStatus
-    pricing_mode: PricingMode
+    new_pricing: number
     timestamp: number
     input_token: string
     input_amount: string
@@ -51,7 +50,7 @@ export function getAllRoutes(): RouteSuccessWithExecution[] {
 
   return rows.map((r) => ({
     status: r.status,
-    pricingMode: r.pricing_mode,
+    newPricing: r.new_pricing === 1,
     timestamp: r.timestamp,
     swapTokenInfo: {
       inputToken: r.input_token as Address,

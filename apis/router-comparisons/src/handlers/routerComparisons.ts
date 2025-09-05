@@ -1,4 +1,3 @@
-import { routerConfig } from '@oogabooga/config-manager'
 import { safeTimeoutPromiseAll } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
@@ -12,9 +11,9 @@ import {
   Router,
 } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
-import type { PricingMode, RPool } from '@oogabooga/graph/tines'
+import type { RPool } from '@oogabooga/graph/tines'
 import { workerSwap } from '@oogabooga/router'
-import { CHAIN_ID, NODE_ENV, TO, TRADES } from '../config'
+import { CHAIN_ID, TO, TRADES } from '../config'
 import {
   getAllRoutes,
   getExtractorSnapshot,
@@ -24,7 +23,7 @@ import {
 const runSwapComparison = async (
   data: Uint8Array,
   timestamp: number,
-  pricingMode: PricingMode,
+  newPricing: boolean,
 ) => {
   const results = TRADES.map((t) =>
     workerSwap({
@@ -32,7 +31,15 @@ const runSwapComparison = async (
       deserializedPools: data,
       gasPrice: 1039260,
       amountIn: t.amount,
-      routerConfig: routerConfig[NODE_ENV][CHAIN_ID],
+      routerConfig: {
+        blacklistPools: [],
+        newPricing: newPricing,
+        gasLimit: {
+          beforeMargin: 1_850_000,
+          hardLimit: 2_000_000,
+        },
+        gasMargin: 40,
+      },
       tokenIn: t.tokenIn,
       tokenOut: t.tokenOut,
       liquidityProviders: Object.values(
@@ -69,14 +76,18 @@ const runSwapComparison = async (
         maxSlippage: 0.001,
         referralCode: 0,
         competitors: result.competitors,
-        routerConfig: routerConfig[NODE_ENV][CHAIN_ID],
+        routerConfig: {
+          blacklistPools: [],
+          gasMargin: 40,
+          newPricing: false,
+        },
       }),
       OB_ROUTER_ADDRESS[CHAIN_ID],
     )
 
     if (final.status !== 'NoWay') {
       insertRoute({
-        pricingMode,
+        newPricing,
         status: final.status,
         timestamp,
         swapTokenInfo: final.routerArgs.swapTokenInfo,
@@ -90,8 +101,8 @@ export const routerComparisons = new Elysia()
 
     const [error, _] = await safeTimeoutPromiseAll(
       [
-        runSwapComparison(data, timestamp, 'stable'),
-        runSwapComparison(data, timestamp, 'optimal'),
+        runSwapComparison(data, timestamp, false),
+        runSwapComparison(data, timestamp, true),
       ],
       5000,
     )

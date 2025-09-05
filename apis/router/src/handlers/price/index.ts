@@ -3,7 +3,7 @@ import { STABLES } from '@oogabooga/graph/config'
 import { Native, USDC, WNATIVE_ADDRESS } from '@oogabooga/graph/currency'
 import { getTokenPriceReasoning, type RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
-import { CHAIN_ID, ROUTER_CONFIG } from '../../config.js'
+import { CHAIN_ID } from '../../config.js'
 import { RequestStatistics } from '../../RequestStatistics.js'
 import { extractorClient, priceProvider } from '../../services.js'
 import {
@@ -74,7 +74,6 @@ export const prices = new Elysia({ prefix: `/price/v1` })
             (USDC[CHAIN_ID as keyof typeof USDC] ??
               STABLES[CHAIN_ID][0]) as RToken,
             address,
-            ROUTER_CONFIG,
             1000,
           ),
         )

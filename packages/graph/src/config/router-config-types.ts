@@ -1,6 +1,5 @@
 import type { AddressSet } from '@oogabooga/core'
 import type { Address } from 'viem'
-import type { PricingMode } from '../tines'
 
 export type RouterConfig = {
   blacklistPools: Address[]
@@ -18,18 +17,10 @@ export type RouterConfig = {
   }
   /** number between 0 - 100 */
   gasMargin: number
-  pricingMode: PricingMode
-  poolLiquidityFilter: PoolLiquidityFilter
+  newPricing: boolean
   /** leave undefined to disable */
   competitorFee?: {
     code: number
     feePercentage: number
   }
-}
-
-export type PoolLiquidityFilter = {
-  /** minimum liquidity required for a pool to be considered on each side. Denoted in USD */
-  minLiquidityUSD: number
-  /** base token used to filter out low liquidity pools */
-  stablePricingBase: Address
 }

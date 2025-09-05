@@ -250,8 +250,4 @@ export class HyperBeatUSDTVaultRPool extends RPool {
   override uniqueID(): string {
     return `${this.address}-${this.token0.address}-${this.token1.address}`
   }
-
-  override alwaysAppropriateForPricing(): boolean {
-    return true
-  }
 }
