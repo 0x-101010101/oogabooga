@@ -1,10 +1,10 @@
 import invariant from 'tiny-invariant'
 import LowLiquidityError from '../../error/LowLiquidityError'
-import { RPool } from '../RPool'
-import { PoolType } from '../types'
+import { MultiTokenRPool } from '../MultiTokenRPool'
+import { PoolType, type RToken } from '../types'
 import type { CurveStablePoolCore } from './CurveStablePoolCore'
 
-export class CurveStableRPool extends RPool {
+export class CurveStableRPool extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
 
@@ -171,5 +171,13 @@ export class CurveStableRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.CurveStable
+  }
+
+  override getMultiTokenPoolUniqueID(): string {
+    return this.core.poolAddress
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.core.tokens
   }
 }

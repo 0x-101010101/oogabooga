@@ -26,15 +26,11 @@ import {
   BrownFiRPool,
   BrownFiV2RPool,
   type BurveBalances,
-  BurveRPool,
   type CLTick,
   type ClosureConstructorParams,
   ComposableStablePoolCore,
-  ComposableStableRPool,
   ConstantProductRPool,
-  type CurveMultitokenPool,
   CurveStablePoolCore,
-  createCurvePoolsForMultipool,
   DecimalAdjustor,
   ERC4626RPool,
   type ERC4626SupportedDirection,
@@ -70,6 +66,7 @@ import {
   YBERAPool,
 } from '../tines/index.js'
 import { MarginalRPool } from '../tines/MarginalPool.js'
+import { MultiTokenRPool } from '../tines/MultiTokenRPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
@@ -88,7 +85,6 @@ import {
   BrownFiV2PoolCode,
   BurvePoolCode,
   ConstantProductPoolCode,
-  CurvePoolCode,
   CurveStablePoolCode,
   CurveV2PoolCode,
   ERC4626PoolCode,
@@ -122,7 +118,6 @@ enum PoolTypeIndex {
   Bridge = 0,
   Classic = 1,
   Concentrated = 2,
-  Curve = 3,
   Izumi = 4,
   Beradrome = 5,
   BeradromeRedeem = 6,
@@ -177,41 +172,24 @@ export function serializePoolsBinary(
   stream.uint64(blockNumber)
   stream.uint64(gasPrice)
   stream.float64(Number(pools[0]?.pool.token0.chainId ?? 0))
-  const CurveCoreSerialized = new Set<string>()
-  const BalV2CoreSerialized = new Set<string>()
-  const BalV3CoreSerialized = new Set<string>()
-  const NablaCoreSerialized = new Set<string>()
-  const CurveStableCoreSerialized = new Set<string>()
-  const WooFiCoreSerialized = new Set<string>()
-  const BurveMultiPoolSerialized = new Set<string>()
-  const BurveTokenCollectionProcessed = new Set<string>()
-
   const tokenMap = new Map<string, RToken>()
+  const cores = new Set<string>()
   pools.forEach(({ pool: p }) => {
-    tokenMap.set(p.token0.address, p.token0)
-    tokenMap.set(p.token1.address, p.token1)
-
-    if (p instanceof ComposableStableRPool) {
-      const bptIndex = p.core.getBptIdx()
-      if (bptIndex === null) return
-      const bptToken = p.core.tokens[bptIndex]
-      if (!bptToken) return
-
-      for (const token of p.core.tokens) {
+    if (p instanceof MultiTokenRPool) {
+      if (cores.has(p.getMultiTokenPoolUniqueID())) return
+      cores.add(p.getMultiTokenPoolUniqueID())
+      for (const token of p.getAllTokens()) {
         tokenMap.set(token.address, token)
       }
+
+      return
     }
 
-    if (p instanceof BurveRPool) {
-      const multiPoolAddress = p.multiPool.metadata.address
-      if (!BurveTokenCollectionProcessed.has(multiPoolAddress)) {
-        BurveTokenCollectionProcessed.add(multiPoolAddress)
-        for (const token of p.multiPool.metadata.tokens) {
-          tokenMap.set(token.address, token)
-        }
-      }
-    }
+    tokenMap.set(p.token0.address, p.token0)
+    tokenMap.set(p.token1.address, p.token1)
   })
+
+  cores.clear() // clear for serialization purposes
 
   stream.uint24(tokenMap.size)
   Array.from(tokenMap.values()).forEach((t) => {
@@ -236,7 +214,18 @@ export function serializePoolsBinary(
     return index
   }
 
-  stream.uint24(pools.length)
+  const nonVirtualPools = new Set<string>()
+
+  pools.forEach(({ pool }) => {
+    if (pool instanceof MultiTokenRPool) {
+      nonVirtualPools.add(pool.getMultiTokenPoolUniqueID())
+      return
+    }
+
+    nonVirtualPools.add(pool.uniqueID())
+  })
+
+  stream.uint24(nonVirtualPools.size)
   pools.forEach((pc) => {
     try {
       if (pc instanceof ConstantProductPoolCode) {
@@ -333,23 +322,6 @@ export function serializePoolsBinary(
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-      } else if (pc instanceof CurvePoolCode) {
-        const p = pc.pool as CurveMultitokenPool
-        const core = p.core
-        if (CurveCoreSerialized.has(core.address)) return
-        CurveCoreSerialized.add(core.address)
-
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Curve)
-        stream.address(core.address)
-        stream.uint8(core.tokens.length)
-        core.tokens.forEach((t, i) => {
-          stream.uint24(getValidTokenIndex(t.address))
-          stream.bigUInt(core.reserves[i] as bigint, core.address)
-          stream.float64(core.rates[i] as number)
-        })
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.float64(core.A)
       } else if (pc instanceof IzumiPoolCode) {
         const p = pc.pool as IzumiPool
         stream.str16(pc.liquidityProvider)
@@ -470,8 +442,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
         const p = pc.pool
 
-        if (BalV2CoreSerialized.has(p.core.poolId)) return
-        BalV2CoreSerialized.add(p.core.poolId)
+        if (cores.has(p.core.poolId)) return
+        cores.add(p.core.poolId)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.BalancerV2ComposableStable)
@@ -505,8 +477,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof BalV2FxPoolPoolCode) {
         const p = pc.pool
 
-        if (BalV2CoreSerialized.has(p.core.poolId)) return
-        BalV2CoreSerialized.add(p.core.poolId)
+        if (cores.has(p.core.poolId)) return
+        cores.add(p.core.poolId)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.BalancerV2Fx)
@@ -540,8 +512,8 @@ export function serializePoolsBinary(
         const p = pc.pool
 
         // Only send across one core per pool
-        if (BalV2CoreSerialized.has(p.core.poolId)) return
-        BalV2CoreSerialized.add(p.core.poolId)
+        if (cores.has(p.core.poolId)) return
+        cores.add(p.core.poolId)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.BalancerV2Weighted)
@@ -664,8 +636,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof NablaPoolCode) {
         const p = pc.pool
 
-        if (NablaCoreSerialized.has(p.core.router)) return
-        NablaCoreSerialized.add(p.core.router)
+        if (cores.has(p.core.router)) return
+        cores.add(p.core.router)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Nabla)
@@ -753,8 +725,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof CurveStablePoolCode) {
         const p = pc.pool
 
-        if (CurveStableCoreSerialized.has(p.core.poolAddress)) return
-        CurveStableCoreSerialized.add(p.core.poolAddress)
+        if (cores.has(p.core.poolAddress)) return
+        cores.add(p.core.poolAddress)
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.CurveStable)
         stream.address(p.core.poolAddress)
@@ -779,8 +751,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof WooFiPoolCode) {
         const p = pc.pool
 
-        if (WooFiCoreSerialized.has(p.core.router)) return
-        WooFiCoreSerialized.add(p.core.router)
+        if (cores.has(p.core.router)) return
+        cores.add(p.core.router)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.WooFi)
@@ -922,8 +894,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof BalancerV3StablePoolCode) {
         const p = pc.pool
 
-        if (BalV3CoreSerialized.has(p.core.poolAddress)) return
-        BalV3CoreSerialized.add(p.core.poolAddress)
+        if (cores.has(p.core.poolAddress)) return
+        cores.add(p.core.poolAddress)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.BalancerV3Stable)
@@ -958,8 +930,8 @@ export function serializePoolsBinary(
       } else if (pc instanceof BurvePoolCode) {
         const p = pc.pool
 
-        if (BurveMultiPoolSerialized.has(p.multiPool.metadata.address)) return
-        BurveMultiPoolSerialized.add(p.multiPool.metadata.address)
+        if (cores.has(p.multiPool.metadata.address)) return
+        cores.add(p.multiPool.metadata.address)
 
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Burve)
@@ -1057,10 +1029,9 @@ export function deserializePoolsBinary(
       tokensArray[i] = token as RToken
     }
   }
-
   const poolsNum = stream.uint24()
   const pools: PoolCode[] = new Array(poolsNum)
-  for (let i = 0; i < poolsNum; ) {
+  for (let i = 0, j = 0; j < poolsNum; j++) {
     const liquidityProvider = stream.str16()
     const poolType = stream.uint8() as PoolTypeIndex
     switch (poolType) {
@@ -1080,15 +1051,6 @@ export function deserializePoolsBinary(
         pools[i++] = new NativeWrapBridgePoolCode(
           readNativeWrapRPool(stream, tokensArray),
         )
-        break
-      case PoolTypeIndex.Curve:
-        readCurveRPools(stream, tokensArray).forEach((p) => {
-          pools[i++] = new CurvePoolCode(
-            p,
-            liquidityProvider as ChainLiquidityProviders<ChainId>,
-            liquidityProvider,
-          )
-        })
         break
       case PoolTypeIndex.Izumi:
         pools[i++] = new IzumiPoolCode(readIzumiRPool(stream, tokensArray))
@@ -1197,16 +1159,14 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.YBera:
         pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
         break
-      case PoolTypeIndex.BrownFi: {
+      case PoolTypeIndex.BrownFi:
         pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
         break
-      }
-      case PoolTypeIndex.BrownFiV2: {
+      case PoolTypeIndex.BrownFiV2:
         pools[i++] = new BrownFiV2PoolCode(
           readBrownFiV2Pool(stream, tokensArray),
         )
         break
-      }
       case PoolTypeIndex.Nabla:
         readNablaPoolCore(stream, tokensArray)
           .createRPool()
@@ -1214,60 +1174,53 @@ export function deserializePoolsBinary(
             pools[i++] = new NablaPoolCode(p)
           })
         break
-      case PoolTypeIndex.Valantis: {
+      case PoolTypeIndex.Valantis:
         pools[i++] = new ValantisPoolCode(
           readValantisRPool(stream, tokensArray),
           liquidityProvider as ChainLiquidityProviders<ValantisV2ChainId>,
         )
         break
-      }
-      case PoolTypeIndex.Velodrome: {
+      case PoolTypeIndex.Velodrome:
         pools[i++] = readVelodrome(
           stream,
           tokensArray,
           liquidityProvider as ChainLiquidityProviders,
         )
         break
-      }
-      case PoolTypeIndex.CurveStable: {
+      case PoolTypeIndex.CurveStable:
         readCurveStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
             pools[i++] = new CurveStablePoolCode(p)
           })
         break
-      }
-      case PoolTypeIndex.WooFi: {
+      case PoolTypeIndex.WooFi:
         readWoofiPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
             pools[i++] = new WooFiPoolCode(p)
           })
         break
-      }
-      case PoolTypeIndex.CurveV2: {
+      case PoolTypeIndex.CurveV2:
         pools[i++] = new CurveV2PoolCode(readCurveV2RPool(stream, tokensArray))
         break
-      }
       case PoolTypeIndex.ERC4626:
         pools[i++] = new ERC4626PoolCode(
           readERC4626RPool(stream, tokensArray),
           liquidityProvider as ChainLiquidityProviders,
         )
         break
-      case PoolTypeIndex.KHype: {
+      case PoolTypeIndex.KHype:
         pools[i++] = new KHypePoolCode(readKHypePool(stream, tokensArray))
         break
-      }
       case PoolTypeIndex.STHype:
         pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
         break
-      case PoolTypeIndex.HyperBeatStable: {
+      case PoolTypeIndex.HyperBeatStable:
         pools[i++] = new HyperBeatStablePoolCode(
           readHyperBeatStablePool(stream, tokensArray),
         )
         break
-      }
       case PoolTypeIndex.HyperBrick:
         pools[i++] = new HyperBrickPoolCode(
           readHyperBrickRPool(stream, tokensArray),
@@ -1293,18 +1246,18 @@ export function deserializePoolsBinary(
             )
           })
         break
-      case PoolTypeIndex.Burve: {
+      case PoolTypeIndex.Burve:
         readBurveMultiPool(stream, tokensArray)
           .createBurveRPools()
           .forEach((p) => {
             pools[i++] = new BurvePoolCode(p)
           })
         break
-      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
   }
+
   return { pools, blockNumber, gasPrice, extraData, finish: stream.position }
 }
 
@@ -1479,25 +1432,6 @@ function readNativeWrapRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
   return new BridgeUnlimited(address, token0, token1, fee)
-}
-
-function readCurveRPools(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): CurveMultitokenPool[] {
-  const address = stream.address()
-  const tokensLen = stream.uint8()
-  const tokens: RToken[] = new Array(tokensLen)
-  const reserves: bigint[] = new Array(tokensLen)
-  const rates: number[] = new Array(tokensLen)
-  for (let i = 0; i < tokensLen; ++i) {
-    tokens[i] = tokensArray[stream.uint24()] as RToken
-    reserves[i] = stream.bigUInt()
-    rates[i] = stream.float64()
-  }
-  const fee = stream.uint24() / FEE_FRACTIONS
-  const A = stream.float64()
-  return createCurvePoolsForMultipool(address, tokens, fee, A, reserves, rates)
 }
 
 function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {

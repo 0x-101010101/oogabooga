@@ -1,12 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { RPool } from '../RPool'
-import { PoolType } from '../types'
+import { MultiTokenRPool } from '../MultiTokenRPool'
+import { PoolType, type RToken } from '../types'
 import type { Closure } from './Closure'
 import { BurveError } from './errors'
 import type { MultiPool } from './MultiPool'
 
-export class BurveRPool extends RPool {
+export class BurveRPool extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
   closure: Closure
@@ -158,5 +158,13 @@ export class BurveRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.Burve
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.multiPool.metadata.tokens
+  }
+
+  override getMultiTokenPoolUniqueID(): string {
+    return this.multiPool.metadata.address
   }
 }

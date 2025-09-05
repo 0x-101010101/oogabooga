@@ -1,9 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { RPool } from '../RPool'
+import { MultiTokenRPool } from '../MultiTokenRPool'
+import type { RToken } from '../types'
 import { BalV2PoolCore } from './BalV2PoolCore'
 
-export abstract class BalV2RPool<T extends BalV2PoolCore> extends RPool {
+export abstract class BalV2RPool<
+  T extends BalV2PoolCore,
+> extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
 
@@ -71,5 +74,13 @@ export abstract class BalV2RPool<T extends BalV2PoolCore> extends RPool {
 
   override uniqueID(): string {
     return `${this.core.vault}_${this.core.poolId}_${this.index0}_${this.index1}`
+  }
+
+  override getMultiTokenPoolUniqueID(): string {
+    return this.core.poolId
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.core.tokens
   }
 }

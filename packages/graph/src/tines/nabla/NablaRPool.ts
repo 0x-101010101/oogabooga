@@ -1,12 +1,12 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
-import { RPool } from '../RPool'
-import { PoolType } from '../types'
+import { MultiTokenRPool } from '../MultiTokenRPool'
+import { PoolType, type RToken } from '../types'
 import { NablaError } from './NablaError'
 import { FEE_PRECISION, type NablaPoolCore } from './NablaPoolCore'
 
-export class NablaRPool extends RPool {
+export class NablaRPool extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
 
@@ -119,5 +119,12 @@ export class NablaRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.Nabla
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.core.poolStates.map((p) => p.asset)
+  }
+  override getMultiTokenPoolUniqueID(): string {
+    return this.core.router
   }
 }

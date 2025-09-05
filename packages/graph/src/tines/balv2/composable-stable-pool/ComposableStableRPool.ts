@@ -1,4 +1,4 @@
-import { PoolType } from '../../types'
+import { PoolType, type RToken } from '../../types'
 import { BalV2RPool } from '../BalV2RPool'
 import type { ComposableStablePoolCore } from './ComposableStablePoolCore'
 
@@ -95,5 +95,14 @@ export class ComposableStableRPool extends BalV2RPool<ComposableStablePoolCore> 
 
   override poolType(): PoolType {
     return PoolType.ComposableStablePool
+  }
+
+  override getAllTokens(): RToken[] {
+    const bptIndex = this.core.getBptIdx()
+    if (bptIndex === null) return []
+    const bptToken = this.core.tokens[bptIndex]
+    if (!bptToken) return []
+
+    return this.core.tokens
   }
 }

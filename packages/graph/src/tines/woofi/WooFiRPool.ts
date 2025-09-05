@@ -2,12 +2,12 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import { routeGasEstimates } from '../../router'
-import { RPool } from '../RPool'
-import { PoolType } from '../types'
+import { MultiTokenRPool } from '../MultiTokenRPool'
+import { PoolType, type RToken } from '../types'
 import { WooFiError } from './error'
 import type { WoofiPoolCore } from './WooFiPoolCore'
 
-export class WooFiRPool extends RPool {
+export class WooFiRPool extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
 
@@ -108,5 +108,13 @@ export class WooFiRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.WooFi
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.core.tokenStates.map((ts) => ts.token)
+  }
+
+  override getMultiTokenPoolUniqueID(): string {
+    return this.core.router
   }
 }

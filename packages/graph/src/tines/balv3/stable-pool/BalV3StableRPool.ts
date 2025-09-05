@@ -1,11 +1,10 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import { RPool } from '../../RPool'
-import { PoolType } from '../../types'
-
+import { MultiTokenRPool } from '../../MultiTokenRPool'
+import { PoolType, type RToken } from '../../types'
 import type { BalV3StablePoolCore } from './BalV3StablePoolCore'
 
-export class BalV3StableRPool extends RPool {
+export class BalV3StableRPool extends MultiTokenRPool {
   flow0 = 0
   flow1 = 0
 
@@ -161,5 +160,13 @@ export class BalV3StableRPool extends RPool {
 
   override poolType(): PoolType {
     return PoolType.BoostedPool
+  }
+
+  override getAllTokens(): RToken[] {
+    return this.core.tokens
+  }
+
+  override getMultiTokenPoolUniqueID(): string {
+    return this.core.poolAddress
   }
 }

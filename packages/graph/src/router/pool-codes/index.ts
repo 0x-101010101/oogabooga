@@ -18,7 +18,6 @@ export {
 } from './balancerV2'
 export { BalancerV3StablePoolCode } from './balancerV3'
 export { ConstantProductPoolCode } from './ConstantProductPool.js'
-export { CurvePoolCode } from './CurvePool.js'
 export { CurveStablePoolCode } from './CurveStablePool'
 export { CurveV2PoolCode } from './CurveV2Pool'
 export { ERC4626PoolCode } from './ERC4626Pool'
