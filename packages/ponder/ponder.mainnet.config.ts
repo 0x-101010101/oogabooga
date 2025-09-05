@@ -1,5 +1,6 @@
 import { createConfig } from 'ponder'
 import { type HttpTransport, parseAbiItem } from 'viem'
+import { AlgebraFactoryAbi } from './abis/AlgebraFactoryAbi'
 import { BalancerVaultAbi } from './abis/BalancerVaultAbi'
 import { bOOGAAbi } from './abis/bOOGAAbi'
 import { ComposableStablePoolFactoryAbi } from './abis/ComposableStablePoolFactory'
@@ -126,6 +127,27 @@ export const getConfig = (
           hyperliquid: {
             address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
             startBlock: 12314,
+          },
+        },
+      },
+      AlgebraFactory: {
+        abi: AlgebraFactoryAbi,
+        chain: {
+          berachain: {
+            address: [
+              '0x79164EA9C1AA75d19DDFc71eBEAEA8092D1e71CE', // Bulla
+              '0x7d53327D78EFD0b463bd8d7dc938C52402323b95', // Wasabee
+            ],
+            startBlock: 12314,
+          },
+          hyperliquid: {
+            address: [
+              '0x1d9DcF8238daf2E078FF639a5Ded6b518BF3E585', // Hypercat
+              '0x10253594A832f967994b44f33411940533302ACb', // GLiquid
+              '0x5f95E92c338e6453111Fc55ee66D4AafccE661A7', // KittenSwapAlg
+              '0x41ba59415eC75AC4242dd157F2a7A282F1e75652', // HxFinance
+            ],
+            startBlock: 11648,
           },
         },
       },

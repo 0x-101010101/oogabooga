@@ -156,3 +156,19 @@ export const uniV3Pool = onchainTable(
     }),
   }),
 )
+
+export const algebraPool = onchainTable(
+  'algebra_pool',
+  (t) => ({
+    factory: t.hex().notNull(),
+    chainId: t.integer().notNull(),
+    address: t.hex().notNull(),
+    token0: t.hex().notNull(),
+    token1: t.hex().notNull(),
+  }),
+  (t) => ({
+    primaryKey: primaryKey({
+      columns: [t.chainId, t.address, t.factory],
+    }),
+  }),
+)

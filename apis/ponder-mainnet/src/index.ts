@@ -1,5 +1,6 @@
 import { ponder } from 'ponder:registry'
 import {
+  algebraPool,
   BalancerPoolType,
   balancerFactoryPoolCreation,
   balancerPoolToken,
@@ -185,5 +186,15 @@ ponder.on('UniV3Factory:PoolCreated', async ({ event, context }) => {
     token1: event.args.token1,
     fee: event.args.fee,
     tickSpacing: event.args.tickSpacing,
+  })
+})
+
+ponder.on('AlgebraFactory:Pool', async ({ event, context }) => {
+  await context.db.insert(algebraPool).values({
+    factory: event.log.address,
+    chainId: context.chain.id,
+    address: event.args.pool,
+    token0: event.args.token0,
+    token1: event.args.token1,
   })
 })
