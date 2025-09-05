@@ -16,6 +16,7 @@ import {
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  ROUTER_CONFIG,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   workerPath,
@@ -50,4 +51,4 @@ export const extractorClient = new ExtractorClient({
   broadcastUrl: BROADCAST_URL,
 })
 
-export const priceProvider = new PriceProvider(extractorClient)
+export const priceProvider = new PriceProvider(extractorClient, ROUTER_CONFIG)

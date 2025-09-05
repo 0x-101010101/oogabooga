@@ -2,6 +2,7 @@ import { toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
   type ExtractorSupportedChainId,
+  type RouterConfig,
   STABLES,
 } from '@oogabooga/graph/config'
 import { WNATIVE } from '@oogabooga/graph/currency'
@@ -12,7 +13,7 @@ import {
   type RToken,
 } from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { type Address, isAddressEqual } from 'viem'
 import type { ExtractorClient } from './ExtractorClient'
 
 export const Currency = {
@@ -37,7 +38,11 @@ export class PriceProvider {
   isProd?: boolean
   hasPrice = (input: number | undefined): input is number => input !== undefined
 
-  constructor(extractorClient: ExtractorClient, isProd?: boolean) {
+  constructor(
+    extractorClient: ExtractorClient,
+    readonly routerConfig: RouterConfig,
+    isProd?: boolean,
+  ) {
     this.extractorClient = extractorClient
     this.chainId = extractorClient.chainId as ExtractorSupportedChainId
     this.isProd = isProd
@@ -57,8 +62,9 @@ export class PriceProvider {
         .map((pc) => pc.pool)
         .filter(
           (p) =>
-            p.address.toLowerCase() !==
-            '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
+            !this.routerConfig.blacklistPools.some((bp) =>
+              isAddressEqual(bp, p.address),
+            ),
         )
       this.prices[currency] = this.getPrices(this.chainId, currency, pools)
       // if (this.config?.['checkPricesIncrementalModeCorrectness'] === true) {

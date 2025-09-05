@@ -15,6 +15,7 @@ import {
   POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   REQUESTED_PAIRS_UPDATE_INTERVAL,
+  ROUTER_CONFIG,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   workerPath,
@@ -49,6 +50,6 @@ const extractorClient = new ExtractorClient({
   poolWatcherCheckTimeout: POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
 })
 
-const priceProvider = new PriceProvider(extractorClient)
+const priceProvider = new PriceProvider(extractorClient, ROUTER_CONFIG)
 
 export { extractorClient, priceProvider }
