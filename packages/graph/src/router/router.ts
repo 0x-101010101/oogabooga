@@ -6,6 +6,7 @@ import {
   type Address,
   encodeFunctionData,
   type Hex,
+  isAddressEqual,
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
@@ -252,7 +253,11 @@ export class Router {
       gasPrice,
       routerConfig,
       providers,
-      (p) => !poolBlacklist?.includes(p.address),
+      (p) => {
+        if (poolBlacklist === undefined || poolBlacklist.length === 0)
+          return true
+        return !poolBlacklist.some((pb) => isAddressEqual(pb, p.address))
+      },
       obFlow,
     )
 
