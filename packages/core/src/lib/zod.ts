@@ -1,4 +1,4 @@
-import { type Address, checksumAddress } from 'viem'
+import type { Address } from 'viem'
 import { z } from 'zod'
 
 export * as z from 'zod'
@@ -13,7 +13,7 @@ export const zAddress = z.string().transform((val, ctx) => {
     })
   }
 
-  return checksumAddress(val as Address)
+  return val as Address
 })
 
 /**
