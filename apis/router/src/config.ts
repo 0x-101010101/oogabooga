@@ -5,7 +5,7 @@ import {
   zPort,
 } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import type { ChainId } from '@oogabooga/graph/chain'
+import { ChainId } from '@oogabooga/graph/chain'
 import { zRouterSupportedChainIds } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 
@@ -48,8 +48,7 @@ export const {
   BROADCAST_URL: z.url(),
 })
 
-// export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
-export const ALL_TOKENS_AS_BASE = true // todo remove this once burve serialization is fixed
+export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
 
 export const workerPath =
   NODE_ENV === 'local'
