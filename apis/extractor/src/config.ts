@@ -211,9 +211,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
     factoryERC4626: factoryERC4626(ChainId.HYPER_EVM),
     factoryHyperBeatStable: factoryHyperBeatStable(),
-    factoriesBalancerV3StablePool: [
-      ...(IS_PROD ? [] : [factoryBalancerV3Stable()]),
-    ],
+    factoriesBalancerV3StablePool: [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],

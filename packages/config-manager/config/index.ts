@@ -171,6 +171,8 @@ const nonProdRouterConfig = {
       '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
       // whype<>usdt balv3stable
       '0x5557a7cbb2f35825eab8cf0781de0314546176dc',
+      // whype<>usdhl balv3stable
+      '0x45844d506dde1aab530b90e27570d0e60342a8da',
     ].map((x) => getAddress(x)),
     gasLimit: {
       beforeMargin: 2_500_000,
@@ -225,6 +227,8 @@ const prodRouterConfig = {
       '0xEF351A656197C933d7458Eb10EE7B1F76006b5C4',
       // whype<>usdt balv3stable
       '0x5557a7cbb2f35825eab8cf0781de0314546176dc',
+      // whype<>usdhl balv3stable
+      '0x45844d506dde1aab530b90e27570d0e60342a8da',
     ].map((x) => getAddress(x)),
     gasLimit: {
       beforeMargin: 2_500_000,
