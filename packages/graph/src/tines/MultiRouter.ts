@@ -104,9 +104,9 @@ export function findMultiRouteExactIn(
       pools,
       from,
       baseTokenOrNetworks,
+      routerConfig,
       gasPrice,
       1000,
-      routerConfig.newPricing,
     )
   } catch (e) {
     logger.error(
@@ -196,7 +196,6 @@ export function findMultiRouteExactOut(
   routerConfig: RouterConfig,
   gasPrice?: number,
   flows?: number | number[],
-  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
@@ -210,9 +209,9 @@ export function findMultiRouteExactOut(
     pools,
     from,
     baseTokenOrNetworks,
+    routerConfig,
     gasPrice,
     undefined,
-    isProd,
   )
 
   if (flows !== undefined)
@@ -249,7 +248,6 @@ export function findSingleRouteExactIn(
   baseTokenOrNetworks: RToken | NetworkInfo[],
   routerConfig: RouterConfig,
   gasPrice?: number,
-  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
@@ -259,9 +257,9 @@ export function findSingleRouteExactIn(
     pools,
     from,
     baseTokenOrNetworks,
+    routerConfig,
     gasPrice,
     undefined,
-    isProd,
   )
 
   const out = g.findBestRouteExactIn(from, to, amountIn, 1, routerConfig)
@@ -276,7 +274,6 @@ export function findSingleRouteExactOut(
   baseTokenOrNetworks: RToken | NetworkInfo[],
   routerConfig: RouterConfig,
   gasPrice?: number,
-  isProd?: boolean,
 ): MultiRoute {
   pools = deduplicatePools(pools)
   checkChainId(pools, baseTokenOrNetworks)
@@ -286,9 +283,9 @@ export function findSingleRouteExactOut(
     pools,
     from,
     baseTokenOrNetworks,
+    routerConfig,
     gasPrice,
     undefined,
-    isProd,
   )
 
   if (typeof amountOut === 'bigint') {
@@ -302,11 +299,18 @@ export function findSingleRouteExactOut(
 export function calcTokenPrices(
   pools: RPool[],
   baseToken: RToken,
+  routerConfig: RouterConfig,
   minPriceLiquidity = 0,
-  isProd?: boolean,
 ): Map<RToken, number> {
   setTokenId(baseToken)
-  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity, isProd)
+  const g = new Graph(
+    pools,
+    baseToken,
+    baseToken,
+    routerConfig,
+    0,
+    minPriceLiquidity,
+  )
   const res = new Map<RToken, number>()
   g.vertices.forEach((v) => {
     if (v.price !== 0) res.set(v.token, v.price)
@@ -318,21 +322,36 @@ export function getTokenPriceReasoning(
   pools: RPool[],
   baseToken: RToken,
   token: Address,
+  routerConfig: RouterConfig,
   minPriceLiquidity = 0,
 ): string[] {
   setTokenId(baseToken)
-  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity)
+  const g = new Graph(
+    pools,
+    baseToken,
+    baseToken,
+    routerConfig,
+    0,
+    minPriceLiquidity,
+  )
   return g.getPriceReasoning(baseToken, 1, token, minPriceLiquidity)
 }
 
 export function calcTokenAddressPrices(
   pools: RPool[],
   baseToken: RToken,
+  routerConfig: RouterConfig,
   minPriceLiquidity = 0,
-  isProd?: boolean,
 ): Record<string, number> {
   setTokenId(baseToken)
-  const g = new Graph(pools, baseToken, baseToken, 0, minPriceLiquidity, isProd)
+  const g = new Graph(
+    pools,
+    baseToken,
+    baseToken,
+    routerConfig,
+    0,
+    minPriceLiquidity,
+  )
   const res: Record<string, number> = {}
   g.vertices.forEach((v) => {
     if (v.price !== 0)

@@ -161,8 +161,8 @@ export class PriceProvider {
       const currentPrices = calcTokenAddressPrices(
         pools,
         base,
+        this.routerConfig,
         minimumLiquidity * 0 ** base.decimals,
-        this.isProd,
         // minimumLiquidity * 10 ** base.decimals, TODO: revert back in mainnet
         // true,
       )

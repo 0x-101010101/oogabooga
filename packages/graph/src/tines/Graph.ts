@@ -3,7 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
-import type { RouterConfig } from '../config'
+import type { PoolLiquidityFilter, RouterConfig } from '../config'
 import {
   calculateGasMargin,
   getBaseGasCost,
@@ -26,6 +26,7 @@ import {
   getBigInt,
   insertSortByConfidence,
   mergeSortByConfidence,
+  PriorityQueue,
 } from './Utils.js'
 
 const unpricedTokens = new Set<string>()
@@ -448,6 +449,8 @@ export class Vertice {
   }
 }
 
+export type PricingMode = 'stable' | 'optimal' | 'stable-enhanced'
+
 export class Graph {
   vertices: Vertice[]
   edges: Edge[]
@@ -459,9 +462,9 @@ export class Graph {
     pools: RPool[],
     start: RToken,
     baseTokenOrNetworks: RToken | NetworkInfo[],
+    routerConfig: RouterConfig,
     gasPriceSingleNetwork?: number,
     minPriceLiquidity = 0,
-    newPricing = false,
   ) {
     const networks: NetworkInfo[] = Array.isArray(baseTokenOrNetworks)
       ? baseTokenOrNetworks
@@ -489,10 +492,65 @@ export class Graph {
 
     const startV = this.getVert(start)
     if (startV !== undefined) {
-      if (newPricing) {
-        this.setPricesStableEnhanced(startV, 1, networks, minPriceLiquidity)
+      switch (routerConfig.pricingMode) {
+        case 'optimal':
+          this.disableLowLiquidityPools(
+            networks,
+            routerConfig.poolLiquidityFilter,
+            minPriceLiquidity,
+          )
+          this.setPricesOptimalBF(startV, networks)
+          break
+        case 'stable':
+          this.setPricesStable(startV, 1, networks, minPriceLiquidity)
+          break
+        case 'stable-enhanced':
+          this.disableLowLiquidityPools(
+            networks,
+            routerConfig.poolLiquidityFilter,
+            minPriceLiquidity,
+          )
+          this.setPricesStableEnhanced(startV, 1, networks, minPriceLiquidity)
+          break
+        default:
+          throw routerConfig.pricingMode satisfies never
+      }
+    }
+  }
+
+  disableLowLiquidityPools(
+    networks: NetworkInfo[],
+    poolLiquidityFilter: PoolLiquidityFilter,
+    minPriceLiquidity = 0,
+  ) {
+    const stable = this.vertices.find((v) =>
+      isAddressEqual(v.token.address, poolLiquidityFilter.stablePricingBase),
+    )
+    invariant(stable)
+    // Get all prices in USDT with 6 decimals
+    this.setPricesStable(stable, 1, networks, minPriceLiquidity)
+    // Disable pools with low liquidity relative to stable
+    // Needs at least 1000 USD on each side
+    const limit = poolLiquidityFilter.minLiquidityUSD
+    for (const edge of this.edges) {
+      const [res0USD, res1USD] = [
+        (Number(edge.reserve(edge.vert0)) * edge.vert0.price) /
+          10 ** stable.token.decimals,
+        (Number(edge.reserve(edge.vert1)) * edge.vert1.price) /
+          10 ** stable.token.decimals,
+      ]
+      if (edge.vert0.price <= 0 || edge.vert1.price <= 0) continue
+      if (res0USD < limit || res1USD < limit) {
+        edge.canBeUsed = false
       } else {
-        this.setPricesStable(startV, 1, networks, minPriceLiquidity)
+        // logger.debug(
+        //   'Prices used',
+        //   edge.pool.address,
+        //   edge.vert0.token.symbol,
+        //   edge.vert1.token.symbol,
+        //   res0USD,
+        //   res1USD,
+        // )
       }
     }
   }
@@ -525,6 +583,7 @@ export class Graph {
       v.price = price
       const newEdges = v.edges
         .filter((e) => !processedVert.has(v.getNeibour(e) as Vertice))
+        .filter((e) => e.canBeUsed)
         .map((e) => {
           const liquidity = price * Number(e.reserve(v))
           return [liquidity, e] as ValuedEdge
@@ -595,9 +654,167 @@ export class Graph {
     })
   }
 
+  /**
+   * Dijkstras implementation
+   */
+  setPricesOptimal(from: Vertice, networks: NetworkInfo[], minLiquidity = 0) {
+    // Setup
+    const distance = new Map<Vertice, number>([
+      ...this.vertices.map((v) => [v, Number.POSITIVE_INFINITY] as const),
+      [from, 0],
+    ])
+    // Min-priority-queue
+    const queue = new PriorityQueue<Vertice>(
+      // Safe to assert
+      (a, b) => distance.get(a)! > distance.get(b)!,
+    )
+    queue.push(from)
+    const visited = new Set<Vertice>()
+    const predecessor = new Map<Vertice, Vertice>()
+
+    // Main loop
+    while (!queue.isEmpty()) {
+      const vFrom = queue.pop()! // cannot be empty, already checked
+      visited.add(vFrom)
+      // TODO: add liquidity filters
+      const unvisitedNeighbours = vFrom.edges
+        .map((e) => [vFrom.getNeibour(e), e] as const)
+        .filter(([v, e]) => {
+          // Not visited
+          if (visited.has(v)) return false
+          // Is it appropriate for pricing?
+          if (e.pool.alwaysAppropriateForPricing()) return true
+          // Is it usable?
+          if (!e.canBeUsed) return false
+
+          const liquidity =
+            Math.exp(-distance.get(vFrom)!) * Number(e.reserve(v))
+          return liquidity > minLiquidity
+        })
+
+      for (const [vTo, e] of unvisitedNeighbours) {
+        try {
+          const price = e.pool.calcCurrentPriceWithoutFee(vFrom === e.vert1)
+          if (price > 1e20 || price < 1e-20) {
+            // TODO: make price range configurable
+            logger.debug(
+              'Price out of range:',
+              vFrom.token.symbol,
+              vTo.token.symbol,
+              price,
+              e.pool.address,
+              e.pool.poolType(),
+            )
+            continue
+          }
+          if (price === 0) continue
+          const weight = -Math.log(price)
+          const distCurr = distance.get(vFrom)
+          invariant(distCurr !== undefined, 'Distance not found for vertex')
+          const newDist = distCurr + weight
+          if (newDist < distance.get(vTo)!) {
+            distance.set(vTo, newDist)
+            predecessor.set(vTo, vFrom)
+            queue.push(vTo)
+          }
+        } catch (err) {
+          // Continue to next edge
+          logger.debug(
+            `Failed to get pricing for pool so skipping: ${err}`,
+            err,
+          )
+        }
+      }
+    }
+
+    // Apply all optimal pricing to valid tokens
+    for (const [v, dist] of distance
+      .entries()
+      .filter(([, dist]) => dist !== Number.POSITIVE_INFINITY)) {
+      v.price = Math.exp(-dist)
+      logger.debug(
+        `Pricing: + Token ${v.token.symbol} price=${v.price} from ${predecessor.get(v)?.token.symbol}`,
+      )
+    }
+
+    this.setGasPrices(networks)
+  }
+
+  /**
+   * Bellman-Ford implementation
+   */
+  setPricesOptimalBF(from: Vertice, networks: NetworkInfo[]) {
+    // Setup
+    const distance = new Map<Vertice, number>([
+      ...this.vertices.map((v) => [v, Number.POSITIVE_INFINITY] as const),
+      [from, 0],
+    ])
+    const predecessor = new Map<Vertice, Vertice>()
+    const validEdges = this.edges.filter((e) => e.canBeUsed)
+
+    function relax(edge: Edge, direction: boolean): boolean {
+      try {
+        const [vFrom, vTo, price] = [
+          direction ? edge.vert1 : edge.vert0,
+          direction ? edge.vert0 : edge.vert1,
+          edge.pool.calcCurrentPriceWithoutFee(direction),
+        ]
+        // if (price < 1e-10 || price > 1e10) {
+        //   // console.log('Invalid price', price)
+        //   return false
+        // }
+        const currDist = distance.get(vFrom)
+        if (currDist !== undefined && currDist < Number.POSITIVE_INFINITY) {
+          const weight = -Math.log(price)
+          // const MAX_WEIGHT = 50 // e^50 ≈ 5e21, e^-50 ≈ 2e-22
+          // const clampedWeight = Math.max(
+          //   -MAX_WEIGHT,
+          //   Math.min(MAX_WEIGHT, weight),
+          // )
+          const newDist = currDist + weight
+          if (newDist < distance.get(vTo)!) {
+            distance.set(vTo, newDist)
+            predecessor.set(vTo, vFrom)
+            return true
+          }
+        }
+        return false
+      } catch (error) {
+        logger.debug(
+          `Failed to get pricing for pool so skipping: ${error}`,
+          error,
+        )
+        return false
+      }
+    }
+
+    // Main loop
+    for (let i = 0; i < this.vertices.length - 1; i++) {
+      let updated = false
+      for (const edge of validEdges) {
+        if (relax(edge, true)) updated = true
+        if (relax(edge, false)) updated = true
+      }
+      if (!updated) break
+    }
+
+    // Apply all optimal pricing to valid tokens
+    for (const [v, dist] of distance
+      .entries()
+      .filter(([, dist]) => dist < Number.POSITIVE_INFINITY)) {
+      v.price = Math.exp(-dist)
+      // }
+      logger.info(
+        `Pricing: + Token ${v.token.symbol} price=${v.price} ${dist} from ${predecessor.get(v)?.token.symbol}`,
+      )
+    }
+
+    this.setGasPrices(networks)
+  }
+
   setPricesStableEnhanced(
     from: Vertice,
-    price: number,
+    startPrice: number,
     networks: NetworkInfo[],
     minLiquidity = 0,
     maxPathsPerToken = MAX_PATHS_PER_TOKEN,
@@ -606,7 +823,7 @@ export class Graph {
 
     const tokenPricePaths = this.createPricePaths(
       from,
-      price,
+      startPrice,
       minLiquidity,
       maxPathsPerToken,
     )
@@ -888,7 +1105,7 @@ export class Graph {
     tokenPricePaths.set(from.token.tokenId as string, [
       {
         price: price,
-        confidence: 0,
+        confidence: 1,
         pathId: `${from.token.tokenId}`,
         pathDescription: `Initial price for ${from.token.symbol}`,
       },
@@ -900,7 +1117,7 @@ export class Graph {
       vertex: from,
       pathId: `${from.token.tokenId}`,
       pathDescription: `Initial ${from.token.symbol}`,
-      confidence: 0,
+      confidence: 1,
     })
 
     while (queue.length > 0) {
@@ -951,14 +1168,13 @@ export class Graph {
           )
           return
         }
+        if (!edge.canBeUsed) return
 
         errorHandleWrap(
           () => {
             const exchangeRate = edge.pool.calcCurrentPriceWithoutFee(
               vertex === edge.vert1,
             )
-
-            if (exchangeRate <= 0) return
 
             const fromDecimals = vertex.token.decimals
             const scaleFactor = BigInt(10 ** (18 - fromDecimals))
@@ -1178,13 +1394,13 @@ export class Graph {
     this.vertices.forEach((v) => {
       const gasPriceChainId = gasPrice.get(v.token.chainId) as number
       if (gasPriceChainId === undefined)
-        logger.error(
+        logger.debug(
           `Error 427: token {${v.token.address} ${v.token.symbol}}` +
             ` has unknown chainId ${v.token.chainId}`,
         )
       if (v.price === 0)
         if (!unpricedTokens.has(v.token.address.toLowerCase())) {
-          logger.error(
+          logger.debug(
             `Error 428: token {${v.token.address} ${v.token.symbol} ${v.token.chainId}} was not priced`,
           )
           unpricedTokens.add(v.token.address.toLowerCase())
@@ -2154,9 +2370,9 @@ export class Graph {
           'Internal Error 563-2',
           new Error('Internal Error 563-2'),
           {
-            from,
-            to,
-            result,
+            from: from.token.symbol,
+            to: to.token.symbol,
+            result: result.status,
             topologyWasChanged,
           },
         )

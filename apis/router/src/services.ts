@@ -49,6 +49,7 @@ export const extractorClient = new ExtractorClient({
   poolWatcherCheckInterval: POOL_WATCHER_HEALTH_CHECK_INTERVAL,
   poolWatcherCheckTimeout: POOL_WATCHER_HEALTH_CHECK_TIMEOUT,
   broadcastUrl: BROADCAST_URL,
+  routerConfig: ROUTER_CONFIG,
 })
 
 export const priceProvider = new PriceProvider(extractorClient, ROUTER_CONFIG)

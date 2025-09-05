@@ -1,4 +1,5 @@
 import { AddressSet } from '@oogabooga/core'
+import { HONEY_ADDRESS, USDC_ADDRESS, USDT0_ADDRESS } from '@oogabooga/graph'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { RouterConfig } from '@oogabooga/graph/config'
 import { getAddress, parseEther } from 'viem'
@@ -149,9 +150,13 @@ const nonProdRouterConfig = {
       // burr bear wbera <> burr pool
       '0x6C64bD17B0645C02175dcC8FdD5dc9493ADC636D',
     ].map((x) => getAddress(x)),
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.BERACHAIN],
+    },
     gasLimit: undefined,
     gasMargin: 40,
-    newPricing: false,
+    pricingMode: 'stable',
     competitorFee: {
       code: 1,
       feePercentage: 0.00069,
@@ -185,14 +190,22 @@ const nonProdRouterConfig = {
       ]),
       margin: 100,
     },
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDT0_ADDRESS[ChainId.HYPER_EVM],
+    },
     gasMargin: 35,
-    newPricing: false,
+    pricingMode: 'stable-enhanced',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,
-    newPricing: false,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: HONEY_ADDRESS[ChainId.BERACHAIN_BEPOLIA],
+    },
   },
 } satisfies Record<ChainId, RouterConfig>
 
@@ -209,7 +222,11 @@ const prodRouterConfig = {
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 35,
-    newPricing: false,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.BERACHAIN],
+    },
     competitorFee: {
       code: 1,
       feePercentage: 0.00069,
@@ -242,13 +259,21 @@ const prodRouterConfig = {
       margin: 100,
     },
     gasMargin: 35,
-    newPricing: false,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDT0_ADDRESS[ChainId.HYPER_EVM],
+    },
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,
-    newPricing: false,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: HONEY_ADDRESS[ChainId.BERACHAIN_BEPOLIA],
+    },
   },
 } as const satisfies Record<ChainId, RouterConfig>
 

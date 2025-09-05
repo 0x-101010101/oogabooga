@@ -22,7 +22,8 @@ const MOCK_ROUTER_CONFIG: RouterConfig = {
   ].map((x) => getAddress(x)),
   gasLimit: undefined,
   gasMargin: 40,
-  newPricing: false,
+  pricingMode: 'stable',
+  poolLiquidityFilter: defaultRouterConfig.poolLiquidityFilter,
 }
 
 function getPool(

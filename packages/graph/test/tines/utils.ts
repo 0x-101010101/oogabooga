@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { expect } from 'vitest'
 import type { RouterConfig } from '../../src/config/router-config-types.js'
 import { getBaseGasCost, removeGasMargin } from '../../src/router'
@@ -21,9 +21,13 @@ import {
 
 export const defaultRouterConfig = {
   gasLimit: undefined,
-  newPricing: false,
+  pricingMode: 'stable',
   blacklistPools: [],
   gasMargin: 40,
+  poolLiquidityFilter: {
+    minLiquidityUSD: 1000,
+    stablePricingBase: zeroAddress,
+  },
 } as const satisfies RouterConfig
 
 const MIN_TOKEN_PRICE = 1e-6
