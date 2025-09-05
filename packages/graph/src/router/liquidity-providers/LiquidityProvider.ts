@@ -88,6 +88,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     HxFinance: 'HxFinance',
     PendleSY: 'PendleSy',
     PendlePtMarket: 'PendlePtMarket',
+    Blueberry: 'Blueberry',
   },
 } as const
 

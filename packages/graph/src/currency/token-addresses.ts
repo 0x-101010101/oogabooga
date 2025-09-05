@@ -147,3 +147,7 @@ export const UBTC_ADDRESS = {
 export const HBUSDT_ADDRESS = {
   [ChainId.HYPER_EVM]: '0x5e105266db42f78FA814322Bce7f388B4C2e61eb',
 } as const
+
+export const BBHLP_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
+} as const

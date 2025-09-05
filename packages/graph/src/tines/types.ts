@@ -28,6 +28,7 @@ export enum PoolType {
   HyperBrick = 'HyperBrick',
   BoostedPool = 'BoostedPool',
   Burve = 'Burve',
+  Blueberry = 'Blueberry',
 }
 
 export const rTokenSchema = z.object({

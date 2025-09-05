@@ -23,6 +23,7 @@ import {
 import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
+import { BlueberryExtractor, type FactoryBluebery } from './Blueberry'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
 import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import { BurveExtractor, type FactoryBurve } from './Burve'
@@ -117,6 +118,7 @@ export type ExtractorConfig = {
   factoriesBalancerV3StablePool?: FactoryBalancerV3[]
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
+  factoryBlueberry?: FactoryBluebery
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -180,7 +182,7 @@ export class Extractor {
   extractorHyperBrick?: HyperBrickExtractor
   extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
   extractorBurve?: BurveExtractor
-
+  extractorBlueberry?: BlueberryExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -586,6 +588,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryBlueberry) {
+      this.extractorBlueberry = new BlueberryExtractor(
+        this.client,
+        args.factoryBlueberry,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -633,6 +643,7 @@ export class Extractor {
         this.extractorHyperBrick?.start(),
         this.extractorBalancerV3StablePool?.start(),
         this.extractorBurve?.start(),
+        this.extractorBlueberry?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1317,6 +1328,7 @@ export class Extractor {
     const poolsBalancerV3Stable =
       this.extractorBalancerV3StablePool?.getCurrentPoolCodes() ?? []
     const poolsBurve = this.extractorBurve?.getCurrentPoolCodes() ?? []
+    const poolsBlueberry = this.extractorBlueberry?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1354,6 +1366,7 @@ export class Extractor {
       .concat(poolsHyperBrick)
       .concat(poolsBalancerV3Stable)
       .concat(poolsBurve)
+      .concat(poolsBlueberry)
   }
 
   // side effect: updated pools list is cleared
@@ -1465,6 +1478,8 @@ export class Extractor {
     )
       return false
     if (this.extractorBurve && !this.extractorBurve.isStarted) return false
+    if (this.extractorBlueberry && !this.extractorBlueberry.isStarted)
+      return false
 
     return true
   }

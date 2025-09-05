@@ -22,6 +22,7 @@ import {
   BerpRPool,
   BexCrocSwapRPool,
   type BinMap,
+  BlueberryRPool,
   BridgeUnlimited,
   BrownFiRPool,
   BrownFiV2RPool,
@@ -81,6 +82,7 @@ import {
   BeradromeRedeemPoolCode,
   BerpPoolCode,
   BexCrocSwapPoolCode,
+  BlueberryPoolCode,
   BrownFiPoolCode,
   BrownFiV2PoolCode,
   BurvePoolCode,
@@ -155,6 +157,7 @@ enum PoolTypeIndex {
   Old_BalancerV3Stable = 41, // todo remove
   BalancerV3Stable = 42,
   Burve = 43,
+  Blueberry = 45,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -968,6 +971,16 @@ export function serializePoolsBinary(
           })
           stream.bigUInt(closure.target)
         })
+      } else if (pc instanceof BlueberryPoolCode) {
+        const p = pc.pool as BlueberryRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.Blueberry)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.float64(p.rate)
+        stream.bigUInt(p.maxRedeemable)
+        stream.bigUInt(p.minDeposit)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1253,6 +1266,12 @@ export function deserializePoolsBinary(
             pools[i++] = new BurvePoolCode(p)
           })
         break
+      case PoolTypeIndex.Blueberry: {
+        pools[i++] = new BlueberryPoolCode(
+          readBlueberryRPool(stream, tokensArray),
+        )
+        break
+      }
       default:
         logger.error(`Deserealization: unknown pool type ${poolType}`)
     }
@@ -2651,6 +2670,26 @@ function readBurveMultiPool(
     taxes,
     closures,
   })
+}
+
+function readBlueberryRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BlueberryRPool {
+  const router = stream.address()
+  const token0 = tokensArray[stream.uint24()]
+  const token1 = tokensArray[stream.uint24()]
+  const rate = stream.float64()
+  const maxRedeemable = stream.bigUInt()
+  const minDeposit = stream.bigUInt()
+  return new BlueberryRPool(
+    router,
+    token0,
+    token1,
+    rate,
+    maxRedeemable,
+    minDeposit,
+  )
 }
 
 export function comparePoolArrays(

@@ -33,6 +33,7 @@ import type {
   FactoryWoofi,
 } from '@oogabooga/extractor'
 import type { FactoryBalancerV3 } from '@oogabooga/extractor/src/BalancerV3'
+import type { FactoryBluebery } from '@oogabooga/extractor/src/Blueberry'
 import {
   ChainId,
   eWBERA4_ADDRESS,
@@ -816,5 +817,18 @@ export function factoryBurve(): FactoryBurve {
     poolMetadataEndpoint: `https://www.burve.fi/api/contracts`,
     meadAddress: '0xEDB5180661F56077292C92Ab40B1AC57A279a396',
     dolomiteMarginAddress: '0x003ca23fd5f0ca87d01f6ec6cd14a8ae60c2b97d',
+  }
+}
+
+export function factoryBlueberry(): FactoryBluebery {
+  return {
+    router: '0x647a4D7F1F20Cf237C27b39fB6924f5a7691BB4b',
+    sharesToken: '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
+    depositAssets: [
+      '0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5',
+      '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+      '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+    ],
+    priceUpdateInterval: 10_000,
   }
 }

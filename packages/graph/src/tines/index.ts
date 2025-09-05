@@ -1,6 +1,7 @@
 export * from './BeradromePool'
 export * from './BeradromeRedeemPool'
 export * from './BerpRPool'
+export * from './BlueberryRPool'
 export * from './BridgeBento'
 export * from './BridgeBidirectionalUnlimited'
 export * from './BridgeStargateV04OneWay'
