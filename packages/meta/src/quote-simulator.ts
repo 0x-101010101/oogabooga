@@ -223,7 +223,7 @@ export class QuoteSimulator {
         try {
           if (!callResult.data || callResult.data === '0x') {
             return new Error(
-              `Simulation failed for ${aggregator}: No error data returned, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}, callResult: ${JSON.stringify(callResult)}`,
+              `Simulation failed for ${aggregator}: No error data returned, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}, callResult.data: ${callResult.data}, callResult.error: ${callResult.error?.message}, callResult.status: ${callResult.status}, callResult.gasUsed: ${callResult.gasUsed}`,
             )
           }
 
