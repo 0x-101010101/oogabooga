@@ -1273,7 +1273,7 @@ export function deserializePoolsBinary(
         break
       }
       default:
-        logger.error(`Deserealization: unknown pool type ${poolType}`)
+        throw poolType satisfies never
     }
   }
 

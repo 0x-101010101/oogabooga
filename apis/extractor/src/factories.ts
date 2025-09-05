@@ -452,7 +452,7 @@ export function factoryHyperSwapV2(): FactoryV2 {
 
 export function factoryLaminarV2(): FactoryV2 {
   return {
-    address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
+    address: '0x8f45c2143a875de1e31b1c3f523b4c6529e11615',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].LaminarV2,
     fee: 0.003,
     initCodeHash:
