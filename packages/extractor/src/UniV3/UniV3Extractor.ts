@@ -102,12 +102,12 @@ interface PoolCacheRecord {
 
 export class UniV3Extractor {
   factories: FactoryV3[]
-  factoryMap: Map<string, FactoryV3> = new Map()
+  factoryMap: AddressMap<FactoryV3> = new Map()
   defaultTickHelperContract: Address
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
-  poolMap: Map<Address, UniV3PoolWatcher> = new Map()
-  poolMapUpdated: Map<string, UniV3PoolWatcher> = new Map()
+  poolMap: AddressMap<UniV3PoolWatcher> = new Map()
+  poolMapUpdated: AddressMap<UniV3PoolWatcher> = new Map()
   poolsCacheMap: AddressMap<PoolCacheRecord> = new AddressMap()
   emptyAddressSet: Set<Address> = new Set()
   poolPermanentCache: PermanentCache<PoolCacheRecord>
@@ -147,7 +147,7 @@ export class UniV3Extractor {
     this.defaultTickHelperContract = tickHelperContract
     this.factories = factories
     factories.forEach((f) => {
-      this.factoryMap.set(f.address.toLowerCase(), f)
+      this.factoryMap.set(f.address, f)
     })
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
@@ -165,10 +165,7 @@ export class UniV3Extractor {
           this.poolMap.set(addr, arg.correctPool)
           this.poolMapUpdated.set(addr, arg.correctPool)
           arg.correctPool.on('PoolCodeWasChanged', (w) => {
-            this.poolMapUpdated.set(
-              (w as UniV3PoolWatcher).address.toLowerCase(),
-              w,
-            )
+            this.poolMapUpdated.set((w as UniV3PoolWatcher).address, w)
           })
         }
         this.consoleLog(
@@ -264,7 +261,7 @@ export class UniV3Extractor {
 
     const promises = validPoolsSet.map((p) => {
       return this.getWatchersForTokenPair(
-        this.factoryMap.get(p.factory.toLowerCase())!,
+        this.factoryMap.get(p.factory)!,
         p.fee,
         p.token0,
         p.token1,
@@ -333,12 +330,7 @@ export class UniV3Extractor {
       : [p.token1, p.token0]
 
     startTime = startTime || performance.now()
-    const expectedPoolAddress = this.computeV3Address(p.factory, t0, t1, p.fee)
-    if (addrL !== expectedPoolAddress.toLowerCase()) {
-      logger.extractorWarning(`FakePool: ${p.address}`)
-      this.otherFactoryPoolSet.add(addrL)
-      return
-    }
+    const expectedPoolAddress = addrL
     const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
     if (spacing === undefined) {
       logger.extractorWarning(
@@ -387,7 +379,7 @@ export class UniV3Extractor {
       }
     })
     watcher.on('PoolCodeWasChanged', (w) => {
-      this.poolMapUpdated.set((w as UniV3PoolWatcher).address.toLowerCase(), w)
+      this.poolMapUpdated.set((w as UniV3PoolWatcher).address, w)
     })
     return watcher
   }
@@ -445,7 +437,7 @@ export class UniV3Extractor {
     cachedPools: PoolCacheRecord[],
   ) {
     const allPools = cachedPools.flatMap((pool) => {
-      if (!this.factoryMap.get(pool.factory.toLowerCase())) return []
+      if (!this.factoryMap.get(pool.factory)) return []
       const pooltoken0 = this.tokenManager.getKnownToken(pool.token0)
       const pooltoken1 = this.tokenManager.getKnownToken(pool.token1)
 
@@ -491,7 +483,7 @@ export class UniV3Extractor {
     )
     for (const p of validPools) {
       const res = this.getWatchersForTokenPair(
-        this.factoryMap.get(p.factory.toLowerCase())!,
+        this.factoryMap.get(p.factory)!,
         p.fee,
         p.token0,
         p.token1,
@@ -538,7 +530,7 @@ export class UniV3Extractor {
         if (!pool) continue
 
         const res = this.getWatchersForTokenPair(
-          this.factoryMap.get(pool.factory.toLowerCase())!,
+          this.factoryMap.get(pool.factory)!,
           pool.fee,
           t0,
           t1,
@@ -624,9 +616,7 @@ export class UniV3Extractor {
         IUniswapV3Pool.abi as Abi,
         'factory',
       )
-      const factory = this.factoryMap.get(
-        (factoryAddress as Address).toLowerCase(),
-      )
+      const factory = this.factoryMap.get(factoryAddress as Address)
       if (factory !== undefined) {
         const [token0Address, token1Address, fee, tickSpacing] =
           await Promise.all([
@@ -696,7 +686,7 @@ export class UniV3Extractor {
       .map((p) => p.getPoolCode())
       .filter((pc) => pc !== undefined) as PoolCode[]
     res.forEach((p) => {
-      this.poolMapUpdated.delete(p.pool.address.toLowerCase())
+      this.poolMapUpdated.delete(p.pool.address)
     })
     return res
   }
