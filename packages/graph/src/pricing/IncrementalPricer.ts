@@ -1,6 +1,7 @@
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
+import type { RouterConfig } from '../config/router-config-types.js'
 import type { Token } from '../currency'
 import {
   calcTokenAddressPrices,
@@ -79,7 +80,12 @@ export class IncrementalPricer {
   lastfullPricesRecalcDate = 0
   fullPricesRecalcFlag = false
 
-  constructor(baseTokens: Token[], prices: number[], minLiquidity: number) {
+  constructor(
+    baseTokens: Token[],
+    prices: number[],
+    minLiquidity: number,
+    readonly routerConfig: RouterConfig,
+  ) {
     this.baseTokens = new Array(baseTokens.length)
     this.baseTokenPrices = prices.slice()
     baseTokens.forEach((t, i) => {
@@ -108,6 +114,7 @@ export class IncrementalPricer {
         const tinesPrices = calcTokenAddressPrices(
           allPoolsOnDemand(),
           baseToken.token,
+          this.routerConfig,
           this.minLiquidity * baseToken.decExp,
         )
         comparePrices(
@@ -229,6 +236,7 @@ export class IncrementalPricer {
         const tinesPrices = calcTokenAddressPrices(
           pools,
           baseToken.token,
+          this.routerConfig,
           this.minLiquidity * baseToken.decExp,
         )
         comparePrices(

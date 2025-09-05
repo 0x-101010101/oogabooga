@@ -134,7 +134,13 @@ it('Token price calculation is correct', () => {
   const baseTokenIndex = 0
   const baseToken = network.tokens[baseTokenIndex] as TToken
   const gasPrice = getBasePrice(network, baseToken)
-  const g = new Graph(network.pools, baseToken, baseToken, gasPrice)
+  const g = new Graph(
+    network.pools,
+    baseToken,
+    baseToken,
+    defaultRouterConfig,
+    gasPrice,
+  )
   g.vertices.forEach((v) => {
     const tokenIndex = Number.parseInt(v.token.name, 10)
     if (tokenIndex === baseTokenIndex) {

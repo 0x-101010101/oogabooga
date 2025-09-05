@@ -2,7 +2,11 @@
 import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph/chain'
-import { BASES_TO_CHECK_TRADES_AGAINST, STABLES } from '@oogabooga/graph/config'
+import {
+  BASES_TO_CHECK_TRADES_AGAINST,
+  type RouterConfig,
+  STABLES,
+} from '@oogabooga/graph/config'
 import {
   Native,
   Token,
@@ -64,6 +68,7 @@ export class ExtractorClient {
     enablePoolWatching,
     poolWatcherCheckTimeout,
     poolWatcherCheckInterval,
+    routerConfig,
     debugPrint = false,
   }: {
     chainId: ChainId
@@ -74,6 +79,7 @@ export class ExtractorClient {
     enablePoolWatching: boolean
     poolWatcherCheckTimeout: number
     poolWatcherCheckInterval: number
+    routerConfig: RouterConfig
     debugPrint?: boolean
   }) {
     this.chainId = chainId
@@ -89,6 +95,7 @@ export class ExtractorClient {
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],
       STABLES[chainId as keyof typeof STABLES].map((_) => 1),
       1000,
+      routerConfig,
     )
     this.debugPrint = debugPrint
 

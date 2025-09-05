@@ -46,7 +46,7 @@ async function main() {
     for (const e of arr) {
       const k = `${e.swapTokenInfo.inputToken}->${e.swapTokenInfo.outputToken}@${e.swapTokenInfo.inputAmount}`
       const g = grouped.get(k) ?? {}
-      if (e.newPricing) g.new = e
+      if (e.pricingMode === 'optimal') g.new = e
       else g.old = e
       grouped.set(k, g)
     }

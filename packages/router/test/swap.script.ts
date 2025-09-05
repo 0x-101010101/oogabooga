@@ -1,36 +1,32 @@
 import { logger } from '@oogabooga/core/logger'
 import {
   deserializePoolsBinary,
+  K_HYPE,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   type MultiRouteOB,
   makeAPIOBObjectFull,
   NativeWrapProvider,
   type PoolCode,
   Router,
-  Token,
-  USDC,
+  USDT0,
+  USDT0_ADDRESS,
 } from '@oogabooga/graph'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
-import type { RPool } from '@oogabooga/graph/tines'
-import { formatEther, parseUnits } from 'viem'
+import type { PricingMode, RPool } from '@oogabooga/graph/tines'
+import { formatUnits, parseUnits } from 'viem'
 import { workerSwap } from '../src'
 
-const CHAIN_ID = 80094
-const TOKEN_IN = USDC[CHAIN_ID]
-const TOKEN_OUT = new Token({
-  address: '0x2CeC7f1ac87F5345ced3D6c74BBB61bfAE231Ffb',
-  decimals: 18,
-  name: 'STBGT',
-  symbol: 'STBGT',
-  chainId: '80094',
-})
-const AMOUNT_IN = parseUnits('1000000', TOKEN_IN.decimals)
+const CHAIN_ID = 999
+const TOKEN_IN = K_HYPE[CHAIN_ID]
+const TOKEN_OUT = USDT0[CHAIN_ID]
+const AMOUNT_IN = parseUnits('1000', TOKEN_IN.decimals)
 const TO = '0x24acD39c91ef16FA810D20883D80078FEc969E4B'
+const pricingMode = (process.env['PRICING'] as PricingMode) ?? 'stable-enhanced'
 
 async function test() {
   logger.init('test', CHAIN_ID.toString(), '', '')
 
-  const arrayBuffer = await Bun.file('./pools-80094.bin').arrayBuffer()
+  const arrayBuffer = await Bun.file('./pools-999.bin').arrayBuffer()
   const data = new Uint8Array(arrayBuffer)
 
   const start = performance.now()
@@ -41,11 +37,16 @@ async function test() {
     amountIn: AMOUNT_IN,
     routerConfig: {
       blacklistPools: [],
-      newPricing: false,
+      pricingMode: pricingMode,
+      // pricingMode: 'stable',
       // gasLimit: {
       //   beforeMargin: 1_850_000,
       //   hardLimit: 2_000_000,
       // },
+      poolLiquidityFilter: {
+        minLiquidityUSD: 1000,
+        stablePricingBase: USDT0_ADDRESS[CHAIN_ID],
+      },
       gasMargin: 40,
     },
     tokenIn: TOKEN_IN,
@@ -53,9 +54,10 @@ async function test() {
     liquidityProviders: Object.values(
       LIQUIDITY_PROVIDERS_BY_CHAIN[CHAIN_ID],
     ).filter(
-      (x) => x !== 'WooFi' && x !== 'Nabla',
+      (x) => x !== 'WooFi',
       // && x !== 'BeraswapComposableStable'
     ),
+    // obFlow: 120,
   })
   const end = performance.now()
 
@@ -91,7 +93,11 @@ async function test() {
       routerConfig: {
         blacklistPools: [],
         gasMargin: 40,
-        newPricing: false,
+        pricingMode: 'optimal',
+        poolLiquidityFilter: {
+          minLiquidityUSD: 1000,
+          stablePricingBase: USDT0_ADDRESS[CHAIN_ID],
+        },
       },
     }),
     OB_ROUTER_ADDRESS[CHAIN_ID],
@@ -104,7 +110,12 @@ async function test() {
   console.log('============================================')
   console.log(
     final.status,
-    formatEther(BigInt(final.routeMetadata.assumedAmountOut)),
+    formatUnits(
+      BigInt(final.routeMetadata.assumedAmountOut),
+      TOKEN_OUT.decimals,
+    ),
+    final.routeMetadata.priceImpact,
+    pricingMode,
   )
   console.log('Time', end - start)
 }
