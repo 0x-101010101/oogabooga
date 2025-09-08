@@ -153,13 +153,6 @@ export class BlueberryExtractor {
         token1amount,
       )
 
-      logger.info('Blueberry Extractor: Parsed conversion rate', {
-        token0decimals: vaultState.token0.decimals,
-        token1decimals: vaultState.token1.decimals,
-        token0amount: parseUnits('1', vaultState.token0.decimals),
-        token1amount: token1amount,
-        rate: rate,
-      })
       vaultState.rate = rate
 
       this.assetState.set(assetIndex, vaultState)
