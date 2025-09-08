@@ -13,6 +13,7 @@ import {
   IBGT_ADDRESS,
   KHYPE_ADDRESS,
   LBGT_ADDRESS,
+  LHYPE_ADDRESS,
   MIM_ADDRESS,
   NECT_ADDRESS,
   OOGA_ADDRESS,
@@ -365,6 +366,15 @@ export const K_HYPE = addressMapToTokenMap(
   },
   KHYPE_ADDRESS,
 ) as Record<keyof typeof KHYPE_ADDRESS, Token>
+
+export const L_HYPE = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'lHYPE',
+    name: 'Looped HYPE',
+  },
+  LHYPE_ADDRESS,
+) as Record<keyof typeof LHYPE_ADDRESS, Token>
 
 export const HB_HYPE = addressMapToTokenMap(
   {

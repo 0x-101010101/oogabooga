@@ -34,6 +34,7 @@ export {
 export { IBeraPoolCode } from './IBeraPool'
 export { IzumiPoolCode } from './IzumiPool.js'
 export { KHypePoolCode } from './KHypePool'
+export { LHypePoolCode } from './LHypePool'
 export { MarginalPoolCode } from './MarginalPool.js'
 export { NablaPoolCode } from './NablaPool'
 export { NativeWrapBridgePoolCode } from './NativeWrapBridge.js'

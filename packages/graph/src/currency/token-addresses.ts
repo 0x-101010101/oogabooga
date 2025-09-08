@@ -132,6 +132,10 @@ export const KHYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0xfD739d4e423301CE9385c1fb8850539D657C296D',
 } as const
 
+export const LHYPE_ADDRESS = {
+  [ChainId.HYPER_EVM]: '0x5748ae796AE46A4F1348a1693de4b50560485562',
+} as const
+
 export const HBHYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB',
 } as const

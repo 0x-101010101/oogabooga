@@ -8,8 +8,8 @@ import {
   AlgebraPoolWatcher,
   type FactoryAlgebra,
 } from './Algebra'
+import type { FactoryAlgebraDymamicFee } from './AlgebraDymamicFee'
 import { AlgebraDymamicFeeExtractor } from './AlgebraDymamicFee'
-import type { FactoryAlgebraDymamicFee } from './AlgebraDymamicFee/types'
 import {
   BalancerV2ExtractorComposableStablePool,
   BalancerV2ExtractorFxPool,
@@ -27,14 +27,14 @@ import { BlueberryExtractor, type FactoryBluebery } from './Blueberry'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
 import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import { BurveExtractor, type FactoryBurve } from './Burve'
-import type { FactoryCurveStable } from './Curve/CurveStableExtractor'
-import { CurveStableExtractor } from './Curve/CurveStableExtractor'
-import { CurveV2Extractor, type FactoryCurveV2 } from './Curve/CurveV2Extractor'
+import type { FactoryCurveStable } from './Curve'
 import {
-  ERC4626Extractor,
-  type FactoryERC4626,
-} from './ERC4626/ERC4626Extractor'
-import { GasPriceProvider } from './GasPriceProvider/GasPriceProvider'
+  CurveStableExtractor,
+  CurveV2Extractor,
+  type FactoryCurveV2,
+} from './Curve'
+import { ERC4626Extractor, type FactoryERC4626 } from './ERC4626'
+import { GasPriceProvider } from './GasPriceProvider'
 import {
   type FactoryHoneySwap,
   type FactoryHoneySwapV2,
@@ -47,9 +47,11 @@ import {
   HyperBeatStableVaultExtractor,
 } from './HyperbeatStableVault'
 import type { FactoryIBera } from './IBera'
-import { IBeraExtractor } from './IBera/IBeraExtractor'
+import { IBeraExtractor } from './IBera'
 import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { type FactoryKHype, KhypeExtractor } from './Khype'
+import { LHypeExtractor } from './Lhype/LHypeExtractor'
+import type { FactoryLHype } from './Lhype/types.ts'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
@@ -58,21 +60,20 @@ import { type FactoryObric, ObricExtractor } from './Obric'
 import { type FactoryOrigamiV2, OrigamiV2Extractor } from './OrigamiV2'
 import { type FactoryOpenState, OpenStateExtractor } from './OsBGT'
 import { type FactoryPanda, PandaExtractor } from './Panda'
-import { type FactoryPendle, PendleExtractor } from './Pendle/PendleExtractor'
+import { type FactoryPendle, PendleExtractor } from './Pendle'
 import { PythPriceWatcher } from './PythPriceWatcher'
 import {
   type FactoryStaticPool,
   StaticPoolExtractor,
 } from './StaticPoolExtractor'
 import { TokenManager } from './TokenManager'
-import { type FactoryV2, UniV2Extractor } from './UniV2Extractor/UniV2Extractor'
-import { type FactoryV3, UniV3Extractor } from './UniV3'
-import { UniV3PoolWatcher } from './UniV3/UniV3PoolWatcher'
+import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
+import { type FactoryV3, UniV3Extractor, UniV3PoolWatcher } from './UniV3'
 import { type FactoryValantis, ValantisExtractor } from './Valantis'
 import { type FactoryVelodrome, VelodromeExtractor } from './Velodrome'
-import { type FactoryWeBera, WeBeraExtractor } from './WeBera/WeBeraExtractor'
-import type { FactoryWoofi } from './Woofi/types'
-import { WoofiExtractor } from './Woofi/WoofiExtractor'
+import { type FactoryWeBera, WeBeraExtractor } from './WeBera'
+import type { FactoryWoofi } from './Woofi'
+import { WoofiExtractor } from './Woofi'
 
 const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 
@@ -115,6 +116,7 @@ export type ExtractorConfig = {
   factoryCurveV2?: FactoryCurveV2
   factoryERC4626?: FactoryERC4626
   factoryKhype?: FactoryKHype
+  factoryLhype?: FactoryLHype
   factoriesBalancerV3StablePool?: FactoryBalancerV3[]
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
@@ -178,6 +180,7 @@ export class Extractor {
   extractorCurveV2?: CurveV2Extractor
   extractorERC4626?: ERC4626Extractor
   extractorKhype?: KhypeExtractor
+  extractorLhype?: LHypeExtractor
   extractorHyperBeatStable?: HyperBeatStableVaultExtractor
   extractorHyperBrick?: HyperBrickExtractor
   extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
@@ -551,6 +554,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryLhype) {
+      this.extractorLhype = new LHypeExtractor(
+        this.client,
+        args.factoryLhype,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
     if (args.factoryHyperBeatStable) {
       this.extractorHyperBeatStable = new HyperBeatStableVaultExtractor(
         this.client,
@@ -639,6 +650,7 @@ export class Extractor {
         this.extractorCurveV2?.start(),
         this.extractorERC4626?.start(),
         this.extractorKhype?.start(),
+        this.extractorLhype?.start(),
         this.extractorHyperBeatStable?.start(),
         this.extractorHyperBrick?.start(),
         this.extractorBalancerV3StablePool?.start(),
@@ -1321,6 +1333,7 @@ export class Extractor {
     const poolsCurveV2 = this.extractorCurveV2?.getCurrentPoolCodes() ?? []
     const poolsERC4626 = this.extractorERC4626?.getCurrentPoolCodes() ?? []
     const poolskHype = this.extractorKhype?.getCurrentPoolCodes() ?? []
+    const poolsLHype = this.extractorLhype?.getCurrentPoolCodes() ?? []
     const poolsHyperBeatStable =
       this.extractorHyperBeatStable?.getCurrentPoolCodes() ?? []
     const poolsHyperBrick =
@@ -1362,6 +1375,7 @@ export class Extractor {
       .concat(poolsCurveV2)
       .concat(poolsERC4626)
       .concat(poolskHype)
+      .concat(poolsLHype)
       .concat(poolsHyperBeatStable)
       .concat(poolsHyperBrick)
       .concat(poolsBalancerV3Stable)
@@ -1458,6 +1472,7 @@ export class Extractor {
     if (this.extractorERC4626 && !this.extractorERC4626.isStarted())
       return false
     if (this.extractorKhype && !this.extractorKhype.isStarted()) return false
+    if (this.extractorLhype && !this.extractorLhype.isStarted()) return false
     if (
       this.extractorHyperBeatStable &&
       !this.extractorHyperBeatStable.isStarted()

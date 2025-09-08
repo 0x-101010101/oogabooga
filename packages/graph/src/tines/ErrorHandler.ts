@@ -11,6 +11,7 @@ import { HyperBeatError } from './HyperbeatStable'
 import { HyperBrickError } from './hyperbrick'
 
 import { KhypeError } from './kHype/error'
+import { LhypeError } from './lHype/error'
 import { NablaError } from './nabla/NablaError'
 import { OpenStateError } from './osBGT'
 import { ValantisError } from './valantis'
@@ -32,6 +33,7 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof PendleMathError ||
     err instanceof WooFiError ||
     err instanceof KhypeError ||
+    err instanceof LhypeError ||
     err instanceof ValantisError ||
     err instanceof HyperBrickError ||
     err instanceof OpenStateError ||

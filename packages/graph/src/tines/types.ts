@@ -28,6 +28,7 @@ export enum PoolType {
   HyperBrick = 'HyperBrick',
   BoostedPool = 'BoostedPool',
   Burve = 'Burve',
+  LHype = 'LHype',
   Blueberry = 'Blueberry',
 }
 

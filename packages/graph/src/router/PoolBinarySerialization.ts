@@ -43,6 +43,7 @@ import {
   IzumiPool,
   isValidPoolIdx,
   KhypeRPool,
+  LHypeRPool,
   type LimitOrder,
   MultiPool,
   NablaPoolCore,
@@ -97,6 +98,7 @@ import {
   IBeraPoolCode,
   IzumiPoolCode,
   KHypePoolCode,
+  LHypePoolCode,
   MarginalPoolCode,
   NablaPoolCode,
   NativeWrapBridgePoolCode,
@@ -157,6 +159,7 @@ enum PoolTypeIndex {
   Old_BalancerV3Stable = 41, // todo remove
   BalancerV3Stable = 42,
   Burve = 43,
+  LHype = 44,
   Blueberry = 45,
 }
 
@@ -824,6 +827,24 @@ export function serializePoolsBinary(
         stream.bigUInt(p.maxStakeAmount, p.address, 'maxStakeAmount')
         stream.bigUInt(p.totalSlashing, p.address, 'totalSlashing')
         stream.bigUInt(p.totalRewards, p.address, 'totalRewards')
+      } else if (pc instanceof LHypePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.LHype)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.bigUInt(
+          p.accountantExchangeRate,
+          p.address,
+          'accountantExchangeRate',
+        )
+        stream.bigUInt(
+          p.token0RateData.exchangeRateInQuoteDecimals,
+          p.address,
+          'exchangeRateInQuoteDecimals',
+        )
+        stream.uint8(p.token0RateData.isPeggedToBase ? 1 : 0)
       } else if (pc instanceof STHypePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1225,6 +1246,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.KHype:
         pools[i++] = new KHypePoolCode(readKHypePool(stream, tokensArray))
+        break
+      case PoolTypeIndex.LHype:
+        pools[i++] = new LHypePoolCode(readLHypePool(stream, tokensArray))
         break
       case PoolTypeIndex.STHype:
         pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
@@ -2364,6 +2388,24 @@ function readKHypePool(
     totalSlashing,
     totalRewards,
   )
+}
+
+function readLHypePool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): LHypeRPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  const accountantExchangeRate = stream.bigUInt()
+  const exchangeRateInQuoteDecimals = stream.bigUInt()
+  const isPeggedToBase = stream.uint8() > 0
+
+  return new LHypeRPool(address, token0, token1, accountantExchangeRate, {
+    exchangeRateInQuoteDecimals,
+    isPeggedToBase,
+  })
 }
 
 function readSTHypePool(

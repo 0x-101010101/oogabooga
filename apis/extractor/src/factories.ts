@@ -34,6 +34,7 @@ import type {
 } from '@oogabooga/extractor'
 import type { FactoryBalancerV3 } from '@oogabooga/extractor/src/BalancerV3'
 import type { FactoryBluebery } from '@oogabooga/extractor/src/Blueberry'
+import type { FactoryLHype } from '@oogabooga/extractor/src/Lhype/types.ts'
 import {
   ChainId,
   eWBERA4_ADDRESS,
@@ -45,6 +46,7 @@ import {
   IBGT,
   K_HYPE,
   KHYPE_ADDRESS,
+  LHYPE_ADDRESS,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
@@ -52,6 +54,7 @@ import {
   ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
   WBYUSD_ADDRESS,
+  WHYPE_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
 } from '@oogabooga/graph'
@@ -94,6 +97,9 @@ import {
   KODIAK_V3_INIT_CODE_HASH,
   type KodiakV2ChainId,
   type KodiakV3ChainId,
+  LHYPE_ACCOUNTANT_ADDRESS,
+  LHYPE_DEPOSITOR_ADDRESS,
+  LHYPE_TELLER_ADDRESS,
   MARGINAL_FACTORY_ADDRESS,
   MARGINAL_SUBGRAPH_URL,
   type MarginalSupportedChainId,
@@ -766,6 +772,17 @@ export function factoryKHype(): FactoryKHype {
     validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     khype: K_HYPE[ChainId.HYPER_EVM].address,
     whype: WNATIVE_ADDRESS[ChainId.HYPER_EVM],
+  }
+}
+
+export function factoryLHype(): FactoryLHype {
+  return {
+    accountant: LHYPE_ACCOUNTANT_ADDRESS,
+    depositor: LHYPE_DEPOSITOR_ADDRESS,
+    teller: LHYPE_TELLER_ADDRESS,
+    WHYPE: WHYPE_ADDRESS[ChainId.HYPER_EVM],
+    KHYPE: KHYPE_ADDRESS[ChainId.HYPER_EVM],
+    LHYPE: LHYPE_ADDRESS[ChainId.HYPER_EVM],
   }
 }
 
