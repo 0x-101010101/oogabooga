@@ -8,7 +8,6 @@ const TIME_INTERVAL = 15 * 1000
 
 export const useRemoveOldQuotes = () => {
   const removeOldAggregatorQuotes = useOBStore.use.removeOldAggregatorQuotes()
-  const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
   const removeAllAggregatorQuotes = useOBStore.use.removeAllAggregatorQuotes()
   const setIsLoadingTradeData = useOBStore.use.setIsLoadingTradeData()
   const fromToken = useOBStore.use.fromToken()
@@ -25,14 +24,10 @@ export const useRemoveOldQuotes = () => {
   }, [removeOldAggregatorQuotes])
 
   useEffect(() => {
-    if (isFrozenTradeData) {
-      return // Don't start interval when trade data is frozen
-    }
-
     const interval = setInterval(removeOldQuotes, TIME_INTERVAL)
 
     return () => clearInterval(interval)
-  }, [removeOldQuotes, isFrozenTradeData])
+  }, [removeOldQuotes])
 
   // Reset aggregator quotes when form data changes
   // biome-ignore lint/correctness/useExhaustiveDependencies: dependencies are intentionally controlled
