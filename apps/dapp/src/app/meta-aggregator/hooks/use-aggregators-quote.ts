@@ -26,7 +26,7 @@ export const useAggregatorsQuote = () => {
       tokenIn: fromToken.address,
       tokenOut: toToken.address,
       amount: parseUnits(fromTokenAmount ?? '0', fromToken.decimals).toString(),
-      maxSlippage: slippage,
+      maxSlippage: String(Number(slippage) * 0.01),
       to: address,
     },
     enabled: !isFrozenTradeData,
