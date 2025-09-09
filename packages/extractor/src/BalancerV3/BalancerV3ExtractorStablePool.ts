@@ -30,6 +30,7 @@ import {
   isAddressEqual,
   type Log,
   type PublicClient,
+  zeroAddress,
 } from 'viem'
 import type { EventType } from '../'
 import type { LogFilter2 } from '../LogFilter2'
@@ -630,7 +631,7 @@ export class BalancerV3ExtractorStablePool {
           {
             address: factory.vault,
             abi: BALANCERV3_VAULT_EXENSION_ABI,
-            functionName: 'getPoolTokens',
+            functionName: 'getPoolTokenInfo',
             args: [poolAddress],
           },
           {
@@ -667,13 +668,24 @@ export class BalancerV3ExtractorStablePool {
 
     const { blockNumber, results: resultsData } = resultsResponse
     const [
-      tokens,
+      [tokens, tokenInfos],
       balancesLiveScaled18,
       [_decimalScalingFactors, tokenRates],
       swapFeePercentage,
       [amplificationState, ampPrecision],
     ] = resultsData
 
+    if (
+      tokenInfos.some(
+        ({ rateProvider }) => !isAddressEqual(rateProvider, zeroAddress),
+      )
+    ) {
+      logger.warning(
+        `${this.logPrefix}: Pool has rate providers, which is not supported`,
+        { poolAddress },
+      )
+      return safeResult(undefined)
+    }
     // Get known tokens
     const knownTokens = (
       await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
@@ -951,7 +963,7 @@ export class BalancerV3ExtractorStablePool {
         chainIn: getChainFilterForSubgraph(
           this.client.chain?.id as BalancerV3SupportedChainIds,
         ),
-        poolTypeIn: 'STABLE',
+        poolTypeIn: BalancerV3SubgraphPoolType.STABLE,
       },
     }
 

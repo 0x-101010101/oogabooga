@@ -19,6 +19,8 @@ export enum SupportedPoolTypes {
 export enum BalancerV3SubgraphPoolType {
   STABLE = 'STABLE',
   WEIGHTED = 'WEIGHTED',
+  LIQUIDITY_BOOTSTRAPPING = 'LIQUIDITY_BOOTSTRAPPING',
+  RECLAMM = 'RECLAMM',
 }
 
 export type FactoryBalancerV3 = {
@@ -142,6 +144,8 @@ const balancerV3PoolSchema = z.object({
   type: z.enum([
     BalancerV3SubgraphPoolType.STABLE,
     BalancerV3SubgraphPoolType.WEIGHTED,
+    BalancerV3SubgraphPoolType.LIQUIDITY_BOOTSTRAPPING,
+    BalancerV3SubgraphPoolType.RECLAMM,
   ]),
   address: zAddress,
 })
