@@ -1,9 +1,8 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '@oogabooga/meta/types'
 import type { QuoteProcessingResult } from '@oogabooga/meta'
-
+import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
   getConnector,
