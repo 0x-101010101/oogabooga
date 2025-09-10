@@ -29,7 +29,7 @@ export class EnsoConnector implements AggregatorConnector {
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
     const { tokenIn, tokenOut, amount, maxSlippage, to, timeout } = params
 
-    logger.debug(`[${this.name}]: slippage: ${(maxSlippage * 100).toString()}`)
+    logger.debug(`[${this.name}]: slippage: ${(maxSlippage).toString()}`)
 
     const queryParams = new URLSearchParams({
       chainId: this.chain.toString(),
@@ -40,7 +40,7 @@ export class EnsoConnector implements AggregatorConnector {
         ? NATIVE_TOKEN_ADDRESS
         : tokenOut,
       amountIn: amount.toString(),
-      slippage: (maxSlippage * 100).toString(),
+      slippage: (maxSlippage * 10000).toString(),
       ignoreAggregators: 'ooga-booga',
     })
 
