@@ -87,8 +87,12 @@ export const swapHandler = new Elysia({
       // if processing fails, return empty data
       if (processError) {
         logger.error('Error processing quotes:', processError)
-        set.status = 200
-        return []
+        set.status = 400
+        return {
+          status: 'error',
+          error:
+            processError instanceof Error ? processError.message : processError,
+        }
       }
 
       const { processedQuotes } = processResult!
