@@ -40,8 +40,8 @@ export const querySwapSchema = t.Object({
     }),
   ),
   maxSlippage: t.Numeric({
-    gt: 0,
-    lt: 1,
+    minimum: 0,
+    maximum: 1,
     default: 0.01,
     description:
       'The maximum slippage allowed in the swap, in percentage, for example 0.05 for 0.05%. 0 < maxSlippage < 1',
