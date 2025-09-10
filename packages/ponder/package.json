@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "drizzle-orm": "0.41.0",
-    "ponder": "0.12.16",
+    "ponder": "0.12.21",
     "viem": "2.37.4"
   },
   "devDependencies": {
