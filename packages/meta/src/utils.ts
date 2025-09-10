@@ -173,7 +173,8 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
   }
 
   // Validation for external aggregators
-  if (quote.amountIn !== amountIn)
+  // if the diff is greater than 1, return error
+  if (Math.abs(Number(quote.amountIn) - Number(amountIn)) > 1)
     return safeError(
       new Error(
         `Quote amountIn does not match amountIn, aggregator: ${quote.aggregator}, amountIn: ${amountIn}, quote.amountIn: ${quote.amountIn}`,

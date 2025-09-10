@@ -13,6 +13,7 @@ import type {
   SwapQuoteResponse,
 } from '../../types'
 import {
+  type BebopSuccessResponse,
   type BebopSupportedChainId,
   bebopQuoteResponseSchema,
   NATIVE_TOKEN_ADDRESS,
@@ -35,7 +36,7 @@ export class BebopConnector implements AggregatorConnector {
         ? NATIVE_TOKEN_ADDRESS
         : getAddress(tokenOut),
       sell_amounts: amount.toString(),
-      taker_address: takerAddress,
+      taker_address: getAddress(takerAddress),
       approval_type: 'Standard',
       skip_validation: 'false',
       skip_taker_checks: 'true',
@@ -65,20 +66,32 @@ export class BebopConnector implements AggregatorConnector {
       return safeError(error)
     }
 
-    if (res.status !== 'SIG_SUCCESS') {
-      return safeError(new Error(res.status))
+    const errorResponse = 'error' in res ? res.error : undefined
+    if (errorResponse) {
+      if (errorResponse.message.includes('Token not supported')) {
+        return safeError(new Error('Skip'))
+      }
+      return safeError(new Error(errorResponse.message))
+    }
+
+    const successResponse =
+      'tx' in res ? (res as BebopSuccessResponse) : undefined
+    if (!successResponse) {
+      return safeError(new Error('No success response found in response'))
     }
 
     // Extract the first buy token amount
-    const buyTokenAddresses: Address[] = Object.keys(res.buyTokens) as Address[]
+    const buyTokenAddresses: Address[] = Object.keys(
+      successResponse.buyTokens,
+    ) as Address[]
     if (buyTokenAddresses.length === 0) {
       return safeError(new Error('No buy tokens found in response'))
     }
 
     const buyTokenAddress = buyTokenAddresses[0]
-    const buyToken = res.buyTokens[buyTokenAddress]
+    const buyToken = successResponse.buyTokens[buyTokenAddress]
     const sellToken =
-      res.sellTokens[
+      successResponse.sellTokens[
         isAddressEqual(tokenIn, zeroAddress) ? NATIVE_TOKEN_ADDRESS : tokenIn
       ]
 
@@ -96,10 +109,10 @@ export class BebopConnector implements AggregatorConnector {
       amountOut: buyToken.amount,
       fee: 0n,
       internalData: {
-        internalRouterAddr: res.tx.to,
-        internalCalldata: res.tx.data,
+        internalRouterAddr: successResponse.tx.to,
+        internalCalldata: successResponse.tx.data,
       },
-      value: res.tx.value,
+      value: successResponse.tx.value,
       aggregator: this.name,
     })
   }

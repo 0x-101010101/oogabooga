@@ -36,7 +36,7 @@ export class OpenOceanConnector implements AggregatorConnector {
   }
 
   async getSwapQuote(params: SwapQuoteParams): SafePromise<SwapQuoteResponse> {
-    const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
+    const { tokenIn, tokenOut, amount, maxSlippage, timeout } = params
     const tokenInDecimals = await this.tokenDecimalsCache.getDecimals(tokenIn)
 
     if (tokenInDecimals === null) {
@@ -76,16 +76,16 @@ export class OpenOceanConnector implements AggregatorConnector {
       timeout ?? DEFAULT_TIMEOUT,
     )
 
-    if (err || res.code !== 200 || !res.data) {
-      const result = `[${this.name}]: Swap request failed`
-      logger.warning(result, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-        error: err,
-      })
-      return safeError(err || new Error('OpenOcean swap request failed'))
+    if (err) {
+      return safeError(err)
+    }
+
+    if (res.code !== 200 || !res.data) {
+      return safeError(
+        new Error(
+          `[${this.name}] Swap request failed with status code ${res.code}`,
+        ),
+      )
     }
 
     if (!res.data.to || !res.data.data) {

@@ -1,11 +1,7 @@
 import type { Safe } from '@oogabooga/core'
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import {
-  isSuccessfulQuote,
-  type SuccessfulQuote,
-  type SwapQuoteResponse,
-} from '@oogabooga/meta/types'
+import type { SuccessfulQuote, SwapQuoteResponse } from '@oogabooga/meta/types'
 import { CHAIN_ID, comparisonDb, getConnector, OOGA_DEPLOYER } from '../config'
 import { querySwapSchema } from '../schemas'
 
@@ -73,12 +69,8 @@ export const compareHandler = new Elysia({
       ])
 
       // Extract successful quotes
-      const oogaBoogaQuote = isSuccessfulQuote(oogaBoogaResult)
-        ? oogaBoogaResult[1]
-        : null
-      const kyberSwapQuote = isSuccessfulQuote(kyberSwapResult)
-        ? kyberSwapResult[1]
-        : null
+      const oogaBoogaQuote = oogaBoogaResult[1] ? oogaBoogaResult[1] : null
+      const kyberSwapQuote = kyberSwapResult[1] ? kyberSwapResult[1] : null
 
       // Calculate comparison metrics
       const comparison = calculateComparison(oogaBoogaQuote, kyberSwapQuote)

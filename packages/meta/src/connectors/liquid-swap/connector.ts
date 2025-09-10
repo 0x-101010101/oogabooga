@@ -76,7 +76,15 @@ export class LiquidSwapConnector implements AggregatorConnector {
     )
 
     if (error) {
-      const result = `[${this.name}]: Swap request failed: ${JSON.parse(error.message).message}`
+      const errorMessage = JSON.parse(error.message).message
+      if (
+        errorMessage.startsWith(
+          'No valid paths found for the given input amount',
+        )
+      ) {
+        return safeError(new Error('Skip'))
+      }
+      const result = `[${this.name}]: Swap request failed: ${errorMessage}`
       logger.error(result, {
         tokenIn,
         tokenOut,

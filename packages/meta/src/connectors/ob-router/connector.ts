@@ -64,11 +64,7 @@ export class OBRouterConnector implements AggregatorConnector {
 
     const swapData = swapQuery.data
     if (swapData.status === 'NoWay') {
-      return safeResult({
-        aggregator: this.name,
-        status: 'NoWay',
-        blockNumber: swapData.blockNumber,
-      })
+      return safeError(new Error('Skip'))
     }
 
     if (!swapData.hasExecutionParams) {

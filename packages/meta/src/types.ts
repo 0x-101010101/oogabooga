@@ -1,4 +1,4 @@
-import type { Safe, SafePromise, SafeResult } from '@oogabooga/core'
+import type { SafePromise } from '@oogabooga/core'
 import { ChainId } from '@oogabooga/graph/chain'
 
 import type { Address, Hex } from 'viem'
@@ -132,11 +132,6 @@ export type SwapQuoteResponse =
         }
       }
     }
-  | {
-      status: 'NoWay'
-      aggregator: AggregatorId
-      blockNumber?: number
-    }
 
 export interface AggregatorConnector {
   name: AggregatorId
@@ -144,22 +139,6 @@ export interface AggregatorConnector {
 }
 
 export type SuccessfulQuote = Extract<SwapQuoteResponse, { status: 'Success' }>
-
-export function isSuccessfulQuote(
-  quoteResult: Safe<SwapQuoteResponse>,
-): quoteResult is SafeResult<SuccessfulQuote> {
-  const [err, quote] = quoteResult
-
-  if (err) {
-    return false
-  }
-
-  if (quote.status === 'NoWay') {
-    return false
-  }
-
-  return true
-}
 
 export type SimulationResult = {
   successful: SimulatedQuote[]

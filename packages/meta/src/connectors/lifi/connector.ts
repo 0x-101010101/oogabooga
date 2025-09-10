@@ -93,19 +93,13 @@ export class LiFiConnector implements AggregatorConnector {
         }
 
         if (!routesRes.routes || routesRes.routes.length === 0) {
-          return safeResult({
-            status: 'NoWay',
-            aggregator: this.name,
-          })
+          return safeError(new Error('Skip'))
         }
 
         // Use the first (best) route's first step
         const bestRoute = routesRes.routes[0]
         if (!bestRoute.steps || bestRoute.steps.length === 0) {
-          return safeResult({
-            status: 'NoWay',
-            aggregator: this.name,
-          })
+          return safeError(new Error('Skip'))
         }
 
         quote = bestRoute.steps[0]

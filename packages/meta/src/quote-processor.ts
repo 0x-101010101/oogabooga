@@ -165,7 +165,10 @@ export class QuoteProcessor {
     }
 
     if (wrappedQuoteErrors.length > 0) {
-      logger.warning('Failed to wrap quotes calldata', wrappedQuoteErrors)
+      logger.warning(
+        `${wrappedQuoteErrors.length} quote calldata wrapping failed:`,
+        wrappedQuoteErrors.map((error) => error.message),
+      )
       if (quotes.length === 1) {
         return safeError(wrappedQuoteErrors[0])
       }
@@ -351,7 +354,10 @@ export class QuoteProcessor {
     }
 
     if (wrappedQuoteErrors.length > 0) {
-      logger.warning('Failed to wrap quotes calldata', wrappedQuoteErrors)
+      logger.warning(
+        `${wrappedQuoteErrors.length} quote calldata wrapping failed:`,
+        wrappedQuoteErrors.map((error) => error.message),
+      )
       if (quotes.length === 1) {
         return safeError(wrappedQuoteErrors[0])
       }

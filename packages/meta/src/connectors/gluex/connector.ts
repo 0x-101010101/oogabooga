@@ -81,21 +81,36 @@ export class GlueXConnector implements AggregatorConnector {
       timeout ?? DEFAULT_TIMEOUT,
     )
 
-    if (err || res.statusCode !== 200) {
-      const res = `[${this.name}]: Swap request failed on internal router`
-      logger.warning(res, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-        error: err,
-      })
+    if (err) {
+      return safeError(err)
+    }
+
+    const { error, result, statusCode } = res
+
+    if (error) {
+      if (error.startsWith('Unable to fetch a solution for the user request')) {
+        return safeError(new Error('Skip'))
+      }
       return safeError(
-        err || new Error('Swap request failed on internal router'),
+        new Error(
+          `[${this.name}] Swap request failed on internal router, error: ${error}`,
+        ),
       )
     }
 
-    const result = res.result
+    if (statusCode !== 200) {
+      return safeError(
+        new Error(
+          `[${this.name}] Swap request failed with status code ${statusCode}`,
+        ),
+      )
+    }
+
+    if (!result) {
+      return safeError(
+        new Error(`[${this.name}] Swap request failed without result`),
+      )
+    }
 
     return safeResult({
       status: 'Success',

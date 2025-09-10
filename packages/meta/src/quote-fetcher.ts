@@ -1,11 +1,11 @@
+import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph/chain'
 import type { Address } from 'viem'
-import {
-  type AggregatorConnector,
-  type AggregatorId,
-  isSuccessfulQuote,
-  type SuccessfulQuote,
-  type SwapQuoteParams,
+import type {
+  AggregatorConnector,
+  AggregatorId,
+  SuccessfulQuote,
+  SwapQuoteParams,
 } from './types'
 
 export interface QuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
@@ -101,9 +101,34 @@ export class QuoteFetcher {
       ...otherQuotes,
     ]
 
-    return allQuoteResults
-      .filter(isSuccessfulQuote)
-      .map((quoteResult) => quoteResult[1])
+    const successfulQuotes: SuccessfulQuote[] = []
+    const errors: Error[] = []
+    for (const [error, quote] of allQuoteResults) {
+      if (error) {
+        if (error.message === 'Skip') {
+          continue
+        }
+        errors.push(error)
+      } else {
+        successfulQuotes.push(quote)
+      }
+    }
+
+    if (errors.length > 0) {
+      logger.error('Errors fetching quotes:', {
+        errors: errors.map((error) => ({
+          message: error.message,
+          stack: error.stack,
+          name: error.name,
+        })),
+        tokenIn,
+        tokenOut,
+        amount,
+        to,
+      })
+    }
+
+    return successfulQuotes
   }
 
   async fetchSingleQuote(
@@ -119,7 +144,7 @@ export class QuoteFetcher {
       timeout,
     } = params
 
-    const quote = await aggregatorConnector.getSwapQuote({
+    const [error, quote] = await aggregatorConnector.getSwapQuote({
       tokenIn,
       tokenOut,
       amount,
@@ -128,11 +153,11 @@ export class QuoteFetcher {
       timeout,
     })
 
-    if (isSuccessfulQuote(quote)) {
-      return quote[1]
+    if (error) {
+      return null
     }
 
-    return null
+    return quote
   }
 
   private getRecipientAddress(
