@@ -1,5 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { QuoteFetcher } from '@oogabooga/meta'
 import {
@@ -281,8 +282,12 @@ export const quoteStreamHandler = new Elysia({
 }).get(
   '/swap',
   ({ query, set, request }) => {
-    const selectedAggregators =
-      query.aggregators || AGGREGATORS_BY_CHAIN[CHAIN_ID]
+    const selectedAggregators = _.unique(
+      _.diff(
+        query.aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID],
+        query.aggregatorsBlacklist ?? [],
+      ),
+    ) as AggregatorId[]
 
     // Set SSE headers
     set.headers['content-type'] = 'text/event-stream'

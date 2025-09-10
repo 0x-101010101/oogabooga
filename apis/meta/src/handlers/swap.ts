@@ -1,7 +1,9 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
+import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '@oogabooga/meta/types'
 import type { QuoteProcessingResult } from '@oogabooga/meta'
-import { AGGREGATORS_BY_CHAIN } from '@oogabooga/meta/types'
+
 import {
   CHAIN_ID,
   getConnector,
@@ -27,6 +29,7 @@ export const swapHandler = new Elysia({
       to,
       maxSlippage,
       aggregators,
+      aggregatorsBlacklist,
       referralCode,
       simulate,
     },
@@ -34,7 +37,13 @@ export const swapHandler = new Elysia({
   }) => {
     // Initialize services
 
-    const selectedAggregators = aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID]
+    const selectedAggregators = _.unique(
+      _.diff(
+        aggregators ?? AGGREGATORS_BY_CHAIN[CHAIN_ID],
+        aggregatorsBlacklist ?? [],
+      ),
+    ) as AggregatorId[]
+
     try {
       // Step 1: Fetch quotes from all aggregators
       const quotes = await quoteFetcher.fetchQuotes({

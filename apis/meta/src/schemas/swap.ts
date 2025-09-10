@@ -65,6 +65,12 @@ export const querySwapSchema = t.Object({
       ],
     }),
   ),
+  aggregatorsBlacklist: t.Optional(
+    tAggregatorSchema(CHAIN_ID, {
+      description: 'The aggregators to not use in the swap',
+      example: ['hyperBloom', 'openOcean', 'liquidSwap', 'kyberSwap'],
+    }),
+  ),
   simulate: t.Optional(
     t.Boolean({
       description: 'Whether to simulate the quotes',
