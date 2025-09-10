@@ -1,5 +1,6 @@
 import {
   AddressMap,
+  loopInterval,
   multicallWithBlock,
   reliableFetchJson,
   type SafePromise,
@@ -9,6 +10,7 @@ import {
   toLowerCaseAddress,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import {
   BalancerV3StablePoolCode,
   type ChainLiquidityProviders,
@@ -37,6 +39,7 @@ import type { LogFilter2 } from '../LogFilter2'
 import { MemoryProfiler } from '../MemoryProfiler'
 import { PermanentCache } from '../PermanentCache'
 import type { TokenManager } from '../TokenManager'
+import { RATE_PROVIDER_ABI } from './abi/BalancerRateProvider.abi'
 import { vaultEvents } from './abi/BalancerV3Events'
 import { BALANCERV3_STABLE_POOL_ABI } from './abi/BalancerV3StablePool.abi'
 import type { BALANCERV3_VAULT_ABI } from './abi/BalancerV3Vault.abi'
@@ -158,10 +161,85 @@ export class BalancerV3ExtractorStablePool {
         `${this.logPrefix}: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
+
+    this.startPollingRates()
   }
 
   isStarted() {
     return this.started
+  }
+
+  startPollingRates() {
+    for (const factory of this.factories) {
+      loopInterval(async () => {
+        if (!this.started) return
+        await this.pollTokenRates(factory)
+      }, factory.ratesPollingInterval)
+    }
+  }
+
+  private async pollTokenRates(factory: FactoryBalancerV3) {
+    const eligiblePools = this.poolMap
+      .values()
+      .filter(readyForRouting)
+      .filter((p) => isAddressEqual(p.factory.vault, factory.vault))
+
+    const rateProviderAddresses = _.unique(
+      eligiblePools
+        .flatMap((p) => p.core.tokenRatesProviders)
+        .filter((addr) => !isAddressEqual(addr, zeroAddress))
+        .toArray(),
+    )
+
+    const [err, rates] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        contracts: rateProviderAddresses.map((address) => {
+          return {
+            address,
+            abi: RATE_PROVIDER_ABI,
+            functionName: 'getRate',
+          } as const
+        }),
+      }),
+    )
+
+    if (err) {
+      logger.error(`${this.logPrefix}: Failed to fetch token rates`, err)
+      return
+    }
+
+    const ratesMap = rateProviderAddresses.reduce<AddressMap<bigint>>(
+      (map, address, index) => {
+        const rate = rates.results[index]
+        if (rate !== undefined) {
+          map.set(address, rate)
+        }
+        return map
+      },
+      new AddressMap<bigint>(),
+    )
+
+    for (const pool of eligiblePools) {
+      if (
+        pool.status !== PoolStatus.ValidPool &&
+        pool.status !== PoolStatus.UpdatingPool
+      )
+        continue
+
+      const updatedRates = [...pool.core.tokenRates]
+      let changed = false
+      for (const [index, address] of pool.core.tokenRatesProviders.entries()) {
+        const rate = ratesMap.get(address)
+        if (rate !== undefined && updatedRates[index] !== rate) {
+          updatedRates[index] = rate
+          changed = true
+        }
+      }
+      if (changed) {
+        pool.core.updateTokenRates(updatedRates)
+      }
+    }
   }
 
   private async fetchPoolType(
@@ -675,17 +753,6 @@ export class BalancerV3ExtractorStablePool {
       [amplificationState, ampPrecision],
     ] = resultsData
 
-    if (
-      tokenInfos.some(
-        ({ rateProvider }) => !isAddressEqual(rateProvider, zeroAddress),
-      )
-    ) {
-      logger.warning(
-        `${this.logPrefix}: Pool has rate providers, which is not supported`,
-        { poolAddress },
-      )
-      return safeResult(undefined)
-    }
     // Get known tokens
     const knownTokens = (
       await Promise.all(tokens.map((t) => this.tokenManager.findToken(t)))
@@ -725,6 +792,9 @@ export class BalancerV3ExtractorStablePool {
       startAmplificationChangeTime: BigInt(amplificationState.startTime),
       endAmplificationChangeTime: BigInt(amplificationState.endTime),
       tokenRates: [...tokenRates],
+      tokenRatesProviders: [
+        ...tokenInfos.map(({ rateProvider }) => rateProvider),
+      ],
       blockNumber: Number(blockNumber),
     })
   }

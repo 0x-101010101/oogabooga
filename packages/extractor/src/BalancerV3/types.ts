@@ -28,6 +28,7 @@ export type FactoryBalancerV3 = {
   vault: Address
   provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>
   subgraphUrl: string
+  ratesPollingInterval: number
 }
 
 export type PoolCoreMetadata = {

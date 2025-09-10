@@ -20,6 +20,7 @@ export interface BalV3StablePoolConstructorParams {
   startAmplificationChangeTime: bigint
   endAmplificationChangeTime: bigint
   tokenRates: bigint[] // Token rates from vault
+  tokenRatesProviders: Address[]
   invariant?: bigint
 }
 
@@ -36,6 +37,7 @@ export class BalV3StablePoolCore {
   startAmplificationChangeTime = 0n
   endAmplificationChangeTime = 0n
   tokenRates: bigint[] = []
+  tokenRatesProviders: Address[] = []
   currentFlow: number[] = []
   public invariantCache: bigint | null
 
@@ -54,6 +56,7 @@ export class BalV3StablePoolCore {
     startAmplificationChangeTime,
     endAmplificationChangeTime,
     tokenRates,
+    tokenRatesProviders,
     invariant,
   }: BalV3StablePoolConstructorParams) {
     this.vault = vault
@@ -68,6 +71,7 @@ export class BalV3StablePoolCore {
     this.startAmplificationChangeTime = startAmplificationChangeTime
     this.endAmplificationChangeTime = endAmplificationChangeTime
     this.tokenRates = tokenRates
+    this.tokenRatesProviders = tokenRatesProviders
     this.currentFlow = new Array(tokens.length).fill(0)
     if (invariant) {
       this.invariantCache = invariant
@@ -492,12 +496,18 @@ export class BalV3StablePoolCore {
   }
 
   applyReserveDelta(indexes: number[], deltas: bigint[]) {
-    for (const index of indexes) {
+    invariant(
+      indexes.length === deltas.length,
+      'BalV3StablePoolCore.applyReserveDelta: indexes and deltas length mismatch',
+    )
+    for (let i = 0; i < indexes.length; i++) {
+      const index = indexes[i]
+      const delta = deltas[i]
       invariant(
         index < this.reserves.length,
         'BalV3StablePoolCore.applyReserveDelta: invalid index',
       )
-      this.reserves[index]! += deltas[index]
+      this.reserves[index] = this.reserves[index] + delta
     }
 
     this.precalculateInvariant()

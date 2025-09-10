@@ -58,6 +58,7 @@ function createBalV3StableRPoolsForTest(
     startAmplificationChangeTime,
     endAmplificationChangeTime,
     tokenRates,
+    tokenRatesProviders: [],
   })
 
   const pools: BalV3StableRPool[] = []

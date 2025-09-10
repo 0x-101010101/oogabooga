@@ -940,6 +940,10 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.endAmplificationValue)
         stream.bigUInt(p.core.startAmplificationChangeTime)
         stream.bigUInt(p.core.endAmplificationChangeTime)
+        stream.uint24(p.core.tokenRatesProviders.length)
+        p.core.tokenRatesProviders.forEach((a) => {
+          stream.address(a)
+        })
         stream.uint24(p.core.tokenRates.length)
         p.core.tokenRates.forEach((r) => {
           stream.bigUInt(r)
@@ -2560,6 +2564,12 @@ function readBalV3StablePoolCore(
   const startAmplificationChangeTime = stream.bigUInt()
   const endAmplificationChangeTime = stream.bigUInt()
 
+  const tokenRatesProvidersLength = stream.uint24()
+  const tokenRatesProviders: Address[] = []
+  for (let i = 0; i < tokenRatesProvidersLength; ++i) {
+    tokenRatesProviders.push(stream.address())
+  }
+
   const tokenRatesLength = stream.uint24()
   const tokenRates: bigint[] = []
   for (let i = 0; i < tokenRatesLength; ++i) {
@@ -2579,6 +2589,7 @@ function readBalV3StablePoolCore(
     endAmplificationValue,
     startAmplificationChangeTime,
     endAmplificationChangeTime,
+    tokenRatesProviders,
     tokenRates,
     invariant,
   })
@@ -2614,6 +2625,11 @@ function Old_readBalV3StablePoolCore(
   const startAmplificationChangeTime = stream.bigUInt()
   const endAmplificationChangeTime = stream.bigUInt()
 
+  const tokenRatesProvidersLength = stream.uint24()
+  const tokenRatesProviders: Address[] = []
+  for (let i = 0; i < tokenRatesProvidersLength; ++i) {
+    tokenRatesProviders.push(stream.address())
+  }
   const tokenRatesLength = stream.uint24()
   const tokenRates: bigint[] = []
   for (let i = 0; i < tokenRatesLength; ++i) {
@@ -2633,6 +2649,7 @@ function Old_readBalV3StablePoolCore(
     startAmplificationChangeTime,
     endAmplificationChangeTime,
     tokenRates,
+    tokenRatesProviders,
   })
 
   return core
