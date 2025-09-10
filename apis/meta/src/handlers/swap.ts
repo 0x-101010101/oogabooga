@@ -1,5 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import type { QuoteProcessingResult } from '@oogabooga/meta'
 import { AGGREGATORS_BY_CHAIN } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
@@ -27,6 +28,7 @@ export const swapHandler = new Elysia({
       maxSlippage,
       aggregators,
       referralCode,
+      simulate,
     },
     set,
   }) => {
@@ -48,29 +50,40 @@ export const swapHandler = new Elysia({
           .filter((a) => a.name !== 'oogaBooga'),
       })
 
-      // Step 2: Process quotes through the complete pipeline
-      const [processError, processResult] = await quoteProcessor.processQuotes({
-        quotes,
-        tokenIn,
-        tokenOut,
-        to: to ?? OOGA_DEPLOYER,
-        maxSlippage,
-        amount,
-        referralCode,
-      })
-
-      if (processError) {
-        set.status = 400
-        return {
-          status: 'error',
-          error:
-            processError instanceof Error
-              ? processError.message
-              : 'Unknown error',
-        }
+      let processError: Error | undefined
+      let processResult: QuoteProcessingResult | undefined
+      if (simulate) {
+        // Step 2: Process quotes through the complete pipeline
+        ;[processError, processResult] = await quoteProcessor.processQuotes({
+          quotes,
+          tokenIn,
+          tokenOut,
+          to: to ?? OOGA_DEPLOYER,
+          maxSlippage,
+          amount,
+          referralCode,
+        })
+      } else {
+        ;[processError, processResult] =
+          await quoteProcessor.processQuotesWithoutSimulation({
+            quotes,
+            tokenIn,
+            tokenOut,
+            to: to ?? OOGA_DEPLOYER,
+            maxSlippage,
+            amount,
+            referralCode,
+          })
       }
 
-      const { processedQuotes } = processResult
+      // if processing fails, return empty data
+      if (processError) {
+        logger.error('Error processing quotes:', processError)
+        set.status = 200
+        return []
+      }
+
+      const { processedQuotes } = processResult!
 
       // Step 3: Return appropriate response based on whether execution is needed
       if (!to) {

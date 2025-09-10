@@ -192,13 +192,22 @@ export type SimulatedQuote = WrappedQuote & {
   simulationAmountOut: bigint
 }
 
-export type QuoteWithPriceImpactAndSlippage = SimulatedQuote & {
+export type SimulatedQuoteWithPriceImpact = SimulatedQuote & {
   priceImpact?: number
   minAmountOut: bigint
 }
 
-export type WrappedQuoteWithPriceImpact = Omit<
-  QuoteWithPriceImpactAndSlippage,
+export type WrappedQuoteWithPriceImpact = WrappedQuote & {
+  priceImpact?: number
+  minAmountOut: bigint
+}
+
+export type QuoteWithPriceImpactAndSlippage =
+  | SimulatedQuoteWithPriceImpact
+  | WrappedQuoteWithPriceImpact
+
+export type SimulatedQuoteWithoutInternalData = Omit<
+  SimulatedQuoteWithPriceImpact,
   'internalData'
 >
 

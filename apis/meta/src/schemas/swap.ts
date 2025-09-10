@@ -65,6 +65,12 @@ export const querySwapSchema = t.Object({
       ],
     }),
   ),
+  simulate: t.Optional(
+    t.Boolean({
+      description: 'Whether to simulate the quotes',
+      example: true,
+    }),
+  ),
   referralCode: t.Optional(
     t.Numeric({
       description: 'The referral code to use in the swap',
@@ -104,11 +110,13 @@ export const responseSchema = t.Array(
         'The minimum amount of tokenOut that will be received in the swap calculated from the simulationAmountOut and maxSlippage provided',
       example: '2450337340878051',
     }),
-    simulationAmountOut: t.BigInt({
-      description:
-        'The amount of tokenOut received in the on-chain simulation and encoded in the transaction',
-      example: '2450337340878051',
-    }),
+    simulationAmountOut: t.Optional(
+      t.BigInt({
+        description:
+          'The amount of tokenOut received in the on-chain simulation and encoded in the transaction',
+        example: '2450337340878051',
+      }),
+    ),
     priceImpact: t.Optional(
       t.Number({
         description:
@@ -120,10 +128,12 @@ export const responseSchema = t.Array(
       description: 'The fee paid in the swap denominated in outputToken wei',
       example: '100000',
     }),
-    gas: t.BigInt({
-      description: 'The gas used in the swap',
-      example: '358339',
-    }),
+    gas: t.Optional(
+      t.BigInt({
+        description: 'The gas used in the swap',
+        example: '358339',
+      }),
+    ),
     value: t.BigInt({
       description: 'The value sent in the swap',
       example: '0',

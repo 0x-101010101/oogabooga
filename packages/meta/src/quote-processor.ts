@@ -13,8 +13,9 @@ import type { QuoteSimulator } from './quote-simulator'
 import type { TokenDecimalsCache } from './token-decimals-cache'
 import type {
   AggregatorId,
-  QuoteWithPriceImpactAndSlippage,
   SimulatedQuote,
+  SimulatedQuoteWithoutInternalData,
+  SimulatedQuoteWithPriceImpact,
   SuccessfulQuote,
   WrappedQuote,
   WrappedQuoteWithPriceImpact,
@@ -47,7 +48,9 @@ export interface ProcessSingleQuoteParams {
 }
 
 export interface QuoteProcessingResult {
-  processedQuotes: WrappedQuoteWithPriceImpact[]
+  processedQuotes:
+    | WrappedQuoteWithPriceImpact[]
+    | SimulatedQuoteWithoutInternalData[]
   competitorOneQuote: bigint
   competitorTwoQuote: bigint
 }
@@ -209,14 +212,14 @@ export class QuoteProcessor {
       }),
     )
 
-    const quotesWithPriceImpact: QuoteWithPriceImpactAndSlippage[] = []
+    const quotesWithPriceImpact: SimulatedQuoteWithPriceImpact[] = []
     const priceImpactErrors: Error[] = []
 
     for (const [error, result] of priceImpactResults) {
       if (error) {
         priceImpactErrors.push(error)
       } else {
-        quotesWithPriceImpact.push(result)
+        quotesWithPriceImpact.push(result as SimulatedQuoteWithPriceImpact) // in this method quotes are always simulated, so its safe to cast
       }
     }
 
@@ -247,7 +250,7 @@ export class QuoteProcessor {
       referralCode,
     })
 
-    const finalQuotes: WrappedQuoteWithPriceImpact[] = []
+    const finalQuotes: SimulatedQuoteWithoutInternalData[] = []
     const finalizeErrors: Error[] = []
 
     for (const [error, result] of finalizeResults) {
@@ -281,6 +284,119 @@ export class QuoteProcessor {
     const sortedQuotes = quotesWithGasMargin.sort((a, b) => {
       const amountComparison =
         Number(b.simulationAmountOut) - Number(a.simulationAmountOut)
+
+      // If amounts are equal, prioritize oogaBooga
+      if (amountComparison === 0) {
+        const aIsOogaBooga = a.aggregator === 'oogaBooga'
+        const bIsOogaBooga = b.aggregator === 'oogaBooga'
+
+        if (aIsOogaBooga && !bIsOogaBooga) return -1
+        if (!aIsOogaBooga && bIsOogaBooga) return 1
+      }
+
+      return amountComparison
+    })
+
+    return safeResult({
+      processedQuotes: sortedQuotes,
+      competitorOneQuote,
+      competitorTwoQuote,
+    })
+  }
+
+  async processQuotesWithoutSimulation(
+    params: ProcessQuotesParams,
+  ): SafePromise<QuoteProcessingResult> {
+    const { quotes, tokenIn, tokenOut, to, maxSlippage, amount, referralCode } =
+      params
+
+    // Filter quotes with execution data
+    const quotesWithExecutionData = this.filterQuotesWithExecutionData(quotes)
+
+    if (quotesWithExecutionData.length === 0) {
+      logger.warning('No quotes with execution data found')
+      return safeResult({
+        processedQuotes: [],
+        competitorOneQuote: 0n,
+        competitorTwoQuote: 0n,
+      })
+    }
+
+    // Calculate competitor quotes
+    const { competitorOneQuote, competitorTwoQuote } =
+      this.calculateCompetitorQuotes(quotesWithExecutionData)
+
+    //  Wrap calldata for initial execution
+    const wrappedQuoteResults = this.wrapQuotesCalldata({
+      quotes: quotesWithExecutionData,
+      amount,
+      tokenIn,
+      tokenOut,
+      to,
+      maxSlippage,
+      competitorOneQuote,
+      competitorTwoQuote,
+      referralCode,
+    })
+
+    const wrappedQuotes: WrappedQuote[] = []
+    const wrappedQuoteErrors: Error[] = []
+
+    for (const [error, quote] of wrappedQuoteResults) {
+      if (error) {
+        wrappedQuoteErrors.push(error)
+      } else {
+        wrappedQuotes.push(quote)
+      }
+    }
+
+    if (wrappedQuoteErrors.length > 0) {
+      logger.warning('Failed to wrap quotes calldata', wrappedQuoteErrors)
+      if (quotes.length === 1) {
+        return safeError(wrappedQuoteErrors[0])
+      }
+    }
+
+    // Calculate price impact for all quotes
+    const priceImpactResults = await Promise.all(
+      this.calculatePriceImpactAndSlippage({
+        quotes: wrappedQuotes,
+        tokenIn,
+        tokenOut,
+        tokenPriceCache: this.tokenPriceCache,
+        tokenDecimalsCache: this.tokenDecimalsCache,
+        maxSlippage: params.maxSlippage,
+      }),
+    )
+
+    const quotesWithPriceImpact: WrappedQuoteWithPriceImpact[] = []
+    const priceImpactErrors: Error[] = []
+
+    for (const [error, result] of priceImpactResults) {
+      if (error) {
+        priceImpactErrors.push(error)
+      } else {
+        quotesWithPriceImpact.push(result)
+      }
+    }
+
+    if (priceImpactErrors.length > 0) {
+      logger.warning(
+        `${priceImpactErrors.length} quote price impact calculations failed:`,
+        priceImpactErrors.map((error) => error.message),
+      )
+      if (quotes.length === 1) {
+        return safeError(priceImpactErrors[0])
+      }
+    }
+
+    if (quotesWithPriceImpact.length === 0) {
+      return safeError(new Error('All quote price impact calculations failed'))
+    }
+
+    // sort quotes by simulationAmountOut, prioritizing oogaBooga when amounts are equal
+    const sortedQuotes = quotesWithPriceImpact.sort((a, b) => {
+      const amountComparison = Number(b.amountOut) - Number(a.amountOut)
 
       // If amounts are equal, prioritize oogaBooga
       if (amountComparison === 0) {
@@ -363,18 +479,24 @@ export class QuoteProcessor {
   }
 
   private calculatePriceImpactAndSlippage(params: {
-    quotes: SimulatedQuote[]
+    quotes: SimulatedQuote[] | WrappedQuote[]
     tokenIn: Address
     tokenOut: Address
     tokenPriceCache: TokenPriceCache
     tokenDecimalsCache: TokenDecimalsCache
     maxSlippage: number
-  }): SafePromise<QuoteWithPriceImpactAndSlippage>[] {
+  }): SafePromise<
+    SimulatedQuoteWithPriceImpact | WrappedQuoteWithPriceImpact
+  >[] {
     const { quotes, tokenIn, tokenOut, tokenPriceCache, tokenDecimalsCache } =
       params
 
     const priceImpactPromises = quotes.map(
-      async (quote): SafePromise<QuoteWithPriceImpactAndSlippage> => {
+      async (
+        quote,
+      ): SafePromise<
+        SimulatedQuoteWithPriceImpact | WrappedQuoteWithPriceImpact
+      > => {
         const [priceImpactError, priceImpact] = await calculatePriceImpact(
           quote,
           tokenIn,
@@ -383,7 +505,9 @@ export class QuoteProcessor {
           tokenDecimalsCache,
         )
         const minAmountOut = calculateSlippage(
-          quote.simulationAmountOut,
+          'simulationAmountOut' in quote
+            ? quote.simulationAmountOut
+            : quote.amountOut,
           params.maxSlippage,
         )
 
@@ -406,7 +530,7 @@ export class QuoteProcessor {
    * Finalizes calldata with simulation results - handles both oogaBooga updates and rewrapping
    */
   private finalizeCalldataWithSimulation(params: {
-    quotes: QuoteWithPriceImpactAndSlippage[]
+    quotes: SimulatedQuoteWithPriceImpact[]
     amount: bigint
     tokenIn: Address
     tokenOut: Address
@@ -415,7 +539,7 @@ export class QuoteProcessor {
     competitorOneQuote: bigint
     competitorTwoQuote: bigint
     referralCode?: number
-  }): Safe<WrappedQuoteWithPriceImpact>[] {
+  }): Safe<SimulatedQuoteWithoutInternalData>[] {
     const {
       quotes,
       amount,
@@ -429,7 +553,7 @@ export class QuoteProcessor {
     } = params
 
     const finalizePromises = quotes.map(
-      (quote): Safe<WrappedQuoteWithPriceImpact> => {
+      (quote): Safe<SimulatedQuoteWithoutInternalData> => {
         return updateCalldataWithSimulation(quote, {
           tokenIn,
           tokenOut,
@@ -455,7 +579,7 @@ export class QuoteProcessor {
    */
   async processSingleQuote(
     params: ProcessSingleQuoteParams,
-  ): SafePromise<WrappedQuoteWithPriceImpact> {
+  ): SafePromise<SimulatedQuoteWithoutInternalData> {
     const { quote, ...processParams } = params
 
     const [error, result] = await this.processQuotes({
@@ -471,15 +595,17 @@ export class QuoteProcessor {
       return safeError(new Error('No processed quote found'))
     }
 
-    return safeResult(result.processedQuotes[0])
+    return safeResult(
+      result.processedQuotes[0] as SimulatedQuoteWithoutInternalData,
+    )
   }
 
   /**
    * Applies gas margin to quotes
    */
   applyGasMarginToQuotes(
-    quotes: WrappedQuoteWithPriceImpact[],
-  ): WrappedQuoteWithPriceImpact[] {
+    quotes: SimulatedQuoteWithoutInternalData[],
+  ): SimulatedQuoteWithoutInternalData[] {
     return quotes.map((quote) => ({
       ...quote,
       gas: applyGasMargin(quote.gas, GAS_MARGIN, GAS_TXN_CAP),
@@ -490,8 +616,8 @@ export class QuoteProcessor {
    * Applies gas margin to a single quote
    */
   applyGasMarginToQuote(
-    quote: WrappedQuoteWithPriceImpact,
-  ): WrappedQuoteWithPriceImpact {
+    quote: SimulatedQuoteWithoutInternalData,
+  ): SimulatedQuoteWithoutInternalData {
     return {
       ...quote,
       gas: applyGasMargin(quote.gas, GAS_MARGIN, GAS_TXN_CAP),
@@ -502,21 +628,20 @@ export class QuoteProcessor {
    * Removes execution data from quotes when 'to' parameter is not provided
    */
   stripExecutionData(
-    quotes: WrappedQuoteWithPriceImpact[],
-  ): Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>[] {
-    return quotes.map((quote) => {
-      const {
-        routerAddr: _,
-        calldata: __,
-        ...quoteWithoutExecutionData
-      } = quote
-      return quoteWithoutExecutionData
-    })
+    quotes: WrappedQuoteWithPriceImpact[] | SimulatedQuoteWithoutInternalData[],
+  ):
+    | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>[]
+    | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'>[] {
+    return quotes.map((quote) => this.stripExecutionDataSingleQuote(quote)) as
+      | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>[]
+      | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'>[]
   }
 
   stripExecutionDataSingleQuote(
-    quote: WrappedQuoteWithPriceImpact,
-  ): Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'> {
+    quote: WrappedQuoteWithPriceImpact | SimulatedQuoteWithoutInternalData,
+  ):
+    | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>
+    | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'> {
     const { routerAddr: _, calldata: __, ...quoteWithoutExecutionData } = quote
     return quoteWithoutExecutionData
   }

@@ -194,7 +194,7 @@ export class QuoteSimulator {
           data: '0x',
           gasUsed: 0n,
           error: new Error(
-            `Quote result could not be found after all simulation attempts for ${quote.aggregator}, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}`,
+            `Quote result could not be found after all simulation attempts for ${quote.aggregator}, tokenIn: ${tokenIn}, tokenOut: ${tokenOut}, amountIn: ${amountIn}, routerAddr: ${quote.routerAddr}, calldata: ${quote.calldata}`,
           ),
         }
       }

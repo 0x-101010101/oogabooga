@@ -5,8 +5,8 @@ import { QuoteFetcher } from '@oogabooga/meta'
 import {
   AGGREGATORS_BY_CHAIN,
   type AggregatorId,
+  type SimulatedQuoteWithoutInternalData,
   type SwapQuoteResponse,
-  type WrappedQuoteWithPriceImpact,
 } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
@@ -24,7 +24,7 @@ const MAX_STREAM_DURATION_MS = 2 * 60 * 1000 // 2 minutes
 
 type QuoteStreamEvent = {
   aggregator: AggregatorId
-  quote: WrappedQuoteWithPriceImpact
+  quote: SimulatedQuoteWithoutInternalData
   timestamp: number
 }
 

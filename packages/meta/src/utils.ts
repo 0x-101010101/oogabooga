@@ -12,13 +12,13 @@ import {
 } from '@oogabooga/meta'
 import { OBRouterAbi } from '@oogabooga/meta/abi'
 import type {
-  QuoteWithPriceImpactAndSlippage,
   SimulatedQuote,
+  SimulatedQuoteWithoutInternalData,
+  SimulatedQuoteWithPriceImpact,
   SuccessfulQuote,
   SwapTokenInfo,
   WrapCalldataParams,
   WrappedQuote,
-  WrappedQuoteWithPriceImpact,
 } from '@oogabooga/meta/types'
 import {
   type Address,
@@ -58,7 +58,7 @@ export function wrapQuoteCalldata(
  * @returns Price impact as a number, or null if it cannot be calculated
  */
 export async function calculatePriceImpact(
-  quote: SimulatedQuote,
+  quote: SimulatedQuote | WrappedQuote,
   tokenInAddress: Address,
   tokenOutAddress: Address,
   tokenPriceCache: TokenPriceCache,
@@ -83,7 +83,9 @@ export async function calculatePriceImpact(
 
   const normalizedAmountIn = formatUnits(quote.amountIn, tokenInDecimals)
   const normalizedAmountOut = formatUnits(
-    quote.simulationAmountOut,
+    'simulationAmountOut' in quote
+      ? quote.simulationAmountOut
+      : quote.amountOut,
     tokenOutDecimals,
   )
 
@@ -239,9 +241,9 @@ function createCalldata(params: CreateCalldataParams): Safe<WrappedQuote> {
  * Updates calldata with simulation results for SimulatedQuote
  */
 export function updateCalldataWithSimulation(
-  simulatedQuote: QuoteWithPriceImpactAndSlippage,
+  simulatedQuote: SimulatedQuoteWithPriceImpact,
   params: BaseCalldataParams,
-): Safe<WrappedQuoteWithPriceImpact> {
+): Safe<SimulatedQuoteWithoutInternalData> {
   const { simulationAmountOut } = simulatedQuote
   const minAmountOut = calculateSlippage(
     simulationAmountOut,
@@ -265,5 +267,5 @@ export function updateCalldataWithSimulation(
     routerAddr: calldataResult.routerAddr,
     calldata: calldataResult.calldata,
     minAmountOut,
-  } satisfies WrappedQuoteWithPriceImpact)
+  } satisfies SimulatedQuoteWithoutInternalData)
 }
