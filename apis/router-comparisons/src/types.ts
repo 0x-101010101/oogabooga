@@ -23,24 +23,24 @@ export type TradeCompare = {
   inputToken: Address
   outputToken: Address
   inputAmount: bigint
-  newQuote: bigint
-  oldQuote: bigint
+  stableQuote: bigint
+  stableEnhancedQuote: bigint
 }
 
 export type RoundSummary = {
-  newWins: number
-  oldWins: number
+  stableWins: number
+  stableEnhancedWins: number
   ties: number
   comps: number
 }
 
 export type Summary = {
   count: number
-  newWins: number
-  oldWins: number
+  stableWins: number
+  stableEnhancedWins: number
   ties: number
-  sumNew: bigint
-  sumOld: bigint
+  sumStable: bigint
+  sumStableEnhanced: bigint
 }
 export type RouteEntry = {
   status: RouteStatus // "Success" or other strings

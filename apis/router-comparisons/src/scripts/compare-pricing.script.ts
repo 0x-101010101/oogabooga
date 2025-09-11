@@ -42,73 +42,81 @@ async function main() {
   }
 
   for (const [ts, arr] of routeByTimetsmp) {
-    const grouped = new Map<string, { new?: RouteEntry; old?: RouteEntry }>()
+    const grouped = new Map<
+      string,
+      { stable?: RouteEntry; stableEnhanced?: RouteEntry; optimal?: RouteEntry }
+    >()
     for (const e of arr) {
       const k = `${e.swapTokenInfo.inputToken}->${e.swapTokenInfo.outputToken}@${e.swapTokenInfo.inputAmount}`
       const g = grouped.get(k) ?? {}
-      if (e.pricingMode === 'optimal') g.new = e
-      else g.old = e
+      if (e.pricingMode === 'optimal') g.optimal = e
+      else if (e.pricingMode === 'stable') g.stable = e
+      else g.stableEnhanced = e
       grouped.set(k, g)
     }
 
-    let newWins = 0
-    let oldWins = 0
+    let stableWins = 0
+    let stableEnhancedWins = 0
+    // const optimalWins = 0
     let ties = 0
     let comps = 0
 
     for (const g of grouped.values()) {
-      if (!g.new || !g.old) continue
-      if (g.new.status !== 'Success' || g.old.status !== 'Success') continue
+      if (!g.stable || !g.stableEnhanced) continue
+      if (
+        g.stable.status !== 'Success' ||
+        g.stableEnhanced.status !== 'Success'
+      )
+        continue
 
       const tc: TradeCompare = {
         timestamp: ts,
-        inputToken: toLowerCaseAddress(g.new.swapTokenInfo.inputToken),
-        outputToken: toLowerCaseAddress(g.new.swapTokenInfo.outputToken),
-        inputAmount: BigInt(g.new.swapTokenInfo.inputAmount),
-        newQuote: BigInt(g.new.swapTokenInfo.outputQuote),
-        oldQuote: BigInt(g.old.swapTokenInfo.outputQuote),
+        inputToken: toLowerCaseAddress(g.stable.swapTokenInfo.inputToken),
+        outputToken: toLowerCaseAddress(g.stable.swapTokenInfo.outputToken),
+        inputAmount: BigInt(g.stable.swapTokenInfo.inputAmount),
+        stableQuote: BigInt(g.stable.swapTokenInfo.outputQuote),
+        stableEnhancedQuote: BigInt(g.stableEnhanced.swapTokenInfo.outputQuote),
       }
       comparisons.push(tc)
 
       comps++
-      if (tc.newQuote > tc.oldQuote) newWins++
-      else if (tc.oldQuote > tc.newQuote) oldWins++
-      else ties++
+      if (tc.stableQuote > tc.stableEnhancedQuote) stableWins++
+      else if (tc.stableEnhancedQuote > tc.stableQuote) stableEnhancedWins++
+      else if (tc.stableEnhancedQuote === tc.stableQuote) ties++
     }
 
-    perTimestampWins.set(ts, { newWins, oldWins, ties, comps })
+    perTimestampWins.set(ts, { stableWins, stableEnhancedWins, ties, comps })
   }
 
   for (const c of comparisons) {
     const k = `${tokenByAddr.get(c.inputToken)?.symbol ?? c.outputToken}->${tokenByAddr.get(c.outputToken)?.symbol ?? c.outputToken}`
     const agg = perPair.get(k) ?? {
       count: 0,
-      newWins: 0,
-      oldWins: 0,
+      stableWins: 0,
+      stableEnhancedWins: 0,
       ties: 0,
-      sumNew: 0n,
-      sumOld: 0n,
+      sumStable: 0n,
+      sumStableEnhanced: 0n,
     }
     agg.count++
-    agg.sumNew += c.newQuote
-    agg.sumOld += c.oldQuote
-    if (c.newQuote > c.oldQuote) agg.newWins++
-    else if (c.oldQuote > c.newQuote) agg.oldWins++
-    else agg.ties++
+    agg.sumStable += c.stableQuote
+    agg.sumStableEnhanced += c.stableEnhancedQuote
+
+    if (c.stableQuote > c.stableEnhancedQuote) agg.stableWins++
+    else if (c.stableEnhancedQuote > c.stableQuote) agg.stableEnhancedWins++
+    else if (c.stableQuote === c.stableEnhancedQuote) agg.ties++
     perPair.set(k, agg)
   }
 
   const timestamps = [...routeByTimetsmp.keys()].sort((a, b) => a - b)
 
   for (const [k, a] of perPair) {
-    const avgNew = a.count ? a.sumNew / BigInt(a.count) : 0n
-    const avgOld = a.count ? a.sumOld / BigInt(a.count) : 0n
     const better =
-      avgNew > avgOld ? 'newPricing' : avgOld > avgNew ? 'oldPricing' : 'equal'
+      a.stableEnhancedWins > a.stableWins ? 'StableEnhanced' : 'Stable'
     console.log(
       [
         `Pair ${k}`,
-        `wins(new:${a.newWins} old:${a.oldWins} ties:${a.ties})`,
+        `wins(stable:${a.stableWins} stableEnhanced:${a.stableEnhancedWins} ties:${a.ties})`,
         `avgBetter=${better}`,
       ].join(' | '),
     )

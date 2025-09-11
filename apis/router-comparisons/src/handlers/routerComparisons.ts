@@ -32,7 +32,7 @@ const runSwapComparison = async (
       deserializedPools: data,
       gasPrice: 1039260,
       amountIn: t.amount,
-      routerConfig: routerConfig[NODE_ENV][CHAIN_ID],
+      routerConfig: { ...routerConfig[NODE_ENV][CHAIN_ID], pricingMode },
       tokenIn: t.tokenIn,
       tokenOut: t.tokenOut,
       liquidityProviders: Object.values(
@@ -66,10 +66,10 @@ const runSwapComparison = async (
         toToken: TRADES[i].tokenOut,
         to: TO,
         executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
-        maxSlippage: 0.001,
-        referralCode: 0,
+        maxSlippage: 0.01,
+        referralCode: 1,
         competitors: result.competitors,
-        routerConfig: routerConfig[NODE_ENV][CHAIN_ID],
+        routerConfig: { ...routerConfig[NODE_ENV][CHAIN_ID], pricingMode },
       }),
       OB_ROUTER_ADDRESS[CHAIN_ID],
     )
@@ -91,7 +91,8 @@ export const routerComparisons = new Elysia()
     const [error, _] = await safeTimeoutPromiseAll(
       [
         runSwapComparison(data, timestamp, 'stable'),
-        runSwapComparison(data, timestamp, 'optimal'),
+        runSwapComparison(data, timestamp, 'stable-enhanced'),
+        // runSwapComparison(data, timestamp, 'optimal'),
       ],
       5000,
     )
