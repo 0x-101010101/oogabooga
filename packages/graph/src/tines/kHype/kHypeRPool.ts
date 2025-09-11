@@ -109,24 +109,12 @@ export class KhypeRPool extends RPool {
   }
 
   override calcCurrentPriceWithoutFee(direction: boolean): number {
-    if (direction) {
-      const exchangeRatio = this.exchangeRatio()
-      return 1e18 / Number(exchangeRatio)
-    } else {
-      const totalKHYPESupply = this.tokenSupply
-      if (totalKHYPESupply === 0n) {
-        return 1.0
-      }
-      const totalHYPE =
-        this.totalStaked +
-        this.totalRewards -
-        this.totalClaimed -
-        this.totalSlashing
-      if (totalHYPE <= 0n) {
-        return 0.0
-      }
-      return Number(totalKHYPESupply) / Number(totalHYPE)
-    }
+    const exchangeratio = this.exchangeRatio()
+    const priceRaw = direction
+      ? Number(this.ceilMulDiv(this.ONE_ETHER, this.ONE_ETHER, exchangeratio))
+      : Number(exchangeratio)
+
+    return priceRaw / 10 ** this.token0.decimals
   }
 
   checkStakeLimits(amount: bigint) {

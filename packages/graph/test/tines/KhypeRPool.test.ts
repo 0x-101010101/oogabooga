@@ -43,11 +43,11 @@ describe('KHypeRPool', () => {
 
   it('should calcCurrentPriceWithoutFee correctly', () => {
     const value = pool.calcCurrentPriceWithoutFee(true)
-    expect(value).toBe(0.9994424789782196)
+    expect(value).toBe(0.9994424789782197)
   })
 
   it('should calcCurrentPriceWithoutFee correctly', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
-    expect(value).toBe(0.9994424789782195)
+    expect(value).toBe(1.000557832024861)
   })
 })
