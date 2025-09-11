@@ -5,12 +5,13 @@ import AlgebraDymamicFeeFactory from '@cryptoalgebra/integral-core/artifacts/con
 import AlgebraDymamicFeePool from '@cryptoalgebra/integral-core/artifacts/contracts/AlgebraPool.sol/AlgebraPool.json' with {
   type: 'json',
 }
-
+import { AddressMap, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { z } from '@oogabooga/core/zod'
 import type { Token } from '@oogabooga/graph/currency'
 import type { PoolCode } from '@oogabooga/graph/router'
 import type { Abi } from 'abitype'
-import type { Address, Hex, Log, PublicClient } from 'viem'
+import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MemoryProfiler } from '../MemoryProfiler.js'
@@ -33,15 +34,23 @@ import {
 } from './types.js'
 import { getAlgebraDymamicFeePoolAddress } from './utils.js'
 
+type PoolCacheFull = {
+  token0: Token
+  token1: Token
+  address: Address
+  factory: Address
+}
+
 export class AlgebraDymamicFeeExtractor {
   factories: FactoryAlgebraDymamicFee[]
-  factoriesFull: FactoryAlgebraDymamicFeeFull[] = []
-  factoryMap: Map<string, FactoryAlgebraDymamicFeeFull> = new Map()
+  factoryMap: Map<string, FactoryAlgebraDymamicFee> = new Map()
   tickHelperContract: Address
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   poolMap: Map<Address, AlgebraDymamicFeePoolWatcher> = new Map()
   poolMapUpdated: Map<string, AlgebraDymamicFeePoolWatcher> = new Map()
+  poolsCacheMap: AddressMap<PoolCacheRecord> = new AddressMap()
+
   emptyAddressSet: Set<Address> = new Set()
   poolPermanentCache: PermanentCache<PoolCacheRecord>
   otherFactoryPoolSet: Set<Address> = new Set()
@@ -52,6 +61,7 @@ export class AlgebraDymamicFeeExtractor {
   lastProcessdBlock = -1
   watchedPools = 0
   started = false
+  private readonly ponderUrl: string
 
   private readonly memoryProfiler = new MemoryProfiler('AlgebraDynamicFee')
 
@@ -61,9 +71,11 @@ export class AlgebraDymamicFeeExtractor {
     factories: FactoryAlgebraDymamicFee[],
     cacheDir: string,
     logFilter: LogFilter2,
+    ponderUrl: string,
     multiCallAggregator?: MultiCallAggregator,
     tokenManager?: TokenManager,
   ) {
+    this.ponderUrl = ponderUrl
     this.multiCallAggregator =
       multiCallAggregator || new MultiCallAggregator(client)
     this.tokenManager =
@@ -75,6 +87,9 @@ export class AlgebraDymamicFeeExtractor {
       )
     this.tickHelperContract = tickHelperContract
     this.factories = factories
+    factories.forEach((f) => {
+      this.factoryMap.set(f.address.toLowerCase(), f)
+    })
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
       `AlgebraDynamicFeePools-${this.multiCallAggregator.chainId}`,
@@ -146,81 +161,161 @@ export class AlgebraDymamicFeeExtractor {
     })
   }
 
-  // TODO: stop ?
   async start() {
     if (this.logProcessingStatus === LogsProcessing.NotStarted) {
       this.logProcessingStatus = LogsProcessing.Started
       const startTime = performance.now()
 
-      if (this.tokenManager.tokens.size === 0)
+      if (this.tokenManager.tokens.size === 0) {
         await this.tokenManager.addCachedTokens()
+      }
 
-      this.factoriesFull = await Promise.all(
-        this.factories.map(async (f): Promise<FactoryAlgebraDymamicFeeFull> => {
-          const [deployer, initCodeHash] = await Promise.all([
-            this.multiCallAggregator.callValue(
-              f.address,
-              AlgebraDymamicFeeFactory.abi as Abi,
-              'poolDeployer',
-            ),
-            this.multiCallAggregator.callValue(
-              f.address,
-              AlgebraDymamicFeeFactory.abi as Abi,
-              'POOL_INIT_CODE_HASH',
-            ),
-          ])
-          return {
-            ...f,
-            deployer: deployer as Address,
-            initCodeHash: initCodeHash as Hex,
-          }
-        }),
+      const tokens = this.tokenManager.tokens.values().toArray()
+      const tokenPairs = tokens.flatMap((tokenA, i) =>
+        tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
       )
-      this.factoriesFull.forEach((f) => {
-        this.factoryMap.set(f.address.toLowerCase(), f)
+
+      const onchainPools = await this.queryPoolsMetadata()
+      const cachedRecords = this.poolPermanentCache.getAllRecordsSync()
+
+      onchainPools.forEach((p) => {
+        this.poolsCacheMap.set(p.address, p)
       })
 
-      // Add cached pools to watching
-      const cachedPools: Map<string, PoolInfo> = new Map() // map instead of array to avoid duplicates
-      const cachedRecords = await this.poolPermanentCache.getAllRecords()
+      const validPoolsSet = this.getPrefetchedPoolsForTokenPairs(
+        tokenPairs,
+        cachedRecords,
+      )
 
-      cachedRecords.forEach((r) => {
-        const token0 = this.tokenManager.getKnownToken(r.token0)
-        const token1 = this.tokenManager.getKnownToken(r.token1)
-        const factory = this.factoryMap.get(r.factory.toLowerCase())
-        if (token0 && token1 && factory && r.address)
-          cachedPools.set(r.address.toLowerCase(), {
-            address: r.address,
-            token0,
-            token1,
-            factory,
-          })
-      })
-      const promises = Array.from(cachedPools.values())
-        .map((p) => this.addPoolWatching(p, 'cache', false))
-        .filter((w) => w !== undefined)
-        .map((w) => (w as AlgebraDymamicFeePoolWatcher).downloadFinished())
-      Promise.allSettled(promises).then((promises) => {
-        let failed = 0
-        promises.forEach((p) => {
-          if (p.status === 'rejected') ++failed
-        })
-        this.started = true
-        this.consoleLog(
-          `ExtractorAlgebraDymamicFee is ready, ${failed}/${
-            promises.length
-          } pools failed (${Math.round(performance.now() - startTime)}ms)`,
-        )
-      })
-      this.consoleLog(`${cachedPools.size} pools were taken from cache`)
-      this.consoleLog(
-        `${
-          this.multiCallAggregator.chainId
-        }: ExtractorAlgebraDymamicFee is started (${Math.round(
+      const { fulfilledTruthyCount, fulfilledCount } =
+        await this.addPoolsFromFactory(validPoolsSet)
+
+      logger.info(
+        `ExtractorV3 is ready, ${fulfilledTruthyCount}/${fulfilledCount} pools ready (${Math.round(
           performance.now() - startTime,
         )}ms)`,
       )
+      this.started = true
     }
+  }
+
+  async addPoolsFromFactory(validPoolsSet: PoolCacheFull[]) {
+    const perBatch = 4
+    let fulfilledCount = 0
+    let fulfilledTruthyCount = 0
+
+    const promises = validPoolsSet.map((p) => {
+      return this.getWatchersForTokenPair(
+        this.factoryMap.get(p.factory.toLowerCase())!,
+        p.token0,
+        p.token1,
+        p.address,
+        100,
+      )
+    })
+
+    const batchSize = Math.ceil(promises.length / perBatch)
+    for (let i = 0; i < promises.length; i += batchSize) {
+      const chunk = promises.slice(i, i + batchSize)
+      const settled = await Promise.allSettled(chunk)
+
+      for (const s of settled) {
+        if (s.status === 'fulfilled') {
+          fulfilledCount += 1
+          if (s.value !== undefined && s.value !== null)
+            fulfilledTruthyCount += 1
+        }
+      }
+
+      const done = Math.min(i + batchSize, promises.length)
+      logger.info(
+        `ExtractorV3: fetched ${done}/${promises.length} pool states (batch ${Math.ceil(done / batchSize)})`,
+      )
+    }
+
+    return { fulfilledCount, fulfilledTruthyCount }
+  }
+
+  async queryPoolsMetadata() {
+    const pools: PoolCacheRecord[] = []
+    let hasNextPage = true
+    let endCursor: string | null = null
+
+    while (hasNextPage) {
+      const queryString = `{
+        algebraPools(
+           limit: 1000,
+              ${endCursor ? `after: "${endCursor}",` : ''}
+          where: {AND: {chainId: ${this.multiCallAggregator.chainId}}}
+        ) {
+          items {
+            factory
+            address
+            chainId
+            token0
+            token1
+          }
+          pageInfo {
+            hasNextPage
+                  endCursor
+          }
+        }
+      }`
+
+      const request: Request = new Request(this.ponderUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: queryString,
+        }),
+      })
+
+      const [err, res] = await reliableFetchJson(z.any(), request)
+      if (err) break
+
+      pools.push(...res.data.algebraPools.items)
+      endCursor = res.data.algebraPools.pageInfo.endCursor
+      hasNextPage = res.data.algebraPools.pageInfo.hasNextPage
+    }
+
+    return pools
+  }
+
+  private getPrefetchedPoolsForTokenPairs(
+    tokenPairs: [Token, Token][],
+    cachedPools: PoolCacheRecord[],
+  ) {
+    const allPools = cachedPools.flatMap((pool) => {
+      if (!this.factoryMap.get(pool.factory.toLowerCase())) return []
+      const pooltoken0 = this.tokenManager.getKnownToken(pool.token0)
+      const pooltoken1 = this.tokenManager.getKnownToken(pool.token1)
+
+      if (!pooltoken0) {
+        this.tokenManager.findToken(pool.token0)
+        return []
+      }
+      if (!pooltoken1) {
+        this.tokenManager.findToken(pool.token1)
+        return []
+      }
+      return { ...pool, token0: pooltoken0, token1: pooltoken1 }
+    })
+
+    const poolIndex = this.buildPoolIndex(allPools)
+    const seenPools = new Set<string>()
+    const eligablePools: PoolCacheFull[] = []
+
+    for (const [tokenA, tokenB] of tokenPairs) {
+      const key = this.pairKey(tokenA.address, tokenB.address)
+      if (seenPools.has(key)) continue
+      seenPools.add(key)
+
+      const bucket = poolIndex.get(key)
+      if (bucket) eligablePools.push(...bucket)
+    }
+    return eligablePools
   }
 
   processLog(l: Log): string {
@@ -261,17 +356,7 @@ export class AlgebraDymamicFeeExtractor {
       : [p.token1, p.token0]
 
     startTime = startTime || performance.now()
-    const expectedPoolAddress = this.computeAlgebraDymamicFeeAddress(
-      p.factory,
-      t0,
-      t1,
-    )
-    if (addrL !== expectedPoolAddress.toLowerCase()) {
-      this.consoleLog(`FakePool: ${p.address}`)
-      this.otherFactoryPoolSet.add(addrL)
-      return
-    }
-
+    const expectedPoolAddress = addrL
     const watcher = new AlgebraDymamicFeePoolWatcher(
       p.factory,
       expectedPoolAddress,
@@ -309,25 +394,32 @@ export class AlgebraDymamicFeeExtractor {
     return watcher
   }
 
-  getWatchersForTokens(tokensUnique: Token[]): {
-    prefetched: AlgebraDymamicFeePoolWatcher[]
-    fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[]
-  } {
+  getWatchersForTokens(tokens: Token[]) {
     const startTime = performance.now()
     const prefetched: AlgebraDymamicFeePoolWatcher[] = []
     const fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[] = []
-    for (let i = 0; i < tokensUnique.length; ++i) {
-      const t0 = tokensUnique[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
-      for (let j = i + 1; j < tokensUnique.length; ++j) {
-        const t1 = tokensUnique[j]
-        this.factoriesFull.forEach((factory) => {
-          const res = this.getWatchersForTokenPair(factory, t0, t1, startTime)
-          if (res instanceof Promise) fetching.push(res)
-          else if (res !== undefined) prefetched.push(res)
-        })
-      }
+
+    const tokenPairs = tokens.flatMap((tokenA, i) =>
+      tokens.slice(i + 1).map((tokenB) => [tokenA, tokenB] as [Token, Token]),
+    )
+
+    const cachedRecords = this.poolsCacheMap.values().toArray()
+    const validPools = this.getPrefetchedPoolsForTokenPairs(
+      tokenPairs,
+      cachedRecords,
+    )
+    for (const p of validPools) {
+      const res = this.getWatchersForTokenPair(
+        this.factoryMap.get(p.factory.toLowerCase())!,
+        p.token0,
+        p.token1,
+        p.address,
+        startTime,
+      )
+      if (res instanceof Promise) fetching.push(res)
+      else if (res !== undefined) prefetched.push(res)
     }
+
     return {
       prefetched,
       fetching,
@@ -344,16 +436,33 @@ export class AlgebraDymamicFeeExtractor {
     const startTime = performance.now()
     const prefetched: AlgebraDymamicFeePoolWatcher[] = []
     const fetching: Promise<AlgebraDymamicFeePoolWatcher | undefined>[] = []
+
+    const cachedRecords = this.poolsCacheMap.values().toArray()
+    const cachedPoolsTokens = new Map(
+      cachedRecords.map((cp) => [
+        `${cp.token0.toLowerCase()}${cp.token1.toLowerCase()}`,
+        cp,
+      ]),
+    )
     for (let i = 0; i < tokensUnique1.length; ++i) {
       const t0 = tokensUnique1[i]
-      this.tokenManager.findToken(t0.address as Address) // to let save it in the cache
+      this.tokenManager.findToken(t0.address as Address)
+
       for (let j = 0; j < tokensUnique2.length; ++j) {
         const t1 = tokensUnique2[j]
-        this.factoriesFull.forEach((factory) => {
-          const res = this.getWatchersForTokenPair(factory, t0, t1, startTime)
-          if (res instanceof Promise) fetching.push(res)
-          else if (res !== undefined) prefetched.push(res)
-        })
+        const tokenId = `${t0.address.toLowerCase()}${t1.address.toLowerCase()}`
+        const pool = cachedPoolsTokens.get(tokenId)
+        if (!pool) continue
+
+        const res = this.getWatchersForTokenPair(
+          this.factoryMap.get(pool.factory.toLowerCase())!,
+          t0,
+          t1,
+          pool.address,
+          startTime,
+        )
+        if (res instanceof Promise) fetching.push(res)
+        else if (res !== undefined) prefetched.push(res)
       }
     }
     return {
@@ -363,15 +472,16 @@ export class AlgebraDymamicFeeExtractor {
   }
 
   getWatchersForTokenPair(
-    factory: FactoryAlgebraDymamicFeeFull,
+    factory: FactoryAlgebraDymamicFee,
     t0: Token,
     t1: Token,
+    address: Address,
     startTime: number,
   ):
     | undefined
     | AlgebraDymamicFeePoolWatcher
     | Promise<AlgebraDymamicFeePoolWatcher | undefined> {
-    const addr = this.computeAlgebraDymamicFeeAddress(factory, t0, t1)
+    const addr = address
     const addrL = addr.toLowerCase() as Address
     const pool = this.poolMap.get(addrL)
     if (pool) return pool
@@ -505,6 +615,22 @@ export class AlgebraDymamicFeeExtractor {
     return addr
   }
 
+  pairKey = (a: Address, b: Address) => {
+    const [x, y] = [a.toLowerCase(), b.toLowerCase()]
+    return x < y ? `${x}:${y}` : `${y}:${x}`
+  }
+
+  buildPoolIndex = (allPools: PoolCacheFull[]) => {
+    const idx = new Map<string, PoolCacheFull[]>()
+    for (const p of allPools) {
+      const key = this.pairKey(p.token0.address, p.token1.address)
+      const bucket = idx.get(key)
+      if (bucket) bucket.push(p)
+      else idx.set(key, [p])
+    }
+    return idx
+  }
+
   consoleLog(log: string) {
     logger.info(`AlgebraDymamicFee-${this.multiCallAggregator.chainId}: ${log}`)
   }
@@ -541,7 +667,6 @@ export class AlgebraDymamicFeeExtractor {
         watchedPools: this.watchedPools,
         emptyAddressCount: this.emptyAddressSet.size,
         factoryCount: this.factories.length,
-        factoriesFullCount: this.factoriesFull.length,
         otherFactoryPoolCount: this.otherFactoryPoolSet.size,
       },
     )

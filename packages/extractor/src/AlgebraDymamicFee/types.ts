@@ -26,7 +26,7 @@ export interface PoolInfo {
   address: Address
   token0: Token
   token1: Token
-  factory: FactoryAlgebraDymamicFeeFull
+  factory: FactoryAlgebraDymamicFee
 }
 
 export enum LogsProcessing {

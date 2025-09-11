@@ -306,6 +306,7 @@ export class Extractor {
         args.factoriesAlgebra,
         args.cacheDir,
         this.logFilter,
+        args.ponderSubgraphUrl,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -316,6 +317,7 @@ export class Extractor {
         args.factoryAlgebraDynamicfee,
         args.cacheDir,
         this.logFilter,
+        args.ponderSubgraphUrl,
         this.multiCallAggregator,
         this.tokenManager,
       )
