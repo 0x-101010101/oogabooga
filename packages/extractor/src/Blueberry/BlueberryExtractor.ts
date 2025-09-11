@@ -372,10 +372,8 @@ export class BlueberryExtractor {
         vault.token1,
         // rate
         vault.rate,
-        // minDeposit
-        this.minDeposit,
-        // maxRedeemable
         this.maxRedeemable,
+        this.minDeposit,
       ),
     )
   }
