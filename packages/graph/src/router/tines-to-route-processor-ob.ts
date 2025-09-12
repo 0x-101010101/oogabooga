@@ -1,34 +1,18 @@
-import invariant from 'tiny-invariant'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import type { MultiRoute, RouteLeg, RToken } from '../tines/index.js'
+import type { MultiRoute, RouteLeg } from '../tines/index.js'
 import { HEXer } from './HEXer.js'
-import { PoolCode } from './pool-codes/PoolCode.js'
+import type { PoolCode } from './pool-codes/PoolCode.js'
 import {
   Competitor,
   type CompetitorOutcomes,
   type MultiRouteOB,
 } from './router.js'
-import { getTokenType, TokenType } from './types.js'
+import { getTokenType, TokenType } from './tines-to-route-processor-2.js'
+import { TinesToRouteProcessor4 } from './tines-to-route-processor-4.js'
 
-class TinesToRouteProcessorOB {
-  routeProcessorAddress: string
-  chainId: ChainId
-  pools: Map<string, PoolCode>
-  tokenOutputLegs: Map<string, RouteLeg[]> = new Map()
-  //presendedLegs: Set<RouteLeg> = new Set()
-
-  constructor(
-    routeProcessorAddress: string,
-    chainId: ChainId,
-    pools: Map<string, PoolCode>,
-  ) {
-    this.routeProcessorAddress = routeProcessorAddress
-    this.chainId = chainId
-    this.pools = pools
-  }
-
-  getPoolCode(l: RouteLeg): PoolCode {
+class TinesToRouteProcessorOB extends TinesToRouteProcessor4 {
+  override getPoolCode(l: RouteLeg): PoolCode {
     const pc = this.pools.get(l.uniqueId)
     if (pc === undefined) {
       throw new Error(`unknown pool: ${l.uniqueId}`)
@@ -110,147 +94,6 @@ class TinesToRouteProcessorOB {
     })
 
     return res
-  }
-
-  processNativeCode(
-    token: RToken,
-    route: MultiRoute,
-    toAddress: string,
-  ): string {
-    const outputLegs = this.tokenOutputLegs.get(token.tokenId as string)
-    if (!outputLegs || outputLegs.length < 1) {
-      throw new Error(
-        `Not 1 output pool for native token: ${outputLegs?.length}`,
-      )
-    }
-
-    const hex = new HEXer()
-      .uint8(3) // processNative commandCode
-      .uint8(outputLegs.length)
-
-    for (const l of outputLegs) {
-      hex.share16(l.swapPortion).hexData(this.swapCode(l, route, toAddress))
-    }
-    return hex.toString()
-  }
-
-  processERC20Code(
-    fromMe: boolean,
-    token: RToken,
-    route: MultiRoute,
-    toAddress: string,
-  ): string {
-    const outputLegs = this.tokenOutputLegs.get(token.tokenId as string)
-    if (!outputLegs || outputLegs.length === 0) {
-      throw new Error(`No output legs for token ${token.symbol}`)
-    }
-
-    const hex = new HEXer()
-      .uint8(fromMe ? 1 : 2) // processMyERC20 : processUserERC20 commandCode
-      .address(token.address)
-      .uint8(outputLegs.length)
-
-    outputLegs.forEach((l) => {
-      hex.share16(1).hexData(this.swapCode(l, route, toAddress))
-    })
-    return hex.toString()
-  }
-
-  processOnePoolCode(
-    token: RToken,
-    route: MultiRoute,
-    toAddress: string,
-  ): string {
-    const outputLegs = this.tokenOutputLegs.get(token.tokenId as string)
-    if (!outputLegs || outputLegs.length !== 1) {
-      throw new Error(`1 output leg expected ${outputLegs?.length}`)
-    }
-
-    const hex = new HEXer()
-      .uint8(4) // processOnePool commandCode
-      .address(token.address)
-      .hexData(this.swapCode(outputLegs[0]!, route, toAddress))
-    return hex.toString()
-  }
-
-  processBentoCode(
-    token: RToken,
-    route: MultiRoute,
-    toAddress: string,
-  ): string {
-    const outputLegs = this.tokenOutputLegs.get(token.tokenId as string)
-    if (!outputLegs || outputLegs.length === 0) {
-      throw new Error(`No output legs for token ${outputLegs?.length}`)
-    }
-
-    const hex = new HEXer()
-      .uint8(5) // processInsideBento commandCode
-      .address(token.address)
-      .uint8(outputLegs.length)
-
-    outputLegs.forEach((l) => {
-      hex.share16(l.swapPortion).hexData(this.swapCode(l, route, toAddress))
-    })
-    return hex.toString()
-  }
-
-  swapCode(leg: RouteLeg, route: MultiRoute, toAddress: string): string {
-    const pc = this.getPoolCode(leg)
-    const to = this.getPoolOutputAddress(leg, route, toAddress)
-    return pc.getSwapCodeForRouteProcessor2(leg, route, to) //, this.presendedLegs.has(leg))
-  }
-
-  getPoolOutputAddress(
-    l: RouteLeg,
-    route: MultiRoute,
-    toAddress: string,
-  ): string {
-    let outAddress
-    const outputDistribution =
-      this.tokenOutputLegs.get(l.tokenTo.tokenId as string) || []
-    if (outputDistribution.length === 0) {
-      outAddress = toAddress
-    } else if (outputDistribution.length === 1) {
-      outAddress = this.getPoolCode(outputDistribution[0]!).getStartPoint(
-        l,
-        route,
-      )
-      if (outAddress === PoolCode.RouteProcessorAddress)
-        outAddress = this.routeProcessorAddress
-      //else this.presendedLegs.add(outputDistribution[0])
-    } else {
-      outAddress = this.routeProcessorAddress
-    }
-    return outAddress
-  }
-
-  isOnePoolOptimization(token: RToken, route: MultiRoute) {
-    const outputDistribution =
-      this.tokenOutputLegs.get(token.tokenId as string) || []
-    if (outputDistribution.length !== 1) return false
-
-    const startPoint = this.getPoolCode(outputDistribution[0]!).getStartPoint(
-      outputDistribution[0]!,
-      route,
-    )
-    return startPoint === outputDistribution[0]!.poolAddress
-  }
-
-  calcTokenOutputLegs(route: MultiRoute) {
-    const res = new Map<string, RouteLeg[]>()
-
-    route.legs.forEach((l) => {
-      const tokenId = l.tokenFrom.tokenId?.toString()
-      if (tokenId === undefined) {
-        invariant(0, 'Unset tokenId')
-      } else {
-        const legsOutput = res.get(tokenId) || []
-        legsOutput.push(l)
-        res.set(tokenId, legsOutput)
-      }
-    })
-
-    this.tokenOutputLegs = res
   }
 }
 

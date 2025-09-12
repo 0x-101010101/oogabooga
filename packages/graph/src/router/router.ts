@@ -1,4 +1,5 @@
 import { BigIntMath } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { z, zAddress } from '@oogabooga/core/zod'
 import invariant from 'tiny-invariant'
 import {
@@ -9,7 +10,9 @@ import {
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
-import { OBRouterAbi } from '../abi/obRouterAbi.js'
+import { OBRouterAbi } from '../abi/obRouterAbi'
+import { routeProcessor2Abi } from '../abi/routeProcessor2Abi'
+import { routeProcessor4Abi } from '../abi/routeProcessor4Abi'
 import { ChainId } from '../chain/index'
 import type { RouterConfig } from '../config/index'
 import { Native, Token, type Type, WNATIVE } from '../currency/index'
@@ -33,12 +36,13 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
 } from './liquidity-providers/LiquidityProvider.js'
 import type { PoolCode } from './pool-codes/index.js'
+import {
+  getRouteProcessor2Code,
+  type PermitData,
+  RouterLiquiditySource,
+} from './tines-to-route-processor-2.js'
+import { getRouteProcessor4Code } from './tines-to-route-processor-4.js'
 import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'
-
-const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
-  abi: OBRouterAbi,
-  functionName: 'swap',
-})
 
 function TokenToRToken(t: Type): RToken {
   if (t instanceof Token) return t.toRToken
@@ -51,6 +55,19 @@ function TokenToRToken(t: Type): RToken {
   }
   return nativeRToken
 }
+
+const RP2processRouteEncodeData = prepareEncodeFunctionData({
+  abi: routeProcessor2Abi,
+  functionName: 'processRoute',
+})
+const RP4processRouteEncodeData = prepareEncodeFunctionData({
+  abi: routeProcessor4Abi,
+  functionName: 'processRoute',
+})
+const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
+  abi: OBRouterAbi,
+  functionName: 'swap',
+})
 
 const isWrap = ({ fromToken, toToken }: { fromToken: Type; toToken: Type }) =>
   fromToken.isNative &&
@@ -90,6 +107,20 @@ export type RPOBParams = {
 }
 
 export type PoolFilter = (list: RPool) => boolean
+
+interface RouteProcessor2ParamsMapperParams {
+  poolCodesMap: Map<string, PoolCode>
+  route: MultiRoute
+  fromToken: Type
+  toToken: Type
+  to: Address
+  RPAddr: Address
+  gaslessForwarderAddress: Address
+  isGaslessTx?: boolean
+  permits?: PermitData[]
+  maxPriceImpact?: number | undefined
+  source?: RouterLiquiditySource
+}
 
 export const routeLegOBSchema = z.object({
   poolType: z.enum(PoolType),
@@ -461,6 +492,140 @@ export class Router {
       gasPrice,
       flow,
     )
+  }
+
+  static routeProcessor2Params({
+    poolCodesMap,
+    route,
+    fromToken,
+    toToken,
+    to,
+    RPAddr,
+    gaslessForwarderAddress,
+    isGaslessTx = false,
+    permits = [],
+    maxPriceImpact = 0.005,
+    source = RouterLiquiditySource.Sender,
+  }: RouteProcessor2ParamsMapperParams): RPParams {
+    const tokenIn =
+      fromToken instanceof Token
+        ? (fromToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const tokenOut =
+      toToken instanceof Token
+        ? (toToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const isWrapOrUnwap =
+      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
+    const amountOutMin = isWrapOrUnwap
+      ? route.amountOutBI
+      : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
+        1_000_000n
+
+    const routeCode = getRouteProcessor2Code(
+      route,
+      RPAddr,
+      isGaslessTx ? gaslessForwarderAddress : to,
+      poolCodesMap,
+      isGaslessTx,
+      permits,
+      source,
+    ) as Hex
+    const data = encodeFunctionData({
+      ...RP2processRouteEncodeData,
+      args: [tokenIn, route.amountInBI, tokenOut, amountOutMin, to, routeCode],
+    })
+    return {
+      tokenIn,
+      amountIn: route.amountInBI,
+      tokenOut,
+      amountOutMin,
+      to,
+      routeCode,
+      data,
+      value: fromToken instanceof Token ? undefined : route.amountInBI,
+    }
+  }
+
+  static routeProcessor3Params = this.routeProcessor2Params
+  static routeProcessor3_1Params = this.routeProcessor2Params
+  static routeProcessor3_2Params = this.routeProcessor2Params
+
+  static routeProcessor4Params({
+    poolCodesMap,
+    route,
+    fromToken,
+    toToken,
+    to,
+    RPAddr,
+    gaslessForwarderAddress,
+    isGaslessTx = false,
+    permits = [],
+    maxPriceImpact = 0.005,
+    source = RouterLiquiditySource.Sender,
+  }: RouteProcessor2ParamsMapperParams): RPParams {
+    const tokenIn =
+      fromToken instanceof Token
+        ? (fromToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const tokenOut =
+      toToken instanceof Token
+        ? (toToken.address as Address)
+        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    const isWrapOrUnwap =
+      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
+    const amountOutMin = isWrapOrUnwap
+      ? route.amountOutBI
+      : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
+        1_000_000n
+
+    try {
+      const routeCode = getRouteProcessor4Code(
+        route,
+        RPAddr,
+        isGaslessTx ? gaslessForwarderAddress : to,
+        poolCodesMap,
+        isGaslessTx,
+        permits,
+        source,
+      ) as Hex
+      const data = encodeFunctionData({
+        ...RP4processRouteEncodeData,
+        args: [
+          tokenIn,
+          route.amountInBI,
+          tokenOut,
+          amountOutMin,
+          to,
+          routeCode,
+        ],
+      })
+      return {
+        tokenIn,
+        amountIn: route.amountInBI,
+        tokenOut,
+        amountOutMin,
+        to,
+        routeCode,
+        data,
+        value: fromToken instanceof Token ? undefined : route.amountInBI,
+      }
+    } catch (error) {
+      logger.error('Error while encoding routeProcessor4 data', error, {
+        poolCodesMap,
+        route,
+        fromToken,
+        toToken,
+        to,
+        RPAddr,
+        gaslessForwarderAddress,
+        isGaslessTx,
+        permits,
+        maxPriceImpact,
+        source,
+      })
+      throw error
+    }
   }
 
   static routeProcessorOBParams({
