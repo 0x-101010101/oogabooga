@@ -853,12 +853,24 @@ export function factoryBlueberry(): FactoryBluebery {
 
 export function factoryUpHeavalV3(): FactoryV3 {
   return {
-    address: '0x2566163ea012C9E67c1C7080e0a073f20B548030',
+    address: '0x2566163ea012c9e67c1c7080e0a073f20b548030',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UpHeavalV3,
     deploymentConfig: {
       kind: 'standard',
       initCodeHash: '0x',
     },
+    tickLens: '0xe936e56090e491e94C299159e6EF947bF8A99d96',
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
+export function factoryUpHeavalV2(): FactoryV2 {
+  return {
+    address: '0x4c0358506db68518136344caF68d2416B67E6C06',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UpHeavalV2,
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   }

@@ -40,6 +40,7 @@ export type FeeSpacingMap = Record<number, number>
 export const uniswapFeeSpaceMap: FeeSpacingMap = {
   100: 1,
   500: 10,
+  2500: 50,
   3000: 60,
   10_000: 200,
 }
@@ -333,12 +334,7 @@ export class UniV3Extractor {
       : [p.token1, p.token0]
 
     startTime = startTime || performance.now()
-    const expectedPoolAddress = this.computeV3Address(p.factory, t0, t1, p.fee)
-    if (addrL !== expectedPoolAddress.toLowerCase()) {
-      logger.extractorWarning(`FakePool: ${p.address}`)
-      this.otherFactoryPoolSet.add(addrL)
-      return
-    }
+
     const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
     if (spacing === undefined) {
       logger.extractorWarning(
@@ -350,7 +346,7 @@ export class UniV3Extractor {
 
     const watcher = new UniV3PoolWatcher(
       p.factory,
-      expectedPoolAddress,
+      addrL,
       p.factory.tickLens ?? this.defaultTickHelperContract,
       t0,
       t1,
@@ -363,11 +359,11 @@ export class UniV3Extractor {
     this.poolMapUpdated.set(addrL, watcher)
     const existsInCache = this.poolPermanentCache.findFirstBySync(
       'address',
-      expectedPoolAddress,
+      addrL,
     )
     if (addToCache && !existsInCache) {
       this.poolPermanentCache.add({
-        address: expectedPoolAddress,
+        address: addrL,
         token0: t0.address as Address,
         token1: t1.address as Address,
         fee: p.fee,
@@ -380,7 +376,7 @@ export class UniV3Extractor {
       if (source !== 'cache') {
         const delay = Math.round(performance.now() - startTime)
         this.consoleLog(
-          `add pool ${expectedPoolAddress} ${t0.symbol} ${t1.symbol} (${delay}ms, ${source}), watched pools total: ${
+          `add pool ${addrL} ${t0.symbol} ${t1.symbol} (${delay}ms, ${source}), watched pools total: ${
             this.watchedPools
           }/${this.poolMap.size + this.emptyAddressSet.size}`,
         )
@@ -436,7 +432,6 @@ export class UniV3Extractor {
       endCursor = res.data.uniV3Pools.pageInfo.endCursor
       hasNextPage = res.data.uniV3Pools.pageInfo.hasNextPage
     }
-
     return pools
   }
 
