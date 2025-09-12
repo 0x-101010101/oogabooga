@@ -112,6 +112,7 @@ export const getConfig = (
               '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072', // Hybra
               '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E', // ProjectX
               '0xA87c8308722237F6442Ef4762B7287afB84fB191', // Ramses
+              '0x2566163ea012C9E67c1C7080e0a073f20B548030', // UpHeaval
             ],
             startBlock: 11648,
           },

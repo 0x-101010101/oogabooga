@@ -850,3 +850,16 @@ export function factoryBlueberry(): FactoryBluebery {
     priceUpdateInterval: 10_000,
   }
 }
+
+export function factoryUpHeavalV3(): FactoryV3 {
+  return {
+    address: '0x2566163ea012C9E67c1C7080e0a073f20B548030',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UpHeavalV3,
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash: '0x',
+    },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
