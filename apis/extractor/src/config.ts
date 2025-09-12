@@ -217,7 +217,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHyperBeatStable: factoryHyperBeatStable(),
     factoriesBalancerV3StablePool: IS_PROD ? [] : [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
-    factoryBlueberry: IS_PROD ? undefined : factoryBlueberry(),
+    factoryBlueberry: factoryBlueberry(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
