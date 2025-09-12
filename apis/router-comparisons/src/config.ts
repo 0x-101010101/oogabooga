@@ -4,7 +4,15 @@ import path from 'node:path'
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
-import { ChainId, K_HYPE, USDT0, WHYPE } from '@oogabooga/graph'
+import {
+  ChainId,
+  K_HYPE,
+  L_HYPE,
+  ST_HYPE,
+  U_BTC,
+  USDT0,
+  WHYPE,
+} from '@oogabooga/graph'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { parseEther, parseUnits } from 'viem'
 import type { RouterComparisonsApi } from './types'
@@ -74,6 +82,51 @@ export const TRADES = [
   {
     tokenIn: WHYPE[CHAIN_ID],
     tokenOut: USDT0[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: WHYPE[CHAIN_ID],
+    tokenOut: U_BTC[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: U_BTC[CHAIN_ID],
+    tokenOut: WHYPE[CHAIN_ID],
+    amount: parseUnits('0.001', 8),
+  },
+  {
+    tokenIn: USDT0[CHAIN_ID],
+    tokenOut: U_BTC[CHAIN_ID],
+    amount: parseUnits('1000', 6),
+  },
+  {
+    tokenIn: L_HYPE[CHAIN_ID],
+    tokenOut: USDT0[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: USDT0[CHAIN_ID],
+    tokenOut: L_HYPE[CHAIN_ID],
+    amount: parseUnits('1', 6),
+  },
+  {
+    tokenIn: ST_HYPE[CHAIN_ID],
+    tokenOut: K_HYPE[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: K_HYPE[CHAIN_ID],
+    tokenOut: ST_HYPE[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: WHYPE[CHAIN_ID],
+    tokenOut: ST_HYPE[CHAIN_ID],
+    amount: parseEther('1'),
+  },
+  {
+    tokenIn: ST_HYPE[CHAIN_ID],
+    tokenOut: WHYPE[CHAIN_ID],
     amount: parseEther('1'),
   },
 ]
