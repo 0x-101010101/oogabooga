@@ -9,7 +9,7 @@ import {
   prepareEncodeFunctionData,
   zeroAddress,
 } from 'viem'
-import { OBRouterAbi } from '../abi/obRouterAbi'
+import { OBRouterAbi } from '../abi/obRouterAbi.js'
 import { ChainId } from '../chain/index'
 import type { RouterConfig } from '../config/index'
 import { Native, Token, type Type, WNATIVE } from '../currency/index'
@@ -35,6 +35,11 @@ import {
 import type { PoolCode } from './pool-codes/index.js'
 import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'
 
+const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
+  abi: OBRouterAbi,
+  functionName: 'swap',
+})
+
 function TokenToRToken(t: Type): RToken {
   if (t instanceof Token) return t.toRToken
   const nativeRToken: RToken = {
@@ -46,11 +51,6 @@ function TokenToRToken(t: Type): RToken {
   }
   return nativeRToken
 }
-
-const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
-  abi: OBRouterAbi,
-  functionName: 'swap',
-})
 
 const isWrap = ({ fromToken, toToken }: { fromToken: Type; toToken: Type }) =>
   fromToken.isNative &&

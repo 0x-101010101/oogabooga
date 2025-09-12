@@ -9,33 +9,14 @@ import {
   type CompetitorOutcomes,
   type MultiRouteOB,
 } from './router.js'
-
-export enum TokenType {
-  NATIVE = 'NATIVE',
-  ERC20 = 'ERC20',
-  BENTO = 'BENTO',
-}
-
-export interface PermitData {
-  value: bigint
-  deadline: bigint
-  v: number
-  r: string
-  s: string
-}
-
-export function getTokenType(token: RToken): TokenType {
-  if (token.address === zeroAddress) return TokenType.NATIVE
-  return typeof token.chainId === 'string' && token.chainId.startsWith('Bento')
-    ? TokenType.BENTO
-    : TokenType.ERC20
-}
+import { getTokenType, TokenType } from './types.js'
 
 class TinesToRouteProcessorOB {
   routeProcessorAddress: string
   chainId: ChainId
   pools: Map<string, PoolCode>
   tokenOutputLegs: Map<string, RouteLeg[]> = new Map()
+  //presendedLegs: Set<RouteLeg> = new Set()
 
   constructor(
     routeProcessorAddress: string,
@@ -147,9 +128,9 @@ class TinesToRouteProcessorOB {
       .uint8(3) // processNative commandCode
       .uint8(outputLegs.length)
 
-    outputLegs.forEach((l) => {
+    for (const l of outputLegs) {
       hex.share16(l.swapPortion).hexData(this.swapCode(l, route, toAddress))
-    })
+    }
     return hex.toString()
   }
 
@@ -170,7 +151,7 @@ class TinesToRouteProcessorOB {
       .uint8(outputLegs.length)
 
     outputLegs.forEach((l) => {
-      hex.share16(l.swapPortion).hexData(this.swapCode(l, route, toAddress))
+      hex.share16(1).hexData(this.swapCode(l, route, toAddress))
     })
     return hex.toString()
   }
@@ -216,7 +197,7 @@ class TinesToRouteProcessorOB {
   swapCode(leg: RouteLeg, route: MultiRoute, toAddress: string): string {
     const pc = this.getPoolCode(leg)
     const to = this.getPoolOutputAddress(leg, route, toAddress)
-    return pc.getSwapCodeForRouteProcessor4(leg, route, to) //, this.presendedLegs.has(leg))
+    return pc.getSwapCodeForRouteProcessor2(leg, route, to) //, this.presendedLegs.has(leg))
   }
 
   getPoolOutputAddress(
@@ -282,11 +263,13 @@ export function getRouteProcessorOBCode(
   slippageSplitFeeCode: number,
   competitorQuotes: CompetitorOutcomes,
 ): Hex {
+  // Use executor as base between swaps
   const rpc = new TinesToRouteProcessorOB(
     executor,
     route.fromToken.chainId as ChainId,
     pools,
   )
+  // Always send back to the executor to be processed internally
   return rpc.getOBRouteProcessorCode(
     route,
     executor,
