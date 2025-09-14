@@ -12,7 +12,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
-    "viem": "2.37.4"
+    "viem": "2.37.5"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
