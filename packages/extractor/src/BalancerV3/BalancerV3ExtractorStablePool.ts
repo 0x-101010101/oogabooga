@@ -715,12 +715,6 @@ export class BalancerV3ExtractorStablePool {
           {
             address: factory.vault,
             abi: BALANCERV3_VAULT_EXENSION_ABI,
-            functionName: 'getCurrentLiveBalances',
-            args: [poolAddress],
-          },
-          {
-            address: factory.vault,
-            abi: BALANCERV3_VAULT_EXENSION_ABI,
             functionName: 'getPoolTokenRates',
             args: [poolAddress],
           },
@@ -746,8 +740,7 @@ export class BalancerV3ExtractorStablePool {
 
     const { blockNumber, results: resultsData } = resultsResponse
     const [
-      [tokens, tokenInfos],
-      balancesLiveScaled18,
+      [tokens, tokenInfos, rawBalances],
       [_decimalScalingFactors, tokenRates],
       swapFeePercentage,
       [amplificationState, ampPrecision],
@@ -765,27 +758,13 @@ export class BalancerV3ExtractorStablePool {
       return safeResult(undefined)
     }
 
-    // Convert balances from scaled18 to raw amounts
-    // V3 returns balances already scaled to 18 decimals
-    const reserves = balancesLiveScaled18.map((balance, i) => {
-      const token = knownTokens[i]
-      const decimals = token.decimals
-      if (decimals === 18) {
-        return balance
-      } else if (decimals < 18) {
-        return balance / BigInt(10 ** (18 - decimals))
-      } else {
-        return balance * BigInt(10 ** (decimals - 18))
-      }
-    })
-
     return safeResult({
       vault: factory.vault,
       aggregatorRouter: factory.aggregatorRouter,
       poolAddress,
       tokens: knownTokens,
       fee: swapFeePercentage,
-      reserves,
+      reserves: [...rawBalances],
       ampPrecision,
       startAmplificationValue: amplificationState.startValue,
       endAmplificationValue: amplificationState.endValue,

@@ -141,13 +141,11 @@ describe('BalV2FXRPool', () => {
 
   it('should calcOutByIn token0->token1', () => {
     const value = pools[0].calcOutByIn(1e18, true)
-    console.log({ value })
     expect(value.out).toBe(999355)
   })
 
   it('should calcOutByIn token1->token0', () => {
     const value = pools[0].calcOutByIn(1e6, false)
-    console.log({ value })
     expect(isApproximatelyEqual(value.out, 1000075373246163800, 0.00001)).toBe(
       true,
     )

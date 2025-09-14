@@ -5,7 +5,6 @@ describe('combineSelfPairs', () => {
   it('should combine pairs of elements when multiple items', () => {
     const arr = [1, 2, 3]
     const result = combinePairs(arr)
-    console.log(result)
     expect(result).toEqual([
       [1, 2],
       [1, 3],

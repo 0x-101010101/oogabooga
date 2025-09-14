@@ -106,7 +106,6 @@ describe(`CurveStablePool - Two Token Pool Chain ${ChainId.HYPER_EVM}`, () => {
     const A = 1500n
     core.rampA(A, futureTime)
 
-    console.log({ futureTime })
     vitest.setSystemTime(new Date(Number(futureTime * 1000n)))
 
     core.stopRampA()

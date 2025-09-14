@@ -17,7 +17,7 @@ const tokenBase = (name: string, address: Address, decimals = 18) => ({
   symbol: name,
 })
 
-const error = 1e-5 // accepted tolerance percentage
+const error = 1e-8 // accepted tolerance percentage
 
 const realTokens = [
   {
@@ -93,8 +93,8 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
       ),
       50000000000000n, // 0.005% fee (5e-5 * 1e18 = 50000000000000)
       [
-        471651177847362411417874n, // MC_USDT balance (scaled 18 decimals)
-        479762685670131290720369n, // mcUSR balance (scaled 18 decimals)
+        470213526480565189277737n, // MC_USDT balance (scaled 18 decimals)
+        478043916938181622466736n, // mcUSR balance (scaled 18 decimals)
       ],
       1000n, // amp precision
       500000n, // start amp value
@@ -141,13 +141,13 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
   it('should calculate price without fee MC_USDT -> mcUSR', () => {
     const price = core.calcCurrentPriceWithoutFee(0, 1)
 
-    expect(price).toBe(0.9994989356678873)
+    expect(price).toBe(0.9994978655460778)
   })
 
   it('should calculate price without fee mcUSR -> MC_USDT', () => {
     const price = core.calcCurrentPriceWithoutFee(1, 0)
 
-    expect(price).toBe(1.0005013071236166)
+    expect(price).toBe(1.0005023782920435)
   })
 
   it('should calculate exact in swap MC_USDT -> mcUSR', () => {
@@ -178,7 +178,7 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
 
     expect(isApproximatelyEqual(result.inp, 999965964952994836n, 1e-4)).toBe(
       true,
-    ) // precision a bit low
+    )
   })
 
   it('should calculate exact out swap mcUSR -> MC_USDT', () => {

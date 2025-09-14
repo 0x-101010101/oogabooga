@@ -78,7 +78,6 @@ describe('PendleMarketRPool', () => {
 
   it('calcOutByIn – Deposit buy', () => {
     const { out } = market.calcOutByIn(1e18, true)
-    console.log(out)
     expect(isApproximatelyEqual(out, 1018624445044566482n, 1e-15)).toBeTruthy()
   })
 
