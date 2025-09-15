@@ -69,6 +69,7 @@ import {
 import { TokenManager } from './TokenManager'
 import { type FactoryV2, UniV2Extractor } from './UniV2Extractor'
 import { type FactoryV3, UniV3Extractor, UniV3PoolWatcher } from './UniV3'
+import { poolReservesFilter } from './Utils'
 import { type FactoryValantis, ValantisExtractor } from './Valantis'
 import { type FactoryVelodrome, VelodromeExtractor } from './Velodrome'
 import { type FactoryWeBera, WeBeraExtractor } from './WeBera'
@@ -1383,6 +1384,7 @@ export class Extractor {
       .concat(poolsBalancerV3Stable)
       .concat(poolsBurve)
       .concat(poolsBlueberry)
+      .filter(poolReservesFilter)
   }
 
   // side effect: updated pools list is cleared
@@ -1405,7 +1407,11 @@ export class Extractor {
     // TODO: add updated pool codes for Panda
     // TODO: add updated pool codes for OrigamiV2
     // TODO: add updated pool codes for Pendle
-    return pools2.concat(pools3).concat(poolsAlg).concat(poolsAlgebraDynamicfee)
+    return pools2
+      .concat(pools3)
+      .concat(poolsAlg)
+      .concat(poolsAlgebraDynamicfee)
+      .filter(poolReservesFilter)
   }
 
   isStarted(): boolean {

@@ -1,6 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
-import type { ChainId } from '@oogabooga/graph'
-import type { PublicClient } from 'viem'
+import type { ChainId, PoolCode } from '@oogabooga/graph'
+import { type PublicClient, parseUnits } from 'viem'
 
 export const DEFAULT_TIMEOUT = 30 * 1000
 
@@ -59,4 +59,24 @@ export function getValidatedChainId<T extends ChainId = ChainId>(
   }
 
   return client.chain.id as T
+}
+
+export const TokenDecimalThresholds: Readonly<Record<number, bigint>> = {
+  [18]: parseUnits('1', 6),
+  [8]: parseUnits('0.1', 2),
+  [6]: parseUnits('0.1', 2),
+}
+
+const thresholdFor = (decimals: number): bigint =>
+  TokenDecimalThresholds[decimals] ?? parseUnits('1', 6)
+
+export const poolReservesFilter = ({ pool }: PoolCode): boolean => {
+  const { token0, token1, reserve0, reserve1 } = pool
+
+  if (reserve0 === -1n || reserve1 === -1n) return true
+
+  const min0 = thresholdFor(token0.decimals)
+  const min1 = thresholdFor(token1.decimals)
+
+  return reserve0 > min0 && reserve1 > min1
 }
