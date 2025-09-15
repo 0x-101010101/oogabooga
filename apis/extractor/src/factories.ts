@@ -870,11 +870,11 @@ export function factoryUpHeavalV3(): FactoryV3 {
 
 export function factoryUpHeavalV2(): FactoryV2 {
   return {
-    address: '0x4c0358506db68518136344caF68d2416B67E6C06',
+    address: '0x98e19A533FadB2C9853983772E4e7aa09a1478e0',
     fee: 0.003,
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UpHeavalV2,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }

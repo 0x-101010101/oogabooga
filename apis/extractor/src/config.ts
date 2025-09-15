@@ -58,6 +58,7 @@ import {
   factoryRamsesV3,
   factoryStaticPoolsBeraChain,
   factoryStaticPoolsHyperEvm,
+  factoryUpHeavalV2,
   factoryUpHeavalV3,
   factoryValantisKHype,
   factoryValantisStHype,
@@ -184,7 +185,11 @@ export const EXTRACTOR_CONFIG: Record<
       },
       pollingInterval: 200,
     }),
-    factoriesV2: [factoryHyperSwapV2(), factoryLaminarV2()],
+    factoriesV2: [
+      factoryHyperSwapV2(),
+      factoryLaminarV2(),
+      factoryUpHeavalV2(),
+    ],
     factoriesV3: [
       factoryHyperSwapV3(),
       factoryLaminarV3(),
