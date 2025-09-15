@@ -27,6 +27,7 @@ import { brownFiV2Events } from './BrownFiV2Events.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'
 
 const IS_DEV = process.env.NODE_ENV === 'development'
+const SECONDS_IN_DAY = 86400n
 export class BrownFiV2Extractor {
   readonly tokenManager: TokenManager
   public readonly chainId: BrownFiV2ChainId
@@ -42,7 +43,6 @@ export class BrownFiV2Extractor {
   public watchedPools = 0
   public started = false
   private latestPriceUpdateBlock = 0n
-  private minPriceAge = 0n
   readonly acceptableStaleness = 5_000 // 5 s
 
   // Memory profiling
@@ -134,13 +134,6 @@ export class BrownFiV2Extractor {
       )}ms)`,
     )
 
-    this.minPriceAge = await this.client.readContract({
-      address: this.factory.address,
-      abi: FactoryV2Abi,
-      functionName: 'minPriceAge',
-      args: [],
-    })
-
     this.started = true
   }
 
@@ -203,7 +196,7 @@ export class BrownFiV2Extractor {
         address: this.factory.address,
         abi: FactoryV2Abi,
         functionName: 'priceOf',
-        args: [p.token0.address, this.minPriceAge],
+        args: [p.token0.address, SECONDS_IN_DAY], // minPriceAge is 24 * 60 * 60, so this will not revert as long as there has been a transaction in the last 24 hours
       }))
 
     const pricesToken1 = this.poolState
@@ -213,7 +206,7 @@ export class BrownFiV2Extractor {
         address: this.factory.address,
         abi: FactoryV2Abi,
         functionName: 'priceOf',
-        args: [p.token1.address, this.minPriceAge],
+        args: [p.token1.address, SECONDS_IN_DAY], // minPriceAge is 24 * 60 * 60, so this will not revert as long as there has been a transaction in the last 24 hours
       }))
 
     const contracts = [...pricesToken0, ...pricesToken1]
