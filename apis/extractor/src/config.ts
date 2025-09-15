@@ -192,7 +192,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryKittenSwapV3(),
       factoryProjectXV3(),
       factoryRamsesV3(),
-      ...(IS_PROD ? [] : [factoryUpHeavalV3()]),
+      factoryUpHeavalV3(),
     ],
     factoriesAlgebra: [factoryHypercat()],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
