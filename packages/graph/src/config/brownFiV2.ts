@@ -18,6 +18,14 @@ export const BROWNFI_ROUTER_V2_ADDRESS: Record<BrownFiV2ChainId, Address> = {
   [ChainId.HYPER_EVM]: '0x0A461D280891167Ee8391f4F0c03EECaa39ae632',
 }
 
+export const BROWNFI_V2_UPDATE_PRICE_ON_CHAIN: Record<
+  BrownFiV2ChainId,
+  boolean
+> = {
+  [ChainId.BERACHAIN]: false,
+  [ChainId.HYPER_EVM]: true,
+}
+
 export function isSupportedBrownFiV2Chainid(
   chainId: number,
 ): chainId is BrownFiV2ChainId {

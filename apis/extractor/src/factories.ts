@@ -68,6 +68,7 @@ import {
   BROWNFI_FACTORY_V2_ADDRESS,
   BROWNFI_ROUTER_ADDRESSES,
   BROWNFI_ROUTER_V2_ADDRESS,
+  BROWNFI_V2_UPDATE_PRICE_ON_CHAIN,
   type BrownFiChainId,
   type BrownFiV2ChainId,
   BULLA_FACTORY_ADDRESS,
@@ -159,8 +160,10 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     router: BROWNFI_ROUTER_V2_ADDRESS[chainId],
     address: BROWNFI_FACTORY_V2_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BrownFiV2,
+    priceUpdateInterval: 5_000,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
+    updatePriceOnChain: BROWNFI_V2_UPDATE_PRICE_ON_CHAIN[chainId],
   } as const
 }
 

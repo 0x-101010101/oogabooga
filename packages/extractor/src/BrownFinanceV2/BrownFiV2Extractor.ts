@@ -1,4 +1,4 @@
-import { AddressMap } from '@oogabooga/core'
+import { AddressMap, loopInterval, multicallWithBlock } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { z } from '@oogabooga/core/zod'
 import { type BrownFiV2ChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
@@ -22,7 +22,6 @@ import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import type { PythPriceWatcher } from '../PythPriceWatcher/PythPriceWatcher.js'
 import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
-import { UniV2EventsListenAbi } from '../UniV2Extractor/UniV2Events.js'
 import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'
@@ -42,6 +41,8 @@ export class BrownFiV2Extractor {
   private priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
+  private latestPriceUpdateBlock = 0n
+  private minPriceAge = 0n
   readonly acceptableStaleness = 5_000 // 5 s
 
   // Memory profiling
@@ -103,6 +104,11 @@ export class BrownFiV2Extractor {
         `BrownFiV2 Extractor: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
+
+    if (this.factory.updatePriceOnChain) {
+      // start a price updater loop
+      loopInterval(() => this.updateAssetPrices(), factory.priceUpdateInterval)
+    }
   }
 
   async start() {
@@ -127,6 +133,14 @@ export class BrownFiV2Extractor {
         performance.now() - startTime,
       )}ms)`,
     )
+
+    this.minPriceAge = await this.client.readContract({
+      address: this.factory.address,
+      abi: FactoryV2Abi,
+      functionName: 'minPriceAge',
+      args: [],
+    })
+
     this.started = true
   }
 
@@ -139,16 +153,17 @@ export class BrownFiV2Extractor {
       const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
       if (!asset) continue
 
-      const newPrice = price.price
-      const expo = BigInt(price.expo)
-
       for (const pc of this.poolState.values()) {
         pc.updateFeeData = `0x${priceRes.binary.data[0]}`
-        if (feedId === pc.priceFeedId0) {
-          pc.price0 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
-        }
-        if (feedId === pc.priceFeedId1) {
-          pc.price1 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
+        if (!this.factory.updatePriceOnChain) {
+          const newPrice = price.price
+          const expo = BigInt(price.expo)
+          if (feedId === pc.priceFeedId0) {
+            pc.price0 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
+          }
+          if (feedId === pc.priceFeedId1) {
+            pc.price1 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
+          }
         }
       }
     }
@@ -180,6 +195,51 @@ export class BrownFiV2Extractor {
     return product / denominator
   }
 
+  private async updateAssetPrices() {
+    const pricesToken0 = this.poolState
+      .values()
+      .toArray()
+      .map((p) => ({
+        address: this.factory.address,
+        abi: FactoryV2Abi,
+        functionName: 'priceOf',
+        args: [p.token0.address, this.minPriceAge],
+      }))
+
+    const pricesToken1 = this.poolState
+      .values()
+      .toArray()
+      .map((p) => ({
+        address: this.factory.address,
+        abi: FactoryV2Abi,
+        functionName: 'priceOf',
+        args: [p.token1.address, this.minPriceAge],
+      }))
+
+    const contracts = [...pricesToken0, ...pricesToken1]
+
+    const { blockNumber, results } = await multicallWithBlock(this.client, {
+      contracts,
+      allowFailure: false,
+    })
+
+    if (this.latestPriceUpdateBlock >= blockNumber) {
+      logger.info('BrownFiV2 Extractor: outdated block', { blockNumber })
+      return
+    }
+
+    this.latestPriceUpdateBlock = blockNumber
+
+    this.poolState
+      .values()
+      .toArray()
+      .forEach((p, i) => {
+        p.price0 = results[i] as bigint
+        p.price1 = results[i + this.poolState.size] as bigint
+        this.poolState.set(p.address, p)
+      })
+  }
+
   private processLog(log: Log): EventType {
     if (log.blockNumber === null || log.blockHash === null) {
       logger.warning('BrownFiV2 Extractor: Log blockNumber is null', { log })
@@ -198,7 +258,7 @@ export class BrownFiV2Extractor {
     }
 
     const { args, eventName } = decodeEventLog({
-      abi: UniV2EventsListenAbi,
+      abi: brownFiV2Events,
       data: log.data,
       topics: log.topics,
     })

@@ -29,4 +29,6 @@ export interface BrownFiV2Factory {
   provider: ChainLiquidityProviders<BrownFiV2SupportedChainIds>
   pythBaseEndpoint: string
   pythRetryInterval: number
+  priceUpdateInterval: number
+  updatePriceOnChain: boolean
 }
