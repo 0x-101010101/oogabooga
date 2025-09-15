@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import type { QuoteFetcher, QuoteProcessor } from '@oogabooga/meta'
+import type { SimulatedQuoteWithoutInternalData } from '@oogabooga/meta/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { type Address, isAddressEqual, parseUnits } from 'viem'
 import { getConnector, OOGA_DEPLOYER, SLEEP_INTERVAL_MS } from '../config'
@@ -231,17 +232,18 @@ export class MetaAggregatorTester {
 
       if (Array.isArray(processedQuotes)) {
         for (const quote of processedQuotes) {
+          const simulatedQuote = quote as SimulatedQuoteWithoutInternalData
           if (quote.status === 'Success') {
             successful.push({
-              aggregator: quote.aggregator || 'unknown',
-              amountIn: BigInt(quote.amountIn || 0),
-              amountOut: BigInt(quote.amountOut || 0),
-              simulationAmountOut: BigInt(quote.simulationAmountOut || 0),
-              priceImpact: quote.priceImpact,
-              fee: BigInt(quote.fee || 0),
-              gas: BigInt(quote.gas || 0),
-              value: BigInt(quote.value || 0),
-              status: quote.status,
+              aggregator: simulatedQuote.aggregator,
+              amountIn: simulatedQuote.amountIn,
+              amountOut: simulatedQuote.amountOut,
+              simulationAmountOut: simulatedQuote.simulationAmountOut,
+              priceImpact: simulatedQuote.priceImpact,
+              fee: simulatedQuote.fee,
+              gas: simulatedQuote.gas,
+              value: simulatedQuote.value,
+              status: simulatedQuote.status,
             })
           } else {
             errors.push({
