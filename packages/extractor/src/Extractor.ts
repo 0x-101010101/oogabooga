@@ -81,6 +81,7 @@ const DEFAULT_RPC_MAX_CALLS_IN_ONE_BATCH = 1000
 export class BlockEmitter extends EventEmitter {}
 
 export type ExtractorConfig = {
+  enableLiquidityFilter: boolean
   client: PublicClient
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
@@ -1384,7 +1385,7 @@ export class Extractor {
       .concat(poolsBalancerV3Stable)
       .concat(poolsBurve)
       .concat(poolsBlueberry)
-      .filter(poolReservesFilter)
+      .filter(this.addPoolLiquidityFilter)
   }
 
   // side effect: updated pools list is cleared
@@ -1411,7 +1412,12 @@ export class Extractor {
       .concat(pools3)
       .concat(poolsAlg)
       .concat(poolsAlgebraDynamicfee)
-      .filter(poolReservesFilter)
+      .filter(this.addPoolLiquidityFilter)
+  }
+
+  private addPoolLiquidityFilter(p: PoolCode) {
+    if (this.config.enableLiquidityFilter) return true
+    return poolReservesFilter(p)
   }
 
   isStarted(): boolean {

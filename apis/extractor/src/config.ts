@@ -154,6 +154,7 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
     debug: !IS_PROD,
+    enableLiquidityFilter: !IS_PROD,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     client: createPublicClient({
@@ -175,6 +176,7 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
     debug: !IS_PROD,
+    enableLiquidityFilter: !IS_PROD,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
@@ -234,6 +236,7 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     maxCallsInOneBatch: 50,
     ponderSubgraphUrl: PONDER_URL,
+    enableLiquidityFilter: !IS_PROD,
   },
 }
 
