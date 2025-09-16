@@ -233,7 +233,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
     factoryERC4626: factoryERC4626(ChainId.HYPER_EVM),
     factoryHyperBeatStable: factoryHyperBeatStable(),
-    factoriesBalancerV3StablePool: IS_PROD ? [] : [factoryBalancerV3Stable()],
+    factoriesBalancerV3StablePool: [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
     boringVaultFactories: IS_PROD
       ? undefined
