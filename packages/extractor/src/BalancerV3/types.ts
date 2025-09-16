@@ -30,6 +30,7 @@ export type FactoryBalancerV3 = {
   subgraphUrl: string
   ratesPollingInterval: number
   surgeHookAddress: Address
+  allowedPools: Address[] // temporary fix until slippage issues as sorted out
 }
 
 export type PoolCoreMetadata = {

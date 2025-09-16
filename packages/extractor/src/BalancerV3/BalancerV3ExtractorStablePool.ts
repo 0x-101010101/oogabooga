@@ -1313,6 +1313,13 @@ export class BalancerV3ExtractorStablePool {
   getCurrentPoolCodes(): BalancerV3StablePoolCode[] {
     return Array.from(this.poolMap.values())
       .filter(readyForRouting)
+      .filter(({ core }) => {
+        const factory = this.factoryMap.get(core.vault)
+
+        return factory?.allowedPools.some((a) =>
+          isAddressEqual(a, core.poolAddress),
+        )
+      })
       .map(({ core, factory }) => {
         return this.getPoolCodes(core, factory.provider)
       })

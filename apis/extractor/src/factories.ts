@@ -820,6 +820,14 @@ export function factoryBalancerV3Stable(): FactoryBalancerV3 {
     subgraphUrl: 'https://api-v3.balancer.fi/',
     ratesPollingInterval: 5_000,
     surgeHookAddress: '0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd',
+    allowedPools: [
+      '0x8207c7541ce31b38dbd46890f2a832cf1ef7c512',
+      '0x2cec78ae807f7d64280e74032b259d3460c99c61',
+      '0x3e914881614438eea85cf0e67c3624ba039b37b3',
+      '0x1c9854020388ea51b3f0a4e86695596362073bbd',
+      '0xba0163e18b8b6236d5046841e698f2f2d89bd4bd',
+      '0x768e4f8219095d714bc7dcfd60a5ece67d32faf9',
+    ],
   }
 }
 
