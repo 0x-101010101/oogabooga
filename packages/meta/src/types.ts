@@ -172,12 +172,12 @@ export type SimulatedQuote = WrappedQuote & {
 }
 
 export type SimulatedQuoteWithPriceImpact = SimulatedQuote & {
-  priceImpact?: number
+  priceImpact: number | null
   minAmountOut: bigint
 }
 
 export type WrappedQuoteWithPriceImpact = WrappedQuote & {
-  priceImpact?: number
+  priceImpact: number | null
   minAmountOut: bigint
 }
 

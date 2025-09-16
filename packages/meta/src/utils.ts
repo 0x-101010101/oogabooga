@@ -4,6 +4,7 @@ import {
   safeError,
   safeResult,
 } from '@oogabooga/core'
+import { logger } from '@oogabooga/core/logger'
 import { Native } from '@oogabooga/graph/currency'
 import {
   RouteFactory,
@@ -63,7 +64,7 @@ export async function calculatePriceImpact(
   tokenOutAddress: Address,
   tokenPriceCache: TokenPriceCache,
   tokenDecimalsCache: TokenDecimalsCache,
-): SafePromise<number> {
+): SafePromise<number | null> {
   const tokenInSpotPrice = await tokenPriceCache.getPrice(tokenInAddress)
   const tokenOutSpotPrice = await tokenPriceCache.getPrice(tokenOutAddress)
 
@@ -76,7 +77,13 @@ export async function calculatePriceImpact(
     !tokenInDecimals ||
     !tokenOutDecimals
   ) {
-    return safeError(new Error('Failed to calculate price impact'))
+    logger.warning('Failed to calculate price impact', {
+      tokenInAddress,
+      tokenOutAddress,
+      tokenInSpotPrice,
+      tokenOutSpotPrice,
+    })
+    return safeResult(null)
   }
 
   const spotPrice = tokenInSpotPrice / tokenOutSpotPrice

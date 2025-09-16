@@ -123,7 +123,7 @@ export const responseSchema = t.Array(
         example: '2450337340878051',
       }),
     ),
-    priceImpact: t.Optional(
+    priceImpact: t.Nullable(
       t.Number({
         description:
           'The price impact of the swap, in basis points, for example 0.0004 for 0.04%',
