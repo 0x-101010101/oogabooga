@@ -11,6 +11,8 @@ import {
   PYTH_ORACLE_ENDPOINT,
   PYTH_RETRY_INTERVAL,
   publicClientConfig,
+  REDSTONE_ORACLE_ENDPOINT,
+  REDSTONE_RETRY_INTERVAL,
 } from '@oogabooga/graph/config'
 import { createPublicClient, http, zeroAddress } from 'viem'
 import type { TokenListAPI } from '../../token-list/src/types'
@@ -38,6 +40,8 @@ import {
   factoryHypercat,
   factoryHyperSwapV2,
   factoryHyperSwapV3,
+  factoryHyperWave,
+  factoryHyperWaveHLP,
   factoryIBera,
   factoryKHype,
   factoryKittenSwap,
@@ -63,6 +67,7 @@ import {
   factoryValantisKHype,
   factoryValantisStHype,
   factoryWeBera,
+  factoryWHLP,
   factoryWinnieswap,
   factoryWoofi,
   holdStationFactory,
@@ -154,6 +159,8 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
     debug: !IS_PROD,
+    redstoneBaseEndpoint: REDSTONE_ORACLE_ENDPOINT,
+    redstoneRetryInterval: REDSTONE_RETRY_INTERVAL,
     enableLiquidityFilter: !IS_PROD,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
@@ -172,6 +179,8 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractAlgebra: zeroAddress, // TODO
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
+    redstoneBaseEndpoint: REDSTONE_ORACLE_ENDPOINT,
+    redstoneRetryInterval: REDSTONE_RETRY_INTERVAL,
     cacheDir: './cache',
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
@@ -226,11 +235,16 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHyperBeatStable: factoryHyperBeatStable(),
     factoriesBalancerV3StablePool: IS_PROD ? [] : [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
+    boringVaultFactories: IS_PROD
+      ? undefined
+      : [factoryHyperWave(), factoryHyperWaveHLP(), factoryWHLP()],
     factoryBlueberry: factoryBlueberry(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
+    redstoneBaseEndpoint: REDSTONE_ORACLE_ENDPOINT,
+    redstoneRetryInterval: REDSTONE_RETRY_INTERVAL,
     tickHelperContractAlgebra: '0x13fcE0acbe6Fb11641ab753212550574CaD31415',
     cacheDir: './cache',
     logDepth: 50,

@@ -24,6 +24,8 @@ import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
 import { BlueberryExtractor, type FactoryBluebery } from './Blueberry'
+import { BoringVaultExtractor } from './BoringVault/BoringVaultExtractor'
+import type { FactoryBoringVault } from './BoringVault/types'
 import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
 import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import { BurveExtractor, type FactoryBurve } from './Burve'
@@ -123,6 +125,7 @@ export type ExtractorConfig = {
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
   factoryBlueberry?: FactoryBluebery
+  boringVaultFactories?: FactoryBoringVault[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
   OBReader: Address
@@ -136,6 +139,8 @@ export type ExtractorConfig = {
   pythBaseEndpoint: string
   pythRetryInterval: number
   ponderSubgraphUrl: string
+  redstoneBaseEndpoint: string
+  redstoneRetryInterval: number
 } & Record<string, unknown>
 
 // TODO: cache for not-existed pools?
@@ -188,6 +193,7 @@ export class Extractor {
   extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
   extractorBurve?: BurveExtractor
   extractorBlueberry?: BlueberryExtractor
+  extractorBoringVault?: BoringVaultExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -611,6 +617,15 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.boringVaultFactories && args.boringVaultFactories.length > 0) {
+      this.extractorBoringVault = new BoringVaultExtractor(
+        this.client,
+        args.boringVaultFactories,
+        // this.redstonePriceWatcher,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -660,6 +675,7 @@ export class Extractor {
         this.extractorBalancerV3StablePool?.start(),
         this.extractorBurve?.start(),
         this.extractorBlueberry?.start(),
+        this.extractorBoringVault?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1346,6 +1362,8 @@ export class Extractor {
       this.extractorBalancerV3StablePool?.getCurrentPoolCodes() ?? []
     const poolsBurve = this.extractorBurve?.getCurrentPoolCodes() ?? []
     const poolsBlueberry = this.extractorBlueberry?.getCurrentPoolCodes() ?? []
+    const poolsBoringVault =
+      this.extractorBoringVault?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1385,6 +1403,7 @@ export class Extractor {
       .concat(poolsBalancerV3Stable)
       .concat(poolsBurve)
       .concat(poolsBlueberry)
+      .concat(poolsBoringVault)
       .filter(this.addPoolLiquidityFilter)
   }
 
@@ -1508,6 +1527,8 @@ export class Extractor {
       return false
     if (this.extractorBurve && !this.extractorBurve.isStarted) return false
     if (this.extractorBlueberry && !this.extractorBlueberry.isStarted)
+      return false
+    if (this.extractorBoringVault && !this.extractorBoringVault.isStarted())
       return false
 
     return true

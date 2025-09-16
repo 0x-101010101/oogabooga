@@ -7,6 +7,7 @@ import type {
   FactoryBeradrome,
   FactoryBerp,
   FactoryBex,
+  FactoryBoringVault,
   FactoryBurve,
   FactoryCurveStable,
   FactoryCurveV2,
@@ -877,5 +878,50 @@ export function factoryUpHeavalV2(): FactoryV2 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UpHeavalV2,
     buyGasCost: routeGasEstimates.UNIV2_BUY,
     sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
+export function factoryHyperWave(): FactoryBoringVault {
+  return {
+    teller: '0x70cb1a1888aFee738344Dd879d818E1f369b3Dd5',
+    sharesToken: '0x4DE03cA1F02591B717495cfA19913aD56a2f5858', // hwHYPE
+    decimals: 18, // hwHYPE has 18 decimals
+    accountant: '0xCf9be8BF79ad26fdD7aA73f3dd5bA73eCDee2a32',
+    depositAsset: ['0x5555555555555555555555555555555555555555'],
+    depositGasEstimate: routeGasEstimates.HYPERWAVE_DEPOSIT,
+    liquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].WrappedHyperWave,
+  }
+}
+
+export function factoryHyperWaveHLP(): FactoryBoringVault {
+  return {
+    // hwHLP vault
+    teller: '0xfEFF6652e393Df46f88CDAcF5cd05DBbb227214e',
+    sharesToken: '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', // hwHLP
+    decimals: 6, // hwHLP has 6 decimals
+    accountant: '0x78E3Ac5Bf48dcAF1835e7F9861542c0D43D0B03E',
+    depositAsset: [
+      '0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5', // USDHL
+      '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', // USDe
+      '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', // USDT
+    ],
+    depositGasEstimate: routeGasEstimates.HYPERWAVE_HLP_DEPOSIT,
+    liquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperWaveHLP,
+  }
+}
+
+export function factoryWHLP(): FactoryBoringVault {
+  return {
+    accountant: '0x470bd109A24f608590d85fc1f5a4B6e625E8bDfF',
+    decimals: 6,
+    teller: '0x9781E42b4f3cB55Ba837F9579D17970d9efccB34',
+    sharesToken: '0x1359b05241cA5076c9F59605214f4F84114c0dE8',
+    depositAsset: ['0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5'],
+    depositGasEstimate: routeGasEstimates.WHLP_DEPOSIT,
+    depositorContract: '0x340C9f6159ABc2bdfCC0E2b9Fe91D739006b41c1',
+    liquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].WrappedHLP,
   }
 }

@@ -23,6 +23,7 @@ import {
   BexCrocSwapRPool,
   type BinMap,
   BlueberryRPool,
+  BoringVaultRPool,
   BridgeUnlimited,
   BrownFiRPool,
   BrownFiV2RPool,
@@ -84,6 +85,7 @@ import {
   BerpPoolCode,
   BexCrocSwapPoolCode,
   BlueberryPoolCode,
+  BoringVaultPoolCode,
   BrownFiPoolCode,
   BrownFiV2PoolCode,
   BurvePoolCode,
@@ -159,6 +161,7 @@ enum PoolTypeIndex {
   Burve = 43,
   LHype = 44,
   Blueberry = 45,
+  BoringVault = 46,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -1006,6 +1009,15 @@ export function serializePoolsBinary(
         stream.float64(p.rate)
         stream.bigUInt(p.maxRedeemable)
         stream.bigUInt(p.minDeposit)
+      } else if (pc instanceof BoringVaultPoolCode) {
+        const p = pc.pool as BoringVaultRPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BoringVault)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.address(p.interactionContract)
+        stream.float64(p.quoteRate)
+        stream.uint24(p.depositGasEstimate)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1277,6 +1289,13 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Blueberry: {
         pools[i++] = new BlueberryPoolCode(
           readBlueberryRPool(stream, tokensArray),
+        )
+        break
+      }
+      case PoolTypeIndex.BoringVault: {
+        pools[i++] = new BoringVaultPoolCode(
+          readBoringVaultRPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders,
         )
         break
       }
@@ -2624,6 +2643,24 @@ function readBlueberryRPool(
     rate,
     maxRedeemable,
     minDeposit,
+  )
+}
+
+function readBoringVaultRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BoringVaultRPool {
+  const token0 = tokensArray[stream.uint24()]
+  const token1 = tokensArray[stream.uint24()]
+  const interactionContract = stream.address()
+  const quoteRate = stream.float64()
+  const depositGasEstimate = stream.uint24()
+  return new BoringVaultRPool(
+    token0,
+    token1,
+    interactionContract,
+    quoteRate,
+    depositGasEstimate,
   )
 }
 

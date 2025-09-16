@@ -29,6 +29,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
     "@pythnetwork/hermes-client": "2.0.0",
+    "@redstone-finance/sdk": "0.9.0",
     "@uniswap/v3-core": "1.0.1",
     "abitype": "1.1.0",
     "iziswap-sdk": "^2.0.0",

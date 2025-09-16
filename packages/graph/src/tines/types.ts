@@ -30,6 +30,7 @@ export enum PoolType {
   Burve = 'Burve',
   LHype = 'LHype',
   Blueberry = 'Blueberry',
+  BoringVault = 'BoringVault',
 }
 
 export const rTokenSchema = z.object({

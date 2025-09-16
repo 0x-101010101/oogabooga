@@ -44,6 +44,10 @@ export abstract class PriceWatcher<T extends z.ZodTypeAny, cbReturn> {
       return
     }
 
+    logger.debug('Price Watcher: Stream asset prices', {
+      parsedUrl: parsedUrl.data,
+    })
+
     const [err, res] = await reliableFetchJson(
       this.schema,
       new Request(parsedUrl.data),

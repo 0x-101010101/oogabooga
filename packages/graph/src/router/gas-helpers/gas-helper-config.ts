@@ -116,6 +116,9 @@ export const routeGasEstimates = {
   HYPERBEAT_STABLE_SELL: 234512,
   BLUEBERRY_REDEEM: 426077,
   BLUEBERRY_DEPOSIT: 430663,
+  HYPERWAVE_DEPOSIT: 161_334,
+  HYPERWAVE_HLP_DEPOSIT: 212_330,
+  WHLP_DEPOSIT: 103_824,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {
