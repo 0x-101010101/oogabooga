@@ -1,4 +1,3 @@
-import type { Address } from 'viem'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { RPool } from './RPool.js'
 import { PoolType, type RToken } from './types.js'
@@ -6,20 +5,18 @@ import { PoolType, type RToken } from './types.js'
 export class BoringVaultRPool extends RPool {
   quoteRate: number
   ONE_SHARE: number
-  interactionContract: Address
   depositGasEstimate: number
   constructor(
     // asset
     token0: RToken,
     // vault
     token1: RToken,
-    interactionContract: Address,
     // rate
     quoteRate: number,
     depositGasEstimate: number,
   ) {
     super(
-      interactionContract, // use the entry point interaction contract as the pool address
+      token0.address,
       token0,
       token1,
       0, // no fee on deposit
@@ -31,7 +28,6 @@ export class BoringVaultRPool extends RPool {
     this.depositGasEstimate = depositGasEstimate
     this.quoteRate = quoteRate
     this.ONE_SHARE = 10 ** token1.decimals // same as share token decimals
-    this.interactionContract = interactionContract
   }
 
   override poolType(): PoolType {
@@ -39,7 +35,7 @@ export class BoringVaultRPool extends RPool {
   }
 
   override uniqueID(): string {
-    return `${this.address}-${this.token0.address}-${this.token1.address}`
+    return `${this.address}-${this.token1.address}`
   }
 
   private mulDivDown(a: bigint, b: bigint, denominator: bigint): bigint {

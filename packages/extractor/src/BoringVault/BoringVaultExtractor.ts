@@ -175,6 +175,11 @@ export class BoringVaultExtractor {
 
   private async addVaultsFromFactory() {
     for (const vault of this.factories) {
+      if (!vault.depositorContract && !vault.teller) {
+        throw new Error(
+          'BoringVault Extractor: Either depositorContract or teller must be set',
+        )
+      }
       const token1 = await this.tokenManager.findToken(vault.sharesToken)
       if (!token1) {
         logger.warning('BoringVault Extractor: Could not shares token', {
@@ -216,7 +221,8 @@ export class BoringVaultExtractor {
           token0: token0Known.toRToken,
           token1: token1.toRToken,
           quoteRate: Number(exchangeRate),
-          interactionContract: vault.depositorContract ?? vault.teller,
+          usesDepositorContract: !!vault.depositorContract,
+          interactionContract: vault.depositorContract || vault.teller,
           accountant: vault.accountant,
           decimals: vault.decimals,
           depositGasEstimate: vault.depositGasEstimate,
@@ -231,11 +237,12 @@ export class BoringVaultExtractor {
       new BoringVaultRPool(
         vault.token0,
         vault.token1,
-        vault.interactionContract,
         vault.quoteRate,
         vault.depositGasEstimate,
       ),
       vault.liquidityProvider,
+      vault.interactionContract,
+      vault.usesDepositorContract,
     )
   }
 

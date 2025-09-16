@@ -1015,9 +1015,10 @@ export function serializePoolsBinary(
         stream.uint8(PoolTypeIndex.BoringVault)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.address(p.interactionContract)
         stream.float64(p.quoteRate)
         stream.uint24(p.depositGasEstimate)
+        stream.address(pc.interactionContract)
+        stream.uint8(pc.usesDepositorContract ? 1 : 0)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1296,6 +1297,8 @@ export function deserializePoolsBinary(
         pools[i++] = new BoringVaultPoolCode(
           readBoringVaultRPool(stream, tokensArray),
           liquidityProvider as ChainLiquidityProviders,
+          stream.address(), // interactionContract
+          stream.uint8() === 1, // usesDepositorContract
         )
         break
       }
@@ -2652,16 +2655,9 @@ function readBoringVaultRPool(
 ): BoringVaultRPool {
   const token0 = tokensArray[stream.uint24()]
   const token1 = tokensArray[stream.uint24()]
-  const interactionContract = stream.address()
   const quoteRate = stream.float64()
   const depositGasEstimate = stream.uint24()
-  return new BoringVaultRPool(
-    token0,
-    token1,
-    interactionContract,
-    quoteRate,
-    depositGasEstimate,
-  )
+  return new BoringVaultRPool(token0, token1, quoteRate, depositGasEstimate)
 }
 
 export function comparePoolArrays(

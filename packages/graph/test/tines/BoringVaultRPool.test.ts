@@ -1,4 +1,4 @@
-import { type Address, zeroAddress } from 'viem'
+import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { BoringVaultRPool } from '../../src/tines'
 
@@ -19,7 +19,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('USDT0', '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', 6),
       tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      zeroAddress, // teller
       1026651,
       0, // depositGasEstimate
     )
@@ -32,7 +31,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('USDeOFT', '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', 18),
       tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      zeroAddress, // teller
       1026651000000000000,
       0, // depositGasEstimate
     )
@@ -43,7 +41,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('WHYPE', '0x5555555555555555555555555555555555555555', 18),
       tokenBase('hwHYPE', '0x4DE03cA1F02591B717495cfA19913aD56a2f5858', 18),
-      zeroAddress, // teller
       1005456935514585200,
       0, // depositGasEstimate
     )
@@ -54,7 +51,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('USDHL', '0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5', 6),
       tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      zeroAddress, // teller
       1027164,
       0, // depositGasEstimate
     )
@@ -132,7 +128,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('USDT0', '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', 6),
       tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      zeroAddress, // teller
       1026651,
       0, // depositGasEstimate
     )
@@ -144,7 +139,6 @@ describe('BoringVaultRPool', () => {
     pool = new BoringVaultRPool(
       tokenBase('USDeOFT', '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', 18),
       tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      zeroAddress, // teller
       1026651000000000000,
       0, // depositGasEstimate
     )

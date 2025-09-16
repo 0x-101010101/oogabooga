@@ -37,6 +37,7 @@ export type BoringVaultState = {
   token1: RToken
   quoteRate: number
   interactionContract: Address
+  usesDepositorContract: boolean
   accountant: Address
   decimals: number
   depositGasEstimate: number
