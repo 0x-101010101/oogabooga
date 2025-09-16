@@ -538,8 +538,8 @@ export function factoryHybraV2(): FactoryVelodrome {
     volatileLiquidityProvider:
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV2Volatile,
     feeType: 'global',
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.HYBRA_V2_STABLE_BUY,
+    sellGasCost: routeGasEstimates.HYBRA_V2_STABLE_SELL,
   }
 }
 
