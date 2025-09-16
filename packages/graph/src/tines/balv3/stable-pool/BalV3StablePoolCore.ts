@@ -22,6 +22,8 @@ export interface BalV3StablePoolConstructorParams {
   tokenRates: bigint[] // Token rates from vault
   tokenRatesProviders: Address[]
   invariant?: bigint
+  maxSurgeFeePercentage: bigint // 18 decimals
+  surgeThresholdPercentage: bigint // 18 decimals
 }
 
 export class BalV3StablePoolCore {
@@ -41,6 +43,9 @@ export class BalV3StablePoolCore {
   currentFlow: number[] = []
   public invariantCache: bigint | null
 
+  maxSurgeFeePercentage: bigint
+  surgeThresholdPercentage: bigint
+
   private static readonly AMP_PRECISION = 1000n // 1e3
 
   constructor({
@@ -58,6 +63,8 @@ export class BalV3StablePoolCore {
     tokenRates,
     tokenRatesProviders,
     invariant,
+    maxSurgeFeePercentage,
+    surgeThresholdPercentage,
   }: BalV3StablePoolConstructorParams) {
     this.vault = vault
     this.aggregatorRouter = aggregatorRouter
@@ -73,6 +80,9 @@ export class BalV3StablePoolCore {
     this.tokenRates = tokenRates
     this.tokenRatesProviders = tokenRatesProviders
     this.currentFlow = new Array(tokens.length).fill(0)
+
+    this.maxSurgeFeePercentage = maxSurgeFeePercentage || 0n
+    this.surgeThresholdPercentage = surgeThresholdPercentage || 0n
     if (invariant) {
       this.invariantCache = invariant
     } else {
@@ -208,6 +218,75 @@ export class BalV3StablePoolCore {
     this.precalculateInvariant()
   }
 
+  private calculateImbalance(balances: bigint[]): bigint {
+    if (balances.length === 0) return 0n
+
+    // Find median
+    const sorted = [...balances].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    const median = sorted[Math.floor(sorted.length / 2)]
+
+    let totalBalance = 0n
+    let totalDiff = 0n
+
+    for (const balance of balances) {
+      totalBalance += balance
+      totalDiff += balance > median ? balance - median : median - balance
+    }
+
+    if (totalBalance === 0n) return 0n
+
+    return MathSol.divDown(totalDiff * MathSol.ONE, totalBalance)
+  }
+
+  public calculateSurgeFee(
+    amountIn: bigint,
+    inpIndex: number,
+    outIndex: number,
+  ): bigint {
+    if (!this.surgeThresholdPercentage && !this.maxSurgeFeePercentage) {
+      return this.fee
+    }
+
+    const balances = this.getScaledBalances()
+    const currentImbalance = this.calculateImbalance(balances)
+
+    const scaledAmountIn = this._scaleUp(inpIndex, amountIn)
+    const postSwapBalances = [...balances]
+    postSwapBalances[inpIndex] = postSwapBalances[inpIndex] + scaledAmountIn
+
+    const inv = this.invariantCache
+    if (!inv) return this.fee
+
+    const finalBalanceOut =
+      this._getTokenBalanceGivenInvariantAndAllOtherBalances(
+        postSwapBalances,
+        inv,
+        outIndex,
+      )
+    postSwapBalances[outIndex] = finalBalanceOut
+
+    const newImbalance = this.calculateImbalance(postSwapBalances)
+
+    const isSurging =
+      newImbalance > currentImbalance &&
+      newImbalance > this.surgeThresholdPercentage
+
+    if (!isSurging) {
+      return this.fee
+    }
+
+    const feeRange = this.maxSurgeFeePercentage - this.fee
+    const imbalanceAboveThreshold = newImbalance - this.surgeThresholdPercentage
+    const thresholdComplement = MathSol.ONE - this.surgeThresholdPercentage
+
+    const surgeFeeComponent = MathSol.divDown(
+      MathSol.mul(feeRange, imbalanceAboveThreshold),
+      thresholdComplement,
+    )
+
+    return this.fee + surgeFeeComponent
+  }
+
   public calcOutByIn(
     amountInDiff: number,
     inpIndex: number,
@@ -227,6 +306,15 @@ export class BalV3StablePoolCore {
     }
 
     let tokenAmountIn = BigInt(Math.round(amountInDiff))
+
+    const effectiveFee = this.calculateSurgeFee(
+      tokenAmountIn,
+      inpIndex,
+      outIndex,
+    )
+
+    tokenAmountIn =
+      tokenAmountIn - MathSol.mulUpFixed(tokenAmountIn, effectiveFee)
 
     tokenAmountIn = this._scaleUp(inpIndex, tokenAmountIn)
 
@@ -250,8 +338,6 @@ export class BalV3StablePoolCore {
     let out = balances[outIndex] - finalBalanceOut - 1n
 
     out = this._scaleDown(outIndex, out)
-
-    out = MathSol.mulDownFixed(out, MathSol.complementFixed(this.fee))
 
     return Math.max(0, Number(out))
   }
@@ -295,11 +381,17 @@ export class BalV3StablePoolCore {
       MathSol.sub(finalBalanceIn, balances[inpIndex]),
       1n,
     )
-    amountIn = MathSol.divUpFixed(amountIn, MathSol.complementFixed(this.fee))
 
     amountIn = this._scaleDown(inpIndex, amountIn)
 
-    return Number(amountIn)
+    const effectiveFee = this.calculateSurgeFee(amountIn, inpIndex, outIndex)
+
+    const amountInWithFee = MathSol.divUpFixed(
+      amountIn,
+      MathSol.complementFixed(effectiveFee),
+    )
+
+    return Number(amountInWithFee)
   }
 
   public calcCurrentPriceWithoutFee(
@@ -358,6 +450,9 @@ export class BalV3StablePoolCore {
     this.startAmplificationChangeTime = params.startAmplificationChangeTime
     this.endAmplificationChangeTime = params.endAmplificationChangeTime
     this.tokenRates = params.tokenRates
+    this.maxSurgeFeePercentage = params.maxSurgeFeePercentage
+    this.surgeThresholdPercentage = params.surgeThresholdPercentage
+
     this.precalculateInvariant()
   }
 

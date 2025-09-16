@@ -44,6 +44,8 @@ function createBalV3StableRPoolsForTest(
   startAmplificationChangeTime: bigint,
   endAmplificationChangeTime: bigint,
   tokenRates: bigint[],
+  maxSurgeFeePercentage = 0n,
+  surgeThresholdPercentage = 0n,
 ) {
   const core = new BalV3StablePoolCore({
     vault,
@@ -59,6 +61,8 @@ function createBalV3StableRPoolsForTest(
     endAmplificationChangeTime,
     tokenRates,
     tokenRatesProviders: [],
+    maxSurgeFeePercentage,
+    surgeThresholdPercentage,
   })
 
   const pools: BalV3StableRPool[] = []
@@ -105,6 +109,8 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
         1003057861911289204n, // MC_USDT token rate
         1003595942489546184n, // mcUSR token rate
       ],
+      70000000000000000n,
+      600000000000000000n,
     )
 
     core = pools[0].core
@@ -189,5 +195,76 @@ describe('BalV3StablePool - Hyperliquid Real Data', () => {
     expect(isApproximatelyEqual(result.inp, 1000034044601116270n, 1e-4)).toBe(
       true,
     ) // precision a bit low
+  })
+})
+
+describe('BalV3StablePool - WHYPE/USDT0 Pool calcOutByIn', () => {
+  let pools: BalV3StableRPool[]
+  let core: BalV3StablePoolCore
+
+  beforeEach(() => {
+    // Real data from Hyperliquid block 13653888
+    // Pool: 0x99810f7d7ae8ff2437698fc83714bace08e886df
+    const whypeToken = tokenBase(
+      'WHYPE',
+      '0x5555555555555555555555555555555555555555' as Address,
+      18,
+    )
+    const usdt0Token = tokenBase(
+      'USDT0',
+      '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb' as Address,
+      6,
+    )
+
+    pools = createBalV3StableRPoolsForTest(
+      '0xbA1333333333a1BA1108E8412f11850A5C319bA9', // vault
+      '0x99810f7d7ae8ff2437698fc83714bace08e886df', // pool
+      [whypeToken, usdt0Token],
+      100000000000000n, // 0.01% fee (1e-4 * 1e18 = 100000000000000)
+      [
+        2964606284565472823n, // WHYPE balance (18 decimals)
+        167786859n, // USDT0 balance (6 decimals)
+      ],
+      1000n, // amp precision
+      1000000n, // start amp value
+      1000000n, // end amp value
+      1757187600n, // start time (both are the same, indicating no ongoing update)
+      1757187600n, // end time
+      [
+        55853000000000000000n, // WHYPE token rate
+        1000000000000000000n, // USDT0 token rate
+      ],
+      100000000000000000n,
+      0n,
+    )
+
+    core = pools[0].core
+  })
+
+  it('should have correct pool setup', () => {
+    expect(pools.length).toBe(1)
+    expect(core.tokens.length).toBe(2)
+    expect(core.tokens[0].symbol).toBe('WHYPE')
+    expect(core.tokens[1].symbol).toBe('USDT0')
+    expect(core.fee).toBe(100000000000000n)
+    expect(core.ampPrecision).toBe(1000n)
+  })
+
+  it('should calculate exact in swap WHYPE -> USDT0', () => {
+    const amountIn = 1e18
+    const result = pools[0].calcOutByIn(amountIn, true)
+
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
+    expect(result.out).toBe(53996458)
+  })
+
+  it('should calculate exact in swap USDT0 -> WHYPE', () => {
+    const amountIn = 1e6
+    const result = pools[0].calcOutByIn(amountIn, false)
+
+    expect(result.gasSpent).toBe(routeGasEstimates.BALANCER_V3_STABLE_SWAP)
+    expect(isApproximatelyEqual(result.out, 17879448096307032n, 1e-6)).toBe(
+      true,
+    )
   })
 })

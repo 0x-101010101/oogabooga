@@ -42,6 +42,7 @@ import type { TokenManager } from '../TokenManager'
 import { RATE_PROVIDER_ABI } from './abi/BalancerRateProvider.abi'
 import { vaultEvents } from './abi/BalancerV3Events'
 import { BALANCERV3_STABLE_POOL_ABI } from './abi/BalancerV3StablePool.abi'
+import { BALANCERV3_SURGE_HOOK_ABI } from './abi/BalancerV3SurgeHook.abi'
 import type { BALANCERV3_VAULT_ABI } from './abi/BalancerV3Vault.abi'
 import { BALANCERV3_VAULT_EXENSION_ABI } from './abi/BalancerV3VaultExtension.abi'
 import {
@@ -730,6 +731,19 @@ export class BalancerV3ExtractorStablePool {
             abi: BALANCERV3_STABLE_POOL_ABI,
             functionName: 'getAmplificationState',
           },
+          // surge
+          {
+            address: factory.surgeHookAddress,
+            abi: BALANCERV3_SURGE_HOOK_ABI,
+            functionName: 'getMaxSurgeFeePercentage',
+            args: [poolAddress],
+          },
+          {
+            address: factory.surgeHookAddress,
+            abi: BALANCERV3_SURGE_HOOK_ABI,
+            functionName: 'getSurgeThresholdPercentage',
+            args: [poolAddress],
+          },
         ],
       }),
     )
@@ -744,6 +758,8 @@ export class BalancerV3ExtractorStablePool {
       [_decimalScalingFactors, tokenRates],
       swapFeePercentage,
       [amplificationState, ampPrecision],
+      maxSurgeFeePercentage,
+      surgeThresholdPercentage,
     ] = resultsData
 
     // Get known tokens
@@ -775,6 +791,8 @@ export class BalancerV3ExtractorStablePool {
         ...tokenInfos.map(({ rateProvider }) => rateProvider),
       ],
       blockNumber: Number(blockNumber),
+      maxSurgeFeePercentage,
+      surgeThresholdPercentage,
     })
   }
 

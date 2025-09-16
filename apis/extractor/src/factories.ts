@@ -818,6 +818,7 @@ export function factoryBalancerV3Stable(): FactoryBalancerV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].BalancerV3Stable,
     subgraphUrl: 'https://api-v3.balancer.fi/',
     ratesPollingInterval: 5_000,
+    surgeHookAddress: '0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd',
   }
 }
 
