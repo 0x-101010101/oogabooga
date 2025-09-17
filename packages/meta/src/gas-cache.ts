@@ -20,7 +20,7 @@ export const getGasAPIClient = (url: string) => treaty<GasAPI>(url)
 
 export type GasAPIClient = ReturnType<typeof getGasAPIClient>
 
-export const GAS_FETCH_TIMEOUT = 1000 // 1 second
+export const GAS_FETCH_TIMEOUT = 1500 // 1.5 second
 
 export class GasCache {
   private cache: CacheService<GasCacheKeys, GasCacheValues>
@@ -53,8 +53,15 @@ export class GasCache {
       GAS_FETCH_TIMEOUT,
     )
 
-    if (errGas || respGas.status !== 200) {
-      return safeError(new Error('No gas data returned from gas API'))
+    if (errGas) {
+      return safeError(
+        new Error(`No gas data returned from gas API, ${errGas?.message}`),
+      )
+    }
+    if (respGas.status !== 200) {
+      return safeError(
+        new Error(`No gas data returned from gas API, ${respGas}`),
+      )
     }
 
     return safeResult(respGas.data?.gasPrice)

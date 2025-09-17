@@ -84,6 +84,13 @@ export class LiquidSwapConnector implements AggregatorConnector {
       ) {
         return safeError(new Error('Skip'))
       }
+      if (
+        errorMessage.startsWith(
+          'No viable pools found after applying dex exclusions',
+        )
+      ) {
+        return safeError(new Error('Skip'))
+      }
       const result = `[${this.name}]: Swap request failed: ${errorMessage}`
       logger.error(result, {
         tokenIn,
