@@ -5,6 +5,20 @@ import { routeGasEstimates } from '../../router'
 import type { RToken } from '../types'
 import { CurveStableRPool } from './CurveStableRPool'
 
+/**
+ * Curve pool asset types
+ */
+export enum CurveAssetType {
+  /** Standard ERC20 token with no additional features */
+  Standard = 0,
+  /** Token with rate oracle (e.g., wstETH, cbETH) */
+  Oracle = 1,
+  /** Token with rebase (e.g., stETH) */
+  Rebasing = 2,
+  /** ERC4626 token with convertToAssets method (e.g., sDAI) */
+  ERC4626 = 3,
+}
+
 export type CurveStablePoolCoreConstructorParams = {
   poolAddress: Address
   tokens: RToken[]
@@ -16,6 +30,7 @@ export type CurveStablePoolCoreConstructorParams = {
   futureA: bigint
   initialATime: bigint
   futureATime: bigint
+  poolAssetTypes: CurveAssetType[]
 }
 
 export class CurveStablePoolCore {
@@ -30,6 +45,8 @@ export class CurveStablePoolCore {
   futureA: bigint
   initialATime: bigint
   futureATime: bigint
+  containsRebasingTokens: boolean
+  poolAssetTypes: CurveAssetType[]
 
   // Curve constants from the Vyper contract
   static readonly PRECISION = 10n ** 18n
@@ -48,6 +65,7 @@ export class CurveStablePoolCore {
     futureA,
     initialATime,
     futureATime,
+    poolAssetTypes,
   }: CurveStablePoolCoreConstructorParams) {
     this.poolAddress = poolAddress
     this.tokens = tokens
@@ -57,6 +75,10 @@ export class CurveStablePoolCore {
     this.rateMultipliers = rateMultipliers
     this.offpegFeeMultiplier =
       offpegFeeMultiplier ?? CurveStablePoolCore.FEE_DENOMINATOR
+    this.containsRebasingTokens = poolAssetTypes.some(
+      (type) => type === CurveAssetType.Rebasing,
+    )
+    this.poolAssetTypes = poolAssetTypes
     this.currentFlow = this.reserves.map(() => 0)
 
     // Time-variant A parameters

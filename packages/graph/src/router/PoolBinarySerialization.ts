@@ -32,6 +32,7 @@ import {
   type ClosureConstructorParams,
   ComposableStablePoolCore,
   ConstantProductRPool,
+  type CurveAssetType,
   CurveStablePoolCore,
   DecimalAdjustor,
   ERC4626RPool,
@@ -755,6 +756,10 @@ export function serializePoolsBinary(
         stream.bigUInt(p.core.futureA)
         stream.bigUInt(p.core.initialATime)
         stream.bigUInt(p.core.futureATime)
+        stream.uint24(p.core.poolAssetTypes.length)
+        p.core.poolAssetTypes.forEach((t) => {
+          stream.uint8(t)
+        })
       } else if (pc instanceof WooFiPoolCode) {
         const p = pc.pool
 
@@ -2214,6 +2219,12 @@ function readCurveStablePoolCore(
   const initialATime = stream.bigUInt()
   const futureATime = stream.bigUInt()
 
+  const poolAssetTypesLength = stream.uint24()
+  const poolAssetTypes: CurveAssetType[] = []
+  for (let i = 0; i < poolAssetTypesLength; ++i) {
+    poolAssetTypes.push(stream.uint8() as CurveAssetType)
+  }
+
   const core = new CurveStablePoolCore({
     poolAddress,
     tokens,
@@ -2225,6 +2236,7 @@ function readCurveStablePoolCore(
     futureA,
     initialATime,
     futureATime,
+    poolAssetTypes,
   })
 
   return core

@@ -1,18 +1,21 @@
 import {
   AddressMap,
+  loopInterval,
   multicallWithBlock,
   type SafePromise,
   safeError,
+  safeReliableTry,
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { containsToken, type Token } from '@oogabooga/graph/currency'
 import { CurveStablePoolCode } from '@oogabooga/graph/router'
-import { CurveStablePoolCore } from '@oogabooga/graph/tines'
+import { CurveAssetType, CurveStablePoolCore } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import invariant from 'tiny-invariant'
 import {
   decodeEventLog,
+  erc20Abi,
   isAddressEqual,
   type Log,
   type PublicClient,
@@ -26,16 +29,19 @@ import {
   curveStablePoolNGEvents,
   curveStablePoolNGFactoryEvents,
 } from './CurveEvents'
-import type { CURVE_STABLE_POOL_NG_ABI } from './CurveStablePool.abi'
+import { CURVE_STABLE_POOL_NG_ABI } from './CurveStablePool.abi'
 import type { EventTypes } from './types'
 
 export type FactoryCurveStable = {
   stablePoolFactory: Address
+  ratesPollingInterval: number
+  balancePollingInterval: number
 }
 
 export type CurveStablePoolState = {
   latestSnapshotBlock: number
-  core: CurveStablePoolCore // Stores all pool state and provides update methods
+  core: CurveStablePoolCore
+  containsRebasingTokens: boolean
 }
 
 const isSupportedPool = (
@@ -44,7 +50,16 @@ const isSupportedPool = (
     'getCurveStableNGPoolByAddress'
   >,
 ) => {
-  return !poolData.isMeta && poolData.poolAssetTypes.every((type) => type === 0)
+  return (
+    !poolData.isMeta &&
+    poolData.poolAssetTypes.every(
+      (type) =>
+        type === CurveAssetType.Standard ||
+        type === CurveAssetType.Oracle ||
+        type === CurveAssetType.Rebasing ||
+        type === CurveAssetType.ERC4626,
+    )
+  )
 }
 
 export class CurveStableExtractor {
@@ -387,6 +402,68 @@ export class CurveStableExtractor {
     return 'eventKnown'
   }
 
+  private startPollingDynamicRates() {
+    loopInterval(async () => {
+      if (!this.started) return
+      await this.pollDynamicRates()
+    }, this.factory.ratesPollingInterval)
+  }
+
+  private async pollDynamicRates() {
+    const poolsWithDynamicRates = Array.from(this.pools.entries()).filter(
+      ([, state]) =>
+        state.core.poolAssetTypes.some(
+          (type) =>
+            type === CurveAssetType.Oracle || type === CurveAssetType.ERC4626,
+        ),
+    )
+
+    if (poolsWithDynamicRates.length === 0) return
+
+    // Fetch current rates from pools using stored_rates() which internally handles oracles and ERC4626
+    const [err, results] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        contracts: poolsWithDynamicRates.map(([poolAddress]) => {
+          return {
+            address: poolAddress,
+            abi: CURVE_STABLE_POOL_NG_ABI,
+            functionName: 'stored_rates',
+          } as const
+        }),
+      }),
+    )
+
+    if (err) {
+      logger.error('CurveStableExt: Failed to fetch dynamic rates', err)
+      return
+    }
+
+    for (const [
+      index,
+      [poolAddress, poolState],
+    ] of poolsWithDynamicRates.entries()) {
+      const newRates = results.results[index]
+      const currentRates = poolState.core.rateMultipliers
+      let hasChanged = false
+
+      for (let i = 0; i < newRates.length; i++) {
+        if (currentRates[i] !== newRates[i]) {
+          hasChanged = true
+          break
+        }
+      }
+
+      if (hasChanged && results.blockNumber > poolState.latestSnapshotBlock) {
+        poolState.core.setRateMultipliers([...newRates])
+        poolState.latestSnapshotBlock = Number(results.blockNumber)
+        logger.info(
+          `CurveStableExt: Updated dynamic rates for pool ${poolAddress}`,
+        )
+      }
+    }
+  }
+
   async start() {
     const startTime = performance.now()
     if (this.tokenManager.tokens.size === 0)
@@ -398,6 +475,14 @@ export class CurveStableExtractor {
     }
 
     this.started = true
+
+    if (this.factory.ratesPollingInterval) {
+      this.startPollingDynamicRates()
+    }
+
+    if (this.factory.balancePollingInterval) {
+      this.startPollingRebasingBalances()
+    }
 
     logger.info(
       `CurveStableExt is started and ready(${Math.round(
@@ -476,11 +561,17 @@ export class CurveStableExtractor {
             futureA: pool.futureA,
             initialATime: pool.initialATime,
             futureATime: pool.futureATime,
+            poolAssetTypes: pool.poolAssetTypes.map(
+              (type) => type as CurveAssetType,
+            ),
           })
 
           this.pools.set(poolAddress, {
             latestSnapshotBlock: Number(blockNumber.result),
             core,
+            containsRebasingTokens: pool.poolAssetTypes.some(
+              (type) => type === CurveAssetType.Rebasing,
+            ),
           })
         }
       }
@@ -547,11 +638,17 @@ export class CurveStableExtractor {
       futureA: poolData.futureA,
       initialATime: poolData.initialATime,
       futureATime: poolData.futureATime,
+      poolAssetTypes: poolData.poolAssetTypes.map(
+        (type) => type as CurveAssetType,
+      ),
     })
 
     this.pools.set(poolData.pool, {
       latestSnapshotBlock: Number(blockNumber.result),
       core,
+      containsRebasingTokens: poolData.poolAssetTypes.some(
+        (type) => type === CurveAssetType.Rebasing,
+      ),
     })
 
     return safeResult(undefined)
@@ -602,6 +699,85 @@ export class CurveStableExtractor {
 
   isStarted(): boolean {
     return this.started
+  }
+
+  private startPollingRebasingBalances() {
+    loopInterval(async () => {
+      if (!this.started) return
+      await this.pollRebasingBalances()
+    }, this.factory.balancePollingInterval)
+  }
+
+  private async pollRebasingBalances() {
+    const rebasingPools = Array.from(
+      this.pools.values().filter((state) => state.containsRebasingTokens),
+    )
+
+    if (rebasingPools.length === 0) return
+
+    const contracts: Array<{
+      address: Address
+      abi: typeof erc20Abi
+      functionName: 'balanceOf'
+      args: [Address]
+    }> = []
+    const poolTokensMapping: Map<
+      number,
+      {
+        tokenIndex: number
+        poolAddress: Address
+      }
+    > = new Map()
+
+    for (const poolState of rebasingPools) {
+      for (const [tokenIndex, token] of poolState.core.tokens.entries()) {
+        if (
+          poolState.core.poolAssetTypes[tokenIndex] === CurveAssetType.Rebasing
+        ) {
+          contracts.push({
+            address: token.address,
+            abi: erc20Abi,
+            functionName: 'balanceOf',
+            args: [poolState.core.poolAddress],
+          })
+          poolTokensMapping.set(contracts.length - 1, {
+            tokenIndex,
+            poolAddress: poolState.core.poolAddress,
+          })
+        }
+      }
+    }
+
+    const [err, results] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        contracts,
+      }),
+    )
+
+    if (err) {
+      logger.error('CurveStableExt: Failed to fetch rebasing balances', err)
+      return
+    }
+    for (const [index, balance] of results.results.entries()) {
+      const { poolAddress, tokenIndex } = poolTokensMapping.get(index)!
+      const poolState = this.pools.get(poolAddress)
+
+      if (!poolState) return
+
+      const currentBalance = poolState.core.reserves[tokenIndex]!
+
+      if (
+        currentBalance !== balance &&
+        results.blockNumber > poolState.latestSnapshotBlock
+      ) {
+        poolState.core.updateReserve(tokenIndex, balance)
+        poolState.latestSnapshotBlock = Number(results.blockNumber)
+        logger.debug(
+          `CurveStableExt: Updated balance for pool ${poolAddress} token ${tokenIndex}: ${currentBalance} -> ${balance}`,
+        )
+      }
+    }
   }
 
   // Memory profiling methods

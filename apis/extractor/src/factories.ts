@@ -690,6 +690,8 @@ export function factoryValantisKHype(): FactoryValantisKHype {
 export function factoryCurveStable(): FactoryCurveStable {
   return {
     stablePoolFactory: '0x604388Bb1159AFd21eB5191cE22b4DeCdEE2Ae22',
+    ratesPollingInterval: 5_000,
+    balancePollingInterval: 5_000,
   }
 }
 
