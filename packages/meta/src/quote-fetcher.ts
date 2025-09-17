@@ -49,6 +49,7 @@ export class QuoteFetcher {
       connectorsWithoutOogaBooga,
       internalHealthCheckScriptDelay,
       timeout,
+      referralCode,
     } = params
 
     if (!oogaBoogaConnector) {
@@ -62,6 +63,7 @@ export class QuoteFetcher {
       to: this.getRecipientAddress('oogaBooga', to),
       maxSlippage,
       timeout,
+      referralCode,
     })
 
     const otherAggregatorPromises = connectorsWithoutOogaBooga.map(
@@ -73,6 +75,7 @@ export class QuoteFetcher {
           to: this.getRecipientAddress(connector.name, to),
           maxSlippage,
           timeout,
+          referralCode,
         }),
     )
 
@@ -144,6 +147,7 @@ export class QuoteFetcher {
       maxSlippage,
       aggregatorConnector,
       timeout,
+      referralCode,
     } = params
 
     const [error, quote] = await aggregatorConnector.getSwapQuote({
@@ -153,6 +157,7 @@ export class QuoteFetcher {
       to: this.getRecipientAddress(aggregatorConnector.name, to),
       maxSlippage,
       timeout,
+      referralCode,
     })
 
     if (error) {

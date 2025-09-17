@@ -1,4 +1,8 @@
-import { HEXer } from '@oogabooga/graph'
+import {
+  FEE_SPLIT_CODE,
+  HEXer,
+  POSITIVE_SLIPPAGE_SPLIT_CODE,
+} from '@oogabooga/graph'
 import { type Address, encodeFunctionData, type Hex } from 'viem'
 import { OBRouterAbi } from './abi/OBRouter.abi'
 import type {
@@ -34,12 +38,13 @@ export class RouteFactory {
     value: bigint,
     competitorOneQuote: bigint,
     competitorTwoQuote: bigint,
+    referralCode: number,
   ): Hex {
     return new HEXer()
       .address(outputToken)
       .uint8(0) // feeCode
-      .uint8(0) // feeSplitCode
-      .uint8(0) // slippageSplitCode
+      .uint8(FEE_SPLIT_CODE[referralCode] ?? 0) // feeSplitCode
+      .uint8(POSITIVE_SLIPPAGE_SPLIT_CODE[referralCode] ?? 0) // slippageSplitCode
       .uint256(quote)
       .uint256(competitorOneQuote)
       .uint256(competitorTwoQuote)
@@ -84,6 +89,7 @@ export class RouteFactory {
       value,
       competitorOneQuote,
       competitorTwoQuote,
+      referralCode,
     )
 
     // Create swap parameters

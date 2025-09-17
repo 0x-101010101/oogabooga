@@ -91,7 +91,7 @@ jobs:
   types-crons:
     name: Types Crons
     needs: changes
-    if: ${{ needs.changes.outputs.crons == 'true' }}
+    if: ${{ needs.changes.outputs.crons == 'true' || needs.changes.outputs.packages == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

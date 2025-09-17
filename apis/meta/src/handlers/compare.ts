@@ -58,6 +58,7 @@ export const compareHandler = new Elysia({
           amount,
           to: to ?? OOGA_DEPLOYER,
           maxSlippage,
+          referralCode: 0,
         }),
         kyberSwapConnector.getSwapQuote({
           tokenIn,
@@ -65,6 +66,7 @@ export const compareHandler = new Elysia({
           amount,
           to: to ?? OOGA_DEPLOYER,
           maxSlippage,
+          referralCode: 0,
         }),
       ])
 

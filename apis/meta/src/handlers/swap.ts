@@ -5,6 +5,7 @@ import type { QuoteProcessingResult } from '@oogabooga/meta'
 import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
+  DEFAULT_REFERRAL_CODE,
   getConnector,
   OOGA_DEPLOYER,
   quoteFetcher,
@@ -56,6 +57,7 @@ export const swapHandler = new Elysia({
           .map((id) => getConnector(CHAIN_ID, id))
           .filter((a) => a !== undefined)
           .filter((a) => a.name !== 'oogaBooga'),
+        referralCode: referralCode ?? DEFAULT_REFERRAL_CODE,
       })
 
       let processError: Error | undefined

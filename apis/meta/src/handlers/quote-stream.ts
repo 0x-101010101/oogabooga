@@ -11,6 +11,7 @@ import {
 } from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
+  DEFAULT_REFERRAL_CODE,
   getConnector,
   OOGA_DEPLOYER,
   quoteProcessor,
@@ -59,6 +60,7 @@ async function fetchQuote(
       to: params.to,
       maxSlippage: params.maxSlippage,
       aggregatorConnector: getConnector(CHAIN_ID, aggregatorId)!,
+      referralCode: params.referralCode ?? DEFAULT_REFERRAL_CODE,
     })
 
     if (!quote) {

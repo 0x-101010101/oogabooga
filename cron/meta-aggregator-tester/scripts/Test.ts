@@ -12,7 +12,7 @@ interface QuoteResult {
   amountIn: bigint
   amountOut: bigint
   simulationAmountOut: bigint
-  priceImpact?: number
+  priceImpact: number | null
   fee: bigint
   gas: bigint
   value: bigint
@@ -195,6 +195,7 @@ export class MetaAggregatorTester {
           .filter((a) => a.name !== 'oogaBooga'),
         internalHealthCheckScriptDelay: 10_000,
         timeout: 10_000,
+        referralCode: 0,
       })
 
       // Step 2: Process quotes through the complete pipeline
@@ -419,7 +420,7 @@ export class MetaAggregatorTester {
   getSummaryStats() {
     try {
       const stmt = this.db.prepare(`
-        SELECT 
+        SELECT
           COUNT(*) as total_tests,
           AVG(success_rate) as avg_success_rate,
           AVG(successful_count) as avg_successful_count,

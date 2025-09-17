@@ -1,4 +1,5 @@
 export * from './data-fetcher.js'
+export * from './fee-share.js'
 export * from './gas-helpers'
 export * from './HEXer.js'
 export * from './liquidity-providers/index.js'
