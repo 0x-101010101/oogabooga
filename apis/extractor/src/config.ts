@@ -235,9 +235,11 @@ export const EXTRACTOR_CONFIG: Record<
     factoryHyperBeatStable: factoryHyperBeatStable(),
     factoriesBalancerV3StablePool: [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
-    boringVaultFactories: IS_PROD
-      ? undefined
-      : [factoryHyperWave(), factoryHyperWaveHLP(), factoryWHLP()],
+    boringVaultFactories: [
+      factoryHyperWave(),
+      factoryHyperWaveHLP(),
+      factoryWHLP(),
+    ],
     factoryBlueberry: factoryBlueberry(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
