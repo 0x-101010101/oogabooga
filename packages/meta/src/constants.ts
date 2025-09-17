@@ -8,7 +8,7 @@ export const BEBOP_BASE_URL = 'https://api.bebop.xyz'
 export const ENSO_BASE_URL = 'https://api.enso.finance'
 export const EISEN_BASE_URL = 'https://hiker.hetz-01.eisenfinance.com'
 export const HYPERFLOW_BASE_URL = 'https://ag-api.hyperflow.fun'
-
+export const FIBROUS_BASE_URL = 'https://api.fibrous.finance'
 export const aggregatorInfo: Record<
   AggregatorId,
   { id: AggregatorId; displayName: string; logoUrl: string }
@@ -67,6 +67,11 @@ export const aggregatorInfo: Record<
     id: 'hyperflow',
     displayName: 'Hyperflow',
     logoUrl: 'https://assets-agg.oogabooga.io/hyperflow.png',
+  },
+  fibrous: {
+    id: 'fibrous',
+    displayName: 'Fibrous',
+    logoUrl: 'https://assets-agg.oogabooga.io/fibrous.png',
   },
 }
 

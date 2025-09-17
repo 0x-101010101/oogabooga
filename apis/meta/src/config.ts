@@ -12,6 +12,7 @@ import {
   BebopConnector,
   EisenConnector,
   EnsoConnector,
+  FibrousConnector,
   GasCache,
   GlueXConnector,
   HyperbloomConnector,
@@ -56,6 +57,7 @@ export const {
   LIFI_API_KEY,
   ENSO_API_KEY,
   EISEN_API_KEY,
+  FIBROUS_API_KEY,
   ALCHEMY_RPC_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
@@ -70,6 +72,7 @@ export const {
   LIFI_API_KEY: z.string(),
   ENSO_API_KEY: z.string(),
   EISEN_API_KEY: z.string(),
+  FIBROUS_API_KEY: z.string(),
   ALCHEMY_RPC_URL: z.url(),
 })
 
@@ -172,5 +175,6 @@ export const CONNECTORS: Record<
     enso: new EnsoConnector(ChainId.HYPER_EVM, ENSO_API_KEY),
     eisen: new EisenConnector(ChainId.HYPER_EVM, EISEN_API_KEY),
     hyperflow: new HyperflowConnector(),
+    fibrous: new FibrousConnector(ChainId.HYPER_EVM, FIBROUS_API_KEY),
   },
 }

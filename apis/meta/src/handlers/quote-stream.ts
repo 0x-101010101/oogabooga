@@ -69,7 +69,10 @@ async function fetchQuote(
 
     return await createQuoteEvent(aggregatorId, quote, params)
   } catch (error) {
-    logger.warning(`Failed to fetch quote for ${aggregatorId}:`, error)
+    logger.warning(
+      `Failed to fetch quote for ${aggregatorId}:`,
+      error instanceof Error ? error.message : 'Unknown error',
+    )
     return createErrorEvent(aggregatorId, 'Failed to fetch quote')
   }
 }

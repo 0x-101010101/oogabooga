@@ -27,10 +27,10 @@
     "@lifi/sdk": "3.12.5",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "@oogabooga/graph": "workspace:*",
-    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/gas-api": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "@oogabooga/meta": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "viem": "2.37.5"
   },
   "devDependencies": {

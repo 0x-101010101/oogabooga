@@ -69,6 +69,7 @@ export const AGGREGATOR_CODES = {
   ENSO: 10,
   EISEN: 11,
   HYPERFLOW: 12,
+  FIBROUS: 13,
 } as const
 
 export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
@@ -83,6 +84,7 @@ export const AGGREGATOR_TYPE_MAP: Record<AggregatorId, number> = {
   enso: AGGREGATOR_CODES.ENSO,
   eisen: AGGREGATOR_CODES.EISEN,
   hyperflow: AGGREGATOR_CODES.HYPERFLOW,
+  fibrous: AGGREGATOR_CODES.FIBROUS,
 }
 
 // Alias for the aggregator command code

@@ -8,11 +8,11 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "viem": "2.37.5",
-    "@oogabooga/graph": "workspace:*",
-    "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
-    "@oogabooga/meta": "workspace:*"
+    "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
+    "@oogabooga/meta": "workspace:*",
+    "viem": "2.37.5"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

@@ -1,6 +1,7 @@
 import { BebopConnector } from './bebop/connector'
 import { EisenConnector } from './eisen/connector'
 import { EnsoConnector } from './enso/connector'
+import { FibrousConnector } from './fibrous/connector'
 import { GlueXConnector } from './gluex/connector'
 import { HyperbloomConnector } from './hyperbloom/connector'
 import { HyperflowConnector } from './hyperflow/connector'
@@ -14,6 +15,7 @@ export {
   BebopConnector,
   EisenConnector,
   EnsoConnector,
+  FibrousConnector,
   GlueXConnector,
   HyperbloomConnector,
   HyperflowConnector,
