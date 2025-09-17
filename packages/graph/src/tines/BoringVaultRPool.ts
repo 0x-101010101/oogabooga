@@ -58,7 +58,7 @@ export class BoringVaultRPool extends RPool {
 
     const rateInQuote = this.quoteRate
     const out = this.mulDivDown(
-      BigInt(amountIn),
+      BigInt(Math.floor(amountIn)),
       BigInt(this.ONE_SHARE),
       BigInt(rateInQuote),
     )
@@ -81,7 +81,7 @@ export class BoringVaultRPool extends RPool {
     }
 
     const inpBig = this.mulDivDown(
-      BigInt(amountOut),
+      BigInt(Math.floor(amountOut)),
       BigInt(this.quoteRate),
       BigInt(this.ONE_SHARE),
     )
