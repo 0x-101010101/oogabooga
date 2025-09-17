@@ -115,12 +115,14 @@ export class QuoteFetcher {
     }
 
     if (errors.length > 0) {
-      logger.error('Errors fetching quotes:', {
-        errors: errors.map((error) => ({
-          message: error.message,
-          stack: error.stack,
-          name: error.name,
-        })),
+      logger.info('Errors fetching quotes:', {
+        errors: errors.map((error) =>
+          JSON.stringify({
+            message: error.message,
+            stack: error.stack,
+            name: error.name,
+          }),
+        ),
         tokenIn,
         tokenOut,
         amount,

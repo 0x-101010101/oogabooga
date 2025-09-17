@@ -53,7 +53,8 @@ export async function internalRouterSwapQuery(
   if (err) {
     const res =
       '[swap-checker]: Swap request timed out failure on internal router'
-    logger.warning(res, {
+    logger.info(res, {
+      isProd,
       tokenIn,
       tokenOut,
       amount,
