@@ -51,6 +51,22 @@ export class HyperbloomConnector implements AggregatorConnector {
     )
 
     if (error) {
+      if ('code' in error) {
+        switch (error.code) {
+          case 429:
+            // Don't push warnings on 429s. Hyperbloom expected to always get rate limited
+            logger.info(`[${this.name}]: Rate limit exceeded`, error)
+            return safeError(error)
+          case 100:
+            // Validation errors are fine to ignore
+            logger.info(`[${this.name}]: Expected error`, error, {
+              tokenIn,
+              tokenOut,
+              amount,
+            })
+            return safeError(error)
+        }
+      }
       logger.error(`[${this.name}]: Error fetching quote`, error, {
         tokenIn,
         tokenOut,

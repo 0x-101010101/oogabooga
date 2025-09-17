@@ -59,8 +59,16 @@ export class KyberSwapConnector implements AggregatorConnector {
     )
 
     if (err || res.code !== 0 || !res.data) {
-      const result = `[${this.name}]: Quote request failed`
-      logger.error(result, err, {
+      if (err && 'code' in err) {
+        if (err.code === 4011) {
+          logger.info(`[${this.name}] token not found`, {
+            tokenIn,
+            tokenOut,
+          })
+          return safeError(err)
+        }
+      }
+      logger.error(`[${this.name}]: Error fetching quote`, err, {
         tokenIn,
         tokenOut,
         amount,

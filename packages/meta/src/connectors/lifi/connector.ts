@@ -55,7 +55,8 @@ export class LiFiConnector implements AggregatorConnector {
 
         if (timeoutErr) {
           const result = `[${this.name}]: Quote request timed out`
-          logger.warning(result, {
+          // No need to warn on timeout
+          logger.info(result, {
             tokenIn,
             tokenOut,
             amount: amount.toString(),
