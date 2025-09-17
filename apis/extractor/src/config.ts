@@ -161,7 +161,7 @@ export const EXTRACTOR_CONFIG: Record<
     debug: !IS_PROD,
     redstoneBaseEndpoint: REDSTONE_ORACLE_ENDPOINT,
     redstoneRetryInterval: REDSTONE_RETRY_INTERVAL,
-    enableLiquidityFilter: !IS_PROD,
+    enableLiquidityFilter: true,
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     client: createPublicClient({
@@ -185,7 +185,7 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     ponderSubgraphUrl: PONDER_URL,
     debug: !IS_PROD,
-    enableLiquidityFilter: !IS_PROD,
+    enableLiquidityFilter: true,
   },
   [ChainId.HYPER_EVM]: {
     client: createPublicClient({
@@ -252,7 +252,7 @@ export const EXTRACTOR_CONFIG: Record<
     logDepth: 50,
     maxCallsInOneBatch: 50,
     ponderSubgraphUrl: PONDER_URL,
-    enableLiquidityFilter: !IS_PROD,
+    enableLiquidityFilter: true,
   },
 }
 
