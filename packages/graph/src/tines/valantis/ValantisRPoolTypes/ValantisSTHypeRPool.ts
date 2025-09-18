@@ -1,3 +1,4 @@
+import LowLiquidityError from '../../../error/LowLiquidityError'
 import { routeGasEstimates } from '../../../router'
 import { RPool } from '../../RPool'
 import { ValantisError } from '../error'
@@ -114,8 +115,20 @@ export class ValantisSTHypeRPool extends RPool {
 
     if (direction) {
       const net = this.amountAfterFee(amountIn, true)
+
+      if (net > this.reserve1)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Insufficient reserves to swap',
+        )
+
       return { out: Number(net), gasSpent: this.swapGasCostBuy }
     } else {
+      if (amountInNum > this.reserve0)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Insufficient reserves to swap',
+        )
       return {
         out: Math.floor(amountInNum),
         gasSpent: this.swapGasCostSell,
@@ -128,8 +141,20 @@ export class ValantisSTHypeRPool extends RPool {
     if (direction) {
       const net = this.amountAfterFee(amountOut, true)
       const need = this.inputForExactOut(net, true)
+
+      if (amountOut > this.reserve1)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Insufficient reserves to swap',
+        )
+
       return { inp: Number(need), gasSpent: this.swapGasCostBuy }
     } else {
+      if (amountOut > this.reserve0)
+        throw new LowLiquidityError(
+          this.uniqueID(),
+          'Insufficient reserves to swap',
+        )
       return {
         inp: Math.floor(amountOutNum),
         gasSpent: this.swapGasCostSell,
