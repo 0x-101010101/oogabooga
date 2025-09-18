@@ -1436,6 +1436,7 @@ export class Extractor {
 
   private addPoolLiquidityFilter = (p: PoolCode) => {
     if (!this.config.enableLiquidityFilter) return true
+    if (p.pool.alwaysAppropriateForPricing()) return true
     return poolReservesFilter(p)
   }
 

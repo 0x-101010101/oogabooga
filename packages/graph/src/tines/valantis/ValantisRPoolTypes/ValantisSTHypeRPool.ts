@@ -151,6 +151,10 @@ export class ValantisSTHypeRPool extends RPool {
     return direction ? r : 1 / r
   }
 
+  override alwaysAppropriateForPricing(): boolean {
+    return true
+  }
+
   override uniqueID(): string {
     return `valantis-sthype-${this.address}`
   }

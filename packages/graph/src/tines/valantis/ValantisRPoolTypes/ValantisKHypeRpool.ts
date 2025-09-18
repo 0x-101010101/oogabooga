@@ -216,6 +216,10 @@ export class ValantisKHypeRPool extends RPool {
     return direction ? rFloat : 1 / rFloat
   }
 
+  override alwaysAppropriateForPricing(): boolean {
+    return true
+  }
+
   override uniqueID(): string {
     return `valantis-khype-${this.address}`
   }
