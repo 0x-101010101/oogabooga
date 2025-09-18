@@ -6,11 +6,7 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { Native } from '@oogabooga/graph/currency'
-import {
-  RouteFactory,
-  type TokenDecimalsCache,
-  type TokenPriceCache,
-} from '@oogabooga/meta'
+import { RouteFactory } from '@oogabooga/meta'
 import { OBRouterAbi } from '@oogabooga/meta/abi'
 import type {
   SimulatedQuote,
@@ -28,6 +24,8 @@ import {
   isAddressEqual,
   maxUint128,
 } from 'viem'
+import type { TokenPriceWatcher } from './price-watcher'
+import type { TokenDecimalsCache } from './token-decimals-cache'
 
 const DEFAULT_REFERRAL_CODE = 3
 
@@ -62,11 +60,11 @@ export async function calculatePriceImpact(
   quote: SimulatedQuote | WrappedQuote,
   tokenInAddress: Address,
   tokenOutAddress: Address,
-  tokenPriceCache: TokenPriceCache,
+  tokenPriceWatcher: TokenPriceWatcher,
   tokenDecimalsCache: TokenDecimalsCache,
 ): SafePromise<number | null> {
-  const tokenInSpotPrice = await tokenPriceCache.getPrice(tokenInAddress)
-  const tokenOutSpotPrice = await tokenPriceCache.getPrice(tokenOutAddress)
+  const tokenInSpotPrice = tokenPriceWatcher.getPrice(tokenInAddress)
+  const tokenOutSpotPrice = tokenPriceWatcher.getPrice(tokenOutAddress)
 
   const tokenInDecimals = await tokenDecimalsCache.getDecimals(tokenInAddress)
   const tokenOutDecimals = await tokenDecimalsCache.getDecimals(tokenOutAddress)

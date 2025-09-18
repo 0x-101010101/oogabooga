@@ -8,7 +8,7 @@ import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
 import { formatUnits } from 'viem'
 import { DEFAULT_TIMEOUT, OPEN_OCEAN_BASE_URL } from '../../constants'
-import type { GasCache } from '../../gas-cache'
+import type { GasWatcher } from '../../gas-watcher'
 import type { TokenDecimalsCache } from '../../token-decimals-cache'
 import type {
   AggregatorConnector,
@@ -24,12 +24,12 @@ export class OpenOceanConnector implements AggregatorConnector {
   name = 'openOcean' as const
 
   private readonly tokenDecimalsCache: TokenDecimalsCache
-  private readonly gasCache: GasCache
+  private readonly gasCache: GasWatcher
 
   constructor(
     readonly chain: OpenOceanSupportedChainId,
     tokenDecimalsCache: TokenDecimalsCache,
-    gasCache: GasCache,
+    gasCache: GasWatcher,
   ) {
     this.tokenDecimalsCache = tokenDecimalsCache
     this.gasCache = gasCache
@@ -47,7 +47,7 @@ export class OpenOceanConnector implements AggregatorConnector {
       return safeError(new Error(msg))
     }
 
-    const gasPrice = await this.gasCache.getGasPrice()
+    const gasPrice = this.gasCache.getGasPrice()
     if (gasPrice === null) {
       const msg = `Failed to get gas price`
       logger.error(msg, null, {

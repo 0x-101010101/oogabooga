@@ -12,7 +12,7 @@ import {
   BebopConnector,
   EisenConnector,
   EnsoConnector,
-  GasCache,
+  GasWatcher,
   GlueXConnector,
   HyperbloomConnector,
   HyperflowConnector,
@@ -25,7 +25,7 @@ import {
   QuoteProcessor,
   QuoteSimulator,
   TokenDecimalsCache,
-  TokenPriceCache,
+  TokenPriceWatcher,
 } from '@oogabooga/meta'
 import type {
   AggregatorConnector,
@@ -102,7 +102,7 @@ export function getConnector(
 }
 
 const publicClient = getPublicClient(CHAIN_ID, RPC_URL)
-const tokenPriceCache = new TokenPriceCache({
+const tokenPriceWatcher = new TokenPriceWatcher({
   chainId: CHAIN_ID,
   publicApiUrl: PUBLIC_API_URL,
 })
@@ -113,7 +113,7 @@ const tokenDecimalsCache = new TokenDecimalsCache({
   publicClient,
 })
 
-const gasCache = new GasCache({
+const gasWatcher = new GasWatcher({
   gasApiUrl: GAS_API_URL,
   chainId: CHAIN_ID,
 })
@@ -127,7 +127,7 @@ export const quoteSimulator = new QuoteSimulator({
 })
 
 export const quoteProcessor = new QuoteProcessor({
-  tokenPriceCache,
+  tokenPriceWatcher,
   tokenDecimalsCache,
   quoteSimulator,
   executor: OB_EXECUTOR_ADDRESS[CHAIN_ID],
@@ -144,7 +144,7 @@ tokenDecimalsCache.preloadTokens().catch((error) => {
   logger.error('Failed to preload token decimals', error)
 })
 
-tokenPriceCache.preloadTokens().catch((error) => {
+tokenPriceWatcher.refreshTokenPrices().catch((error) => {
   logger.error('Failed to preload prices', error)
 })
 
@@ -168,7 +168,7 @@ export const CONNECTORS: Record<
     openOcean: new OpenOceanConnector(
       ChainId.HYPER_EVM,
       tokenDecimalsCache,
-      gasCache,
+      gasWatcher,
     ),
     kyberSwap: new KyberSwapConnector(ChainId.HYPER_EVM),
     gluex: new GlueXConnector(GLUEX_API_KEY, GLUEX_PID, ChainId.HYPER_EVM),

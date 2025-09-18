@@ -8,7 +8,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import { GAS_MARGIN, GAS_TXN_CAP } from './constants'
 import { applyGasMargin } from './gas'
-import type { TokenPriceCache } from './price-cache'
+import type { TokenPriceWatcher } from './price-watcher'
 import type { QuoteSimulator } from './quote-simulator'
 import type { TokenDecimalsCache } from './token-decimals-cache'
 import type {
@@ -103,19 +103,19 @@ export const AGGREGATOR_COMMAND_CODE = 5
  */
 export class QuoteProcessor {
   private readonly quoteSimulator: QuoteSimulator
-  private readonly tokenPriceCache: TokenPriceCache
+  private readonly tokenPriceWatcher: TokenPriceWatcher
   private readonly tokenDecimalsCache: TokenDecimalsCache
   private readonly executor: Address
   private readonly router: Address
   constructor(options: {
-    tokenPriceCache: TokenPriceCache
+    tokenPriceWatcher: TokenPriceWatcher
     tokenDecimalsCache: TokenDecimalsCache
     quoteSimulator: QuoteSimulator
     executor: Address
     router: Address
   }) {
     this.quoteSimulator = options.quoteSimulator
-    this.tokenPriceCache = options.tokenPriceCache
+    this.tokenPriceWatcher = options.tokenPriceWatcher
     this.tokenDecimalsCache = options.tokenDecimalsCache
     this.executor = options.executor
     this.router = options.router
@@ -211,7 +211,7 @@ export class QuoteProcessor {
         quotes: simulationResults.successful,
         tokenIn,
         tokenOut,
-        tokenPriceCache: this.tokenPriceCache,
+        tokenPriceWatcher: this.tokenPriceWatcher,
         tokenDecimalsCache: this.tokenDecimalsCache,
         maxSlippage: params.maxSlippage,
       }),
@@ -371,7 +371,7 @@ export class QuoteProcessor {
         quotes: wrappedQuotes,
         tokenIn,
         tokenOut,
-        tokenPriceCache: this.tokenPriceCache,
+        tokenPriceWatcher: this.tokenPriceWatcher,
         tokenDecimalsCache: this.tokenDecimalsCache,
         maxSlippage: params.maxSlippage,
       }),
@@ -490,13 +490,13 @@ export class QuoteProcessor {
     quotes: SimulatedQuote[] | WrappedQuote[]
     tokenIn: Address
     tokenOut: Address
-    tokenPriceCache: TokenPriceCache
+    tokenPriceWatcher: TokenPriceWatcher
     tokenDecimalsCache: TokenDecimalsCache
     maxSlippage: number
   }): SafePromise<
     SimulatedQuoteWithPriceImpact | WrappedQuoteWithPriceImpact
   >[] {
-    const { quotes, tokenIn, tokenOut, tokenPriceCache, tokenDecimalsCache } =
+    const { quotes, tokenIn, tokenOut, tokenPriceWatcher, tokenDecimalsCache } =
       params
 
     const priceImpactPromises = quotes.map(
@@ -509,7 +509,7 @@ export class QuoteProcessor {
           quote,
           tokenIn,
           tokenOut,
-          tokenPriceCache,
+          tokenPriceWatcher,
           tokenDecimalsCache,
         )
         const minAmountOut = calculateSlippage(
