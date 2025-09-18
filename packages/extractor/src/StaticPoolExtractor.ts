@@ -1,12 +1,13 @@
 import { logger } from '@oogabooga/core/logger'
 import {
   containsToken,
+  PberaPoolCode,
   type PoolCode,
   STHypePoolCode,
   type Token,
   YBeraPoolCode,
 } from '@oogabooga/graph'
-import { StHypeRPool, YBERAPool } from '@oogabooga/graph/tines'
+import { PBERARPool, StHypeRPool, YBERAPool } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
 import type { TokenManager } from '../'
 
@@ -22,6 +23,12 @@ type StaticPoolMetadata =
       WHYPE: Address
       STHYPE: Address
       stakingManager: Address
+    }
+  | {
+      type: 'PBERA'
+      PBERA: Address
+      WBERA: Address
+      stacker: Address
     }
 
 export interface FactoryStaticPool {
@@ -64,6 +71,26 @@ export class StaticPoolExtractor {
 
           this.pools.push(
             new YBeraPoolCode(new YBERAPool(token0.toRToken, token1.toRToken)),
+          )
+          break
+        }
+        case 'PBERA': {
+          const token0 = this.tokenManager.getKnownToken(metadata.WBERA)
+          const token1 = this.tokenManager.getKnownToken(metadata.PBERA)
+          if (!token0 || !token1) {
+            throw new Error(
+              `Missing token for PBERA pool: ${metadata.WBERA} or ${metadata.PBERA}`,
+            )
+          }
+
+          this.pools.push(
+            new PberaPoolCode(
+              new PBERARPool(
+                metadata.stacker,
+                token0.toRToken,
+                token1.toRToken,
+              ),
+            ),
           )
           break
         }

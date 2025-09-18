@@ -72,6 +72,7 @@ import {
 import { MarginalRPool } from '../tines/MarginalPool.js'
 import { MultiTokenRPool } from '../tines/MultiTokenRPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
+import { PBERARPool } from '../tines/pBera'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
@@ -108,6 +109,7 @@ import {
   ObricPoolCode,
   OrigamiV2PoolCode,
   PandaPoolCode,
+  PberaPoolCode,
   PendleMarketPoolCode,
   PendleSYPoolCode,
   type PoolCode,
@@ -163,6 +165,7 @@ enum PoolTypeIndex {
   LHype = 44,
   Blueberry = 45,
   BoringVault = 46,
+  PBera = 47,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -639,6 +642,13 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.YBera)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+      } else if (pc instanceof PberaPoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.PBera)
+        stream.address(p.address)
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
       } else if (pc instanceof NablaPoolCode) {
@@ -1204,6 +1214,9 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.YBera:
         pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
+        break
+      case PoolTypeIndex.PBera:
+        pools[i++] = new PberaPoolCode(readPBeraRPool(stream, tokensArray))
         break
       case PoolTypeIndex.BrownFi:
         pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
@@ -2019,6 +2032,17 @@ function readYBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new YBERAPool(token0, token1)
+}
+
+function readPBeraRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): PBERARPool {
+  const stacker = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+
+  return new PBERARPool(stacker, token0, token1)
 }
 
 function readERC4626RPool(

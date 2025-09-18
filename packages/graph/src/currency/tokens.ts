@@ -19,6 +19,7 @@ import {
   OOGA_ADDRESS,
   ORIBGT_ADDRESS,
   OSBGT_ADDRESS,
+  PBERA_ADDRESS,
   ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
   UBTC_ADDRESS,
@@ -330,6 +331,15 @@ export const YBERA = addressMapToTokenMap(
   },
   YBERA_ADDRESS,
 ) as Record<keyof typeof YBERA_ADDRESS, Token>
+
+export const PBERA = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'PBERA',
+    name: 'Paw Bera',
+  },
+  PBERA_ADDRESS,
+) as Record<keyof typeof PBERA_ADDRESS, Token>
 
 export const SWBERA = addressMapToTokenMap(
   {

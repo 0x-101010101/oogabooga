@@ -46,6 +46,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Winnieswap: 'Winnieswap',
     WBYUSD: 'WBYUSD',
     Burve: 'Burve',
+    PBERA: 'pBERA',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     KodiakV2: 'KodiakV2',

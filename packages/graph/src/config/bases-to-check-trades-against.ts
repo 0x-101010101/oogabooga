@@ -11,6 +11,7 @@ import {
   OOGA,
   ORIBGT,
   OSBGT,
+  PBERA,
   ST_HYPE,
   SWBERA,
   Token,
@@ -339,6 +340,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       name: 'Bearn BGT',
     }),
     YBERA[ChainId.BERACHAIN],
+    PBERA[ChainId.BERACHAIN],
     new Token({
       chainId: ChainId.BERACHAIN,
       address: '0x01c8a5ccad23a4d3764ef71c403862160aa2913a',

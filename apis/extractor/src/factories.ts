@@ -51,6 +51,7 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
   ORIBGT,
   OSBGT,
+  PBERA_ADDRESS,
   routeGasEstimates,
   ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
@@ -400,6 +401,12 @@ export function factoryStaticPoolsBeraChain(): FactoryStaticPool {
         type: 'YBERA',
         WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
         YBERA: YBERA_ADDRESS[ChainId.BERACHAIN],
+      },
+      {
+        type: 'PBERA',
+        WBERA: WNATIVE_ADDRESS[ChainId.BERACHAIN],
+        PBERA: PBERA_ADDRESS[ChainId.BERACHAIN],
+        stacker: '0x4b1d14c4fEA305c4144b51ee64141567A0F0B00B',
       },
     ],
   }
