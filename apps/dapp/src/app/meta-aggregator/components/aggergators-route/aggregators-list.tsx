@@ -68,6 +68,11 @@ const AGGREGATORS_META_IMG_SIZES = [
     logoWidth: 80,
     logoHeight: 12,
   },
+  {
+    id: 'fibrous',
+    logoWidth: 55,
+    logoHeight: 12,
+  },
 ]
 
 const AggregatorsList = () => {
