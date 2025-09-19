@@ -74,7 +74,12 @@ export class LiquidSwapConnector implements AggregatorConnector {
     )
 
     if (error) {
-      const errorMessage = JSON.parse(error.message).message
+      let errorMessage: string
+      try {
+        errorMessage = JSON.parse(error.message).message
+      } catch (_e) {
+        errorMessage = error?.message ?? 'Unknown error occurred'
+      }
       if (
         errorMessage.startsWith(
           'No valid paths found for the given input amount',
