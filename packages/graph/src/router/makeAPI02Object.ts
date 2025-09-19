@@ -129,7 +129,8 @@ export function makeAPIOBObject(
   competitorAmountOut: bigint,
   competitors: CompetitorOutcomes,
 ): RouteFail | RouteSuccess {
-  if (route.status === 'NoWay') return { status: 'NoWay' }
+  if (route.status === 'NoWay' || route.status === 'Partial')
+    return { status: 'NoWay' }
 
   const tokens = new TokenConvertor()
   route.legs.forEach((l) => {
@@ -224,13 +225,13 @@ export type RouteMetadata = {
 }
 
 export type RouteSuccess = {
-  status: Extract<RouteStatus, 'Success' | 'Partial'>
+  status: Extract<RouteStatus, 'Success'>
   hasExecutionArgs: false
   routeMetadata: RouteMetadata
 }
 
 export type RouteSuccessWithExecution = {
-  status: Extract<RouteStatus, 'Success' | 'Partial'>
+  status: Extract<RouteStatus, 'Success'>
   hasExecutionArgs: true
   routeMetadata: RouteMetadata
   routerAddr: Address

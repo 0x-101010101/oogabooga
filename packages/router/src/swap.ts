@@ -245,6 +245,10 @@ export class SwapService {
       bestCompetitorAmountOut = res.bestCompetitorAmountOut
       competitors = res.competitors
 
+      if (route.status === 'Partial') {
+        return { status: 'NoWay' }
+      }
+
       if (route.status === 'Success') {
         this.setSwapCache(swapCacheKeyParams, {
           route,
