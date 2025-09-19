@@ -25,6 +25,7 @@ import {
   QuoteFetcher,
   QuoteProcessor,
   QuoteSimulator,
+  ResponseCache,
   TokenDecimalsCache,
   TokenPriceWatcher,
 } from '@oogabooga/meta'
@@ -32,6 +33,7 @@ import type {
   AggregatorConnector,
   ChainAggregators,
 } from '@oogabooga/meta/types'
+import { redis } from 'bun'
 import type { Address } from 'viem'
 import { ComparisonDatabase } from './services/comparison-db'
 
@@ -59,6 +61,7 @@ export const {
   EISEN_API_KEY,
   FIBROUS_API_KEY,
   ALCHEMY_RPC_URL,
+  REDIS_URL,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().pipe(zAggregatorSupportedChainIds),
@@ -74,6 +77,7 @@ export const {
   EISEN_API_KEY: z.string(),
   FIBROUS_API_KEY: z.string(),
   ALCHEMY_RPC_URL: z.url(),
+  REDIS_URL: z.url(),
 })
 
 export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
@@ -115,6 +119,11 @@ const tokenDecimalsCache = new TokenDecimalsCache({
 const gasWatcher = new GasWatcher({
   chainId: CHAIN_ID,
   gasApiUrl: GAS_API_URL,
+})
+
+export const responseCache = new ResponseCache({
+  chainId: CHAIN_ID,
+  redis,
 })
 
 export const quoteSimulator = new QuoteSimulator({

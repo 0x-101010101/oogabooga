@@ -1,8 +1,11 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import type { QuoteProcessingResult } from '@oogabooga/meta'
-import { AGGREGATORS_BY_CHAIN, type AggregatorId } from '@oogabooga/meta/types'
+import {
+  AGGREGATORS_BY_CHAIN,
+  type AggregatorId,
+  type SimulatedQuoteWithoutInternalData,
+} from '@oogabooga/meta/types'
 import {
   CHAIN_ID,
   DEFAULT_REFERRAL_CODE,
@@ -10,6 +13,7 @@ import {
   OOGA_DEPLOYER,
   quoteFetcher,
   quoteProcessor,
+  responseCache,
 } from '../config'
 import {
   errorResponseSchema,
@@ -45,7 +49,26 @@ export const swapHandler = new Elysia({
     ) as AggregatorId[]
 
     try {
-      // Step 1: Fetch quotes from all aggregators
+      // try to get cached responses first
+      const cachedQuotes = await responseCache.getResponses(
+        tokenIn,
+        tokenOut,
+        amount,
+        maxSlippage,
+        selectedAggregators,
+      )
+
+      if (cachedQuotes && cachedQuotes.length === selectedAggregators.length) {
+        return cachedQuotes
+      }
+
+      const notCachedAggregators = selectedAggregators.filter(
+        (aggregator) =>
+          !cachedQuotes?.some((quote) => quote.aggregator === aggregator),
+      )
+
+      // Step 1: Fetch quotes from all aggregators that are not cached
+      // only do this if oogaBooga is not in the cached quotes
       const quotes = await quoteFetcher.fetchQuotes({
         tokenIn,
         tokenOut,
@@ -53,29 +76,19 @@ export const swapHandler = new Elysia({
         to,
         maxSlippage,
         oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
-        connectorsWithoutOogaBooga: selectedAggregators
+        alwaysIncludeOogaBooga:
+          cachedQuotes?.some((quote) => quote.aggregator === 'oogaBooga') ??
+          true,
+        connectors: notCachedAggregators
           .map((id) => getConnector(CHAIN_ID, id))
           .filter((a) => a !== undefined)
           .filter((a) => a.name !== 'oogaBooga'),
         referralCode: referralCode ?? DEFAULT_REFERRAL_CODE,
       })
 
-      let processError: Error | undefined
-      let processResult: QuoteProcessingResult | undefined
-      if (simulate) {
-        // Step 2: Process quotes through the complete pipeline
-        ;[processError, processResult] = await quoteProcessor.processQuotes({
-          quotes,
-          tokenIn,
-          tokenOut,
-          to: to ?? OOGA_DEPLOYER,
-          maxSlippage,
-          amount,
-          referralCode,
-        })
-      } else {
-        ;[processError, processResult] =
-          await quoteProcessor.processQuotesWithoutSimulation({
+      // Step 2: Process quotes through the appropriate pipeline
+      const [processError, processResult] = simulate
+        ? await quoteProcessor.processQuotes({
             quotes,
             tokenIn,
             tokenOut,
@@ -84,9 +97,17 @@ export const swapHandler = new Elysia({
             amount,
             referralCode,
           })
-      }
+        : await quoteProcessor.processQuotesWithoutSimulation({
+            quotes,
+            tokenIn,
+            tokenOut,
+            to: to ?? OOGA_DEPLOYER,
+            maxSlippage,
+            amount,
+            referralCode,
+          })
 
-      // if processing fails, return empty data
+      // Handle processing errors
       if (processError) {
         logger.error('Error processing quotes:', processError)
         set.status = 400
@@ -99,13 +120,25 @@ export const swapHandler = new Elysia({
 
       const { processedQuotes } = processResult!
 
-      // Step 3: Return appropriate response based on whether execution is needed
+      // Cache responses (only for simulation mode)
+      if (simulate) {
+        // this is not awaited on purpose, we want to cache the quotes even if it takes longer than sending the response to the client
+        responseCache.setResponses(
+          tokenIn,
+          tokenOut,
+          amount,
+          maxSlippage,
+          processedQuotes as SimulatedQuoteWithoutInternalData[],
+        )
+      }
+
+      // Handle response formatting
       if (!to) {
         // Strip execution data when "to" parameter is not provided
         return quoteProcessor.stripExecutionData(processedQuotes)
       }
 
-      return processedQuotes
+      return [...(cachedQuotes ?? []), ...processedQuotes]
     } catch (error) {
       logger.error(
         'Error processing swap quotes:',

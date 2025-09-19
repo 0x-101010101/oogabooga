@@ -11,7 +11,8 @@ import type {
 export interface QuoteFetchParams extends Omit<SwapQuoteParams, 'to'> {
   to?: Address
   oogaBoogaConnector: AggregatorConnector
-  connectorsWithoutOogaBooga: AggregatorConnector[]
+  alwaysIncludeOogaBooga: boolean
+  connectors: AggregatorConnector[]
   internalHealthCheckScriptDelay?: number
   timeout?: number
 }
@@ -46,37 +47,36 @@ export class QuoteFetcher {
       to,
       maxSlippage,
       oogaBoogaConnector,
-      connectorsWithoutOogaBooga,
+      alwaysIncludeOogaBooga,
+      connectors,
       internalHealthCheckScriptDelay,
       timeout,
       referralCode,
     } = params
 
-    if (!oogaBoogaConnector) {
-      throw new Error('OogaBooga connector not found')
-    }
     // First, await oogaBooga quote if needed
-    const oogaBoogaQuote = oogaBoogaConnector.getSwapQuote({
-      tokenIn,
-      tokenOut,
-      amount,
-      to: this.getRecipientAddress('oogaBooga', to),
-      maxSlippage,
-      timeout,
-      referralCode,
-    })
-
-    const otherAggregatorPromises = connectorsWithoutOogaBooga.map(
-      async (connector) =>
-        connector.getSwapQuote({
+    const oogaBoogaQuote = alwaysIncludeOogaBooga
+      ? oogaBoogaConnector.getSwapQuote({
           tokenIn,
           tokenOut,
           amount,
-          to: this.getRecipientAddress(connector.name, to),
+          to: this.getRecipientAddress('oogaBooga', to),
           maxSlippage,
           timeout,
           referralCode,
-        }),
+        })
+      : null
+
+    const otherAggregatorPromises = connectors.map(async (connector) =>
+      connector.getSwapQuote({
+        tokenIn,
+        tokenOut,
+        amount,
+        to: this.getRecipientAddress(connector.name, to),
+        maxSlippage,
+        timeout,
+        referralCode,
+      }),
     )
 
     const rejectAfterDelay = (ms: number): Promise<never> =>
@@ -84,7 +84,7 @@ export class QuoteFetcher {
         setTimeout(() => reject(new Error('timeout')), ms)
       })
 
-    const oogaQuoteResult = await oogaBoogaQuote
+    const oogaQuoteResult = alwaysIncludeOogaBooga ? await oogaBoogaQuote : null
 
     const delay = internalHealthCheckScriptDelay ?? 500
 

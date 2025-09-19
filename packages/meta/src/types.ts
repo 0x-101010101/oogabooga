@@ -193,6 +193,16 @@ export type SimulatedQuoteWithoutInternalData = Omit<
   'internalData'
 >
 
+export type SimulatedQuoteWithoutInternalDataAndExecutionData = Omit<
+  SimulatedQuoteWithoutInternalData,
+  'routerAddr' | 'calldata'
+>
+
+export type WrappedQuoteWithoutInternalDataAndExecutionData = Omit<
+  WrappedQuoteWithPriceImpact,
+  'routerAddr' | 'calldata'
+>
+
 export type CallResult = {
   status: 'success' | 'failure'
   data: Hex

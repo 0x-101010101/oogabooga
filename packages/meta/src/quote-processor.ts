@@ -15,9 +15,11 @@ import type {
   AggregatorId,
   SimulatedQuote,
   SimulatedQuoteWithoutInternalData,
+  SimulatedQuoteWithoutInternalDataAndExecutionData,
   SimulatedQuoteWithPriceImpact,
   SuccessfulQuote,
   WrappedQuote,
+  WrappedQuoteWithoutInternalDataAndExecutionData,
   WrappedQuoteWithPriceImpact,
 } from './types'
 import {
@@ -48,9 +50,13 @@ export interface ProcessSingleQuoteParams {
 }
 
 export interface QuoteProcessingResult {
-  processedQuotes:
-    | WrappedQuoteWithPriceImpact[]
-    | SimulatedQuoteWithoutInternalData[]
+  processedQuotes: SimulatedQuoteWithoutInternalData[]
+  competitorOneQuote: bigint
+  competitorTwoQuote: bigint
+}
+
+export interface QuoteProcessingResultNoSimulation {
+  processedQuotes: WrappedQuoteWithPriceImpact[]
   competitorOneQuote: bigint
   competitorTwoQuote: bigint
 }
@@ -311,7 +317,7 @@ export class QuoteProcessor {
 
   async processQuotesWithoutSimulation(
     params: ProcessQuotesParams,
-  ): SafePromise<QuoteProcessingResult> {
+  ): SafePromise<QuoteProcessingResultNoSimulation> {
     const { quotes, tokenIn, tokenOut, to, maxSlippage, amount, referralCode } =
       params
 
@@ -638,18 +644,18 @@ export class QuoteProcessor {
   stripExecutionData(
     quotes: WrappedQuoteWithPriceImpact[] | SimulatedQuoteWithoutInternalData[],
   ):
-    | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>[]
-    | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'>[] {
+    | WrappedQuoteWithoutInternalDataAndExecutionData[]
+    | SimulatedQuoteWithoutInternalDataAndExecutionData[] {
     return quotes.map((quote) => this.stripExecutionDataSingleQuote(quote)) as
-      | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>[]
-      | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'>[]
+      | WrappedQuoteWithoutInternalDataAndExecutionData[]
+      | SimulatedQuoteWithoutInternalDataAndExecutionData[]
   }
 
   stripExecutionDataSingleQuote(
     quote: WrappedQuoteWithPriceImpact | SimulatedQuoteWithoutInternalData,
   ):
-    | Omit<WrappedQuoteWithPriceImpact, 'routerAddr' | 'calldata'>
-    | Omit<SimulatedQuoteWithoutInternalData, 'routerAddr' | 'calldata'> {
+    | WrappedQuoteWithoutInternalDataAndExecutionData
+    | SimulatedQuoteWithoutInternalDataAndExecutionData {
     const { routerAddr: _, calldata: __, ...quoteWithoutExecutionData } = quote
     return quoteWithoutExecutionData
   }

@@ -189,7 +189,8 @@ export class MetaAggregatorTester {
         amount,
         maxSlippage,
         oogaBoogaConnector: getConnector(this.chainId, 'oogaBooga')!,
-        connectorsWithoutOogaBooga: selectedAggregators
+        alwaysIncludeOogaBooga: true,
+        connectors: selectedAggregators
           .map((id) => getConnector(this.chainId, id))
           .filter((a) => a !== undefined)
           .filter((a) => a.name !== 'oogaBooga'),
