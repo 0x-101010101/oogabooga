@@ -49,6 +49,7 @@ export class LiFiConnector implements AggregatorConnector {
             fromAddress: OB_EXECUTOR_ADDRESS[this.chainId],
             toAddress: OB_EXECUTOR_ADDRESS[this.chainId], // Same address for same-chain swaps
             slippage: maxSlippage, // LiFi expects slippage as a decimal (0.01 = 1%)
+            denyExchanges: ['oogaboogameta'],
           }),
           timeout ?? DEFAULT_TIMEOUT,
         )
@@ -78,6 +79,9 @@ export class LiFiConnector implements AggregatorConnector {
               slippage: maxSlippage,
               order: 'CHEAPEST',
               integrator: this.integrationName,
+              exchanges: {
+                deny: ['oogaboogameta'],
+              },
             },
           }),
           timeout ?? DEFAULT_TIMEOUT,
