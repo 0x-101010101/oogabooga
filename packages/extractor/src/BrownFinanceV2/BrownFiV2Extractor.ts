@@ -1,4 +1,4 @@
-import { AddressMap, loopInterval, multicallWithBlock } from '@oogabooga/core'
+import { AddressMap, loopInterval, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { z } from '@oogabooga/core/zod'
 import { type BrownFiV2ChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
@@ -24,10 +24,11 @@ import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
 import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
+import { BrownFiV2PriceDataSchema } from './schema.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'
 
 const IS_DEV = process.env.NODE_ENV === 'development'
-const SECONDS_IN_DAY = 86400n
+
 export class BrownFiV2Extractor {
   readonly tokenManager: TokenManager
   public readonly chainId: BrownFiV2ChainId
@@ -42,7 +43,6 @@ export class BrownFiV2Extractor {
   private priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
-  private latestPriceUpdateBlock = 0n
   readonly acceptableStaleness = 5_000 // 5 s
 
   // Memory profiling
@@ -104,11 +104,6 @@ export class BrownFiV2Extractor {
         `BrownFiV2 Extractor: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
-
-    if (this.factory.updatePriceOnChain) {
-      // start a price updater loop
-      loopInterval(() => this.updateAssetPrices(), factory.priceUpdateInterval)
-    }
   }
 
   async start() {
@@ -126,7 +121,17 @@ export class BrownFiV2Extractor {
         blockNumber: await this.client.getBlockNumber(),
       })
     }
-    this.priceWatcher.addCallback(this.handlePriceUpdate)
+    if (this.factory.updatePriceFromApi) {
+      this.priceWatcher.addCallback(this.handlePriceUpdate)
+    }
+
+    if (this.factory.updatePriceFromApi) {
+      // start a price updater loop
+      loopInterval(
+        () => this.updateAssetPricesFromApi(),
+        this.factory.priceUpdateInterval,
+      )
+    }
 
     logger.extractorInfo(
       `BrownFiV2 Extractor is started and ready(${Math.round(
@@ -148,7 +153,7 @@ export class BrownFiV2Extractor {
 
       for (const pc of this.poolState.values()) {
         pc.updateFeeData = `0x${priceRes.binary.data[0]}`
-        if (!this.factory.updatePriceOnChain) {
+        if (!this.factory.updatePriceFromApi) {
           const newPrice = price.price
           const expo = BigInt(price.expo)
           if (feedId === pc.priceFeedId0) {
@@ -188,48 +193,50 @@ export class BrownFiV2Extractor {
     return product / denominator
   }
 
-  private async updateAssetPrices() {
-    const pricesToken0 = this.poolState
+  private async updateAssetPricesFromApi() {
+    const apiRequests = this.poolState
       .values()
       .toArray()
-      .map((p) => ({
-        address: this.factory.address,
-        abi: FactoryV2Abi,
-        functionName: 'priceOf',
-        args: [p.token0.address, SECONDS_IN_DAY], // minPriceAge is 24 * 60 * 60, so this will not revert as long as there has been a transaction in the last 24 hours
-      }))
+      .map((p) =>
+        reliableFetchJson(
+          BrownFiV2PriceDataSchema,
+          new Request(
+            `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
+          ),
+        ),
+      )
 
-    const pricesToken1 = this.poolState
-      .values()
-      .toArray()
-      .map((p) => ({
-        address: this.factory.address,
-        abi: FactoryV2Abi,
-        functionName: 'priceOf',
-        args: [p.token1.address, SECONDS_IN_DAY], // minPriceAge is 24 * 60 * 60, so this will not revert as long as there has been a transaction in the last 24 hours
-      }))
-
-    const contracts = [...pricesToken0, ...pricesToken1]
-
-    const { blockNumber, results } = await multicallWithBlock(this.client, {
-      contracts,
-      allowFailure: false,
-    })
-
-    if (this.latestPriceUpdateBlock >= blockNumber) {
-      logger.info('BrownFiV2 Extractor: outdated block', { blockNumber })
-      return
-    }
-
-    this.latestPriceUpdateBlock = blockNumber
+    const responses = await Promise.allSettled(apiRequests)
 
     this.poolState
       .values()
       .toArray()
       .forEach((p, i) => {
-        p.price0 = results[i] as bigint
-        p.price1 = results[i + this.poolState.size] as bigint
-        this.poolState.set(p.address, p)
+        const response = responses[i]
+        if (response.status === 'fulfilled') {
+          const [error, result] = response.value
+          if (error) {
+            logger.warning(
+              'BrownFiV2 Extractor: Failed to update asset prices',
+              {
+                error: error,
+                url: `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
+              },
+            )
+            return
+          }
+          p.price0 = result.price0
+          p.price1 = result.price1
+          p.updateFeeData = result.updateData
+          this.poolState.set(p.address, p)
+        }
+        if (response.status === 'rejected') {
+          logger.warning('BrownFiV2 Extractor: Failed to update asset prices', {
+            error: response.reason,
+            url: `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
+          })
+          return
+        }
       })
   }
 

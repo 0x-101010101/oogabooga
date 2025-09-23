@@ -29,6 +29,8 @@ export interface BrownFiV2Factory {
   provider: ChainLiquidityProviders<BrownFiV2SupportedChainIds>
   pythBaseEndpoint: string
   pythRetryInterval: number
+  // specific to hyperevm which uses a custom formula to calculate the price
   priceUpdateInterval: number
-  updatePriceOnChain: boolean
+  updatePriceFromApi: boolean
+  brownFiV2BaseEndpoint: string
 }

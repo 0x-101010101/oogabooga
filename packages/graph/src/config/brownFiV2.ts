@@ -18,7 +18,7 @@ export const BROWNFI_ROUTER_V2_ADDRESS: Record<BrownFiV2ChainId, Address> = {
   [ChainId.HYPER_EVM]: '0x0A461D280891167Ee8391f4F0c03EECaa39ae632',
 }
 
-export const BROWNFI_V2_UPDATE_PRICE_ON_CHAIN: Record<
+export const BROWNFI_V2_UPDATE_PRICE_FROM_API: Record<
   BrownFiV2ChainId,
   boolean
 > = {
