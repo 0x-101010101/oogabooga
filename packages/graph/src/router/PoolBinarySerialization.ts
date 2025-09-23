@@ -13,7 +13,10 @@ import {
   BinReadStream,
   BinWriteStream,
 } from '../serializer/BinarySerialization.js'
-import { BalV3StablePoolCore } from '../tines/balv3/index.js'
+import {
+  BalV3StablePoolCore,
+  BalV3WeightedPoolCore,
+} from '../tines/balv3/index.js'
 import { CurveV2RPool } from '../tines/curve/CurveV2RPool.js'
 import {
   BalV2FXPoolCore,
@@ -77,6 +80,7 @@ import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
 import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.js'
+import { BalancerV3WeightedPoolCode } from './pool-codes/balancerV3/BalancerV3WeighredPoolCode.js'
 import {
   BalancerV2ComposableStablePoolCode,
   BalancerV2WeightedPoolCode,
@@ -166,6 +170,7 @@ enum PoolTypeIndex {
   Blueberry = 45,
   BoringVault = 46,
   PBera = 47,
+  BalancerV3Weighted = 48,
 }
 
 const FEE_FRACTIONS = 10_000_000
@@ -1034,6 +1039,34 @@ export function serializePoolsBinary(
         stream.uint24(p.depositGasEstimate)
         stream.address(pc.interactionContract)
         stream.uint8(pc.usesDepositorContract ? 1 : 0)
+      } else if (pc instanceof BalancerV3WeightedPoolCode) {
+        const p = pc.pool
+
+        if (cores.has(p.core.poolAddress)) return
+        cores.add(p.core.poolAddress)
+
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.BalancerV3Weighted)
+        stream.address(p.core.vault)
+        stream.address(p.core.aggregatorRouter)
+        stream.address(p.core.poolAddress)
+        stream.uint24(p.core.tokens.length)
+        p.core.tokens.forEach((t) => {
+          stream.uint24(getValidTokenIndex(t.address))
+        })
+        stream.bigUInt(p.core.fee)
+        stream.uint24(p.core.reserves.length)
+        p.core.reserves.forEach((r) => {
+          stream.bigUInt(r)
+        })
+        stream.uint24(p.core.weights.length)
+        p.core.normalizedWeights.forEach((w) => {
+          stream.bigUInt(w)
+        })
+        stream.uint24(p.core.tokenRates.length)
+        p.core.tokenRates.forEach((r) => {
+          stream.bigUInt(r)
+        })
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1320,6 +1353,16 @@ export function deserializePoolsBinary(
         )
         break
       }
+      case PoolTypeIndex.BalancerV3Weighted:
+        readBalV3WeightedPoolCore(stream, tokensArray)
+          .createRPool()
+          .forEach((p) => {
+            pools[i++] = new BalancerV3WeightedPoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders,
+            )
+          })
+        break
       default:
         throw poolType satisfies never
     }
@@ -2694,6 +2737,53 @@ function readBoringVaultRPool(
   const quoteRate = stream.float64()
   const depositGasEstimate = stream.uint24()
   return new BoringVaultRPool(token0, token1, quoteRate, depositGasEstimate)
+}
+
+function readBalV3WeightedPoolCore(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): BalV3WeightedPoolCore {
+  const vault = stream.address()
+  const aggregatorRouter = stream.address()
+  const poolAddress = stream.address()
+
+  const tokensLength = stream.uint24()
+  const tokens: RToken[] = []
+  for (let i = 0; i < tokensLength; ++i) {
+    tokens.push(tokensArray[stream.uint24()] as RToken)
+  }
+  const fee = stream.bigUInt()
+
+  const reservesLength = stream.uint24()
+  const reserves: bigint[] = []
+  for (let i = 0; i < reservesLength; ++i) {
+    reserves.push(stream.bigUInt())
+  }
+
+  const tokenWeightsLength = stream.uint24()
+  const tokenWeights: bigint[] = []
+  for (let i = 0; i < tokenWeightsLength; ++i) {
+    tokenWeights.push(stream.bigUInt())
+  }
+
+  const tokenRatesLength = stream.uint24()
+  const tokenRates: bigint[] = []
+  for (let i = 0; i < tokenRatesLength; ++i) {
+    tokenRates.push(stream.bigUInt())
+  }
+
+  const core = new BalV3WeightedPoolCore({
+    vault,
+    aggregatorRouter,
+    poolAddress,
+    tokens,
+    fee,
+    reserves,
+    normalizedWeights: tokenWeights,
+    tokenRates,
+  })
+
+  return core
 }
 
 export function comparePoolArrays(

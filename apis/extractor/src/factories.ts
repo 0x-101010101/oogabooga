@@ -33,7 +33,10 @@ import type {
   FactoryWeBera,
   FactoryWoofi,
 } from '@oogabooga/extractor'
-import type { FactoryBalancerV3 } from '@oogabooga/extractor/src/BalancerV3'
+import type {
+  FactoryBalancerV3,
+  FactoryBalancerV3Weighted,
+} from '@oogabooga/extractor/src/BalancerV3'
 import type { FactoryBluebery } from '@oogabooga/extractor/src/Blueberry'
 import type { FactoryLHype } from '@oogabooga/extractor/src/Lhype/types.ts'
 import {
@@ -837,6 +840,16 @@ export function factoryBalancerV3Stable(): FactoryBalancerV3 {
       '0xba0163e18b8b6236d5046841e698f2f2d89bd4bd',
       '0x768e4f8219095d714bc7dcfd60a5ece67d32faf9',
     ],
+  }
+}
+
+export function factoryBalancerV3Weighted(): FactoryBalancerV3Weighted {
+  return {
+    aggregatorRouter: '0x043A2daD730d585C44FB79D2614F295D2d625412',
+    vault: '0xbA1333333333a1BA1108E8412f11850A5C319bA9',
+    provider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].BalancerV3Weighted,
+    subgraphUrl: 'https://api-v3.balancer.fi/',
   }
 }
 

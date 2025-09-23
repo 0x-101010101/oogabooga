@@ -20,6 +20,7 @@ import {
   brownFiV2Factory,
   bullaFactory,
   factoryBalancerV3Stable,
+  factoryBalancerV3Weighted,
   factoryBeradrome,
   factoryBexV2ComposableStable,
   factoryBexV2Weighted,
@@ -241,6 +242,9 @@ export const EXTRACTOR_CONFIG: Record<
       factoryWHLP(),
     ],
     factoryBlueberry: factoryBlueberry(),
+    factoryBalancerV3Weighted: IS_PROD
+      ? undefined
+      : factoryBalancerV3Weighted(),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,

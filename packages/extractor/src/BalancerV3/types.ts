@@ -14,6 +14,7 @@ export enum PoolStatus {
 
 export enum SupportedPoolTypes {
   Stable = 'Stable',
+  Weighted = 'Weighted',
 }
 
 export enum BalancerV3SubgraphPoolType {
@@ -23,15 +24,20 @@ export enum BalancerV3SubgraphPoolType {
   RECLAMM = 'RECLAMM',
 }
 
-export type FactoryBalancerV3 = {
+export type FactoryBalancerV3Base = {
   aggregatorRouter: Address
   vault: Address
   provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>
   subgraphUrl: string
+}
+
+export type FactoryBalancerV3 = FactoryBalancerV3Base & {
   ratesPollingInterval: number
   surgeHookAddress: Address
   allowedPools: Address[] // temporary fix until slippage issues as sorted out
 }
+
+export type FactoryBalancerV3Weighted = FactoryBalancerV3Base
 
 export type PoolCoreMetadata = {
   address: Address
@@ -169,4 +175,22 @@ export const getChainFilterForSubgraph = (
   }
 
   throw new Error(`Unsupported chainId: ${chainId}`)
+}
+
+export type BalV3WeightedPoolState = {
+  vault: `0x${string}`
+  aggregatorRouter: `0x${string}`
+  poolAddress: `0x${string}`
+  tokens: {
+    name: string
+    symbol: string
+    address: `0x${string}`
+    decimals: number
+    chainId?: string | number | undefined
+    tokenId?: string | undefined
+  }[]
+  fee: bigint
+  reserves: bigint[]
+  tokenRates: bigint[]
+  normalizedWeights: bigint[]
 }

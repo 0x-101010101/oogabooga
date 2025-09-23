@@ -96,6 +96,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     WrappedHLP: 'WrappedHLP',
     UpHeavalV3: 'UpHeavalV3',
     UpHeavalV2: 'UpHeavalV2',
+    BalancerV3Weighted: 'BalancerV3Weighted',
   },
 } as const
 

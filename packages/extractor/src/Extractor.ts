@@ -19,7 +19,9 @@ import {
 import {
   BalancerV3ExtractorStablePool,
   type FactoryBalancerV3,
+  type FactoryBalancerV3Weighted,
 } from './BalancerV3'
+import { BalancerV3WeightedExtractor } from './BalancerV3/weighted/BalancerV3WeightedExtractor'
 import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
 import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
 import { BexExtractor, type FactoryBex } from './Bex'
@@ -125,6 +127,7 @@ export type ExtractorConfig = {
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
   factoryBlueberry?: FactoryBluebery
+  factoryBalancerV3Weighted?: FactoryBalancerV3Weighted
   boringVaultFactories?: FactoryBoringVault[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
@@ -194,6 +197,7 @@ export class Extractor {
   extractorBurve?: BurveExtractor
   extractorBlueberry?: BlueberryExtractor
   extractorBoringVault?: BoringVaultExtractor
+  extractorBalancerV3Weighted?: BalancerV3WeightedExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -601,6 +605,15 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryBalancerV3Weighted) {
+      this.extractorBalancerV3Weighted = new BalancerV3WeightedExtractor(
+        this.client,
+        args.factoryBalancerV3Weighted,
+        args.cacheDir,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
     if (args.factoryBurve) {
       this.extractorBurve = new BurveExtractor(
         this.client,
@@ -676,6 +689,7 @@ export class Extractor {
         this.extractorBurve?.start(),
         this.extractorBlueberry?.start(),
         this.extractorBoringVault?.start(),
+        this.extractorBalancerV3Weighted?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -936,6 +950,19 @@ export class Extractor {
         )
         fetching.push(
           this.extractorBalancerV3StablePool.getPoolsBetweenTokenSets(
+            baseUnique,
+            addUnique,
+          ).fetching,
+        )
+      }
+
+      if (this.extractorBalancerV3Weighted) {
+        fetching.push(
+          this.extractorBalancerV3Weighted.getPoolsForTokens(baseUnique)
+            .fetching,
+        )
+        fetching.push(
+          this.extractorBalancerV3Weighted.getPoolsBetweenTokenSets(
             baseUnique,
             addUnique,
           ).fetching,
@@ -1243,6 +1270,16 @@ export class Extractor {
         fetchingAll.push(fetching)
       }
 
+      if (this.extractorBalancerV3Weighted) {
+        const { prefetched, fetching } =
+          this.extractorBalancerV3Weighted.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+        fetchingAll.push(fetching)
+      }
+
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
         .concat(
@@ -1364,6 +1401,8 @@ export class Extractor {
     const poolsBlueberry = this.extractorBlueberry?.getCurrentPoolCodes() ?? []
     const poolsBoringVault =
       this.extractorBoringVault?.getCurrentPoolCodes() ?? []
+    const poolsBalV3Weighted =
+      this.extractorBalancerV3Weighted?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1404,6 +1443,7 @@ export class Extractor {
       .concat(poolsBurve)
       .concat(poolsBlueberry)
       .concat(poolsBoringVault)
+      .concat(poolsBalV3Weighted)
       .filter(this.addPoolLiquidityFilter)
   }
 
@@ -1530,6 +1570,11 @@ export class Extractor {
     if (this.extractorBlueberry && !this.extractorBlueberry.isStarted)
       return false
     if (this.extractorBoringVault && !this.extractorBoringVault.isStarted())
+      return false
+    if (
+      this.extractorBalancerV3Weighted &&
+      !this.extractorBalancerV3Weighted.isStarted()
+    )
       return false
 
     return true
