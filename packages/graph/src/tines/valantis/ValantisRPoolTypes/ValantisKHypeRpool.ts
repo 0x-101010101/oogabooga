@@ -5,13 +5,13 @@ import { ValantisError } from '../error'
 import type { ValantisKHypeState } from '../types'
 
 export class ValantisKHypeRPool extends RPool {
-  readonly cfg: ValantisKHypeState
+  readonly cfg: Omit<ValantisKHypeState, 'isRebaseTokenPool'>
 
   readonly ONE_ETHER = 10n ** 18n
   readonly MAX_SWAP_FEE_IN_BIPS = 10_000n
   readonly numStepsToken0FeeCurve: bigint
 
-  constructor(cfg: ValantisKHypeState) {
+  constructor(cfg: Omit<ValantisKHypeState, 'isRebaseTokenPool'>) {
     super(
       cfg.address,
       cfg.token0,

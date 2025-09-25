@@ -30,6 +30,7 @@ export interface ValantisKHypeState extends BaseValantisPoolState {
   totalSlashing: bigint
   totalRewards: bigint
   totalSupply: bigint
+  isRebaseTokenPool: boolean
 }
 
 export interface ValantisSTHypeState extends BaseValantisPoolState {

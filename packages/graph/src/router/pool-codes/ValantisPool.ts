@@ -22,7 +22,9 @@ export class ValantisPoolCode extends PoolCode<ValantisRPoolType> {
     super(pool, provider, provider)
   }
 
-  static from(state: ValantisKHypeState | ValantisSTHypeState) {
+  static from(
+    state: Omit<ValantisKHypeState, 'isRebaseTokenPool'> | ValantisSTHypeState,
+  ) {
     switch (state.valantisPoolType) {
       case ValantisPoolType.kHype: {
         return new ValantisPoolCode(

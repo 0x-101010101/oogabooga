@@ -77,7 +77,7 @@ export class ValantisKHypeTracker
       this.addVaultFromFactory()
       return 'eventRemoved'
     }
-
+    const reservesBefore = { r0: pool.reserve0, r1: pool.reserve1 }
     if (isAddressEqual(this.factory.stakingAccountant, log.address)) {
       const { args, eventName } = decodeEventLog({
         abi: KHypeEventsAbi,
@@ -132,16 +132,18 @@ export class ValantisKHypeTracker
           pool.reserve0 -= args.amountOut
           pool.reserve1 += args.amountIn
         }
-        // add safety check
-        if (pool.reserve0 < 0n || pool.reserve1 < 0n) {
-          logger.error(
-            `Valantis KHype error, pool: ${pool.address} log Addr: ${log.address} reservesBefore: ${reservesBefore} reservesAfter: ${{ r0: pool.reserve0, r1: pool.reserve1 }}`,
-          )
-          this.fetchReservesOnChain(pool)
-          return 'eventKnown'
-        }
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
+        return this.reservesUpdateCheck(pool, reservesBefore)
+      }
+      if (eventName === 'DepositLiquidity') {
+        pool.reserve0 = pool.reserve0 + args.amount0
+        pool.reserve1 = pool.reserve1 + args.amount1
+        return this.reservesUpdateCheck(pool, reservesBefore)
+      }
+      if (eventName === 'WithdrawLiquidity') {
+        const reservesBefore = { r0: pool.reserve0, r1: pool.reserve1 }
+        if (!pool.isRebaseTokenPool) pool.reserve0 -= args.amount0
+        if (!pool.isRebaseTokenPool) pool.reserve1 -= args.amount1
+        return this.reservesUpdateCheck(pool, reservesBefore)
       }
     }
     return 'eventUnknown'
@@ -160,6 +162,7 @@ export class ValantisKHypeTracker
       totalSlashing,
       totalRewards,
       totalSupply,
+      isRebaseTokenPool,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
@@ -218,6 +221,11 @@ export class ValantisKHypeTracker
           abi: erc20Abi,
           functionName: 'totalSupply',
         },
+        {
+          address: this.factory.sovereignPool,
+          abi: valantisSoverignPoolAbi,
+          functionName: 'isRebaseTokenPool',
+        },
       ],
     })
 
@@ -243,6 +251,7 @@ export class ValantisKHypeTracker
       totalSlashing,
       totalRewards,
       totalSupply,
+      isRebaseTokenPool,
     })
   }
 
@@ -270,5 +279,23 @@ export class ValantisKHypeTracker
 
   private getPoolCode(pool: ValantisKHypeState): ValantisPoolCode {
     return ValantisPoolCode.from(pool)
+  }
+
+  private reservesUpdateCheck(
+    pool: ValantisKHypeState,
+    reservesBefore: {
+      r0: bigint
+      r1: bigint
+    },
+  ): EventType {
+    if (pool.reserve0 < 0n || pool.reserve1 < 0n) {
+      logger.error(
+        `Valantis KHype error, pool: ${pool.address} log Addr: ${pool.address} reservesBefore: ${reservesBefore} reservesAfter: ${{ r0: pool.reserve0, r1: pool.reserve1 }}`,
+      )
+      this.fetchReservesOnChain(pool)
+      return 'eventKnown'
+    }
+    this.pools.set(pool.address, pool)
+    return 'eventKnown'
   }
 }

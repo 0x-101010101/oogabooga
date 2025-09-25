@@ -9,6 +9,14 @@ export const ValantisSoverignPoolEventsAbi = [
     abi: valantisSoverignPoolAbi,
     name: 'Swap',
   }),
+  getAbiItem({
+    abi: valantisSoverignPoolAbi,
+    name: 'DepositLiquidity',
+  }),
+  getAbiItem({
+    abi: valantisSoverignPoolAbi,
+    name: 'WithdrawLiquidity',
+  }),
 ]
 
 export const ValantisStexAMMEventsAbi = [
