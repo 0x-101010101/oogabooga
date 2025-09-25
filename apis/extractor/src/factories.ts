@@ -169,7 +169,7 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     updatePriceFromApi: BROWNFI_V2_UPDATE_PRICE_FROM_API[chainId],
-    brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io/prices',
+    brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io',
   } as const
 }
 

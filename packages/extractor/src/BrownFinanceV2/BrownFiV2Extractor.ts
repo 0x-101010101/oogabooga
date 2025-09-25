@@ -24,7 +24,7 @@ import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
 import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
-import { BrownFiV2PriceDataSchema } from './schema.js'
+import { BrownFiV2PoolSchema } from './schema.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'
 
 const IS_DEV = process.env.NODE_ENV === 'development'
@@ -194,50 +194,35 @@ export class BrownFiV2Extractor {
   }
 
   private async updateAssetPricesFromApi() {
-    const apiRequests = this.poolState
-      .values()
-      .toArray()
-      .map((p) =>
-        reliableFetchJson(
-          BrownFiV2PriceDataSchema,
-          new Request(
-            `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
-          ),
-        ),
-      )
+    const [error, pools] = await reliableFetchJson(
+      BrownFiV2PoolSchema,
+      new Request(
+        `${this.factory.brownFiV2BaseEndpoint}/pools?chainId=${this.chainId}`,
+      ),
+    )
 
-    const responses = await Promise.allSettled(apiRequests)
-
-    this.poolState
-      .values()
-      .toArray()
-      .forEach((p, i) => {
-        const response = responses[i]
-        if (response.status === 'fulfilled') {
-          const [error, result] = response.value
-          if (error) {
-            logger.warning(
-              'BrownFiV2 Extractor: Failed to update asset prices',
-              {
-                error: error,
-                url: `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
-              },
-            )
-            return
-          }
-          p.price0 = result.price0
-          p.price1 = result.price1
-          p.updateFeeData = result.updateData
-          this.poolState.set(p.address, p)
-        }
-        if (response.status === 'rejected') {
-          logger.warning('BrownFiV2 Extractor: Failed to update asset prices', {
-            error: response.reason,
-            url: `${this.factory.brownFiV2BaseEndpoint}?chainId=${this.chainId}&tokenA=${p.token0.address}&tokenB=${p.token1.address}`,
-          })
-          return
-        }
+    if (error) {
+      logger.warning('BrownFiV2 Extractor: Failed to update asset prices', {
+        error: error,
+        url: `${this.factory.brownFiV2BaseEndpoint}/pools?chainId=${this.chainId}`,
       })
+      return
+    }
+
+    for (const pool of pools) {
+      const poolTracker = this.poolState.get(pool.address)
+      if (!poolTracker) {
+        logger.warning('BrownFiV2 Extractor: Pool not found', {
+          address: pool.address,
+        })
+        continue
+      }
+
+      poolTracker.price0 = pool.price0
+      poolTracker.price1 = pool.price1
+      // poolTracker.updateFeeData = pool.updateData
+      this.poolState.set(poolTracker.address, poolTracker)
+    }
   }
 
   private processLog(log: Log): EventType {
