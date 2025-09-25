@@ -62,7 +62,7 @@ export function getValidatedChainId<T extends ChainId = ChainId>(
 }
 
 export const TokenDecimalThresholds: Readonly<Record<number, bigint>> = {
-  [18]: parseUnits('1', 6),
+  [18]: parseUnits('1', 9),
   [8]: parseUnits('0.1', 2),
   [6]: parseUnits('0.1', 2),
 }
@@ -78,5 +78,7 @@ export const poolReservesFilter = ({ pool }: PoolCode): boolean => {
   const min0 = thresholdFor(token0.decimals)
   const min1 = thresholdFor(token1.decimals)
 
-  return reserve0 > min0 && reserve1 > min1
+  // keep pools if there is liquidity on one side as to
+  // not block pools where swaps are possible on side of the pool
+  return reserve0 > min0 || reserve1 > min1
 }
