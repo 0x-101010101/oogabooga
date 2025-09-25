@@ -13,6 +13,7 @@ import { WeightedPoolFactoryAbi } from './abis/WeightedPoolFactory'
 export const getConfig = (
   berachainRpc: HttpTransport,
   hyperliquidRpc: HttpTransport,
+  botanixRpc: HttpTransport,
 ) => {
   return createConfig({
     ordering: 'multichain',
@@ -24,6 +25,10 @@ export const getConfig = (
       hyperliquid: {
         id: 999,
         rpc: hyperliquidRpc,
+      },
+      botanix: {
+        id: 3637,
+        rpc: botanixRpc,
       },
     },
     contracts: {
@@ -116,6 +121,11 @@ export const getConfig = (
             ],
             startBlock: 11648,
           },
+          botanix: {
+            // bitzy
+            address: ['0xa8C00286d8d37131c1d033dEeE2F754148932800'],
+            startBlock: 186643,
+          },
         },
       },
       KittenSwapV3Factory: {
@@ -149,6 +159,11 @@ export const getConfig = (
               '0x41ba59415eC75AC4242dd157F2a7A282F1e75652', // HxFinance
             ],
             startBlock: 11648,
+          },
+          botanix: {
+            // arch
+            address: ['0x57Fd247Ce7922067710452923806F52F4b1c2D34'],
+            startBlock: 674333,
           },
         },
       },
