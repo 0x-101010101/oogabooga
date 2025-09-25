@@ -121,9 +121,7 @@ export class BrownFiV2Extractor {
         blockNumber: await this.client.getBlockNumber(),
       })
     }
-    if (this.factory.updatePriceFromApi) {
-      this.priceWatcher.addCallback(this.handlePriceUpdate)
-    }
+    this.priceWatcher.addCallback(this.handlePriceUpdate)
 
     if (this.factory.updatePriceFromApi) {
       // start a price updater loop
