@@ -912,6 +912,30 @@ export function factoryUpHeavalV2(): FactoryV2 {
   }
 }
 
+export function factoryUltrasoundV3(): FactoryV3 {
+  return {
+    address: '0xD883a0B7889475d362CEA8fDf588266a3da554A1',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UltrasolidV3,
+    deploymentConfig: {
+      kind: 'standard',
+      initCodeHash: '0x',
+    },
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
+export function factoryUltrasoundV2(): FactoryV2 {
+  return {
+    address: '0x2658665492d0394E86d50d55050453127A28C09b',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].UltrasolidV2,
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
 export function factoryHyperWave(): FactoryBoringVault {
   return {
     teller: '0x70cb1a1888aFee738344Dd879d818E1f369b3Dd5',
