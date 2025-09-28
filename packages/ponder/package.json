@@ -10,7 +10,7 @@
   "dependencies": {
     "drizzle-orm": "0.41.0",
     "ponder": "0.12.22",
-    "viem": "2.37.5"
+    "viem": "2.37.9"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

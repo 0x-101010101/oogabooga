@@ -19,6 +19,6 @@
     "@oogabooga/graph": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/router": "workspace:*",
-    "viem": "2.37.5"
+    "viem": "2.37.9"
   }
 }
