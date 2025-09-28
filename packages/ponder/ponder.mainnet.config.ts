@@ -118,6 +118,7 @@ export const getConfig = (
               '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E', // ProjectX
               '0xA87c8308722237F6442Ef4762B7287afB84fB191', // Ramses
               '0x2566163ea012C9E67c1C7080e0a073f20B548030', // UpHeaval
+              '0xD883a0B7889475d362CEA8fDf588266a3da554A1', // UltraSolidV3
             ],
             startBlock: 11648,
           },
