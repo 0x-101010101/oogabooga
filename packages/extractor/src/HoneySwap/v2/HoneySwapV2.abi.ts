@@ -1,4 +1,5 @@
-import { parseAbiItem } from 'viem'
+import { getAbiItem } from 'viem'
+import { HoneySwapV2FactoryAbi } from './abi'
 
 export enum HoneyV2FactoryEvents {
   VAULT_CREATED = 'VaultCreated',
@@ -31,86 +32,53 @@ export enum HoneyV2FactoryFunctions {
   REFERENCE_COLLATERAL = 'referenceCollateral',
 }
 
-export const HoneyV2EventsToAbiMap = {
-  [HoneyV2FactoryEvents.VAULT_CREATED]: parseAbiItem(
-    'event VaultCreated(address indexed vault, address indexed asset)',
-  ),
-  [HoneyV2FactoryEvents.HONEY_MINTED]: parseAbiItem(
-    'event HoneyMinted(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 mintAmount)',
-  ),
-  [HoneyV2FactoryEvents.HONEY_REDEEMED]: parseAbiItem(
-    'event HoneyRedeemed(address indexed from, address indexed to, address indexed asset, uint256 assetAmount, uint256 redeemAmount)',
-  ),
-  [HoneyV2FactoryEvents.MINT_RATE_SET]: parseAbiItem(
-    'event MintRateSet(address indexed asset, uint256 rate)',
-  ),
-  [HoneyV2FactoryEvents.REDEEM_RATE_SET]: parseAbiItem(
-    'event RedeemRateSet(address indexed asset, uint256 rate)',
-  ),
-  [HoneyV2FactoryEvents.LIQUIDATED]: parseAbiItem(
-    'event Liquidated(address badAsset, address goodAsset, uint256 amount, address sender)',
-  ),
-  [HoneyV2FactoryEvents.RECAPITALIZED]: parseAbiItem(
-    'event Recapitalized(address asset, uint256 amount, address sender)',
-  ),
-  [HoneyV2FactoryEvents.BASKET_MODE_FORCED]: parseAbiItem(
-    'event BasketModeForced(bool forced)',
-  ),
-  [HoneyV2FactoryEvents.COLLATERAL_ASSET_STATUS_SET]: parseAbiItem(
-    'event CollateralAssetStatusSet(address indexed asset, bool isBadCollateral)',
-  ),
-  [HoneyV2FactoryEvents.DEPEG_OFFSETS_SET]: parseAbiItem(
-    'event DepegOffsetsSet(address asset, uint256 lowerOffset, uint256 upperOffset)',
-  ),
-  [HoneyV2FactoryEvents.REFERENCE_COLLATERAL_SET]: parseAbiItem(
-    'event ReferenceCollateralSet(address old, address asset)',
-  ),
-  [HoneyV2FactoryEvents.GLOBAL_CAP_SET]: parseAbiItem(
-    'event GlobalCapSet(uint256 globalCap)',
-  ),
-}
-
-export const HoneyV2FnsToAbiMap = {
-  [HoneyV2FactoryFunctions.REGISTERED_ASSETS]: parseAbiItem(
-    'function registeredAssets(uint256 index) returns (address)',
-  ),
-  [HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS]: parseAbiItem(
-    'function numRegisteredAssets() returns (uint256)',
-  ),
-  [HoneyV2FactoryFunctions.MINT_RATES]: parseAbiItem(
-    'function mintRates(address asset) returns (uint256)',
-  ),
-  [HoneyV2FactoryFunctions.REDEEM_RATES]: parseAbiItem(
-    'function redeemRates(address asset) returns (uint256)',
-  ),
-  [HoneyV2FactoryFunctions.VAULTS]: parseAbiItem(
-    'function vaults(address asset) returns (address)',
-  ),
-  [HoneyV2FactoryFunctions.FORCED_BASKET_MODE]: parseAbiItem(
-    'function forcedBasketMode() returns (bool)',
-  ),
-  [HoneyV2FactoryFunctions.IS_BASKET_MODE_ENABLED]: parseAbiItem(
-    'function isBasketModeEnabled(bool isMint) returns (bool basketMode)',
-  ),
-  [HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET]: parseAbiItem(
-    'function isBadCollateralAsset(address asset) returns (bool badCollateral)',
-  ),
-  [HoneyV2FactoryFunctions.GET_WEIGHTS]: parseAbiItem(
-    'function getWeights() returns (uint256[] memory w)',
-  ),
-  [HoneyV2FactoryFunctions.COLLECTED_FEES]: parseAbiItem(
-    'function collectedFees(address receiver, address asset) returns (uint256)',
-  ),
-  [HoneyV2FactoryFunctions.GLOBAL_CAP]: parseAbiItem(
-    'function globalCap() returns (uint256)',
-  ),
-  [HoneyV2FactoryFunctions.RELATIVE_CAP]: parseAbiItem(
-    'function relativeCap(address asset) returns (uint256 limit)',
-  ),
-  [HoneyV2FactoryFunctions.REFERENCE_COLLATERAL]: parseAbiItem(
-    'function referenceCollateral() returns (address)',
-  ),
-}
-
-export const honeyV2FactoryAbi = Object.values(HoneyV2FnsToAbiMap)
-export const honeyV2EventsAbi = Object.values(HoneyV2EventsToAbiMap)
+export const honeyV2EventsAbi = [
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'VaultCreated',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'HoneyMinted',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'HoneyRedeemed',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'MintRateSet',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'RedeemRateSet',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'Liquidated',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'Recapitalized',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'BasketModeForced',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'CollateralAssetStatusSet',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'ReferenceCollateralSet',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'GlobalCapSet',
+  }),
+  getAbiItem({
+    abi: HoneySwapV2FactoryAbi,
+    name: 'DepegOffsetsSet',
+  }),
+]

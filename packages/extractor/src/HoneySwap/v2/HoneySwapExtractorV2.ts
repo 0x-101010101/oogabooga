@@ -32,6 +32,7 @@ import type {
   HoneySwapV2PoolState,
   HoneySwapV2State,
 } from '../types.js'
+import { HoneySwapV2FactoryAbi } from './abi/HoneySwapV2FactoryAbi.js'
 import {
   HoneyV2PriceFunctions,
   honeyPriceFeedAbi,
@@ -39,9 +40,7 @@ import {
 import {
   HoneyV2FactoryEvents,
   HoneyV2FactoryFunctions,
-  HoneyV2FnsToAbiMap,
   honeyV2EventsAbi,
-  honeyV2FactoryAbi,
 } from './HoneySwapV2.abi.js'
 import {
   getSlotForHoneySwapFeesMap,
@@ -291,10 +290,10 @@ export class HoneySwapExtractorV2 {
       }
       case HoneyV2FactoryEvents.DEPEG_OFFSETS_SET: {
         const asset = args.asset.toLowerCase() as Address
-        this.assetLowerPegOffsets.set(asset, Number(args.lowerOffset))
-        this.assetUpperPegOffsets.set(asset, Number(args.lowerOffset))
+        this.assetLowerPegOffsets.set(asset, Number(args.lower))
+        this.assetUpperPegOffsets.set(asset, Number(args.upper))
         logger.info(
-          `HoneySwapV2: pegs offsets set ${args.asset}  ${args.lowerOffset} ${args.lowerOffset}`,
+          `HoneySwapV2: pegs offsets set ${args.asset}  ${args.lower} ${args.upper}`,
         )
         return 'eventKnown'
       }
@@ -319,13 +318,13 @@ export class HoneySwapExtractorV2 {
         contracts: [
           {
             address: this.factory.honeyFactory,
-            abi: honeyV2FactoryAbi,
+            abi: HoneySwapV2FactoryAbi,
             functionName: 'isBasketModeEnabled',
             args: [true],
           },
           {
             address: this.factory.honeyFactory,
-            abi: honeyV2FactoryAbi,
+            abi: HoneySwapV2FactoryAbi,
             functionName: 'isBasketModeEnabled',
             args: [false],
           },
@@ -376,7 +375,7 @@ export class HoneySwapExtractorV2 {
       const { returnValue: numAssets } =
         await this.multiCallAggregator.call<bigint>(
           this.factory.honeyFactory,
-          honeyV2FactoryAbi,
+          HoneySwapV2FactoryAbi,
           HoneyV2FactoryFunctions.NUM_REGISTERED_ASSETS,
         )
 
@@ -384,7 +383,7 @@ export class HoneySwapExtractorV2 {
         allowFailure: false,
         contracts: [...Array(Number(numAssets)).keys()].map((idx) => ({
           address: this.factory.honeyFactory,
-          abi: [HoneyV2FnsToAbiMap.registeredAssets],
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.REGISTERED_ASSETS,
           args: [idx],
         })),
@@ -395,7 +394,7 @@ export class HoneySwapExtractorV2 {
         allowFailure: false,
         contracts: registeredAssets.map((asset) => ({
           address: this.factory.honeyFactory,
-          abi: [HoneyV2FnsToAbiMap.vaults],
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.VAULTS,
           args: [asset],
         })),
@@ -415,7 +414,7 @@ export class HoneySwapExtractorV2 {
         allowFailure: false,
         contracts: registeredAssets.map((asset) => ({
           address: this.factory.honeyFactory,
-          abi: [HoneyV2FnsToAbiMap.mintRates],
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.MINT_RATES,
           args: [asset],
         })),
@@ -425,7 +424,7 @@ export class HoneySwapExtractorV2 {
         allowFailure: false,
         contracts: registeredAssets.map((asset) => ({
           address: this.factory.honeyFactory,
-          abi: [HoneyV2FnsToAbiMap.redeemRates],
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.REDEEM_RATES,
           args: [asset],
         })),
@@ -434,7 +433,7 @@ export class HoneySwapExtractorV2 {
       this.forcedBasketMode =
         await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
-          abi: honeyV2FactoryAbi,
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.FORCED_BASKET_MODE,
           args: [],
         })
@@ -443,7 +442,7 @@ export class HoneySwapExtractorV2 {
         allowFailure: false,
         contracts: registeredAssets.map((asset) => ({
           address: this.factory.honeyFactory,
-          abi: [HoneyV2FnsToAbiMap.isBadCollateralAsset],
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.IS_BAD_COLLATERAL_ASSET,
           args: [asset],
         })),
@@ -462,7 +461,7 @@ export class HoneySwapExtractorV2 {
       const referenceCollateral =
         await this.multiCallAggregator.client.readContract({
           address: this.factory.honeyFactory,
-          abi: honeyV2FactoryAbi,
+          abi: HoneySwapV2FactoryAbi,
           functionName: HoneyV2FactoryFunctions.REFERENCE_COLLATERAL,
           args: [],
         })
@@ -470,7 +469,7 @@ export class HoneySwapExtractorV2 {
       this.referenceCollateral = getAddress(referenceCollateral)
       this.globalCap = await this.multiCallAggregator.client.readContract({
         address: this.factory.honeyFactory,
-        abi: honeyV2FactoryAbi,
+        abi: HoneySwapV2FactoryAbi,
         functionName: HoneyV2FactoryFunctions.GLOBAL_CAP,
         args: [],
       })
@@ -797,14 +796,14 @@ export class HoneySwapExtractorV2 {
       allowFailure: false,
       contracts: this.registeredAssets.map((asset) => ({
         address: this.factory.honeyFactory,
-        abi: [HoneyV2FnsToAbiMap.relativeCap],
+        abi: HoneySwapV2FactoryAbi,
         functionName: HoneyV2FactoryFunctions.RELATIVE_CAP,
         args: [asset],
       })),
     })
     this.assetWeights = await this.multiCallAggregator.client.readContract({
       address: this.factory.honeyFactory,
-      abi: honeyV2FactoryAbi,
+      abi: HoneySwapV2FactoryAbi,
       functionName: HoneyV2FactoryFunctions.GET_WEIGHTS,
       args: [],
     })
