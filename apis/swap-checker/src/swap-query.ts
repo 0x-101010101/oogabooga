@@ -119,7 +119,7 @@ export async function extractorInsightsQuery(
   }
 
   // TO-DO filter pools faster
-  const filteredInsights = Object.values(insightsQuery.data)
+  const filteredInsights = Object.values(insightsQuery.data.poolCodes)
     .flat()
     .filter((p) => routedPools.includes(p.pool.address))
 

@@ -6,8 +6,13 @@ import { extractor } from '../../extractor'
 
 export const extractorInsights = new Elysia()
   .get('/extractor-insights', () => {
-    const poolCodes = extractor.getCurrentPoolCodes()
-    return _.group(poolCodes, ({ liquidityProvider }) => liquidityProvider)
+    const rawPools = extractor.getCurrentPoolCodes()
+    const blockNumber = extractor.logFilter.lastProcessedBlock
+    const poolCodes = _.group(
+      rawPools,
+      ({ liquidityProvider }) => liquidityProvider,
+    )
+    return { blockNumber, poolCodes }
   })
   .get(
     '/provider-insights',
@@ -15,12 +20,14 @@ export const extractorInsights = new Elysia()
       if (!providers || providers.length === 0) {
         return error(400, 'At least one provider must be specified')
       }
-      return _.group(
+      const blockNumber = extractor.logFilter.lastProcessedBlock
+      const poolCodes = _.group(
         extractor.getCurrentPoolCodes().filter((poolCode) => {
           return (providers as string[]).includes(poolCode.liquidityProvider) // todo needs to change extractor typing to fully support this
         }),
         ({ liquidityProvider }) => liquidityProvider,
       )
+      return { blockNumber, poolCodes }
     },
     {
       query: t.Object({
