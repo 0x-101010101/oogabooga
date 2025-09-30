@@ -452,7 +452,7 @@ export const twap = new Elysia()
           // retry if too soon after txnHash is generated (which can happen)
           const [retryError, _] = await safeReliableTry(
             async () => twapService.indexTransaction(txHash, chainId),
-            { times: 3, delay: 1000 },
+            { times: 5, delay: 2000 },
           )
 
           if (retryError) {
