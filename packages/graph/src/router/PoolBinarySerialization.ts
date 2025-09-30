@@ -7,7 +7,10 @@ import {
   type BrownFiV2ChainId,
   isSupportedBrownFiV2Chainid,
 } from '../config/brownFiV2.js'
-import type { ValantisV2ChainId } from '../config/index.js'
+import type {
+  NablaSupportedChainIds,
+  ValantisV2ChainId,
+} from '../config/index.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -1263,7 +1266,10 @@ export function deserializePoolsBinary(
         readNablaPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new NablaPoolCode(p)
+            pools[i++] = new NablaPoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<NablaSupportedChainIds>,
+            )
           })
         break
       case PoolTypeIndex.Valantis:

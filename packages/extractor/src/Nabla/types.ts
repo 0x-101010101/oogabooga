@@ -1,16 +1,13 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph/chain'
+import type { ChainLiquidityProviders } from '@oogabooga/graph'
+import type { NablaSupportedChainIds } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
-
-export const NablaSupportedChainIds = [ChainId.BERACHAIN] as const
-
-export type NablaSupportedChainIds = (typeof NablaSupportedChainIds)[number]
 
 export type FactoryNabla = {
   portal: Address
-  pythOracleEndpoint: string
-  pythPollingInterval: number
+  pricesPollingInterval: number
+  liquidityProvider: ChainLiquidityProviders<NablaSupportedChainIds>
 }
 
 export const PriceFeedUpdateSchema = z.object({

@@ -43,25 +43,6 @@ export const NablaOracleAbi = [
     inputs: [
       {
         name: '_asset',
-        type: 'string',
-        internalType: 'string',
-      },
-    ],
-    outputs: [
-      {
-        name: 'assetPrice_',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    name: 'getAssetPrice',
-    inputs: [
-      {
-        name: '_asset',
         type: 'address',
         internalType: 'address',
       },

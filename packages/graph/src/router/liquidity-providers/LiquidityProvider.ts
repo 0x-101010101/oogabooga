@@ -99,6 +99,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     BalancerV3Weighted: 'BalancerV3Weighted',
     UltrasolidV3: 'UltrasolidV3',
     UltrasolidV2: 'UltrasolidV2',
+    Nabla: 'Nabla',
   },
 } as const
 

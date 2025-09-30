@@ -1,5 +1,6 @@
 import {
   AddressMap,
+  loopInterval,
   multicallWithBlock,
   type SafePromise,
   safeError,
@@ -7,7 +8,12 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { containsToken, NablaPoolCode, type Token } from '@oogabooga/graph'
+import {
+  ChainId,
+  containsToken,
+  NablaPoolCode,
+  type Token,
+} from '@oogabooga/graph'
 import { NablaPoolCore, type NablaPoolState } from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
 import {
@@ -21,7 +27,7 @@ import {
 } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../'
 import { MemoryProfiler } from '../MemoryProfiler'
-
+import { NablaOracleAbi } from './abis'
 import {
   NablaCurveAbiItems,
   NablaEvents,
@@ -189,6 +195,69 @@ export class NablaExtractor {
     return eventType
   }
 
+  startPollingRates() {
+    loopInterval(async () => {
+      if (!this.started) return
+      await this.pollPrices()
+    }, this.factory.pricesPollingInterval)
+  }
+
+  private async pollPrices() {
+    const assetToOracle = new AddressMap<Address>()
+    for (const p of this.pools.values()) {
+      const asset = p.asset.address
+      if (!assetToOracle.has(asset)) assetToOracle.set(asset, p.oracle)
+    }
+
+    const uniqueAssets = Array.from(assetToOracle.keys())
+    if (uniqueAssets.length === 0) return
+
+    const [err, result] = await safeReliableTry(() =>
+      multicallWithBlock(this.client, {
+        allowFailure: false,
+        contracts: uniqueAssets.map(
+          (asset) =>
+            ({
+              address: assetToOracle.get(asset)!,
+              abi: NablaOracleAbi,
+              functionName: 'getAssetPrice',
+              args: [asset],
+            }) as const,
+        ),
+      }),
+    )
+
+    if (err) {
+      logger.error(`${this.logPrefix} Failed to fetch oracle prices`, err)
+      return
+    }
+
+    const nowTs = Math.floor(Date.now() / 1000)
+    const priceMap = new AddressMap<bigint>()
+    uniqueAssets.forEach((asset, idx) => {
+      const price = result.results[idx]
+      if (price !== undefined) {
+        priceMap.set(asset, price)
+      }
+    })
+
+    for (const [poolAddr, pool] of this.pools.entries()) {
+      const price = priceMap.get(pool.asset.address)
+      if (
+        price !== undefined &&
+        price !== pool.oraclePrice &&
+        pool.latestSnapshotBlock < result.blockNumber
+      ) {
+        this.pools.set(poolAddr, {
+          ...pool,
+          latestSnapshotBlock: Number(result.blockNumber),
+          oraclePrice: price,
+          oraclePricePublishTime: nowTs,
+        })
+      }
+    }
+  }
+
   private async updateNablaState() {
     const [err, onChainData] = await this.queryOnChainData()
 
@@ -216,6 +285,8 @@ export class NablaExtractor {
         performance.now() - startTime,
       )}ms) `,
     )
+
+    if (this.client.chain?.id === ChainId.HYPER_EVM) this.startPollingRates() // hyper evm oracles don't emit events
   }
 
   private async queryOnChainData(): SafePromise<
@@ -567,7 +638,10 @@ export class NablaExtractor {
 
     return poolCore
       .createRPool()
-      .map((nablaRPool) => new NablaPoolCode(nablaRPool))
+      .map(
+        (nablaRPool) =>
+          new NablaPoolCode(nablaRPool, this.factory.liquidityProvider),
+      )
   }
 
   isStarted(): boolean {

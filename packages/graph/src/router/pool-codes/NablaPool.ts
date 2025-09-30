@@ -5,22 +5,24 @@ import {
   encodePacked,
   type Hex,
 } from 'viem'
-import { ChainId } from '../../chain/index.js'
+import type { NablaSupportedChainIds } from '../../config/nabla.js'
 import type { MultiRoute, RouteLeg } from '../../tines/index.js'
 import type { NablaRPool } from '../../tines/nabla/NablaRPool.js'
 import { SplitByteStream } from '../ByteStreamSplitter.js'
-import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
-
-// Nabla is only available on BERACHAIN chains
-type NablaChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class NablaPoolCode extends PoolCode<NablaRPool, NablaChainId> {
-  constructor(pool: NablaRPool) {
+export class NablaPoolCode extends PoolCode<
+  NablaRPool,
+  NablaSupportedChainIds
+> {
+  constructor(
+    pool: NablaRPool,
+    liquidityProvider: ChainLiquidityProviders<NablaSupportedChainIds>,
+  ) {
     super(
       pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Nabla,
-      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Nabla} ${(pool?.fee || 0) * 100}%`,
+      liquidityProvider,
+      `${liquidityProvider} ${(pool?.fee || 0) * 100}%`,
     )
   }
 

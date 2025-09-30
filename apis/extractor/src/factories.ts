@@ -109,6 +109,8 @@ import {
   MARGINAL_FACTORY_ADDRESS,
   MARGINAL_SUBGRAPH_URL,
   type MarginalSupportedChainId,
+  NABLA_PORTAL_ADDRESS,
+  type NablaSupportedChainIds,
   OB_EXECUTOR_ADDRESS,
   OB_READER_ADDRESS,
   OBRIC_REGISTRY_ADDRESS,
@@ -429,11 +431,11 @@ export function factoryStaticPoolsHyperEvm(): FactoryStaticPool {
   }
 }
 
-export function factoryNabla(): FactoryNabla {
+export function factoryNabla(chainId: NablaSupportedChainIds): FactoryNabla {
   return {
-    portal: '0x1F917Fe724F186a1fFA7744A73afed18C335b9eC' satisfies Address,
-    pythOracleEndpoint: 'https://antenna.nabla.fi/v1/updates/price/latest',
-    pythPollingInterval: 100,
+    portal: NABLA_PORTAL_ADDRESS[chainId],
+    pricesPollingInterval: 5_000,
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Nabla,
   }
 }
 
