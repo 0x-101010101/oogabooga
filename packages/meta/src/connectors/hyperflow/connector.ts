@@ -29,6 +29,8 @@ export class HyperflowConnector implements AggregatorConnector {
         ? NATIVE_TOKEN_ADDRESS
         : tokenOut,
       amountIn: amount.toString(),
+      gasInclude: 'true',
+      source: 'oogabooga',
       receiver: to,
     })
 
@@ -40,6 +42,7 @@ export class HyperflowConnector implements AggregatorConnector {
       new Request(requestUrl, {
         headers: {
           Accept: 'application/json',
+          'x-api-key': 'oogabooga',
         },
       }),
       undefined,
