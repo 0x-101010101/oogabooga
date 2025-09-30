@@ -425,6 +425,7 @@ export const formatLPName = (name: string): string => {
   if (name === 'YBera') return 'yBera'
   if (name === 'CurveStableNG') return 'Curve Stable NG'
   if (name === 'sWBera') return 'sWBERA'
+  if (name === 'stpBERA') return 'stpBERA'
   if (name === 'STHype') return 'stHYPE'
   if (name === 'Khype') return 'kHYPE'
   if (name === 'ValantisKhype') return 'Valantis kHYPE'

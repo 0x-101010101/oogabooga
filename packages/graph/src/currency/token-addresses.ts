@@ -120,6 +120,10 @@ export const SWBERA_ADDRESS = {
   [ChainId.BERACHAIN]: '0x118D2cEeE9785eaf70C15Cd74CD84c9f8c3EeC9a',
 } as const
 
+export const STPBERA_ADDRESS = {
+  [ChainId.BERACHAIN]: '0xE3e61dBb030998110b91c0D1de8215DB761F52c6',
+} as const
+
 export const eWBERA4_ADDRESS = {
   [ChainId.BERACHAIN]: '0xCaa70d2aa873Ef057980844e18D9a9560bdfFcC0',
 } as const
