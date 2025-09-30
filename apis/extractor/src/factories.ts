@@ -684,6 +684,7 @@ export function factoryValantisStHype(): FactoryValantisSTHype {
     sovereignPool: VALANTIS_STEX_SOVERIGN_POOL_ADDRESS[ChainId.HYPER_EVM],
     withdrawalModule: VALANTIS_WITHDRAWAL_MODULE_ADDRESS[ChainId.HYPER_EVM],
     feeModule: VALANTIS_SWAP_FEE_MODULE_ADDRESS[ChainId.HYPER_EVM],
+    supplyUpdateInterval: 30000,
   }
 }
 
@@ -697,6 +698,7 @@ export function factoryValantisKHype(): FactoryValantisKHype {
     stakingAccountant: KHYPE_STAKING_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     vaultAsset: KHYPE_ADDRESS[ChainId.HYPER_EVM],
+    supplyUpdateInterval: 30000,
   }
 }
 
@@ -791,6 +793,7 @@ export function factoryKHype(): FactoryKHype {
     validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     khype: K_HYPE[ChainId.HYPER_EVM].address,
     whype: WNATIVE_ADDRESS[ChainId.HYPER_EVM],
+    supplyUpdateInterval: 30000,
   }
 }
 

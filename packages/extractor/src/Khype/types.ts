@@ -6,6 +6,7 @@ export type FactoryKHype = {
   validatorManager: Address
   khype: Address
   whype: Address
+  supplyUpdateInterval: number
 }
 
 export type KhypePoolState = {

@@ -17,6 +17,7 @@ export interface FactoryValantisBase {
   sovereignPool: Address
   feeModule: Address
   withdrawalModule: Address
+  supplyUpdateInterval: number
 }
 
 export interface FactoryValantisKHype extends FactoryValantisBase {

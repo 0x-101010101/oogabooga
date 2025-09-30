@@ -1,4 +1,4 @@
-import { AddressMap } from '@oogabooga/core'
+import { AddressMap, loopInterval } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { ValantisPoolCode } from '@oogabooga/graph'
 import {
@@ -57,6 +57,22 @@ export class ValantisKHypeTracker
           .join(', ')})`,
       )
     })
+
+    loopInterval(async () => {
+      const kHype = this.factory.sovereignPool
+      const pool = this.pools.get(kHype)
+      if (!pool) return
+
+      const totalSupply = await this.client.readContract({
+        address: this.factory.vaultAsset,
+        abi: erc20Abi,
+        functionName: 'totalSupply',
+      })
+
+      if (pool.totalSupply === totalSupply) return
+      pool.totalSupply = totalSupply
+      this.pools.set(kHype, pool)
+    }, this.factory.supplyUpdateInterval)
   }
 
   async start() {

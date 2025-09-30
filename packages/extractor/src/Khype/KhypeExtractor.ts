@@ -1,3 +1,4 @@
+import { loopInterval } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { containsToken, KHypePoolCode, type Token } from '@oogabooga/graph'
 import { KhypeRPool } from '@oogabooga/graph/tines'
@@ -83,6 +84,18 @@ export class KhypeExtractor {
         `KHype Extractor: Block ${blockNumber} ${logs.length} logs (${eventInfo})`,
       )
     })
+
+    loopInterval(async () => {
+      if (!this.vaultState) return
+      const totalSupply = await this.client.readContract({
+        address: this.factory.khype,
+        abi: erc20Abi,
+        functionName: 'totalSupply',
+      })
+      if (this.vaultState.tokenSupply !== totalSupply) {
+        this.vaultState.tokenSupply = totalSupply
+      }
+    }, this.factory.supplyUpdateInterval)
   }
 
   private processLog(log: Log): EventType {
@@ -248,6 +261,7 @@ export class KhypeExtractor {
         },
       ],
     })
+
     return {
       totalStaked,
       totalClaimed,
