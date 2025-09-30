@@ -48,6 +48,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Burve: 'Burve',
     PBERA: 'pBERA',
     STPBERA: 'stpBERA',
+    STLBGT: 'stLBGT',
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     KodiakV2: 'KodiakV2',

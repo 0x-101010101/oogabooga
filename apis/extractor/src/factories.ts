@@ -57,6 +57,7 @@ import {
   PBERA_ADDRESS,
   routeGasEstimates,
   ST_HYPE_ADDRESS,
+  STLBGT_ADDRESS,
   STPBERA_ADDRESS,
   SWBERA_ADDRESS,
   WBYUSD_ADDRESS,
@@ -741,6 +742,24 @@ export function factoryERC4626(
           liquidityProvider:
             LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].sWBera,
           swapGasCostBuy: routeGasEstimates.SWBERA_DEPOSIT,
+          // Not used
+          swapGasCostSell: 0,
+        },
+        {
+          address: STPBERA_ADDRESS[ChainId.BERACHAIN],
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].STPBERA,
+          swapGasCostBuy: routeGasEstimates.STPBERA_DEPOSIT,
+          // Not used
+          swapGasCostSell: 0,
+        },
+        {
+          address: STLBGT_ADDRESS[ChainId.BERACHAIN],
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].STLBGT,
+          swapGasCostBuy: routeGasEstimates.STPBERA_DEPOSIT,
           // Not used
           swapGasCostSell: 0,
         },
