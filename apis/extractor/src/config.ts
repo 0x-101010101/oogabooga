@@ -243,7 +243,7 @@ export const EXTRACTOR_CONFIG: Record<
     boringVaultFactories: [
       factoryHyperWave(),
       factoryHyperWaveHLP(),
-      factoryWHLP(),
+      ...(IS_PROD ? [] : [factoryWHLP()]),
     ],
     factoryBlueberry: factoryBlueberry(),
     factoryBalancerV3Weighted: factoryBalancerV3Weighted(),
