@@ -247,7 +247,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoryBlueberry: factoryBlueberry(),
     factoryBalancerV3Weighted: factoryBalancerV3Weighted(),
-    factoryNabla: IS_PROD ? undefined : factoryNabla(ChainId.HYPER_EVM),
+    factoryNabla: factoryNabla(ChainId.HYPER_EVM),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',
     OBReader: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
