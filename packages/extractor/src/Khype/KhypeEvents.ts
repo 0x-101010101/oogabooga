@@ -1,4 +1,5 @@
 import { getAbiItem } from 'viem'
+import { stakingAccountantAbi } from '../Valantis/abi/staking-accountant.abi'
 import { stakingManagerAbi, validatorManagerAbi } from './abi'
 
 export const KHypeEventsAbi = [
@@ -21,5 +22,13 @@ export const KHypeEventsAbi = [
   getAbiItem({
     abi: validatorManagerAbi,
     name: 'RewardEventReported',
+  }),
+  getAbiItem({
+    abi: stakingAccountantAbi,
+    name: 'StakeRecorded',
+  }),
+  getAbiItem({
+    abi: stakingAccountantAbi,
+    name: 'ClaimRecorded',
   }),
 ]

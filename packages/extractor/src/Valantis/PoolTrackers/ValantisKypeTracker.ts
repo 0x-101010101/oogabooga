@@ -110,6 +110,16 @@ export class ValantisKHypeTracker
         this.pools.set(pool.address, pool)
         return 'eventKnown'
       }
+      if (eventName === 'StakeRecorded') {
+        pool.totalStaked += args.amount
+        this.pools.set(pool.address, pool)
+        return 'eventKnown'
+      }
+      if (eventName === 'ClaimRecorded') {
+        pool.totalClaimed += args.amount
+        this.pools.set(pool.address, pool)
+        return 'eventKnown'
+      }
       return 'eventUnknown'
     }
 
