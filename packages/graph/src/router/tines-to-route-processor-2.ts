@@ -259,26 +259,3 @@ export class TinesToRouteProcessor2 {
     this.tokenOutputLegs = res
   }
 }
-
-export function getRouteProcessor2Code(
-  route: MultiRoute,
-  routeProcessorAddress: string,
-  toAddress: string,
-  pools: Map<string, PoolCode>,
-  isGaslessTx: boolean,
-  permits: PermitData[] = [],
-  source = RouterLiquiditySource.Sender,
-): Hex | '' {
-  const rpc = new TinesToRouteProcessor2(
-    routeProcessorAddress,
-    route.fromToken.chainId as ChainId,
-    pools,
-  )
-  return rpc.getRouteProcessorCode(
-    route,
-    toAddress,
-    isGaslessTx,
-    permits,
-    source,
-  )
-}

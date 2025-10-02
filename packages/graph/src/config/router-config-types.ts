@@ -21,10 +21,24 @@ export type RouterConfig = {
   pricingMode: PricingMode
   poolLiquidityFilter: PoolLiquidityFilter
   /** leave undefined to disable */
-  competitorFee?: {
-    code: number
-    feePercentage: number
-  }
+  swapFee?:
+    | {
+        /**
+         * Competitor - used currently only for berachain to compare against competitor dexes
+         */
+        type: 'competitor'
+        code: number
+        feePercentage: number
+        feeThreshold: bigint
+      }
+    | {
+        /**
+         * Constant - always applied percentage fee
+         */
+        type: 'constant'
+        code: number
+        feePercentage: number
+      }
 }
 
 export type PoolLiquidityFilter = {

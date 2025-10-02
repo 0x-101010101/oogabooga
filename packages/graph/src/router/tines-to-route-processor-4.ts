@@ -1,5 +1,4 @@
 import type { Hex } from 'viem'
-import type { ChainId } from '../chain/index.js'
 import type { MultiRoute, RouteLeg, RToken } from '../tines/index.js'
 import type { PoolCode } from './pool-codes/PoolCode.js'
 import {
@@ -101,27 +100,4 @@ export class TinesToRouteProcessor4 extends TinesToRouteProcessor2 {
     const to = this.getPoolOutputAddress(leg, route, toAddress)
     return pc.getSwapCodeForRouteProcessor4(leg, route, to)
   }
-}
-
-export function getRouteProcessor4Code(
-  route: MultiRoute,
-  routeProcessorAddress: string,
-  toAddress: string,
-  pools: Map<string, PoolCode>,
-  isGaslessTx: boolean,
-  permits: PermitData[] = [],
-  source = RouterLiquiditySource.Sender,
-): string {
-  const rpc = new TinesToRouteProcessor4(
-    routeProcessorAddress,
-    route.fromToken.chainId as ChainId,
-    pools,
-  )
-  return rpc.getRouteProcessorCode(
-    route,
-    toAddress,
-    isGaslessTx,
-    permits,
-    source,
-  )
 }

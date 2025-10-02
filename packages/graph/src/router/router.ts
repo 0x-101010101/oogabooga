@@ -1,5 +1,4 @@
 import { BigIntMath } from '@oogabooga/core'
-import { logger } from '@oogabooga/core/logger'
 import { z, zAddress } from '@oogabooga/core/zod'
 import invariant from 'tiny-invariant'
 import {
@@ -11,8 +10,6 @@ import {
   zeroAddress,
 } from 'viem'
 import { OBRouterAbi } from '../abi/obRouterAbi'
-import { routeProcessor2Abi } from '../abi/routeProcessor2Abi'
-import { routeProcessor4Abi } from '../abi/routeProcessor4Abi'
 import { ChainId } from '../chain/index'
 import type { RouterConfig } from '../config/index'
 import { Native, Token, type Type, WNATIVE } from '../currency/index'
@@ -36,12 +33,6 @@ import {
   LIQUIDITY_PROVIDERS_BY_CHAIN,
 } from './liquidity-providers/LiquidityProvider.js'
 import type { PoolCode } from './pool-codes/index.js'
-import {
-  getRouteProcessor2Code,
-  type PermitData,
-  RouterLiquiditySource,
-} from './tines-to-route-processor-2.js'
-import { getRouteProcessor4Code } from './tines-to-route-processor-4.js'
 import { getRouteProcessorOBCode } from './tines-to-route-processor-ob.js'
 
 function TokenToRToken(t: Type): RToken {
@@ -56,14 +47,6 @@ function TokenToRToken(t: Type): RToken {
   return nativeRToken
 }
 
-const RP2processRouteEncodeData = prepareEncodeFunctionData({
-  abi: routeProcessor2Abi,
-  functionName: 'processRoute',
-})
-const RP4processRouteEncodeData = prepareEncodeFunctionData({
-  abi: routeProcessor4Abi,
-  functionName: 'processRoute',
-})
 const RPOBprocessRouteEncodeData = prepareEncodeFunctionData({
   abi: OBRouterAbi,
   functionName: 'swap',
@@ -108,20 +91,6 @@ export type RPOBParams = {
 
 export type PoolFilter = (list: RPool) => boolean
 
-interface RouteProcessor2ParamsMapperParams {
-  poolCodesMap: Map<string, PoolCode>
-  route: MultiRoute
-  fromToken: Type
-  toToken: Type
-  to: Address
-  RPAddr: Address
-  gaslessForwarderAddress: Address
-  isGaslessTx?: boolean
-  permits?: PermitData[]
-  maxPriceImpact?: number | undefined
-  source?: RouterLiquiditySource
-}
-
 export const routeLegOBSchema = z.object({
   poolType: z.enum(PoolType),
   poolAddress: zAddress,
@@ -154,7 +123,6 @@ type RouteProcessorOBParamsMapperParams = {
   competitors: CompetitorOutcomes
   routerConfig: RouterConfig
 }
-const FEE_THRESHOLD = BigInt(0.0015 * 1e18)
 const FEE_DENOM = 10n ** 18n
 const FEE_DENOM_NUM = 1e18
 
@@ -269,9 +237,19 @@ export class Router {
       }
     }
 
-    if (routerConfig.competitorFee === undefined) {
+    if (routerConfig.swapFee === undefined) {
       return {
         route: getMultiRouteOB(poolCodes, obRoute),
+        bestCompetitorAmountOut: 0n,
+        competitors: [],
+      }
+    }
+
+    if (routerConfig.swapFee.type === 'constant') {
+      const route = getMultiRouteOB(poolCodes, obRoute)
+      this.applyAmountOutFee(route, routerConfig.swapFee.feePercentage)
+      return {
+        route,
         bestCompetitorAmountOut: 0n,
         competitors: [],
       }
@@ -387,11 +365,17 @@ export class Router {
     }
 
     // Beats competitor, so apply fee
-    if (this.beatsCompetitorByMargin(bestRoute, runnerUpRoute, FEE_THRESHOLD)) {
+    if (
+      this.beatsCompetitorByMargin(
+        bestRoute,
+        runnerUpRoute,
+        routerConfig.swapFee.feeThreshold,
+      )
+    ) {
       const route = getMultiRouteOB(poolCodes, bestRoute.route)
 
       // Quote needs to take fees into account
-      this.applyAmountOutFee(route, routerConfig.competitorFee.feePercentage)
+      this.applyAmountOutFee(route, routerConfig.swapFee.feePercentage)
 
       return {
         route,
@@ -494,140 +478,6 @@ export class Router {
     )
   }
 
-  static routeProcessor2Params({
-    poolCodesMap,
-    route,
-    fromToken,
-    toToken,
-    to,
-    RPAddr,
-    gaslessForwarderAddress,
-    isGaslessTx = false,
-    permits = [],
-    maxPriceImpact = 0.005,
-    source = RouterLiquiditySource.Sender,
-  }: RouteProcessor2ParamsMapperParams): RPParams {
-    const tokenIn =
-      fromToken instanceof Token
-        ? (fromToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const tokenOut =
-      toToken instanceof Token
-        ? (toToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const isWrapOrUnwap =
-      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
-    const amountOutMin = isWrapOrUnwap
-      ? route.amountOutBI
-      : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
-        1_000_000n
-
-    const routeCode = getRouteProcessor2Code(
-      route,
-      RPAddr,
-      isGaslessTx ? gaslessForwarderAddress : to,
-      poolCodesMap,
-      isGaslessTx,
-      permits,
-      source,
-    ) as Hex
-    const data = encodeFunctionData({
-      ...RP2processRouteEncodeData,
-      args: [tokenIn, route.amountInBI, tokenOut, amountOutMin, to, routeCode],
-    })
-    return {
-      tokenIn,
-      amountIn: route.amountInBI,
-      tokenOut,
-      amountOutMin,
-      to,
-      routeCode,
-      data,
-      value: fromToken instanceof Token ? undefined : route.amountInBI,
-    }
-  }
-
-  static routeProcessor3Params = this.routeProcessor2Params
-  static routeProcessor3_1Params = this.routeProcessor2Params
-  static routeProcessor3_2Params = this.routeProcessor2Params
-
-  static routeProcessor4Params({
-    poolCodesMap,
-    route,
-    fromToken,
-    toToken,
-    to,
-    RPAddr,
-    gaslessForwarderAddress,
-    isGaslessTx = false,
-    permits = [],
-    maxPriceImpact = 0.005,
-    source = RouterLiquiditySource.Sender,
-  }: RouteProcessor2ParamsMapperParams): RPParams {
-    const tokenIn =
-      fromToken instanceof Token
-        ? (fromToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const tokenOut =
-      toToken instanceof Token
-        ? (toToken.address as Address)
-        : '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
-    const isWrapOrUnwap =
-      isWrap({ fromToken, toToken }) || isUnwrap({ fromToken, toToken })
-    const amountOutMin = isWrapOrUnwap
-      ? route.amountOutBI
-      : (route.amountOutBI * getBigInt((1 - maxPriceImpact) * 1_000_000)) /
-        1_000_000n
-
-    try {
-      const routeCode = getRouteProcessor4Code(
-        route,
-        RPAddr,
-        isGaslessTx ? gaslessForwarderAddress : to,
-        poolCodesMap,
-        isGaslessTx,
-        permits,
-        source,
-      ) as Hex
-      const data = encodeFunctionData({
-        ...RP4processRouteEncodeData,
-        args: [
-          tokenIn,
-          route.amountInBI,
-          tokenOut,
-          amountOutMin,
-          to,
-          routeCode,
-        ],
-      })
-      return {
-        tokenIn,
-        amountIn: route.amountInBI,
-        tokenOut,
-        amountOutMin,
-        to,
-        routeCode,
-        data,
-        value: fromToken instanceof Token ? undefined : route.amountInBI,
-      }
-    } catch (error) {
-      logger.error('Error while encoding routeProcessor4 data', error, {
-        poolCodesMap,
-        route,
-        fromToken,
-        toToken,
-        to,
-        RPAddr,
-        gaslessForwarderAddress,
-        isGaslessTx,
-        permits,
-        maxPriceImpact,
-        source,
-      })
-      throw error
-    }
-  }
-
   static routeProcessorOBParams({
     poolCodesMap,
     route,
@@ -666,9 +516,9 @@ export class Router {
       outputReceiver,
     }
 
-    // Constant fee applied
+    // Swap fee (constant or competitor-based) is applied only if configured, as indicated by route.amountOutFee > 0
     const feeCode =
-      route.amountOutFee > 0 ? (routerConfig.competitorFee?.code ?? 0) : 0
+      route.amountOutFee > 0 ? (routerConfig.swapFee?.code ?? 0) : 0
     const feeSplitCode = FEE_SPLIT_CODE[referralCode] ?? 0
     const slippageSplitFeeCode = POSITIVE_SLIPPAGE_SPLIT_CODE[referralCode] ?? 0
 

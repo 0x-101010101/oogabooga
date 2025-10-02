@@ -157,9 +157,11 @@ const nonProdRouterConfig = {
     gasLimit: undefined,
     gasMargin: 40,
     pricingMode: 'stable',
-    competitorFee: {
+    swapFee: {
+      type: 'competitor',
       code: 1,
       feePercentage: 0.00069,
+      feeThreshold: BigInt(0.0015e18),
     },
   },
   [ChainId.HYPER_EVM]: {
@@ -196,6 +198,11 @@ const nonProdRouterConfig = {
     },
     gasMargin: 35,
     pricingMode: 'stable',
+    swapFee: {
+      type: 'constant',
+      code: 1,
+      feePercentage: 0.00069,
+    },
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
@@ -227,9 +234,11 @@ const prodRouterConfig = {
       minLiquidityUSD: 1_000,
       stablePricingBase: USDC_ADDRESS[ChainId.BERACHAIN],
     },
-    competitorFee: {
+    swapFee: {
+      type: 'competitor',
       code: 1,
       feePercentage: 0.00069,
+      feeThreshold: BigInt(0.0015e18),
     },
   },
   [ChainId.HYPER_EVM]: {
