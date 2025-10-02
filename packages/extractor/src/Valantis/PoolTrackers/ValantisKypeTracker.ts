@@ -63,14 +63,24 @@ export class ValantisKHypeTracker
       const pool = this.pools.get(kHype)
       if (!pool) return
 
-      const totalSupply = await this.client.readContract({
-        address: this.factory.vaultAsset,
-        abi: erc20Abi,
-        functionName: 'totalSupply',
+      const [totalSupply, feeStepsBitwise] = await this.client.multicall({
+        allowFailure: false,
+        contracts: [
+          {
+            address: this.factory.vaultAsset,
+            abi: erc20Abi,
+            functionName: 'totalSupply',
+          },
+          {
+            address: this.factory.feeModule,
+            abi: valantisStepWiseFeeModuleAbi,
+            functionName: 'getToken0FeeInBips',
+          },
+        ],
       })
 
-      if (pool.totalSupply === totalSupply) return
       pool.totalSupply = totalSupply
+      pool.feeStepsBitwise = feeStepsBitwise
       this.pools.set(kHype, pool)
     }, this.factory.supplyUpdateInterval)
   }
@@ -106,16 +116,6 @@ export class ValantisKHypeTracker
         return 'eventKnown'
       }
       if (eventName === 'WithdrawalConfirmed') {
-        pool.totalClaimed += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      if (eventName === 'StakeRecorded') {
-        pool.totalStaked += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      if (eventName === 'ClaimRecorded') {
         pool.totalClaimed += args.amount
         this.pools.set(pool.address, pool)
         return 'eventKnown'
@@ -172,6 +172,7 @@ export class ValantisKHypeTracker
         return this.reservesUpdateCheck(pool, reservesBefore)
       }
     }
+    this.updatePoolStateOnChain(pool)
     return 'eventUnknown'
   }
 
@@ -281,14 +282,63 @@ export class ValantisKHypeTracker
     })
   }
 
-  private async fetchReservesOnChain(pool: ValantisKHypeState) {
-    const [reserve0, reserve1] = await this.client.readContract({
-      address: this.factory.sovereignPool,
-      abi: valantisSoverignPoolAbi,
-      functionName: 'getReserves',
+  private async updatePoolStateOnChain(pool: ValantisKHypeState) {
+    const [
+      reserves,
+      amountToken1LendingPool,
+      feeStepsBitwise,
+      totalStaked,
+      totalClaimed,
+      totalSlashing,
+      totalRewards,
+    ] = await this.client.multicall({
+      allowFailure: false,
+      contracts: [
+        {
+          address: this.factory.sovereignPool,
+          abi: valantisSoverignPoolAbi,
+          functionName: 'getReserves',
+        },
+        {
+          address: this.factory.withdrawalModule,
+          abi: valantisWithdrawalModuleAbi,
+          functionName: 'amountToken1LendingPool',
+        },
+        {
+          address: this.factory.feeModule,
+          abi: valantisStepWiseFeeModuleAbi,
+          functionName: 'getToken0FeeInBips',
+        },
+        {
+          address: this.factory.stakingAccountant,
+          abi: stakingManagerAbi,
+          functionName: 'totalStaked',
+        },
+        {
+          address: this.factory.stakingAccountant,
+          abi: stakingManagerAbi,
+          functionName: 'totalClaimed',
+        },
+        {
+          address: this.factory.validatorManager,
+          abi: validatorManagerAbi,
+          functionName: 'totalSlashing',
+        },
+        {
+          address: this.factory.validatorManager,
+          abi: validatorManagerAbi,
+          functionName: 'totalRewards',
+        },
+      ],
     })
-    pool.reserve0 = reserve0
-    pool.reserve1 = reserve1
+    pool.reserve0 = reserves[0]
+    pool.reserve1 = reserves[1]
+    pool.amountToken1LendingPool = amountToken1LendingPool
+    pool.feeStepsBitwise = feeStepsBitwise
+    pool.totalClaimed = totalClaimed
+    pool.totalStaked = totalStaked
+    pool.totalSlashing = totalSlashing
+    pool.totalRewards = totalRewards
     this.pools.set(pool.address, pool)
   }
 
@@ -318,7 +368,7 @@ export class ValantisKHypeTracker
       logger.error(
         `Valantis KHype error, pool: ${pool.address} log Addr: ${pool.address} reservesBefore: ${reservesBefore} reservesAfter: ${{ r0: pool.reserve0, r1: pool.reserve1 }}`,
       )
-      this.fetchReservesOnChain(pool)
+      this.updatePoolStateOnChain(pool)
       return 'eventKnown'
     }
     this.pools.set(pool.address, pool)
