@@ -32,7 +32,7 @@ export const {
   PONDER_SCHEMA_ID: z.string(),
 })
 
-export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 0.5
+export const MINIMUM_VALUE_FOR_TOKEN_EXCHANGE = 1
 export const MAXIMUM_VALUE_FOR_TOKEN_EXCHANGE = 500
 export const PRICE_IMPACT_THRESHOLD = -0.01
 export const OOGA_PERCENTAGE_SPLIT = 40n
