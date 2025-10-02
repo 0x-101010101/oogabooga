@@ -1007,7 +1007,7 @@ export function factoryWHLP(): FactoryBoringVault {
     decimals: 6,
     teller: '0x9781E42b4f3cB55Ba837F9579D17970d9efccB34',
     sharesToken: '0x1359b05241cA5076c9F59605214f4F84114c0dE8',
-    depositAsset: ['0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5'],
+    depositAsset: ['0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb'], //USDT0
     depositGasEstimate: routeGasEstimates.WHLP_DEPOSIT,
     depositorContract: '0x340C9f6159ABc2bdfCC0E2b9Fe91D739006b41c1',
     liquidityProvider:
