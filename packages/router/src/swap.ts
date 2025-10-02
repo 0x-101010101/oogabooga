@@ -198,20 +198,26 @@ export class SwapService {
         const deserializedPools = serializePoolsBinary(poolsArray, 0, 0) // dont need BN or gas
 
         try {
-          const result = await this.workerPool.exec('swap', [
+          const result = await this.workerPool.exec(
+            'swap',
+            [
+              {
+                deserializedPools,
+                chainId: this.chainId,
+                tokenIn,
+                amountIn,
+                tokenOut,
+                gasPrice,
+                routerConfig,
+                liquidityProviders,
+                obFlow: config?.obFlow,
+                poolBlacklist,
+              },
+            ],
             {
-              deserializedPools,
-              chainId: this.chainId,
-              tokenIn,
-              amountIn,
-              tokenOut,
-              gasPrice,
-              routerConfig,
-              liquidityProviders,
-              obFlow: config?.obFlow,
-              poolBlacklist,
+              transfer: [deserializedPools.buffer],
             },
-          ])
+          )
 
           if (!result) {
             return { status: 'NoWay' }
