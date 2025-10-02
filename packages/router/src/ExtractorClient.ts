@@ -1,6 +1,7 @@
 // import EventEmitter from 'node:events'
 import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import { _ } from '@oogabooga/core/radash'
 import type { ChainId } from '@oogabooga/graph/chain'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,
@@ -15,14 +16,16 @@ import {
 } from '@oogabooga/graph/currency'
 import { IncrementalPricer } from '@oogabooga/graph/pricing'
 import {
+  BurvePoolCode,
   type ChainLiquidityProviders,
   deserializePoolsBinary,
   getStaticPoolCodes,
   type PoolCode,
 } from '@oogabooga/graph/router'
 import type { RPool } from '@oogabooga/graph/tines'
-import { type Address, zeroAddress } from 'viem'
+import { type Address, formatUnits, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
+import { Currency, PriceProvider } from './PriceProvider'
 
 const DEBUG_PRINT = false
 const STARTUP_RETRY_ATTEMPTS = 400
@@ -35,7 +38,11 @@ export type PoolFetcherConfig = {
   useAllTokenAsBase?: boolean
 }
 
-export class ExtractorClient {
+export interface IExtractorClient {
+  getCurrentPoolCodes(): PoolCode[]
+}
+
+export class ExtractorClient implements IExtractorClient {
   chainId: ChainId
   extractorServer: string
   poolUpdateInterval: number
@@ -58,6 +65,8 @@ export class ExtractorClient {
   poolWatcherCheckInterval: number
 
   broadcastListener?: BroadcastListener
+  priceProvider: PriceProvider
+  routerConfig: RouterConfig
 
   constructor({
     chainId,
@@ -69,6 +78,7 @@ export class ExtractorClient {
     poolWatcherCheckTimeout,
     poolWatcherCheckInterval,
     routerConfig,
+    isProd,
     debugPrint = false,
   }: {
     chainId: ChainId
@@ -80,6 +90,7 @@ export class ExtractorClient {
     poolWatcherCheckTimeout: number
     poolWatcherCheckInterval: number
     routerConfig: RouterConfig
+    isProd?: boolean
     debugPrint?: boolean
   }) {
     this.chainId = chainId
@@ -90,6 +101,12 @@ export class ExtractorClient {
     this.broadcastUrl = broadcastUrl
     this.poolWatcherCheckTimeout = poolWatcherCheckTimeout
     this.poolWatcherCheckInterval = poolWatcherCheckInterval
+
+    this.chainId = chainId
+    this.routerConfig = routerConfig
+
+    this.priceProvider = new PriceProvider(routerConfig, isProd)
+    this.priceProvider.setExtractorClient(this)
 
     this.pricer = new IncrementalPricer(
       STABLES[chainId as keyof typeof STABLES].slice() ?? [],
@@ -228,7 +245,7 @@ export class ExtractorClient {
       const poolNums: number[] = []
       let allNewPools: PoolCode[] = []
       while (pos < data.byteLength) {
-        const { pools, finish } = deserializePoolsBinary(
+        let { pools, finish } = deserializePoolsBinary(
           data,
           pos,
           (addr: string) => {
@@ -236,6 +253,8 @@ export class ExtractorClient {
           },
         )
         pos = finish
+
+        pools = this.filterBurvePools(pools)
 
         pools.forEach((p) => {
           const t0 = p.pool.token0
@@ -267,14 +286,7 @@ export class ExtractorClient {
         allNewPools = allNewPools.concat(pools)
         poolNums.push(pools.length)
       }
-      // Disable this for now as we dont need
-      // const updatedPrices = this.pricer.updatePrices(
-      //   allNewPools.map((p) => p.pool),
-      //   () =>
-      //     Array.from(this.poolCodesMap.values())
-      //       .flat()
-      //       .map((p) => p.pool),
-      // )
+
       const timing = Math.round(performance.now() - start)
       logger.info(
         `update: ${poolNums.map((n) => n.toString()).join('+')}/${
@@ -314,6 +326,8 @@ export class ExtractorClient {
 
     this.lastProcessedBlock = blockNumber
     this.currentGasPrice = gasPrice
+
+    pools = this.filterBurvePools(pools)
 
     this.poolCodesMap.clear()
     this.totalPoolNumber = pools.length
@@ -367,7 +381,7 @@ export class ExtractorClient {
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
         while (pos < data.byteLength) {
-          const { pools, blockNumber, gasPrice, extraData, finish } =
+          let { pools, blockNumber, gasPrice, extraData, finish } =
             deserializePoolsBinary(data, pos, (addr: string) => {
               return this.tokenMap.get(addr.toLowerCase())
             })
@@ -389,6 +403,9 @@ export class ExtractorClient {
               `Incorrect router state: ${this.dataStateId} -> ${prevStateId}`,
             )
           }
+
+          pools = this.filterBurvePools(pools)
+
           pools.forEach((p) => {
             const t0 = p.pool.token0
             const t1 = p.pool.token1
@@ -509,7 +526,6 @@ export class ExtractorClient {
         }
       }
 
-      // Also consider the static pools
       const staticPools = this.staticPoolCodes.get(tokenId)
       if (staticPools !== undefined) {
         for (const p of staticPools) {
@@ -520,6 +536,83 @@ export class ExtractorClient {
 
     const poolsArray = Array.from(pools.values())
     return { pools, poolsArray }
+  }
+
+  private shouldKeepBurvePool(
+    pc: PoolCode,
+    closureIdsToKeep: Set<number>,
+    closureIdsToRemove: Set<number>,
+    prices: Record<string, number>,
+    minLiquidityUSD: number,
+  ): boolean {
+    if (!(pc instanceof BurvePoolCode)) {
+      return true
+    }
+
+    const cid = pc.pool.cid
+
+    if (closureIdsToKeep.has(cid)) {
+      return true
+    }
+    if (closureIdsToRemove.has(cid)) {
+      return false
+    }
+
+    const multiPool = pc.pool.multiPool
+
+    if (pc.pool.closure.balances.every((b: bigint) => b === 0n)) {
+      closureIdsToRemove.add(cid)
+      return false
+    }
+
+    const hasLiquidity = _.zip(
+      pc.pool.closure.balances.slice(0, multiPool.metadata.tokens.length),
+      multiPool.metadata.tokens,
+    ).some(([balance, token]) => {
+      if (!token) return false
+      const price = prices[token.address.toLowerCase()]
+      if (!price || price === 0) {
+        return false
+      }
+      const liquidityUSD =
+        Number.parseFloat(formatUnits(balance, token.decimals)) * price
+
+      return balance > 0n && liquidityUSD > minLiquidityUSD
+    })
+
+    if (hasLiquidity) {
+      closureIdsToKeep.add(cid)
+      return true
+    }
+
+    closureIdsToRemove.add(cid)
+    return false
+  }
+
+  private filterBurvePools(pools: PoolCode[]): PoolCode[] {
+    const prices = this.priceProvider.prices[Currency.USD]
+
+    // If prices are not available yet, don't filter
+    if (!prices || Object.keys(prices).length === 0) {
+      return pools
+    }
+
+    const closureIdsToKeep = new Set<number>()
+    const closureIdsToRemove = new Set<number>()
+    const minLiquidityUSD =
+      this.routerConfig.poolLiquidityFilter.minLiquidityUSD
+
+    const filtered = pools.filter((pc) =>
+      this.shouldKeepBurvePool(
+        pc,
+        closureIdsToKeep,
+        closureIdsToRemove,
+        prices,
+        minLiquidityUSD,
+      ),
+    )
+
+    return filtered
   }
 
   getKnownToken(addr: string): Type | undefined {

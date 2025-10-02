@@ -14,7 +14,7 @@ import {
 } from '@oogabooga/graph/tines'
 import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
-import type { ExtractorClient } from './ExtractorClient'
+import type { IExtractorClient } from './ExtractorClient'
 
 export const Currency = {
   USD: 'USD',
@@ -28,8 +28,8 @@ export type PriceRouterResponse = {
 }
 
 export class PriceProvider {
-  extractorClient: ExtractorClient
-  chainId: ExtractorSupportedChainId
+  private extractorClient?: IExtractorClient
+  chainId?: ExtractorSupportedChainId
   priceUpdateInterval = 6 // SECONDS
   prices: Record<Currency, PriceRouterResponse> = {
     [Currency.USD]: {},
@@ -39,13 +39,24 @@ export class PriceProvider {
   hasPrice = (input: number | undefined): input is number => input !== undefined
 
   constructor(
-    extractorClient: ExtractorClient,
     readonly routerConfig: RouterConfig,
     isProd?: boolean,
   ) {
-    this.extractorClient = extractorClient
-    this.chainId = extractorClient.chainId as ExtractorSupportedChainId
     this.isProd = isProd
+  }
+
+  setExtractorClient(
+    client: IExtractorClient & { chainId: ExtractorSupportedChainId },
+  ) {
+    // Use Object.defineProperty to make extractorClient non-enumerable
+    // This prevents circular reference issues when objects are serialized/merged
+    Object.defineProperty(this, 'extractorClient', {
+      value: client,
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    })
+    this.chainId = client.chainId
   }
 
   updatePriceForAllBase() {
@@ -55,6 +66,13 @@ export class PriceProvider {
   }
 
   updatePrices(currency: Currency) {
+    if (!this.extractorClient) {
+      throw new Error('ExtractorClient not set. Call setExtractorClient first.')
+    }
+    if (!this.chainId) {
+      throw new Error('ChainId not set. Call setExtractorClient first.')
+    }
+
     try {
       const start = performance.now()
       const pools = this.extractorClient

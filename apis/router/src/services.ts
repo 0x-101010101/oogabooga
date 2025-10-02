@@ -1,10 +1,6 @@
 import { logger } from '@oogabooga/core/logger'
 import type { PublicClientConfigChainIds } from '@oogabooga/graph/config'
-import {
-  ExtractorClient,
-  PriceProvider,
-  workerPool as workerpool,
-} from '@oogabooga/router'
+import { ExtractorClient, workerPool as workerpool } from '@oogabooga/router'
 import {
   BROADCAST_URL,
   CHAIN_ID,
@@ -52,4 +48,4 @@ export const extractorClient = new ExtractorClient({
   routerConfig: ROUTER_CONFIG,
 })
 
-export const priceProvider = new PriceProvider(extractorClient, ROUTER_CONFIG)
+export const priceProvider = extractorClient.priceProvider
