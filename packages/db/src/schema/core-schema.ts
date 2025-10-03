@@ -36,7 +36,10 @@ export const requestLogs = pgTable(
     clientUniqueId: text('client_unique_id'),
     time: timestamp('time'),
   },
-  (t) => [index('idx_request_logs').on(t.time, t.clientUniqueId)],
+  (t) => [
+    index('idx_request_logs').using('brin', t.time),
+    index('idx_request_logs_client_unique_id').on(t.clientUniqueId),
+  ],
 )
 
 export const notificationBanners = pgTable('notification_banners', {
