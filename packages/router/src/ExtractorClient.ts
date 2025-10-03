@@ -244,7 +244,7 @@ export class ExtractorClient implements IExtractorClient {
       const poolNums: number[] = []
       let allNewPools: PoolCode[] = []
       while (pos < data.byteLength) {
-        let { pools, finish } = deserializePoolsBinary(
+        const { pools, finish } = deserializePoolsBinary(
           data,
           pos,
           (addr: string) => {
@@ -253,7 +253,7 @@ export class ExtractorClient implements IExtractorClient {
         )
         pos = finish
 
-        pools = this.filterBurvePools(pools)
+        // pools = this.filterBurvePools(pools)
 
         pools.forEach((p) => {
           const t0 = p.pool.token0
@@ -326,7 +326,7 @@ export class ExtractorClient implements IExtractorClient {
     this.lastProcessedBlock = blockNumber
     this.currentGasPrice = gasPrice
 
-    pools = this.filterBurvePools(pools)
+    // pools = this.filterBurvePools(pools)
 
     this.poolCodesMap.clear()
     this.totalPoolNumber = pools.length
@@ -380,7 +380,7 @@ export class ExtractorClient implements IExtractorClient {
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
         while (pos < data.byteLength) {
-          let { pools, blockNumber, gasPrice, extraData, finish } =
+          const { pools, blockNumber, gasPrice, extraData, finish } =
             deserializePoolsBinary(data, pos, (addr: string) => {
               return this.tokenMap.get(addr.toLowerCase())
             })
@@ -403,7 +403,7 @@ export class ExtractorClient implements IExtractorClient {
             )
           }
 
-          pools = this.filterBurvePools(pools)
+          // pools = this.filterBurvePools(pools)
 
           pools.forEach((p) => {
             const t0 = p.pool.token0
@@ -584,6 +584,7 @@ export class ExtractorClient implements IExtractorClient {
     return true
   }
 
+  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: temporary
   private filterBurvePools(pools: PoolCode[]): PoolCode[] {
     const prices = this.priceProvider.prices[Currency.USD]
 
