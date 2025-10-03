@@ -1,0 +1,1 @@
+CREATE INDEX "idx_request_logs" ON "request_logs" USING btree ("time","client_unique_id");

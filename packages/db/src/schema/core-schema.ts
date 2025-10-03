@@ -29,11 +29,15 @@ export const apiKeys = pgTable('api_keys', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
 
-export const requestLogs = pgTable('request_logs', {
-  id: serial('id').primaryKey(),
-  clientUniqueId: text('client_unique_id'),
-  time: timestamp('time'),
-})
+export const requestLogs = pgTable(
+  'request_logs',
+  {
+    id: serial('id').primaryKey(),
+    clientUniqueId: text('client_unique_id'),
+    time: timestamp('time'),
+  },
+  (t) => [index('idx_request_logs').on(t.time, t.clientUniqueId)],
+)
 
 export const notificationBanners = pgTable('notification_banners', {
   id: serial('id').primaryKey(),
