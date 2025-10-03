@@ -6,20 +6,16 @@ import {
   ValantisPoolType,
 } from '@oogabooga/graph/tines'
 import type { PublicClient } from 'viem'
-import { decodeEventLog, erc20Abi, isAddressEqual, type Log } from 'viem'
+import { erc20Abi, type Log } from 'viem'
 import type { EventType, LogFilter2, TokenManager } from '../../'
 import { stakingManagerAbi, validatorManagerAbi } from '../../Khype/abi'
-import { KHypeEventsAbi } from '../../Khype/KhypeEvents'
 import {
   valantisStepWiseFeeModuleAbi,
   valantisWithdrawalModuleAbi,
 } from '../abi'
 import { valantisSoverignPoolAbi } from '../abi/soverign-pool.abi'
 import type { FactoryValantisKHype, IValantisPoolTracker } from '../types'
-import {
-  ValantisEventsAbi,
-  ValantisSoverignPoolEventsAbi,
-} from '../ValantisEvents'
+import { ValantisEventsAbi } from '../ValantisEvents'
 
 export class ValantisKHypeTracker
   implements IValantisPoolTracker<ValantisKHypeState>
@@ -82,6 +78,7 @@ export class ValantisKHypeTracker
       pool.totalSupply = totalSupply
       pool.feeStepsBitwise = feeStepsBitwise
       this.pools.set(kHype, pool)
+      this.updatePoolStateOnChain(pool)
     }, this.factory.supplyUpdateInterval)
   }
 
@@ -96,81 +93,13 @@ export class ValantisKHypeTracker
       return 'eventIgnore'
     }
 
-    const pool = this.pools.get(log.address)
+    const poolAddr = this.factory.sovereignPool
+    const pool = this.pools.get(poolAddr)
     if (!pool) return 'eventUnknown'
 
     if (log.removed) {
       this.addVaultFromFactory()
       return 'eventRemoved'
-    }
-    const reservesBefore = { r0: pool.reserve0, r1: pool.reserve1 }
-    if (isAddressEqual(this.factory.stakingAccountant, log.address)) {
-      const { args, eventName } = decodeEventLog({
-        abi: KHypeEventsAbi,
-        data: log.data,
-        topics: log.topics,
-      })
-      if (eventName === 'StakeReceived') {
-        pool.totalStaked += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      if (eventName === 'WithdrawalConfirmed') {
-        pool.totalClaimed += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      return 'eventUnknown'
-    }
-
-    if (isAddressEqual(this.factory.validatorManager, log.address)) {
-      const { args, eventName } = decodeEventLog({
-        abi: KHypeEventsAbi,
-        data: log.data,
-        topics: log.topics,
-      })
-      if (eventName === 'SlashingEventReported') {
-        pool.totalSlashing += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      if (eventName === 'RewardEventReported') {
-        pool.totalRewards += args.amount
-        this.pools.set(pool.address, pool)
-        return 'eventKnown'
-      }
-      return 'eventUnknown'
-    }
-
-    if (isAddressEqual(this.factory.sovereignPool, log.address)) {
-      const { args, eventName } = decodeEventLog({
-        abi: ValantisSoverignPoolEventsAbi,
-        data: log.data,
-        topics: log.topics,
-      })
-      if (eventName === 'Swap') {
-        const reservesBefore = { r0: pool.reserve0, r1: pool.reserve1 }
-
-        if (args.isZeroToOne) {
-          pool.reserve0 += args.amountIn
-          pool.reserve1 -= args.amountOut
-        } else {
-          pool.reserve0 -= args.amountOut
-          pool.reserve1 += args.amountIn
-        }
-        return this.reservesUpdateCheck(pool, reservesBefore)
-      }
-      if (eventName === 'DepositLiquidity') {
-        pool.reserve0 = pool.reserve0 + args.amount0
-        pool.reserve1 = pool.reserve1 + args.amount1
-        return this.reservesUpdateCheck(pool, reservesBefore)
-      }
-      if (eventName === 'WithdrawLiquidity') {
-        const reservesBefore = { r0: pool.reserve0, r1: pool.reserve1 }
-        if (!pool.isRebaseTokenPool) pool.reserve0 -= args.amount0
-        if (!pool.isRebaseTokenPool) pool.reserve1 -= args.amount1
-        return this.reservesUpdateCheck(pool, reservesBefore)
-      }
     }
     this.updatePoolStateOnChain(pool)
     return 'eventUnknown'
@@ -291,6 +220,9 @@ export class ValantisKHypeTracker
       totalClaimed,
       totalSlashing,
       totalRewards,
+      minThresholdToken1,
+      maxThresholdToken1,
+      totalSupply,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
@@ -329,6 +261,21 @@ export class ValantisKHypeTracker
           abi: validatorManagerAbi,
           functionName: 'totalRewards',
         },
+        {
+          address: this.factory.feeModule,
+          abi: valantisStepWiseFeeModuleAbi,
+          functionName: 'minThresholdToken1',
+        },
+        {
+          address: this.factory.feeModule,
+          abi: valantisStepWiseFeeModuleAbi,
+          functionName: 'maxThresholdToken1',
+        },
+        {
+          address: this.factory.vaultAsset,
+          abi: erc20Abi,
+          functionName: 'totalSupply',
+        },
       ],
     })
     pool.reserve0 = reserves[0]
@@ -339,6 +286,9 @@ export class ValantisKHypeTracker
     pool.totalStaked = totalStaked
     pool.totalSlashing = totalSlashing
     pool.totalRewards = totalRewards
+    pool.minThresholdToken1 = minThresholdToken1
+    pool.maxThresholdToken1 = maxThresholdToken1
+    pool.totalSupply = totalSupply
     this.pools.set(pool.address, pool)
   }
 
@@ -355,23 +305,5 @@ export class ValantisKHypeTracker
 
   private getPoolCode(pool: ValantisKHypeState): ValantisPoolCode {
     return ValantisPoolCode.from(pool)
-  }
-
-  private reservesUpdateCheck(
-    pool: ValantisKHypeState,
-    reservesBefore: {
-      r0: bigint
-      r1: bigint
-    },
-  ): EventType {
-    if (pool.reserve0 < 0n || pool.reserve1 < 0n) {
-      logger.error(
-        `Valantis KHype error, pool: ${pool.address} log Addr: ${pool.address} reservesBefore: ${reservesBefore} reservesAfter: ${{ r0: pool.reserve0, r1: pool.reserve1 }}`,
-      )
-      this.updatePoolStateOnChain(pool)
-      return 'eventKnown'
-    }
-    this.pools.set(pool.address, pool)
-    return 'eventKnown'
   }
 }

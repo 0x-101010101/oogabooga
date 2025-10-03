@@ -25,6 +25,7 @@ export interface FactoryValantisKHype extends FactoryValantisBase {
   stakingAccountant: Address
   validatorManager: Address
   vaultAsset: Address
+  stexAlm: Address
 }
 
 export interface FactoryValantisSTHype extends FactoryValantisBase {

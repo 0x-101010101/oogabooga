@@ -697,6 +697,7 @@ export function factoryValantisKHype(): FactoryValantisKHype {
     sovereignPool: '0x88B214eC94276B825E641820D5C97a9042F9Dd60',
     withdrawalModule: '0xd939975c3b24f5Cc8F5cd794204378a5A34e55aa',
     feeModule: '0x14EFe613b8a1fce7142286D0bC70723519bc4485',
+    stexAlm: '0xbf747D2959F03332dbd25249dB6f00F62c6Cb526',
     stakingAccountant: KHYPE_STAKING_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     validatorManager: KHYPE_VALIDATOR_MANAGER_ADDRESS[ChainId.HYPER_EVM],
     vaultAsset: KHYPE_ADDRESS[ChainId.HYPER_EVM],
