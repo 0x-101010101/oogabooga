@@ -584,6 +584,8 @@ export class ExtractorClient implements IExtractorClient {
     return true
   }
 
+  // biome-ignore lint/suspicious/noTsIgnore: temporary
+  // @ts-ignore
   // biome-ignore lint/correctness/noUnusedPrivateClassMembers: temporary
   private filterBurvePools(pools: PoolCode[]): PoolCode[] {
     const prices = this.priceProvider.prices[Currency.USD]
