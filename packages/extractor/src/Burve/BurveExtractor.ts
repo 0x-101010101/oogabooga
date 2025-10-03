@@ -14,7 +14,6 @@ import {
   type BurveBalances,
   type Closure,
   DecimalAdjustor,
-  type MAX_TOKENS,
   MIN_CLOSURE_ID,
   MultiPool,
 } from '@oogabooga/graph/tines'
@@ -442,7 +441,7 @@ export class BurveExtractor {
       ...results.map((data, index) => {
         return {
           cid: closureIds[index],
-          balances: [...data[2]] as bigint[] & { length: typeof MAX_TOKENS },
+          balances: [...data[2]] as BurveBalances,
           target: data[1] / X128,
           pool: poolMetadata.address,
         }

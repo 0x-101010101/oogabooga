@@ -21,7 +21,7 @@ import {
   getStaticPoolCodes,
   type PoolCode,
 } from '@oogabooga/graph/router'
-import type { RPool, RToken } from '@oogabooga/graph/tines'
+import type { RPool } from '@oogabooga/graph/tines'
 import { type Address, formatUnits, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
 import { Currency, PriceProvider } from './PriceProvider'
@@ -559,41 +559,29 @@ export class ExtractorClient implements IExtractorClient {
 
     const multiPool = pc.pool.multiPool
 
-    if (pc.pool.closure.balances.every((b: bigint) => b === 0n)) {
+    if (
+      !pc.pool.closure.balances.every((b, index) => {
+        if (b === 0n) return true
+        const token = multiPool.metadata.tokens[index]
+        const price = prices[token.address.toLowerCase()]
+        if (!price || price === 0) return false
+        const liquidityUSD =
+          Number.parseFloat(
+            formatUnits(
+              multiPool.adjustor.toReal(token, b, false),
+              token.decimals,
+            ),
+          ) * price
+        return liquidityUSD >= minLiquidityUSD
+      })
+    ) {
       closureIdsToRemove.add(cid)
       return false
     }
 
-    const token0 = multiPool.metadata.tokens[pc.pool.index0]
-    const token1 = multiPool.metadata.tokens[pc.pool.index1]
-    const balance0 = pc.pool.closure.balances[pc.pool.index0]
-    const balance1 = pc.pool.closure.balances[pc.pool.index1]
+    closureIdsToKeep.add(cid)
 
-    const checkTokenLiquidity = (
-      balance: bigint,
-      token: RToken | undefined,
-    ): boolean => {
-      if (!token || balance === 0n) return true
-
-      const price = prices[token.address.toLowerCase()]
-      if (!price || price === 0) return false
-
-      const liquidityUSD =
-        Number.parseFloat(formatUnits(balance, token.decimals)) * price
-      return liquidityUSD > minLiquidityUSD
-    }
-
-    const hasLiquidity =
-      checkTokenLiquidity(balance0, token0) &&
-      checkTokenLiquidity(balance1, token1)
-
-    if (hasLiquidity) {
-      closureIdsToKeep.add(cid)
-      return true
-    }
-
-    closureIdsToRemove.add(cid)
-    return false
+    return true
   }
 
   private filterBurvePools(pools: PoolCode[]): PoolCode[] {

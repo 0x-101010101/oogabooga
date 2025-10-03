@@ -27,8 +27,16 @@ export class BurveRPool extends MultiTokenRPool {
       closure.multiPool.metadata.tokens[index0],
       closure.multiPool.metadata.tokens[index1],
       closure.multiPool.getTax(index0, index1),
-      closure.balances[index0] || 0n,
-      closure.balances[index1] || 0n,
+      multiPool.adjustor.toReal(
+        multiPool.getToken(index0),
+        closure.balances[index0] || 0n,
+        false,
+      ),
+      multiPool.adjustor.toReal(
+        multiPool.getToken(index1),
+        closure.balances[index1] || 0n,
+        false,
+      ),
       undefined,
       swapGasCostSell,
       0,
