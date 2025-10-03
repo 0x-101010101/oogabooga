@@ -20,12 +20,10 @@ const DetailsCard = () => {
   const { prices: usdPrices } = useTokenUsdPrices([fromToken])
 
   const feeEstimate = useMemo(() => {
-    const totalfee = String(
-      roundAmount((0.025 * Number(amount)) / Number(quantity)),
-    )
+    const totalfee = String(roundAmount(0.025 * Number(amount)))
 
-    return String(Number(totalfee) / (usdPrices?.[0]! ?? 1))
-  }, [quantity, amount, usdPrices])
+    return String(Number(totalfee) * (usdPrices?.[0]! ?? 1))
+  }, [amount, usdPrices])
 
   return (
     <div className="py-2 w-full text-[10px] text-mainblack-foreground flex flex-col gap-2 px-1">
