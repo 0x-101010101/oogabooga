@@ -48,15 +48,17 @@ describe('Closure', () => {
 
     closure.applyReserveChange(0, 1000)
     const newBalance = closure.getBalance(0)
-    expect(newBalance).toBe(531572807460286317943n + 1000n)
+    expect(newBalance).toBe(531572807460286317943n + 1000000000000000n)
   })
 
   test('should apply reserve changes', () => {
     closure.applyReserveChange(0, 100)
     closure.applyReserveChange(0, 200)
 
-    expect(closure.currentFlow[0]).toBe(300)
-    expect(closure.getBalance(0)).toBe(531572807460286317943n + 300n)
+    expect(closure.currentFlow[0]).toBe(300000000000000n)
+    expect(closure.getBalance(0)).toBe(
+      531572807460286317943n + 300000000000000n,
+    )
   })
 
   test('should clean temporary data', () => {
@@ -65,8 +67,8 @@ describe('Closure', () => {
 
     closure.cleanTmpData()
 
-    expect(closure.currentFlow[0]).toBe(0)
-    expect(closure.currentFlow[1]).toBe(0)
+    expect(closure.currentFlow[0]).toBe(0n)
+    expect(closure.currentFlow[1]).toBe(0n)
     expect(closure.getBalance(0)).toBe(531572807460286317943n)
   })
 

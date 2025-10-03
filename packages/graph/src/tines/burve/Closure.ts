@@ -21,7 +21,7 @@ export class Closure {
   public readonly cid: number
   public balances: BurveBalances
   public target: bigint
-  public currentFlow: number[]
+  public currentFlow: bigint[]
   public readonly multiPool: MultiPool
 
   constructor({
@@ -39,7 +39,7 @@ export class Closure {
     this.cid = cid
     this.balances = balances
     this.target = target
-    this.currentFlow = Array(balances.length).fill(0)
+    this.currentFlow = Array(balances.length).fill(0n)
   }
 
   get UUID(): string {
@@ -47,7 +47,7 @@ export class Closure {
   }
 
   cleanTmpData() {
-    this.currentFlow = Array(this.balances.length).fill(0)
+    this.currentFlow = Array(this.balances.length).fill(0n)
     this.multiPool.cleanTmpData()
   }
 
@@ -56,7 +56,17 @@ export class Closure {
       this.currentFlow[index] !== undefined,
       `Closure[${this.UUID}].applyReserveChange: invalid index`,
     )
-    this.currentFlow[index] += diff
+
+    // Convert real units to nominal units
+    const token = this.multiPool.metadata.tokens[index]
+    const nominalDiff = this.multiPool.adjustor.toNominal(
+      token,
+      BigInt(diff),
+      false,
+    )
+
+    this.currentFlow[index] += nominalDiff
+    // Keep the multiPool's vault withdrawal counter in real units
     this.multiPool.applyReserveChange(index, diff)
   }
 
@@ -70,7 +80,7 @@ export class Closure {
       `Closure[${this.UUID}].getBalance.closureState.balances ${idx}`,
     )
 
-    return this.balances[idx] + BigInt(this.currentFlow[idx])
+    return this.balances[idx] + this.currentFlow[idx]
   }
 
   simSwap(inIdx: number, outIdx: number, amountIn: bigint): [bigint, bigint] {

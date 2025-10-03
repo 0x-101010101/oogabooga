@@ -1,7 +1,6 @@
 // import EventEmitter from 'node:events'
 import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { _ } from '@oogabooga/core/radash'
 import type { ChainId } from '@oogabooga/graph/chain'
 import {
   BASES_TO_CHECK_TRADES_AGAINST,
@@ -22,7 +21,7 @@ import {
   getStaticPoolCodes,
   type PoolCode,
 } from '@oogabooga/graph/router'
-import type { RPool } from '@oogabooga/graph/tines'
+import type { RPool, RToken } from '@oogabooga/graph/tines'
 import { type Address, formatUnits, zeroAddress } from 'viem'
 import { BroadcastListener } from './BroadcastListener'
 import { Currency, PriceProvider } from './PriceProvider'
@@ -565,20 +564,28 @@ export class ExtractorClient implements IExtractorClient {
       return false
     }
 
-    const hasLiquidity = _.zip(
-      pc.pool.closure.balances.slice(0, multiPool.metadata.tokens.length),
-      multiPool.metadata.tokens,
-    ).some(([balance, token]) => {
-      if (!token) return false
+    const token0 = multiPool.metadata.tokens[pc.pool.index0]
+    const token1 = multiPool.metadata.tokens[pc.pool.index1]
+    const balance0 = pc.pool.closure.balances[pc.pool.index0]
+    const balance1 = pc.pool.closure.balances[pc.pool.index1]
+
+    const checkTokenLiquidity = (
+      balance: bigint,
+      token: RToken | undefined,
+    ): boolean => {
+      if (!token || balance === 0n) return true
+
       const price = prices[token.address.toLowerCase()]
-      if (!price || price === 0) {
-        return false
-      }
+      if (!price || price === 0) return false
+
       const liquidityUSD =
         Number.parseFloat(formatUnits(balance, token.decimals)) * price
+      return liquidityUSD > minLiquidityUSD
+    }
 
-      return balance > 0n && liquidityUSD > minLiquidityUSD
-    })
+    const hasLiquidity =
+      checkTokenLiquidity(balance0, token0) &&
+      checkTokenLiquidity(balance1, token1)
 
     if (hasLiquidity) {
       closureIdsToKeep.add(cid)
@@ -592,15 +599,18 @@ export class ExtractorClient implements IExtractorClient {
   private filterBurvePools(pools: PoolCode[]): PoolCode[] {
     const prices = this.priceProvider.prices[Currency.USD]
 
-    // If prices are not available yet, don't filter
-    if (!prices || Object.keys(prices).length === 0) {
-      return pools
-    }
-
+    // Always filter Burve pools, even when prices aren't available
+    // This ensures consistency with cached routes
     const closureIdsToKeep = new Set<number>()
     const closureIdsToRemove = new Set<number>()
     const minLiquidityUSD =
       this.routerConfig.poolLiquidityFilter.minLiquidityUSD
+
+    // If prices are not available, treat all Burve pools as having insufficient liquidity
+    // This prevents them from being included in routes that might later fail
+    if (!prices || Object.keys(prices).length === 0) {
+      return pools.filter((pc) => !(pc instanceof BurvePoolCode))
+    }
 
     const filtered = pools.filter((pc) =>
       this.shouldKeepBurvePool(
