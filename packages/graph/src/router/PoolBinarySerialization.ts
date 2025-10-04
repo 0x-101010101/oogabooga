@@ -2707,9 +2707,9 @@ function readBurveMultiPool(
   }
 
   const blackListedClosuresCount = stream.uint24()
-  const blacklistedClosures: Set<number> = new Set<number>()
+  const blackListedClosures: Set<number> = new Set<number>()
   for (let i = 0; i < blackListedClosuresCount; ++i) {
-    blacklistedClosures.add(stream.uint32())
+    blackListedClosures.add(stream.uint32())
   }
 
   // Create the MultiPool
@@ -2723,6 +2723,7 @@ function readBurveMultiPool(
     es,
     taxes,
     closures,
+    blackListedClosures,
   })
 }
 
