@@ -38,6 +38,7 @@ export type MultiPoolConstructorParams = {
   es: bigint[]
   taxes: number[][]
   closures: Omit<ClosureConstructorParams, 'multiPool'>[]
+  blackListedClosures?: Set<number>
 }
 
 export type ClosureState = {

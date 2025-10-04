@@ -16,6 +16,7 @@ export class MultiPool {
   public taxes: number[][]
   public vaultWithdrawalCounter: number[]
   public closures: Map<number, Closure> = new Map<number, Closure>()
+  public blackListedClosures: Set<number> = new Set<number>()
 
   constructor({
     metadata,
@@ -23,6 +24,7 @@ export class MultiPool {
     es,
     taxes,
     closures,
+    blackListedClosures,
   }: MultiPoolConstructorParams) {
     this.metadata = metadata
     this.adjustor = adjustor
@@ -32,6 +34,10 @@ export class MultiPool {
     closures.forEach((c) => {
       this.closures.set(c.cid, new Closure({ ...c, multiPool: this }))
     })
+
+    if (blackListedClosures) {
+      this.blackListedClosures = blackListedClosures
+    }
   }
 
   getClosure(cid: number): Closure | undefined {
@@ -99,6 +105,7 @@ export class MultiPool {
     return this.closures
       .values()
       .toArray()
+      .filter((c) => !this.blackListedClosures.has(c.cid))
       .flatMap((c) => c.createBurveRPools())
   }
 }

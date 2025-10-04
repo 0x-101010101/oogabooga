@@ -1,5 +1,10 @@
 // import EventEmitter from 'node:events'
-import { combinePairs, loopInterval, toLowerCaseAddress } from '@oogabooga/core'
+import {
+  AddressMap,
+  combinePairs,
+  loopInterval,
+  toLowerCaseAddress,
+} from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { ChainId } from '@oogabooga/graph/chain'
 import {
@@ -244,7 +249,7 @@ export class ExtractorClient implements IExtractorClient {
       const poolNums: number[] = []
       let allNewPools: PoolCode[] = []
       while (pos < data.byteLength) {
-        const { pools, finish } = deserializePoolsBinary(
+        let { pools, finish } = deserializePoolsBinary(
           data,
           pos,
           (addr: string) => {
@@ -253,7 +258,7 @@ export class ExtractorClient implements IExtractorClient {
         )
         pos = finish
 
-        // pools = this.filterBurvePools(pools)
+        pools = this.filterBurvePools(pools)
 
         pools.forEach((p) => {
           const t0 = p.pool.token0
@@ -326,7 +331,7 @@ export class ExtractorClient implements IExtractorClient {
     this.lastProcessedBlock = blockNumber
     this.currentGasPrice = gasPrice
 
-    // pools = this.filterBurvePools(pools)
+    pools = this.filterBurvePools(pools)
 
     this.poolCodesMap.clear()
     this.totalPoolNumber = pools.length
@@ -380,7 +385,7 @@ export class ExtractorClient implements IExtractorClient {
         const poolNums: number[] = []
         let allNewPools: PoolCode[] = []
         while (pos < data.byteLength) {
-          const { pools, blockNumber, gasPrice, extraData, finish } =
+          let { pools, blockNumber, gasPrice, extraData, finish } =
             deserializePoolsBinary(data, pos, (addr: string) => {
               return this.tokenMap.get(addr.toLowerCase())
             })
@@ -403,7 +408,7 @@ export class ExtractorClient implements IExtractorClient {
             )
           }
 
-          // pools = this.filterBurvePools(pools)
+          pools = this.filterBurvePools(pools)
 
           pools.forEach((p) => {
             const t0 = p.pool.token0
@@ -540,7 +545,7 @@ export class ExtractorClient implements IExtractorClient {
   private shouldKeepBurvePool(
     pc: PoolCode,
     closureIdsToKeep: Set<number>,
-    closureIdsToRemove: Set<number>,
+    multiPoolBlacklists: AddressMap<Set<number>>,
     prices: Record<string, number>,
     minLiquidityUSD: number,
   ): boolean {
@@ -553,7 +558,7 @@ export class ExtractorClient implements IExtractorClient {
     if (closureIdsToKeep.has(cid)) {
       return true
     }
-    if (closureIdsToRemove.has(cid)) {
+    if (multiPoolBlacklists.get(pc.pool.multiPool.metadata.address)?.has(cid)) {
       return false
     }
 
@@ -575,7 +580,6 @@ export class ExtractorClient implements IExtractorClient {
         return liquidityUSD >= minLiquidityUSD
       })
     ) {
-      closureIdsToRemove.add(cid)
       return false
     }
 
@@ -584,18 +588,13 @@ export class ExtractorClient implements IExtractorClient {
     return true
   }
 
-  // biome-ignore lint/suspicious/noTsIgnore: temporary
-  // @ts-ignore
-  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: temporary
   private filterBurvePools(pools: PoolCode[]): PoolCode[] {
     const prices = this.priceProvider.prices[Currency.USD]
 
-    // Always filter Burve pools, even when prices aren't available
-    // This ensures consistency with cached routes
     const closureIdsToKeep = new Set<number>()
-    const closureIdsToRemove = new Set<number>()
     const minLiquidityUSD =
       this.routerConfig.poolLiquidityFilter.minLiquidityUSD
+    const multiPoolBlacklists = new AddressMap<Set<number>>()
 
     // If prices are not available, treat all Burve pools as having insufficient liquidity
     // This prevents them from being included in routes that might later fail
@@ -603,15 +602,39 @@ export class ExtractorClient implements IExtractorClient {
       return pools.filter((pc) => !(pc instanceof BurvePoolCode))
     }
 
-    const filtered = pools.filter((pc) =>
-      this.shouldKeepBurvePool(
+    const filtered = pools.filter((pc) => {
+      const shouldKeep = this.shouldKeepBurvePool(
         pc,
         closureIdsToKeep,
-        closureIdsToRemove,
+        multiPoolBlacklists,
         prices,
         minLiquidityUSD,
-      ),
-    )
+      )
+
+      if (pc instanceof BurvePoolCode && !shouldKeep) {
+        if (!multiPoolBlacklists.has(pc.pool.multiPool.metadata.address)) {
+          multiPoolBlacklists.set(pc.pool.multiPool.metadata.address, new Set())
+        }
+        multiPoolBlacklists
+          .get(pc.pool.multiPool.metadata.address)!
+          .add(pc.pool.closure.cid)
+      }
+
+      return shouldKeep
+    })
+
+    // Ensure all instances of the same multipool have consistent blacklists
+    // Important for pools that weren't filtered but share a multipool with filtered pools
+    pools.forEach((pc) => {
+      if (
+        pc instanceof BurvePoolCode &&
+        multiPoolBlacklists.has(pc.pool.multiPool.metadata.address)
+      ) {
+        pc.pool.multiPool.blackListedClosures = multiPoolBlacklists.get(
+          pc.pool.multiPool.metadata.address,
+        )!
+      }
+    })
 
     return filtered
   }

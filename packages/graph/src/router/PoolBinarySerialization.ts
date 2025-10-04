@@ -1022,6 +1022,12 @@ export function serializePoolsBinary(
           })
           stream.bigUInt(closure.target)
         })
+
+        stream.uint24(p.multiPool.blackListedClosures.size)
+
+        p.multiPool.blackListedClosures.forEach((cid) => {
+          stream.uint32(cid)
+        })
       } else if (pc instanceof BlueberryPoolCode) {
         const p = pc.pool as BlueberryRPool
         stream.str16(pc.liquidityProvider)
@@ -2698,6 +2704,12 @@ function readBurveMultiPool(
       balances: balances as BurveBalances,
       target,
     })
+  }
+
+  const blackListedClosuresCount = stream.uint24()
+  const blacklistedClosures: Set<number> = new Set<number>()
+  for (let i = 0; i < blackListedClosuresCount; ++i) {
+    blacklistedClosures.add(stream.uint32())
   }
 
   // Create the MultiPool
