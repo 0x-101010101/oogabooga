@@ -101,8 +101,17 @@ export class ValantisKHypeTracker
       this.addVaultFromFactory()
       return 'eventRemoved'
     }
-    this.updatePoolStateOnChain(pool)
-    return 'eventUnknown'
+    if (
+      log.address === this.factory.sovereignPool ||
+      log.address === this.factory.stexAlm ||
+      log.address === this.factory.withdrawalModule ||
+      log.address === this.factory.validatorManager
+    ) {
+      logger.info('Valantis KHYpe Extractor firing event')
+      this.updatePoolStateOnChain(pool)
+      return 'eventKnown'
+    }
+    return 'eventIgnore'
   }
 
   private async addVaultFromFactory() {
