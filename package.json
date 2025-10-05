@@ -39,7 +39,7 @@
     "@types/bun": "latest",
     "lefthook": "1.13.6",
     "turbo": "2.5.8",
-    "typescript": "5.9.2"
+    "typescript": "5.9.3"
   },
   "packageManager": "bun@1.2.23",
   "trustedDependencies": [
