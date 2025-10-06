@@ -102,6 +102,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     UltrasolidV3: 'UltrasolidV3',
     UltrasolidV2: 'UltrasolidV2',
     Nabla: 'Nabla',
+    VKHYPE: 'vkHYPE',
   },
 } as const
 

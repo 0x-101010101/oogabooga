@@ -5,7 +5,7 @@ import type { Address } from 'abitype'
 
 /**
  * @param teller teller address
- * @param sharesToken shares token address
+ * @param sharesToken shares token address (vault token that vault sends to the user)
  * @param accountant accountant address
  * @param decimals decimals of the shares token
  * @param depositAsset deposit asset addresses
@@ -22,7 +22,7 @@ export type FactoryBoringVault = {
   liquidityProvider: ChainLiquidityProviders<ChainId>
 }
 /**
- * @param sharesToken shares token address
+ * @param sharesToken shares token address (vault token that vault sends to the user)
  * @param token0 token0 address
  * @param token1 token1 address
  * @param quoteRate rate to divide the base rate with, fetched from price oracle

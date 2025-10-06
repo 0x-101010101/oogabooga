@@ -1015,3 +1015,18 @@ export function factoryWHLP(): FactoryBoringVault {
       LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].WrappedHLP,
   }
 }
+
+export function factoryVKHype(): FactoryBoringVault {
+  return {
+    accountant: '0x74392Fa56405081d5C7D93882856c245387Cece2',
+    decimals: 18,
+    teller: '0x29C0C36eD3788F1549b6a1fd78F40c51F0f73158',
+    sharesToken: '0x9BA2EDc44E0A4632EB4723E81d4142353e1bB160', //vkHype
+    depositAsset: [
+      WHYPE_ADDRESS[ChainId.HYPER_EVM], // WHYPE
+      '0xfD739d4e423301CE9385c1fb8850539D657C296D', // khype
+    ],
+    depositGasEstimate: routeGasEstimates.VKHYPE_DEPOSIT,
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].VKHYPE,
+  }
+}
