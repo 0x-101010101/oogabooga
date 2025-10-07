@@ -659,6 +659,7 @@ export class HoneySwapExtractorV2 {
         `HoneySwap: update reserves failed ${inputAmount} ${blockNumber} ${isMint}`,
       )
       this.updateReserves(honeySwapPool)
+      return true
     }
 
     const address = getAddress(honeySwapPool.poolCode.token0.address)
@@ -777,6 +778,19 @@ export class HoneySwapExtractorV2 {
       const refBalance = this.getSharesWithoutFees(refCollateral)
       const relativeCap = this.relativeCapsMap.get(registeredAsset) || BigInt(0)
 
+      if (balance < 0n || refBalance < 0n) {
+        logger.info('HSV2_NEG_BALANCES', {
+          block: this.logFilter.lastProcessedBlock,
+          asset: registeredAsset,
+          refCollateral,
+          balance: balance.toString(),
+          refBalance: refBalance.toString(),
+          negative: {
+            balance: balance < 0n,
+            refBalance: refBalance < 0n,
+          },
+        })
+      }
       this.assetRelativeCaps[registeredAsset] = {
         refCollateral,
         balance,
@@ -873,8 +887,9 @@ export class HoneySwapExtractorV2 {
   }
 
   private updateAssetWeightsAndCaps = async () => {
+    const registeredAssets = this.poolMap.keys().toArray()
     const collectedAssetFees = await Promise.all(
-      this.registeredAssets.map((asset) => {
+      registeredAssets.map((asset) => {
         return this.multiCallAggregator.client.getStorageAt({
           address: this.factory.honeyFactory,
           slot: getSlotForHoneySwapFeesMap(asset),
@@ -883,7 +898,7 @@ export class HoneySwapExtractorV2 {
     )
     const relativeCaps = await this.multiCallAggregator.client.multicall({
       allowFailure: false,
-      contracts: this.registeredAssets.map((asset) => ({
+      contracts: registeredAssets.map((asset) => ({
         address: this.factory.honeyFactory,
         abi: HoneySwapV2FactoryAbi,
         functionName: HoneyV2FactoryFunctions.RELATIVE_CAP,
@@ -897,7 +912,7 @@ export class HoneySwapExtractorV2 {
       args: [],
     })
 
-    this.registeredAssets.forEach((asset: Address, index: number) => {
+    registeredAssets.forEach((asset: Address, index: number) => {
       this.relativeCapsMap.set(asset, relativeCaps[index])
     })
 
