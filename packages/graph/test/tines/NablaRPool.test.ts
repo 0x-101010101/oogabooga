@@ -1,5 +1,7 @@
 import { type Address, zeroAddress } from 'viem'
 import { describe, expect, test } from 'vitest'
+import { ChainId } from '../../src'
+import { NABLA_PORTAL_ADDRESS } from '../../src/config'
 import {
   NablaCurve,
   NablaPoolCore,
@@ -99,7 +101,11 @@ describe('NablaRPool', () => {
   let poolCore
 
   test('calcOutByIn first token', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, poolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      poolStates,
+    )
     const amountIn = 1e18
     const nablaRPool = poolCore.createRPool()[0]
     const amountOut = nablaRPool.calcOutByIn(amountIn, true)
@@ -108,7 +114,11 @@ describe('NablaRPool', () => {
   })
 
   test('calcOutByIn first token error', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, poolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      poolStates,
+    )
     const nablaRPool = poolCore.createRPool()[0]
 
     expect(() => nablaRPool.calcOutByIn(1e18, false)).toThrowError(
@@ -120,7 +130,11 @@ describe('NablaRPool', () => {
   })
 
   test('calcOutByIn second token', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, poolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      poolStates,
+    )
     const amountIn = 10e18
     const nablaRPool = poolCore.createRPool()[1]
     const amountOut = nablaRPool.calcOutByIn(amountIn, true)
@@ -129,7 +143,11 @@ describe('NablaRPool', () => {
   })
 
   test('swapExactInput first token imbalanced pool', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, imbalancedPoolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      imbalancedPoolStates,
+    )
     const amountIn = 1e18
     const nablaRPool = poolCore.createRPool()[0]
     const amountOut = nablaRPool.calcOutByIn(amountIn, true)
@@ -138,7 +156,11 @@ describe('NablaRPool', () => {
   })
 
   test('swapExactInput second token imbalanced pool', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, imbalancedPoolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      imbalancedPoolStates,
+    )
     const amountIn = 100e18
     const nablaRPool = poolCore.createRPool()[1]
     const amountOut = nablaRPool.calcOutByIn(amountIn, true)
@@ -148,7 +170,7 @@ describe('NablaRPool', () => {
 
   test('swapExactInput frist token with imbalanced pool different oracle price', () => {
     poolCore = new NablaPoolCore(
-      zeroAddress,
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
     )
@@ -169,7 +191,7 @@ describe('NablaRPool', () => {
 
   test('swapExactInput second token with imbalanced pool different oracle price', () => {
     poolCore = new NablaPoolCore(
-      zeroAddress,
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
     )
@@ -189,7 +211,11 @@ describe('NablaRPool', () => {
   })
 
   test('calcOutByInReal first token', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, poolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      poolStates,
+    )
     const nablaRPool = poolCore.createRPool()[0]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)
 
@@ -197,7 +223,11 @@ describe('NablaRPool', () => {
   })
 
   test('calcOutByInReal second token', () => {
-    poolCore = new NablaPoolCore(zeroAddress, zeroAddress, poolStates)
+    poolCore = new NablaPoolCore(
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
+      zeroAddress,
+      poolStates,
+    )
     const nablaRPool = poolCore.createRPool()[1]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)
 
@@ -206,7 +236,7 @@ describe('NablaRPool', () => {
 
   test('calcOutByInReal first token imbalanced', () => {
     poolCore = new NablaPoolCore(
-      zeroAddress,
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
     )
@@ -218,7 +248,7 @@ describe('NablaRPool', () => {
 
   test('calcOutByInReal second token imbalanced', () => {
     poolCore = new NablaPoolCore(
-      zeroAddress,
+      NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
     )

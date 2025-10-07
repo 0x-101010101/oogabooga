@@ -1,6 +1,8 @@
 import invariant from 'tiny-invariant'
 
-import type { Address } from 'viem'
+import { type Address, isAddressEqual } from 'viem'
+import { ChainId } from '../../chain'
+import { NABLA_PORTAL_ADDRESS, type NablaSupportedChainIds } from '../../config'
 import { routeGasEstimates } from '../../router'
 import { NablaCurve } from './NablaCurve'
 import { NablaError } from './NablaError'
@@ -10,14 +12,22 @@ import type { NablaPoolState } from './types'
 // Oracle precision scaling factor (2^96)
 export const PRICE_SCALING_FACTOR = BigInt(1e12)
 export const FEE_PRECISION = BigInt(1e6)
-export const FAILURE_THRESHOLD_PERCENTAGE_ADAPTER = 50n // 0.5%
 export const FAILURE_THRESHOLD_PRECISION = BigInt(1e4)
+
+export const FAILURE_THRESHOLD_PERCENTAGE_ADAPTER: Record<
+  NablaSupportedChainIds,
+  bigint
+> = {
+  [ChainId.BERACHAIN]: 50n,
+  [ChainId.HYPER_EVM]: 150n,
+}
 
 export class NablaPoolCore {
   router: Address
   portal: Address
   currentFlow: number[]
   poolStates: Omit<NablaPoolState, 'router' | 'oraclePricePublishTime'>[]
+  private chainId: NablaSupportedChainIds | null = null
 
   constructor(
     portal: Address,
@@ -30,6 +40,17 @@ export class NablaPoolCore {
     this.poolStates = nablaPoolStates
     this.router = router
     this.portal = portal
+
+    Object.entries(NABLA_PORTAL_ADDRESS).forEach(([chainId, address]) => {
+      if (isAddressEqual(this.portal, address)) {
+        this.chainId = Number(chainId) as NablaSupportedChainIds
+      }
+    })
+
+    invariant(
+      this.chainId,
+      'NablaPoolCore: unsupported portal address provided',
+    )
 
     this.currentFlow = this.poolStates.map(() => 0)
   }
@@ -130,10 +151,10 @@ export class NablaPoolCore {
       reserveWithSlippageIn + BigInt(amountIn),
       BigInt(tokenIn.decimals),
     )
-
     const enforcedRestrictionMaxCoverageRatio =
       (this.poolStates[index0].maxCoverageRatioForSwapIn *
-        (FAILURE_THRESHOLD_PRECISION - FAILURE_THRESHOLD_PERCENTAGE_ADAPTER)) /
+        (FAILURE_THRESHOLD_PRECISION -
+          FAILURE_THRESHOLD_PERCENTAGE_ADAPTER[this.chainId!])) /
       FAILURE_THRESHOLD_PRECISION
     if (
       effectiveAmountIn +
@@ -193,9 +214,10 @@ export class NablaPoolCore {
     if (reserveWithSlippageAfterAmountOut > reserveWithSlippageOut) {
       reserveWithSlippageAfterAmountOut = reserveWithSlippageOut
     }
-    // 0.5% of total liabilities
+    // 0.5% of total liabilities - dynamic based on chain
     const minReserveWithSlippageAfterAmountOut =
-      (FAILURE_THRESHOLD_PERCENTAGE_ADAPTER * totalLiabilitiesOut) /
+      (FAILURE_THRESHOLD_PERCENTAGE_ADAPTER[this.chainId!] *
+        totalLiabilitiesOut) /
       FAILURE_THRESHOLD_PRECISION
 
     if (
