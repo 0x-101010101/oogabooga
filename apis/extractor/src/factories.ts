@@ -665,6 +665,7 @@ export function factoryWinnieswap(): FactoryV3 {
     address: '0x76fD9D07d5e4D889CAbED96884F15f7ebdcd6B63',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Winnieswap,
     feeSpacingMap: {
+      100: 1,
       500: 10,
       3000: 60,
       10000: 200,
