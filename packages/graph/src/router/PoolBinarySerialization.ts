@@ -433,6 +433,7 @@ export function serializePoolsBinary(
         stream.uint8(p.cappedGlobalMint ? 1 : 0)
         stream.uint8(p.cappedGlobalRedeem ? 1 : 0)
         stream.uint8(p.cappedRelative ? 1 : 0)
+        stream.uint8(p.hasSufficientAssets ? 1 : 0)
 
         const obj = p.assetRelativeCaps
 
@@ -1705,6 +1706,7 @@ function readHoneySwapV2RPool(
   const cappedGlobalMint = stream.uint8() > 0
   const cappedGlobalRedeem = stream.uint8() > 0
   const cappedRelative = stream.uint8() > 0
+  const hasSufficientAssets = stream.uint8() > 0
 
   const numMappings = stream.uint16()
 
@@ -1736,6 +1738,7 @@ function readHoneySwapV2RPool(
     cappedGlobalMint,
     cappedGlobalRedeem,
     cappedRelative,
+    hasSufficientAssets,
     // biome-ignore lint/suspicious/noExplicitAny: object already validated
     deserializedObj as any,
   )

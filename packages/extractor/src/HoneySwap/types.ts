@@ -62,10 +62,15 @@ export type HoneySwapV2PoolState = {
   cappedGlobalRedeem: boolean
   cappedRelative: boolean
   assetRelativeCaps: AssetCap
+  hasSufficientAssets: boolean
 }
 
 export type HoneySwapV2State = {
-  collateralVault: Address
+  collateralVault: {
+    vault: Address
+    isCustodyVault: boolean
+    custodyAddress: Address
+  }
   poolCode: HoneySwapV2PoolState
   latestReserveBlock: number
   feedId: Hex

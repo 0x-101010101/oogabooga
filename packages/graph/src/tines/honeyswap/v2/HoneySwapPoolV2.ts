@@ -6,6 +6,7 @@ import {
   RelativeCapError,
 } from '../../../router'
 import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config'
+import { InsufficientAssetsErrorError } from '../../../router/pool-codes/honeyswap'
 import { RPool } from '../../RPool'
 import { PoolType, type RToken } from '../../types'
 
@@ -22,6 +23,7 @@ export class HoneySwapRPoolV2 extends RPool {
   public cappedGlobalMint: boolean
   public cappedGlobalRedeem: boolean
   public cappedRelative: boolean
+  public hasSufficientAssets: boolean
   public assetRelativeCaps: Record<
     string,
     {
@@ -47,6 +49,7 @@ export class HoneySwapRPoolV2 extends RPool {
     cappedGlobalMint: boolean,
     cappedGlobalRedeem: boolean,
     cappedRelative: boolean,
+    hasSufficientAssets: boolean,
     assetRelativeCaps: Record<
       string,
       {
@@ -76,9 +79,8 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedRelative = cappedRelative
     this.mintFee = mintFee
     this.redeemFee = redeemFee
+    this.hasSufficientAssets = hasSufficientAssets
     this.assetRelativeCaps = assetRelativeCaps
-
-    // console.log(this)
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -238,9 +240,19 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
+  private checkSufficientAssets = () => {
+    if (!this.hasSufficientAssets) {
+      throw new InsufficientAssetsErrorError(
+        this.uniqueID(),
+        `HoneySwap V2: inSufficientAssets`,
+      )
+    }
+  }
+
   private checkBasketModeAndCaps = (direction: boolean, amount: bigint) => {
     this.checkBasketMode(direction)
     this.checkGlobalCap(direction)
+    this.checkSufficientAssets()
     if (!direction) {
       const isCappedRelative = this.isCappedRelative(amount)
       this.checkRelativeCap(isCappedRelative)

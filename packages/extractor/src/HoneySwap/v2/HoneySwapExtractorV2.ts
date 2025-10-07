@@ -32,6 +32,7 @@ import type {
   HoneySwapV2PoolState,
   HoneySwapV2State,
 } from '../types.js'
+import { HoneyV2CollateralVaultAbi } from './abi/HoneySwapV2CollateralVault.abi.js'
 import { HoneySwapV2FactoryAbi } from './abi/HoneySwapV2FactoryAbi.js'
 import {
   HoneyV2PriceFunctions,
@@ -224,6 +225,8 @@ export class HoneySwapExtractorV2 {
         )
 
         this.updateAssetWeightsAndCaps()
+        this.checkHasInsufficientAssets(args.asset)
+
         logger.debug(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return 'eventKnown'
       }
@@ -239,6 +242,7 @@ export class HoneySwapExtractorV2 {
           Number(log.blockNumber),
         )
         this.updateAssetWeightsAndCaps()
+        this.checkHasInsufficientAssets(args.asset)
         logger.info(`HoneySwapV2: Honey redeemed ${args.assetAmount}`)
         return 'eventKnown'
       }
@@ -492,6 +496,18 @@ export class HoneySwapExtractorV2 {
         }),
       )
 
+      const custodyInfos = await this.client.multicall({
+        allowFailure: false,
+        contracts: vaultAddresses.map(
+          (v) =>
+            ({
+              address: v,
+              abi: HoneyV2CollateralVaultAbi,
+              functionName: 'custodyInfo',
+            }) as const,
+        ),
+      })
+
       const honeySwapPools = Array.from(
         { length: Number(numAssets) },
         (_, i) => {
@@ -504,6 +520,7 @@ export class HoneySwapExtractorV2 {
           const lowerPeg = lowerPegs[i]
           const upperPeg = upperPegs[i]
           const feedId = feedIds[i] as Hex
+          const [isCustodyVault, custodyAddress] = custodyInfos[i]
 
           const asset = this.tokenManager.getKnownToken(assetAddress)
           if (!asset) {
@@ -541,10 +558,15 @@ export class HoneySwapExtractorV2 {
             cappedGlobalRedeem: this.cappedGlobalRedeem,
             cappedRelative: this.cappedRelative,
             assetRelativeCaps: this.assetRelativeCaps,
+            hasSufficientAssets: true,
           }
 
           this.poolMap.set(getAddress(poolState.token0.address), {
-            collateralVault: vault,
+            collateralVault: {
+              vault: vault as Address,
+              isCustodyVault,
+              custodyAddress,
+            },
             poolCode: poolState,
             latestReserveBlock,
             feedId,
@@ -561,6 +583,7 @@ export class HoneySwapExtractorV2 {
       honeySwapPools.forEach((pool) => {
         const asset = getAddress(pool.poolCode.token0.address)
         this.priceWatcher.addFeedAssetPair(asset, pool.feedId)
+        this.checkHasInsufficientAssets(asset)
       })
 
       await this.updateAssetWeightsAndCaps()
@@ -581,7 +604,7 @@ export class HoneySwapExtractorV2 {
     try {
       const { returnValue: assetReserves, blockNumber } =
         await this.multiCallAggregator.call<bigint>(
-          honeySwapPool.collateralVault,
+          honeySwapPool.collateralVault.vault,
           erc20Abi,
           'balanceOf',
           [this.factory.honeyFactory],
@@ -770,6 +793,72 @@ export class HoneySwapExtractorV2 {
     return pool.poolCode.reserve0 - collectedPoolFees
   }
 
+  private async checkHasInsufficientAssets(asset: Address) {
+    const pool = this.poolMap.get(getAddress(asset))
+    if (!pool) return
+
+    const [
+      totalSupplys,
+      totalAssetsVault,
+      totalAssetsCollateralVault,
+      vaultShares,
+    ] = await this.client.multicall({
+      allowFailure: false,
+      contracts: [
+        {
+          address: pool.collateralVault.vault,
+          abi: erc20Abi,
+          functionName: 'totalSupply',
+        },
+        {
+          address: asset,
+          abi: erc20Abi,
+          functionName: 'balanceOf',
+          args: [pool.collateralVault.vault],
+        },
+        {
+          address: asset,
+          abi: erc20Abi,
+          functionName: 'balanceOf',
+          args: [pool.collateralVault.custodyAddress],
+        },
+        {
+          address: pool.collateralVault.vault,
+          abi: erc20Abi,
+          functionName: 'balanceOf',
+          args: [this.factory.honeyFactory],
+        },
+      ],
+    })
+
+    const isCustody = pool.collateralVault.isCustodyVault
+    const totalAssets = isCustody
+      ? totalAssetsCollateralVault
+      : totalAssetsVault
+
+    const convertToAssets = this.convertToAssets(
+      totalSupplys,
+      vaultShares,
+      totalAssets,
+    )
+    const collectedFees = this.collectedFeesMap.get(pool.poolCode.address)
+    if (
+      convertToAssets > totalAssets ||
+      (collectedFees && vaultShares < collectedFees)
+    ) {
+      pool.poolCode.hasSufficientAssets = false
+      this.poolMap.set(getAddress(asset), pool)
+    }
+  }
+
+  protected convertToAssets(
+    shares: bigint,
+    totalSupply: bigint,
+    totalAssets: bigint,
+  ): bigint {
+    return (shares * totalAssets) / totalSupply
+  }
+
   private updateFactoryCollateral = (asset: Address, collateral: boolean) => {
     this.collateral.set(asset, collateral)
   }
@@ -880,6 +969,7 @@ export class HoneySwapExtractorV2 {
       pool.cappedGlobalMint,
       pool.cappedGlobalRedeem,
       pool.cappedRelative,
+      pool.hasSufficientAssets,
       this.assetRelativeCaps,
     )
     return new HoneySwapPoolCodeV2(pc)

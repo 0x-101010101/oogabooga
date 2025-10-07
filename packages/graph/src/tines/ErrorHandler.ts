@@ -6,6 +6,7 @@ import InsufficientSwapAmount from '../error/LowSwapAmount'
 import PendleMathError from '../error/PendleMathError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
 import { BasketModeError, GlobalCapError, RelativeCapError } from '../router'
+import { InsufficientAssetsErrorError } from '../router/pool-codes/honeyswap'
 import { BurveError } from './burve/errors'
 import { HyperBeatError } from './HyperbeatStable'
 import { HyperBrickError } from './hyperbrick'
@@ -28,6 +29,7 @@ function isKnownTradingError(err: unknown): boolean {
     err instanceof ExpiredMarketError ||
     err instanceof GlobalCapError ||
     err instanceof RelativeCapError ||
+    err instanceof InsufficientAssetsErrorError ||
     err instanceof NablaError ||
     err instanceof LockedPoolError ||
     err instanceof PendleMathError ||

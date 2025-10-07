@@ -15,3 +15,9 @@ export class RelativeCapError extends Error {
     super(`[${poolIdentifier}] ${message}`)
   }
 }
+
+export class InsufficientAssetsErrorError extends Error {
+  constructor(poolIdentifier: string, message: string) {
+    super(`[${poolIdentifier}] ${message}`)
+  }
+}
